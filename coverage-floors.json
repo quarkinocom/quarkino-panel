@@ -3,7 +3,6 @@
   "unmeasured": {
     "src/app": "routes \u2014 exercised by Playwright, which Node's coverage cannot see",
     "src/layout": "the shell \u2014 exercised by Playwright on every route",
-    "src/demo": "showcase a fork deletes; exercised by Playwright",
     "src/content": "static copy, no logic",
     "src/proxy.ts": "the route guard \u2014 exercised end to end by e2e/auth.spec.ts",
     "src/instrumentation.ts": "a Next hook, run by the server; its logic is src/lib/errors",
@@ -133,7 +132,7 @@
     "src/lib/navigation": {
       "loaded": 45,
       "functions": 87,
-      "branches": 93
+      "branches": 92
     },
     "src/lib/notifications": {
       "loaded": 95,

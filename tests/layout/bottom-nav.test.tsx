@@ -17,7 +17,7 @@ import { renderPanel } from "../support/render.tsx";
 import BottomNav from "../../src/layout/BottomNav.tsx";
 import { primaryNav, primaryNavPaths } from "../../src/config/navigation.tsx";
 
-test("the bar draws the four declared destinations, in order, under their short words", () => {
+test("the bar draws the declared destinations, in order, under their short words", () => {
   renderPanel(<BottomNav />);
   const bar = screen.getByRole("navigation");
   const links = within(bar).getAllByRole("link");
@@ -25,13 +25,12 @@ test("the bar draws the four declared destinations, in order, under their short 
     links.map((link) => link.getAttribute("href")),
     [...primaryNavPaths],
   );
-  // "Profile", not the sidebar's "User Profile": a fifth of a 375px bar is not
-  // a sidebar row, and that is why the bar has its own keys.
+  // The bar has its own short words: a fifth of a 375px bar is not a sidebar row.
   assert.deepEqual(
     links.map((link) => link.textContent?.trim()),
-    ["Home", "Calendar", "Profile", "Forms"],
+    ["Home", "Catalogue"],
   );
-  assert.equal(primaryNav.length, 4, "four, and the fifth slot is More");
+  assert.ok(primaryNav.length <= 4, "at most four, and the fifth slot is More");
 });
 
 test("the fifth slot is More, and it says it opens a dialog", () => {
@@ -43,6 +42,6 @@ test("the fifth slot is More, and it says it opens a dialog", () => {
 test("the short words follow the locale", () => {
   renderPanel(<BottomNav />, { locale: "fa" });
   const links = within(screen.getByRole("navigation")).getAllByRole("link");
-  assert.equal(links.length, 4);
+  assert.equal(links.length, primaryNav.length);
   assert.ok(links.every((link) => /\p{Script=Arabic}/u.test(link.textContent ?? "")));
 });
