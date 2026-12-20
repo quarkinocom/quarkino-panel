@@ -1,0 +1,36 @@
+{
+  "//": "What a fork does to this repository, declared once so it can be checked.",
+  "baseRemote": "",
+  "//baseName": "What package.json is called while this is the base. A fork renames it — scripts/fork.sh does, from the slug — so check-fork-boundary only holds the base to it. Declared here rather than hardcoded in the scanner because the scanner may not name a product and this file is where the fork's edit surface is already declared.",
+  "baseName": "panel-base",
+  "delete": ["src/demo", "src/app/(admin)/(others-pages)"],
+  "//demoDependencies": "The packages only `delete` imports: the demo's calendar and world map. fork.sh removes them from package.json with the directories that use them, and the `npm install` after it drops them from the lockfile. tests/gates/dependencies.test.ts derives this set from `delete` and fails when the two disagree, so a demo that gains a package, or a base component that starts using one of these, says so here.",
+  "demoDependencies": [
+    "@fullcalendar/core",
+    "@fullcalendar/daygrid",
+    "@fullcalendar/interaction",
+    "@fullcalendar/react",
+    "@fullcalendar/timegrid",
+    "@react-jvectormap/world"
+  ],
+  "//public": "public/ is in none of these lists because no list can describe it: which image is the demo's is decided by what names it, not by where it sits. scripts/check-assets.mjs fails the build on a file in public/ that nothing names, and fork.sh runs it with --prune after deleting `delete`, so the photographs and card images only the demo drew go with it.",
+  "//forkTooling": "The files that exist only to perform the fork, removed once it has. Separate from `delete` and not merged into it, for an order that is load-bearing: fork.sh deletes `delete` first and *then* copies replacements out of fork-template/, so a fork-template listed as deleted would leave that copy silently falling through to \"yours to edit\" and a fork's navigation.tsx unreplaced. Declared here rather than hardcoded in fork.sh because check-counts.mjs reads it in fork mode, to tell a documented path a fork legitimately does not have from one that has rotted.",
+  "forkTooling": ["fork-template", "scripts/fork.sh"],
+  "replace": [
+    "src/config/brand.ts",
+    "src/config/demo-user.ts",
+    "src/config/navigation.tsx",
+    "src/app/(admin)/page.tsx",
+    "src/app/(admin)/layout.tsx",
+    "src/config/backend.ts"
+  ],
+  "//localeIr": "The Iranian identifiers: national ID, Sheba, card number, mobile, postal code, and the inputs built on them. Inherited, not deleted: they are properties of the Iranian market rather than of either product, and both forks serve Iran. They are kept together so a fork outside Iran can remove them in one pass: src/lib/locale/ir/, the inputs that import it, their catalogue rows, and the forms.errors and ir-bank message keys. Nothing else in the base imports src/lib/locale/ir/.",
+  "inheritedClean": [
+    "src/components",
+    "src/lib",
+    "src/catalog",
+    "src/layout",
+    "src/context",
+    "src/hooks"
+  ]
+}

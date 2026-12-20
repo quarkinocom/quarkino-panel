@@ -1,0 +1,287 @@
+import "server-only";
+import { NextResponse, type NextRequest } from "next/server";
+
+import { usingFixtures } from "../fixtures";
+import { fixtureUpstream } from "../fixtures/upstream";
+import { quarkinoAdapter } from "../adapters/quarkino";
+import { TRANSPORT_ERROR, withRetryAfter, type AppError } from "../app-error";
+import { readSession } from "./capabilities";
+import {
+  REFRESH_COOKIE,
+  RETURN_TO_COOKIE,
+  SESSION_COOKIE,
+  clearSession,
+  safeReturnPath,
+  sessionCookieOptions,
+} from "./cookies";
+
+import { backendConfig, type BackendConfig } from "./backend";
+import {
+  credentialHeaders,
+  refreshRequestInit,
+  upstreamCookieValues,
+  type HeldCredentials,
+} from "./forward";
+
+/**
+ * The backend-for-frontend seam. **No token crosses this boundary outward.**
+ *
+ * This lives under `src/lib/api/` rather than in the route file for the reason
+ * `check-api-boundary.mjs` gave when it rejected the first version: this is the
+ * code that knows which backend is answering, and that knowledge belongs behind
+ * the adapter line. The route handler above it is a dispatcher with no opinion.
+ *
+ * Quarkino sets its own HttpOnly cookies — on **its** origin, which a panel on
+ * another origin cannot make the browser send. So its cookie values are kept
+ * in two HttpOnly cookies of ours and replayed from here; the browser never
+ * holds the backend's credential. Every *data* request takes the same route
+ * through `/api/backend/…` (`data-proxy.ts`), for the same reason.
+ */
+
+const ACTIONS = new Set(["login", "logout", "refresh", "me"]);
+
+export async function handleAuthAction(
+  request: NextRequest,
+  action: string,
+): Promise<NextResponse> {
+  if (!ACTIONS.has(action)) return notFound();
+
+  const config = backendConfig();
+  if (!config) return unconfigured();
+
+  switch (action) {
+    case "login":
+      return request.method === "POST" ? login(request, config) : notFound();
+    case "refresh":
+      return request.method === "POST" ? refresh(request, config) : notFound();
+    case "logout":
+      return request.method === "POST" ? logout(request, config) : notFound();
+    case "me":
+      return request.method === "GET" ? me(request, config) : notFound();
+    default:
+      return notFound();
+  }
+}
+
+/* ---- Actions ------------------------------------------------------------ */
+
+async function login(request: NextRequest, config: BackendConfig) {
+  const credentials = await readJson(request);
+  if (!credentials) return badRequest();
+
+  const upstream = await callUpstream(config, config.loginPath, {
+    method: "POST",
+    body: JSON.stringify(credentials),
+    headers: { "content-type": "application/json" },
+  });
+
+  if (!upstream.ok) return await failure(upstream);
+  return await signedIn(request, config, upstream);
+}
+
+/** A sign-in that succeeded: the session out, the credentials kept. */
+async function signedIn(request: NextRequest, config: BackendConfig, upstream: Response) {
+  const body = await parseUpstream(upstream);
+
+  // The upstream body is *not* forwarded. Only the session is returned,
+  // rebuilt field by field by `readSession`, so whatever else a backend puts in
+  // its sign-in body never reaches the browser.
+  const response = NextResponse.json(
+    {
+      session: readSession(body, config.name),
+      returnTo: safeReturnPath(request.cookies.get(RETURN_TO_COOKIE)?.value),
+    },
+    { status: 200 },
+  );
+
+  storeCredentials(config, upstream, response);
+  response.cookies.set(RETURN_TO_COOKIE, "", sessionCookieOptions(0));
+  return response;
+}
+
+async function refresh(request: NextRequest, config: BackendConfig) {
+  const held = heldCredentials(request);
+  // No refresh token is not a refresh that might work; it is a session that is
+  // already over. Asking the backend would only produce the same answer later.
+  if (!held.refresh) {
+    const response = appErrorResponse("UNAUTHORIZED", 401);
+    clearSession(response.cookies);
+    return response;
+  }
+
+  const upstream = await callUpstream(config, config.refreshPath, refreshRequestInit(config, held));
+
+  if (!upstream.ok) {
+    // A refresh that fails is a session that is over. Clearing here rather than
+    // waiting for the client to ask again means the next navigation goes to
+    // sign-in instead of retrying with a credential that is known dead.
+    const response = await failure(upstream);
+    // **Except a 429**. A refusal to answer *yet* says nothing about whether the credential is
+    // good. Clearing on it turned "slow down" into a sign-out; the client holds
+    // off for the stated time instead (`RefreshCoordinator.backoff`).
+    if (upstream.status !== 429) clearSession(response.cookies);
+    return response;
+  }
+
+  const response = NextResponse.json({ ok: true }, { status: 200 });
+  storeCredentials(config, upstream, response);
+  return response;
+}
+
+async function logout(request: NextRequest, config: BackendConfig) {
+  // Told to the backend first, so a network failure does not leave the operator
+  // looking signed out while the session is still live on the server.
+  await callUpstream(config, config.logoutPath, {
+    method: "POST",
+    headers: credentialHeaders(config, heldCredentials(request), "logout"),
+  }).catch(() => undefined);
+
+  const response = NextResponse.json({ ok: true }, { status: 200 });
+  clearSession(response.cookies);
+  return response;
+}
+
+async function me(request: NextRequest, config: BackendConfig) {
+  const upstream = await callUpstream(config, config.mePath, {
+    method: "GET",
+    headers: credentialHeaders(config, heldCredentials(request), "access"),
+  });
+
+  if (!upstream.ok) return await failure(upstream);
+
+  const session = readSession(await parseUpstream(upstream), config.name);
+  return NextResponse.json({ session }, { status: 200 });
+}
+
+/* ---- Plumbing ----------------------------------------------------------- */
+
+export async function callUpstream(
+  config: BackendConfig,
+  path: string,
+  init: RequestInit,
+): Promise<Response> {
+  // Only the last hop is swapped. Everything after this — `readSession`,
+  // `storeCredentials`, the cookie options — is the same code on both paths,
+  // which is what makes the rule (the browser never holds a token) as true
+  // under fixtures as it is against a server. A fixture path that returned a
+  // session directly would be a path where that rule is untested.
+  if (usingFixtures()) {
+    const fixture = await fixtureUpstream(config, path, init);
+    // `null` means a path the fixtures do not know: fall through rather than
+    // invent an answer, so a routing mistake stays a routing mistake.
+    if (fixture) return fixture;
+  }
+  return fetch(new URL(path, config.baseUrl), { ...init, cache: "no-store" });
+}
+
+/**
+ * The credentials the panel holds for this operator, read from its own cookies.
+ *
+ * The two values live in two cookies of ours, from which `credentialHeaders`
+ * in `forward.ts` builds the outbound credential. Until the session proxy the cookie scheme kept only
+ * a marker — `"1"` — in the session cookie and forwarded the backend's own
+ * cookies to the browser, so every server-side call to Quarkino presented
+ * `access_token=1`. The fixtures accepted any cookie at all, which is how it
+ * survived.
+ */
+export function heldCredentials(request: NextRequest): HeldCredentials {
+  return {
+    access: request.cookies.get(SESSION_COOKIE)?.value || undefined,
+    refresh: request.cookies.get(REFRESH_COOKIE)?.value || undefined,
+  };
+}
+
+/**
+ * Takes the credentials out of an upstream response and into our cookies.
+ *
+ * The one place in the codebase that touches a raw token. Everything else —
+ * every hook, every screen, every adapter — deals in sessions and capabilities.
+ */
+function storeCredentials(config: BackendConfig, upstream: Response, response: NextResponse): void {
+  // The backend's cookies are read and **not** forwarded. Forwarded, they land
+  // on the panel's origin under the backend's names and attributes — a
+  // `Domain` for another host is dropped by the browser, a `Path` scoped to
+  // the backend's route never matches the panel's — and the browser would be
+  // holding the backend's own credential, which is the one thing the design says it
+  // must not. Kept in our cookies, they are replayed server-side.
+  const values = upstreamCookieValues(upstream.headers.getSetCookie?.() ?? [], config.cookieNames);
+  if (values.access) response.cookies.set(SESSION_COOKIE, values.access, sessionCookieOptions());
+  if (values.refresh) {
+    response.cookies.set(REFRESH_COOKIE, values.refresh, sessionCookieOptions());
+  }
+}
+
+export async function parseUpstream(response: Response): Promise<unknown> {
+  const text = await response.clone().text();
+  if (text === "") return null;
+  try {
+    return JSON.parse(text);
+  } catch {
+    return null;
+  }
+}
+
+async function readJson(request: NextRequest): Promise<unknown> {
+  try {
+    return await request.json();
+  } catch {
+    return null;
+  }
+}
+
+async function failure(upstream: Response): Promise<NextResponse> {
+  /**
+   * The upstream body **is** read, and turned into an `AppError` by the
+   * allowlist — so whatever it contained (a stack trace, an internal host) is
+   * dropped rather than forwarded, and the backend's own error *code* survives.
+   *
+   * It used to pass `null` here while the comment said otherwise. The effect
+   * was invisible and total: every upstream failure normalised to
+   * `MALFORMED_RESPONSE` with an empty message, so `SIGN_IN_MESSAGE_KEY` —
+   * the whole table mapping `UNAUTHORIZED` and `TOO_MANY_REQUESTS` and the
+   * rest onto sentences an operator can act on — never matched anything, and
+   * every failed sign-in read "Something went wrong. Try again."
+   *
+   * Found by an E2E typing a wrong password and reading the screen. No gate
+   * could see it: the types were right, the allowlist was right, and the only
+   * wrong thing was an argument.
+   */
+  const error: AppError = withRetryAfter(
+    quarkinoAdapter.toAppError(await parseUpstream(upstream), upstream.status, ""),
+    // The header, parsed and capped into a number, is the only part of it that
+    // crosses: the browser gets how long, never the header's own text.
+    upstream.headers.get("retry-after"),
+  );
+  return NextResponse.json({ error }, { status: upstream.status });
+}
+
+/**
+ * Every error this route returns is a complete `AppError`.
+ *
+ * The `message` is empty rather than absent, and that is not a detail: the
+ * client checks `isAppError` before trusting a payload, and an object missing
+ * one of the three required fields falls through to a generic message — so a
+ * precisely-coded failure arrives on screen as "something went wrong". Found by
+ * submitting the form with no backend configured and reading what appeared.
+ *
+ * Empty rather than English because the words belong to the message catalogue;
+ * the client maps the **code** to a key, which is `data-layer`'s rule.
+ */
+function appErrorResponse(code: string, status: number): NextResponse {
+  const error: AppError = { code, message: "", status };
+  return NextResponse.json({ error }, { status });
+}
+
+function notFound() {
+  return appErrorResponse("NOT_FOUND", 404);
+}
+
+function badRequest() {
+  return appErrorResponse(TRANSPORT_ERROR.MALFORMED, 400);
+}
+
+function unconfigured() {
+  // A fork that has not set a backend is a supported state, not an error to
+  // hide. Saying so plainly beats pretending the backend is down.
+  return appErrorResponse("BACKEND_NOT_CONFIGURED", 503);
+}

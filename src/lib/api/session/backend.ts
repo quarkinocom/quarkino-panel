@@ -1,0 +1,58 @@
+import "server-only";
+
+/**
+ * Which backend this fork talks to, and where its auth endpoints are.
+ *
+ * `server-only`: this module names a base URL and reads tokens, and both belong
+ * on our server. The import is the guard — a component that pulls this in gets
+ * a build error rather than a runtime surprise.
+ *
+ * The base never hardcodes a backend. A fork sets `API_BACKEND` and
+ * `API_BASE_URL`, the same way `BRANDING_CONFIG_URL` works: unset is a
+ * supported configuration, not a degraded one, and the panel says so plainly
+ * rather than pretending a backend is down.
+ */
+export type BackendName = "quarkino";
+
+export interface BackendConfig {
+  name: BackendName;
+  baseUrl: string;
+  /** Where a password sign-in goes. */
+  loginPath: string;
+  /** Where a session is rotated. */
+  refreshPath: string;
+  /** Where a session is ended. */
+  logoutPath: string;
+  /** Identity plus capabilities. */
+  mePath: string;
+  /**
+   * What the backend calls its two cookies, from its own spec.
+   *
+   * The backend sets its own HttpOnly cookies; the panel never forwards them to
+   * the browser. Quarkino declares `cookieAuth` as `in: cookie, name:
+   * access_token`, and its refresh endpoint *"issues a fresh access + refresh
+   * token pair from the `refresh_token` cookie"*. The panel reads these two out
+   * of the backend's `Set-Cookie` and replays them on its own server-side
+   * calls; the browser never holds the backend's cookies at all.
+   */
+  cookieNames: { access: string; refresh: string };
+}
+
+const BACKENDS: Record<BackendName, Omit<BackendConfig, "baseUrl">> = {
+  quarkino: {
+    name: "quarkino",
+    loginPath: "/admin/auth/login",
+    refreshPath: "/auth/refresh",
+    logoutPath: "/admin/auth/logout",
+    mePath: "/admin/me",
+    cookieNames: { access: "access_token", refresh: "refresh_token" },
+  },
+};
+
+/** Null when the fork has not configured one. A supported state. */
+export function backendConfig(): BackendConfig | null {
+  const name = process.env.API_BACKEND as BackendName | undefined;
+  const baseUrl = process.env.API_BASE_URL;
+  if (!name || !baseUrl || !(name in BACKENDS)) return null;
+  return { ...BACKENDS[name], baseUrl };
+}

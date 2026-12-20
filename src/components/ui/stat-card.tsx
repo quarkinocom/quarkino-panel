@@ -1,0 +1,154 @@
+"use client";
+
+import { useLocale, useTranslations } from "next-intl";
+import * as React from "react";
+
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { NumberValue } from "@/components/ui/number-value";
+import { Skeleton } from "@/components/ui/skeleton";
+import { cn } from "@/lib/cn";
+import { minorUnitsToMajor } from "@/lib/format";
+
+export interface StatFigureProps extends Omit<React.ComponentPropsWithoutRef<"div">, "children"> {
+  /**
+   * The figure. **Money is in the currency's smallest unit** — `totalCents`,
+   * `amountMinor` — because that is what both backends send. Rendered
+   * literally it is wrong by two orders of magnitude, and wrong *plausibly*:
+   * 123,456 is a number somebody will act on. `null` is no figure at all,
+   * which is not the same as zero and does not look like it.
+   */
+  value: number | null;
+  /** ISO 4217. Makes `value` minor units of it. */
+  currency?: string;
+  /** The value is a fraction, drawn as a percentage. */
+  percent?: boolean;
+  /**
+   * The change, in the same unit as `value` — an absolute number, never a
+   * percentage the contract did not promise.
+   */
+  delta?: number;
+  /**
+   * What the delta counts, in the server's words. `"new"` makes it a count of
+   * new things rather than a comparison, so it is drawn signed and without an
+   * arrow.
+   */
+  deltaLabel?: string;
+  /** A line under the figure, in the server's words. */
+  caption?: string;
+}
+
+/**
+ * A figure, its caption and the comparison beside it — the body of a stat,
+ * without the card.
+ *
+ * It was `DashboardGrid`'s private `StatWidget`, so a detail screen or a
+ * settings page that wanted one figure in a box could not have one. The grid
+ * renders through this now, inside its own widget chrome; `StatCard` is the
+ * same body in a `Card`.
+ *
+ * Every rule here is a way to be **confidently wrong** — the figure renders,
+ * nothing errors, and the operator reads something untrue. **The delta is
+ * neutral**: up is not good. A rise in refunds, churn or latency is the
+ * opposite, and nothing here knows which metric it is holding, so the
+ * direction is a glyph and the colour stays the same. If a fork wants the
+ * colour, its server has to send which way is good.
+ */
+export const StatFigure = React.forwardRef<HTMLDivElement, StatFigureProps>(function StatFigure(
+  { value, currency, percent = false, delta, deltaLabel, caption, className, ...props },
+  ref,
+) {
+  const t = useTranslations("stat");
+  const locale = useLocale();
+  const major = (amount: number) =>
+    currency ? minorUnitsToMajor(amount, { locale, currency }) : amount;
+  const shown = value === null ? null : major(value);
+  // The change is in the value's unit, so money is minor units here too. The
+  // grid's own copy converted the value and not the change, and drew a change
+  // of 12,000 cents as $12K — a hundred times the $120 it was.
+  const change = delta === undefined ? undefined : major(delta);
+  const isCount = deltaLabel === "new";
+
+  return (
+    // A container, not a breakpoint. The same tile is narrow on a wide screen
+    // and wide on a narrow one: the viewport does not know how much room this
+    // has, and the box does.
+    <div ref={ref} {...props} className={cn("@container flex flex-col gap-1", className)}>
+      <div className="flex flex-col items-start gap-x-2 gap-y-1 @2xs:flex-row @2xs:items-baseline">
+        {/* Tabular figures and no count-up: `analytics` bans the animation, and
+            a number that spends 800ms arriving is a number nobody can read for
+            800ms — the one thing on the card the operator came for. */}
+        {shown === null ? (
+          <span className="text-title-sm text-foreground-subtle font-semibold">
+            {/* A dash that says so: an empty figure read aloud as "—" is
+                nothing at all. */}
+            <span aria-hidden="true">—</span>
+            <span className="sr-only">{t("no-value")}</span>
+          </span>
+        ) : (
+          <NumberValue
+            value={shown}
+            currency={currency}
+            percent={percent}
+            className="text-title-sm text-foreground font-semibold tabular-nums"
+          />
+        )}
+        {change !== undefined && shown !== null && (
+          <span className="text-theme-xs text-foreground-muted tabular-nums">
+            {isCount ? null : (
+              <span aria-hidden="true">{change > 0 ? "↑" : change < 0 ? "↓" : ""}</span>
+            )}{" "}
+            <NumberValue
+              value={isCount ? change : Math.abs(change)}
+              currency={currency}
+              className="tabular-nums"
+            />{" "}
+            {/* The server's word, so it takes its own direction. */}
+            <span dir="auto">{deltaLabel ?? t("delta-unlabelled")}</span>
+          </span>
+        )}
+      </div>
+      {caption && (
+        <p dir="auto" className="text-theme-xs text-foreground-subtle">
+          {caption}
+        </p>
+      )}
+    </div>
+  );
+});
+
+export interface StatCardProps extends StatFigureProps {
+  /** What the figure is. Already translated, or the server's own. */
+  label: string;
+  /** The first load: the card's shape, with no figure yet. */
+  loading?: boolean;
+}
+
+/**
+ * One figure in a card, for a screen that wants a number and not a dashboard.
+ *
+ * Not a dashboard: a grid of these is `DashboardGrid`, which owns the layout,
+ * the sizes, the per-widget failures and the refresh. This is one card on a
+ * detail page or beside a form.
+ */
+export const StatCard = React.forwardRef<HTMLDivElement, StatCardProps>(function StatCard(
+  { label, loading = false, className, ...figure },
+  ref,
+) {
+  return (
+    <Card ref={ref} className={className} aria-busy={loading || undefined}>
+      <CardHeader>
+        <CardTitle className="text-foreground-muted font-medium">{label}</CardTitle>
+      </CardHeader>
+      <CardContent>
+        {loading ? (
+          <div className="flex flex-col gap-2">
+            <Skeleton className="h-8 w-28" />
+            <Skeleton className="h-3 w-40" />
+          </div>
+        ) : (
+          <StatFigure {...figure} />
+        )}
+      </CardContent>
+    </Card>
+  );
+});

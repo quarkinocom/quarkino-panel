@@ -1,0 +1,103 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+
+/**
+ * The two halves of `FactList` that can be wrong, and neither is visible in a
+ * screenshot: the pairing is in the markup rather than the spacing, and a
+ * value with no strong letter in it keeps its own direction.
+ *
+ * The direction half is asserted on the **attribute**, deliberately. jsdom
+ * lays nothing out and resolves no bidi, so asserting the rendered order here
+ * would be asserting a thing this environment does not do — the browser's
+ * first-strong pass is what settles it, and the component's whole contribution
+ * is putting `dir` where that pass can see it. What is proved here is that the
+ * attribute is on the value and only on the value, and that a caller can
+ * override it; the resolution itself is measured in a browser and recorded in
+ * the component.
+ */
+import * as React from "react";
+
+import { renderPanel } from "../support/render.tsx";
+import { FactList } from "../../src/components/ui/fact-list.tsx";
+
+const phone = {
+  id: "phone",
+  label: "Phone",
+  value: "+98 21 0000 0000",
+  missingReason: "No phone recorded",
+};
+
+test("the pairing is in the markup, not in the spacing", () => {
+  const { container } = renderPanel(<FactList items={[phone]} />);
+
+  const list = container.querySelector("dl");
+  assert.ok(list, "a fact list is a description list");
+  assert.equal(list.querySelectorAll("dt").length, 1);
+  assert.equal(list.querySelectorAll("dd").length, 1);
+  assert.equal(list.querySelector("dt")?.textContent, "Phone");
+  assert.equal(list.querySelector("dd")?.textContent, "+98 21 0000 0000");
+});
+
+test("the value carries a direction and the label does not", () => {
+  // The label is UI copy in the panel's own language and takes the page's
+  // direction like every other word on it. The value is the record's, and the
+  // record does not speak the panel's language.
+  const { container } = renderPanel(<FactList items={[phone]} />);
+
+  assert.equal(container.querySelector("dd")?.getAttribute("dir"), "auto");
+  assert.equal(container.querySelector("dt")?.getAttribute("dir"), null);
+});
+
+test("a caller can override the direction of one value", () => {
+  // First-strong is a heuristic, and the case it cannot get right is a phrase
+  // that opens with a Latin word and continues in Persian.
+  const { container } = renderPanel(
+    <FactList items={[{ ...phone, value: "iPhone ۱۵ پرو مکس", dir: "rtl" }]} />,
+  );
+
+  assert.equal(container.querySelector("dd")?.getAttribute("dir"), "rtl");
+});
+
+test("three ways of having no value are all not-recorded, not a blank line", () => {
+  // Empty string is in there because a value nobody filled in arrives as ""
+  // from a form far more often than as null, and rendering it draws a label
+  // with nothing under it.
+  for (const value of [undefined, null, ""]) {
+    const { container } = renderPanel(
+      <FactList items={[{ ...phone, value: value as React.ReactNode }]} />,
+    );
+
+    const cell = container.querySelector("dd");
+    assert.equal(cell?.querySelector("[aria-hidden]")?.textContent, "—");
+    assert.equal(cell?.querySelector(".sr-only")?.textContent, "No phone recorded");
+  }
+});
+
+test("a value of zero is a fact, not an absence", () => {
+  // `0` is falsy and is the reason the check is written against three named
+  // values rather than as `!fact.value`. A working system that reports nothing
+  // where it should report none looks broken.
+  const { container } = renderPanel(
+    <FactList items={[{ ...phone, label: "Failures", value: 0 }]} />,
+  );
+
+  assert.equal(container.querySelector("dd")?.textContent, "0");
+  assert.equal(container.querySelector("dd .sr-only"), null);
+});
+
+test("every fact gets its own pair, and the list keeps their order", () => {
+  const { container } = renderPanel(
+    <FactList
+      items={[
+        phone,
+        { id: "city", label: "City", value: "Phoenix.", missingReason: "None" },
+        { id: "email", label: "Email", value: "ada@example.com", missingReason: "None" },
+      ]}
+    />,
+  );
+
+  assert.deepEqual(
+    [...container.querySelectorAll("dt")].map((node) => node.textContent),
+    ["Phone", "City", "Email"],
+  );
+});

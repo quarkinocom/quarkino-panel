@@ -1,0 +1,114 @@
+{
+  "//": "What panel_rules(topic) serves: each topic names skill sections by their '## ' heading, and the server reads those sections out of .claude/skills/<skill>/SKILL.md at the moment it is asked. Nothing here restates a rule, so nothing here can disagree with one. tests/mcp/panel-knowledge.test.ts fails on a heading that no longer exists.",
+  "topics": {
+    "rtl": {
+      "summary": "Writing direction: logical properties, the transforms a sweep misses, an element's own direction, and Persian's cursive script.",
+      "sections": [
+        ["a11y-rtl", "Where we are starting from"],
+        ["a11y-rtl", "Direction"],
+        ["a11y-rtl", "Persian is cursive and caseless"],
+        ["responsive", "Direction and mobile interact"]
+      ]
+    },
+    "numbers": {
+      "summary": "Digits, dates, money and identifiers: every one through a formatter, never by hand.",
+      "sections": [
+        ["a11y-rtl", "Numerals, dates and money"],
+        ["i18n", "Formatting"]
+      ]
+    },
+    "tokens": {
+      "summary": "Colour: the three tiers, theming, the override surface a fork edits, and contrast as a measurement.",
+      "sections": [
+        ["design-system", "Three tiers"],
+        ["design-system", "Theming"],
+        ["design-system", "The override surface"],
+        ["design-system", "Contrast is measured, not eyed"]
+      ]
+    },
+    "radius": {
+      "summary": "The four corner roles — mark, control, panel, surface — and which one a box takes.",
+      "sections": [["design-system", "The corner language"]]
+    },
+    "layers": {
+      "summary": "The one z-index scale, and why an overlay sits above a modal.",
+      "sections": [["design-system", "Layering"]]
+    },
+    "forms": {
+      "summary": "FormField's association, read-only against disabled, validation as keys, and submission.",
+      "sections": [
+        ["schema-forms", "FormField owns accessibility"],
+        ["schema-forms", "`readOnly` is not `disabled`"],
+        ["schema-forms", "Validation"],
+        ["schema-forms", "Submission"],
+        ["ux", "Forms"]
+      ]
+    },
+    "states": {
+      "summary": "Loading, empty, error, success and partial: all five, always, and the timing that keeps them from flashing.",
+      "sections": [
+        ["component-standards", "The states contract"],
+        ["ux", "Every state is designed"],
+        ["loading-and-feedback", "The decision table"],
+        ["loading-and-feedback", "Timing — the anti-flash rules"]
+      ]
+    },
+    "copy": {
+      "summary": "Every word from messages/*.json, the rules for writing it, and the Persian register.",
+      "sections": [
+        ["i18n", "Copy is not data"],
+        ["i18n", "Rules"],
+        ["i18n", "Persian voice"],
+        ["ux", "Copy"]
+      ]
+    },
+    "keyboard": {
+      "summary": "Everything reachable and operable without a pointer, and the semantics that make it announce.",
+      "sections": [
+        ["a11y-rtl", "Keyboard"],
+        ["a11y-rtl", "Semantics"]
+      ]
+    },
+    "mobile": {
+      "summary": "The breakpoints that carry decisions, the mobile shell, touch targets, and how each surface reshapes.",
+      "sections": [
+        ["responsive", "The breakpoints that carry decisions"],
+        ["responsive", "The mobile shell"],
+        ["responsive", "Touch"],
+        ["responsive", "How each surface reshapes"]
+      ]
+    },
+    "data": {
+      "summary": "ListQuery and AppError, and the line between the base's adapter and a fork's.",
+      "sections": [
+        ["data-layer", "The two normalised types"],
+        ["data-layer", "The boundary between components and the wire format"]
+      ]
+    },
+    "headings": {
+      "summary": "Who owns the <h1>, and the level a heading takes where it sits.",
+      "sections": [
+        ["component-standards", "Headings: who owns the `<h1>`"],
+        ["component-standards", "Headings below the `<h1>`: the level where it sits"]
+      ]
+    },
+    "destructive": {
+      "summary": "Deleting, revoking and anything else that cannot be taken back.",
+      "sections": [["ux", "Destructive actions"]]
+    },
+    "security": {
+      "summary": "Client RBAC is UX and server RBAC is security; the XSS surfaces.",
+      "sections": [
+        ["security-review", "The boundary that matters most"],
+        ["security-review", "XSS surfaces"]
+      ]
+    },
+    "foundation": {
+      "summary": "The one rule every other rule assumes, and what belongs in the base at all.",
+      "sections": [
+        ["panel-foundation", "The one rule"],
+        ["panel-foundation", "What belongs in the base"]
+      ]
+    }
+  }
+}

@@ -1,0 +1,4 @@
+/* A url() in a stylesheet is a reference a .tsx-only grep never sees. */
+.hero {
+  background-image: url("/images/brand/pattern.png");
+}

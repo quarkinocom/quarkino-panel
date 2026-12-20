@@ -1,0 +1,28 @@
+/* Each rule below is one offence check-css.mjs must report. */
+
+.unknown-property {
+  colr: red;
+}
+
+.invalid-value {
+  padding: 1px 2px 3px 4px 5px;
+  color: bluu;
+}
+
+/* The same selector twice in one scope: the second silently wins. */
+.twice {
+  margin: 0;
+}
+.twice {
+  margin: 1px;
+}
+
+.undeclared {
+  /* `--text-theme-lg` exactly: read and never declared, so the whole
+     declaration was invalid and dropped, in this repository, for months. */
+  font-size: var(--text-theme-lg);
+}
+
+.override {
+  color: red !important;
+}

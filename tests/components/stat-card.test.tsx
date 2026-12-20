@@ -1,0 +1,65 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+
+/**
+ * `StatCard` and the `StatFigure` it shares with `DashboardGrid`: the
+ * ways a figure can be confidently wrong.
+ */
+import * as React from "react";
+
+import { renderPanel } from "../support/render.tsx";
+import { StatCard } from "../../src/components/ui/stat-card.tsx";
+
+test("money is minor units: 1,234,567 cents is twelve thousand dollars, not a million", () => {
+  const { container } = renderPanel(<StatCard label="Balance" value={1_234_567} currency="USD" />);
+  assert.match(container.textContent ?? "", /12(\.3)?K|12,345\.67/);
+  assert.doesNotMatch(container.textContent ?? "", /1\.2M|1,234,567/);
+});
+
+test("no figure is a dash that says so, and not a zero", () => {
+  const { container } = renderPanel(<StatCard label="Balance" value={null} delta={5} />);
+  assert.match(container.textContent ?? "", /—/);
+  assert.match(container.textContent ?? "", /No figure yet/);
+  assert.doesNotMatch(container.textContent ?? "", /\b0\b/);
+});
+
+test("the change is neutral whichever way it goes", () => {
+  for (const delta of [1_204, -1_204]) {
+    const { container, unmount } = renderPanel(
+      <StatCard label="Requests" value={18_420} delta={delta} deltaLabel="vs last week" />,
+    );
+    const html = container.innerHTML;
+    assert.doesNotMatch(html, /text-(success|danger)/, `delta ${delta} was coloured`);
+    assert.match(container.textContent ?? "", delta > 0 ? /↑/ : /↓/);
+    unmount();
+  }
+});
+
+test('"new" is a count: no arrow, and the number as sent', () => {
+  const { container } = renderPanel(
+    <StatCard label="Inbox" value={9} delta={2} deltaLabel="new" />,
+  );
+  assert.doesNotMatch(container.textContent ?? "", /[↑↓]/);
+  assert.match(container.textContent ?? "", /2 new/);
+});
+
+test("loading draws the card's shape and marks it busy", () => {
+  const { container } = renderPanel(<StatCard label="Balance" value={1} loading />);
+  assert.ok(container.querySelector(`[aria-busy="true"]`), "the card is marked busy");
+  assert.doesNotMatch(container.textContent ?? "", /\$/);
+});
+
+test("a money change is minor units too, like the value it changes", () => {
+  const { container } = renderPanel(
+    <StatCard
+      label="Balance"
+      value={1_234_567}
+      currency="USD"
+      delta={-12_000}
+      deltaLabel="vs last week"
+    />,
+  );
+  // 12,000 cents is $120, never $12K.
+  assert.match(container.textContent ?? "", /\$120/);
+  assert.doesNotMatch(container.textContent ?? "", /\$12K/);
+});

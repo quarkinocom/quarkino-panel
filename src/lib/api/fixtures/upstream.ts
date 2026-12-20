@@ -1,0 +1,183 @@
+/**
+ * The backend's own answers to the four auth calls, without a backend.
+ *
+ * CLAUDE.md says of the fixture layer: *"Fixtures are a `Transport`, so
+ * development, tests and E2E drive the same ones."* That was true of lists and
+ * not of authentication — `handleAuthAction` needs `API_BACKEND` and
+ * `API_BASE_URL` and answers *unconfigured* without them, so signing in
+ * required a real server.
+ *
+ * And it could not be worked around from a test. The handler calls the backend
+ * **from the server**, so a browser-side request interception never sees it.
+ *
+ * What is swapped here is only the upstream transport — the *last* hop. Every
+ * response below is shaped like the backend's own, so `readSession`,
+ * `storeCredentials` and the cookie handling are the same code on this path as
+ * on the real one. That matters more than the convenience: the rule is that
+ * **the browser never holds a token**, and a fixture path that took a shortcut
+ * around `storeCredentials` would be a path where that rule is untested.
+ */
+import type { BackendConfig } from "../session/backend.ts";
+
+/**
+ * The operator a fixture session signs in as.
+ *
+ * Named the way the backend names a person — `firstName` and `lastName`, as
+ * Quarkino's `/admin/me` declares them — and **not** `displayName`, which it
+ * does not send. The fixture had one, `readSession` rightly ignored it, and
+ * the session's name came out empty; nothing read the name until the account
+ * menu did. A fixture that sends a shape the server does not produce
+ * tests nothing.
+ */
+export const FIXTURE_OPERATOR = {
+  id: "usr_fixture",
+  email: "operator@example.test",
+  firstName: "Fixture",
+  lastName: "Operator",
+  capabilities: ["content:read", "content:manage", "media:read", "users:read"],
+};
+
+/** Anything at all, as long as it is not a real credential. */
+const FIXTURE_ACCESS_TOKEN = "fixture-access-token";
+const FIXTURE_REFRESH_TOKEN = "fixture-refresh-token";
+
+/**
+ * Addresses and a token the fixture backend rate-limits, so the panel's answer
+ * to a 429 can be driven without a server that is actually throttling.
+ *
+ * Two addresses because Quarkino's fourteen auth 429s declare no header at
+ * all, and whether it sends one in practice is an open question — so
+ * both shapes are served, and the panel has to be right either way.
+ */
+export const FIXTURE_THROTTLED = {
+  /** Refused with `Retry-After`, in the seconds form. */
+  withWait: "throttled@example.test",
+  /** Refused with no `Retry-After`: the case with nothing to count down. */
+  withoutWait: "throttled-silently@example.test",
+  /** The stated wait. */
+  seconds: 30,
+  /** A refresh token whose refresh the backend refuses for now, not for good. */
+  refreshToken: "fixture-throttled-refresh-token",
+} as const;
+
+/** A 429 in the backend's own envelope. The spec names no code for it. */
+function throttled(wait: boolean): Response {
+  return json(
+    { error: { code: "RATE_LIMITED", message: "Too many attempts." } },
+    429,
+    wait ? [["retry-after", String(FIXTURE_THROTTLED.seconds)]] : [],
+  );
+}
+
+function json(body: unknown, status = 200, extra: [string, string][] = []): Response {
+  // A list of pairs rather than a record, because the backend sets two
+  // cookies and a record cannot hold two `set-cookie` keys.
+  const headers = new Headers({ "content-type": "application/json" });
+  for (const [name, value] of extra) headers.append(name, value);
+  return new Response(JSON.stringify(body), { status, headers });
+}
+
+/**
+ * Quarkino answers flat and carries its credential in cookies, never in the
+ * body — which is what `storeCredentials` reads.
+ */
+const SESSION_BODY = FIXTURE_OPERATOR;
+
+function credentialHeaders(config: BackendConfig): [string, string][] {
+  // The backend sets both of its cookies upstream — Quarkino's login *"sets the
+  // session cookies"*, plural, and its refresh reads the second one.
+  const names = config.cookieNames;
+  return [
+    ["set-cookie", `${names.access}=${FIXTURE_ACCESS_TOKEN}; Path=/; HttpOnly; SameSite=Lax`],
+    ["set-cookie", `${names.refresh}=${FIXTURE_REFRESH_TOKEN}; Path=/auth; HttpOnly; SameSite=Lax`],
+  ];
+}
+
+/**
+ * Whether a call presents the credential a fixture session was given.
+ *
+ * Checked by **value**, not by presence. The first version accepted any
+ * `authorization` or `cookie` header at all, and that is how the panel
+ * shipped presenting `access_token=1` — the marker the panel kept
+ * instead of the token — to every `/me`, refresh and logout for as long as it
+ * existed. A fixture that accepts anything tests nothing.
+ */
+function presents(init: RequestInit, token: string, cookieName: string): boolean {
+  const cookie = new Headers(init.headers).get("cookie") ?? "";
+  return cookie.split(/;\s*/).includes(`${cookieName}=${token}`);
+}
+
+/** Credentials a fixture sign-in accepts. Anything else is a real 401. */
+const ACCEPTED = { email: FIXTURE_OPERATOR.email, password: "fixture" };
+
+/**
+ * Answer one upstream auth call.
+ *
+ * Returns `null` for a path this does not know, so the caller falls through to
+ * the real transport rather than inventing an answer — a fixture that
+ * swallowed an unknown path would turn a routing mistake into a silent
+ * success.
+ */
+export async function fixtureUpstream(
+  config: BackendConfig,
+  path: string,
+  init: RequestInit,
+): Promise<Response | null> {
+  if (path === config.loginPath) {
+    const body = typeof init.body === "string" ? safeParse(init.body) : null;
+
+    if (body?.email === FIXTURE_THROTTLED.withWait) return throttled(true);
+    if (body?.email === FIXTURE_THROTTLED.withoutWait) return throttled(false);
+
+    // A wrong password must fail, and fail the way the backend fails. A
+    // fixture that signed everybody in would leave the failure path — the one
+    // an operator actually meets — untested.
+    if (!body || body.email !== ACCEPTED.email || body.password !== ACCEPTED.password) {
+      return json(
+        // `UNAUTHORIZED`, because that is the example Quarkino's own
+        // `ErrorResponse` schema gives for `error.code`. The first version of
+        // this fixture invented `invalid_credentials`, which is not a code the
+        // backend sends — so the panel fell through to its generic failure
+        // message and the E2E caught it. A fixture that sends a shape the
+        // server does not produce tests nothing.
+        { error: { code: "UNAUTHORIZED", message: "Wrong email or password." } },
+        401,
+      );
+    }
+
+    return json(SESSION_BODY, 200, credentialHeaders(config));
+  }
+
+  if (path === config.refreshPath) {
+    const names = config.cookieNames;
+    if (presents(init, FIXTURE_THROTTLED.refreshToken, names.refresh)) return throttled(true);
+    // The backend's own contract: Quarkino reads its `refresh_token` cookie.
+    if (!presents(init, FIXTURE_REFRESH_TOKEN, names.refresh)) {
+      return json({ error: { code: "unauthorized", message: "No session." } }, 401);
+    }
+
+    return json(SESSION_BODY, 200, credentialHeaders(config));
+  }
+
+  if (path === config.logoutPath) {
+    return json({ status: "success" }, 200);
+  }
+
+  if (path === config.mePath) {
+    if (!presents(init, FIXTURE_ACCESS_TOKEN, config.cookieNames.access)) {
+      return json({ error: { code: "unauthorized", message: "No session." } }, 401);
+    }
+    return json(SESSION_BODY, 200);
+  }
+
+  return null;
+}
+
+function safeParse(input: string): Record<string, unknown> | null {
+  try {
+    const parsed: unknown = JSON.parse(input);
+    return parsed && typeof parsed === "object" ? (parsed as Record<string, unknown>) : null;
+  } catch {
+    return null;
+  }
+}

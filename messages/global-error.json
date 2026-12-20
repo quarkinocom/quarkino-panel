@@ -1,0 +1,15 @@
+{
+  "//": "The four words the last-resort error page needs, in every locale at once. See src/app/global-error.tsx: it replaces the root layout, so there is no NextIntlClientProvider to resolve a locale and no locale to resolve — importing messages/en.json and messages/fa.json to reach four strings measured at 27.4 KB gzipped on every route, because a client component's imports land in the shared chunk. Kept under messages/ so a fork translating its panel finds it here with everything else.",
+  "en": {
+    "title": "The panel could not start",
+    "body": "Something failed before the page could be built. Try again, and if it keeps happening quote the reference below.",
+    "reference": "Reference",
+    "retry": "Try again"
+  },
+  "fa": {
+    "title": "پنل بالا نیامد",
+    "body": "پیش از ساخته‌شدن صفحه چیزی شکست. دوباره تلاش کنید و اگر تکرار شد، کد مرجع زیر را به پشتیبانی بدهید.",
+    "reference": "کد مرجع",
+    "retry": "تلاش دوباره"
+  }
+}

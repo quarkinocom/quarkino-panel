@@ -1,0 +1,17 @@
+{
+  "catalog": {
+    "right-click-here": "Right-click here",
+    "summary": "Summary",
+    "close": "Close"
+  },
+  "server-side": {
+    "title": "Title"
+  },
+  "built-at-runtime": {
+    "tone-success": "Succeeded",
+    "tone-danger": "Failed"
+  },
+  "handed-along": {
+    "whatever-this-file-does-not-say": "…"
+  }
+}

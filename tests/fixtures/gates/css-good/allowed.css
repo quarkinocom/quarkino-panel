@@ -1,0 +1,41 @@
+:root {
+  --fixture-surface: #ffffff;
+}
+
+.declared {
+  background: var(--fixture-surface);
+  /* A Tailwind default, which the build emits. */
+  max-inline-size: var(--container-xs);
+  /* Set at runtime by the library that owns it. */
+  block-size: var(--radix-popper-available-height);
+  /* Written by a component, as an inline style. */
+  inline-size: var(--fixture-width);
+}
+
+/* Beats a library stylesheet that is injected after this one. */
+.reasoned {
+  color: red !important;
+}
+
+/* One reason for a run of rules. */
+.run-a {
+  color: red !important;
+}
+.run-b {
+  color: blue !important;
+}
+
+/* The same selector in two scopes is two rules, not a duplicate. */
+.scoped {
+  margin: 0;
+}
+@media print {
+  .scoped {
+    margin: 1px;
+  }
+}
+
+.unjudged {
+  grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr));
+  padding: --spacing(2);
+}

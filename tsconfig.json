@@ -1,0 +1,52 @@
+{
+  "compilerOptions": {
+    /* Read by the type checker and by nothing that emits. Next compiles with
+       SWC against its own browser targets, and it was measured: ES2022 here
+       left every chunk byte-identical, content hashes included. Moving it
+       buys no smaller bundle; it would only change what tsc lets through. */
+    "target": "ES2017",
+    "lib": ["dom", "dom.iterable", "esnext"],
+    "allowJs": true,
+    "skipLibCheck": true,
+    "strict": true,
+    /* `rows[0].name` is a type error until the list is known not to be empty
+      . Both backends are alpha and their arrays will be empty in ways
+       nobody tested, and non-negotiable 5 says empty is not zero. Fix an error
+       here by narrowing or by not indexing at all, never with a bare `!`. */
+    "noUncheckedIndexedAccess": true,
+    "noEmit": true,
+    /* So a module plain Node loads can name its own imports the way Node
+       resolves them: `./calendar.ts`, not `@/lib/calendar`. Legal because
+       noEmit is on, and Turbopack resolves an explicit .ts specifier.
+
+       It is in force for src/, deliberately and not only for tests:
+       `scripts/catalog.mjs` runs `src/catalog/meta.ts` under Node's type
+       stripping, which resolves nothing it is not given a real path for, and
+       about forty modules under src/lib/ and src/catalog/ are written that
+       way so a script or a test can load them without a bundler. */
+    "allowImportingTsExtensions": true,
+    "esModuleInterop": true,
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "jsx": "react-jsx",
+    "incremental": true,
+    "plugins": [
+      {
+        "name": "next"
+      }
+    ],
+    "paths": {
+      "@/*": ["./src/*"]
+    }
+  },
+  "include": [
+    "next-env.d.ts",
+    "**/*.ts",
+    "**/*.tsx",
+    ".next/types/**/*.ts",
+    ".next/dev/types/**/*.ts"
+  ],
+  "exclude": ["node_modules", "tests"]
+}

@@ -1,0 +1,93 @@
+"use client";
+import * as React from "react";
+
+import type { AppError } from "../app-error";
+
+/**
+ * Step-up re-authentication, as a seam.
+ *
+ * Quarkino's `POST /me/security/step-up` takes a TOTP or recovery code from an
+ * operator with two factors, or the password from one without, and answers
+ * with a short-lived cookie its write guard honours. The base owns the part
+ * that does not depend on that exchange — the interception, the dialog, the
+ * retry — and the fork supplies the rest here.
+ */
+
+/** What the operator proves. Per operator, not per install. */
+export type StepUpFactor = "password" | "code";
+
+export type StepUpOutcome =
+  | { granted: true }
+  /**
+   * The factor was refused. `error` is what the server said, through the
+   * adapter's allowlist, and its `retryAfterSeconds` is a wait to count down;
+   * `attemptsLeft` is drawn when the backend sends one.
+   */
+  | { granted: false; error: AppError; attemptsLeft?: number };
+
+export interface StepUpAdapter {
+  /**
+   * Which factor this operator proves. A function where it depends on who is
+   * signed in — Quarkino asks a code of an operator with two factors and the
+   * password of one without — and it is read each time the dialog asks.
+   */
+  factor: StepUpFactor | (() => StepUpFactor);
+  /**
+   * Whether a failed action means *step up first*. The spec declares no
+   * code for it — Quarkino's guarded operations answer its standard 403 — so
+   * recognising it is the fork's knowledge, not the base's guess.
+   */
+  required: (error: unknown) => boolean;
+  /**
+   * Trade the factor for a grant. The grant itself should never reach the
+   * browser: Quarkino's is a cookie, held by the panel's server and attached
+   * there, where the session's is.
+   */
+  exchange: (
+    proof: { password?: string; code?: string },
+    signal: AbortSignal,
+  ) => Promise<StepUpOutcome>;
+}
+
+/** Why the dialog is asking: the first time, or because the grant lapsed. */
+export type StepUpReason = "required" | "expired";
+
+/** Opens the dialog; resolves `true` once a grant is held, `false` if cancelled. */
+export type StepUpAsk = (reason: StepUpReason) => Promise<boolean>;
+
+export interface StepUpGate {
+  adapter: StepUpAdapter;
+  ask: StepUpAsk;
+}
+
+const StepUpContext = React.createContext<StepUpGate | null>(null);
+
+export const StepUpGateProvider = StepUpContext.Provider;
+
+/** The gate, or `null` where the fork has none — then `stepUp` does nothing. */
+export const useStepUpGate = (): StepUpGate | null => React.useContext(StepUpContext);
+
+/**
+ * Run an action, stepping up if it asks, and run it again with the same input.
+ *
+ * Twice at most. A grant can lapse between the exchange and the re-run —
+ * short-lived is the point of it — and then the dialog says so and asks once
+ * more. A second lapse is not answered with a third dialog: the action fails
+ * with its own error rather than trapping the operator in a loop.
+ *
+ * Cancelling fails the action with the error that asked, so the screen's own
+ * failure path runs and nothing it holds is thrown away.
+ */
+export async function runWithStepUp<T>(run: () => Promise<T>, gate: StepUpGate | null): Promise<T> {
+  if (!gate) return run();
+  let reason: StepUpReason = "required";
+  for (let round = 0; ; round++) {
+    try {
+      return await run();
+    } catch (error) {
+      if (round >= 2 || !gate.adapter.required(error)) throw error;
+      if (!(await gate.ask(reason))) throw error;
+      reason = "expired";
+    }
+  }
+}

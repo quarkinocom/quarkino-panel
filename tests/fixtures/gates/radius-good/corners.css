@@ -1,0 +1,24 @@
+/* A radius may name a role, resolve to one through a property of its own, be
+   zero, or be derived from a measurement — half a trigger is a circle. */
+.thing {
+  border-radius: var(--radius-panel);
+}
+.thing__row {
+  border-radius: var(--radius-control);
+}
+.thing__flat {
+  border-radius: 0;
+}
+.readout {
+  --readout-radius: var(--radius-surface);
+  --readout-trigger: 40px;
+}
+.readout__panel {
+  border-radius: var(--readout-radius);
+}
+.readout__blob {
+  border-radius: calc(var(--readout-trigger) / 2);
+}
+.thing__apply {
+  @apply rounded-control px-3;
+}

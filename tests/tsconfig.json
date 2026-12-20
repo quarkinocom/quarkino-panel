@@ -1,0 +1,13 @@
+{
+  "//": "Tests import source modules by their real path, extension and all, because that is what Node's type stripping resolves. `allowImportingTsExtensions` is not re-declared here: the root sets it for src/ as well, on purpose, and a copy here would only restate it — which is how this comment once claimed a scope the compiler never had.",
+  "extends": "../tsconfig.json",
+  "//noUncheckedIndexedAccess": "Off for tests, and on for everything a test imports (the root project checks src/ with it on). In a test an index out of range throws, and a throw fails the test, which is the outcome the flag exists to force. A narrowing per assertion would add noise and no protection. Measured, there are roughly two hundred reads like `results[0].id` in the suite.",
+  "compilerOptions": {
+    "noUncheckedIndexedAccess": false,
+    "noEmit": true,
+    "incremental": false
+  },
+  "include": ["**/*.ts", "**/*.tsx"],
+  "//exclude": "The parent excludes tests/, and an extended config rebases that to ../tests — which is this whole directory. Cleared rather than inherited.",
+  "exclude": []
+}

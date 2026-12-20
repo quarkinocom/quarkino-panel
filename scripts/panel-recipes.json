@@ -1,0 +1,174 @@
+{
+  "//": "What panel_recipe(screen) serves: a composition per kind of screen, naming only catalogued components. tests/mcp/panel-knowledge.test.ts fails on a component public/catalog.json does not have, a skill that does not exist, or an example path that is gone from the base. The example lives in src/demo/, which a fork deletes; the server says so rather than handing out a path that is not there.",
+  "screens": {
+    "list": {
+      "intent": "An operator finds records, narrows them, and acts on one or many.",
+      "components": [
+        "ListShell",
+        "FilterBar",
+        "SavedViews",
+        "DataTable",
+        "BulkActionBar",
+        "RecordIdentity",
+        "StatusChip",
+        "EmptyState",
+        "ErrorState"
+      ],
+      "layout": [
+        "ListShell owns the page: title, primary action, the filter bar and the table, and every one of the five states.",
+        "The query lives in the URL (useListQueryUrl), so a filtered list is a link somebody can send.",
+        "DataTable does not fetch: it takes ListQuery and ListResult, and the adapter stands outside it.",
+        "Sort only what the endpoint can sort: a column's sortable is intent, intersected with the endpoint's own list.",
+        "Selection reveals BulkActionBar, which reports per record rather than one aggregate verdict."
+      ],
+      "avoid": [
+        "Sorting or paging in the browser what the server returned one page of.",
+        "An empty result drawn as zero: empty and zero are different states.",
+        "A scope (mine / all) folded into the filters — a scope is the question the operator arrived with."
+      ],
+      "skills": ["ux", "data-layer", "loading-and-feedback"],
+      "example": "src/demo/lists/UsersList.tsx"
+    },
+    "detail": {
+      "intent": "Everything about one record: what it is, where it has got to, what happened to it, and what can be done.",
+      "components": [
+        "DetailShell",
+        "RecordActions",
+        "FactList",
+        "StatusSteps",
+        "AuditTimeline",
+        "Tabs",
+        "StatusChip",
+        "CopyableValue"
+      ],
+      "layout": [
+        "DetailShell owns the header, the actions, the tabs and the metadata column, and every state at the shell rather than per tab.",
+        "The tab is a search param, not a route segment.",
+        "Facts are a FactList — a <dl> — and a missing value says why it is missing.",
+        "Where the record has got to is StatusSteps; what happened to it is AuditTimeline."
+      ],
+      "avoid": [
+        "A destructive action without a confirmation that names the record.",
+        "Identifiers without identifierProps(): a Latin id reorders inside a Persian line."
+      ],
+      "skills": ["ux", "operator-experience", "a11y-rtl"]
+    },
+    "settings": {
+      "intent": "Preferences in panels, each saved the way its contents deserve.",
+      "components": [
+        "SectionNav",
+        "Card",
+        "FormField",
+        "Input",
+        "NativeSelect",
+        "RadioGroup",
+        "Switch",
+        "Item",
+        "Button",
+        "ConfirmDialog"
+      ],
+      "layout": [
+        "One panel per concern, and SectionNav beside them from lg (a select below it).",
+        "Grouped fields and anything security-bearing save from the panel's footer: Save disabled until something differs, and Discard.",
+        "Independent switches save as they move, and go back with a reason when the save fails.",
+        "Each panel reports in its own status region, and leaving with unsaved work asks first (useLeaveGuard)."
+      ],
+      "avoid": [
+        "One save bar for the whole page: one panel failing reads as the page failing.",
+        "A Save button under a list of switches."
+      ],
+      "skills": ["ux", "schema-forms"],
+      "example": "src/demo/settings/SettingsScreen.tsx"
+    },
+    "form": {
+      "intent": "Create or edit one record from the fields a server describes.",
+      "components": ["SchemaForm", "FormField", "FieldSet", "Button", "Toast"],
+      "layout": [
+        "SchemaForm renders from field metadata; a new type is a registry entry, never an edit to the renderer.",
+        "Validation returns keys and values, resolved in messages/*.json; the server's field errors map back by dotted path.",
+        "Submit disables while pending, keeps the input on failure, and the success message says what happened."
+      ],
+      "avoid": [
+        "A control assembled by hand outside FormField: the label association is what FormField exists to make impossible to forget.",
+        "readOnly drawn as disabled."
+      ],
+      "skills": ["schema-forms", "ux"],
+      "example": "src/demo/form-elements"
+    },
+    "queue": {
+      "intent": "Work through requests one at a time: the list, the conversation, and the facts side by side.",
+      "components": [
+        "SplitView",
+        "SearchInput",
+        "StatusChip",
+        "RelativeTime",
+        "EmptyState",
+        "FactList",
+        "StatusSteps",
+        "Textarea",
+        "ConfirmDialog"
+      ],
+      "layout": [
+        "The selection is in the URL; below lg the list and the detail are two screens and Back returns to the list.",
+        "Focus stays in the list on a wide screen and moves to the detail's heading on a narrow one.",
+        "A draft is per record and survives switching between them."
+      ],
+      "avoid": ["dir=\"auto\" on a block: it moves the alignment. Put it on a span."],
+      "skills": ["ux", "operator-experience", "responsive"],
+      "example": "src/demo/inbox/InboxScreen.tsx"
+    },
+    "board": {
+      "intent": "Records grouped by status in columns, moved by drag or by a menu.",
+      "components": ["DropdownMenu", "Avatar", "Button", "SortableList"],
+      "layout": [
+        "Every card carries a visible Move menu naming the other columns: it is the keyboard's way, not a fallback.",
+        "Every move is announced with the column and the position, and focus follows the card.",
+        "Below md the columns stack rather than scroll sideways."
+      ],
+      "avoid": [
+        "A move menu hidden until hover.",
+        "Native HTML drag: no touch path, no announcements."
+      ],
+      "skills": ["ux", "a11y-rtl", "responsive"],
+      "example": "src/demo/board/BoardScreen.tsx"
+    },
+    "wizard": {
+      "intent": "Create something in ordered steps, each checked before moving on.",
+      "components": ["Stepper", "FormField", "FactList", "Button", "ConfirmDialog"],
+      "layout": [
+        "A step is checked when somebody tries to leave it forwards, in onCurrentChange; Stepper never blocks a move on its own.",
+        "Every value lives above the steps, so Back keeps what was typed.",
+        "The last step is a summary with an Edit per part, and the real action sits in Stepper's actions."
+      ],
+      "avoid": [
+        "A SchemaForm per step: it draws a submit of its own beside Next.",
+        "A Reset that throws the input away."
+      ],
+      "skills": ["ux", "schema-forms"],
+      "example": "src/demo/wizard/WizardScreen.tsx"
+    },
+    "print": {
+      "intent": "A record meant for paper.",
+      "components": ["Table", "NumberValue", "Button"],
+      "layout": [
+        "The print button calls window.print() and nothing else; the toolbar holding it is print:hidden.",
+        "On paper the card is not a card, and every figure is whole (compact={false}), in numeric columns.",
+        "A sum can also be spelled out with formatNumberWords."
+      ],
+      "avoid": ["Fixing the paper size in CSS: the print dialog is where it is chosen."],
+      "skills": ["ui", "i18n"],
+      "example": "src/demo/statement/StatementScreen.tsx"
+    },
+    "dashboard": {
+      "intent": "The figures an operator opens the panel to check, resolved by the server.",
+      "components": ["DashboardGrid", "StatCard", "ChartCanvas", "SummaryStrip", "Sparkline"],
+      "layout": [
+        "Widgets are payloads the server already resolved: the panel reports, it does not compute.",
+        "The grid reorders and resizes into one of four sizes; it is not a canvas with coordinates.",
+        "A delta is neutral unless the server says which way is good."
+      ],
+      "avoid": ["A count-up animation on a figure.", "More than six series in one chart."],
+      "skills": ["analytics", "dataviz"]
+    }
+  }
+}

@@ -1,0 +1,143 @@
+"use client";
+
+import * as React from "react";
+import { useTranslations } from "next-intl";
+import { useQueryClient } from "@tanstack/react-query";
+
+import { SessionEndedDialog } from "@/components/session/SessionEndedDialog";
+import { StepUpProvider } from "@/components/common/StepUpProvider";
+import { ApiProvider } from "@/lib/api/react/ApiProvider";
+import { createSessionRefresh, endSession } from "@/lib/api/react/session-refresh";
+import { SessionProvider } from "@/lib/api/react/SessionProvider";
+import { restoreSession, type Session } from "@/lib/api/session/capabilities";
+import { ApiClient, DATA_ROUTE, fetchTransport } from "@/lib/api/transport";
+import { fixtureTransport } from "@/lib/api/fixtures/transport";
+import { adapter, extendFixtures, stepUp } from "@/config/backend";
+import { registerBasicFields, registerComplexFields } from "@/components/fields";
+
+/**
+ * The composition root: the client, built once, from `src/config/backend`.
+ *
+ * Two spikes each wrote this file for themselves, differently, and each
+ * spent time on the same three discoveries. It is the base's job:
+ *
+ * - **The client.** `useApi()` throws "a fork chooses one", which is the right
+ *   error and was the wrong amount of guidance: nothing said where the choice
+ *   lives. It lives in `src/config/backend.ts` now, and this reads it.
+ * - **The fixture seam.** `transportFor()` returned one transport with no way
+ *   for a fork to add its own paths, so spikes wrapped it by hand. The
+ *   wrapper is `extendFixtures` and the composing happens here.
+ * - **The field registry.** `SchemaForm` renders whatever is registered, and
+ *   the base only registered inside the *catalogue* — so a fork read
+ *   `/catalog/SchemaForm`, saw a working form, built its own screen, and got
+ *   an empty one. Registering here means a form works wherever it is mounted.
+ *
+ * The registry calls are idempotent by construction (see
+ * `src/lib/forms/registry.ts`), so mounting this twice is not a hazard.
+ */
+export function AppApiProvider({ children }: { children: React.ReactNode }) {
+  const t = useTranslations("common");
+  const queryClient = useQueryClient();
+
+  registerBasicFields();
+  registerComplexFields();
+
+  // `NEXT_PUBLIC_` because this is a client component and the value is
+  // inlined at build time. One spike lost ten minutes to building without it and
+  // getting a panel stuck on skeletons **with a clean console** — no error,
+  // no failed request, just a transport pointed at nothing. Reading both
+  // names means a fork that sets only the server-side one still works.
+  const fixtures = process.env.NEXT_PUBLIC_API_FIXTURES === "1" || process.env.API_FIXTURES === "1";
+
+  /** The session ended while a form held unsaved input, and the page stayed. */
+  const [held, setHeld] = React.useState(false);
+
+  // One refresh per 401, however many requests noticed it, and a second 401
+  // ends the session — `security-review`'s rule, which the client had the
+  // machinery for and was never handed until the session proxy. None under fixtures: they
+  // never expire a session, so there is nothing to refresh.
+  const refresh = React.useMemo(
+    () =>
+      fixtures ? undefined : createSessionRefresh(queryClient, { onHold: () => setHeld(true) }),
+    [fixtures, queryClient],
+  );
+
+  const client = React.useMemo(() => {
+    if (fixtures) {
+      return new ApiClient({
+        baseUrl: DATA_ROUTE,
+        adapter,
+        // A fork's own paths sit in front of the base's, and only under
+        // fixtures: wrapping the real network would be a fork mocking
+        // production, which is the thing `API_FIXTURES` exists to keep separate.
+        transport: extendFixtures
+          ? extendFixtures(fixtureTransport({ adapter, scenario: "populated" }))
+          : fixtureTransport({ adapter, scenario: "populated" }),
+        fallbackMessage: t("backend-unavailable"),
+      });
+    }
+
+    // The real backend, always through the panel's own origin. The
+    // browser holds no token, so it cannot talk to the backend directly: the
+    // data route attaches the credential on the server. There is deliberately
+    // no setting for pointing the browser at the backend itself — that was the
+    // configuration this replaced, and it could only ever work where panel and
+    // backend happened to share an origin.
+    return new ApiClient({
+      baseUrl: DATA_ROUTE,
+      adapter,
+      transport: fetchTransport,
+      fallbackMessage: t("backend-unavailable"),
+      offlineMessage: t("offline"),
+      refresh,
+    });
+  }, [fixtures, t, refresh]);
+
+  /**
+   * Who is signed in, asked of the panel's own `/api/auth/me` — only when the
+   * server rendered with a credential and no session. Through an
+   * `ApiClient` rather than a bare `fetch` for one reason: it shares `refresh`,
+   * so a 401 here is the same single refresh a data request would get, not a
+   * second one racing it for a rotated token. The real transport even under
+   * fixtures, because `/api/auth` is the panel's own route either way.
+   */
+  const loadSession = React.useMemo(() => {
+    const auth = new ApiClient({
+      baseUrl: "/api/auth",
+      adapter,
+      transport: fetchTransport,
+      fallbackMessage: t("backend-unavailable"),
+      refresh,
+    });
+    return async (): Promise<Session | null> => {
+      const body = await auth.request<{ session?: unknown }>({ method: "GET", path: "/me" });
+      // The route already built it; rebuilt here anyway, on the rule that the
+      // browser does not take a payload's shape on trust.
+      return restoreSession(body?.session);
+    };
+  }, [t, refresh]);
+
+  return (
+    <ApiProvider client={client}>
+      <SessionProvider load={loadSession}>
+        {/* Step-up where the backend has it; `null` passes straight through. */}
+        <StepUpProvider adapter={stepUp}>{children}</StepUpProvider>
+      </SessionProvider>
+      {refresh && (
+        <SessionEndedDialog
+          open={held}
+          onResume={() => {
+            // A session exists again, made in another tab. The coordinator
+            // may refresh once more, and every answer on screen is asked for
+            // again under it — the form's own input is component state, not
+            // cache, so it is untouched by this.
+            refresh.reset();
+            void queryClient.invalidateQueries();
+            setHeld(false);
+          }}
+          onLeave={() => void endSession(queryClient)}
+        />
+      )}
+    </ApiProvider>
+  );
+}

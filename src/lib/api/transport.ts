@@ -1,0 +1,270 @@
+/**
+ * The one place a request is actually made.
+ *
+ * Every call goes through here, so there is exactly one place that knows how a
+ * URL is built, which adapter reads the answer, and what happens when the
+ * answer is a failure. A component that builds its own URL has stepped around
+ * the adapter, and `data-layer`'s whole argument with it.
+ *
+ * `send` is a seam rather than a hard-wired `fetch`, because the panel has to
+ * be buildable and demoable against a backend that is alpha and often not
+ * running. The fixture layer fills that seam; the tests here fill it
+ * with three lines. Neither one is a special case in the pipeline — swapping
+ * them is a configuration change, which is what the acceptance criteria ask for.
+ */
+import type { AppError } from "./app-error.ts";
+import {
+  TRANSPORT_ERROR,
+  isAppError,
+  normaliseTransportError,
+  withRetryAfter,
+} from "./app-error.ts";
+import type { ListAdapter } from "./adapter.ts";
+import type { ListEndpoint, ListQuery, ListResult } from "./list-query.ts";
+import type { RefreshCoordinator } from "./session/refresh.ts";
+
+export interface RequestSpec {
+  method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
+  /** Path only. The base URL belongs to the client, not the call site. */
+  path: string;
+  query?: Record<string, string>;
+  body?: unknown;
+  signal?: AbortSignal;
+}
+
+export interface RawResponse {
+  status: number;
+  /** Already parsed. A transport that cannot parse says so with `ok: false`. */
+  body: unknown;
+  ok: boolean;
+  /**
+   * The response's `Retry-After`, raw — the one header the pipeline reads
+   *. An adapter reads an envelope and never sees a header, so `unwrap`
+   * attaches it to the error after the adapter has built one.
+   */
+  retryAfter?: string | null;
+}
+
+/**
+ * The browser's own hint that it has no network — `useOnline`'s reading, taken
+ * once. `false` wherever there is no navigator, which is every server.
+ */
+const probablyOffline = (): boolean =>
+  typeof navigator !== "undefined" && navigator.onLine === false;
+
+/** What a transport must do. Everything else here is built on it. */
+export type Transport = (spec: RequestSpec, baseUrl: string) => Promise<RawResponse>;
+
+export interface ApiClientOptions {
+  baseUrl: string;
+  adapter: ListAdapter;
+  transport: Transport;
+  /**
+   * The message shown when the backend gave us nothing usable.
+   *
+   * Passed in rather than hardcoded because it is user-facing text, and
+   * `i18n` says every word a person reads comes from the message catalogue —
+   * including the one that appears when nothing else does.
+   */
+  fallbackMessage: string;
+  /**
+   * The message for a request that never completed while the browser believes
+   * it has no network. A save that failed offline has to say so — "the
+   * server did not answer" sends an operator to report an outage that is
+   * their train's tunnel. Only when `navigator.onLine` is false: that is the
+   * one reading of the hint that is reliable, since the browser cannot claim
+   * to be offline while it is not.
+   */
+  offlineMessage?: string;
+  /**
+   * Optional, because the sign-in request itself must not try to refresh a
+   * session it is in the middle of creating.
+   */
+  refresh?: RefreshCoordinator;
+}
+
+export class ApiClient {
+  private readonly options: ApiClientOptions;
+
+  constructor(options: ApiClientOptions) {
+    this.options = options;
+  }
+
+  get adapterName(): string {
+    return this.options.adapter.name;
+  }
+
+  /**
+   * A single request, with every failure arriving as an `AppError`.
+   *
+   * Rejects rather than returning a union: a caller that must remember to check
+   * a discriminant will eventually forget, and TanStack Query already models a
+   * rejection as the error state that `Section` renders. What matters is that
+   * the rejection is *always* the same type.
+   */
+  async request<T>(spec: RequestSpec): Promise<T> {
+    const first = await this.send(spec);
+
+    // Not a 401, or nothing to refresh with: answer as-is.
+    if (first.status !== 401 || !this.options.refresh) return this.unwrap<T>(first);
+
+    const refreshed = await this.options.refresh.ensureFreshSession();
+    if (!refreshed) {
+      // Throttled rather than ended: the session may be fine, and the
+      // server has said how long to wait. That is the answer this request
+      // gets, rather than a 401 that reads as "signed out".
+      const backoff = this.options.refresh.backoff();
+      if (backoff) throw backoff;
+      return this.unwrap<T>(first);
+    }
+
+    const second = await this.send(spec);
+    if (second.status === 401) {
+      // `security-review`: one refresh per 401, and a second 401 routes to
+      // sign-in. The refresh appeared to work and the new credential was still
+      // refused, so the session is genuinely over — retrying again is an
+      // infinite loop with a spinner on top.
+      const error = this.options.adapter.toAppError(second.body, 401, this.options.fallbackMessage);
+      this.options.refresh.endSession(error);
+      throw error;
+    }
+
+    return this.unwrap<T>(second);
+  }
+
+  private async send(spec: RequestSpec): Promise<RawResponse> {
+    const { baseUrl, transport, fallbackMessage } = this.options;
+    try {
+      return await transport(spec, baseUrl);
+    } catch (cause) {
+      // An AppError thrown by a transport is already normalised — a fixture
+      // simulating a network failure, for instance. Anything else is a real
+      // transport fault and gets classified.
+      const error = isAppError(cause) ? cause : normaliseTransportError(cause, fallbackMessage);
+      const { offlineMessage } = this.options;
+      throw offlineMessage && error.code === TRANSPORT_ERROR.NETWORK && probablyOffline()
+        ? { ...error, message: offlineMessage }
+        : error;
+    }
+  }
+
+  private unwrap<T>(response: RawResponse): T {
+    if (!response.ok) {
+      throw withRetryAfter(
+        this.options.adapter.toAppError(
+          response.body,
+          response.status,
+          this.options.fallbackMessage,
+        ),
+        response.retryAfter,
+      );
+    }
+    return response.body as T;
+  }
+
+  /** A page of records, normalised on both sides of the request. */
+  async list<T>(
+    path: string,
+    endpoint: ListEndpoint,
+    query: ListQuery,
+    signal?: AbortSignal,
+  ): Promise<ListResult<T>> {
+    const body = await this.request<unknown>({
+      method: "GET",
+      path,
+      query: this.options.adapter.toQuery(query, endpoint),
+      signal,
+    });
+    return this.options.adapter.fromResponse<T>(body, query, endpoint);
+  }
+}
+
+/**
+ * The real transport.
+ *
+ * Kept small on purpose: it builds a URL, sends it, and parses. Everything
+ * about *meaning* — which error code, which page — belongs to the adapter, and
+ * a transport that starts interpreting is a second place to look when a
+ * response is read wrongly.
+ */
+/**
+ * Where the browser sends every data request: the panel's own origin.
+ *
+ * Not the backend. The panel's server holds the operator's credential in its
+ * own HttpOnly cookies and attaches it there — Quarkino's cookies, replayed
+ * server-side — so the browser neither holds a token nor needs the backend to
+ * accept a cross-origin request. See
+ * `src/lib/api/session/forward.ts`.
+ */
+export const DATA_ROUTE = "/api/backend";
+
+/**
+ * A request's URL.
+ *
+ * A base that is a **path** (`/api/backend`) is a prefix on the current origin,
+ * and the request path is appended to it; an absolute base keeps the old
+ * resolution, the request path against the base's origin. `new URL(path, base)`
+ * alone cannot do the first — a path is not a valid base, and an absolute
+ * request path would discard the prefix anyway.
+ */
+export function requestUrl(spec: Pick<RequestSpec, "path" | "query">, baseUrl: string): URL {
+  const url = baseUrl.startsWith("/")
+    ? new URL(
+        `${baseUrl.replace(/\/+$/, "")}${spec.path.startsWith("/") ? "" : "/"}${spec.path}`,
+        typeof window === "undefined" ? "http://localhost" : window.location.origin,
+      )
+    : new URL(spec.path, baseUrl);
+  for (const [key, value] of Object.entries(spec.query ?? {})) {
+    url.searchParams.set(key, value);
+  }
+  return url;
+}
+
+export const fetchTransport: Transport = async (spec, baseUrl) => {
+  const url = requestUrl(spec, baseUrl);
+
+  const response = await fetch(url, {
+    method: spec.method,
+    signal: spec.signal,
+    headers: spec.body === undefined ? undefined : { "content-type": "application/json" },
+    body: spec.body === undefined ? undefined : JSON.stringify(spec.body),
+    // The panel's own session cookies, which the data route turns into the
+    // backend's credential. `same-origin` rather than `include`: nothing here
+    // should ever send a cookie to another origin.
+    credentials: "same-origin",
+  });
+
+  // 204 and friends have no body to parse, and a proxy's HTML error page is
+  // not JSON either. Both arrive here as "no usable body", which the adapter
+  // then reports as MALFORMED_RESPONSE rather than throwing a SyntaxError
+  // nobody catches.
+  let body: unknown = null;
+  const text = await response.text();
+  if (text !== "") {
+    try {
+      body = JSON.parse(text);
+    } catch {
+      body = null;
+    }
+  }
+
+  return {
+    status: response.status,
+    body,
+    ok: response.ok,
+    retryAfter: response.headers.get("retry-after"),
+  };
+};
+
+/** A transport that fails the way a network does, for fixtures and tests. */
+export function failingTransport(error: AppError): Transport {
+  return async () => {
+    throw error;
+  };
+}
+
+export const OFFLINE: AppError = {
+  code: TRANSPORT_ERROR.NETWORK,
+  message: "",
+  status: 0,
+};

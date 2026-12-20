@@ -1,0 +1,24 @@
+{
+  "mcpServers": {
+    "chrome-devtools": {
+      "command": "./scripts/with-node.sh",
+      "args": [
+        "npx",
+        "-y",
+        "chrome-devtools-mcp@latest",
+        "--isolated",
+        "true",
+        "--viewport",
+        "1440x900"
+      ]
+    },
+    "context7": {
+      "command": "./scripts/with-node.sh",
+      "args": ["npx", "-y", "@upstash/context7-mcp@latest"]
+    },
+    "catalog": {
+      "command": "./scripts/with-node.sh",
+      "args": ["node", "scripts/catalog-mcp.mjs"]
+    }
+  }
+}

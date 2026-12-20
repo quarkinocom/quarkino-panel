@@ -1,0 +1,204 @@
+{
+  "about": "Floors, not targets: each sits under what was measured on 2026-09-24 \u2014 3 points for functions and branches, which move a little between runs, 5 for the share of files a test loads. Nothing raises them. A directory missing from both lists fails the run; so does an entry for one that is gone. Measured by scripts/coverage.mjs. The function column was re-measured the same day, after the merge stopped crediting one anonymous function's hits to another: every function floor is now 3 under that honest reading or lower, never higher. The branch column was re-measured on 2026-09-27, after the merge stopped keying a branch on V8's per-process block number: a file both halves load had been counted with a phantom, untaken copy of every branch the second half did not reach.",
+  "unmeasured": {
+    "src/app": "routes \u2014 exercised by Playwright, which Node's coverage cannot see",
+    "src/layout": "the shell \u2014 exercised by Playwright on every route",
+    "src/demo": "showcase a fork deletes; exercised by Playwright",
+    "src/content": "static copy, no logic",
+    "src/proxy.ts": "the route guard \u2014 exercised end to end by e2e/auth.spec.ts",
+    "src/instrumentation.ts": "a Next hook, run by the server; its logic is src/lib/errors",
+    "src/instrumentation-client.ts": "a Next hook, run by the browser; its logic is src/lib/errors"
+  },
+  "floors": {
+    "src/catalog": {
+      "loaded": 44,
+      "functions": 81,
+      "branches": 75
+    },
+    "src/components": {
+      "loaded": 55,
+      "functions": 78,
+      "branches": 74
+    },
+    "src/components/ui": {
+      "loaded": 81,
+      "functions": 77,
+      "branches": 78
+    },
+    "src/config": {
+      "loaded": 66,
+      "functions": 90,
+      "branches": 75
+    },
+    "src/context": {
+      "loaded": 95,
+      "functions": 65,
+      "branches": 84
+    },
+    "src/hooks": {
+      "loaded": 59,
+      "functions": 91,
+      "branches": 77
+    },
+    "src/i18n": {
+      "loaded": 75,
+      "functions": 88,
+      "branches": 74
+    },
+    "src/lib/api": {
+      "loaded": 61,
+      "functions": 85,
+      "branches": 83
+    },
+    "src/lib/audit": {
+      "loaded": 95,
+      "functions": 97,
+      "branches": 73
+    },
+    "src/lib/branding": {
+      "loaded": 75,
+      "functions": 93,
+      "branches": 85
+    },
+    "src/lib/browser-storage.ts": {
+      "loaded": 95,
+      "functions": 97,
+      "branches": 85
+    },
+    "src/lib/calendar.ts": {
+      "loaded": 95,
+      "functions": 92,
+      "branches": 88
+    },
+    "src/lib/charts": {
+      "loaded": 95,
+      "functions": 97,
+      "branches": 84
+    },
+    "src/lib/chords.ts": {
+      "loaded": 95,
+      "functions": 97,
+      "branches": 91
+    },
+    "src/lib/cn.ts": {
+      "loaded": 95,
+      "functions": 97,
+      "branches": 89
+    },
+    "src/lib/dashboard": {
+      "loaded": 78,
+      "functions": 90,
+      "branches": 81
+    },
+    "src/lib/errors": {
+      "loaded": 95,
+      "functions": 91,
+      "branches": 80
+    },
+    "src/lib/format.ts": {
+      "loaded": 95,
+      "functions": 95,
+      "branches": 87
+    },
+    "src/lib/forms": {
+      "loaded": 75,
+      "functions": 94,
+      "branches": 82
+    },
+    "src/lib/help": {
+      "loaded": 95,
+      "functions": 85,
+      "branches": 80
+    },
+    "src/lib/html": {
+      "loaded": 95,
+      "functions": 89,
+      "branches": 84
+    },
+    "src/lib/locale": {
+      "loaded": 95,
+      "functions": 92,
+      "branches": 91
+    },
+    "src/lib/media": {
+      "loaded": 95,
+      "functions": 91,
+      "branches": 87
+    },
+    "src/lib/motion.tsx": {
+      "loaded": 95,
+      "functions": 59,
+      "branches": 73
+    },
+    "src/lib/navigation": {
+      "loaded": 45,
+      "functions": 87,
+      "branches": 93
+    },
+    "src/lib/notifications": {
+      "loaded": 95,
+      "functions": 92,
+      "branches": 89
+    },
+    "src/lib/number-words.ts": {
+      "loaded": 95,
+      "functions": 97,
+      "branches": 94
+    },
+    "src/lib/palette": {
+      "loaded": 61,
+      "functions": 93,
+      "branches": 81
+    },
+    "src/lib/permissions": {
+      "loaded": 95,
+      "functions": 93,
+      "branches": 78
+    },
+    "src/lib/realtime": {
+      "loaded": 95,
+      "functions": 88,
+      "branches": 73
+    },
+    "src/lib/search": {
+      "loaded": 95,
+      "functions": 87,
+      "branches": 88
+    },
+    "src/lib/security": {
+      "loaded": 70,
+      "functions": 89,
+      "branches": 83
+    },
+    "src/lib/sortable": {
+      "loaded": 95,
+      "functions": 97,
+      "branches": 84
+    },
+    "src/lib/split": {
+      "loaded": 95,
+      "functions": 97,
+      "branches": 90
+    },
+    "src/lib/tree": {
+      "loaded": 95,
+      "functions": 90,
+      "branches": 88
+    },
+    "src/lib/views": {
+      "loaded": 95,
+      "functions": 70,
+      "branches": 81
+    },
+    "src/lib/windows": {
+      "loaded": 95,
+      "functions": 90,
+      "branches": 84
+    },
+    "src/lib/workspace": {
+      "loaded": 95,
+      "functions": 94,
+      "branches": 85
+    }
+  }
+}

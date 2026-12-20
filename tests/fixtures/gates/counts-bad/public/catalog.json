@@ -1,0 +1,6 @@
+{
+  "entries": [
+    { "name": "Alpha", "states": ["default", "long"], "variants": { "tone": ["a", "b"] } },
+    { "name": "Beta", "states": ["default"], "variants": {} }
+  ]
+}

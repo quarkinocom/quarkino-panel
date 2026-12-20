@@ -1,0 +1,8 @@
+/* A radius from the spacing scale, and a literal. Neither follows a change to
+   the corner language, and neither is visible to any other rule. */
+.toolbar-row {
+  border-radius: --spacing(2.5);
+}
+.hint {
+  border-radius: 6px;
+}

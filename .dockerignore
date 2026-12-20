@@ -1,0 +1,16 @@
+# Everything the image does not need, and two things it must not have.
+node_modules
+.next
+.git
+e2e
+tests
+test-results
+playwright-report
+coverage
+.claude
+# The baseline images are 14 MB of PNG that nothing at runtime reads.
+e2e/visual.spec.ts-snapshots
+# A real .env must never be baked into an image; .env.example is documentation
+# and is equally useless inside one.
+.env
+.env.*

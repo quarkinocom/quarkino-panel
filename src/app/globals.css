@@ -1,0 +1,2968 @@
+@import "tailwindcss";
+
+/* Screen only: on paper the panel is always light, so a `dark:`
+   utility must not apply there any more than the `.dark` tokens below do. */
+@custom-variant dark {
+  @media not print {
+    &:is(.dark *) {
+      @slot;
+    }
+  }
+}
+
+/* Direction from `dir`, not from `lang`.
+   Tailwind's own `rtl:` compiles, on this build's browser targets, to a list of
+   `:lang()` selectors — Arabic, Persian, Hebrew and so on. That is a fair guess
+   at direction and it is not direction: the catalogue's whole reason for having
+   a direction override is to mirror one preview *without* switching the panel's
+   language, and under a `:lang()` rule that toggle silently did nothing to any
+   transform. Which is the worst possible place for it to be silent, because
+   `a11y-rtl` names transforms as exactly what a logical-property sweep walks
+   past — an off-canvas drawer and a chevron are what actually break in RTL, and
+   they were the two things the toggle could not show.
+   `dir` is what CSS direction is really bound to, and the app sets both, so
+   nothing in the panel changes; only the preview frame starts telling the truth. */
+@custom-variant rtl (&:where([dir="rtl"], [dir="rtl"] *));
+@custom-variant ltr (&:where([dir="ltr"], [dir="ltr"] *));
+
+/* The direction *around* an element rather than its own: inside a `dir`, and
+   not inside an island of the other direction within it. `Input`'s
+   `valueStart="page"` is the one reader: a number is `dir="ltr"` for its minus
+   sign, and in a Persian form it still starts at the right.
+
+   Neither of the two shorter spellings holds, and both were measured. `rtl:`
+   is `[dir="rtl"] *`, which also matches inside `MaskedInput`'s own
+   left-to-right island. `:dir()` is lowered by this build to a list of
+   `:lang()` selectors, like `rtl:` above, and the switched catalogue cells
+   still drew the number at the left. `text-align: match-parent` was the third
+   try: Chromium computes it to a bare `start` on an `<input>`, which the input
+   then resolves against its own direction.
+
+   It reads two levels, a direction and an island inside it, which is every
+   shape the panel draws: the page, the catalogue's switched cell, and a
+   masked field's island in either. */
+@custom-variant within-rtl (&:where([dir="rtl"] *):not(:where([dir="rtl"] [dir="ltr"] *)));
+@custom-variant within-ltr (&:where([dir="ltr"] *):not(:where([dir="ltr"] [dir="rtl"] *)));
+
+/* `static` because Tailwind v4 otherwise emits only the theme variables some
+   utility happens to use. A base whose branding is bound at runtime needs
+   every token present in the cascade — you cannot override a variable that was
+   pruned for being unused at build time. */
+@theme static {
+  --font-*: initial;
+  /* The active face is bound per locale in :root / [lang="fa"] below. */
+  --font-outfit: var(--app-font);
+  --font-sans: var(--app-font);
+  /* `--font-*: initial` above wipes Tailwind's defaults, mono included — so
+     `font-mono` emitted `font-family: var(--font-mono)` against nothing and
+     every use of it silently rendered in Outfit. Nine of them: the catalogue's
+     code blocks and import paths, the toast's request id, the sign-in form's,
+     and ErrorState's. A correlation id in a proportional face is the one place
+     the distinction is not cosmetic — telling `l` from `1` and `0` from `O` is
+     the entire job when somebody is reading it down a phone line to support.
+     A stack, not a vendored face: this is for identifiers, not for reading. */
+  --font-mono:
+    ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+
+  --breakpoint-*: initial;
+  --breakpoint-2xsm: 23.4375rem;
+  --breakpoint-xsm: 26.5625rem;
+  --breakpoint-3xl: 125rem;
+  --breakpoint-sm: 40rem;
+  --breakpoint-md: 48rem;
+  --breakpoint-lg: 64rem;
+  --breakpoint-xl: 80rem;
+  --breakpoint-2xl: 96rem;
+
+  /* ================= Density ===========================================
+     One number, `--app-density` in THE OVERRIDE SURFACE below, and every
+     size in the panel follows it.
+
+     It works because of how Tailwind v4 emits its utilities, which is worth
+     writing down rather than rediscovering: `p-4` is
+     `padding: calc(var(--spacing) * 4)` and `text-theme-sm` is
+     `font-size: var(--text-theme-sm)`. Both are *runtime* custom-property
+     reads, so scaling the two scales below moves every padding, gap, width,
+     height, inset and font in the panel without a single call site changing.
+
+     **Two scales, because this panel has two.** The spacing scale is
+     Tailwind's own `--spacing`, which every geometry utility multiplies. The
+     type scale is the panel's, and shrinking the root font size cannot stand
+     in for this knob: measured, `html { font-size: 90% }` takes a 40px button
+     to 38.4px, not 36px, because not everything in the box is text. Tailwind's
+     own `--text-*` defaults are re-declared here for the same reason; their
+     line-heights are unitless ratios and follow the size on their own, which
+     is why only the panel's own line-heights are scaled by hand.
+
+     **Every size here is rem, never px.** The panel's `theme-*` and
+     `title-*` steps were written in px, and a reader who sets a larger font
+     size in their browser, which moves the root and nothing else, got almost
+     none of the panel's text larger: 99% of `/catalog/Badge` and 92% of
+     `/users` stayed put at a 200% root. `0.875rem` is `14px` at the default
+     16px root, so the conversion moved no pixel. It only lets the reader's
+     setting through.
+
+     **What deliberately does not scale**, and each is a decision rather than
+     an oversight:
+
+     - `--tap-target`. A finger is 44px on a phone at density 0.8 exactly as
+       it is at 1.0, so the coarse-pointer floor is a constant and is declared
+       as one below. Before this it was spelled `min-h-11`, which is 44px only
+       by arithmetic on the spacing scale — the floor would have quietly
+       shrunk with it.
+     - `--target-min`, the same argument at WCAG 2.2's 24px. A
+       carousel dot drawn `size-6` was 24px at density 1 and 20.4 at 0.85,
+       which is how five components came to fail 2.5.8 at a mouse.
+     - `--breakpoint-*`. They are about the *device*: a denser panel should
+       reach its desktop layout at the same window width, not a different one.
+       They are rem, which does not contradict that — in a media query
+       a rem is the browser's default font size, which the density never
+       touches, so `64rem` is 1024px at every density. What it follows is the
+       reader. With a 32px default a 1280 window drew the desktop header at
+       twice the size and it ran 740px off the edge; in rem the panel takes
+       the layout it would take at 640, which is what zooming does and what
+       the text now needs. It also agrees with `useMediaQuery("(min-width:
+       64rem)")` in the shell, which in px it did only at 16px.
+     - `--radius-*`. Four corner roles are settled by what a surface *is*, not
+       by how big it is, and 2px is a hairline mark at any density. A fork that
+       wants softer corners changes them directly; that is a different axis.
+     - Borders. A 1px hairline at 0.9 is 0.9px, which browsers round back to 1
+       on some displays and to nothing on others.
+
+     **And no text goes below 12px, whatever the density.** The owner's
+     floor, `--app-text-floor` in THE OVERRIDE SURFACE, is `0.75rem`: every
+     size token is `max()` of it and its scaled self, and every line-height of
+     it times 1.25, so a line never gets shorter than the text it holds. At
+     the shipped 0.85 only two steps are under it — `xs` (10.2px) and `theme-sm`
+     (11.9px) — and both land on 12px, which is where `xs` and `sm` meet at this
+     density. Weight and colour carry the difference that size no longer does.
+     It is rem, so it follows a reader's larger default like everything else.
+     ==================================================================== */
+  --spacing: calc(0.25rem * var(--app-density));
+
+  --text-xs: max(var(--app-text-floor), calc(0.75rem * var(--app-type-density)));
+  --text-sm: max(var(--app-text-floor), calc(0.875rem * var(--app-type-density)));
+  --text-base: max(var(--app-text-floor), calc(1rem * var(--app-type-density)));
+  --text-lg: max(var(--app-text-floor), calc(1.125rem * var(--app-type-density)));
+  --text-xl: max(var(--app-text-floor), calc(1.25rem * var(--app-type-density)));
+  --text-2xl: max(var(--app-text-floor), calc(1.5rem * var(--app-type-density)));
+
+  --text-title-2xl: max(var(--app-text-floor), calc(4.5rem * var(--app-type-density)));
+  --text-title-2xl--line-height: max(
+    calc(var(--app-text-floor) * 1.25),
+    calc(5.625rem * var(--app-type-density))
+  );
+  --text-title-xl: max(var(--app-text-floor), calc(3.75rem * var(--app-type-density)));
+  --text-title-xl--line-height: max(
+    calc(var(--app-text-floor) * 1.25),
+    calc(4.5rem * var(--app-type-density))
+  );
+  --text-title-lg: max(var(--app-text-floor), calc(3rem * var(--app-type-density)));
+  --text-title-lg--line-height: max(
+    calc(var(--app-text-floor) * 1.25),
+    calc(3.75rem * var(--app-type-density))
+  );
+  --text-title-md: max(var(--app-text-floor), calc(2.25rem * var(--app-type-density)));
+  --text-title-md--line-height: max(
+    calc(var(--app-text-floor) * 1.25),
+    calc(2.75rem * var(--app-type-density))
+  );
+  --text-title-sm: max(var(--app-text-floor), calc(1.875rem * var(--app-type-density)));
+  --text-title-sm--line-height: max(
+    calc(var(--app-text-floor) * 1.25),
+    calc(2.375rem * var(--app-type-density))
+  );
+  --text-theme-xl: max(var(--app-text-floor), calc(1.25rem * var(--app-type-density)));
+  --text-theme-xl--line-height: max(
+    calc(var(--app-text-floor) * 1.25),
+    calc(1.875rem * var(--app-type-density))
+  );
+  /* The step `.editor-surface h3` has been asking for since the editor was
+     built. `var(--text-theme-lg)` was written there against a token declared
+     nowhere, so the whole `font-size` declaration was invalid and dropped and
+     an h3 inside the editor rendered at the size it inherited — `font-mono`'s
+     failure exactly, which this file already carries a paragraph about.
+
+     18/26 rather than a new idea: the ladder around it is 14/20 and 20/30, and
+     the editor puts h2 on `theme-xl` and p on `theme-sm`, so an h3 between
+     them had one place to be. */
+  --text-theme-lg: max(var(--app-text-floor), calc(1.125rem * var(--app-type-density)));
+  --text-theme-lg--line-height: max(
+    calc(var(--app-text-floor) * 1.25),
+    calc(1.625rem * var(--app-type-density))
+  );
+  --text-theme-sm: max(var(--app-text-floor), calc(0.875rem * var(--app-type-density)));
+  --text-theme-sm--line-height: max(
+    calc(var(--app-text-floor) * 1.25),
+    calc(1.25rem * var(--app-type-density))
+  );
+  --text-theme-xs: max(var(--app-text-floor), calc(0.75rem * var(--app-type-density)));
+  --text-theme-xs--line-height: max(
+    calc(var(--app-text-floor) * 1.25),
+    calc(1.125rem * var(--app-type-density))
+  );
+
+  /* ================= Semantic tier =====================================
+     Components reference these, never a raw palette step. Each is an
+     indirection; the values live in :root (light) and .dark below, so
+     flipping one class re-themes everything.
+
+     A component that needs a colour this tier does not have is telling you
+     the tier is incomplete. Add the token — do not reach past it. */
+
+  --color-background: var(--app-background);
+  --color-surface: var(--app-surface);
+  --color-surface-raised: var(--app-surface-raised);
+  --color-surface-sunken: var(--app-surface-sunken);
+
+  --color-foreground: var(--app-foreground);
+  --color-foreground-muted: var(--app-foreground-muted);
+  --color-foreground-subtle: var(--app-foreground-subtle);
+  --color-on-primary: var(--app-on-primary);
+
+  --color-border: var(--app-border);
+  --color-border-strong: var(--app-border-strong);
+  --color-ring: var(--app-ring);
+  --color-overlay: var(--app-overlay);
+
+  --color-primary: var(--app-primary);
+  --color-primary-hover: var(--app-primary-hover);
+  --color-primary-subtle: var(--app-primary-subtle);
+  --color-primary-strong: var(--app-primary-strong);
+
+  /* ---- Why `-strong` exists --------------------------------------------
+     A status colour is designed as a *fill*. Set as text — on the page, on a
+     surface, or on its own subtle tint — it is legible-looking and not
+     legible: measured on the chips this tier was extended for, five of six
+     tones came in between 3.34 and 4.44, where AA for body text is 4.5.
+
+     So the role is not "a darker green" — it is **the one step of this family
+     that can be read as text**, which is the 700 step in light and the 400 in
+     dark, because in dark every ground is near-black and the readable
+     direction inverts. One value serves all three grounds, measured: 5.2–8.3
+     on `background` and `surface`, and 4.7–7.4 on `-subtle`.
+
+     It was called `-on-subtle` until the semantic tier was introduced, which is where the name stopped
+     being true. `--color-primary` set as text on the dark page background is
+     **3.66:1**, and every fix for that — a tab label, a link, the active
+     bottom-nav item — wanted this token on a ground that is not a tint. A
+     token whose name only describes one of the grounds it is correct on is a
+     token people avoid on the other two. */
+
+  --color-success: var(--app-success);
+  --color-success-subtle: var(--app-success-subtle);
+  --color-success-strong: var(--app-success-strong);
+  --color-warning: var(--app-warning);
+  --color-warning-subtle: var(--app-warning-subtle);
+  --color-warning-strong: var(--app-warning-strong);
+  --color-danger: var(--app-danger);
+  --color-danger-subtle: var(--app-danger-subtle);
+  --color-danger-strong: var(--app-danger-strong);
+  --color-info: var(--app-info);
+  --color-info-subtle: var(--app-info-subtle);
+  --color-info-strong: var(--app-info-strong);
+
+  /* ---- Why `--color-on-*` exists ----------------------------------------
+     The inverse of `-strong`: the ink that can be *read on the solid fill*,
+     the way `--color-on-primary` already is for `--color-primary`.
+
+     A saturated status colour is a squeeze. Measured across the scale, no
+     step of any status family carries both white and near-black: at the 600
+     step white lands at 3.5–4.8 and dark ink at 3.7–5.4, and the 500 steps
+     the dark theme uses are lighter still. White on `--color-warning` is
+     **2.34:1**. So the ink is chosen per family, from measurement, rather
+     than assumed to be white because a fill looks dark.
+
+     `--app-on-danger` is the one that differs between themes, and that is the
+     `.dark` rule working rather than an inconsistency: the danger fill is the
+     600 step in light and the 500 in dark, and an ink that reads on one does
+     not read on the other. */
+  --color-on-success: var(--app-on-success);
+  --color-on-warning: var(--app-on-warning);
+  --color-on-danger: var(--app-on-danger);
+  --color-on-info: var(--app-on-info);
+
+  /* ---- Radius ---------------------------------------------------------
+     Tokenised so a fork can change the whole panel's corner language from
+     the override block, rather than editing every rounded-* in the tree.
+
+     Four roles, not six sizes. A component names what a corner is
+     *for*, and the value follows from that — because `rounded-control` on a button,
+     on a navigation row and on a small panel was three intents wearing one
+     name, and a fork that wants softer controls with the same cards could not
+     express it. A role can.
+
+     | role | for |
+     |---|---|
+     | `mark` | an inline mark **inside a line of text** — a diff highlight, a `Kbd`, a meter |
+     | `control` | anything a person operates, and anything control-sized beside it: button, field, menu item, nav row, **chip, badge, avatar, step marker, the halo behind an icon** |
+     | `panel` | a box that holds controls: alert, toast, toolbar, pagination |
+     | `surface` | a card, a dialog, a portalled panel, a page-level box |
+
+     `control` is the widest role and that is deliberate. It is the size of a
+     thing a hand reaches for, and a chip, a badge and an avatar are that size
+     whether or not a hand reaches for them — a `Badge` beside a `Button` at two
+     different corners is the defect this scale exists to prevent, and `mark` is
+     reserved for what genuinely sits *within* a sentence.
+
+     `--radius-*: initial` wipes Tailwind's own scale, so `rounded-control` and
+     friends stop existing rather than staying available beside these. That is
+     deliberate and it is the half that keeps the language honest: a leftover
+     is a class that emits nothing, which is the `py-1.125` failure mode, so
+     `scripts/check-radius.mjs` fails the build on one before it can render
+     square.
+
+     The values are the earlier scale with two tiers removed. 4px and 16px are gone
+     from the panel entirely: 4px was `rounded-md` and the bare `rounded` — a
+     step nothing could tell from 6px — and 16px was `Modal` and `AlertDialog`
+     alone, 4px rounder than every other panel they open over.
+
+     `rounded-full` is the fifth answer and the one to be careful with, because
+     it is an *exemption* and an unaudited exemption grows. It covered 6,071 of
+     the panel's 17,488 corners before anybody counted them, and 1,568 of those
+     were buttons — the header's own row was drawing four circles beside the
+     `rounded-control` buttons `AppHeader` writes itself.
+
+     So the test is what the round shape **means**, not how round it looks:
+
+     | round is the identity | round was a default |
+     |---|---|
+     | radio · switch · slider thumb · scrollbar thumb | an icon button |
+     | a rail or bar whose fill meets its ends | a step marker or an icon halo |
+     | a dot, whose whole content is its roundness | an avatar, a chip, a badge |
+
+     The right-hand column takes a role. A button is a `control` whether it is
+     square or round; a tag is a `mark`, the same thing a `Kbd` is. What is
+     left in the left-hand column is enumerated in `scripts/check-radius.mjs`,
+     file by file with a reason each, and an entry nothing uses fails the
+     build — the rule `a11y-suppressions` has always had.
+
+     The concentric rule still holds exactly. A surface's rows sit
+     flush inside its padding, so `row radius = surface radius − padding`, and
+     `control` inside `surface` is `12 − 6 = 6`. Check that pair in a browser
+     after moving any value here. */
+  --radius-*: initial;
+  --radius-mark: 0.125rem; /* 2px */
+  --radius-control: 0.375rem; /* 6px */
+  --radius-panel: 0.5rem; /* 8px */
+  --radius-surface: 0.75rem; /* 12px */
+
+  /* ---- Blur -----------------------------------------------------------
+     The one blur the panel uses: the scrim a modal or an alert dialog puts
+     between itself and the page. 32px is not a step on Tailwind's scale
+     (xl is 24, 2xl is 40), which is how it ended up written as an arbitrary
+     value in two files that then had to agree by hand. */
+  --blur-scrim: 32px;
+
+  --color-current: currentColor;
+  --color-transparent: transparent;
+  --color-white: #ffffff;
+  --color-black: #101828;
+
+  --color-brand-25: #f2f7ff;
+  --color-brand-50: #ecf3ff;
+  --color-brand-100: #dde9ff;
+  --color-brand-200: #c2d6ff;
+  --color-brand-300: #9cb9ff;
+  --color-brand-400: #7592ff;
+  --color-brand-500: #465fff;
+  --color-brand-600: #3641f5;
+  --color-brand-700: #2a31d8;
+  --color-brand-800: #252dae;
+  --color-brand-900: #262e89;
+  --color-brand-950: #161950;
+
+  --color-blue-light-25: #f5fbff;
+  --color-blue-light-50: #f0f9ff;
+  --color-blue-light-100: #e0f2fe;
+  --color-blue-light-200: #b9e6fe;
+  --color-blue-light-300: #7cd4fd;
+  --color-blue-light-400: #36bffa;
+  --color-blue-light-500: #0ba5ec;
+  --color-blue-light-600: #0086c9;
+  --color-blue-light-700: #026aa2;
+  --color-blue-light-800: #065986;
+  --color-blue-light-900: #0b4a6f;
+  --color-blue-light-950: #062c41;
+
+  --color-gray-25: #fcfcfd;
+  --color-gray-50: #f9fafb;
+  --color-gray-100: #f2f4f7;
+  --color-gray-200: #e4e7ec;
+  --color-gray-300: #d0d5dd;
+  --color-gray-400: #98a2b3;
+  --color-gray-500: #667085;
+  --color-gray-600: #475467;
+  --color-gray-700: #344054;
+  --color-gray-800: #1d2939;
+  --color-gray-900: #101828;
+  --color-gray-950: #0c111d;
+  --color-gray-dark: #1a2231;
+
+  --color-orange-25: #fffaf5;
+  --color-orange-50: #fff6ed;
+  --color-orange-100: #ffead5;
+  --color-orange-200: #fddcab;
+  --color-orange-300: #feb273;
+  --color-orange-400: #fd853a;
+  --color-orange-500: #fb6514;
+  --color-orange-600: #ec4a0a;
+  --color-orange-700: #c4320a;
+  --color-orange-800: #9c2a10;
+  --color-orange-900: #7e2410;
+  --color-orange-950: #511c10;
+
+  --color-success-25: #f6fef9;
+  --color-success-50: #ecfdf3;
+  --color-success-100: #d1fadf;
+  --color-success-200: #a6f4c5;
+  --color-success-300: #6ce9a6;
+  --color-success-400: #32d583;
+  --color-success-500: #12b76a;
+  --color-success-600: #039855;
+  --color-success-700: #027a48;
+  --color-success-800: #05603a;
+  --color-success-900: #054f31;
+  --color-success-950: #053321;
+
+  --color-error-25: #fffbfa;
+  --color-error-50: #fef3f2;
+  --color-error-100: #fee4e2;
+  --color-error-200: #fecdca;
+  --color-error-300: #fda29b;
+  --color-error-400: #f97066;
+  --color-error-500: #f04438;
+  --color-error-600: #d92d20;
+  --color-error-700: #b42318;
+  --color-error-800: #912018;
+  --color-error-900: #7a271a;
+  --color-error-950: #55160c;
+
+  --color-warning-25: #fffcf5;
+  --color-warning-50: #fffaeb;
+  --color-warning-100: #fef0c7;
+  --color-warning-200: #fedf89;
+  --color-warning-300: #fec84b;
+  --color-warning-400: #fdb022;
+  --color-warning-500: #f79009;
+  --color-warning-600: #dc6803;
+  --color-warning-700: #b54708;
+  --color-warning-800: #93370d;
+  --color-warning-900: #7a2e0e;
+  --color-warning-950: #4e1d09;
+
+  --color-theme-pink-500: #ee46bc;
+
+  --color-theme-purple-500: #7a5af8;
+
+  --shadow-theme-md:
+    0px 4px 8px -2px rgba(16, 24, 40, 0.1), 0px 2px 4px -2px rgba(16, 24, 40, 0.06);
+  --shadow-theme-lg:
+    0px 12px 16px -4px rgba(16, 24, 40, 0.08), 0px 4px 6px -2px rgba(16, 24, 40, 0.03);
+  --shadow-theme-sm: 0px 1px 3px 0px rgba(16, 24, 40, 0.1), 0px 1px 2px 0px rgba(16, 24, 40, 0.06);
+  --shadow-theme-xs: 0px 1px 2px 0px rgba(16, 24, 40, 0.05);
+  --shadow-theme-xl:
+    0px 20px 24px -4px rgba(16, 24, 40, 0.08), 0px 8px 8px -4px rgba(16, 24, 40, 0.03);
+  --shadow-datepicker: -5px 0 0 #262d3c, 5px 0 0 #262d3c;
+  --shadow-focus-ring: 0px 0px 0px 4px rgba(70, 95, 255, 0.12);
+  --shadow-tooltip:
+    0px 4px 6px -2px rgba(16, 24, 40, 0.05), -8px 0px 20px 8px rgba(16, 24, 40, 0.05);
+
+  --drop-shadow-4xl: 0 35px 35px rgba(0, 0, 0, 0.25), 0 45px 65px rgba(0, 0, 0, 0.15);
+
+  /* ---- Layering -------------------------------------------------------
+     One scale for everything that stacks, replacing the inherited ladder of
+     --z-index-1 through --z-index-999999 that produced z-99999 in the modal.
+     No component may carry a numeric z-index.
+
+     Specified in .claude/skills/window-manager/SKILL.md, because the
+     constraints come from windowing: windows need a *band* rather than a
+     value, since they stack among themselves. Allocate within
+     --z-index-window .. --z-index-window-max at runtime; never past it.
+
+     Everything layered renders into the single portal root in the app shell,
+     so no ancestor transform or filter can trap it in a stacking context.
+
+     Note the order: overlay sits ABOVE modal. A dropdown or popover opened
+     from inside a dialog must paint over it, and a transient popper is always
+     owned by whatever sits beneath it. The reverse order looks tidier on paper
+     and puts a dialog's own menu behind the dialog. */
+  /* Local, in-flow stacking inside one component — an avatar overlapping its
+     neighbour, a decorative shape sitting behind content. These are not layers
+     and never appear on the layering scale above; they exist so that the rule
+     "no component carries a numeric z-index" holds with no exceptions. */
+  --z-index-below: -1;
+  --z-index-raised: 1;
+
+  --z-index-base: 0;
+  --z-index-chrome: 10;
+  --z-index-window: 100;
+  --z-index-window-max: 899;
+  --z-index-modal: 900;
+  --z-index-overlay: 1000;
+  --z-index-toast: 1100;
+  --z-index-palette: 1200;
+  --z-index-progress: 1300;
+
+  /* ---- Disclosure motion ----------------------------------------------
+     A panel cannot be animated from `height: auto`, so Radix measures the
+     content and publishes it as a variable on the element. These keyframes
+     read it. They live here rather than in the component because two
+     components (Accordion, Collapsible) need the same movement, and because
+     an animation is a design-system decision like a radius is.
+
+     Every one of them is switched off under prefers-reduced-motion, below. */
+  /* An indeterminate sweep, shared by the two bars that need one: the route
+     bar, because the panel cannot know how far a navigation has got and a bar
+     that pretended to would be lying about progress; and `Progress` with no
+     `value`, where the caller has said the same thing about its own task.
+
+     Named for the movement rather than for the route, because it has two
+     callers now and a token called `route-progress` inside a file-upload bar
+     would be a name that lies. */
+  --animate-progress-sweep: progress-sweep 1.1s ease-in-out infinite;
+
+  @keyframes progress-sweep {
+    0% {
+      inset-inline-start: -40%;
+    }
+    100% {
+      inset-inline-start: 100%;
+    }
+  }
+
+  /* Two fades, and nothing else, on one pair of keyframes. Opacity is not
+     motion, so under prefers-reduced-motion the global block collapses each
+     to the swap it would have been anyway.
+
+     A status chip's word, when the status changes in place: the two
+     words share one grid cell, so neither moves.
+
+     A section's content, when it replaces a skeleton that was on screen
+     — and only then: a load too quick to have shown a skeleton has
+     nothing to fade from, and fading it would make a fast panel look slow. */
+  --animate-chip-in: fade-in 150ms ease-out;
+  --animate-chip-out: fade-out 150ms ease-in forwards;
+  --animate-reveal: fade-in 150ms ease-out;
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes fade-out {
+    to {
+      opacity: 0;
+    }
+  }
+
+  /* A Stepper's panel, arriving from the side `step-from-*` names.
+     Two names for one movement, alternated per step: changing the animation
+     name is what restarts it on an element that is not remounted, and the
+     panel must not be, or a form that spans the steps loses what was typed.
+     Movement, so prefers-reduced-motion collapses it below. */
+  --animate-step-in-a: step-in-a 200ms ease-out;
+  --animate-step-in-b: step-in-b 200ms ease-out;
+
+  @keyframes step-in-a {
+    from {
+      translate: var(--step-from, 0) 0;
+      opacity: 0;
+    }
+  }
+
+  @keyframes step-in-b {
+    from {
+      translate: var(--step-from, 0) 0;
+      opacity: 0;
+    }
+  }
+
+  /* The notification badge, when the server's count rises. Once, and
+     short: it draws the eye to a number that changed while nobody was looking
+     at it, and a badge that kept moving would be noise. */
+  --animate-badge-pop: badge-pop 400ms ease-out;
+
+  @keyframes badge-pop {
+    0%,
+    100% {
+      transform: scale(1);
+    }
+    40% {
+      transform: scale(1.3);
+    }
+  }
+
+  --animate-collapse-open: collapse-open 200ms ease-out;
+  --animate-collapse-close: collapse-close 200ms ease-out;
+
+  @keyframes collapse-open {
+    from {
+      height: 0;
+    }
+    to {
+      height: var(--collapse-height);
+    }
+  }
+
+  @keyframes collapse-close {
+    from {
+      height: var(--collapse-height);
+    }
+    to {
+      height: 0;
+    }
+  }
+
+  /* A panel that stays mounted while closed has nothing to unmount it
+     at the end of the close, so the close has to end somewhere and stay
+     there: at no height and invisible, which also takes it out of the tab
+     order and the accessibility tree. `visibility` interpolates as visible
+     until the last frame, so the content is seen folding away rather than
+     vanishing first. */
+  --animate-collapse-close-kept: collapse-close-kept 200ms ease-out forwards;
+
+  @keyframes collapse-close-kept {
+    from {
+      height: var(--collapse-height);
+      visibility: visible;
+    }
+    to {
+      height: 0;
+      visibility: hidden;
+    }
+  }
+
+  /* ---- Confirmation motion --------------------------------------------
+     One pop, when a toggle turns on. It says "that registered" at the moment
+     of the press and then stops, which is the whole difference between
+     feedback and decoration: nothing here loops.
+
+     `scale`, not `transform: scale()`, so it composes with a transform the
+     component may already carry rather than overwriting it. Switched off with
+     everything else under prefers-reduced-motion, below -- the colour change
+     carries the state on its own, so nothing is lost when the movement goes. */
+  /* ---- Dialog motion ----------------------------------------------------
+     One entrance, for every dialog.
+
+     The eight sources this came from entered eight different ways —
+     `slide-in-from-top-8`, `-bottom-8`, `-left-8`, `-right-8`, `zoom-in-50`,
+     `zoom-in-150`. That is the same defect as eight paddings: a surface that
+     behaves differently depending on who assembled it. Two of them are worse
+     than inconsistent — they move on the *physical* inline axis, so in a
+     Persian panel they arrive from the wrong side, and no scanner can see a
+     `left` inside a keyframe.
+
+     So the movement here is on the **block** axis only, which does not mirror,
+     plus a scale. `scale` and `translate` are the independent properties
+     rather than a composed `transform`, the way `toggle-pop` already uses
+     `scale`, so neither clobbers a transform a component may carry.
+
+     Two pairs, not four: the scrim fade is shared by the backdrop and by the
+     positioning wrapper, and the panel movement is the dialog's own. Both
+     `Modal` and `ConfirmDialog` use them, because a confirmation that entered
+     differently from every other dialog would be telling the operator
+     something that is not true.
+
+     Out is faster than in. An entrance is worth watching; a dismissal is
+     something the operator has already decided.
+
+     Every one of them is switched off under prefers-reduced-motion, below.
+     That block sets a near-zero duration rather than `none` precisely so
+     `animationend` still fires — which is what Radix's `Presence` waits for
+     before it unmounts, so the exit is not merely invisible but genuinely
+     over. */
+  --animate-dialog-fade-in: dialog-fade-in 200ms ease-out;
+  --animate-dialog-fade-out: dialog-fade-out 150ms ease-in;
+  --animate-dialog-panel-in: dialog-panel-in 200ms ease-out;
+  --animate-dialog-panel-out: dialog-panel-out 150ms ease-in;
+
+  @keyframes dialog-fade-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes dialog-fade-out {
+    from {
+      opacity: 1;
+    }
+    to {
+      opacity: 0;
+    }
+  }
+
+  @keyframes dialog-panel-in {
+    from {
+      scale: 0.96;
+      translate: 0 0.5rem;
+    }
+    to {
+      scale: 1;
+      translate: 0 0;
+    }
+  }
+
+  @keyframes dialog-panel-out {
+    from {
+      scale: 1;
+      translate: 0 0;
+    }
+    to {
+      scale: 0.98;
+      translate: 0 0.25rem;
+    }
+  }
+
+  /* ---- Floating surface motion ----------------------------------
+     One entrance and one exit for every popper surface: Popover, HoverCard,
+     the three menus, Select, Combobox's list and Tooltip. Until recently only the
+     dialogs, toasts and disclosures moved, and every floating surface
+     appeared and vanished in one frame, which gives the eye nothing to follow
+     when a surface opens away from the pointer.
+
+     A fade, a small scale, and 4px of movement **away from the trigger**,
+     taken from Radix's `data-side`. That is the one place a physical side is
+     right: Radix resolves `data-side` to where the surface actually landed,
+     after collision handling and after the direction, so "away from the
+     trigger" is correct in both writing directions without a mirror. The
+     dialogs' rule still holds: nothing moves on an inline axis it was not
+     told to.
+
+     `surface-motion-quick` shortens it for menus and tooltips, which open far
+     more often and whose content is read at once. Out is faster than in, as
+     for the dialogs. The global reduced-motion block collapses both, and a
+     0.01ms exit still ends, so Radix's `Presence` still unmounts. */
+  --animate-surface-in: surface-in var(--surface-in-duration, 150ms) ease-out;
+  --animate-surface-out: surface-out var(--surface-out-duration, 100ms) ease-in;
+
+  @keyframes surface-in {
+    from {
+      opacity: 0;
+      scale: 0.97;
+      translate: var(--surface-shift, 0 0);
+    }
+  }
+
+  @keyframes surface-out {
+    to {
+      opacity: 0;
+      scale: 0.98;
+    }
+  }
+
+  /* ---- Sheet motion ---------------------------------------------
+     A sheet slides in from the edge it belongs to and back out to it, and its
+     overlay takes the dialog fade. `--sheet-from` is set per side by the
+     `sheet-from-*` utilities, and the two inline sides mirror under `:dir()`,
+     because a start sheet comes from the right in Persian. `translate` is the
+     independent property, so it composes with the `transform` the drag
+     writes: a sheet dismissed by dragging leaves from where the finger let
+     go. */
+  --animate-sheet-in: sheet-in 250ms cubic-bezier(0.32, 0.72, 0, 1);
+  --animate-sheet-out: sheet-out 180ms ease-in;
+
+  @keyframes sheet-in {
+    from {
+      translate: var(--sheet-from, 0 100%);
+    }
+  }
+
+  @keyframes sheet-out {
+    to {
+      translate: var(--sheet-from, 0 100%);
+    }
+  }
+
+  /* ---- Toast motion -----------------------------------------------------
+     The card rises from the bottom edge it lives on and fades; leaving is
+     faster than arriving, on the dialog's reasoning — an entrance is worth
+     watching, a dismissal is already decided.
+
+     Block axis only, the dialog rule again: the Sonner source this was ported
+     from slides on the physical inline axis (`x: "100%"`), which in a Persian
+     panel is the wrong side, and no scanner can see a direction inside a
+     keyframe. `scale`/`translate` as the independent properties, so neither
+     clobbers a transform the card carries.
+
+     The exit deliberately animates no `translate`: a toast can also leave by
+     being flung (Radix swipe writes the card's translation while the gesture
+     runs), and an exit keyframe that owned `translate` would snap the card
+     back to rest before fading it — the one frame that makes a completed
+     gesture look refused. Opacity and scale say "gone" from wherever the
+     card was.
+
+     Switched off with everything else under prefers-reduced-motion, below —
+     duration near-zero rather than none, so `animationend` still fires and
+     the queue entry is still removed. */
+  --animate-toast-in: toast-in 200ms ease-out;
+  --animate-toast-out: toast-out 150ms ease-in;
+
+  @keyframes toast-in {
+    from {
+      opacity: 0;
+      scale: 0.97;
+      translate: 0 0.75rem;
+    }
+    to {
+      opacity: 1;
+      scale: 1;
+      translate: 0 0;
+    }
+  }
+
+  @keyframes toast-out {
+    from {
+      opacity: 1;
+      scale: 1;
+    }
+    to {
+      opacity: 0;
+      scale: 0.98;
+    }
+  }
+
+  /* ---- Divider motion --------------------------------------------------
+     A rule that draws itself in from its own centre, once, when it appears.
+
+     The source this came from animated it in JavaScript and replayed it every
+     time the rule scrolled back into view. Both were changed: a rule that
+     flashes each time you scroll past it is decoration that announces itself,
+     which is the one thing `Separator`'s own catalogue entry refuses; and a
+     JavaScript animation writes inline styles frame by frame that the
+     prefers-reduced-motion block below cannot reach, which would quietly end
+     that block's guarantee for every component after it.
+
+     `scale` and not `transform: scale()`, the way `toggle-pop` and
+     `dialog-panel-in` already do it, so it composes with a transform the rule
+     may already carry rather than overwriting it. Growing from the centre is
+     symmetric, so neither keyframe mirrors and there is no direction here to
+     get wrong.
+
+     Two of them, because a horizontal rule grows along the inline axis and a
+     vertical one along the block axis. Switched off with everything else under
+     prefers-reduced-motion, below — the rule is still there, it simply arrives
+     already drawn. */
+  --animate-separator-reveal-inline: separator-reveal-inline 500ms ease-out;
+  --animate-separator-reveal-block: separator-reveal-block 500ms ease-out;
+
+  @keyframes separator-reveal-inline {
+    from {
+      scale: 0 1;
+      opacity: 0;
+    }
+    to {
+      scale: 1 1;
+      opacity: 1;
+    }
+  }
+
+  @keyframes separator-reveal-block {
+    from {
+      scale: 1 0;
+      opacity: 0;
+    }
+    to {
+      scale: 1 1;
+      opacity: 1;
+    }
+  }
+
+  --animate-toggle-pop: toggle-pop 400ms ease-out;
+
+  @keyframes toggle-pop {
+    0% {
+      scale: 1;
+    }
+    40% {
+      scale: 1.2;
+    }
+    100% {
+      scale: 1;
+    }
+  }
+
+  /* The caret `OneTimeCodeInput` has to draw for itself.
+
+     The one animation in this repo that is not decoration. That control is a
+     single `<input>` laid invisibly over a row of boxes, so its own caret is
+     `caret-color: transparent` by construction — without this the focused slot
+     is indistinguishable from the five beside it and there is nothing on
+     screen saying where the next character will land.
+
+     `step-end` rather than an ease, because a text caret does not fade: the
+     value holds until the next keyframe, so this is on for half a second and
+     off for half a second, which is what every platform's caret does.
+
+     Under `prefers-reduced-motion` the block below cuts it to one 0.01ms
+     iteration, which lands back on the base `opacity: 1` — the caret stops
+     blinking and stays *visible*, which is the right way round. An animation
+     that resolved to hidden would take the information away rather than the
+     movement. */
+  --animate-caret-blink: caret-blink 1s step-end infinite;
+
+  @keyframes caret-blink {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0;
+    }
+  }
+}
+
+/* The repo's first motion, so this is also the repo's first honouring of the
+   preference. `loading-and-feedback` requires it of every indicator, and it
+   was handled nowhere until now.
+
+   The information survives; only the movement goes. Durations go to near-zero
+   rather than `none` so animationend still fires and nothing waits forever on
+   a callback that never arrives.
+
+   **Delays go to zero as well.** Without them a stagger loses its
+   movement and keeps its wait: each item is withheld for its delay and then
+   appears with no motion, which is a slower screen and not a calmer one.
+   `StatusReadout`'s rows waited 180ms plus 60ms each. Zero is safe for the
+   same reason the durations are not `none`: a Radix exit waits on
+   `animationend`, and an animation that starts at once and lasts 0.01ms
+   still ends. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/*
+  The default border color has changed to `currentColor` in Tailwind CSS v4,
+  so we've added these compatibility styles to make sure everything still
+  looks the same as it did with Tailwind CSS v3.
+
+  If we ever want to remove these styles, we need to add an explicit border
+  color utility to any element that depends on these defaults.
+*/
+/* ======================================================================
+   THE OVERRIDE SURFACE
+
+   This is the block a fork edits to re-brand. Nothing else should need to
+   change: every component references the semantic tier above, which resolves
+   through the values below.
+
+   To re-brand:
+     1. Replace the --color-brand-* scale in @theme with your own.
+     2. Adjust --app-primary / --app-primary-hover if your brand needs a step
+        other than 500 / 600.
+     3. Change the four --radius-* roles in @theme for a different corner
+        language. There are four and only four, and every corner in the panel
+        is one of them, so changing them here changes all 1,539 of them.
+     4. Change --font-outfit in @theme for a different typeface.
+
+   Worked example — a fork on a teal brand with softer corners:
+
+     @theme {
+       --color-brand-400: #2dd4bf;
+       --color-brand-500: #14b8a6;
+       --color-brand-600: #0d9488;
+       --radius-mark: 0.25rem;
+       --radius-control: 0.5rem;
+       --radius-panel: 0.75rem;
+       --radius-surface: 1rem;
+     }
+
+   Keep the concentric rule when you move them: a row sitting flush inside a
+   surface with 6px of padding wants `surface - 6`, so control and surface
+   move together or the rows stop looking like they belong to the panel.
+
+   That is the whole change. If re-branding ever requires editing a component,
+   that component has a hardcoded value — fix the component, not this block.
+
+   The brand palette is still TailAdmin's indigo. Choosing a Quarkino palette
+   is a separate decision and deliberately not made here.
+   ====================================================================== */
+
+:root {
+  /* How big the panel is, as one multiplier over the spacing and type scales
+     in @theme. 1 is the size everything was designed at; 0.9 is a tenth
+     tighter; 1.1 gives an operator who wants more air more of it.
+
+     It is on the override surface because it is a product decision rather
+     than a component one, and because it is the one thing here a fork is
+     likeliest to disagree with the base about: a dense operations console reading
+     twelve rows a screen and a CMS composing one article want different
+     answers, and neither is this base's to pick.
+
+     Sanity-check any change in a browser rather than by eye on the number, and
+     watch the type rather than the boxes: the panel's smallest step is 12px, so
+     it was **10.8px at 0.9** and 10.2px at 0.85. Every mainstream guideline
+     puts a floor near 12px for secondary text, which means this multiplier
+     reaches a legibility limit long before it reaches a layout one — and now
+     the limit is held rather than reached: `--app-text-floor` below stops
+     every size token at 12px, so a lower density flattens the small end of the
+     type scale instead of shrinking it.
+
+     That is the argument for splitting it, and the split is not built here
+     because it is a product decision: **a density scale conventionally moves
+     spacing and control heights and leaves type alone** — Material's density
+     scale and Ant Design's compact theme both do — because spacing is density
+     and type size is legibility, and one knob cannot tune them separately.
+     Measured on this panel at 0.85: scaling both takes the page 15% shorter
+     and the body text to 11.9px; scaling spacing alone takes it 9.5% shorter
+     and leaves the text at 14px. */
+  --app-density: 0.85;
+
+  /* The type scale's own multiplier, and it **defaults to the density** so one
+     number still moves everything — which is what the panel ships.
+
+     It is separate because a density scale conventionally is not this: Material
+     and Ant Design both move spacing and control heights and leave type alone,
+     on the argument that spacing is density and type size is legibility, and
+     one multiplier cannot tune them apart. Measured on this panel at 0.85:
+     moving both takes the page 15% shorter and the body text to 11.9px; moving
+     spacing alone takes it 9.5% shorter and leaves the text at 14px.
+
+     So a fork that wants the conventional behaviour writes one line —
+     `--app-type-density: 1` — and gets a tighter panel at full legibility. The
+     base ships them coupled because that is what was chosen after looking at
+     both, not because the distinction does not exist. */
+  --app-type-density: var(--app-density);
+
+  /* The smallest text the panel draws, and the owner's number: 12px at
+     the browser's default, the floor every mainstream guideline puts under
+     secondary text. The type density scales everything above it and nothing
+     below it. A rem, so a reader who asks for larger text gets a larger floor. */
+  --app-text-floor: 0.75rem;
+
+  /* 44px, and it does not follow the density. A finger does not get smaller
+     because a panel does. Every coarse-pointer floor in the panel reads this
+     rather than spelling `min-h-11`, which was 44px only by arithmetic on a
+     spacing scale that is now a variable. The number
+     comes from the coarse-pointer floor decisions. */
+  --tap-target: 2.75rem;
+
+  /* The line height of a paragraph in an Arabic script. Where it comes from is
+     at `@utility leading-prose`. */
+  --app-leading-prose-arabic: 1.7;
+
+  /* 24px, WCAG 2.2's 2.5.8 at AA, and it does not follow the density either
+    . The smallest box any pointer target may have, at any pointer; the
+     glyph inside it keeps its drawn size, so a floor on this grows the target
+     and not what is drawn. */
+  --target-min: 1.5rem;
+
+  /* The sidebar's two widths, and the reason they are here rather than in the
+     component is that **two files need the same number and one of them cannot
+     be a width**. `AppSidebar` sets its own `w-*`; the admin shell offsets the
+     content column by the same distance with `ms-*`, and until the density
+     landed those were written as `w-72.5` and `ms-[290px]`.
+
+     Those agreed exactly — `72.5 × 4px = 290px` — and agreed *by coincidence*,
+     because one resolved through the spacing scale and the other was a literal.
+     At density 0.85 the sidebar became 246.5px, the margin stayed 290px, and a
+     **43.5px gap** opened between the top bar and the sidebar on every admin
+     screen. Measured in the browser, not derived: the content column's right
+     edge sat at 1386 and the sidebar's near edge at 1430. The collapsed pair
+     was the same defect at a smaller size — `w-22.5` against `ms-[90px]`, so
+     13.5px — and it is the reason both widths are declared rather than the one
+     that was pointed at.
+
+     That is the ApexCharts corner in a second place — a literal that matches
+     the scale is invisible until something moves the scale, and only moving it
+     can find one. So the number is declared once and both call sites read it;
+     a fork changing the sidebar's width changes it here and the content
+     follows. */
+  --sidebar-width: calc(var(--spacing) * 72.5);
+  --sidebar-width-collapsed: calc(var(--spacing) * 22.5);
+
+  /* The admin header's height, and the bottom bar's, for everything that must
+     stay clear of them: `scroll-padding` on the page, so a focused
+     control or an anchor never lands underneath, and the sidebar's offset
+     below the header on a phone.
+
+     **Measured, not declared.** The header is as tall as its tallest control,
+     which moves with the density, with the coarse-pointer floor that ignores
+     the density, with the breakpoint and with the application menu a phone
+     opens under it — four inputs, and a constant that agreed with all of them
+     would agree by coincidence, which is the sidebar-width defect above in a
+     second axis. So `AppHeader` and `BottomNav` each publish their own height
+     here as they lay out, and these values are only what the first paint
+     uses before they have: the header's resting row below `lg` — the one
+     width where anything reads it that early, the sidebar's offset — and no
+     bar at all. */
+  --header-height: calc(var(--spacing) * 17);
+  --bottom-nav-height: 0px;
+  /* The minimised-windows tray, fixed over the bottom of the page from `lg`
+     up. Zero while it holds nothing, which is while it does not exist. */
+  --window-tray-height: 0px;
+
+  /* Latin default. Vazirmatn also covers Latin, so a Persian panel needs one
+     face rather than a fallback chain that changes shape mid-sentence. */
+  /* Two families, one typeface: Outfit is vendored as the subsets Google
+     serves it in, and a font stack falls back **per glyph**, so a character
+     the latin file does not carry is drawn from the latin-ext one. See
+     `src/app/layout.tsx` for why the face is local at all. */
+  --app-font: var(--font-latin), var(--font-latin-ext), ui-sans-serif, system-ui, sans-serif;
+
+  --app-background: var(--color-gray-50);
+  --app-surface: var(--color-white);
+  --app-surface-raised: var(--color-gray-100);
+  --app-surface-sunken: var(--color-gray-50);
+
+  --app-foreground: var(--color-gray-800);
+  /* Three text steps, all of which must clear WCAG AA on --app-surface.
+     gray-400 was the original third step and measures 2.58:1 — it fails even
+     the large-text threshold, so it is not a text colour. Measured, not eyed. */
+  --app-foreground-muted: var(--color-gray-600);
+  --app-foreground-subtle: var(--color-gray-500);
+  --app-on-primary: var(--color-white);
+
+  --app-border: var(--color-gray-200);
+  --app-border-strong: var(--color-gray-300);
+  --app-ring: var(--color-brand-500);
+  --app-overlay: rgb(152 162 179 / 0.5);
+
+  --app-primary: var(--color-brand-500);
+  --app-primary-hover: var(--color-brand-600);
+  --app-primary-subtle: var(--color-brand-50);
+  --app-primary-strong: var(--color-brand-700);
+
+  --app-success: var(--color-success-600);
+  --app-success-subtle: var(--color-success-50);
+  --app-success-strong: var(--color-success-700);
+  --app-warning: var(--color-warning-600);
+  --app-warning-subtle: var(--color-warning-50);
+  --app-warning-strong: var(--color-warning-700);
+  --app-danger: var(--color-error-600);
+  --app-danger-subtle: var(--color-error-50);
+  --app-danger-strong: var(--color-error-700);
+  --app-info: var(--color-blue-light-600);
+  --app-info-subtle: var(--color-blue-light-50);
+  --app-info-strong: var(--color-blue-light-700);
+
+  /* The ink on each solid status fill, measured against that fill (AA is 4.5):
+     success 5.1, warning 5.4, info 4.7 — and danger takes white at 4.8, where
+     the same near-black manages only 3.9. Nothing here is white by default. */
+  --app-on-success: var(--color-gray-950);
+  --app-on-warning: var(--color-gray-950);
+  --app-on-danger: var(--color-white);
+  --app-on-info: var(--color-gray-950);
+}
+
+[lang="fa"] {
+  --app-font: var(--font-persian), ui-sans-serif, system-ui, sans-serif;
+}
+
+/* ======================================================================
+   Density is a **desktop** affordance, and a touch device gets the panel back
+   at full size.
+
+   The knob multiplies control heights along with everything else, and the
+   explicit `pointer-coarse:` floors are not the whole exposure: `Input`,
+   `Select`, `NativeSelect`, `DatePicker` and `TimePicker` are `h-11`
+   unconditionally — 44px by arithmetic rather than by declaration, which is
+   why they never needed a floor of their own. At 0.85 every one of them is
+   **37.4px**, under this panel's own touch minimum, and adding twenty
+   `pointer-coarse:` floors would answer the fields while leaving the next
+   control somebody writes to rediscover it.
+
+   So the rule is about the *input*, not about a list of elements: where the
+   pointer is a finger the constraint is the finger, and a denser panel is
+   answering a constraint (screen area against a precise pointer) that a phone
+   does not have. Material says the same thing about its own density scale —
+   it is for pointer-precise, information-dense contexts.
+
+   A fork that wants a denser panel on tablets deletes this block, and then
+   owes every tappable control a floor of its own.
+
+   Neither browser gate carries a coarse pointer, so every baseline in the
+   repository is taken with the density applied; this changes nothing they see.
+   ====================================================================== */
+@media (pointer: coarse) {
+  :root {
+    --app-density: 1;
+  }
+}
+
+/* ======================================================================
+   A text control is 16px on a touch screen.
+
+   iOS Safari zooms the page when a field whose computed size is under 16px
+   takes focus, and it does not zoom back. At density 1 the fields are
+   `text-sm`, which is 14px, so on an iPhone every tap into a field moved the
+   page sideways. Two things are refused. The first is `maximum-scale=1` in
+   the viewport, which stops the zoom by taking pinch-zoom away from everybody.
+   The second is an iOS-only feature query (`-webkit-touch-callout`), which
+   detects an engine rather than the reason: a finger on a phone wants the
+   larger size whichever browser it is in. Material's body text is 16sp, and
+   Apple's is 17pt.
+
+   Like the density block above, the rule is written for the element, not for
+   each component. It covers every element a person types into: `FIELD_BOX`,
+   Combobox's search, the palette's box, the confirmation's reason, the
+   editor's surface, and whatever control somebody writes next. It is outside
+   every layer, so it outranks the `text-sm` a component hands its field, and
+   that is the point. `max()` keeps a larger user font size as it is, and on a
+   fine pointer nothing here applies.
+   ====================================================================== */
+@media (pointer: coarse) {
+  :where(
+    input:not(
+      [type="checkbox"],
+      [type="radio"],
+      [type="range"],
+      [type="color"],
+      [type="file"],
+      [type="button"],
+      [type="submit"],
+      [type="reset"],
+      [type="image"],
+      [type="hidden"]
+    ),
+    textarea,
+    select,
+    [contenteditable]:not([contenteditable="false"])
+  ) {
+    font-size: max(1rem, 16px);
+  }
+}
+
+/* Dark is a screen theme. A page printed from the dark theme came out
+   as light text on a near-black ground — ink nobody wanted and a page nobody
+   could read on paper. On paper every token is its light value, whatever the
+   operator chose for the screen; the `dark:` variant above says the same. */
+@media not print {
+  .dark {
+    /* Not an inversion. Dark needs its own relationships: surfaces separate by
+     lightness rather than by border, and text steps back from pure white so
+     it does not glare on a near-black ground. */
+    --app-background: var(--color-gray-900);
+    --app-surface: var(--color-gray-dark);
+    --app-surface-raised: var(--color-gray-800);
+    --app-surface-sunken: var(--color-gray-900);
+
+    --app-foreground: rgb(255 255 255 / 0.9);
+    --app-foreground-muted: var(--color-gray-300);
+    --app-foreground-subtle: var(--color-gray-400);
+    --app-on-primary: var(--color-white);
+
+    --app-border: var(--color-gray-800);
+    --app-border-strong: var(--color-gray-700);
+    --app-ring: var(--color-brand-400);
+    --app-overlay: rgb(16 24 40 / 0.6);
+
+    --app-primary: var(--color-brand-500);
+    /* The 600 step, the same as light, and it is the *ink* that decides it
+     rather than the ground. Dark's other accent tokens move up the ramp —
+     `-strong` and the ring are both 400 — because they are read against a
+     near-black surface. A hover fill is not: it is read through
+     `--app-on-primary`, which is white in both themes, and white clears AA on
+     500 (4.8) and on nothing lighter; 400 measures **2.9**. `Button` names one
+     ink and two fills in a single class string, so both fills have to sit on
+     the same side of that ink — a fill that crosses it needs a second ink
+     token and a white-to-black flip under the pointer.
+     The cost, stated rather than found later: the button against the page goes
+     3.7 to 2.7 while hovered, under 1.4.11's 3:1. A filled button is
+     identified by its label, which is at 6.5, and not by its edge.
+     It is also what a branded fork already has. `brandingToCss` writes
+     `--app-primary-hover` into one `:root` block emitted after this file, and
+     `:root` and `.dark` have equal specificity — so a configured hover has
+     always been one value in both themes, and this line was the only place the
+     base disagreed with it. */
+    --app-primary-hover: var(--color-brand-600);
+    --app-primary-subtle: rgb(70 95 255 / 0.15);
+    /* The 400 step, not the 700: on dark the subtle token is a tint over a
+     near-black surface, so the readable direction is lighter, not darker. */
+    --app-primary-strong: var(--color-brand-400);
+
+    --app-success: var(--color-success-500);
+    --app-success-subtle: rgb(18 183 106 / 0.15);
+    --app-success-strong: var(--color-success-400);
+    --app-warning: var(--color-warning-500);
+    --app-warning-subtle: rgb(247 144 9 / 0.15);
+    --app-warning-strong: var(--color-warning-400);
+    --app-danger: var(--color-error-500);
+    --app-danger-subtle: rgb(240 68 56 / 0.15);
+    --app-danger-strong: var(--color-error-400);
+    --app-info: var(--color-blue-light-500);
+    --app-info-subtle: rgb(11 165 236 / 0.15);
+    --app-info-strong: var(--color-blue-light-400);
+
+    /* All four take the same ink here, because the dark theme's fills are the
+     500 steps — brighter than light's 600s, and uniformly too bright for
+     white: success 7.2, warning 8.0, danger 5.0, info 6.8, against 2.6, 2.3,
+     3.8 and 2.8 for white. `--app-on-danger` is the only one of the four that
+     differs from light, and it is the fill under it that moved, not a rule. */
+    --app-on-success: var(--color-gray-950);
+    --app-on-warning: var(--color-gray-950);
+    --app-on-danger: var(--color-gray-950);
+    --app-on-info: var(--color-gray-950);
+  }
+}
+
+@layer base {
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-gray-200, currentColor);
+  }
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+  /* A control inside a read-only group should not promise a click its group
+     will refuse. The components that carry `aria-readonly` on the element that
+     makes the promise turn it off with a utility; a radio group carries the
+     state on the *group*, and its items are the buttons the rule above has
+     already given a pointer to. Two class selectors, so this outranks it.
+
+     Kept to the descendant case on purpose: `[aria-readonly="true"]` on its own
+     is one class selector and would lose to the rule above, which is the kind
+     of silence a global cursor rule should not be allowed to have. */
+  [aria-readonly="true"] [role="radio"] {
+    cursor: default;
+  }
+  body {
+    @apply font-outfit z-raised relative bg-gray-50 font-normal;
+  }
+  /* WCAG 2.2's 2.4.11: a focused control must not sit entirely under
+     something the page put over it. The browser keeps focus in view
+     and ignores what is covering the view, unless the page says how much of
+     it is covered. Only where the sticky header and the bottom bar exist —
+     the sign-in pages have neither, and an offset there would push every
+     anchor down by a header nobody can see. */
+  html:has([data-app-header]) {
+    scroll-padding-top: var(--header-height);
+    /* The bottom bar exists below `lg` and the window tray only from `lg`
+       up, so at most one of the two is ever non-zero. Each publishes zero
+       while it is not drawn. */
+    scroll-padding-bottom: calc(var(--bottom-nav-height) + var(--window-tray-height));
+  }
+}
+
+/* A floating card that must fit a phone whatever its own width is. The
+   viewport minus one gutter each side is not expressible as a spacing step —
+   the scale is in rem and this depends on the screen — and the two places that
+   need it (a coach mark, and anything else pinned over the page) should agree
+   on the gutter. */
+/*
+ * Letter case and tracking, for the scripts that have them.
+ *
+ * Persian and Arabic are cursive and caseless. `text-transform` changes
+ * nothing in them, and tracking is worse than nothing: the W3C's Arabic and
+ * Persian layout requirements put gaps only after the letters that join on one
+ * side, never between joined ones, and CSS Text 3 lets a browser letter-space a
+ * cursive script by stretching the joins *or by breaking them*. Measured on one
+ * label at 0.1em: Chromium 81.67 → 84.08px and Firefox 81.10 → 83.50px (they
+ * suppress it inside a joined run), WebKit 97.44 → 119.04px (every join
+ * broken). So a Chromium screenshot shows nothing and every iPhone shows gaps.
+ *
+ * Keyed on the page's `lang`, which the root layout sets from the locale, so a
+ * translated label is reset in the one place a new label cannot forget. The
+ * list is the Arabic-script languages rather than `fa` alone, for a fork that
+ * adds one.
+ */
+@utility caps {
+  text-transform: uppercase;
+  &:where(:lang(fa), :lang(ar), :lang(ur), :lang(ps), :lang(ckb)) {
+    text-transform: none;
+  }
+}
+
+@utility eyebrow {
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-wide);
+  &:where(:lang(fa), :lang(ar), :lang(ur), :lang(ps), :lang(ckb)) {
+    text-transform: none;
+    letter-spacing: normal;
+  }
+}
+
+/* Prose in an Arabic script gets room between its lines.
+
+   The type scale pairs each size with a Latin line height: `text-theme-sm` is
+   20/14, 1.43. Measured in Vazirmatn at the shipped 11.9px on a 17px line,
+   Persian ink is 14-15px tall against Latin's 12, because the script's dots and
+   descenders reach further. That leaves 2-3px between one line's ink and the
+   next, against Latin's 5, and the face's own box (18px) is taller than the
+   line it is set on. Giving Persian the same gap Latin already has comes to
+   20/11.9, about 1.68, which is where the Arabic-script guidance (1.7-1.85)
+   also lands.
+
+   A role rather than the scale. Labels, controls and table rows are one line
+   and stay dense; a paragraph somebody reads is where the lines crowd. Latin
+   text keeps its size's own line height, so nothing an English page draws
+   moves. The value is `--app-leading-prose-arabic` on the override surface. */
+@utility leading-prose {
+  &:is(:lang(fa), :lang(ar), :lang(ur), :lang(ps), :lang(ckb)) {
+    line-height: var(--app-leading-prose-arabic);
+  }
+}
+
+/* The floating surfaces' motion. See "Floating surface motion" in @theme.
+   All three of Radix's open states animate, `instant-open` included. That
+   is the state a tooltip opens in on keyboard focus, and leaving it still
+   would give a keyboard user no entrance at all. It is also the state of a
+   hop from one tooltip to the next, where a 120ms fade is quiet enough to
+   repeat. */
+@utility surface-motion {
+  &:is([data-state="open"], [data-state="delayed-open"], [data-state="instant-open"]) {
+    animation: var(--animate-surface-in);
+  }
+  &[data-state="closed"] {
+    animation: var(--animate-surface-out);
+  }
+  &[data-side="top"] {
+    --surface-shift: 0 0.25rem;
+  }
+  &[data-side="bottom"] {
+    --surface-shift: 0 -0.25rem;
+  }
+  &[data-side="left"] {
+    --surface-shift: 0.25rem 0;
+  }
+  &[data-side="right"] {
+    --surface-shift: -0.25rem 0;
+  }
+}
+
+@utility surface-motion-quick {
+  --surface-in-duration: 120ms;
+  --surface-out-duration: 80ms;
+}
+
+@utility sheet-motion {
+  &[data-state="open"] {
+    animation: var(--animate-sheet-in);
+  }
+  &[data-state="closed"] {
+    animation: var(--animate-sheet-out);
+  }
+}
+
+@utility sheet-from-bottom {
+  --sheet-from: 0 100%;
+}
+
+@utility sheet-from-top {
+  --sheet-from: 0 -100%;
+}
+
+@utility sheet-from-start {
+  --sheet-from: -100% 0;
+  &:dir(rtl) {
+    --sheet-from: 100% 0;
+  }
+}
+
+@utility sheet-from-end {
+  --sheet-from: 100% 0;
+  &:dir(rtl) {
+    --sheet-from: -100% 0;
+  }
+}
+
+/* The panel's one background pattern: a grid of hairlines, drawn in
+   the element's own `currentColor` at low strength, on a cell taken from the
+   spacing scale — so it re-themes with the ink it sits under, tightens with
+   `--app-density`, and costs no request. It replaced the template's
+   `grid-01.svg`, whose fourteen strokes were a fixed grey no theme reached.
+
+   Masked to fade toward the centre, which is where the words on these
+   surfaces are: no glyph ever sits on a line, so the text's contrast is the
+   contrast it had without the pattern. A fork that wants its own tile —
+   girih is the example the issue named — replaces the two gradients here and
+   no call site. */
+@utility bg-grid-pattern {
+  --grid-cell: calc(var(--spacing) * 10);
+  --grid-ink: color-mix(in oklab, currentColor 10%, transparent);
+  background-image:
+    linear-gradient(to right, var(--grid-ink) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-ink) 1px, transparent 1px);
+  background-size: var(--grid-cell) var(--grid-cell);
+  /* The clear centre is half the ellipse, measured rather than guessed: the
+     404's heading, art and button reach 44% of the way to a corner at 1280. */
+  mask-image: radial-gradient(ellipse at center, transparent 50%, black 100%);
+}
+
+/* A skeleton's shimmer: a band of the surface colour sweeping across
+   the placeholder in the direction the line will be read, so in Persian it
+   runs from the right. The source ran `to-l`, backwards in English. The band
+   is a background image over the placeholder's own fill, so the fill is what
+   is left when the movement stops — and under prefers-reduced-motion the
+   global block runs it to its last frame, where the band is past the end. */
+@utility skeleton-shimmer {
+  background-image: linear-gradient(
+    90deg,
+    transparent 25%,
+    var(--color-surface) 50%,
+    transparent 75%
+  );
+  background-size: 200% 100%;
+  animation: skeleton-shimmer 1.6s linear infinite;
+  &:dir(rtl) {
+    animation-direction: reverse;
+  }
+}
+
+@keyframes skeleton-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+
+/* Which side a Stepper's next panel arrives from: forward from the
+   inline end, back from the inline start — so under `fa` forward comes from
+   the left. The sign is logical, the way `sheet-from-*` does it: a physical
+   `translate` resolved against the element's own direction. 0.75rem, not the
+   width of the panel: enough to say which way, and too little to push a
+   panel at the content's edge past a phone's 16px gutter. */
+@utility step-from-end {
+  --step-from: 0.75rem;
+  &:dir(rtl) {
+    --step-from: -0.75rem;
+  }
+}
+
+@utility step-from-start {
+  --step-from: -0.75rem;
+  &:dir(rtl) {
+    --step-from: 0.75rem;
+  }
+}
+
+/* A confirmation's tick, drawing itself. The dash lives only inside
+   the keyframes, so the tick at rest is exactly the glyph it was — no
+   baseline moves — and the length is the glyph's own: lucide's `Check` is
+   `M20 6 9 17l-5-5`, 15.56 + 7.07 = 22.63 units, so 23 covers it with nothing
+   left over to show as a gap. Movement of a sort, so prefers-reduced-motion
+   collapses it to the tick simply being there. */
+@utility tick-draw {
+  & path {
+    animation: tick-draw 200ms ease-out;
+  }
+}
+
+@keyframes tick-draw {
+  from {
+    stroke-dasharray: 23;
+    stroke-dashoffset: 23;
+  }
+  to {
+    stroke-dasharray: 23;
+    stroke-dashoffset: 0;
+  }
+}
+
+@utility fits-viewport {
+  max-inline-size: calc(100vw - 2rem);
+}
+
+/* A hint bubble, never wider than the room its positioner actually found.
+   `Tooltip` takes a *logical* side, so it can be asked to open at the inline
+   end — and Radix shifts a popper along its alignment axis only, so a bubble
+   asked for beside a trigger on a 375px screen is not shifted back and not
+   flipped either: the opposite side overflows too, and `bestFit` keeps the one
+   that overflows least. Measured before it was written, at 375px: 320px of
+   bubble starting at x=245, so 190px of it off the edge — and invisible to the
+   sideways-scroll gate, because a popper is `position: fixed` and a fixed box
+   does not lengthen the document.
+
+   So the cap is the smaller of what the design asks for and what the
+   positioner says is there. `min()` of two variables rather than a
+   `max-w-[...]`: two `max-w-*` utilities are one declaration after `cn()` and
+   the later one simply wins, which is the silent half of this failure. The
+   fallback covers the frame before the size middleware has measured. */
+@utility hint-bubble-width {
+  max-inline-size: min(var(--container-xs), var(--radix-popper-available-width, 100vw));
+}
+
+/* A box that moves between positions rather than resizing. `transition-all`
+   would also animate the colours and the shadow, and a coach mark that fades
+   its own border while sliding reads as two things happening. */
+@utility transition-position {
+  transition-property: top, left, inset-inline-start, inset-inline-end;
+  transition-timing-function: var(--default-transition-timing-function, ease);
+  transition-duration: var(--default-transition-duration, 150ms);
+}
+
+/* The palette's geometry, which is the one place a viewport unit is the right
+   unit: it sits in the upper third of whatever screen it opened on, and it
+   never grows past that screen. A spacing step cannot express either — the
+   scale is in rem, and the answer here depends on the viewport rather than on
+   the type size. */
+@utility palette-offset {
+  padding-block-start: 10vh;
+}
+
+@utility palette-max-height {
+  max-block-size: 70vh;
+}
+
+/* A bar whose length is the measurement — a gauge, a quota, a progress rail.
+   Tailwind's `transition` list is colour, opacity and transform; a size change
+   is not in it, and `transition-all` animates properties nobody asked to move.
+   A utility rather than an arbitrary value, so the duration and the easing are
+   the same everywhere a bar grows. */
+@utility transition-size {
+  transition-property: inline-size, block-size;
+  transition-timing-function: var(--default-transition-timing-function, ease);
+  transition-duration: var(--default-transition-duration, 150ms);
+}
+
+/* The focus ring is inset: the rows fill the scroll container's width, and a
+   ring drawn outside a row is clipped by the container on both sides. They
+   drew the browser's default until recently, beside a Dashboard button that drew
+   the panel's — two focus languages in one list. */
+/* A finger's worth of target around a control drawn smaller than one.
+
+   An `::after` rather than padding, so nothing moves: on a coarse pointer the
+   pseudo-element reaches `--tap-target` on every side the control falls short,
+   and a press on it is a press on the control — `elementFromPoint` returns the
+   element for its own pseudo-element, which is the measurement this is held
+   to. Symmetric by construction: a negative inset on both sides of each axis
+   is the same in either direction, with no physical side to flip. `min()` so
+   a control already bigger is left alone rather than shrunk.
+
+   It reaches over its neighbours, which is `hit-slop.ts`'s rule for a control
+   that opens, sorts or removes something still on screen. A control that
+   writes a value somebody cannot see makes room instead, with padding.
+   Positions the control `relative`, so it is not for one that is `absolute`. */
+@utility tap-area {
+  position: relative;
+
+  @media (pointer: coarse) {
+    &::after {
+      content: "";
+      position: absolute;
+      inset-inline: min(0px, calc((100% - var(--tap-target)) / 2));
+      inset-block: min(0px, calc((100% - var(--tap-target)) / 2));
+    }
+  }
+}
+
+@utility menu-item {
+  @apply text-theme-sm rounded-control focus-visible:outline-ring relative flex w-full items-center gap-3 px-3 py-2 font-medium focus-visible:outline-2 focus-visible:-outline-offset-2;
+}
+
+/* Through the semantic tier, not the raw brand scale. A component that reaches
+   past `primary` to `brand-500` cannot be re-themed — the semantic
+   tokens at runtime, and these utilities were the one place in the navigation
+   that stayed indigo while the rest of the panel turned green. */
+@utility menu-item-active {
+  /* `-strong`, not `primary`. The semantic tier grew this pair
+     precisely because primary *on* its own subtle background is 4.33:1 — just
+     under AA — while `--color-primary-strong` is 7.4:1. The token existed
+     and this utility was reaching past it, which the accessibility sweep
+     found on the sidebar's active item. */
+  @apply bg-primary-subtle text-primary-strong;
+}
+
+@utility menu-item-inactive {
+  @apply text-gray-700 group-hover:text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-white/5 dark:hover:text-gray-300;
+}
+
+@utility menu-item-icon {
+  @apply text-gray-500 group-hover:text-gray-700 dark:text-gray-400;
+}
+
+@utility menu-item-icon-active {
+  @apply text-primary-strong;
+}
+
+@utility menu-item-icon-inactive {
+  @apply text-gray-500 group-hover:text-gray-700 dark:text-gray-400 dark:group-hover:text-gray-300;
+}
+
+@utility menu-item-arrow {
+  @apply relative;
+}
+
+@utility menu-item-arrow-active {
+  @apply text-primary-strong rotate-180;
+}
+
+@utility menu-item-arrow-inactive {
+  @apply text-gray-500 group-hover:text-gray-700 dark:text-gray-400 dark:group-hover:text-gray-300;
+}
+
+@utility menu-dropdown-item {
+  @apply text-theme-sm rounded-control focus-visible:outline-ring relative flex items-center gap-3 px-3 py-2.5 font-medium focus-visible:outline-2 focus-visible:-outline-offset-2;
+}
+
+@utility menu-dropdown-item-active {
+  @apply bg-primary-subtle text-primary-strong;
+}
+
+@utility menu-dropdown-item-inactive {
+  @apply text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-white/5;
+}
+
+@utility menu-dropdown-badge {
+  @apply text-primary-strong rounded-control block px-2.5 py-0.5 text-xs font-medium;
+}
+
+@utility menu-dropdown-badge-active {
+  @apply bg-primary-subtle text-primary-strong;
+}
+
+@utility menu-dropdown-badge-inactive {
+  @apply bg-primary-subtle;
+}
+
+/* ======================================================================
+   Widths and extents the Tailwind scale does not have.
+
+   Each of these was an arbitrary value repeated across several files, which
+   meant the design decision lived in no one place and every copy had to be
+   found by hand to change it. A `@utility` is where a measurement belongs
+   once more than one component depends on it agreeing.
+   ====================================================================== */
+
+/* Checkbox and radio outlines. Tailwind's border scale is whole pixels; the
+   control outline sits deliberately between 1 and 2. */
+@utility border-control {
+  border-width: 1.25px;
+}
+
+/* The ring that separates a status dot from whatever it overlaps, so the dot
+   reads as a dot rather than as part of the avatar under it. */
+@utility border-indicator {
+  border-width: 1.5px;
+}
+
+/* A sheet never covers the viewport. The strip left showing is what tells a
+   person the page is still there and the sheet is dismissible. */
+@utility max-h-sheet {
+  max-height: 85dvh;
+}
+
+@utility max-w-sheet {
+  max-width: 85dvw;
+}
+
+/* A sheet's footer is the one row in this repo guaranteed to sit under a
+   phone's home indicator: it is pinned to the block-end of a panel that is
+   itself pinned to the viewport's block-end. `env()` is zero on a desktop and
+   on any device without an inset, so the padding has to be the larger of the
+   two rather than the inset alone -- which is why this is a utility and not
+   `pb-[env(...)]` at the call site. `viewportFit: "cover"` in the root layout
+   is what makes the inset resolve to anything at all. */
+@utility pb-sheet-footer {
+  padding-bottom: max(--spacing(4), env(safe-area-inset-bottom));
+}
+
+/* Fields that sit beside each other, and stack when there is no room.
+   `FieldRow` is the only thing that wears this, and it is a utility rather
+   than an arbitrary value for the reason the block above gives: the floor is
+   a design decision, and it belongs in one place.
+
+   12rem is the narrowest an `Input` stays usable at -- 192px against its own
+   32px of horizontal padding. What it is deliberately *not* keyed on is a
+   breakpoint: the container decides, not the window, because a catalogue
+   matrix cell is ~296px wide at every viewport and a `sm:grid-cols-2` would
+   put two 192px fields into it the moment the browser passed 640. The
+   `min(..., 100%)` is what keeps the floor from overflowing a container
+   narrower than the floor itself. */
+@utility field-row {
+  @apply grid gap-4;
+  grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr));
+}
+
+/* The band of figures above a list. One card per figure, and the *container*
+   decides how many fit -- never a breakpoint, for the reason `field-row`
+   above records: a catalogue matrix cell is ~296px wide at every viewport, so
+   a `sm:grid-cols-4` would put four cards into it the moment the browser
+   passed 640px and they would land on top of each other.
+
+   12rem is the floor, and it is the width at which a compacted Persian money
+   figure and a two-word label still both fit on their own lines. `auto-fit`
+   rather than `auto-fill` so a strip of two does not leave four empty tracks
+   of dead space beside them: a strip is a band across the top of a list, and
+   a band with a hole in it reads as something that failed to load. The
+   `min(..., 100%)` keeps the floor from overflowing a container narrower than
+   the floor itself. */
+@utility summary-strip {
+  @apply grid gap-3;
+  grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr));
+}
+
+/* A textarea that grows with what is written into it, from `rows` to
+   `maxRows` and then scrolling. `--field-rows` and `--field-max-rows` are set
+   by `Textarea` on the element; the block padding and border are `FIELD_BOX`'s
+   own `py-2.5` and 1px, so a box of three rows is three lines tall inside.
+
+   The component sets the height from `scrollHeight`, and these are the
+   bounds it is clamped to. `field-sizing: content` would do the growing in
+   CSS, and it is not used: Firefox does not have it, so the measured path had
+   to exist anyway, and one mechanism in every engine is one that cannot grow
+   differently in each. `lh` rather than a pixel line height, so a user's
+   larger font grows the rows with it. */
+@utility field-grow {
+  resize: none;
+  min-block-size: calc(var(--field-rows, 2) * 1lh + var(--spacing) * 5 + 2px);
+  max-block-size: calc(var(--field-max-rows, 10) * 1lh + var(--spacing) * 5 + 2px);
+  overflow-y: auto;
+}
+
+@utility no-scrollbar {
+  /* Chrome, Safari and Opera */
+  &::-webkit-scrollbar {
+    display: none;
+  }
+  -ms-overflow-style: none; /* IE and Edge */
+  scrollbar-width: none; /* Firefox */
+}
+
+/*
+ * The light scrollbar for a plain overflow box, when `ScrollArea` is more than
+ * the box needs.
+ *
+ * It was `::-webkit-scrollbar` alone, so Firefox drew the OS default, and it
+ * was painted `bg-gray-200 dark:bg-gray-700` plus a literal `#344054` for dark,
+ * so it followed no re-brand and no theme token. The standard properties reach
+ * every engine this panel runs in: measured, `CSS.supports` answers yes for
+ * `scrollbar-color` and `scrollbar-width` in Chromium 151, Firefox 153 and
+ * WebKit 26.5. And a Chromium that sees them ignores `::-webkit-scrollbar`
+ * anyway, so the vendor half is gone rather than kept beside them.
+ *
+ * The thumb is `--color-border-strong`, which is `ScrollArea`'s thumb, so the
+ * panel's two scrollbars are one colour. The track is transparent: the box
+ * behind it is the track.
+ */
+@utility custom-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-border-strong) transparent;
+}
+
+@layer utilities {
+  /* For Remove Date Icon */
+  input[type="date"]::-webkit-inner-spin-button,
+  input[type="time"]::-webkit-inner-spin-button,
+  input[type="date"]::-webkit-calendar-picker-indicator,
+  input[type="time"]::-webkit-calendar-picker-indicator {
+    display: none;
+    -webkit-appearance: none;
+  }
+
+  /* A search field's own clear glyph. `SearchInput` draws one clear
+     control, a real button with a name and a coarse-pointer size; the
+     platform's would be a second, unnamed and 9px across. */
+  input[type="search"]::-webkit-search-cancel-button,
+  input[type="search"]::-webkit-search-decoration {
+    -webkit-appearance: none;
+    appearance: none;
+  }
+}
+
+/* third-party libraries CSS */
+
+/*
+ * ApexCharts' chrome, from the semantic tier.
+ *
+ * `chart-canvas.tsx` resolves a token for every colour the chart's own
+ * configuration can carry -- series, gridline, axis labels, axis title,
+ * legend -- and re-resolves them when the theme changes. So this block is only
+ * for what the configuration cannot reach, which is the tooltip and the two
+ * axis tooltips: ApexCharts paints those from its own stylesheet and offers no
+ * option for their colour.
+ *
+ * The gridline, the axis text and the legend are stated **twice** — here and
+ * in that configuration — and deleting this copy was tried and reverted. Apex
+ * is used directly in `src/demo/`, by five charts that hardcode one label
+ * colour and configure no gridline at all, so without these rules the
+ * dashboard falls back to ApexCharts' own `#e0e0e0` gridlines and `#373d3f`
+ * axis text: measured, and in the dark panel that is near-black text under
+ * light-grey rules. Both copies now name the same token, so they can differ in
+ * mechanism and not in value, and whichever wins the cascade is right. What
+ * was wrong before was not the duplication — it was that this copy said
+ * `gray-100` and `gray-700` with `!important`, and beat the token
+ * `chart-canvas.tsx` had just resolved.
+ *
+ * **No rule here is qualified by `apexcharts-theme-light` or `-dark`**, and
+ * that qualifier was the whole of the dark defect. The component asked
+ * Apex for a dark tooltip, Apex swapped the class, and every declaration in
+ * this block stopped matching -- the `dark:` halves written for exactly this
+ * case included, which is how they came to be dead code that read as coverage.
+ * What an operator saw in the dark panel was ApexCharts' own
+ * `rgba(30, 30, 30, .8)`, a warmer near-black than `--color-surface`, with no
+ * padding and a 5px radius. The tokens carry the theme already, so which of
+ * Apex's two themes is active must decide nothing here, and `chart-canvas.tsx`
+ * no longer swaps it.
+ *
+ * The light tooltip was not correct either, only *coincidentally* right:
+ * nothing in the old block set a background in light, and Apex's own default
+ * is white on a `--color-surface` that is white today. A fork that re-brands
+ * the surface would have broken it, silently.
+ *
+ * `!important` throughout, because Apex's own selectors are two classes deep.
+ */
+.apexcharts-tooltip {
+  @apply !bg-surface !text-foreground !border-border !shadow-theme-sm !rounded-control gap-1 !border p-3;
+}
+.apexcharts-tooltip-series-group {
+  @apply !p-0;
+}
+.apexcharts-tooltip-y-group {
+  @apply !p-0;
+}
+.apexcharts-tooltip-title {
+  @apply !text-foreground !text-theme-xs !mb-0 !border-b-0 !bg-transparent !p-0 !leading-4;
+}
+.apexcharts-tooltip-text {
+  @apply !text-theme-xs !text-foreground-muted;
+}
+.apexcharts-tooltip-text-y-value {
+  @apply !font-medium;
+}
+
+/*
+ * The axis tooltips, neither of which this component shows.
+ *
+ * `chart-canvas.tsx` disables the x-axis one and never enables the y-axis one
+ * -- and only the x-axis one is absent from the DOM for it. Apex builds the
+ * y-axis tooltip whenever there is a y-axis: hidden, painted, and in every
+ * computed-style baseline as `#eceff1` on `#90a4ae` in light and
+ * `rgba(0, 0, 0, .7)` in dark. None of that is a colour this repo owns, and a
+ * fork that turns either tooltip on should get the panel's surface rather than
+ * ApexCharts' blue-grey, so both are answered here.
+ */
+.apexcharts-xaxistooltip,
+.apexcharts-yaxistooltip {
+  @apply !bg-surface !text-foreground !border-border !rounded-control !border;
+}
+
+/*
+ * Their arrow, which is a CSS triangle: `::after` is the fill and `::before`
+ * the edge behind it, and each placement colours the one physical side the
+ * triangle points away from. Physical by construction rather than by
+ * oversight -- the sides here are the geometry of the arrow, and the plot they
+ * sit in is direction-isolated (`dir="ltr"` on the chart, per `a11y-rtl`).
+ * `!important` because ApexCharts injects its own stylesheet at runtime, after
+ * this one, on these same selectors -- at equal specificity the later one wins.
+ */
+.apexcharts-xaxistooltip-bottom::after {
+  border-bottom-color: var(--color-surface) !important;
+}
+.apexcharts-xaxistooltip-bottom::before {
+  border-bottom-color: var(--color-border) !important;
+}
+.apexcharts-xaxistooltip-top::after {
+  border-top-color: var(--color-surface) !important;
+}
+.apexcharts-xaxistooltip-top::before {
+  border-top-color: var(--color-border) !important;
+}
+.apexcharts-yaxistooltip-left::after {
+  border-left-color: var(--color-surface) !important;
+}
+.apexcharts-yaxistooltip-left::before {
+  border-left-color: var(--color-border) !important;
+}
+.apexcharts-yaxistooltip-right::after {
+  border-right-color: var(--color-surface) !important;
+}
+.apexcharts-yaxistooltip-right::before {
+  border-right-color: var(--color-border) !important;
+}
+
+/*
+ * The plot itself. `ps-5` rather than `pl-5`: Apex offsets its own legend text
+ * by 15px to clear the marker and the template widened that to 20px, which is
+ * the same 20px inside a plot that is always `ltr` — but a physical property
+ * in a base whose rule 6 is "logical only" reads as an oversight, and no
+ * scanner opens this file to say otherwise.
+ *
+ * The axis *title* is excluded from the general rule because it is the one
+ * piece of axis text that is not a label: `chart-canvas.tsx` draws it from
+ * `--color-foreground-muted` to mark it as the sentence explaining a truncated
+ * axis rather than another number beside it.
+ */
+.apexcharts-legend-text {
+  @apply !text-foreground-muted ps-5!;
+}
+
+.apexcharts-text:not(.apexcharts-yaxis-title-text):not(.apexcharts-xaxis-title-text):not(
+    .apexcharts-xaxis-annotation-label
+  ) {
+  @apply !fill-foreground-subtle;
+}
+
+/* The emphasised category's label sits on a tag painted in
+   `--color-foreground`, so its ink is the surface's — the rule above would
+   have drawn subtle grey on the panel's own ink, measured at 2.1:1 in dark. */
+.apexcharts-xaxis-annotation-label {
+  @apply !fill-surface;
+}
+
+.apexcharts-yaxis-title-text,
+.apexcharts-xaxis-title-text {
+  @apply !fill-foreground-muted;
+}
+
+.apexcharts-gridline {
+  @apply !stroke-border;
+}
+
+.fc .fc-view-harness {
+  @apply custom-scrollbar max-w-full overflow-x-auto;
+}
+.fc-dayGridMonth-view.fc-view.fc-daygrid {
+  @apply min-w-[718px];
+}
+.fc .fc-scrollgrid-section > * {
+  border-right-width: 0;
+  border-bottom-width: 0;
+}
+.fc .fc-scrollgrid {
+  border-left-width: 0;
+}
+.fc .fc-toolbar.fc-header-toolbar {
+  @apply flex-col gap-4 px-6 pt-6 sm:flex-row;
+}
+.fc-button-group {
+  @apply gap-2;
+}
+.fc-button-group .fc-button {
+  @apply !rounded-control flex h-10 w-10 items-center justify-center border border-gray-200 bg-transparent hover:border-gray-200 hover:bg-gray-50 focus:shadow-none active:!border-gray-200 active:!bg-transparent active:!shadow-none dark:border-gray-800 dark:hover:border-gray-800 dark:hover:bg-gray-900 dark:active:border-gray-800!;
+}
+
+.fc-button-group .fc-button.fc-prev-button:before {
+  @apply mt-1 inline-block;
+  content: url("data:image/svg+xml,%3Csvg width='25' height='24' viewBox='0 0 25 24' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M16.0068 6L9.75684 12.25L16.0068 18.5' stroke='%23344054' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E%0A");
+}
+.fc-button-group .fc-button.fc-next-button:before {
+  @apply mt-1 inline-block;
+  content: url("data:image/svg+xml,%3Csvg width='25' height='24' viewBox='0 0 25 24' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M9.50684 19L15.7568 12.75L9.50684 6.5' stroke='%23344054' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E%0A");
+}
+.dark .fc-button-group .fc-button.fc-prev-button:before {
+  content: url("data:image/svg+xml,%3Csvg width='25' height='24' viewBox='0 0 25 24' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M16.0068 6L9.75684 12.25L16.0068 18.5' stroke='%2398A2B3' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E%0A");
+}
+.dark .fc-button-group .fc-button.fc-next-button:before {
+  content: url("data:image/svg+xml,%3Csvg width='25' height='24' viewBox='0 0 25 24' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M9.50684 19L15.7568 12.75L9.50684 6.5' stroke='%2398A2B3' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E%0A");
+}
+.fc-button-group .fc-button .fc-icon {
+  @apply hidden;
+}
+.fc-addEventButton-button {
+  /* The ink is named here rather than left to FullCalendar's own
+     `--fc-button-text-color`, which is `#fff`. The same colour today, and the
+     difference is that a token can be measured: the class-string rule in
+     `tests/design-system/ink-on-fill.test.ts` reads this line and holds the
+     pair — including the `hover:` half — where a library default is invisible
+     to it, and to a fork re-branding through `--app-on-primary`. */
+  @apply !bg-primary hover:!bg-primary-hover !text-on-primary !rounded-control !border-0 !px-4 !py-2.5 !text-sm !font-medium focus:!shadow-none;
+}
+.fc-toolbar-title {
+  @apply !text-lg !font-medium text-gray-800 dark:text-white/90;
+}
+.fc-header-toolbar.fc-toolbar .fc-toolbar-chunk:last-child {
+  @apply rounded-control bg-gray-100 p-0.5 dark:bg-gray-900;
+}
+.fc-header-toolbar.fc-toolbar .fc-toolbar-chunk:last-child .fc-button {
+  @apply rounded-control !h-auto !w-auto !border-0 bg-transparent !px-5 !py-2 text-sm font-medium text-gray-500 hover:text-gray-700 focus:shadow-none! dark:text-gray-400;
+}
+.fc-header-toolbar.fc-toolbar .fc-toolbar-chunk:last-child .fc-button.fc-button-active {
+  @apply bg-white text-gray-900 dark:bg-gray-800 dark:text-white;
+}
+.fc-theme-standard th {
+  @apply !border-x-0 border-t !border-gray-200 bg-gray-50 !text-left dark:!border-gray-800 dark:bg-gray-900;
+}
+.fc-theme-standard td,
+.fc-theme-standard .fc-scrollgrid {
+  @apply !border-gray-200 dark:!border-gray-800;
+}
+.fc .fc-col-header-cell-cushion {
+  /* The weekday names, from the token rather than a palette step. They were
+     `text-gray-400` — #98a2b3 — which is 2.46:1 on the header's own `bg-gray-50`
+     and 2.57:1 on white, against a 4.5:1 bar, in both directions and both
+     themes. Seven violations per light run and nothing had ever looked. */
+  @apply text-foreground-muted caps !px-5 !py-4 text-sm font-medium;
+}
+.fc .fc-daygrid-day.fc-day-today {
+  @apply bg-transparent;
+}
+.fc .fc-daygrid-day {
+  @apply p-2;
+}
+.fc .fc-daygrid-day.fc-day-today .fc-scrollgrid-sync-inner {
+  @apply rounded-mark bg-gray-100 dark:bg-white/[0.03];
+}
+.fc .fc-daygrid-day-number {
+  @apply text-foreground-muted !p-3 text-sm font-medium;
+}
+.fc .fc-daygrid-day-top {
+  @apply !flex-row;
+}
+.fc .fc-day-other .fc-daygrid-day-top {
+  opacity: 1;
+}
+.fc .fc-day-other .fc-daygrid-day-top .fc-daygrid-day-number {
+  /* A day from the neighbouring month is still a date somebody reads. This was
+     #98a2b3 on white — **2.57:1** — and `white/30` over the dark cell at
+     **2.69:1**; `text-foreground-subtle` is 4.97:1 and still a visible step
+     back from the in-month days. `DatePicker` had the identical defect in the
+     identical place, written as an opacity. */
+  @apply text-foreground-subtle;
+}
+.event-fc-color {
+  @apply rounded-control py-2.5 pr-3 pl-4;
+}
+.event-fc-color .fc-event-title {
+  /* No colour here: the ink belongs with the fill, and the four fills are four
+     different tones. This rule set one grey — #344054 — over all four, which
+     was 1.36:1 on the tinted dark surface; a single `text-foreground` then made
+     it near-white over a light `bg-success-50` at 1.07:1, which is the same
+     mistake pointing the other way. A tone's fill and a tone's ink are one
+     decision, and `StatusChip` is where it was already made. */
+  @apply p-0 text-sm font-normal;
+}
+.fc-daygrid-event-dot {
+  @apply rounded-mark mr-3 ml-0 h-5 w-1 border-none;
+}
+/* FullCalendar paints its own `border-radius: 3px` on every event, and 3px is
+   on no scale this panel has — it was the last corner in the tree that did not
+   follow a re-brand, and the only one a class search could never find. An event
+   is a thing a person clicks, so it takes the control role like every other
+   operable box. */
+.fc-event {
+  @apply rounded-control focus:shadow-none;
+}
+.fc-daygrid-event.fc-event-start {
+  @apply !ml-3;
+}
+/* `StatusChip`'s pairs, tone for tone. Three of the four fills were palette
+   steps — `success-50`, `error-50`, `orange-50` — which do not re-theme, so a
+   dark calendar drew three light chips and one that had followed the theme.
+   The semantic tier carries both halves, and the ink comes with the fill. */
+.event-fc-color.fc-bg-success {
+  @apply border-success/30 bg-success-subtle;
+}
+.event-fc-color.fc-bg-success .fc-event-title,
+.event-fc-color.fc-bg-success .fc-event-time {
+  @apply text-success-strong;
+}
+.event-fc-color.fc-bg-danger {
+  @apply border-danger/30 bg-danger-subtle;
+}
+.event-fc-color.fc-bg-danger .fc-event-title,
+.event-fc-color.fc-bg-danger .fc-event-time {
+  @apply text-danger-strong;
+}
+.event-fc-color.fc-bg-primary {
+  @apply border-primary/30 bg-primary-subtle;
+}
+.event-fc-color.fc-bg-primary .fc-event-title,
+.event-fc-color.fc-bg-primary .fc-event-time {
+  @apply text-primary-strong;
+}
+.event-fc-color.fc-bg-warning {
+  @apply border-warning/30 bg-warning-subtle;
+}
+.event-fc-color.fc-bg-warning .fc-event-title,
+.event-fc-color.fc-bg-warning .fc-event-time {
+  @apply text-warning-strong;
+}
+.event-fc-color.fc-bg-success .fc-daygrid-event-dot {
+  @apply bg-success;
+}
+.event-fc-color.fc-bg-danger .fc-daygrid-event-dot {
+  @apply bg-danger;
+}
+.event-fc-color.fc-bg-primary .fc-daygrid-event-dot {
+  @apply bg-primary;
+}
+.event-fc-color.fc-bg-warning .fc-daygrid-event-dot {
+  @apply bg-warning;
+}
+.fc-direction-ltr .fc-timegrid-slot-label-frame {
+  @apply px-3 py-1.5 text-left text-sm font-medium text-gray-500 dark:text-gray-400;
+}
+.fc .fc-timegrid-axis-cushion {
+  @apply text-sm font-medium text-gray-500 dark:text-gray-400;
+}
+.custom-calendar .fc-h-event {
+  background-color: transparent;
+  border: none;
+  color: black;
+}
+.fc.fc-media-screen {
+  @apply min-h-screen;
+}
+
+.input-date-icon::-webkit-inner-spin-button,
+.input-date-icon::-webkit-calendar-picker-indicator {
+  opacity: 0;
+  -webkit-appearance: none;
+}
+
+.form-check-input:checked ~ span {
+  @apply border-primary bg-primary border-[6px];
+}
+
+/* `.task` and `.taskCheckbox` were here and are gone. TailAdmin
+   leftovers with zero `className` uses in the tree, and the reason they were
+   found at all is that one of them hardcoded `border-radius: 0.75rem` — a
+   corner the token change could not reach. Converting it would have been
+   worse than deleting it: a dead rule that follows the scale is still dead.
+   `.form-check-input` above stays; the demo calendar renders it. */
+
+/* ---- The editor's surface -----------------------------------------------
+ *
+ * ProseMirror renders a plain contenteditable and brings no styles, which is
+ * the right default for a headless editor and means the document has to be
+ * given its typography here.
+ *
+ * **The font is the surface's, never the document's.** `--app-font` already
+ * resolves to Vazirmatn under a Persian locale, so somebody typing Persian
+ * types into Persian — and nothing writes a font *into* the content. There is
+ * no font mark in the editor and no control that could add one, so what is
+ * stored carries text and structure and lets whatever renders it later choose
+ * its own type. A CMS that shipped its admin panel's font to every reader
+ * would have made that choice for them by accident.
+ *
+ * Everything below is spacing, weight and rhythm — no colour that is not a
+ * token, and no physical direction: `text-align: start` in the editor follows
+ * the block's own `dir`, which is what makes a mixed Persian/English document
+ * read correctly in both halves.
+ */
+.editor-surface {
+  font-family: var(--app-font);
+  padding: --spacing(4);
+  outline: none;
+  min-height: inherit;
+}
+
+.editor-surface:focus {
+  outline: none;
+}
+
+.editor-surface > * + * {
+  margin-block-start: --spacing(3);
+}
+
+.editor-surface h1 {
+  font-size: var(--text-title-sm);
+  font-weight: 600;
+  line-height: 1.3;
+}
+.editor-surface h2 {
+  font-size: var(--text-theme-xl);
+  font-weight: 600;
+  line-height: 1.35;
+}
+.editor-surface h3 {
+  font-size: var(--text-theme-lg);
+  font-weight: 600;
+}
+
+.editor-surface p {
+  font-size: var(--text-theme-sm);
+  line-height: 1.8;
+}
+
+/* Logical, so a list in a right-to-left block indents from the right. */
+.editor-surface ul,
+.editor-surface ol {
+  padding-inline-start: --spacing(6);
+  font-size: var(--text-theme-sm);
+  line-height: 1.8;
+}
+.editor-surface ul {
+  list-style: disc;
+}
+.editor-surface ol {
+  list-style: decimal;
+}
+.editor-surface li > p {
+  margin: 0;
+}
+
+.editor-surface blockquote {
+  border-inline-start: 3px solid var(--color-border-strong);
+  padding-inline-start: --spacing(4);
+  color: var(--color-foreground-muted);
+}
+
+.editor-surface code {
+  font-family: var(--font-mono);
+  font-size: var(--text-theme-xs);
+  background: var(--color-surface-sunken);
+  padding: --spacing(0.5) --spacing(1);
+  border-radius: var(--radius-mark);
+}
+
+.editor-surface pre {
+  background: var(--color-surface-sunken);
+  padding: --spacing(3);
+  border-radius: var(--radius-control);
+  overflow-x: auto;
+}
+.editor-surface pre code {
+  background: none;
+  padding: 0;
+}
+
+.editor-surface a {
+  color: var(--color-primary-strong);
+  text-decoration: underline;
+}
+
+.editor-surface hr {
+  border: none;
+  border-block-start: 1px solid var(--color-border);
+}
+
+.editor-surface img,
+.editor-surface video {
+  max-width: 100%;
+  height: auto;
+  border-radius: var(--radius-control);
+}
+
+/* The table, which is the reason a `overflow-x` container exists at all: a
+   wide table scrolls inside its own box rather than making the page scroll
+   sideways — `responsive`'s standing rule, and the one this repo has broken
+   before. */
+.editor-surface .editor-table {
+  border-collapse: collapse;
+  width: 100%;
+  table-layout: fixed;
+  overflow: hidden;
+}
+.editor-surface .editor-table td,
+.editor-surface .editor-table th {
+  border: 1px solid var(--color-border);
+  padding: --spacing(2);
+  vertical-align: top;
+  position: relative;
+  min-width: 4rem;
+}
+.editor-surface .editor-table th {
+  background: var(--color-surface-sunken);
+  font-weight: 600;
+  text-align: start;
+}
+/* The resize handle. `inset-inline-end` rather than `right`, so the grip is on
+   the trailing edge of the cell in both directions. */
+.editor-surface .column-resize-handle {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: -1px;
+  width: 3px;
+  background: var(--color-primary);
+  pointer-events: none;
+}
+.editor-surface .selectedCell::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--color-primary-subtle);
+  pointer-events: none;
+}
+
+/* The empty document, which otherwise gives no clue that it is editable. */
+.editor-surface p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  color: var(--color-foreground-subtle);
+  float: inline-start;
+  height: 0;
+  pointer-events: none;
+}
+
+/* ---- The status readout -------------------------------------------------
+ *
+ * A trigger that melts into a panel. Two solid shapes sit in one blurred,
+ * alpha-thresholded layer, so as the panel pulls away from the trigger the gap
+ * between them closes over like liquid before it snaps apart. The readable
+ * half of the component — the glyph, the labels, the focus ring — sits above
+ * that layer and is never filtered, which is the one change from the source
+ * this was ported from: it filtered everything, and blurred its own text.
+ *
+ * All of it is CSS, and that is deliberate. The source animated in JavaScript,
+ * which writes inline styles frame by frame that the global
+ * prefers-reduced-motion block near the top of this file cannot touch. Written
+ * here, the readout honours the preference for the same reason everything else
+ * does: because nothing had to remember to.
+ *
+ * Nothing below names a physical direction. `inset-inline-start` is the left
+ * edge of an English panel and the right edge of a Persian one, and the only
+ * place the component reads direction at all is the fit measurement in
+ * status-readout.tsx, where the viewport leaves it no choice.
+ */
+.status-readout {
+  --readout-trigger: --spacing(10);
+  --readout-gap: --spacing(3);
+  /* A range, not a width. The panel takes whatever its rows need between
+     these two, measured — a fixed width has to be wrong for somebody, and it
+     was: three rows of English fitted, and the same three rows of Persian
+     wrapped to four lines with the readings clipped off the edge. */
+  --readout-min-width: --spacing(44);
+  --readout-max-width: --spacing(72);
+  /* The shape the blob settles into, and it is a panel corner like any other
+     — so it follows the scale rather than sitting on a literal. It was
+     `--spacing(3.5)`, 14px, which never matched anything: it read as merely
+     close to the 12px `rounded-panel` around it, and under the tighter scale it
+     would have been the roundest thing on the screen. The corner the *morph*
+     starts from is still its own — half the trigger, below, because a circle
+     is a fact about the glyph's size and not about the corner language. */
+  --readout-radius: var(--radius-panel);
+  /* Overshoots and settles: the shape arrives before it has finished moving,
+     which is what makes the blob read as something with mass. */
+  --readout-ease: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --readout-duration: 320ms;
+
+  position: relative;
+  display: inline-flex;
+  inline-size: var(--readout-trigger);
+  block-size: var(--readout-trigger);
+}
+
+.status-readout-defs {
+  position: absolute;
+  inline-size: 0;
+  block-size: 0;
+}
+
+/* Open, the whole component rises to the layer every other hover surface in
+   this panel already lives on.
+ *
+ * It has to be the wrapper rather than the panel, because the panel does not
+ * portal — it cannot, the trigger and the blob have to share one filtered
+ * element — and a popover that stays in page flow is a popover the fixed
+ * chrome paints over. At a narrow viewport the readout opened toward the
+ * inline-start edge and slid under the sidebar, which is the same argument
+ * this repo already made about menus above dialogs: a surface the operator
+ * deliberately opened must not be covered by furniture they did not.
+ *
+ * Only while open. A trigger sitting at `z-overlay` all the time would
+ * outrank the header for no reason at all. */
+.status-readout[data-open="true"] {
+  z-index: var(--z-index-overlay);
+}
+
+.status-readout-goo {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: var(--z-index-base);
+}
+
+.status-readout-blob-trigger,
+.status-readout-blob-panel {
+  position: absolute;
+  display: block;
+  background: var(--color-foreground);
+}
+
+/* Closed, this is a *button*, so it takes a control's corner and morphs to
+   `--readout-radius` when it opens. It was `--readout-trigger / 2` — a
+   circle — which is a shape, and the pill audit is what asked
+   whether a round button was ever a decision or just a default. */
+.status-readout-blob-trigger {
+  inset: 0;
+  border-radius: var(--radius-control);
+}
+
+/* The panel and its blob are the same rectangle drawn twice: one carries the
+   colour and goes through the filter, the other carries the text and does not.
+   They must animate identically or the words drift off their background. */
+.status-readout-panel,
+.status-readout-blob-panel {
+  inline-size: var(--readout-trigger);
+  block-size: var(--readout-trigger);
+  border-radius: var(--radius-control);
+  transition:
+    inline-size var(--readout-duration) var(--readout-ease),
+    block-size var(--readout-duration) var(--readout-ease),
+    border-radius var(--readout-duration) var(--readout-ease),
+    inset-block-start var(--readout-duration) var(--readout-ease),
+    inset-block-end var(--readout-duration) var(--readout-ease),
+    inset-inline-start var(--readout-duration) var(--readout-ease),
+    inset-inline-end var(--readout-duration) var(--readout-ease);
+}
+
+/* The panel carries its own background even though the blob behind it draws
+   the same rectangle in the same colour, and that is not redundancy.
+   `e2e/a11y-a11y` — and any contrast checker — reads a colour against the
+   background of the element behind the *text*, and a background painted by a
+   sibling is invisible to that: the labels measured as near-white on the page's
+   own white. So each real shape is opaque, and the blurred layer beneath is
+   left with the one job it alone can do — the bridge across the gap. */
+.status-readout-panel {
+  position: absolute;
+  overflow: hidden;
+  pointer-events: none;
+  /* Below the trigger, not above it. Closed, the panel sits exactly on the
+     trigger — same size, same circle, same place — so an opaque panel that
+     outranked the button painted a plain dark disc over the glyph, and the
+     status the closed state exists to show disappeared until it was hovered.
+     They never overlap while open, so nothing is lost by ordering them. */
+  z-index: var(--z-index-base);
+  background: var(--color-foreground);
+  color: var(--color-surface);
+}
+
+/* Open, the panel is hoverable: the pointer travelling from the trigger onto
+   the rows must not read as having left the component. */
+.status-readout[data-open="true"] .status-readout-panel {
+  pointer-events: auto;
+}
+
+/* ---- Where the panel sits, closed and open ----
+ *
+ * Closed, every side puts the panel exactly on top of the trigger — same size,
+ * same circle, same place — so opening is one continuous movement out from
+ * under it rather than something appearing beside it. The offset the side
+ * grows along is the only inset that changes; the other three are settled once
+ * so nothing interpolates from `auto`, which does not interpolate at all.
+ */
+.status-readout[data-side="block-start"] .status-readout-panel,
+.status-readout[data-side="block-start"] .status-readout-blob-panel {
+  inset-block: auto 0;
+  inset-inline: 0 auto;
+}
+
+.status-readout[data-side="block-end"] .status-readout-panel,
+.status-readout[data-side="block-end"] .status-readout-blob-panel {
+  inset-block: 0 auto;
+  inset-inline: 0 auto;
+}
+
+.status-readout[data-side="inline-start"] .status-readout-panel,
+.status-readout[data-side="inline-start"] .status-readout-blob-panel {
+  inset-block: 0 auto;
+  inset-inline: auto 0;
+}
+
+.status-readout[data-side="inline-end"] .status-readout-panel,
+.status-readout[data-side="inline-end"] .status-readout-blob-panel {
+  inset-block: 0 auto;
+  inset-inline: 0 auto;
+}
+
+.status-readout[data-open="true"] .status-readout-panel,
+.status-readout[data-open="true"] .status-readout-blob-panel {
+  inline-size: var(--readout-width, var(--readout-min-width));
+  block-size: var(--readout-height, auto);
+  border-radius: var(--readout-radius);
+}
+
+.status-readout[data-side="block-start"][data-open="true"] .status-readout-panel,
+.status-readout[data-side="block-start"][data-open="true"] .status-readout-blob-panel {
+  inset-block-end: calc(100% + var(--readout-gap));
+}
+
+.status-readout[data-side="block-end"][data-open="true"] .status-readout-panel,
+.status-readout[data-side="block-end"][data-open="true"] .status-readout-blob-panel {
+  inset-block-start: calc(100% + var(--readout-gap));
+}
+
+.status-readout[data-side="inline-start"][data-open="true"] .status-readout-panel,
+.status-readout[data-side="inline-start"][data-open="true"] .status-readout-blob-panel {
+  inset-inline-end: calc(100% + var(--readout-gap));
+}
+
+.status-readout[data-side="inline-end"][data-open="true"] .status-readout-panel,
+.status-readout[data-side="inline-end"][data-open="true"] .status-readout-blob-panel {
+  inset-inline-start: calc(100% + var(--readout-gap));
+}
+
+/* ---- The trigger ---- */
+.status-readout-trigger {
+  position: relative;
+  z-index: var(--z-index-raised);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: var(--readout-trigger);
+  block-size: var(--readout-trigger);
+  border-radius: var(--radius-control);
+  background: var(--color-foreground);
+  color: var(--color-surface);
+  cursor: pointer;
+}
+
+.status-readout-trigger:focus-visible {
+  outline: 2px solid var(--color-ring);
+  outline-offset: 2px;
+}
+
+/* The tone glyph is shared with StatusChip, where it is sized for a chip. The
+   shape is what is shared, not the size. */
+.status-readout-trigger svg {
+  inline-size: --spacing(4);
+  block-size: --spacing(4);
+}
+
+.status-readout[data-open="true"] .status-readout-trigger {
+  animation: readout-nudge 420ms ease-in-out;
+}
+
+@keyframes readout-nudge {
+  0% {
+    rotate: 0deg;
+  }
+  35% {
+    rotate: -14deg;
+  }
+  70% {
+    rotate: 10deg;
+  }
+  100% {
+    rotate: 0deg;
+  }
+}
+
+/* ---- The rows ----
+ *
+ * Measured at full width whatever the panel is currently clipped to, because
+ * the panel's open height is this element's height and the component reads it
+ * with a ResizeObserver. A number written down here would be right for one
+ * translation and one font size.
+ */
+.status-readout-content {
+  /* Sized by its widest row, floored and capped. The component measures this
+     element and hands both numbers back as `--readout-width` and
+     `--readout-height`, which is what the panel animates to — so the panel is
+     the size of what is in it rather than the size somebody guessed. */
+  inline-size: max-content;
+  min-inline-size: var(--readout-min-width);
+  max-inline-size: var(--readout-max-width);
+  padding: --spacing(3);
+}
+
+.status-readout-list {
+  display: grid;
+  gap: --spacing(2);
+}
+
+/* A label long enough to reach the cap wraps, and the reading beside it drops
+   to its own line rather than being cut off at the panel's edge. A status
+   readout that clips the status is worse than one that is two lines tall. */
+.status-readout-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: --spacing(1) --spacing(3);
+  opacity: 0;
+  translate: 0 --spacing(1.5);
+  transition:
+    opacity 180ms ease-out,
+    translate 180ms ease-out;
+}
+
+/* Staggered on the way in only. Leaving, they all go at once and quickly —
+   a queue on the way out is a component that feels reluctant to close. */
+.status-readout[data-open="true"] .status-readout-row {
+  opacity: 1;
+  translate: 0 0;
+  transition-delay: calc(180ms + var(--row) * 60ms);
+}
+
+.status-readout-label {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+  font-size: var(--text-theme-xs);
+  font-weight: 500;
+  color: color-mix(in oklab, var(--color-surface) 72%, var(--color-foreground));
+}
+
+.status-readout-value {
+  display: flex;
+  align-items: center;
+  gap: --spacing(1.5);
+  /* Pushed to the end whether it shares the line with its label or has been
+     wrapped onto its own. */
+  margin-inline-start: auto;
+  font-family: var(--font-mono);
+  font-size: var(--text-theme-xs);
+  overflow-wrap: anywhere;
+}
+
+.status-readout-value svg {
+  flex-shrink: 0;
+}
+
+/* ---- The toolbar, and its one shared hint ------------------------------
+ *
+ * A tooltip per button is a tooltip that fades out and back in every time the
+ * pointer crosses a thirty-six pixel gap, and a toolbar is nothing but those.
+ * So there is one hint, and it slides.
+ *
+ * It is a box the width of one label with every label laid end to end inside
+ * it, and what moves is the strip rather than the box's contents changing.
+ * That is also why the box is `inline-size: 0` until something is hovered:
+ * `overflow: hidden` on a zero-width box clips a strip that is otherwise as
+ * wide as every label at once, so it can be measured without ever adding
+ * scrollable overflow to the page — which `responsive` forbids outright.
+ *
+ * All of it is CSS driven by three custom properties the component measures.
+ * A JavaScript animation would write inline styles the global
+ * prefers-reduced-motion block cannot reach, and that block's whole value is
+ * that nothing has to remember to opt in.
+ */
+.toolbar {
+  --hint-gap: --spacing(2);
+  --hint-duration: 260ms;
+  --hint-ease: cubic-bezier(0.4, 0, 0.2, 1);
+
+  position: relative;
+  display: inline-flex;
+  max-inline-size: 100%;
+}
+
+.toolbar-row {
+  display: flex;
+  align-items: center;
+  gap: --spacing(1);
+  max-inline-size: 100%;
+  padding: --spacing(1);
+  overflow-x: auto;
+  border: 1px solid var(--color-border);
+  /* The panel role, not a spacing step. This was `--spacing(2.5)` —
+     10px, a value that is on no radius scale and followed no fork's change to
+     one. It is the only corner in the tree that was neither a token nor a
+     literal, which is why nothing had ever reported it. */
+  border-radius: var(--radius-panel);
+  background: var(--color-surface);
+}
+
+/* Inside a surface that already draws its own edge — an editor's chrome. */
+.toolbar[data-variant="bare"] .toolbar-row {
+  flex: 1;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+/* Wrapping and scrolling are alternatives, not a stack: a row that may run onto
+   a second line must not also be a scrollport, or the second line hides. */
+.toolbar-row[data-wrap="true"] {
+  flex-wrap: wrap;
+  overflow-x: visible;
+}
+
+.toolbar[data-variant="bare"] {
+  display: flex;
+  inline-size: 100%;
+}
+
+.toolbar-separator {
+  flex-shrink: 0;
+  inline-size: 1px;
+  block-size: --spacing(6);
+  margin-inline: --spacing(1);
+  background: var(--color-border);
+}
+
+/* What a spacer actually does. A margin rather than a flexible element,
+   because a flexible element eats the rest of its line and pushes what follows
+   onto the next one at the beginning — the opposite of "to the far end". */
+.toolbar-button[data-pushed] {
+  margin-inline-start: auto;
+}
+
+.toolbar-button {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  inline-size: --spacing(9);
+  block-size: --spacing(9);
+  border-radius: var(--radius-control);
+  color: var(--color-foreground-muted);
+  cursor: pointer;
+  transition:
+    background-color 120ms ease-out,
+    color 120ms ease-out;
+}
+
+.toolbar[data-size="sm"] .toolbar-button {
+  inline-size: --spacing(8);
+  block-size: --spacing(8);
+}
+
+/* A control that reports what it is set to needs room for the words, not a
+   square for a glyph. */
+.toolbar-button[data-text="true"] {
+  inline-size: auto;
+  min-inline-size: --spacing(9);
+  padding-inline: --spacing(2);
+  font-size: var(--text-theme-sm);
+  white-space: nowrap;
+}
+
+.toolbar-button:hover:not(:disabled) {
+  background: var(--color-surface-sunken);
+  color: var(--color-foreground);
+}
+
+.toolbar-button:focus-visible {
+  outline: 2px solid var(--color-ring);
+  outline-offset: -2px;
+}
+
+/* On, not merely hovered — and it is a background as well as a colour, because
+   `a11y-rtl` forbids carrying a state on hue alone. */
+.toolbar-button[data-pressed="true"] {
+  background: var(--color-primary-subtle);
+  color: var(--color-primary-strong);
+}
+
+.toolbar-button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.toolbar-hint {
+  position: absolute;
+  /* Measured to the control rather than to the row, so a toolbar that wraps
+     puts each hint above the line its own button is on. On a single line the
+     two are the same number. */
+  inset-block-end: calc(var(--hint-block-end, 100%) + var(--hint-gap));
+  inset-inline-start: var(--hint-start, 0);
+  inline-size: var(--hint-size, 0);
+  block-size: --spacing(7);
+  overflow: hidden;
+  border-radius: var(--radius-control);
+  background: var(--color-foreground);
+  color: var(--color-surface);
+  opacity: 0;
+  pointer-events: none;
+  /* The layer every other hover surface in this panel uses. The hint does not
+     portal — it is measured against the row it belongs to — so without this the
+     fixed chrome paints over it, which is what happened to `StatusReadout`. */
+  z-index: var(--z-index-overlay);
+  transition: opacity 120ms ease-out;
+}
+
+.toolbar-hint[data-shown="true"] {
+  opacity: 1;
+}
+
+/* Only once it is already somewhere. The first hint of a visit appears where it
+   belongs; it does not travel there from a zero-width box at the row's edge. */
+.toolbar-hint[data-moving="true"] {
+  transition:
+    opacity 120ms ease-out,
+    inline-size var(--hint-duration) var(--hint-ease),
+    inset-inline-start var(--hint-duration) var(--hint-ease),
+    inset-block-end var(--hint-duration) var(--hint-ease);
+}
+
+.toolbar-hint-strip {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  display: flex;
+  align-items: center;
+  /* Its natural width inside a containing block that has none of its own. */
+  inline-size: max-content;
+  block-size: 100%;
+  translate: var(--hint-shift, 0);
+}
+
+.toolbar-hint[data-moving="true"] .toolbar-hint-strip {
+  transition: translate var(--hint-duration) var(--hint-ease);
+}
+
+.toolbar-hint-label {
+  display: inline-flex;
+  align-items: center;
+  gap: --spacing(1.5);
+  padding-inline: --spacing(2.5);
+  font-size: var(--text-theme-xs);
+  white-space: nowrap;
+}
+
+/* ---- The indeterminate progress bar ------------------------------------
+ *
+ * One rule, and it is the one the global prefers-reduced-motion block cannot
+ * express. That block switches every animation off by setting its duration to
+ * near-zero and its iteration count to one, which is right for a nudge or a
+ * pop — the movement goes, the thing stays. For a *sweeping segment* it is not:
+ * the animation ends, `animation-fill-mode` is `none`, so the segment reverts
+ * to a 40 %-wide bar parked at the start of the rail. To anybody who cannot
+ * see movement, that is a determinate bar reading 40 % — the panel inventing a
+ * number for a task that said its length was unknown.
+ *
+ * So under reduced motion the segment stops being a segment and hatches the
+ * whole rail. The fact of waiting survives, no fraction is implied, and only
+ * the movement goes — which is what `loading-and-feedback` asks of every
+ * indicator.
+ */
+@media (prefers-reduced-motion: reduce) {
+  .progress-sweep {
+    inline-size: 100%;
+    inset-inline-start: 0;
+    opacity: 0.55;
+    /* Hatched, not solid. Full width is the only honest length for a task
+       whose length is unknown, but a solid full rail is what a *finished*
+       task looks like — and with `readout="none"` the figure is not there to
+       tell them apart. The hatch is the difference, and it needs no colour of
+       its own: it masks whatever tone the fill already carries.
+
+       45 degrees, which mirrors with the writing direction and means nothing
+       either way — the one kind of diagonal that does not need an `rtl:`
+       case. */
+    mask-image: repeating-linear-gradient(
+      45deg,
+      #000 0 --spacing(1),
+      transparent --spacing(1) --spacing(2)
+    );
+  }
+}
+
+/* ==========================================================================
+   PRINT
+
+   A printed page is the content column and nothing else. The chrome takes
+   `print:hidden` where it is drawn — sidebar, header, bottom bar, the windows'
+   tray, toasts, the route progress — and the tokens stay light because the
+   dark block above is screen-only. What is left here is what no one component
+   owns.
+   ========================================================================== */
+@media print {
+  /* Everything layered — dialogs, menus, toasts — portals here. An open menu
+     on paper is a menu somebody forgot to close. */
+  #layer-root {
+    display: none;
+  }
+
+  /* A table keeps its header on every page and never splits a row across a
+     page break: a row torn in half is two half-records. */
+  thead {
+    display: table-header-group;
+  }
+  tr,
+  img,
+  figure {
+    break-inside: avoid;
+  }
+
+  /* On paper a link cannot be followed, so an external one says where it
+     goes. Internal ones do not: a path means nothing to the person holding
+     the page. */
+  main a[href^="http"]::after {
+    content: " (" attr(href) ")";
+    font-size: 0.85em;
+    overflow-wrap: anywhere;
+  }
+}
