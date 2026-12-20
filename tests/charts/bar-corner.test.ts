@@ -32,7 +32,7 @@ import { readSourceFiles } from "../support/files.ts";
 const MEASURED_BAR_WIDTH = 14.6;
 
 /** Anything that hands ApexCharts a bar's geometry. */
-const SCANNED = ["src/components", "src/demo", "src/catalog", "src/lib"];
+const SCANNED = ["src/components", "src/catalog", "src/lib"];
 
 const files = readSourceFiles(SCANNED);
 
@@ -54,10 +54,10 @@ test("the scan has files to run against", () => {
 test("every chart that caps a bar reads the shared number", () => {
   const setters = files.filter(({ source }) => /borderRadiusApplication/.test(source));
 
-  // Three today: the primitive and the two demo charts. The assertion is that
-  // there are some at all — a rule over an empty set proves nothing.
+  // The assertion is that there are some at all: a rule over an empty set
+  // proves nothing.
   assert.ok(
-    setters.length >= 3,
+    setters.length >= 2,
     `only ${setters.length} file(s) set a bar's corner. If a chart was deleted that is\n` +
       `fine; if the option was renamed, this rule has stopped reaching and needs the\n` +
       `new name rather than a lower number.`,

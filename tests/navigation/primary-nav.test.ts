@@ -146,7 +146,7 @@ test("the declaration wins where the tree has it, in the order it was declared",
     {
       key: "main",
       items: [
-        { key: "forms", path: "/form-elements" },
+        { key: "catalog", path: "/catalog" },
         { key: "home", path: "/" },
         { key: "other", path: "/somewhere" },
       ],
@@ -156,7 +156,7 @@ test("the declaration wins where the tree has it, in the order it was declared",
   // and the tree's is a decision about hierarchy.
   assert.deepEqual(
     primaryDestinations(manifest, primaryNavPaths).map((entry) => entry.path),
-    ["/", "/form-elements"],
+    ["/", "/catalog"],
   );
 });
 
