@@ -41,7 +41,7 @@ test("a reply is sent as typed and not before it is asked", async () => {
     as,
   );
   fireEvent.click(await screen.findByRole("button", { name: "Reply by email" }));
-  const body = (await screen.findByLabelText(/^Reply/)) as HTMLTextAreaElement;
+  const body = (await screen.findByRole("textbox", { name: /^Reply/ })) as HTMLTextAreaElement;
   fireEvent.change(body, { target: { value: "  Hello there  " } });
   fireEvent.click(screen.getByRole("button", { name: "Send reply" }));
   await waitFor(() => assert.equal(writes(sent).length, 1));
@@ -97,7 +97,7 @@ test("the export asks for the form picked and is saved under the server's name",
 test("the list is asked for a form by its slug", async () => {
   const { sent } = renderScreen(<SubmissionsScreen view="list" />, {
     ...as,
-    search: "?f.form=contact",
+    search: "?f.formSlug=contact",
   });
   await screen.findByRole("link", { name: /^Old Sender/ });
   const asked = sent.find(({ path }) => path === "/admin/submissions/");

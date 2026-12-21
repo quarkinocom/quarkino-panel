@@ -599,11 +599,10 @@ export const config: PageConfig = {
       toast: "dialogs.deleteField.toast",
     },
     export: {
-      kind: "form",
+      kind: "confirm",
       icon: "download",
       title: "dialogs.export.title",
       body: "dialogs.export.body",
-      design: ["steps"],
       confirm: {
         id: "confirm",
         label: "dialogs.export.confirm.label",

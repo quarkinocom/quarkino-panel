@@ -20,7 +20,7 @@ import type {
 } from "@/lib/pages/binding";
 
 import { DeleteTemplateDialog } from "./DeleteTemplateDialog";
-import { blocksIn, SHAPES, type Shape, type Template } from "./layoutTemplates";
+import { blocksIn, SHAPES, type Shape, type Template } from "./layout-templates";
 import { TemplateTree } from "./TemplateTree";
 
 type Listed = Row<"listLayoutTemplates", "templates">;

@@ -6,7 +6,7 @@ import { Item, ItemContent, ItemDescription, ItemGroup, ItemTitle } from "@/comp
 import { formatList } from "@/lib/format";
 import { usePage } from "@/lib/pages/PageProvider";
 
-import type { Template } from "./layoutTemplates";
+import type { Template } from "./layout-templates";
 
 /** The rows of a template, and in each column the blocks it starts with. */
 export function TemplateTree({ record }: { record: Template }) {

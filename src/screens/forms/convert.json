@@ -78,6 +78,10 @@
     {
       "at": "views.field.subtitle",
       "why": "How many forms use a question is not in the contract."
+    },
+    {
+      "at": "dialogs.export.blocks",
+      "why": "The design shows the file's steps before it is asked for. The browser says a file has come, and the engine says when it will come later."
     }
   ],
   "text": {

@@ -66,7 +66,8 @@ test("the questions are saved as a whole set, in the order shown", async () => {
 
 test("a form is published from the list", async () => {
   const { sent } = renderScreen(<FormsScreen view="list" />, as);
-  const row = await screen.findByRole("row", { name: /Event sign-up/ });
+  await screen.findByText("Event sign-up");
+  const row = screen.getByRole("row", { name: /Event sign-up/ });
   fireEvent.keyDown(within(row).getByRole("button", { name: /more|actions/i }), { key: "Enter" });
   fireEvent.click(await screen.findByRole("menuitem", { name: "Publish" }));
   const dialog = await screen.findByRole("alertdialog");

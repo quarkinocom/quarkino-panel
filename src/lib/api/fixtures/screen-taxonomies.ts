@@ -102,7 +102,12 @@ export function taxonomyAnswers(): FixtureAnswer[] {
     ],
     [
       listSpecForms,
-      (request) => paged("forms", [{ id: "sf_pans", key: "pans", name: "Pans spec" }], request),
+      (request) =>
+        paged(
+          "forms",
+          [{ id: "sf_pans", key: "pans", name: "Pans spec", isActive: true }],
+          request,
+        ),
     ],
     [listTaxonomies, (request) => paged("taxonomies", all, request)],
     [
