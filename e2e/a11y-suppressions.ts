@@ -256,6 +256,8 @@ export const ROUTE_EXCLUSIONS: RouteExclusion[] = [
     "commerce/shipping/carriers/[id]/edit",
     "commerce/payment-methods/[id]",
     "content/collections/[id]",
+    "commerce/membership-plans/[id]",
+    "commerce/membership-plans/[id]/edit",
     "content/collections/[id]/edit",
     "commerce/payment-methods/[id]/edit",
   ].map((route) => ({

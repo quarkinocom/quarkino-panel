@@ -18744,6 +18744,324 @@
         "too-many": "More than {max, number} members cannot be arranged in this window.",
         "nothing-to-order": "Arranging needs at least two members."
       }
+    },
+    "membership-plans": {
+      "title": "Membership plans",
+      "views": {
+        "list": {
+          "subtitle": "A plan says how long a membership lasts or how much it allows, what it unlocks and which product sells it.",
+          "actions": {
+            "categories": {
+              "label": "Categories"
+            },
+            "new-plan": {
+              "label": "New plan"
+            }
+          },
+          "filters": {
+            "active": {
+              "label": "Active"
+            }
+          },
+          "search": "Search key and name",
+          "columns": {
+            "name": {
+              "label": "Plan"
+            },
+            "cat": {
+              "label": "Category"
+            },
+            "vol": {
+              "label": "Term or allowance"
+            },
+            "ent": {
+              "label": "Unlocks"
+            },
+            "vis": {
+              "label": "Visibility"
+            },
+            "status": {
+              "label": "Status"
+            }
+          },
+          "rowActions": {
+            "open": {
+              "label": "Open"
+            },
+            "edit": {
+              "label": "Edit"
+            },
+            "deactivate": {
+              "label": "Deactivate"
+            },
+            "delete": {
+              "label": "Delete"
+            }
+          },
+          "empty": {
+            "title": "No plans yet",
+            "body": "First make a category (a customer holds one active membership per category), a service product for the price, then the plan.",
+            "action": {
+              "label": "Make a category"
+            }
+          }
+        },
+        "plan": {
+          "actions": {
+            "edit": {
+              "label": "Edit"
+            }
+          },
+          "more": {
+            "deactivate": {
+              "label": "Deactivate"
+            }
+          },
+          "tabs": {
+            "overview": {
+              "side": {
+                "shelf": {
+                  "title": "Shelf",
+                  "note": "The shelf is cached for up to a minute.",
+                  "rows": {
+                    "visibility": {
+                      "label": "Visibility"
+                    },
+                    "on-the-shelf": {
+                      "label": "On the shelf"
+                    }
+                  }
+                },
+                "changes-and-holders": {
+                  "title": "Changes and holders",
+                  "body": "A change of what it unlocks reaches holders at once. A change of term, product or price applies from the next renewal, and holders are not told."
+                }
+              },
+              "label": "Overview",
+              "main": {
+                "membership": {
+                  "title": "Membership",
+                  "rows": {
+                    "kind": {
+                      "label": "Kind"
+                    },
+                    "term": {
+                      "label": "Term"
+                    },
+                    "grace-days": {
+                      "label": "Grace days"
+                    },
+                    "product-that-sells-it": {
+                      "label": "Product that sells it"
+                    },
+                    "customer-group": {
+                      "label": "Customer group"
+                    },
+                    "trial-offered": {
+                      "label": "Trial offered"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "form": {
+          "title": "New plan",
+          "sections": {
+            "plan": {
+              "title": "Plan",
+              "fields": {
+                "name": {
+                  "label": "Name",
+                  "help": "Up to 160 characters."
+                },
+                "key": {
+                  "label": "Key",
+                  "help": "Letters, digits, - and _; made lower-case."
+                },
+                "cat": {
+                  "label": "Category",
+                  "help": "One active membership per category per customer. None yet? Make one here."
+                },
+                "vis": {
+                  "label": "Visibility",
+                  "help": "“Invite only” is off the shelf but still bought by its product."
+                },
+                "desc": {
+                  "label": "Description",
+                  "help": "Up to 4000 characters; one language for now."
+                }
+              }
+            },
+            "term-or-allowance": {
+              "title": "Term or allowance",
+              "fields": {
+                "count": {
+                  "label": "Count"
+                },
+                "unit": {
+                  "options": {
+                    "day": {
+                      "label": "Day"
+                    },
+                    "week": {
+                      "label": "Week"
+                    },
+                    "month": {
+                      "label": "Month"
+                    },
+                    "year": {
+                      "label": "Year"
+                    }
+                  },
+                  "label": "Unit"
+                },
+                "grace": {
+                  "label": "Grace days",
+                  "help": "0 to 365.",
+                  "placeholder": "Shop default"
+                }
+              }
+            },
+            "selling-and-benefits": {
+              "title": "Selling and benefits",
+              "fields": {
+                "product": {
+                  "label": "Product that sells it",
+                  "help": "A service product that ships nothing; the price is its price. Without one the plan is on the shelf and cannot be bought."
+                },
+                "group": {
+                  "label": "Customer group that comes with it",
+                  "help": "The customer is in this group while the membership lasts."
+                },
+                "trial": {
+                  "label": "Offer a trial",
+                  "help": "Today every purchase is recorded as the trial and a second one is refused after payment; leave it off."
+                },
+                "active": {
+                  "label": "Active"
+                }
+              }
+            }
+          },
+          "submit": {
+            "label": "Create plan",
+            "toast": "Plan created; on the shelf within a minute"
+          }
+        },
+        "edit": {
+          "title": "Edit “Gold, monthly”",
+          "sections": {
+            "plan": {
+              "title": "Plan",
+              "fields": {
+                "name": {
+                  "label": "Name"
+                },
+                "key": {
+                  "label": "Key"
+                },
+                "count": {
+                  "label": "Term"
+                },
+                "unit": {
+                  "label": "Unit"
+                },
+                "product": {
+                  "label": "Product that sells it"
+                },
+                "active": {
+                  "label": "Active"
+                }
+              }
+            }
+          },
+          "submit": {
+            "label": "Save",
+            "toast": "Saved; holders’ access updated now"
+          }
+        },
+        "categories": {
+          "title": "Plan categories",
+          "subtitle": "A customer holds at most one active membership per category. A category cannot be renamed.",
+          "actions": {
+            "new-category": {
+              "label": "New category"
+            }
+          }
+        }
+      },
+      "dialogs": {
+        "deactivate": {
+          "title": "Deactivate “{name}”?",
+          "body": "It leaves the shelf and nobody gets it anew. Those who hold it keep it, and their automatic renewals go on being charged.",
+          "callout": {
+            "body": "The product that sells it stays on sale: a buyer pays and gets no membership. Take the product off sale too."
+          },
+          "confirm": {
+            "label": "Deactivate"
+          },
+          "toast": "Plan deactivated"
+        },
+        "deletePlan": {
+          "title": "Delete “{name}”?",
+          "body": "A plan nobody holds is deleted, and that cannot be undone. A plan somebody holds is only switched off instead, so their membership keeps saying what was bought.",
+          "confirm": {
+            "label": "Delete"
+          },
+          "toast": "Plan deleted"
+        },
+        "newCategory": {
+          "fields": {
+            "name": {
+              "label": "Name",
+              "help": "It cannot be changed later."
+            },
+            "key": {
+              "label": "Key"
+            },
+            "desc": {
+              "label": "Description"
+            }
+          },
+          "title": "New category",
+          "confirm": {
+            "label": "Create category"
+          },
+          "toast": "Category created"
+        },
+        "deleteCategory": {
+          "title": "Delete the category “{name}”?",
+          "body": "It holds no plan. A category with plans cannot be deleted.",
+          "confirm": {
+            "label": "Delete"
+          },
+          "toast": "Category deleted"
+        }
+      },
+      "words": {
+        "active": "Active",
+        "inactive": "Inactive",
+        "public": "Public",
+        "invite-only": "Invite only",
+        "time": "By term",
+        "quota": "By allowance",
+        "both": "Both",
+        "term-DAY": "{count, plural, one {# day} other {# days}}",
+        "term-WEEK": "{count, plural, one {# week} other {# weeks}}",
+        "term-MONTH": "{count, plural, one {# month} other {# months}}",
+        "term-YEAR": "{count, plural, one {# year} other {# years}}",
+        "allowance": "{count, number} {unit}",
+        "detail-sub": "{key} · {category}",
+        "no-categories": "No categories yet",
+        "category-key": "{key}",
+        "edit-title": "Edit “{name}”",
+        "edit-submit": "Save",
+        "edit-toast": "Plan saved",
+        "delete-category": "Delete category",
+        "categories": "Categories"
+      }
     }
   }
 }

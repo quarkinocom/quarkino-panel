@@ -751,3 +751,22 @@ test("a collection is opened, its members read and its details edited", async ({
   await passesAxe(page);
   expect(consoleErrors).toEqual([]);
 });
+
+test("a membership plan is opened and edited, and the categories are listed", async ({
+  page,
+  consoleErrors,
+}) => {
+  await page.goto("/commerce/membership-plans");
+  await page.getByRole("link", { name: "Gold, monthly", exact: true }).click();
+  await expect(page).toHaveURL(/\/commerce\/membership-plans\/plan_gold$/);
+  await expect(page.getByRole("heading", { level: 1, name: "Gold, monthly" })).toBeVisible();
+  await passesAxe(page);
+
+  await page.goto("/commerce/membership-plans/plan_gold/edit");
+  await expect(page.getByLabel("Name", { exact: true })).toHaveValue("Gold, monthly");
+  await passesAxe(page);
+
+  await page.goto("/commerce/membership-plans/categories");
+  await expect(page.getByText("customer-club")).toBeVisible();
+  expect(consoleErrors).toEqual([]);
+});

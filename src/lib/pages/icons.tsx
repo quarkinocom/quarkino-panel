@@ -1,6 +1,7 @@
 import {
   Activity,
   Archive,
+  BadgeCheck,
   ArrowUpDown,
   BadgeCheck,
   Bell,
@@ -104,6 +105,7 @@ export const PAGE_ICONS = {
   activity: Activity,
   alert: CircleAlert,
   archive: Archive,
+  badge: BadgeCheck,
   bell: Bell,
   card: CreditCard,
   calendar: Calendar,
@@ -124,6 +126,7 @@ export const PAGE_ICONS = {
   fileCheck: FileCheck,
   filter: Funnel,
   flag: Flag,
+  folder: Folder,
   globe: Globe,
   grip: GripVertical,
   history: History,

@@ -29,6 +29,7 @@ import { uploadPolicyAnswers } from "./screen-upload-policies.ts";
 import { newsletterAnswers } from "./screen-newsletter.ts";
 import { orderWorkflowAnswers } from "./screen-order-workflow.ts";
 import { orderAnswers } from "./screen-orders.ts";
+import { membershipPlanAnswers } from "./screen-membership-plans.ts";
 import { organizationAnswers } from "./screen-organizations.ts";
 import { paymentMethodAnswers } from "./screen-payment-methods.ts";
 import { profileFieldAnswers } from "./screen-profile-fields.ts";
@@ -108,6 +109,7 @@ const everyAnswer = () => [
   ...claimAnswers(),
   ...paymentMethodAnswers(),
   ...collectionAnswers(),
+  ...membershipPlanAnswers(),
 ];
 
 const OPERATIONS = everyAnswer().map(([operation]) => operation);
