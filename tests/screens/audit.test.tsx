@@ -88,7 +88,7 @@ test("a visit with no count of reads is not shown as zero", async () => {
 
 test("a visit that is not there says so", async () => {
   renderScreen(visit("vis_nowhere"), as);
-  assert.ok(await screen.findByText("There is no such visit."));
+  assert.ok(await screen.findByText("Not found"));
 });
 
 test("the screen is Persian for a Persian reader", async () => {

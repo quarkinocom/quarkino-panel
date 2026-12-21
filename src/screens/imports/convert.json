@@ -2,7 +2,7 @@
   "paths": {
     "list": "/data/imports",
     "upload": "/data/imports/[key]",
-    "preview": "/data/imports/jobs/[id]"
+    "preview": "/data/imports/[key]/jobs/[id]"
   },
   "custom": [
     {

@@ -15,7 +15,7 @@ import { renderScreen } from "../support/screen.tsx";
 const as = { permissions: ["catalog.*"] };
 const list = <ImportsScreen view="list" />;
 const upload = (key: string) => <ImportsScreen view="upload" params={{ key }} />;
-const job = (id: string) => <ImportsScreen view="preview" params={{ id }} />;
+const job = (id: string) => <ImportsScreen view="preview" params={{ key: "catalog.prices", id }} />;
 const writes = (sent: readonly RequestSpec[]) => sent.filter(({ method }) => method !== "GET");
 const call = ({ method, path }: RequestSpec) => `${method} ${path}`;
 
@@ -47,7 +47,7 @@ test("a file goes up as a form and the page goes on to the job", async () => {
   choose("prices.csv");
   fireEvent.click(screen.getByRole("button", { name: "Upload and check" }));
   await waitFor(() => assert.equal(pushed.length, 1));
-  assert.equal(pushed[0], "/data/imports/jobs/tj_import");
+  assert.equal(pushed[0], "/data/imports/catalog.prices/jobs/tj_import");
   const asked = writes(sent)[0]!;
   assert.equal(call(asked), "POST /admin/imports/catalog.prices");
   assert.ok(asked.body instanceof FormData);

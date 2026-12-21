@@ -26,7 +26,7 @@ const list: ListBinding<Importer> = {
 
 const template: FormDialogBinding<Importer> = {
   kind: "form",
-  fields: { format: { name: "format" } },
+  fields: { format: { name: "format", values: { csv: "csv", xlsx: "xlsx", jsonl: "jsonl" } } },
   initial: () => ({ format: "csv" }),
   request: (values, _page, importer) => ({
     params: { key: importer.key! },

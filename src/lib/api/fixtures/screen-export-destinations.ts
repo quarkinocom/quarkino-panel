@@ -86,8 +86,8 @@ export function exportDestinationAnswers(): FixtureAnswer[] {
         if (destinations.some(({ label }) => label === wanted.label)) return taken();
         const made = destination(`dst_${destinations.length + 1}`, wanted.label, wanted.bucket, {
           endpoint: wanted.endpoint,
-          region: wanted.region,
-          pathPrefix: wanted.pathPrefix,
+          ...(wanted.region ? { region: wanted.region } : {}),
+          ...(wanted.pathPrefix ? { pathPrefix: wanted.pathPrefix } : {}),
         });
         destinations.push(made);
         return ok({ destination: made }, 201);

@@ -23052,7 +23052,7 @@
         "recorded": "Recorded",
         "not-recorded": "Not recorded",
         "boundary": "Boundary",
-        "minutes": "{n} min",
+        "minutes": "{n, number} min",
         "under-a-minute": "Under a minute",
         "f-id": "Entry id",
         "f-when": "When",
@@ -23064,7 +23064,8 @@
         "no-details": "Nothing recorded",
         "entry-note": "This row says that something changed. It does not say from what to what.",
         "close": "Close",
-        "export-note": "The file is built as an export job."
+        "export-note": "The file is built as an export job.",
+        "no-acts": "No act was recorded"
       }
     },
     "imports": {

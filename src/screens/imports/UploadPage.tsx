@@ -67,7 +67,7 @@ export function UploadPage() {
         job?: { id?: string };
       };
       const id = answer.job?.id;
-      if (id) tools.go("preview", { id });
+      if (id) tools.go("preview", { key, id });
       else setRefusal(words("upload-no-job"));
     } catch (error) {
       setRefusal(isAppError(error) ? error.message : words("upload-failed"));

@@ -1055,7 +1055,7 @@ test("an import job is checked before it is applied", async ({ page, consoleErro
   await expect(page).toHaveURL(/\/data\/imports\/catalog\.prices$/);
   await passesAxe(page);
 
-  await page.goto("/data/imports/jobs/tj_import");
+  await page.goto("/data/imports/catalog.prices/jobs/tj_import");
   await page.getByRole("button", { name: "Check the file" }).click();
   await expect(page.getByRole("button", { name: "Apply" })).toBeVisible();
   await passesAxe(page);

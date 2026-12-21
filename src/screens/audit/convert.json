@@ -39,7 +39,7 @@
     "recorded": ["ثبت می‌شود", "Recorded"],
     "not-recorded": ["ثبت نمی‌شود", "Not recorded"],
     "boundary": ["مرز بازدید", "Boundary"],
-    "minutes": ["{n} دقیقه", "{n} min"],
+    "minutes": ["{n, number} دقیقه", "{n, number} min"],
     "under-a-minute": ["کمتر از یک دقیقه", "Under a minute"],
     "f-id": ["شناسه‌ی رویداد", "Entry id"],
     "f-when": ["زمان", "When"],

@@ -117,6 +117,18 @@ const EXPORTERS: Exporter[] = [
     ],
   },
   {
+    key: "system.audit_logs",
+    label: "Audit log",
+    description: "What was done, and by whom.",
+    formats: ["csv", "xlsx", "jsonl"],
+    mayIncludePersonal: false,
+    filterSchema: { type: "object", properties: {} },
+    columns: [
+      { key: "action", label: "Action", type: "text" },
+      { key: "createdAt", label: "When", type: "date" },
+    ],
+  },
+  {
     key: "commerce.orders",
     label: "Orders",
     description: "Every order placed.",

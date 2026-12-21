@@ -21,7 +21,8 @@ async function openRowMenu(name: string) {
   const row = await screen.findByRole("row", { name: new RegExp(name) });
   const menu = within(row)
     .getAllByRole("button")
-    .find((one) => one.getAttribute("aria-haspopup"))!;
+    // The name may open a dialog too: the menu is the one that says so.
+    .find((one) => one.getAttribute("aria-haspopup") === "menu")!;
   fireEvent.keyDown(menu, { key: "Enter" });
 }
 
@@ -193,5 +194,5 @@ test("a schedule is made from the form, and the same export twice is refused in 
 
 test("the screen is Persian for a Persian reader", async () => {
   renderScreen(jobs, { ...as, locale: "fa" });
-  assert.ok(await screen.findByRole("heading", { level: 1, name: "خروجی‌ها" }));
+  assert.ok(await screen.findByRole("heading", { level: 1, name: "کارهای من" }));
 });

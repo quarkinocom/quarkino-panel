@@ -91,7 +91,7 @@ export const config: PageConfig = {
       kind: "custom",
       title: "views.preview.title",
       subtitle: "views.preview.subtitle",
-      path: "/data/imports/jobs/[id]",
+      path: "/data/imports/[key]/jobs/[id]",
       back: "upload",
     },
   },

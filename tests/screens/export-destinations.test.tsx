@@ -96,7 +96,7 @@ test("the edit page sends only what changed and leaves the key alone", async () 
   const bucket = (await screen.findByLabelText(/^Bucket/)) as HTMLInputElement;
   assert.equal(bucket.value, "warehouse-feed");
   // The secret is never filled in.
-  assert.equal((screen.getByLabelText(/^Secret key/) as HTMLInputElement).value, "");
+  assert.equal((screen.getByLabelText(/^New secret key/) as HTMLInputElement).value, "");
   fireEvent.change(bucket, { target: { value: "warehouse-2" } });
   fireEvent.submit(document.querySelector("form")!);
   await waitFor(() => assert.equal(pushed.length, 1));
