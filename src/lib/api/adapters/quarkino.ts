@@ -20,6 +20,7 @@
 import {
   filterParams,
   paginationParams,
+  rangeParams,
   readNumber,
   resolveSort,
   toListResult,
@@ -55,6 +56,7 @@ export const quarkinoAdapter: ListAdapter = {
     const params: Record<string, string> = {
       ...paginationParams(NAME, query, endpoint),
       ...filterParams(query),
+      ...rangeParams(NAME, query, endpoint),
     };
 
     const sort = resolveSort(NAME, query, endpoint);
@@ -67,9 +69,6 @@ export const quarkinoAdapter: ListAdapter = {
     // matching on the last token, which is why the bar debounces short.
     const search = resolveSearch(NAME, query, endpoint);
     if (search) params.q = search;
-
-    if (query.range?.from) params.createdFrom = query.range.from;
-    if (query.range?.to) params.createdTo = query.range.to;
 
     return params;
   },

@@ -130,6 +130,16 @@ export interface ListEndpoint {
    * cannot work should not be offered.
    */
   searchable?: boolean;
+  /**
+   * What this endpoint calls the two ends of a date range. Omitted means it
+   * takes none.
+   *
+   * Most of Quarkino's lists say `createdFrom`/`createdTo`; others filter on
+   * the date they are about (`occurredFrom`, `issuedFrom`), and some on none.
+   */
+  range?: { readonly from: string; readonly to: string };
+  /** The largest page the endpoint answers. A bigger one is a 400, so it is never sent. */
+  maxPageSize?: number;
 }
 
 /**

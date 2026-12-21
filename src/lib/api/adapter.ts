@@ -142,7 +142,11 @@ export function paginationParams(
   endpoint: ListEndpoint,
 ): Record<string, string> {
   const page = Math.max(1, Math.trunc(query.page));
-  const pageSize = Math.max(1, Math.trunc(query.pageSize));
+  const asked = Math.max(1, Math.trunc(query.pageSize));
+  const pageSize = Math.min(asked, endpoint.maxPageSize ?? asked);
+  if (pageSize < asked) {
+    unsupported(backend, `this endpoint answers at most ${pageSize} rows a page, not ${asked}`);
+  }
 
   switch (endpoint.pagination) {
     case "page-limit":
@@ -199,6 +203,25 @@ export function filterParams(query: ListQuery): Record<string, string> {
     params[key] = Array.isArray(value) ? value.join(",") : String(value);
   }
   return params;
+}
+
+/** A date range, under the names this endpoint gives its two ends. */
+export function rangeParams(
+  backend: string,
+  query: ListQuery,
+  endpoint: ListEndpoint,
+): Record<string, string> {
+  const { from, to } = query.range ?? {};
+  if (!from && !to) return {};
+  if (!endpoint.range) {
+    // Dropped in silence, it is a list that says "last week" over every row.
+    unsupported(backend, "this endpoint takes no date range, but one was given");
+    return {};
+  }
+  return {
+    ...(from ? { [endpoint.range.from]: from } : {}),
+    ...(to ? { [endpoint.range.to]: to } : {}),
+  };
 }
 
 /**
