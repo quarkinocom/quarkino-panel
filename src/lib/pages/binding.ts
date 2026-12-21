@@ -130,6 +130,8 @@ export interface FieldBinding {
     equals?: string;
   };
   autocomplete?: string;
+  /** What else its control reads: a range's unit, the languages of a translation. */
+  config?(reading: Reading): Readonly<Record<string, unknown>>;
   /** What else the server calls this field in a refusal: an error key, or another name. */
   errors?: readonly string[];
   /** Shown and not sent when the form edits a record. */

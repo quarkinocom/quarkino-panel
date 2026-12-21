@@ -102,6 +102,30 @@ test("a phone's card keeps its columns, and loses one that is left out", () => {
   assert.match(convert(wrong).errors.join("\n"), /there is no column "x"/);
 });
 
+test("a field keeps its width and what stands before its address", () => {
+  const field = { k: "slug", label: ["نشانی", "Address"], type: "slug", w: "half", prefix: "/s/" };
+  const form = {
+    kind: "form",
+    title: ["چیز تازه", "New thing"],
+    sections: [{ title: ["شناسه", "Identity"], fields: [field, { ...field, k: "b", w: "full" }] }],
+    submit: { label: ["ساخت", "Create"], op: "removeThing" },
+  };
+  const own = recipe({ paths: { list: "/things", form: "/things/new" } });
+  const { errors, config } = convert({ ...spec(), views: { ...spec().views, form } }, own);
+  assert.deepEqual(errors, []);
+  const { sections } = (config.views as unknown as { form: { sections: { fields: object[] }[] } })
+    .form;
+  const [first, second] = JSON.parse(JSON.stringify(sections[0]!.fields)) as object[];
+  assert.deepEqual(first, {
+    id: "slug",
+    label: "views.form.sections.identity.fields.slug.label",
+    kind: "slug",
+    width: "half",
+    prefix: "/s/",
+  });
+  assert.ok(!Object.hasOwn(second!, "width"));
+});
+
 test("one that is only listed may be left out with a reason", () => {
   const more = { ...spec(), ops: [...spec().ops, "explodeThing"] };
   assert.match(convert(more).errors.join("\n"), /no operation "explodeThing"/);

@@ -32,7 +32,15 @@ export type FieldKind =
   | "toggle"
   | "date"
   | "datetime"
-  | "readonly";
+  | "readonly"
+  | "tags"
+  | "range"
+  | "keyvalue"
+  | "slug"
+  | "translations"
+  | "color"
+  | "richtext"
+  | "code";
 
 export type BlockTone = "info" | "success" | "warning" | "danger";
 
@@ -78,6 +86,10 @@ export interface PageField {
   required?: true;
   /** Latin input, whatever the page's direction. */
   ltr?: true;
+  /** Beside the next field that is also half. */
+  width?: "half";
+  /** What stands before an address, in the address itself. */
+  prefix?: string;
   help?: TextKey;
   placeholder?: TextKey;
   options?: readonly PageOption[];

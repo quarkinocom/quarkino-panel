@@ -15,4 +15,12 @@ export const FIELD_TYPES: Record<FieldKind, string> = {
   date: "DATE",
   datetime: "PAGE_DATETIME",
   readonly: "TEXT",
+  tags: "PAGE_TAGS",
+  range: "RANGE",
+  keyvalue: "KEYVALUE",
+  slug: "SLUG",
+  translations: "TRANSLATIONS",
+  color: "COLOR",
+  richtext: "RICHTEXT",
+  code: "PAGE_CODE",
 };

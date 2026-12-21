@@ -3,10 +3,13 @@ import { useLocale } from "next-intl";
 import * as React from "react";
 
 import { registerBasicFields, registerComplexFields } from "@/components/fields";
-import { asText, textConfigOf } from "@/components/fields/options";
+import { registerExtendedFields } from "@/components/fields/extended";
+import { asList, asText, configNumber, textConfigOf } from "@/components/fields/options";
 import { DatePicker } from "@/components/ui/date-picker";
 import { Input } from "@/components/ui/input";
 import { PasswordInput } from "@/components/ui/password-input";
+import { TagsInput } from "@/components/ui/tags-input";
+import { Textarea } from "@/components/ui/textarea";
 import { TimePicker } from "@/components/ui/time-picker";
 import { defaultTimeZone } from "@/i18n/config";
 import { clockIn, formatDateTime, isoDayIn } from "@/lib/format";
@@ -19,7 +22,7 @@ import type { PageText } from "./PageProvider";
 import type { PageField } from "./schema";
 
 /**
- * The three controls a page's form has and a schema form's registry does not,
+ * The five controls a page's form has and a schema form's registry does not,
  * and the step from a config's field to the registry's.
  */
 
@@ -49,6 +52,50 @@ function PasswordField({ field, value, onChange, onBlur, disabled }: FieldContro
       {...textConfigOf(field, "current-password")}
     />
   );
+}
+
+/** Free words, one at a time. `config.max` is how many. */
+function TagsField({ field, value, onChange, disabled }: FieldControlProps<string[]>) {
+  return (
+    <TagsInput
+      value={asList(value)}
+      onValueChange={onChange}
+      max={configNumber(field, "max")}
+      placeholder={asText(field.config?.placeholder) || undefined}
+      disabled={disabled}
+      readOnly={field.readOnly}
+    />
+  );
+}
+
+/** Text a machine reads: left to right, and in letters of one width. */
+function CodeField({ field, value, onChange, onBlur, disabled }: FieldControlProps<string>) {
+  return (
+    <Textarea
+      dir="ltr"
+      spellCheck={false}
+      className="font-mono"
+      rows={configNumber(field, "rows") ?? 6}
+      autoGrow
+      value={asText(value)}
+      disabled={disabled}
+      readOnly={field.readOnly}
+      onChange={(event) => onChange(event.target.value)}
+      onBlur={onBlur}
+      {...textConfigOf(field, "off")}
+    />
+  );
+}
+
+/** `config.language: "json"` is the one language there is a rule for: it has to parse. */
+export function validateCode(value: string, field: Pick<FieldMetadata, "config">) {
+  if (field.config?.language !== "json") return null;
+  try {
+    JSON.parse(value);
+    return null;
+  } catch {
+    return { key: "pattern" };
+  }
 }
 
 /** Minutes the clock of `zone` is ahead of UTC at that instant. */
@@ -110,11 +157,27 @@ let registered = false;
 export function registerPageFields(): void {
   registerBasicFields();
   registerComplexFields();
+  registerExtendedFields();
   if (registered) return;
   registered = true;
   const text = { empty: () => "", parse: (raw: unknown) => asText(raw) };
   registerField<string>("PAGE_LATIN", { control: LatinField, ...text }, { replace: true });
   registerField<string>("PAGE_PASSWORD", { control: PasswordField, ...text }, { replace: true });
+  registerField<string>(
+    "PAGE_CODE",
+    { control: CodeField, ...text, validate: validateCode },
+    { replace: true },
+  );
+  registerField<string[]>(
+    "PAGE_TAGS",
+    {
+      control: TagsField,
+      empty: () => [],
+      parse: (raw) => asList(raw),
+      isEmpty: (value) => !Array.isArray(value) || value.length === 0,
+    },
+    { replace: true },
+  );
   registerField<string | null>(
     "PAGE_DATETIME",
     {
@@ -160,6 +223,7 @@ export function fieldMetadata(
       label: t(field.label),
       help: field.help ? t(field.help) : undefined,
       required: field.required ?? false,
+      width: field.width,
       config: {
         resource: field.id,
         selectedLabels: chosen ? { [chosen.value]: chosen.label } : undefined,
@@ -172,12 +236,15 @@ export function fieldMetadata(
     label: t(field.label),
     help: field.help ? t(field.help) : undefined,
     required: field.required ?? false,
+    width: field.width,
     readOnly: field.kind === "readonly" || (editing && binding.createOnly) || undefined,
     config: {
       ...binding.rules,
       options: choices ?? binding.options?.(reading) ?? own,
       placeholder: field.placeholder ? t(field.placeholder) : undefined,
       autocomplete: binding.autocomplete,
+      prefix: field.prefix,
+      ...binding.config?.(reading),
     },
   };
 }

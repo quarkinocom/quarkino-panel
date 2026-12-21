@@ -164,6 +164,7 @@ export const config: PageConfig = {
           id: "order",
           label: "dialogs.setting.fields.order.label",
           kind: "number",
+          width: "half",
         },
         {
           id: "public",
@@ -204,12 +205,14 @@ export const config: PageConfig = {
           kind: "text",
           required: true,
           ltr: true,
+          width: "half",
         },
         {
           id: "type",
           label: "dialogs.define.fields.type.label",
           kind: "select",
           required: true,
+          width: "half",
         },
         {
           id: "value",

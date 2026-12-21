@@ -259,6 +259,7 @@ export const config: PageConfig = {
               kind: "text",
               required: true,
               ltr: true,
+              width: "half",
               help: "views.form.sections.currency.fields.code.help",
             },
             {
@@ -266,17 +267,20 @@ export const config: PageConfig = {
               label: "views.form.sections.currency.fields.name.label",
               kind: "text",
               required: true,
+              width: "half",
             },
             {
               id: "mu",
               label: "views.form.sections.currency.fields.mu.label",
               kind: "number",
+              width: "half",
               help: "views.form.sections.currency.fields.mu.help",
             },
             {
               id: "round",
               label: "views.form.sections.currency.fields.round.label",
               kind: "select",
+              width: "half",
               options: [
                 {
                   id: "half-up-half-up",
@@ -308,11 +312,13 @@ export const config: PageConfig = {
               label: "views.form.sections.display.fields.sym.label",
               kind: "text",
               required: true,
+              width: "half",
             },
             {
               id: "pos",
               label: "views.form.sections.display.fields.pos.label",
               kind: "radio",
+              width: "half",
               options: [
                 {
                   id: "before",
@@ -328,11 +334,13 @@ export const config: PageConfig = {
               id: "ts",
               label: "views.form.sections.display.fields.ts.label",
               kind: "text",
+              width: "half",
             },
             {
               id: "ds",
               label: "views.form.sections.display.fields.ds.label",
               kind: "text",
+              width: "half",
             },
             {
               id: "active",
@@ -370,6 +378,7 @@ export const config: PageConfig = {
           label: "dialogs.rate.fields.to.label",
           kind: "select",
           required: true,
+          width: "half",
         },
         {
           id: "rate",
@@ -377,6 +386,7 @@ export const config: PageConfig = {
           kind: "text",
           required: true,
           ltr: true,
+          width: "half",
           help: "dialogs.rate.fields.rate.help",
         },
         {

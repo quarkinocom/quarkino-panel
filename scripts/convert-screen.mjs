@@ -30,9 +30,10 @@ import { pathToFileURL } from "node:url";
 
 const COLUMN_KINDS = new Set("text title person code chip chips num date bool toggle".split(" "));
 const FIELD_KINDS = new Set(
-  "text email password number textarea select multiselect radio checks toggle date datetime readonly".split(
-    " ",
-  ),
+  (
+    "text email password number textarea select multiselect radio checks toggle date datetime " +
+    "readonly tags range keyvalue slug translations color richtext code"
+  ).split(" "),
 );
 const DRAWN_BLOCKS = new Set("fields table timeline stats callout list form".split(" "));
 const TONES = { info: "info", ok: "success", warn: "warning", bad: "danger" };
@@ -230,6 +231,8 @@ export function convertScreen(spec, recipe, { operations, icons }) {
           kind: type,
           required: field.req ? true : undefined,
           ltr: field.ltr ? true : undefined,
+          width: field.w === "half" ? "half" : undefined,
+          prefix: field.prefix,
           help: optional(`${here}.help`, field.help),
           placeholder: optional(`${here}.placeholder`, field.ph),
           options: options.length > 0 ? options : undefined,
