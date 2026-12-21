@@ -104,6 +104,7 @@
   },
   "header": {
     "userdropdown": {
+      "account": "My account",
       "sign-out": "Sign out",
       "user": "User",
       "language": "Panel language",
@@ -1513,6 +1514,603 @@
         "edit-submit": "Save",
         "edit-toast": "Currency saved",
         "no-rates": "No rates yet"
+      }
+    },
+    "my-account": {
+      "title": "My account",
+      "views": {
+        "account": {
+          "title": "My account",
+          "actions": {
+            "confirm-it-s-you-for-sensitive-work": {
+              "label": "Confirm it’s you for sensitive work"
+            }
+          },
+          "tabs": {
+            "profile-and-sign-in": {
+              "side": {
+                "access": {
+                  "items": {
+                    "capabilities": {
+                      "label": "Capabilities"
+                    },
+                    "2fa-policy": {
+                      "label": "2FA policy"
+                    }
+                  }
+                },
+                "panel-access": {
+                  "title": "Panel access",
+                  "body": "Your access comes from your roles and the acting organisation, and changes when you switch organisation in the user menu."
+                }
+              },
+              "label": "Profile and sign-in",
+              "main": {
+                "you": {
+                  "title": "You",
+                  "note": "The name is not changed here.",
+                  "actions": {
+                    "refresh": {
+                      "label": "Refresh"
+                    }
+                  },
+                  "rows": {
+                    "name": {
+                      "label": "Name"
+                    },
+                    "sign-in-email": {
+                      "label": "Sign-in email"
+                    },
+                    "roles": {
+                      "label": "Roles"
+                    }
+                  }
+                },
+                "email-change-waiting-for-confirmation": {
+                  "title": "Email change waiting for confirmation",
+                  "body": "A link went to {email} and is valid until {until}. Until you follow it, you sign in with your current address. The old address was told too."
+                },
+                "email-and-password": {
+                  "title": "Email and password",
+                  "items": {
+                    "sign-in-email": {
+                      "label": "Sign-in email",
+                      "description": "Needs your password or a step-up; a link goes to the new address.",
+                      "action": {
+                        "label": "Change"
+                      }
+                    },
+                    "password": {
+                      "label": "Password",
+                      "description": "Needs your current password; every other session ends.",
+                      "action": {
+                        "label": "Change"
+                      }
+                    }
+                  }
+                },
+                "panel-language": {
+                  "title": "Panel language",
+                  "fields": {
+                    "locale": {
+                      "options": {
+                        "persian": {
+                          "label": "Persian",
+                          "description": "Right to left"
+                        },
+                        "english": {
+                          "label": "English",
+                          "description": "Left to right"
+                        },
+                        "like-the-browser": {
+                          "label": "Like the browser",
+                          "description": "Read from the browser each time"
+                        }
+                      },
+                      "label": "Language",
+                      "help": "Only this instance’s enabled languages. The language of the content you edit is separate."
+                    }
+                  },
+                  "submit": {
+                    "label": "Save",
+                    "toast": "Panel language saved"
+                  }
+                }
+              }
+            },
+            "security": {
+              "side": {
+                "step-up": {
+                  "title": "Confirm once, not every time",
+                  "body": "Sensitive work such as impersonation or webhooks asks for fresh proof. Confirm once and you are not asked again for a while; signing out does not clear it.",
+                  "action": {
+                    "label": "Confirm now"
+                  }
+                }
+              },
+              "label": "Security",
+              "main": {
+                "stats": {
+                  "items": {
+                    "second-step": {
+                      "label": "Second step"
+                    },
+                    "passkeys": {
+                      "label": "Passkeys"
+                    },
+                    "recovery-codes-left": {
+                      "label": "Recovery codes left"
+                    }
+                  }
+                },
+                "authenticator-app": {
+                  "title": "Authenticator app",
+                  "actions": {
+                    "status": {
+                      "label": "Status"
+                    }
+                  },
+                  "items": {
+                    "app": {
+                      "label": "Authenticator app",
+                      "description": "While it is on, every sign-in asks for a code from the app.",
+                      "action": {
+                        "label": "Move to a new phone"
+                      }
+                    },
+                    "recovery-codes": {
+                      "label": "Recovery codes",
+                      "description": "Making new codes voids all earlier ones.",
+                      "action": {
+                        "label": "Make new codes"
+                      }
+                    },
+                    "turn-the-app-off": {
+                      "label": "Turn the app off",
+                      "description": "Passkeys stay, and sign-in still asks for one.",
+                      "action": {
+                        "label": "Turn off"
+                      }
+                    }
+                  }
+                },
+                "passkeys": {
+                  "title": "Passkeys",
+                  "note": "A passkey’s name cannot be changed later.",
+                  "actions": {
+                    "add-a-passkey": {
+                      "label": "Add a passkey"
+                    },
+                    "refresh": {
+                      "label": "Refresh"
+                    }
+                  },
+                  "columns": {
+                    "n": {
+                      "label": "Name"
+                    },
+                    "t": {
+                      "label": "Transports"
+                    },
+                    "c": {
+                      "label": "Added"
+                    },
+                    "u": {
+                      "label": "Last used"
+                    }
+                  },
+                  "rowActions": {
+                    "remove": {
+                      "label": "Remove"
+                    }
+                  }
+                },
+                "remembered-browsers": {
+                  "title": "Remembered browsers",
+                  "note": "These browsers skip the second step until the date shown.",
+                  "actions": {
+                    "forget-all": {
+                      "label": "Forget all"
+                    },
+                    "refresh": {
+                      "label": "Refresh"
+                    }
+                  },
+                  "columns": {
+                    "n": {
+                      "label": "Browser"
+                    },
+                    "ip": {
+                      "label": "IP"
+                    },
+                    "u": {
+                      "label": "Last used"
+                    },
+                    "e": {
+                      "label": "Until"
+                    }
+                  },
+                  "rowActions": {
+                    "forget": {
+                      "label": "Forget",
+                      "toast": "This browser will ask for the second step again"
+                    }
+                  }
+                }
+              }
+            },
+            "sessions": {
+              "side": {
+                "changing-the-password": {
+                  "title": "Changing the password",
+                  "body": "Ends every other session, but not remembered browsers.",
+                  "action": {
+                    "label": "Change password"
+                  }
+                }
+              },
+              "label": "Sessions",
+              "main": {
+                "where-you-are-signed-in": {
+                  "title": "Where you are signed in",
+                  "actions": {
+                    "end-all-but-this-one": {
+                      "label": "End all but this one"
+                    },
+                    "refresh": {
+                      "label": "Refresh"
+                    }
+                  },
+                  "columns": {
+                    "dev": {
+                      "label": "Device"
+                    },
+                    "kind": {
+                      "label": "Kind"
+                    },
+                    "ip": {
+                      "label": "IP"
+                    },
+                    "start": {
+                      "label": "Started"
+                    },
+                    "exp": {
+                      "label": "Expires"
+                    }
+                  },
+                  "rowActions": {
+                    "end-this-session": {
+                      "label": "End this session",
+                      "toast": "Session ended"
+                    },
+                    "sign-out-of-this-device": {
+                      "label": "Sign out of this device"
+                    }
+                  }
+                },
+                "a-support-visit-cannot-be-ended-here": {
+                  "title": "A support visit cannot be ended here",
+                  "body": "It ends by itself after a short time, or the person who opened it ends it. If you did not expect it, tell an administrator."
+                }
+              }
+            },
+            "activity": {
+              "side": {
+                "don-t-recognise-a-sign-in": {
+                  "title": "Don’t recognise a sign-in?",
+                  "items": {
+                    "end-other-sessions": {
+                      "label": "End other sessions",
+                      "action": {
+                        "label": "Open"
+                      }
+                    },
+                    "change-the-password": {
+                      "label": "Change the password",
+                      "action": {
+                        "label": "Open"
+                      }
+                    },
+                    "forget-browsers": {
+                      "label": "Forget browsers",
+                      "action": {
+                        "label": "Open"
+                      }
+                    }
+                  }
+                }
+              },
+              "label": "Activity",
+              "main": {
+                "what-happened": {
+                  "title": "What happened",
+                  "actions": {
+                    "refresh": {
+                      "label": "Refresh"
+                    }
+                  }
+                },
+                "sign-in-attempts": {
+                  "title": "Sign-in attempts",
+                  "actions": {
+                    "refresh": {
+                      "label": "Refresh"
+                    }
+                  },
+                  "columns": {
+                    "at": {
+                      "label": "When"
+                    },
+                    "ok": {
+                      "label": "Result"
+                    },
+                    "m": {
+                      "label": "Method"
+                    },
+                    "why": {
+                      "label": "Reason"
+                    },
+                    "ip": {
+                      "label": "IP"
+                    }
+                  }
+                }
+              }
+            },
+            "notifications": {
+              "label": "Notifications",
+              "main": {
+                "what-and-by-which-channel": {
+                  "title": "What, and by which channel",
+                  "note": "Back-office alerts (new orders, store security) are not here; their recipients are set in System › Notifications.",
+                  "actions": {
+                    "change": {
+                      "label": "Change"
+                    },
+                    "refresh": {
+                      "label": "Refresh"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "password": {
+          "title": "Change password",
+          "subtitle": "Your current password is needed; a step-up does not replace it.",
+          "side": {
+            "your-other-devices-are-signed-out": {
+              "title": "Your other devices are signed out",
+              "body": "This session stays. A notice goes to your current email. Remembered browsers stay."
+            }
+          },
+          "sections": {
+            "password": {
+              "title": "Password",
+              "fields": {
+                "cur": {
+                  "label": "Current password"
+                },
+                "new": {
+                  "label": "New password"
+                },
+                "rep": {
+                  "label": "Repeat the new password"
+                }
+              }
+            }
+          },
+          "submit": {
+            "label": "Change password",
+            "toast": "Password changed; your other sessions have ended"
+          }
+        },
+        "notifications": {
+          "title": "My notifications",
+          "subtitle": "For you as a person; back-office alerts are set elsewhere.",
+          "submit": {
+            "label": "Save notifications",
+            "toast": "Notifications saved"
+          }
+        }
+      },
+      "dialogs": {
+        "email": {
+          "fields": {
+            "cur": {
+              "label": "Current email"
+            },
+            "new": {
+              "label": "New email"
+            },
+            "pw": {
+              "label": "Current password",
+              "help": "Leave it empty if you have just confirmed it is you."
+            }
+          },
+          "title": "Change the sign-in email",
+          "body": "A confirmation link goes to the new address and the current one is told. Until the link is followed, you sign in with this email.",
+          "confirm": {
+            "label": "Send the confirmation link"
+          },
+          "toast": "Confirmation link sent"
+        },
+        "stepUp": {
+          "fields": {
+            "code": {
+              "label": "App code or recovery code",
+              "help": "An account without a second step: the password.",
+              "placeholder": "••••••"
+            }
+          },
+          "title": "Confirm it’s you",
+          "body": "For a while sensitive actions will not ask again.",
+          "confirm": {
+            "label": "Confirm"
+          },
+          "toast": "Confirmed it is you"
+        },
+        "totpSetup": {
+          "title": "Authenticator app",
+          "callout": {
+            "body": "When moving phones, the old one works until this code is accepted; then earlier recovery codes are void too."
+          },
+          "confirm": {
+            "label": "Turn on"
+          },
+          "toast": "Second step turned on"
+        },
+        "codes": {
+          "title": "Your recovery codes",
+          "body": "These codes are shown only this once. Each works one time.",
+          "callout": {
+            "body": "Copy, download or print them and keep them somewhere safe."
+          },
+          "confirm": {
+            "label": "I have kept them"
+          },
+          "toast": "Keep the codes safe"
+        },
+        "regen": {
+          "fields": {
+            "code": {
+              "label": "App code or a recovery code"
+            },
+            "pw": {
+              "label": "Password"
+            }
+          },
+          "title": "Make new recovery codes",
+          "body": "New codes are made and every earlier code is void. This cannot be undone.",
+          "confirm": {
+            "label": "Make codes"
+          },
+          "toast": "New codes ready; keep them now"
+        },
+        "totpDisable": {
+          "fields": {
+            "code": {
+              "label": "App code or a recovery code"
+            },
+            "pw": {
+              "label": "Password"
+            }
+          },
+          "title": "Turn off the authenticator app?",
+          "body": "The app and every recovery code are removed. Sessions and remembered browsers stay.",
+          "callout": {
+            "body": "Any passkeys remain and sign-in still asks for one, but you will have no recovery codes. If the instance policy is required, the panel sends you back to enrol."
+          },
+          "confirm": {
+            "label": "Turn off"
+          },
+          "toast": "Authenticator turned off"
+        },
+        "passkeyAdd": {
+          "fields": {
+            "label": {
+              "label": "Name",
+              "help": "Up to 100 characters; cannot be changed later."
+            }
+          },
+          "title": "Add a passkey",
+          "body": "The browser asks you to touch the key or unlock the device.",
+          "callout": {
+            "body": "If this is your first second step, recovery codes are shown here once."
+          },
+          "confirm": {
+            "label": "Continue in the browser"
+          },
+          "toast": "Passkey added"
+        },
+        "passkeyRemove": {
+          "title": "Remove “{name}”?",
+          "body": "This key is no longer accepted at sign-in. If the device was lost, also end its session.",
+          "confirm": {
+            "label": "Remove"
+          },
+          "toast": "Passkey removed"
+        },
+        "forgetAll": {
+          "title": "Forget every remembered browser?",
+          "body": "The next sign-in on any browser asks for the second step again. Open sessions are not ended.",
+          "confirm": {
+            "label": "Forget all"
+          },
+          "toast": "Every browser was forgotten"
+        },
+        "revokeOthers": {
+          "title": "End every session but this one?",
+          "body": "Other devices are signed out on their next request. A support visit is not ended by this. Remembered browsers are forgotten separately.",
+          "confirm": {
+            "label": "End them"
+          },
+          "toast": "Your other sessions have ended"
+        },
+        "endCurrent": {
+          "title": "Sign out of this device?",
+          "body": "This is your current session; you go to the sign-in page.",
+          "confirm": {
+            "label": "Sign out"
+          },
+          "toast": "Signed out"
+        }
+      },
+      "words": {
+        "on": "On",
+        "off": "Off",
+        "set-up": "Set up",
+        "on-since": "On since {date}",
+        "codes-left": "{count, plural, one {# code left} other {# codes left}}",
+        "policy": {
+          "off": "Off",
+          "optional": "Optional",
+          "required": "Required"
+        },
+        "this-device": "This device",
+        "kind": {
+          "device": "Device",
+          "support": "Support"
+        },
+        "unnamed-key": "Unnamed key",
+        "unknown-browser": "Unknown browser",
+        "browser-on": "{browser} on {system}",
+        "succeeded": "Succeeded",
+        "failed": "Failed",
+        "channel": {
+          "email": "Email",
+          "inbox": "Inbox",
+          "sms": "SMS",
+          "push": "Push",
+          "chat": "Chat"
+        },
+        "cadence": {
+          "realtime": "Right away",
+          "hourly": "Hourly digest",
+          "daily": "Daily digest"
+        },
+        "cadence-label": "{channel} cadence",
+        "mandatory": "Mandatory",
+        "tracking": "Track opens and clicks",
+        "other-preferences": "Other preferences",
+        "scan-or-type": "Enter this key in your authenticator app",
+        "open-in-app": "Open in the app",
+        "setup-key": "Setup key",
+        "copy": "Copy",
+        "copied": "Copied",
+        "no-passkeys-here": "This browser cannot create a passkey.",
+        "app-code": "Six-digit code from the app",
+        "no-passkeys": "You have no passkeys yet",
+        "no-browsers": "No browser is remembered",
+        "no-sessions": "No sessions",
+        "no-activity": "Nothing recorded yet",
+        "no-attempts": "No sign-ins recorded yet",
+        "no-roles": "No roles",
+        "by": "by {name}",
+        "codes-list": "Recovery codes",
+        "save-failed": "This was not saved",
+        "passkey-failed": "The passkey was not added"
       }
     }
   }
