@@ -1928,6 +1928,44 @@ const EXCHANGES: Exchange[] = [
     params: { id: "rsc_weekly" },
     body: { enabled: false },
   },
+  { operation: operations.listLabels },
+  {
+    operation: operations.createLabel,
+    body: { key: "disputed", name: "Disputed", applicableOwnerTypes: ["orders"] },
+    status: 201,
+  },
+  { operation: operations.createLabel, body: { key: "vip", name: "VIP" }, status: 409 },
+  { operation: operations.listLabelOperators, params: { id: "lbl_1" } },
+  {
+    operation: operations.setLabelOperators,
+    params: { id: "lbl_1" },
+    body: { userIds: ["usr_amir"] },
+  },
+  { operation: operations.getTimeline, params: { targetType: "order", targetId: "ord_1" } },
+  { operation: operations.confirmTimelineNode, params: { nodeId: "tln_2" } },
+  { operation: operations.confirmTimelineNode, params: { nodeId: "tln_2" }, status: 409 },
+  { operation: operations.listRemarks, params: { targetType: "order", targetId: "ord_1" } },
+  {
+    operation: operations.createRemark,
+    params: { targetType: "order", targetId: "ord_1" },
+    body: { body: "Thanks", parentId: "rmk_1" },
+    status: 201,
+  },
+  { operation: operations.updateRemark, params: { id: "rmk_1" }, body: { isPinned: false } },
+  { operation: operations.getRemarkThread, params: { id: "rmk_2" } },
+  {
+    operation: operations.searchChangeHistory,
+    body: { targetType: "setting", field: "value", value: "45" },
+  },
+  {
+    operation: operations.restoreHistoryValue,
+    params: { targetType: "setting", targetId: "cart_hold_minutes" },
+    body: { changeRecordId: "chr_2", fields: ["value"] },
+  },
+  {
+    operation: operations.getRecordHistory,
+    params: { targetType: "setting", targetId: "cart_hold_minutes" },
+  },
 ];
 
 test("every answer has the shape the contract gives it", () => {
@@ -1980,6 +2018,8 @@ test("what is deleted is answered with nothing, and is gone", () => {
     [operations.unbindNotificationChannelPattern, { id: "ntc_sms", patternId: "ncp_otp" }],
     [operations.deleteReportAnnotation, { id: "rem_1" }],
     [operations.deleteReportSchedule, { id: "rsc_weekly" }],
+    [operations.deleteLabel, { id: "lbl_1" }],
+    [operations.deleteRemark, { id: "rmk_1" }],
   ] as const) {
     const asked = { method: operation.method, path: fillPath(operation.path, params) };
     const given = answer(asked, "en");

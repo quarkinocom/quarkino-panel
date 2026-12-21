@@ -866,3 +866,35 @@ test("a report is run, opened and sent regularly", async ({ page, consoleErrors 
   });
   expect(consoleErrors).toEqual([]);
 });
+
+test("a label is made, and a record's notes and changes are read", async ({
+  page,
+  consoleErrors,
+}) => {
+  await page.goto("/system/labels");
+  await page.getByRole("button", { name: "New label", exact: true }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByLabel(/^Name/).fill("Disputed");
+  await dialog.getByLabel(/^Key/).fill("disputed");
+  await passesAxe(page);
+  await dialog.getByRole("button", { name: "Create label", exact: true }).click();
+  await expect(page.getByText("disputed", { exact: true }).first()).toBeVisible();
+
+  await page.goto("/system/records/order/ord_1");
+  await expect(page.getByText("Handed to the courier", { exact: true })).toBeVisible();
+  await passesAxe(page);
+  await page.getByRole("tab", { name: "Internal remarks" }).click();
+  await expect(page.getByText("I will hold the parcel.", { exact: true })).toBeVisible();
+  await passesAxe(page);
+
+  await page.goto("/system/history");
+  await page.getByLabel(/^Record type/).selectOption("setting");
+  await page.getByLabel(/^Field/).fill("value");
+  await page.getByLabel(/^Value/).fill("45");
+  await page.getByRole("button", { name: "Search", exact: true }).click();
+  await page.getByRole("link", { name: "cart_hold_minutes" }).click();
+  await expect(page).toHaveURL(/\/system\/records\/setting\/cart_hold_minutes(\?|$)/);
+  await expect(page.getByRole("table", { name: "Field history" })).toBeVisible();
+  await passesAxe(page);
+  expect(consoleErrors).toEqual([]);
+});

@@ -1,0 +1,292 @@
+{
+  "paths": {
+    "record": "/system/records/[targetType]/[targetId]",
+    "labels": "/system/labels",
+    "history": "/system/history"
+  },
+  "custom": [
+    {
+      "at": "views.record",
+      "why": "Which of the three a record has depends on its kind: an account has no timeline and a case no field history. The contract also has no operation that answers a record's labels, so they are left out."
+    },
+    {
+      "at": "views.history",
+      "why": "The search is a POST that needs a kind of record, a field and a value, so there is nothing to list before it is asked. Its value stays out of the address, as the server keeps it out of its log."
+    }
+  ],
+  "kinds": [
+    {
+      "at": "dialogs.newLabel.fields.name",
+      "why": "The contract keeps one name.",
+      "kind": "text"
+    },
+    {
+      "at": "dialogs.newLabel.fields.key",
+      "why": "The server takes lower_snake_case, and a slug is written with hyphens.",
+      "kind": "text"
+    }
+  ],
+  "ids": {},
+  "omit": [
+    {
+      "at": "views.bulk",
+      "why": "A list's own bulk actions and saved views belong to that list, not to a page of their own."
+    },
+    {
+      "at": "views.assist",
+      "why": "The assistant works on a field of an editor, so the editor's page is where it goes."
+    },
+    {
+      "at": "views.record.actions.label",
+      "why": "Nothing answers which labels a record carries, so the page could not show what it added."
+    },
+    {
+      "at": "views.record.actions.internal-remark",
+      "why": "The remarks' own tab offers it, where the record may have remarks."
+    },
+    {
+      "at": "views.labels.columns.ops",
+      "why": "listLabels does not say. It would be a read for every row; the action opens it."
+    },
+    {
+      "at": "views.labels.columns.n",
+      "why": "No operation counts the records a label is on."
+    },
+    {
+      "at": "dialogs.saveView",
+      "why": "It opens over a list with bulk actions and saved views."
+    },
+    {
+      "at": "dialogs.manageViews",
+      "why": "It opens over a list with bulk actions and saved views."
+    },
+    {
+      "at": "dialogs.deleteView",
+      "why": "It opens over a list with bulk actions and saved views."
+    },
+    {
+      "at": "dialogs.bulkActions",
+      "why": "It opens over a list with bulk actions and saved views."
+    },
+    {
+      "at": "dialogs.bulkResult",
+      "why": "It opens over a list with bulk actions and saved views."
+    },
+    {
+      "at": "dialogs.operators.fields.ops.options.sara-mohammadi",
+      "why": "A sample; the dialog offers the instance's own administrators."
+    },
+    {
+      "at": "dialogs.operators.fields.ops.options.amir-kazemi",
+      "why": "A sample; the dialog offers the instance's own administrators."
+    },
+    {
+      "at": "dialogs.operators.fields.ops.options.negar-rezaei",
+      "why": "A sample; the dialog offers the instance's own administrators."
+    },
+    {
+      "at": "dialogs.operators.fields.ops.options.ali-nouri",
+      "why": "A sample; the dialog offers the instance's own administrators."
+    },
+    {
+      "at": "ops.listSavedViews",
+      "why": "Nothing on these pages calls it."
+    },
+    {
+      "at": "ops.createSavedView",
+      "why": "Nothing on these pages calls it."
+    },
+    {
+      "at": "ops.updateSavedView",
+      "why": "Nothing on these pages calls it."
+    },
+    {
+      "at": "ops.deleteSavedView",
+      "why": "Nothing on these pages calls it."
+    },
+    {
+      "at": "ops.makeSavedViewDefault",
+      "why": "Nothing on these pages calls it."
+    },
+    {
+      "at": "ops.runBulkAction",
+      "why": "Nothing on these pages calls it."
+    },
+    {
+      "at": "ops.listBulkActions",
+      "why": "Nothing on these pages calls it."
+    },
+    {
+      "at": "ops.applyLabelToRecord",
+      "why": "Nothing on these pages calls it."
+    },
+    {
+      "at": "ops.removeLabelFromRecord",
+      "why": "Nothing on these pages calls it."
+    },
+    {
+      "at": "ops.listAssistActions",
+      "why": "Nothing on these pages calls it."
+    },
+    {
+      "at": "ops.acceptAssistAction",
+      "why": "Nothing on these pages calls it."
+    },
+    {
+      "at": "ops.runAssistAction",
+      "why": "Nothing on these pages calls it."
+    },
+    {
+      "at": "ops.discardAssistSuggestion",
+      "why": "Nothing on these pages calls it."
+    },
+    {
+      "at": "ops.getContentTypeFieldMetadata",
+      "why": "Nothing on these pages calls it."
+    },
+    {
+      "at": "ops.getFormFieldMetadata",
+      "why": "Nothing on these pages calls it."
+    },
+    {
+      "at": "ops.getProfileFieldMetadata",
+      "why": "Nothing on these pages calls it."
+    },
+    {
+      "at": "ops.getSettingsGroupFieldMetadata",
+      "why": "Nothing on these pages calls it."
+    },
+    {
+      "at": "ops.getSpecFormFieldMetadata",
+      "why": "Nothing on these pages calls it."
+    },
+    {
+      "at": "dialogs.assist",
+      "why": "It opens over an editor's field."
+    },
+    {
+      "at": "dialogs.applyLabel",
+      "why": "No operation answers which labels a record carries, so a page could not show what this added."
+    }
+  ],
+  "text": {
+    "views.record.title": ["ابزارهای رکورد", "Record tools"],
+    "views.record.subtitle": [
+      "خط زمان، یادداشت‌های داخلی و تاریخچهٔ یک رکورد",
+      "The timeline, the internal remarks and the history of one record"
+    ],
+    "dialogs.confirmNode.title": ["«{name}» تأیید شود؟", "Confirm “{name}”?"],
+    "dialogs.confirmNode.body": [
+      "با نام شما ثبت می‌شود که این مرحله انجام شده است. تأیید پس گرفته نمی‌شود.",
+      "It is recorded in your name that this step happened. A confirmation cannot be taken back."
+    ],
+    "dialogs.deleteRemark.body": [
+      "حذف برگشت ندارد. پاسخ‌های آن می‌مانند.",
+      "It cannot be brought back. Its replies stay."
+    ],
+    "dialogs.deleteLabel.title": ["برچسب «{name}» حذف شود؟", "Delete the “{name}” label?"],
+    "dialogs.deleteLabel.body": [
+      "از هر رکوردی که دارد هم برداشته می‌شود. این کار برگشت ندارد.",
+      "It is also taken off every record that carries it. This cannot be undone."
+    ],
+    "dialogs.restore.title": ["«{field}» برگردد؟", "Restore “{field}”?"],
+    "dialogs.restore.body": [
+      "مقدار از «{now}» به «{before}» برمی‌گردد. این خودش یک تغییر تازه در تاریخچه است.",
+      "The value goes back from “{now}” to “{before}”. This is itself a new change in the history."
+    ],
+    "dialogs.restore.confirm.label": ["برگرداندن", "Restore"],
+    "dialogs.operators.title": ["چه کسانی از «{name}» استفاده کنند؟", "Who may use “{name}”?"],
+    "dialogs.operators.body": [
+      "فهرست کامل جایگزین می‌شود. خالی یعنی همهٔ اپراتورها. اگر خودتان در فهرست نباشید، این برچسب را دیگر نمی‌بینید.",
+      "The whole list is replaced. Empty means every operator. If you are not on it, you will no longer see this label."
+    ],
+    "dialogs.newLabel.fields.key.help": [
+      "حروف کوچک انگلیسی، رقم و زیرخط، مثل rush_delivery. بعداً عوض نمی‌شود.",
+      "Lower-case letters, digits and underscores, like rush_delivery. It cannot be changed later."
+    ],
+    "dialogs.remark.confirm.label": ["افزودن یادداشت", "Post"]
+  },
+  "words": {
+    "type-user": ["کاربر", "User"],
+    "type-order": ["سفارش", "Order"],
+    "type-entry": ["نوشته", "Entry"],
+    "type-case": ["پرونده", "Case"],
+    "type-setting": ["تنظیم", "Setting"],
+    "type-role_assignment": ["نقشِ داده‌شده", "Role assignment"],
+    "type-role_capability": ["توانایی نقش", "Role capability"],
+    "type-claim_item": ["قلم مرجوعی", "Claim item"],
+    "type-subscription": ["اشتراک", "Subscription"],
+    "on-users": ["کاربر", "User"],
+    "on-orders": ["سفارش", "Order"],
+    "on-entries": ["نوشته", "Entry"],
+    "on-cases": ["پرونده", "Case"],
+    "on-submissions": ["پاسخ فرم", "Form submission"],
+    "on-coupons": ["کوپن", "Coupon"],
+    "on-taxonomies": ["دسته‌بندی", "Taxonomy"],
+    "on-media": ["رسانه", "Media"],
+    "on-forms": ["فرم", "Form"],
+    "on-specs": ["مشخصات", "Specification"],
+    "on-case_documents": ["سند پرونده", "Case document"],
+    "on-ugc": ["نوشتهٔ کاربران", "User content"],
+    "on-public_profiles": ["نمایهٔ عمومی", "Public profile"],
+    "anything": ["هر رکوردی", "Any record"],
+    "search": ["جست‌وجو", "Search"],
+    "kind-of-record": ["نوع رکورد", "Record type"],
+    "field": ["فیلد", "Field"],
+    "field-help": [
+      "نام فیلد همان‌طور که سرور نگه می‌دارد، مثل status",
+      "The field’s name as the server keeps it, like status"
+    ],
+    "value": ["مقدار", "Value"],
+    "value-help": ["کل مقدار، نه بخشی از آن", "The whole value, not a part of it"],
+    "all-needed": ["هر سه لازم است.", "All three are needed."],
+    "found": [
+      "{count, plural, =0 {چیزی پیدا نشد} other {# تغییر پیدا شد}}",
+      "{count, plural, =0 {No changes found} one {# change found} other {# changes found}}"
+    ],
+    "none-found": ["تغییری با این مقدار پیدا نشد", "No change set this value"],
+    "none-found-body": [
+      "نوع رکورد، فیلد یا مقدار را عوض کنید.",
+      "Change the record type, the field or the value."
+    ],
+    "search-logged": [
+      "هر جست‌وجو با نام فیلد، نه مقدار، ثبت می‌شود.",
+      "Every search is logged by its field, never by its value."
+    ],
+    "record": ["رکورد", "Record"],
+    "new-value": ["مقدار جدید", "New value"],
+    "from": ["از", "From"],
+    "to": ["به", "To"],
+    "by": ["توسط", "By"],
+    "when": ["زمان", "When"],
+    "timeline": ["خط زمان", "Timeline"],
+    "remarks": ["یادداشت‌های داخلی", "Internal remarks"],
+    "history": ["تاریخچهٔ فیلدها", "Field history"],
+    "system": ["سیستم", "System"],
+    "withheld": ["مقدار نگه داشته نمی‌شود", "The value is not kept"],
+    "cut": ["کوتاه شده", "Cut short"],
+    "empty-value": ["خالی", "Empty"],
+    "confirm-step": ["تأیید این مرحله", "Confirm this step"],
+    "confirmed-by": ["تأیید: {name}", "Confirmed by {name}"],
+    "waits": ["منتظر تأیید", "Waits for confirmation"],
+    "no-timeline": ["هنوز رویدادی نیست", "Nothing has happened yet"],
+    "no-remarks": ["هنوز یادداشتی نیست", "There are no remarks yet"],
+    "no-history": ["هنوز تغییری ثبت نشده است", "No changes are recorded yet"],
+    "add-remark": ["یادداشت تازه", "New remark"],
+    "edit": ["ویرایش", "Edit"],
+    "delete": ["حذف", "Delete"],
+    "thread": ["گفت‌وگوی کامل", "Whole thread"],
+    "pinned": ["سنجاق‌شده", "Pinned"],
+    "reply": ["پاسخ", "Reply"],
+    "send-reply": ["ارسال پاسخ", "Send reply"],
+    "reply-sent": ["پاسخ ثبت شد", "Reply posted"],
+    "someone": ["کاربر حذف‌شده", "A deleted account"],
+    "restore": ["برگرداندن مقدار قبلی", "Restore the previous value"],
+    "unknown-type": [
+      "این نوع رکورد هیچ‌کدام از این ابزارها را ندارد.",
+      "This kind of record has none of these tools."
+    ],
+    "refresh": ["تازه کردن", "Refresh"],
+    "close": ["بستن", "Close"]
+  }
+}

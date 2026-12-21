@@ -36,6 +36,7 @@ import { orderAnswers } from "./screen-orders.ts";
 import { membershipPlanAnswers } from "./screen-membership-plans.ts";
 import { organizationAnswers } from "./screen-organizations.ts";
 import { paymentMethodAnswers } from "./screen-payment-methods.ts";
+import { platformAnswers } from "./screen-platform.ts";
 import { profileFieldAnswers } from "./screen-profile-fields.ts";
 import { reportAnswers } from "./screen-reports.ts";
 import { roleAnswers } from "./screen-roles.ts";
@@ -87,6 +88,8 @@ const everyAnswer = () => [
   ...mediaAnswers(),
   ...translationAnswers(),
   ...roleAnswers(),
+  // Before the users': it answers for the other kinds of record alone.
+  ...platformAnswers(),
   ...userAnswers(),
   ...securityAnswers(),
   ...serviceClientAnswers(),

@@ -47,6 +47,7 @@ export const FIXTURE_OPERATOR = {
     "instance:manage",
     "orders:manage",
     "order_desk:manage",
+    "history:search",
   ],
   twoFactor: { enabled: false, policy: "optional" },
   passwordChangeRequired: false,

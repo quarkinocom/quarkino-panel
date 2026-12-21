@@ -20902,6 +20902,243 @@
         "once": "Once, until it comes back",
         "percent-of": "{value, number}%"
       }
+    },
+    "platform": {
+      "title": "Shared record tools",
+      "views": {
+        "record": {
+          "title": "Record tools",
+          "subtitle": "The timeline, the internal remarks and the history of one record"
+        },
+        "labels": {
+          "title": "Operational labels",
+          "actions": {
+            "new-label": {
+              "label": "New label"
+            }
+          },
+          "search": "Search labels",
+          "columns": {
+            "name": {
+              "label": "Label"
+            },
+            "key": {
+              "label": "Key"
+            },
+            "on": {
+              "label": "Used on"
+            }
+          },
+          "rowActions": {
+            "who-may-use-it": {
+              "label": "Who may use it"
+            },
+            "delete-label": {
+              "label": "Delete label"
+            }
+          },
+          "empty": {
+            "title": "No labels yet",
+            "body": "Labels help the team mark records for follow-up.",
+            "action": {
+              "label": "Create the first label"
+            }
+          }
+        },
+        "history": {
+          "title": "Search change history",
+          "subtitle": "Find who set a field to a value, and when"
+        }
+      },
+      "dialogs": {
+        "remark": {
+          "fields": {
+            "body": {
+              "label": "Text"
+            },
+            "pin": {
+              "label": "Pin to the top"
+            }
+          },
+          "title": "Internal remark",
+          "body": "Only staff see it. Use @ to notify someone.",
+          "confirm": {
+            "label": "Post"
+          },
+          "toast": "Remark posted"
+        },
+        "editRemark": {
+          "fields": {
+            "body": {
+              "label": "Text"
+            },
+            "pin": {
+              "label": "Pinned"
+            }
+          },
+          "title": "Edit remark",
+          "body": "You can edit or delete only your own remarks.",
+          "confirm": {
+            "label": "Save"
+          },
+          "toast": "Remark updated"
+        },
+        "deleteRemark": {
+          "title": "Delete this remark?",
+          "body": "It cannot be brought back. Its replies stay.",
+          "confirm": {
+            "label": "Delete"
+          },
+          "toast": "Remark deleted"
+        },
+        "thread": {
+          "title": "Thread",
+          "confirm": {
+            "label": "Close"
+          }
+        },
+        "confirmNode": {
+          "title": "Confirm “{name}”?",
+          "body": "It is recorded in your name that this step happened. A confirmation cannot be taken back.",
+          "confirm": {
+            "label": "Confirm"
+          },
+          "toast": "Step confirmed"
+        },
+        "newLabel": {
+          "fields": {
+            "name": {
+              "label": "Name"
+            },
+            "key": {
+              "label": "Key",
+              "help": "Lower-case letters, digits and underscores, like rush_delivery. It cannot be changed later."
+            },
+            "color": {
+              "label": "Colour"
+            },
+            "on": {
+              "options": {
+                "order": {
+                  "label": "Order"
+                },
+                "user": {
+                  "label": "User"
+                },
+                "entry": {
+                  "label": "Entry"
+                },
+                "case": {
+                  "label": "Case"
+                }
+              },
+              "label": "Used on"
+            }
+          },
+          "title": "New label",
+          "confirm": {
+            "label": "Create label"
+          },
+          "toast": "Label created"
+        },
+        "operators": {
+          "fields": {
+            "ops": {
+              "label": "Operators"
+            }
+          },
+          "title": "Who may use “{name}”?",
+          "body": "The whole list is replaced. Empty means every operator. If you are not on it, you will no longer see this label.",
+          "confirm": {
+            "label": "Save"
+          },
+          "toast": "Label access saved"
+        },
+        "deleteLabel": {
+          "title": "Delete the “{name}” label?",
+          "body": "It is also taken off every record that carries it. This cannot be undone.",
+          "confirm": {
+            "label": "Delete label"
+          },
+          "toast": "Label deleted"
+        },
+        "restore": {
+          "title": "Restore “{field}”?",
+          "body": "The value goes back from “{now}” to “{before}”. This is itself a new change in the history.",
+          "confirm": {
+            "label": "Restore"
+          },
+          "toast": "Value restored"
+        }
+      },
+      "words": {
+        "type-user": "User",
+        "type-order": "Order",
+        "type-entry": "Entry",
+        "type-case": "Case",
+        "type-setting": "Setting",
+        "type-role_assignment": "Role assignment",
+        "type-role_capability": "Role capability",
+        "type-claim_item": "Claim item",
+        "type-subscription": "Subscription",
+        "on-users": "User",
+        "on-orders": "Order",
+        "on-entries": "Entry",
+        "on-cases": "Case",
+        "on-submissions": "Form submission",
+        "on-coupons": "Coupon",
+        "on-taxonomies": "Taxonomy",
+        "on-media": "Media",
+        "on-forms": "Form",
+        "on-specs": "Specification",
+        "on-case_documents": "Case document",
+        "on-ugc": "User content",
+        "on-public_profiles": "Public profile",
+        "anything": "Any record",
+        "search": "Search",
+        "kind-of-record": "Record type",
+        "field": "Field",
+        "field-help": "The field’s name as the server keeps it, like status",
+        "value": "Value",
+        "value-help": "The whole value, not a part of it",
+        "all-needed": "All three are needed.",
+        "found": "{count, plural, =0 {No changes found} one {# change found} other {# changes found}}",
+        "none-found": "No change set this value",
+        "none-found-body": "Change the record type, the field or the value.",
+        "search-logged": "Every search is logged by its field, never by its value.",
+        "record": "Record",
+        "new-value": "New value",
+        "from": "From",
+        "to": "To",
+        "by": "By",
+        "when": "When",
+        "timeline": "Timeline",
+        "remarks": "Internal remarks",
+        "history": "Field history",
+        "system": "System",
+        "withheld": "The value is not kept",
+        "cut": "Cut short",
+        "empty-value": "Empty",
+        "confirm-step": "Confirm this step",
+        "confirmed-by": "Confirmed by {name}",
+        "waits": "Waits for confirmation",
+        "no-timeline": "Nothing has happened yet",
+        "no-remarks": "There are no remarks yet",
+        "no-history": "No changes are recorded yet",
+        "add-remark": "New remark",
+        "edit": "Edit",
+        "delete": "Delete",
+        "thread": "Whole thread",
+        "pinned": "Pinned",
+        "reply": "Reply",
+        "send-reply": "Send reply",
+        "reply-sent": "Reply posted",
+        "someone": "A deleted account",
+        "restore": "Restore the previous value",
+        "unknown-type": "This kind of record has none of these tools.",
+        "refresh": "Refresh",
+        "close": "Close"
+      }
     }
   }
 }
