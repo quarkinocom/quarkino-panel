@@ -167,15 +167,15 @@ Two faces, chosen by locale, both **vendored and served from our own origin**:
 
 | Locale | Face | Source |
 |---|---|---|
-| `en` | Outfit | `src/app/fonts/outfit-latin.woff2` and `outfit-latin-ext.woff2`, committed |
+| `en` | Inter, tracked −0.01em | `src/app/fonts/inter-latin.woff2` and `inter-latin-ext.woff2`, committed |
 | `fa` | **Vazirmatn** | `src/app/fonts/vazirmatn-variable.woff2`, committed |
 
 No CDN, no runtime fetch. The panel renders identically on a machine with no internet, and
 nothing leaks to a third party about who is using it. Vazirmatn ships as one 109 KB variable
 file covering 100–900 rather than nine static weights; its OFL licence sits beside it.
 
-This is per-locale rather than one stack because **Outfit has no Persian glyphs**. A Persian
-panel left on Outfit does not error — it silently falls back to whatever the OS happens to
+This is per-locale rather than one stack because **Inter has no Persian glyphs**. A Persian
+panel left on Inter alone does not error — it silently falls back to whatever the OS happens to
 have, which is a different typeface on every machine.
 
 Two mechanics worth knowing before touching this:

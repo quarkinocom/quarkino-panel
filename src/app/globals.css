@@ -51,11 +51,10 @@
 @theme static {
   --font-*: initial;
   /* The active face is bound per locale in :root / [lang="fa"] below. */
-  --font-outfit: var(--app-font);
   --font-sans: var(--app-font);
   /* `--font-*: initial` above wipes Tailwind's defaults, mono included — so
      `font-mono` emitted `font-family: var(--font-mono)` against nothing and
-     every use of it silently rendered in Outfit. Nine of them: the catalogue's
+     every use of it silently rendered in the body face. Nine of them: the catalogue's
      code blocks and import paths, the toast's request id, the sign-in form's,
      and ErrorState's. A correlation id in a proportional face is the one place
      the distinction is not cosmetic — telling `l` from `1` and `0` from `O` is
@@ -958,7 +957,7 @@
      3. Change the --radius-* roles in @theme for a different corner language.
         Every corner in the panel is one of them, so changing them here changes
         all of it.
-     4. Change --font-outfit in @theme for a different typeface.
+     4. Change --app-font below for a different typeface.
 
    Worked example — a fork on a teal brand with softer corners:
 
@@ -1068,11 +1067,13 @@
 
   /* Latin default. Vazirmatn also covers Latin, so a Persian panel needs one
      face rather than a fallback chain that changes shape mid-sentence. */
-  /* Two families, one typeface: Outfit is vendored as the subsets Google
-     serves it in, and a font stack falls back **per glyph**, so a character
-     the latin file does not carry is drawn from the latin-ext one. See
-     `src/app/layout.tsx` for why the face is local at all. */
-  --app-font: var(--font-latin), var(--font-latin-ext), ui-sans-serif, system-ui, sans-serif;
+  /* Inter is vendored as the two subsets Google serves it in, and a font stack
+     falls back **per glyph**, so a character the latin file does not carry is
+     drawn from the latin-ext one, and a Persian name in an English page from
+     Vazirmatn. See `src/app/layout.tsx`. */
+  --app-font:
+    var(--font-latin), var(--font-latin-ext), var(--font-persian), ui-sans-serif, system-ui,
+    sans-serif;
 
   --app-background: #f5f6f8;
   --app-sidebar: #fbfbfc;
@@ -1298,7 +1299,20 @@
     cursor: default;
   }
   body {
-    @apply font-outfit z-raised bg-background relative font-normal;
+    @apply z-raised bg-background relative font-sans font-normal;
+  }
+  /* The design sets Latin a hair tighter. Only where the page is English:
+     tracking pulls at the joins of a cursive script. Codes keep their own
+     spacing, because telling one character from the next is what they are for. */
+  [lang="en"] body {
+    letter-spacing: -0.01em;
+  }
+  code,
+  kbd,
+  pre,
+  .font-mono,
+  [lang="fa"] {
+    letter-spacing: normal;
   }
   /* WCAG 2.2's 2.4.11: a focused control must not sit entirely under
      something the page put over it. The browser keeps focus in view

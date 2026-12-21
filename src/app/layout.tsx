@@ -26,53 +26,40 @@ import { NonceProvider } from "@/lib/security/nonce";
 import { NONCE_BOOTSTRAP_SCRIPT } from "@/lib/security/nonce-bootstrap";
 
 /**
- * Outfit, vendored for the reason Vazirmatn already was — and the reason is a
- * red pipeline rather than a preference.
+ * Inter, the design's Latin face, vendored rather than fetched.
  *
- * `next/font/google` fetches the face **at build time**, so a runner that
- * cannot reach `fonts.gstatic.com` fails the `build` job and every gate after
- * it is skipped. That happened on two consecutive `main` pipelines, on a tree
- * nothing was wrong with, and the panel had one foot in a network it does not
- * otherwise need: Vazirmatn was already local, and this was the only thing in
- * the build asking the internet a question.
+ * `next/font/google` asks `fonts.gstatic.com` **at build time**, so a runner
+ * that cannot reach it fails the build on a tree nothing is wrong with.
  *
- * **Two faces rather than one, because Google serves the family in subsets and
- * `next/font/local` cannot give each file its own `unicode-range`.** The stack
- * in `globals.css` names both, and a font stack falls back *per glyph*: a
- * character the latin file does not carry is drawn from the latin-ext one. So
- * nothing is lost against what the hosted version served, and a browser still
- * fetches the second file only if a page actually needs a character from it.
+ * **Two files, because Google serves the family in subsets and
+ * `next/font/local` cannot give each its own `unicode-range`.** The stack in
+ * `globals.css` names both, and a font stack falls back *per glyph*: a
+ * character the latin file does not carry is drawn from the latin-ext one.
  *
- * The bytes are the ones Google served for `subsets: ["latin"]`, and the
- * descriptors are copied from the CSS it returned: variable, 100–900, swap.
- * Licence sits beside them: src/app/fonts/Outfit-OFL.txt.
+ * The bytes are the ones Google serves for each subset: variable, 100–900.
+ * Licence sits beside them: src/app/fonts/Inter-OFL.txt.
  */
-const outfitLatin = localFont({
-  src: "./fonts/outfit-latin.woff2",
+const interLatin = localFont({
+  src: "./fonts/inter-latin.woff2",
   weight: "100 900",
   display: "swap",
   variable: "--font-latin",
   /**
-   * Off **here and nowhere else**, and this is the load-bearing line.
-   *
-   * `next/font` appends a metric-adjusted `local(Arial)` face to each family's
-   * variable, so leaving it on both put `"outfitLatin Fallback"` *between* the
-   * two real faces. Arial has the latin-ext glyphs, so a `ş` would have been
-   * drawn in Arial and the second file would never have been reached — the
-   * exact regression vendoring the subsets is meant to avoid, and invisible in
-   * anything but a per-glyph check.
-   *
-   * So the adjusted fallback is declared once, on the *last* real face below,
-   * where it sits behind both of them.
+   * Off on both Latin files. `next/font` appends a metric-adjusted
+   * `local(Arial)` face to each family's variable, and Arial has the latin-ext
+   * glyphs and the Arabic ones: left on, a `ş` or a Persian name in an English
+   * page would be drawn in Arial and the real face behind it never reached.
+   * Vazirmatn is last in the stack and keeps its adjusted fallback.
    */
   adjustFontFallback: false,
 });
 
-const outfitLatinExt = localFont({
-  src: "./fonts/outfit-latin-ext.woff2",
+const interLatinExt = localFont({
+  src: "./fonts/inter-latin-ext.woff2",
   weight: "100 900",
   display: "swap",
   variable: "--font-latin-ext",
+  adjustFontFallback: false,
 });
 
 /**
@@ -154,13 +141,13 @@ export default async function RootLayout({
         with no fallback invalidates the whole declaration rather than falling
         through to the next family in the list.
       */
-      className={`${outfitLatin.variable} ${outfitLatinExt.variable} ${vazirmatn.variable}`}
+      className={`${interLatin.variable} ${interLatinExt.variable} ${vazirmatn.variable}`}
       suppressHydrationWarning
     >
       {/*
         Both faces load and are exposed as CSS variables; the active one is
-        chosen by locale in globals.css. Outfit carries no Persian glyphs, so a
-        Persian panel left on Outfit silently falls back to whatever the OS
+        chosen by locale in globals.css. Inter carries no Persian glyphs, so a
+        Persian panel left on Inter alone silently falls back to whatever the OS
         happens to have — which is why this is per-locale, not one stack.
       */}
       {/*

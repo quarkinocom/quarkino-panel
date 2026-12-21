@@ -73,4 +73,4 @@ Licence text: https://shadcnspace.com/license (section "Free License").
 
 ## Fonts
 
-Vazirmatn and Outfit are bundled under the SIL Open Font License 1.1. Their licence texts are in `src/app/fonts/` beside the font files.
+Vazirmatn and Inter are bundled under the SIL Open Font License 1.1. Their licence texts are in `src/app/fonts/` beside the font files.

@@ -71,7 +71,7 @@ export function brandingToCss(branding: RemoteBranding): string {
   // the display face does not carry.
   if (branding.fontStack) {
     shared.push(
-      `--app-font:${branding.fontStack},var(--font-latin),ui-sans-serif,system-ui,sans-serif`,
+      `--app-font:${branding.fontStack},var(--font-latin),var(--font-latin-ext),var(--font-persian),ui-sans-serif,system-ui,sans-serif`,
     );
   }
 
