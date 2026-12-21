@@ -148,8 +148,6 @@ export function membershipPlanAnswers(): FixtureAnswer[] {
         return ok({ plan: found });
       },
     ],
-        }),
-    ],
     // The groups a plan can put its members in. The customer groups screen has its own answer, read first.
     [
       listCustomerGroups,
