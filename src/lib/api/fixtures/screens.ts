@@ -47,6 +47,7 @@ import { serviceClientAnswers } from "./screen-service-clients.ts";
 import { realtimeAnswers } from "./screen-realtime.ts";
 import { retentionAnswers } from "./screen-retention.ts";
 import { caseAnswers } from "./screen-cases.ts";
+import { webhookAnswers } from "./screen-webhooks.ts";
 
 /** `/a/{id}` against `/a/x`, with the parameters it found, or `null`. */
 function matched(pattern: string, path: string): Record<string, string> | null {
@@ -100,6 +101,7 @@ const everyAnswer = () => [
   ...realtimeAnswers(),
   ...retentionAnswers(),
   ...caseAnswers(),
+  ...webhookAnswers(),
 ];
 
 const OPERATIONS = everyAnswer().map(([operation]) => operation);

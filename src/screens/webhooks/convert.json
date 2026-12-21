@@ -1,0 +1,125 @@
+{
+  "paths": {
+    "list": "/system/webhooks",
+    "detail": "/system/webhooks/[id]",
+    "form": "/system/webhooks/new",
+    "events": "/system/webhooks/events"
+  },
+  "custom": [
+    {
+      "at": "views.events",
+      "why": "A table of events with no tabs around it, read from one answer, and each row opens the payload's JSON Schema."
+    }
+  ],
+  "omit": [
+    {
+      "at": "views.list.views",
+      "why": "The saved views (On, Failing) filter by whether a subscription is on or failing, and listWebhookSubscriptions takes no such parameter; filtering one page here would hide rows on the others."
+    },
+    {
+      "at": "views.detail.callout",
+      "why": "Its figures (the hours of silence, the number of tries) are the design's. The header says since when the receiver has been failing, which is what the answer carries."
+    },
+    {
+      "at": "dialogs.delete.typed",
+      "why": "The page draws no typed word. The delete dialog is drawn by hand with ConfirmDialog's `typed`."
+    },
+    {
+      "at": "views.list.columns.on",
+      "why": "A switch in a row would turn a subscription off without asking, and every change to one needs a fresh confirmation of who is asking. The status says whether it is on; Switch off and Edit change it."
+    },
+    {
+      "at": "views.detail.tabs.overview.main.stats",
+      "why": "No operation counts deliveries by status. The Deliveries tab pages through them."
+    },
+    {
+      "at": "views.detail.tabs.overview.side.history",
+      "why": "No operation returns the history of a subscription."
+    },
+    {
+      "at": "views.detail.tabs.deliveries.main.what-was-sent.actions.filter",
+      "why": "A table block has no filter control to draw."
+    },
+    {
+      "at": "views.detail.tabs.events",
+      "why": "The events of the subscription are a row of the Subscription facts; the list of them would repeat that."
+    },
+    {
+      "at": "views.form.side.callout",
+      "why": "Whether the same address is subscribed twice is not something the contract says or the form can check."
+    }
+  ],
+  "text": {
+    "dialogs.test.body": [
+      "رویداد webhook.test همراه با شناسهٔ اشتراک امضا و ارسال می‌شود. مثل هر ارسال دیگری در گزارش می‌آید و در صورت شکست دوباره تلاش می‌شود.",
+      "The event webhook.test, carrying the subscription’s id, is signed and sent. It appears in the log like any delivery and is tried again on failure."
+    ],
+    "views.detail.tabs.overview.main.subscription.rows.signing-secret.label": [
+      "راز پیشین تا",
+      "Previous secret signs until"
+    ],
+    "views.detail.tabs.overview.main.subscription.rows.events.label": ["رویدادها", "Events"],
+    "dialogs.off.body": [
+      "تا خاموش است چیزی به این نشانی فرستاده نمی‌شود. از «ویرایش» دوباره روشنش کنید.",
+      "While it is off nothing is sent to this address. Switch it on again from Edit."
+    ],
+    "dialogs.off.confirm.label": ["خاموش‌سازی", "Switch off"],
+    "dialogs.off.title": ["اشتراک «{name}» خاموش شود؟", "Switch “{name}” off?"],
+    "dialogs.delete.title": ["اشتراک «{name}» حذف شود؟", "Delete “{name}”?"],
+    "dialogs.delete.body": [
+      "اشتراک و گزارش ارسال‌هایش پاک می‌شود. ارسالی که هنوز نوبتش نرسیده فرستاده نمی‌شود. این کار برگشت ندارد.",
+      "The subscription and the log of what was sent to it are removed. A delivery still to be tried is not sent. This cannot be undone."
+    ],
+    "dialogs.rotate.confirm.label": ["چرخش و نمایش", "Rotate and show"],
+    "dialogs.resend.title": ["ارسال دوبارهٔ {name}؟", "Send {name} again?"],
+    "dialogs.delivery.title": ["ارسال {name}", "Delivery {name}"],
+    "dialogs.schema.title": ["{name} · شکل داده", "{name} · payload"],
+    "dialogs.secret.toast": ["راز بسته شد", "Secret closed"],
+    "views.form.submit.toast": ["اشتراک ساخته شد", "Subscription created"],
+    "dialogs.secret.confirm.label": ["تأیید رونوشت", "Copied"]
+  },
+  "words": {
+    "on": ["روشن", "On"],
+    "off": ["خاموش", "Off"],
+    "off-by-system": ["خاموش‌شده توسط سیستم", "Switched off by the system"],
+    "failing": ["دارای خطا", "Failing"],
+    "failing-since": ["دارای خطا از {when}", "Failing since {when}"],
+    "reason-gone": ["گیرنده با ۴۱۰ پاسخ داد", "Its receiver answered 410"],
+    "reason-failing": ["گیرنده مدتی پاسخ نداد", "Its receiver kept failing"],
+    "event-count": [
+      "{count, plural, one {# رویداد} other {# رویداد}}",
+      "{count, plural, one {# event} other {# events}}"
+    ],
+    "created-on": ["ساخته‌شده در {when}", "created {when}"],
+    "no-deliveries": ["هنوز ارسالی نیست", "Nothing was sent yet"],
+    "no-events": ["رویدادی ثبت نشده است", "No event is composed here"],
+    "events": ["رویدادها", "Events"],
+    "event": ["رویداد", "Event"],
+    "states": ["چه چیزی را می‌گوید", "What it states"],
+    "since": ["از نسخه", "Since"],
+    "stability": ["پایداری", "Stability"],
+    "schema": ["شکل داده", "Payload schema"],
+    "stable": ["پایدار", "Stable"],
+    "experimental": ["آزمایشی", "Experimental"],
+    "typed-word": ["DELETE", "DELETE"],
+    "delivered": ["تحویل‌شده", "Delivered"],
+    "failed": ["ناموفق", "Failed"],
+    "pending": ["در انتظار", "Pending"],
+    "event-id": ["شناسهٔ رویداد (webhook-id)", "Event id (webhook-id)"],
+    "status": ["وضعیت", "Status"],
+    "attempts": ["تلاش‌ها", "Attempts"],
+    "resends": ["ارسال دوباره", "Re-sent"],
+    "occurred": ["رخ داد", "Occurred"],
+    "last-attempt": ["آخرین تلاش", "Last attempt"],
+    "last-answer": ["آخرین پاسخ", "Last answer"],
+    "last-error": ["آخرین خطا", "Last error"],
+    "next-attempt": ["تلاش بعدی", "Next attempt"],
+    "delivered-at": ["تحویل در", "Delivered at"],
+    "payload-note": [
+      "محتوای ارسال و پاسخ گیرنده اینجا نیست. شکل داده را زیر «رویدادهای قابل اشتراک» ببینید.",
+      "The payload and the receiver’s body are not here. See the event’s schema under Subscribable events."
+    ],
+    "copy": ["رونوشت", "Copy"],
+    "copied": ["رونوشت شد", "Copied"]
+  }
+}

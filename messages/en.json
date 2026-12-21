@@ -17501,6 +17501,344 @@
         "no-timeline": "Nothing has happened yet",
         "by": "by {name}"
       }
+    },
+    "webhooks": {
+      "title": "Webhooks",
+      "views": {
+        "list": {
+          "subtitle": "Addresses this instance posts its events to. Each subscription hears every organisation’s events. Experimental.",
+          "actions": {
+            "subscribable-events": {
+              "label": "Subscribable events"
+            },
+            "new-subscription": {
+              "label": "New subscription"
+            }
+          },
+          "filters": {
+            "created": {
+              "label": "Created"
+            }
+          },
+          "search": "Search the URL",
+          "columns": {
+            "url": {
+              "label": "URL"
+            },
+            "ev": {
+              "label": "Events"
+            },
+            "s": {
+              "label": "Status"
+            },
+            "ok": {
+              "label": "Last success"
+            }
+          },
+          "rowActions": {
+            "open": {
+              "label": "Open"
+            },
+            "send-a-test-event": {
+              "label": "Send a test event"
+            },
+            "switch-off": {
+              "label": "Switch off"
+            },
+            "delete": {
+              "label": "Delete"
+            }
+          },
+          "empty": {
+            "title": "No subscriptions yet",
+            "body": "Subscribe a public https address to domain events. The signing secret is shown once.",
+            "action": {
+              "label": "New subscription"
+            }
+          }
+        },
+        "detail": {
+          "actions": {
+            "test-event": {
+              "label": "Test event"
+            },
+            "edit": {
+              "label": "Edit"
+            }
+          },
+          "more": {
+            "rotate-signing-secret": {
+              "label": "Rotate signing secret"
+            },
+            "switch-off": {
+              "label": "Switch off"
+            },
+            "delete-subscription": {
+              "label": "Delete subscription"
+            }
+          },
+          "tabs": {
+            "overview": {
+              "side": {
+                "what-the-receiver-must-do": {
+                  "title": "What the receiver must do",
+                  "body": "Check every request’s signature and drop repeats by webhook-id."
+                }
+              },
+              "label": "Overview",
+              "main": {
+                "subscription": {
+                  "title": "Subscription",
+                  "actions": {
+                    "edit": {
+                      "label": "Edit"
+                    }
+                  },
+                  "rows": {
+                    "url": {
+                      "label": "URL"
+                    },
+                    "description": {
+                      "label": "Description"
+                    },
+                    "events": {
+                      "label": "Events"
+                    },
+                    "signing-secret": {
+                      "label": "Previous secret signs until"
+                    },
+                    "last-success": {
+                      "label": "Last success"
+                    },
+                    "failing-since": {
+                      "label": "Failing since"
+                    }
+                  }
+                }
+              }
+            },
+            "deliveries": {
+              "label": "Deliveries",
+              "main": {
+                "what-was-sent": {
+                  "title": "What was sent",
+                  "note": "Kept 30 days. The payload and the receiver’s body are not here; only the status code and the first line of the error.",
+                  "columns": {
+                    "ev": {
+                      "label": "Event"
+                    },
+                    "s": {
+                      "label": "Status"
+                    },
+                    "code": {
+                      "label": "Answer"
+                    },
+                    "n": {
+                      "label": "Tries"
+                    },
+                    "next": {
+                      "label": "Next try"
+                    },
+                    "at": {
+                      "label": "Occurred"
+                    }
+                  },
+                  "rowActions": {
+                    "details": {
+                      "label": "Details"
+                    },
+                    "send-again": {
+                      "label": "Send again"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "form": {
+          "title": "New subscription",
+          "subtitle": "Saving asks you to confirm it’s you. The signing secret is shown once, after it is made.",
+          "side": {
+            "every-organisation": {
+              "title": "Every organisation",
+              "body": "The subscription receives the events of every organisation in this instance."
+            }
+          },
+          "sections": {
+            "receiver": {
+              "title": "Receiver",
+              "fields": {
+                "url": {
+                  "label": "URL",
+                  "help": "https with a public host; up to 2048 characters."
+                },
+                "desc": {
+                  "label": "Description",
+                  "help": "Up to 500 characters"
+                },
+                "on": {
+                  "label": "Switch on at once"
+                }
+              }
+            },
+            "events": {
+              "title": "Events",
+              "description": "Only events this instance composes.",
+              "fields": {
+                "events": {
+                  "label": "Events"
+                }
+              }
+            }
+          },
+          "submit": {
+            "label": "Create and show the secret",
+            "toast": "Subscription created"
+          }
+        },
+        "events": {
+          "title": "Subscribable events",
+          "subtitle": "Each event with the version that promises its payload. A receiver matches on the event name."
+        }
+      },
+      "dialogs": {
+        "secret": {
+          "title": "Copy the signing secret now",
+          "body": "This is the only time the secret is shown. The instance will not show it again.",
+          "confirm": {
+            "label": "Copied"
+          },
+          "toast": "Secret closed"
+        },
+        "edit": {
+          "fields": {
+            "url": {
+              "label": "URL"
+            },
+            "desc": {
+              "label": "Description"
+            },
+            "events": {
+              "label": "Events"
+            },
+            "on": {
+              "label": "On",
+              "help": "Switching back on forgets since when it failed."
+            }
+          },
+          "title": "Edit subscription",
+          "confirm": {
+            "label": "Save"
+          },
+          "toast": "Subscription saved"
+        },
+        "off": {
+          "title": "Switch “{name}” off?",
+          "body": "While it is off nothing is sent to this address. Switch it on again from Edit.",
+          "confirm": {
+            "label": "Switch off"
+          },
+          "toast": "Subscription switched off"
+        },
+        "delete": {
+          "title": "Delete “{name}”?",
+          "body": "The subscription and the log of what was sent to it are removed. A delivery still to be tried is not sent. This cannot be undone.",
+          "confirm": {
+            "label": "Delete forever"
+          },
+          "toast": "Subscription deleted"
+        },
+        "rotate": {
+          "fields": {
+            "exp": {
+              "label": "Stop the old secret at once",
+              "help": "Only if it leaked. The receiver refuses everything until it is updated."
+            }
+          },
+          "title": "Rotate the signing secret",
+          "body": "The new secret is shown once. The current one keeps signing beside it for 24 hours (two signatures on each request) while the receiver switches.",
+          "callout": {
+            "body": "If someone else rotated meanwhile, this is refused; reload the page."
+          },
+          "confirm": {
+            "label": "Rotate and show"
+          },
+          "toast": "New secret made"
+        },
+        "test": {
+          "title": "Send a test event",
+          "body": "The event webhook.test, carrying the subscription’s id, is signed and sent. It appears in the log like any delivery and is tried again on failure.",
+          "callout": {
+            "body": "A switched-off subscription refuses tests."
+          },
+          "confirm": {
+            "label": "Send"
+          },
+          "toast": "Queued"
+        },
+        "resend": {
+          "title": "Send {name} again?",
+          "body": "The same event with the same webhook-id and a new round of 10 tries. A receiver that has it drops the repeat.",
+          "callout": {
+            "body": "A delivery still pending, or a switched-off subscription, refuses a resend."
+          },
+          "confirm": {
+            "label": "Send again"
+          },
+          "toast": "Back in the queue"
+        },
+        "delivery": {
+          "title": "Delivery {name}",
+          "confirm": {
+            "label": "Close"
+          }
+        },
+        "schema": {
+          "title": "{name} · payload",
+          "confirm": {
+            "label": "Close"
+          }
+        }
+      },
+      "words": {
+        "on": "On",
+        "off": "Off",
+        "off-by-system": "Switched off by the system",
+        "failing": "Failing",
+        "failing-since": "Failing since {when}",
+        "reason-gone": "Its receiver answered 410",
+        "reason-failing": "Its receiver kept failing",
+        "event-count": "{count, plural, one {# event} other {# events}}",
+        "created-on": "created {when}",
+        "no-deliveries": "Nothing was sent yet",
+        "no-events": "No event is composed here",
+        "events": "Events",
+        "event": "Event",
+        "states": "What it states",
+        "since": "Since",
+        "stability": "Stability",
+        "schema": "Payload schema",
+        "stable": "Stable",
+        "experimental": "Experimental",
+        "typed-word": "DELETE",
+        "delivered": "Delivered",
+        "failed": "Failed",
+        "pending": "Pending",
+        "event-id": "Event id (webhook-id)",
+        "status": "Status",
+        "attempts": "Attempts",
+        "resends": "Re-sent",
+        "occurred": "Occurred",
+        "last-attempt": "Last attempt",
+        "last-answer": "Last answer",
+        "last-error": "Last error",
+        "next-attempt": "Next attempt",
+        "delivered-at": "Delivered at",
+        "payload-note": "The payload and the receiver’s body are not here. See the event’s schema under Subscribable events.",
+        "copy": "Copy",
+        "copied": "Copied"
+      }
     }
   }
 }

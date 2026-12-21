@@ -700,3 +700,13 @@ test("a case is opened from the list", async ({ page, consoleErrors }) => {
   await passesAxe(page);
   expect(consoleErrors).toEqual([]);
 });
+
+test("a webhook is opened from the list", async ({ page, consoleErrors }) => {
+  await page.goto("/system/webhooks");
+  await passesAxe(page);
+  await page.getByRole("link", { name: /^https:\/\/receiver-wh_1/ }).click();
+  await expect(page).toHaveURL(/\/system\/webhooks\/wh_1/);
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  await passesAxe(page);
+  expect(consoleErrors).toEqual([]);
+});
