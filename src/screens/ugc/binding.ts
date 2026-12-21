@@ -37,7 +37,7 @@ type Reply = NonNullable<Detail["thread"]>[number];
 
 const text = (value: unknown) => (typeof value === "string" ? value.trim() : "");
 
-const list: ListBinding<Post> = {
+export const list: ListBinding<Post> = {
   kind: "list",
   operation: listUgcPosts,
   rowId: ({ id }) => id,
@@ -120,7 +120,7 @@ const reports: TableBlockBinding<Report> = {
   },
 };
 
-const detail: RecordBinding<Detail> = {
+export const detail: RecordBinding<Detail> = {
   kind: "record",
   source: { operation: getUgcPost },
   title: (post, reading) =>
@@ -166,7 +166,7 @@ const decision = {
 
 const note = (values: { note?: unknown }) => (text(values.note) ? { note: text(values.note) } : {});
 
-const moderate: FormDialogBinding<Post> = {
+export const moderate: FormDialogBinding<Post> = {
   kind: "form",
   fields: decision,
   request: (values, _page, post) => ({
@@ -190,7 +190,7 @@ const profile: FormDialogBinding<Profile> = {
   }),
 };
 
-const reply: FormDialogBinding<Post> = {
+export const reply: FormDialogBinding<Post> = {
   kind: "form",
   fields: {
     bodyFormat: { name: "bodyFormat", values: { plain: "plain", markdown: "markdown" } },
@@ -213,7 +213,7 @@ const hidden = (isPrivate: boolean) => ({
   }),
 });
 
-const makePrivate: ConfirmDialogBinding<Post> = { kind: "confirm", ...hidden(true) };
+export const makePrivate: ConfirmDialogBinding<Post> = { kind: "confirm", ...hidden(true) };
 
 /** A post and a profile are both approved from a row; which one says which call. */
 const isProfile = (record: Post | Profile): record is Profile => "handle" in record;

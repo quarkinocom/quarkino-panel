@@ -12370,6 +12370,231 @@
         "official-reply": "Official reply",
         "likes": "{likes, number} / {dislikes, number}"
       }
+    },
+    "ugc-reported": {
+      "title": "Reported UGC",
+      "views": {
+        "list": {
+          "title": "Reported UGC",
+          "filters": {
+            "status": {
+              "label": "Status"
+            },
+            "kind": {
+              "label": "Kind"
+            }
+          },
+          "columns": {
+            "post": {
+              "label": "Post"
+            },
+            "kind": {
+              "label": "Kind"
+            },
+            "rating": {
+              "label": "Rating"
+            },
+            "author": {
+              "label": "Author"
+            },
+            "flags": {
+              "label": "Flags"
+            },
+            "at": {
+              "label": "When"
+            }
+          },
+          "rowActions": {
+            "open-with-thread-and-reports": {
+              "label": "Open with thread and reports"
+            },
+            "approve": {
+              "label": "Approve",
+              "toast": "Approved"
+            },
+            "reject-with-a-note": {
+              "label": "Reject with a note"
+            },
+            "spam": {
+              "label": "Spam"
+            },
+            "make-private": {
+              "label": "Make private"
+            }
+          },
+          "empty": {
+            "title": "No reports waiting",
+            "body": "Posts that readers report show up here."
+          }
+        },
+        "detail": {
+          "actions": {
+            "official-reply": {
+              "label": "Official reply"
+            },
+            "decide": {
+              "label": "Decide"
+            }
+          },
+          "more": {
+            "make-private": {
+              "label": "Make private"
+            },
+            "make-public-again": {
+              "label": "Make public again",
+              "toast": "Made public again"
+            }
+          },
+          "tabs": {
+            "post-and-thread": {
+              "side": {
+                "author": {
+                  "title": "Author",
+                  "rows": {
+                    "account": {
+                      "label": "Account"
+                    },
+                    "email": {
+                      "label": "Email"
+                    }
+                  }
+                }
+              },
+              "label": "Post and thread",
+              "main": {
+                "post": {
+                  "title": "Post",
+                  "rows": {
+                    "text-rendered": {
+                      "label": "Text"
+                    },
+                    "edited": {
+                      "label": "Edited"
+                    },
+                    "likes-dislikes": {
+                      "label": "Likes / dislikes"
+                    },
+                    "private": {
+                      "label": "Private"
+                    }
+                  }
+                },
+                "thread-any-status": {
+                  "title": "Thread (any status)"
+                }
+              }
+            },
+            "reports": {
+              "label": "Reports",
+              "main": {
+                "table": {
+                  "note": "Reports cannot be closed or dismissed.",
+                  "columns": {
+                    "r": {
+                      "label": "Reason"
+                    },
+                    "by": {
+                      "label": "Reporter"
+                    },
+                    "at": {
+                      "label": "When"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "dialogs": {
+        "moderate": {
+          "fields": {
+            "status": {
+              "options": {
+                "approve": {
+                  "label": "Approve",
+                  "description": "Shown on the page"
+                },
+                "reject": {
+                  "label": "Reject",
+                  "description": "Not shown"
+                },
+                "spam": {
+                  "label": "Spam",
+                  "description": "Like reject, marked as spam"
+                }
+              },
+              "label": "Decision"
+            },
+            "note": {
+              "label": "Note to the author",
+              "help": "Up to 500 characters. The note is kept with the decision and may reach the author."
+            }
+          },
+          "title": "Decide on this comment",
+          "confirm": {
+            "label": "Save decision"
+          },
+          "toast": "Decision saved"
+        },
+        "reply": {
+          "fields": {
+            "bodyFormat": {
+              "options": {
+                "plain": {
+                  "label": "Plain"
+                },
+                "markdown": {
+                  "label": "Markdown"
+                }
+              },
+              "label": "Format"
+            },
+            "bodySource": {
+              "label": "Reply",
+              "help": "1 to 20,000 characters."
+            }
+          },
+          "title": "Official store reply",
+          "callout": {
+            "body": "Once published, the panel cannot edit or delete an official reply."
+          },
+          "confirm": {
+            "label": "Publish reply"
+          },
+          "toast": "Reply published"
+        },
+        "private": {
+          "title": "Make “{name}” private?",
+          "body": "It leaves the page; its status does not change. You can make it public again any time.",
+          "confirm": {
+            "label": "Make private"
+          },
+          "toast": "Comment made private"
+        }
+      },
+      "words": {
+        "pending": "Pending",
+        "approved": "Approved",
+        "rejected": "Rejected",
+        "spam": "Spam",
+        "review": "Review",
+        "comment": "Comment",
+        "reports": "{count, plural, one {# report} other {# reports}}",
+        "private": "Private",
+        "official": "Official",
+        "anonymous": "Anonymous",
+        "erased": "Erased account",
+        "reported-only": "Reported only",
+        "no-reports": "No reports",
+        "no-reason": "No reason given",
+        "no-thread": "No replies",
+        "comment-by": "Comment by {name}",
+        "review-by": "Review by {name}",
+        "detail-sub": "On {entry}",
+        "official-reply": "Official reply",
+        "likes": "{likes, number} / {dislikes, number}"
+      }
     }
   }
 }

@@ -12370,6 +12370,231 @@
         "official-reply": "پاسخ رسمی",
         "likes": "{likes, number} / {dislikes, number}"
       }
+    },
+    "ugc-reported": {
+      "title": "دیدگاه‌های گزارش‌شده",
+      "views": {
+        "list": {
+          "title": "دیدگاه‌های گزارش‌شده",
+          "filters": {
+            "status": {
+              "label": "وضعیت"
+            },
+            "kind": {
+              "label": "نوع"
+            }
+          },
+          "columns": {
+            "post": {
+              "label": "متن"
+            },
+            "kind": {
+              "label": "نوع"
+            },
+            "rating": {
+              "label": "امتیاز"
+            },
+            "author": {
+              "label": "نویسنده"
+            },
+            "flags": {
+              "label": "نشانه‌ها"
+            },
+            "at": {
+              "label": "زمان"
+            }
+          },
+          "rowActions": {
+            "open-with-thread-and-reports": {
+              "label": "باز کردن با رشته و گزارش‌ها"
+            },
+            "approve": {
+              "label": "تأیید",
+              "toast": "تأیید شد"
+            },
+            "reject-with-a-note": {
+              "label": "رد با یادداشت"
+            },
+            "spam": {
+              "label": "هرزنامه"
+            },
+            "make-private": {
+              "label": "پنهان کردن"
+            }
+          },
+          "empty": {
+            "title": "گزارشی در صف نیست",
+            "body": "دیدگاه‌هایی که خوانندگان گزارش کنند اینجا می‌آیند."
+          }
+        },
+        "detail": {
+          "actions": {
+            "official-reply": {
+              "label": "پاسخ رسمی"
+            },
+            "decide": {
+              "label": "تصمیم"
+            }
+          },
+          "more": {
+            "make-private": {
+              "label": "پنهان کردن"
+            },
+            "make-public-again": {
+              "label": "آشکار کردن",
+              "toast": "دوباره عمومی شد"
+            }
+          },
+          "tabs": {
+            "post-and-thread": {
+              "side": {
+                "author": {
+                  "title": "نویسنده",
+                  "rows": {
+                    "account": {
+                      "label": "حساب"
+                    },
+                    "email": {
+                      "label": "ایمیل"
+                    }
+                  }
+                }
+              },
+              "label": "متن و رشته",
+              "main": {
+                "post": {
+                  "title": "متن",
+                  "rows": {
+                    "text-rendered": {
+                      "label": "متن"
+                    },
+                    "edited": {
+                      "label": "ویرایش‌شده"
+                    },
+                    "likes-dislikes": {
+                      "label": "پسند / نپسند"
+                    },
+                    "private": {
+                      "label": "خصوصی"
+                    }
+                  }
+                },
+                "thread-any-status": {
+                  "title": "رشتهٔ گفتگو (همهٔ وضعیت‌ها)"
+                }
+              }
+            },
+            "reports": {
+              "label": "گزارش‌ها",
+              "main": {
+                "table": {
+                  "note": "گزارش‌ها را نمی‌شود بست یا پاک کرد.",
+                  "columns": {
+                    "r": {
+                      "label": "دلیل"
+                    },
+                    "by": {
+                      "label": "گزارش‌دهنده"
+                    },
+                    "at": {
+                      "label": "زمان"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "dialogs": {
+        "moderate": {
+          "fields": {
+            "status": {
+              "options": {
+                "approve": {
+                  "label": "تأیید",
+                  "description": "در صفحه نمایش داده می‌شود"
+                },
+                "reject": {
+                  "label": "رد",
+                  "description": "نمایش داده نمی‌شود"
+                },
+                "spam": {
+                  "label": "هرزنامه",
+                  "description": "مثل رد، با برچسب هرزنامه"
+                }
+              },
+              "label": "تصمیم"
+            },
+            "note": {
+              "label": "یادداشت برای نویسنده",
+              "help": "تا ۵۰۰ نویسه. یادداشت همراه تصمیم ثبت می‌شود و ممکن است به نویسنده برسد."
+            }
+          },
+          "title": "تصمیم دربارهٔ این دیدگاه",
+          "confirm": {
+            "label": "ثبت تصمیم"
+          },
+          "toast": "تصمیم ثبت شد"
+        },
+        "reply": {
+          "fields": {
+            "bodyFormat": {
+              "options": {
+                "plain": {
+                  "label": "متن ساده"
+                },
+                "markdown": {
+                  "label": "مارک‌داون"
+                }
+              },
+              "label": "قالب"
+            },
+            "bodySource": {
+              "label": "متن پاسخ",
+              "help": "۱ تا ۲۰٬۰۰۰ نویسه."
+            }
+          },
+          "title": "پاسخ رسمی فروشگاه",
+          "callout": {
+            "body": "پنل پاسخ رسمی را پس از انتشار نمی‌تواند ویرایش یا حذف کند."
+          },
+          "confirm": {
+            "label": "انتشار پاسخ"
+          },
+          "toast": "پاسخ منتشر شد"
+        },
+        "private": {
+          "title": "«{name}» پنهان شود؟",
+          "body": "از صفحه بیرون می‌رود؛ وضعیتش تغییر نمی‌کند. هر وقت بخواهید دوباره عمومی‌اش می‌کنید.",
+          "confirm": {
+            "label": "پنهان کردن"
+          },
+          "toast": "دیدگاه پنهان شد"
+        }
+      },
+      "words": {
+        "pending": "در انتظار",
+        "approved": "تأییدشده",
+        "rejected": "ردشده",
+        "spam": "هرزنامه",
+        "review": "نقد",
+        "comment": "دیدگاه",
+        "reports": "{count, plural, one {# گزارش} other {# گزارش}}",
+        "private": "پنهان",
+        "official": "رسمی",
+        "anonymous": "بی‌نام",
+        "erased": "حساب پاک‌شده",
+        "reported-only": "فقط گزارش‌شده",
+        "no-reports": "گزارشی نیست",
+        "no-reason": "دلیلی گفته نشده",
+        "no-thread": "پاسخی نیست",
+        "comment-by": "دیدگاه {name}",
+        "review-by": "نقد {name}",
+        "detail-sub": "روی {entry}",
+        "official-reply": "پاسخ رسمی",
+        "likes": "{likes, number} / {dislikes, number}"
+      }
     }
   }
 }
