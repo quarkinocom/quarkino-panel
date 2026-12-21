@@ -3462,8 +3462,8 @@
             }
           },
           "callout": {
-            "title": "Version {n} takes effect on {when}",
-            "body": "From then, everyone who has not accepted version {n}, including those who accepted the one before, must accept again. A scheduled version cannot be changed or withdrawn; only replaced by a new version dated a little later."
+            "title": "Version {n, number} takes effect on {when}",
+            "body": "From then, everyone who has not accepted version {n, number}, including those who accepted the one before, must accept again. A scheduled version cannot be changed or withdrawn; only replaced by a new version dated a little later."
           },
           "tabs": {
             "versions": {
@@ -3699,7 +3699,7 @@
           "toast": "No longer required"
         },
         "publish": {
-          "title": "Publish version {n}?",
+          "title": "Publish version {n, number}?",
           "body": "The text and date of this version ({languages}) are fixed for good. {when} it is the version in force, and everyone who has not accepted it, including those who accepted earlier versions, is refused on guarded routes until they do. This cannot be undone.",
           "callout": {
             "body": "Nobody is notified; the first thing people see is the request to accept. If a colleague edited a moment ago, the saved text is what gets published."
@@ -3707,7 +3707,7 @@
           "confirm": {
             "label": "Publish for good"
           },
-          "toast": "Version {n} published"
+          "toast": "Version {n, number} published"
         },
         "text": {
           "title": "{name}",
@@ -3717,12 +3717,12 @@
         }
       },
       "words": {
-        "version": "Version {n}",
+        "version": "Version {n, number}",
         "no-version": "None",
         "guarded": "Guarded routes",
         "sign-up": "Sign-up",
         "optional": "Optional",
-        "in-force": "Version {n} in force",
+        "in-force": "Version {n, number} in force",
         "nothing-in-force": "No version in force",
         "required": "Required",
         "at-sign-up": "At sign-up",

@@ -241,7 +241,7 @@ export interface TimelineBlockBinding<Row> extends RowSource<Row> {
 export interface CalloutBlockBinding<T> extends Sourced<T> {
   kind: "callout";
   when?(record: T): boolean;
-  values?(record: T, reading: Reading): Record<string, string>;
+  values?(record: T, reading: Reading): Record<string, string | number>;
 }
 export interface ListBlockBinding<T> extends Sourced<T> {
   kind: "list";
@@ -292,7 +292,7 @@ export interface ActionBinding<T> {
 
 /** Values for the `{name}` and its like in a dialog's words. `name` is there already. */
 interface Named<T> {
-  values?(record: T, reading: Reading): Record<string, string>;
+  values?(record: T, reading: Reading): Record<string, string | number>;
 }
 
 export interface ConfirmDialogBinding<T> extends Named<T> {

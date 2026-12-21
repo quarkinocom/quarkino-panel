@@ -112,7 +112,7 @@ const detail: RecordBinding<Document> = {
       when: (document: Document) => upcoming(document) !== undefined,
       values: (document: Document, reading) => {
         const next = upcoming(document)!;
-        return { n: String(next.version), when: moment(next.effectiveAt, reading) };
+        return { n: next.version ?? 0, when: moment(next.effectiveAt, reading) };
       },
     },
     "versions.versions-newest-first": versions,
@@ -235,7 +235,7 @@ export const binding: PageBinding = {
     publish: {
       kind: "confirm",
       values: (draft: Version, reading) => ({
-        n: String(draft.version),
+        n: draft.version ?? 0,
         languages: languagesOf(draft),
         when: draft.effectiveAt
           ? reading.words("from-date", { date: moment(draft.effectiveAt, reading) })

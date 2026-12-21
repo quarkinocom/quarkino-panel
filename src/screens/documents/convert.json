@@ -60,12 +60,12 @@
   ],
   "text": {
     "views.detail.callout.title": [
-      "نسخهٔ {n} از {when} جاری می‌شود",
-      "Version {n} takes effect on {when}"
+      "نسخهٔ {n, number} از {when} جاری می‌شود",
+      "Version {n, number} takes effect on {when}"
     ],
     "views.detail.callout.body": [
-      "از آن لحظه هر کسی که نسخهٔ {n} را نپذیرفته، حتی کسانی که نسخهٔ قبلی را پذیرفته بودند، دوباره باید بپذیرد. نسخهٔ زمان‌بندی‌شده را نمی‌شود تغییر داد یا پس گرفت؛ فقط نسخه‌ای تازه با تاریخی کمی بعدتر.",
-      "From then, everyone who has not accepted version {n}, including those who accepted the one before, must accept again. A scheduled version cannot be changed or withdrawn; only replaced by a new version dated a little later."
+      "از آن لحظه هر کسی که نسخهٔ {n, number} را نپذیرفته، حتی کسانی که نسخهٔ قبلی را پذیرفته بودند، دوباره باید بپذیرد. نسخهٔ زمان‌بندی‌شده را نمی‌شود تغییر داد یا پس گرفت؛ فقط نسخه‌ای تازه با تاریخی کمی بعدتر.",
+      "From then, everyone who has not accepted version {n, number}, including those who accepted the one before, must accept again. A scheduled version cannot be changed or withdrawn; only replaced by a new version dated a little later."
     ],
     "views.detail.tabs.text-in-force.main.text.title": ["متن نسخهٔ جاری", "The text in force"],
     "views.newVersion.title": ["نسخهٔ تازهٔ «{key}»", "New version of “{key}”"],
@@ -90,21 +90,21 @@
     "dialogs.settings.title": ["عنوان و الزام «{name}»", "“{name}”: title and requirement"],
     "dialogs.settings.body": ["کلید سند تغییر نمی‌کند.", "The document’s key does not change."],
     "dialogs.notRequired.title": ["«{name}» دیگر الزامی نباشد؟", "Stop requiring “{name}”?"],
-    "dialogs.publish.title": ["انتشار نسخهٔ {n}؟", "Publish version {n}?"],
+    "dialogs.publish.title": ["انتشار نسخهٔ {n, number}؟", "Publish version {n, number}?"],
     "dialogs.publish.body": [
       "متن و تاریخ این نسخه ({languages}) برای همیشه ثابت می‌شوند. {when} نسخهٔ جاری است و هر کسی که آن را نپذیرفته، حتی پذیرندگان نسخه‌های قبلی، در مسیرهای محافظت‌شده رد می‌شود تا بپذیرد. این کار برگشت ندارد.",
       "The text and date of this version ({languages}) are fixed for good. {when} it is the version in force, and everyone who has not accepted it, including those who accepted earlier versions, is refused on guarded routes until they do. This cannot be undone."
     ],
-    "dialogs.publish.toast": ["نسخهٔ {n} منتشر شد", "Version {n} published"],
+    "dialogs.publish.toast": ["نسخهٔ {n, number} منتشر شد", "Version {n, number} published"],
     "dialogs.text.title": ["{name}", "{name}"]
   },
   "words": {
-    "version": ["نسخهٔ {n}", "Version {n}"],
+    "version": ["نسخهٔ {n, number}", "Version {n, number}"],
     "no-version": ["هیچ", "None"],
     "guarded": ["مسیرهای محافظت‌شده", "Guarded routes"],
     "sign-up": ["ثبت‌نام", "Sign-up"],
     "optional": ["اختیاری", "Optional"],
-    "in-force": ["نسخهٔ {n} جاری است", "Version {n} in force"],
+    "in-force": ["نسخهٔ {n, number} جاری است", "Version {n, number} in force"],
     "nothing-in-force": ["نسخه‌ای جاری نیست", "No version in force"],
     "required": ["الزامی", "Required"],
     "at-sign-up": ["هنگام ثبت‌نام", "At sign-up"],

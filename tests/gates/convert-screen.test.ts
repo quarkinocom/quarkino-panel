@@ -208,6 +208,7 @@ test("a dialog's part nothing draws stops it until it is left out", () => {
     remove: {
       title: ["حذف؟", "Remove?"],
       typed: true,
+      dry: ["یک چیز", "One thing"],
       confirm: { label: ["حذف", "Remove"], op: "removeThing" },
     },
     look: {
@@ -216,12 +217,12 @@ test("a dialog's part nothing draws stops it until it is left out", () => {
       noConfirm: true,
     },
   };
-  assert.match(convert(given).errors.join("\n"), /dialogs\.remove\.typed/);
+  assert.match(convert(given).errors.join("\n"), /dialogs\.remove\.dry/);
 
   const { config, messages, errors } = convert(
     given,
     recipe({
-      omit: [{ at: "dialogs.remove.typed", why: "Nothing types it." }],
+      omit: [{ at: "dialogs.remove.dry", why: "Nothing counts them." }],
       text: { "dialogs.remove.body": ["برنمی‌گردد.", "It does not come back."] },
     }),
   );

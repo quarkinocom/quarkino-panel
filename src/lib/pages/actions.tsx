@@ -68,7 +68,7 @@ export function usePageActions() {
   };
 
   /** The words of a dialog, with the subject's name in them. */
-  const dialogValues = (id: string, subject: Subject): Record<string, string> => {
+  const dialogValues = (id: string, subject: Subject): Record<string, string | number> => {
     const own = binding.dialogs?.[id];
     return {
       name: subject.name,

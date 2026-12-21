@@ -31,7 +31,7 @@ export function DialogHeading({
   values,
 }: {
   dialog: PageDialog;
-  values?: Record<string, string>;
+  values?: Record<string, string | number>;
 }) {
   const { t } = usePage();
   return (
@@ -59,7 +59,7 @@ function FormDialog({
   dialog: PageDialog;
   binding: FormDialogBinding<unknown>;
   subject: Subject;
-  values: Record<string, string>;
+  values: Record<string, string | number>;
   onClose: () => void;
 }) {
   const { t, params, perform, tools } = usePage();
