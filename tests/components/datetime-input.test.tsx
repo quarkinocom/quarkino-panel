@@ -48,7 +48,7 @@ test("the chosen day and time are on the triggers", () => {
 
 test("the Persian panel reads the same value in Jalali, in the clock of the locale", () => {
   const view = renderPanel(<Harness initial="2026-09-22T14:30" />, { locale: "fa" });
-  assert.match(view.getByRole("button", { name: /تاریخ/ }).textContent ?? "", /۳۱ شهریور ۱۴۰۵/);
+  assert.match(view.getByRole("button", { name: /^تاریخ/ }).textContent ?? "", /۳۱ شهریور ۱۴۰۵/);
 });
 
 test("nothing chosen leaves the value empty", () => {
