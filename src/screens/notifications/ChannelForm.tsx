@@ -19,6 +19,7 @@ import type { Answer, Body } from "@/lib/api/shapes";
 import type { FormValues } from "@/lib/forms/types";
 import { PageColumns, ReadFailure } from "@/lib/pages/blocks";
 import { registerPageFields } from "@/lib/pages/fields";
+import { placeRefusal } from "@/lib/pages/PageForm";
 import { usePage, useRecord } from "@/lib/pages/PageProvider";
 
 import {
@@ -30,22 +31,22 @@ import {
   otherProvider,
   parsedConfig,
   providersOf,
-  refusedConfig,
   routingFields,
   routingOf,
   text,
 } from "./channel-form";
-import { thisChannel, type Channel, type ConfigField } from "./notifications";
+import { ownFields, thisChannel, type Channel, type ConfigField } from "./notifications";
 
 registerPageFields();
 
 const OTHER = "other";
 
-/** What the server says of a field, said on that field. */
+/** The server names the provider's fields bare, and here they stand under `config`. */
 const placed =
   (declared: readonly ConfigField[] | undefined) =>
   (error: unknown): never => {
-    throw isAppError(error) ? refusedConfig(error, declared) : error;
+    const paths = new Map(ownFields(declared).map(({ name }) => [name, `config.${name}`]));
+    throw isAppError(error) ? placeRefusal(error, paths, []) : error;
   };
 
 /** Nobody signed in is not somebody refused: the page guard deals with them. */

@@ -1,5 +1,5 @@
 import type { FieldMetadata, FormValues } from "@/lib/forms/types";
-import { isRecord, type AppError } from "@/lib/api/app-error";
+import { isRecord } from "@/lib/api/app-error";
 import type { Reading } from "@/lib/pages/binding";
 import { FIELD_TYPES } from "@/lib/pages/field-types";
 
@@ -135,22 +135,6 @@ export const changedConfig = (channel: Channel, values: unknown) =>
       ([name, value]) => value !== (channel.config[name] ?? (value === false ? false : undefined)),
     ),
   );
-
-/** A refusal names the provider's fields bare, and here they stand under `config`. */
-export const refusedConfig = (
-  error: AppError,
-  declared: readonly ConfigField[] | undefined,
-): AppError => ({
-  ...error,
-  fields:
-    error.fields &&
-    Object.fromEntries(
-      Object.entries(error.fields).map(([path, message]) => [
-        ownFields(declared).some(({ name }) => name === path) ? `config.${path}` : path,
-        message,
-      ]),
-    ),
-});
 
 /** A configuration written by hand, or nothing where it is no object. */
 export function parsedConfig(source: unknown): Record<string, unknown> | null {
