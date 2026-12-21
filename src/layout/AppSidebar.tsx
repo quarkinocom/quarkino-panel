@@ -2,7 +2,6 @@
 
 import { PanelLeft, Pin } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import Link from "next/link";
 import * as React from "react";
 
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
@@ -32,7 +31,7 @@ import {
   type NavSection,
 } from "@/lib/navigation/registry";
 
-import { NavCount, NavGlyph, NavRow, NavStatus, currentFor } from "./nav-parts";
+import { NavCount, NavGlyph, NavRow, NavStatus, currentFor, NavLink } from "./nav-parts";
 import { ShellIdentity } from "./ShellIdentity";
 
 /**
@@ -200,11 +199,11 @@ function RailLink({ entry, place }: { entry: NavEntry; place: NavPlace | null })
   return (
     <Tooltip>
       <TooltipTrigger asChild>
-        <Link href={entry.path!} aria-current={current} className={railItem(Boolean(current))}>
+        <NavLink href={entry.path!} aria-current={current} className={railItem(Boolean(current))}>
           <NavGlyph>{entry.icon}</NavGlyph>
           <span className="sr-only">{label}</span>
           <NavCount count={entry.badge} appearance="dot" />
-        </Link>
+        </NavLink>
       </TooltipTrigger>
       <TooltipContent side="inline-end">{label}</TooltipContent>
     </Tooltip>
@@ -245,7 +244,7 @@ function RailSection({
           const current = currentFor(place, entry);
           return (
             <DropdownMenuItem key={entry.key} asChild>
-              <Link
+              <NavLink
                 href={entry.path!}
                 aria-current={current}
                 className={current && "bg-primary-subtle text-primary-strong"}
@@ -253,7 +252,7 @@ function RailSection({
                 <NavGlyph>{entry.icon}</NavGlyph>
                 <span className="min-w-0 truncate">{navLabel(entry, t)}</span>
                 <NavCount count={entry.badge} />
-              </Link>
+              </NavLink>
             </DropdownMenuItem>
           );
         })}

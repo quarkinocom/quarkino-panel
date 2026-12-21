@@ -32,7 +32,7 @@ import {
 import type { NavPlace } from "@/lib/navigation/place";
 import { navLabel, navSectionTitle } from "@/lib/navigation/registry";
 
-import { NavGlyph } from "./nav-parts";
+import { NavGlyph, NavLink } from "./nav-parts";
 import { ShellIdentity } from "./ShellIdentity";
 
 /**
@@ -199,10 +199,10 @@ function CreateMenu() {
       <DropdownMenuContent className="w-60">
         {quickCreate.map((entry) => (
           <DropdownMenuItem key={entry.key} asChild>
-            <Link href={entry.path!}>
+            <NavLink href={entry.path!}>
               <NavGlyph>{entry.icon}</NavGlyph>
               {navLabel(entry, t)}
-            </Link>
+            </NavLink>
           </DropdownMenuItem>
         ))}
       </DropdownMenuContent>

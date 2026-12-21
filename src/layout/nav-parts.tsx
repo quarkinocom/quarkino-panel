@@ -72,6 +72,19 @@ export function NavGlyph({
 }
 
 /**
+ * A link to one of the menu's destinations, and not fetched before it is asked
+ * for.
+ *
+ * `next/link` fetches every link it can see. A menu is on every page and holds
+ * some sixty of them, so each page would ask for the operator's whole panel;
+ * and one whose screen this panel does not have yet answers 404, which is an
+ * error in the console of a page that has nothing wrong with it.
+ */
+export function NavLink(props: Omit<React.ComponentProps<typeof Link>, "prefetch">) {
+  return <Link {...props} prefetch={false} />;
+}
+
+/**
  * Whether this row is where the operator is. `page` for the page itself and
  * `true` for one under it, so a record's page still lights its list.
  */
@@ -94,7 +107,7 @@ export function NavRow({
   const t = useTranslations("nav");
   const current = currentFor(place, entry);
   return (
-    <Link
+    <NavLink
       href={entry.path!}
       onClick={onFollow}
       aria-current={current}
@@ -108,7 +121,7 @@ export function NavRow({
       </NavGlyph>
       <span className="min-w-0 truncate">{navLabel(entry, t)}</span>
       <NavCount count={entry.badge} />
-    </Link>
+    </NavLink>
   );
 }
 

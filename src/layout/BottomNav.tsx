@@ -2,7 +2,6 @@
 
 import { Menu, Plus } from "lucide-react";
 import { useTranslations } from "next-intl";
-import Link from "next/link";
 import * as React from "react";
 
 import { NotificationCentre, type NotificationSource } from "@/components/ui/notification-centre";
@@ -20,7 +19,7 @@ import {
 import { navLabel, primaryDestinations, type NavEntry } from "@/lib/navigation/registry";
 
 import { MenuSheet, NavTile } from "./MenuSheet";
-import { NavCount, NavGlyph, currentFor } from "./nav-parts";
+import { NavCount, NavGlyph, currentFor, NavLink } from "./nav-parts";
 
 const tabClass =
   "group rounded-control flex min-h-14 w-full flex-col items-center justify-center gap-1 px-1 text-xs font-medium transition-colors focus-visible:outline-ring focus-visible:outline-2 focus-visible:-outline-offset-2";
@@ -76,7 +75,7 @@ function Bar({ notifications }: { notifications?: NotificationSource }) {
             const current = currentFor(place, entry);
             return (
               <li key={entry.key} className="min-w-0 flex-1">
-                <Link
+                <NavLink
                   href={entry.path!}
                   aria-current={current}
                   className={cn(
@@ -93,7 +92,7 @@ function Bar({ notifications }: { notifications?: NotificationSource }) {
                     </span>
                   </span>
                   <span className="line-clamp-1">{barLabel(entry)}</span>
-                </Link>
+                </NavLink>
               </li>
             );
           })}

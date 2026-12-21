@@ -55,7 +55,8 @@ for (const [width, height] of [
     expect(printed.chrome).toEqual({
       sidebar: "none",
       header: "none",
-      bottomBar: "none",
+      // This page is under a menu entry, and those have no bottom bar at all.
+      bottomBar: "absent",
       layers: "none",
     });
     expect(printed.columnOffset).toBe("0px");
@@ -66,6 +67,15 @@ for (const [width, height] of [
     expect(consoleErrors).toEqual([]);
   });
 }
+
+test("a phone's bottom bar is on the screen and not on the paper", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto("/catalog");
+  const bar = page.locator("[data-bottom-nav]");
+  await expect(bar).toBeVisible();
+  await page.emulateMedia({ media: "print" });
+  await expect(bar).toBeHidden();
+});
 
 test("the screen is unchanged by any of it", async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem("theme", "dark"));

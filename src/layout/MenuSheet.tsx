@@ -2,7 +2,6 @@
 
 import { ChevronDown } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import Link from "next/link";
 import * as React from "react";
 
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
@@ -19,13 +18,13 @@ import {
   type NavSection,
 } from "@/lib/navigation/registry";
 
-import { NavCount, NavGlyph, NavRow, NavStatus } from "./nav-parts";
+import { NavCount, NavGlyph, NavRow, NavStatus, NavLink } from "./nav-parts";
 
 /** A destination as a tile, for the few a thumb should find without reading. */
 export function NavTile({ entry, onFollow }: { entry: NavEntry; onFollow: () => void }) {
   const t = useTranslations("nav");
   return (
-    <Link
+    <NavLink
       href={entry.path!}
       onClick={onFollow}
       className="bg-surface-raised text-foreground text-theme-sm rounded-panel focus-visible:outline-ring flex h-full flex-col items-center gap-2 px-2 py-3 text-center font-medium focus-visible:outline-2 focus-visible:-outline-offset-2"
@@ -35,7 +34,7 @@ export function NavTile({ entry, onFollow }: { entry: NavEntry; onFollow: () => 
         <NavCount count={entry.badge} appearance="alert" />
       </span>
       <span className="line-clamp-2">{navLabel(entry, t)}</span>
-    </Link>
+    </NavLink>
   );
 }
 
