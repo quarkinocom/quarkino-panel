@@ -119,9 +119,9 @@ function refusingNetwork() {
 test("the premise: every store the base keeps wrote a key, and each is classified", async () => {
   await anOperatorWorked();
   const written = keys().filter((key) => key !== FORKS_OWN);
-  // Eight stores, eight keys — a store that wrote nothing would make every
+  // Nine stores, nine keys — a store that wrote nothing would make every
   // assertion below vacuous.
-  assert.equal(written.length, 8, `wrote ${written.join(", ")}`);
+  assert.equal(written.length, 9, `wrote ${written.join(", ")}`);
   for (const key of written) {
     assert.ok(operatorData(key) || DEVICE_KEYS.includes(key), `${key} is in neither list`);
   }

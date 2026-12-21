@@ -46,10 +46,11 @@ export const OPERATOR_KEYS: readonly string[] = [
   TOUR_DISMISSALS,
 ];
 
-/** Operator data kept under a prefix — one key per table, and one per thing a page keeps. */
-export const OPERATOR_PREFIXES: readonly string[] = [TABLE_PREFERENCES, KEPT_BY_PAGES];
-/** Operator data kept under a prefix — one key per table, and one per piece of unsent work. */
-export const OPERATOR_PREFIXES: readonly string[] = [TABLE_PREFERENCES, UNSENT];
+/**
+ * Operator data kept under a prefix: one key per table, one per thing a page
+ * keeps, and one per piece of unsent work.
+ */
+export const OPERATOR_PREFIXES: readonly string[] = [TABLE_PREFERENCES, KEPT_BY_PAGES, UNSENT];
 
 /** Kept on sign-out: a fact about this device, not about who is using it. */
 export const DEVICE_KEYS: readonly string[] = [THEME];
