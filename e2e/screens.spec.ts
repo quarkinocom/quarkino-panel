@@ -398,5 +398,12 @@ test("an entry is found, read, edited, laid out and compared", async ({ page, co
   // Only what was changed.
   expect((await saved).postDataJSON()).toEqual({ title: "Spring, at last" });
   await expect(page.getByText("Entry saved", { exact: true })).toBeVisible();
+test("a campaign is opened from the list, and edited", async ({ page, consoleErrors }) => {
+  await page.goto("/commerce/campaigns");
+  await page.getByRole("link", { name: /^Winter night sale/ }).click();
+  await expect(page).toHaveURL(/\/commerce\/campaigns\/cmp_yalda\/edit/);
+  await expect(page.getByLabel("Name")).toHaveValue("Winter night sale");
+  await page.getByLabel("Name").fill("Winter sale");
+  expect((await saved).postDataJSON()).toMatchObject({ name: "Winter sale", value: 1250 });
   expect(consoleErrors).toEqual([]);
 });

@@ -367,6 +367,30 @@ const EXCHANGES: Exchange[] = [
     body: { name: "Story" },
   },
   { operation: operations.listNewsletterSubscribers },
+  { operation: operations.listCampaigns },
+  {
+    operation: operations.createCampaign,
+    body: { key: "spring", name: "Spring", discountKind: "PERCENT", value: 1000 },
+    status: 201,
+  },
+  {
+    operation: operations.createCampaign,
+    body: { key: "yalda", name: "x", discountKind: "PERCENT", value: 1000 },
+    status: 409,
+  },
+  {
+    operation: operations.createCampaign,
+    body: { key: "big", name: "Big", discountKind: "PERCENT", value: 9500 },
+    status: 422,
+  },
+  { operation: operations.updateCampaign, params: { id: "cmp_yalda" }, body: { name: "Y" } },
+  {
+    operation: operations.updateCampaign,
+    params: { id: "cmp_x" },
+    body: { name: "Y" },
+    status: 404,
+  },
+  { operation: operations.deleteCampaign, params: { id: "cmp_x" }, status: 404 },
   { operation: operations.listFeatures },
   { operation: operations.updateFeature, params: { key: "sms" }, body: { enabled: true } },
   { operation: operations.updateFeature, params: { key: "auth" }, body: {}, status: 409 },
@@ -906,6 +930,7 @@ test("what is deleted is answered with nothing, and is gone", () => {
     [operations.deleteFieldSet, { id: "fst_2" }],
     [operations.removeEntryRow, { id: "ent_2", rowId: "row_9" }],
     [operations.deleteEntryPrice, { id: "ent_1", priceId: "prc_1" }],
+    [operations.deleteCampaign, { id: "cmp_old" }],
   ] as const) {
     const asked = { method: operation.method, path: fillPath(operation.path, params) };
     const given = answer(asked, "en");

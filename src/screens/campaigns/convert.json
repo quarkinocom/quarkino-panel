@@ -1,0 +1,142 @@
+{
+  "paths": {
+    "list": "/commerce/campaigns",
+    "form": "/commerce/campaigns/new",
+    "edit": "/commerce/campaigns/[id]/edit"
+  },
+  "editPaths": {
+    "edit": "/commerce/campaigns/[id]/edit"
+  },
+  "omit": [
+    {
+      "at": "views.list.filters.created",
+      "why": "The list takes a search and a sort, and no date range."
+    },
+    {
+      "at": "views.list.filters.updated",
+      "why": "The list takes a search and a sort, and no date range."
+    },
+    {
+      "at": "views.form.side.how-they-combine",
+      "why": "How campaigns combine is not in the contract, so the panel does not describe it."
+    },
+    {
+      "at": "views.form.side.summary",
+      "why": "Nothing draws a summary of a form that is not saved yet."
+    },
+    {
+      "at": "views.edit.callout",
+      "why": "Nothing draws a notice that depends on whether the campaign is running."
+    },
+    {
+      "at": "views.edit.secondary",
+      "why": "Nothing draws extra actions on a form; the list's row menu has Stop now and Delete."
+    },
+    {
+      "at": "views.edit.side.stats",
+      "why": "The state is the list's status column; there is no one-campaign read to build figures from."
+    },
+    {
+      "at": "views.edit.side.history",
+      "why": "No operation reads the audit trail of one campaign."
+    }
+  ],
+  "kinds": [
+    {
+      "at": "views.form.sections.on-what.fields.targets",
+      "kind": "tags",
+      "why": "Targets are free strings the contract never checks, and nothing looks them up to pick from."
+    },
+    {
+      "at": "views.edit.sections.how-much-on-what.fields.targets",
+      "kind": "tags",
+      "why": "Targets are free strings the contract never checks, and nothing looks them up to pick from."
+    }
+  ],
+  "text": {
+    "views.form.subtitle": [
+      "تا وقتی روشن است و در بازه‌اش قرار دارد، قیمت را کم می‌کند.",
+      "While it is switched on and inside its window, it lowers the price."
+    ],
+    "views.edit.title": ["ویرایش کمپین", "Edit campaign"],
+    "views.edit.subtitle": ["کلید را نمی‌شود عوض کرد.", "The key cannot be changed."],
+    "views.form.sections.how-much.fields.value.label": ["مقدار", "Percent or amount"],
+    "views.form.sections.how-much.fields.value.help": [
+      "برای تخفیف درصدی، یک درصد (۱۲٫۵ هم درست است)؛ برای دو نوع دیگر، مبلغی به ارز زیر.",
+      "For percent off, a percent (12.5 works too); for the other two, an amount in the currency below."
+    ],
+    "views.edit.sections.how-much-on-what.fields.value.label": ["مقدار", "Percent or amount"],
+    "views.form.sections.how-much.fields.currency.help": [
+      "برای تخفیف درصدی لازم نیست؛ برای مبلغ ثابت و قیمت جایگزین باید ارز را بگویید.",
+      "Not needed for percent off; a fixed amount or a price override must name its currency."
+    ],
+    "views.form.sections.on-what.fields.targets.help": [
+      "هر مورد را بنویسید و Enter بزنید. تا ۵۰۰ مورد؛ برای دامنهٔ هدف‌دار دست‌کم یکی لازم است.",
+      "Type each one and press Enter. Up to 500; a scope with targets needs at least one."
+    ],
+    "views.form.sections.priority-and-stacking.fields.stack.help": [
+      "اجازه می‌دهد با کمپین‌های ترکیب‌پذیر دیگر با هم اعمال شود.",
+      "Lets it apply together with other stackable campaigns."
+    ],
+    "views.form.sections.priority-and-stacking.fields.prio.help": [
+      "عدد بزرگ‌تر اولویت بیشتری دارد.",
+      "A higher number has more priority."
+    ],
+    "views.form.sections.name-and-badge.fields.key.help": [
+      "بعداً عوض نمی‌شود.",
+      "It cannot be changed later."
+    ],
+    "views.form.submit.toast": ["کمپین ساخته شد", "Campaign created"],
+    "views.edit.submit.toast": ["تغییرات ذخیره شد", "Changes saved"],
+    "views.form.submit.label": ["ساخت کمپین", "Create campaign"],
+    "views.edit.submit.label": ["ذخیره", "Save"],
+    "dialogs.stop.title": ["«{name}» متوقف شود؟", "Stop “{name}”?"],
+    "dialogs.stop.body": [
+      "کمپین خاموش می‌شود و دیگر قیمت را کم نمی‌کند. هر وقت بخواهید دوباره روشنش می‌کنید؛ کلید و تنظیماتش می‌ماند.",
+      "The campaign is switched off and stops lowering prices. You can switch it on again; its key and settings stay."
+    ],
+    "dialogs.stop.confirm.label": ["توقف", "Stop"],
+    "dialogs.stop.toast": ["کمپین متوقف شد", "Campaign stopped"],
+    "dialogs.delete.title": ["«{name}» حذف شود؟", "Delete “{name}”?"],
+    "dialogs.delete.body": [
+      "کمپین حذف می‌شود و دیگر قیمت را کم نمی‌کند. حذف برگشت ندارد. اگر فقط می‌خواهید قیمت‌ها به حالت عادی برگردد، کمپین را متوقف کنید.",
+      "The campaign is deleted and stops lowering prices. This cannot be undone. If you only want prices back to normal, stop the campaign instead."
+    ],
+    "dialogs.delete.callout.body": [
+      "بیشتر وقت‌ها «توقف» کافی است.",
+      "Most of the time “Stop” is enough."
+    ],
+    "dialogs.delete.confirm.label": ["حذف", "Delete"],
+    "dialogs.delete.toast": ["کمپین حذف شد", "Campaign deleted"],
+    "views.list.rowActions.switch-on.toast": ["کمپین روشن شد", "Campaign switched on"]
+  },
+  "ids": {},
+  "words": {
+    "running": ["در جریان", "Running"],
+    "scheduled": ["زمان‌بندی‌شده", "Scheduled"],
+    "ended": ["پایان‌یافته", "Ended"],
+    "off": ["خاموش", "Off"],
+    "percent-off": ["{percent} تخفیف", "{percent} off"],
+    "amount-off": ["{amount} تخفیف", "{amount} off"],
+    "price-override": ["قیمت {amount}", "Priced at {amount}"],
+    "all": ["همه‌ٔ کالاها", "Everything"],
+    "content_type": ["نوع محتوا", "Content type"],
+    "term": ["دسته (ترم)", "Term"],
+    "entry": ["کالاهای مشخص", "Specific entries"],
+    "price_list": ["لیست قیمت", "Price list"],
+    "scope-with-targets": [
+      "{scope} · {count, plural, one {# هدف} other {# هدف}}",
+      "{scope} · {count, plural, one {# target} other {# targets}}"
+    ],
+    "always": ["همیشه", "Always"],
+    "from-date": ["از {date}", "From {date}"],
+    "until-date": ["تا {date}", "Until {date}"],
+    "edit-title": ["ویرایش «{name}»", "Edit “{name}”"],
+    "edit-submit": ["ذخیره", "Save"],
+    "edit-toast": ["تغییرات ذخیره شد", "Changes saved"],
+    "typed-note": ["برای تأیید، کلید کمپین را بنویسید.", "To confirm, type the campaign’s key."],
+    "kind-percent": ["تخفیف درصدی", "Percent off"],
+    "kind-fixed": ["مبلغ ثابت کمتر", "Fixed amount off"],
+    "kind-override": ["قیمت جایگزین", "Price override"]
+  }
+}

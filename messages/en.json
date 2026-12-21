@@ -11469,6 +11469,305 @@
         "erased-account": "Erased account",
         "row-note": "No full consent history is available; only the latest times of confirming and leaving are kept."
       }
+    },
+    "campaigns": {
+      "title": "Price campaigns",
+      "views": {
+        "list": {
+          "subtitle": "Cuts the price itself for a while; the buyer types no code.",
+          "actions": {
+            "new-campaign": {
+              "label": "New campaign"
+            }
+          },
+          "search": "Search key and name",
+          "columns": {
+            "name": {
+              "label": "Campaign"
+            },
+            "off": {
+              "label": "Discount"
+            },
+            "scope": {
+              "label": "Applies to"
+            },
+            "when": {
+              "label": "Window"
+            },
+            "prio": {
+              "label": "Priority"
+            },
+            "stack": {
+              "label": "Stacks"
+            },
+            "status": {
+              "label": "Status"
+            },
+            "on": {
+              "label": "On"
+            }
+          },
+          "rowActions": {
+            "edit": {
+              "label": "Edit"
+            },
+            "stop-now": {
+              "label": "Stop now"
+            },
+            "switch-on": {
+              "label": "Switch on",
+              "toast": "Campaign switched on"
+            },
+            "copy-as-a-new-campaign": {
+              "label": "Copy as a new campaign"
+            },
+            "delete": {
+              "label": "Delete"
+            }
+          },
+          "empty": {
+            "title": "No campaigns yet",
+            "body": "A campaign lowers prices for a while: “20% off nuts until Friday”. The old price is struck out and a sale badge is shown.",
+            "action": {
+              "label": "New campaign"
+            }
+          }
+        },
+        "form": {
+          "title": "New campaign",
+          "subtitle": "While it is switched on and inside its window, it lowers the price.",
+          "side": {
+            "no-preview": {
+              "title": "No preview",
+              "body": "There is no way to see which prices change, from what to what, before it is on. Pick the targets carefully."
+            }
+          },
+          "sections": {
+            "name-and-badge": {
+              "title": "Name and badge",
+              "fields": {
+                "name": {
+                  "label": "Name",
+                  "help": "Seen in the panel only."
+                },
+                "key": {
+                  "label": "Key",
+                  "help": "It cannot be changed later."
+                },
+                "badge": {
+                  "label": "Badge on the product",
+                  "help": "Up to 60 characters. Translate it from Translation.",
+                  "placeholder": "e.g. “Sale”"
+                }
+              }
+            },
+            "how-much": {
+              "title": "How much",
+              "fields": {
+                "kind": {
+                  "options": {
+                    "percent-off": {
+                      "label": "Percent off",
+                      "description": "Up to 90%, two decimals"
+                    },
+                    "fixed-amount-off": {
+                      "label": "Fixed amount off",
+                      "description": "In one currency"
+                    },
+                    "price-override": {
+                      "label": "Price override",
+                      "description": "A new price instead of the current one"
+                    }
+                  },
+                  "label": "Kind"
+                },
+                "value": {
+                  "label": "Percent or amount",
+                  "help": "For percent off, a percent (12.5 works too); for the other two, an amount in the currency below."
+                },
+                "currency": {
+                  "label": "Currency",
+                  "help": "Not needed for percent off; a fixed amount or a price override must name its currency."
+                }
+              }
+            },
+            "on-what": {
+              "title": "On what",
+              "fields": {
+                "scope": {
+                  "options": {
+                    "everything": {
+                      "label": "Everything"
+                    },
+                    "content-type": {
+                      "label": "Content type"
+                    },
+                    "term": {
+                      "label": "Term"
+                    },
+                    "specific-entries": {
+                      "label": "Specific entries"
+                    },
+                    "price-list": {
+                      "label": "Price list"
+                    }
+                  },
+                  "label": "Scope"
+                },
+                "targets": {
+                  "label": "Targets",
+                  "help": "Type each one and press Enter. Up to 500; a scope with targets needs at least one."
+                }
+              }
+            },
+            "when": {
+              "title": "When",
+              "description": "The start is included, the end is not. “Until Friday” means an end of Saturday 00:00.",
+              "fields": {
+                "start": {
+                  "label": "Starts",
+                  "help": "Empty: from now."
+                },
+                "end": {
+                  "label": "Ends (not included)",
+                  "help": "Empty: no end."
+                }
+              }
+            },
+            "priority-and-stacking": {
+              "title": "Priority and stacking",
+              "fields": {
+                "prio": {
+                  "label": "Priority",
+                  "help": "A higher number has more priority."
+                },
+                "stack": {
+                  "label": "Stack with other stackable campaigns",
+                  "help": "Lets it apply together with other stackable campaigns."
+                },
+                "on": {
+                  "label": "Switched on",
+                  "help": "Off: saved, and touches no price."
+                }
+              }
+            }
+          },
+          "submit": {
+            "label": "Create campaign",
+            "toast": "Campaign created"
+          }
+        },
+        "edit": {
+          "title": "Edit campaign",
+          "subtitle": "The key cannot be changed.",
+          "sections": {
+            "name-and-badge": {
+              "title": "Name and badge",
+              "fields": {
+                "name": {
+                  "label": "Name"
+                },
+                "key": {
+                  "label": "Key",
+                  "help": "The key cannot be changed."
+                },
+                "badge": {
+                  "label": "Badge on the product"
+                }
+              }
+            },
+            "how-much-on-what": {
+              "title": "How much, on what",
+              "fields": {
+                "kind": {
+                  "label": "Kind"
+                },
+                "value": {
+                  "label": "Percent or amount"
+                },
+                "scope": {
+                  "label": "Scope"
+                },
+                "targets": {
+                  "label": "Targets"
+                }
+              }
+            },
+            "time-priority": {
+              "title": "Time, priority",
+              "fields": {
+                "start": {
+                  "label": "Starts"
+                },
+                "end": {
+                  "label": "Ends (not included)",
+                  "help": "Clear it to run with no end."
+                },
+                "prio": {
+                  "label": "Priority"
+                },
+                "stack": {
+                  "label": "Stackable"
+                },
+                "on": {
+                  "label": "Switched on",
+                  "help": "Switching off is better than deleting: the key and the history stay."
+                }
+              }
+            }
+          },
+          "submit": {
+            "label": "Save",
+            "toast": "Changes saved"
+          }
+        }
+      },
+      "dialogs": {
+        "stop": {
+          "title": "Stop “{name}”?",
+          "body": "The campaign is switched off and stops lowering prices. You can switch it on again; its key and settings stay.",
+          "confirm": {
+            "label": "Stop"
+          },
+          "toast": "Campaign stopped"
+        },
+        "delete": {
+          "title": "Delete “{name}”?",
+          "body": "The campaign is deleted and stops lowering prices. This cannot be undone. If you only want prices back to normal, stop the campaign instead.",
+          "callout": {
+            "body": "Most of the time “Stop” is enough."
+          },
+          "confirm": {
+            "label": "Delete"
+          },
+          "toast": "Campaign deleted"
+        }
+      },
+      "words": {
+        "running": "Running",
+        "scheduled": "Scheduled",
+        "ended": "Ended",
+        "off": "Off",
+        "percent-off": "{percent} off",
+        "amount-off": "{amount} off",
+        "price-override": "Priced at {amount}",
+        "all": "Everything",
+        "content_type": "Content type",
+        "term": "Term",
+        "entry": "Specific entries",
+        "price_list": "Price list",
+        "scope-with-targets": "{scope} · {count, plural, one {# target} other {# targets}}",
+        "always": "Always",
+        "from-date": "From {date}",
+        "until-date": "Until {date}",
+        "edit-title": "Edit “{name}”",
+        "edit-submit": "Save",
+        "edit-toast": "Changes saved",
+        "typed-note": "To confirm, type the campaign’s key.",
+        "kind-percent": "Percent off",
+        "kind-fixed": "Fixed amount off",
+        "kind-override": "Price override"
+      }
     }
   }
 }

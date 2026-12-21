@@ -1,0 +1,156 @@
+import {
+  listCampaigns,
+  listCurrencies,
+  updateCampaign,
+} from "@/lib/api/generated/quarkino-operations";
+import type { Answer, Body, Row } from "@/lib/api/shapes";
+import type {
+  ConfirmDialogBinding,
+  FieldBindings,
+  FormBinding,
+  ListBinding,
+  PageBinding,
+} from "@/lib/pages/binding";
+
+import {
+  campaignAt,
+  changes,
+  discountText,
+  formValues,
+  isOn,
+  kindOptions,
+  scopeOptions,
+  scopeText,
+  statusChip,
+  windowText,
+  type Campaign,
+} from "./campaigns";
+import { DeleteCampaignDialog } from "./DeleteCampaignDialog";
+
+type Currency = Row<"listCurrencies", "currencies">;
+
+const list: ListBinding<Campaign> = {
+  kind: "list",
+  operation: listCampaigns,
+  rowId: ({ id }) => id,
+  rowName: ({ name }) => name,
+  rowParams: ({ id }) => ({ id }),
+  columns: {
+    name: { value: ({ name, key }) => ({ title: name, subtitle: key }) },
+    off: { value: discountText },
+    scope: { value: scopeText },
+    when: { value: (campaign, reading) => ({ title: windowText(campaign, reading) }) },
+    prio: { value: ({ priority }) => priority, sort: "priority" },
+    stack: { value: ({ stackable }) => Boolean(stackable) },
+    status: { value: (campaign, reading) => statusChip(campaign, reading) },
+    on: { value: isOn, toggle: { on: "switch-on", off: "stop-now" } },
+  },
+};
+
+const shared: FieldBindings = {
+  name: { name: "name", rules: { maxLength: 200 } },
+  badge: { name: "badgeLabel", rules: { maxLength: 60 } },
+  value: { name: "value", rules: { min: 0 } },
+  currency: {
+    name: "currencyCode",
+    choices: {
+      operation: listCurrencies,
+      choice: (currency: Currency) => ({
+        value: currency.code,
+        label: `${currency.name} (${currency.code})`,
+      }),
+    },
+  },
+  targets: { name: "targets" },
+  start: { name: "startsAt" },
+  end: { name: "endsAt" },
+  prio: { name: "priority" },
+  stack: { name: "stackable" },
+  on: { name: "isActive" },
+};
+
+const create: FormBinding<Campaign> = {
+  kind: "form",
+  fields: {
+    ...shared,
+    key: { name: "key", rules: { maxLength: 64 } },
+    kind: {
+      name: "discountKind",
+      values: {
+        "percent-off": "PERCENT",
+        "fixed-amount-off": "FIXED",
+        "price-override": "PRICE_OVERRIDE",
+      },
+    },
+    scope: {
+      name: "scope",
+      values: {
+        everything: "ALL",
+        "content-type": "CONTENT_TYPE",
+        term: "TERM",
+        "specific-entries": "ENTRY",
+        "price-list": "PRICE_LIST",
+      },
+    },
+  },
+  initial: { discountKind: "PERCENT", scope: "ALL", priority: 0, isActive: true },
+  // `?copy=` is how "copy as a new campaign" says which one.
+  from: (page) => (page.copy ? campaignAt((params) => params.copy) : undefined),
+  initialFrom: (from) => (from ? { ...formValues(from), key: "", isActive: false } : {}),
+  request: (values) => ({
+    body: {
+      key: String(values.key ?? "").trim(),
+      ...changes(values),
+    } satisfies Body<"createCampaign">,
+  }),
+  after: (_created: Answer<"createCampaign">, tools) => tools.go("list"),
+};
+
+const edit: FormBinding<Campaign> = {
+  kind: "form",
+  fields: {
+    ...shared,
+    key: { name: "key" },
+    kind: { name: "discountKind", options: kindOptions },
+    scope: { name: "scope", options: scopeOptions },
+  },
+  request: () => {
+    throw new Error("The edit page never creates.");
+  },
+  edit: {
+    source: campaignAt((params) => params.id),
+    operation: updateCampaign,
+    name: (campaign) => campaign.name,
+    initial: formValues,
+    request: (values, params, campaign) => ({
+      params: { id: params.id ?? campaign.id },
+      body: changes(values) satisfies Body<"updateCampaign">,
+    }),
+    title: "edit-title",
+    submit: "edit-submit",
+    toast: "edit-toast",
+  },
+};
+
+const turned = (isActive: boolean) => ({
+  request: ({ id }: Campaign) => ({
+    params: { id },
+    body: { isActive } satisfies Body<"updateCampaign">,
+  }),
+});
+
+const stop: ConfirmDialogBinding<Campaign> = { kind: "confirm", ...turned(false) };
+
+export const binding: PageBinding = {
+  recordName: (campaign: Campaign) => campaign.name,
+  views: { list, form: create, edit },
+  actions: {
+    "stop-now": { when: (campaign: Campaign) => campaign.isActive },
+    "switch-on": { when: (campaign: Campaign) => !campaign.isActive, ...turned(true) },
+    "copy-as-a-new-campaign": { query: ({ id }: Campaign) => ({ copy: id }) },
+  },
+  dialogs: {
+    stop,
+    delete: { kind: "custom", Component: DeleteCampaignDialog },
+  },
+};
