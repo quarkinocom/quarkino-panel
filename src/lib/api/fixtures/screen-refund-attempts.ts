@@ -33,7 +33,7 @@ const attempt = (
 export function refundAttemptAnswers(): FixtureAnswer[] {
   let attempts: Attempt[] = [
     attempt("ra_1", "QK-10377", "ERROR", 2190000, "IRT", "2026-12-17T15:08:00.000Z"),
-    attempt("ra_2", "QK-10401", "PENDING", 1250, "EUR", "2026-12-18T09:00:00.000Z"),
+    attempt("ra_2", "QK-10401", "ERROR", 1250, "EUR", "2026-12-18T09:00:00.000Z"),
   ];
   return [
     [
@@ -41,7 +41,11 @@ export function refundAttemptAnswers(): FixtureAnswer[] {
       (request) =>
         paged(
           "attempts",
-          attempts.filter(({ outcome }) => outcome === "ERROR" || outcome === "PENDING"),
+          // As the contract says: a pending refund is left out unless it is asked for by age.
+          attempts.filter(
+            ({ outcome }) =>
+              outcome === "ERROR" || (outcome === "PENDING" && request.query.stalePendingMinutes),
+          ),
           request,
         ),
     ],

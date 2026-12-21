@@ -68,6 +68,8 @@ test("releasing names the piece and the holder, needs a reason, and is sent once
   });
   fireEvent.submit(dialog.querySelector("form")!);
   await waitFor(() => assert.equal(writes(sent).length, 1));
+  await waitFor(() => assert.ok(screen.queryByRole("dialog") === null));
+  assert.equal(writes(sent).length, 1);
   assert.equal(writes(sent)[0]!.path, "/admin/reservations/res_1/release");
   assert.deepEqual(writes(sent)[0]!.body, { reason: "The customer left" });
 });
@@ -78,7 +80,10 @@ test("a hold that is over offers neither", async () => {
     search: "f.status=released",
   });
   const row = await screen.findByRole("row", { name: /Oak stool/ });
-  assert.equal(within(row).queryByRole("button", { name: /^Actions for/ }), null);
+  fireEvent.keyDown(within(row).getByRole("button", { name: /^Actions for/ }), { key: "Enter" });
+  assert.ok(await screen.findByRole("menuitem", { name: "Details" }));
+  assert.ok(screen.queryByRole("menuitem", { name: "Extend" }) === null);
+  assert.ok(screen.queryByRole("menuitem", { name: "Release" }) === null);
 });
 
 test("a refused list is refused, with no way to try again", async () => {

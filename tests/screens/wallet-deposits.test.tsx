@@ -19,7 +19,7 @@ test("each amount is drawn in the currency that came with it, from its smallest 
   assert.ok((await screen.findAllByText("€12.50")).length >= 1);
   assert.ok(screen.getAllByText("$200.00").length >= 1);
   assert.equal(screen.getAllByText("100,000 Toman").length, 2);
-  assert.equal(screen.getByText("550,000 Toman").tagName, "SPAN");
+  assert.equal(screen.getByText("550,000 Toman").tagName, "BDI");
 });
 
 test("a row opens its deposit, and a status filter is sent as the server's own", async () => {

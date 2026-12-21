@@ -113,7 +113,9 @@ test("an attempt that is settled offers no outcome", async () => {
         : null,
   });
   const row = await screen.findByRole("row", { name: /QK-10300/ });
-  assert.equal(within(row).queryByRole("button", { name: /^Actions for/ }), null);
+  fireEvent.keyDown(within(row).getByRole("button", { name: /^Actions for/ }), { key: "Enter" });
+  assert.ok(await screen.findByRole("menuitem", { name: "Open the order" }));
+  assert.ok(screen.queryByRole("menuitem", { name: "Record the outcome" }) === null);
 });
 
 test("a refused list is refused, with no way to try again", async () => {

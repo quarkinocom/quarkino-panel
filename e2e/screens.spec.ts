@@ -957,7 +957,7 @@ test("a customer's wallets are found by id, and one is opened with its entries",
   await page.getByRole("link", { name: /^Euro wallet/ }).click();
   await expect(page).toHaveURL(/\/commerce\/wallets\/wal_eur$/);
   await expect(page.getByRole("heading", { level: 1, name: "Euro wallet" })).toBeVisible();
-  await expect(page.getByText("+€45.00")).toBeVisible();
+  await expect(page.getByText("+€45.00").first()).toBeVisible();
   await passesAxe(page);
   expect(consoleErrors).toEqual([]);
 });
@@ -967,7 +967,7 @@ test("the payments to review are listed with each amount in its own currency", a
   consoleErrors,
 }) => {
   await page.goto("/commerce/payment-transactions");
-  await expect(page.getByText("€12.50")).toBeVisible();
+  await expect(page.getByText("€12.50").first()).toBeVisible();
   await passesAxe(page);
   expect(consoleErrors).toEqual([]);
 });
@@ -978,16 +978,16 @@ test("the refunds the gateway never answered are listed with each amount in its 
 }) => {
   await page.goto("/commerce/refund-attempts");
   await expect(page.getByText("QK-10401")).toBeVisible();
-  await expect(page.getByText("€12.50")).toBeVisible();
+  await expect(page.getByText("€12.50").first()).toBeVisible();
   await passesAxe(page);
   expect(consoleErrors).toEqual([]);
 });
 
 test("the holds are listed, and one is opened", async ({ page, consoleErrors }) => {
   await page.goto("/commerce/reservations");
-  await expect(page.getByRole("link", { name: /^Linen coat, M/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Linen coat, M/ })).toBeVisible();
   await passesAxe(page);
-  await page.getByRole("link", { name: /^Linen coat, M/ }).click();
+  await page.getByRole("button", { name: /^Linen coat, M/ }).click();
   await expect(page.getByRole("dialog")).toBeVisible();
   await passesAxe(page);
   expect(consoleErrors).toEqual([]);
