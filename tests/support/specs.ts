@@ -28,7 +28,10 @@ interface OpenApiOperation {
   responses?: Record<string, unknown>;
 }
 
-type OpenApiSpec = { paths: Record<string, Record<string, OpenApiOperation>> };
+type OpenApiSpec = {
+  paths: Record<string, Record<string, OpenApiOperation>>;
+  components?: { schemas?: Record<string, unknown> };
+};
 
 const SPEC_FILES: Record<Backend, string> = {
   quarkino: "src/lib/api/specs/quarkino.openapi.json",
