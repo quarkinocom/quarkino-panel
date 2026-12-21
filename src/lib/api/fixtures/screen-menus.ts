@@ -63,6 +63,9 @@ const seed = (): Menu[] => [
   menu("menu_footer", "footer", "Footer", { location: "footer", isActive: false }),
 ];
 
+/** As the list and the writes answer it: only one menu read by itself has its items. */
+const bare = ({ items: _items, ...rest }: Menu): Listed => rest;
+
 const rebuild = (items: Item[], change: (one: Item) => Item | null): Item[] =>
   items.flatMap((one) => {
     const next = change(one);
@@ -79,10 +82,9 @@ export function menuAnswers(): FixtureAnswer[] {
     all = all.map((one) => (one.id === next.id ? next : one));
     return next;
   };
-  const listed = (): Listed[] => all.map(({ items: _items, ...rest }) => rest);
 
   return [
-    [listMenus, (request) => paged("menus", listed(), request)],
+    [listMenus, (request) => paged("menus", all.map(bare), request)],
     [
       getMenu,
       ({ params }) => {
@@ -101,14 +103,16 @@ export function menuAnswers(): FixtureAnswer[] {
           ...(body as Partial<Menu>),
         });
         all = [...all, created];
-        return ok({ menu: created }, 201);
+        return ok({ menu: bare(created) }, 201);
       },
     ],
     [
       updateMenu,
       ({ params, body }) => {
         const found = find(params.id);
-        return found ? ok({ menu: keep({ ...found, ...(body as Partial<Menu>) }) }) : missing();
+        return found
+          ? ok({ menu: bare(keep({ ...found, ...(body as Partial<Menu>) })) })
+          : missing();
       },
     ],
     [
@@ -125,10 +129,8 @@ export function menuAnswers(): FixtureAnswer[] {
         const found = find(params.id);
         if (!found) return missing();
         made += 1;
-        const created = item(`mi_new_${made}`, String(body.label), (body.href as string) ?? null, {
-          ...(body as Partial<Item>),
-        });
-        const under = body.parentId as string | undefined;
+        const { parentId: under, ...written } = body as Partial<Item> & { parentId?: string };
+        const created = item(`mi_new_${made}`, String(body.label), written.href ?? null, written);
         keep({
           ...found,
           items: under
