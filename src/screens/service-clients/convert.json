@@ -42,7 +42,9 @@
     "views.form.sections.access.fields.ips.help": [
       "هر محدوده در یک خط. خالی یعنی از هر نشانی. پشت پراکسی، نشانی‌ای که سرور می‌بیند ملاک است.",
       "One range per line. Empty means from anywhere. Behind a proxy, the address the server sees counts."
-    ]
+    ],
+    "dialogs.revoke.confirm.label": ["باطل کردن", "Revoke"],
+    "dialogs.disable.confirm.label": ["غیرفعال‌سازی", "Disable"]
   },
   "words": {
     "active": ["فعال", "Active"],

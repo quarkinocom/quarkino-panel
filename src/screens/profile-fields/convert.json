@@ -57,7 +57,8 @@
       "Only a field nobody has answered is deleted, and it cannot be undone. If it has answers the server refuses and nothing changes; switch it off instead, and the answers stay."
     ],
     "dialogs.delete.confirm.label": ["حذف برای همیشه", "Delete for good"],
-    "dialogs.delete.toast": ["فیلد حذف شد", "Field deleted"]
+    "dialogs.delete.toast": ["فیلد حذف شد", "Field deleted"],
+    "dialogs.deactivate.confirm.label": ["خاموش کردن", "Switch off"]
   },
   "words": {
     "active": ["فعال", "Active"],

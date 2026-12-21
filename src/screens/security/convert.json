@@ -84,7 +84,9 @@
       "Every visitor without a session from these addresses is refused, the sign-in page included. Colleagues behind the same network cannot sign in. 0.0.0.0/0 means the whole internet."
     ],
     "dialogs.lift.title": ["برداشتن مسدودی {name}؟", "Lift the block on {name}?"],
-    "dialogs.attempt.title": ["تلاش ورود {name}", "Sign-in attempt {name}"]
+    "dialogs.attempt.title": ["تلاش ورود {name}", "Sign-in attempt {name}"],
+    "dialogs.block.confirm.label": ["مسدودسازی", "Block"],
+    "dialogs.lift.confirm.label": ["برداشتن", "Lift"]
   },
   "words": {
     "hashed": ["نشانی هش‌شده", "Hashed address"],

@@ -131,7 +131,14 @@
       "عضویت، نقش و تاریخ پایانشان حذف می‌شود و برایشان نامه فرستاده می‌شود. کارهایشان به نام خودشان می‌ماند. نقش قبلی نگه داشته نمی‌شود؛ برای برگرداندنشان دوباره دعوت کنید. از ریشه کسی بیرون نمی‌رود؛ آنجا معلق کنید.",
       "Their membership, role and date are removed, and they get a letter. Their work stays under their name. The former role is not kept; invite them again to bring them back. Nobody leaves the root; suspend there instead."
     ],
-    "dialogs.revokeKey.title": ["کلید «{name}» باطل شود؟", "Revoke the “{name}” key?"]
+    "dialogs.revokeKey.title": ["کلید «{name}» باطل شود؟", "Revoke the “{name}” key?"],
+    "dialogs.suspend.confirm.label": ["تعلیق", "Suspend"],
+    "dialogs.archive.confirm.label": ["بایگانی", "Archive"],
+    "dialogs.deleteActive.confirm.label": ["تعلیق", "Suspend now"],
+    "dialogs.revokeInvite.confirm.label": ["باطل کردن", "Revoke"],
+    "dialogs.memberSuspend.confirm.label": ["تعلیق", "Suspend"],
+    "dialogs.memberRemove.confirm.label": ["حذف از سازمان", "Remove"],
+    "dialogs.revokeKey.confirm.label": ["باطل کردن", "Revoke"]
   },
   "ids": {
     "views.detail.tabs.members.main.members.rowActions.suspend": "member-suspend",

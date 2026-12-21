@@ -28,7 +28,7 @@ export function IssuedKeyDialog({ record, onClose }: CustomDialogProps) {
           aria-label={words("key-box")}
           dir="ltr"
           translate="no"
-          className="border-border bg-surface-sunken rounded-panel text-theme-sm text-foreground border p-4 font-mono break-all select-all"
+          className="border-border bg-surface-sunken rounded-panel text-theme-sm text-foreground border p-4 font-mono wrap-anywhere select-all"
         >
           {key}
         </p>

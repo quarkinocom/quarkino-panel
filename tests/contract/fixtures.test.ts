@@ -266,9 +266,9 @@ test("a data call the fixtures do not know goes where it was going", async () =>
     return Response.json({});
   }) as typeof fetch;
   const body = new Response("{}").body;
-  const url = new URL("/admin/users", CONFIG.baseUrl);
+  const url = new URL("/admin/no-such-page", CONFIG.baseUrl);
   await fixtureFetch(CONFIG, next)(url, { method: "POST", body });
-  assert.deepEqual(gone, ["http://fixtures.invalid/admin/users"]);
+  assert.deepEqual(gone, ["http://fixtures.invalid/admin/no-such-page"]);
   assert.equal(body?.locked, false, "its body was read on the way");
 });
 

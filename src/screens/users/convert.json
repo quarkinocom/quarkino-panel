@@ -203,7 +203,10 @@
     "views.form.sections.communication.fields.verify.help": [
       "خاموش یعنی ایمیل از همین حالا تأییدشده حساب می‌شود.",
       "Off means the email counts as verified from now on."
-    ]
+    ],
+    "dialogs.unlink.confirm.label": ["جدا کردن", "Unlink"],
+    "dialogs.deactivate.confirm.label": ["غیرفعال‌سازی", "Deactivate"],
+    "dialogs.role.confirm.label": ["تبدیل به مدیر", "Make admin"]
   },
   "words": {
     "active": ["فعال", "Active"],

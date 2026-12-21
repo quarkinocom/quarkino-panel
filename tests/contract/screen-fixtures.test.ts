@@ -414,5 +414,5 @@ test("a list is searched, sorted and paged", () => {
 });
 
 test("a path that is no screen's is left to whoever is next", () => {
-  assert.equal(createScreenFixtures()({ method: "GET", path: "/admin/users" }, "en"), null);
+  assert.equal(createScreenFixtures()({ method: "GET", path: "/admin/no-such-page" }, "en"), null);
 });
