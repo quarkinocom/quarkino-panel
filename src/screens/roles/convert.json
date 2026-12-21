@@ -1,0 +1,220 @@
+{
+  "paths": {
+    "list": "/people/roles",
+    "detail": "/people/roles/[id]",
+    "grants": "/people/roles/[id]/capabilities",
+    "form": "/people/roles/new",
+    "edit": "/people/roles/[id]/edit",
+    "matrix": "/people/roles/compare",
+    "catalog": "/people/roles/permissions"
+  },
+  "ids": {},
+  "custom": [
+    {
+      "at": "views.grants",
+      "why": "The capabilities are the server's list, and the spec draws a sample of it."
+    },
+    {
+      "at": "views.matrix",
+      "why": "Its columns are the roles there are, and its rows the capabilities there are."
+    },
+    {
+      "at": "views.catalog",
+      "why": "The tree is the server's own, three levels deep."
+    }
+  ],
+  "omit": [
+    {
+      "at": "views.system",
+      "why": "A system role has the same address as any other. The role's own page says what is different about it."
+    },
+    {
+      "at": "views.list.views",
+      "why": "listRoles takes no parameter for custom or system; filtering one page here would hide rows on the others."
+    },
+    {
+      "at": "views.detail.tabs.history",
+      "why": "listAuditLogs filters by the type of a target and not by which one, so a role's own changes cannot be asked for."
+    },
+    {
+      "at": "views.form.sections.capabilities",
+      "why": "The list is the server's and has an editor of its own. A new role leads there once it is made."
+    },
+    {
+      "at": "dialogs.reassign.typed",
+      "why": "The dialog is the screen's own and asks for the role's real key."
+    }
+  ],
+  "text": {
+    "views.list.subtitle": [
+      "فقط روی نقش‌های پایین‌تر از سطح خودتان کار می‌کنید و فقط چیزی را می‌دهید که خودتان دارید.",
+      "You act only on roles below your own level, and give only what you hold yourself."
+    ],
+    "views.grants.title": ["تغییر توانایی‌ها", "Change capabilities"],
+    "views.edit.title": ["نام و سطح {name}", "Name and level of {name}"],
+    "views.form.sections.name-and-rank.fields.level.help": [
+      "۰ تا ۱۰۰۰؛ کمتر از سطح خودتان.",
+      "0 to 1000; below your own level."
+    ],
+    "dialogs.delete.title": ["حذف «{name}»؟", "Delete “{name}”?"],
+    "dialogs.reassign.title": ["کسانی «{name}» را دارند", "People hold “{name}”"]
+  },
+  "words": {
+    "system": ["سیستمی", "System"],
+    "custom": ["سفارشی", "Custom"],
+    "about": [
+      "{key} · سطح {level, number} · ترتیب {order, number}",
+      "{key} · level {level, number} · order {order, number}"
+    ],
+    "holders": [
+      "{count, plural, =0 {بدون واگذاری مستقیم} other {# واگذاری مستقیم}}",
+      "{count, plural, =0 {no direct holders} one {# direct holder} other {# direct holders}}"
+    ],
+    "capability": ["توانایی", "Capability"],
+    "scope.none": ["ندارد", "None"],
+    "scope.own": ["فقط موارد خودش", "Own rows only"],
+    "scope.org": ["این سازمان", "This organisation"],
+    "scope.all": ["همهٔ سازمان‌ها", "All organisations"],
+    "no-capabilities": ["این نقش هنوز هیچ توانایی‌ای ندارد", "This role has no capability yet"],
+    "system-title": ["تغییرها تا استقرار بعدی می‌ماند", "Changes last until the next deploy"],
+    "system-body": [
+      "توانایی‌ها، سطح و ترتیب نقش‌های سیستمی در هر استقرار به حالت اصلی برمی‌گردد؛ فقط نام و شرح می‌ماند. این نقش حذف نمی‌شود.",
+      "The capabilities, level and order of a system role are put back at every deploy; only its name and description stay. It cannot be deleted."
+    ],
+    "find": ["جست‌وجوی توانایی", "Find a capability"],
+    "nothing-found": ["توانایی‌ای با این نام نیست", "No capability by that name"],
+    "clear": ["پاک کردن جست‌وجو", "Clear the search"],
+    "from-core": ["هسته", "Core"],
+    "from-module": ["ماژول {owner}", "{owner} module"],
+    "unlisted": ["بیرون از فهرست این نمونه", "Not on this instance’s list"],
+    "install-only": ["فقط سطح نصب", "Install tier only"],
+    "not-held": [
+      "این را خودتان ندارید؛ نه می‌توانید بدهید و نه با علامت ماندن ذخیره می‌شود.",
+      "You do not hold this: you cannot grant it, and leaving it chosen is refused."
+    ],
+    "gives-roles": [
+      "این توانایی تمام کارهای «نقش‌ها» را هم می‌دهد، از جمله دادن دسترسی.",
+      "This also gives every Roles action, including granting rights."
+    ],
+    "last-save-title": ["آخرین ذخیره برنده است", "The last save wins"],
+    "last-save-body": [
+      "این مجموعه نسخه ندارد. اگر همکاری هم‌زمان ذخیره کند، تغییر او بی‌صدا از بین می‌رود. پیش از ذخیره، صفحه را تازه کنید.",
+      "Capabilities have no version. If a colleague saves meanwhile, their change is lost without a word. Reload before saving."
+    ],
+    "for-role": ["توانایی‌های «{name}»", "Capabilities of “{name}”"],
+    "whom": [
+      "{count, plural, =0 {کسی مستقیماً این نقش را ندارد} other {# واگذاری مستقیم}}، به‌علاوهٔ اعضای سازمان‌ها با این نقش",
+      "{count, plural, =0 {Nobody holds this role directly} one {# direct holder} other {# direct holders}}, plus organisation members with this role"
+    ],
+    "changed": [
+      "{count, plural, other {# تغییر}}",
+      "{count, plural, one {# change} other {# changes}}"
+    ],
+    "not-saved": ["ذخیره نشد", "Not saved"],
+    "compare-title": ["توانایی × نقش", "Capability × role"],
+    "offered-title": ["فهرست قابل‌اعطا در این نمونه", "Grantable on this instance"],
+    "from": ["از", "From"],
+    "default-in": ["پیش‌فرض در", "Default in"],
+    "nowhere": ["هیچ نقشی", "No role"],
+    "more-roles": [
+      "{shown, number} نقش از {total, number} نقش نشان داده شده است.",
+      "Showing {shown, number} of {total, number} roles."
+    ],
+    "tree": ["گروه › منبع › کار", "Group › resource › action"],
+    "permission-node": ["{label} ({permission})", "{label} ({permission})"],
+    "vocabularies-title": ["دو واژگان", "Two vocabularies"],
+    "vocabularies-body": [
+      "نقش‌ها «توانایی» می‌گیرند (مثل users:manage). هر کار یک «دسترسی» ریز می‌خواهد (مثل users.list). اینجا فقط برای خواندن است.",
+      "Roles hold capabilities (users:manage). Each action asks for a fine permission (users.list). This page is read only."
+    ],
+    "no-permissions": ["دسترسی‌ای ثبت نشده است", "No permission is declared"],
+    "read-again": ["دوباره خواندن", "Read again"],
+    "answer": ["پاسخ", "Answer"],
+    "result": ["نتیجه", "Result"],
+    "allowed": ["اجازه دارد", "Allowed"],
+    "refused": ["رد می‌شود", "Refused"],
+    "reason": ["دلیل", "Reason"],
+    "covered-by": ["از راه", "Covered by"],
+    "missing": ["توانایی لازم", "Missing capability"],
+    "none-missing": ["چیزی کم نیست", "Nothing is missing"],
+    "not-covered": ["هیچ توانایی‌ای آن را نمی‌پوشاند", "No capability covers it"],
+    "in-organisation": ["در سازمان", "In organisation"],
+    "who": ["شخص", "Person"],
+    "weighed": ["نقش‌هایی که سنجیده شد", "Roles weighed"],
+    "weighed-role": ["نقش", "Role"],
+    "weighed-level": ["سطح", "Level"],
+    "weighed-via": ["از راه", "Covers via"],
+    "none-weighed": ["نقشی برای سنجیدن نبود", "There was no role to weigh"],
+    "momentary": [
+      "پرسیدن ثبت نمی‌شود و فقط وضعیت همین لحظه را می‌گوید.",
+      "Asking is not logged, and answers only for right now."
+    ],
+    "person-choice": ["{name} · {email}", "{name} · {email}"],
+    "choose-role": ["یک نقش انتخاب کنید", "Choose a role"],
+    "cap.content-manage": ["مدیریت محتوا", "Manage content"],
+    "cap.media-manage": ["مدیریت رسانه", "Manage media"],
+    "cap.forms-manage": ["فرم‌ها", "Forms"],
+    "cap.submissions-manage": ["پاسخ‌های فرم‌ها", "Form submissions"],
+    "cap.orders-manage": ["سفارش‌ها", "Orders"],
+    "cap.order_reopen-manage": ["بازگشایی سفارش", "Reopen orders"],
+    "cap.order_refund_resolve-manage": ["تعیین تکلیف بازپرداخت", "Resolve refunds"],
+    "cap.tax_confirm-manage": ["تأیید مالیات", "Confirm tax"],
+    "cap.wallet_adjust-manage": ["اصلاح موجودی کیف پول", "Adjust wallets"],
+    "cap.payments-review": ["بررسی پرداخت‌ها", "Review payments"],
+    "cap.coupon_release-manage": ["آزاد کردن کد تخفیف", "Release coupons"],
+    "cap.translation_review-manage": ["بازبینی ترجمه", "Review translations"],
+    "cap.coupon_publish-manage": ["انتشار کد تخفیف", "Publish coupons"],
+    "cap.order_desk-manage": ["میز سفارش", "Order desk"],
+    "cap.inventory_cost-manage": ["قیمت تمام‌شده", "Cost prices"],
+    "cap.costing_policy-manage": ["روش قیمت‌گذاری موجودی", "Costing policy"],
+    "cap.stocktake-manage": ["انبارگردانی", "Stocktakes"],
+    "cap.stocktake_review-manage": ["بازبینی انبارگردانی", "Review stocktakes"],
+    "cap.claims-manage": ["ادعاها", "Claims"],
+    "cap.subscriptions-manage": ["اشتراک‌ها", "Subscriptions"],
+    "cap.order_discounts-manage": ["تخفیف سفارش", "Order discounts"],
+    "cap.order_payments-manage": ["پرداخت‌های سفارش", "Order payments"],
+    "cap.order_unpublished-manage": ["سفارش کالای منتشرنشده", "Order unpublished items"],
+    "cap.shipping-manage": ["ارسال", "Shipping"],
+    "cap.coupons-manage": ["کدهای تخفیف", "Coupons"],
+    "cap.newsletter-manage": ["خبرنامه", "Newsletter"],
+    "cap.menus-manage": ["منوها", "Menus"],
+    "cap.taxonomy-manage": ["طبقه‌بندی", "Taxonomy"],
+    "cap.specs-manage": ["مشخصات کالا", "Product specifications"],
+    "cap.users-manage": ["کاربران و نقش‌ها", "Users and roles"],
+    "cap.organizations-manage": ["سازمان‌ها", "Organisations"],
+    "cap.memberships-manage": ["عضویت‌ها", "Memberships"],
+    "cap.settings-manage": ["تنظیمات", "Settings"],
+    "cap.notifications-manage": ["اعلان‌ها", "Notifications"],
+    "cap.cases-manage": ["پرونده‌ها", "Cases"],
+    "cap.ugc-manage": ["محتوای کاربران", "User content"],
+    "cap.impersonation-manage": ["ورود به جای کاربر", "Impersonation"],
+    "cap.impersonation_readonly-manage": ["دیدن از چشم کاربر", "Read-only impersonation"],
+    "cap.features-manage": ["قابلیت‌ها", "Features"],
+    "cap.audit-read": ["دیدن گزارش رویدادها", "Read the audit log"],
+    "cap.personal_data-export": ["خروجی دادهٔ شخصی", "Export personal data"],
+    "cap.supervision-read": ["دیدن نظارت", "Read supervision"],
+    "cap.history-search": ["جست‌وجوی تاریخچه", "Search history"],
+    "cap.users-read": ["دیدن کاربران", "Read users"],
+    "cap.wallet_deposits-view": ["دیدن واریزهای کیف پول", "See wallet deposits"],
+    "cap.newsletter-view": ["دیدن خبرنامه", "See the newsletter"],
+    "cap.service_clients-manage": ["کلاینت‌های سرویس", "Service clients"],
+    "cap.realtime-view": ["دیدن اتصال‌های زنده", "See live connections"],
+    "cap.broadcasts-manage": ["پیام‌های انبوه", "Broadcasts"],
+    "cap.webhooks-manage": ["وب‌هوک‌ها", "Webhooks"],
+    "cap.users-merge": ["ادغام کاربران", "Merge users"],
+    "cap.content-read": ["دیدن محتوا", "Read content"],
+    "cap.content-author": ["نوشتن محتوا", "Author content"],
+    "cap.media-read": ["دیدن رسانه", "Read media"],
+    "cap.media-author": ["افزودن رسانه", "Add media"],
+    "cap.notifications-author": ["نوشتن اعلان", "Write notifications"],
+    "cap.order_desk-author": ["ثبت سفارش در میز سفارش", "Take orders at the desk"],
+    "cap.inventory_config-manage": ["پیکربندی انبار", "Inventory configuration"],
+    "cap.orders-author": ["ثبت سفارش", "Create orders"],
+    "cap.cases-author": ["ثبت پرونده", "Open cases"],
+    "cap.orders-report": ["گزارش سفارش‌ها", "Order reports"],
+    "cap.content-report": ["گزارش محتوا", "Content reports"],
+    "cap.subscriptions-report": ["گزارش اشتراک‌ها", "Subscription reports"],
+    "cap.instance-manage": ["مدیریت نمونه", "Manage the instance"],
+    "cap.locales-manage": ["زبان‌ها", "Languages"]
+  }
+}

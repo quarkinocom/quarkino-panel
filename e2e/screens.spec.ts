@@ -133,5 +133,19 @@ test("a draft of a document is opened from its versions", async ({ page, console
   await page.goto("/system/documents/terms/versions/5");
   await expect(page.getByRole("heading", { level: 1, name: "Version 5 · draft" })).toBeVisible();
   await passesAxe(page);
+test("a role is opened, and its capabilities changed", async ({ page, consoleErrors }) => {
+  await page.goto("/people/roles");
+  await page.getByRole("link", { name: "Content editor", exact: true }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Content editor" })).toBeVisible();
+  await page.goto("/people/roles/role_content_editor/edit");
+  await expect(page.getByLabel("Name", { exact: true })).toHaveValue("Content editor");
+  await page.goto("/people/roles/role_content_editor/capabilities");
+  const media = page.getByRole("radiogroup", { name: /Manage media/ });
+  await media.getByRole("radio", { name: "This organisation" }).click();
+  const saved = page.waitForRequest((request) => request.method() === "PUT");
+  await page.getByRole("button", { name: "Save capabilities" }).click();
+  expect((await saved).postDataJSON()).toEqual({
+    capabilities: ["content:manage@own", "menus:manage", "media:manage"],
+  });
   expect(consoleErrors).toEqual([]);
 });

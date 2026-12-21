@@ -1,0 +1,147 @@
+import { getRole, listRoles, updateRole } from "@/lib/api/generated/quarkino-operations";
+import type { Answer, Body } from "@/lib/api/shapes";
+import type { FormValues } from "@/lib/forms/types";
+import type {
+  Chip,
+  FieldBindings,
+  FormBinding,
+  ListBinding,
+  PageBinding,
+  Reading,
+  RecordBinding,
+  RecordSource,
+} from "@/lib/pages/binding";
+
+import type { Role } from "./capabilities";
+import { CapabilityEditor } from "./CapabilityEditor";
+import { CompareRoles } from "./CompareRoles";
+import { DeleteRoleDialog } from "./DeleteRoleDialog";
+import { ExplainDialog } from "./ExplainDialog";
+import { PermissionCatalogue } from "./PermissionCatalogue";
+import { RoleCapabilities } from "./RoleCapabilities";
+
+const source: RecordSource<Role> = {
+  operation: getRole,
+  pick: (answer: Answer<"getRole">) => answer.role,
+};
+
+const kind = (role: Role, { words }: Reading): Chip =>
+  role.isSystem
+    ? { label: words("system"), tone: "neutral" }
+    : { label: words("custom"), tone: "info" };
+
+/** What a deploy puts back, or the server refuses, is not offered on a system role. */
+const custom = (role: Role) => !role.isSystem;
+
+const list: ListBinding<Role> = {
+  kind: "list",
+  operation: listRoles,
+  rowId: ({ id }) => id,
+  rowName: ({ name }) => name,
+  rowParams: ({ id }) => ({ id }),
+  columns: {
+    name: { value: ({ name, key }) => ({ title: name, subtitle: key }), sort: "key" },
+    level: { value: ({ level }) => level },
+    kind: { value: (role, reading) => [kind(role, reading)] },
+    caps: { value: ({ capabilities }) => capabilities.length },
+    holders: { value: ({ userCount }) => userCount },
+    desc: { value: ({ description }) => description },
+  },
+};
+
+const detail: RecordBinding<Role> = {
+  kind: "record",
+  source,
+  title: ({ name }) => name,
+  subtitle: ({ key, level, sortOrder }, { words }) =>
+    words("about", { key, level, order: sortOrder }),
+  chips: (role, reading) => [
+    kind(role, reading),
+    { label: reading.words("holders", { count: role.userCount }), tone: "info" },
+  ],
+  blocks: {
+    "capabilities.what-and-how-far": { kind: "custom", Component: RoleCapabilities },
+    "capabilities.stats": {
+      kind: "stats",
+      items: {
+        "direct-holders": { value: ({ userCount }: Role) => userCount },
+        level: { value: ({ level }: Role) => level },
+      },
+    },
+    "details.details": {
+      kind: "fields",
+      rows: {
+        key: { value: ({ key }: Role) => key },
+        name: { value: ({ name }: Role) => name },
+        description: { value: ({ description }: Role) => description },
+        level: { value: ({ level }: Role) => level },
+        "display-order": { value: ({ sortOrder }: Role) => sortOrder },
+        "system-role": { value: ({ isSystem }: Role) => isSystem },
+      },
+    },
+  },
+};
+
+const fields = {
+  name: { name: "name", rules: { minLength: 1, maxLength: 120 } },
+  desc: { name: "description", rules: { maxLength: 500 } },
+  level: { name: "level", rules: { min: 0, max: 1000 } },
+  order: { name: "sortOrder", rules: { min: 0, max: 10000 } },
+} satisfies FieldBindings;
+
+/** What both forms hold. A number left empty is left to the server. */
+const changes = ({ name, description, level, sortOrder }: FormValues) => ({
+  name: String(name).trim(),
+  description: (description as string) || null,
+  ...(typeof level === "number" && { level }),
+  ...(typeof sortOrder === "number" && { sortOrder }),
+});
+
+const form: FormBinding<Role> = {
+  kind: "form",
+  fields: {
+    ...fields,
+    key: { name: "key", rules: { maxLength: 64, pattern: "^[a-z][a-z0-9_]*$" } },
+  },
+  request: (values) => ({
+    body: { ...changes(values), key: String(values.key).trim() } satisfies Body<"createRole">,
+  }),
+  // It can do nothing yet, so the next thing is what it may do.
+  after: ({ role }: Answer<"createRole">, tools) => tools.go("grants", { id: role.id }),
+};
+
+const edit: FormBinding<Role> = {
+  kind: "form",
+  fields: { ...fields, key: { name: "key" } },
+  edit: {
+    source,
+    operation: updateRole,
+    name: ({ name }) => name,
+    initial: (role) => ({ ...role }),
+    request: (values) => ({ body: changes(values) satisfies Body<"updateRole"> }),
+  },
+};
+
+export const binding: PageBinding = {
+  recordName: ({ name }: Role) => name,
+  views: {
+    list,
+    detail,
+    grants: { kind: "custom", Component: CapabilityEditor },
+    form,
+    edit,
+    matrix: { kind: "custom", Component: CompareRoles },
+    catalog: { kind: "custom", Component: PermissionCatalogue },
+  },
+  actions: {
+    "change-capabilities": { when: custom },
+    change: { when: custom },
+    delete: { when: custom },
+    "delete-role": { when: custom },
+  },
+  dialogs: {
+    explain: { kind: "custom", Component: ExplainDialog },
+    delete: { kind: "custom", Component: DeleteRoleDialog },
+    reassign: { kind: "custom", Component: DeleteRoleDialog },
+  },
+};

@@ -44,6 +44,7 @@ const PROTECTED = [
   "/", // the dashboard
   "/catalog",
   "/system",
+  "/people",
   "/account",
 ];
 

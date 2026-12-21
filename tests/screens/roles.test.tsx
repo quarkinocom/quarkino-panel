@@ -1,0 +1,183 @@
+/** Roles: what each page does with the server's answers, and what it sends. */
+import assert from "node:assert/strict";
+import test from "node:test";
+import * as React from "react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
+
+import type { RequestSpec } from "../../src/lib/api/transport.ts";
+import { read, scopesOf, write } from "../../src/screens/roles/capabilities.ts";
+import { RolesScreen } from "../../src/screens/roles/RolesScreen.tsx";
+import { refusal, renderScreen, type ScreenOptions } from "../support/screen.tsx";
+
+const show = (ui: React.ReactElement, options: ScreenOptions = {}) =>
+  renderScreen(ui, { permissions: ["roles.*"], ...options });
+const at = (id: string) => ({ id: `role_${id}` });
+const writes = (sent: readonly RequestSpec[]) => sent.filter(({ method }) => method !== "GET");
+
+test("a capability is read into its key and its reach, and written back the same", () => {
+  for (const one of ["content:manage", "content:manage@own", "content:manage@all_orgs"]) {
+    const { key, scope } = read(one);
+    assert.equal(key, "content:manage");
+    assert.equal(write(key, scope), one);
+  }
+  assert.equal(scopesOf(["media:read@own"]).get("media:read"), "own");
+});
+
+test("the list names every role, and leads to each", async () => {
+  show(<RolesScreen view="list" />);
+  const link = await screen.findByRole("link", { name: "Content editor" });
+  assert.equal(link.getAttribute("href"), "/people/roles/role_content_editor");
+  assert.equal(screen.getAllByText("Custom").length, 2);
+});
+
+test("a refused list is refused", async () => {
+  show(<RolesScreen view="list" />, { answer: () => refusal(403, "FORBIDDEN", "Not yours.") });
+  assert.ok(await screen.findByText("Not yours."));
+  assert.ok(screen.queryByRole("link", { name: "New role" }) === null);
+});
+
+test("a role's page says how far each capability reaches", async () => {
+  show(<RolesScreen view="detail" params={at("content_editor")} />);
+  const row = await screen.findByRole("row", { name: /Manage content/ });
+  assert.ok(within(row).getByText("Own rows only"));
+  assert.ok(screen.getAllByRole("link", { name: "Change capabilities" }).length > 0);
+});
+
+test("a system role warns about the next deploy, and its capabilities are not offered", async () => {
+  show(<RolesScreen view="detail" params={at("support")} />);
+  assert.ok(await screen.findByText("Changes last until the next deploy"));
+  assert.ok(screen.queryByRole("link", { name: "Change capabilities" }) === null);
+});
+
+test("a new role leads to what it may do", async () => {
+  const { pushed } = show(<RolesScreen view="form" />);
+  fireEvent.change(await screen.findByLabelText(/^Name/), { target: { value: "Coupons" } });
+  fireEvent.change(screen.getByLabelText(/^Key/), { target: { value: "coupon_team" } });
+  fireEvent.submit(document.querySelector("form")!);
+  await waitFor(() => assert.deepEqual(pushed, ["/people/roles/role_coupon_team/capabilities"]));
+});
+
+test("the server's complaint about a field is said on it", async () => {
+  show(<RolesScreen view="form" />, {
+    answer: ({ method }) =>
+      method === "POST"
+        ? {
+            ok: false,
+            status: 422,
+            body: {
+              error: {
+                code: "VALIDATION_ERROR",
+                message: "Invalid.",
+                fields: { level: ["Must be below your own."] },
+              },
+            },
+          }
+        : null,
+  });
+  fireEvent.change(await screen.findByLabelText(/^Name/), { target: { value: "Coupons" } });
+  fireEvent.change(screen.getByLabelText(/^Key/), { target: { value: "coupon_team" } });
+  fireEvent.submit(document.querySelector("form")!);
+  assert.ok(await screen.findByText("Must be below your own."));
+});
+
+test("saving capabilities sends the whole set, untouched ones as they were", async () => {
+  const { sent, pushed } = show(<RolesScreen view="grants" params={at("content_editor")} />);
+  const media = await screen.findByRole("radiogroup", { name: /Manage media/ });
+  fireEvent.click(within(media).getByRole("radio", { name: "This organisation" }));
+  const menus = screen.getByRole("radiogroup", { name: /Menus/ });
+  fireEvent.click(within(menus).getByRole("radio", { name: "None" }));
+  fireEvent.click(screen.getByRole("button", { name: "Save capabilities" }));
+  await waitFor(() => assert.deepEqual(pushed, ["/people/roles/role_content_editor"]));
+  const [saved] = writes(sent);
+  assert.equal(
+    `${saved!.method} ${saved!.path}`,
+    "PUT /admin/roles/role_content_editor/capabilities",
+  );
+  assert.deepEqual(saved!.body, { capabilities: ["content:manage@own", "media:manage"] });
+});
+
+test("a set the server refuses stays on the page, with its reason", async () => {
+  const { pushed } = show(<RolesScreen view="grants" params={at("content_editor")} />);
+  const instance = await screen.findByRole("radiogroup", { name: /Manage the instance/ });
+  fireEvent.click(within(instance).getByRole("radio", { name: "This organisation" }));
+  fireEvent.click(screen.getByRole("button", { name: "Save capabilities" }));
+  assert.ok(await screen.findByText("You cannot grant a capability you do not hold."));
+  assert.deepEqual(pushed, []);
+  const chosen = within(instance).getByRole("radio", { name: "This organisation" });
+  assert.equal(chosen.getAttribute("aria-checked"), "true");
+});
+
+test("a role a module left behind keeps its capability", async () => {
+  const { sent } = show(<RolesScreen view="grants" params={at("content_editor")} />, {
+    answer: ({ method, path }) =>
+      method === "GET" && path === "/admin/roles/capabilities"
+        ? { ok: true, status: 200, body: { capabilities: [] } }
+        : null,
+  });
+  const menus = await screen.findByRole("radiogroup", { name: /Menus/ });
+  assert.ok(screen.getByText("Not on this instance’s list"));
+  fireEvent.click(within(menus).getByRole("radio", { name: "All organisations" }));
+  fireEvent.click(screen.getByRole("button", { name: "Save capabilities" }));
+  await waitFor(() => assert.equal(writes(sent).length, 1));
+  assert.deepEqual(writes(sent)[0]!.body, {
+    capabilities: ["content:manage@own", "menus:manage@all_orgs"],
+  });
+});
+
+const openDelete = async (id: string) => {
+  const view = show(<RolesScreen view="detail" params={at(id)} />);
+  await screen.findByRole("heading", { level: 1 });
+  const menu = await screen.findByRole("button", { name: /more|actions/i });
+  fireEvent.keyDown(menu, { key: "Enter" });
+  fireEvent.click(await screen.findByRole("menuitem", { name: "Delete role" }));
+  return { ...view, dialog: await screen.findByRole("alertdialog") };
+};
+
+test("a role nobody holds is deleted at once", async () => {
+  const { sent, pushed, dialog } = await openDelete("stock_trainee");
+  fireEvent.click(within(dialog).getByRole("button", { name: "Delete role" }));
+  await waitFor(() => assert.deepEqual(pushed, ["/people/roles"]));
+  assert.equal(writes(sent)[0]!.query, undefined);
+});
+
+test("a role people hold asks where they go, and for its key", async () => {
+  const { sent, dialog } = await openDelete("content_editor");
+  const go = within(dialog).getByRole("button", { name: "Move and delete" });
+  assert.equal((go as HTMLButtonElement).disabled, true);
+  await within(dialog).findByRole("option", { name: "Support" });
+  assert.ok(within(dialog).queryByRole("option", { name: "Content editor" }) === null);
+  fireEvent.change(within(dialog).getByRole("combobox"), { target: { value: "role_support" } });
+  assert.equal((go as HTMLButtonElement).disabled, true);
+  fireEvent.change(within(dialog).getByRole("textbox"), { target: { value: "content_editor" } });
+  fireEvent.click(go);
+  await waitFor(() => assert.equal(writes(sent).length, 1));
+  assert.deepEqual(writes(sent)[0]!.query, { reassignTo: "role_support" });
+});
+
+test("why they cannot is asked and answered in the dialog", async () => {
+  const { sent } = show(<RolesScreen view="list" />);
+  fireEvent.click(await screen.findByRole("button", { name: "Why can’t they?" }));
+  const dialog = await screen.findByRole("dialog");
+  // Nobody to choose from: this operator may not list people or organisations.
+  assert.ok(within(dialog).queryByRole("combobox") === null);
+  fireEvent.change(within(dialog).getByRole("textbox"), { target: { value: "entries.publish" } });
+  fireEvent.click(within(dialog).getByRole("button", { name: "Explain" }));
+  assert.ok(await within(dialog).findByText("No role they hold covers it."));
+  const asked = sent.find(({ path }) => path === "/admin/permissions/explain");
+  assert.deepEqual(asked!.query, { permission: "entries.publish" });
+});
+
+test("the comparison puts every role beside every capability", async () => {
+  show(<RolesScreen view="matrix" />);
+  const [table] = await screen.findAllByRole("table");
+  const row = within(table!).getByRole("row", { name: /Manage content/ });
+  assert.ok(within(row).getByText("Own rows only"));
+  assert.equal(within(table!).getAllByRole("columnheader").length, 6);
+});
+
+test("the permission catalogue opens on its groups", async () => {
+  show(<RolesScreen view="catalog" />);
+  assert.ok(await screen.findByRole("tree"));
+  assert.ok(screen.getByText("Roles"));
+  assert.ok(screen.getByText("Developer tools · Install tier only"));
+});
