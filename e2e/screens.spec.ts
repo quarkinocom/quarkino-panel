@@ -792,3 +792,16 @@ test("a customer group is opened and edited, and a price list is opened", async 
   await passesAxe(page);
   expect(consoleErrors).toEqual([]);
 });
+
+test("a coupon code is opened and edited", async ({ page, consoleErrors }) => {
+  await page.goto("/commerce/coupons");
+  await page.getByRole("link", { name: "YALDA20", exact: true }).click();
+  await expect(page).toHaveURL(/\/commerce\/coupons\/cpn_yalda$/);
+  await expect(page.getByRole("heading", { level: 1, name: "YALDA20" })).toBeVisible();
+  await passesAxe(page);
+
+  await page.goto("/commerce/coupons/cpn_yalda/edit");
+  await expect(page.getByRole("textbox", { name: "Code", exact: true })).toHaveValue("YALDA20");
+  await passesAxe(page);
+  expect(consoleErrors).toEqual([]);
+});

@@ -19543,6 +19543,222 @@
         "ended": "Ended",
         "no-lists": "No price lists"
       }
+    },
+    "coupons": {
+      "title": "Coupons and promotions",
+      "views": {
+        "list": {
+          "title": "Coupon codes",
+          "subtitle": "A word the buyer types in the cart.",
+          "actions": {
+            "new-code": {
+              "label": "New code"
+            }
+          },
+          "filters": {
+            "created": {
+              "label": "Created"
+            }
+          },
+          "search": "Search code and description",
+          "columns": {
+            "code": {
+              "label": "Code"
+            },
+            "desc": {
+              "label": "Text for the buyer"
+            },
+            "used": {
+              "label": "Used"
+            },
+            "status": {
+              "label": "Status"
+            },
+            "created": {
+              "label": "Created"
+            },
+            "on": {
+              "label": "On"
+            }
+          },
+          "rowActions": {
+            "open": {
+              "label": "Open"
+            },
+            "edit": {
+              "label": "Edit"
+            },
+            "switch-off": {
+              "label": "Switch off"
+            },
+            "switch-on": {
+              "label": "Switch on",
+              "toast": "Code switched on"
+            },
+            "delete": {
+              "label": "Delete"
+            }
+          },
+          "empty": {
+            "title": "No coupon codes yet",
+            "body": "Make a code with its rules.",
+            "action": {
+              "label": "New code"
+            }
+          }
+        },
+        "detail": {
+          "actions": {
+            "switch-off": {
+              "label": "Switch off"
+            },
+            "edit": {
+              "label": "Edit"
+            }
+          },
+          "more": {
+            "delete": {
+              "label": "Delete"
+            }
+          },
+          "tabs": {
+            "overview": {
+              "side": {
+                "code": {
+                  "title": "Code",
+                  "rows": {
+                    "code": {
+                      "label": "Code"
+                    },
+                    "description": {
+                      "label": "Description"
+                    },
+                    "on": {
+                      "label": "On"
+                    },
+                    "updated": {
+                      "label": "Updated"
+                    }
+                  }
+                }
+              },
+              "label": "Overview",
+              "main": {
+                "stats": {
+                  "items": {
+                    "times-used": {
+                      "label": "Times used"
+                    }
+                  }
+                }
+              }
+            },
+            "the-code-s-own-rules": {
+              "label": "Rules",
+              "main": {
+                "callout": {
+                  "body": "{rules}"
+                }
+              }
+            }
+          }
+        },
+        "form": {
+          "title": "New coupon code",
+          "subtitle": "The code is saved with the rules written here.",
+          "sections": {
+            "code": {
+              "title": "The code itself",
+              "fields": {
+                "code": {
+                  "label": "Code",
+                  "help": "Up to 64 characters."
+                },
+                "active": {
+                  "label": "Switched on"
+                },
+                "desc": {
+                  "label": "Text for the buyer",
+                  "help": "Up to 500 characters."
+                }
+              }
+            },
+            "what-for": {
+              "title": "Rules",
+              "description": "A list of rules, each with a type and a config. The contract does not say which types and keys exist: they are sent as written, and the server refuses what it does not know.",
+              "fields": {
+                "effects": {
+                  "label": "Rules (JSON)"
+                }
+              }
+            }
+          },
+          "submit": {
+            "label": "Create code",
+            "toast": "Code created"
+          }
+        },
+        "edit": {
+          "title": "Edit FREESHIP",
+          "sections": {
+            "code": {
+              "title": "The code itself",
+              "fields": {
+                "code": {
+                  "label": "Code",
+                  "help": "Up to 64 characters."
+                },
+                "active": {
+                  "label": "Switched on"
+                },
+                "desc": {
+                  "label": "Text for the buyer"
+                }
+              }
+            },
+            "rules": {
+              "title": "Rules",
+              "description": "A list of rules, each with a type and a config. The contract does not say which types and keys exist: they are sent as written, and the server refuses what it does not know.",
+              "fields": {
+                "rules": {
+                  "label": "Rules (JSON)"
+                }
+              }
+            }
+          },
+          "submit": {
+            "label": "Save",
+            "toast": "Code saved"
+          }
+        }
+      },
+      "dialogs": {
+        "off": {
+          "title": "Switch {name} off?",
+          "body": "While it is off the code cannot be used. You can switch it on again.",
+          "confirm": {
+            "label": "Switch off"
+          },
+          "toast": "Code switched off"
+        },
+        "delete": {
+          "title": "Delete the code {name}?",
+          "body": "The code is deleted for good and cannot be restored. For a code that leaked, switching it off is safer.",
+          "confirm": {
+            "label": "Delete forever"
+          },
+          "toast": "Code deleted"
+        }
+      },
+      "words": {
+        "on": "On",
+        "off": "Off",
+        "edit-title": "Edit {name}",
+        "edit-submit": "Save",
+        "edit-toast": "Code saved",
+        "detail-sub": "{used, plural, one {# use} other {# uses}}",
+        "no-rules": "No rules"
+      }
     }
   }
 }

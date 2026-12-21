@@ -15,6 +15,7 @@ import { contentTypeAnswers } from "./screen-content-types.ts";
 import { broadcastAnswers } from "./screen-broadcasts.ts";
 import { campaignAnswers } from "./screen-campaigns.ts";
 import { collectionAnswers } from "./screen-collections.ts";
+import { couponAnswers } from "./screen-coupons.ts";
 import { currencyAnswers } from "./screen-currencies.ts";
 import { customerGroupAnswers } from "./screen-customer-groups.ts";
 import { divisionAnswers } from "./screen-divisions.ts";
@@ -112,6 +113,7 @@ const everyAnswer = () => [
   ...collectionAnswers(),
   // Before the plans' own stand-in for the groups, which it shadows.
   ...customerGroupAnswers(),
+  ...couponAnswers(),
   ...membershipPlanAnswers(),
 ];
 
