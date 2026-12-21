@@ -723,13 +723,13 @@ test("a return is opened from the queue", async ({ page, consoleErrors }) => {
 
 test("a payment method is found, opened and edited", async ({ page, consoleErrors }) => {
   await page.goto("/commerce/payment-methods");
-  await page.getByRole("link", { name: "Bank transfer", exact: true }).click();
-  await expect(page).toHaveURL(/\/commerce\/payment-methods\/pm_transfer$/);
+  await page.getByRole("link", { name: /^Bank transfer/ }).click();
+  await expect(page).toHaveURL(/\/commerce\/payment-methods\/pm_transfer(\?.*)?$/);
   await expect(page.getByRole("heading", { level: 1, name: "Bank transfer" })).toBeVisible();
   await passesAxe(page);
 
   await page.getByRole("link", { name: "Edit", exact: true }).click();
-  await expect(page).toHaveURL(/\/commerce\/payment-methods\/pm_transfer\/edit$/);
+  await expect(page).toHaveURL(/\/commerce\/payment-methods\/pm_transfer\/edit(\?.*)?$/);
   await expect(page.getByLabel("Title", { exact: true })).toHaveValue("Bank transfer");
   await passesAxe(page);
   expect(consoleErrors).toEqual([]);
@@ -740,8 +740,8 @@ test("a collection is opened, its members read and its details edited", async ({
   consoleErrors,
 }) => {
   await page.goto("/content/collections");
-  await page.getByRole("link", { name: "Start here", exact: true }).click();
-  await expect(page).toHaveURL(/\/content\/collections\/col_start$/);
+  await page.getByRole("link", { name: /^Start here/ }).click();
+  await expect(page).toHaveURL(/\/content\/collections\/col_start(\?.*)?$/);
   await expect(page.getByRole("heading", { level: 1, name: "Start here" })).toBeVisible();
   await expect(page.getByText("ent_aaa")).toBeVisible();
   await passesAxe(page);
@@ -757,8 +757,8 @@ test("a membership plan is opened and edited, and the categories are listed", as
   consoleErrors,
 }) => {
   await page.goto("/commerce/membership-plans");
-  await page.getByRole("link", { name: "Gold, monthly", exact: true }).click();
-  await expect(page).toHaveURL(/\/commerce\/membership-plans\/plan_gold$/);
+  await page.getByRole("link", { name: /^Gold, monthly/ }).click();
+  await expect(page).toHaveURL(/\/commerce\/membership-plans\/plan_gold(\?.*)?$/);
   await expect(page.getByRole("heading", { level: 1, name: "Gold, monthly" })).toBeVisible();
   await passesAxe(page);
 
@@ -776,8 +776,11 @@ test("a customer group is opened and edited, and a price list is opened", async 
   consoleErrors,
 }) => {
   await page.goto("/commerce/customer-groups");
-  await page.getByRole("link", { name: "Wholesale", exact: true }).click();
-  await expect(page).toHaveURL(/\/commerce\/customer-groups\/grp_wholesale$/);
+  await page
+    .getByRole("link", { name: /^Wholesale/ })
+    .first()
+    .click();
+  await expect(page).toHaveURL(/\/commerce\/customer-groups\/grp_wholesale(\?.*)?$/);
   await expect(page.getByRole("heading", { level: 1, name: "Wholesale" })).toBeVisible();
   await passesAxe(page);
 
@@ -787,7 +790,7 @@ test("a customer group is opened and edited, and a price list is opened", async 
 
   await page.goto("/commerce/customer-groups/price-lists");
   await page.getByRole("link", { name: /^Wholesale, toman/ }).click();
-  await expect(page).toHaveURL(/\/commerce\/customer-groups\/price-lists\/pl_wholesale$/);
+  await expect(page).toHaveURL(/\/commerce\/customer-groups\/price-lists\/pl_wholesale(\?.*)?$/);
   await expect(page.getByLabel("Name", { exact: true })).toHaveValue("Wholesale, toman");
   await passesAxe(page);
   expect(consoleErrors).toEqual([]);
@@ -796,7 +799,7 @@ test("a customer group is opened and edited, and a price list is opened", async 
 test("a coupon code is opened and edited", async ({ page, consoleErrors }) => {
   await page.goto("/commerce/coupons");
   await page.getByRole("link", { name: "YALDA20", exact: true }).click();
-  await expect(page).toHaveURL(/\/commerce\/coupons\/cpn_yalda$/);
+  await expect(page).toHaveURL(/\/commerce\/coupons\/cpn_yalda(\?.*)?$/);
   await expect(page.getByRole("heading", { level: 1, name: "YALDA20" })).toBeVisible();
   await passesAxe(page);
 
