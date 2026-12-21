@@ -185,6 +185,13 @@ export const config: PageConfig = {
           to: "dialog:approve",
         },
       ],
+      more: [
+        {
+          id: "correct-in-the-entry-editor",
+          label: "views.sheet.more.correct-in-the-entry-editor.label",
+          icon: "edit",
+        },
+      ],
       callout: {
         id: "callout",
         type: "callout",

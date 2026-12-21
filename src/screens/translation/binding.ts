@@ -406,6 +406,11 @@ export const binding: PageBinding = {
     memory,
     run,
   },
+  actions: {
+    "correct-in-the-entry-editor": {
+      href: ({ entryId }: Sheet) => `/content/entries/${encodeURIComponent(entryId)}/edit`,
+    },
+  },
   dialogs: {
     bulk,
     quote: { kind: "custom", Component: QuoteDialog },

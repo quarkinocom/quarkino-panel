@@ -642,6 +642,10 @@ export const binding: PageBinding = {
     shortLinkEdit,
   },
   actions: {
+    "open-the-entry": {
+      href: ({ entryId }: Finding) =>
+        entryId ? `/content/entries/${encodeURIComponent(entryId)}` : null,
+    },
     pause: {
       when: ({ enabled: on }: Switched) => on,
       request: ({ id }: Switched) => ({ params: { id }, body: { enabled: false } }),

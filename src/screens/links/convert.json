@@ -204,10 +204,6 @@
       "why": "The tab beside it has them."
     },
     {
-      "at": "views.check.tabs.broken.main.broken-links.rowActions.open-the-entry",
-      "why": "The entries have no page in the panel yet."
-    },
-    {
       "at": "views.check.tabs.broken.main.broken-links.rowActions.open-the-address",
       "why": "The page has no action that leaves the panel. The address stands in the row."
     },
