@@ -19759,6 +19759,457 @@
         "detail-sub": "{used, plural, one {# use} other {# uses}}",
         "no-rules": "No rules"
       }
+    },
+    "tax": {
+      "title": "Tax",
+      "views": {
+        "hub": {
+          "title": "Tax",
+          "subtitle": "A class says what kind of goods, a zone says where, a rate says how much and from when.",
+          "actions": {
+            "new-rate": {
+              "label": "New rate"
+            }
+          },
+          "tabs": {
+            "rates": {
+              "label": "Rates",
+              "main": {
+                "rates": {
+                  "title": "Rates",
+                  "actions": {
+                    "new-rate": {
+                      "label": "New rate"
+                    }
+                  },
+                  "columns": {
+                    "n": {
+                      "label": "Rate"
+                    },
+                    "p": {
+                      "label": "Effective %"
+                    },
+                    "w": {
+                      "label": "Period"
+                    },
+                    "s": {
+                      "label": "State"
+                    }
+                  },
+                  "rowActions": {
+                    "open": {
+                      "label": "Open"
+                    },
+                    "edit": {
+                      "label": "Edit"
+                    },
+                    "end-on-a-date": {
+                      "label": "End on a date"
+                    },
+                    "switch-off": {
+                      "label": "Switch off"
+                    }
+                  }
+                }
+              }
+            },
+            "classes": {
+              "label": "Classes",
+              "main": {
+                "tax-classes": {
+                  "title": "Tax classes",
+                  "note": "A class cannot be deleted or switched off.",
+                  "actions": {
+                    "new-class": {
+                      "label": "New class"
+                    }
+                  },
+                  "columns": {
+                    "n": {
+                      "label": "Class"
+                    },
+                    "k": {
+                      "label": "Kind"
+                    },
+                    "d": {
+                      "label": "Default"
+                    },
+                    "o": {
+                      "label": "Order"
+                    }
+                  },
+                  "rowActions": {
+                    "edit": {
+                      "label": "Edit"
+                    }
+                  }
+                }
+              }
+            },
+            "zones": {
+              "label": "Zones",
+              "main": {
+                "two-default-zones": {
+                  "title": "Two default zones",
+                  "body": "{names} are all default; priority, then key, decides between them. Keep one."
+                },
+                "tax-zones": {
+                  "title": "Tax zones",
+                  "note": "A zone may narrow by country, region or postcode prefix; the most specific match wins.",
+                  "actions": {
+                    "new-zone": {
+                      "label": "New zone"
+                    }
+                  },
+                  "columns": {
+                    "n": {
+                      "label": "Zone"
+                    },
+                    "pl": {
+                      "label": "Places"
+                    },
+                    "p": {
+                      "label": "Priority"
+                    },
+                    "d": {
+                      "label": "Default"
+                    }
+                  },
+                  "rowActions": {
+                    "edit": {
+                      "label": "Edit"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "rate": {
+          "actions": {
+            "next-rate-from-this": {
+              "label": "Next rate from this"
+            },
+            "edit": {
+              "label": "Edit"
+            }
+          },
+          "more": {
+            "end-on-a-date": {
+              "label": "End on a date"
+            },
+            "switch-off": {
+              "label": "Switch off"
+            }
+          },
+          "tabs": {
+            "overview": {
+              "side": {
+                "stats": {
+                  "items": {
+                    "effective": {
+                      "label": "Effective"
+                    }
+                  }
+                }
+              },
+              "label": "Overview",
+              "main": {
+                "components": {
+                  "title": "Components",
+                  "columns": {
+                    "k": {
+                      "label": "Key"
+                    },
+                    "l": {
+                      "label": "Label"
+                    },
+                    "p": {
+                      "label": "Percent"
+                    },
+                    "kd": {
+                      "label": "Kind"
+                    },
+                    "c": {
+                      "label": "Compound"
+                    }
+                  }
+                },
+                "period-and-choice": {
+                  "title": "Period and choice",
+                  "rows": {
+                    "class": {
+                      "label": "Class"
+                    },
+                    "zone": {
+                      "label": "Zone"
+                    },
+                    "from": {
+                      "label": "From"
+                    },
+                    "until-not-included": {
+                      "label": "Until"
+                    },
+                    "priority": {
+                      "label": "Priority"
+                    },
+                    "active": {
+                      "label": "Active"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "rateForm": {
+          "title": "New rate",
+          "subtitle": "One class in one zone, from one moment to another.",
+          "sections": {
+            "where-and-what": {
+              "title": "Where and what",
+              "fields": {
+                "class": {
+                  "label": "Class",
+                  "help": "Cannot change after saving."
+                },
+                "zone": {
+                  "label": "Zone"
+                },
+                "name": {
+                  "label": "Name"
+                }
+              }
+            },
+            "components": {
+              "title": "Components",
+              "description": "A compound component is charged on the ones before it.",
+              "fields": {
+                "comp": {
+                  "columns": {
+                    "key": {
+                      "label": "Key"
+                    },
+                    "label": {
+                      "label": "Label"
+                    },
+                    "percent": {
+                      "label": "Percent"
+                    },
+                    "kind": {
+                      "label": "Kind"
+                    },
+                    "compound": {
+                      "label": "Compound"
+                    }
+                  },
+                  "label": "Components",
+                  "add": "Add a component"
+                }
+              }
+            },
+            "period": {
+              "title": "Period",
+              "description": "The rate applies from one moment to another; leave the end empty for no end.",
+              "fields": {
+                "from": {
+                  "label": "From"
+                },
+                "to": {
+                  "label": "Until (optional)",
+                  "placeholder": "Open-ended"
+                },
+                "prio": {
+                  "label": "Priority"
+                },
+                "active": {
+                  "label": "Active"
+                }
+              }
+            }
+          },
+          "submit": {
+            "label": "Create rate",
+            "toast": "Rate created"
+          }
+        },
+        "zoneForm": {
+          "title": "Zone",
+          "subtitle": "Each list is sent as written. The key cannot be changed.",
+          "sections": {
+            "zone": {
+              "title": "Zone",
+              "fields": {
+                "name": {
+                  "label": "Name"
+                },
+                "key": {
+                  "label": "Key"
+                },
+                "countries": {
+                  "label": "Countries"
+                },
+                "regions": {
+                  "label": "Regions"
+                },
+                "post": {
+                  "label": "Postcode prefixes"
+                },
+                "prio": {
+                  "label": "Priority"
+                },
+                "def": {
+                  "label": "Default zone",
+                  "help": "Makes this the default zone."
+                }
+              }
+            }
+          },
+          "submit": {
+            "label": "Save",
+            "toast": "Zone saved"
+          }
+        }
+      },
+      "dialogs": {
+        "newClass": {
+          "fields": {
+            "name": {
+              "label": "Name"
+            },
+            "key": {
+              "label": "Key",
+              "help": "Up to 64 characters; it cannot be changed once saved."
+            },
+            "kind": {
+              "label": "Kind",
+              "help": "What sort of class this is."
+            },
+            "order": {
+              "label": "Order"
+            },
+            "def": {
+              "label": "Default class",
+              "help": "Makes this the default class."
+            }
+          },
+          "title": "New class",
+          "callout": {
+            "body": "A class cannot be deleted. Create it with care."
+          },
+          "confirm": {
+            "label": "Create class"
+          },
+          "toast": "Class created"
+        },
+        "class": {
+          "fields": {
+            "key": {
+              "label": "Key"
+            },
+            "name": {
+              "label": "Name"
+            },
+            "kind": {
+              "label": "Kind"
+            },
+            "order": {
+              "label": "Order"
+            },
+            "def": {
+              "label": "Default class",
+              "help": "Makes this the default class."
+            }
+          },
+          "title": "Edit {name}",
+          "confirm": {
+            "label": "Save"
+          },
+          "toast": "Class saved"
+        },
+        "newZone": {
+          "fields": {
+            "name": {
+              "label": "Name"
+            },
+            "key": {
+              "label": "Key"
+            },
+            "countries": {
+              "label": "Countries"
+            },
+            "prio": {
+              "label": "Priority"
+            },
+            "def": {
+              "label": "Default zone"
+            }
+          },
+          "title": "New zone",
+          "body": "Regions and postcode prefixes are added when the zone is edited.",
+          "confirm": {
+            "label": "Create zone"
+          },
+          "toast": "Zone created"
+        },
+        "endRate": {
+          "fields": {
+            "to": {
+              "label": "Until"
+            }
+          },
+          "title": "End {name}",
+          "callout": {
+            "body": "From this moment the rate no longer applies. If another follows it, make that one yourself."
+          },
+          "confirm": {
+            "label": "Set the end"
+          },
+          "toast": "End set"
+        },
+        "offRate": {
+          "title": "Switch off {name}?",
+          "body": "A rate is not deleted, only switched off; what an order was taxed under is kept.",
+          "confirm": {
+            "label": "Switch off"
+          },
+          "toast": "Rate switched off"
+        }
+      },
+      "words": {
+        "in-force": "In force",
+        "scheduled": "Scheduled",
+        "lapsed": "Lapsed",
+        "rate-off": "Off",
+        "kind": {
+          "STANDARD": "Standard",
+          "REDUCED": "Reduced",
+          "ZERO": "Zero",
+          "EXEMPT": "Exempt"
+        },
+        "component": {
+          "ADD_ON": "Add-on",
+          "WITHHOLDING": "Withholding"
+        },
+        "period-from": "from {from}",
+        "period-until": "until {until}",
+        "period-between": "{from} to {until}",
+        "rate-sub": "{class} · {zone}",
+        "detail-sub": "{class} · {zone} · {period}",
+        "countries": "{count, plural, one {# country} other {# countries}}",
+        "regions": "{count, plural, one {# region} other {# regions}}",
+        "prefixes": "{count, plural, one {# postcode prefix} other {# postcode prefixes}}",
+        "no-places": "No places",
+        "no-rates": "There are no rates yet.",
+        "no-classes": "There are no classes yet.",
+        "no-zones": "There are no zones yet.",
+        "no-components": "There are no components.",
+        "rate-edit-title": "Edit {name}",
+        "zone-edit-title": "Edit {name}",
+        "save": "Save",
+        "rate-saved": "Rate saved",
+        "zone-saved": "Zone saved"
+      }
     }
   }
 }

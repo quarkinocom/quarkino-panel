@@ -805,3 +805,19 @@ test("a coupon code is opened and edited", async ({ page, consoleErrors }) => {
   await passesAxe(page);
   expect(consoleErrors).toEqual([]);
 });
+
+test("the tax hub opens a rate and a zone to edit", async ({ page, consoleErrors }) => {
+  await page.goto("/commerce/tax");
+  await expect(page.getByRole("heading", { level: 1, name: "Tax" })).toBeVisible();
+  await expect(page.getByText("VAT 2026").first()).toBeVisible();
+  await passesAxe(page);
+
+  await page.goto("/commerce/tax/rates/rat_2026");
+  await expect(page.getByRole("heading", { level: 1, name: "VAT 2026" })).toBeVisible();
+  await passesAxe(page);
+
+  await page.goto("/commerce/tax/zones/zon_home");
+  await expect(page.getByRole("textbox", { name: "Name", exact: true })).toHaveValue("Home");
+  await passesAxe(page);
+  expect(consoleErrors).toEqual([]);
+});

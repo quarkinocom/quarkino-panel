@@ -1,0 +1,13 @@
+import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
+
+import { TaxScreen } from "@/screens/tax/TaxScreen";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("screens.tax");
+  return { title: t("views.hub.title") };
+}
+
+export default function Page() {
+  return <TaxScreen view="hub" />;
+}

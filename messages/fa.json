@@ -19759,6 +19759,457 @@
         "detail-sub": "{used, plural, one {# بار استفاده} other {# بار استفاده}}",
         "no-rules": "قاعده‌ای ندارد"
       }
+    },
+    "tax": {
+      "title": "مالیات",
+      "views": {
+        "hub": {
+          "title": "مالیات",
+          "subtitle": "کلاس می‌گوید «چه نوع کالایی»، منطقه می‌گوید «کجا»، نرخ می‌گوید «چقدر و از کی».",
+          "actions": {
+            "new-rate": {
+              "label": "نرخ تازه"
+            }
+          },
+          "tabs": {
+            "rates": {
+              "label": "نرخ‌ها",
+              "main": {
+                "rates": {
+                  "title": "نرخ‌ها",
+                  "actions": {
+                    "new-rate": {
+                      "label": "نرخ تازه"
+                    }
+                  },
+                  "columns": {
+                    "n": {
+                      "label": "نرخ"
+                    },
+                    "p": {
+                      "label": "درصد مؤثر"
+                    },
+                    "w": {
+                      "label": "دوره"
+                    },
+                    "s": {
+                      "label": "وضعیت"
+                    }
+                  },
+                  "rowActions": {
+                    "open": {
+                      "label": "باز کردن"
+                    },
+                    "edit": {
+                      "label": "ویرایش"
+                    },
+                    "end-on-a-date": {
+                      "label": "پایان در یک تاریخ"
+                    },
+                    "switch-off": {
+                      "label": "خاموش کردن"
+                    }
+                  }
+                }
+              }
+            },
+            "classes": {
+              "label": "کلاس‌ها",
+              "main": {
+                "tax-classes": {
+                  "title": "کلاس‌های مالیاتی",
+                  "note": "یک کلاس را نمی‌توان حذف یا خاموش کرد.",
+                  "actions": {
+                    "new-class": {
+                      "label": "کلاس تازه"
+                    }
+                  },
+                  "columns": {
+                    "n": {
+                      "label": "کلاس"
+                    },
+                    "k": {
+                      "label": "نوع"
+                    },
+                    "d": {
+                      "label": "پیش‌فرض"
+                    },
+                    "o": {
+                      "label": "ترتیب"
+                    }
+                  },
+                  "rowActions": {
+                    "edit": {
+                      "label": "ویرایش"
+                    }
+                  }
+                }
+              }
+            },
+            "zones": {
+              "label": "منطقه‌ها",
+              "main": {
+                "two-default-zones": {
+                  "title": "دو منطقهٔ پیش‌فرض",
+                  "body": "«{names}» همه پیش‌فرض‌اند؛ اولویت و سپس کلید میان آن‌ها تصمیم می‌گیرد. یکی را نگه دارید."
+                },
+                "tax-zones": {
+                  "title": "منطقه‌های مالیاتی",
+                  "note": "هر منطقه می‌تواند با کشور، استان یا پیش‌شمارهٔ کدپستی محدود شود؛ دقیق‌ترین تطبیق برنده است.",
+                  "actions": {
+                    "new-zone": {
+                      "label": "منطقهٔ تازه"
+                    }
+                  },
+                  "columns": {
+                    "n": {
+                      "label": "منطقه"
+                    },
+                    "pl": {
+                      "label": "جاها"
+                    },
+                    "p": {
+                      "label": "اولویت"
+                    },
+                    "d": {
+                      "label": "پیش‌فرض"
+                    }
+                  },
+                  "rowActions": {
+                    "edit": {
+                      "label": "ویرایش"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "rate": {
+          "actions": {
+            "next-rate-from-this": {
+              "label": "نرخ بعدی از این"
+            },
+            "edit": {
+              "label": "ویرایش"
+            }
+          },
+          "more": {
+            "end-on-a-date": {
+              "label": "پایان در یک تاریخ"
+            },
+            "switch-off": {
+              "label": "خاموش کردن"
+            }
+          },
+          "tabs": {
+            "overview": {
+              "side": {
+                "stats": {
+                  "items": {
+                    "effective": {
+                      "label": "درصد مؤثر"
+                    }
+                  }
+                }
+              },
+              "label": "نمای کلی",
+              "main": {
+                "components": {
+                  "title": "اجزا",
+                  "columns": {
+                    "k": {
+                      "label": "کلید"
+                    },
+                    "l": {
+                      "label": "برچسب"
+                    },
+                    "p": {
+                      "label": "درصد"
+                    },
+                    "kd": {
+                      "label": "نوع"
+                    },
+                    "c": {
+                      "label": "روی قبلی"
+                    }
+                  }
+                },
+                "period-and-choice": {
+                  "title": "دوره و انتخاب",
+                  "rows": {
+                    "class": {
+                      "label": "کلاس"
+                    },
+                    "zone": {
+                      "label": "منطقه"
+                    },
+                    "from": {
+                      "label": "از"
+                    },
+                    "until-not-included": {
+                      "label": "تا"
+                    },
+                    "priority": {
+                      "label": "اولویت"
+                    },
+                    "active": {
+                      "label": "فعال"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "rateForm": {
+          "title": "نرخ تازه",
+          "subtitle": "یک کلاس در یک منطقه، از یک لحظه تا یک لحظه.",
+          "sections": {
+            "where-and-what": {
+              "title": "کجا و چه",
+              "fields": {
+                "class": {
+                  "label": "کلاس",
+                  "help": "بعد از ساخت عوض نمی‌شود."
+                },
+                "zone": {
+                  "label": "منطقه"
+                },
+                "name": {
+                  "label": "نام"
+                }
+              }
+            },
+            "components": {
+              "title": "اجزا",
+              "description": "یک مؤلفهٔ مرکب روی مؤلفه‌های پیش از خود محاسبه می‌شود.",
+              "fields": {
+                "comp": {
+                  "columns": {
+                    "key": {
+                      "label": "کلید"
+                    },
+                    "label": {
+                      "label": "برچسب"
+                    },
+                    "percent": {
+                      "label": "درصد"
+                    },
+                    "kind": {
+                      "label": "نوع"
+                    },
+                    "compound": {
+                      "label": "روی قبلی"
+                    }
+                  },
+                  "label": "اجزا",
+                  "add": "افزودن جزء"
+                }
+              }
+            },
+            "period": {
+              "title": "دوره",
+              "description": "نرخ از یک لحظه تا لحظهٔ دیگر اعمال می‌شود؛ پایان را خالی بگذارید تا پایان نداشته باشد.",
+              "fields": {
+                "from": {
+                  "label": "از"
+                },
+                "to": {
+                  "label": "تا (اختیاری)",
+                  "placeholder": "بی‌پایان"
+                },
+                "prio": {
+                  "label": "اولویت"
+                },
+                "active": {
+                  "label": "فعال"
+                }
+              }
+            }
+          },
+          "submit": {
+            "label": "ساخت نرخ",
+            "toast": "نرخ ساخته شد"
+          }
+        },
+        "zoneForm": {
+          "title": "منطقه",
+          "subtitle": "هر فهرست همان‌طور که نوشته شود فرستاده می‌شود. کلید را نمی‌توان تغییر داد.",
+          "sections": {
+            "zone": {
+              "title": "منطقه",
+              "fields": {
+                "name": {
+                  "label": "نام"
+                },
+                "key": {
+                  "label": "کلید"
+                },
+                "countries": {
+                  "label": "کشورها"
+                },
+                "regions": {
+                  "label": "استان‌ها"
+                },
+                "post": {
+                  "label": "پیشوندهای کدپستی"
+                },
+                "prio": {
+                  "label": "اولویت"
+                },
+                "def": {
+                  "label": "منطقهٔ پیش‌فرض",
+                  "help": "این منطقه را منطقهٔ پیش‌فرض می‌کند."
+                }
+              }
+            }
+          },
+          "submit": {
+            "label": "ذخیره",
+            "toast": "منطقه ذخیره شد"
+          }
+        }
+      },
+      "dialogs": {
+        "newClass": {
+          "fields": {
+            "name": {
+              "label": "نام"
+            },
+            "key": {
+              "label": "کلید",
+              "help": "تا ۶۴ نویسه؛ پس از ذخیره تغییر نمی‌کند."
+            },
+            "kind": {
+              "label": "نوع",
+              "help": "نوع این کلاس."
+            },
+            "order": {
+              "label": "ترتیب"
+            },
+            "def": {
+              "label": "کلاس پیش‌فرض",
+              "help": "این کلاس را کلاس پیش‌فرض می‌کند."
+            }
+          },
+          "title": "کلاس تازه",
+          "callout": {
+            "body": "کلاس حذف نمی‌شود. با دقت بسازید."
+          },
+          "confirm": {
+            "label": "ساخت کلاس"
+          },
+          "toast": "کلاس ساخته شد"
+        },
+        "class": {
+          "fields": {
+            "key": {
+              "label": "کلید"
+            },
+            "name": {
+              "label": "نام"
+            },
+            "kind": {
+              "label": "نوع"
+            },
+            "order": {
+              "label": "ترتیب"
+            },
+            "def": {
+              "label": "کلاس پیش‌فرض",
+              "help": "این کلاس را کلاس پیش‌فرض می‌کند."
+            }
+          },
+          "title": "ویرایش «{name}»",
+          "confirm": {
+            "label": "ذخیره"
+          },
+          "toast": "کلاس ذخیره شد"
+        },
+        "newZone": {
+          "fields": {
+            "name": {
+              "label": "نام"
+            },
+            "key": {
+              "label": "کلید"
+            },
+            "countries": {
+              "label": "کشورها"
+            },
+            "prio": {
+              "label": "اولویت"
+            },
+            "def": {
+              "label": "منطقهٔ پیش‌فرض"
+            }
+          },
+          "title": "منطقهٔ تازه",
+          "body": "منطقه‌ها و پیش‌شماره‌های کدپستی هنگام ویرایش منطقه افزوده می‌شوند.",
+          "confirm": {
+            "label": "ساخت منطقه"
+          },
+          "toast": "منطقه ساخته شد"
+        },
+        "endRate": {
+          "fields": {
+            "to": {
+              "label": "تا"
+            }
+          },
+          "title": "پایان دادن به «{name}»",
+          "callout": {
+            "body": "از این لحظه نرخ دیگر اعمال نمی‌شود. اگر نرخ دیگری پس از آن می‌آید، خودتان آن را بسازید."
+          },
+          "confirm": {
+            "label": "تعیین پایان"
+          },
+          "toast": "پایان تعیین شد"
+        },
+        "offRate": {
+          "title": "«{name}» خاموش شود؟",
+          "body": "نرخ حذف نمی‌شود، فقط خاموش می‌شود؛ آنچه سفارش‌ها با آن مالیات خورده‌اند حفظ می‌شود.",
+          "confirm": {
+            "label": "خاموش کردن"
+          },
+          "toast": "نرخ خاموش شد"
+        }
+      },
+      "words": {
+        "in-force": "در جریان",
+        "scheduled": "زمان‌بندی‌شده",
+        "lapsed": "پایان‌یافته",
+        "rate-off": "خاموش",
+        "kind": {
+          "STANDARD": "استاندارد",
+          "REDUCED": "کاهش‌یافته",
+          "ZERO": "صفر",
+          "EXEMPT": "معاف"
+        },
+        "component": {
+          "ADD_ON": "افزوده",
+          "WITHHOLDING": "کسر از مبدأ"
+        },
+        "period-from": "از {from}",
+        "period-until": "تا {until}",
+        "period-between": "{from} تا {until}",
+        "rate-sub": "{class} · {zone}",
+        "detail-sub": "{class} · {zone} · {period}",
+        "countries": "{count, plural, other {# کشور}}",
+        "regions": "{count, plural, other {# استان}}",
+        "prefixes": "{count, plural, other {# پیش‌شماره}}",
+        "no-places": "بدون مکان",
+        "no-rates": "هنوز نرخی نیست.",
+        "no-classes": "هنوز طبقه‌ای نیست.",
+        "no-zones": "هنوز منطقه‌ای نیست.",
+        "no-components": "مؤلفه‌ای نیست.",
+        "rate-edit-title": "ویرایش «{name}»",
+        "zone-edit-title": "ویرایش «{name}»",
+        "save": "ذخیره",
+        "rate-saved": "نرخ ذخیره شد",
+        "zone-saved": "منطقه ذخیره شد"
+      }
     }
   }
 }
