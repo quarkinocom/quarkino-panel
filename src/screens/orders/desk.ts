@@ -14,10 +14,20 @@ export type BookAddress = Answer<"listDeskCustomerAddresses">["addresses"][numbe
 export const SEARCH_FROM = 2;
 export const SEARCH_TO = 120;
 
+/** The one of `in_stock`, `reserved` and `sold` that cannot go on a draft: a hold can. */
+const SOLD = "sold";
+
 /** One thing that can go on an order: a piece, or one variant of it. */
 export interface FoundPiece extends Pick<
   Piece,
-  "productEntryId" | "reference" | "kind" | "currency" | "sellable" | "heldUntil" | "unitPriceCents"
+  | "productEntryId"
+  | "reference"
+  | "kind"
+  | "currency"
+  | "sellable"
+  | "availability"
+  | "heldUntil"
+  | "unitPriceCents"
 > {
   /** Of the choice, and of nothing in the contract. */
   id: string;
@@ -32,7 +42,7 @@ const piecesIn = (pieces: readonly Piece[]): FoundPiece[] =>
   pieces.flatMap(({ variants = [], title, ...piece }): FoundPiece[] =>
     variants.length === 0
       ? [{ ...piece, title, id: piece.productEntryId }]
-      : variants.map(({ productUnitId, code, options, unitPriceCents }) => {
+      : variants.map(({ productUnitId, code, options, unitPriceCents, availability }) => {
           const chosen = Object.values(options).filter(
             (one): one is string => typeof one === "string",
           );
@@ -41,7 +51,11 @@ const piecesIn = (pieces: readonly Piece[]): FoundPiece[] =>
             id: `${piece.productEntryId}/${productUnitId}`,
             productUnitId,
             title: said([title, chosen.join(" / ") || code], " · "),
-            unitPriceCents: unitPriceCents ?? piece.unitPriceCents,
+            unitPriceCents,
+            // The piece says whether its kind holds stock at all, and the variant whether it is gone.
+            availability: piece.availability && availability,
+            sellable:
+              typeof unitPriceCents === "number" && !(piece.availability && availability === SOLD),
           };
         }),
   );
@@ -53,8 +67,8 @@ const pieceOption = (piece: FoundPiece, reading: Reading): ComboboxOption => ({
   description: said(
     [
       piece.reference,
-      amount(piece.unitPriceCents, piece.currency, reading),
-      piece.sellable ? null : reading.words("not-sellable"),
+      amount(piece.unitPriceCents, piece.currency, reading) ?? reading.words("no-price"),
+      piece.availability === SOLD ? reading.words("sold") : null,
       piece.heldUntil
         ? reading.words("held-until", { date: moment(piece.heldUntil, reading) ?? "" })
         : null,

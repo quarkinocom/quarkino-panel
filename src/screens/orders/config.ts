@@ -1868,8 +1868,8 @@ export const config: PageConfig = {
               label: "dialogs.finalise.fields.channel.options.in-person.label",
             },
             {
-              id: "message",
-              label: "dialogs.finalise.fields.channel.options.message.label",
+              id: "email",
+              label: "dialogs.finalise.fields.channel.options.email.label",
             },
           ],
         },

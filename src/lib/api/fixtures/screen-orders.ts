@@ -329,7 +329,7 @@ const seedRenders = (): Record<string, Render[]> => ({
     {
       id: "ren_1",
       locale: "fa",
-      calendar: "jalali",
+      calendar: "persian",
       status: "READY",
       attemptCount: 1,
       renderedAt: "2026-12-19T07:26:00.000Z",
@@ -338,7 +338,7 @@ const seedRenders = (): Record<string, Render[]> => ({
     {
       id: "ren_2",
       locale: "en",
-      calendar: "jalali",
+      calendar: "persian",
       status: "FAILED",
       attemptCount: 3,
       renderedAt: null,
@@ -712,7 +712,7 @@ export function orderAnswers(): FixtureAnswer[] {
         const render: Render = {
           id: known?.id ?? `ren_${found.id}_${wanted}`,
           locale: wanted,
-          calendar: "jalali",
+          calendar: "persian",
           status: "PENDING",
           attemptCount: known?.attemptCount ?? 0,
           renderedAt: null,

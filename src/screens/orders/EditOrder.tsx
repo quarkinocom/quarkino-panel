@@ -28,6 +28,7 @@ import { Note } from "@/lib/pages/PageDialogs";
 import { usePage, useRecord } from "@/lib/pages/PageProvider";
 
 import { addressLine, amount, customerName, orderTitle, type Order } from "./orders";
+import { ProductLink } from "./ProductLink";
 
 const ORDER: RecordSource<Order> = {
   operation: getOrder,
@@ -143,7 +144,9 @@ export function EditOrder() {
                   <Item key={line.id} className="flex-wrap">
                     <ItemContent className="min-w-40">
                       <ItemTitle>
-                        <bdi>{line.title}</bdi>
+                        <ProductLink line={line}>
+                          <bdi>{line.title}</bdi>
+                        </ProductLink>
                       </ItemTitle>
                       <ItemDescription>
                         {words("quantity-price", {

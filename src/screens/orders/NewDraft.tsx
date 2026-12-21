@@ -1,5 +1,6 @@
 "use client";
 import { useTranslations } from "next-intl";
+import Link from "next/link";
 import * as React from "react";
 
 import { Alert } from "@/components/ui/alert";
@@ -37,6 +38,7 @@ import { CUSTOMERS, PIECES, type BookAddress, type FoundCustomer, type FoundPiec
 import { LookupField } from "./LookupField";
 import type { MadeCustomer } from "./OrderDialogs";
 import { addressLine, amount } from "./orders";
+import { isUnanswered } from "./sent-once";
 
 const view = config.views.newDraft!;
 
@@ -47,7 +49,7 @@ interface Wanted {
 
 /** Whom it is for and what is on it. Everything else is settled on the draft itself. */
 export function NewDraft() {
-  const { offered, perform, reading, t, tools } = usePage();
+  const { offered, perform, reading, t, tools, viewHref } = usePage();
   const { words } = reading;
   const { session } = useSession();
   const tPages = useTranslations("pages");
@@ -58,6 +60,7 @@ export function NewDraft() {
   const [picked, setPicked] = React.useState("");
   const [opening, setOpening] = React.useState(false);
   const [failure, setFailure] = React.useState<string | null>(null);
+  const [silent, setSilent] = React.useState(false);
 
   const userId = customer?.userId;
   const keepsAddress = offered(setOrderDraftAddress);
@@ -118,10 +121,29 @@ export function NewDraft() {
       }
       tools.go("draft", { id: order.id });
     } catch (error) {
+      if (isUnanswered(error)) return setSilent(true);
       setFailure(isAppError(error) ? error.message : tPages("not-saved-body"));
       setOpening(false);
     }
   };
+
+  // Nothing tells the server that a second one is the first one again.
+  if (silent) {
+    return (
+      <div role="alert" className="flex flex-col items-start gap-5">
+        <Alert
+          variant="warning"
+          title={words("draft-unanswered-title")}
+          message={words("draft-unanswered")}
+        />
+        <Button asChild>
+          <Link href={`${viewHref("list")}?${new URLSearchParams({ "f.status": "draft" })}`}>
+            {words("see-drafts")}
+          </Link>
+        </Button>
+      </div>
+    );
+  }
 
   return (
     <form

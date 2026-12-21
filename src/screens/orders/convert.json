@@ -477,7 +477,8 @@
     "views.invoice.tabs.files.main.rendered-pages.rowActions.try-again.label": [
       "ساخت دوباره",
       "Make it again"
-    ]
+    ],
+    "dialogs.finalise.fields.channel.options.email.label": ["ایمیل", "Email"]
   },
   "words": {
     "state.draft": ["پیش‌نویس", "Draft"],
@@ -594,7 +595,6 @@
       "دست‌کم دو حرف از مرجع یا عنوان.",
       "At least two letters of the reference or title."
     ],
-    "not-sellable": ["فروختنی نیست", "Cannot be sold"],
     "held-until": ["رزرو تا {date}", "Held until {date}"],
     "orders-count": ["{count, number} سفارش", "{count, plural, one {# order} other {# orders}}"],
     "no-email": ["بدون ایمیل", "No email"],
@@ -708,11 +708,23 @@
     "render.RUNNING": ["در حال ساخت", "Being made"],
     "render.READY": ["آماده", "Ready"],
     "render.FAILED": ["ناموفق", "Failed"],
-    "calendar.jalali": ["جلالی", "Jalali"],
-    "calendar.gregorian": ["میلادی", "Gregorian"],
+    "calendar.persian": ["جلالی", "Jalali"],
+    "calendar.gregory": ["میلادی", "Gregorian"],
     "registration": ["شناسه {number}", "Registration {number}"],
     "vat": ["شماره‌ی مالیاتی {number}", "VAT {number}"],
-    "no-buyer": ["بدون نام خریدار", "No buyer named"]
+    "no-buyer": ["بدون نام خریدار", "No buyer named"],
+    "sold": ["فروخته شده", "Sold"],
+    "no-price": ["بی‌قیمت", "No price"],
+    "draft-unanswered-title": ["شاید پیش‌نویس ساخته شده باشد", "The draft may have been opened"],
+    "draft-unanswered": [
+      "پاسخی نرسید. اگر پیش‌نویس ساخته شده باشد قطعه‌هایش رزرو است. پیش از باز کردن پیش‌نویسی دیگر، میان پیش‌نویس‌ها ببینید.",
+      "No answer came. If the draft was opened, its pieces are held. Look among the drafts before you open another."
+    ],
+    "see-drafts": ["دیدن پیش‌نویس‌ها", "See the drafts"],
+    "line-unanswered": [
+      "پاسخی نرسید و شاید قلم افزوده شده باشد. سفارش دوباره خوانده شد؛ پیش از افزودن دوباره، اقلام آن را ببینید.",
+      "No answer came, and the line may have been added. The order has been read again: look at its lines before you add it again."
+    ]
   },
   "ids": {
     "views.detail.tabs.overview.main.money.rows.code-welcome": "discount",
@@ -721,7 +733,8 @@
     "views.detail.tabs.closing.main.closure.actions.close": "close-the-order",
     "views.detail.tabs.overview.main.money.actions.give-back-code-welcome": "release-coupon",
     "views.detail.tabs.payments.main.payment-links.actions.new-link": "payment-link",
-    "views.draft.tabs.lines-and-prices.side.totals.rows.operator-discount-10": "discount"
+    "views.draft.tabs.lines-and-prices.side.totals.rows.operator-discount-10": "discount",
+    "dialogs.finalise.fields.channel.options.message": "email"
   },
   "custom": [
     {

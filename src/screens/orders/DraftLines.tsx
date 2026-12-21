@@ -18,6 +18,7 @@ import { config } from "./config";
 import type { DraftLine } from "./draft";
 import { RemoveLineDialog } from "./DraftConfirms";
 import { amount, type Order } from "./orders";
+import { ProductLink } from "./ProductLink";
 
 const view = config.views.draft!;
 const block =
@@ -27,7 +28,8 @@ const block =
 
 const WHOLE: ListEndpoint = { pagination: "capped" };
 
-const isFree = ({ productEntryId }: DraftLine) => !productEntryId;
+/** Said by the line itself: one from the catalogue may have lost its product since. */
+const isFree = ({ origin }: DraftLine) => origin === "free";
 
 const flags = (line: DraftLine, { words }: Reading): Chip[] => [
   ...(isFree(line) ? [{ label: words("free-line"), tone: "neutral" as const }] : []),
@@ -93,7 +95,10 @@ export function DraftLines({ record: draft }: { record: Order }) {
       id: column.id,
       header: t(column.label),
       numeric: column.kind === "num" || column.kind === "money",
-      cell: (line) => <Cell kind={column.kind} value={values[column.id]?.(line, reading)} />,
+      cell: (line) => {
+        const cell = <Cell kind={column.kind} value={values[column.id]?.(line, reading)} />;
+        return column.id === "item" ? <ProductLink line={line}>{cell}</ProductLink> : cell;
+      },
     })),
     {
       id: "actions",

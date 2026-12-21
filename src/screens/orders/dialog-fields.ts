@@ -3,11 +3,13 @@ import type { Row } from "@/lib/api/shapes";
 import type { FieldBinding, FieldBindings, FieldChoice } from "@/lib/pages/binding";
 import type { PageField } from "@/lib/pages/schema";
 
+import { KINDS, kindWord } from "./orders";
+
 /** What the ledger keeps, by the option the operator chose. */
 export const METHODS = {
   cash: "cash",
   "bank-transfer": "bank_transfer",
-  "card-reader": "card",
+  "card-reader": "card_machine",
 } as const;
 
 export const statusFields = (moves: FieldChoice[]): FieldBindings => ({
@@ -50,11 +52,19 @@ const price = (unit: string): FieldBinding => ({
   config: () => ({ unit }),
 });
 
-export const orderLineFields = (unit: string): FieldBindings => ({
+/** `own` is the kind the catalogue has the piece as, which a module may have brought. */
+export const orderLineFields = (unit: string, own?: string): FieldBindings => ({
   title: { name: "title", rules: { maxLength: 200 } },
   price: price(unit),
   qty: quantity,
-  kind: { name: "kind", values: KIND_VALUES },
+  kind: {
+    name: "kind",
+    options: (reading) =>
+      [...new Set([...KINDS, ...(own ? [own] : [])])].map((value) => ({
+        value,
+        label: kindWord(value, reading),
+      })),
+  },
 });
 
 export const pieceFields: FieldBindings = { qty: quantity };
@@ -114,7 +124,7 @@ export const suppressionFields: FieldBindings = { on: { name: "suppressed" }, re
 export const finaliseFields: FieldBindings = {
   channel: {
     name: "channel",
-    values: { phone: "phone", "in-person": "in_person", message: "message" },
+    values: { phone: "phone", "in-person": "in_person", email: "email" },
     errors: ["consent.channel"],
   },
   doc: { name: "docVersion", rules: { maxLength: 60 }, errors: ["consent.docVersion"] },

@@ -66,6 +66,14 @@ test("a document says what it corrects, or what corrects it", async () => {
   assert.ok(screen.getByText("Sample Store"));
 });
 
+test("a credit note leads to the invoice it corrects and to its order", async () => {
+  renderScreen(invoice("doc_3"), as);
+  const corrected = await screen.findByRole("link", { name: "Corrects INV-2026-000790" });
+  assert.equal(corrected.getAttribute("href"), "/commerce/orders/invoices/doc_2");
+  const order = screen.getByRole("link", { name: "Order QK-10377" });
+  assert.match(order.getAttribute("href")!, /^\/commerce\/orders\/ord_/);
+});
+
 test("a document is saved as a file under the server's name", async (t) => {
   const saved = saves(t);
   const { sent } = renderScreen(invoice("doc_1"), as);

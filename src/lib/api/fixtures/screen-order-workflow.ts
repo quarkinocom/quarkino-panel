@@ -113,30 +113,30 @@ export const seedWorkflow = (): OrderWorkflow => ({
   effects: [
     {
       key: "guard.payment_unsettled",
-      kind: "GUARD",
+      kind: "guard",
       description: "No payment has settled on the order.",
     },
     {
       key: "effect.mark_paid",
-      kind: "EFFECT",
+      kind: "effect",
       description: "Records the settlement on the order.",
     },
     {
       key: "effect.issue_invoice",
-      kind: "EFFECT",
+      kind: "effect",
       description: "Issues the order's stored invoice, once.",
     },
     {
       key: "effect.release_reservations",
-      kind: "EFFECT",
+      kind: "effect",
       description: "Returns held pieces to stock.",
     },
     {
       key: "effect.snapshot_tracking",
-      kind: "EFFECT",
+      kind: "effect",
       description: "Carries the tracking code and delivery estimate onto the order.",
     },
-    { key: "post.notify", kind: "POST", description: "Sends the customer the event it names." },
+    { key: "post.notify", kind: "post", description: "Sends the customer the event it names." },
   ],
   problems: [],
 });

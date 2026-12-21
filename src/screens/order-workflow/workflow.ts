@@ -81,12 +81,11 @@ export const timerWords = ({ autoAfterMinutes: minutes }: Move, { words }: Readi
       ? words("after-hours", { count: minutes / 60 })
       : words("after-minutes", { count: minutes });
 
-/** When a thing on the server's list happens, by where its key puts it. */
+/** When a thing on the server's list happens. */
 export const PHASES = ["guard", "pre", "effect", "post"] as const;
 export type Phase = (typeof PHASES)[number];
-export const phaseOf = ({ key = "", kind }: Effect): Phase | undefined =>
-  PHASES.find((phase) => phase === kind?.toLowerCase()) ??
-  PHASES.find((phase) => key.startsWith(`${phase}.`));
+export const phaseOf = ({ kind }: Effect): Phase | undefined =>
+  PHASES.find((phase) => phase === kind);
 
 export const effectsOf = ({ guardKeys, preEffectKeys, effectKeys, postEffectKeys }: Move) =>
   [guardKeys, preEffectKeys, effectKeys, postEffectKeys].flatMap((keys) => keys ?? []);

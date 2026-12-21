@@ -266,6 +266,27 @@ test("nothing is sent for nobody, or with nothing on it", async () => {
   assert.equal(writes(sent).length, 0);
 });
 
+test("a draft that got no answer is not asked for again, and the drafts are where to look", async () => {
+  const { sent, pushed } = renderScreen(fresh, {
+    ...as,
+    answer: ({ method }) => (method === "POST" ? refusal(504, "UNAVAILABLE") : null),
+  });
+  fireEvent.change(await screen.findByLabelText(/^Or a guest/), {
+    target: { value: "guest@example.test" },
+  });
+  await find(/^Find a piece/, "lamp", /Brass desk lamp/);
+  await screen.findByLabelText("Quantity of Brass desk lamp");
+  await press("Open the draft");
+  assert.ok(await screen.findByText(/If the draft was opened, its pieces are held/));
+  assert.ok(screen.queryByRole("button", { name: "Open the draft" }) === null);
+  assert.equal(
+    screen.getByRole("link", { name: "See the drafts" }).getAttribute("href"),
+    "/commerce/orders?f.status=draft",
+  );
+  assert.equal(writes(sent).length, 1);
+  assert.deepEqual(pushed, []);
+});
+
 test("somebody who may not write a draft is refused the page", async () => {
   renderScreen(fresh, { ...as, permissions: ["orders.*", "order_desk.view"] });
   assert.ok(await screen.findByRole("heading", { level: 1, name: "New order" }));
@@ -333,6 +354,40 @@ test("a piece fills the line it is added as, and the refusal of one that is gone
     unitPriceCents: 890_000,
     quantity: 1,
   });
+});
+
+test("a line that got no answer is looked for on the order, not added again", async () => {
+  const { sent } = renderScreen(edit("ord_2"), {
+    ...as,
+    answer: ({ method }) => (method === "POST" ? refusal(504, "UNAVAILABLE") : null),
+  });
+  await press("Add a line");
+  const dialog = await screen.findByRole("dialog");
+  await find(/^Find a piece/, "lamp", /Brass desk lamp/);
+  await within(dialog).findByDisplayValue("Brass desk lamp");
+  const before = reads(sent, "/admin/orders/ord_2");
+  submit(dialog);
+  assert.ok(await within(dialog).findByText(/the line may have been added/));
+  assert.ok(dialog.querySelector("form") === null);
+  await waitFor(() => assert.ok(reads(sent, "/admin/orders/ord_2") > before, "it is read again"));
+  assert.equal(writes(sent).length, 1);
+});
+
+test("a piece that is sold is shown and cannot be taken", async () => {
+  renderScreen(fresh, as);
+  const box = await screen.findByRole("combobox", { name: /^Find a piece/ });
+  fireEvent.focus(box);
+  fireEvent.change(box, { target: { value: "clock" } });
+  const option = await screen.findByRole("option", { name: /Brass wall clock/ });
+  assert.match(option.textContent!, /Sold/);
+  assert.equal(option.getAttribute("aria-disabled"), "true");
+});
+
+test("a line leads to the product it was sold from, and a free one to nothing", async () => {
+  renderScreen(draft, as);
+  const link = await screen.findByRole("link", { name: /Walnut side table/ });
+  assert.match(link.getAttribute("href")!, /^\/commerce\/inventory\/products\/./);
+  assert.ok(screen.queryByRole("link", { name: /Engraving/ }) === null);
 });
 
 test("a closed order says it has to be reopened first", async () => {

@@ -16710,8 +16710,8 @@
                 "in-person": {
                   "label": "In person"
                 },
-                "message": {
-                  "label": "Message"
+                "email": {
+                  "label": "Email"
                 }
               },
               "label": "How they agreed"
@@ -16822,7 +16822,6 @@
         "find-customer-help": "At least two letters of the email, name or phone. The search is recorded.",
         "find-piece": "Find a piece",
         "find-piece-help": "At least two letters of the reference or title.",
-        "not-sellable": "Cannot be sold",
         "held-until": "Held until {date}",
         "orders-count": "{count, plural, one {# order} other {# orders}}",
         "no-email": "No email",
@@ -16905,12 +16904,18 @@
           "FAILED": "Failed"
         },
         "calendar": {
-          "jalali": "Jalali",
-          "gregorian": "Gregorian"
+          "persian": "Jalali",
+          "gregory": "Gregorian"
         },
         "registration": "Registration {number}",
         "vat": "VAT {number}",
-        "no-buyer": "No buyer named"
+        "no-buyer": "No buyer named",
+        "sold": "Sold",
+        "no-price": "No price",
+        "draft-unanswered-title": "The draft may have been opened",
+        "draft-unanswered": "No answer came. If the draft was opened, its pieces are held. Look among the drafts before you open another.",
+        "see-drafts": "See the drafts",
+        "line-unanswered": "No answer came, and the line may have been added. The order has been read again: look at its lines before you add it again."
       }
     },
     "order-workflow": {

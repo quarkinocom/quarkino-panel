@@ -22,14 +22,14 @@ export const renderChip = (status: Render["status"], { words }: Reading): Chip =
   tone: RENDERS[status],
 });
 
+/** The calendars an instance may be set to, as the server names them. */
 const CALENDARS: Readonly<Record<string, string>> = {
-  jalali: "calendar.jalali",
-  persian: "calendar.jalali",
-  gregorian: "calendar.gregorian",
+  persian: "calendar.persian",
+  gregory: "calendar.gregory",
 };
 
 /** A calendar the panel has no word for is called what the server calls it. */
 export const calendarWord = (calendar: string, { words }: Reading) => {
-  const known = CALENDARS[calendar.toLowerCase()];
+  const known = CALENDARS[calendar];
   return known ? words(known) : calendar;
 };

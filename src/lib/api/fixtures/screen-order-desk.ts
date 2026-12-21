@@ -69,7 +69,7 @@ const PIECES: readonly Piece[] = [
     currency: "IRT",
     unitPriceCents: 890_000,
     sellable: true,
-    availability: "available",
+    availability: "in_stock",
     heldBy: null,
     heldUntil: null,
     status: "PUBLISHED",
@@ -83,7 +83,7 @@ const PIECES: readonly Piece[] = [
     currency: "IRT",
     unitPriceCents: 640_000,
     sellable: true,
-    availability: "available",
+    availability: "in_stock",
     heldBy: null,
     heldUntil: null,
     status: "PUBLISHED",
@@ -91,14 +91,14 @@ const PIECES: readonly Piece[] = [
       {
         productUnitId: "unit_ring_54",
         options: { size: "54" },
-        availability: "available",
+        availability: "in_stock",
         code: "RING-54",
         unitPriceCents: 640_000,
       },
       {
         productUnitId: "unit_ring_56",
         options: { size: "56" },
-        availability: "available",
+        availability: "in_stock",
         code: "RING-56",
         unitPriceCents: 660_000,
       },
@@ -112,9 +112,9 @@ const PIECES: readonly Piece[] = [
     currency: "IRT",
     unitPriceCents: 1_120_000,
     sellable: false,
-    availability: "reserved",
-    heldBy: "order",
-    heldUntil: "2026-12-22T08:00:00.000Z",
+    availability: "sold",
+    heldBy: null,
+    heldUntil: null,
     status: "PUBLISHED",
     variants: [],
   },
@@ -413,15 +413,14 @@ export function deskAnswers({ find, keep, add, missing }: OrderBook): FixtureAns
       status: "cancelled",
       cancelledAt: "2026-12-20T08:00:00.000Z",
     })),
-    onDraft(finaliseOrderDraft, (draft, { body }) => {
+    onDraft(finaliseOrderDraft, (draft) => {
       if (!draft.shippingMethodTitle)
         return invalid("order_desk.shipping_required", "Choose how it is sent first.");
       placed += 1;
-      const { channel } = body.consent as { channel: string };
       return {
         status: "pending_payment",
         orderNumber: `QK-${placed}`,
-        consentMethod: `operator:${channel}`,
+        consentMethod: "operator_recorded",
         expiresAt: null,
       };
     }),
