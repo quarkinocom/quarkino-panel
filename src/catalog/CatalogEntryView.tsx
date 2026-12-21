@@ -11,7 +11,7 @@ import type { CatalogMeta, CatalogState } from "@/catalog/types";
 import { CodeBlock } from "@/components/ui/code-block";
 import { Separator } from "@/components/ui/separator";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
-import { cn } from "@/lib/utils";
+import { cn } from "@/lib/cn";
 
 /**
  * One entry, with its matrix rendered from its declaration.
