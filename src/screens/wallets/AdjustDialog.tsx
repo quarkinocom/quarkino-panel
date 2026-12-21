@@ -20,15 +20,16 @@ type Direction = Body<"adjustWallet">["direction"];
 /**
  * A credit or a debit by hand. What will be recorded is said in the dialog's own
  * words, with the amount in the wallet's currency and the wallet's name, before it
- * can be sent; and it is sent once, under a key made when the dialog opened, so a
- * second press or a retry cannot record it twice.
+ * can be sent; and it is sent once: the same adjustment keeps its key, so a second press
+ * or a retry cannot record it twice. A changed amount is another adjustment, with another
+ * key, or the server would answer it with the first one.
  */
 export function AdjustDialog({ record, onClose }: CustomDialogProps) {
   const wallet = record as Wallet;
   const { perform, reading, t } = usePage();
   const tPages = useTranslations("pages");
   const toast = useToast();
-  const [key] = React.useState(() => crypto.randomUUID());
+  const keys = React.useRef(new Map<string, string>());
   const [direction, setDirection] = React.useState<Direction>("CREDIT");
   const [typed, setTyped] = React.useState<number | null>(null);
 
@@ -59,12 +60,11 @@ export function AdjustDialog({ record, onClose }: CustomDialogProps) {
       reason={{ label: t("dialogs.adjust.fields.reason.label"), required: true }}
       disabled={minor < 1}
       onConfirm={async (reason) => {
-        const body: Body<"adjustWallet"> = {
-          direction,
-          amountMinor: minor,
-          reason: (reason ?? "").trim(),
-          idempotencyKey: key,
-        };
+        const given = { direction, amountMinor: minor, reason: (reason ?? "").trim() };
+        const asked = JSON.stringify(given);
+        const idempotencyKey = keys.current.get(asked) ?? crypto.randomUUID();
+        keys.current.set(asked, idempotencyKey);
+        const body: Body<"adjustWallet"> = { ...given, idempotencyKey };
         await perform(adjustWallet, { params: { id: wallet.id }, body });
         toast({ title: t("dialogs.adjust.toast"), variant: "success" });
       }}
