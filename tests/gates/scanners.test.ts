@@ -107,7 +107,11 @@ const SCANNERS = [
     script: "check-api-boundary.mjs",
     // A component naming a backend's own response shape is one a fork that
     // uses another backend cannot take with it.
-    catches: ["@/lib/api", "@/lib/api/adapters/quarkino"],
+    catches: [
+      "@/lib/api",
+      "@/lib/api/adapters/quarkino",
+      "@/lib/api/generated/quarkino-operations",
+    ],
   },
 ];
 
