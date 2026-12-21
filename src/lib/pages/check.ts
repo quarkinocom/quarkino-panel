@@ -30,9 +30,15 @@ export function bindingProblems(config: PageConfig, binding: PageBinding): strin
     for (const field of drawn) {
       const own = bound[field.id];
       if (!own) continue;
+      const from = own.choices;
+      if (from && !from.search && !from.operation.list && !from.pick)
+        problems.push(
+          `${where}.${field.id} reads ${from.operation.id}, which is no list: pick the rows`,
+        );
       const choice = ["select", "multiselect", "radio", "checks"].includes(field.kind);
       if (choice && !own.choices && !own.options)
         same(`${where}.${field.id}`, ids(field.options), own.values);
+      if (field.kind === "repeater") same(`${where}.${field.id}`, ids(field.columns), own.columns);
     }
   };
 
@@ -127,8 +133,16 @@ export function bindingProblems(config: PageConfig, binding: PageBinding): strin
     ]),
   );
   for (const action of actions) {
-    if (calls(action) && !submits.has(action) && !binding.actions?.[action.id]?.request)
+    if (
+      calls(action) &&
+      !submits.has(action) &&
+      !binding.actions?.[action.id]?.request &&
+      !binding.actions?.[action.id]?.href
+    )
       problems.push(`actions.${action.id} calls ${action.operation!.id} with nothing to send`);
+    const own = binding.actions?.[action.id];
+    if (!action.to && !action.operation && !own?.href && !submits.has(action))
+      problems.push(`actions.${action.id} does nothing when it is pressed`);
   }
   for (const id of Object.keys(binding.actions ?? {}))
     if (!actions.some((action) => action.id === id)) problems.push(`actions.${id} is not drawn`);

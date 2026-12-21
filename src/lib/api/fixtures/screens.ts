@@ -17,6 +17,12 @@ import { featureAnswers } from "./screen-features.ts";
 import { instanceAnswers } from "./screen-instance.ts";
 import { settingAnswers } from "./screen-settings.ts";
 import { uploadPolicyAnswers } from "./screen-upload-policies.ts";
+import { organizationAnswers } from "./screen-organizations.ts";
+import { profileFieldAnswers } from "./screen-profile-fields.ts";
+import { roleAnswers } from "./screen-roles.ts";
+import { securityAnswers } from "./screen-security.ts";
+import { userAnswers } from "./screen-users.ts";
+import { serviceClientAnswers } from "./screen-service-clients.ts";
 
 /** `/a/{id}` against `/a/x`, with the parameters it found, or `null`. */
 function matched(pattern: string, path: string): Record<string, string> | null {
@@ -41,6 +47,12 @@ const everyAnswer = () => [
   ...instanceAnswers(),
   ...uploadPolicyAnswers(),
   ...documentAnswers(),
+  ...roleAnswers(),
+  ...userAnswers(),
+  ...securityAnswers(),
+  ...serviceClientAnswers(),
+  ...profileFieldAnswers(),
+  ...organizationAnswers(),
 ];
 
 const OPERATIONS = everyAnswer().map(([operation]) => operation);

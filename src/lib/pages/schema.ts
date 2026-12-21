@@ -17,7 +17,17 @@ import type { PageIconName } from "./icons.tsx";
 export type TextKey = string;
 
 export type ColumnKind =
-  "text" | "title" | "person" | "code" | "chip" | "chips" | "num" | "date" | "bool" | "toggle";
+  | "text"
+  | "title"
+  | "person"
+  | "code"
+  | "chip"
+  | "chips"
+  | "num"
+  | "money"
+  | "date"
+  | "bool"
+  | "toggle";
 
 export type FieldKind =
   | "text"
@@ -40,7 +50,9 @@ export type FieldKind =
   | "translations"
   | "color"
   | "richtext"
-  | "code";
+  | "code"
+  | "money"
+  | "repeater";
 
 export type BlockTone = "info" | "success" | "warning" | "danger";
 
@@ -93,6 +105,10 @@ export interface PageField {
   help?: TextKey;
   placeholder?: TextKey;
   options?: readonly PageOption[];
+  /** For a `repeater`: what each row holds. */
+  columns?: readonly { id: string; label: TextKey }[];
+  /** For a `repeater`: the words of the button that adds a row. */
+  add?: TextKey;
 }
 
 export interface PageFact {

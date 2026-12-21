@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { DetailShell } from "@/components/ui/detail-shell";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ErrorState } from "@/components/ui/error-state";
-import { FilterBar } from "@/components/ui/filter-bar";
+import { FilterBar, type FilterDefinition } from "@/components/ui/filter-bar";
 import { HeadingLevelProvider } from "@/components/ui/heading-level";
 import { ListShell } from "@/components/ui/list-shell";
 import { SkeletonText } from "@/components/ui/skeleton";
@@ -20,6 +20,7 @@ import type { FormValues } from "@/lib/forms/types";
 import { ActionButton, ActionButtons, ActionMenu } from "./actions";
 import type { FormBinding, ListBinding, RecordBinding } from "./binding";
 import { Chips } from "./cells";
+import { useChoices } from "./choices";
 import { PageIcon } from "./icons";
 import { PageBlockView, PageColumns, ReadFailure } from "./blocks";
 import { PageForm } from "./PageForm";
@@ -83,15 +84,21 @@ export function ListView({ view, binding }: { view: PageListView; binding: ListB
   const rows = useRows(binding, query);
   const { result, error, endpoint } = rows;
 
-  const filters = (view.filters ?? []).flatMap((filter) => {
+  const offers = (view.filters ?? []).flatMap(({ id }) => {
+    const choices = binding.filters?.[id]?.choices;
+    return choices ? [{ id, choices }] : [];
+  });
+  const { byId } = useChoices(offers);
+  const filters = (view.filters ?? []).flatMap((filter): FilterDefinition[] => {
     const own = binding.filters?.[filter.id];
+    if (own?.range) return [{ key: own.key, kind: "date-range", label: t(filter.label) }];
     return own
       ? [
           {
             key: own.key,
-            kind: "select" as const,
+            kind: "select",
             label: t(filter.label),
-            options: own.options(reading, rows.every),
+            options: [...(own.options?.(reading, rows.every) ?? []), ...(byId[filter.id] ?? [])],
           },
         ]
       : [];
@@ -116,6 +123,7 @@ export function ListView({ view, binding }: { view: PageListView; binding: ListB
   }
 
   const waiting = unasked(binding, query);
+  const above = { ...NO_SUBJECT, query };
   const primary = view.actions?.filter((action) => action.primary);
   const others = view.actions?.filter((action) => !action.primary);
   return (
@@ -135,8 +143,8 @@ export function ListView({ view, binding }: { view: PageListView; binding: ListB
               ? "empty"
               : "ready"
       }
-      actions={others?.length ? <ActionButtons actions={others} subject={NO_SUBJECT} /> : undefined}
-      primaryAction={<ActionButtons actions={primary} subject={NO_SUBJECT} />}
+      actions={others?.length ? <ActionButtons actions={others} subject={above} /> : undefined}
+      primaryAction={<ActionButtons actions={primary} subject={above} />}
       empty={empty}
       errorMessage={error?.message}
       requestId={error?.requestId}

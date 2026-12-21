@@ -1,0 +1,73 @@
+{
+  "paths": {
+    "list": "/system/service-clients",
+    "detail": "/system/service-clients/[id]",
+    "form": "/system/service-clients/new"
+  },
+  "omit": [
+    {
+      "at": "views.list.views",
+      "why": "The saved views (All, Active, Disabled) filter by status, and listServiceClients takes no status parameter; filtering one page here would hide rows on the others."
+    },
+    {
+      "at": "views.detail.callout",
+      "why": "Nothing draws a callout above the tabs. Its advice (two live keys at most, rotate with an overlap) is said in the issue dialog instead."
+    },
+    {
+      "at": "views.detail.tabs.history",
+      "why": "No operation returns a client's history. The audit log is another module, and the contract does not link a client's writes to it by name."
+    }
+  ],
+  "text": {
+    "dialogs.issue.title": ["صدور کلید برای «{name}»", "Issue a key for “{name}”"],
+    "dialogs.edit.title": ["ویرایش «{name}»", "Edit “{name}”"],
+    "dialogs.disable.title": ["«{name}» غیرفعال شود؟", "Disable “{name}”?"],
+    "dialogs.revoke.title": ["کلید {name} باطل شود؟", "Revoke key {name}?"],
+    "dialogs.revoke.callout.body": [
+      "پیش از باطل کردن مطمئن شوید سرویس به کلید تازه رفته است.",
+      "Before you revoke it, make sure the service has moved to a new key."
+    ],
+    "dialogs.issue.callout.body": [
+      "هر کلاینت حداکثر دو کلید زنده دارد. اگر از قبل دو کلید دارد، اول یکی را باطل کنید.",
+      "A client has two live keys at most. If it already has two, revoke one first."
+    ],
+    "views.form.sections.access.fields.scopes.help": [
+      "هر دامنه در یک خط. فقط دامنه‌هایی که ماژول‌های این نمونه اعلام کرده‌اند پذیرفته می‌شوند. هر دامنه داده‌ی همه‌ی سازمان‌ها را می‌خواند.",
+      "Type each scope and press Enter. Only scopes this instance’s modules declare are accepted. A scope reads every organisation’s data."
+    ],
+    "views.form.sections.access.fields.ips.help": [
+      "هر محدوده در یک خط. خالی یعنی از هر نشانی. پشت پراکسی، نشانی‌ای که سرور می‌بیند ملاک است.",
+      "Type each range and press Enter. Empty means from anywhere. Behind a proxy, the address the server sees counts."
+    ],
+    "dialogs.revoke.confirm.label": ["باطل کردن", "Revoke"],
+    "dialogs.disable.confirm.label": ["غیرفعال‌سازی", "Disable"]
+  },
+  "words": {
+    "active": ["فعال", "Active"],
+    "disabled": ["غیرفعال", "Disabled"],
+    "state-live": ["زنده", "Live"],
+    "state-expired": ["منقضی", "Expired"],
+    "state-revoked": ["باطل‌شده", "Revoked"],
+    "live-keys": ["{count, number} کلید زنده", "{count, number} live keys"],
+    "no-keys": ["هنوز کلیدی صادر نشده", "No keys have been issued yet"],
+    "key-box": ["کلید کامل", "The whole key"],
+    "key-copy": ["رونوشت کلید", "Copy the key"],
+    "key-copied": ["رونوشت شد", "Copied"],
+    "key-callout": [
+      "اگر گم شد، کلید تازه‌ای صادر کنید و این را باطل کنید.",
+      "If it is lost, issue a new key and revoke this one."
+    ]
+  },
+  "kinds": [
+    {
+      "at": "views.form.sections.access.fields.scopes",
+      "kind": "tags",
+      "why": "The scopes the server knows come beside the list's rows, where a field's options cannot reach. They are typed one at a time, and the server refuses an unknown one."
+    },
+    {
+      "at": "dialogs.edit.fields.scopes",
+      "kind": "tags",
+      "why": "The scopes the server knows come beside the list's rows, where a field's options cannot reach. They are typed one at a time, and the server refuses an unknown one."
+    }
+  ]
+}

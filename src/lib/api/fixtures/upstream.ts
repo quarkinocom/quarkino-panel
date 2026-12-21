@@ -19,6 +19,7 @@
  */
 import type { BackendConfig } from "../session/backend.ts";
 import { provesWork, type ProofChallenge } from "../session/proof-of-work.ts";
+import { isFileAnswer } from "../file-answer.ts";
 import type { RequestSpec } from "../transport.ts";
 import { answerShell, unopened } from "./shell.ts";
 import { createScreenFixtures, isScreenCall } from "./screens.ts";
@@ -372,6 +373,12 @@ export function fixtureFetch(config: BackendConfig, next: typeof fetch = fetch):
     const answer = screens
       ? createScreenFixtures()(asked, language)!
       : answerShell(asked, language, unopened())!;
+    if (isFileAnswer(answer.body)) {
+      const { blob, name } = answer.body;
+      return new Response(blob, {
+        headers: { "content-disposition": `attachment; filename="${name}"` },
+      });
+    }
     if (answer.status === 204) return new Response(null, { status: 204 });
     return json(answer.body, answer.status);
   };
@@ -423,6 +430,13 @@ function fixtureAccess(requested: string | null): Response {
           "settings.*",
           "media.*",
           "terms_documents.*",
+          "users.*",
+          "roles.*",
+          "security.*",
+          "service_clients.*",
+          "profile_fields.*",
+          "organizations.*",
+          "memberships.*",
         ]
       : ["content.*.list:own"],
     organization: { id: acting.id, isRoot: acting.isRoot, key: acting.key, name: acting.name },

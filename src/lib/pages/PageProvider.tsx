@@ -1,15 +1,20 @@
 "use client";
 import { useQueryClient } from "@tanstack/react-query";
-import { useLocale } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import * as React from "react";
 
+import { useToast } from "@/components/ui/toast";
 import { isLocale } from "@/i18n/config";
 import { useSwitchLocale } from "@/i18n/useSwitchLocale";
+import { isAppError } from "@/lib/api/app-error";
+import { isFileAnswer, saveFile } from "@/lib/api/file-answer";
+import type { ListQuery } from "@/lib/api/list-query";
 import type { Operation } from "@/lib/api/operations";
 import { useApi, useApiMutation, useDetail } from "@/lib/api/react/hooks";
 import { useSession } from "@/lib/api/react/SessionProvider";
 import { useKeyRoot } from "@/lib/api/react/useKeyRoot";
+import { formatMoney, formatNumber } from "@/lib/format";
 
 import type {
   PageBinding,
@@ -30,6 +35,8 @@ export interface Subject {
   name: string;
   /** The parameters of the record's own page. */
   params?: PageParams;
+  /** For an action above a list: what the list is showing. */
+  query?: ListQuery;
 }
 
 export const NO_SUBJECT: Subject = { record: undefined, name: "" };
@@ -50,11 +57,11 @@ interface PageState {
   setOpened: React.Dispatch<React.SetStateAction<OpenDialog | null>>;
   /** Whether to draw a control that calls this. */
   offered: (operation: Operation | undefined) => boolean;
-  /** Where a `view:` target is, or `null` when the action does not go to one. */
+  /** Where an action leads, or `null` when it does not go to a page. */
   hrefOf: (action: PageAction, subject?: Subject) => string | null;
   /** The address of one of the page's views. */
   viewHref: (view: string, params?: PageParams) => string;
-  /** Calls a write, then reads the page again. */
+  /** Calls a write, then reads the page again. An answer that is a file is saved. */
   perform: (operation: Operation, parts?: RequestParts) => Promise<unknown>;
 }
 
@@ -85,23 +92,31 @@ export function PageProvider({
   children: React.ReactNode;
 }) {
   const api = useApi();
+  const toast = useToast();
+  const tPages = useTranslations("pages");
   const root = useKeyRoot();
   const locale = useLocale();
   const router = useRouter();
   const queryClient = useQueryClient();
   const { offers, signOut } = useSession();
   const { switchLocale } = useSwitchLocale();
+  /** The keys of the attempts nobody has heard the end of, by what they ask. */
+  const attempts = React.useRef(new Map<string, string>());
   const [opened, setOpened] = React.useState<OpenDialog | null>(null);
 
   // `none`: the page's reads are several resources, and `refresh` names them all.
   const { mutateAsync } = useApiMutation<
     unknown,
-    { operation: Operation; parts: RequestParts | undefined }
-  >({ resource: config.id, invalidate: "none" }, ({ operation, parts }) =>
+    { operation: Operation; parts: RequestParts | undefined; key: string | undefined }
+  >({ resource: config.id, invalidate: "none" }, ({ operation, parts, key }) =>
     api.request({
       method: operation.method,
       path: fillPath(operation.path, { ...params, ...parts?.params }),
+      query: parts?.query,
       body: parts?.body,
+      file: operation.file,
+      ifMatch: parts?.ifMatch,
+      idempotencyKey: key,
     }),
   );
 
@@ -111,8 +126,21 @@ export function PageProvider({
     [config, params],
   );
   const reading = React.useMemo<Reading>(
-    () => ({ locale, words: (key, values) => t(`words.${key}`, values) }),
-    [locale, t],
+    () => ({
+      locale,
+      words: (key, values) => t(`words.${key}`, values),
+      money: (minor, currency) => {
+        const word = currency.trim().toUpperCase() === "IRT" ? tPages("toman") : undefined;
+        try {
+          return formatMoney(minor, currency, locale, { minor: true, word });
+        } catch {
+          // A currency of the instance's own, whose digits nothing here knows. The
+          // server's whole number is said as that, and never divided by a guess.
+          return tPages("minor-units", { amount: formatNumber(minor, { locale }), currency });
+        }
+      },
+    }),
+    [locale, t, tPages],
   );
 
   const refresh = () =>
@@ -144,6 +172,8 @@ export function PageProvider({
     },
     offered: (operation) => !operation || offers(operation) !== "no",
     hrefOf: (action, subject) => {
+      const elsewhere = binding.actions?.[action.id]?.href;
+      if (elsewhere) return elsewhere(subject?.record, params);
       const id = action.to?.startsWith("view:") ? action.to.slice("view:".length) : null;
       if (id === null) return null;
       const view = config.views[id]!;
@@ -155,7 +185,33 @@ export function PageProvider({
       return query ? `${href}?${new URLSearchParams(query)}` : href;
     },
     perform: async (operation, parts) => {
-      const answer = await mutateAsync({ operation, parts });
+      const asked = JSON.stringify([operation.id, params, parts]);
+      const key = operation.idempotent
+        ? (attempts.current.get(asked) ?? crypto.randomUUID())
+        : undefined;
+      if (key) attempts.current.set(asked, key);
+      let answer: unknown;
+      try {
+        answer = await mutateAsync({ operation, parts, key });
+        attempts.current.delete(asked);
+      } catch (error) {
+        // A refusal ends the attempt. Without an answer it may have happened, and
+        // pressing the button again has to ask about the same one.
+        if (isAppError(error) && error.status > 0 && error.status < 500)
+          attempts.current.delete(asked);
+        throw error;
+      }
+      if (isFileAnswer(answer)) {
+        saveFile(answer);
+        return answer;
+      }
+      // Too long to wait for: the server goes on with it as an export of its own.
+      if (operation.file)
+        toast({
+          title: tPages("file-later"),
+          description: tPages("file-later-body"),
+          variant: "info",
+        });
       refresh();
       return answer;
     },
@@ -177,17 +233,19 @@ export function operationOf(config: PageConfig, action: PageAction): Operation |
 export function useRecord<T>(source: RecordSource<T> | undefined) {
   const { config, params } = usePage();
   const path = source ? fillPath(source.operation.path, source.params?.(params) ?? params) : "";
-  const query = useDetail<unknown>(
+  const query = source?.query?.(params);
+  const read = useDetail<unknown>(
     source ? resourceOf(config, source.operation) : config.id,
     path,
-    path,
+    query ? `${path}?${new URLSearchParams(query)}` : path,
     { enabled: source !== undefined },
+    query,
   );
   const record =
-    query.data === undefined || !source
+    read.data === undefined || !source
       ? undefined
       : source.pick
-        ? source.pick(query.data as never, params)
-        : (query.data as T);
-  return { ...query, record };
+        ? source.pick(read.data as never, params)
+        : (read.data as T);
+  return { ...read, record };
 }

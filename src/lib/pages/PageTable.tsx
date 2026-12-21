@@ -61,11 +61,16 @@ export function useRows(
   const path = fillPath(operation.path, source.params?.(params) ?? params);
 
   const always = source.query?.(params);
+  const { search, ...rest } = query;
+  const asked =
+    source.searchAs && search
+      ? { ...rest, filters: { ...query.filters, [source.searchAs]: search } }
+      : query;
   const page = useList<unknown>(
     `${resourceOf(config, operation)}#${path}`,
     path,
     operation.list ?? WHOLE,
-    always ? { ...always, ...query, filters: { ...query.filters, ...always.filters } } : query,
+    always ? { ...always, ...asked, filters: { ...asked.filters, ...always.filters } } : asked,
     { enabled: paged && !unasked(source, query), placeholderData: keepPreviousData },
   );
   const all = useRecord<readonly unknown[]>(
@@ -73,7 +78,10 @@ export function useRows(
   );
 
   if (paged) {
-    return { ...page, endpoint: operation.list!, result: page.data, every: NO_ROWS };
+    const endpoint: ListEndpoint = source.searchAs
+      ? { ...operation.list!, searchable: true }
+      : operation.list!;
+    return { ...page, endpoint, result: page.data, every: NO_ROWS };
   }
   const every = all.record ?? NO_ROWS;
   const rows = narrowed(every, source, query, reading);
@@ -122,9 +130,12 @@ export function PageTable({
   const { config, offered, t, reading, viewHref, tools } = usePage();
   const tPages = useTranslations("pages");
 
-  // The column that says which record this is: the first drawn as a title.
+  // The column that says which record this is: the first drawn as a title, or
+  // what heads the record's card on a phone.
   const naming =
-    columns.find((column) => column.kind === "title" || column.kind === "person") ?? columns[0];
+    columns.find((column) => column.kind === "title" || column.kind === "person") ??
+    columns.find((column) => column.id === card?.title) ??
+    columns[0];
   const opens = open?.startsWith("view:") ? open.slice("view:".length) : undefined;
 
   const dialog = open?.startsWith("dialog:") ? open.slice("dialog:".length) : undefined;
@@ -148,7 +159,7 @@ export function PageTable({
       return {
         id: column.id,
         header: t(column.label),
-        numeric: column.kind === "num" || undefined,
+        numeric: column.kind === "num" || column.kind === "money" || undefined,
         rowHeader: column === naming || undefined,
         sortable: binding.sort !== undefined,
         sortField: binding.sort,

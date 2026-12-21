@@ -1,0 +1,84 @@
+{
+  "paths": {
+    "list": "/people/profile-fields",
+    "form": "/people/profile-fields/new",
+    "edit": "/people/profile-fields/[id]/edit"
+  },
+  "editPaths": {
+    "edit": "/people/profile-fields/[id]/edit"
+  },
+  "ids": {
+    "views.list.rowActions.switch-off-answers-are-kept": "switch-off"
+  },
+  "omit": [
+    {
+      "at": "views.list.views",
+      "why": "The saved views (Active, All with switched off) say what the Switched off filter says, and the filter sends includeInactive, which is what the contract has."
+    },
+    {
+      "at": "views.list.columns.created",
+      "why": "A profile field in the contract has no creation date, so the column would be empty on every row."
+    },
+    {
+      "at": "views.form.side.on-the-person-s-form",
+      "why": "The preview follows what is being typed. The form does not hand its unsaved values to the blocks beside it."
+    },
+    {
+      "at": "views.edit.subtitle",
+      "why": "The design's subtitle is the key and a creation date; the contract has no creation date, and the key is a read-only field of the form."
+    },
+    {
+      "at": "views.edit.callout",
+      "why": "It counts the people who answered. No operation gives an answer count for a field."
+    },
+    {
+      "at": "views.edit.secondary",
+      "why": "A form view draws no menu of extra actions. Switch off and Delete stay on the list's rows."
+    },
+    {
+      "at": "dialogs.delete.callout",
+      "why": "The dialog's own text says it: the server deletes only a field nobody answered."
+    }
+  ],
+  "text": {
+    "views.edit.title": ["ویرایش فیلد", "Edit field"],
+    "dialogs.deactivate.title": ["«{name}» خاموش شود؟", "Switch off “{name}”?"],
+    "dialogs.deactivate.body": [
+      "از همه‌ی فرم‌ها برداشته می‌شود و در درصد تکمیل پروفایل حساب نمی‌شود. پاسخ‌های موجود می‌ماند و با روشن کردن دوباره برمی‌گردد.",
+      "It leaves every form and no longer counts toward profile completion. The answers stay and return when you switch it back on."
+    ],
+    "dialogs.delete.title": ["«{name}» برای همیشه حذف شود؟", "Delete “{name}” for good?"],
+    "dialogs.delete.body": [
+      "فقط فیلدی حذف می‌شود که کسی به آن پاسخ نداده باشد، و برگشت ندارد. اگر پاسخی داشته باشد سرور قبول نمی‌کند و چیزی عوض نمی‌شود؛ آن‌وقت خاموشش کنید تا پاسخ‌ها بماند.",
+      "Only a field nobody has answered is deleted, and it cannot be undone. If it has answers the server refuses and nothing changes; switch it off instead, and the answers stay."
+    ],
+    "dialogs.delete.confirm.label": ["حذف برای همیشه", "Delete for good"],
+    "dialogs.delete.toast": ["فیلد حذف شد", "Field deleted"],
+    "dialogs.deactivate.confirm.label": ["خاموش کردن", "Switch off"]
+  },
+  "words": {
+    "active": ["فعال", "Active"],
+    "inactive": ["خاموش", "Switched off"],
+    "show-switched-off": ["خاموش‌ها هم نشان داده شوند", "Show switched-off fields"],
+    "surface-profile": ["پروفایل", "Profile"],
+    "surface-operator": ["پنل", "Panel"],
+    "required-everyone": ["همه", "Everyone"],
+    "required-roles": ["{count, number} نقش", "{count, number} roles"],
+    "type-text": ["متن", "Text"],
+    "type-textarea": ["متن بلند", "Long text"],
+    "type-number": ["عدد", "Number"],
+    "type-boolean": ["بله/خیر", "Yes/no"],
+    "type-date": ["تاریخ", "Date"],
+    "type-select": ["انتخابی", "Select"],
+    "type-multiselect": ["چندانتخابی", "Multi-select"],
+    "type-email": ["ایمیل", "Email"],
+    "type-phone": ["تلفن", "Phone"],
+    "type-url": ["نشانی وب", "URL"],
+    "type-image": ["تصویر", "Image"],
+    "type-file": ["فایل", "File"],
+    "edit-title": ["ویرایش «{name}»", "Edit “{name}”"],
+    "edit-submit": ["ذخیره", "Save"],
+    "edit-toast": ["تغییرات ذخیره شد", "Changes saved"],
+    "back-on": ["فیلد دوباره پرسیده می‌شود", "The field is asked again"]
+  }
+}

@@ -99,4 +99,15 @@ export const experimentalOperations: readonly string[] = [
   "listSystemQueueFailedJobs",
   "retrySystemQueueFailedJob",
   "listSystemExtensionPoints",
+  // Privacy requests, and taking a sign-in provider off a person: the law and
+  // support both ask for them, and nothing promised does either.
+  "listPrivacyRequests",
+  "unlinkUserIdentity",
+  // The whole of the service clients screen.
+  "listServiceClients",
+  "getServiceClient",
+  "createServiceClient",
+  "updateServiceClient",
+  "issueServiceClientKey",
+  "revokeServiceClientKey",
 ];

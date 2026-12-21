@@ -1,5 +1,4 @@
 "use client";
-import { useQueries } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import * as React from "react";
 
@@ -8,14 +7,13 @@ import { Alert } from "@/components/ui/alert";
 import { SchemaForm, type SchemaFormProps } from "@/components/ui/schema-form";
 import { isAppError, type AppError } from "@/lib/api/app-error";
 import { emptyListQuery } from "@/lib/api/list-query";
-import { queryKeys } from "@/lib/api/query-keys";
 import { useApi } from "@/lib/api/react/hooks";
-import { useKeyRoot } from "@/lib/api/react/useKeyRoot";
 import type { FieldMetadata, FormValues } from "@/lib/forms/types";
 
-import type { FieldBinding, FieldBindings, FieldChoice } from "./binding";
+import type { FieldBinding, FieldBindings } from "./binding";
+import { useChoices } from "./choices";
 import { fieldMetadata, registerPageFields } from "./fields";
-import { resourceOf, usePage } from "./PageProvider";
+import { usePage } from "./PageProvider";
 import { fillPath, type PageField } from "./schema";
 
 registerPageFields();
@@ -26,42 +24,6 @@ export interface FormGroup {
   title?: string;
   description?: string;
   fields: readonly PageField[];
-}
-
-/** Options are asked for a page at a time, and this is the largest one. */
-const CHOICES = 100;
-
-/** The options of every field that reads them from an operation, by field id. */
-function useChoices(groups: readonly FormGroup[], bindings: FieldBindings, about: unknown) {
-  const { config, params, reading } = usePage();
-  const api = useApi();
-  const root = useKeyRoot();
-  const asked = groups
-    .flatMap((group) => group.fields)
-    .flatMap((field) => {
-      const choices = bindings[field.id]?.choices;
-      return choices?.operation.list && !choices.search ? [{ id: field.id, choices }] : [];
-    });
-
-  const answers = useQueries({
-    queries: asked.map(({ choices: { operation, params: own } }) => {
-      const query = emptyListQuery(Math.min(CHOICES, operation.list?.maxPageSize ?? CHOICES));
-      const path = fillPath(operation.path, own?.(params) ?? params);
-      return {
-        queryKey: queryKeys.list(root, `${resourceOf(config, operation)}#${path}`, query),
-        queryFn: ({ signal }: { signal: AbortSignal }) =>
-          api.list<unknown>(path, operation.list!, query, signal),
-      };
-    }),
-  });
-
-  const byField: Record<string, FieldChoice[]> = {};
-  asked.forEach(({ id, choices }, index) => {
-    byField[id] = (answers[index]?.data?.items ?? []).flatMap(
-      (row) => choices.choice(row as never, params, about as never, reading) ?? [],
-    );
-  });
-  return { byField, failed: answers.some((answer) => answer.isError) };
 }
 
 /** The rows of a field that searches, before and after anything is typed. */
@@ -109,6 +71,8 @@ export function placeRefusal(
 ): AppError {
   const known = (name: string) =>
     pathOf.get(name) ??
+    // One cell of a repeater: the field that holds the rows says it.
+    pathOf.get(/^[^.[]+(?=[.[])/.exec(name)?.[0] ?? "") ??
     pathOf.get(bindings.find((binding) => binding.errors?.includes(name))?.name ?? "");
 
   const entries = Object.entries(error.fields ?? {});
@@ -148,7 +112,13 @@ export function PageForm({
 }) {
   const { t, reading } = usePage();
   const tPages = useTranslations("pages");
-  const { byField, failed } = useChoices(groups, bindings, about);
+  const asked = groups
+    .flatMap((group) => group.fields)
+    .flatMap(({ id }) => {
+      const choices = bindings[id]?.choices;
+      return choices && !choices.search ? [{ id, choices }] : [];
+    });
+  const { byId, failed } = useChoices(asked, about);
   const services = useSearch(groups, bindings, about);
 
   const pathOf = new Map<string, string>();
@@ -162,9 +132,10 @@ export function PageForm({
       return fieldMetadata(field, binding, {
         t,
         editing,
-        choices: byField[field.id],
+        choices: byId[field.id],
         chosen: binding.choices?.search?.chosen?.(about as never, reading),
         reading,
+        about,
         describe: (label, description) => tPages("option", { label, description }),
       });
     });

@@ -30,6 +30,10 @@ const operations = {
     access: { kind: "permission", permission: "things.delete" },
   },
 };
+const byTarget = {
+  ...operations,
+  removeThing: { ...operations.removeThing, access: { kind: "target" } },
+};
 const icons = new Set(["plus", "trash"]);
 
 const spec = () => ({
@@ -74,6 +78,14 @@ test("an operation the contract does not have stops it", () => {
   const bad = spec();
   bad.views.list.rowActions[0]!.op = "explodeThing";
   assert.match(convert(bad).errors.join("\n"), /no operation "explodeThing"/);
+});
+
+test("a permission the contract disagrees with stops it, unless the target decides", () => {
+  const other = spec();
+  other.views.list.rowActions[0]!.perm = "things.edit";
+  assert.match(convert(other).errors.join(), /wants "things.edit" for removeThing/);
+  const page = convertScreen(other, recipe(), { operations: byTarget, icons });
+  assert.deepEqual(page.errors, []);
 });
 
 test("a phone's card keeps its columns, and loses one that is left out", () => {
@@ -158,6 +170,38 @@ test("a field keeps its width and what stands before its address", () => {
   assert.ok(!Object.hasOwn(second!, "width"));
 });
 
+test("a repeater keeps its columns and its button, and none of its sample rows", () => {
+  const given = spec() as ReturnType<typeof spec> & { dialogs: object };
+  given.dialogs = {
+    edit: {
+      title: ["ویرایش", "Edit"],
+      confirm: { label: ["ذخیره", "Save"] },
+      fields: [
+        {
+          k: "parts",
+          type: "repeater",
+          label: ["اجزا", "Parts"],
+          cols: [["کلید", "Key"]],
+          rows: [["a sample nobody should see"]],
+          add: ["افزودن", "Add"],
+        },
+      ],
+    },
+  };
+  const page = convert(given);
+  assert.deepEqual(page.errors, []);
+  const { edit } = page.config.dialogs as Record<string, { fields: object[] }>;
+  const at = "dialogs.edit.fields.parts";
+  assert.deepEqual(JSON.parse(JSON.stringify(edit!.fields[0])), {
+    id: "parts",
+    label: `${at}.label`,
+    kind: "repeater",
+    columns: [{ id: "key", label: `${at}.columns.key.label` }],
+    add: `${at}.add`,
+  });
+  assert.doesNotMatch(JSON.stringify(page.messages), /sample nobody/);
+});
+
 test("one that is only listed may be left out with a reason", () => {
   const more = { ...spec(), ops: [...spec().ops, "explodeThing"] };
   assert.match(convert(more).errors.join("\n"), /no operation "explodeThing"/);
@@ -200,6 +244,29 @@ test("a part left out needs a reason, and is gone with one", () => {
 test("a word that is also a group of words would lose the group, and is said", () => {
   const words = { level: ["سطح", "Level"], "level.TOP": ["بالا", "Top"] };
   assert.match(convert(spec(), recipe({ words })).errors.join("\n"), /words\.level: is a word and/);
+});
+
+test("a field drawn as another kind says why, and loses the options it cannot show", () => {
+  const given = spec() as ReturnType<typeof spec> & { dialogs: object };
+  given.dialogs = {
+    edit: {
+      title: ["ویرایش", "Edit"],
+      confirm: { label: ["ذخیره", "Save"] },
+      fields: [
+        { k: "tags", type: "signature", label: ["برچسب", "Tags"], options: [["یک", "One"]] },
+      ],
+    },
+  };
+  assert.match(convert(given).errors.join(), /nothing draws a "signature" field/);
+  const at = "dialogs.edit.fields.tags";
+  const page = convert(given, recipe({ kinds: [{ at, kind: "textarea", why: "One a line." }] }));
+  assert.deepEqual(page.errors, []);
+  const { edit } = page.config.dialogs as Record<string, { fields: { options?: unknown }[] }>;
+  assert.equal(edit!.fields[0]!.options, undefined);
+  const silent = convert(given, recipe({ kinds: [{ at, kind: "textarea" }] }));
+  assert.match(silent.errors.join(), /without a reason/);
+  const gone = convert(spec(), recipe({ kinds: [{ at, kind: "textarea", why: "One." }] }));
+  assert.match(gone.errors.join(), /names "dialogs.edit.fields.tags"/);
 });
 
 test("a dialog's part nothing draws stops it until it is left out", () => {

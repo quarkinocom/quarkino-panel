@@ -23,6 +23,8 @@ export type Words = (key: string, values?: Record<string, string | number>) => s
 export interface Reading {
   words: Words;
   locale: string;
+  /** An amount in its currency's smallest unit, as the server has it, in words to read. */
+  money(minor: number, currency: string): string;
 }
 
 export interface Chip {
@@ -49,7 +51,10 @@ export interface Fact<T> {
 export interface RequestParts {
   /** Fills the operation's `{parameters}`, over the page's own. */
   params?: PageParams;
+  query?: Record<string, string>;
   body?: unknown;
+  /** The version it was made from, for an operation that asks for one. */
+  ifMatch?: string;
 }
 
 /** What a screen may do once a write has worked. */
@@ -67,6 +72,8 @@ export interface PageTools {
 export interface RecordSource<T> {
   operation: Operation;
   params?(page: PageParams): PageParams;
+  /** For a record that only a list answers: the ids to ask it for. `pick` takes the one. */
+  query?(page: PageParams): Record<string, string>;
   /** The record inside the answer, where the answer wraps it. */
   pick?(answer: never, page: PageParams): T | undefined;
 }
@@ -77,6 +84,8 @@ export interface RowSource<Row> {
   params?(page: PageParams): PageParams;
   /** For an operation that answers every row at once. */
   pick?(answer: never): readonly Row[];
+  /** The filter a search is sent as, where the operation has no `q` of its own. */
+  searchAs?: string;
   /** What the operation is always asked for, under what the operator asks. */
   query?(page: PageParams): Pick<ListQuery, "filters" | "sort">;
   rowId(row: Row): string;
@@ -99,16 +108,41 @@ export interface FieldChoice {
   label: string;
 }
 
+/** The options another operation answers. */
+export interface ChoiceSource {
+  operation: Operation;
+  params?(page: PageParams): PageParams;
+  /** For an operation that answers every row at once. */
+  pick?(answer: never): readonly unknown[];
+  /** `null` leaves the row out. `about` is the record the form is about, if any. */
+  choice(row: never, page: PageParams, about: never, reading: Reading): FieldChoice | null;
+}
+
+/** One column of a `repeater`. */
+export interface RowCellBinding {
+  /** The property of each row in the request. */
+  name: string;
+  /** Plain text where it is left out. */
+  kind?: "text" | "number" | "check" | "select";
+  options?(reading: Reading): FieldChoice[];
+  /** Latin text, whatever the page's direction. */
+  ltr?: true;
+  min?: number;
+  max?: number;
+}
+
 export interface FieldBinding {
   /** The request's property. A server's complaint about it lands on this field. */
   name: string;
-  /** What each of the config's options sends, by the option's id. */
+  /**
+   * What each of the config's options sends, by the option's id. With `choices`,
+   * the ones named here stand before those the server gives.
+   */
   values?: Readonly<Record<string, string>>;
   /** Options the binding itself makes, where neither the config nor a read has them. */
   options?(reading: Reading): FieldChoice[];
   /** Options read from another operation. */
-  choices?: {
-    operation: Operation;
+  choices?: ChoiceSource & {
     /** Too many to list: the operator types and the operation searches. */
     search?: {
       /** What is offered before anything is typed. */
@@ -116,9 +150,6 @@ export interface FieldBinding {
       /** What the form opens on, which no search has found yet. */
       chosen?(about: never, reading: Reading): FieldChoice | null;
     };
-    params?(page: PageParams): PageParams;
-    /** `null` leaves the row out. `about` is the record the form is about, if any. */
-    choice(row: never, page: PageParams, about: never, reading: Reading): FieldChoice | null;
   };
   rules?: {
     minLength?: number;
@@ -130,8 +161,14 @@ export interface FieldBinding {
     equals?: string;
   };
   autocomplete?: string;
+  /** The design asks for it always, and the request only sometimes. */
+  required?: false;
   /** What else its control reads: a range's unit, the languages of a translation. */
-  config?(reading: Reading): Readonly<Record<string, unknown>>;
+  config?(reading: Reading, about: never): Readonly<Record<string, unknown>>;
+  /** For a `repeater`: its columns by id. `rules.min` and `rules.max` count the rows. */
+  columns?: Readonly<Record<string, RowCellBinding>>;
+  /** For a `repeater`: what a new row starts with. */
+  newRow?: Readonly<Record<string, unknown>>;
   /** What else the server calls this field in a refusal: an error key, or another name. */
   errors?: readonly string[];
   /** Shown and not sent when the form edits a record. */
@@ -148,8 +185,12 @@ export interface ListBinding<Row> extends RowSource<Row> {
       string,
       {
         key: string;
+        /** The days between which the list's own date falls, where its operation takes them. */
+        range?: true;
         /** `rows` are all there are, where the operation answers every row at once. */
-        options(reading: Reading, rows: readonly Row[]): FieldChoice[];
+        options?(reading: Reading, rows: readonly Row[]): FieldChoice[];
+        /** Options read from another operation, after those of `options`. */
+        choices?: ChoiceSource;
         /** For rows read all at once: whether this one is what was asked for. */
         holds?(row: Row, value: string): boolean;
       }
@@ -284,10 +325,12 @@ export interface ActionBinding<T> {
   /** Whether this record has the action at all. */
   when?(record: T): boolean;
   /** For an action that calls its operation itself. */
-  request?(record: T, page: PageParams): RequestParts;
+  request?(record: T, page: PageParams, asked?: ListQuery): RequestParts;
   after?(record: T, tools: PageTools): void;
   /** For an action that leads to a page: what its address carries along. */
   query?(record: T, page: PageParams): Record<string, string>;
+  /** Another screen's page, for an action that opens one. `null` where this record has none. */
+  href?(record: T, page: PageParams): string | null;
 }
 
 /** Values for the `{name}` and its like in a dialog's words. `name` is there already. */
@@ -297,7 +340,8 @@ interface Named<T> {
 
 export interface ConfirmDialogBinding<T> extends Named<T> {
   kind: "confirm";
-  request(record: T, page: PageParams): RequestParts;
+  /** `asked` is what the list shows now, for an action above one. */
+  request(record: T, page: PageParams, asked?: ListQuery): RequestParts;
   /** What is typed before a dialog the config calls `typed` can be confirmed. */
   typed?(record: T): string;
   after?(answer: never, tools: PageTools, record: T, page: PageParams): void;

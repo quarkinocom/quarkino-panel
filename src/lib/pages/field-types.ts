@@ -23,4 +23,6 @@ export const FIELD_TYPES: Record<FieldKind, string> = {
   color: "COLOR",
   richtext: "RICHTEXT",
   code: "PAGE_CODE",
+  money: "PAGE_MONEY",
+  repeater: "PAGE_ROWS",
 };

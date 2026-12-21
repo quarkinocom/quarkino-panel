@@ -1247,7 +1247,7 @@ function Pager({
           value={pageSize}
           disabled={busy}
           onChange={(event) => onPageSize(Number(event.target.value))}
-          className="h-9 w-auto ps-3 pe-9 text-sm"
+          className="h-9 w-auto py-0 ps-3 pe-9 text-sm"
         >
           {/* The server's cap may not be on the list; show it so the control
               does not silently disagree with the table above it. */}

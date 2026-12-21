@@ -52,13 +52,19 @@ test("the catalogue lists every entry and finds one by what it does", async ({ p
   await expect(page.getByRole("link", { name: /TreeView/ })).toBeVisible();
 });
 
-test("a table pages, and the second page is not the first", async ({ page }) => {
+test("a table pages, and the second page is not the first", async ({ page, isMobile }) => {
   await page.goto("/catalog/DataTable");
 
+  // A phone draws each row as a card. The server cannot know that it is one, so
+  // the table is there first: waiting for the cards waits for the right one.
   const table = page.getByRole("table").first();
-  await expect(table).toBeVisible();
+  const cards = page.getByRole("list", { name: "Records", exact: true });
+  const row = isMobile
+    ? cards.first().getByRole("listitem").first()
+    : table.locator("tbody tr").first();
+  await expect(row).toBeVisible();
 
-  const firstPage = await table.locator("tbody tr").first().innerText();
+  const firstPage = await row.innerText();
 
   const next = page.getByRole("button", { name: /next/i }).first();
   await next.click();
@@ -67,7 +73,7 @@ test("a table pages, and the second page is not the first", async ({ page }) => 
   // that renames a page parameter an endpoint does not read answers with the
   // same rows and a different page number.
   await expect(async () => {
-    expect(await table.locator("tbody tr").first().innerText()).not.toBe(firstPage);
+    expect(await row.innerText()).not.toBe(firstPage);
   }).toPass({ timeout: 3000 });
 });
 

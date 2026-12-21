@@ -16,7 +16,8 @@ import { operationOf, usePage, type Subject } from "./PageProvider";
 import type { PageAction, PageConfig } from "./schema";
 
 /** Reads the page again, rather than changing anything. */
-const isRefresh = (action: PageAction) => !action.to && action.operation?.method === "GET";
+const isRefresh = (action: PageAction) =>
+  !action.to && action.operation?.method === "GET" && !action.operation.file;
 
 /** The confirmation an action leads to, where that is all its dialog is. */
 function confirmationOf(config: PageConfig, binding: PageBinding, action: PageAction) {
@@ -29,7 +30,8 @@ function confirmationOf(config: PageConfig, binding: PageBinding, action: PageAc
 
 /** Whether an action is drawn for this subject, and what doing it does. */
 export function usePageActions() {
-  const { config, binding, t, params, tools, offered, perform, setOpened, reading } = usePage();
+  const { config, binding, t, params, tools, offered, perform, setOpened, reading, hrefOf } =
+    usePage();
   const toast = useToast();
 
   const available = (action: PageAction, subject: Subject): boolean =>
@@ -37,14 +39,18 @@ export function usePageActions() {
     // One that opens a dialog also needs what the dialog calls.
     (!action.to?.startsWith("dialog:") ||
       offered(operationOf(config, { ...action, operation: undefined }))) &&
-    (binding.actions?.[action.id]?.when?.(subject.record) ?? true);
+    (binding.actions?.[action.id]?.when?.(subject.record) ?? true) &&
+    // One that opens another screen, for a record that has nothing there.
+    (!binding.actions?.[action.id]?.href || hrefOf(action, subject) !== null);
 
   /** Sends an action that calls its operation itself. */
   const call = async (action: PageAction, subject: Subject): Promise<void> => {
     const own = binding.actions?.[action.id];
     if (!action.operation) return;
-    await perform(action.operation, own?.request?.(subject.record, params));
-    if (action.toast) toast({ title: t(action.toast), variant: "success" });
+    await perform(action.operation, own?.request?.(subject.record, params, subject.query));
+    // The browser says a file has come, and `perform` when it has not yet.
+    if (action.toast && !action.operation.file)
+      toast({ title: t(action.toast), variant: "success" });
     own?.after?.(subject.record, tools);
   };
 
@@ -55,14 +61,17 @@ export function usePageActions() {
     if (own?.kind !== "confirm" || !dialog.confirm.operation) return;
     let answer: unknown;
     try {
-      answer = await perform(dialog.confirm.operation, own.request(subject.record, params));
+      answer = await perform(
+        dialog.confirm.operation,
+        own.request(subject.record, params, subject.query),
+      );
     } catch (error) {
       if (!isAppError(error) || !error.key || !own.overtaken?.includes(error.key)) throw error;
       toast({ title: error.message, variant: "info" });
       tools.refresh();
       return;
     }
-    if (dialog.toast)
+    if (dialog.toast && !dialog.confirm.operation.file)
       toast({ title: t(dialog.toast, dialogValues(id, subject)), variant: "success" });
     own.after?.(answer as never, tools, subject.record, params);
   };
@@ -84,6 +93,16 @@ export function usePageActions() {
       : undefined;
   };
 
+  /** Fetches a file. The control is still there to say it is busy; only a failure is told. */
+  const download = async (action: PageAction, subject: Subject): Promise<void> => {
+    try {
+      await call(action, subject);
+    } catch (error) {
+      if (!isAppError(error)) throw error;
+      toast({ title: error.message, variant: "error", requestId: error.requestId });
+    }
+  };
+
   /** What a button or a menu entry does when it is not a link. */
   const start = (action: PageAction, subject: Subject): void => {
     if (action.to) setOpened({ dialog: action.to.slice("dialog:".length), subject });
@@ -92,7 +111,7 @@ export function usePageActions() {
     else setOpened({ action, subject });
   };
 
-  return { available, call, confirm, dialogValues, start, typedFor };
+  return { available, call, confirm, dialogValues, download, start, typedFor };
 }
 
 /** One action as a button, or as a link where it goes somewhere. */
@@ -109,7 +128,8 @@ export function ActionButton({
   size?: "sm" | "md";
 }) {
   const { t, hrefOf } = usePage();
-  const { available, start } = usePageActions();
+  const { available, download, start } = usePageActions();
+  const [busy, setBusy] = React.useState(false);
   if (!available(action, subject)) return null;
 
   const href = hrefOf(action, subject);
@@ -132,7 +152,12 @@ export function ActionButton({
       size={size}
       variant={variant}
       startIcon={action.icon && <PageIcon name={action.icon} />}
-      onClick={() => start(action, subject)}
+      loading={busy}
+      onClick={() => {
+        if (action.to || !action.operation?.file) return start(action, subject);
+        setBusy(true);
+        void download(action, subject).finally(() => setBusy(false));
+      }}
     >
       {words}
     </Button>
@@ -190,7 +215,7 @@ export function ActionMenu({
   const { config, binding, t, hrefOf } = usePage();
   const tPages = useTranslations("pages");
   const router = useRouter();
-  const { available, call, confirm, dialogValues, start, typedFor } = usePageActions();
+  const { available, call, confirm, dialogValues, download, start, typedFor } = usePageActions();
 
   const entries = actions
     .filter((action) => available(action, subject))
@@ -225,6 +250,7 @@ export function ActionMenu({
       if (action.to || isRefresh(action)) {
         return { ...base, onSelect: () => start(action, subject) };
       }
+      if (action.operation?.file) return { ...base, onSelect: () => download(action, subject) };
       return {
         ...base,
         tone: action.tone === "danger" ? "danger" : "default",

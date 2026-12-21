@@ -185,6 +185,23 @@ elementPrototype.hasPointerCapture = () => false;
 elementPrototype.setPointerCapture = () => {};
 elementPrototype.releasePointerCapture = () => {};
 
+/** The address of a file in memory, which jsdom does not hand out. */
+Object.assign(globals.URL as object, {
+  createObjectURL: () => "blob:test",
+  revokeObjectURL: () => {},
+});
+
+/**
+ * A timer of half a minute or more is housekeeping, a saved file's address let go
+ * of, and no test waits for one. It must not hold a finished file open either.
+ */
+const later = globalThis.setTimeout;
+globals.setTimeout = Object.assign((...given: Parameters<typeof setTimeout>) => {
+  const timer = later(...given);
+  if ((given[1] ?? 0) >= 30_000) timer.unref();
+  return timer;
+}, later);
+
 /**
  * The network, closed.
  *

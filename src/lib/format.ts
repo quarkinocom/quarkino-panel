@@ -598,6 +598,43 @@ export function minorUnitsToMajor(
 }
 
 /**
+ * How many digits a currency's smallest unit sits below the main one: two for
+ * EUR, none for JPY. `IRT` is not an ISO code and has none.
+ */
+export function minorUnitDigits(currency: string): number {
+  const code = currency.trim().toUpperCase();
+  const unit = (UNIT_OF_CODE as Record<string, DisplayUnit | undefined>)[code];
+  if (unit) return DISPLAY_UNITS[unit].fractionDigits;
+  const { maximumFractionDigits } = memo(
+    `cur|en|${code}`,
+    () => new Intl.NumberFormat("en", { style: "currency", currency: code }),
+  ).resolvedOptions();
+  return maximumFractionDigits ?? 2;
+}
+
+/**
+ * What a person typed, as the whole number a server keeps: 12.5 EUR is 1250.
+ * `exponent` wins over the currency's own, as it does in `formatMoney`.
+ */
+export function majorToMinorUnits(
+  major: number,
+  currency: string,
+  exponent = minorUnitDigits(currency),
+): number {
+  // Through the decimal text, because 1.005 * 100 is 100.49999999999999.
+  return Math.round(Number(`${major}e${exponent}`));
+}
+
+/** And back, for a form that opens on what the server has. */
+export function minorToMajorUnits(
+  minor: number,
+  currency: string,
+  exponent = minorUnitDigits(currency),
+): number {
+  return minor / 10 ** exponent;
+}
+
+/**
  * The same number, short enough to sit in a card.
  *
  * `$20,000.00` is eleven characters that mostly say nothing; three figures of

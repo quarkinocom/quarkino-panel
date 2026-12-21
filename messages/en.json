@@ -1360,7 +1360,11 @@
     "event": "What happened",
     "when": "When",
     "unreadable": "This part could not be shown",
-    "unreadable-body": "What the server sent is not what this part expects. The rest of the page still works."
+    "unreadable-body": "What the server sent is not what this part expects. The rest of the page still works.",
+    "file-later": "The file is being prepared",
+    "file-later-body": "It takes longer than a moment. It will be under Exports once it is ready.",
+    "toman": "Toman",
+    "minor-units": "{amount} {currency}, in its smallest unit"
   },
   "screens": {
     "currencies": {
@@ -3746,6 +3750,2323 @@
         "no-versions": "No versions yet",
         "nothing-to-read": "No version is in force, so there is no text to read.",
         "new-version": "New version"
+      }
+    },
+    "service-clients": {
+      "title": "Service clients",
+      "views": {
+        "list": {
+          "subtitle": "Outside services that call this API with a key of their own. They belong to the instance, not an organisation. Experimental.",
+          "actions": {
+            "new-client": {
+              "label": "New client"
+            }
+          },
+          "filters": {
+            "created": {
+              "label": "Created"
+            }
+          },
+          "search": "Search by name or slug",
+          "columns": {
+            "name": {
+              "label": "Client"
+            },
+            "key": {
+              "label": "Slug"
+            },
+            "scopes": {
+              "label": "Scopes"
+            },
+            "keys": {
+              "label": "Live keys"
+            },
+            "rate": {
+              "label": "Rate / min"
+            },
+            "s": {
+              "label": "Status"
+            }
+          },
+          "rowActions": {
+            "open": {
+              "label": "Open"
+            },
+            "issue-a-key": {
+              "label": "Issue a key"
+            },
+            "disable": {
+              "label": "Disable"
+            }
+          },
+          "empty": {
+            "title": "No service clients yet",
+            "body": "Make a client per outside service and hand its key to that team once.",
+            "action": {
+              "label": "New client"
+            }
+          }
+        },
+        "detail": {
+          "actions": {
+            "issue-a-key": {
+              "label": "Issue a key"
+            },
+            "edit": {
+              "label": "Edit"
+            }
+          },
+          "more": {
+            "disable-the-client": {
+              "label": "Disable the client"
+            }
+          },
+          "tabs": {
+            "keys": {
+              "side": {
+                "access": {
+                  "title": "Access",
+                  "actions": {
+                    "edit": {
+                      "label": "Edit"
+                    }
+                  },
+                  "rows": {
+                    "scopes": {
+                      "label": "Scopes"
+                    },
+                    "allowed-addresses": {
+                      "label": "Allowed addresses"
+                    },
+                    "rate-per-minute": {
+                      "label": "Rate per minute"
+                    },
+                    "description": {
+                      "label": "Description"
+                    }
+                  }
+                },
+                "callout": {
+                  "body": "No warning is sent before a key expires. Watch the dates yourself."
+                }
+              },
+              "label": "Keys",
+              "main": {
+                "every-key-it-has-had": {
+                  "title": "Every key it has had",
+                  "note": "A key is named by its public prefix. Its secret was shown once, at issue, and is not kept.",
+                  "actions": {
+                    "issue-a-key": {
+                      "label": "Issue a key"
+                    }
+                  },
+                  "columns": {
+                    "p": {
+                      "label": "Prefix"
+                    },
+                    "l": {
+                      "label": "Label"
+                    },
+                    "s": {
+                      "label": "State"
+                    },
+                    "u": {
+                      "label": "Last used"
+                    },
+                    "e": {
+                      "label": "Expires"
+                    }
+                  },
+                  "rowActions": {
+                    "revoke": {
+                      "label": "Revoke"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "form": {
+          "title": "New service client",
+          "subtitle": "A client is made without a key; issue one afterwards. Saving asks you to confirm it’s you.",
+          "side": {
+            "after-creating": {
+              "title": "After creating",
+              "body": "Issue a key. The whole key is shown once; give it to the partner over a safe channel."
+            }
+          },
+          "sections": {
+            "identity": {
+              "title": "Identity",
+              "fields": {
+                "name": {
+                  "label": "Name"
+                },
+                "key": {
+                  "label": "Slug",
+                  "help": "Cannot change later; the audit log names the client by it."
+                },
+                "desc": {
+                  "label": "Description",
+                  "placeholder": "Which service is it for?"
+                }
+              }
+            },
+            "access": {
+              "title": "Access",
+              "fields": {
+                "scopes": {
+                  "label": "Scopes",
+                  "help": "Type each scope and press Enter. Only scopes this instance’s modules declare are accepted. A scope reads every organisation’s data."
+                },
+                "ips": {
+                  "label": "Allowed addresses (CIDR)",
+                  "help": "Type each range and press Enter. Empty means from anywhere. Behind a proxy, the address the server sees counts."
+                },
+                "rate": {
+                  "label": "Requests per minute",
+                  "help": "1 to 60,000; empty means the instance default."
+                }
+              }
+            }
+          },
+          "submit": {
+            "label": "Create client",
+            "toast": "Client created; now issue a key"
+          }
+        }
+      },
+      "dialogs": {
+        "issue": {
+          "fields": {
+            "label": {
+              "label": "Label",
+              "help": "Up to 120 characters"
+            },
+            "exp": {
+              "label": "Expires (optional)",
+              "placeholder": "Never"
+            }
+          },
+          "title": "Issue a key for “{name}”",
+          "callout": {
+            "body": "A client has two live keys at most. If it already has two, revoke one first."
+          },
+          "confirm": {
+            "label": "Issue"
+          },
+          "toast": "Key issued"
+        },
+        "key": {
+          "title": "Copy the key now",
+          "body": "This is the only place the whole key ever appears. The instance keeps only a hash.",
+          "confirm": {
+            "label": "I have copied it"
+          },
+          "toast": "Key closed"
+        },
+        "revoke": {
+          "title": "Revoke key {name}?",
+          "body": "It is refused from the next request. The row stays as history and the prefix is never issued again. This cannot be undone.",
+          "callout": {
+            "body": "Before you revoke it, make sure the service has moved to a new key."
+          },
+          "confirm": {
+            "label": "Revoke"
+          },
+          "toast": "Key revoked"
+        },
+        "edit": {
+          "fields": {
+            "name": {
+              "label": "Name"
+            },
+            "scopes": {
+              "label": "Scopes"
+            },
+            "ips": {
+              "label": "Allowed addresses"
+            },
+            "rate": {
+              "label": "Rate per minute"
+            },
+            "status": {
+              "options": {
+                "active": {
+                  "label": "Active"
+                },
+                "disabled": {
+                  "label": "Disabled"
+                }
+              },
+              "label": "Status"
+            }
+          },
+          "title": "Edit “{name}”",
+          "body": "A change applies from the client’s next request. The slug does not change.",
+          "confirm": {
+            "label": "Save"
+          },
+          "toast": "Client saved"
+        },
+        "disable": {
+          "title": "Disable “{name}”?",
+          "body": "Every key is refused but none is revoked; they work again when you re-enable it. There is no hard delete.",
+          "confirm": {
+            "label": "Disable"
+          },
+          "toast": "Client disabled"
+        }
+      },
+      "words": {
+        "active": "Active",
+        "disabled": "Disabled",
+        "state-live": "Live",
+        "state-expired": "Expired",
+        "state-revoked": "Revoked",
+        "live-keys": "{count, number} live keys",
+        "no-keys": "No keys have been issued yet",
+        "key-box": "The whole key",
+        "key-copy": "Copy the key",
+        "key-copied": "Copied",
+        "key-callout": "If it is lost, issue a new key and revoke this one."
+      }
+    },
+    "users": {
+      "title": "Users",
+      "views": {
+        "list": {
+          "actions": {
+            "export-csv": {
+              "label": "Export CSV"
+            },
+            "privacy-requests": {
+              "label": "Privacy requests"
+            },
+            "new-user": {
+              "label": "New user"
+            }
+          },
+          "filters": {
+            "role": {
+              "label": "Role"
+            },
+            "status": {
+              "label": "Status"
+            }
+          },
+          "search": "Search by name, email or phone",
+          "columns": {
+            "name": {
+              "label": "Name"
+            },
+            "email": {
+              "label": "Email"
+            },
+            "role": {
+              "label": "Role"
+            },
+            "status": {
+              "label": "Status"
+            },
+            "joined": {
+              "label": "Joined"
+            },
+            "last": {
+              "label": "Last sign-in"
+            }
+          },
+          "rowActions": {
+            "open": {
+              "label": "Open"
+            },
+            "edit": {
+              "label": "Edit"
+            },
+            "deactivate": {
+              "label": "Deactivate"
+            },
+            "delete-and-erase": {
+              "label": "Delete and erase"
+            }
+          },
+          "empty": {
+            "title": "No users yet",
+            "body": "People appear here when they sign up on the store or when you create an account.",
+            "action": {
+              "label": "New user"
+            }
+          }
+        },
+        "detail": {
+          "actions": {
+            "edit": {
+              "label": "Edit"
+            }
+          },
+          "more": {
+            "change-email": {
+              "label": "Change email"
+            },
+            "make-admin": {
+              "label": "Make admin"
+            },
+            "end-all-sessions": {
+              "label": "End all sessions"
+            },
+            "deactivate": {
+              "label": "Deactivate"
+            },
+            "reactivate-disabled-accounts": {
+              "label": "Reactivate",
+              "toast": "Account reactivated"
+            },
+            "delete-and-erase": {
+              "label": "Delete and erase"
+            }
+          },
+          "tabs": {
+            "overview": {
+              "side": {
+                "roles": {
+                  "title": "Roles"
+                },
+                "outside-identities": {
+                  "title": "Outside identities",
+                  "note": "An operator can unlink one, never link one."
+                },
+                "remarks": {
+                  "title": "Remarks"
+                }
+              },
+              "label": "Overview",
+              "main": {
+                "profile": {
+                  "title": "Profile",
+                  "actions": {
+                    "edit": {
+                      "label": "Edit"
+                    }
+                  },
+                  "rows": {
+                    "first-name": {
+                      "label": "First name"
+                    },
+                    "last-name": {
+                      "label": "Last name"
+                    },
+                    "email": {
+                      "label": "Email"
+                    },
+                    "phone": {
+                      "label": "Phone"
+                    },
+                    "language": {
+                      "label": "Language"
+                    },
+                    "newsletter-consent": {
+                      "label": "Newsletter consent"
+                    }
+                  }
+                }
+              }
+            },
+            "sessions": {
+              "label": "Sessions",
+              "main": {
+                "where-this-account-is-signed-in": {
+                  "title": "Where this account is signed in",
+                  "actions": {
+                    "end-all": {
+                      "label": "End all"
+                    }
+                  },
+                  "columns": {
+                    "dev": {
+                      "label": "Device"
+                    },
+                    "ip": {
+                      "label": "IP"
+                    },
+                    "last": {
+                      "label": "Signed in"
+                    }
+                  },
+                  "rowActions": {
+                    "end-this-session": {
+                      "label": "End this session",
+                      "toast": "Session ended"
+                    }
+                  }
+                }
+              }
+            },
+            "activity": {
+              "label": "Activity",
+              "main": {
+                "sign-ins-and-security-changes": {
+                  "title": "Sign-ins and security changes"
+                }
+              }
+            },
+            "addresses": {
+              "label": "Addresses",
+              "main": {
+                "address-book": {
+                  "title": "Address book"
+                }
+              }
+            },
+            "history": {
+              "label": "History",
+              "main": {
+                "change-history": {
+                  "title": "Change history"
+                }
+              }
+            }
+          }
+        },
+        "form": {
+          "title": "New user",
+          "subtitle": "A customer account; a welcome and a verification email are sent.",
+          "side": {
+            "a-new-admin": {
+              "title": "A new admin?",
+              "body": "This form creates a customer account. Give roles from the person’s page afterwards."
+            }
+          },
+          "sections": {
+            "identity": {
+              "title": "Identity",
+              "fields": {
+                "first": {
+                  "label": "First name"
+                },
+                "last": {
+                  "label": "Last name"
+                },
+                "email": {
+                  "label": "Email",
+                  "help": "After creation the email changes only through “Change email”."
+                },
+                "phone": {
+                  "label": "Mobile",
+                  "help": "With the country code and no spaces, like +989120000000.",
+                  "placeholder": "+989120000000"
+                }
+              }
+            },
+            "communication": {
+              "title": "Communication",
+              "fields": {
+                "verify": {
+                  "label": "Send a verification email",
+                  "help": "Off means the email counts as verified from now on."
+                },
+                "consent": {
+                  "label": "Newsletter consent",
+                  "help": "Turn on only when the person agreed."
+                }
+              }
+            }
+          },
+          "submit": {
+            "label": "Create user",
+            "toast": "User created; the welcome email is on its way"
+          }
+        },
+        "edit": {
+          "title": "Edit {name}",
+          "sections": {
+            "profile": {
+              "title": "Profile",
+              "fields": {
+                "first": {
+                  "label": "First name"
+                },
+                "last": {
+                  "label": "Last name"
+                },
+                "email": {
+                  "label": "Email",
+                  "help": "The email is not edited here; use “Change email”."
+                },
+                "phone": {
+                  "label": "Mobile",
+                  "help": "With the country code and no spaces, like +989120000000."
+                },
+                "consent": {
+                  "label": "Newsletter consent"
+                }
+              }
+            }
+          },
+          "submit": {
+            "label": "Save",
+            "toast": "Changes saved"
+          }
+        },
+        "privacy": {
+          "title": "Privacy requests",
+          "subtitle": "Data copies and postponed erasures. Read only."
+        }
+      },
+      "dialogs": {
+        "grant": {
+          "fields": {
+            "until": {
+              "label": "Until"
+            }
+          },
+          "title": "Expiry of the {name} role",
+          "body": "The role holds until this date and is then removed automatically. Empty means no end.",
+          "confirm": {
+            "label": "Save"
+          },
+          "toast": "Role expiry saved"
+        },
+        "unlink": {
+          "title": "Unlink the {name} account?",
+          "body": "This person can no longer sign in with {name}. They can link it again themselves.",
+          "confirm": {
+            "label": "Unlink"
+          },
+          "toast": "The account was unlinked"
+        },
+        "delAddress": {
+          "title": "Delete the “{name}” address?",
+          "body": "Past orders keep their own copy of the address.",
+          "confirm": {
+            "label": "Delete"
+          },
+          "toast": "Address deleted"
+        },
+        "delete": {
+          "title": "Delete and erase {name}?",
+          "body": "The account is disabled, personal data is scrubbed and every session ends. Orders stay, anonymised, for the books. This cannot be undone.",
+          "confirm": {
+            "label": "Delete forever"
+          },
+          "toast": "Account deleted and data erased"
+        },
+        "deactivate": {
+          "title": "Deactivate this account?",
+          "body": "This person can no longer sign in and every session ends. You can reactivate them any time.",
+          "confirm": {
+            "label": "Deactivate"
+          },
+          "toast": "Account deactivated"
+        },
+        "email": {
+          "fields": {
+            "cur": {
+              "label": "Current email"
+            },
+            "new": {
+              "label": "New email",
+              "placeholder": "name@example.com"
+            }
+          },
+          "title": "Change email",
+          "body": "The email changes right away, and a verification link goes to the new address. Open sessions stay signed in.",
+          "confirm": {
+            "label": "Change email"
+          },
+          "toast": "Email changed; the verification link is on its way"
+        },
+        "role": {
+          "title": "Make {name} an admin?",
+          "body": "They get into the panel. Their roles decide what they can do there.",
+          "confirm": {
+            "label": "Make admin"
+          },
+          "toast": "This person is an admin now"
+        },
+        "roles": {
+          "fields": {
+            "roles": {
+              "label": "Roles"
+            }
+          },
+          "title": "{name}’s roles",
+          "confirm": {
+            "label": "Save roles"
+          },
+          "toast": "Roles saved"
+        },
+        "revokeAll": {
+          "title": "End every session?",
+          "body": "This person is signed out on every device and must sign in again.",
+          "confirm": {
+            "label": "End all"
+          },
+          "toast": "All sessions ended"
+        },
+        "export": {
+          "title": "Export users",
+          "body": "Everyone who matches the current search and filters comes in one CSV file, not only this page. The server decides the columns, and no password or key is among them.",
+          "confirm": {
+            "label": "Download the file"
+          },
+          "toast": "The file is ready; get it from the inbox"
+        }
+      },
+      "words": {
+        "active": "Active",
+        "disabled": "Disabled",
+        "verified": "Email verified",
+        "unverified": "Email not verified",
+        "customer": "Customer",
+        "admin": "Admin",
+        "no-name": "No name",
+        "since": "member since {date}",
+        "no-roles": "No role",
+        "until": "until {date}",
+        "no-end": "no end date",
+        "ended": "Ended",
+        "change-roles": "Change roles",
+        "set-end": "End date of {name}",
+        "end-short": "End date",
+        "no-identities": "No outside account is linked",
+        "unlink": "Unlink",
+        "unlink-one": "Unlink {name}",
+        "no-addresses": "No address yet",
+        "default-address": "Default",
+        "unnamed-address": "Unnamed address",
+        "delete-address": "Delete the {name} address",
+        "delete": "Delete",
+        "no-remarks": "No remark yet",
+        "no-sessions": "Not signed in anywhere",
+        "no-activity": "No activity yet",
+        "no-history": "No change yet",
+        "unknown-device": "Unknown device",
+        "device": "{browser} on {system}",
+        "support-visit": "Support visit · {name}",
+        "by": "by {name}",
+        "change": {
+          "CREATE": "Created",
+          "UPDATE": "Changed: {fields}",
+          "DELETE": "Deleted",
+          "RESTORE": "Restored: {fields}"
+        },
+        "password": "First password for the panel",
+        "password-help": "At least 8 characters. Admins sign in with a password; give it to them in a safe way.",
+        "privacy-who": "Person",
+        "privacy-kind": "Kind",
+        "privacy-status": "Status",
+        "privacy-asked": "Requested",
+        "privacy-due": "Due",
+        "no-privacy": "No request",
+        "refresh": "Refresh",
+        "erased-person": "Erased person",
+        "kind": {
+          "export": "Data copy",
+          "erasure": "Postponed erasure"
+        },
+        "overdue": "Overdue",
+        "request": {
+          "PENDING": "Pending",
+          "BUILDING": "Being built",
+          "READY": "Ready",
+          "FAILED": "Failed",
+          "EXPIRED": "Expired",
+          "DISCHARGED": "Carried out"
+        }
+      }
+    },
+    "profile-fields": {
+      "title": "Profile fields",
+      "views": {
+        "list": {
+          "subtitle": "Extra questions about a person, asked on the site’s profile form or in the panel.",
+          "actions": {
+            "new-field": {
+              "label": "New field"
+            }
+          },
+          "filters": {
+            "switched-off": {
+              "label": "Switched off"
+            },
+            "created": {
+              "label": "Created"
+            }
+          },
+          "search": "Find on this page",
+          "columns": {
+            "label": {
+              "label": "Question"
+            },
+            "type": {
+              "label": "Type"
+            },
+            "where": {
+              "label": "Asked on"
+            },
+            "req": {
+              "label": "Required"
+            },
+            "uniq": {
+              "label": "Unique"
+            },
+            "status": {
+              "label": "Status"
+            }
+          },
+          "rowActions": {
+            "edit": {
+              "label": "Edit"
+            },
+            "switch-off": {
+              "label": "Switch off (answers are kept)"
+            },
+            "switch-back-on": {
+              "label": "Switch back on",
+              "toast": "The field is asked again"
+            },
+            "delete": {
+              "label": "Delete"
+            }
+          },
+          "empty": {
+            "title": "No extra questions yet",
+            "body": "Everyone has a first name, last name and email. Add anything else you need, such as a birth date or a company name.",
+            "action": {
+              "label": "New field"
+            }
+          }
+        },
+        "form": {
+          "title": "New field",
+          "subtitle": "The key cannot change later: answers are stored under it.",
+          "side": {
+            "the-person-sees-every-answer": {
+              "title": "The person sees every answer",
+              "body": "Even an answer written only in the panel is returned on the person’s own profile and data copy. Do not keep notes here they must not read."
+            }
+          },
+          "sections": {
+            "the-question": {
+              "title": "The question",
+              "fields": {
+                "label": {
+                  "label": "Label",
+                  "help": "Up to 200 characters."
+                },
+                "key": {
+                  "label": "Key",
+                  "help": "Lower-case letters, digits and _; starts with a letter; up to 51."
+                },
+                "type": {
+                  "options": {
+                    "text": {
+                      "label": "Text"
+                    },
+                    "long-text": {
+                      "label": "Long text"
+                    },
+                    "number": {
+                      "label": "Number"
+                    },
+                    "yes-no": {
+                      "label": "Yes/no"
+                    },
+                    "date": {
+                      "label": "Date"
+                    },
+                    "select": {
+                      "label": "Select"
+                    },
+                    "multi-select": {
+                      "label": "Multi-select"
+                    },
+                    "email": {
+                      "label": "Email"
+                    },
+                    "phone": {
+                      "label": "Phone"
+                    },
+                    "url": {
+                      "label": "URL"
+                    },
+                    "image": {
+                      "label": "Image"
+                    },
+                    "file": {
+                      "label": "File"
+                    }
+                  },
+                  "label": "Type"
+                },
+                "group": {
+                  "label": "Group",
+                  "help": "Fields of one group are shown together.",
+                  "placeholder": "No group"
+                },
+                "help": {
+                  "label": "Help text"
+                },
+                "ph": {
+                  "label": "Placeholder"
+                },
+                "order": {
+                  "label": "Order"
+                }
+              }
+            },
+            "type-settings": {
+              "title": "Type settings",
+              "description": "For select and multi-select, list the options. Colours and icons do not belong here.",
+              "fields": {
+                "config": {
+                  "label": "Configuration",
+                  "help": "Each type has its own settings, checked on save."
+                }
+              }
+            },
+            "of-whom-and-where": {
+              "title": "Of whom, and where",
+              "fields": {
+                "surfaces": {
+                  "options": {
+                    "the-person-s-own-profile-form-on-the-site": {
+                      "label": "The person’s own profile form on the site"
+                    },
+                    "the-admin-panel": {
+                      "label": "The admin panel"
+                    }
+                  },
+                  "label": "Where the answer is written",
+                  "help": "None means both."
+                },
+                "roles": {
+                  "label": "Asked of",
+                  "placeholder": "Everyone"
+                },
+                "required": {
+                  "label": "Required of everyone",
+                  "help": "Anyone who has not answered is stopped at their next edit, in the panel or on the site."
+                },
+                "reqRoles": {
+                  "label": "Or required only of these roles"
+                }
+              }
+            },
+            "search-and-uniqueness": {
+              "title": "Search and uniqueness",
+              "fields": {
+                "unique": {
+                  "label": "Unique",
+                  "help": "No two people may give the same answer. If existing answers already collide, the field is not made."
+                },
+                "search": {
+                  "label": "Searchable"
+                }
+              }
+            }
+          },
+          "submit": {
+            "label": "Create field",
+            "toast": "Field created; it is asked from the next visit"
+          }
+        },
+        "edit": {
+          "title": "Edit field",
+          "sections": {
+            "the-question": {
+              "title": "The question",
+              "fields": {
+                "key": {
+                  "label": "Key",
+                  "help": "The key never changes."
+                },
+                "label": {
+                  "label": "Label"
+                },
+                "type": {
+                  "label": "Type"
+                },
+                "help": {
+                  "label": "Help text"
+                },
+                "group": {
+                  "label": "Group"
+                },
+                "order": {
+                  "label": "Order"
+                }
+              }
+            },
+            "of-whom-and-where": {
+              "title": "Of whom, and where",
+              "fields": {
+                "surfaces": {
+                  "options": {
+                    "the-person-s-own-profile-form-on-the-site": {
+                      "label": "The person’s own profile form on the site"
+                    },
+                    "the-admin-panel": {
+                      "label": "The admin panel"
+                    }
+                  },
+                  "label": "Where the answer is written"
+                },
+                "roles": {
+                  "label": "Asked of"
+                },
+                "required": {
+                  "label": "Required of everyone"
+                },
+                "reqRoles": {
+                  "label": "Required only of these roles"
+                },
+                "unique": {
+                  "label": "Unique"
+                },
+                "search": {
+                  "label": "Searchable"
+                },
+                "active": {
+                  "label": "Active",
+                  "help": "Switching off removes the question from every form and keeps the answers."
+                }
+              }
+            }
+          },
+          "submit": {
+            "label": "Save",
+            "toast": "Changes saved"
+          }
+        }
+      },
+      "dialogs": {
+        "deactivate": {
+          "title": "Switch off “{name}”?",
+          "body": "It leaves every form and no longer counts toward profile completion. The answers stay and return when you switch it back on.",
+          "callout": {
+            "body": "If the field is unique, its uniqueness rule stays in the database."
+          },
+          "confirm": {
+            "label": "Switch off"
+          },
+          "toast": "Field switched off; answers kept"
+        },
+        "delete": {
+          "title": "Delete “{name}” for good?",
+          "body": "Only a field nobody has answered is deleted, and it cannot be undone. If it has answers the server refuses and nothing changes; switch it off instead, and the answers stay.",
+          "confirm": {
+            "label": "Delete for good"
+          },
+          "toast": "Field deleted"
+        }
+      },
+      "words": {
+        "active": "Active",
+        "inactive": "Switched off",
+        "show-switched-off": "Show switched-off fields",
+        "surface-profile": "Profile",
+        "surface-operator": "Panel",
+        "required-everyone": "Everyone",
+        "required-roles": "{count, number} roles",
+        "type-text": "Text",
+        "type-textarea": "Long text",
+        "type-number": "Number",
+        "type-boolean": "Yes/no",
+        "type-date": "Date",
+        "type-select": "Select",
+        "type-multiselect": "Multi-select",
+        "type-email": "Email",
+        "type-phone": "Phone",
+        "type-url": "URL",
+        "type-image": "Image",
+        "type-file": "File",
+        "edit-title": "Edit “{name}”",
+        "edit-submit": "Save",
+        "edit-toast": "Changes saved",
+        "back-on": "The field is asked again"
+      }
+    },
+    "security": {
+      "title": "Security",
+      "views": {
+        "overview": {
+          "title": "Security",
+          "subtitle": "Who is trying to get in, which addresses are refused, and the thresholds. Blocks catch innocent people often (mobile carriers and office networks share addresses), so lifting one is easy.",
+          "actions": {
+            "sign-in-attempts": {
+              "label": "Sign-in attempts"
+            },
+            "thresholds": {
+              "label": "Thresholds"
+            },
+            "block-an-address": {
+              "label": "Block an address"
+            }
+          }
+        },
+        "blocks": {
+          "title": "Blocked addresses",
+          "subtitle": "A single address is kept hashed and never shown; a range (CIDR) stays readable so it can be lifted. The list cannot be searched by address.",
+          "actions": {
+            "block-an-address": {
+              "label": "Block an address"
+            }
+          },
+          "filters": {
+            "made-by": {
+              "label": "Made by"
+            },
+            "ends": {
+              "label": "State"
+            }
+          },
+          "columns": {
+            "who": {
+              "label": "Address or range"
+            },
+            "by": {
+              "label": "Made by"
+            },
+            "n": {
+              "label": "Offence"
+            },
+            "reason": {
+              "label": "Reason"
+            },
+            "ends": {
+              "label": "Ends"
+            }
+          },
+          "rowActions": {
+            "details": {
+              "label": "Details"
+            },
+            "lift-the-block": {
+              "label": "Lift the block"
+            }
+          },
+          "empty": {
+            "title": "No address is blocked",
+            "body": "All quiet. The system blocks addresses that pass a threshold, automatically and for a limited time.",
+            "action": {
+              "label": "Block an address"
+            }
+          }
+        },
+        "block": {
+          "title": "Address block",
+          "subtitle": "What is refused, why, and until when."
+        },
+        "attempts": {
+          "title": "Sign-in attempts",
+          "subtitle": "Every password sign-in attempt, success or failure. “Wrong password” and “unknown account” get the same answer at the door and differ only here. Sign-ins by code are not in this list.",
+          "actions": {
+            "block-an-address": {
+              "label": "Block an address"
+            }
+          },
+          "filters": {
+            "result": {
+              "label": "Result"
+            },
+            "where": {
+              "label": "Where"
+            }
+          },
+          "search": "Email typed (any case)",
+          "columns": {
+            "at": {
+              "label": "When"
+            },
+            "e": {
+              "label": "Email typed"
+            },
+            "r": {
+              "label": "Result"
+            },
+            "m": {
+              "label": "Method"
+            },
+            "ip": {
+              "label": "Address"
+            },
+            "ua": {
+              "label": "Browser"
+            },
+            "sig": {
+              "label": "Signals"
+            }
+          },
+          "rowActions": {
+            "attempt-details": {
+              "label": "Attempt details"
+            },
+            "block-this-address": {
+              "label": "Block this address"
+            }
+          },
+          "empty": {
+            "title": "No sign-in attempts yet",
+            "body": "Attempts older than the security log retention are removed."
+          }
+        },
+        "policies": {
+          "title": "Sensitive actions and thresholds",
+          "subtitle": "The acts the system counts per address, and after how many it blocks that address. They are declared in code and cannot be changed from the panel."
+        }
+      },
+      "dialogs": {
+        "block": {
+          "fields": {
+            "cidr": {
+              "label": "Address or range",
+              "help": "Write a range with a slash, like 203.0.113.0/24. A single address is kept hashed and cannot be read back."
+            },
+            "expiresAt": {
+              "label": "Until",
+              "help": "Stored as an instant. A past time is refused."
+            },
+            "reason": {
+              "label": "Reason",
+              "help": "Up to 500 characters. Whoever lifts it later reads this."
+            },
+            "note": {
+              "label": "Note",
+              "help": "Optional, up to 1000 characters"
+            }
+          },
+          "title": "Block an address or a range",
+          "body": "Give an address or a range. A block without an end is not possible.",
+          "callout": {
+            "body": "Every visitor without a session from these addresses is refused, the sign-in page included. Colleagues behind the same network cannot sign in. 0.0.0.0/0 means the whole internet."
+          },
+          "confirm": {
+            "label": "Block"
+          },
+          "toast": "Blocked; in force everywhere within 10 seconds"
+        },
+        "lift": {
+          "fields": {
+            "note": {
+              "label": "Note",
+              "help": "Up to 1000 characters. It replaces the block’s note; the original reason stays in the audit log."
+            }
+          },
+          "title": "Lift the block on {name}?",
+          "body": "It is served again from the next request. The row stays, under “Lifted or ended”. Nobody is told.",
+          "callout": {
+            "body": "The counters are not cleared: if the address fails again within the hour it is blocked again, for longer. If someone lifted it first, you see who and when."
+          },
+          "confirm": {
+            "label": "Lift"
+          },
+          "toast": "Block lifted"
+        },
+        "attempt": {
+          "title": "Sign-in attempt {name}",
+          "confirm": {
+            "label": "Close"
+          }
+        }
+      },
+      "words": {
+        "hashed": "Hashed address",
+        "system": "System",
+        "operator": "Operator",
+        "active": "Active",
+        "lifted": "Lifted",
+        "ended": "Ended",
+        "live-blocks": "Active",
+        "past-blocks": "Lifted or ended",
+        "every-action": "All actions",
+        "surge-title": "More blocks than usual today",
+        "surge-body": "{today, number} blocks today against a daily average of {average, number}. Either a campaign is under way, or a threshold has started catching innocent people.",
+        "degraded-title": "Counters are degraded",
+        "degraded-body": "Counts run low and thresholds are not really in force. Read the numbers on this page with care, and check the server.",
+        "failed-attempts": "Failed sign-ins",
+        "figures": "Blocks",
+        "active-now": "Active now",
+        "today": "Today",
+        "average": "Daily average {count, number}",
+        "week": "This week",
+        "automatic": "Automatic this week",
+        "manual": "Manual this week",
+        "ending": "Ending soonest",
+        "no-blocks": "No address is blocked",
+        "all": "All",
+        "all-blocks": "All blocks",
+        "all-attempts": "All attempts",
+        "latest": "Latest failed sign-ins",
+        "no-failed": "No failed sign-in",
+        "refresh": "Refresh",
+        "email": "Email typed",
+        "result": "Result",
+        "address": "Address",
+        "when": "When",
+        "where": "Where",
+        "method": "Method",
+        "browser": "Browser",
+        "signals": "Signals",
+        "succeeded": "Signed in",
+        "failed": "Failed",
+        "admin": "Admin panel",
+        "customer": "Storefront",
+        "failure": {
+          "bad_password": "Wrong password",
+          "unknown_account": "Unknown account",
+          "inactive": "Disabled account",
+          "twofa_failed": "Wrong second step",
+          "locked": "Locked for now",
+          "rate_limited": "Too many tries",
+          "expired": "Expired",
+          "twofa_required": "Second step not finished",
+          "risk_challenged": "Asked for more proof",
+          "risk_challenge_failed": "Extra proof failed",
+          "challenge_reused": "Step used twice",
+          "otp_failed": "Wrong one-time code"
+        },
+        "signal": {
+          "new_ip": "New address",
+          "new_device": "New device",
+          "failure_run": "A run of failures"
+        },
+        "same-email": "All attempts for this email",
+        "block-address": "Block this address",
+        "close": "Close",
+        "attempt-note": "Blocked addresses are hashed, so this attempt cannot be matched to them by eye.",
+        "reason": "Reason",
+        "note": "Note",
+        "offence": "Offence count",
+        "created": "Created",
+        "made-by": "Made by",
+        "ends": "Ends",
+        "state": "Status",
+        "action": "Action",
+        "lifted-at": "Lifted at",
+        "lifted-by": "Lifted by",
+        "block-gone": "There is no such block",
+        "back-to-blocks": "Back to the list",
+        "lift": "Lift the block",
+        "again": "Block this range again",
+        "refuses-title": "Who is refused",
+        "refuses-body": "Visitors without a session are told “too many requests”. Anyone already signed in is not refused.",
+        "kept-title": "Lifting is not deleting",
+        "kept-body": "The row and its offence count stay, so the next block of this address is longer. If another block covers the same address, lift that one too.",
+        "declared": "Declared actions",
+        "together": "All actions together",
+        "within": "in {minutes, number} minutes",
+        "thresholds": "Actions",
+        "threshold": "Threshold",
+        "window": "Window",
+        "minutes": "{count, plural, one {# minute} other {# minutes}}",
+        "hours": "{count, plural, one {# hour} other {# hours}}",
+        "days": "{count, plural, one {# day} other {# days}}",
+        "lengths": "Block length, first offence on",
+        "store-down": "If the counter store is down",
+        "refuses": "Refuses",
+        "lets-through": "Lets through",
+        "hourly": "Counters are hourly: a “60 minute” window starts at the top of an hour and may span two."
+      }
+    },
+    "organizations": {
+      "title": "Organisations",
+      "views": {
+        "list": {
+          "subtitle": "Only a platform admin, acting at the root organisation, sees this list and creates organisations.",
+          "actions": {
+            "new-organisation": {
+              "label": "New organisation"
+            }
+          },
+          "search": "Search by name or key",
+          "columns": {
+            "name": {
+              "label": "Organisation"
+            },
+            "key": {
+              "label": "Key"
+            },
+            "status": {
+              "label": "Status"
+            },
+            "members": {
+              "label": "Members"
+            },
+            "contact": {
+              "label": "Contact"
+            },
+            "created": {
+              "label": "Created"
+            }
+          },
+          "rowActions": {
+            "open": {
+              "label": "Open"
+            },
+            "edit": {
+              "label": "Edit"
+            },
+            "suspend": {
+              "label": "Suspend"
+            },
+            "delete": {
+              "label": "Delete (suspended only)"
+            }
+          },
+          "empty": {
+            "title": "Only the root organisation exists",
+            "body": "Every account belongs to the root. Create an organisation for a branch, a partner or another shop with its own data.",
+            "action": {
+              "label": "New organisation"
+            }
+          }
+        },
+        "detail": {
+          "actions": {
+            "invite": {
+              "label": "Invite"
+            },
+            "edit": {
+              "label": "Edit"
+            }
+          },
+          "more": {
+            "new-storefront-key": {
+              "label": "New storefront key"
+            },
+            "suspend": {
+              "label": "Suspend"
+            },
+            "archive": {
+              "label": "Archive"
+            },
+            "delete-organisation": {
+              "label": "Delete organisation"
+            }
+          },
+          "tabs": {
+            "overview": {
+              "label": "Overview",
+              "main": {
+                "particulars": {
+                  "title": "Particulars",
+                  "actions": {
+                    "edit": {
+                      "label": "Edit"
+                    }
+                  },
+                  "rows": {
+                    "name": {
+                      "label": "Name"
+                    },
+                    "key": {
+                      "label": "Key"
+                    },
+                    "legal-name": {
+                      "label": "Legal name"
+                    },
+                    "registration-number": {
+                      "label": "Registration number"
+                    },
+                    "vat-id": {
+                      "label": "VAT ID"
+                    },
+                    "vat-id-country": {
+                      "label": "VAT ID country"
+                    },
+                    "contact-email": {
+                      "label": "Contact email"
+                    },
+                    "contact-phone": {
+                      "label": "Contact phone"
+                    },
+                    "status": {
+                      "label": "Status"
+                    }
+                  }
+                },
+                "danger-zone": {
+                  "title": "Danger zone",
+                  "body": "Deleting an organisation removes all of it: members, orders, entries, carts, coupons, invitations and keys. It must be suspended first. Its key is retired for good.",
+                  "action": {
+                    "label": "Suspend"
+                  }
+                }
+              }
+            },
+            "members": {
+              "label": "Members",
+              "main": {
+                "members": {
+                  "title": "Members",
+                  "note": "Sorted by date joined only.",
+                  "actions": {
+                    "invite": {
+                      "label": "Invite"
+                    },
+                    "refresh": {
+                      "label": "Refresh"
+                    }
+                  },
+                  "columns": {
+                    "who": {
+                      "label": "Person"
+                    },
+                    "role": {
+                      "label": "Role here"
+                    },
+                    "status": {
+                      "label": "Status"
+                    },
+                    "until": {
+                      "label": "Until"
+                    },
+                    "since": {
+                      "label": "Member since"
+                    }
+                  },
+                  "rowActions": {
+                    "change-role": {
+                      "label": "Change role"
+                    },
+                    "set-an-end-date": {
+                      "label": "Set an end date"
+                    },
+                    "member-suspend": {
+                      "label": "Suspend"
+                    },
+                    "member-reactivate": {
+                      "label": "Reactivate",
+                      "toast": "Member reactivated; role and date restored"
+                    },
+                    "remove-from-organisation": {
+                      "label": "Remove from organisation"
+                    }
+                  }
+                }
+              }
+            },
+            "invitations": {
+              "label": "Invitations",
+              "main": {
+                "invitations": {
+                  "title": "Invitations",
+                  "note": "An invitation link is sent once, by email, and expires. There is no resend: revoke it and invite again.",
+                  "actions": {
+                    "new-invitation": {
+                      "label": "New invitation"
+                    },
+                    "refresh": {
+                      "label": "Refresh"
+                    }
+                  },
+                  "columns": {
+                    "email": {
+                      "label": "Email"
+                    },
+                    "role": {
+                      "label": "Role"
+                    },
+                    "status": {
+                      "label": "Status"
+                    },
+                    "exp": {
+                      "label": "Valid until"
+                    },
+                    "sent": {
+                      "label": "Sent"
+                    }
+                  },
+                  "rowActions": {
+                    "revoke-invitation": {
+                      "label": "Revoke invitation"
+                    }
+                  }
+                },
+                "an-expired-invitation-blocks-a-new-one": {
+                  "title": "An expired invitation blocks a new one",
+                  "body": "Until an expired invitation to an address is revoked, a new one to the same address is refused."
+                }
+              }
+            },
+            "storefront-keys": {
+              "label": "Storefront keys",
+              "main": {
+                "a-storefront-key-is-not-a-secret": {
+                  "title": "A storefront key is not a secret",
+                  "body": "It only says which organisation a public request is for and grants nothing, so it is always shown. Without a key, the root shop answers."
+                },
+                "keys": {
+                  "title": "Keys",
+                  "actions": {
+                    "new-key": {
+                      "label": "New key"
+                    },
+                    "refresh": {
+                      "label": "Refresh"
+                    }
+                  },
+                  "columns": {
+                    "label": {
+                      "label": "Label"
+                    },
+                    "key": {
+                      "label": "Key"
+                    },
+                    "status": {
+                      "label": "Status"
+                    },
+                    "created": {
+                      "label": "Issued"
+                    },
+                    "revoked": {
+                      "label": "Revoked"
+                    }
+                  },
+                  "rowActions": {
+                    "revoke": {
+                      "label": "Revoke"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "form": {
+          "title": "New organisation",
+          "subtitle": "It starts empty; you do not become a member.",
+          "sections": {
+            "name-and-address": {
+              "title": "Name and address",
+              "fields": {
+                "name": {
+                  "label": "Name",
+                  "help": "Up to 160 characters."
+                },
+                "key": {
+                  "label": "Key",
+                  "help": "Sent as X-Organization and names the cart cookie. Lower-case letters, digits, - and _; 2 to 63 characters."
+                },
+                "status": {
+                  "options": {
+                    "active": {
+                      "label": "Active"
+                    },
+                    "suspended": {
+                      "label": "Suspended"
+                    },
+                    "archived": {
+                      "label": "Archived"
+                    }
+                  },
+                  "label": "Starting status"
+                }
+              }
+            },
+            "legal-particulars": {
+              "title": "Legal particulars",
+              "description": "Optional; used on invoices and letters. Ones already made keep the old.",
+              "fields": {
+                "legal": {
+                  "label": "Legal name"
+                },
+                "reg": {
+                  "label": "Registration number"
+                },
+                "vat": {
+                  "label": "VAT ID"
+                },
+                "vatc": {
+                  "label": "VAT ID country",
+                  "help": "Two letters, such as IR."
+                }
+              }
+            },
+            "contact": {
+              "title": "Contact",
+              "fields": {
+                "email": {
+                  "label": "Contact email"
+                },
+                "phone": {
+                  "label": "Contact phone",
+                  "placeholder": "0912 000 0000"
+                }
+              }
+            }
+          },
+          "submit": {
+            "label": "Create organisation",
+            "toast": "Organisation created"
+          }
+        },
+        "edit": {
+          "title": "Edit organisation",
+          "side": {
+            "if-you-administer-this-organisation": {
+              "title": "If you administer this organisation",
+              "body": "Suspending it locks you and every member out; only someone at the root can bring it back."
+            }
+          },
+          "sections": {
+            "status": {
+              "title": "Status",
+              "fields": {
+                "status": {
+                  "options": {
+                    "active": {
+                      "label": "Active",
+                      "description": "Members work and the shop answers."
+                    },
+                    "suspended": {
+                      "label": "Suspended",
+                      "description": "Members are refused, storefront keys stop, invitations fail. No data is touched."
+                    },
+                    "archived": {
+                      "label": "Archived",
+                      "description": "Like suspended; to delete, suspend it first."
+                    }
+                  },
+                  "label": "Status"
+                }
+              }
+            },
+            "name-and-key": {
+              "title": "Name and key",
+              "fields": {
+                "name": {
+                  "label": "Name"
+                },
+                "key": {
+                  "label": "Key",
+                  "help": "A new key makes open carts look empty and refuses anyone still sending the old one. The old key stays reserved for this organisation."
+                }
+              }
+            },
+            "legal-particulars-and-contact": {
+              "title": "Legal particulars and contact",
+              "fields": {
+                "legal": {
+                  "label": "Legal name"
+                },
+                "reg": {
+                  "label": "Registration number"
+                },
+                "vat": {
+                  "label": "VAT ID"
+                },
+                "email": {
+                  "label": "Contact email"
+                },
+                "phone": {
+                  "label": "Contact phone"
+                }
+              }
+            }
+          },
+          "submit": {
+            "label": "Save",
+            "toast": "Changes saved"
+          }
+        }
+      },
+      "dialogs": {
+        "suspend": {
+          "title": "Suspend “{name}”?",
+          "body": "From the next request its members count as suspended there, its shop stops answering its keys and open invitations fail. Nothing is erased, and members are not told.",
+          "confirm": {
+            "label": "Suspend"
+          },
+          "toast": "Organisation suspended; reactivate it any time"
+        },
+        "archive": {
+          "title": "Archive “{name}”?",
+          "body": "Everyone is refused as when suspended. To delete it later, it must be suspended first.",
+          "confirm": {
+            "label": "Archive"
+          },
+          "toast": "Organisation archived"
+        },
+        "deleteActive": {
+          "title": "Suspend it first",
+          "body": "An organisation that is active or archived cannot be deleted; suspend it first. Deleting it removes all of its data.",
+          "confirm": {
+            "label": "Suspend now"
+          },
+          "toast": "Suspended; you can delete it now"
+        },
+        "delete": {
+          "title": "Delete “{name}” for good?",
+          "body": "The organisation and all its data go in one transaction and its key is never given out again. Members’ accounts stay, with one membership less. Its audit rows move to the root. Only a backup brings it back.",
+          "confirm": {
+            "label": "Delete for good"
+          },
+          "toast": "Organisation deleted"
+        },
+        "invite": {
+          "fields": {
+            "email": {
+              "label": "Email"
+            },
+            "role": {
+              "options": {
+                "no-role": {
+                  "label": "No role"
+                }
+              },
+              "label": "Role in this organisation",
+              "help": "Only roles below your own level."
+            }
+          },
+          "title": "Invite to “{name}”",
+          "callout": {
+            "body": "A link that expires goes to this address and is accepted only by an account with the same email. Membership does not make an operator: a customer must also be made an admin."
+          },
+          "confirm": {
+            "label": "Send invitation"
+          },
+          "toast": "Invitation sent"
+        },
+        "revokeInvite": {
+          "title": "Revoke this invitation?",
+          "body": "The link in the email stops working and the person is not told. It cannot be undone; invite again if needed.",
+          "confirm": {
+            "label": "Revoke"
+          },
+          "toast": "Invitation revoked"
+        },
+        "memberRole": {
+          "fields": {
+            "role": {
+              "options": {
+                "no-role": {
+                  "label": "No role",
+                  "description": "Stays a member, with no access"
+                }
+              },
+              "label": "Role"
+            }
+          },
+          "title": "{name}’s role",
+          "body": "Applies from their next request, and they get a letter.",
+          "confirm": {
+            "label": "Save role"
+          },
+          "toast": "Role changed"
+        },
+        "memberUntil": {
+          "fields": {
+            "until": {
+              "label": "Until",
+              "help": "Empty means no end. A past date means expired at once."
+            }
+          },
+          "title": "When {name}’s membership ends",
+          "body": "Once it ends, access stops at once and the row is swept a little later; until then you can extend it.",
+          "confirm": {
+            "label": "Save"
+          },
+          "toast": "End date saved"
+        },
+        "memberSuspend": {
+          "title": "Suspend {name} here?",
+          "body": "Their role and date are kept and return on reactivation. Refused if they are the organisation’s last admin.",
+          "confirm": {
+            "label": "Suspend"
+          },
+          "toast": "Member suspended"
+        },
+        "memberRemove": {
+          "title": "Remove {name} from the organisation?",
+          "body": "Their membership, role and date are removed, and they get a letter. Their work stays under their name. The former role is not kept; invite them again to bring them back. Nobody leaves the root; suspend there instead.",
+          "confirm": {
+            "label": "Remove"
+          },
+          "toast": "Removed from the organisation"
+        },
+        "issueKey": {
+          "fields": {
+            "label": {
+              "label": "Label",
+              "help": "Cannot be changed later. Up to 120 characters."
+            }
+          },
+          "title": "New storefront key",
+          "body": "To swap without an outage: issue a new key, deploy it, check the site, then revoke the old one.",
+          "confirm": {
+            "label": "Issue key"
+          },
+          "toast": "Key issued; copy it from the table"
+        },
+        "revokeKey": {
+          "title": "Revoke the “{name}” key?",
+          "body": "Every site sending this key fails from this moment, mid-visit for shoppers. A revoked key cannot be brought back.",
+          "confirm": {
+            "label": "Revoke"
+          },
+          "toast": "Key revoked"
+        }
+      },
+      "words": {
+        "active": "Active",
+        "suspended": "Suspended",
+        "archived": "Archived",
+        "root": "Root",
+        "root-sub": "Root organisation",
+        "invited": "Invited",
+        "expired": "Expired",
+        "pending": "Pending",
+        "accepted": "Accepted",
+        "revoked": "Revoked",
+        "no-role": "No role",
+        "detail-sub": "Key {key} • {count, number} members",
+        "no-members": "No members yet",
+        "no-invitations": "No invitations have been sent",
+        "no-keys": "No keys have been issued yet",
+        "edit-title": "Edit “{name}”",
+        "edit-submit": "Save",
+        "edit-toast": "Changes saved",
+        "erased": "{count, plural, =0 {No memberships} one {# membership} other {# memberships}} will be erased, with its orders, entries, carts, cases, coupons, invitations and storefront keys."
+      }
+    },
+    "roles": {
+      "title": "Roles and permissions",
+      "views": {
+        "list": {
+          "subtitle": "You act only on roles below your own level, and give only what you hold yourself.",
+          "actions": {
+            "why-can-t-they": {
+              "label": "Why can’t they?"
+            },
+            "compare-roles": {
+              "label": "Compare roles"
+            },
+            "permission-catalogue": {
+              "label": "Permission catalogue"
+            },
+            "new-role": {
+              "label": "New role"
+            }
+          },
+          "search": "Search by name or key",
+          "columns": {
+            "name": {
+              "label": "Role"
+            },
+            "level": {
+              "label": "Level"
+            },
+            "kind": {
+              "label": "Kind"
+            },
+            "caps": {
+              "label": "Capabilities"
+            },
+            "holders": {
+              "label": "Direct holders"
+            },
+            "desc": {
+              "label": "Description"
+            }
+          },
+          "rowActions": {
+            "open": {
+              "label": "Open"
+            },
+            "change-capabilities": {
+              "label": "Change capabilities"
+            },
+            "name-and-level": {
+              "label": "Name and level"
+            },
+            "delete": {
+              "label": "Delete"
+            }
+          },
+          "empty": {
+            "title": "No custom role yet",
+            "body": "The five system roles are always here. For a new kind of work, make a role with just what it needs.",
+            "action": {
+              "label": "New role"
+            }
+          }
+        },
+        "detail": {
+          "actions": {
+            "name-and-level": {
+              "label": "Name and level"
+            },
+            "change-capabilities": {
+              "label": "Change capabilities"
+            }
+          },
+          "more": {
+            "why-can-t-they": {
+              "label": "Why can’t they?"
+            },
+            "delete-role": {
+              "label": "Delete role"
+            }
+          },
+          "tabs": {
+            "capabilities": {
+              "side": {
+                "stats": {
+                  "items": {
+                    "direct-holders": {
+                      "label": "Direct holders"
+                    },
+                    "level": {
+                      "label": "Level"
+                    }
+                  }
+                },
+                "this-number-is-not-everyone": {
+                  "title": "This number is not everyone",
+                  "body": "It counts direct assignments only, expired ones too; organisation memberships and open invitations are not counted. Check the organisations’ member lists before deleting or changing it."
+                }
+              },
+              "label": "Capabilities",
+              "main": {
+                "what-and-how-far": {
+                  "title": "What, and how far",
+                  "note": "Scope: the acting organisation · only their own rows (@own) · every organisation (@all_orgs). One scope per capability.",
+                  "actions": {
+                    "change": {
+                      "label": "Change"
+                    }
+                  }
+                },
+                "holders-feel-a-change-on-their-next-request": {
+                  "title": "Holders feel a change on their next request",
+                  "body": "Nobody is signed out; buttons on pages they already have open start to answer 403."
+                }
+              }
+            },
+            "details": {
+              "label": "Details",
+              "main": {
+                "details": {
+                  "title": "Details",
+                  "actions": {
+                    "edit": {
+                      "label": "Edit"
+                    }
+                  },
+                  "rows": {
+                    "key": {
+                      "label": "Key"
+                    },
+                    "name": {
+                      "label": "Name"
+                    },
+                    "description": {
+                      "label": "Description"
+                    },
+                    "level": {
+                      "label": "Level"
+                    },
+                    "display-order": {
+                      "label": "Display order"
+                    },
+                    "system-role": {
+                      "label": "System role"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "grants": {
+          "title": "Change capabilities",
+          "subtitle": "The whole set is saved at once; whatever is not chosen is taken away.",
+          "submit": {
+            "label": "Save capabilities",
+            "toast": "Saved; holders get it on their next request"
+          }
+        },
+        "form": {
+          "title": "New role",
+          "subtitle": "A new role is held by nobody and changes nothing until it is given.",
+          "side": {
+            "after-creating-it": {
+              "title": "After creating it",
+              "body": "Give it from a person’s page, or choose it when inviting to an organisation."
+            }
+          },
+          "sections": {
+            "name-and-rank": {
+              "title": "Name and rank",
+              "fields": {
+                "name": {
+                  "label": "Name",
+                  "help": "One language; up to 120 characters."
+                },
+                "key": {
+                  "label": "Key",
+                  "help": "Lower-case letters, digits and _; starts with a letter. It never changes."
+                },
+                "desc": {
+                  "label": "Description"
+                },
+                "level": {
+                  "label": "Level",
+                  "help": "0 to 1000; below your own level."
+                },
+                "order": {
+                  "label": "Display order"
+                }
+              }
+            }
+          },
+          "submit": {
+            "label": "Create role",
+            "toast": "Role created"
+          }
+        },
+        "edit": {
+          "title": "Name and level of {name}",
+          "sections": {
+            "details": {
+              "title": "Details",
+              "fields": {
+                "key": {
+                  "label": "Key",
+                  "help": "Code and seeds find a role by key; it never changes."
+                },
+                "name": {
+                  "label": "Name"
+                },
+                "desc": {
+                  "label": "Description",
+                  "help": "Up to 500 characters."
+                },
+                "level": {
+                  "label": "Level",
+                  "help": "Raising the level lets its holders act on roles they could not touch before."
+                },
+                "order": {
+                  "label": "Display order"
+                }
+              }
+            }
+          },
+          "submit": {
+            "label": "Save",
+            "toast": "Role saved"
+          }
+        },
+        "matrix": {
+          "title": "Compare roles",
+          "subtitle": "Each capability in each role, with its scope",
+          "actions": {
+            "why-can-t-they": {
+              "label": "Why can’t they?"
+            },
+            "new-role": {
+              "label": "New role"
+            }
+          }
+        },
+        "catalog": {
+          "title": "Permission catalogue",
+          "subtitle": "Each capability delivers a set of these fine permissions. New content types appear here at once.",
+          "actions": {
+            "refresh": {
+              "label": "Refresh"
+            }
+          }
+        }
+      },
+      "dialogs": {
+        "explain": {
+          "fields": {
+            "who": {
+              "label": "Person",
+              "help": "Empty means you. Asking about someone else also needs users.view."
+            },
+            "perm": {
+              "label": "Permission"
+            },
+            "org": {
+              "label": "In organisation"
+            }
+          },
+          "title": "Why can’t they?",
+          "confirm": {
+            "label": "Explain"
+          },
+          "toast": "Answered"
+        },
+        "delete": {
+          "title": "Delete “{name}”?",
+          "body": "Nobody holds this role directly. Organisation members or open invitations with this role lose it without warning. Deleting cannot be undone.",
+          "confirm": {
+            "label": "Delete role"
+          },
+          "toast": "Role deleted"
+        },
+        "reassign": {
+          "fields": {
+            "to": {
+              "options": {
+                "editor": {
+                  "label": "Editor"
+                },
+                "support": {
+                  "label": "Support"
+                },
+                "stock-trainee": {
+                  "label": "Stock trainee"
+                }
+              },
+              "label": "Move them to",
+              "help": "Only roles below your level whose capabilities you hold."
+            }
+          },
+          "title": "People hold “{name}”",
+          "body": "A role is not deleted while anybody holds it. Choose where its holders go.",
+          "callout": {
+            "body": "End dates are kept and lapsed grants are not moved. Entries restricted to this role become restricted to the new one. If the delete is then refused, holders may end up with both roles."
+          },
+          "confirm": {
+            "label": "Move and delete"
+          },
+          "toast": "Holders moved and role deleted"
+        }
+      },
+      "words": {
+        "system": "System",
+        "custom": "Custom",
+        "about": "{key} · level {level, number} · order {order, number}",
+        "holders": "{count, plural, =0 {no direct holders} one {# direct holder} other {# direct holders}}",
+        "capability": "Capability",
+        "scope": {
+          "none": "None",
+          "own": "Own rows only",
+          "org": "This organisation",
+          "all": "All organisations"
+        },
+        "no-capabilities": "This role has no capability yet",
+        "system-title": "Changes last until the next deploy",
+        "system-body": "The capabilities, level and order of a system role are put back at every deploy; only its name and description stay. It cannot be deleted.",
+        "find": "Find a capability",
+        "nothing-found": "No capability by that name",
+        "clear": "Clear the search",
+        "from-core": "Core",
+        "from-module": "{owner} module",
+        "unlisted": "Not on this instance’s list",
+        "install-only": "Install tier only",
+        "not-held": "You do not hold this: you cannot grant it, and leaving it chosen is refused.",
+        "gives-roles": "This also gives every Roles action, including granting rights.",
+        "last-save-title": "The last save wins",
+        "last-save-body": "Capabilities have no version. If a colleague saves meanwhile, their change is lost without a word. Reload before saving.",
+        "for-role": "Capabilities of “{name}”",
+        "whom": "{count, plural, =0 {Nobody holds this role directly} one {# direct holder} other {# direct holders}}, plus organisation members with this role",
+        "changed": "{count, plural, one {# change} other {# changes}}",
+        "not-saved": "Not saved",
+        "compare-title": "Capability × role",
+        "offered-title": "Grantable on this instance",
+        "from": "From",
+        "default-in": "Default in",
+        "nowhere": "No role",
+        "more-roles": "Showing {shown, number} of {total, number} roles.",
+        "tree": "Group › resource › action",
+        "permission-node": "{label} ({permission})",
+        "vocabularies-title": "Two vocabularies",
+        "vocabularies-body": "Roles hold capabilities (users:manage). Each action asks for a fine permission (users.list). This page is read only.",
+        "no-permissions": "No permission is declared",
+        "read-again": "Read again",
+        "answer": "Answer",
+        "result": "Result",
+        "allowed": "Allowed",
+        "refused": "Refused",
+        "reason": "Reason",
+        "covered-by": "Covered by",
+        "missing": "Missing capability",
+        "none-missing": "Nothing is missing",
+        "not-covered": "No capability covers it",
+        "in-organisation": "In organisation",
+        "who": "Person",
+        "weighed": "Roles weighed",
+        "weighed-role": "Role",
+        "weighed-level": "Level",
+        "weighed-via": "Covers via",
+        "none-weighed": "There was no role to weigh",
+        "momentary": "Asking is not logged, and answers only for right now.",
+        "person-choice": "{name} · {email}",
+        "choose-role": "Choose a role",
+        "cap": {
+          "content-manage": "Manage content",
+          "media-manage": "Manage media",
+          "forms-manage": "Forms",
+          "submissions-manage": "Form submissions",
+          "orders-manage": "Orders",
+          "order_reopen-manage": "Reopen orders",
+          "order_refund_resolve-manage": "Resolve refunds",
+          "tax_confirm-manage": "Confirm tax",
+          "wallet_adjust-manage": "Adjust wallets",
+          "payments-review": "Review payments",
+          "coupon_release-manage": "Release coupons",
+          "translation_review-manage": "Review translations",
+          "coupon_publish-manage": "Publish coupons",
+          "order_desk-manage": "Order desk",
+          "inventory_cost-manage": "Cost prices",
+          "costing_policy-manage": "Costing policy",
+          "stocktake-manage": "Stocktakes",
+          "stocktake_review-manage": "Review stocktakes",
+          "claims-manage": "Claims",
+          "subscriptions-manage": "Subscriptions",
+          "order_discounts-manage": "Order discounts",
+          "order_payments-manage": "Order payments",
+          "order_unpublished-manage": "Order unpublished items",
+          "shipping-manage": "Shipping",
+          "coupons-manage": "Coupons",
+          "newsletter-manage": "Newsletter",
+          "menus-manage": "Menus",
+          "taxonomy-manage": "Taxonomy",
+          "specs-manage": "Product specifications",
+          "users-manage": "Users and roles",
+          "organizations-manage": "Organisations",
+          "memberships-manage": "Memberships",
+          "settings-manage": "Settings",
+          "notifications-manage": "Notifications",
+          "cases-manage": "Cases",
+          "ugc-manage": "User content",
+          "impersonation-manage": "Impersonation",
+          "impersonation_readonly-manage": "Read-only impersonation",
+          "features-manage": "Features",
+          "audit-read": "Read the audit log",
+          "personal_data-export": "Export personal data",
+          "supervision-read": "Read supervision",
+          "history-search": "Search history",
+          "users-read": "Read users",
+          "wallet_deposits-view": "See wallet deposits",
+          "newsletter-view": "See the newsletter",
+          "service_clients-manage": "Service clients",
+          "realtime-view": "See live connections",
+          "broadcasts-manage": "Broadcasts",
+          "webhooks-manage": "Webhooks",
+          "users-merge": "Merge users",
+          "content-read": "Read content",
+          "content-author": "Author content",
+          "media-read": "Read media",
+          "media-author": "Add media",
+          "notifications-author": "Write notifications",
+          "order_desk-author": "Take orders at the desk",
+          "inventory_config-manage": "Inventory configuration",
+          "orders-author": "Create orders",
+          "cases-author": "Open cases",
+          "orders-report": "Order reports",
+          "content-report": "Content reports",
+          "subscriptions-report": "Subscription reports",
+          "instance-manage": "Manage the instance",
+          "locales-manage": "Languages"
+        }
       }
     }
   }

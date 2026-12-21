@@ -30,6 +30,7 @@ const KNOWN = new Set([
   "items",
   "maxItems",
   "minItems",
+  "uniqueItems",
   "minLength",
   "maxLength",
   "pattern",
@@ -115,6 +116,11 @@ export function offences(
 
   if (Array.isArray(value)) {
     within(value.length, schema.minItems, schema.maxItems, "items");
+    if (
+      schema.uniqueItems === true &&
+      new Set(value.map((one) => JSON.stringify(one))).size < value.length
+    )
+      found.push(`${at} says the same thing twice`);
     const items = schema.items;
     if (isRecord(items)) {
       value.forEach((item, i) => found.push(...offences(items, item, schemas, `${at}[${i}]`)));

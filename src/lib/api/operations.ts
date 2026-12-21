@@ -32,6 +32,10 @@ export interface Operation {
   experimental?: true;
   /** How its list is asked for, where it is a paged one. */
   list?: ListEndpoint;
+  /** It answers a file, not JSON. */
+  file?: true;
+  /** It takes a key that makes a repeated attempt the same attempt. */
+  idempotent?: true;
 }
 
 /** What is held, as much of it as the decision reads. */

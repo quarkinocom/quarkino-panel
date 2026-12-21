@@ -5,9 +5,11 @@
  * awkward corners and the second half holds the rules that read it.
  */
 import assert from "node:assert/strict";
+import { readdirSync, readFileSync } from "node:fs";
 import test from "node:test";
 
 import * as table from "../../src/lib/api/generated/quarkino-operations.ts";
+import * as shell from "../../src/lib/api/generated/quarkino-shell-operations.ts";
 import { covers, offerOf, type Operation } from "../../src/lib/api/operations.ts";
 
 const operations: Operation[] = Object.values(table);
@@ -24,6 +26,23 @@ test("every operation is under its own name, and every list says where its rows 
       !list!.sortable?.some((field) => field.startsWith("-")),
       `${id} sorts by a direction`,
     );
+  }
+});
+
+test("what every page loads does not carry every screen's operations", () => {
+  for (const [name, operation] of Object.entries(shell)) {
+    assert.deepEqual(operation, (table as Record<string, Operation>)[name]);
+  }
+  // A module is shipped whole to every route that shares it.
+  for (const directory of ["src/lib/api/react", "src/layout", "src/components"]) {
+    for (const file of readdirSync(directory, { recursive: true, encoding: "utf8" })) {
+      if (!/\.tsx?$/.test(file)) continue;
+      assert.doesNotMatch(
+        readFileSync(`${directory}/${file}`, "utf8"),
+        /generated\/quarkino-operations"/,
+        `${directory}/${file} hands every route the whole table`,
+      );
+    }
   }
 });
 
