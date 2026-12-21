@@ -149,3 +149,51 @@ test("a role is opened, and its capabilities changed", async ({ page, consoleErr
   });
   expect(consoleErrors).toEqual([]);
 });
+
+test("a person is opened tab by tab, and edited", async ({ page, consoleErrors }) => {
+  await page.goto("/people/users");
+  await page.getByRole("link", { name: "Negar Rezaei", exact: true }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Negar Rezaei" })).toBeVisible();
+  await expect(page.getByText("Stock trainee")).toBeVisible();
+  await passesAxe(page);
+  for (const [tab, seen] of [
+    ["Sessions", "Chrome on Android"],
+    ["Activity", "Signed in with a password"],
+    ["Addresses", "Work"],
+    ["History", "Changed: Phone"],
+  ] as const) {
+    await page.getByRole("tab", { name: tab }).click();
+    await expect(page.getByText(seen, { exact: true }).first()).toBeVisible();
+    await passesAxe(page);
+  }
+
+  await page.goto("/people/users/usr_negar/edit");
+  await expect(page.getByLabel("First name")).toHaveValue("Negar");
+  await passesAxe(page);
+  const saved = page.waitForRequest((request) => request.method() === "PATCH");
+  await page.getByLabel("First name").fill("Negin");
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  // The email is on the form and never in what it sends.
+  expect((await saved).postDataJSON()).toEqual({
+    firstName: "Negin",
+    lastName: "Rezaei",
+    phone: "+989120000000",
+    marketingConsent: true,
+  });
+  expect(consoleErrors).toEqual([]);
+});
+
+test("a block is opened from the overview, and lifted", async ({ page, consoleErrors }) => {
+  await page.goto("/system/security");
+  await expect(page.getByText("More blocks than usual today")).toBeVisible();
+  await passesAxe(page);
+  await page.getByRole("link", { name: "203.0.113.0/24", exact: true }).click();
+  await expect(page.getByText("Repeated panel sign-in tries from one network")).toBeVisible();
+  await passesAxe(page);
+  await page.getByRole("button", { name: "Lift the block" }).click();
+  const lifted = page.waitForRequest((request) => request.method() === "POST");
+  await page.getByRole("dialog").getByRole("button", { name: "Lift", exact: true }).click();
+  expect((await lifted).url()).toContain("/admin/security/ip-blocks/blk_1/lift");
+  await expect(page.getByText("Block lifted")).toBeVisible();
+  expect(consoleErrors).toEqual([]);
+});

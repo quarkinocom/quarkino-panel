@@ -1,0 +1,100 @@
+{
+  "paths": {
+    "list": "/people/profile-fields",
+    "form": "/people/profile-fields/new",
+    "edit": "/people/profile-fields/[id]/edit"
+  },
+  "editPaths": {
+    "edit": "/people/profile-fields/[id]/edit"
+  },
+  "specPatches": {
+    "icons": {
+      "idCard": "user"
+    },
+    "fieldKinds": {
+      "config:code": ["textarea"]
+    },
+    "why": {
+      "icons": "icons.tsx has no idCard yet; the list's empty state is drawn with user until it does.",
+      "fieldKinds": "No field kind draws code. The type settings are a JSON text in a textarea; the server checks them."
+    }
+  },
+  "ids": {
+    "views.list.rowActions.switch-off-answers-are-kept": "switch-off"
+  },
+  "omit": [
+    {
+      "at": "views.list.views",
+      "why": "The saved views (Active, All with switched off) say what the Switched off filter says, and the filter sends includeInactive, which is what the contract has."
+    },
+    {
+      "at": "views.list.filters.created",
+      "why": "The page draws select filters only; a date-range filter on createdFrom and createdTo needs a kind the page does not draw yet."
+    },
+    {
+      "at": "views.list.columns.created",
+      "why": "A profile field in the contract has no creation date, so the column would be empty on every row."
+    },
+    {
+      "at": "views.form.side.on-the-person-s-form",
+      "why": "The preview follows what is being typed. The form does not hand its unsaved values to the blocks beside it."
+    },
+    {
+      "at": "views.edit.subtitle",
+      "why": "The design's subtitle is the key and a creation date; the contract has no creation date, and the key is a read-only field of the form."
+    },
+    {
+      "at": "views.edit.callout",
+      "why": "It counts the people who answered. No operation gives an answer count for a field."
+    },
+    {
+      "at": "views.edit.secondary",
+      "why": "A form view draws no menu of extra actions. Switch off and Delete stay on the list's rows."
+    },
+    {
+      "at": "dialogs.delete.callout",
+      "why": "It says a field without answers is deleted by this button. The dialog's button switches off, and the page cannot tell whether a field has answers."
+    }
+  ],
+  "text": {
+    "views.edit.title": ["ویرایش فیلد", "Edit field"],
+    "dialogs.deactivate.title": ["«{name}» خاموش شود؟", "Switch off “{name}”?"],
+    "dialogs.deactivate.body": [
+      "از همه‌ی فرم‌ها برداشته می‌شود و در درصد تکمیل پروفایل حساب نمی‌شود. پاسخ‌های موجود می‌ماند و با روشن کردن دوباره برمی‌گردد.",
+      "It leaves every form and no longer counts toward profile completion. The answers stay and return when you switch it back on."
+    ],
+    "dialogs.delete.title": [
+      "به‌جای حذف «{name}» خاموشش کنید؟",
+      "Switch off “{name}” instead of deleting it?"
+    ],
+    "dialogs.delete.body": [
+      "فیلدی که کسی به آن پاسخ داده فقط خاموش می‌شود و پاسخ‌ها می‌مانند. از اینجا نمی‌شود دید کسی پاسخ داده یا نه، پس خاموش کردن امن‌ترین کار است و هر وقت خواستید برش می‌گردانید.",
+      "A field somebody has answered can only be switched off, and the answers stay. This page cannot see whether anyone has, so switching off is the safe choice, and you can bring the field back at any time."
+    ]
+  },
+  "words": {
+    "active": ["فعال", "Active"],
+    "inactive": ["خاموش", "Switched off"],
+    "show-switched-off": ["خاموش‌ها هم نشان داده شوند", "Show switched-off fields"],
+    "surface-profile": ["پروفایل", "Profile"],
+    "surface-operator": ["پنل", "Panel"],
+    "required-everyone": ["همه", "Everyone"],
+    "required-roles": ["{count, number} نقش", "{count, number} roles"],
+    "type-text": ["متن", "Text"],
+    "type-textarea": ["متن بلند", "Long text"],
+    "type-number": ["عدد", "Number"],
+    "type-boolean": ["بله/خیر", "Yes/no"],
+    "type-date": ["تاریخ", "Date"],
+    "type-select": ["انتخابی", "Select"],
+    "type-multiselect": ["چندانتخابی", "Multi-select"],
+    "type-email": ["ایمیل", "Email"],
+    "type-phone": ["تلفن", "Phone"],
+    "type-url": ["نشانی وب", "URL"],
+    "type-image": ["تصویر", "Image"],
+    "type-file": ["فایل", "File"],
+    "edit-title": ["ویرایش «{name}»", "Edit “{name}”"],
+    "edit-submit": ["ذخیره", "Save"],
+    "edit-toast": ["تغییرات ذخیره شد", "Changes saved"],
+    "back-on": ["فیلد دوباره پرسیده می‌شود", "The field is asked again"]
+  }
+}
