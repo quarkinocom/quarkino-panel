@@ -102,7 +102,7 @@ const AppHeader: React.FC<{ notifications?: NotificationSource }> = ({ notificat
       data-app-header=""
       className="z-chrome border-border bg-surface sticky top-0 flex w-full lg:border-b print:hidden"
     >
-      <div className="flex grow flex-col items-center justify-between lg:flex-row lg:px-6">
+      <div className="flex grow flex-col items-center justify-between lg:flex-row lg:px-4 xl:px-6">
         <div className="border-border flex w-full items-center justify-between gap-2 border-b px-3 py-3 sm:gap-4 lg:justify-normal lg:border-b-0 lg:px-0 lg:py-4">
           {/* `Button`, which is what these two were missing between them: a
               `type`, the panel's focus ring, the coarse-pointer floor and the

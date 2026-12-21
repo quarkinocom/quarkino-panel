@@ -39,7 +39,7 @@ export const statusTones: readonly StatusTone[] = [
  * the component failing.
  */
 export const statusChipVariants = cva(
-  "rounded-chip inline-flex items-center gap-1.5 font-medium whitespace-nowrap",
+  "rounded-chip inline-flex max-w-full items-center gap-1.5 font-medium whitespace-nowrap",
   {
     variants: {
       tone: {
@@ -126,7 +126,7 @@ export const StatusChip = React.forwardRef<HTMLSpanElement, StatusChipProps>(fun
     return (
       <span ref={ref} {...props} className={cn(statusChipVariants({ tone, size }), className)}>
         <StatusToneGlyph tone={tone} />
-        {children}
+        <span className="min-w-0 truncate">{children}</span>
       </span>
     );
   }
@@ -142,18 +142,18 @@ export const StatusChip = React.forwardRef<HTMLSpanElement, StatusChipProps>(fun
         className,
       )}
     >
-      <span className="inline-grid">
+      <span className="inline-grid min-w-0">
         <span
           // A fresh element per change, so the fade runs again on the next
           // one; none on the first render, which is not a change.
           key={last.generation}
           className={cn(
-            "col-start-1 row-start-1 inline-flex items-center gap-1.5",
+            "col-start-1 row-start-1 inline-flex min-w-0 items-center gap-1.5",
             leaving && "animate-chip-in",
           )}
         >
           <StatusToneGlyph tone={tone} />
-          {children}
+          <span className="min-w-0 truncate">{children}</span>
         </span>
         {leaving && (
           <span
@@ -161,14 +161,14 @@ export const StatusChip = React.forwardRef<HTMLSpanElement, StatusChipProps>(fun
             // the status, and the old one is only on its way out.
             aria-hidden="true"
             className={cn(
-              "animate-chip-out col-start-1 row-start-1 inline-flex items-center gap-1.5",
+              "animate-chip-out col-start-1 row-start-1 inline-flex min-w-0 items-center gap-1.5",
               // Its own ink, so the old word does not borrow the new tone.
               TONE_INK[leaving.tone],
             )}
             onAnimationEnd={() => setLeaving(null)}
           >
             <StatusToneGlyph tone={leaving.tone} />
-            {leaving.children}
+            <span className="min-w-0 truncate">{leaving.children}</span>
           </span>
         )}
       </span>
