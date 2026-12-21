@@ -18,7 +18,10 @@ import { messages } from "../support/render.tsx";
 
 const SCREENS = readdirSync(join(repoRoot, "src/screens"), { withFileTypes: true })
   .filter((entry) => entry.isDirectory())
-  .map((entry) => entry.name);
+  .map((entry) => entry.name)
+  // Drawn by hand: its page is whatever tiles the server sends, so it has no
+  // config to hold to anything. `dashboard.test.tsx` has its promises.
+  .filter((name) => name !== "dashboard");
 
 const at = (tree: unknown, key: string): unknown =>
   key.split(".").reduce<unknown>((node, part) => (node as Record<string, unknown>)?.[part], tree);

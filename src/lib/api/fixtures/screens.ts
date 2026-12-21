@@ -19,6 +19,7 @@ import { couponAnswers } from "./screen-coupons.ts";
 import { taxAnswers } from "./screen-tax.ts";
 import { currencyAnswers } from "./screen-currencies.ts";
 import { customerGroupAnswers } from "./screen-customer-groups.ts";
+import { dashboardAnswers } from "./screen-dashboard.ts";
 import { divisionAnswers } from "./screen-divisions.ts";
 import { documentAnswers } from "./screen-documents.ts";
 import { entryAnswers } from "./screen-entries.ts";
@@ -117,6 +118,7 @@ const everyAnswer = () => [
   ...couponAnswers(),
   ...taxAnswers(),
   ...membershipPlanAnswers(),
+  ...dashboardAnswers(),
 ];
 
 const OPERATIONS = everyAnswer().map(([operation]) => operation);

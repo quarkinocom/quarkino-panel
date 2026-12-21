@@ -1820,6 +1820,26 @@ const EXCHANGES: Exchange[] = [
     status: 201,
   },
   { operation: operations.removeOrderLine, params: { id: "ord_2", lineId: "line_4" } },
+  { operation: operations.getDashboard, query: { range: "90", refresh: "hard" } },
+  { operation: operations.listDashboardWidgets },
+  {
+    operation: operations.getDashboardWidget,
+    params: { key: "users.count" },
+    query: { config: '{"role":"ADMIN"}' },
+  },
+  { operation: operations.getDashboardWidget, params: { key: "nope" }, status: 404 },
+  {
+    operation: operations.saveDashboardLayout,
+    body: { widgets: [{ widgetKey: "leads.unread", size: "M", title: "Leads" }] },
+  },
+  {
+    operation: operations.saveDashboardLayout,
+    body: { widgets: [{ widgetKey: "leads.unread", size: "XL" }] },
+  },
+  {
+    operation: operations.saveDashboardLayout,
+    body: { widgets: [{ widgetKey: "nope", size: "S" }] },
+  },
 ];
 
 test("every answer has the shape the contract gives it", () => {

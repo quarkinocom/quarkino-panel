@@ -822,5 +822,19 @@ test("the tax hub opens a rate and a zone to edit", async ({ page, consoleErrors
   await page.goto("/commerce/tax/zones/zon_home");
   await expect(page.getByRole("textbox", { name: "Name", exact: true })).toHaveValue("Home");
   await passesAxe(page);
+test("the dashboard is arranged, and saved as it was arranged", async ({ page, consoleErrors }) => {
+  await page.goto("/");
+  await expect(page.getByRole("heading", { name: "Revenue", exact: true })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Needs action" })).toBeVisible();
+  await page.getByRole("button", { name: "Customize", exact: true }).click();
+  await page.getByRole("button", { name: "Add New signups", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "New signups", exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Take Orders by status off", exact: true }).click();
+  await page.getByRole("button", { name: "Save layout", exact: true }).click();
+  const { widgets } = (await saved).postDataJSON() as { widgets: { widgetKey: string }[] };
+  const keys = widgets.map(({ widgetKey }) => widgetKey);
+  expect(keys).toContain("users.signups");
+  expect(keys).not.toContain("orders.by_status");
+  await expect(page.getByText("Layout saved", { exact: true })).toBeVisible();
   expect(consoleErrors).toEqual([]);
 });

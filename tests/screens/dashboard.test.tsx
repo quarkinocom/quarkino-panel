@@ -1,0 +1,194 @@
+/** The dashboard: what each tile draws of the server's answer, and what a save sends. */
+import assert from "node:assert/strict";
+import test from "node:test";
+import * as React from "react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
+
+import type { RawResponse } from "../../src/lib/api/transport.ts";
+import { DashboardScreen } from "../../src/screens/dashboard/DashboardScreen.tsx";
+import {
+  factsOf,
+  layoutBody,
+  lineOf,
+  toWidget,
+  type Entry,
+  type Tile,
+} from "../../src/screens/dashboard/widgets.ts";
+import { refusal, renderScreen, type ScreenOptions } from "../support/screen.tsx";
+
+const show = (options: ScreenOptions = {}) => renderScreen(<DashboardScreen />, options);
+const tile = (more: Partial<Tile>): Tile => ({
+  key: "leads.unread",
+  title: "Unread leads",
+  size: "S",
+  category: "leads",
+  kind: "stat",
+  icon: "inbox",
+  color: null,
+  config: {},
+  data: { kind: "stat", value: 5 },
+  error: false,
+  cachedAt: "2026-12-21T09:40:00.000Z",
+  stale: true,
+  ...more,
+});
+const board = (widgets: Tile[], unavailable: { key: string; title: string | null }[] = []) =>
+  ({
+    ok: true,
+    status: 200,
+    body: { range: 30, refresh: "soft", widgets, unavailable },
+  }) satisfies RawResponse;
+const card = (name: string) => screen.findByRole("region", { name });
+
+test("cents become the currency they are named after, and any other unit is said", () => {
+  const data = { value: 1250, unit: "EUR_cents" };
+  assert.equal(toWidget(tile({ data })).data?.currency, "EUR");
+  assert.equal(toWidget(tile({ data: { value: 3, unit: "GB" } })).data?.caption, "GB");
+  assert.equal(toWidget(tile({ data: { value: 3, spark: [1, 2] } })).kind, "trend");
+});
+
+test("an amount whose record names no currency is left out", () => {
+  const names = (record: Record<string, unknown>) => factsOf(record).map(({ name }) => name);
+  assert.deepEqual(names({ orderNumber: "QK-1", totalCents: 500 }), ["orderNumber"]);
+  assert.deepEqual(names({ currency: "EUR", netMinor: 500 }), ["currency", "netMinor"]);
+  assert.equal(factsOf({ currency: "EUR", netMinor: 500 })[1]?.is, "money");
+});
+
+test("a record is called by its first text, and a row of two is a name and a figure", () => {
+  const order = lineOf({ status: "paid", email: "a@example.com", createdAt: "2026-12-21" })!;
+  assert.equal(order.lead.name, "email");
+  assert.deepEqual(
+    order.rest.map(({ name }) => name),
+    ["status", "createdAt"],
+  );
+  const count = lineOf({ status: "paid", count: 3 })!;
+  assert.deepEqual([count.lead.name, count.figure?.name, count.rest], ["status", "count", []]);
+  assert.equal(lineOf({}), null);
+});
+
+test("a save sends a rename, and never the server's own title as one", () => {
+  const entries = [{ key: "leads.unread", title: "Unread leads" }] as Entry[];
+  const [plain] = layoutBody([toWidget(tile({}))], entries).widgets;
+  assert.deepEqual(plain, {
+    widgetKey: "leads.unread",
+    size: "S",
+    title: null,
+    color: null,
+    config: {},
+  });
+  const renamed = toWidget(tile({ title: "Waiting", color: "accent-2" }));
+  const [kept] = layoutBody([renamed], entries).widgets;
+  assert.deepEqual([kept?.title, kept?.color], ["Waiting", "accent-2"]);
+});
+
+test("every kind the server sends is drawn", async () => {
+  show();
+  assert.ok(within(await card("Revenue")).getByText(/12,845/));
+  assert.ok(within(await card("System readiness")).getByText("Database"));
+  assert.ok(within(await card("Orders by status")).getByText("awaiting_pickup"));
+  assert.ok(within(await card("Recent orders")).getByText("QK-10482"));
+  assert.ok(within(await card("Recent activity")).getByText("entry.publish"));
+  assert.ok(screen.queryByText(/No renderer registered/) === null);
+});
+
+test("a failed widget fails alone, and is asked for again alone", async () => {
+  const { sent } = show({
+    answer: ({ path }) =>
+      path === "/admin/dashboard/"
+        ? board([
+            tile({}),
+            tile({ key: "users.count", title: "User count", data: null, error: true }),
+          ])
+        : null,
+  });
+  const failed = await card("User count");
+  assert.ok(within(await card("Unread leads")).getByText("5"));
+  fireEvent.click(within(failed).getByRole("button", { name: "Try again" }));
+  assert.ok(await within(failed).findByText("4,812"));
+  const asked = sent.find(({ path }) => path === "/admin/dashboard/widgets/users.count");
+  assert.deepEqual(asked?.query, { range: "30", refresh: "hard" });
+});
+
+test("another window is asked for, and the figures of the last one are not left under it", async () => {
+  const { sent } = show();
+  assert.ok(within(await card("Revenue")).getByText(/12,845/));
+  fireEvent.click(screen.getByRole("button", { name: "Last 90 days" }));
+  await waitFor(() => assert.ok(screen.queryByText(/12,845/) === null));
+  assert.ok(within(await card("Revenue")).getByText(/38,535/));
+  assert.equal(sent.at(-1)?.query?.range, "90");
+});
+
+test("a dashboard that is refused is refused whole", async () => {
+  show({ answer: () => refusal(403, "FORBIDDEN", "Not yours.") });
+  assert.ok(await screen.findByText("Not yours."));
+});
+
+const arrange = async (options: ScreenOptions = {}) => {
+  const view = show(options);
+  await card("Revenue");
+  fireEvent.click(screen.getByRole("button", { name: "Customize" }));
+  await screen.findByRole("button", { name: "Add New signups" });
+  return view;
+};
+const press = (name: string) => fireEvent.click(screen.getByRole("button", { name }));
+
+test("tiles are added, moved, resized and taken off, and saved in one request", async () => {
+  const { sent } = await arrange();
+  press("Add New signups");
+  assert.ok(within(await card("New signups")).getByText(/^342/));
+  press("Take Orders by status off");
+  press("Move Waiting for a reply earlier");
+  const sizes = screen.getByRole("group", { name: "Size of Revenue" });
+  assert.ok(within(sizes).queryByRole("radio", { name: "Small" }) === null);
+  fireEvent.click(within(sizes).getByRole("radio", { name: "Large" }));
+  press("Save layout");
+  await waitFor(() => assert.ok(sent.some(({ method }) => method === "PUT")));
+  const { widgets } = sent.find(({ method }) => method === "PUT")!.body as {
+    widgets: { widgetKey: string; size: string; title: string | null }[];
+  };
+  assert.deepEqual(
+    widgets.slice(0, 2).map(({ widgetKey, size, title }) => [widgetKey, size, title]),
+    [
+      ["leads.unread", "S", "Waiting for a reply"],
+      ["sales.revenue", "L", null],
+    ],
+  );
+  assert.equal(widgets.at(-1)?.widgetKey, "users.signups");
+  assert.ok(!widgets.some(({ widgetKey }) => widgetKey === "orders.by_status"));
+  assert.ok(await screen.findByRole("button", { name: "Customize" }));
+});
+
+test("the way back is to the saved layout, and nothing is sent", async () => {
+  const { sent } = await arrange();
+  press("Take Revenue off");
+  await waitFor(() => assert.ok(screen.queryByRole("region", { name: "Revenue" }) === null));
+  press("Back to the saved layout");
+  assert.ok(await card("Revenue"));
+  assert.ok(sent.every(({ method }) => method === "GET"));
+});
+
+test("a refused save keeps the draft and says why", async () => {
+  await arrange({
+    answer: ({ method }) =>
+      method === "PUT" ? refusal(422, "UNPROCESSABLE", "Unknown widget.") : null,
+  });
+  press("Take Revenue off");
+  press("Save layout");
+  assert.ok(await screen.findByText("Unknown widget."));
+  assert.ok(screen.getByRole("button", { name: "Back to the saved layout" }));
+  assert.ok(screen.queryByRole("region", { name: "Revenue" }) === null);
+});
+
+test("a saved tile that is no longer allowed is named", async () => {
+  show({
+    answer: ({ path }) =>
+      path === "/admin/dashboard/" ? board([tile({})], [{ key: "x.y", title: "Payouts" }]) : null,
+  });
+  assert.ok(await screen.findByText(/switched off: Payouts/));
+});
+
+test("it reads in Persian", async () => {
+  show({ locale: "fa" });
+  assert.ok(await screen.findByRole("button", { name: "سفارشی کردن" }));
+  assert.ok((await screen.findAllByText("سالم")).length > 0);
+});
