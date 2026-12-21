@@ -109,8 +109,6 @@ export function submissionAnswers(): FixtureAnswer[] {
           request,
         ),
     ],
-        }),
-    ],
     [
       exportFormSubmissions,
       ({ params }) =>
