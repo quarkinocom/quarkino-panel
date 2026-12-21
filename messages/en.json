@@ -12604,6 +12604,846 @@
         "official-reply": "Official reply",
         "likes": "{likes, number} / {dislikes, number}"
       }
+    },
+    "inventory": {
+      "title": "Inventory",
+      "views": {
+        "stock": {
+          "title": "Inventory",
+          "actions": {
+            "find-by-serial": {
+              "label": "Find by serial"
+            },
+            "stocktakes": {
+              "label": "Stocktakes"
+            },
+            "movement-reasons": {
+              "label": "Movement reasons"
+            },
+            "new-stocktake": {
+              "label": "New stocktake"
+            }
+          },
+          "filters": {
+            "stock": {
+              "label": "Stock"
+            },
+            "retired": {
+              "label": "Retired"
+            }
+          },
+          "search": "Part of a code or product title, any language",
+          "columns": {
+            "p": {
+              "label": "Product and variant"
+            },
+            "code": {
+              "label": "Code"
+            },
+            "qty": {
+              "label": "In stock"
+            },
+            "av": {
+              "label": "Availability"
+            },
+            "th": {
+              "label": "Warn at · stop at"
+            },
+            "cnt": {
+              "label": "Counted"
+            },
+            "win": {
+              "label": "Sale window"
+            }
+          },
+          "rowActions": {
+            "this-product-s-units": {
+              "label": "This product’s units"
+            },
+            "record-stock": {
+              "label": "Record stock"
+            },
+            "thresholds": {
+              "label": "Thresholds"
+            },
+            "edit-unit": {
+              "label": "Edit unit"
+            },
+            "retire-variant": {
+              "label": "Retire variant"
+            }
+          },
+          "empty": {
+            "title": "No units yet",
+            "body": "A product gets its unit when somebody puts it in a cart or opens its stock."
+          }
+        },
+        "units": {
+          "title": "Product units",
+          "actions": {
+            "count-this-product": {
+              "label": "Count this product"
+            },
+            "new-variant": {
+              "label": "New variant"
+            }
+          },
+          "more": {
+            "refresh": {
+              "label": "Refresh",
+              "toast": "Units refreshed"
+            }
+          },
+          "tabs": {
+            "variants": {
+              "side": {
+                "what-tells-the-variants-apart": {
+                  "title": "What tells the variants apart",
+                  "note": "The first variant decides which options the product uses, and every later one has the same.",
+                  "rows": {
+                    "options": {
+                      "label": "Options"
+                    }
+                  }
+                },
+                "stock-belongs-to-the-product": {
+                  "title": "Stock belongs to the product",
+                  "body": "Whichever translation you open it from, you see these same units."
+                }
+              },
+              "label": "Variants",
+              "main": {
+                "variants-in-display-order": {
+                  "title": "Variants, in display order",
+                  "columns": {
+                    "v": {
+                      "label": "Variant"
+                    },
+                    "q": {
+                      "label": "Stock"
+                    },
+                    "a": {
+                      "label": "Availability"
+                    },
+                    "th": {
+                      "label": "Warn · stop"
+                    },
+                    "c": {
+                      "label": "Counted"
+                    },
+                    "w": {
+                      "label": "Weight and box"
+                    }
+                  },
+                  "rowActions": {
+                    "record-stock": {
+                      "label": "Record stock"
+                    },
+                    "thresholds": {
+                      "label": "Thresholds"
+                    },
+                    "edit": {
+                      "label": "Edit"
+                    },
+                    "retire": {
+                      "label": "Retire"
+                    }
+                  }
+                },
+                "retired": {
+                  "title": "Retired",
+                  "note": "A retired variant is offered to nobody. Its code and combination are free for a new one."
+                }
+              }
+            },
+            "pictures-by-option": {
+              "label": "Pictures by option",
+              "main": {
+                "values-with-their-own-pictures": {
+                  "title": "Values with their own pictures",
+                  "actions": {
+                    "refresh": {
+                      "label": "Refresh"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "unitForm": {
+          "title": "Edit {name}",
+          "side": {
+            "right-now": {
+              "title": "Right now",
+              "note": "Stock and thresholds change from the row’s menu.",
+              "rows": {
+                "stock": {
+                  "label": "Stock"
+                },
+                "availability": {
+                  "label": "Availability"
+                },
+                "warn-at": {
+                  "label": "Warn at"
+                },
+                "stop-at": {
+                  "label": "Stop at"
+                }
+              }
+            },
+            "two-people-at-once": {
+              "title": "Two people at once",
+              "body": "If two people edit one unit, the last save stays and neither is told. Only what you changed is sent."
+            }
+          },
+          "sections": {
+            "identity": {
+              "title": "Identity",
+              "fields": {
+                "code": {
+                  "label": "Code",
+                  "help": "Empty means no code."
+                },
+                "position": {
+                  "label": "Position in the list"
+                },
+                "options": {
+                  "label": "Options",
+                  "help": "An option’s name and its value. They change only while no cart or order names this variant, and a product’s own unit has none."
+                }
+              }
+            },
+            "counting": {
+              "title": "Counting",
+              "fields": {
+                "tracks": {
+                  "label": "Count this unit’s quantity",
+                  "help": "Off: left out of stocktakes."
+                }
+              }
+            },
+            "sale-window": {
+              "title": "Sale window",
+              "description": "It is not sold outside these days.",
+              "fields": {
+                "from": {
+                  "label": "From"
+                },
+                "to": {
+                  "label": "To"
+                }
+              }
+            },
+            "package": {
+              "title": "Package",
+              "description": "The size of the packed unit.",
+              "fields": {
+                "weight": {
+                  "label": "Weight (g)"
+                },
+                "length": {
+                  "label": "Length (mm)"
+                },
+                "width": {
+                  "label": "Width (mm)"
+                },
+                "height": {
+                  "label": "Height (mm)"
+                }
+              }
+            }
+          },
+          "submit": {
+            "label": "Save",
+            "toast": "Unit saved"
+          }
+        },
+        "stocktakes": {
+          "title": "Stocktakes",
+          "actions": {
+            "new-stocktake": {
+              "label": "New stocktake"
+            }
+          },
+          "filters": {
+            "state": {
+              "label": "State"
+            },
+            "opened": {
+              "label": "Opened"
+            }
+          },
+          "columns": {
+            "n": {
+              "label": "Stocktake"
+            },
+            "s": {
+              "label": "State"
+            },
+            "l": {
+              "label": "Counted of lines"
+            },
+            "a": {
+              "label": "Adjusted"
+            },
+            "o": {
+              "label": "Opened"
+            },
+            "c": {
+              "label": "Closed"
+            }
+          },
+          "rowActions": {
+            "open": {
+              "label": "Open"
+            },
+            "continue-counting": {
+              "label": "Continue counting"
+            },
+            "close-and-correct": {
+              "label": "Close and correct"
+            },
+            "abandon": {
+              "label": "Abandon"
+            }
+          },
+          "empty": {
+            "title": "No stocktakes yet",
+            "body": "A stocktake compares the system’s figure with the shelf and corrects it in one go. Only units whose quantity is counted are in it.",
+            "action": {
+              "label": "New stocktake"
+            }
+          }
+        },
+        "stocktake": {
+          "title": "Stocktake",
+          "actions": {
+            "continue-counting": {
+              "label": "Continue counting"
+            },
+            "close-and-correct": {
+              "label": "Close and correct"
+            }
+          },
+          "more": {
+            "refresh": {
+              "label": "Refresh"
+            },
+            "abandon-the-count": {
+              "label": "Abandon the count"
+            }
+          },
+          "callout": {
+            "title": "Selling goes on",
+            "body": "What moves while the count runs is taken into account at the close. A line nobody counted is left alone."
+          },
+          "tabs": {
+            "lines": {
+              "side": {
+                "this-count": {
+                  "title": "This count",
+                  "rows": {
+                    "note": {
+                      "label": "Note"
+                    },
+                    "opened-by": {
+                      "label": "Opened by"
+                    },
+                    "opened": {
+                      "label": "Opened"
+                    }
+                  }
+                },
+                "manual-corrections-meanwhile": {
+                  "title": "Manual corrections meanwhile",
+                  "body": "If you also correct a figure by hand between the count and the close, one difference may be corrected twice."
+                }
+              },
+              "label": "Lines",
+              "main": {
+                "stats": {
+                  "items": {
+                    "lines": {
+                      "label": "Lines"
+                    },
+                    "counted": {
+                      "label": "Counted"
+                    },
+                    "differing": {
+                      "label": "Adjusted"
+                    }
+                  }
+                },
+                "counted-lines": {
+                  "title": "Counted lines",
+                  "columns": {
+                    "p": {
+                      "label": "Unit"
+                    },
+                    "e": {
+                      "label": "Expected"
+                    },
+                    "m": {
+                      "label": "Moved since"
+                    },
+                    "c": {
+                      "label": "Counted"
+                    },
+                    "d": {
+                      "label": "Correction"
+                    },
+                    "t": {
+                      "label": "Counted at"
+                    }
+                  },
+                  "rowActions": {
+                    "count-again": {
+                      "label": "Count again"
+                    }
+                  }
+                }
+              }
+            },
+            "not-counted": {
+              "label": "Not counted",
+              "main": {
+                "still-to-count": {
+                  "title": "Still to count",
+                  "note": "Closing the stocktake leaves these lines as they are.",
+                  "actions": {
+                    "start-counting": {
+                      "label": "Start counting"
+                    }
+                  },
+                  "columns": {
+                    "p": {
+                      "label": "Unit"
+                    },
+                    "e": {
+                      "label": "Expected"
+                    }
+                  },
+                  "rowActions": {
+                    "record-a-count": {
+                      "label": "Record a count"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "count": {
+          "title": "Counting at the shelf",
+          "subtitle": "Read each unit’s code, enter how many there are, and send the counts together."
+        },
+        "reasons": {
+          "title": "Movement reasons",
+          "subtitle": "Each reason has one kind. Its kind and key never change once saved.",
+          "actions": {
+            "kinds": {
+              "label": "Kinds"
+            },
+            "new-reason": {
+              "label": "New reason"
+            }
+          }
+        },
+        "item": {
+          "title": "Piece",
+          "actions": {
+            "find-another-serial": {
+              "label": "Find another serial"
+            }
+          },
+          "tabs": {
+            "piece": {
+              "side": {
+                "exact-match": {
+                  "title": "Exact match",
+                  "body": "Type the serial exactly as engraved; part of it is not enough."
+                }
+              },
+              "label": "Piece",
+              "main": {
+                "what-we-know-about-this-piece": {
+                  "title": "What we know about this piece",
+                  "rows": {
+                    "serial": {
+                      "label": "Serial"
+                    },
+                    "unit": {
+                      "label": "Unit code"
+                    },
+                    "state": {
+                      "label": "State"
+                    },
+                    "condition": {
+                      "label": "Condition"
+                    },
+                    "acquired": {
+                      "label": "Acquired"
+                    },
+                    "note": {
+                      "label": "Note"
+                    }
+                  }
+                },
+                "orders": {
+                  "title": "Orders that name this piece"
+                }
+              }
+            },
+            "warranty": {
+              "label": "Warranty",
+              "main": {
+                "warranty-registration": {
+                  "title": "Warranty registration",
+                  "rows": {
+                    "registered-with": {
+                      "label": "Registered with"
+                    },
+                    "order": {
+                      "label": "Order"
+                    },
+                    "cover": {
+                      "label": "Cover"
+                    },
+                    "registered-on": {
+                      "label": "Registered on"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "dialogs": {
+        "movement": {
+          "fields": {
+            "reason": {
+              "label": "Reason",
+              "help": "The reason sets the direction. Sale and customer return are not here; the system writes them."
+            },
+            "qty": {
+              "label": "How many",
+              "help": "Enter a number only. The reason says whether it goes in or out."
+            },
+            "note": {
+              "label": "Note",
+              "help": "Up to 500 characters."
+            }
+          },
+          "title": "Record stock",
+          "callout": {
+            "body": "Every recording is a new movement, and it is sent once."
+          },
+          "confirm": {
+            "label": "Record stock"
+          },
+          "toast": "Recorded. There are now {count, number} in stock."
+        },
+        "thresholds": {
+          "fields": {
+            "low": {
+              "label": "Warn at or below",
+              "help": "Empty means no warning."
+            },
+            "stop": {
+              "label": "Stop selling at or below",
+              "help": "Empty means no stop. It cannot be above the warning."
+            }
+          },
+          "title": "Thresholds of {name}",
+          "body": "At the warning or below, the alert is raised. At the stop or below, the unit is not sold.",
+          "confirm": {
+            "label": "Save"
+          },
+          "toast": "Thresholds saved"
+        },
+        "retire": {
+          "fields": {
+            "reason": {
+              "label": "Why",
+              "help": "Recorded with the change."
+            }
+          },
+          "title": "Retire “{name}”?",
+          "callout": {
+            "body": "This cannot be undone, and it is offered to nobody again. Its earlier orders and movements stay, and its code and combination become free for a new variant."
+          },
+          "confirm": {
+            "label": "Retire"
+          },
+          "toast": "Variant retired"
+        },
+        "variant": {
+          "fields": {
+            "options": {
+              "label": "Options",
+              "help": "Each option’s name and its value, such as size and M. Later variants have the same options as the first."
+            },
+            "code": {
+              "label": "Code (optional)"
+            },
+            "position": {
+              "label": "Position",
+              "placeholder": "End of the list"
+            },
+            "tracks": {
+              "label": "Count its quantity"
+            },
+            "weight": {
+              "label": "Weight (g)"
+            }
+          },
+          "title": "New variant",
+          "callout": {
+            "body": "A new variant starts with no stock. The first variant of a plain product is the product’s own unit, and keeps its stock and history."
+          },
+          "confirm": {
+            "label": "Create variant"
+          },
+          "toast": "Variant created; record its stock"
+        },
+        "optionImages": {
+          "title": "Pictures of this value",
+          "body": "This list replaces the earlier one. Empty means the value has no pictures of its own. Up to 20 public pictures of this organisation. A picture used here cannot be deleted from the library.",
+          "confirm": {
+            "label": "Save pictures"
+          },
+          "toast": "Pictures saved"
+        },
+        "openStocktake": {
+          "fields": {
+            "note": {
+              "label": "Note",
+              "help": "For example a shelf or a room."
+            }
+          },
+          "title": "New stocktake",
+          "body": "{scope}",
+          "callout": {
+            "body": "Each unit’s figure is written down at this moment, and selling goes on. Units whose quantity is not counted are left out. Two open stocktakes of one shelf may correct the same difference twice."
+          },
+          "confirm": {
+            "label": "Open the stocktake"
+          },
+          "toast": "Stocktake opened"
+        },
+        "counts": {
+          "fields": {
+            "qty": {
+              "label": "Counted"
+            },
+            "note": {
+              "label": "Note",
+              "help": "A recount replaces the earlier count and its note."
+            }
+          },
+          "title": "Count “{name}”",
+          "confirm": {
+            "label": "Record"
+          },
+          "toast": "Count recorded"
+        },
+        "complete": {
+          "title": "Close the stocktake and correct the stock?",
+          "callout": {
+            "body": "This cannot be undone. Every counted line that disagrees is adjusted, after what moved while the count ran. Lines nobody counted are left alone."
+          },
+          "confirm": {
+            "label": "Close and correct"
+          },
+          "toast": "Stocktake closed. {count, plural, one {# figure was corrected.} other {# figures were corrected.}}"
+        },
+        "abandon": {
+          "title": "Abandon “{name}”?",
+          "body": "No figure is corrected and the stocktake is closed for good, but it stays in the list. To go on, type how many lines were counted.",
+          "confirm": {
+            "label": "Abandon"
+          },
+          "toast": "Stocktake abandoned"
+        },
+        "serial": {
+          "fields": {
+            "serial": {
+              "label": "Serial",
+              "help": "Exactly as engraved."
+            }
+          },
+          "title": "Find a piece by serial",
+          "confirm": {
+            "label": "Find"
+          },
+          "toast": "Piece found"
+        },
+        "kinds": {
+          "title": "Movement kinds",
+          "confirm": {
+            "label": "Close"
+          }
+        },
+        "newReason": {
+          "fields": {
+            "kind": {
+              "label": "Kind",
+              "help": "Cannot change after saving."
+            },
+            "name": {
+              "label": "Name"
+            },
+            "key": {
+              "label": "Key",
+              "help": "A short name in Latin letters, such as water_damage. Cannot change after saving."
+            },
+            "order": {
+              "label": "Order"
+            },
+            "active": {
+              "label": "Active"
+            }
+          },
+          "title": "New reason",
+          "confirm": {
+            "label": "Create reason"
+          },
+          "toast": "Reason created"
+        },
+        "reason": {
+          "fields": {
+            "kind": {
+              "label": "Kind"
+            },
+            "key": {
+              "label": "Key"
+            },
+            "name": {
+              "label": "Name"
+            },
+            "order": {
+              "label": "Order"
+            },
+            "active": {
+              "label": "Active",
+              "help": "A reason that is off is no longer offered when stock is recorded."
+            }
+          },
+          "title": "Edit “{name}”",
+          "confirm": {
+            "label": "Save"
+          },
+          "toast": "Reason saved"
+        },
+        "deleteReason": {
+          "title": "Delete “{name}”?",
+          "body": "Only a reason no line has used can be deleted. Switch a used one off, so old lines keep their explanation.",
+          "confirm": {
+            "label": "Delete"
+          },
+          "toast": "Reason deleted"
+        }
+      },
+      "words": {
+        "in-stock": "In stock",
+        "held": "Held",
+        "sold-out": "Sold out",
+        "retired": "Retired",
+        "low": "Low",
+        "out": "Out",
+        "with-retired": "Including retired",
+        "own-unit": "The product itself",
+        "no-product": "Product not available",
+        "from-day": "From {day}",
+        "until-day": "Until {day}",
+        "no-code": "No code",
+        "no-units": "No live variants.",
+        "retired-on": "Retired on {day}, with {count, number} in stock",
+        "nothing-retired": "Nothing has been retired.",
+        "product": "These units belong to “{name}”.",
+        "option-value": "{option}: {value}",
+        "pictures": "{count, plural, one {# picture} other {# pictures}}",
+        "no-pictures": "No pictures of its own",
+        "no-options": "This product has no options to give pictures to.",
+        "edit-pictures": "Edit pictures",
+        "edit-pictures-of": "Edit pictures of {name}",
+        "add-picture": "Add from the library",
+        "remove-picture": "Remove {name}",
+        "remove": "Remove",
+        "picture-limit": "No more than 20 pictures.",
+        "open": "Open",
+        "completed": "Completed",
+        "abandoned": "Abandoned",
+        "no-note": "No note",
+        "counted-of": "{counted, number} of {lines, number}",
+        "opened-by": "Opened by {name}",
+        "closed-by": "Closed by {name}",
+        "no-correction": "None",
+        "present-but-sold": "On the shelf but recorded as sold",
+        "nothing-counted": "No line has been counted yet.",
+        "all-counted": "Every line has been counted.",
+        "count-every": "Every unit whose quantity is counted goes into this stocktake.",
+        "count-product": "Only this product’s live units go into this stocktake.",
+        "counted-now": "{counted, number} of {lines, number} lines were counted. To go on, type how many were counted.",
+        "code": "Code or scan",
+        "code-help": "The unit’s whole code, as on its label.",
+        "shelf-count": "On the shelf",
+        "count-note": "Note (optional)",
+        "add-count": "Add to the queue",
+        "no-such-code": "No unit has this code.",
+        "waiting": "Waiting to send",
+        "waiting-help": "These counts have not been sent and are lost if you close the page. If one of the units is not in this stocktake, none of them is recorded.",
+        "nothing-waiting": "Nothing is waiting.",
+        "send-counts": "Send {count, plural, one {# count} other {# counts}}",
+        "counts-sent": "{count, plural, one {# count recorded} other {# counts recorded}}",
+        "queue-full": "The queue is full. Send these counts first.",
+        "stocktake-closed": "This stocktake is closed and takes no more counts.",
+        "back-to-stocktake": "Back to the stocktake",
+        "take-off": "Remove {name} from the queue",
+        "edit-unit-title": "Edit unit",
+        "unit-code": "Code",
+        "close": "Close",
+        "no-orders": "No order names this piece.",
+        "no-warranty": "No warranty is registered on this piece.",
+        "cover": "{months, plural, one {# month} other {# months}}, from {from} to {to}",
+        "in": "In",
+        "out-way": "Out",
+        "either": "Either",
+        "reason": "Reason",
+        "kind-column": "Kind",
+        "system": "System",
+        "order": "Order",
+        "state": "State",
+        "active": "Active",
+        "off": "Off",
+        "edit-reason": "Edit",
+        "delete-reason": "Delete",
+        "no-reasons": "There are no reasons.",
+        "choose-reason": "Choose a reason",
+        "choose-way": "Choose a way",
+        "way": "Way",
+        "needed": "Fill this in.",
+        "whole": "Enter a whole number above zero.",
+        "review": "Review",
+        "add-title": "Add {count, number} to the stock?",
+        "take-title": "Take {count, number} out of the stock?",
+        "move-item": "Unit",
+        "move-place": "Place",
+        "default-place": "The organisation’s default stock location",
+        "move-now": "In stock now",
+        "no-answer": "No answer came, and it may have been recorded. Close this and check the stock figure before recording again.",
+        "retire-stock": "This variant has {count, number} in stock, and retiring does not take it out.",
+        "kind": {
+          "stock_in": "Stock in",
+          "sold_out": "Sold out",
+          "returned_in": "Returned in",
+          "returned_to_supplier": "Returned to supplier",
+          "written_off": "Written off",
+          "adjustment": "Adjustment"
+        }
+      }
     }
   }
 }

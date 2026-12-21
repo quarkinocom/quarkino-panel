@@ -405,5 +405,29 @@ test("a campaign is opened from the list, and edited", async ({ page, consoleErr
   await expect(page.getByLabel("Name")).toHaveValue("Winter night sale");
   await page.getByLabel("Name").fill("Winter sale");
   expect((await saved).postDataJSON()).toMatchObject({ name: "Winter sale", value: 1250 });
+test("stock is recorded, and a stocktake opened and counted", async ({ page, consoleErrors }) => {
+  await page.goto("/commerce/inventory");
+  await page
+    .getByRole("link", { name: /^Cotton T-shirt/ })
+    .first()
+    .click();
+  await expect(page.getByRole("heading", { level: 1, name: "Product units" })).toBeVisible();
+  await expect(page.getByText("TS-BLK-M")).toBeVisible();
+  await page.goto("/commerce/inventory/products/ent_shirt/units/unit_m/edit");
+  await expect(page.getByLabel("Code", { exact: true })).toHaveValue("TS-BLK-M");
+  await page.goto("/commerce/inventory/stocktakes/stk_back");
+  await expect(page.getByRole("heading", { level: 1, name: "Back room" })).toBeVisible();
+  await expect(page.getByText("MUG-01")).toBeVisible();
+  await page.goto("/commerce/inventory/stocktakes/stk_back/count");
+  await page.getByLabel("Code or scan").fill("HP-WHT");
+  await page.getByLabel("On the shelf").fill("5");
+  await page.getByRole("button", { name: "Add to the queue" }).click();
+  const counted = page.waitForRequest((request) => request.method() === "PUT");
+  await page.getByRole("button", { name: "Send 1 count" }).click();
+  expect((await counted).postDataJSON()).toEqual({
+    counts: [{ productUnitId: "unit_headphones", countedQuantity: 5, note: null }],
+  });
+  await page.goto("/commerce/inventory/items/SN-4821-7730");
+  await expect(page.getByText("QK-10377")).toBeVisible();
   expect(consoleErrors).toEqual([]);
 });

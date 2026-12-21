@@ -135,4 +135,14 @@ export const experimentalOperations: readonly string[] = [
   "sendBroadcast",
   "cancelBroadcast",
   "listBroadcastDeliveries",
+  // Stock across every product is what the inventory page opens on, and nothing
+  // promised lists it. The rest is the whole of its stocktakes.
+  "listStock",
+  "listStocktakes",
+  "getStocktake",
+  "listStocktakeLines",
+  "openStocktake",
+  "recordStocktakeCounts",
+  "completeStocktake",
+  "abandonStocktake",
 ];

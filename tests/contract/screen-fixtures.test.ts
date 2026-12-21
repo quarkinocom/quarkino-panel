@@ -949,6 +949,88 @@ const EXCHANGES: Exchange[] = [
     params: { resource: "entries" },
     body: { action: "delete", ids: ["ent_1", "ent_22", "nope"] },
   },
+  { operation: operations.listStock, query: { stock: "low" } },
+  { operation: operations.listProductUnits, params: { entryId: "ent_shirt" } },
+  { operation: operations.listProductUnits, params: { entryId: "nope" }, status: 404 },
+  {
+    operation: operations.createProductVariant,
+    params: { entryId: "ent_shirt" },
+    body: { optionValues: { size: "L", colour: "black" } },
+  },
+  {
+    operation: operations.createProductVariant,
+    params: { entryId: "ent_shirt" },
+    body: { optionValues: { size: "L", colour: "black" } },
+  },
+  {
+    operation: operations.updateProductUnit,
+    params: { id: "unit_m" },
+    body: { weightGrams: 250 },
+  },
+  {
+    operation: operations.recordProductUnitMovement,
+    params: { id: "unit_m" },
+    body: { quantity: 12, reasonKey: "delivery" },
+  },
+  {
+    operation: operations.recordProductUnitMovement,
+    params: { id: "unit_m" },
+    body: { quantity: -100, reasonKey: "damaged" },
+    status: 422,
+  },
+  {
+    operation: operations.setProductUnitThresholds,
+    params: { id: "unit_m" },
+    body: { lowStockThreshold: 5, stopSellThreshold: null },
+  },
+  {
+    operation: operations.retireProductUnit,
+    params: { id: "unit_m" },
+    body: { reason: "No longer made" },
+  },
+  {
+    operation: operations.retireProductUnit,
+    params: { id: "unit_mug" },
+    body: { reason: "No longer made" },
+  },
+  { operation: operations.listProductOptionImages, params: { entryId: "ent_shirt" } },
+  {
+    operation: operations.setProductOptionImages,
+    params: { entryId: "ent_shirt" },
+    body: { option: "colour", value: "black", assetIds: ["med_back"] },
+  },
+  { operation: operations.listMovementKinds },
+  { operation: operations.listStockReasons, query: { includeInactive: "true" } },
+  {
+    operation: operations.createStockReason,
+    body: { kind: "written_off", key: "stolen", name: "Stolen" },
+  },
+  {
+    operation: operations.updateStockReason,
+    params: { id: "rsn_damaged" },
+    body: { name: "Broken" },
+  },
+  { operation: operations.deleteStockReason, params: { id: "rsn_damaged" }, status: 409 },
+  { operation: operations.listStocktakes, query: { state: "OPEN" } },
+  { operation: operations.openStocktake, body: { note: "Shelf" }, status: 201 },
+  { operation: operations.getStocktake, params: { id: "stk_back" } },
+  {
+    operation: operations.listStocktakeLines,
+    params: { id: "stk_back" },
+    query: { counted: "true" },
+  },
+  {
+    operation: operations.recordStocktakeCounts,
+    params: { id: "stk_back" },
+    body: { counts: [{ productUnitId: "unit_headphones", countedQuantity: 5 }] },
+  },
+  { operation: operations.completeStocktake, params: { id: "stk_back" } },
+  { operation: operations.listStocktakeLines, params: { id: "stk_back" } },
+  { operation: operations.abandonStocktake, params: { id: "stk_back" }, status: 409 },
+  { operation: operations.abandonStocktake, params: { id: "stk_new_3" } },
+  { operation: operations.getInventoryItemBySerial, params: { serial: "SN-4821-7730" } },
+  { operation: operations.getInventoryItemBySerial, params: { serial: "nope" }, status: 404 },
+  { operation: operations.getInventoryItemWarranty, params: { serial: "SN-4821-7730" } },
 ];
 
 test("every answer has the shape the contract gives it", () => {
@@ -987,6 +1069,7 @@ test("what is deleted is answered with nothing, and is gone", () => {
     [operations.removeEntryRow, { id: "ent_2", rowId: "row_9" }],
     [operations.deleteEntryPrice, { id: "ent_1", priceId: "prc_1" }],
     [operations.deleteCampaign, { id: "cmp_old" }],
+    [operations.deleteStockReason, { id: "rsn_show_sample" }],
   ] as const) {
     const asked = { method: operation.method, path: fillPath(operation.path, params) };
     const given = answer(asked, "en");

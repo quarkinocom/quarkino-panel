@@ -37,6 +37,7 @@ import { submissionAnswers } from "./screen-submissions.ts";
 import { taxonomyAnswers } from "./screen-taxonomies.ts";
 import { formAnswers } from "./screen-forms.ts";
 import { layoutTemplateAnswers } from "./screen-layout-templates.ts";
+import { inventoryAnswers } from "./screen-inventory.ts";
 import { serviceClientAnswers } from "./screen-service-clients.ts";
 
 /** `/a/{id}` against `/a/x`, with the parameters it found, or `null`. */
@@ -82,6 +83,7 @@ const everyAnswer = () => [
   ...campaignAnswers(),
   ...broadcastAnswers(),
   ...ugcAnswers(),
+  ...inventoryAnswers(),
 ];
 
 const OPERATIONS = everyAnswer().map(([operation]) => operation);
