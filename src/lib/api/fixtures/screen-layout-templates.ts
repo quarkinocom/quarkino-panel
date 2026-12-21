@@ -3,8 +3,6 @@ import {
   createLayoutTemplate,
   deleteLayoutTemplate,
   getLayoutTemplate,
-  listContentTypes,
-  listEntries,
   listLayoutTemplates,
   updateLayoutTemplate,
 } from "../generated/quarkino-operations.ts";
@@ -54,7 +52,7 @@ const template = (
 /** Invented: nothing here is anybody's. */
 const seed = (): Template[] => [
   template("lt_story", "product-story", "Product story", {
-    contentTypeId: "ct_product",
+    contentTypeId: "cty_1",
     description: "For a product's page.",
     rows: [row("r1", "12", [["hero"]]), row("r2", "6-6", [["text"], ["gallery", "quote"]], 1)],
   }),
@@ -137,27 +135,6 @@ export function layoutTemplateAnswers(): FixtureAnswer[] {
         all = all.filter((one) => one.id !== params.id);
         return ok({ deleted: true });
       },
-    ],
-    [
-      listContentTypes,
-      (request) =>
-        paged(
-          "contentTypes",
-          [
-            { id: "ct_product", key: "product", name: "Product", kind: "COLLECTION" },
-            { id: "ct_article", key: "article", name: "Article", kind: "COLLECTION" },
-          ],
-          request,
-        ),
-    ],
-    [
-      listEntries,
-      (request) =>
-        paged(
-          "entries",
-          [{ id: "en_sample", title: "Sample page", contentTypeId: "ct_product" }],
-          request,
-        ),
     ],
   ];
 }

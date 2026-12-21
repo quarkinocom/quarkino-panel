@@ -12,12 +12,10 @@ import {
   getContentTypeFieldMetadata,
   getContentTypeSaleRules,
   getFieldSet,
-  getTaxonomy,
   listContentFields,
   listContentTypes,
   listFieldSets,
   listSpecForms,
-  listTaxonomies,
   previewContentTypeSaleRules,
   reorderContentTypeFields,
   setContentTypeSaleRules,
@@ -296,34 +294,7 @@ const named = (id: string, key: string, name: string) => ({
   createdAt: "2026-02-10T09:00:00.000Z",
   updatedAt: "2026-02-10T09:00:00.000Z",
 });
-const TAXONOMIES: Row<"listTaxonomies", "taxonomies">[] = [
-  { ...named("txn_1", "tags", "Tags"), hierarchical: false, contentTypeKeys: ["product"] },
-  { ...named("txn_2", "brands", "Brands"), hierarchical: true, contentTypeKeys: [] },
-];
 const SPEC_FORMS: Row<"listSpecForms", "forms">[] = [named("spf_1", "clothing", "Clothing")];
-
-/** A term of a taxonomy, with the ones under it. */
-interface Term {
-  id: string;
-  name: string;
-  slug: string;
-  depth: number;
-  isActive: boolean;
-  sortOrder: number;
-  children: Term[];
-}
-const term = (id: string, name: string, depth = 0, children: Term[] = []): Term => ({
-  id,
-  name,
-  slug: name.toLowerCase(),
-  depth,
-  isActive: true,
-  sortOrder: 0,
-  children,
-});
-const TERMS: Record<string, Term[]> = {
-  txn_1: [term("trm_1", "Season", 0, [term("trm_2", "Spring", 1)]), term("trm_3", "Care")],
-};
 
 type Described = Answer<"getContentTypeFieldMetadata">["fields"][number];
 const VALUE_KINDS: Record<string, Described["kind"]> = {
@@ -701,14 +672,6 @@ export function contentTypeAnswers(): FixtureAnswer[] {
         return ok(null, 204);
       },
     ],
-    [
-      getTaxonomy,
-      ({ params }) => {
-        const found = TAXONOMIES.find(({ id }) => id === params.id);
-        return found ? ok({ taxonomy: { ...found, terms: TERMS[found.id] ?? [] } }) : missing();
-      },
-    ],
-    [listTaxonomies, (request) => paged("taxonomies", TAXONOMIES, request)],
     [listSpecForms, (request) => paged("forms", SPEC_FORMS, request)],
   ];
 }

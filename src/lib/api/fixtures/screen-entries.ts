@@ -23,7 +23,6 @@ import {
   listEntryRows,
   listEntryVersions,
   listIncomingEntryReferences,
-  listLayoutTemplates,
   listMembershipPlanEntitlements,
   listPriceLists,
   mintEntryPreviewToken,
@@ -262,20 +261,6 @@ const SPECS: Specs = {
   disabledGroupIds: [],
   disabledKeyIds: [],
 };
-
-const TEMPLATES: Row<"listLayoutTemplates", "templates">[] = [
-  {
-    id: "ltp_1",
-    key: "landing",
-    name: "Landing page",
-    contentTypeId: null,
-    description: null,
-    isSeeded: true,
-    rows: [],
-    createdAt: MADE,
-    updatedAt: MADE,
-  },
-];
 
 const BULK = ["publish", "unpublish", "pin", "unpin", "duplicate", "delete"].map((action) => ({
   action,
@@ -785,7 +770,6 @@ export function entryAnswers(): FixtureAnswer[] {
         }));
       }),
     ],
-    [listLayoutTemplates, (request) => paged("templates", TEMPLATES, request)],
     [
       applyEntryLayoutTemplate,
       withEntry((found, { body }) => {

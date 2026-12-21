@@ -243,7 +243,7 @@ const EXCHANGES: Exchange[] = [
   { operation: operations.listTaxonomies },
   { operation: operations.getTaxonomy, params: { id: "tax_cat" } },
   { operation: operations.getTaxonomy, params: { id: "nope" }, status: 404 },
-  { operation: operations.createTaxonomy, body: { key: "tags", name: "Tags" }, status: 201 },
+  { operation: operations.createTaxonomy, body: { key: "colours", name: "Colours" }, status: 201 },
   { operation: operations.createTaxonomy, body: { key: "brands", name: "x" }, status: 409 },
   { operation: operations.updateTaxonomy, params: { id: "tax_cat" }, body: { name: "Shop" } },
   {
@@ -358,7 +358,7 @@ const EXCHANGES: Exchange[] = [
   { operation: operations.createLayoutTemplate, body: { key: "plain", name: "x" }, status: 409 },
   {
     operation: operations.captureLayoutTemplate,
-    body: { entryId: "en_sample", key: "caught", name: "Caught" },
+    body: { entryId: "ent_1", key: "caught", name: "Caught" },
     status: 201,
   },
   {
