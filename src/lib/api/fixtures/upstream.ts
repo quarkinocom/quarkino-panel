@@ -478,6 +478,7 @@ function fixtureAccess(requested: string | null): Response {
           "coupons.release.create",
           "tax.*",
           "realtime.*",
+          "cases.*",
         ]
       : ["content.*.list:own"],
     organization: { id: acting.id, isRoot: acting.isRoot, key: acting.key, name: acting.name },

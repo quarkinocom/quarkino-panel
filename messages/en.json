@@ -17292,6 +17292,215 @@
         "nothing-to-delete": "No row would be deleted",
         "slow": "It counts every table in one request, which takes a while on a large instance. Run it once and read it, not repeatedly."
       }
+    },
+    "cases": {
+      "title": "Cases",
+      "views": {
+        "list": {
+          "filters": {
+            "type": {
+              "label": "Type"
+            },
+            "submitted": {
+              "label": "Created"
+            }
+          },
+          "search": "Search by tracking code",
+          "columns": {
+            "code": {
+              "label": "Code"
+            },
+            "entry": {
+              "label": "About"
+            },
+            "owner": {
+              "label": "Applicant"
+            },
+            "status": {
+              "label": "Status"
+            },
+            "who": {
+              "label": "Assignee"
+            },
+            "sub": {
+              "label": "Submitted"
+            },
+            "upd": {
+              "label": "Updated"
+            }
+          },
+          "rowActions": {
+            "open": {
+              "label": "Open"
+            },
+            "assign-to": {
+              "label": "Assign to…"
+            }
+          },
+          "empty": {
+            "title": "Nothing is waiting",
+            "body": "Cases are opened by people from an entry’s page. Drafts appear in the list too."
+          }
+        },
+        "detail": {
+          "actions": {
+            "assign": {
+              "label": "Assign"
+            },
+            "move-to-a-status": {
+              "label": "Move to a status"
+            }
+          },
+          "more": {
+            "unassign": {
+              "label": "Unassign",
+              "toast": "Case unassigned"
+            }
+          },
+          "tabs": {
+            "answers": {
+              "side": {
+                "case": {
+                  "title": "Case",
+                  "rows": {
+                    "assignee": {
+                      "label": "Assignee"
+                    },
+                    "created": {
+                      "label": "Created"
+                    },
+                    "updated": {
+                      "label": "Updated"
+                    }
+                  }
+                }
+              },
+              "label": "Answers",
+              "main": {
+                "documents": {
+                  "title": "Documents",
+                  "columns": {
+                    "type": {
+                      "label": "Document"
+                    },
+                    "st": {
+                      "label": "Status"
+                    },
+                    "note": {
+                      "label": "Review note"
+                    },
+                    "at": {
+                      "label": "Uploaded"
+                    }
+                  },
+                  "rowActions": {
+                    "open-the-file": {
+                      "label": "Open the file"
+                    },
+                    "approve": {
+                      "label": "Approve",
+                      "toast": "Document approved"
+                    },
+                    "reject-with-a-note": {
+                      "label": "Reject with a note"
+                    }
+                  }
+                }
+              }
+            },
+            "timeline": {
+              "label": "Timeline",
+              "main": {
+                "what-happened": {
+                  "title": "What happened",
+                  "note": "Each row says who did it."
+                }
+              }
+            }
+          }
+        }
+      },
+      "dialogs": {
+        "assign": {
+          "fields": {
+            "assignee": {
+              "label": "Assignee",
+              "help": "Only people allowed to manage cases are accepted; the server refuses anyone else.",
+              "placeholder": "Nobody"
+            }
+          },
+          "title": "Assign {name}",
+          "body": "Choose who handles this case. To clear it, use Unassign.",
+          "confirm": {
+            "label": "Assign"
+          },
+          "toast": "Case assigned"
+        },
+        "status": {
+          "fields": {
+            "status": {
+              "label": "New status"
+            },
+            "note": {
+              "label": "Note for the applicant",
+              "help": "A note for the applicant."
+            }
+          },
+          "title": "Move {name}",
+          "callout": {
+            "body": "If the case cannot move to that status from where it is, the server refuses it and says why."
+          },
+          "confirm": {
+            "label": "Move"
+          },
+          "toast": "Status changed"
+        },
+        "review": {
+          "fields": {
+            "status": {
+              "options": {
+                "approve": {
+                  "label": "Approve"
+                },
+                "reject": {
+                  "label": "Reject",
+                  "description": "The applicant must upload another"
+                }
+              },
+              "label": "Decision"
+            },
+            "note": {
+              "label": "Reason",
+              "help": "To reject, say what is missing or wrong."
+            }
+          },
+          "title": "Review “{name}”",
+          "body": "Record the decision on this document.",
+          "confirm": {
+            "label": "Save decision"
+          },
+          "toast": "Decision saved"
+        },
+        "download": {
+          "title": "Open “{name}”",
+          "confirm": {
+            "label": "Download"
+          },
+          "toast": "File downloaded"
+        }
+      },
+      "words": {
+        "no-documents": "No document was uploaded",
+        "editable": "Editable by the applicant",
+        "assignee": "Assignee: {name}",
+        "nobody": "Nobody",
+        "doc-pending": "Pending",
+        "doc-approved": "Approved",
+        "doc-rejected": "Rejected",
+        "moved": "moved it from {from} to {to}",
+        "no-timeline": "Nothing has happened yet",
+        "by": "by {name}"
+      }
     }
   }
 }
