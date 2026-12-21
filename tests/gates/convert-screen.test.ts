@@ -84,6 +84,12 @@ test("a permission the contract disagrees with stops it, unless the target decid
   const other = spec();
   other.views.list.rowActions[0]!.perm = "things.edit";
   assert.match(convert(other).errors.join(), /wants "things.edit" for removeThing/);
+  const at = "views.list.rowActions.0";
+  assert.deepEqual(convert(other, recipe({ perms: [{ at, why: "A slip." }] })).errors, []);
+  assert.match(
+    convert(other, recipe({ perms: [{ at }] })).errors.join(),
+    /another permission without a reason/,
+  );
   const page = convertScreen(other, recipe(), { operations: byTarget, icons });
   assert.deepEqual(page.errors, []);
 });
