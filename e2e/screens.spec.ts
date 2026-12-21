@@ -226,3 +226,28 @@ test("a file of the library is opened, described and looked for among the unused
   await passesAxe(page);
   expect(consoleErrors).toEqual([]);
 });
+
+test("the pages of redirects, broken addresses, checks and short links open", async ({
+  page,
+  consoleErrors,
+}) => {
+  await page.goto("/content/links");
+  await page.getByRole("link", { name: "/winter-sale", exact: true }).click();
+  await expect(page.getByText("A paused exact rule also stops patterns")).toBeVisible();
+  await passesAxe(page);
+  for (const [address, seen] of [
+    ["redirects/red_2/edit", "Edit /blog/*"],
+    ["checks/lcr_1", "What was read"],
+    ["short/shl_1", "Clicks per day · last 30 days"],
+    ["short/shl_1/edit", "Edit /s/spring"],
+  ] as const) {
+    await page.goto(`/content/links/${address}`);
+    await expect(page.getByText(seen).first()).toBeVisible();
+    await passesAxe(page);
+  }
+  await page.goto("/content/links/not-found");
+  await page.getByRole("button", { name: "/products/old-item", exact: true }).click();
+  await expect(page.getByRole("dialog").getByLabel(/^To/)).toBeVisible();
+  await passesAxe(page);
+  expect(consoleErrors).toEqual([]);
+});

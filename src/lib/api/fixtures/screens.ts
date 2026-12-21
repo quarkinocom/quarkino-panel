@@ -15,6 +15,7 @@ import { divisionAnswers } from "./screen-divisions.ts";
 import { documentAnswers } from "./screen-documents.ts";
 import { featureAnswers } from "./screen-features.ts";
 import { instanceAnswers } from "./screen-instance.ts";
+import { linkAnswers } from "./screen-links.ts";
 import { mediaAnswers } from "./screen-media.ts";
 import { settingAnswers } from "./screen-settings.ts";
 import { uploadPolicyAnswers } from "./screen-upload-policies.ts";
@@ -48,6 +49,7 @@ const everyAnswer = () => [
   ...instanceAnswers(),
   ...uploadPolicyAnswers(),
   ...documentAnswers(),
+  ...linkAnswers(),
   ...mediaAnswers(),
   ...roleAnswers(),
   ...userAnswers(),
