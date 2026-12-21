@@ -78,8 +78,18 @@ export function useRows(
     always ? { ...always, ...asked, filters: { ...asked.filters, ...always.filters } } : asked,
     { enabled: paged && !unasked(source, query), placeholderData: keepPreviousData },
   );
+  // A list the contract answers whole still takes the query a binding fixes.
+  const whole = source.query
+    ? (page: typeof params) =>
+        Object.fromEntries(
+          Object.entries(source.query!(page).filters ?? {}).map(([key, value]) => [
+            key,
+            String(value),
+          ]),
+        )
+    : undefined;
   const all = useRecord<readonly unknown[]>(
-    paged ? undefined : { operation, params: source.params, pick },
+    paged ? undefined : { operation, params: source.params, pick, query: whole },
   );
 
   if (paged) {
