@@ -58,3 +58,24 @@ test("an uploaded page is saved and never opened on the panel's own origin", () 
   const json = forwardResponseHeaders(new Headers({ "content-type": "application/json" }));
   assert.equal(json.get("content-disposition"), null);
 });
+
+test("a file goes out as a form, with the boundary left to the browser, and the rest as JSON", async () => {
+  const real = globalThis.fetch;
+  const asked: RequestInit[] = [];
+  globalThis.fetch = async (_url, init) => {
+    asked.push(init!);
+    return Response.json({});
+  };
+  try {
+    const form = new FormData();
+    form.append("file", new File(["x"], "a.png"));
+    await fetchTransport({ method: "POST", path: "/x", body: form }, "https://api.test");
+    await fetchTransport({ method: "POST", path: "/x", body: { a: 1 } }, "https://api.test");
+    assert.equal(asked[0]!.body, form);
+    assert.equal(new Headers(asked[0]!.headers).get("content-type"), null);
+    assert.equal(asked[1]!.body, '{"a":1}');
+    assert.equal(new Headers(asked[1]!.headers).get("content-type"), "application/json");
+  } finally {
+    globalThis.fetch = real;
+  }
+});

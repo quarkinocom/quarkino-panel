@@ -263,7 +263,9 @@ export const fetchTransport: Transport = async (spec, baseUrl) => {
   const url = requestUrl(spec, baseUrl);
 
   const headers: Record<string, string> = {};
-  if (spec.body !== undefined) headers["content-type"] = "application/json";
+  // A file goes as a form, and the browser names the boundary in its header itself.
+  const form = spec.body instanceof FormData ? spec.body : undefined;
+  if (spec.body !== undefined && !form) headers["content-type"] = "application/json";
   // Encoded, because it can come straight from the address bar and a header
   // refuses most of what an address may hold.
   if (spec.ifMatch !== undefined) headers["if-match"] = spec.ifMatch;
@@ -274,7 +276,7 @@ export const fetchTransport: Transport = async (spec, baseUrl) => {
     method: spec.method,
     signal: spec.signal,
     headers,
-    body: spec.body === undefined ? undefined : JSON.stringify(spec.body),
+    body: form ?? (spec.body === undefined ? undefined : JSON.stringify(spec.body)),
     // The panel's own session cookies, which the data route turns into the
     // backend's credential. `same-origin` rather than `include`: nothing here
     // should ever send a cookie to another origin.
