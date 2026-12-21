@@ -39,7 +39,7 @@ test("a currency is found, opened and edited", async ({ page, consoleErrors }) =
   await page.getByLabel("Name").fill("The euro");
   await page.getByRole("button", { name: "Save", exact: true }).click();
   expect((await saved).postDataJSON()).toMatchObject({ name: "The euro" });
-  await expect(page.getByText("Currency saved")).toBeVisible();
+  await expect(page.getByText("Currency saved", { exact: true })).toBeVisible();
   expect(consoleErrors).toEqual([]);
 });
 
@@ -47,7 +47,7 @@ test("a place is found in the tree, opened and edited", async ({ page, consoleEr
   await page.goto("/system/divisions");
   await page.getByRole("treeitem", { name: "Asia (Continent)" }).click();
   await page.getByRole("link", { name: "Open", exact: true }).click();
-  await expect(page).toHaveURL(/\/system\/divisions\/div_1$/);
+  await expect(page).toHaveURL(/\/system\/divisions\/div_1(\?|$)/);
   await expect(page.getByRole("heading", { level: 1, name: "Asia" })).toBeVisible();
   await expect(page.getByText("Iran")).toBeVisible();
   await passesAxe(page);
@@ -64,7 +64,7 @@ test("a setting is saved, and its group stays open", async ({ page, consoleError
   await expect(page).toHaveURL(/group=contact/);
   await page.getByLabel("Contact email").fill("shop@example.test");
   await page.getByRole("button", { name: "Save the changes" }).click();
-  await expect(page.getByText("Settings saved")).toBeVisible();
+  await expect(page.getByText("Settings saved", { exact: true })).toBeVisible();
   await expect(page.getByLabel("Contact email")).toHaveValue("shop@example.test");
   expect(consoleErrors).toEqual([]);
 });
@@ -84,7 +84,7 @@ test("a queue's failed job is opened and tried again", async ({ page, consoleErr
   await expect(page.getByRole("dialog")).toContainText("ENOSPC");
   await page.getByRole("dialog").getByRole("button", { name: "Retry once" }).click();
   await page.getByRole("alertdialog").getByRole("button", { name: "Retry" }).click();
-  await expect(page.getByText("Job back on its queue")).toBeVisible();
+  await expect(page.getByText("Job back on its queue", { exact: true })).toBeVisible();
   await passesAxe(page);
   expect(consoleErrors).toEqual([]);
 });
