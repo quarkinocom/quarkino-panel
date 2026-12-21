@@ -1,0 +1,53 @@
+# Screens
+
+One folder per screen of the panel. A screen is a design's spec turned into four files, and
+drawn by `PageFromSpec` (`src/lib/pages/`).
+
+| File                | What it holds                                                         | Written by |
+| ------------------- | --------------------------------------------------------------------- | ---------- |
+| `convert.json`      | The decisions: addresses, what is left out and why, words of our own  | you        |
+| `config.ts`         | The page: views, columns, fields, actions, dialogs                    | the script |
+| `binding.ts`        | Which response and request field each of those is                      | you        |
+| `<Name>Screen.tsx`  | The component a route renders                                         | you        |
+
+The words go to `screens.<id>` in `messages/en.json` and `messages/fa.json`, by the script.
+
+## Adding one
+
+1. Start `src/screens/<id>/convert.json` with where each view lives:
+   `{ "paths": { "list": "/things", "detail": "/things/[id]" } }`. The first view's path is the
+   one the navigation has for the screen.
+2. Run the converter on the design's spec:
+
+   ```bash
+   ./scripts/with-node.sh node scripts/convert-screen.mjs <path/to/spec.json>
+   ```
+
+   It fails on an operation the contract does not have, a permission that disagrees with it, a
+   sample left in the text, and anything nothing draws yet. Settle each in `convert.json`:
+   - `omit`: `{ "at", "why" }` leaves a part out. The reason is required.
+   - `text`: `{ "<at>": ["fa", "en"] }` replaces words, with `{name}` for a value.
+   - `words`: words the binding needs and the spec does not have.
+   - `ids`: a better id than the one read off the English label.
+   - `editPaths`: a form's second address, for editing a record.
+   - `custom`: `{ "at", "why" }` for a view drawn by hand.
+
+   Never edit `config.ts` or `screens.<id>` in the messages; change `convert.json` and run it
+   again.
+3. Write `binding.ts`. Type each record with `Answer<"operationId">`, `Row<…>` and `Body<…>` from
+   `@/lib/api/shapes`, so a field the contract does not have does not compile. A column the
+   contract cannot fill is left out in `convert.json`, never invented.
+4. Write `<Name>Screen.tsx` and a `page.tsx` for every path under `src/app/(admin)/`. Name the
+   first path segment in `PROTECTED` (`src/proxy.ts`) if it is new. A route with a `[param]` goes
+   in `ROUTE_EXCLUSIONS` (`e2e/a11y-suppressions.ts`), and `e2e/screens.spec.ts` opens it.
+5. Add `src/lib/api/fixtures/screen-<id>.ts`, a line in `fixtures/screens.ts`, its exchanges in
+   `tests/contract/screen-fixtures.test.ts`, and the permissions it needs in `fixtureAccess`
+   (`fixtures/upstream.ts`).
+6. `tests/screens/screens.test.tsx` finds the folder by itself and checks the binding, the words,
+   the routes and the menu. Add a test of the screen's own for what it does with an answer.
+
+## Drawing something by hand
+
+A view, a block or a dialog bound with `kind: "custom"` is a component of the screen's own.
+`usePage()` gives it the page's words, its reads (`useRecord`) and its writes (`perform`), which
+bring step-up and the re-reading of the page with them. `my-account` has one of each.

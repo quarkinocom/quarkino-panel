@@ -1260,5 +1260,260 @@
     "option": "{label} ({description})",
     "event": "رویداد",
     "when": "زمان"
+  },
+  "screens": {
+    "currencies": {
+      "title": "ارزها",
+      "views": {
+        "list": {
+          "subtitle": "ارزهایی که قیمت و سفارش با آن‌ها ثبت می‌شود، و نرخ تبدیل میانشان.",
+          "actions": {
+            "new-currency": {
+              "label": "ارز جدید"
+            }
+          },
+          "search": "کد یا نام",
+          "columns": {
+            "c": {
+              "label": "کد"
+            },
+            "n": {
+              "label": "نام"
+            },
+            "sym": {
+              "label": "نماد"
+            },
+            "mu": {
+              "label": "رقم اعشار"
+            },
+            "r": {
+              "label": "گرد کردن"
+            },
+            "s": {
+              "label": "وضعیت"
+            }
+          },
+          "rowActions": {
+            "open": {
+              "label": "باز کردن"
+            },
+            "record-a-rate": {
+              "label": "ثبت نرخ"
+            },
+            "deactivate": {
+              "label": "غیرفعال کردن"
+            }
+          },
+          "empty": {
+            "title": "ارزی تعریف نشده",
+            "body": "دست‌کم یک ارز پیش‌فرض لازم است.",
+            "action": {
+              "label": "ارز جدید"
+            }
+          }
+        },
+        "detail": {
+          "actions": {
+            "record-a-rate": {
+              "label": "ثبت نرخ"
+            },
+            "edit": {
+              "label": "ویرایش"
+            }
+          },
+          "more": {
+            "make-default": {
+              "label": "پیش‌فرض کردن"
+            },
+            "deactivate": {
+              "label": "غیرفعال کردن"
+            }
+          },
+          "tabs": {
+            "rates": {
+              "label": "نرخ‌ها",
+              "main": {
+                "rate-history": {
+                  "title": "تاریخچه‌ی نرخ",
+                  "note": "فقط افزودنی: هر نرخ تازه یک ردیف با تاریخ مؤثر بعدی است، تا تبدیل سفارش‌های قدیمی قابل بازسازی بماند.",
+                  "actions": {
+                    "record-a-rate": {
+                      "label": "ثبت نرخ"
+                    }
+                  },
+                  "columns": {
+                    "to": {
+                      "label": "به"
+                    },
+                    "r": {
+                      "label": "نرخ"
+                    },
+                    "at": {
+                      "label": "مؤثر از"
+                    },
+                    "src": {
+                      "label": "منبع"
+                    }
+                  }
+                }
+              }
+            },
+            "format": {
+              "label": "قالب",
+              "main": {
+                "fields": {
+                  "rows": {
+                    "symbol": {
+                      "label": "نماد"
+                    },
+                    "symbol-position": {
+                      "label": "جای نماد"
+                    },
+                    "thousand-separator": {
+                      "label": "جداکننده‌ی هزارگان"
+                    },
+                    "decimal-separator": {
+                      "label": "جداکننده‌ی اعشار"
+                    },
+                    "minor-unit": {
+                      "label": "رقم اعشار"
+                    },
+                    "rounding": {
+                      "label": "گرد کردن"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "form": {
+          "title": "ارز جدید",
+          "subtitle": "افزودن ارز فقط داده است؛ نیازی به اجرای دستور ندارد.",
+          "sections": {
+            "currency": {
+              "title": "ارز",
+              "fields": {
+                "code": {
+                  "label": "کد",
+                  "help": "سه حرف؛ بعداً عوض نمی‌شود."
+                },
+                "name": {
+                  "label": "نام"
+                },
+                "mu": {
+                  "label": "رقم اعشار",
+                  "help": "۰ تا ۸. وقتی مبلغی به این ارز ثبت شد، قفل می‌شود."
+                },
+                "round": {
+                  "options": {
+                    "half-up-half-up": {
+                      "label": "نیم به بالا · HALF_UP"
+                    },
+                    "half-even-half-even": {
+                      "label": "نیم به زوج · HALF_EVEN"
+                    },
+                    "down-down": {
+                      "label": "پایین · DOWN"
+                    },
+                    "up-up": {
+                      "label": "بالا · UP"
+                    }
+                  },
+                  "label": "گرد کردن"
+                }
+              }
+            },
+            "display": {
+              "title": "نمایش",
+              "fields": {
+                "sym": {
+                  "label": "نماد"
+                },
+                "pos": {
+                  "options": {
+                    "before": {
+                      "label": "قبل از عدد"
+                    },
+                    "after": {
+                      "label": "بعد از عدد"
+                    }
+                  },
+                  "label": "جای نماد"
+                },
+                "ts": {
+                  "label": "جداکننده‌ی هزارگان"
+                },
+                "ds": {
+                  "label": "جداکننده‌ی اعشار"
+                },
+                "active": {
+                  "label": "فعال"
+                },
+                "def": {
+                  "label": "ارز پیش‌فرض"
+                }
+              }
+            }
+          },
+          "submit": {
+            "label": "افزودن ارز",
+            "toast": "ارز افزوده شد"
+          }
+        }
+      },
+      "dialogs": {
+        "rate": {
+          "fields": {
+            "to": {
+              "label": "به ارز"
+            },
+            "rate": {
+              "label": "نرخ",
+              "help": "به‌صورت متن دقیق؛ بدون گرد شدن."
+            },
+            "at": {
+              "label": "مؤثر از",
+              "placeholder": "اکنون"
+            }
+          },
+          "title": "ثبت نرخ {name}",
+          "callout": {
+            "body": "نرخ‌ها ویرایش یا حذف نمی‌شوند؛ نرخ تازه جای قبلی را از تاریخ خودش می‌گیرد."
+          },
+          "confirm": {
+            "label": "ثبت"
+          },
+          "toast": "نرخ ثبت شد"
+        },
+        "deactivate": {
+          "title": "غیرفعال کردن {name}؟",
+          "body": "تا وقتی نوع فروشگاه یا سفارشی به این ارز وابسته است، رد می‌شود. نرخ‌ها می‌مانند.",
+          "confirm": {
+            "label": "غیرفعال کن"
+          },
+          "toast": "ارز غیرفعال شد"
+        },
+        "default": {
+          "title": "{name} ارز پیش‌فرض شود؟",
+          "body": "قیمت‌های تازه به‌طور پیش‌فرض با این ارز ثبت می‌شوند. مبلغ‌های موجود تبدیل نمی‌شوند.",
+          "confirm": {
+            "label": "پیش‌فرض کن"
+          },
+          "toast": "ارز پیش‌فرض تغییر کرد"
+        }
+      },
+      "words": {
+        "active": "فعال",
+        "inactive": "غیرفعال",
+        "default": "پیش‌فرض",
+        "before": "قبل از عدد",
+        "after": "بعد از عدد",
+        "edit-title": "ویرایش {name}",
+        "edit-submit": "ذخیره",
+        "edit-toast": "ارز ذخیره شد",
+        "no-rates": "هنوز نرخی ثبت نشده"
+      }
+    }
   }
 }

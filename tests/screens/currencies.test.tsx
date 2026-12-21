@@ -1,0 +1,207 @@
+/**
+ * The renderer, proved on a list, a record, a form and their dialogs.
+ */
+import assert from "node:assert/strict";
+import test from "node:test";
+import * as React from "react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
+
+import type { RequestSpec } from "../../src/lib/api/transport.ts";
+import { CurrenciesScreen } from "../../src/screens/currencies/CurrenciesScreen.tsx";
+import { refusal, renderScreen } from "../support/screen.tsx";
+
+const list = <CurrenciesScreen view="list" />;
+const euro = <CurrenciesScreen view="detail" params={{ code: "EUR" }} />;
+const writes = (sent: readonly RequestSpec[]) => sent.filter(({ method }) => method !== "GET");
+
+const empty = () => ({
+  ok: true,
+  status: 200,
+  body: { currencies: [], total: 0, page: 1, pageSize: 25 },
+});
+
+test("the list draws the rows the server sent, and each leads to its own page", async () => {
+  renderScreen(list);
+  const link = await screen.findByRole("link", { name: "Euro" });
+  assert.equal(link.getAttribute("href"), "/system/currencies/EUR");
+  assert.ok(screen.getByText("Inactive"));
+  const create = screen.getByRole("link", { name: "New currency" });
+  assert.equal(create.getAttribute("href"), "/system/currencies/new");
+});
+
+test("a list with nothing in it offers the first one", async () => {
+  renderScreen(list, { answer: empty });
+  await waitFor(() => assert.ok(screen.queryByRole("table") === null));
+  assert.ok((await screen.findAllByRole("link", { name: /currency/i })).length > 0);
+});
+
+test("a search that finds nothing keeps its box, and can be cleared", async () => {
+  renderScreen(list);
+  await screen.findByRole("link", { name: "Euro" });
+  fireEvent.change(screen.getByRole("searchbox"), { target: { value: "zzz" } });
+  assert.ok(await screen.findByText("Nothing matches"));
+  assert.ok(screen.getByRole("searchbox"));
+  fireEvent.click(screen.getByRole("button", { name: "Clear search and filters" }));
+  assert.ok(await screen.findByRole("link", { name: "Euro" }));
+});
+
+test("a failed list says what the server said, and asks again", async () => {
+  let fail = true;
+  renderScreen(list, {
+    answer: () => (fail ? refusal(500, "INTERNAL", "The store is closed.") : null),
+  });
+  assert.ok(await screen.findByText("The store is closed."));
+  fail = false;
+  fireEvent.click(screen.getByRole("button", { name: /again|retry/i }));
+  assert.ok(await screen.findByRole("link", { name: "Euro" }));
+});
+
+test("a refused list is refused, with no way to try again and nothing to create", async () => {
+  renderScreen(list, { answer: () => refusal(403, "FORBIDDEN", "Not yours.") });
+  assert.ok(await screen.findByText("Not yours."));
+  assert.ok(screen.queryByRole("button", { name: /again|retry/i }) === null);
+  assert.ok(screen.queryByRole("link", { name: "New currency" }) === null);
+});
+
+test("an action is drawn only for whoever may do it", async () => {
+  renderScreen(euro, { permissions: ["currencies.list", "currencies.view"] });
+  assert.ok(await screen.findByRole("heading", { level: 1, name: "Euro" }));
+  assert.ok(screen.queryByRole("link", { name: "Edit" }) === null);
+  assert.ok(screen.queryByRole("button", { name: "Record a rate" }) === null);
+});
+
+test("a record that is not there says so, and leads back", async () => {
+  renderScreen(<CurrenciesScreen view="detail" params={{ code: "XXX" }} />);
+  const back = await screen.findByRole("link", { name: "Back to the list" });
+  assert.equal(back.getAttribute("href"), "/system/currencies");
+});
+
+test("the form creates what it holds and goes to it", async () => {
+  const { sent, pushed } = renderScreen(<CurrenciesScreen view="form" />);
+  fireEvent.change(await screen.findByLabelText(/^Code/), { target: { value: "gbp" } });
+  fireEvent.change(screen.getByLabelText(/^Name/), { target: { value: "Pound" } });
+  fireEvent.change(screen.getByLabelText(/^Symbol(?! position)/), { target: { value: "£" } });
+  fireEvent.submit(document.querySelector("form")!);
+  await waitFor(() => assert.deepEqual(pushed, ["/system/currencies/GBP"]));
+  const [created] = writes(sent);
+  assert.equal(created!.path, "/admin/currencies/");
+  assert.deepEqual(created!.body, {
+    code: "GBP",
+    name: "Pound",
+    symbol: "£",
+    isActive: true,
+    isDefault: false,
+    thousandSeparator: null,
+    decimalSeparator: null,
+  });
+});
+
+test("the same form edits a record, and never sends the code", async () => {
+  const { sent, pushed } = renderScreen(
+    <CurrenciesScreen view="form" editing params={{ code: "EUR" }} />,
+  );
+  const name = (await screen.findByLabelText(/^Name/)) as HTMLInputElement;
+  assert.equal(name.value, "Euro");
+  fireEvent.change(name, { target: { value: "The euro" } });
+  fireEvent.submit(document.querySelector("form")!);
+  await waitFor(() => assert.deepEqual(pushed, ["/system/currencies"]));
+  const [saved] = writes(sent);
+  assert.equal(`${saved!.method} ${saved!.path}`, "PATCH /admin/currencies/EUR");
+  const body = saved!.body as Record<string, unknown>;
+  assert.equal(body.name, "The euro");
+  assert.equal("code" in body, false);
+});
+
+test("saving a currency whose state the server left out does not turn it off", async () => {
+  const { sent } = renderScreen(<CurrenciesScreen view="form" editing params={{ code: "EUR" }} />, {
+    answer: ({ method }) =>
+      method === "GET"
+        ? { ok: true, status: 200, body: { code: "EUR", name: "Euro", symbol: "€" } }
+        : null,
+  });
+  await screen.findByLabelText(/^Name/);
+  fireEvent.submit(document.querySelector("form")!);
+  await waitFor(() => assert.equal(writes(sent).length, 1));
+  assert.equal((writes(sent)[0]!.body as { isActive: boolean }).isActive, true);
+});
+
+test("a refusal about the whole form is said above it, and one about a field beside it", async () => {
+  const answers = [
+    refusal(409, "CONFLICT", "This code is taken."),
+    {
+      ok: false,
+      status: 422,
+      body: {
+        error: {
+          code: "VALIDATION_FAILED",
+          message: "Check the form.",
+          details: { fields: { name: "Too plain." } },
+        },
+      },
+    },
+  ];
+  renderScreen(<CurrenciesScreen view="form" />, {
+    answer: ({ method }) => (method === "POST" ? answers.shift()! : null),
+  });
+  fireEvent.change(await screen.findByLabelText(/^Code/), { target: { value: "IRT" } });
+  fireEvent.change(screen.getByLabelText(/^Name/), { target: { value: "Toman" } });
+  fireEvent.change(screen.getByLabelText(/^Symbol(?! position)/), { target: { value: "T" } });
+  fireEvent.submit(document.querySelector("form")!);
+  assert.ok(await screen.findByText("This code is taken."));
+  fireEvent.submit(document.querySelector("form")!);
+  assert.ok(await screen.findByText("Too plain."));
+  assert.ok(screen.queryByText("This code is taken.") === null);
+});
+
+test("nobody without the permission is given the form", async () => {
+  renderScreen(<CurrenciesScreen view="form" />, { permissions: ["currencies.list"] });
+  assert.ok(await screen.findByRole("heading", { level: 1 }));
+  assert.ok(document.querySelector("form") === null);
+});
+
+test("a confirmed action is sent once, and the page reads again", async () => {
+  const { sent } = renderScreen(euro);
+  await screen.findByRole("heading", { level: 1, name: "Euro" });
+  const menu = screen.getAllByRole("button").find((one) => one.getAttribute("aria-haspopup"))!;
+  fireEvent.keyDown(menu, { key: "Enter" });
+  fireEvent.click(await screen.findByRole("menuitem", { name: "Deactivate" }));
+  const dialog = await screen.findByRole("alertdialog");
+  assert.ok(within(dialog).getByText("Deactivate Euro?"));
+  fireEvent.click(within(dialog).getByRole("button", { name: "Deactivate" }));
+  assert.ok(await screen.findByText("Inactive"));
+  assert.deepEqual(
+    writes(sent).map(({ method, path, body }) => [method, path, body]),
+    [["PATCH", "/admin/currencies/EUR", { isActive: false }]],
+  );
+});
+
+test("the default currency offers neither", async () => {
+  renderScreen(<CurrenciesScreen view="detail" params={{ code: "IRT" }} />);
+  await screen.findByRole("heading", { level: 1, name: "Iranian toman" });
+  assert.equal(
+    screen.queryAllByRole("button").some((one) => one.getAttribute("aria-haspopup") === "menu"),
+    false,
+  );
+});
+
+test("the rate dialog offers the other currencies and keeps the rate as text", async () => {
+  const { sent } = renderScreen(euro);
+  fireEvent.click((await screen.findAllByRole("button", { name: "Record a rate" }))[0]!);
+  const dialog = await screen.findByRole("dialog");
+  assert.ok(within(dialog).getByText("Record a Euro rate"));
+  fireEvent.change(within(dialog).getByLabelText(/^Rate/), { target: { value: "1.0800" } });
+  await within(dialog).findByText("US dollar (USD)");
+  assert.ok(within(dialog).queryByText("Euro (EUR)") === null);
+  const select = dialog.querySelector("select");
+  assert.ok(select, "the options are a native list");
+  fireEvent.change(select, { target: { value: "USD" } });
+  fireEvent.submit(dialog.querySelector("form")!);
+  await waitFor(() => assert.ok(screen.queryByRole("dialog") === null));
+  assert.deepEqual(writes(sent)[0]!.body, { toCode: "USD", rate: "1.0800" });
+  assert.ok(await screen.findByText("1.0800"));
+});
+
+test("the screen is Persian for a Persian reader", async () => {
+  renderScreen(list, { locale: "fa" });
+  assert.ok(await screen.findByRole("heading", { level: 1, name: "ارزها" }));
+});

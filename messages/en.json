@@ -1260,5 +1260,260 @@
     "option": "{label} ({description})",
     "event": "What happened",
     "when": "When"
+  },
+  "screens": {
+    "currencies": {
+      "title": "Currencies",
+      "views": {
+        "list": {
+          "subtitle": "The currencies prices and orders are kept in, and the rates between them.",
+          "actions": {
+            "new-currency": {
+              "label": "New currency"
+            }
+          },
+          "search": "Code or name",
+          "columns": {
+            "c": {
+              "label": "Code"
+            },
+            "n": {
+              "label": "Name"
+            },
+            "sym": {
+              "label": "Symbol"
+            },
+            "mu": {
+              "label": "Minor unit"
+            },
+            "r": {
+              "label": "Rounding"
+            },
+            "s": {
+              "label": "State"
+            }
+          },
+          "rowActions": {
+            "open": {
+              "label": "Open"
+            },
+            "record-a-rate": {
+              "label": "Record a rate"
+            },
+            "deactivate": {
+              "label": "Deactivate"
+            }
+          },
+          "empty": {
+            "title": "No currencies",
+            "body": "At least one default currency is needed.",
+            "action": {
+              "label": "New currency"
+            }
+          }
+        },
+        "detail": {
+          "actions": {
+            "record-a-rate": {
+              "label": "Record a rate"
+            },
+            "edit": {
+              "label": "Edit"
+            }
+          },
+          "more": {
+            "make-default": {
+              "label": "Make default"
+            },
+            "deactivate": {
+              "label": "Deactivate"
+            }
+          },
+          "tabs": {
+            "rates": {
+              "label": "Rates",
+              "main": {
+                "rate-history": {
+                  "title": "Rate history",
+                  "note": "Append-only: a new rate is a new row with a later effective date, so old orders stay reproducible.",
+                  "actions": {
+                    "record-a-rate": {
+                      "label": "Record a rate"
+                    }
+                  },
+                  "columns": {
+                    "to": {
+                      "label": "To"
+                    },
+                    "r": {
+                      "label": "Rate"
+                    },
+                    "at": {
+                      "label": "Effective"
+                    },
+                    "src": {
+                      "label": "Source"
+                    }
+                  }
+                }
+              }
+            },
+            "format": {
+              "label": "Format",
+              "main": {
+                "fields": {
+                  "rows": {
+                    "symbol": {
+                      "label": "Symbol"
+                    },
+                    "symbol-position": {
+                      "label": "Symbol position"
+                    },
+                    "thousand-separator": {
+                      "label": "Thousand separator"
+                    },
+                    "decimal-separator": {
+                      "label": "Decimal separator"
+                    },
+                    "minor-unit": {
+                      "label": "Minor unit"
+                    },
+                    "rounding": {
+                      "label": "Rounding"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "form": {
+          "title": "New currency",
+          "subtitle": "Adding a currency is data only; nothing needs to run afterwards.",
+          "sections": {
+            "currency": {
+              "title": "Currency",
+              "fields": {
+                "code": {
+                  "label": "Code",
+                  "help": "Three letters; cannot change later."
+                },
+                "name": {
+                  "label": "Name"
+                },
+                "mu": {
+                  "label": "Minor unit",
+                  "help": "0 to 8. Locked once amounts exist in this currency."
+                },
+                "round": {
+                  "options": {
+                    "half-up-half-up": {
+                      "label": "Half up · HALF_UP"
+                    },
+                    "half-even-half-even": {
+                      "label": "Half even · HALF_EVEN"
+                    },
+                    "down-down": {
+                      "label": "Down · DOWN"
+                    },
+                    "up-up": {
+                      "label": "Up · UP"
+                    }
+                  },
+                  "label": "Rounding"
+                }
+              }
+            },
+            "display": {
+              "title": "Display",
+              "fields": {
+                "sym": {
+                  "label": "Symbol"
+                },
+                "pos": {
+                  "options": {
+                    "before": {
+                      "label": "Before"
+                    },
+                    "after": {
+                      "label": "After"
+                    }
+                  },
+                  "label": "Symbol position"
+                },
+                "ts": {
+                  "label": "Thousand separator"
+                },
+                "ds": {
+                  "label": "Decimal separator"
+                },
+                "active": {
+                  "label": "Active"
+                },
+                "def": {
+                  "label": "Default currency"
+                }
+              }
+            }
+          },
+          "submit": {
+            "label": "Add currency",
+            "toast": "Currency added"
+          }
+        }
+      },
+      "dialogs": {
+        "rate": {
+          "fields": {
+            "to": {
+              "label": "To currency"
+            },
+            "rate": {
+              "label": "Rate",
+              "help": "Exact decimal text; no rounding."
+            },
+            "at": {
+              "label": "Effective from",
+              "placeholder": "Now"
+            }
+          },
+          "title": "Record a {name} rate",
+          "callout": {
+            "body": "Rates are never edited or deleted; a new one takes over from its own date."
+          },
+          "confirm": {
+            "label": "Record"
+          },
+          "toast": "Rate recorded"
+        },
+        "deactivate": {
+          "title": "Deactivate {name}?",
+          "body": "Refused while a shop type or an order depends on it. Its rates stay.",
+          "confirm": {
+            "label": "Deactivate"
+          },
+          "toast": "Currency deactivated"
+        },
+        "default": {
+          "title": "Make {name} the default?",
+          "body": "New prices default to this currency. Existing amounts are not converted.",
+          "confirm": {
+            "label": "Make default"
+          },
+          "toast": "Default currency changed"
+        }
+      },
+      "words": {
+        "active": "Active",
+        "inactive": "Inactive",
+        "default": "Default",
+        "before": "Before the number",
+        "after": "After the number",
+        "edit-title": "Edit {name}",
+        "edit-submit": "Save",
+        "edit-toast": "Currency saved",
+        "no-rates": "No rates yet"
+      }
+    }
   }
 }
