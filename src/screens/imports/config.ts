@@ -65,6 +65,13 @@ export const config: PageConfig = {
           operation: downloadImportTemplate,
           to: "dialog:template",
         },
+        {
+          id: "upload-a-file",
+          label: "views.list.rowActions.upload-a-file.label",
+          icon: "upload",
+          operation: uploadImport,
+          to: "view:upload",
+        },
       ],
       open: "view:upload",
       empty: {

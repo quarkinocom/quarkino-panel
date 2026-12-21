@@ -1,32 +1,43 @@
 "use client";
+import { Upload } from "lucide-react";
 import * as React from "react";
 
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { DropZone } from "@/components/ui/drop-zone";
 import { ErrorState } from "@/components/ui/error-state";
 import { FactList } from "@/components/ui/fact-list";
+import { FormField } from "@/components/ui/form-field";
+import { Input } from "@/components/ui/input";
 import { SkeletonText } from "@/components/ui/skeleton";
-import { listImporters } from "@/lib/api/generated/quarkino-operations";
+import { listImporters, uploadImport } from "@/lib/api/generated/quarkino-operations";
+import { isAppError } from "@/lib/api/app-error";
+import type { Answer } from "@/lib/api/shapes";
 import { ReadFailure } from "@/lib/pages/blocks";
 import { usePage, useRecord } from "@/lib/pages/PageProvider";
-import type { Answer } from "@/lib/api/shapes";
 
 import type { Importer } from "./imports";
 
 /**
- * What a file for one import must hold. The file itself cannot be sent from
- * here (the panel's transport carries JSON only), so the page says so, and
- * offers the template to build the file from.
+ * One import: what its file must hold, the values it asks for, the file, and
+ * the way on to the job it opens. The upload is a form (the parameters first,
+ * then the file), and the server's refusal is shown in the words it sent.
  */
 export function UploadPage() {
-  const { params, reading, tools } = usePage();
+  const { params, reading, tools, perform, offered } = usePage();
   const { words } = reading;
   const key = params.key ?? "";
   const all = useRecord<Importer[]>({
     operation: listImporters,
     pick: (answer: Answer<"listImporters">) => answer.importers ?? [],
   });
+  const picker = React.useRef<HTMLInputElement>(null);
+  const [file, setFile] = React.useState<File | null>(null);
+  const [values, setValues] = React.useState<Record<string, string>>({});
+  const [busy, setBusy] = React.useState(false);
+  const [refusal, setRefusal] = React.useState<string | null>(null);
+
   if (all.error && !all.record) {
     return <ReadFailure error={all.error} onRetry={() => tools.refresh()} />;
   }
@@ -34,9 +45,37 @@ export function UploadPage() {
   const importer = all.record.find((one) => one.key === key);
   if (!importer) return <ErrorState kind="not-found" />;
   const columns = importer.columns ?? [];
+  const asked = importer.columnParams ?? [];
+  const ready =
+    file !== null && asked.every((one) => !one.required || (values[one.key ?? ""] ?? "").trim());
+
+  const send = async () => {
+    if (!file) return;
+    setBusy(true);
+    setRefusal(null);
+    try {
+      // The parameters come before the file: the server reads them off the file's own part.
+      const form = new FormData();
+      const given = Object.fromEntries(
+        Object.entries(values).filter(([, value]) => value.trim() !== ""),
+      );
+      if (Object.keys(given).length > 0) form.append("params", JSON.stringify(given));
+      form.append("file", file, file.name);
+      const answer = (await perform(uploadImport, { params: { key }, body: form })) as {
+        job?: { id?: string };
+      };
+      const id = answer.job?.id;
+      if (id) tools.go("preview", { id });
+      else setRefusal(words("upload-no-job"));
+    } catch (error) {
+      setRefusal(isAppError(error) ? error.message : words("upload-failed"));
+    } finally {
+      setBusy(false);
+    }
+  };
+
   return (
     <div className="flex flex-col gap-5">
-      <Alert variant="warning" title={words("up-cannot-title")} message={words("up-cannot-body")} />
       <Card>
         <CardHeader>
           <CardTitle>
@@ -58,12 +97,84 @@ export function UploadPage() {
             ]}
           />
           <div>
-            <Button type="button" onClick={() => tools.open("template", importer, importer.label)}>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => tools.open("template", importer, importer.label)}
+            >
               {words("template")}
             </Button>
           </div>
         </CardContent>
       </Card>
+
+      {offered(uploadImport) && (
+        <Card>
+          <CardHeader>
+            <CardTitle>{words("file")}</CardTitle>
+          </CardHeader>
+          <CardContent className="flex flex-col gap-4">
+            {asked.length > 0 && (
+              <div className="flex flex-col gap-3">
+                {asked.map((one) => (
+                  <FormField
+                    key={one.key}
+                    label={one.key ?? ""}
+                    required={one.required === true}
+                    description={words("params")}
+                  >
+                    <Input
+                      dir="ltr"
+                      value={values[one.key ?? ""] ?? ""}
+                      onChange={(event) =>
+                        setValues({ ...values, [one.key ?? ""]: event.target.value })
+                      }
+                    />
+                  </FormField>
+                ))}
+              </div>
+            )}
+            <DropZone
+              onFiles={(files) => setFile(files[0] ?? null)}
+              disabled={busy}
+              label={words("drop-here")}
+              activeLabel={words("drop-now")}
+              description={words("file-help")}
+              icon={<Upload aria-hidden="true" />}
+            >
+              {/* form-primitive-escape: not a control — a hidden mechanism a browser
+                  will only open a file picker from, driven by the Button beside it. */}
+              <input
+                ref={picker}
+                type="file"
+                aria-hidden="true"
+                tabIndex={-1}
+                className="sr-only"
+                accept=".csv,.xlsx,.jsonl"
+                onChange={(event) => setFile(event.target.files?.[0] ?? null)}
+              />
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => picker.current?.click()}
+              >
+                {words("choose-file")}
+              </Button>
+            </DropZone>
+            <p className="text-foreground-muted" aria-live="polite">
+              {file ? words("chosen", { name: file.name }) : words("no-file")}
+            </p>
+            {refusal && <Alert variant="danger" message={refusal} />}
+            <div>
+              <Button type="button" disabled={!ready || busy} onClick={() => void send()}>
+                {busy ? words("uploading") : words("upload")}
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
       <Card>
         <CardHeader>
           <CardTitle>{words("up-columns")}</CardTitle>

@@ -28,11 +28,55 @@ test("the list names each import and how a row of it is matched", async () => {
   assert.equal(link.getAttribute("href"), "/data/imports/catalog.prices");
 });
 
-test("the upload page says why it cannot send a file, and lists the columns", async () => {
+const choose = (name: string) => {
+  const input = document.querySelector<HTMLInputElement>("input[type=file]")!;
+  fireEvent.change(input, { target: { files: [new File(["a,b\n1,2\n"], name)] } });
+};
+
+test("the upload page lists the columns and holds the button until a file is chosen", async () => {
   renderScreen(upload("catalog.prices"), as);
-  assert.ok(await screen.findByText("Uploading is not possible from here"));
-  assert.ok(screen.getByText("sku"));
+  assert.ok(await screen.findByText("sku"));
   assert.ok(screen.getByRole("button", { name: "Download the template" }));
+  const send = screen.getByRole("button", { name: "Upload and check" });
+  assert.equal((send as HTMLButtonElement).disabled, true);
+});
+
+test("a file goes up as a form and the page goes on to the job", async () => {
+  const { sent, pushed } = renderScreen(upload("catalog.prices"), as);
+  await screen.findByText("sku");
+  choose("prices.csv");
+  fireEvent.click(screen.getByRole("button", { name: "Upload and check" }));
+  await waitFor(() => assert.equal(pushed.length, 1));
+  assert.equal(pushed[0], "/data/imports/jobs/tj_import");
+  const asked = writes(sent)[0]!;
+  assert.equal(call(asked), "POST /admin/imports/catalog.prices");
+  assert.ok(asked.body instanceof FormData);
+  assert.equal((asked.body.get("file") as File).name, "prices.csv");
+});
+
+test("the values an import asks for are required, and go before the file", async () => {
+  const { sent } = renderScreen(upload("content.entries"), as);
+  const field = await screen.findByLabelText(/typeKey/);
+  choose("entries.csv");
+  const send = screen.getByRole("button", { name: "Upload and check" });
+  assert.equal((send as HTMLButtonElement).disabled, true);
+  fireEvent.change(field, { target: { value: "post" } });
+  fireEvent.click(send);
+  await waitFor(() => assert.equal(writes(sent).length, 1));
+  const form = writes(sent)[0]!.body as FormData;
+  assert.deepEqual([...form.keys()], ["params", "file"]);
+  assert.equal(form.get("params"), JSON.stringify({ typeKey: "post" }));
+});
+
+test("a refused file is refused in the server's words and nothing moves on", async () => {
+  const { pushed } = renderScreen(upload("catalog.prices"), as);
+  await screen.findByText("sku");
+  choose("prices.pdf");
+  fireEvent.click(screen.getByRole("button", { name: "Upload and check" }));
+  assert.ok(
+    await screen.findByText("That file is not a CSV, an XLSX spreadsheet or a JSONL file."),
+  );
+  assert.equal(pushed.length, 0);
 });
 
 test("an import that is not there says so", async () => {
@@ -68,7 +112,9 @@ test("the check shows the counts and the rows with errors, then offers the apply
   const { sent } = renderScreen(job("tj_import"), as);
   fireEvent.click(await screen.findByRole("button", { name: "Check the file" }));
   assert.ok(await screen.findByText("2 rows have errors"));
-  assert.ok(screen.getByText("transfer.import.invalid_money"));
+  // A key the backend can answer has words; one it cannot is said as it came.
+  assert.ok(screen.getByText(/“abc” is not a number/));
+  assert.ok(screen.getByText("transfer.import.future.unheard_of"));
   assert.ok(screen.getByText("note"));
   assert.equal(call(writes(sent)[0]!), "POST /admin/imports/jobs/tj_import/preview");
   assert.ok(screen.getByRole("button", { name: "Apply" }));
@@ -105,6 +151,12 @@ test("an applied job shows what it wrote and offers its refused rows", async () 
 test("a job that is not there says so", async () => {
   renderScreen(job("tj_nowhere"), as);
   assert.ok(await screen.findByText("There is no such export job."));
+});
+
+test("a problem is worded in Persian too", async () => {
+  renderScreen(job("tj_import"), { ...as, locale: "fa" });
+  fireEvent.click(await screen.findByRole("button", { name: "بررسی فایل" }));
+  assert.ok(await screen.findByText(/«abc» عدد/));
 });
 
 test("the screen is Persian for a Persian reader", async () => {

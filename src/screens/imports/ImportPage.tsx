@@ -1,4 +1,6 @@
 "use client";
+import Link from "next/link";
+import { useTranslations } from "next-intl";
 import * as React from "react";
 
 import { Alert } from "@/components/ui/alert";
@@ -77,6 +79,15 @@ function Counts({ items }: { items: readonly [label: string, value: number][] })
 /** What the file would do, from the preview that was read. */
 function PreviewBody({ preview }: { preview: Preview }) {
   const { reading } = usePage();
+  const tScreen = useTranslations("screens.imports");
+  /** A problem the backend can answer has words; any other is said as the key it came as. */
+  const problemText = (problem: { key?: string; value?: string }) => {
+    const key = problem.key ?? "";
+    const id = key.replace(/^transfer\.import\./, "e-").replace(/\./g, "-");
+    return key && tScreen.has(`words.${id}`)
+      ? reading.words(id, { value: problem.value ?? "" })
+      : key;
+  };
   const { words, locale } = reading;
   const counts = countsOf(preview);
   const samples = preview.summary?.samples?.error ?? [];
@@ -121,7 +132,7 @@ function PreviewBody({ preview }: { preview: Preview }) {
                       <TableCell>{formatNumber(sample.rowNumber ?? 0, { locale })}</TableCell>
                       <TableCell dir="auto">{problem.column ?? ""}</TableCell>
                       {/* The contract answers a message key, not a sentence. */}
-                      <TableCell dir="auto">{problem.key ?? ""}</TableCell>
+                      <TableCell dir="auto">{problemText(problem)}</TableCell>
                     </TableRow>
                   )),
                 )}
@@ -271,7 +282,7 @@ function Records({ id }: { id: string }) {
  * an applied job and what it wrote, or a job that was refused as a whole.
  */
 export function ImportPage() {
-  const { params, reading, offered, tools, perform } = usePage();
+  const { config, params, reading, offered, tools, perform } = usePage();
   const { words } = reading;
   const id = params.id ?? "";
   const path = fillPath(getExportJob.path, { id });
@@ -327,12 +338,18 @@ export function ImportPage() {
   };
 
   const done = job.status === "READY";
+  const another = fillPath(config.views.upload!.path, { key: job.definitionKey });
   const step = done ? 2 : job.status === "PREVIEWED" ? 1 : 0;
   const refused = applied?.counts?.failed ?? job.failedCount ?? 0;
 
   return (
     <div className="flex flex-col gap-5">
       <Steps at={step as 0 | 1 | 2} />
+      <div>
+        <Button asChild variant="outline" size="sm">
+          <Link href={another}>{words("another-file")}</Link>
+        </Button>
+      </div>
       {running(job) && (
         <>
           <Progress

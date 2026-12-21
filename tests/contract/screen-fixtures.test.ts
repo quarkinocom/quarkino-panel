@@ -14,12 +14,19 @@ import { answerOffences } from "../support/contract.ts";
 interface Exchange {
   operation: Operation;
   params?: Record<string, string>;
-  body?: Record<string, unknown>;
+  body?: Record<string, unknown> | FormData;
   query?: Record<string, string>;
   status?: number;
 }
 
 const code = { code: "123456" };
+/** A file as the upload sends it: its parameters first, then the file. */
+const upload = (name: string, params?: object) => {
+  const form = new FormData();
+  if (params) form.append("params", JSON.stringify(params));
+  form.append("file", new File(["a,b\n1,2\n"], name));
+  return form;
+};
 const negar = { id: "usr_negar" };
 const spring = { id: "ent_1" };
 const kitchen = { id: "spf_kitchen" };
@@ -581,6 +588,30 @@ const EXCHANGES: Exchange[] = [
   { operation: operations.cancelExportJob, params: { id: "tj_running" } },
   { operation: operations.cancelExportJob, params: { id: "tj_x" }, status: 404 },
   { operation: operations.listImporters },
+  {
+    operation: operations.uploadImport,
+    params: { key: "catalog.prices" },
+    body: upload("prices.csv"),
+    status: 201,
+  },
+  {
+    operation: operations.uploadImport,
+    params: { key: "content.entries" },
+    body: upload("entries.csv", { typeKey: "post" }),
+    status: 201,
+  },
+  {
+    operation: operations.uploadImport,
+    params: { key: "content.entries" },
+    body: upload("entries.csv"),
+    status: 400,
+  },
+  {
+    operation: operations.uploadImport,
+    params: { key: "catalog.prices" },
+    body: upload("prices.pdf"),
+    status: 415,
+  },
   {
     operation: operations.previewImportJob,
     params: { id: "tj_import" },
