@@ -1,0 +1,116 @@
+{
+  "paths": {
+    "list": "/content/collections",
+    "detail": "/content/collections/[id]",
+    "form": "/content/collections/new",
+    "edit": "/content/collections/[id]/edit"
+  },
+  "editPaths": {
+    "edit": "/content/collections/[id]/edit"
+  },
+  "ids": {
+    "views.detail.tabs.what-the-site-reads.main.get-collections-start-here": "address"
+  },
+  "kinds": [
+    {
+      "at": "dialogs.add.fields.memberId",
+      "kind": "text",
+      "ltr": true,
+      "why": "The contract takes the member's id, and the page has no operation that lists entries, terms or people to pick from, so the id is typed."
+    }
+  ],
+  "omit": [
+    {
+      "at": "views.list.filters.updated",
+      "why": "The list operation takes one pair of days, createdFrom and createdTo. A second range, updatedFrom and updatedTo, is not something a filter can send."
+    },
+    {
+      "at": "views.list.rowActions.copy-key",
+      "why": "Nothing on the page copies a value yet, and the key is shown in its own column."
+    },
+    {
+      "at": "views.detail.more.copy-key",
+      "why": "Nothing on the page copies a value yet, and the key is shown in the details."
+    },
+    {
+      "at": "views.detail.tabs.members.main.in-display-order.rowActions.move-up",
+      "why": "There is no operation that moves one member. The order is always sent whole, so arranging is the Save order dialog."
+    },
+    {
+      "at": "views.detail.tabs.members.main.in-display-order.rowActions.move-down",
+      "why": "There is no operation that moves one member. The order is always sent whole, so arranging is the Save order dialog."
+    },
+    {
+      "at": "views.detail.tabs.members.main.in-display-order.rowActions.open-the-record",
+      "why": "A member is only an id and a type in the contract, with no address of the record it names."
+    },
+    {
+      "at": "views.detail.tabs.members.main.in-display-order.note",
+      "why": "It speaks of dragging in the table. The table is not draggable; the Save order dialog is."
+    },
+    {
+      "at": "dialogs.order.callout",
+      "why": "A stale order is refused by the server with its own message, and the dialog shows that message."
+    },
+    {
+      "at": "views.form.sections.collection.fields.key.help",
+      "why": "The design has none for the key on the form; the page says it in the words of its own."
+    },
+    {
+      "at": "dialogs.delete.typed",
+      "why": "The dialog is the screen's own and asks for the collection's real key."
+    }
+  ],
+  "text": {
+    "views.detail.tabs.what-the-site-reads.main.address.title": [
+      "نشانی خواندن سایت",
+      "Where the site reads it"
+    ],
+    "dialogs.remove.title": [
+      "«{name}» از مجموعه برداشته شود؟",
+      "Remove “{name}” from the collection?"
+    ],
+    "dialogs.delete.title": ["«{name}» حذف شود؟", "Delete “{name}”?"],
+    "dialogs.delete.body": [
+      "مجموعه و فهرست {count, number} عضوش برای همیشه حذف می‌شود؛ مطلب‌ها، دسته‌ها و آدم‌ها دست‌نخورده می‌مانند. هر صفحه‌ای که این کلید را بخواند خالی می‌شود. سطل زباله‌ای در کار نیست.",
+      "The collection and its list of {count, number} members are removed for good; the entries, terms and people themselves are untouched. Any page reading this key goes empty. There is no trash."
+    ],
+    "dialogs.delete.confirm.label": ["حذف برای همیشه", "Delete forever"],
+    "dialogs.order.body": [
+      "همه‌ی {count, number} عضو با همین ترتیب با هم ذخیره می‌شوند؛ یا کامل ذخیره می‌شود یا هیچ.",
+      "All {count, number} members are saved together in this order; the order is saved whole or not at all."
+    ],
+    "dialogs.remove.confirm.label": ["برداشتن", "Remove"],
+    "dialogs.order.confirm.label": ["ذخیره‌ی ترتیب", "Save order"],
+    "views.detail.tabs.members.main.in-display-order.actions.refresh.label": [
+      "به‌روزرسانی",
+      "Refresh"
+    ],
+    "dialogs.add.fields.memberId.label": ["شناسه‌ی عضو", "Member id"]
+  },
+  "words": {
+    "live": ["زنده", "Live"],
+    "detail-sub": [
+      "{key} · {count, plural, one {# عضو} other {# عضو}} · بلافاصله روی سایت زنده است",
+      "{key} · {count, plural, one {# member} other {# members}} · live on the site at once"
+    ],
+    "entry": ["مطلب", "Entry"],
+    "term": ["دسته یا برچسب", "Term"],
+    "person": ["شخص", "Person"],
+    "visible": ["دیده می‌شود", "Visible"],
+    "hidden": ["پنهان از بازدیدکنندگان", "Hidden from visitors"],
+    "no-members": ["هنوز عضوی نیست", "No members yet"],
+    "edit-title": ["ویرایش «{name}»", "Edit “{name}”"],
+    "edit-submit": ["ذخیره", "Save"],
+    "edit-toast": ["مجموعه ذخیره شد", "Collection saved"],
+    "member": ["{type} {id}", "{type} {id}"],
+    "too-many": [
+      "مرتب‌کردن بیش از {max, number} عضو در این پنجره ممکن نیست.",
+      "More than {max, number} members cannot be arranged in this window."
+    ],
+    "nothing-to-order": [
+      "برای مرتب‌کردن دست‌کم دو عضو لازم است.",
+      "Arranging needs at least two members."
+    ]
+  }
+}

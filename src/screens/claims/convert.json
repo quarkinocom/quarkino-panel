@@ -1,0 +1,194 @@
+{
+  "paths": {
+    "list": "/commerce/claims",
+    "detail": "/commerce/claims/[id]",
+    "reasons": "/commerce/claims/reasons"
+  },
+  "custom": [
+    {
+      "at": "views.reasons",
+      "why": "A table of reasons with a button and rows of its own and no tabs around it, read from one answer; its dialogs are the page's."
+    }
+  ],
+  "omit": [
+    {
+      "at": "views.list.views",
+      "why": "The saved views are filters on the state, and the contract does not list the states: they are rows of a workflow an operator may change."
+    },
+    {
+      "at": "views.detail.callout",
+      "why": "Its advice depends on the items' decisions and on the workflow's guards, which the answer does not say. The items table shows each outcome, and a refused move says why."
+    },
+    {
+      "at": "views.detail.tabs.items.side.the-return.rows.refund-if-accepted",
+      "why": "Amounts come in minor units with no currency in the claim, and a currency is never guessed."
+    },
+    {
+      "at": "views.detail.tabs.items.main.items-coming-back.columns.amt",
+      "why": "Amounts come in minor units with no currency in the claim, and a currency is never guessed."
+    },
+    {
+      "at": "views.raise",
+      "why": "The items to return depend on the order that is chosen: a row of the form needs that order's lines, and a field can only read options that do not depend on another field. Nothing here is a half-measure: the operation is experimental too."
+    },
+    {
+      "at": "views.list.actions.open-a-return-for-a-customer",
+      "why": "It leads to the form for opening a return, which is left out."
+    },
+    {
+      "at": "views.list.empty.action",
+      "why": "It leads to the form for opening a return, which is left out."
+    },
+    {
+      "at": "views.list.columns.who",
+      "why": "The claim carries no customer: only the order, which a person opens for the rest."
+    },
+    {
+      "at": "views.list.filters.state",
+      "why": "The states are rows of a workflow, and nothing lists them."
+    },
+    {
+      "at": "views.list.filters.at-least-days-old",
+      "why": "The page draws select and date-range filters, and an age in days is a number."
+    },
+    {
+      "at": "views.list.filters.updated",
+      "why": "A list takes one date range, and the page's is the day it was raised."
+    },
+    {
+      "at": "views.detail.tabs.items.side.the-return.rows.reason-s-window",
+      "why": "The claim carries the deadline it was raised under; the reason's own window is on the reasons page."
+    },
+    {
+      "at": "views.detail.tabs.items.side.the-return.rows.back-on-sale",
+      "why": "Whether a reason restocks is on the reason, which the claim does not carry."
+    },
+    {
+      "at": "views.detail.tabs.items.side.the-return.rows.order-paid-by",
+      "why": "No operation here says how the order was paid."
+    },
+    {
+      "at": "views.detail.tabs.items.side.callout",
+      "why": "It describes what finalising does in the order of the server's code, which the contract does not promise."
+    },
+    {
+      "at": "views.detail.tabs.items.main.customer-s-evidence",
+      "why": "The claim carries only the ids of the files, which are opened through the media routes, and the page has no media screen to open them in."
+    },
+    {
+      "at": "views.detail.tabs.history",
+      "why": "Without the history there is nothing left on this tab."
+    },
+    {
+      "at": "dialogs.finalise.blocks",
+      "why": "What finalising does in order, and its amounts, are not promised by the contract, and the amounts have no currency."
+    },
+    {
+      "at": "dialogs.finalise.fields.note",
+      "why": "The design says the server accepts the note and keeps it nowhere, so a field for it would promise what does not happen."
+    }
+  ],
+  "text": {
+    "dialogs.receive.fields.notify.label": ["اطلاع‌رسانی به مشتری", "Tell the customer"],
+    "dialogs.finalise.fields.notify.label": ["اطلاع‌رسانی به مشتری", "Tell the customer"],
+    "dialogs.reject.fields.notify.label": ["اطلاع‌رسانی به مشتری", "Tell the customer"],
+    "dialogs.receive.title": ["بستهٔ {name} رسیده است؟", "Has the parcel of {name} arrived?"],
+    "dialogs.receive.body": ["زمان رسیدن ثبت می‌شود.", "The time it arrived is recorded."],
+    "dialogs.receive.confirm.label": ["ثبت رسیدن", "Mark received"],
+    "dialogs.receive.toast": ["بسته رسیده ثبت شد", "Marked received"],
+    "dialogs.inspect.title": ["بازبینی {name}", "Inspect {name}"],
+    "dialogs.inspect.body": [
+      "بازبینی جدا از گفتهٔ مشتری نگه داشته می‌شود و پس از نهایی شدن هم خواندنی است.",
+      "The inspection is kept apart from what the customer said, and can be read after finalising."
+    ],
+    "dialogs.decide.title": ["تصمیم برای {name}", "Decide {name}"],
+    "dialogs.decide.fields.outcome.options.accept.description": [
+      "مبلغ در نهایی کردن بازگردانده می‌شود",
+      "Refunded when the return is finalised"
+    ],
+    "dialogs.decide.fields.outcome.options.reject.description": [
+      "دلیل را پایین بنویسید",
+      "Give the reason below"
+    ],
+    "dialogs.decide.fields.qty.help": ["تا تعداد درخواستی.", "Up to the quantity asked for."],
+    "dialogs.decide.fields.why.placeholder": ["فقط برای رد", "Only when rejecting"],
+    "dialogs.decide.callout.body": [
+      "تصمیم یک بار گرفته می‌شود. سرور تصمیم دوباره برای همین قطعه را رد می‌کند.",
+      "A decision is made once. The server refuses a second one on the same item."
+    ],
+    "dialogs.inspected.body": ["مرجوعی «بازبینی‌شده» می‌شود.", "The return moves to inspected."],
+    "dialogs.inspected.title": ["بازبینی {name} تمام شد؟", "Is the inspection of {name} complete?"],
+    "dialogs.finalise.title": ["نهایی کردن و بازپرداخت {name}؟", "Finalise {name} and refund?"],
+    "dialogs.finalise.callout.body": [
+      "برگشت ندارد. یک بار بزنید و منتظر پاسخ بمانید.",
+      "It cannot be undone. Press once and wait for the answer."
+    ],
+    "dialogs.finalise.confirm.label": ["نهایی‌سازی", "Finalise"],
+    "dialogs.finalise.toast": ["مرجوعی نهایی شد", "Return finalised"],
+    "dialogs.reject.title": ["{name} به‌طور کامل رد شود؟", "Reject the whole of {name}?"],
+    "dialogs.reject.body": ["مرجوعی به‌طور کامل رد می‌شود.", "The return is rejected as a whole."],
+    "dialogs.reject.confirm.label": ["رد کردن", "Reject"],
+    "dialogs.cancel.title": ["{name} لغو شود؟", "Call off {name}?"],
+    "dialogs.cancel.body": ["مرجوعی لغو می‌شود.", "The return is called off."],
+    "dialogs.cancel.confirm.label": ["لغو", "Call off"],
+    "dialogs.reason.fields.key.help": [
+      "ادعاها با همین کلید ثبت می‌شوند، پس بعداً عوض نمی‌شود.",
+      "Claims are filed under the key, so it cannot be changed later."
+    ],
+    "dialogs.reason.fields.name.help": ["تا ۱۲۰ نویسه.", "Up to 120 characters."],
+    "dialogs.reason.fields.days.help": [
+      "۰ تا ۳۶۵۰ روز؛ خالی یعنی بی‌مهلت.",
+      "0 to 3650 days; empty means no deadline."
+    ],
+    "dialogs.reasonEdit.title": ["ویرایش «{name}»", "Edit “{name}”"],
+    "dialogs.reasonDelete.title": ["«{name}» حذف شود؟", "Delete “{name}”?"],
+    "dialogs.reasonDelete.body": [
+      "فقط دلیلی که هیچ مرجوعی به آن اشاره نکرده و همراه سیستم نیست. در غیر این صورت خاموشش کنید.",
+      "Only a reason no return names and the core does not ship. Otherwise switch it off."
+    ],
+    "views.reasons.subtitle": [
+      "قواعد هر مرجوعی که با هر دلیل ثبت می‌شود. این‌ها قواعد نمونه‌اند، نه یک سازمان.",
+      "The rules of every return raised under each reason. They are the instance’s, not one organisation’s."
+    ]
+  },
+  "words": {
+    "return-title": ["مرجوعی {number}", "Return {number}"],
+    "raised": ["ثبت‌شده", "Raised"],
+    "received": ["رسیده", "Received"],
+    "resolved": ["پایان‌یافته", "Resolved"],
+    "steps": ["مرحله‌های مرجوعی", "Steps of the return"],
+    "state": ["وضعیت", "State"],
+    "pending": ["بدون تصمیم", "Undecided"],
+    "accepted": ["پذیرفته · {count, number}", "Accepted · {count, number}"],
+    "rejected": ["ردشده", "Rejected"],
+    "damaged": ["آسیب‌دیده", "Damaged"],
+    "inspected-ok": ["سالم", "Not damaged"],
+    "not-inspected": ["بازبینی نشده", "Not inspected"],
+    "decided-of": [
+      "{done, number} از {total, number} تصمیم‌گیری شده",
+      "{done, number} of {total, number} decided"
+    ],
+    "no-items": ["قطعه‌ای نیست", "No items"],
+    "no-reasons": ["دلیلی ثبت نشده است", "No reason is set up"],
+    "reasons": ["دلیل‌ها", "Reasons"],
+    "reason": ["دلیل", "Reason"],
+    "window": ["مهلت", "Window"],
+    "no-deadline": ["بی‌مهلت", "No deadline"],
+    "evidence": ["مدرک لازم", "Evidence"],
+    "restocks": ["به انبار برمی‌گردد", "Back on sale"],
+    "active": ["فعال", "Active"],
+    "kind": ["نوع", "Kind"],
+    "system": ["همراه سیستم", "Shipped"],
+    "own": ["دلیل شما", "Your own"],
+    "edit": ["ویرایش", "Edit"],
+    "delete": ["حذف", "Delete"],
+    "order-number": ["سفارش {number}", "order {number}"],
+    "raised-on": ["ثبت‌شده در {when}", "raised {when}"],
+    "yes": ["بله", "Yes"],
+    "no": ["خیر", "No"],
+    "finalise-lost": [
+      "پاسخی نرسید. مرجوعی دوباره خوانده شد؛ پیش از تلاش دوباره وضعیت آن را ببینید.",
+      "No answer came. The return was read again; check its state before trying again."
+    ]
+  }
+}

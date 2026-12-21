@@ -1,0 +1,93 @@
+/** Returns: what each page does with the answers, and what it sends. */
+import assert from "node:assert/strict";
+import test from "node:test";
+import * as React from "react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
+
+import type { RequestSpec } from "../../src/lib/api/transport.ts";
+import { ClaimsScreen } from "../../src/screens/claims/ClaimsScreen.tsx";
+import { refusal, renderScreen } from "../support/screen.tsx";
+
+const as = { permissions: ["claims.*"] };
+const raised = { id: "clm_2041" };
+const inspected = { id: "clm_2039" };
+const writes = (sent: readonly RequestSpec[]) =>
+  sent
+    .filter(({ method }) => method !== "GET")
+    .map(({ method, path, body }) => ({ call: `${method} ${path}`, body }));
+
+test("the queue draws each return and leads to its own page", async () => {
+  renderScreen(<ClaimsScreen view="list" />, as);
+  const link = await screen.findByRole("link", { name: /^RT-2041/ });
+  assert.equal(link.getAttribute("href"), "/commerce/claims/clm_2041");
+});
+
+test("a refused queue is refused", async () => {
+  renderScreen(<ClaimsScreen view="list" />, {
+    ...as,
+    answer: () => refusal(403, "FORBIDDEN", "Not yours."),
+  });
+  assert.ok(await screen.findByText("Not yours."));
+});
+
+test("a return shows its items and how many are decided", async () => {
+  renderScreen(<ClaimsScreen view="detail" params={inspected} />, as);
+  await screen.findByRole("heading", { level: 1, name: "Return RT-2039" });
+  const table = await screen.findByRole("table", { name: "Items coming back" });
+  assert.ok(within(table).getAllByText("Linen shirt").length > 0);
+  assert.ok(screen.getByText("2 of 2 decided"));
+});
+
+test("a deciding is sent with the item, and is not offered again for a decided item", async () => {
+  const { sent } = renderScreen(<ClaimsScreen view="detail" params={raised} />, as);
+  const table = await screen.findByRole("table", { name: "Items coming back" });
+  const row = within(table).getAllByRole("row")[1]!;
+  fireEvent.keyDown(within(row).getByRole("button", { expanded: false }), { key: "Enter" });
+  fireEvent.click(await screen.findByRole("menuitem", { name: "Decide" }));
+  const dialog = await screen.findByRole("dialog");
+  fireEvent.click(within(dialog).getByRole("button", { name: "Save decision" }));
+  await waitFor(() => assert.equal(writes(sent).length, 1));
+  assert.equal(writes(sent)[0]!.call, "POST /admin/claims/clm_2041/decide");
+  assert.equal((writes(sent)[0]!.body as { outcome: string }).outcome, "ACCEPTED");
+});
+
+test("calling off a return sends the confirmation the server asks for", async () => {
+  const { sent } = renderScreen(<ClaimsScreen view="list" />, as);
+  const row = await screen.findByRole("row", { name: /RT-2041/ });
+  fireEvent.keyDown(within(row).getByRole("button", { expanded: false }), { key: "Enter" });
+  fireEvent.click(await screen.findByRole("menuitem", { name: "Call off (raised only)" }));
+  const dialog = await screen.findByRole("alertdialog");
+  fireEvent.click(within(dialog).getByRole("button", { name: "Call off" }));
+  await waitFor(() => assert.equal(writes(sent).length, 1));
+  assert.deepEqual(writes(sent)[0], {
+    call: "POST /admin/claims/clm_2041/transition",
+    body: { toStateKey: "cancelled", confirm: true },
+  });
+});
+
+test("finalising is not offered before the return is inspected", async () => {
+  renderScreen(<ClaimsScreen view="detail" params={raised} />, as);
+  await screen.findByRole("heading", { level: 1 });
+  assert.ok(screen.queryByRole("button", { name: "Finalise and refund" }) === null);
+});
+
+test("the reasons are listed, and a shipped one cannot be deleted", async () => {
+  renderScreen(<ClaimsScreen view="reasons" />, as);
+  const table = await screen.findByRole("table", { name: "Reasons" });
+  assert.ok(within(table).getByText("Withdrawal"));
+  const shipped = within(table).getByText("Withdrawal").closest("tr")!;
+  assert.ok(within(shipped).queryByRole("button", { name: "Delete" }) === null);
+  const own = within(table).getByText("Damaged").closest("tr")!;
+  assert.ok(within(own).getByRole("button", { name: "Delete" }));
+});
+
+test("nobody without the permission is offered to change anything", async () => {
+  renderScreen(<ClaimsScreen view="reasons" />, { permissions: ["claims.list"] });
+  const table = await screen.findByRole("table", { name: "Reasons" });
+  assert.ok(within(table).queryByRole("button", { name: "Edit" }) === null);
+});
+
+test("the queue is Persian for a Persian reader", async () => {
+  renderScreen(<ClaimsScreen view="list" />, { ...as, locale: "fa" });
+  assert.ok(await screen.findByRole("heading", { level: 1, name: "مرجوعی‌ها و شکایت‌ها" }));
+});

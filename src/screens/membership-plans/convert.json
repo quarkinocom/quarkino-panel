@@ -1,0 +1,163 @@
+{
+  "paths": {
+    "list": "/commerce/membership-plans",
+    "plan": "/commerce/membership-plans/[id]",
+    "form": "/commerce/membership-plans/new",
+    "edit": "/commerce/membership-plans/[id]/edit",
+    "categories": "/commerce/membership-plans/categories"
+  },
+  "editPaths": {
+    "edit": "/commerce/membership-plans/[id]/edit"
+  },
+  "omit": [
+    {
+      "at": "views.memberships",
+      "why": "listMemberships is experimental, and the page is useful without it. Nothing here shows who holds a plan."
+    },
+    {
+      "at": "views.list.actions.memberships",
+      "why": "listMemberships is experimental, and the page is useful without it. Nothing here shows who holds a plan."
+    },
+    {
+      "at": "views.list.rowActions.members-of-this-plan",
+      "why": "listMemberships is experimental, and the page is useful without it. Nothing here shows who holds a plan."
+    },
+    {
+      "at": "views.plan.actions.members",
+      "why": "listMemberships is experimental, and the page is useful without it. Nothing here shows who holds a plan."
+    },
+    {
+      "at": "views.plan.tabs.holders",
+      "why": "listMemberships is experimental, and the page is useful without it. Nothing here shows who holds a plan."
+    },
+    {
+      "at": "views.plan.tabs.history",
+      "why": "No operation returns a plan's history. The audit log is another module, and the contract does not link a plan's writes to it by name."
+    },
+    {
+      "at": "views.plan.tabs.overview.main.stats",
+      "why": "The four counts are of holders, and only the experimental listMemberships has them."
+    },
+    {
+      "at": "views.plan.tabs.overview.main.unlocks",
+      "why": "Its items are samples. A list block cannot be drawn from the plan's own entitlement keys."
+    },
+    {
+      "at": "views.list.views",
+      "why": "The saved views (All, Active, Inactive) are the Active filter beside the search."
+    },
+    {
+      "at": "views.form.secondary",
+      "why": "New category is on the categories page."
+    },
+    {
+      "at": "views.form.side.what-a-plan-can-unlock",
+      "why": "Its items are samples, and what a plan can unlock is the options of the Unlocks field, read from the server."
+    },
+    {
+      "at": "views.edit.secondary",
+      "why": "Deactivate is on the plan's own page."
+    },
+    {
+      "at": "views.edit.callout",
+      "why": "Nothing draws a callout above a form. The plan's page says what a change reaches."
+    },
+    {
+      "at": "views.form.sections.term-or-allowance.fields.vol",
+      "why": "An allowance plan needs an amount and a unit that the design's form has no fields for, so the form makes plans by term and sends TIME."
+    },
+    {
+      "at": "dialogs.entitlements",
+      "why": "Its items are samples, and what a plan can unlock is the options of the Unlocks field, read from the server."
+    },
+    {
+      "at": "dialogs.inUse",
+      "why": "The page cannot know whether anybody holds a plan: deleting one that is held only switches it off, and the delete dialog says so."
+    },
+    {
+      "at": "views.plan.more.what-a-plan-can-unlock",
+      "why": "Its dialog is left out."
+    },
+    {
+      "at": "views.plan.more.delete",
+      "why": "Deleting is from the list, where the dialog says what happens to a plan that is held."
+    },
+    {
+      "at": "ops.listMemberships",
+      "why": "Experimental, and nothing on the page reads memberships."
+    }
+  ],
+  "text": {
+    "dialogs.deactivate.title": ["«{name}» غیرفعال شود؟", "Deactivate “{name}”?"],
+    "dialogs.deactivate.body": [
+      "از قفسه برداشته می‌شود و کسی آن را تازه نمی‌گیرد. کسانی که آن را دارند نگهش می‌دارند و تمدید خودکارشان ادامه دارد.",
+      "It leaves the shelf and nobody gets it anew. Those who hold it keep it, and their automatic renewals go on being charged."
+    ],
+    "dialogs.deactivate.callout.body": [
+      "محصولی که این طرح را می‌فروشد همچنان در فروش می‌ماند: خریدار پول می‌دهد و عضویتی نمی‌گیرد. محصول را هم از فروش بردارید.",
+      "The product that sells it stays on sale: a buyer pays and gets no membership. Take the product off sale too."
+    ],
+    "dialogs.deactivate.confirm.label": ["غیرفعال کردن", "Deactivate"],
+    "dialogs.deletePlan.title": ["«{name}» حذف شود؟", "Delete “{name}”?"],
+    "dialogs.deletePlan.body": [
+      "اگر کسی این طرح را نداشته باشد حذف می‌شود و بازگشتی ندارد. اگر کسی آن را داشته باشد، به‌جای حذف فقط غیرفعال می‌شود تا عضویت او همان‌چه را خریده بود نشان بدهد.",
+      "A plan nobody holds is deleted, and that cannot be undone. A plan somebody holds is only switched off instead, so their membership keeps saying what was bought."
+    ],
+    "dialogs.deletePlan.confirm.label": ["حذف", "Delete"],
+    "dialogs.deleteCategory.title": ["دسته‌ی «{name}» حذف شود؟", "Delete the category “{name}”?"],
+    "dialogs.deleteCategory.confirm.label": ["حذف", "Delete"],
+    "dialogs.newCategory.confirm.label": ["ساخت دسته", "Create category"]
+  },
+  "words": {
+    "active": ["فعال", "Active"],
+    "inactive": ["غیرفعال", "Inactive"],
+    "public": ["عمومی", "Public"],
+    "invite-only": ["فقط با دعوت", "Invite only"],
+    "time": ["زمانی", "By term"],
+    "quota": ["سهمیه‌ای", "By allowance"],
+    "both": ["هر دو", "Both"],
+    "term-DAY": [
+      "{count, plural, one {# روز} other {# روز}}",
+      "{count, plural, one {# day} other {# days}}"
+    ],
+    "term-WEEK": [
+      "{count, plural, one {# هفته} other {# هفته}}",
+      "{count, plural, one {# week} other {# weeks}}"
+    ],
+    "term-MONTH": [
+      "{count, plural, one {# ماه} other {# ماه}}",
+      "{count, plural, one {# month} other {# months}}"
+    ],
+    "term-YEAR": [
+      "{count, plural, one {# سال} other {# سال}}",
+      "{count, plural, one {# year} other {# years}}"
+    ],
+    "allowance": ["{count, number} {unit}", "{count, number} {unit}"],
+    "detail-sub": ["{key} · {category}", "{key} · {category}"],
+    "no-categories": ["هنوز دسته‌ای نیست", "No categories yet"],
+    "category-key": ["{key}", "{key}"],
+    "edit-title": ["ویرایش «{name}»", "Edit “{name}”"],
+    "edit-submit": ["ذخیره", "Save"],
+    "edit-toast": ["طرح ذخیره شد", "Plan saved"],
+    "delete-category": ["حذف دسته", "Delete category"],
+    "categories": ["دسته‌ها", "Categories"],
+    "unit-DAY": ["روز", "Day"],
+    "unit-WEEK": ["هفته", "Week"],
+    "unit-MONTH": ["ماه", "Month"],
+    "unit-YEAR": ["سال", "Year"]
+  },
+  "custom": [
+    {
+      "at": "views.categories",
+      "why": "The page draws a view of blocks only with tabs, and this one is a single table. It is drawn by hand, with each category's own delete."
+    }
+  ],
+  "kinds": [
+    {
+      "at": "views.form.sections.selling-and-benefits.fields.product",
+      "kind": "text",
+      "ltr": true,
+      "why": "No operation here lists the entries that sell a plan, so the product is typed as its id."
+    }
+  ]
+}

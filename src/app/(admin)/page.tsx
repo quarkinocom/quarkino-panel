@@ -3,24 +3,12 @@ import { getTranslations } from "next-intl/server";
 import React from "react";
 
 import PageBreadcrumb from "@/components/common/PageBreadcrumb";
-import { DashboardGrid } from "@/components/ui/dashboard-grid";
+import { DashboardScreen } from "@/screens/dashboard/DashboardScreen";
 
 /**
- * The fork's dashboard. Empty on purpose.
- *
- * The base ships a demo e-commerce dashboard here, and `scripts/fork.sh`
- * replaces it with this — because a dashboard is *product content*, and the
- * base has none by design. `analytics` is firm about what goes in it: the
- * panel reports, it does not compute, so these widgets are payloads the server
- * has already resolved.
- *
- * There are no strings in this file, and that is deliberate rather than lazy.
- * Copy that says "nothing here yet" would be the base putting words in a
- * fork's mouth, in a namespace the fork then has to translate twice.
- *
- * To fill it: fetch the layout through the adapter, hand the widgets to
- * `DashboardGrid`, and pass `onChange` if this product lets an operator
- * rearrange them. `/catalog/DashboardGrid` renders every state it has.
+ * The dashboard: the widgets the server resolved for this operator, in the
+ * arrangement it keeps for them. `analytics` is firm about it: the panel
+ * reports, it does not compute.
  */
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("page-title");
@@ -34,7 +22,7 @@ export default async function DashboardPage() {
   return (
     <>
       <PageBreadcrumb pageTitle={t("dashboard")} trail={false} />
-      <DashboardGrid widgets={[]} />
+      <DashboardScreen />
     </>
   );
 }

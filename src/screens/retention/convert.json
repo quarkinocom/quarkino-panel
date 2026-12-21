@@ -1,0 +1,67 @@
+{
+  "paths": {
+    "report": "/system/retention",
+    "dry": "/system/retention/dry-run"
+  },
+  "custom": [
+    {
+      "at": "views.report",
+      "why": "Figures, a table and a list of what the report does not cover, with no tabs around them, all read from one answer."
+    },
+    {
+      "at": "views.dry",
+      "why": "Figures, a table and a note, with no tabs around them, all read from one answer."
+    }
+  ],
+  "ids": {
+    "views.report.actions.preview-tonight-s-purge": "preview"
+  },
+  "omit": [
+    {
+      "at": "views.report.actions.change-windows-in-settings",
+      "why": "It is a plain link to another page, which the converter has no action for. The report draws it beside the table."
+    }
+  ],
+  "text": {
+    "views.report.actions.preview.label": ["پیش‌نمایش پاک‌سازی", "Preview the purge"],
+    "views.dry.subtitle": [
+      "فقط شمار و شناسه، هرگز محتوای ردیف‌ها. همه در یک لحظه شمرده می‌شوند. هیچ چیز پاک نشد.",
+      "Counts and ids only, never the rows’ contents. Everything is counted at one instant. Nothing was deleted."
+    ]
+  },
+  "words": {
+    "dry-run": ["پیش‌نمایش", "Dry run"],
+    "purgeable": ["جدول قابل پاک‌سازی", "Purgeable tables"],
+    "no-job": ["بدون کار پاک‌سازی", "No purge job"],
+    "last-run": ["آخرین اجرا", "Last run"],
+    "tables": ["جدول‌ها", "Tables"],
+    "reload": ["بازخوانی", "Reload"],
+    "change-windows": ["تغییر بازه‌ها در تنظیمات", "Change windows in Settings"],
+    "table": ["جدول", "Table"],
+    "owner": ["مالک", "Owner"],
+    "job": ["کار", "Job"],
+    "window": ["بازه", "Window"],
+    "days": ["{count, number} روز", "{count, plural, one {# day} other {# days}}"],
+    "never": ["هنوز نه", "Not yet"],
+    "no-window": ["بدون بازه", "No window"],
+    "run-deleted": ["{count, number} ردیف", "{count, plural, one {# row} other {# rows}}"],
+    "run-unknown": ["شمار نامعلوم", "Count unknown"],
+    "no-rows": ["جدولی در این گزارش نیست", "No table is in this report"],
+    "not-covered": ["آنچه این گزارش نمی‌بیند", "What this report does not cover"],
+    "nothing-uncovered": ["چیزی ذکر نشده است", "Nothing is listed"],
+    "total-rows": ["کل ردیف‌ها", "Total rows"],
+    "direct": ["مستقیم", "Direct"],
+    "cascaded": ["زنجیره‌ای", "By cascade"],
+    "counted-at": ["شمرده‌شده در {when}", "Counted at {when}"],
+    "cutoff": ["برش", "Cutoff"],
+    "deletes": ["حذف", "Deletes"],
+    "sample": ["نمونهٔ شناسه‌ها", "Sample ids"],
+    "truncated": ["و بیشتر", "and more"],
+    "cascaded-by": ["با حذف {jobs}", "With the delete of {jobs}"],
+    "nothing-to-delete": ["هیچ ردیفی پاک نمی‌شد", "No row would be deleted"],
+    "slow": [
+      "این درخواست همهٔ جدول‌ها را یک‌جا می‌شمارد و روی نمونهٔ بزرگ زمان می‌برد. یک بار اجرا کنید و نتیجه را بخوانید، نه پیاپی.",
+      "It counts every table in one request, which takes a while on a large instance. Run it once and read it, not repeatedly."
+    ]
+  }
+}

@@ -76,7 +76,10 @@ export function DataTableCards<T>({
   const title = byId(card?.title) ?? columns[headerIndex];
   // A column whose heading is only for a screen reader is the actions column.
   const actions = columns.filter((column) => column.headerHidden && column !== title);
-  const sub = byId(card?.sub);
+  // The same column is not said twice: a card whose title is left to the first column
+  // and whose line under it names that column too would draw one link as two.
+  const named = byId(card?.sub);
+  const sub = named === title ? undefined : named;
   const chips = listed(card?.chips);
   const meta = listed(card?.meta);
   const end = byId(card?.end);

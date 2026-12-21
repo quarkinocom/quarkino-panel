@@ -1,0 +1,250 @@
+/**
+ * Customer groups and price lists: what is sent, what is refused, and what is
+ * not offered.
+ */
+import assert from "node:assert/strict";
+import test from "node:test";
+import * as React from "react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
+
+import type { RequestSpec } from "../../src/lib/api/transport.ts";
+import { CustomerGroupsScreen } from "../../src/screens/customer-groups/CustomerGroupsScreen.tsx";
+import { refusal, renderScreen } from "../support/screen.tsx";
+
+const as = { permissions: ["customer_groups.*", "currencies.*"] };
+const list = <CustomerGroupsScreen view="list" />;
+const lists = <CustomerGroupsScreen view="priceLists" />;
+const group = (id: string) => <CustomerGroupsScreen view="group" params={{ id }} />;
+const writes = (sent: readonly RequestSpec[]) => sent.filter(({ method }) => method !== "GET");
+
+async function openRowMenu(name: string) {
+  const row = await screen.findByRole("row", { name: new RegExp(name) });
+  const menu = within(row)
+    .getAllByRole("button")
+    .find((one) => one.getAttribute("aria-haspopup"))!;
+  fireEvent.keyDown(menu, { key: "Enter" });
+}
+
+test("the list draws the groups and leads to each one", async () => {
+  renderScreen(list, as);
+  const link = await screen.findByRole("link", { name: /^Wholesale/ });
+  assert.equal(link.getAttribute("href"), "/commerce/customer-groups/grp_wholesale");
+  assert.ok(screen.getAllByText("Tax-free").length > 0);
+  assert.ok(screen.getAllByText("Default").length > 0);
+});
+
+test("a refused list is refused, with nothing to create", async () => {
+  renderScreen(list, { ...as, answer: () => refusal(403, "FORBIDDEN", "Not yours.") });
+  assert.ok(await screen.findByText("Not yours."));
+  assert.ok(screen.queryByRole("link", { name: "New group" }) === null);
+});
+
+test("the created filter asks for the days between", async () => {
+  const { sent } = renderScreen(list, { ...as, search: "from=2026-11-01&to=2026-11-30" });
+  await screen.findByRole("link", { name: /^Wholesale/ });
+  const asked = sent.find(
+    ({ method, path }) => method === "GET" && path === "/admin/commerce/groups",
+  );
+  assert.equal(asked?.query?.createdFrom, "2026-11-01");
+  assert.equal(asked?.query?.createdTo, "2026-11-30");
+});
+
+test("a group's page is read out of the list and shows its price lists", async () => {
+  const { sent } = renderScreen(group("grp_wholesale"), as);
+  assert.ok(await screen.findByRole("heading", { level: 1, name: "Wholesale" }));
+  assert.ok(await screen.findByText("wholesale-irt"));
+  assert.ok(
+    sent.some(({ path, query }) => path === "/admin/commerce/groups" && query?.pageSize === "100"),
+  );
+  assert.ok(
+    sent.some(
+      ({ path, query }) =>
+        path === "/admin/commerce/price-lists" && query?.groupId === "grp_wholesale",
+    ),
+  );
+});
+
+test("making a group the default sends only that", async () => {
+  const { sent } = renderScreen(list, as);
+  await openRowMenu("Wholesale");
+  fireEvent.click(await screen.findByRole("menuitem", { name: "Make default" }));
+  fireEvent.click(await screen.findByRole("button", { name: "Make default" }));
+  await waitFor(() => assert.equal(writes(sent).length, 1));
+  assert.equal(writes(sent)[0]!.method, "PATCH");
+  assert.equal(writes(sent)[0]!.path, "/admin/commerce/groups/grp_wholesale");
+  assert.deepEqual(writes(sent)[0]!.body, { isDefault: true });
+});
+
+test("the default group cannot be made the default again", async () => {
+  renderScreen(list, as);
+  await openRowMenu("Retail");
+  await screen.findByRole("menuitem", { name: "Open" });
+  assert.ok(screen.queryByRole("menuitem", { name: "Make default" }) === null);
+});
+
+test("charging tax again is offered to a tax-free group, and sends only that", async () => {
+  const { sent } = renderScreen(group("grp_wholesale"), as);
+  await screen.findByRole("heading", { level: 1, name: "Wholesale" });
+  fireEvent.keyDown(await screen.findByRole("button", { name: /more|actions/i }), { key: "Enter" });
+  fireEvent.click(await screen.findByRole("menuitem", { name: "Charge tax again" }));
+  fireEvent.click(await screen.findByRole("button", { name: "Charge tax" }));
+  await waitFor(() => assert.equal(writes(sent).length, 1));
+  assert.deepEqual(writes(sent)[0]!.body, { taxExempt: false });
+});
+
+test("a group that is in use is refused by the server, and said so", async () => {
+  const { sent } = renderScreen(list, as);
+  await openRowMenu("Gold members");
+  fireEvent.click(await screen.findByRole("menuitem", { name: "Delete" }));
+  fireEvent.click(await screen.findByRole("button", { name: "Delete" }));
+  await waitFor(() => assert.equal(writes(sent).length, 1));
+  assert.equal(writes(sent)[0]!.method, "DELETE");
+  assert.ok(await screen.findByText(/6 members and 1 price lists/));
+});
+
+test("a group nobody is in is deleted", async () => {
+  const { sent } = renderScreen(list, as);
+  await openRowMenu("Staff");
+  fireEvent.click(await screen.findByRole("menuitem", { name: "Delete" }));
+  fireEvent.click(await screen.findByRole("button", { name: "Delete" }));
+  await waitFor(() => assert.equal(writes(sent).length, 1));
+  assert.equal(writes(sent)[0]!.path, "/admin/commerce/groups/grp_staff");
+});
+
+test("editing a group never sends its key", async () => {
+  const { sent } = renderScreen(
+    <CustomerGroupsScreen view="groupEdit" editing params={{ id: "grp_wholesale" }} />,
+    as,
+  );
+  const name = await screen.findByLabelText(/^Name/);
+  await screen.findByDisplayValue("Wholesale");
+  fireEvent.change(name, { target: { value: "Trade" } });
+  fireEvent.submit(document.querySelector("form")!);
+  await waitFor(() => assert.equal(writes(sent).length, 1));
+  assert.deepEqual(writes(sent)[0]!.body, {
+    name: "Trade",
+    taxExempt: true,
+    priceDisplayMode: "EXCLUSIVE",
+    sortOrder: 20,
+  });
+});
+
+test("a new group says a taken key beside the key", async () => {
+  const { sent, pushed } = renderScreen(<CustomerGroupsScreen view="groupForm" />, {
+    ...as,
+    answer: ({ method }) =>
+      method === "POST"
+        ? {
+            ok: false,
+            status: 409,
+            body: {
+              error: {
+                code: "CONFLICT",
+                message: "A group has this key.",
+                details: { fields: { key: "A group has this key." } },
+              },
+            },
+          }
+        : null,
+  });
+  fireEvent.change(await screen.findByLabelText(/^Name/), { target: { value: "Trade" } });
+  fireEvent.change(screen.getByLabelText(/^Key/), { target: { value: "retail" } });
+  fireEvent.submit(document.querySelector("form")!);
+  assert.ok(await screen.findByText("A group has this key."));
+  assert.deepEqual(pushed, []);
+  assert.deepEqual(writes(sent)[0]!.body, {
+    name: "Trade",
+    key: "retail",
+    taxExempt: false,
+    priceDisplayMode: "INCLUSIVE",
+    isDefault: false,
+  });
+});
+
+test("the price lists switch off with one request", async () => {
+  const { sent } = renderScreen(lists, as);
+  await openRowMenu("Wholesale, toman");
+  fireEvent.click(await screen.findByRole("menuitem", { name: "Switch off" }));
+  fireEvent.click(await screen.findByRole("button", { name: "Switch off" }));
+  await waitFor(() => assert.equal(writes(sent).length, 1));
+  assert.equal(writes(sent)[0]!.path, "/admin/commerce/price-lists/pl_wholesale");
+  assert.deepEqual(writes(sent)[0]!.body, { isActive: false });
+});
+
+test("a list that is off is not offered to be switched off again", async () => {
+  renderScreen(lists, as);
+  await openRowMenu("Old wholesale");
+  await screen.findByRole("menuitem", { name: "Switch on" });
+  assert.ok(screen.queryByRole("menuitem", { name: "Switch off" }) === null);
+});
+
+test("the lists can be asked for one group's", async () => {
+  const { sent } = renderScreen(lists, { ...as, search: "f.groupId=grp_gold" });
+  assert.ok(await screen.findByRole("link", { name: /^Gold, euro/ }));
+  assert.ok(screen.queryByRole("link", { name: /^Wholesale, toman/ }) === null);
+  assert.ok(sent.some(({ query }) => query?.groupId === "grp_gold"));
+});
+
+test("deleting a list asks for its key and says it takes the prices", async () => {
+  const { sent } = renderScreen(lists, as);
+  await openRowMenu("Wholesale, toman");
+  fireEvent.click(await screen.findByRole("menuitem", { name: "Delete with its prices" }));
+  const confirm = await screen.findByRole("button", { name: "Delete list and prices" });
+  assert.equal(writes(sent).length, 0);
+  fireEvent.change(screen.getByRole("textbox"), { target: { value: "wholesale-irt" } });
+  fireEvent.click(confirm);
+  await waitFor(() => assert.equal(writes(sent).length, 1));
+  assert.equal(writes(sent)[0]!.method, "DELETE");
+  assert.equal(writes(sent)[0]!.path, "/admin/commerce/price-lists/pl_wholesale");
+  assert.deepEqual(writes(sent)[0]!.query, { force: "true" });
+});
+
+test("editing a list sends no key and no currency", async () => {
+  const { sent } = renderScreen(
+    <CustomerGroupsScreen view="priceListEdit" editing params={{ id: "pl_old" }} />,
+    as,
+  );
+  const name = await screen.findByLabelText(/^Name/);
+  await screen.findByDisplayValue("Old wholesale");
+  fireEvent.change(name, { target: { value: "Older wholesale" } });
+  fireEvent.submit(document.querySelector("form")!);
+  await waitFor(() => assert.equal(writes(sent).length, 1));
+  assert.deepEqual(writes(sent)[0]!.body, {
+    name: "Older wholesale",
+    groupId: "grp_wholesale",
+    isActive: false,
+    validFrom: null,
+    validTo: null,
+    priority: 5,
+  });
+});
+
+test("a new list is made for a currency and, if asked, a group", async () => {
+  const { sent } = renderScreen(<CustomerGroupsScreen view="priceListForm" />, as);
+  fireEvent.change(await screen.findByLabelText(/^Name/), { target: { value: "Gold, dollar" } });
+  fireEvent.change(screen.getByLabelText(/^Key/), { target: { value: "gold-usd" } });
+  await screen.findByRole("option", { name: "USD · US dollar" });
+  fireEvent.change(screen.getByLabelText(/^Currency/), { target: { value: "USD" } });
+  fireEvent.submit(document.querySelector("form")!);
+  await waitFor(() => assert.equal(writes(sent).length, 1));
+  assert.deepEqual(writes(sent)[0]!.body, {
+    name: "Gold, dollar",
+    key: "gold-usd",
+    currencyCode: "USD",
+    groupId: null,
+    isActive: false,
+    validFrom: null,
+    validTo: null,
+  });
+});
+
+test("an action is drawn only for whoever may do it", async () => {
+  renderScreen(group("grp_wholesale"), { permissions: ["customer_groups.list"] });
+  assert.ok(await screen.findByRole("heading", { level: 1, name: "Wholesale" }));
+  assert.ok(screen.queryByRole("link", { name: "Edit" }) === null);
+});
+
+test("the page is drawn in Persian", async () => {
+  renderScreen(list, { ...as, locale: "fa" });
+  assert.ok(await screen.findByRole("heading", { level: 1, name: "گروه‌های مشتری" }));
+});

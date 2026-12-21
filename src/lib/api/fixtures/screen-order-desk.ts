@@ -11,7 +11,6 @@ import {
   finaliseOrderDraft,
   getOrderDraft,
   listDeskCustomerAddresses,
-  listTaxClasses,
   lookupDeskCustomers,
   lookupDeskPieces,
   overrideOrderDraftLinePrice,
@@ -27,7 +26,7 @@ import {
 } from "../generated/quarkino-operations.ts";
 import type { Operation } from "../operations.ts";
 import type { Answer, Row } from "../shapes.ts";
-import { ok, paged, refuse, type FixtureAnswer, type FixtureRequest } from "./screen-answers.ts";
+import { ok, refuse, type FixtureAnswer, type FixtureRequest } from "./screen-answers.ts";
 
 type Order = Answer<"getOrder">["order"];
 type Line = Order["lines"][number];
@@ -35,7 +34,6 @@ type Address = NonNullable<Order["shipTo"]>;
 type Customer = Answer<"lookupDeskCustomers">["customers"][number];
 type Piece = Answer<"lookupDeskPieces">["pieces"][number];
 type Method = Row<"listShippingMethods", "methods">;
-type TaxClass = Row<"listTaxClasses", "classes">;
 
 const CUSTOMERS: readonly Customer[] = [
   {
@@ -132,11 +130,6 @@ const METHODS: readonly Method[] = [
   method("mth_post", "Standard post", 20, false),
 ];
 const FEE = 140_000;
-
-const TAX_CLASSES: readonly TaxClass[] = [
-  { id: "tax_1", key: "standard", name: "Standard", kind: "STANDARD", isDefault: true },
-  { id: "tax_2", key: "exempt", name: "Exempt", kind: "EXEMPT", isDefault: false },
-];
 
 /** The orders themselves, which the desk and the order's own page both change. */
 export interface OrderBook {
@@ -446,6 +439,5 @@ export function deskAnswers({ find, keep, listed, add, missing }: OrderBook): Fi
         ? { lines: order.lines.filter(({ id }) => id !== params.lineId) }
         : missing(),
     ),
-    [listTaxClasses, (request) => paged("classes", TAX_CLASSES, request)],
   ];
 }

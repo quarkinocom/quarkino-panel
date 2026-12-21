@@ -1,0 +1,190 @@
+{
+  "paths": {
+    "hub": "/commerce/tax",
+    "rate": "/commerce/tax/rates/[id]",
+    "rateForm": "/commerce/tax/rates/new",
+    "zoneForm": "/commerce/tax/zones/[id]"
+  },
+  "editPaths": {
+    "rateForm": "/commerce/tax/rates/[id]/edit"
+  },
+  "omit": [
+    {
+      "at": "views.customer",
+      "why": "Acting on one customer's tax details needs a customer picker the panel does not have, and the customer's own page is the place for it."
+    },
+    {
+      "at": "views.hub.actions.look-up-a-customer",
+      "why": "Acting on one customer's tax details needs a customer picker the panel does not have, and the customer's own page is the place for it."
+    },
+    {
+      "at": "dialogs.profile",
+      "why": "Acting on one customer's tax details needs a customer picker the panel does not have, and the customer's own page is the place for it."
+    },
+    {
+      "at": "dialogs.confirmVat",
+      "why": "Acting on one customer's tax details needs a customer picker the panel does not have, and the customer's own page is the place for it."
+    },
+    {
+      "at": "dialogs.validate",
+      "why": "Acting on one customer's tax details needs a customer picker the panel does not have, and the customer's own page is the place for it."
+    },
+    {
+      "at": "views.rate.callout",
+      "why": "The warning is computed from the other rates, which no read gives; the contract has no coverage check."
+    },
+    {
+      "at": "views.hub.tabs.check",
+      "why": "The check form needs an answer drawn beside the form, which no block does; it is the one place resolveTax is read."
+    },
+    {
+      "at": "views.hub.tabs.rates.main.from-1-jan-standard-home-is-untaxed",
+      "why": "It is computed from rates having no successor; no read gives that and the contract has no coverage check."
+    },
+    {
+      "at": "views.hub.tabs.rates.main.rates.actions.class-any-zone-any",
+      "why": "A table block has no filters; the class and zone filters of listTaxRates cannot be drawn there."
+    },
+    {
+      "at": "views.hub.tabs.classes.main.tax-classes.actions.search",
+      "why": "A table block has no search."
+    },
+    {
+      "at": "views.hub.tabs.zones.main.tax-zones.actions.search",
+      "why": "A table block has no search."
+    },
+    {
+      "at": "views.hub.tabs.zones.main.tax-zones.rowActions.delete",
+      "why": "deleteTaxZone is experimental, and the screen is not useless without it."
+    },
+    {
+      "at": "dialogs.deleteZone",
+      "why": "deleteTaxZone is experimental, and the screen is not useless without it."
+    },
+    {
+      "at": "views.rate.tabs.periods-of-this-class-and-zone",
+      "why": "Reading the other rates of this class and zone needs filters from the record, which a block cannot take; the design says the periods come from the rates themselves."
+    },
+    {
+      "at": "views.rate.tabs.overview.side.callout",
+      "why": "What a correction does to earlier orders is not in the contract."
+    },
+    {
+      "at": "views.zoneForm.side.callout",
+      "why": "Its only content is a link to the check, which is left out."
+    },
+    {
+      "at": "views.rateForm.side.stats",
+      "why": "The effective percent is worked out from the form as it is typed, which no block does."
+    },
+    {
+      "at": "views.rateForm.side.leave-no-gap",
+      "why": "That a day between two rates is untaxed is not in the contract."
+    }
+  ],
+  "text": {
+    "views.hub.tabs.zones.main.two-default-zones.body": [
+      "«{names}» همه پیش‌فرض‌اند؛ اولویت و سپس کلید میان آن‌ها تصمیم می‌گیرد. یکی را نگه دارید.",
+      "{names} are all default; priority, then key, decides between them. Keep one."
+    ],
+    "views.hub.tabs.classes.main.tax-classes.note": [
+      "یک کلاس را نمی‌توان حذف یا خاموش کرد.",
+      "A class cannot be deleted or switched off."
+    ],
+    "views.hub.tabs.zones.main.tax-zones.note": [
+      "هر منطقه می‌تواند با کشور، استان یا پیش‌شمارهٔ کدپستی محدود شود؛ دقیق‌ترین تطبیق برنده است.",
+      "A zone may narrow by country, region or postcode prefix; the most specific match wins."
+    ],
+    "views.rate.tabs.overview.main.period-and-choice.rows.until-not-included.label": [
+      "تا",
+      "Until"
+    ],
+    "views.rateForm.sections.components.description": [
+      "یک مؤلفهٔ مرکب روی مؤلفه‌های پیش از خود محاسبه می‌شود.",
+      "A compound component is charged on the ones before it."
+    ],
+    "views.rateForm.sections.period.description": [
+      "نرخ از یک لحظه تا لحظهٔ دیگر اعمال می‌شود؛ پایان را خالی بگذارید تا پایان نداشته باشد.",
+      "The rate applies from one moment to another; leave the end empty for no end."
+    ],
+    "views.zoneForm.title": ["منطقه", "Zone"],
+    "views.zoneForm.subtitle": [
+      "هر فهرست همان‌طور که نوشته شود فرستاده می‌شود. کلید را نمی‌توان تغییر داد.",
+      "Each list is sent as written. The key cannot be changed."
+    ],
+    "views.zoneForm.sections.zone.fields.def.help": [
+      "این منطقه را منطقهٔ پیش‌فرض می‌کند.",
+      "Makes this the default zone."
+    ],
+    "dialogs.newClass.fields.key.help": [
+      "تا ۶۴ نویسه؛ پس از ذخیره تغییر نمی‌کند.",
+      "Up to 64 characters; it cannot be changed once saved."
+    ],
+    "dialogs.newClass.fields.kind.help": ["نوع این کلاس.", "What sort of class this is."],
+    "dialogs.newClass.fields.def.help": [
+      "این کلاس را کلاس پیش‌فرض می‌کند.",
+      "Makes this the default class."
+    ],
+    "dialogs.class.fields.def.help": [
+      "این کلاس را کلاس پیش‌فرض می‌کند.",
+      "Makes this the default class."
+    ],
+    "dialogs.class.title": ["ویرایش «{name}»", "Edit {name}"],
+    "dialogs.newZone.body": [
+      "منطقه‌ها و پیش‌شماره‌های کدپستی هنگام ویرایش منطقه افزوده می‌شوند.",
+      "Regions and postcode prefixes are added when the zone is edited."
+    ],
+    "dialogs.endRate.title": ["پایان دادن به «{name}»", "End {name}"],
+    "dialogs.endRate.fields.to.label": ["تا", "Until"],
+    "dialogs.endRate.callout.body": [
+      "از این لحظه نرخ دیگر اعمال نمی‌شود. اگر نرخ دیگری پس از آن می‌آید، خودتان آن را بسازید.",
+      "From this moment the rate no longer applies. If another follows it, make that one yourself."
+    ],
+    "dialogs.endRate.toast": ["پایان تعیین شد", "End set"],
+    "dialogs.offRate.title": ["«{name}» خاموش شود؟", "Switch off {name}?"],
+    "dialogs.offRate.body": [
+      "نرخ حذف نمی‌شود، فقط خاموش می‌شود؛ آنچه سفارش‌ها با آن مالیات خورده‌اند حفظ می‌شود.",
+      "A rate is not deleted, only switched off; what an order was taxed under is kept."
+    ],
+    "dialogs.offRate.confirm.label": ["خاموش کردن", "Switch off"]
+  },
+  "words": {
+    "in-force": ["در جریان", "In force"],
+    "scheduled": ["زمان‌بندی‌شده", "Scheduled"],
+    "lapsed": ["پایان‌یافته", "Lapsed"],
+    "rate-off": ["خاموش", "Off"],
+    "kind.STANDARD": ["استاندارد", "Standard"],
+    "kind.REDUCED": ["کاهش‌یافته", "Reduced"],
+    "kind.ZERO": ["صفر", "Zero"],
+    "kind.EXEMPT": ["معاف", "Exempt"],
+    "component.ADD_ON": ["افزوده", "Add-on"],
+    "component.WITHHOLDING": ["کسر از مبدأ", "Withholding"],
+    "period-from": ["از {from}", "from {from}"],
+    "period-until": ["تا {until}", "until {until}"],
+    "period-between": ["{from} تا {until}", "{from} to {until}"],
+    "rate-sub": ["{class} · {zone}", "{class} · {zone}"],
+    "detail-sub": ["{class} · {zone} · {period}", "{class} · {zone} · {period}"],
+    "countries": [
+      "{count, plural, other {# کشور}}",
+      "{count, plural, one {# country} other {# countries}}"
+    ],
+    "regions": [
+      "{count, plural, other {# استان}}",
+      "{count, plural, one {# region} other {# regions}}"
+    ],
+    "prefixes": [
+      "{count, plural, other {# پیش‌شماره}}",
+      "{count, plural, one {# postcode prefix} other {# postcode prefixes}}"
+    ],
+    "no-places": ["بدون مکان", "No places"],
+    "no-rates": ["هنوز نرخی نیست.", "There are no rates yet."],
+    "no-classes": ["هنوز طبقه‌ای نیست.", "There are no classes yet."],
+    "no-zones": ["هنوز منطقه‌ای نیست.", "There are no zones yet."],
+    "no-components": ["مؤلفه‌ای نیست.", "There are no components."],
+    "rate-edit-title": ["ویرایش «{name}»", "Edit {name}"],
+    "zone-edit-title": ["ویرایش «{name}»", "Edit {name}"],
+    "save": ["ذخیره", "Save"],
+    "rate-saved": ["نرخ ذخیره شد", "Rate saved"],
+    "zone-saved": ["منطقه ذخیره شد", "Zone saved"]
+  }
+}

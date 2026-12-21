@@ -1,0 +1,105 @@
+{
+  "paths": {
+    "list": "/commerce/payment-methods",
+    "detail": "/commerce/payment-methods/[id]",
+    "form": "/commerce/payment-methods/new"
+  },
+  "editPaths": {
+    "form": "/commerce/payment-methods/[id]/edit"
+  },
+  "ids": {
+    "views.list.filters.created": "trash"
+  },
+  "omit": [
+    {
+      "at": "views.list.views",
+      "why": "The saved views would each be a request of their own. Online and Offline are the Kind filter, and the Trash is a filter beside it."
+    },
+    {
+      "at": "views.detail.callout",
+      "why": "Nothing draws a callout above the tabs. The form says that a currency is three capital letters, and capitals are what it sends."
+    },
+    {
+      "at": "views.detail.tabs.credentials.main.stored",
+      "why": "Its one item is a sample name. A list block cannot be drawn from the stored names, so they are a row of the block beside it."
+    },
+    {
+      "at": "views.detail.tabs.credentials.main.plain-settings.rows.callback-url",
+      "why": "Settings are an open object, so the page cannot know which keys to draw. It does not show them."
+    },
+    {
+      "at": "views.form.sections.what-the-payer-sees.fields.logo",
+      "why": "Nothing draws a file field yet, and the contract takes an uploaded asset's id."
+    },
+    {
+      "at": "views.form.sections.settings-and-credentials.fields.merchant",
+      "why": "merchantId is a sample, since which credentials a provider needs is not in the contract. Credentials are replaced from the page's own dialog, by the names the method stores."
+    }
+  ],
+  "text": {
+    "views.list.filters.trash.label": ["نمایش", "Show"],
+    "views.list.filters.kind.label": ["نوع", "Kind"],
+    "views.form.sections.provider.fields.provider.help": [
+      "از ارائه‌دهندگانی که این نمونه می‌شناسد. برای روش دستی «آفلاین» را انتخاب کنید.",
+      "From the providers this instance knows. For a manual method choose the offline one."
+    ],
+    "views.form.sections.what-the-payer-sees.fields.desc.help": [
+      "برای پرداخت‌کننده نوشته می‌شود. تا ۲۰۰۰ نویسه. بازدیدکنندگانی که وارد نشده‌اند هم آن را می‌بینند.",
+      "Written for the payer. Up to 2000 characters. Visitors who are not signed in see it too."
+    ],
+    "views.detail.tabs.overview.main.what-a-payer-reads.body": ["{text}", "{text}"],
+    "views.detail.tabs.credentials.main.plain-settings.title": [
+      "اعتبارنامه‌های ذخیره‌شده",
+      "Stored credentials"
+    ],
+    "views.detail.tabs.credentials.main.plain-settings.rows.sandbox.label": [
+      "نام فیلدها",
+      "Field names"
+    ],
+    "views.detail.tabs.credentials.main.plain-settings.note": [
+      "فقط نام فیلد دیده می‌شود، هرگز مقدار. فیلدی که ذخیره شده را نمی‌توان حذف کرد.",
+      "Only the field name shows, never the value. A stored field cannot be removed."
+    ],
+    "dialogs.disable.title": ["«{name}» خاموش شود؟", "Switch off “{name}”?"],
+    "dialogs.trash.title": ["«{name}» به سطل زباله برود؟", "Move “{name}” to the trash?"],
+    "dialogs.restore.title": ["«{name}» بازگردانده شود؟", "Restore “{name}”?"],
+    "dialogs.disable.confirm.label": ["خاموش کردن", "Switch off"],
+    "dialogs.restore.confirm.label": ["بازگرداندن", "Restore"],
+    "views.form.sections.settings-and-credentials.title": ["تنظیمات", "Settings"],
+    "views.form.sections.settings-and-credentials.description": [
+      "گزینه‌های ارائه‌دهنده همان‌طور که نوشته شوند ذخیره می‌شوند. اعتبارنامه اینجا تنظیم نمی‌شود؛ از صفحه‌ی خود روش جایگزینش کنید.",
+      "The provider’s options, stored as written. Credentials are not set here: replace them from the method’s own page."
+    ]
+  },
+  "words": {
+    "online": ["آنلاین", "Online"],
+    "offline": ["آفلاین", "Offline"],
+    "offline-receipt": ["آفلاین · با رسید", "Offline · receipt"],
+    "offline-takes-receipt": ["آفلاین · رسید می‌گیرد", "Offline · takes a receipt"],
+    "on": ["روشن", "On"],
+    "off": ["خاموش", "Off"],
+    "trashed": ["در سطل زباله", "In the trash"],
+    "show-trash": ["فقط سطل زباله", "Only the trash"],
+    "all-currencies": ["همه", "All"],
+    "none-stored": ["چیزی ذخیره نشده", "Nothing stored"],
+    "edit-title": ["ویرایش «{name}»", "Edit “{name}”"],
+    "edit-submit": ["ذخیره", "Save"],
+    "edit-toast": ["روش پرداخت ذخیره شد", "Payment method saved"],
+    "detail-sub": [
+      "{key} · ارائه‌دهنده {provider} · ترتیب {order}",
+      "{key} · provider {provider} · order {order}"
+    ],
+    "credentials-intro": [
+      "فقط آنچه می‌نویسید جایگزین می‌شود. مقدار قدیمی خوانده نمی‌شود.",
+      "Only what you type is replaced. The old value cannot be read."
+    ],
+    "credentials-empty": [
+      "این روش هنوز فیلد اعتبارنامه‌ای ندارد.",
+      "This method stores no credential fields yet."
+    ],
+    "credentials-keep": [
+      "خالی بماند، مقدار ذخیره‌شده می‌ماند",
+      "Leave empty to keep what is stored"
+    ]
+  }
+}

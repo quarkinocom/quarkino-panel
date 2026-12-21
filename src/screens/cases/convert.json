@@ -1,0 +1,135 @@
+{
+  "paths": {
+    "list": "/engagement/cases",
+    "detail": "/engagement/cases/[id]"
+  },
+  "omit": [
+    {
+      "at": "views.list.bulk",
+      "why": "runBulkAction takes a resource and an action by name, and the contract names neither for cases, so a bulk move could not be checked against it."
+    },
+    {
+      "at": "views.list.views",
+      "why": "The saved views are filters on a status, and the contract has no list of statuses: they are bare words of each case type."
+    },
+    {
+      "at": "views.detail.callout",
+      "why": "It speaks for the applicant's side (whether they may edit, what you are told), which the case answer carries only as a flag the header chip shows."
+    },
+    {
+      "at": "views.detail.tabs.answers.main.form-answers",
+      "why": "The answers are keyed by the fields of a form an operator defines at runtime, and the page draws only the facts its config names."
+    },
+    {
+      "at": "views.detail.tabs.documents",
+      "why": "The documents are in the table on the first tab already, with the same actions; a checklist of required types needs the form, which another operation reads."
+    },
+    {
+      "at": "views.detail.tabs.answers.side.statuses-of-this-type",
+      "why": "The statuses of the type are what the status dialog offers; the answer does not say which moves are allowed from here."
+    },
+    {
+      "at": "dialogs.bulkStatus",
+      "why": "The bulk move is left out of the list, so its dialog has nothing to start it."
+    },
+    {
+      "at": "views.list.rowActions.take-it",
+      "why": "Taking a case means assigning it to the signed-in person, and a page's binding has no way to say who that is. Assign to… and Unassign are there."
+    },
+    {
+      "at": "views.list.rowActions.move-to-a-status",
+      "why": "The statuses a case may take come with the case, and a row of the list does not carry them; the move is on the case's own page."
+    },
+    {
+      "at": "views.detail.more.take-it",
+      "why": "Taking a case means assigning it to the signed-in person, and a page's binding has no way to say who that is."
+    },
+    {
+      "at": "views.detail.more.open-the-applicant",
+      "why": "It is a link to a person, and the case gives an email but not an id to open."
+    },
+    {
+      "at": "views.list.filters.status",
+      "why": "The statuses are bare words of each case type, and nothing lists them."
+    },
+    {
+      "at": "views.list.filters.assignee",
+      "why": "A person is chosen by id, and the page draws no search for one in a filter."
+    },
+    {
+      "at": "views.list.filters.applicant",
+      "why": "A person is chosen by id, and the page draws no search for one in a filter."
+    },
+    {
+      "at": "dialogs.download.blocks",
+      "why": "The two steps are about a one-time ticket. downloadCaseDocument takes no ticket here: it is called directly with the page's own session."
+    },
+    {
+      "at": "dialogs.review.blocks",
+      "why": "A link to the file beside the decision: the file is opened from the table's own action, one step before."
+    },
+    {
+      "at": "dialogs.status.fields.status.options.in-review",
+      "why": "These are samples. The statuses of the case's own type are read from the case."
+    },
+    {
+      "at": "dialogs.status.fields.status.options.approved",
+      "why": "These are samples. The statuses of the case's own type are read from the case."
+    },
+    {
+      "at": "dialogs.status.fields.status.options.rejected",
+      "why": "These are samples. The statuses of the case's own type are read from the case."
+    }
+  ],
+  "text": {
+    "views.list.filters.submitted.label": ["ایجاد", "Created"],
+    "views.list.rowActions.assign-to.label": ["سپردن به…", "Assign to…"],
+    "views.detail.tabs.timeline.main.what-happened.note": [
+      "هر ردیف می‌گوید چه کسی کاری کرد.",
+      "Each row says who did it."
+    ],
+    "views.detail.tabs.answers.main.documents.rowActions.approve.toast": [
+      "مدرک تأیید شد",
+      "Document approved"
+    ],
+    "dialogs.assign.title": ["سپردن {name}", "Assign {name}"],
+    "dialogs.assign.body": [
+      "کسی را برگزینید. برای بی‌مسئول کردن پرونده «آزاد کردن» را بزنید.",
+      "Choose who handles this case. To clear it, use Unassign."
+    ],
+    "dialogs.assign.fields.assignee.help": [
+      "فقط کسانی که اجازهٔ مدیریت پرونده دارند پذیرفته می‌شوند؛ سرور دیگران را رد می‌کند.",
+      "Only people allowed to manage cases are accepted; the server refuses anyone else."
+    ],
+    "dialogs.status.title": ["تغییر وضعیت {name}", "Move {name}"],
+    "dialogs.status.callout.body": [
+      "اگر این حرکت از وضعیت فعلی ممکن نباشد، سرور آن را رد می‌کند و دلیل را می‌گوید.",
+      "If the case cannot move to that status from where it is, the server refuses it and says why."
+    ],
+    "dialogs.status.fields.note.help": ["یادداشتی برای متقاضی.", "A note for the applicant."],
+    "dialogs.status.toast": ["وضعیت تغییر کرد", "Status changed"],
+    "dialogs.review.title": ["بررسی «{name}»", "Review “{name}”"],
+    "dialogs.review.body": ["تصمیم این مدرک را ثبت کنید.", "Record the decision on this document."],
+    "dialogs.review.fields.note.help": [
+      "برای رد کردن، بگویید چه چیزی کم است یا اشتباه است.",
+      "To reject, say what is missing or wrong."
+    ],
+    "dialogs.review.toast": ["تصمیم ثبت شد", "Decision saved"],
+    "dialogs.download.title": ["باز کردن «{name}»", "Open “{name}”"],
+    "dialogs.assign.confirm.label": ["سپردن", "Assign"],
+    "dialogs.review.confirm.label": ["ثبت تصمیم", "Save decision"],
+    "dialogs.download.confirm.label": ["دانلود", "Download"]
+  },
+  "words": {
+    "no-documents": ["مدرکی بارگذاری نشده", "No document was uploaded"],
+    "editable": ["قابل ویرایش توسط متقاضی", "Editable by the applicant"],
+    "assignee": ["مسئول: {name}", "Assignee: {name}"],
+    "nobody": ["بی‌مسئول", "Nobody"],
+    "doc-pending": ["در انتظار", "Pending"],
+    "doc-approved": ["تأییدشده", "Approved"],
+    "doc-rejected": ["ردشده", "Rejected"],
+    "moved": ["وضعیت را از {from} به {to} برد", "moved it from {from} to {to}"],
+    "no-timeline": ["هنوز رویدادی نیست", "Nothing has happened yet"],
+    "by": ["توسط {name}", "by {name}"]
+  }
+}

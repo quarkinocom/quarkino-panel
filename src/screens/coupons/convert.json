@@ -1,0 +1,248 @@
+{
+  "paths": {
+    "list": "/commerce/coupons",
+    "detail": "/commerce/coupons/[id]",
+    "form": "/commerce/coupons/new",
+    "edit": "/commerce/coupons/[id]/edit"
+  },
+  "editPaths": {
+    "edit": "/commerce/coupons/[id]/edit"
+  },
+  "omit": [
+    {
+      "at": "views.rulebooks",
+      "why": "Promotions are rule sets with a draft, a preview, a publish and minting. Every part of them is drawn from rule types and config keys the contract does not document, and the codes come first."
+    },
+    {
+      "at": "views.rulebook",
+      "why": "Promotions are rule sets with a draft, a preview, a publish and minting. Every part of them is drawn from rule types and config keys the contract does not document, and the codes come first."
+    },
+    {
+      "at": "views.rulebookEdit",
+      "why": "Promotions are rule sets with a draft, a preview, a publish and minting. Every part of them is drawn from rule types and config keys the contract does not document, and the codes come first."
+    },
+    {
+      "at": "views.list.actions.promotions",
+      "why": "Promotions are rule sets with a draft, a preview, a publish and minting. Every part of them is drawn from rule types and config keys the contract does not document, and the codes come first."
+    },
+    {
+      "at": "views.detail.more.open-the-promotion",
+      "why": "Promotions are rule sets with a draft, a preview, a publish and minting. Every part of them is drawn from rule types and config keys the contract does not document, and the codes come first."
+    },
+    {
+      "at": "dialogs.newRulebook",
+      "why": "Promotions are rule sets with a draft, a preview, a publish and minting. Every part of them is drawn from rule types and config keys the contract does not document, and the codes come first."
+    },
+    {
+      "at": "dialogs.rename",
+      "why": "Promotions are rule sets with a draft, a preview, a publish and minting. Every part of them is drawn from rule types and config keys the contract does not document, and the codes come first."
+    },
+    {
+      "at": "dialogs.preview",
+      "why": "Promotions are rule sets with a draft, a preview, a publish and minting. Every part of them is drawn from rule types and config keys the contract does not document, and the codes come first."
+    },
+    {
+      "at": "dialogs.publish",
+      "why": "Promotions are rule sets with a draft, a preview, a publish and minting. Every part of them is drawn from rule types and config keys the contract does not document, and the codes come first."
+    },
+    {
+      "at": "dialogs.mint",
+      "why": "Promotions are rule sets with a draft, a preview, a publish and minting. Every part of them is drawn from rule types and config keys the contract does not document, and the codes come first."
+    },
+    {
+      "at": "ops.listCouponRulebooks",
+      "why": "Promotions are rule sets with a draft, a preview, a publish and minting. Every part of them is drawn from rule types and config keys the contract does not document, and the codes come first."
+    },
+    {
+      "at": "ops.createCouponRulebook",
+      "why": "Promotions are rule sets with a draft, a preview, a publish and minting. Every part of them is drawn from rule types and config keys the contract does not document, and the codes come first."
+    },
+    {
+      "at": "ops.getCouponRulebook",
+      "why": "Promotions are rule sets with a draft, a preview, a publish and minting. Every part of them is drawn from rule types and config keys the contract does not document, and the codes come first."
+    },
+    {
+      "at": "ops.updateCouponRulebook",
+      "why": "Promotions are rule sets with a draft, a preview, a publish and minting. Every part of them is drawn from rule types and config keys the contract does not document, and the codes come first."
+    },
+    {
+      "at": "ops.mintRulebookCoupons",
+      "why": "Promotions are rule sets with a draft, a preview, a publish and minting. Every part of them is drawn from rule types and config keys the contract does not document, and the codes come first."
+    },
+    {
+      "at": "ops.previewCouponRulebook",
+      "why": "Promotions are rule sets with a draft, a preview, a publish and minting. Every part of them is drawn from rule types and config keys the contract does not document, and the codes come first."
+    },
+    {
+      "at": "ops.publishCouponRulebook",
+      "why": "Promotions are rule sets with a draft, a preview, a publish and minting. Every part of them is drawn from rule types and config keys the contract does not document, and the codes come first."
+    },
+    {
+      "at": "views.list.bulk",
+      "why": "The bulk operation's resource and its actions are not in the contract's own words for coupons, and bulk is another screen's."
+    },
+    {
+      "at": "dialogs.bulkOff",
+      "why": "The bulk operation's resource and its actions are not in the contract's own words for coupons, and bulk is another screen's."
+    },
+    {
+      "at": "dialogs.bulkDelete",
+      "why": "The bulk operation's resource and its actions are not in the contract's own words for coupons, and bulk is another screen's."
+    },
+    {
+      "at": "views.list.columns.promo",
+      "why": "A code carries its promotion's id and published version's id, not a name, and promotions are not drawn here."
+    },
+    {
+      "at": "views.list.filters.updated",
+      "why": "The list takes one pair of days, createdFrom and createdTo. A second range, updated, is not something a filter can send."
+    },
+    {
+      "at": "views.list.filters.ids",
+      "why": "The list takes no filter by ids."
+    },
+    {
+      "at": "views.detail.callout",
+      "why": "Nothing draws a callout above the tabs, and what it says depends on promotions, which are not drawn here."
+    },
+    {
+      "at": "views.detail.more.copy-the-code",
+      "why": "Nothing on the page copies a value yet, and the code is shown in its own row."
+    },
+    {
+      "at": "views.detail.tabs.history",
+      "why": "No operation returns a code's history. The audit log is another module, and the contract does not link a code's writes to it by name."
+    },
+    {
+      "at": "views.detail.tabs.overview.main.stats.items.promotion-cap",
+      "why": "A code carries no promotion cap."
+    },
+    {
+      "at": "views.detail.tabs.overview.main.stats.items.version",
+      "why": "A code carries only the id of a published version, not its number."
+    },
+    {
+      "at": "views.detail.tabs.overview.main.rules-in-force-version-3",
+      "why": "Its items are samples, and the rules are of types and keys the contract does not document. They are one line of text under The code's own rules."
+    },
+    {
+      "at": "views.detail.tabs.overview.side.a-code-leaked",
+      "why": "It says what a carts does and what a delete does to the uses; the contract says neither."
+    },
+    {
+      "at": "views.detail.tabs.overview.side.code.rows.promotion",
+      "why": "A code carries its promotion's id, not a name."
+    },
+    {
+      "at": "views.edit.callout",
+      "why": "Nothing draws a callout above a form, and what it says depends on promotions, which are not drawn here."
+    },
+    {
+      "at": "views.edit.secondary",
+      "why": "Deleting is from the list and from the code's page, where the dialog asks for the code."
+    },
+    {
+      "at": "views.form.sections.who-and-when",
+      "why": "A rule's config is an open object and the contract documents none of its keys, so a setting of a rule is not drawn as a field. The rules are one JSON field, sent as written."
+    },
+    {
+      "at": "views.form.sections.on-what",
+      "why": "A rule's config is an open object and the contract documents none of its keys, so a setting of a rule is not drawn as a field. The rules are one JSON field, sent as written."
+    },
+    {
+      "at": "views.form.side.no-limit",
+      "why": "Whether a code is unlimited depends on rules of a type the contract does not document."
+    },
+    {
+      "at": "views.form.side.rules-you-can-add",
+      "why": "Its list of rule types is not in the contract."
+    },
+    {
+      "at": "views.form.side.callout",
+      "why": "It says what a code is given besides its rules and what decides them, which the contract does not."
+    },
+    {
+      "at": "views.edit.side.free-delivery-is-not-applied-to-the-order",
+      "why": "Its callout says a rule type is not applied to an order, which the contract does not say."
+    },
+    {
+      "at": "views.detail.tabs.the-code-s-own-rules.main.list",
+      "why": "Its items are samples, and a rule's type and config are an open object. They are one line of text above."
+    },
+    {
+      "at": "dialogs.delete.callout",
+      "why": "The dialog is the screen's own and says what it needs to."
+    },
+    {
+      "at": "dialogs.delete.typed",
+      "why": "The dialog is the screen's own and asks for the code itself."
+    }
+  ],
+  "kinds": [
+    {
+      "at": "views.form.sections.what-for.fields.effects",
+      "kind": "code",
+      "why": "A rule's config is an open object and the contract documents none of its keys, so a setting of a rule is not drawn as a field. The rules are one JSON field, sent as written."
+    },
+    {
+      "at": "views.edit.sections.rules.fields.rules",
+      "kind": "code",
+      "why": "A rule's config is an open object and the contract documents none of its keys, so a setting of a rule is not drawn as a field. The rules are one JSON field, sent as written."
+    }
+  ],
+  "text": {
+    "views.form.sections.code.title": ["خود کد", "The code itself"],
+    "views.edit.sections.code.title": ["خود کد", "The code itself"],
+    "views.list.subtitle": [
+      "واژه‌ای که خریدار در سبد می‌نویسد.",
+      "A word the buyer types in the cart."
+    ],
+    "views.list.empty.body": ["یک کد با قاعده‌هایش بسازید.", "Make a code with its rules."],
+    "views.detail.tabs.the-code-s-own-rules.label": ["قاعده‌ها", "Rules"],
+    "views.detail.tabs.the-code-s-own-rules.main.callout.body": ["{rules}", "{rules}"],
+    "views.form.subtitle": [
+      "کد با قاعده‌هایی که اینجا نوشته می‌شود ذخیره می‌شود.",
+      "The code is saved with the rules written here."
+    ],
+    "views.form.sections.code.fields.code.help": ["تا ۶۴ نویسه.", "Up to 64 characters."],
+    "views.form.sections.code.fields.desc.help": ["تا ۵۰۰ نویسه.", "Up to 500 characters."],
+    "views.form.sections.what-for.title": ["قاعده‌ها", "Rules"],
+    "views.form.sections.what-for.description": [
+      "فهرستی از قاعده‌ها، هر کدام با «type» و «config». قرارداد نمی‌گوید چه نوع‌ها و کلیدهایی هست: همان‌طور که نوشته شوند فرستاده می‌شوند و سرور آنچه را نشناسد نمی‌پذیرد.",
+      "A list of rules, each with a type and a config. The contract does not say which types and keys exist: they are sent as written, and the server refuses what it does not know."
+    ],
+    "views.form.sections.what-for.fields.effects.label": ["قاعده‌ها (JSON)", "Rules (JSON)"],
+    "views.form.submit.toast": ["کد ساخته شد", "Code created"],
+    "views.edit.sections.code.fields.code.help": ["تا ۶۴ نویسه.", "Up to 64 characters."],
+    "views.edit.sections.rules.description": [
+      "فهرستی از قاعده‌ها، هر کدام با «type» و «config». قرارداد نمی‌گوید چه نوع‌ها و کلیدهایی هست: همان‌طور که نوشته شوند فرستاده می‌شوند و سرور آنچه را نشناسد نمی‌پذیرد.",
+      "A list of rules, each with a type and a config. The contract does not say which types and keys exist: they are sent as written, and the server refuses what it does not know."
+    ],
+    "views.edit.sections.rules.fields.rules.label": ["قاعده‌ها (JSON)", "Rules (JSON)"],
+    "dialogs.off.title": ["کد «{name}» خاموش شود؟", "Switch {name} off?"],
+    "dialogs.off.body": [
+      "تا وقتی خاموش است کد قابل استفاده نیست. دوباره می‌توانید روشنش کنید.",
+      "While it is off the code cannot be used. You can switch it on again."
+    ],
+    "dialogs.off.confirm.label": ["خاموش کردن", "Switch off"],
+    "dialogs.delete.title": ["کد «{name}» حذف شود؟", "Delete the code {name}?"],
+    "dialogs.delete.body": [
+      "کد برای همیشه حذف می‌شود و بازگردانده نمی‌شود. اگر کدی لو رفته، خاموش کردنش امن‌تر است.",
+      "The code is deleted for good and cannot be restored. For a code that leaked, switching it off is safer."
+    ],
+    "dialogs.delete.confirm.label": ["حذف برای همیشه", "Delete forever"],
+    "dialogs.delete.toast": ["کد حذف شد", "Code deleted"]
+  },
+  "words": {
+    "on": ["روشن", "On"],
+    "off": ["خاموش", "Off"],
+    "edit-title": ["ویرایش «{name}»", "Edit {name}"],
+    "edit-submit": ["ذخیره", "Save"],
+    "edit-toast": ["کد ذخیره شد", "Code saved"],
+    "detail-sub": [
+      "{used, plural, one {# بار استفاده} other {# بار استفاده}}",
+      "{used, plural, one {# use} other {# uses}}"
+    ],
+    "no-rules": ["قاعده‌ای ندارد", "No rules"]
+  }
+}

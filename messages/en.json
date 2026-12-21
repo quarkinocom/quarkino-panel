@@ -17173,6 +17173,3972 @@
         "moves-in": "Moves in",
         "moves-out": "Moves out"
       }
+    },
+    "realtime": {
+      "title": "Live connections",
+      "views": {
+        "overview": {
+          "title": "Live connections",
+          "subtitle": "What each process holds and did in the last hour. Counts only: no topic, person or address. Experimental.",
+          "actions": {
+            "reload": {
+              "label": "Reload"
+            }
+          }
+        }
+      },
+      "words": {
+        "enabled": "Enabled",
+        "off": "Off",
+        "experimental": "Experimental",
+        "off-title": "Live connections are switched off",
+        "off-body": "No event is published until the feature is switched on.",
+        "partial-title": "Only one process reported",
+        "partial-body": "The store of the counts could not be read, so only the process that answered is listed.",
+        "connections": "Connections",
+        "sse": "SSE",
+        "websocket": "WebSocket",
+        "published": "Published last hour",
+        "dropped": "Dropped last hour",
+        "slow-readers": "Slow readers: {count, number}",
+        "processes": "Processes",
+        "processes-note": "A process is listed once it held a connection or published, and for 30 s after its last report.",
+        "process": "Process",
+        "role": "Role",
+        "topics": "Topics",
+        "queue": "Waiting queue",
+        "refused": "Refused",
+        "reported": "Reported",
+        "this-process": "This process",
+        "role-api": "api",
+        "role-worker": "worker",
+        "queue-empty": "Empty",
+        "queue-held": "{events, plural, one {# event} other {# events}} · {size} (peak {peak})",
+        "no-processes": "No process has reported",
+        "by-kind": "Subscriptions by kind",
+        "no-kinds": "No subscriptions",
+        "last-hour": "Last hour",
+        "dropped-feature-off": "Dropped: feature off",
+        "dropped-slow-reader": "Dropped: slow reader",
+        "dropped-store": "Dropped: store unreachable",
+        "lagging": "Lagging disconnects",
+        "refused-person": "Refused: per person",
+        "refused-process": "Refused: per process",
+        "rules": "Rules for a new connection",
+        "rules-note": "These are the settings of the realtime group.",
+        "max-person": "Max per person",
+        "max-process": "Max per process",
+        "max-topics": "Max topics per connection",
+        "heartbeat": "Heartbeat",
+        "max-life": "Max connection life",
+        "recheck": "Recheck",
+        "seconds": "{count, number} s",
+        "minutes": "{count, number} min",
+        "not-reported": "Not reported",
+        "callout": "A person has at most {count, number} connections over all tabs and devices. An operator cannot end one person’s connections here; access is rechecked every {seconds, number} s."
+      }
+    },
+    "retention": {
+      "title": "Data retention",
+      "views": {
+        "report": {
+          "title": "Data retention",
+          "subtitle": "Tables purged by age, the job that purges each, its window and its last run. Read only.",
+          "actions": {
+            "preview": {
+              "label": "Preview the purge"
+            }
+          }
+        },
+        "dry": {
+          "title": "If the purge ran now",
+          "subtitle": "Counts and ids only, never the rows’ contents. Everything is counted at one instant. Nothing was deleted.",
+          "actions": {
+            "run-again": {
+              "label": "Run again"
+            }
+          }
+        }
+      },
+      "words": {
+        "dry-run": "Dry run",
+        "purgeable": "Purgeable tables",
+        "no-job": "No purge job",
+        "last-run": "Last run",
+        "tables": "Tables",
+        "reload": "Reload",
+        "change-windows": "Change windows in Settings",
+        "table": "Table",
+        "owner": "Owner",
+        "job": "Job",
+        "window": "Window",
+        "days": "{count, plural, one {# day} other {# days}}",
+        "never": "Not yet",
+        "no-window": "No window",
+        "run-deleted": "{count, plural, one {# row} other {# rows}}",
+        "run-unknown": "Count unknown",
+        "no-rows": "No table is in this report",
+        "not-covered": "What this report does not cover",
+        "nothing-uncovered": "Nothing is listed",
+        "total-rows": "Total rows",
+        "direct": "Direct",
+        "cascaded": "By cascade",
+        "counted-at": "Counted at {when}",
+        "cutoff": "Cutoff",
+        "deletes": "Deletes",
+        "sample": "Sample ids",
+        "truncated": "and more",
+        "cascaded-by": "With the delete of {jobs}",
+        "nothing-to-delete": "No row would be deleted",
+        "slow": "It counts every table in one request, which takes a while on a large instance. Run it once and read it, not repeatedly."
+      }
+    },
+    "cases": {
+      "title": "Cases",
+      "views": {
+        "list": {
+          "filters": {
+            "type": {
+              "label": "Type"
+            },
+            "submitted": {
+              "label": "Created"
+            }
+          },
+          "search": "Search by tracking code",
+          "columns": {
+            "code": {
+              "label": "Code"
+            },
+            "entry": {
+              "label": "About"
+            },
+            "owner": {
+              "label": "Applicant"
+            },
+            "status": {
+              "label": "Status"
+            },
+            "who": {
+              "label": "Assignee"
+            },
+            "sub": {
+              "label": "Submitted"
+            },
+            "upd": {
+              "label": "Updated"
+            }
+          },
+          "rowActions": {
+            "open": {
+              "label": "Open"
+            },
+            "assign-to": {
+              "label": "Assign to…"
+            }
+          },
+          "empty": {
+            "title": "Nothing is waiting",
+            "body": "Cases are opened by people from an entry’s page. Drafts appear in the list too."
+          }
+        },
+        "detail": {
+          "actions": {
+            "assign": {
+              "label": "Assign"
+            },
+            "move-to-a-status": {
+              "label": "Move to a status"
+            }
+          },
+          "more": {
+            "unassign": {
+              "label": "Unassign",
+              "toast": "Case unassigned"
+            }
+          },
+          "tabs": {
+            "answers": {
+              "side": {
+                "case": {
+                  "title": "Case",
+                  "rows": {
+                    "assignee": {
+                      "label": "Assignee"
+                    },
+                    "created": {
+                      "label": "Created"
+                    },
+                    "updated": {
+                      "label": "Updated"
+                    }
+                  }
+                }
+              },
+              "label": "Answers",
+              "main": {
+                "documents": {
+                  "title": "Documents",
+                  "columns": {
+                    "type": {
+                      "label": "Document"
+                    },
+                    "st": {
+                      "label": "Status"
+                    },
+                    "note": {
+                      "label": "Review note"
+                    },
+                    "at": {
+                      "label": "Uploaded"
+                    }
+                  },
+                  "rowActions": {
+                    "open-the-file": {
+                      "label": "Open the file"
+                    },
+                    "approve": {
+                      "label": "Approve",
+                      "toast": "Document approved"
+                    },
+                    "reject-with-a-note": {
+                      "label": "Reject with a note"
+                    }
+                  }
+                }
+              }
+            },
+            "timeline": {
+              "label": "Timeline",
+              "main": {
+                "what-happened": {
+                  "title": "What happened",
+                  "note": "Each row says who did it."
+                }
+              }
+            }
+          }
+        }
+      },
+      "dialogs": {
+        "assign": {
+          "fields": {
+            "assignee": {
+              "label": "Assignee",
+              "help": "Only people allowed to manage cases are accepted; the server refuses anyone else.",
+              "placeholder": "Nobody"
+            }
+          },
+          "title": "Assign {name}",
+          "body": "Choose who handles this case. To clear it, use Unassign.",
+          "confirm": {
+            "label": "Assign"
+          },
+          "toast": "Case assigned"
+        },
+        "status": {
+          "fields": {
+            "status": {
+              "label": "New status"
+            },
+            "note": {
+              "label": "Note for the applicant",
+              "help": "A note for the applicant."
+            }
+          },
+          "title": "Move {name}",
+          "callout": {
+            "body": "If the case cannot move to that status from where it is, the server refuses it and says why."
+          },
+          "confirm": {
+            "label": "Move"
+          },
+          "toast": "Status changed"
+        },
+        "review": {
+          "fields": {
+            "status": {
+              "options": {
+                "approve": {
+                  "label": "Approve"
+                },
+                "reject": {
+                  "label": "Reject",
+                  "description": "The applicant must upload another"
+                }
+              },
+              "label": "Decision"
+            },
+            "note": {
+              "label": "Reason",
+              "help": "To reject, say what is missing or wrong."
+            }
+          },
+          "title": "Review “{name}”",
+          "body": "Record the decision on this document.",
+          "confirm": {
+            "label": "Save decision"
+          },
+          "toast": "Decision saved"
+        },
+        "download": {
+          "title": "Open “{name}”",
+          "confirm": {
+            "label": "Download"
+          },
+          "toast": "File downloaded"
+        }
+      },
+      "words": {
+        "no-documents": "No document was uploaded",
+        "editable": "Editable by the applicant",
+        "assignee": "Assignee: {name}",
+        "nobody": "Nobody",
+        "doc-pending": "Pending",
+        "doc-approved": "Approved",
+        "doc-rejected": "Rejected",
+        "moved": "moved it from {from} to {to}",
+        "no-timeline": "Nothing has happened yet",
+        "by": "by {name}"
+      }
+    },
+    "webhooks": {
+      "title": "Webhooks",
+      "views": {
+        "list": {
+          "subtitle": "Addresses this instance posts its events to. Each subscription hears every organisation’s events. Experimental.",
+          "actions": {
+            "subscribable-events": {
+              "label": "Subscribable events"
+            },
+            "new-subscription": {
+              "label": "New subscription"
+            }
+          },
+          "filters": {
+            "created": {
+              "label": "Created"
+            }
+          },
+          "search": "Search the URL",
+          "columns": {
+            "url": {
+              "label": "URL"
+            },
+            "ev": {
+              "label": "Events"
+            },
+            "s": {
+              "label": "Status"
+            },
+            "ok": {
+              "label": "Last success"
+            }
+          },
+          "rowActions": {
+            "open": {
+              "label": "Open"
+            },
+            "send-a-test-event": {
+              "label": "Send a test event"
+            },
+            "switch-off": {
+              "label": "Switch off"
+            },
+            "delete": {
+              "label": "Delete"
+            }
+          },
+          "empty": {
+            "title": "No subscriptions yet",
+            "body": "Subscribe a public https address to domain events. The signing secret is shown once.",
+            "action": {
+              "label": "New subscription"
+            }
+          }
+        },
+        "detail": {
+          "actions": {
+            "test-event": {
+              "label": "Test event"
+            },
+            "edit": {
+              "label": "Edit"
+            }
+          },
+          "more": {
+            "rotate-signing-secret": {
+              "label": "Rotate signing secret"
+            },
+            "switch-off": {
+              "label": "Switch off"
+            },
+            "delete-subscription": {
+              "label": "Delete subscription"
+            }
+          },
+          "tabs": {
+            "overview": {
+              "side": {
+                "what-the-receiver-must-do": {
+                  "title": "What the receiver must do",
+                  "body": "Check every request’s signature and drop repeats by webhook-id."
+                }
+              },
+              "label": "Overview",
+              "main": {
+                "subscription": {
+                  "title": "Subscription",
+                  "actions": {
+                    "edit": {
+                      "label": "Edit"
+                    }
+                  },
+                  "rows": {
+                    "url": {
+                      "label": "URL"
+                    },
+                    "description": {
+                      "label": "Description"
+                    },
+                    "events": {
+                      "label": "Events"
+                    },
+                    "signing-secret": {
+                      "label": "Previous secret signs until"
+                    },
+                    "last-success": {
+                      "label": "Last success"
+                    },
+                    "failing-since": {
+                      "label": "Failing since"
+                    }
+                  }
+                }
+              }
+            },
+            "deliveries": {
+              "label": "Deliveries",
+              "main": {
+                "what-was-sent": {
+                  "title": "What was sent",
+                  "note": "Kept 30 days. The payload and the receiver’s body are not here; only the status code and the first line of the error.",
+                  "columns": {
+                    "ev": {
+                      "label": "Event"
+                    },
+                    "s": {
+                      "label": "Status"
+                    },
+                    "code": {
+                      "label": "Answer"
+                    },
+                    "n": {
+                      "label": "Tries"
+                    },
+                    "next": {
+                      "label": "Next try"
+                    },
+                    "at": {
+                      "label": "Occurred"
+                    }
+                  },
+                  "rowActions": {
+                    "details": {
+                      "label": "Details"
+                    },
+                    "send-again": {
+                      "label": "Send again"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "form": {
+          "title": "New subscription",
+          "subtitle": "Saving asks you to confirm it’s you. The signing secret is shown once, after it is made.",
+          "side": {
+            "every-organisation": {
+              "title": "Every organisation",
+              "body": "The subscription receives the events of every organisation in this instance."
+            }
+          },
+          "sections": {
+            "receiver": {
+              "title": "Receiver",
+              "fields": {
+                "url": {
+                  "label": "URL",
+                  "help": "https with a public host; up to 2048 characters."
+                },
+                "desc": {
+                  "label": "Description",
+                  "help": "Up to 500 characters"
+                },
+                "on": {
+                  "label": "Switch on at once"
+                }
+              }
+            },
+            "events": {
+              "title": "Events",
+              "description": "Only events this instance composes.",
+              "fields": {
+                "events": {
+                  "label": "Events"
+                }
+              }
+            }
+          },
+          "submit": {
+            "label": "Create and show the secret",
+            "toast": "Subscription created"
+          }
+        },
+        "events": {
+          "title": "Subscribable events",
+          "subtitle": "Each event with the version that promises its payload. A receiver matches on the event name."
+        }
+      },
+      "dialogs": {
+        "secret": {
+          "title": "Copy the signing secret now",
+          "body": "This is the only time the secret is shown. The instance will not show it again.",
+          "confirm": {
+            "label": "Copied"
+          },
+          "toast": "Secret closed"
+        },
+        "edit": {
+          "fields": {
+            "url": {
+              "label": "URL"
+            },
+            "desc": {
+              "label": "Description"
+            },
+            "events": {
+              "label": "Events"
+            },
+            "on": {
+              "label": "On",
+              "help": "Switching back on forgets since when it failed."
+            }
+          },
+          "title": "Edit subscription",
+          "confirm": {
+            "label": "Save"
+          },
+          "toast": "Subscription saved"
+        },
+        "off": {
+          "title": "Switch “{name}” off?",
+          "body": "While it is off nothing is sent to this address. Switch it on again from Edit.",
+          "confirm": {
+            "label": "Switch off"
+          },
+          "toast": "Subscription switched off"
+        },
+        "delete": {
+          "title": "Delete “{name}”?",
+          "body": "The subscription and the log of what was sent to it are removed. A delivery still to be tried is not sent. This cannot be undone.",
+          "confirm": {
+            "label": "Delete forever"
+          },
+          "toast": "Subscription deleted"
+        },
+        "rotate": {
+          "fields": {
+            "exp": {
+              "label": "Stop the old secret at once",
+              "help": "Only if it leaked. The receiver refuses everything until it is updated."
+            }
+          },
+          "title": "Rotate the signing secret",
+          "body": "The new secret is shown once. The current one keeps signing beside it for 24 hours (two signatures on each request) while the receiver switches.",
+          "callout": {
+            "body": "If someone else rotated meanwhile, this is refused; reload the page."
+          },
+          "confirm": {
+            "label": "Rotate and show"
+          },
+          "toast": "New secret made"
+        },
+        "test": {
+          "title": "Send a test event",
+          "body": "The event webhook.test, carrying the subscription’s id, is signed and sent. It appears in the log like any delivery and is tried again on failure.",
+          "callout": {
+            "body": "A switched-off subscription refuses tests."
+          },
+          "confirm": {
+            "label": "Send"
+          },
+          "toast": "Queued"
+        },
+        "resend": {
+          "title": "Send {name} again?",
+          "body": "The same event with the same webhook-id and a new round of 10 tries. A receiver that has it drops the repeat.",
+          "callout": {
+            "body": "A delivery still pending, or a switched-off subscription, refuses a resend."
+          },
+          "confirm": {
+            "label": "Send again"
+          },
+          "toast": "Back in the queue"
+        },
+        "delivery": {
+          "title": "Delivery {name}",
+          "confirm": {
+            "label": "Close"
+          }
+        },
+        "schema": {
+          "title": "{name} · payload",
+          "confirm": {
+            "label": "Close"
+          }
+        }
+      },
+      "words": {
+        "on": "On",
+        "off": "Off",
+        "off-by-system": "Switched off by the system",
+        "failing": "Failing",
+        "failing-since": "Failing since {when}",
+        "reason-gone": "Its receiver answered 410",
+        "reason-failing": "Its receiver kept failing",
+        "event-count": "{count, plural, one {# event} other {# events}}",
+        "created-on": "created {when}",
+        "no-deliveries": "Nothing was sent yet",
+        "no-events": "No event is composed here",
+        "events": "Events",
+        "event": "Event",
+        "states": "What it states",
+        "since": "Since",
+        "stability": "Stability",
+        "schema": "Payload schema",
+        "stable": "Stable",
+        "experimental": "Experimental",
+        "typed-word": "DELETE",
+        "delivered": "Delivered",
+        "failed": "Failed",
+        "pending": "Pending",
+        "event-id": "Event id (webhook-id)",
+        "status": "Status",
+        "attempts": "Attempts",
+        "resends": "Re-sent",
+        "occurred": "Occurred",
+        "last-attempt": "Last attempt",
+        "last-answer": "Last answer",
+        "last-error": "Last error",
+        "next-attempt": "Next attempt",
+        "delivered-at": "Delivered at",
+        "payload-note": "The payload and the receiver’s body are not here. See the event’s schema under Subscribable events.",
+        "copy": "Copy",
+        "copied": "Copied"
+      }
+    },
+    "claims": {
+      "title": "Returns and claims",
+      "views": {
+        "list": {
+          "actions": {
+            "return-reasons": {
+              "label": "Return reasons"
+            }
+          },
+          "filters": {
+            "reason": {
+              "label": "Reason"
+            },
+            "raised": {
+              "label": "Raised"
+            }
+          },
+          "search": "Return number or email",
+          "columns": {
+            "no": {
+              "label": "Return"
+            },
+            "order": {
+              "label": "Order"
+            },
+            "reason": {
+              "label": "Reason"
+            },
+            "items": {
+              "label": "Items"
+            },
+            "state": {
+              "label": "State"
+            },
+            "raised": {
+              "label": "Raised"
+            },
+            "due": {
+              "label": "Deadline"
+            }
+          },
+          "rowActions": {
+            "open": {
+              "label": "Open"
+            },
+            "mark-received": {
+              "label": "Mark received"
+            },
+            "reject": {
+              "label": "Reject"
+            },
+            "call-off-raised-only": {
+              "label": "Call off (raised only)"
+            }
+          },
+          "empty": {
+            "title": "No returns yet",
+            "body": "Returns your customers ask for, or that you open for them, appear here."
+          }
+        },
+        "detail": {
+          "actions": {
+            "inspection-complete": {
+              "label": "Inspection complete"
+            },
+            "finalise-and-refund": {
+              "label": "Finalise and refund"
+            }
+          },
+          "more": {
+            "open-the-order": {
+              "label": "Open the order"
+            },
+            "reject-the-whole-return": {
+              "label": "Reject the whole return"
+            }
+          },
+          "tabs": {
+            "items": {
+              "side": {
+                "the-return": {
+                  "title": "The return",
+                  "rows": {
+                    "reason": {
+                      "label": "Reason"
+                    },
+                    "customer-note": {
+                      "label": "Customer note"
+                    }
+                  }
+                }
+              },
+              "label": "Items",
+              "main": {
+                "items-coming-back": {
+                  "title": "Items coming back",
+                  "columns": {
+                    "item": {
+                      "label": "Item"
+                    },
+                    "qty": {
+                      "label": "Qty"
+                    },
+                    "insp": {
+                      "label": "Inspection"
+                    },
+                    "out": {
+                      "label": "Decision"
+                    }
+                  },
+                  "rowActions": {
+                    "record-inspection": {
+                      "label": "Record inspection"
+                    },
+                    "decide": {
+                      "label": "Decide"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "reasons": {
+          "title": "Return reasons",
+          "subtitle": "The rules of every return raised under each reason. They are the instance’s, not one organisation’s.",
+          "actions": {
+            "returns-queue": {
+              "label": "Returns queue"
+            },
+            "new-reason": {
+              "label": "New reason"
+            }
+          }
+        }
+      },
+      "dialogs": {
+        "receive": {
+          "fields": {
+            "notify": {
+              "label": "Tell the customer"
+            }
+          },
+          "title": "Has the parcel of {name} arrived?",
+          "body": "The time it arrived is recorded.",
+          "confirm": {
+            "label": "Mark received"
+          },
+          "toast": "Marked received"
+        },
+        "inspect": {
+          "fields": {
+            "damaged": {
+              "label": "It is damaged"
+            },
+            "condition": {
+              "label": "Condition",
+              "help": "Up to 200 characters"
+            },
+            "reason": {
+              "label": "What the inspector found",
+              "placeholder": "Up to 1000 characters"
+            }
+          },
+          "title": "Inspect {name}",
+          "body": "The inspection is kept apart from what the customer said, and can be read after finalising.",
+          "confirm": {
+            "label": "Save inspection"
+          },
+          "toast": "Inspection saved"
+        },
+        "decide": {
+          "fields": {
+            "outcome": {
+              "options": {
+                "accept": {
+                  "label": "Accept",
+                  "description": "Refunded when the return is finalised"
+                },
+                "reject": {
+                  "label": "Reject",
+                  "description": "Give the reason below"
+                }
+              },
+              "label": "Decision"
+            },
+            "qty": {
+              "label": "Quantity accepted",
+              "help": "Up to the quantity asked for."
+            },
+            "why": {
+              "label": "Reason for rejecting",
+              "placeholder": "Only when rejecting"
+            }
+          },
+          "title": "Decide {name}",
+          "callout": {
+            "body": "A decision is made once. The server refuses a second one on the same item."
+          },
+          "confirm": {
+            "label": "Save decision"
+          },
+          "toast": "Decision saved"
+        },
+        "inspected": {
+          "title": "Is the inspection of {name} complete?",
+          "body": "The return moves to inspected.",
+          "confirm": {
+            "label": "Mark inspected"
+          },
+          "toast": "Return marked inspected"
+        },
+        "finalise": {
+          "fields": {
+            "notify": {
+              "label": "Tell the customer"
+            }
+          },
+          "title": "Finalise {name} and refund?",
+          "callout": {
+            "body": "It cannot be undone. Press once and wait for the answer."
+          },
+          "confirm": {
+            "label": "Finalise"
+          },
+          "toast": "Return finalised"
+        },
+        "reject": {
+          "fields": {
+            "notify": {
+              "label": "Tell the customer"
+            }
+          },
+          "title": "Reject the whole of {name}?",
+          "body": "The return is rejected as a whole.",
+          "confirm": {
+            "label": "Reject"
+          },
+          "toast": "Return rejected"
+        },
+        "cancel": {
+          "title": "Call off {name}?",
+          "body": "The return is called off.",
+          "confirm": {
+            "label": "Call off"
+          },
+          "toast": "Return called off"
+        },
+        "reason": {
+          "fields": {
+            "key": {
+              "label": "Key",
+              "help": "Claims are filed under the key, so it cannot be changed later."
+            },
+            "name": {
+              "label": "Name",
+              "help": "Up to 120 characters."
+            },
+            "days": {
+              "label": "Window (days from delivery)",
+              "help": "0 to 3650 days; empty means no deadline."
+            },
+            "sort": {
+              "label": "Order"
+            },
+            "ev": {
+              "label": "Evidence required"
+            },
+            "rs": {
+              "label": "Goes back on sale"
+            },
+            "on": {
+              "label": "Active"
+            }
+          },
+          "title": "New reason",
+          "confirm": {
+            "label": "Add"
+          },
+          "toast": "Reason added"
+        },
+        "reasonEdit": {
+          "fields": {
+            "key": {
+              "label": "Key"
+            },
+            "name": {
+              "label": "Name",
+              "help": "Renaming a shipped reason drops its translations for good."
+            },
+            "days": {
+              "label": "Window (days)"
+            },
+            "ev": {
+              "label": "Evidence required"
+            },
+            "rs": {
+              "label": "Goes back on sale"
+            },
+            "on": {
+              "label": "Active"
+            }
+          },
+          "title": "Edit “{name}”",
+          "callout": {
+            "body": "Open returns keep the window they were raised under; “back on sale” is read at finalising, so it reaches them too."
+          },
+          "confirm": {
+            "label": "Save"
+          },
+          "toast": "Reason saved"
+        },
+        "reasonDelete": {
+          "title": "Delete “{name}”?",
+          "body": "Only a reason no return names and the core does not ship. Otherwise switch it off.",
+          "confirm": {
+            "label": "Delete"
+          },
+          "toast": "Reason deleted"
+        }
+      },
+      "words": {
+        "return-title": "Return {number}",
+        "raised": "Raised",
+        "received": "Received",
+        "resolved": "Resolved",
+        "steps": "Steps of the return",
+        "state": "State",
+        "pending": "Undecided",
+        "accepted": "Accepted · {count, number}",
+        "rejected": "Rejected",
+        "damaged": "Damaged",
+        "inspected-ok": "Not damaged",
+        "not-inspected": "Not inspected",
+        "decided-of": "{done, number} of {total, number} decided",
+        "no-items": "No items",
+        "no-reasons": "No reason is set up",
+        "reasons": "Reasons",
+        "reason": "Reason",
+        "window": "Window",
+        "no-deadline": "No deadline",
+        "evidence": "Evidence",
+        "restocks": "Back on sale",
+        "active": "Active",
+        "kind": "Kind",
+        "system": "Shipped",
+        "own": "Your own",
+        "edit": "Edit",
+        "delete": "Delete",
+        "order-number": "order {number}",
+        "raised-on": "raised {when}",
+        "yes": "Yes",
+        "no": "No",
+        "finalise-lost": "No answer came. The return was read again; check its state before trying again."
+      }
+    },
+    "caseDocuments": {
+      "title": "Documents are reviewed inside each case",
+      "body": "The server lists documents only within one case, so there is no queue across cases. Open a case to approve or reject its documents.",
+      "action": "Open the cases"
+    },
+    "payment-methods": {
+      "title": "Payment methods",
+      "views": {
+        "list": {
+          "actions": {
+            "new-method": {
+              "label": "New method"
+            }
+          },
+          "filters": {
+            "kind": {
+              "label": "Kind"
+            },
+            "trash": {
+              "label": "Show"
+            }
+          },
+          "search": "Search key and title",
+          "columns": {
+            "t": {
+              "label": "Method"
+            },
+            "p": {
+              "label": "Provider"
+            },
+            "k": {
+              "label": "Kind"
+            },
+            "c": {
+              "label": "Currencies"
+            },
+            "n": {
+              "label": "Provider’s payments"
+            },
+            "e": {
+              "label": "On"
+            }
+          },
+          "rowActions": {
+            "open": {
+              "label": "Open"
+            },
+            "edit": {
+              "label": "Edit"
+            },
+            "switch-off": {
+              "label": "Switch off"
+            },
+            "move-to-trash": {
+              "label": "Move to trash"
+            },
+            "restore-in-trash": {
+              "label": "Restore (in trash)"
+            }
+          },
+          "empty": {
+            "title": "No way to pay yet",
+            "body": "Add an online gateway or an offline method such as bank transfer. Without one, nobody can pay.",
+            "action": {
+              "label": "New method"
+            }
+          }
+        },
+        "detail": {
+          "actions": {
+            "replace-credentials": {
+              "label": "Replace credentials"
+            },
+            "edit": {
+              "label": "Edit"
+            }
+          },
+          "more": {
+            "refresh": {
+              "label": "Refresh"
+            },
+            "switch-off": {
+              "label": "Switch off"
+            },
+            "move-to-trash": {
+              "label": "Move to trash"
+            }
+          },
+          "tabs": {
+            "overview": {
+              "side": {
+                "stats": {
+                  "items": {
+                    "this-provider-s-payments": {
+                      "label": "This provider’s payments"
+                    }
+                  }
+                },
+                "one-language-for-all": {
+                  "title": "One language for all",
+                  "body": "The title and instructions have no translations; every payer reads the same text."
+                }
+              },
+              "label": "Overview",
+              "main": {
+                "method": {
+                  "title": "Method",
+                  "rows": {
+                    "key": {
+                      "label": "Key"
+                    },
+                    "title": {
+                      "label": "Title"
+                    },
+                    "display-title": {
+                      "label": "Display title"
+                    },
+                    "provider": {
+                      "label": "Provider"
+                    },
+                    "offline": {
+                      "label": "Offline"
+                    },
+                    "currencies": {
+                      "label": "Currencies"
+                    },
+                    "order": {
+                      "label": "Order"
+                    },
+                    "created": {
+                      "label": "Created"
+                    }
+                  }
+                },
+                "what-a-payer-reads": {
+                  "title": "What a payer reads",
+                  "body": "{text}"
+                }
+              }
+            },
+            "credentials": {
+              "label": "Credentials",
+              "main": {
+                "plain-settings": {
+                  "title": "Stored credentials",
+                  "note": "Only the field name shows, never the value. A stored field cannot be removed.",
+                  "rows": {
+                    "sandbox": {
+                      "label": "Field names"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "form": {
+          "title": "New payment method",
+          "subtitle": "A switched-on method is shown to payers at once.",
+          "side": {
+            "after-creating-it": {
+              "title": "After creating it",
+              "body": "There is no test button. Pay a small amount as a customer."
+            }
+          },
+          "sections": {
+            "provider": {
+              "title": "Provider",
+              "fields": {
+                "provider": {
+                  "label": "Provider",
+                  "help": "From the providers this instance knows. For a manual method choose the offline one."
+                },
+                "offline": {
+                  "label": "Offline; the payer sends a receipt"
+                }
+              }
+            },
+            "what-the-payer-sees": {
+              "title": "What the payer sees",
+              "fields": {
+                "key": {
+                  "label": "Key"
+                },
+                "title": {
+                  "label": "Title"
+                },
+                "display": {
+                  "label": "Display title"
+                },
+                "desc": {
+                  "label": "Payment instructions",
+                  "help": "Written for the payer. Up to 2000 characters. Visitors who are not signed in see it too."
+                },
+                "cur": {
+                  "label": "Currencies",
+                  "help": "Empty means every currency the provider takes. Three capital letters."
+                },
+                "order": {
+                  "label": "Order"
+                },
+                "on": {
+                  "label": "Switched on"
+                }
+              }
+            },
+            "settings-and-credentials": {
+              "title": "Settings",
+              "description": "The provider’s options, stored as written. Credentials are not set here: replace them from the method’s own page.",
+              "fields": {
+                "settings": {
+                  "label": "Settings"
+                }
+              }
+            }
+          },
+          "submit": {
+            "label": "Create method",
+            "toast": "Payment method created"
+          }
+        }
+      },
+      "dialogs": {
+        "disable": {
+          "title": "Switch off “{name}”?",
+          "body": "It leaves the payers’ list. Payments already begun go on and their receipts are still accepted. This is the safe way to retire it.",
+          "confirm": {
+            "label": "Switch off"
+          },
+          "toast": "Method switched off"
+        },
+        "trash": {
+          "title": "Move “{name}” to the trash?",
+          "body": "Its key stays taken and it can be restored later.",
+          "callout": {
+            "body": "A payer who transferred and has not yet sent the receipt can no longer send it, and loses the instructions. If anyone is still paying with it, switch it off instead."
+          },
+          "confirm": {
+            "label": "Move to trash"
+          },
+          "toast": "Moved to the trash"
+        },
+        "restore": {
+          "title": "Restore “{name}”?",
+          "body": "It comes back with the same key and whatever on/off state it had.",
+          "confirm": {
+            "label": "Restore"
+          },
+          "toast": "Method restored"
+        },
+        "credentials": {
+          "fields": {
+            "merchant": {
+              "label": "merchantId",
+              "placeholder": "Stored · leave empty to keep it"
+            }
+          },
+          "title": "Replace credentials",
+          "callout": {
+            "body": "Only what you type is replaced. The old value cannot be read. The next payment uses the new one; a payment already at the gateway keeps the old."
+          },
+          "confirm": {
+            "label": "Save"
+          },
+          "toast": "Credentials saved"
+        }
+      },
+      "words": {
+        "online": "Online",
+        "offline": "Offline",
+        "offline-receipt": "Offline · receipt",
+        "offline-takes-receipt": "Offline · takes a receipt",
+        "on": "On",
+        "off": "Off",
+        "trashed": "In the trash",
+        "show-trash": "Only the trash",
+        "all-currencies": "All",
+        "none-stored": "Nothing stored",
+        "edit-title": "Edit “{name}”",
+        "edit-submit": "Save",
+        "edit-toast": "Payment method saved",
+        "detail-sub": "{key} · provider {provider} · order {order}",
+        "credentials-intro": "Only what you type is replaced. The old value cannot be read.",
+        "credentials-empty": "This method stores no credential fields yet.",
+        "credentials-keep": "Leave empty to keep what is stored"
+      }
+    },
+    "collections": {
+      "title": "Collections",
+      "views": {
+        "list": {
+          "actions": {
+            "new-collection": {
+              "label": "New collection"
+            }
+          },
+          "filters": {
+            "created": {
+              "label": "Created"
+            }
+          },
+          "search": "Search title or key",
+          "columns": {
+            "title": {
+              "label": "Title"
+            },
+            "key": {
+              "label": "Key"
+            },
+            "n": {
+              "label": "Members"
+            },
+            "updated": {
+              "label": "Updated"
+            }
+          },
+          "rowActions": {
+            "open-and-arrange": {
+              "label": "Open and arrange"
+            },
+            "rename-or-change-purpose": {
+              "label": "Rename or change purpose"
+            },
+            "delete": {
+              "label": "Delete"
+            }
+          },
+          "empty": {
+            "title": "No collections yet",
+            "body": "A collection is a shelf you arrange by hand: entries, terms or people, in your order. The site reads it by its key.",
+            "action": {
+              "label": "New collection"
+            }
+          }
+        },
+        "detail": {
+          "actions": {
+            "save-order": {
+              "label": "Save order"
+            },
+            "add-member": {
+              "label": "Add member"
+            }
+          },
+          "more": {
+            "rename-or-change-purpose": {
+              "label": "Rename or change purpose"
+            },
+            "delete-collection": {
+              "label": "Delete collection"
+            }
+          },
+          "tabs": {
+            "members": {
+              "side": {
+                "collection": {
+                  "title": "Collection",
+                  "actions": {
+                    "edit": {
+                      "label": "Edit"
+                    }
+                  },
+                  "rows": {
+                    "key": {
+                      "label": "Key"
+                    },
+                    "title": {
+                      "label": "Title"
+                    },
+                    "purpose": {
+                      "label": "Purpose"
+                    },
+                    "order-version": {
+                      "label": "Order version"
+                    },
+                    "created": {
+                      "label": "Created"
+                    }
+                  }
+                },
+                "purpose-is-public": {
+                  "title": "“Purpose” is public",
+                  "body": "The purpose text is served to visitors too; do not write internal notes in it."
+                },
+                "callout": {
+                  "body": "The site shows only members the reader may see in their language, numbered without gaps."
+                }
+              },
+              "label": "Members",
+              "main": {
+                "in-display-order": {
+                  "title": "In display order",
+                  "actions": {
+                    "add-a-member-at-the-end": {
+                      "label": "Add a member at the end"
+                    },
+                    "refresh": {
+                      "label": "Refresh"
+                    }
+                  },
+                  "columns": {
+                    "p": {
+                      "label": "#"
+                    },
+                    "m": {
+                      "label": "Member"
+                    },
+                    "t": {
+                      "label": "Type"
+                    },
+                    "v": {
+                      "label": "Visible"
+                    }
+                  },
+                  "rowActions": {
+                    "remove-from-collection": {
+                      "label": "Remove from collection"
+                    }
+                  }
+                }
+              }
+            },
+            "what-the-site-reads": {
+              "label": "What the site reads",
+              "main": {
+                "address": {
+                  "title": "Where the site reads it"
+                },
+                "callout": {
+                  "body": "A guest answer is cached for a minute; a new order may take up to a minute to show."
+                }
+              }
+            }
+          }
+        },
+        "form": {
+          "title": "New collection",
+          "subtitle": "A collection has no draft or schedule; it is live from the moment it exists.",
+          "side": {
+            "after-creating": {
+              "title": "After creating",
+              "body": "Add members one by one from the entry, term or people picker."
+            }
+          },
+          "sections": {
+            "collection": {
+              "title": "Collection",
+              "fields": {
+                "title": {
+                  "label": "Title",
+                  "help": "Up to 200 characters. Cannot be translated yet."
+                },
+                "key": {
+                  "label": "Key"
+                },
+                "purpose": {
+                  "label": "Purpose (optional)",
+                  "help": "Up to 1,000 characters. Also shown to visitors."
+                }
+              }
+            }
+          },
+          "submit": {
+            "label": "Create collection",
+            "toast": "Collection created"
+          }
+        },
+        "edit": {
+          "title": "Edit “Start here”",
+          "sections": {
+            "collection": {
+              "title": "Collection",
+              "fields": {
+                "key": {
+                  "label": "Key",
+                  "help": "The key never changes."
+                },
+                "title": {
+                  "label": "Title"
+                },
+                "purpose": {
+                  "label": "Purpose"
+                }
+              }
+            }
+          },
+          "submit": {
+            "label": "Save",
+            "toast": "Saved"
+          }
+        }
+      },
+      "dialogs": {
+        "add": {
+          "fields": {
+            "memberType": {
+              "options": {
+                "entry": {
+                  "label": "Entry",
+                  "description": "Page, post, product"
+                },
+                "term": {
+                  "label": "Term",
+                  "description": "Category or tag"
+                },
+                "person": {
+                  "label": "Person",
+                  "description": "Shown only with an approved public profile"
+                }
+              },
+              "label": "Type"
+            },
+            "memberId": {
+              "label": "Member id"
+            }
+          },
+          "title": "Add a member",
+          "callout": {
+            "body": "Do not add one piece in two languages: the site resolves each to the reader’s language and the piece shows twice."
+          },
+          "confirm": {
+            "label": "Add at the end"
+          },
+          "toast": "Member added at the end"
+        },
+        "remove": {
+          "title": "Remove “{name}” from the collection?",
+          "body": "It leaves the collection only; the entry itself is untouched. Added again, it goes to the end.",
+          "confirm": {
+            "label": "Remove"
+          },
+          "toast": "Member removed"
+        },
+        "order": {
+          "title": "Save the new order",
+          "body": "All {count, number} members are saved together in this order; the order is saved whole or not at all.",
+          "confirm": {
+            "label": "Save order"
+          },
+          "toast": "Order saved"
+        },
+        "delete": {
+          "title": "Delete “{name}”?",
+          "body": "The collection and its list of {count, number} members are removed for good; the entries, terms and people themselves are untouched. Any page reading this key goes empty. There is no trash.",
+          "confirm": {
+            "label": "Delete forever"
+          },
+          "toast": "Collection deleted"
+        }
+      },
+      "words": {
+        "live": "Live",
+        "detail-sub": "{key} · {count, plural, one {# member} other {# members}} · live on the site at once",
+        "entry": "Entry",
+        "term": "Term",
+        "person": "Person",
+        "visible": "Visible",
+        "hidden": "Hidden from visitors",
+        "no-members": "No members yet",
+        "edit-title": "Edit “{name}”",
+        "edit-submit": "Save",
+        "edit-toast": "Collection saved",
+        "member": "{type} {id}",
+        "too-many": "More than {max, number} members cannot be arranged in this window.",
+        "nothing-to-order": "Arranging needs at least two members."
+      }
+    },
+    "membership-plans": {
+      "title": "Membership plans",
+      "views": {
+        "list": {
+          "subtitle": "A plan says how long a membership lasts or how much it allows, what it unlocks and which product sells it.",
+          "actions": {
+            "categories": {
+              "label": "Categories"
+            },
+            "new-plan": {
+              "label": "New plan"
+            }
+          },
+          "filters": {
+            "category": {
+              "label": "Category"
+            },
+            "active": {
+              "label": "Active"
+            },
+            "created": {
+              "label": "Created"
+            }
+          },
+          "search": "Search key and name",
+          "columns": {
+            "name": {
+              "label": "Plan"
+            },
+            "cat": {
+              "label": "Category"
+            },
+            "vol": {
+              "label": "Term or allowance"
+            },
+            "ent": {
+              "label": "Unlocks"
+            },
+            "vis": {
+              "label": "Visibility"
+            },
+            "status": {
+              "label": "Status"
+            }
+          },
+          "rowActions": {
+            "open": {
+              "label": "Open"
+            },
+            "edit": {
+              "label": "Edit"
+            },
+            "deactivate": {
+              "label": "Deactivate"
+            },
+            "delete": {
+              "label": "Delete"
+            }
+          },
+          "empty": {
+            "title": "No plans yet",
+            "body": "First make a category (a customer holds one active membership per category), a service product for the price, then the plan.",
+            "action": {
+              "label": "Make a category"
+            }
+          }
+        },
+        "plan": {
+          "actions": {
+            "edit": {
+              "label": "Edit"
+            }
+          },
+          "more": {
+            "deactivate": {
+              "label": "Deactivate"
+            }
+          },
+          "tabs": {
+            "overview": {
+              "side": {
+                "shelf": {
+                  "title": "Shelf",
+                  "note": "The shelf is cached for up to a minute.",
+                  "rows": {
+                    "visibility": {
+                      "label": "Visibility"
+                    },
+                    "on-the-shelf": {
+                      "label": "On the shelf"
+                    }
+                  }
+                },
+                "changes-and-holders": {
+                  "title": "Changes and holders",
+                  "body": "A change of what it unlocks reaches holders at once. A change of term, product or price applies from the next renewal, and holders are not told."
+                }
+              },
+              "label": "Overview",
+              "main": {
+                "membership": {
+                  "title": "Membership",
+                  "rows": {
+                    "kind": {
+                      "label": "Kind"
+                    },
+                    "term": {
+                      "label": "Term"
+                    },
+                    "grace-days": {
+                      "label": "Grace days"
+                    },
+                    "product-that-sells-it": {
+                      "label": "Product that sells it"
+                    },
+                    "customer-group": {
+                      "label": "Customer group"
+                    },
+                    "trial-offered": {
+                      "label": "Trial offered"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "form": {
+          "title": "New plan",
+          "sections": {
+            "plan": {
+              "title": "Plan",
+              "fields": {
+                "name": {
+                  "label": "Name",
+                  "help": "Up to 160 characters."
+                },
+                "key": {
+                  "label": "Key",
+                  "help": "Letters, digits, - and _; made lower-case."
+                },
+                "cat": {
+                  "label": "Category",
+                  "help": "One active membership per category per customer. None yet? Make one here."
+                },
+                "vis": {
+                  "label": "Visibility",
+                  "help": "“Invite only” is off the shelf but still bought by its product."
+                },
+                "desc": {
+                  "label": "Description",
+                  "help": "Up to 4000 characters; one language for now."
+                }
+              }
+            },
+            "term-or-allowance": {
+              "title": "Term or allowance",
+              "fields": {
+                "count": {
+                  "label": "Count"
+                },
+                "unit": {
+                  "options": {
+                    "day": {
+                      "label": "Day"
+                    },
+                    "week": {
+                      "label": "Week"
+                    },
+                    "month": {
+                      "label": "Month"
+                    },
+                    "year": {
+                      "label": "Year"
+                    }
+                  },
+                  "label": "Unit"
+                },
+                "grace": {
+                  "label": "Grace days",
+                  "help": "0 to 365.",
+                  "placeholder": "Shop default"
+                }
+              }
+            },
+            "selling-and-benefits": {
+              "title": "Selling and benefits",
+              "fields": {
+                "product": {
+                  "label": "Product that sells it",
+                  "help": "A service product that ships nothing; the price is its price. Without one the plan is on the shelf and cannot be bought."
+                },
+                "ents": {
+                  "label": "Unlocks",
+                  "help": "The list is declared in code."
+                },
+                "group": {
+                  "label": "Customer group that comes with it",
+                  "help": "The customer is in this group while the membership lasts."
+                },
+                "trial": {
+                  "label": "Offer a trial",
+                  "help": "Today every purchase is recorded as the trial and a second one is refused after payment; leave it off."
+                },
+                "active": {
+                  "label": "Active"
+                }
+              }
+            }
+          },
+          "submit": {
+            "label": "Create plan",
+            "toast": "Plan created; on the shelf within a minute"
+          }
+        },
+        "edit": {
+          "title": "Edit “Gold, monthly”",
+          "sections": {
+            "plan": {
+              "title": "Plan",
+              "fields": {
+                "name": {
+                  "label": "Name"
+                },
+                "key": {
+                  "label": "Key"
+                },
+                "count": {
+                  "label": "Term"
+                },
+                "unit": {
+                  "label": "Unit"
+                },
+                "ents": {
+                  "label": "Unlocks"
+                },
+                "product": {
+                  "label": "Product that sells it"
+                },
+                "active": {
+                  "label": "Active"
+                }
+              }
+            }
+          },
+          "submit": {
+            "label": "Save",
+            "toast": "Saved; holders’ access updated now"
+          }
+        },
+        "categories": {
+          "title": "Plan categories",
+          "subtitle": "A customer holds at most one active membership per category. A category cannot be renamed.",
+          "actions": {
+            "new-category": {
+              "label": "New category"
+            }
+          }
+        }
+      },
+      "dialogs": {
+        "deactivate": {
+          "title": "Deactivate “{name}”?",
+          "body": "It leaves the shelf and nobody gets it anew. Those who hold it keep it, and their automatic renewals go on being charged.",
+          "callout": {
+            "body": "The product that sells it stays on sale: a buyer pays and gets no membership. Take the product off sale too."
+          },
+          "confirm": {
+            "label": "Deactivate"
+          },
+          "toast": "Plan deactivated"
+        },
+        "deletePlan": {
+          "title": "Delete “{name}”?",
+          "body": "A plan nobody holds is deleted, and that cannot be undone. A plan somebody holds is only switched off instead, so their membership keeps saying what was bought.",
+          "confirm": {
+            "label": "Delete"
+          },
+          "toast": "Plan deleted"
+        },
+        "newCategory": {
+          "fields": {
+            "name": {
+              "label": "Name",
+              "help": "It cannot be changed later."
+            },
+            "key": {
+              "label": "Key"
+            },
+            "desc": {
+              "label": "Description"
+            }
+          },
+          "title": "New category",
+          "confirm": {
+            "label": "Create category"
+          },
+          "toast": "Category created"
+        },
+        "deleteCategory": {
+          "title": "Delete the category “{name}”?",
+          "body": "It holds no plan. A category with plans cannot be deleted.",
+          "confirm": {
+            "label": "Delete"
+          },
+          "toast": "Category deleted"
+        }
+      },
+      "words": {
+        "active": "Active",
+        "inactive": "Inactive",
+        "public": "Public",
+        "invite-only": "Invite only",
+        "time": "By term",
+        "quota": "By allowance",
+        "both": "Both",
+        "term-DAY": "{count, plural, one {# day} other {# days}}",
+        "term-WEEK": "{count, plural, one {# week} other {# weeks}}",
+        "term-MONTH": "{count, plural, one {# month} other {# months}}",
+        "term-YEAR": "{count, plural, one {# year} other {# years}}",
+        "allowance": "{count, number} {unit}",
+        "detail-sub": "{key} · {category}",
+        "no-categories": "No categories yet",
+        "category-key": "{key}",
+        "edit-title": "Edit “{name}”",
+        "edit-submit": "Save",
+        "edit-toast": "Plan saved",
+        "delete-category": "Delete category",
+        "categories": "Categories",
+        "unit-DAY": "Day",
+        "unit-WEEK": "Week",
+        "unit-MONTH": "Month",
+        "unit-YEAR": "Year"
+      }
+    },
+    "customer-groups": {
+      "title": "Customer groups and price lists",
+      "views": {
+        "list": {
+          "title": "Customer groups",
+          "subtitle": "A group decides which price list a person buys from, whether they pay tax, and whether prices are shown with tax or without.",
+          "actions": {
+            "price-lists": {
+              "label": "Price lists"
+            },
+            "new-group": {
+              "label": "New group"
+            }
+          },
+          "filters": {
+            "created": {
+              "label": "Created"
+            }
+          },
+          "search": "Search key and name",
+          "columns": {
+            "name": {
+              "label": "Group"
+            },
+            "flags": {
+              "label": "Traits"
+            },
+            "show": {
+              "label": "Prices shown"
+            },
+            "order": {
+              "label": "Order"
+            },
+            "members": {
+              "label": "Members"
+            }
+          },
+          "rowActions": {
+            "open": {
+              "label": "Open"
+            },
+            "edit": {
+              "label": "Edit"
+            },
+            "make-default": {
+              "label": "Make default"
+            },
+            "this-group-s-price-lists": {
+              "label": "This group’s price lists"
+            },
+            "delete": {
+              "label": "Delete"
+            }
+          },
+          "empty": {
+            "title": "No groups yet",
+            "body": "Make a group for the trade, staff or members, then give it a price list.",
+            "action": {
+              "label": "New group"
+            }
+          }
+        },
+        "group": {
+          "actions": {
+            "edit": {
+              "label": "Edit"
+            }
+          },
+          "more": {
+            "charge-tax-again": {
+              "label": "Charge tax again"
+            },
+            "make-default": {
+              "label": "Make default"
+            }
+          },
+          "tabs": {
+            "overview": {
+              "side": {
+                "settings": {
+                  "title": "Settings",
+                  "rows": {
+                    "key": {
+                      "label": "Key"
+                    },
+                    "tax-exempt": {
+                      "label": "Tax-exempt"
+                    },
+                    "price-display": {
+                      "label": "Price display"
+                    },
+                    "strength": {
+                      "label": "Order"
+                    },
+                    "default": {
+                      "label": "Default"
+                    }
+                  }
+                }
+              },
+              "label": "Overview",
+              "main": {
+                "stats": {
+                  "items": {
+                    "members": {
+                      "label": "Members"
+                    }
+                  }
+                },
+                "this-group-s-price-lists": {
+                  "title": "This group’s price lists",
+                  "actions": {
+                    "new-list": {
+                      "label": "New list"
+                    }
+                  },
+                  "columns": {
+                    "n": {
+                      "label": "List"
+                    },
+                    "c": {
+                      "label": "Currency"
+                    },
+                    "p": {
+                      "label": "Priority"
+                    },
+                    "s": {
+                      "label": "Status"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "groupForm": {
+          "title": "New customer group",
+          "side": {
+            "next": {
+              "title": "Next",
+              "body": "A new group has nobody in it. Give it a price list, or link a membership plan to it."
+            }
+          },
+          "sections": {
+            "group": {
+              "title": "Group",
+              "fields": {
+                "name": {
+                  "label": "Name"
+                },
+                "key": {
+                  "label": "Key",
+                  "help": "It cannot be changed later."
+                },
+                "order": {
+                  "label": "Order",
+                  "help": "A whole number."
+                }
+              }
+            },
+            "tax-and-price-display": {
+              "title": "Tax and price display",
+              "fields": {
+                "tax": {
+                  "label": "Tax-exempt",
+                  "help": "Everybody in this group is charged no tax."
+                },
+                "mode": {
+                  "options": {
+                    "including-tax": {
+                      "label": "Including tax",
+                      "description": "For consumers"
+                    },
+                    "excluding-tax": {
+                      "label": "Excluding tax",
+                      "description": "For the trade"
+                    }
+                  },
+                  "label": "How prices are shown"
+                }
+              }
+            },
+            "default": {
+              "title": "Default",
+              "fields": {
+                "def": {
+                  "label": "Make it the default group",
+                  "help": "The current default stops being one: an instance has exactly one, and it is where a guest is put."
+                }
+              }
+            }
+          },
+          "submit": {
+            "label": "Create group",
+            "toast": "Group created"
+          }
+        },
+        "groupEdit": {
+          "title": "Edit “Wholesale”",
+          "sections": {
+            "group": {
+              "title": "Group",
+              "fields": {
+                "name": {
+                  "label": "Name"
+                },
+                "key": {
+                  "label": "Key"
+                },
+                "order": {
+                  "label": "Order"
+                },
+                "tax": {
+                  "label": "Tax-exempt",
+                  "help": "Everybody in this group is charged no tax."
+                },
+                "mode": {
+                  "label": "Price display"
+                },
+                "def": {
+                  "label": "Default",
+                  "help": "To take the default away, make another group the default."
+                }
+              }
+            }
+          },
+          "submit": {
+            "label": "Save",
+            "toast": "Saved"
+          }
+        },
+        "priceLists": {
+          "title": "Price lists",
+          "subtitle": "Prices for some people, in one currency, for a while or for good. The prices are typed on each product.",
+          "actions": {
+            "new-price-list": {
+              "label": "New price list"
+            }
+          },
+          "filters": {
+            "group": {
+              "label": "Group"
+            },
+            "currency": {
+              "label": "Currency"
+            },
+            "created": {
+              "label": "Created"
+            }
+          },
+          "search": "Search key and name",
+          "columns": {
+            "name": {
+              "label": "List"
+            },
+            "cur": {
+              "label": "Currency"
+            },
+            "prio": {
+              "label": "Priority"
+            },
+            "when": {
+              "label": "Valid until"
+            },
+            "status": {
+              "label": "Status"
+            },
+            "on": {
+              "label": "On"
+            }
+          },
+          "rowActions": {
+            "edit": {
+              "label": "Edit"
+            },
+            "switch-off": {
+              "label": "Switch off",
+              "toast": "List switched off"
+            },
+            "switch-on": {
+              "label": "Switch on",
+              "toast": "List switched on"
+            },
+            "delete-with-its-prices": {
+              "label": "Delete with its prices"
+            }
+          },
+          "empty": {
+            "title": "No price lists yet",
+            "body": "Everybody pays the product’s own price. Make a list for a group and a currency, then type the prices on each product.",
+            "action": {
+              "label": "New price list"
+            }
+          }
+        },
+        "priceListForm": {
+          "title": "New price list",
+          "side": {
+            "no-group-means-everybody": {
+              "title": "No group means everybody",
+              "body": "A list with no group applies to every buyer, visitors included."
+            }
+          },
+          "sections": {
+            "list": {
+              "title": "List",
+              "fields": {
+                "name": {
+                  "label": "Name"
+                },
+                "key": {
+                  "label": "Key",
+                  "help": "Cannot be changed later."
+                },
+                "cur": {
+                  "label": "Currency",
+                  "help": "It cannot be changed later."
+                },
+                "grp": {
+                  "label": "For group",
+                  "help": "Empty: for every buyer."
+                }
+              }
+            },
+            "priority-and-time": {
+              "title": "Priority and time",
+              "description": "When two lists match the same moment, the higher priority wins; a tie goes to the newest, then to the lowest id.",
+              "fields": {
+                "prio": {
+                  "label": "Priority"
+                },
+                "on": {
+                  "label": "Switched on",
+                  "help": "Create it off, type the prices, then switch it on."
+                },
+                "from": {
+                  "label": "From (included)",
+                  "placeholder": "No start"
+                },
+                "to": {
+                  "label": "Until (not included)",
+                  "placeholder": "No end"
+                }
+              }
+            }
+          },
+          "submit": {
+            "label": "Create list",
+            "toast": "List created"
+          }
+        },
+        "priceListEdit": {
+          "title": "Wholesale, toman",
+          "subtitle": "A list’s key and currency cannot be changed later.",
+          "sections": {
+            "list": {
+              "title": "List",
+              "fields": {
+                "name": {
+                  "label": "Name"
+                },
+                "key": {
+                  "label": "Key"
+                },
+                "cur": {
+                  "label": "Currency"
+                },
+                "grp": {
+                  "label": "For group"
+                },
+                "prio": {
+                  "label": "Priority"
+                },
+                "on": {
+                  "label": "Switched on",
+                  "help": "To end it, switch it off or set “Until”; deleting takes the prices with it."
+                },
+                "from": {
+                  "label": "From (included)",
+                  "placeholder": "No start"
+                },
+                "to": {
+                  "label": "Until (not included)",
+                  "help": "Empty means no end.",
+                  "placeholder": "No end"
+                }
+              }
+            }
+          },
+          "submit": {
+            "label": "Save",
+            "toast": "Saved"
+          }
+        }
+      },
+      "dialogs": {
+        "makeDefault": {
+          "title": "Make “{name}” the default group?",
+          "body": "The default group is where a guest is put. The group that is the default now stops being it.",
+          "confirm": {
+            "label": "Make default"
+          },
+          "toast": "Default group changed"
+        },
+        "taxExempt": {
+          "title": "Change tax for “{name}”?",
+          "body": "Everybody in this group is charged tax from now on.",
+          "confirm": {
+            "label": "Charge tax"
+          },
+          "toast": "Saved"
+        },
+        "deleteGroup": {
+          "title": "Delete the group “{name}”?",
+          "body": "A deleted group does not come back; making it again makes another group. While anybody is in it or a price list is for it, and always for the default group, the server refuses and says why.",
+          "confirm": {
+            "label": "Delete"
+          },
+          "toast": "Group deleted"
+        },
+        "deletePriceList": {
+          "title": "Delete “{name}” and its prices?",
+          "body": "Every price of this list goes with it. This cannot be undone: the prices must be typed again.",
+          "callout": {
+            "body": "To end it, switching it off or setting “Until” is enough."
+          },
+          "confirm": {
+            "label": "Delete list and prices"
+          },
+          "toast": "List and its prices deleted"
+        }
+      },
+      "words": {
+        "default": "Default",
+        "tax-free": "Tax-free",
+        "including-tax": "Including tax",
+        "excluding-tax": "Excluding tax",
+        "group-sub": "{key} · {count, plural, one {# member} other {# members}} · order {order, number}",
+        "edit-title": "Edit “{name}”",
+        "edit-submit": "Save",
+        "edit-toast": "Saved",
+        "price-list-title": "{name}",
+        "everybody": "Everybody (no group)",
+        "list-on": "On",
+        "list-off": "Off",
+        "scheduled": "Scheduled",
+        "ended": "Ended",
+        "no-lists": "No price lists"
+      }
+    },
+    "coupons": {
+      "title": "Coupons and promotions",
+      "views": {
+        "list": {
+          "title": "Coupon codes",
+          "subtitle": "A word the buyer types in the cart.",
+          "actions": {
+            "new-code": {
+              "label": "New code"
+            }
+          },
+          "filters": {
+            "created": {
+              "label": "Created"
+            }
+          },
+          "search": "Search code and description",
+          "columns": {
+            "code": {
+              "label": "Code"
+            },
+            "desc": {
+              "label": "Text for the buyer"
+            },
+            "used": {
+              "label": "Used"
+            },
+            "status": {
+              "label": "Status"
+            },
+            "created": {
+              "label": "Created"
+            },
+            "on": {
+              "label": "On"
+            }
+          },
+          "rowActions": {
+            "open": {
+              "label": "Open"
+            },
+            "edit": {
+              "label": "Edit"
+            },
+            "switch-off": {
+              "label": "Switch off"
+            },
+            "switch-on": {
+              "label": "Switch on",
+              "toast": "Code switched on"
+            },
+            "delete": {
+              "label": "Delete"
+            }
+          },
+          "empty": {
+            "title": "No coupon codes yet",
+            "body": "Make a code with its rules.",
+            "action": {
+              "label": "New code"
+            }
+          }
+        },
+        "detail": {
+          "actions": {
+            "switch-off": {
+              "label": "Switch off"
+            },
+            "edit": {
+              "label": "Edit"
+            }
+          },
+          "more": {
+            "delete": {
+              "label": "Delete"
+            }
+          },
+          "tabs": {
+            "overview": {
+              "side": {
+                "code": {
+                  "title": "Code",
+                  "rows": {
+                    "code": {
+                      "label": "Code"
+                    },
+                    "description": {
+                      "label": "Description"
+                    },
+                    "on": {
+                      "label": "On"
+                    },
+                    "updated": {
+                      "label": "Updated"
+                    }
+                  }
+                }
+              },
+              "label": "Overview",
+              "main": {
+                "stats": {
+                  "items": {
+                    "times-used": {
+                      "label": "Times used"
+                    }
+                  }
+                }
+              }
+            },
+            "the-code-s-own-rules": {
+              "label": "Rules",
+              "main": {
+                "callout": {
+                  "body": "{rules}"
+                }
+              }
+            }
+          }
+        },
+        "form": {
+          "title": "New coupon code",
+          "subtitle": "The code is saved with the rules written here.",
+          "sections": {
+            "code": {
+              "title": "The code itself",
+              "fields": {
+                "code": {
+                  "label": "Code",
+                  "help": "Up to 64 characters."
+                },
+                "active": {
+                  "label": "Switched on"
+                },
+                "desc": {
+                  "label": "Text for the buyer",
+                  "help": "Up to 500 characters."
+                }
+              }
+            },
+            "what-for": {
+              "title": "Rules",
+              "description": "A list of rules, each with a type and a config. The contract does not say which types and keys exist: they are sent as written, and the server refuses what it does not know.",
+              "fields": {
+                "effects": {
+                  "label": "Rules (JSON)"
+                }
+              }
+            }
+          },
+          "submit": {
+            "label": "Create code",
+            "toast": "Code created"
+          }
+        },
+        "edit": {
+          "title": "Edit FREESHIP",
+          "sections": {
+            "code": {
+              "title": "The code itself",
+              "fields": {
+                "code": {
+                  "label": "Code",
+                  "help": "Up to 64 characters."
+                },
+                "active": {
+                  "label": "Switched on"
+                },
+                "desc": {
+                  "label": "Text for the buyer"
+                }
+              }
+            },
+            "rules": {
+              "title": "Rules",
+              "description": "A list of rules, each with a type and a config. The contract does not say which types and keys exist: they are sent as written, and the server refuses what it does not know.",
+              "fields": {
+                "rules": {
+                  "label": "Rules (JSON)"
+                }
+              }
+            }
+          },
+          "submit": {
+            "label": "Save",
+            "toast": "Code saved"
+          }
+        }
+      },
+      "dialogs": {
+        "off": {
+          "title": "Switch {name} off?",
+          "body": "While it is off the code cannot be used. You can switch it on again.",
+          "confirm": {
+            "label": "Switch off"
+          },
+          "toast": "Code switched off"
+        },
+        "delete": {
+          "title": "Delete the code {name}?",
+          "body": "The code is deleted for good and cannot be restored. For a code that leaked, switching it off is safer.",
+          "confirm": {
+            "label": "Delete forever"
+          },
+          "toast": "Code deleted"
+        }
+      },
+      "words": {
+        "on": "On",
+        "off": "Off",
+        "edit-title": "Edit {name}",
+        "edit-submit": "Save",
+        "edit-toast": "Code saved",
+        "detail-sub": "{used, plural, one {# use} other {# uses}}",
+        "no-rules": "No rules"
+      }
+    },
+    "tax": {
+      "title": "Tax",
+      "views": {
+        "hub": {
+          "title": "Tax",
+          "subtitle": "A class says what kind of goods, a zone says where, a rate says how much and from when.",
+          "actions": {
+            "new-rate": {
+              "label": "New rate"
+            }
+          },
+          "tabs": {
+            "rates": {
+              "label": "Rates",
+              "main": {
+                "rates": {
+                  "title": "Rates",
+                  "actions": {
+                    "new-rate": {
+                      "label": "New rate"
+                    }
+                  },
+                  "columns": {
+                    "n": {
+                      "label": "Rate"
+                    },
+                    "p": {
+                      "label": "Effective %"
+                    },
+                    "w": {
+                      "label": "Period"
+                    },
+                    "s": {
+                      "label": "State"
+                    }
+                  },
+                  "rowActions": {
+                    "open": {
+                      "label": "Open"
+                    },
+                    "edit": {
+                      "label": "Edit"
+                    },
+                    "end-on-a-date": {
+                      "label": "End on a date"
+                    },
+                    "switch-off": {
+                      "label": "Switch off"
+                    }
+                  }
+                }
+              }
+            },
+            "classes": {
+              "label": "Classes",
+              "main": {
+                "tax-classes": {
+                  "title": "Tax classes",
+                  "note": "A class cannot be deleted or switched off.",
+                  "actions": {
+                    "new-class": {
+                      "label": "New class"
+                    }
+                  },
+                  "columns": {
+                    "n": {
+                      "label": "Class"
+                    },
+                    "k": {
+                      "label": "Kind"
+                    },
+                    "d": {
+                      "label": "Default"
+                    },
+                    "o": {
+                      "label": "Order"
+                    }
+                  },
+                  "rowActions": {
+                    "edit": {
+                      "label": "Edit"
+                    }
+                  }
+                }
+              }
+            },
+            "zones": {
+              "label": "Zones",
+              "main": {
+                "two-default-zones": {
+                  "title": "Two default zones",
+                  "body": "{names} are all default; priority, then key, decides between them. Keep one."
+                },
+                "tax-zones": {
+                  "title": "Tax zones",
+                  "note": "A zone may narrow by country, region or postcode prefix; the most specific match wins.",
+                  "actions": {
+                    "new-zone": {
+                      "label": "New zone"
+                    }
+                  },
+                  "columns": {
+                    "n": {
+                      "label": "Zone"
+                    },
+                    "pl": {
+                      "label": "Places"
+                    },
+                    "p": {
+                      "label": "Priority"
+                    },
+                    "d": {
+                      "label": "Default"
+                    }
+                  },
+                  "rowActions": {
+                    "edit": {
+                      "label": "Edit"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "rate": {
+          "actions": {
+            "next-rate-from-this": {
+              "label": "Next rate from this"
+            },
+            "edit": {
+              "label": "Edit"
+            }
+          },
+          "more": {
+            "end-on-a-date": {
+              "label": "End on a date"
+            },
+            "switch-off": {
+              "label": "Switch off"
+            }
+          },
+          "tabs": {
+            "overview": {
+              "side": {
+                "stats": {
+                  "items": {
+                    "effective": {
+                      "label": "Effective"
+                    }
+                  }
+                }
+              },
+              "label": "Overview",
+              "main": {
+                "components": {
+                  "title": "Components",
+                  "columns": {
+                    "k": {
+                      "label": "Key"
+                    },
+                    "l": {
+                      "label": "Label"
+                    },
+                    "p": {
+                      "label": "Percent"
+                    },
+                    "kd": {
+                      "label": "Kind"
+                    },
+                    "c": {
+                      "label": "Compound"
+                    }
+                  }
+                },
+                "period-and-choice": {
+                  "title": "Period and choice",
+                  "rows": {
+                    "class": {
+                      "label": "Class"
+                    },
+                    "zone": {
+                      "label": "Zone"
+                    },
+                    "from": {
+                      "label": "From"
+                    },
+                    "until-not-included": {
+                      "label": "Until"
+                    },
+                    "priority": {
+                      "label": "Priority"
+                    },
+                    "active": {
+                      "label": "Active"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "rateForm": {
+          "title": "New rate",
+          "subtitle": "One class in one zone, from one moment to another.",
+          "sections": {
+            "where-and-what": {
+              "title": "Where and what",
+              "fields": {
+                "class": {
+                  "label": "Class",
+                  "help": "Cannot change after saving."
+                },
+                "zone": {
+                  "label": "Zone"
+                },
+                "name": {
+                  "label": "Name"
+                }
+              }
+            },
+            "components": {
+              "title": "Components",
+              "description": "A compound component is charged on the ones before it.",
+              "fields": {
+                "comp": {
+                  "columns": {
+                    "key": {
+                      "label": "Key"
+                    },
+                    "label": {
+                      "label": "Label"
+                    },
+                    "percent": {
+                      "label": "Percent"
+                    },
+                    "kind": {
+                      "label": "Kind"
+                    },
+                    "compound": {
+                      "label": "Compound"
+                    }
+                  },
+                  "label": "Components",
+                  "add": "Add a component"
+                }
+              }
+            },
+            "period": {
+              "title": "Period",
+              "description": "The rate applies from one moment to another; leave the end empty for no end.",
+              "fields": {
+                "from": {
+                  "label": "From"
+                },
+                "to": {
+                  "label": "Until (optional)",
+                  "placeholder": "Open-ended"
+                },
+                "prio": {
+                  "label": "Priority"
+                },
+                "active": {
+                  "label": "Active"
+                }
+              }
+            }
+          },
+          "submit": {
+            "label": "Create rate",
+            "toast": "Rate created"
+          }
+        },
+        "zoneForm": {
+          "title": "Zone",
+          "subtitle": "Each list is sent as written. The key cannot be changed.",
+          "sections": {
+            "zone": {
+              "title": "Zone",
+              "fields": {
+                "name": {
+                  "label": "Name"
+                },
+                "key": {
+                  "label": "Key"
+                },
+                "countries": {
+                  "label": "Countries"
+                },
+                "regions": {
+                  "label": "Regions"
+                },
+                "post": {
+                  "label": "Postcode prefixes"
+                },
+                "prio": {
+                  "label": "Priority"
+                },
+                "def": {
+                  "label": "Default zone",
+                  "help": "Makes this the default zone."
+                }
+              }
+            }
+          },
+          "submit": {
+            "label": "Save",
+            "toast": "Zone saved"
+          }
+        }
+      },
+      "dialogs": {
+        "newClass": {
+          "fields": {
+            "name": {
+              "label": "Name"
+            },
+            "key": {
+              "label": "Key",
+              "help": "Up to 64 characters; it cannot be changed once saved."
+            },
+            "kind": {
+              "label": "Kind",
+              "help": "What sort of class this is."
+            },
+            "order": {
+              "label": "Order"
+            },
+            "def": {
+              "label": "Default class",
+              "help": "Makes this the default class."
+            }
+          },
+          "title": "New class",
+          "callout": {
+            "body": "A class cannot be deleted. Create it with care."
+          },
+          "confirm": {
+            "label": "Create class"
+          },
+          "toast": "Class created"
+        },
+        "class": {
+          "fields": {
+            "key": {
+              "label": "Key"
+            },
+            "name": {
+              "label": "Name"
+            },
+            "kind": {
+              "label": "Kind"
+            },
+            "order": {
+              "label": "Order"
+            },
+            "def": {
+              "label": "Default class",
+              "help": "Makes this the default class."
+            }
+          },
+          "title": "Edit {name}",
+          "confirm": {
+            "label": "Save"
+          },
+          "toast": "Class saved"
+        },
+        "newZone": {
+          "fields": {
+            "name": {
+              "label": "Name"
+            },
+            "key": {
+              "label": "Key"
+            },
+            "countries": {
+              "label": "Countries"
+            },
+            "prio": {
+              "label": "Priority"
+            },
+            "def": {
+              "label": "Default zone"
+            }
+          },
+          "title": "New zone",
+          "body": "Regions and postcode prefixes are added when the zone is edited.",
+          "confirm": {
+            "label": "Create zone"
+          },
+          "toast": "Zone created"
+        },
+        "endRate": {
+          "fields": {
+            "to": {
+              "label": "Until"
+            }
+          },
+          "title": "End {name}",
+          "callout": {
+            "body": "From this moment the rate no longer applies. If another follows it, make that one yourself."
+          },
+          "confirm": {
+            "label": "Set the end"
+          },
+          "toast": "End set"
+        },
+        "offRate": {
+          "title": "Switch off {name}?",
+          "body": "A rate is not deleted, only switched off; what an order was taxed under is kept.",
+          "confirm": {
+            "label": "Switch off"
+          },
+          "toast": "Rate switched off"
+        }
+      },
+      "words": {
+        "in-force": "In force",
+        "scheduled": "Scheduled",
+        "lapsed": "Lapsed",
+        "rate-off": "Off",
+        "kind": {
+          "STANDARD": "Standard",
+          "REDUCED": "Reduced",
+          "ZERO": "Zero",
+          "EXEMPT": "Exempt"
+        },
+        "component": {
+          "ADD_ON": "Add-on",
+          "WITHHOLDING": "Withholding"
+        },
+        "period-from": "from {from}",
+        "period-until": "until {until}",
+        "period-between": "{from} to {until}",
+        "rate-sub": "{class} · {zone}",
+        "detail-sub": "{class} · {zone} · {period}",
+        "countries": "{count, plural, one {# country} other {# countries}}",
+        "regions": "{count, plural, one {# region} other {# regions}}",
+        "prefixes": "{count, plural, one {# postcode prefix} other {# postcode prefixes}}",
+        "no-places": "No places",
+        "no-rates": "There are no rates yet.",
+        "no-classes": "There are no classes yet.",
+        "no-zones": "There are no zones yet.",
+        "no-components": "There are no components.",
+        "rate-edit-title": "Edit {name}",
+        "zone-edit-title": "Edit {name}",
+        "save": "Save",
+        "rate-saved": "Rate saved",
+        "zone-saved": "Zone saved"
+      }
+    },
+    "dashboard": {
+      "arrange": "Customize",
+      "refresh-all": "Refresh all",
+      "refresh-failed": "“{widget}” was not refreshed",
+      "refresh-all-failed": "The dashboard was not refreshed",
+      "needs-action": "Needs action",
+      "unavailable-title": "{count, plural, one {A card cannot be shown} other {# cards cannot be shown}}",
+      "unavailable-body": "You no longer have access to these, or they are switched off: {names}",
+      "unavailable-save": "Saving drops these from your dashboard: {names}",
+      "separator": ", ",
+      "order-title": "Cards",
+      "order-body": "Drag a card to move it, or use its arrows. Nothing is saved until you save.",
+      "order-empty": "There are no cards. If you save it like this, you get the starting set back.",
+      "add-title": "Add a card",
+      "add-body": "The cards you have access to.",
+      "size-of": "Size of {widget}",
+      "size": {
+        "S": "Small",
+        "M": "Medium",
+        "L": "Large",
+        "XL": "Full width"
+      },
+      "settings-of": "Settings of {widget}",
+      "remove": "Take {widget} off",
+      "save": "Save layout",
+      "discard": "Back to the saved layout",
+      "saved": "Layout saved",
+      "not-saved": "The layout was not saved",
+      "yes": "Yes",
+      "no": "No",
+      "state": {
+        "ok": "Working",
+        "warn": "Needs attention",
+        "down": "Down"
+      },
+      "code": {
+        "pending": "Pending",
+        "paid": "Paid",
+        "processing": "Processing",
+        "shipped": "Shipped",
+        "delivered": "Delivered",
+        "completed": "Completed",
+        "cancelled": "Cancelled",
+        "refunded": "Refunded",
+        "failed": "Failed",
+        "new": "New",
+        "in_progress": "In progress",
+        "closed": "Closed",
+        "open": "Open",
+        "draft": "Draft",
+        "published": "Published",
+        "archived": "Archived",
+        "approved": "Approved",
+        "rejected": "Rejected",
+        "spam": "Spam",
+        "review": "Review",
+        "comment": "Comment",
+        "physical": "Physical",
+        "digital": "Digital",
+        "service": "Service",
+        "none": "None",
+        "inclusive": "Tax included",
+        "exclusive": "Tax added",
+        "password": "Password",
+        "passkey": "Passkey"
+      },
+      "field": {
+        "status": "Status",
+        "kind": "Kind",
+        "type": "Type",
+        "method": "Method",
+        "failureReason": "Reason",
+        "currency": "Currency",
+        "email": "Email",
+        "name": "Name",
+        "createdAt": "Created",
+        "publishedAt": "Published",
+        "at": "When",
+        "ip": "IP address",
+        "device": "Device",
+        "success": "Successful",
+        "translated": "Translated",
+        "total": "Total",
+        "owner": "Owner",
+        "entry": "Entry",
+        "snippet": "Text",
+        "reports": "Reports",
+        "wallets": "Wallets",
+        "outstandingMinor": "Outstanding",
+        "netMinor": "Net",
+        "taxMinor": "Tax",
+        "grossMinor": "Gross",
+        "taxBehavior": "Tax",
+        "pricingEnabled": "Priced",
+        "warnings": "Warnings",
+        "form": "Form",
+        "count": "Count",
+        "percent": "Share"
+      }
+    },
+    "reports": {
+      "title": "Reports",
+      "views": {
+        "list": {
+          "subtitle": "Only the reports you may run are listed.",
+          "actions": {
+            "scheduled-reports": {
+              "label": "Scheduled reports"
+            }
+          },
+          "filters": {
+            "category": {
+              "label": "Category"
+            },
+            "opens-records": {
+              "label": "Opens records"
+            }
+          },
+          "search": "Search report names",
+          "columns": {
+            "name": {
+              "label": "Report"
+            },
+            "cat": {
+              "label": "Category"
+            },
+            "key": {
+              "label": "Key"
+            },
+            "perm": {
+              "label": "Needs"
+            },
+            "can": {
+              "label": "Can"
+            }
+          },
+          "rowActions": {
+            "run": {
+              "label": "Run"
+            },
+            "send-regularly": {
+              "label": "Send regularly"
+            },
+            "export": {
+              "label": "Export"
+            }
+          },
+          "empty": {
+            "title": "No reports for you",
+            "body": "Each report has its own permission. Ask an administrator to add the one you need to your role."
+          }
+        },
+        "report": {
+          "title": "Report"
+        },
+        "schedules": {
+          "title": "Scheduled reports",
+          "subtitle": "Each recipient gets their own file, made with their own rights, by email.",
+          "actions": {
+            "new-schedule": {
+              "label": "New schedule"
+            }
+          },
+          "columns": {
+            "name": {
+              "label": "Name"
+            },
+            "cad": {
+              "label": "Repeats"
+            },
+            "to": {
+              "label": "Recipients"
+            },
+            "next": {
+              "label": "Next send"
+            },
+            "by": {
+              "label": "Made by"
+            },
+            "on": {
+              "label": "On"
+            }
+          },
+          "rowActions": {
+            "open": {
+              "label": "Open"
+            },
+            "edit": {
+              "label": "Edit"
+            },
+            "switch-off": {
+              "label": "Switch off"
+            },
+            "switch-on": {
+              "label": "Switch on",
+              "toast": "Switched on; the next send is counted from now"
+            },
+            "delete": {
+              "label": "Delete"
+            }
+          },
+          "empty": {
+            "title": "No scheduled reports yet",
+            "body": "Open a report and choose Send regularly to mail it to colleagues every week or month.",
+            "action": {
+              "label": "New schedule"
+            }
+          }
+        },
+        "schedule": {
+          "actions": {
+            "edit": {
+              "label": "Edit"
+            }
+          },
+          "more": {
+            "switch-off": {
+              "label": "Switch off"
+            },
+            "open-the-report": {
+              "label": "Open the report"
+            },
+            "delete": {
+              "label": "Delete"
+            }
+          },
+          "callout": {
+            "title": "This schedule was switched off",
+            "body": "{reason}"
+          },
+          "tabs": {
+            "overview": {
+              "side": {
+                "recipients": {
+                  "title": "Recipients",
+                  "note": "Recipients are not told they were added.",
+                  "actions": {
+                    "change": {
+                      "label": "Change"
+                    }
+                  }
+                },
+                "callout": {
+                  "body": "The file link opens only in a browser where that recipient is signed in to the panel."
+                }
+              },
+              "label": "Overview",
+              "main": {
+                "what-is-sent": {
+                  "title": "What is sent",
+                  "rows": {
+                    "report": {
+                      "label": "Report"
+                    },
+                    "window": {
+                      "label": "Window"
+                    },
+                    "group-by": {
+                      "label": "Group by"
+                    },
+                    "calendar": {
+                      "label": "Calendar"
+                    },
+                    "file-format": {
+                      "label": "File format"
+                    },
+                    "filters": {
+                      "label": "Filters"
+                    }
+                  }
+                },
+                "when": {
+                  "title": "When",
+                  "rows": {
+                    "repeats": {
+                      "label": "Repeats"
+                    },
+                    "at": {
+                      "label": "At"
+                    },
+                    "next-run": {
+                      "label": "Next run"
+                    },
+                    "last-run": {
+                      "label": "Last run"
+                    }
+                  }
+                },
+                "alert-band": {
+                  "title": "Alert band",
+                  "rows": {
+                    "figure-watched": {
+                      "label": "Figure watched"
+                    },
+                    "compared-with": {
+                      "label": "Compared with"
+                    },
+                    "below": {
+                      "label": "Below"
+                    },
+                    "above": {
+                      "label": "Above"
+                    },
+                    "re-alert": {
+                      "label": "Re-alert"
+                    }
+                  }
+                }
+              }
+            },
+            "runs": {
+              "label": "Runs",
+              "main": {
+                "what-this-schedule-actually-did": {
+                  "title": "What this schedule actually did",
+                  "note": "Newest first. The reasons are in the server’s own words and may hold a recipient’s email address.",
+                  "columns": {
+                    "due": {
+                      "label": "Due"
+                    },
+                    "s": {
+                      "label": "Result"
+                    },
+                    "ok": {
+                      "label": "Delivered"
+                    },
+                    "no": {
+                      "label": "Refused"
+                    },
+                    "why": {
+                      "label": "Why"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "schedForm": {
+          "title": "Send a report regularly",
+          "subtitle": "Each recipient gets their own file, with their own rights. The window is relative: the last few days, ending yesterday.",
+          "side": {
+            "callout": {
+              "body": "It runs with your rights. If you lose them it is switched off and administrators are told."
+            }
+          },
+          "sections": {
+            "report": {
+              "title": "Report",
+              "fields": {
+                "name": {
+                  "label": "Name",
+                  "help": "1 to 120 characters"
+                },
+                "reportKey": {
+                  "label": "Report"
+                },
+                "format": {
+                  "options": {
+                    "csv": {
+                      "label": "CSV"
+                    },
+                    "xlsx": {
+                      "label": "XLSX"
+                    }
+                  },
+                  "label": "File format"
+                },
+                "rangeDays": {
+                  "label": "Window length (days)",
+                  "help": "1 to 3650 days, ending yesterday"
+                },
+                "granularity": {
+                  "label": "Group by"
+                },
+                "calendar": {
+                  "label": "Calendar"
+                },
+                "filters": {
+                  "label": "Report filters",
+                  "help": "Only the filters the report declares are accepted."
+                }
+              }
+            },
+            "when": {
+              "title": "When",
+              "fields": {
+                "cadence": {
+                  "options": {
+                    "daily": {
+                      "label": "Daily"
+                    },
+                    "weekly": {
+                      "label": "Weekly"
+                    },
+                    "monthly": {
+                      "label": "Monthly"
+                    }
+                  },
+                  "label": "Repeats"
+                },
+                "dayOfWeek": {
+                  "label": "Day of the week",
+                  "help": "Weekly only"
+                },
+                "dayOfMonth": {
+                  "label": "Day of the month",
+                  "help": "Monthly only. Days 29 to 31 are not accepted.",
+                  "placeholder": "1 to 28"
+                },
+                "sendAt": {
+                  "label": "Send at",
+                  "help": "In the shop’s reporting time, like 06:00"
+                }
+              }
+            },
+            "recipients": {
+              "title": "Recipients",
+              "description": "Up to 50. Each must be allowed to run this report.",
+              "fields": {
+                "recipientIds": {
+                  "label": "Recipients"
+                }
+              }
+            },
+            "alert-optional": {
+              "title": "Alert (optional)",
+              "description": "When the figure leaves the band, every recipient is told once.",
+              "fields": {
+                "anomaly": {
+                  "label": "Watch a figure"
+                },
+                "metric": {
+                  "label": "Figure"
+                },
+                "comparison": {
+                  "options": {
+                    "previous-period": {
+                      "label": "Previous period"
+                    },
+                    "previous-year": {
+                      "label": "Previous year"
+                    }
+                  },
+                  "label": "Compared with"
+                },
+                "below": {
+                  "label": "Below (%)",
+                  "help": "How far it may fall, up to 100"
+                },
+                "above": {
+                  "label": "Above (%)",
+                  "help": "How far it may rise, up to 10000"
+                }
+              }
+            }
+          },
+          "submit": {
+            "label": "Create schedule",
+            "toast": "Schedule created"
+          }
+        },
+        "schedEdit": {
+          "title": "Edit a schedule",
+          "submit": {
+            "label": "Save the whole schedule",
+            "toast": "Saved"
+          }
+        }
+      },
+      "dialogs": {
+        "export": {
+          "fields": {
+            "format": {
+              "options": {
+                "csv": {
+                  "label": "CSV"
+                },
+                "xlsx": {
+                  "label": "XLSX"
+                }
+              },
+              "label": "Format"
+            },
+            "columns": {
+              "label": "Columns"
+            },
+            "reason": {
+              "label": "Reason (for a personal column)",
+              "help": "Asked only when a personal column is ticked; it stays in the audit log.",
+              "placeholder": "Why are these people’s details needed?"
+            }
+          },
+          "title": "Export “{name}”",
+          "body": "The same window and filters go into the file. It is built as a job under Exports → My jobs.",
+          "callout": {
+            "body": "Headers are always English. Amounts come in minor units beside a currency code."
+          },
+          "confirm": {
+            "label": "Build the file"
+          },
+          "toast": "Queued; follow it in My jobs"
+        },
+        "note": {
+          "fields": {
+            "period": {
+              "label": "Period",
+              "help": "The note belongs to these days. It shows whenever this report covers them with the same grouping."
+            },
+            "body": {
+              "label": "Note",
+              "help": "Up to 4000 characters. Everyone who can run this report reads it."
+            },
+            "isPinned": {
+              "label": "Pin to the top"
+            }
+          },
+          "title": "Add a note",
+          "callout": {
+            "body": "Naming a colleague with @ does not notify them."
+          },
+          "confirm": {
+            "label": "Add note"
+          },
+          "toast": "Note added"
+        },
+        "noteEdit": {
+          "fields": {
+            "body": {
+              "label": "Note"
+            },
+            "isPinned": {
+              "label": "Pinned"
+            }
+          },
+          "title": "Edit note",
+          "body": "Only the author can change a note.",
+          "confirm": {
+            "label": "Save"
+          },
+          "toast": "Note saved"
+        },
+        "noteDelete": {
+          "title": "Remove this note?",
+          "body": "Removal is final and leaves no trace. Replies to it stay where they are.",
+          "confirm": {
+            "label": "Remove"
+          },
+          "toast": "Note removed"
+        },
+        "schedOff": {
+          "title": "Switch “{name}” off?",
+          "body": "Nothing is sent until it is switched on again. Missed sends are not made up.",
+          "confirm": {
+            "label": "Switch off"
+          },
+          "toast": "Switched off"
+        },
+        "schedDelete": {
+          "title": "Delete “{name}”?",
+          "body": "The schedule and its run history are removed. What was mailed stays mailed until the links expire. This cannot be undone.",
+          "confirm": {
+            "label": "Delete"
+          },
+          "toast": "Schedule deleted"
+        }
+      },
+      "words": {
+        "category-commerce": "Sales",
+        "category-catalog": "Stock and catalogue",
+        "category-people": "Customers",
+        "category-tax": "Tax",
+        "category-operations": "Operations",
+        "can-compare": "Compare",
+        "can-alert": "Alerts",
+        "can-open": "Opens records",
+        "can-personal": "Personal columns",
+        "can-heavy": "Heavy",
+        "yes": "Yes",
+        "no": "No",
+        "question": "The question",
+        "window": "Window",
+        "window-help": "Left empty, the last {days, plural, one {day is} other {# days are}} used.",
+        "group-by": "Group by",
+        "day": "Day",
+        "month": "Month",
+        "quarter": "Quarter",
+        "year": "Year",
+        "compare": "Compare with",
+        "none": "None",
+        "previous_period": "Previous period",
+        "previous_year": "Previous year",
+        "months-of": "Periods of",
+        "months-of-help": "A Persian month gives other sums, not just other names.",
+        "shop-calendar": "The shop’s calendar",
+        "persian": "Persian",
+        "gregory": "Gregorian",
+        "report-default": "The report’s default",
+        "any": "Any",
+        "run": "Run",
+        "again": "Compute again",
+        "again-done": "Computed again",
+        "again-failed": "It was not computed again",
+        "send": "Send regularly",
+        "export": "Export",
+        "order": "The first day has to come before the last.",
+        "unknown-report": "There is no such report for you.",
+        "held": "Held",
+        "just-computed": "Just computed",
+        "computed": "Computed {when}",
+        "closed": "The window is over, so these figures do not change by themselves.",
+        "still-open": "The window is still open and its figures move.",
+        "zone": "· time zone {zone}",
+        "remarks": "How these figures are counted",
+        "share": "{value, number}%",
+        "total-gross": "Gross revenue",
+        "total-net": "Net revenue",
+        "total-orders": "Orders",
+        "total-claims": "Return claims",
+        "whole-window": "The whole window: {window}",
+        "grouped-instead": "This report cannot group as you asked; it was grouped by {group}.",
+        "figures": "The whole window",
+        "against": "Against {window}",
+        "was": "Before: {value}",
+        "no-share": "No percentage",
+        "chart": "Chart",
+        "charted-in": "In {currency}",
+        "top-of": "The first {shown, number} of {total, number}. The rest are in the table.",
+        "table": "Table",
+        "rows-none": "Nothing in this window",
+        "rows-none-body": "Change the window or the filters.",
+        "open-hint": "A figure that is a link opens the records behind it.",
+        "open-figure": "Records behind {column}: {value}",
+        "records": "Records behind {value}",
+        "records-exact": "Exactly the records that make this figure.",
+        "records-moved": "The figures have moved",
+        "records-moved-body": "Today’s list is not shown under an older number. Compute the report again, then open the figure again.",
+        "close": "Close",
+        "computing": "Being computed",
+        "computing-body": "This question is heavy, so it is computed in the background. You may leave this page; asking the same again finds this same run.",
+        "computing-left-out": "A background answer has no comparison and no notes. Run the report again once it is ready to get them.",
+        "step-asked": "Asked",
+        "step-queued": "Queued",
+        "step-running": "Running",
+        "step-ready": "Ready",
+        "run-failed": "The computation failed",
+        "run-failed-body": "If asking again does not help, move the window by a day.",
+        "run-error": "The error, as the server gave it",
+        "copy": "Copy",
+        "copied": "Copied",
+        "poll-gone": "It is no longer being checked. Open the page again.",
+        "notes": "Notes for this window",
+        "notes-body": "A note belongs to the period, not to this run, and shows only with the same grouping.",
+        "notes-none": "There are no notes yet.",
+        "add-note": "Add a note",
+        "pinned": "Pinned",
+        "reply": "Reply",
+        "edit-note": "Edit",
+        "remove-note": "Remove",
+        "someone": "A deleted account",
+        "columns": "Columns",
+        "personal": "{column} (personal)",
+        "weekday-0": "Sunday",
+        "weekday-1": "Monday",
+        "weekday-2": "Tuesday",
+        "weekday-3": "Wednesday",
+        "weekday-4": "Thursday",
+        "weekday-5": "Friday",
+        "weekday-6": "Saturday",
+        "every-day": "Every day, {time}",
+        "every-week": "Every {day}, {time}",
+        "every-month": "Day {day, number} of the month, {time}",
+        "last-days": "{days, plural, one {# day} other {# days}}, ending yesterday",
+        "on": "On",
+        "off": "Off",
+        "no-filters": "None",
+        "status-PENDING": "Pending",
+        "status-SENT": "Sent",
+        "status-PARTIAL": "Partial",
+        "status-SKIPPED": "Skipped",
+        "status-FAILED": "Failed",
+        "no-runs": "It has not run yet",
+        "creator": "Creator",
+        "recipients-note": "Each file is made with its recipient’s own rights, and its link opens for them alone.",
+        "once": "Once, until it comes back",
+        "percent-of": "{value, number}%"
+      }
+    },
+    "platform": {
+      "title": "Shared record tools",
+      "views": {
+        "record": {
+          "title": "Record tools",
+          "subtitle": "The timeline, the internal remarks and the history of one record"
+        },
+        "labels": {
+          "title": "Operational labels",
+          "actions": {
+            "new-label": {
+              "label": "New label"
+            }
+          },
+          "search": "Search labels",
+          "columns": {
+            "name": {
+              "label": "Label"
+            },
+            "key": {
+              "label": "Key"
+            },
+            "on": {
+              "label": "Used on"
+            }
+          },
+          "rowActions": {
+            "who-may-use-it": {
+              "label": "Who may use it"
+            },
+            "delete-label": {
+              "label": "Delete label"
+            }
+          },
+          "empty": {
+            "title": "No labels yet",
+            "body": "Labels help the team mark records for follow-up.",
+            "action": {
+              "label": "Create the first label"
+            }
+          }
+        },
+        "history": {
+          "title": "Search change history",
+          "subtitle": "Find who set a field to a value, and when"
+        }
+      },
+      "dialogs": {
+        "remark": {
+          "fields": {
+            "body": {
+              "label": "Text"
+            },
+            "pin": {
+              "label": "Pin to the top"
+            }
+          },
+          "title": "Internal remark",
+          "body": "Only staff see it. Use @ to notify someone.",
+          "confirm": {
+            "label": "Post"
+          },
+          "toast": "Remark posted"
+        },
+        "editRemark": {
+          "fields": {
+            "body": {
+              "label": "Text"
+            },
+            "pin": {
+              "label": "Pinned"
+            }
+          },
+          "title": "Edit remark",
+          "body": "You can edit or delete only your own remarks.",
+          "confirm": {
+            "label": "Save"
+          },
+          "toast": "Remark updated"
+        },
+        "deleteRemark": {
+          "title": "Delete this remark?",
+          "body": "It cannot be brought back. Its replies stay.",
+          "confirm": {
+            "label": "Delete"
+          },
+          "toast": "Remark deleted"
+        },
+        "thread": {
+          "title": "Thread",
+          "confirm": {
+            "label": "Close"
+          }
+        },
+        "confirmNode": {
+          "title": "Confirm “{name}”?",
+          "body": "It is recorded in your name that this step happened. A confirmation cannot be taken back.",
+          "confirm": {
+            "label": "Confirm"
+          },
+          "toast": "Step confirmed"
+        },
+        "newLabel": {
+          "fields": {
+            "name": {
+              "label": "Name"
+            },
+            "key": {
+              "label": "Key",
+              "help": "Lower-case letters, digits and underscores, like rush_delivery. It cannot be changed later."
+            },
+            "color": {
+              "label": "Colour"
+            },
+            "on": {
+              "options": {
+                "order": {
+                  "label": "Order"
+                },
+                "user": {
+                  "label": "User"
+                },
+                "entry": {
+                  "label": "Entry"
+                },
+                "case": {
+                  "label": "Case"
+                }
+              },
+              "label": "Used on"
+            }
+          },
+          "title": "New label",
+          "confirm": {
+            "label": "Create label"
+          },
+          "toast": "Label created"
+        },
+        "operators": {
+          "fields": {
+            "ops": {
+              "label": "Operators"
+            }
+          },
+          "title": "Who may use “{name}”?",
+          "body": "The whole list is replaced. Empty means every operator. If you are not on it, you will no longer see this label.",
+          "confirm": {
+            "label": "Save"
+          },
+          "toast": "Label access saved"
+        },
+        "deleteLabel": {
+          "title": "Delete the “{name}” label?",
+          "body": "It is also taken off every record that carries it. This cannot be undone.",
+          "confirm": {
+            "label": "Delete label"
+          },
+          "toast": "Label deleted"
+        },
+        "restore": {
+          "title": "Restore “{field}”?",
+          "body": "The value goes back from “{now}” to “{before}”. This is itself a new change in the history.",
+          "confirm": {
+            "label": "Restore"
+          },
+          "toast": "Value restored"
+        }
+      },
+      "words": {
+        "type-user": "User",
+        "type-order": "Order",
+        "type-entry": "Entry",
+        "type-case": "Case",
+        "type-setting": "Setting",
+        "type-role_assignment": "Role assignment",
+        "type-role_capability": "Role capability",
+        "type-claim_item": "Claim item",
+        "type-subscription": "Subscription",
+        "on-users": "User",
+        "on-orders": "Order",
+        "on-entries": "Entry",
+        "on-cases": "Case",
+        "on-submissions": "Form submission",
+        "on-coupons": "Coupon",
+        "on-taxonomies": "Taxonomy",
+        "on-media": "Media",
+        "on-forms": "Form",
+        "on-specs": "Specification",
+        "on-case_documents": "Case document",
+        "on-ugc": "User content",
+        "on-public_profiles": "Public profile",
+        "anything": "Any record",
+        "search": "Search",
+        "kind-of-record": "Record type",
+        "field": "Field",
+        "field-help": "The field’s name as the server keeps it, like status",
+        "value": "Value",
+        "value-help": "The whole value, not a part of it",
+        "all-needed": "All three are needed.",
+        "found": "{count, plural, =0 {No changes found} one {# change found} other {# changes found}}",
+        "none-found": "No change set this value",
+        "none-found-body": "Change the record type, the field or the value.",
+        "search-logged": "Every search is logged by its field, never by its value.",
+        "record": "Record",
+        "new-value": "New value",
+        "from": "From",
+        "to": "To",
+        "by": "By",
+        "when": "When",
+        "timeline": "Timeline",
+        "remarks": "Internal remarks",
+        "history": "Field history",
+        "system": "System",
+        "withheld": "The value is not kept",
+        "cut": "Cut short",
+        "empty-value": "Empty",
+        "confirm-step": "Confirm this step",
+        "confirmed-by": "Confirmed by {name}",
+        "waits": "Waits for confirmation",
+        "no-timeline": "Nothing has happened yet",
+        "no-remarks": "There are no remarks yet",
+        "no-history": "No changes are recorded yet",
+        "add-remark": "New remark",
+        "edit": "Edit",
+        "delete": "Delete",
+        "thread": "Whole thread",
+        "pinned": "Pinned",
+        "reply": "Reply",
+        "send-reply": "Send reply",
+        "reply-sent": "Reply posted",
+        "someone": "A deleted account",
+        "restore": "Restore the previous value",
+        "unknown-type": "This kind of record has none of these tools.",
+        "refresh": "Refresh",
+        "close": "Close"
+      }
     }
   }
 }

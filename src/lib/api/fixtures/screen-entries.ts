@@ -23,8 +23,6 @@ import {
   listEntryRows,
   listEntryVersions,
   listIncomingEntryReferences,
-  listMembershipPlanEntitlements,
-  listPriceLists,
   mintEntryPreviewToken,
   pinEntry,
   publishEntry,
@@ -192,23 +190,9 @@ const price = (id: string, currencyCode: string, amountMinor: number, more: Part
 const PRICES: Record<string, Price[]> = {
   ent_1: [
     price("prc_1", "EUR", 4900, { compareAtMinor: 5900, onSale: true }),
-    price("prc_2", "IRT", 1_250_000, { priceListId: "prl_1" }),
+    price("prc_2", "IRT", 1_250_000, { priceListId: "pl_wholesale" }),
   ],
 };
-const PRICE_LISTS: Row<"listPriceLists", "priceLists">[] = [
-  {
-    id: "prl_1",
-    key: "wholesale",
-    name: "Wholesale",
-    currencyCode: "IRT",
-    groupId: null,
-    isActive: true,
-    priority: 10,
-    validFrom: null,
-    validTo: null,
-  },
-];
-
 type SpecForm = NonNullable<Specs["form"]>;
 const specKey = (
   id: string,
@@ -798,16 +782,6 @@ export function entryAnswers(): FixtureAnswer[] {
         });
       }),
     ],
-    [
-      listMembershipPlanEntitlements,
-      () =>
-        ok({
-          entitlements: [
-            { key: "early_access", description: "Sees new things first", surface: "content" },
-            { key: "albums", description: "Opens members’ albums", surface: "media" },
-          ],
-        } satisfies Answer<"listMembershipPlanEntitlements">),
-    ],
 
     /* ---- Specs and prices ------------------------------------------------- */
     [
@@ -877,7 +851,6 @@ export function entryAnswers(): FixtureAnswer[] {
         return ok(null, 204);
       }),
     ],
-    [listPriceLists, (request) => paged("priceLists", PRICE_LISTS, request)],
 
     /* ---- Translations ----------------------------------------------------- */
     [getEntryTranslationGroup, withEntry((found) => ok(groupOf(found)))],

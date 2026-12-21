@@ -1,0 +1,243 @@
+{
+  "paths": {
+    "list": "/commerce/customer-groups",
+    "group": "/commerce/customer-groups/[id]",
+    "groupForm": "/commerce/customer-groups/new",
+    "groupEdit": "/commerce/customer-groups/[id]/edit",
+    "priceLists": "/commerce/customer-groups/price-lists",
+    "priceListForm": "/commerce/customer-groups/price-lists/new",
+    "priceListEdit": "/commerce/customer-groups/price-lists/[id]"
+  },
+  "editPaths": {
+    "groupEdit": "/commerce/customer-groups/[id]/edit",
+    "priceListEdit": "/commerce/customer-groups/price-lists/[id]"
+  },
+  "omit": [
+    {
+      "at": "views.customer",
+      "why": "Acting on one customer belongs on that customer's own page, and no operation here lists customers to pick one from."
+    },
+    {
+      "at": "views.list.actions.a-customer-s-groups-and-memberships",
+      "why": "Acting on one customer belongs on that customer's own page, and no operation here lists customers to pick one from."
+    },
+    {
+      "at": "views.group.tabs.members",
+      "why": "No operation lists who is in a group. Only the count is known, and it is a stat on the overview."
+    },
+    {
+      "at": "dialogs.addGroup",
+      "why": "Acting on one customer belongs on that customer's own page, and no operation here lists customers to pick one from."
+    },
+    {
+      "at": "dialogs.removeGroup",
+      "why": "Acting on one customer belongs on that customer's own page, and no operation here lists customers to pick one from."
+    },
+    {
+      "at": "dialogs.grant",
+      "why": "Acting on one customer belongs on that customer's own page, and no operation here lists customers to pick one from."
+    },
+    {
+      "at": "dialogs.revoke",
+      "why": "Acting on one customer belongs on that customer's own page, and no operation here lists customers to pick one from."
+    },
+    {
+      "at": "ops.listCustomerGroupMemberships",
+      "why": "Acting on one customer belongs on that customer's own page, and no operation here lists customers to pick one from."
+    },
+    {
+      "at": "ops.setCustomerGroupMembership",
+      "why": "Acting on one customer belongs on that customer's own page, and no operation here lists customers to pick one from."
+    },
+    {
+      "at": "ops.listCustomerMemberships",
+      "why": "Acting on one customer belongs on that customer's own page, and no operation here lists customers to pick one from."
+    },
+    {
+      "at": "ops.grantCustomerMembership",
+      "why": "Acting on one customer belongs on that customer's own page, and no operation here lists customers to pick one from."
+    },
+    {
+      "at": "ops.revokeCustomerMembership",
+      "why": "Acting on one customer belongs on that customer's own page, and no operation here lists customers to pick one from."
+    },
+    {
+      "at": "views.list.filters.updated",
+      "why": "The list takes one pair of days, createdFrom and createdTo. A second range, updated, is not something a filter can send."
+    },
+    {
+      "at": "views.group.tabs.history",
+      "why": "No operation returns a group's history. The audit log is another module, and the contract does not link a group's writes to it by name."
+    },
+    {
+      "at": "views.priceListEdit.side.history",
+      "why": "No operation returns a price list's history. The audit log is another module."
+    },
+    {
+      "at": "views.group.tabs.overview.main.stats.items.plans-that-give-this-group",
+      "why": "Counting the plans that give a group needs listMembershipPlans filtered by customerGroupId, which it does not take."
+    },
+    {
+      "at": "views.group.tabs.overview.main.stats.items.price-lists",
+      "why": "A group record carries no count of its price lists. The table beside it lists them."
+    },
+    {
+      "at": "views.group.tabs.overview.side.which-group-counts",
+      "why": "How a customer in several groups is priced is not said by the contract."
+    },
+    {
+      "at": "dialogs.inUse",
+      "why": "A page cannot know whether a group is in use. Delete asks, and the server refuses a group that has members or price lists, and the default group, with its own message."
+    },
+    {
+      "at": "views.group.more.delete",
+      "why": "Deleting is from the list, where the dialog says what the server refuses."
+    },
+    {
+      "at": "views.groupEdit.secondary",
+      "why": "Deleting is from the list, where the dialog says what the server refuses."
+    },
+    {
+      "at": "views.priceListEdit.secondary",
+      "why": "Deleting is from the price lists, where its dialog asks for the key."
+    },
+    {
+      "at": "dialogs.deletePriceList.typed",
+      "why": "The dialog is the screen's own and asks for the list's real key."
+    },
+    {
+      "at": "views.priceLists.columns.grp",
+      "why": "A price list row carries the group's id, not its name, and a column cannot read another operation. The Group filter beside the search says whose lists are shown."
+    },
+    {
+      "at": "views.priceListForm.side.next",
+      "why": "It points at the product editor, which is another screen, and nothing here links to it."
+    }
+  ],
+  "text": {
+    "views.list.empty.title": ["هنوز گروهی نیست", "No groups yet"],
+    "views.list.empty.body": [
+      "برای عمده‌فروش، کارکنان یا اعضا گروه بسازید و برایش لیست قیمت بگذارید.",
+      "Make a group for the trade, staff or members, then give it a price list."
+    ],
+    "views.list.columns.order.label": ["ترتیب", "Order"],
+    "views.group.tabs.overview.side.settings.rows.strength.label": ["ترتیب", "Order"],
+    "views.groupForm.side.next.body": [
+      "گروه تازه عضو ندارد. برایش لیست قیمت بسازید، یا یک طرح عضویت را به آن وصل کنید.",
+      "A new group has nobody in it. Give it a price list, or link a membership plan to it."
+    ],
+    "views.groupForm.sections.group.fields.order.label": ["ترتیب", "Order"],
+    "views.groupForm.sections.group.fields.order.help": ["یک عدد صحیح.", "A whole number."],
+    "views.groupEdit.sections.group.fields.order.label": ["ترتیب", "Order"],
+    "views.groupForm.sections.group.fields.key.help": [
+      "بعداً عوض نمی‌شود.",
+      "It cannot be changed later."
+    ],
+    "views.groupForm.sections.tax-and-price-display.fields.tax.help": [
+      "اعضای این گروه مالیات نمی‌پردازند.",
+      "Everybody in this group is charged no tax."
+    ],
+    "views.groupEdit.sections.group.fields.tax.help": [
+      "اعضای این گروه مالیات نمی‌پردازند.",
+      "Everybody in this group is charged no tax."
+    ],
+    "views.groupForm.sections.default.fields.def.help": [
+      "پیش‌فرضِ فعلی دیگر پیش‌فرض نیست: هر نمونه فقط یکی دارد و مهمان در آن گذاشته می‌شود.",
+      "The current default stops being one: an instance has exactly one, and it is where a guest is put."
+    ],
+    "views.groupEdit.submit.toast": ["ذخیره شد", "Saved"],
+    "views.priceLists.columns.when.label": ["معتبر تا", "Valid until"],
+    "views.priceLists.rowActions.switch-off.toast": ["لیست خاموش شد", "List switched off"],
+    "views.priceListForm.side.no-group-means-everybody.body": [
+      "لیستی که گروه ندارد برای هر خریداری است، بازدیدکنندگان هم.",
+      "A list with no group applies to every buyer, visitors included."
+    ],
+    "views.priceListForm.sections.list.fields.cur.help": [
+      "بعداً عوض نمی‌شود.",
+      "It cannot be changed later."
+    ],
+    "views.priceListForm.sections.list.fields.grp.help": [
+      "خالی: برای هر خریداری.",
+      "Empty: for every buyer."
+    ],
+    "views.priceListForm.sections.priority-and-time.description": [
+      "وقتی دو لیست در یک لحظه جور باشند، اولویت بالاتر برنده است؛ برابری به جدیدتر و بعد به کوچک‌ترین شناسه می‌رسد.",
+      "When two lists match the same moment, the higher priority wins; a tie goes to the newest, then to the lowest id."
+    ],
+    "views.priceListForm.sections.priority-and-time.fields.on.help": [
+      "خاموش بسازید، قیمت‌ها را وارد کنید، بعد روشن کنید.",
+      "Create it off, type the prices, then switch it on."
+    ],
+    "views.priceListForm.sections.priority-and-time.fields.from.placeholder": [
+      "بدون آغاز",
+      "No start"
+    ],
+    "views.priceListForm.sections.priority-and-time.fields.to.placeholder": [
+      "بدون پایان",
+      "No end"
+    ],
+    "views.priceListForm.submit.toast": ["لیست ساخته شد", "List created"],
+    "views.priceListEdit.subtitle": [
+      "کلید و ارز یک لیست بعداً عوض نمی‌شود.",
+      "A list’s key and currency cannot be changed later."
+    ],
+    "views.priceListEdit.sections.list.fields.on.help": [
+      "برای پایان دادن، خاموشش کنید یا «تا» را بگذارید؛ حذف قیمت‌ها را هم می‌برد.",
+      "To end it, switch it off or set “Until”; deleting takes the prices with it."
+    ],
+    "views.priceListEdit.sections.list.fields.to.help": [
+      "خالی یعنی بی‌پایان.",
+      "Empty means no end."
+    ],
+    "views.priceListEdit.sections.list.fields.from.placeholder": ["بدون آغاز", "No start"],
+    "views.priceListEdit.sections.list.fields.to.placeholder": ["بدون پایان", "No end"],
+    "dialogs.makeDefault.title": ["«{name}» گروه پیش‌فرض شود؟", "Make “{name}” the default group?"],
+    "dialogs.makeDefault.body": [
+      "گروه پیش‌فرض جایی است که مهمان در آن گذاشته می‌شود. گروهی که اکنون پیش‌فرض است دیگر پیش‌فرض نخواهد بود.",
+      "The default group is where a guest is put. The group that is the default now stops being it."
+    ],
+    "dialogs.makeDefault.confirm.label": ["پیش‌فرض کردن", "Make default"],
+    "dialogs.taxExempt.title": ["مالیات اعضای «{name}» عوض شود؟", "Change tax for “{name}”?"],
+    "dialogs.taxExempt.body": [
+      "اعضای این گروه از این پس مالیات می‌پردازند.",
+      "Everybody in this group is charged tax from now on."
+    ],
+    "dialogs.taxExempt.confirm.label": ["دریافت مالیات", "Charge tax"],
+    "dialogs.deleteGroup.title": ["گروه «{name}» حذف شود؟", "Delete the group “{name}”?"],
+    "dialogs.deleteGroup.body": [
+      "گروه حذف‌شده برنمی‌گردد؛ ساختن دوباره، گروه دیگری است. تا وقتی کسی در گروه است یا لیست قیمتی برایش هست، و برای گروه پیش‌فرض، سرور حذف را نمی‌پذیرد و دلیلش را می‌گوید.",
+      "A deleted group does not come back; making it again makes another group. While anybody is in it or a price list is for it, and always for the default group, the server refuses and says why."
+    ],
+    "dialogs.deleteGroup.confirm.label": ["حذف", "Delete"],
+    "dialogs.deletePriceList.title": [
+      "لیست «{name}» با قیمت‌هایش حذف شود؟",
+      "Delete “{name}” and its prices?"
+    ],
+    "dialogs.deletePriceList.body": [
+      "همهٔ قیمت‌های این لیست با آن پاک می‌شوند. برگشت ندارد: قیمت‌ها باید دوباره وارد شوند.",
+      "Every price of this list goes with it. This cannot be undone: the prices must be typed again."
+    ],
+    "dialogs.deletePriceList.confirm.label": ["حذف لیست و قیمت‌ها", "Delete list and prices"],
+    "dialogs.deletePriceList.toast": ["لیست و قیمت‌هایش حذف شد", "List and its prices deleted"]
+  },
+  "words": {
+    "default": ["پیش‌فرض", "Default"],
+    "tax-free": ["بدون مالیات", "Tax-free"],
+    "including-tax": ["با مالیات", "Including tax"],
+    "excluding-tax": ["بدون مالیات", "Excluding tax"],
+    "group-sub": [
+      "{key} · {count, plural, one {# عضو} other {# عضو}} · ترتیب {order, number}",
+      "{key} · {count, plural, one {# member} other {# members}} · order {order, number}"
+    ],
+    "edit-title": ["ویرایش «{name}»", "Edit “{name}”"],
+    "edit-submit": ["ذخیره", "Save"],
+    "edit-toast": ["ذخیره شد", "Saved"],
+    "price-list-title": ["{name}", "{name}"],
+    "everybody": ["همه (بدون گروه)", "Everybody (no group)"],
+    "list-on": ["روشن", "On"],
+    "list-off": ["خاموش", "Off"],
+    "scheduled": ["زمان‌بندی‌شده", "Scheduled"],
+    "ended": ["پایان‌یافته", "Ended"],
+    "no-lists": ["لیست قیمتی نیست", "No price lists"]
+  }
+}

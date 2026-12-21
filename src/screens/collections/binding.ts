@@ -1,0 +1,192 @@
+import {
+  getCollection,
+  listCollectionItems,
+  listCollections,
+  updateCollection,
+} from "@/lib/api/generated/quarkino-operations";
+import type { Answer, Body, Row } from "@/lib/api/shapes";
+import { formatDate } from "@/lib/format";
+import type {
+  Chip,
+  FieldBindings,
+  FormBinding,
+  FormDialogBinding,
+  ListBinding,
+  PageBinding,
+  Reading,
+  RecordBinding,
+  TableBlockBinding,
+} from "@/lib/pages/binding";
+
+import { Address } from "./Address";
+import { DeleteCollectionDialog } from "./DeleteCollectionDialog";
+import { ReorderDialog } from "./ReorderDialog";
+
+type Listed = Row<"listCollections", "collections">;
+type Collection = Answer<"getCollection">["collection"];
+type Member = Row<"listCollectionItems", "items">;
+type Changes = Body<"updateCollection">;
+
+const text = (value: unknown) => (typeof value === "string" ? value.trim() : "");
+
+const typeWord = (member: Pick<Member, "memberType">, { words }: Reading) =>
+  words(member.memberType === "user" ? "person" : member.memberType);
+
+/** All the contract gives of a member: what it is and its id. */
+export const memberName = (member: Member, reading: Reading) =>
+  reading.words("member", { type: typeWord(member, reading), id: member.memberId });
+
+const thisCollection = {
+  operation: getCollection,
+  pick: (answer: Answer<"getCollection">) => answer.collection,
+};
+
+const list: ListBinding<Listed> = {
+  kind: "list",
+  operation: listCollections,
+  rowId: (collection) => collection.id,
+  rowName: (collection) => collection.title,
+  rowParams: ({ id }) => ({ id }),
+  filters: { created: { key: "created", range: true } },
+  columns: {
+    title: { value: (collection) => collection.title, sort: "title" },
+    key: { value: (collection) => collection.key, sort: "key" },
+    n: { value: (collection) => collection.itemCount },
+    updated: { value: (collection) => collection.updatedAt, sort: "updatedAt" },
+  },
+};
+
+const members: TableBlockBinding<Member> = {
+  kind: "table",
+  operation: listCollectionItems,
+  rowId: (member) => member.id,
+  rowName: (member, reading) => memberName(member, reading),
+  empty: "no-members",
+  columns: {
+    p: { value: (member) => member.position },
+    m: { value: (member) => member.memberId },
+    t: {
+      value: (member, reading): Chip => ({
+        label: typeWord(member, reading),
+        tone: member.memberType === "entry" ? "info" : "neutral",
+      }),
+    },
+    v: {
+      value: (member, { words }): Chip =>
+        member.visible
+          ? { label: words("visible"), tone: "success" }
+          : { label: words("hidden"), tone: "warning" },
+    },
+  },
+};
+
+const detail: RecordBinding<Collection> = {
+  kind: "record",
+  source: thisCollection,
+  title: (collection) => collection.title,
+  subtitle: (collection, { words }) =>
+    words("detail-sub", { key: collection.key, count: collection.itemCount }),
+  chips: (_collection, { words }): Chip[] => [{ label: words("live"), tone: "success" }],
+  blocks: {
+    "members.in-display-order": members,
+    "members.collection": {
+      kind: "fields",
+      rows: {
+        key: { value: (collection: Collection) => collection.key },
+        title: { value: (collection: Collection) => collection.title },
+        purpose: { value: (collection: Collection) => collection.purpose },
+        "order-version": { value: (collection: Collection) => collection.version },
+        created: {
+          value: (collection: Collection, { locale }: Reading) =>
+            collection.createdAt ? formatDate(collection.createdAt, { locale }) : null,
+        },
+      },
+    },
+    "what-the-site-reads.address": { kind: "custom", Component: Address },
+  },
+};
+
+const fields: FieldBindings = {
+  title: { name: "title", rules: { maxLength: 200 } },
+  key: { name: "key", createOnly: true, rules: { maxLength: 64 } },
+  purpose: { name: "purpose", rules: { maxLength: 1000 } },
+};
+
+const create: FormBinding<Collection> = {
+  kind: "form",
+  fields,
+  request: (values) => ({
+    body: {
+      title: text(values.title),
+      key: text(values.key),
+      ...(text(values.purpose) ? { purpose: text(values.purpose) } : {}),
+    } satisfies Body<"createCollection">,
+  }),
+  after: (created: Answer<"createCollection">, tools) =>
+    tools.go("detail", { id: created.collection.id }),
+};
+
+/** The key is the handle a surface reads by, so it is shown and never sent. */
+const edit: FormBinding<Collection> = {
+  kind: "form",
+  fields,
+  request: () => {
+    throw new Error("The edit page never creates.");
+  },
+  edit: {
+    source: thisCollection,
+    operation: updateCollection,
+    name: (collection) => collection.title,
+    initial: (collection) => ({
+      key: collection.key,
+      title: collection.title,
+      purpose: collection.purpose,
+    }),
+    request: (values, params, collection) => ({
+      params: { id: params.id ?? collection.id },
+      body: {
+        title: text(values.title),
+        // Empty clears it, which the contract says as `null`.
+        purpose: text(values.purpose) || null,
+      } satisfies Changes,
+    }),
+    title: "edit-title",
+    submit: "edit-submit",
+    toast: "edit-toast",
+  },
+};
+
+const MEMBER_TYPES = { entry: "entry", term: "term", person: "user" } as const;
+
+const add: FormDialogBinding<Collection> = {
+  kind: "form",
+  fields: {
+    memberType: { name: "memberType", values: MEMBER_TYPES },
+    memberId: { name: "memberId", rules: { maxLength: 64 } },
+  },
+  initial: () => ({ memberType: "entry" }),
+  request: ({ memberType, memberId }, _page, collection) => ({
+    params: { id: collection.id },
+    body: {
+      memberType: memberType as Body<"addCollectionItem">["memberType"],
+      memberId: text(memberId),
+    } satisfies Body<"addCollectionItem">,
+  }),
+};
+
+export const binding: PageBinding = {
+  recordName: (collection: Collection) => collection.title,
+  views: { list, detail, form: create, edit },
+  actions: {
+    "save-order": { when: (collection: Collection) => collection.itemCount > 1 },
+  },
+  dialogs: {
+    add,
+    remove: {
+      kind: "confirm",
+      request: (member: Member, page) => ({ params: { id: page.id!, itemId: member.id } }),
+    },
+    order: { kind: "custom", Component: ReorderDialog },
+    delete: { kind: "custom", Component: DeleteCollectionDialog },
+  },
+};

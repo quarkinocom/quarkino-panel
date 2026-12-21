@@ -668,7 +668,7 @@ test("the spec sheet is filled in and sent whole", async () => {
 test("a price opens as people say it and goes back in the smallest unit", async () => {
   const { sent } = renderScreen(<EntriesScreen view="detail" params={spring} />, all);
   await openTab("Prices");
-  assert.ok((await screen.findAllByText("Wholesale")).length > 0);
+  assert.ok((await screen.findAllByText("Wholesale, toman")).length > 0);
   await choose("EUR", "Edit");
   const dialog = within(await screen.findByRole("dialog"));
   type(await dialog.findByDisplayValue("49"), "45.5");

@@ -44,13 +44,12 @@ const PROTECTED = [
   "/", // the dashboard
   "/catalog",
   "/content",
-  "/system",
-  "/people",
-  "/content",
   "/engagement",
   "/commerce",
+  "/system",
+  "/people",
   "/account",
-  "/commerce",
+  "/data",
 ];
 
 /**

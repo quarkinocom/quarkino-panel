@@ -1,0 +1,232 @@
+"use client";
+import * as React from "react";
+
+import { Alert } from "@/components/ui/alert";
+import { FactList, type Fact } from "@/components/ui/fact-list";
+import { Heading } from "@/components/ui/heading-level";
+import { NumberValue } from "@/components/ui/number-value";
+import { Progress } from "@/components/ui/progress";
+import { RelativeTime } from "@/components/ui/relative-time";
+import { SkeletonText } from "@/components/ui/skeleton";
+import { StatRow } from "@/components/ui/stat-row";
+import { StatusChip } from "@/components/ui/status-chip";
+import {
+  Table,
+  TableBody,
+  TableCaption,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+  TableScroll,
+} from "@/components/ui/table";
+import { getRealtimeOverview } from "@/lib/api/generated/quarkino-operations";
+import { formatBytes } from "@/lib/format";
+import { ReadFailure } from "@/lib/pages/blocks";
+import { Cell, Chips } from "@/lib/pages/cells";
+import { Note } from "@/lib/pages/PageDialogs";
+import { usePage, useRecord } from "@/lib/pages/PageProvider";
+
+import { droppedIn, refusedIn, type Overview, type Process } from "./realtime";
+
+function Part({
+  title,
+  note,
+  children,
+}: {
+  title: string;
+  note?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <section className="flex min-w-0 flex-col gap-3">
+      <Heading className="text-foreground text-lg font-semibold">{title}</Heading>
+      {children}
+      {note && <p className="text-theme-sm text-foreground-muted leading-prose">{note}</p>}
+    </section>
+  );
+}
+
+function Processes({ processes }: { processes: readonly Process[] }) {
+  const { reading } = usePage();
+  const { locale, words } = reading;
+  const columns = ["process", "role", "connections", "topics", "queue", "refused", "reported"];
+  if (processes.length === 0)
+    return <p className="text-theme-sm text-foreground-muted">{words("no-processes")}</p>;
+  return (
+    <TableScroll label={words("processes")} pinFirstColumn>
+      <Table>
+        <TableCaption visuallyHidden>{words("processes")}</TableCaption>
+        <TableHeader>
+          <TableRow>
+            {columns.map((column) => (
+              <TableHead key={column}>{words(column)}</TableHead>
+            ))}
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {processes.map((one) => (
+            <TableRow key={one.id}>
+              <TableHead scope="row">
+                <Cell
+                  kind="title"
+                  value={{
+                    title: `${one.host} · pid ${one.pid}`,
+                    subtitle: one.current ? words("this-process") : null,
+                  }}
+                />
+              </TableHead>
+              <TableCell>
+                <Chips
+                  chips={[
+                    {
+                      label: words(`role-${one.role}`),
+                      tone: one.role === "api" ? "info" : "neutral",
+                    },
+                  ]}
+                />
+              </TableCell>
+              <TableCell>
+                <NumberValue value={one.connections} />
+              </TableCell>
+              <TableCell>
+                <NumberValue value={one.topics} />
+              </TableCell>
+              <TableCell>
+                {one.queue.events === 0
+                  ? words("queue-empty")
+                  : words("queue-held", {
+                      events: one.queue.events,
+                      size: formatBytes(one.queue.bytes, { locale }),
+                      peak: formatBytes(one.queue.highWaterBytes, { locale }),
+                    })}
+              </TableCell>
+              <TableCell>
+                <NumberValue value={refusedIn(one.lastHour)} />
+              </TableCell>
+              <TableCell>
+                <RelativeTime value={one.reportedAt} absent={words("not-reported")} />
+              </TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    </TableScroll>
+  );
+}
+
+function Kinds({ kinds }: { kinds: Overview["totals"]["byKind"] }) {
+  const { words } = usePage().reading;
+  if (kinds.length === 0) {
+    return <p className="text-theme-sm text-foreground-muted">{words("no-kinds")}</p>;
+  }
+  const most = Math.max(...kinds.map((one) => one.subscriptions));
+  return (
+    <ul className="flex flex-col gap-4">
+      {kinds.map(({ kind, subscriptions }) => (
+        <li key={kind} className="flex flex-col gap-1.5">
+          <div className="text-theme-sm flex items-baseline justify-between gap-3">
+            <bdi dir="ltr" className="text-foreground font-mono">
+              {kind}
+            </bdi>
+            <NumberValue value={subscriptions} className="text-foreground-muted" />
+          </div>
+          <Progress label={kind} labelHidden readout="none" value={subscriptions} max={most} />
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function Rules({ settings }: { settings: Overview["settings"] }) {
+  const { words } = usePage().reading;
+  const seconds = (count: number) => words("seconds", { count });
+  const facts: Fact[] = [
+    { id: "person", label: words("max-person"), value: settings.maxConnectionsPerUser },
+    { id: "process", label: words("max-process"), value: settings.maxConnectionsPerProcess },
+    { id: "topics", label: words("max-topics"), value: settings.maxTopicsPerConnection },
+    { id: "heartbeat", label: words("heartbeat"), value: seconds(settings.heartbeatSeconds) },
+    {
+      id: "life",
+      label: words("max-life"),
+      value: words("minutes", { count: settings.maxConnectionMinutes }),
+    },
+    { id: "recheck", label: words("recheck"), value: seconds(settings.recheckSeconds) },
+  ].map((fact) => ({ ...fact, missingReason: words("not-reported") }));
+  return <FactList items={facts} layout="aligned" />;
+}
+
+/** What each process holds and did in the last hour: counts only. */
+export function RealtimeOverview() {
+  const { reading } = usePage();
+  const { words } = reading;
+  const { record, error, refetch } = useRecord<Overview>({ operation: getRealtimeOverview });
+  if (!record) {
+    return error ? (
+      <ReadFailure error={error} onRetry={() => void refetch()} />
+    ) : (
+      <SkeletonText lines={10} />
+    );
+  }
+  const { totals, settings } = record;
+  const hour = totals.lastHour;
+  const last: Fact[] = [
+    { id: "off", label: words("dropped-feature-off"), value: hour.droppedFeatureOff },
+    { id: "slow", label: words("dropped-slow-reader"), value: hour.droppedSlowReader },
+    { id: "store", label: words("dropped-store"), value: hour.droppedStoreUnreachable },
+    { id: "lag", label: words("lagging"), value: hour.laggingDisconnects },
+    { id: "person", label: words("refused-person"), value: hour.refusedPerPerson },
+    { id: "process", label: words("refused-process"), value: hour.refusedPerProcess },
+  ].map((fact) => ({ ...fact, missingReason: words("not-reported") }));
+
+  return (
+    <div className="flex flex-col gap-8">
+      <div className="flex flex-wrap items-center gap-2">
+        <StatusChip tone={record.enabled ? "success" : "neutral"}>
+          {words(record.enabled ? "enabled" : "off")}
+        </StatusChip>
+        <StatusChip tone="warning">{words("experimental")}</StatusChip>
+      </div>
+      {!record.enabled && (
+        <Alert variant="info" title={words("off-title")} message={words("off-body")} />
+      )}
+      {!record.complete && (
+        <Alert variant="warning" title={words("partial-title")} message={words("partial-body")} />
+      )}
+      <StatRow
+        items={[
+          { id: "connections", label: words("connections"), value: totals.connections },
+          { id: "sse", label: words("sse"), value: totals.byTransport.sse },
+          { id: "ws", label: words("websocket"), value: totals.byTransport.ws },
+          { id: "published", label: words("published"), value: hour.published },
+          {
+            id: "dropped",
+            label: words("dropped"),
+            value: droppedIn(hour),
+            caption: words("slow-readers", { count: hour.droppedSlowReader }),
+          },
+        ]}
+      />
+      <Part title={words("processes")} note={words("processes-note")}>
+        <Processes processes={record.processes} />
+      </Part>
+      <div className="grid gap-8 lg:grid-cols-2">
+        <Part title={words("by-kind")}>
+          <Kinds kinds={totals.byKind} />
+        </Part>
+        <Part title={words("last-hour")}>
+          <FactList items={last} layout="aligned" />
+        </Part>
+      </div>
+      <Part title={words("rules")} note={words("rules-note")}>
+        <Rules settings={settings} />
+      </Part>
+      <Note tone="info">
+        {words("callout", {
+          count: settings.maxConnectionsPerUser,
+          seconds: settings.recheckSeconds,
+        })}
+      </Note>
+    </div>
+  );
+}

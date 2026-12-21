@@ -153,4 +153,25 @@ export const experimentalOperations: readonly string[] = [
   "getFiscalDocument",
   "downloadFiscalDocumentPdf",
   "renderFiscalDocument",
+  // The live connections page: counts of what each process holds. It is all the
+  // page is, and nothing promised reads it.
+  "getRealtimeOverview",
+  // The whole of the webhooks screen: where the instance posts its events, and what
+  // was sent. Nothing promised does it.
+  "listWebhookSubscriptions",
+  "createWebhookSubscription",
+  "listWebhookEvents",
+  "getWebhookSubscription",
+  "updateWebhookSubscription",
+  "deleteWebhookSubscription",
+  "listWebhookDeliveries",
+  "resendWebhookDelivery",
+  "rotateWebhookSecret",
+  "sendTestWebhook",
+  // The return reasons: the rules every return is raised under. The claims queue
+  // reads them to filter by reason, and the reasons page is made of them.
+  "listClaimReasonsForAdmin",
+  "createClaimReason",
+  "updateClaimReason",
+  "deleteClaimReason",
 ];

@@ -380,7 +380,7 @@ test("an entry is found, read, edited, laid out and compared", async ({ page, co
   await passesAxe(page);
   for (const [tab, seen] of [
     ["Specs", "180 g/m²"],
-    ["Prices", "Wholesale"],
+    ["Prices", "Wholesale, toman"],
     ["Translations", "Persian"],
     ["References", "Summer plans"],
   ] as const) {
@@ -687,6 +687,225 @@ test("the order workflow is read state by state, and a move is edited", async ({
   await expect(page.getByText("Move saved", { exact: true })).toBeVisible();
   await page.goto("/commerce/order-workflow/state?key=at_workshop");
   await expect(page.getByRole("textbox", { name: /^Name/ })).toHaveValue("At the workshop");
+  await passesAxe(page);
+  expect(consoleErrors).toEqual([]);
+});
+
+test("a case is opened from the list", async ({ page, consoleErrors }) => {
+  await page.goto("/engagement/cases");
+  await passesAxe(page);
+  await page.getByRole("link", { name: /Scholarship programme/ }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "CASE-9HB4ZQ2N" })).toBeVisible();
+  await expect(page.getByText("The second page is missing")).toBeVisible();
+  await passesAxe(page);
+  expect(consoleErrors).toEqual([]);
+});
+
+test("a webhook is opened from the list", async ({ page, consoleErrors }) => {
+  await page.goto("/system/webhooks");
+  await passesAxe(page);
+  await page.getByRole("link", { name: /^https:\/\/receiver-wh_1/ }).click();
+  await expect(page).toHaveURL(/\/system\/webhooks\/wh_1/);
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  await passesAxe(page);
+  expect(consoleErrors).toEqual([]);
+});
+
+test("a return is opened from the queue", async ({ page, consoleErrors }) => {
+  await page.goto("/commerce/claims");
+  await passesAxe(page);
+  await page.getByRole("link", { name: "RT-2041" }).click();
+  await expect(page).toHaveURL(/\/commerce\/claims\/clm_2041/);
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  await passesAxe(page);
+  expect(consoleErrors).toEqual([]);
+});
+
+test("a payment method is found, opened and edited", async ({ page, consoleErrors }) => {
+  await page.goto("/commerce/payment-methods");
+  await page.getByRole("link", { name: /^Bank transfer/ }).click();
+  await expect(page).toHaveURL(/\/commerce\/payment-methods\/pm_transfer(\?.*)?$/);
+  await expect(page.getByRole("heading", { level: 1, name: "Bank transfer" })).toBeVisible();
+  await passesAxe(page);
+
+  await page.getByRole("link", { name: "Edit", exact: true }).click();
+  await expect(page).toHaveURL(/\/commerce\/payment-methods\/pm_transfer\/edit(\?.*)?$/);
+  await expect(page.getByLabel(/^Title/)).toHaveValue("Bank transfer");
+  await passesAxe(page);
+  expect(consoleErrors).toEqual([]);
+});
+
+test("a collection is opened, its members read and its details edited", async ({
+  page,
+  consoleErrors,
+}) => {
+  await page.goto("/content/collections");
+  await page.getByRole("link", { name: /^Start here/ }).click();
+  await expect(page).toHaveURL(/\/content\/collections\/col_start(\?.*)?$/);
+  await expect(page.getByRole("heading", { level: 1, name: "Start here" })).toBeVisible();
+  await expect(page.getByText("ent_aaa")).toBeVisible();
+  await passesAxe(page);
+
+  await page.goto("/content/collections/col_start/edit");
+  await expect(page.getByLabel(/^Title/)).toHaveValue("Start here");
+  await passesAxe(page);
+  expect(consoleErrors).toEqual([]);
+});
+
+test("a membership plan is opened and edited, and the categories are listed", async ({
+  page,
+  consoleErrors,
+}) => {
+  await page.goto("/commerce/membership-plans");
+  await page.getByRole("link", { name: /^Gold, monthly/ }).click();
+  await expect(page).toHaveURL(/\/commerce\/membership-plans\/plan_gold(\?.*)?$/);
+  await expect(page.getByRole("heading", { level: 1, name: "Gold, monthly" })).toBeVisible();
+  await passesAxe(page);
+
+  await page.goto("/commerce/membership-plans/plan_gold/edit");
+  await expect(page.getByRole("textbox", { name: /^Name/ })).toHaveValue("Gold, monthly");
+  await passesAxe(page);
+
+  await page.goto("/commerce/membership-plans/categories");
+  await expect(page.getByText("customer-club")).toBeVisible();
+  expect(consoleErrors).toEqual([]);
+});
+
+test("a customer group is opened and edited, and a price list is opened", async ({
+  page,
+  consoleErrors,
+}) => {
+  await page.goto("/commerce/customer-groups");
+  await page
+    .getByRole("link", { name: /^Wholesale/ })
+    .first()
+    .click();
+  await expect(page).toHaveURL(/\/commerce\/customer-groups\/grp_wholesale(\?.*)?$/);
+  await expect(page.getByRole("heading", { level: 1, name: "Wholesale" })).toBeVisible();
+  await passesAxe(page);
+
+  await page.goto("/commerce/customer-groups/grp_wholesale/edit");
+  await expect(page.getByRole("textbox", { name: /^Name/ })).toHaveValue("Wholesale");
+  await passesAxe(page);
+
+  await page.goto("/commerce/customer-groups/price-lists");
+  await page.getByRole("link", { name: /^Wholesale, toman/ }).click();
+  await expect(page).toHaveURL(/\/commerce\/customer-groups\/price-lists\/pl_wholesale(\?.*)?$/);
+  await expect(page.getByRole("textbox", { name: /^Name/ })).toHaveValue("Wholesale, toman");
+  await passesAxe(page);
+  expect(consoleErrors).toEqual([]);
+});
+
+test("a coupon code is opened and edited", async ({ page, consoleErrors }) => {
+  await page.goto("/commerce/coupons");
+  await page.getByRole("link", { name: "YALDA20", exact: true }).click();
+  await expect(page).toHaveURL(/\/commerce\/coupons\/cpn_yalda(\?.*)?$/);
+  await expect(page.getByRole("heading", { level: 1, name: "YALDA20" })).toBeVisible();
+  await passesAxe(page);
+
+  await page.goto("/commerce/coupons/cpn_yalda/edit");
+  await expect(page.getByRole("textbox", { name: "Code", exact: true })).toHaveValue("YALDA20");
+  await passesAxe(page);
+  expect(consoleErrors).toEqual([]);
+});
+
+test("the tax hub opens a rate and a zone to edit", async ({ page, consoleErrors }) => {
+  await page.goto("/commerce/tax");
+  await expect(page.getByRole("heading", { level: 1, name: "Tax" })).toBeVisible();
+  await expect(page.getByText("VAT 2026").first()).toBeVisible();
+  await passesAxe(page);
+
+  await page.goto("/commerce/tax/rates/rat_2026");
+  await expect(page.getByRole("heading", { level: 1, name: "VAT 2026" })).toBeVisible();
+  await passesAxe(page);
+
+  await page.goto("/commerce/tax/zones/zon_home");
+  await expect(page.getByRole("textbox", { name: "Name", exact: true })).toHaveValue("Home");
+  await passesAxe(page);
+  expect(consoleErrors).toEqual([]);
+});
+
+test("the dashboard is arranged, and saved as it was arranged", async ({ page, consoleErrors }) => {
+  await page.goto("/");
+  await expect(page.getByRole("heading", { name: "Revenue", exact: true })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Needs action" })).toBeVisible();
+  await passesAxe(page);
+
+  await page.getByRole("button", { name: "Customize", exact: true }).click();
+  await page.getByRole("button", { name: "Add New signups", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "New signups", exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Take Orders by status off", exact: true }).click();
+  await passesAxe(page);
+
+  const saved = page.waitForRequest((request) => request.method() === "PUT");
+  await page.getByRole("button", { name: "Save layout", exact: true }).click();
+  const { widgets } = (await saved).postDataJSON() as { widgets: { widgetKey: string }[] };
+  const keys = widgets.map(({ widgetKey }) => widgetKey);
+  expect(keys).toContain("users.signups");
+  expect(keys).not.toContain("orders.by_status");
+  await expect(page.getByText("Layout saved", { exact: true })).toBeVisible();
+  expect(consoleErrors).toEqual([]);
+});
+
+test("a report is run, opened and sent regularly", async ({ page, consoleErrors }) => {
+  await page.goto("/data/reports");
+  await page.getByRole("link", { name: /^Best sellers/ }).click();
+  await expect(page.getByRole("heading", { name: "Best sellers", exact: true })).toBeVisible();
+  await expect(page.getByRole("table", { name: "Best sellers" })).toBeVisible();
+  await passesAxe(page);
+  await page.getByRole("button", { name: "Records behind Orders: 41" }).click();
+  await expect(page.getByRole("dialog").getByText("Q-1000", { exact: true })).toBeVisible();
+  await passesAxe(page);
+  await page.keyboard.press("Escape");
+
+  await page.goto("/data/reports/schedules/rsc_weekly");
+  await expect(page.getByRole("heading", { level: 1, name: "Weekly revenue" })).toBeVisible();
+  await passesAxe(page);
+  await page.goto("/data/reports/schedules/rsc_weekly/edit");
+  await expect(page.getByLabel(/^Name/)).toHaveValue("Weekly revenue");
+  await passesAxe(page);
+  const saved = page.waitForRequest((request) => request.method() === "PUT");
+  await page.getByLabel(/^Name/).fill("Monday revenue");
+  await page.getByRole("button", { name: "Save the whole schedule", exact: true }).click();
+  expect((await saved).postDataJSON()).toMatchObject({
+    name: "Monday revenue",
+    cadence: "WEEKLY",
+    recipientIds: ["usr_amir"],
+  });
+  expect(consoleErrors).toEqual([]);
+});
+
+test("a label is made, and a record's notes and changes are read", async ({
+  page,
+  consoleErrors,
+}) => {
+  await page.goto("/system/labels");
+  await page.getByRole("button", { name: "New label", exact: true }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByLabel(/^Name/).fill("Disputed");
+  await dialog.getByLabel(/^Key/).fill("disputed");
+  await passesAxe(page);
+  // What is sent, not what comes back: the panel's server remembers no write.
+  const made = page.waitForRequest((request) => request.method() === "POST");
+  await dialog.getByRole("button", { name: "Create label", exact: true }).click();
+  expect((await made).postDataJSON()).toMatchObject({ name: "Disputed", key: "disputed" });
+  await expect(page.getByText("Label created", { exact: true })).toBeVisible();
+
+  await page.goto("/system/records/order/ord_1");
+  await expect(page.getByText("Handed to the courier", { exact: true })).toBeVisible();
+  await passesAxe(page);
+  await page.getByRole("tab", { name: "Internal remarks" }).click();
+  await expect(page.getByText("I will hold the parcel.", { exact: true })).toBeVisible();
+  await passesAxe(page);
+
+  await page.goto("/system/history");
+  await page.getByLabel(/^Record type/).selectOption("setting");
+  await page.getByLabel(/^Field/).fill("value");
+  await page.getByLabel(/^Value/).fill("45");
+  await page.getByRole("button", { name: "Search", exact: true }).click();
+  await page.getByRole("link", { name: "cart_hold_minutes" }).click();
+  await expect(page).toHaveURL(/\/system\/records\/setting\/cart_hold_minutes(\?|$)/);
+  await expect(page.getByRole("table", { name: "Field history" })).toBeVisible();
   await passesAxe(page);
   expect(consoleErrors).toEqual([]);
 });

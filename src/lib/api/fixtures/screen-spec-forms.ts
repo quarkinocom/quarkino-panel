@@ -16,7 +16,7 @@ import {
   updateSpecFormGroup,
   updateSpecFormKey,
 } from "../generated/quarkino-operations.ts";
-import type { Answer, Row } from "../shapes.ts";
+import type { Answer } from "../shapes.ts";
 import { ok, paged, refuse, type FixtureAnswer } from "./screen-answers.ts";
 
 type SpecForm = NonNullable<Answer<"getSpecForm">["form"]>;

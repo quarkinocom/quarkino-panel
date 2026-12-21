@@ -14,7 +14,12 @@ import { accountAnswers } from "./screen-account.ts";
 import { contentTypeAnswers } from "./screen-content-types.ts";
 import { broadcastAnswers } from "./screen-broadcasts.ts";
 import { campaignAnswers } from "./screen-campaigns.ts";
+import { collectionAnswers } from "./screen-collections.ts";
+import { couponAnswers } from "./screen-coupons.ts";
+import { taxAnswers } from "./screen-tax.ts";
 import { currencyAnswers } from "./screen-currencies.ts";
+import { customerGroupAnswers } from "./screen-customer-groups.ts";
+import { dashboardAnswers } from "./screen-dashboard.ts";
 import { divisionAnswers } from "./screen-divisions.ts";
 import { documentAnswers } from "./screen-documents.ts";
 import { entryAnswers } from "./screen-entries.ts";
@@ -28,8 +33,12 @@ import { uploadPolicyAnswers } from "./screen-upload-policies.ts";
 import { newsletterAnswers } from "./screen-newsletter.ts";
 import { orderWorkflowAnswers } from "./screen-order-workflow.ts";
 import { orderAnswers } from "./screen-orders.ts";
+import { membershipPlanAnswers } from "./screen-membership-plans.ts";
 import { organizationAnswers } from "./screen-organizations.ts";
+import { paymentMethodAnswers } from "./screen-payment-methods.ts";
+import { platformAnswers } from "./screen-platform.ts";
 import { profileFieldAnswers } from "./screen-profile-fields.ts";
+import { reportAnswers } from "./screen-reports.ts";
 import { roleAnswers } from "./screen-roles.ts";
 import { securityAnswers } from "./screen-security.ts";
 import { ugcAnswers } from "./screen-ugc.ts";
@@ -44,11 +53,16 @@ import { layoutTemplateAnswers } from "./screen-layout-templates.ts";
 import { inventoryAnswers } from "./screen-inventory.ts";
 import { shippingAnswers } from "./screen-shipping.ts";
 import { serviceClientAnswers } from "./screen-service-clients.ts";
+import { realtimeAnswers } from "./screen-realtime.ts";
+import { retentionAnswers } from "./screen-retention.ts";
+import { caseAnswers } from "./screen-cases.ts";
+import { claimAnswers } from "./screen-claims.ts";
+import { webhookAnswers } from "./screen-webhooks.ts";
 
 /** `/a/{id}` against `/a/x`, with the parameters it found, or `null`. */
 function matched(pattern: string, path: string): Record<string, string> | null {
   const wanted = pattern.replace(/\/$/, "").split("/");
-  const asked = path.replace(/\/$/, "").split("/");
+  const asked = path.replace(/\?.*$/, "").replace(/\/$/, "").split("/");
   if (wanted.length !== asked.length) return null;
   const params: Record<string, string> = {};
   for (const [index, part] of wanted.entries()) {
@@ -74,6 +88,8 @@ const everyAnswer = () => [
   ...mediaAnswers(),
   ...translationAnswers(),
   ...roleAnswers(),
+  // Before the users': it answers for the other kinds of record alone.
+  ...platformAnswers(),
   ...userAnswers(),
   ...securityAnswers(),
   ...serviceClientAnswers(),
@@ -94,6 +110,20 @@ const everyAnswer = () => [
   ...notificationAnswers(),
   ...orderAnswers(),
   ...orderWorkflowAnswers(),
+  ...realtimeAnswers(),
+  ...retentionAnswers(),
+  ...caseAnswers(),
+  ...webhookAnswers(),
+  ...claimAnswers(),
+  ...paymentMethodAnswers(),
+  ...collectionAnswers(),
+  // Before the plans' own stand-in for the groups, which it shadows.
+  ...customerGroupAnswers(),
+  ...couponAnswers(),
+  ...taxAnswers(),
+  ...membershipPlanAnswers(),
+  ...dashboardAnswers(),
+  ...reportAnswers(),
 ];
 
 const OPERATIONS = everyAnswer().map(([operation]) => operation);
@@ -113,7 +143,10 @@ export function createScreenFixtures(): (spec: RequestSpec, locale: string) => R
       const params = matched(operation.path, spec.path);
       if (!params) continue;
       const body = (spec.body ?? {}) as Record<string, unknown>;
-      return answer({ params, query: spec.query ?? {}, body, locale });
+      // An address may carry a query of its own, as `fetch` would send it.
+      const own = new URLSearchParams(spec.path.split("?")[1]);
+      const query = { ...Object.fromEntries(own), ...spec.query };
+      return answer({ params, query, body, locale });
     }
     return null;
   };

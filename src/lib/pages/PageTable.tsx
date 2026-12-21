@@ -143,13 +143,17 @@ export function PageTable({
   // what heads the record's card on a phone. Only one that is drawn: a column
   // with nothing to fill it cannot carry the way in.
   const drawable = columns.filter(({ id }) => bindings[id] !== undefined);
-  // In the order they are drawn: a deposit is its payer's, while the one who made
-  // a rule, drawn after it, is not the rule.
+  // A person or a picture counts only ahead of the card's own title: a deposit is
+  // its payer's, while the one who made a rule, drawn after the rule, is not the rule.
+  const headed = drawable.findIndex(({ id }) => id === card?.title);
   const naming =
     drawable.find(
-      ({ id, kind }) =>
-        kind === "title" || kind === "person" || kind === "thumb" || id === card?.title,
-    ) ?? drawable[0];
+      ({ kind }, at) =>
+        kind === "title" ||
+        ((kind === "person" || kind === "thumb") && (headed < 0 || at <= headed)),
+    ) ??
+    drawable[headed] ??
+    drawable[0];
   const opens = open?.startsWith("view:") ? open.slice("view:".length) : undefined;
 
   const dialog = open?.startsWith("dialog:") ? open.slice("dialog:".length) : undefined;

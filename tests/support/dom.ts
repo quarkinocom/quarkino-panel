@@ -14,6 +14,8 @@
  */
 import { JSDOM } from "jsdom";
 
+import "./no-chart-hook.mjs";
+
 const dom = new JSDOM("<!doctype html><html><body></body></html>", {
   url: "http://localhost/",
   // Gives jsdom `requestAnimationFrame` and a few timing APIs; the ones it
