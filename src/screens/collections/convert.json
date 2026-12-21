@@ -13,12 +13,6 @@
   },
   "kinds": [
     {
-      "at": "views.form.sections.collection.fields.key",
-      "kind": "text",
-      "ltr": true,
-      "why": "PENDING slug: the key is a handle written in Latin letters, which a slug field draws. Until it lands it is a text box."
-    },
-    {
       "at": "dialogs.add.fields.memberId",
       "kind": "text",
       "ltr": true,
@@ -27,12 +21,8 @@
   ],
   "omit": [
     {
-      "at": "views.list.filters.created",
-      "why": "The page draws select filters only; a date-range filter on createdFrom and createdTo needs a kind the page does not draw yet."
-    },
-    {
       "at": "views.list.filters.updated",
-      "why": "The page draws select filters only; a date-range filter on updatedFrom and updatedTo needs a kind the page does not draw yet."
+      "why": "The list operation takes one pair of days, createdFrom and createdTo. A second range, updatedFrom and updatedTo, is not something a filter can send."
     },
     {
       "at": "views.list.rowActions.copy-key",
@@ -80,88 +70,40 @@
       "«{name}» از مجموعه برداشته شود؟",
       "Remove “{name}” from the collection?"
     ],
-    "dialogs.delete.title": [
-      "«{name}» حذف شود؟",
-      "Delete “{name}”?"
-    ],
+    "dialogs.delete.title": ["«{name}» حذف شود؟", "Delete “{name}”?"],
     "dialogs.delete.body": [
       "مجموعه و فهرست {count, number} عضوش برای همیشه حذف می‌شود؛ مطلب‌ها، دسته‌ها و آدم‌ها دست‌نخورده می‌مانند. هر صفحه‌ای که این کلید را بخواند خالی می‌شود. سطل زباله‌ای در کار نیست.",
       "The collection and its list of {count, number} members are removed for good; the entries, terms and people themselves are untouched. Any page reading this key goes empty. There is no trash."
     ],
-    "dialogs.delete.confirm.label": [
-      "حذف برای همیشه",
-      "Delete forever"
-    ],
+    "dialogs.delete.confirm.label": ["حذف برای همیشه", "Delete forever"],
     "dialogs.order.body": [
       "همه‌ی {count, number} عضو با همین ترتیب با هم ذخیره می‌شوند؛ یا کامل ذخیره می‌شود یا هیچ.",
       "All {count, number} members are saved together in this order; the order is saved whole or not at all."
     ],
-    "dialogs.remove.confirm.label": [
-      "برداشتن",
-      "Remove"
-    ],
-    "dialogs.order.confirm.label": [
-      "ذخیره‌ی ترتیب",
-      "Save order"
-    ],
+    "dialogs.remove.confirm.label": ["برداشتن", "Remove"],
+    "dialogs.order.confirm.label": ["ذخیره‌ی ترتیب", "Save order"],
     "views.detail.tabs.members.main.in-display-order.actions.refresh.label": [
       "به‌روزرسانی",
       "Refresh"
     ],
-    "dialogs.add.fields.memberId.label": [
-      "شناسه‌ی عضو",
-      "Member id"
-    ]
+    "dialogs.add.fields.memberId.label": ["شناسه‌ی عضو", "Member id"]
   },
   "words": {
-    "live": [
-      "زنده",
-      "Live"
-    ],
+    "live": ["زنده", "Live"],
     "detail-sub": [
       "{key} · {count, plural, one {# عضو} other {# عضو}} · بلافاصله روی سایت زنده است",
       "{key} · {count, plural, one {# member} other {# members}} · live on the site at once"
     ],
-    "entry": [
-      "مطلب",
-      "Entry"
-    ],
-    "term": [
-      "دسته یا برچسب",
-      "Term"
-    ],
-    "person": [
-      "شخص",
-      "Person"
-    ],
-    "visible": [
-      "دیده می‌شود",
-      "Visible"
-    ],
-    "hidden": [
-      "پنهان از بازدیدکنندگان",
-      "Hidden from visitors"
-    ],
-    "no-members": [
-      "هنوز عضوی نیست",
-      "No members yet"
-    ],
-    "edit-title": [
-      "ویرایش «{name}»",
-      "Edit “{name}”"
-    ],
-    "edit-submit": [
-      "ذخیره",
-      "Save"
-    ],
-    "edit-toast": [
-      "مجموعه ذخیره شد",
-      "Collection saved"
-    ],
-    "member": [
-      "{type} {id}",
-      "{type} {id}"
-    ],
+    "entry": ["مطلب", "Entry"],
+    "term": ["دسته یا برچسب", "Term"],
+    "person": ["شخص", "Person"],
+    "visible": ["دیده می‌شود", "Visible"],
+    "hidden": ["پنهان از بازدیدکنندگان", "Hidden from visitors"],
+    "no-members": ["هنوز عضوی نیست", "No members yet"],
+    "edit-title": ["ویرایش «{name}»", "Edit “{name}”"],
+    "edit-submit": ["ذخیره", "Save"],
+    "edit-toast": ["مجموعه ذخیره شد", "Collection saved"],
+    "member": ["{type} {id}", "{type} {id}"],
     "too-many": [
       "مرتب‌کردن بیش از {max, number} عضو در این پنجره ممکن نیست.",
       "More than {max, number} members cannot be arranged in this window."

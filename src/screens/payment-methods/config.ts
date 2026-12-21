@@ -79,6 +79,12 @@ export const config: PageConfig = {
           kind: "toggle",
         },
       ],
+      card: {
+        title: "t",
+        sub: "p",
+        chips: ["k"],
+        end: "n",
+      },
       rowActions: [
         {
           id: "open",
@@ -293,15 +299,16 @@ export const config: PageConfig = {
             {
               id: "provider",
               label: "views.form.sections.provider.fields.provider.label",
-              kind: "text",
+              kind: "select",
               required: true,
-              ltr: true,
+              width: "half",
               help: "views.form.sections.provider.fields.provider.help",
             },
             {
               id: "offline",
               label: "views.form.sections.provider.fields.offline.label",
               kind: "toggle",
+              width: "half",
             },
           ],
         },
@@ -315,12 +322,14 @@ export const config: PageConfig = {
               kind: "text",
               required: true,
               ltr: true,
+              width: "half",
             },
             {
               id: "title",
               label: "views.form.sections.what-the-payer-sees.fields.title.label",
               kind: "text",
               required: true,
+              width: "half",
             },
             {
               id: "display",
@@ -334,14 +343,34 @@ export const config: PageConfig = {
               help: "views.form.sections.what-the-payer-sees.fields.desc.help",
             },
             {
+              id: "cur",
+              label: "views.form.sections.what-the-payer-sees.fields.cur.label",
+              kind: "tags",
+              help: "views.form.sections.what-the-payer-sees.fields.cur.help",
+            },
+            {
               id: "order",
               label: "views.form.sections.what-the-payer-sees.fields.order.label",
               kind: "number",
+              width: "half",
             },
             {
               id: "on",
               label: "views.form.sections.what-the-payer-sees.fields.on.label",
               kind: "toggle",
+              width: "half",
+            },
+          ],
+        },
+        {
+          id: "settings-and-credentials",
+          title: "views.form.sections.settings-and-credentials.title",
+          description: "views.form.sections.settings-and-credentials.description",
+          fields: [
+            {
+              id: "settings",
+              label: "views.form.sections.settings-and-credentials.fields.settings.label",
+              kind: "keyvalue",
             },
           ],
         },

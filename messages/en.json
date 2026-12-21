@@ -18367,7 +18367,7 @@
               "fields": {
                 "provider": {
                   "label": "Provider",
-                  "help": "The provider’s key, as this instance knows it. For a manual method it is “offline”."
+                  "help": "From the providers this instance knows. For a manual method choose the offline one."
                 },
                 "offline": {
                   "label": "Offline; the payer sends a receipt"
@@ -18390,11 +18390,24 @@
                   "label": "Payment instructions",
                   "help": "Written for the payer. Up to 2000 characters. Visitors who are not signed in see it too."
                 },
+                "cur": {
+                  "label": "Currencies",
+                  "help": "Empty means every currency the provider takes. Three capital letters."
+                },
                 "order": {
                   "label": "Order"
                 },
                 "on": {
                   "label": "Switched on"
+                }
+              }
+            },
+            "settings-and-credentials": {
+              "title": "Settings",
+              "description": "The provider’s options, stored as written. Credentials are not set here: replace them from the method’s own page.",
+              "fields": {
+                "settings": {
+                  "label": "Settings"
                 }
               }
             }
@@ -18477,6 +18490,11 @@
           "actions": {
             "new-collection": {
               "label": "New collection"
+            }
+          },
+          "filters": {
+            "created": {
+              "label": "Created"
             }
           },
           "search": "Search title or key",
@@ -18759,8 +18777,14 @@
             }
           },
           "filters": {
+            "category": {
+              "label": "Category"
+            },
             "active": {
               "label": "Active"
+            },
+            "created": {
+              "label": "Created"
             }
           },
           "search": "Search key and name",
@@ -18931,6 +18955,10 @@
                   "label": "Product that sells it",
                   "help": "A service product that ships nothing; the price is its price. Without one the plan is on the shelf and cannot be bought."
                 },
+                "ents": {
+                  "label": "Unlocks",
+                  "help": "The list is declared in code."
+                },
                 "group": {
                   "label": "Customer group that comes with it",
                   "help": "The customer is in this group while the membership lasts."
@@ -18967,6 +18995,9 @@
                 },
                 "unit": {
                   "label": "Unit"
+                },
+                "ents": {
+                  "label": "Unlocks"
                 },
                 "product": {
                   "label": "Product that sells it"

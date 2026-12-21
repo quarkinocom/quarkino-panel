@@ -4,7 +4,9 @@ import {
   deleteMembershipPlan,
   deleteMembershipPlanCategory,
   getMembershipPlan,
+  listCustomerGroups,
   listMembershipPlanCategories,
+  listMembershipPlanEntitlements,
   listMembershipPlans,
   updateMembershipPlan,
 } from "../generated/quarkino-operations.ts";
@@ -88,8 +90,10 @@ export function membershipPlanAnswers(): FixtureAnswer[] {
     [
       listMembershipPlans,
       (request) => {
-        const active = request.query.active;
-        const found = plans.filter((one) => active === undefined || String(one.active) === active);
+        const { active, categoryId } = request.query;
+        const found = plans
+          .filter((one) => active === undefined || String(one.active) === active)
+          .filter((one) => categoryId === undefined || one.categoryId === categoryId);
         return paged("plans", found, request);
       },
     ],
@@ -132,6 +136,36 @@ export function membershipPlanAnswers(): FixtureAnswer[] {
       },
     ],
     [listMembershipPlanCategories, () => ok({ categories })],
+    [
+      listMembershipPlanEntitlements,
+      () =>
+        ok({
+          entitlements: [
+            { key: "free_shipping", surface: "catalog", description: "Free delivery" },
+            { key: "early_access", surface: "catalog", description: "Early access" },
+            { key: "members_content", surface: "content", description: "Members’ content" },
+          ],
+        }),
+    ],
+    // The groups a plan can put its members in. The customer groups screen has its own answer, read first.
+    [
+      listCustomerGroups,
+      (request) =>
+        paged(
+          "groups",
+          [
+            {
+              id: "grp_gold",
+              key: "gold",
+              name: "Gold members",
+              isDefault: false,
+              taxExempt: false,
+              priceDisplayMode: "INCLUSIVE" as const,
+            },
+          ],
+          request,
+        ),
+    ],
     [
       createMembershipPlanCategory,
       ({ body }) => {

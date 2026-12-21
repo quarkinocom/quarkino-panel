@@ -56,6 +56,7 @@ test("the form sends a plan by term, and says a taken key beside the key", async
   });
   fireEvent.change(await screen.findByLabelText(/^Name/), { target: { value: "Silver" } });
   fireEvent.change(screen.getByLabelText(/^Key/), { target: { value: "gold-monthly" } });
+  await screen.findByRole("option", { name: "Customer club" });
   fireEvent.change(screen.getByLabelText(/^Category/), { target: { value: "cat_club" } });
   fireEvent.submit(document.querySelector("form")!);
   assert.ok(await screen.findByText("Another plan has this key."));
@@ -63,7 +64,29 @@ test("the form sends a plan by term, and says a taken key beside the key", async
   const body = writes(sent)[0]!.body as Record<string, unknown>;
   assert.equal(body.volumeType, "TIME");
   assert.equal(body.categoryId, "cat_club");
-  assert.ok(!("entitlements" in body));
+  assert.deepEqual(body.entitlements, []);
+  assert.ok(!("customerGroupId" in body));
+});
+
+test("the unlocks and the group are the ones the server declares", async () => {
+  renderScreen(<MembershipPlansScreen view="form" />, as);
+  assert.ok(await screen.findByRole("option", { name: "Gold members" }));
+  assert.ok(screen.getByLabelText(/^Unlocks/));
+});
+
+test("the plans can be filtered by category", async () => {
+  const { sent } = renderScreen(list, { ...as, search: "f.categoryId=cat_media" });
+  assert.ok(await screen.findByRole("link", { name: "10 downloads" }));
+  assert.ok(screen.queryByRole("link", { name: "Gold, monthly" }) === null);
+  assert.ok(sent.some(({ query }) => query?.categoryId === "cat_media"));
+});
+
+test("the created filter asks for the days between", async () => {
+  const { sent } = renderScreen(list, { ...as, search: "from=2026-09-01&to=2026-09-30" });
+  await screen.findByRole("link", { name: "Gold, monthly" });
+  const asked = sent.find(({ path }) => path === "/admin/membership-plans/");
+  assert.equal(asked?.query?.createdFrom, "2026-09-01");
+  assert.equal(asked?.query?.createdTo, "2026-09-30");
 });
 
 test("deactivating sends only that the plan is off", async () => {

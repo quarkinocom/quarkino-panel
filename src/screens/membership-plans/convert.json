@@ -52,7 +52,7 @@
     },
     {
       "at": "views.form.side.what-a-plan-can-unlock",
-      "why": "Its items are samples, and what a plan can unlock is the options of the Unlocks field."
+      "why": "Its items are samples, and what a plan can unlock is the options of the Unlocks field, read from the server."
     },
     {
       "at": "views.edit.secondary",
@@ -63,16 +63,12 @@
       "why": "Nothing draws a callout above a form. The plan's page says what a change reaches."
     },
     {
-      "at": "views.list.filters.created",
-      "why": "The page draws select filters only; a date-range filter needs a kind the page does not draw yet."
-    },
-    {
       "at": "views.form.sections.term-or-allowance.fields.vol",
       "why": "An allowance plan needs an amount and a unit that the design's form has no fields for, so the form makes plans by term and sends TIME."
     },
     {
       "at": "dialogs.entitlements",
-      "why": "Its list is made of samples, and the entitlements are the options of the Unlocks field."
+      "why": "Its items are samples, and what a plan can unlock is the options of the Unlocks field, read from the server."
     },
     {
       "at": "dialogs.inUse",
@@ -87,31 +83,12 @@
       "why": "Deleting is from the list, where the dialog says what happens to a plan that is held."
     },
     {
-      "at": "views.form.sections.selling-and-benefits.fields.ents",
-      "why": "PENDING tags: the entitlements are keys the server declares and the contract lists whole, which a choice field cannot read. A tags field holds them."
-    },
-    {
-      "at": "views.edit.sections.plan.fields.ents",
-      "why": "PENDING tags: the entitlements are keys the server declares and the contract lists whole, which a choice field cannot read. A tags field holds them."
-    },
-    {
-      "at": "views.list.filters.category",
-      "why": "The categories come from an operation that answers every row whole, so the filter has nothing to list; the category is a column."
-    },
-    {
       "at": "ops.listMemberships",
       "why": "Experimental, and nothing on the page reads memberships."
-    },
-    {
-      "at": "ops.listMembershipPlanEntitlements",
-      "why": "Nothing reads it until the Unlocks field is drawn by a tags field."
     }
   ],
   "text": {
-    "dialogs.deactivate.title": [
-      "«{name}» غیرفعال شود؟",
-      "Deactivate “{name}”?"
-    ],
+    "dialogs.deactivate.title": ["«{name}» غیرفعال شود؟", "Deactivate “{name}”?"],
     "dialogs.deactivate.body": [
       "از قفسه برداشته می‌شود و کسی آن را تازه نمی‌گیرد. کسانی که آن را دارند نگهش می‌دارند و تمدید خودکارشان ادامه دارد.",
       "It leaves the shelf and nobody gets it anew. Those who hold it keep it, and their automatic renewals go on being charged."
@@ -120,64 +97,25 @@
       "محصولی که این طرح را می‌فروشد همچنان در فروش می‌ماند: خریدار پول می‌دهد و عضویتی نمی‌گیرد. محصول را هم از فروش بردارید.",
       "The product that sells it stays on sale: a buyer pays and gets no membership. Take the product off sale too."
     ],
-    "dialogs.deactivate.confirm.label": [
-      "غیرفعال کردن",
-      "Deactivate"
-    ],
-    "dialogs.deletePlan.title": [
-      "«{name}» حذف شود؟",
-      "Delete “{name}”?"
-    ],
+    "dialogs.deactivate.confirm.label": ["غیرفعال کردن", "Deactivate"],
+    "dialogs.deletePlan.title": ["«{name}» حذف شود؟", "Delete “{name}”?"],
     "dialogs.deletePlan.body": [
       "اگر کسی این طرح را نداشته باشد حذف می‌شود و بازگشتی ندارد. اگر کسی آن را داشته باشد، به‌جای حذف فقط غیرفعال می‌شود تا عضویت او همان‌چه را خریده بود نشان بدهد.",
       "A plan nobody holds is deleted, and that cannot be undone. A plan somebody holds is only switched off instead, so their membership keeps saying what was bought."
     ],
-    "dialogs.deletePlan.confirm.label": [
-      "حذف",
-      "Delete"
-    ],
-    "dialogs.deleteCategory.title": [
-      "دسته‌ی «{name}» حذف شود؟",
-      "Delete the category “{name}”?"
-    ],
-    "dialogs.deleteCategory.confirm.label": [
-      "حذف",
-      "Delete"
-    ],
-    "dialogs.newCategory.confirm.label": [
-      "ساخت دسته",
-      "Create category"
-    ]
+    "dialogs.deletePlan.confirm.label": ["حذف", "Delete"],
+    "dialogs.deleteCategory.title": ["دسته‌ی «{name}» حذف شود؟", "Delete the category “{name}”?"],
+    "dialogs.deleteCategory.confirm.label": ["حذف", "Delete"],
+    "dialogs.newCategory.confirm.label": ["ساخت دسته", "Create category"]
   },
   "words": {
-    "active": [
-      "فعال",
-      "Active"
-    ],
-    "inactive": [
-      "غیرفعال",
-      "Inactive"
-    ],
-    "public": [
-      "عمومی",
-      "Public"
-    ],
-    "invite-only": [
-      "فقط با دعوت",
-      "Invite only"
-    ],
-    "time": [
-      "زمانی",
-      "By term"
-    ],
-    "quota": [
-      "سهمیه‌ای",
-      "By allowance"
-    ],
-    "both": [
-      "هر دو",
-      "Both"
-    ],
+    "active": ["فعال", "Active"],
+    "inactive": ["غیرفعال", "Inactive"],
+    "public": ["عمومی", "Public"],
+    "invite-only": ["فقط با دعوت", "Invite only"],
+    "time": ["زمانی", "By term"],
+    "quota": ["سهمیه‌ای", "By allowance"],
+    "both": ["هر دو", "Both"],
     "term-DAY": [
       "{count, plural, one {# روز} other {# روز}}",
       "{count, plural, one {# day} other {# days}}"
@@ -194,42 +132,15 @@
       "{count, plural, one {# سال} other {# سال}}",
       "{count, plural, one {# year} other {# years}}"
     ],
-    "allowance": [
-      "{count, number} {unit}",
-      "{count, number} {unit}"
-    ],
-    "detail-sub": [
-      "{key} · {category}",
-      "{key} · {category}"
-    ],
-    "no-categories": [
-      "هنوز دسته‌ای نیست",
-      "No categories yet"
-    ],
-    "category-key": [
-      "{key}",
-      "{key}"
-    ],
-    "edit-title": [
-      "ویرایش «{name}»",
-      "Edit “{name}”"
-    ],
-    "edit-submit": [
-      "ذخیره",
-      "Save"
-    ],
-    "edit-toast": [
-      "طرح ذخیره شد",
-      "Plan saved"
-    ],
-    "delete-category": [
-      "حذف دسته",
-      "Delete category"
-    ],
-    "categories": [
-      "دسته‌ها",
-      "Categories"
-    ]
+    "allowance": ["{count, number} {unit}", "{count, number} {unit}"],
+    "detail-sub": ["{key} · {category}", "{key} · {category}"],
+    "no-categories": ["هنوز دسته‌ای نیست", "No categories yet"],
+    "category-key": ["{key}", "{key}"],
+    "edit-title": ["ویرایش «{name}»", "Edit “{name}”"],
+    "edit-submit": ["ذخیره", "Save"],
+    "edit-toast": ["طرح ذخیره شد", "Plan saved"],
+    "delete-category": ["حذف دسته", "Delete category"],
+    "categories": ["دسته‌ها", "Categories"]
   },
   "custom": [
     {
@@ -239,22 +150,10 @@
   ],
   "kinds": [
     {
-      "at": "views.form.sections.plan.fields.cat",
-      "kind": "text",
-      "ltr": true,
-      "why": "The categories come from an operation that answers every row whole, which a choice field cannot read, so the category is typed as its id."
-    },
-    {
       "at": "views.form.sections.selling-and-benefits.fields.product",
       "kind": "text",
       "ltr": true,
       "why": "No operation here lists the entries that sell a plan, so the product is typed as its id."
-    },
-    {
-      "at": "views.form.sections.selling-and-benefits.fields.group",
-      "kind": "text",
-      "ltr": true,
-      "why": "Customer groups are read in pages, but the field would need the none-chosen option the design does not give it, so the group is typed as its id."
     }
   ]
 }

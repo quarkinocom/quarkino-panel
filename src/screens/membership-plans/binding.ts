@@ -1,5 +1,8 @@
 import {
   getMembershipPlan,
+  listCustomerGroups,
+  listMembershipPlanCategories,
+  listMembershipPlanEntitlements,
   listMembershipPlans,
   updateMembershipPlan,
 } from "@/lib/api/generated/quarkino-operations";
@@ -7,6 +10,7 @@ import type { Answer, Body, Row } from "@/lib/api/shapes";
 import type { FormValues } from "@/lib/forms/types";
 import type {
   Chip,
+  ChoiceSource,
   ConfirmDialogBinding,
   FieldBindings,
   FormBinding,
@@ -24,6 +28,35 @@ type Listed = Row<"listMembershipPlans", "plans">;
 type Plan = Answer<"getMembershipPlan">["plan"];
 type Changes = Body<"updateMembershipPlan">;
 type Created = Body<"createMembershipPlan">;
+
+type Category = Answer<"listMembershipPlanCategories">["categories"][number];
+type Entitlement = Answer<"listMembershipPlanEntitlements">["entitlements"][number];
+type Group = Row<"listCustomerGroups", "groups">;
+
+/** The categories come whole, in one answer with no pages. */
+const categories: ChoiceSource = {
+  operation: listMembershipPlanCategories,
+  pick: (answer: Answer<"listMembershipPlanCategories">) => answer.categories,
+  choice: (category: Category) => ({ value: category.id, label: category.name }),
+};
+
+/** The entitlements are declared by the server, and a plan naming another is refused. */
+const entitlements: ChoiceSource = {
+  operation: listMembershipPlanEntitlements,
+  pick: (answer: Answer<"listMembershipPlanEntitlements">) => answer.entitlements,
+  choice: (entitlement: Entitlement) => ({
+    value: entitlement.key,
+    label: entitlement.description || entitlement.key,
+  }),
+};
+
+const groups: ChoiceSource = {
+  operation: listCustomerGroups,
+  choice: (group: Group) => ({ value: group.id, label: group.name }),
+};
+
+const keys = (value: unknown): string[] =>
+  Array.isArray(value) ? value.filter((key): key is string => typeof key === "string") : [];
 
 const text = (value: unknown) => (typeof value === "string" ? value.trim() : "");
 const optional = (value: unknown) => text(value) || null;
@@ -70,6 +103,8 @@ const list: ListBinding<Listed> = {
         { value: "false", label: words("inactive") },
       ],
     },
+    category: { key: "categoryId", choices: categories },
+    created: { key: "created", range: true },
   },
   columns: {
     name: {
@@ -123,7 +158,7 @@ const number = (value: unknown) => (typeof value === "number" ? value : null);
 const shared: FieldBindings = {
   name: { name: "name", rules: { maxLength: 160 } },
   key: { name: "key", rules: { maxLength: 64 } },
-  cat: { name: "categoryId", rules: { maxLength: 64 } },
+  cat: { name: "categoryId", choices: categories },
   vis: {
     name: "visibility",
     options: ({ words }) => [
@@ -136,7 +171,8 @@ const shared: FieldBindings = {
   unit: { name: "termUnit", values: UNITS },
   grace: { name: "graceDays", rules: { min: 0, max: 365 } },
   product: { name: "productEntryId", rules: { maxLength: 64 } },
-  group: { name: "customerGroupId", rules: { maxLength: 64 } },
+  ents: { name: "entitlements", choices: entitlements },
+  group: { name: "customerGroupId", choices: groups },
   trial: { name: "trialOffered" },
   active: { name: "active" },
 };
@@ -160,6 +196,7 @@ const create: FormBinding<Plan> = {
       ...(values.termUnit ? { termUnit: values.termUnit as Created["termUnit"] } : {}),
       ...(number(values.graceDays) !== null ? { graceDays: number(values.graceDays) } : {}),
       ...(text(values.productEntryId) ? { productEntryId: text(values.productEntryId) } : {}),
+      entitlements: keys(values.entitlements),
       ...(text(values.customerGroupId) ? { customerGroupId: text(values.customerGroupId) } : {}),
     } satisfies Created,
   }),
@@ -175,6 +212,7 @@ const edit: FormBinding<Plan> = {
     count: shared.count!,
     unit: shared.unit!,
     product: shared.product!,
+    ents: shared.ents!,
     active: shared.active!,
   },
   request: () => {
@@ -190,6 +228,7 @@ const edit: FormBinding<Plan> = {
       termCount: plan.termCount,
       termUnit: plan.termUnit,
       productEntryId: plan.productEntryId,
+      entitlements: plan.entitlements ?? [],
       active: plan.active,
     }),
     request: (values, params, plan) => ({
@@ -205,6 +244,7 @@ const edit: FormBinding<Plan> = {
               termUnit: (values.termUnit || "") as Changes["termUnit"],
             }),
         productEntryId: optional(values.productEntryId),
+        entitlements: keys(values.entitlements),
         active: Boolean(values.active),
       } satisfies Changes,
     }),

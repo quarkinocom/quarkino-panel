@@ -47,6 +47,7 @@ const list: ListBinding<Listed> = {
   rowId: (collection) => collection.id,
   rowName: (collection) => collection.title,
   rowParams: ({ id }) => ({ id }),
+  filters: { created: { key: "created", range: true } },
   columns: {
     title: { value: (collection) => collection.title, sort: "title" },
     key: { value: (collection) => collection.key, sort: "key" },

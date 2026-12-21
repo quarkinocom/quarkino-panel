@@ -43,6 +43,12 @@ export const config: PageConfig = {
         },
       ],
       search: "views.list.search",
+      filters: [
+        {
+          id: "created",
+          label: "views.list.filters.created.label",
+        },
+      ],
       columns: [
         {
           id: "title",
@@ -65,6 +71,12 @@ export const config: PageConfig = {
           kind: "date",
         },
       ],
+      card: {
+        title: "title",
+        sub: "key",
+        meta: ["updated"],
+        end: "n",
+      },
       rowActions: [
         {
           id: "open-and-arrange",
@@ -299,9 +311,10 @@ export const config: PageConfig = {
             {
               id: "key",
               label: "views.form.sections.collection.fields.key.label",
-              kind: "text",
+              kind: "slug",
               required: true,
               ltr: true,
+              prefix: "/collections/",
             },
             {
               id: "purpose",

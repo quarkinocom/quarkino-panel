@@ -6,6 +6,7 @@ import {
   deleteMembershipPlanCategory,
   getMembershipPlan,
   listMembershipPlanCategories,
+  listMembershipPlanEntitlements,
   listMembershipPlans,
   updateMembershipPlan,
 } from "@/lib/api/generated/quarkino-operations";
@@ -22,6 +23,7 @@ export const config: PageConfig = {
     deleteMembershipPlanCategory,
     getMembershipPlan,
     listMembershipPlanCategories,
+    listMembershipPlanEntitlements,
     listMembershipPlans,
     updateMembershipPlan,
   ],
@@ -51,8 +53,16 @@ export const config: PageConfig = {
       search: "views.list.search",
       filters: [
         {
+          id: "category",
+          label: "views.list.filters.category.label",
+        },
+        {
           id: "active",
           label: "views.list.filters.active.label",
+        },
+        {
+          id: "created",
+          label: "views.list.filters.created.label",
         },
       ],
       columns: [
@@ -87,6 +97,12 @@ export const config: PageConfig = {
           kind: "chips",
         },
       ],
+      card: {
+        title: "name",
+        sub: "vol",
+        chips: ["status"],
+        meta: ["cat"],
+      },
       rowActions: [
         {
           id: "open",
@@ -244,6 +260,7 @@ export const config: PageConfig = {
               label: "views.form.sections.plan.fields.name.label",
               kind: "text",
               required: true,
+              width: "half",
               help: "views.form.sections.plan.fields.name.help",
             },
             {
@@ -252,20 +269,22 @@ export const config: PageConfig = {
               kind: "text",
               required: true,
               ltr: true,
+              width: "half",
               help: "views.form.sections.plan.fields.key.help",
             },
             {
               id: "cat",
               label: "views.form.sections.plan.fields.cat.label",
-              kind: "text",
+              kind: "select",
               required: true,
-              ltr: true,
+              width: "half",
               help: "views.form.sections.plan.fields.cat.help",
             },
             {
               id: "vis",
               label: "views.form.sections.plan.fields.vis.label",
               kind: "select",
+              width: "half",
               help: "views.form.sections.plan.fields.vis.help",
             },
             {
@@ -284,11 +303,13 @@ export const config: PageConfig = {
               id: "count",
               label: "views.form.sections.term-or-allowance.fields.count.label",
               kind: "number",
+              width: "half",
             },
             {
               id: "unit",
               label: "views.form.sections.term-or-allowance.fields.unit.label",
               kind: "select",
+              width: "half",
               options: [
                 {
                   id: "day",
@@ -312,6 +333,7 @@ export const config: PageConfig = {
               id: "grace",
               label: "views.form.sections.term-or-allowance.fields.grace.label",
               kind: "number",
+              width: "half",
               help: "views.form.sections.term-or-allowance.fields.grace.help",
               placeholder: "views.form.sections.term-or-allowance.fields.grace.placeholder",
             },
@@ -329,10 +351,15 @@ export const config: PageConfig = {
               help: "views.form.sections.selling-and-benefits.fields.product.help",
             },
             {
+              id: "ents",
+              label: "views.form.sections.selling-and-benefits.fields.ents.label",
+              kind: "multiselect",
+              help: "views.form.sections.selling-and-benefits.fields.ents.help",
+            },
+            {
               id: "group",
               label: "views.form.sections.selling-and-benefits.fields.group.label",
-              kind: "text",
-              ltr: true,
+              kind: "select",
               help: "views.form.sections.selling-and-benefits.fields.group.help",
             },
             {
@@ -371,32 +398,43 @@ export const config: PageConfig = {
               id: "name",
               label: "views.edit.sections.plan.fields.name.label",
               kind: "text",
+              width: "half",
             },
             {
               id: "key",
               label: "views.edit.sections.plan.fields.key.label",
               kind: "text",
               ltr: true,
+              width: "half",
             },
             {
               id: "count",
               label: "views.edit.sections.plan.fields.count.label",
               kind: "number",
+              width: "half",
             },
             {
               id: "unit",
               label: "views.edit.sections.plan.fields.unit.label",
               kind: "select",
+              width: "half",
+            },
+            {
+              id: "ents",
+              label: "views.edit.sections.plan.fields.ents.label",
+              kind: "multiselect",
             },
             {
               id: "product",
               label: "views.edit.sections.plan.fields.product.label",
               kind: "select",
+              width: "half",
             },
             {
               id: "active",
               label: "views.edit.sections.plan.fields.active.label",
               kind: "toggle",
+              width: "half",
             },
           ],
         },

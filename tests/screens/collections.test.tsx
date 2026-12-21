@@ -30,6 +30,14 @@ test("the list draws the collections and leads to each one", async () => {
   assert.ok(screen.getByRole("link", { name: "New collection" }));
 });
 
+test("the created filter asks for the days between", async () => {
+  const { sent } = renderScreen(list, { ...as, search: "from=2026-11-01&to=2026-11-30" });
+  await screen.findByRole("link", { name: "Start here" });
+  const asked = sent.find(({ method, path }) => method === "GET" && path === "/admin/collections/");
+  assert.equal(asked?.query?.createdFrom, "2026-11-01");
+  assert.equal(asked?.query?.createdTo, "2026-11-30");
+});
+
 test("a refused list is refused, with nothing to create", async () => {
   renderScreen(list, { ...as, answer: () => refusal(403, "FORBIDDEN", "Not yours.") });
   assert.ok(await screen.findByText("Not yours."));

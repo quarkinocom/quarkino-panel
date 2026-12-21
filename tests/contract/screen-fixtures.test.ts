@@ -433,6 +433,8 @@ const EXCHANGES: Exchange[] = [
   { operation: operations.deleteMembershipPlan, params: { id: "plan_gold" } },
   { operation: operations.deleteMembershipPlan, params: { id: "plan_downloads" } },
   { operation: operations.listMembershipPlanCategories },
+  { operation: operations.listMembershipPlanEntitlements },
+  { operation: operations.listCustomerGroups },
   {
     operation: operations.createMembershipPlanCategory,
     body: { key: "support", name: "Support" },

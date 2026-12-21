@@ -10,14 +10,6 @@
   "ids": {
     "views.list.filters.created": "trash"
   },
-  "kinds": [
-    {
-      "at": "views.form.sections.provider.fields.provider",
-      "kind": "text",
-      "ltr": true,
-      "why": "The providers this instance knows come in the same answer as the methods, and a field cannot read them. The provider is typed as its key."
-    }
-  ],
   "omit": [
     {
       "at": "views.list.views",
@@ -40,35 +32,22 @@
       "why": "Nothing draws a file field yet, and the contract takes an uploaded asset's id."
     },
     {
-      "at": "views.form.sections.settings-and-credentials",
-      "why": "PENDING keyvalue: settings need a key and value field. merchantId is a sample, since which credentials a provider needs is not in the contract; credentials are replaced from the page's own dialog, by the names the method stores. Settings are never sent."
-    },
-    {
-      "at": "views.form.sections.what-the-payer-sees.fields.cur",
-      "why": "PENDING tags: the currency codes are a list of three-letter codes, which a tags field draws. Until it lands the form leaves the codes as they are and never sends them."
+      "at": "views.form.sections.settings-and-credentials.fields.merchant",
+      "why": "merchantId is a sample, since which credentials a provider needs is not in the contract. Credentials are replaced from the page's own dialog, by the names the method stores."
     }
   ],
   "text": {
-    "views.list.filters.trash.label": [
-      "نمایش",
-      "Show"
-    ],
-    "views.list.filters.kind.label": [
-      "نوع",
-      "Kind"
-    ],
+    "views.list.filters.trash.label": ["نمایش", "Show"],
+    "views.list.filters.kind.label": ["نوع", "Kind"],
     "views.form.sections.provider.fields.provider.help": [
-      "کلید ارائه‌دهنده، همان که این نمونه می‌شناسد. برای روش دستی «offline».",
-      "The provider’s key, as this instance knows it. For a manual method it is “offline”."
+      "از ارائه‌دهندگانی که این نمونه می‌شناسد. برای روش دستی «آفلاین» را انتخاب کنید.",
+      "From the providers this instance knows. For a manual method choose the offline one."
     ],
     "views.form.sections.what-the-payer-sees.fields.desc.help": [
       "برای پرداخت‌کننده نوشته می‌شود. تا ۲۰۰۰ نویسه. بازدیدکنندگانی که وارد نشده‌اند هم آن را می‌بینند.",
       "Written for the payer. Up to 2000 characters. Visitors who are not signed in see it too."
     ],
-    "views.detail.tabs.overview.main.what-a-payer-reads.body": [
-      "{text}",
-      "{text}"
-    ],
+    "views.detail.tabs.overview.main.what-a-payer-reads.body": ["{text}", "{text}"],
     "views.detail.tabs.credentials.main.plain-settings.title": [
       "اعتبارنامه‌های ذخیره‌شده",
       "Stored credentials"
@@ -81,80 +60,31 @@
       "فقط نام فیلد دیده می‌شود، هرگز مقدار. فیلدی که ذخیره شده را نمی‌توان حذف کرد.",
       "Only the field name shows, never the value. A stored field cannot be removed."
     ],
-    "dialogs.disable.title": [
-      "«{name}» خاموش شود؟",
-      "Switch off “{name}”?"
-    ],
-    "dialogs.trash.title": [
-      "«{name}» به سطل زباله برود؟",
-      "Move “{name}” to the trash?"
-    ],
-    "dialogs.restore.title": [
-      "«{name}» بازگردانده شود؟",
-      "Restore “{name}”?"
-    ],
-    "dialogs.disable.confirm.label": [
-      "خاموش کردن",
-      "Switch off"
-    ],
-    "dialogs.restore.confirm.label": [
-      "بازگرداندن",
-      "Restore"
+    "dialogs.disable.title": ["«{name}» خاموش شود؟", "Switch off “{name}”?"],
+    "dialogs.trash.title": ["«{name}» به سطل زباله برود؟", "Move “{name}” to the trash?"],
+    "dialogs.restore.title": ["«{name}» بازگردانده شود؟", "Restore “{name}”?"],
+    "dialogs.disable.confirm.label": ["خاموش کردن", "Switch off"],
+    "dialogs.restore.confirm.label": ["بازگرداندن", "Restore"],
+    "views.form.sections.settings-and-credentials.title": ["تنظیمات", "Settings"],
+    "views.form.sections.settings-and-credentials.description": [
+      "گزینه‌های ارائه‌دهنده همان‌طور که نوشته شوند ذخیره می‌شوند. اعتبارنامه اینجا تنظیم نمی‌شود؛ از صفحه‌ی خود روش جایگزینش کنید.",
+      "The provider’s options, stored as written. Credentials are not set here: replace them from the method’s own page."
     ]
   },
   "words": {
-    "online": [
-      "آنلاین",
-      "Online"
-    ],
-    "offline": [
-      "آفلاین",
-      "Offline"
-    ],
-    "offline-receipt": [
-      "آفلاین · با رسید",
-      "Offline · receipt"
-    ],
-    "offline-takes-receipt": [
-      "آفلاین · رسید می‌گیرد",
-      "Offline · takes a receipt"
-    ],
-    "on": [
-      "روشن",
-      "On"
-    ],
-    "off": [
-      "خاموش",
-      "Off"
-    ],
-    "trashed": [
-      "در سطل زباله",
-      "In the trash"
-    ],
-    "show-trash": [
-      "فقط سطل زباله",
-      "Only the trash"
-    ],
-    "all-currencies": [
-      "همه",
-      "All"
-    ],
-    "none-stored": [
-      "چیزی ذخیره نشده",
-      "Nothing stored"
-    ],
-    "edit-title": [
-      "ویرایش «{name}»",
-      "Edit “{name}”"
-    ],
-    "edit-submit": [
-      "ذخیره",
-      "Save"
-    ],
-    "edit-toast": [
-      "روش پرداخت ذخیره شد",
-      "Payment method saved"
-    ],
+    "online": ["آنلاین", "Online"],
+    "offline": ["آفلاین", "Offline"],
+    "offline-receipt": ["آفلاین · با رسید", "Offline · receipt"],
+    "offline-takes-receipt": ["آفلاین · رسید می‌گیرد", "Offline · takes a receipt"],
+    "on": ["روشن", "On"],
+    "off": ["خاموش", "Off"],
+    "trashed": ["در سطل زباله", "In the trash"],
+    "show-trash": ["فقط سطل زباله", "Only the trash"],
+    "all-currencies": ["همه", "All"],
+    "none-stored": ["چیزی ذخیره نشده", "Nothing stored"],
+    "edit-title": ["ویرایش «{name}»", "Edit “{name}”"],
+    "edit-submit": ["ذخیره", "Save"],
+    "edit-toast": ["روش پرداخت ذخیره شد", "Payment method saved"],
     "detail-sub": [
       "{key} · ارائه‌دهنده {provider} · ترتیب {order}",
       "{key} · provider {provider} · order {order}"

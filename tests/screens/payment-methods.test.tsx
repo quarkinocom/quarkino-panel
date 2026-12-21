@@ -54,7 +54,7 @@ test("switching a method off sends only that it is off", async () => {
   assert.deepEqual(write!.body, { enabled: false });
 });
 
-test("the form says a taken key beside the key and sends no settings", async () => {
+test("the form says a taken key beside the key, and sends the codes in capitals", async () => {
   const { sent, pushed } = renderScreen(<PaymentMethodsScreen view="form" />, {
     ...as,
     answer: ({ method }) =>
@@ -72,7 +72,14 @@ test("the form says a taken key beside the key and sends no settings", async () 
           }
         : null,
   });
-  fireEvent.change(await screen.findByLabelText(/^Provider/), { target: { value: "offline" } });
+  const provider = await screen.findByLabelText(/^Provider/);
+  await screen.findByRole("option", { name: "Redirect gateway" });
+  fireEvent.change(provider, { target: { value: "offline" } });
+  const codes = screen.getByLabelText(/^Currencies/);
+  for (const value of ["eur", "EUR", "usd"]) {
+    fireEvent.change(codes, { target: { value } });
+    fireEvent.keyDown(codes, { key: "Enter" });
+  }
   fireEvent.change(screen.getByLabelText(/^Key/), { target: { value: "card" } });
   fireEvent.change(screen.getByLabelText(/^Title/), { target: { value: "Card" } });
   fireEvent.submit(document.querySelector("form")!);
@@ -80,7 +87,29 @@ test("the form says a taken key beside the key and sends no settings", async () 
   assert.deepEqual(pushed, []);
   const body = writes(sent)[0]!.body as Record<string, unknown>;
   assert.equal(body.key, "card");
-  assert.ok(!("settings" in body) && !("credentials" in body) && !("currencyCodes" in body));
+  assert.deepEqual(body.currencyCodes, ["EUR", "USD"]);
+  assert.equal(body.providerKey, "offline");
+  assert.ok(!("settings" in body) && !("credentials" in body));
+});
+
+test("the providers offered are the ones the instance knows", async () => {
+  renderScreen(<PaymentMethodsScreen view="form" />, as);
+  await screen.findByRole("option", { name: "Card" });
+  assert.ok(screen.getByRole("option", { name: "Redirect gateway" }));
+});
+
+test("editing sends the settings only when they were changed", async () => {
+  const { sent } = renderScreen(
+    <PaymentMethodsScreen view="form" editing params={{ id: "pm_gateway" }} />,
+    as,
+  );
+  await screen.findByDisplayValue("mode");
+  await screen.findByDisplayValue("live");
+  fireEvent.submit(document.querySelector("form")!);
+  await waitFor(() => assert.equal(writes(sent).length, 1));
+  const body = writes(sent)[0]!.body as Record<string, unknown>;
+  assert.ok(!("settings" in body));
+  assert.deepEqual(body.currencyCodes, []);
 });
 
 test("an action is drawn only for whoever may do it", async () => {

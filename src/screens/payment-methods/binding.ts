@@ -5,6 +5,7 @@ import {
 } from "@/lib/api/generated/quarkino-operations";
 import type { Answer, Body, Row } from "@/lib/api/shapes";
 import { formatDate, formatList } from "@/lib/format";
+import { fromPairs, toPairs } from "@/lib/forms/key-value";
 import type { FormValues } from "@/lib/forms/types";
 import type {
   Chip,
@@ -25,6 +26,19 @@ type Created = Body<"createPaymentMethod">;
 
 const live = (method: Method) => !method.deletedAt;
 const text = (value: unknown) => (typeof value === "string" ? value.trim() : "");
+type Provider = NonNullable<Answer<"listPaymentMethods">["providers"]>[number];
+
+/** The codes the operator typed, in capitals, once each. */
+const codes = (value: unknown): string[] =>
+  Array.isArray(value)
+    ? [
+        ...new Set(
+          value.flatMap((code) =>
+            typeof code === "string" && code.trim() ? [code.trim().toUpperCase()] : [],
+          ),
+        ),
+      ]
+    : [];
 
 const kind = (method: Method, { words }: Reading): Chip =>
   method.isOffline
@@ -139,7 +153,17 @@ const detail: RecordBinding<Method> = {
 };
 
 const fields: FieldBindings = {
-  provider: { name: "providerKey", rules: { maxLength: 64 } },
+  provider: {
+    name: "providerKey",
+    rules: { maxLength: 64 },
+    choices: {
+      operation: listPaymentMethods,
+      // The providers this instance knows come in the answer beside the methods.
+      pick: (answer: Answer<"listPaymentMethods">) => answer.providers ?? [],
+      choice: (provider: Provider) =>
+        provider.key ? { value: provider.key, label: provider.label || provider.key } : null,
+    },
+  },
   offline: { name: "isOffline" },
   key: { name: "key", rules: { maxLength: 64 } },
   title: { name: "title", rules: { maxLength: 200 } },
@@ -147,17 +171,25 @@ const fields: FieldBindings = {
   desc: { name: "description", rules: { maxLength: 2000 } },
   order: { name: "sortOrder" },
   on: { name: "enabled" },
+  cur: { name: "currencyCodes" },
+  settings: { name: "settings" },
 };
 
-/** What the form holds that both writes send. Currencies, settings, logo and credentials are never in it: a save leaves them as they are. */
+/** What the form holds that both writes send. The logo and the credentials are never in it: a save leaves them as they are. */
 function shared(values: FormValues) {
   return {
+    currencyCodes: codes(values.currencyCodes),
     title: text(values.title),
     providerKey: text(values.providerKey),
     isOffline: Boolean(values.isOffline),
     enabled: Boolean(values.enabled),
     ...(typeof values.sortOrder === "number" ? { sortOrder: values.sortOrder } : {}),
   };
+}
+
+/** Whether the pairs in the form say something other than the settings that were read. */
+function changed(pairs: unknown, stored: unknown): boolean {
+  return JSON.stringify(fromPairs(toPairs(pairs))) !== JSON.stringify(fromPairs(toPairs(stored)));
 }
 
 const create: FormBinding<Method> = {
@@ -170,6 +202,9 @@ const create: FormBinding<Method> = {
       key: text(values.key),
       ...(text(values.displayTitle) ? { displayTitle: text(values.displayTitle) } : {}),
       ...(text(values.description) ? { description: text(values.description) } : {}),
+      ...(Object.keys(fromPairs(toPairs(values.settings))).length > 0
+        ? { settings: fromPairs(toPairs(values.settings)) }
+        : {}),
     } satisfies Created,
   }),
   after: (created: Answer<"createPaymentMethod">, tools) =>
@@ -190,6 +225,8 @@ const create: FormBinding<Method> = {
       description: method.description,
       sortOrder: method.sortOrder,
       enabled: method.enabled,
+      currencyCodes: method.currencyCodes ?? [],
+      settings: toPairs(method.settings),
     }),
     request: (values, params, method) => ({
       params: { id: params.id ?? method.id },
@@ -199,6 +236,11 @@ const create: FormBinding<Method> = {
         ...(text(values.key) && text(values.key) !== method.key ? { key: text(values.key) } : {}),
         displayTitle: text(values.displayTitle) || null,
         description: text(values.description) || null,
+        // Sent only when changed: the contract's settings are an open object, and
+        // pairs of text would turn a value that is not text into text.
+        ...(changed(values.settings, method.settings)
+          ? { settings: fromPairs(toPairs(values.settings)) }
+          : {}),
       } satisfies Changes,
     }),
     title: "edit-title",

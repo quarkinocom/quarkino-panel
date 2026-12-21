@@ -37,6 +37,7 @@ const seed = (): Method[] => [
     isOffline: false,
     currencyCodes: [],
     credentialFields: ["merchantId"],
+    settings: { mode: "live", retries: 3 },
     transactionCount: 1284,
     sortOrder: 1,
   }),
@@ -90,7 +91,11 @@ export function paymentMethodAnswers(): FixtureAnswer[] {
           .filter((one) => !wanted || `${one.key} ${one.title}`.toLowerCase().includes(wanted));
         return ok({
           methods: found,
-          providers: [{ key: "offline", label: "Offline" }],
+          providers: [
+            { key: "offline", label: "Offline" },
+            { key: "redirect", label: "Redirect gateway" },
+            { key: "card", label: "Card" },
+          ],
           total: found.length,
           page: 1,
           pageSize: Number(query.pageSize ?? 25),
