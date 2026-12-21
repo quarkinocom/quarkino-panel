@@ -116,7 +116,7 @@ export function menuAnswers(): FixtureAnswer[] {
       ({ params }) => {
         if (!find(params.id)) return missing();
         all = all.filter((one) => one.id !== params.id);
-        return ok({ deleted: true });
+        return ok(null, 204);
       },
     ],
     [
@@ -171,12 +171,12 @@ export function menuAnswers(): FixtureAnswer[] {
       deleteMenuItem,
       ({ params }) => {
         const found = find(params.id);
-        if (!found) return missing();
+        if (!found || !flat(found.items).some((one) => one.id === params.itemId)) return missing();
         keep({
           ...found,
           items: rebuild(found.items, (one) => (one.id === params.itemId ? null : one)),
         });
-        return ok({ deleted: true });
+        return ok(null, 204);
       },
     ],
     [

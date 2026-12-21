@@ -148,7 +148,7 @@ export function taxonomyAnswers(): FixtureAnswer[] {
       ({ params }) => {
         if (!find(params.id)) return missing();
         all = all.filter((one) => one.id !== params.id);
-        return ok({ deleted: true });
+        return ok(null, 204);
       },
     ],
     [
@@ -199,12 +199,12 @@ export function taxonomyAnswers(): FixtureAnswer[] {
       deleteTaxonomyTerm,
       ({ params }) => {
         const found = find(params.id);
-        if (!found) return missing();
+        if (!found || !flat(found.terms).some((one) => one.id === params.termId)) return missing();
         keep({
           ...found,
           terms: rebuild(found.terms, (one) => (one.id === params.termId ? null : one)),
         });
-        return ok({ deleted: true });
+        return ok(null, 204);
       },
     ],
     [

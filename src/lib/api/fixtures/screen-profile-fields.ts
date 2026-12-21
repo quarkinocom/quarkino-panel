@@ -130,7 +130,7 @@ export function profileFieldAnswers(): FixtureAnswer[] {
           return refuse(409, "CONFLICT", "profile_fields.has_answers", "People have answered it.");
         }
         fields = fields.filter((one) => one.id !== params.id);
-        return ok(undefined, 204);
+        return ok(null, 204);
       },
     ],
   ];

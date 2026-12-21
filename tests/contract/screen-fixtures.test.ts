@@ -272,8 +272,6 @@ const EXCHANGES: Exchange[] = [
     params: { id: "tax_cat", termId: "term_pans", locale: "fa" },
     body: { name: "تابه" },
   },
-  { operation: operations.deleteTaxonomyTerm, params: { id: "tax_cat", termId: "term_pots" } },
-  { operation: operations.deleteTaxonomy, params: { id: "tax_old" } },
   { operation: operations.listMenus },
   { operation: operations.getMenu, params: { id: "menu_main" } },
   { operation: operations.getMenu, params: { id: "nope" }, status: 404 },
@@ -296,8 +294,6 @@ const EXCHANGES: Exchange[] = [
     params: { id: "menu_main" },
     body: { orderedItemIds: ["mi_shop", "mi_home"], parentId: null },
   },
-  { operation: operations.deleteMenuItem, params: { id: "menu_main", itemId: "mi_sale" } },
-  { operation: operations.deleteMenu, params: { id: "menu_footer" } },
   { operation: operations.listSubmissions },
   { operation: operations.getSubmission, params: { id: "lead_open" } },
   { operation: operations.getSubmission, params: { id: "nope" }, status: 404 },
@@ -526,6 +522,10 @@ test("what is deleted is answered with nothing, and is gone", () => {
     [operations.deleteDivision, { id: "div_4" }],
     [operations.deleteSetting, { key: "loyalty_season" }],
     [operations.deleteUploadPolicy, { id: "upl_3" }],
+    [operations.deleteTaxonomyTerm, { id: "tax_cat", termId: "term_pots" }],
+    [operations.deleteTaxonomy, { id: "tax_old" }],
+    [operations.deleteMenuItem, { id: "menu_main", itemId: "mi_sale" }],
+    [operations.deleteMenu, { id: "menu_footer" }],
   ] as const) {
     const asked = { method: operation.method, path: fillPath(operation.path, params) };
     const given = answer(asked, "en");
