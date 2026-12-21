@@ -77,13 +77,13 @@ test("a new code sends its rules as written, and a taken code is said beside the
   });
 });
 
-test("rules that are not JSON are sent as they are, for the server to refuse", async () => {
+test("rules that are not JSON are refused by the form, and nothing is sent", async () => {
   const { sent } = renderScreen(<CouponsScreen view="form" />, as);
   fireEvent.change(await screen.findByLabelText(/^Code/), { target: { value: "NOWRUZ15" } });
   fireEvent.change(screen.getByLabelText("Rules (JSON)"), { target: { value: "ten percent" } });
   fireEvent.submit(document.querySelector("form")!);
-  await waitFor(() => assert.equal(writes(sent).length, 1));
-  assert.equal((writes(sent)[0]!.body as { rules: unknown }).rules, "ten percent");
+  await waitFor(() => assert.ok(screen.getAllByRole("alert").length > 0));
+  assert.equal(writes(sent).length, 0);
 });
 
 test("a code is made and its page opens", async () => {

@@ -28,20 +28,11 @@ const standing = (coupon: Listed | Coupon, { words }: Reading): Chip =>
     ? { label: words("on"), tone: "success" }
     : { label: words("off"), tone: "neutral" };
 
-/**
- * The rules as the operator wrote them. A rule's `config` is an open object the
- * contract documents no key of, so nothing here reads or invents one. Text that
- * is not JSON goes as it is, and the server refuses it by name beside the field.
- */
-function rulesOf(value: unknown): Rules {
+/** The rules as the operator wrote them: the field refuses text that is not JSON. */
+const rulesOf = (value: unknown): Rules => {
   const written = text(value);
-  if (!written) return [];
-  try {
-    return JSON.parse(written) as Rules;
-  } catch {
-    return written as unknown as Rules;
-  }
-}
+  return written ? (JSON.parse(written) as Rules) : [];
+};
 
 const shown = (rules: Rules | undefined) => JSON.stringify(rules ?? [], null, 2);
 
@@ -111,8 +102,9 @@ const shared: FieldBindings = {
   active: { name: "isActive" },
   desc: { name: "description", rules: { maxLength: 500 } },
 };
-const createFields: FieldBindings = { ...shared, effects: { name: "rules" } };
-const editFields: FieldBindings = { ...shared, rules: { name: "rules" } };
+const asJson = () => ({ language: "json" });
+const createFields: FieldBindings = { ...shared, effects: { name: "rules", config: asJson } };
+const editFields: FieldBindings = { ...shared, rules: { name: "rules", config: asJson } };
 
 const create: FormBinding<Coupon> = {
   kind: "form",
