@@ -18,6 +18,11 @@ async function openConsent(address: RegExp) {
     .getAllByRole("button")
     .find((one) => one.getAttribute("aria-haspopup"))!;
   fireEvent.keyDown(menu, { key: "Enter" });
+  await screen.findByRole("menuitem", { name: "Consent details" }).catch(() => {
+    throw new Error(
+      `DIAG ${menu.outerHTML.slice(0, 300)} ITEMS ${screen.queryAllByRole("menuitem").map((one) => one.textContent)} ${document.body.textContent}`,
+    );
+  });
   fireEvent.click(await screen.findByRole("menuitem", { name: "Consent details" }));
 }
 

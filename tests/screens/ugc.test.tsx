@@ -95,6 +95,9 @@ test("an official reply is sent as plain text unless another format is chosen", 
 
 test("profiles are approved from their own list", async () => {
   const { sent } = renderScreen(<UgcScreen view="profiles" />, as);
+  await screen.findByRole("row", { name: /Reza Akbari/ }).catch(() => {
+    throw new Error(`DIAG ${document.body.textContent}`);
+  });
   await openRowMenu("Reza Akbari");
   fireEvent.click(await screen.findByRole("menuitem", { name: "Approve" }));
   fireEvent.click(

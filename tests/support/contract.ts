@@ -31,6 +31,8 @@ const KNOWN = new Set([
   "items",
   "maxItems",
   "minItems",
+  "minProperties",
+  "maxProperties",
   "uniqueItems",
   "minLength",
   "maxLength",
@@ -142,6 +144,7 @@ export function offences(
   }
 
   if (isRecord(value)) {
+    within(Object.keys(value).length, schema.minProperties, schema.maxProperties, "properties");
     const properties = isRecord(schema.properties) ? schema.properties : {};
     const rest = schema.additionalProperties;
     for (const key of (schema.required as string[] | undefined) ?? []) {
