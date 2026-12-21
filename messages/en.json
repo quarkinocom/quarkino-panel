@@ -14300,6 +14300,411 @@
           "6": "Saturday"
         }
       }
+    },
+    "spec-forms": {
+      "title": "Spec forms",
+      "views": {
+        "list": {
+          "subtitle": "Technical spec sheets for products: groups and keys. Each term or content type can carry one form.",
+          "actions": {
+            "new-form": {
+              "label": "New form"
+            }
+          },
+          "filters": {
+            "created": {
+              "label": "Created"
+            }
+          },
+          "search": "Search name or key",
+          "columns": {
+            "n": {
+              "label": "Form"
+            },
+            "k": {
+              "label": "Key"
+            },
+            "a": {
+              "label": "State"
+            },
+            "u": {
+              "label": "Updated"
+            }
+          },
+          "rowActions": {
+            "open": {
+              "label": "Open"
+            },
+            "edit": {
+              "label": "Edit"
+            },
+            "delete": {
+              "label": "Delete"
+            }
+          },
+          "empty": {
+            "title": "No spec forms yet",
+            "body": "Create a form, add groups and keys, and attach it to a product category last.",
+            "action": {
+              "label": "New form"
+            }
+          }
+        },
+        "detail": {
+          "actions": {
+            "new-group": {
+              "label": "New group"
+            },
+            "new-key": {
+              "label": "New key"
+            }
+          },
+          "more": {
+            "edit-name-and-state": {
+              "label": "Edit name and state"
+            },
+            "translate-the-form": {
+              "label": "Translate the form"
+            },
+            "delete-form": {
+              "label": "Delete form"
+            }
+          },
+          "tabs": {
+            "structure": {
+              "side": {
+                "form": {
+                  "title": "Form",
+                  "rows": {
+                    "key": {
+                      "label": "Key"
+                    },
+                    "active": {
+                      "label": "Active"
+                    },
+                    "description": {
+                      "label": "Description"
+                    }
+                  }
+                },
+                "attach-it-last": {
+                  "title": "Attach it last",
+                  "body": "A half-built form shows half-built to writers."
+                }
+              },
+              "label": "Structure",
+              "main": {
+                "keys": {
+                  "title": "Groups and keys",
+                  "columns": {
+                    "l": {
+                      "label": "Label"
+                    },
+                    "t": {
+                      "label": "Type"
+                    },
+                    "r": {
+                      "label": "Required"
+                    }
+                  },
+                  "rowActions": {
+                    "translate": {
+                      "label": "Translate"
+                    },
+                    "delete-key": {
+                      "label": "Delete key"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "form": {
+          "title": "New spec form",
+          "subtitle": "It starts empty; add groups and keys next.",
+          "sections": {
+            "basics": {
+              "title": "Basics",
+              "fields": {
+                "name": {
+                  "label": "Name",
+                  "help": "Up to 160 characters"
+                },
+                "key": {
+                  "label": "Key",
+                  "help": "Lowercase Latin letters, digits, - and _. It cannot change later, and no other form can have it."
+                },
+                "desc": {
+                  "label": "Description",
+                  "help": "Up to 500 characters"
+                },
+                "active": {
+                  "label": "Active"
+                }
+              }
+            }
+          },
+          "submit": {
+            "label": "Create form",
+            "toast": "Form created"
+          }
+        },
+        "keyForm": {
+          "title": "New key",
+          "subtitle": "Type and machine key cannot change later.",
+          "sections": {
+            "key": {
+              "title": "Key",
+              "fields": {
+                "label": {
+                  "label": "Label"
+                },
+                "key": {
+                  "label": "Machine key",
+                  "help": "Lowercase Latin letters, digits, - and _. Unique in the whole form."
+                },
+                "type": {
+                  "label": "Type",
+                  "help": "It cannot change once the key is made."
+                },
+                "unit": {
+                  "label": "Unit",
+                  "help": "For a number only"
+                },
+                "group": {
+                  "label": "Group"
+                }
+              }
+            },
+            "rules": {
+              "title": "Rules",
+              "fields": {
+                "min": {
+                  "label": "Min (for a number)"
+                },
+                "max": {
+                  "label": "Max (for a number)"
+                },
+                "req": {
+                  "label": "Required",
+                  "help": "Products with this form must fill it on their next save."
+                },
+                "help": {
+                  "label": "Help"
+                },
+                "opts": {
+                  "label": "Options (for one choice or several)",
+                  "help": "An option a product holds cannot be removed or reworded. To call it something else, translate the key."
+                },
+                "sub": {
+                  "columns": {
+                    "key": {
+                      "label": "Key"
+                    },
+                    "label": {
+                      "label": "Label"
+                    },
+                    "type": {
+                      "label": "Type"
+                    }
+                  },
+                  "label": "Sub-keys (for a group)",
+                  "help": "A sub-key of choices needs its options, and there is no place for them here. Use a field set for one.",
+                  "add": "Add a sub-key"
+                },
+                "set": {
+                  "label": "Or from a field set (for a group)"
+                },
+                "active": {
+                  "label": "Active",
+                  "help": "Off: hidden from the sheet and the site."
+                }
+              }
+            }
+          },
+          "submit": {
+            "label": "Add key",
+            "toast": "Key added"
+          }
+        }
+      },
+      "dialogs": {
+        "editForm": {
+          "fields": {
+            "name": {
+              "label": "Name"
+            },
+            "desc": {
+              "label": "Description"
+            },
+            "active": {
+              "label": "Active",
+              "help": "Retired: stays attached but shows for no product."
+            }
+          },
+          "title": "Edit form",
+          "confirm": {
+            "label": "Save"
+          },
+          "toast": "Form saved"
+        },
+        "deleteForm": {
+          "title": "Delete “{name}”?",
+          "body": "Every group, key and value products filled for this form is erased, and the form is detached from its terms. This cannot be undone.",
+          "callout": {
+            "body": "To set it aside without losing data, turn it off in “Edit form” instead."
+          },
+          "confirm": {
+            "label": "Delete forever"
+          },
+          "toast": "Form deleted"
+        },
+        "translateForm": {
+          "fields": {
+            "loc": {
+              "label": "Language"
+            },
+            "name": {
+              "label": "Name"
+            },
+            "desc": {
+              "label": "Description"
+            }
+          },
+          "title": "Translate the form",
+          "body": "The server does not show the translation there is now. A description left empty is not sent.",
+          "confirm": {
+            "label": "Save translation"
+          },
+          "toast": "Translation saved"
+        },
+        "addGroup": {
+          "fields": {
+            "name": {
+              "label": "Name"
+            },
+            "desc": {
+              "label": "Description"
+            },
+            "active": {
+              "label": "Active"
+            }
+          },
+          "title": "New group",
+          "confirm": {
+            "label": "Add group"
+          },
+          "toast": "Group added"
+        },
+        "editGroup": {
+          "fields": {
+            "name": {
+              "label": "Name"
+            },
+            "desc": {
+              "label": "Description"
+            },
+            "active": {
+              "label": "Active"
+            }
+          },
+          "title": "Edit group",
+          "confirm": {
+            "label": "Save"
+          },
+          "toast": "Group saved"
+        },
+        "translateGroup": {
+          "fields": {
+            "loc": {
+              "label": "Language"
+            },
+            "name": {
+              "label": "Name"
+            },
+            "desc": {
+              "label": "Description"
+            }
+          },
+          "title": "Translate “{name}”",
+          "body": "The server does not show the translation there is now. A description left empty is not sent.",
+          "confirm": {
+            "label": "Save translation"
+          },
+          "toast": "Translation saved"
+        },
+        "deleteGroup": {
+          "title": "Delete “{name}”?",
+          "body": "Its keys ({count, number}) and every value products filled for them are erased. This cannot be undone.",
+          "confirm": {
+            "label": "Delete group"
+          },
+          "toast": "Group deleted"
+        },
+        "translateKey": {
+          "fields": {
+            "loc": {
+              "label": "Language"
+            },
+            "label": {
+              "label": "Label"
+            },
+            "opts": {
+              "label": "Option labels",
+              "help": "They are sent together. Fill in every option you want in this language."
+            }
+          },
+          "title": "Translate “{name}”",
+          "body": "The server does not show the translation there is now. What is left empty is not sent.",
+          "confirm": {
+            "label": "Save translation"
+          },
+          "toast": "Translation saved"
+        },
+        "deleteKey": {
+          "title": "Delete the “{name}” key?",
+          "body": "Its value is erased from every product. To just hide it, deactivate it.",
+          "confirm": {
+            "label": "Delete key"
+          },
+          "toast": "Key deleted"
+        }
+      },
+      "words": {
+        "active": "Active",
+        "retired": "Retired",
+        "inactive": "Inactive",
+        "detail-sub": "{key} · {groups, plural, one {# group} other {# groups}} · {keys, plural, one {# key} other {# keys}}",
+        "keys-of": "Keys of “{name}”",
+        "no-groups": "No groups yet",
+        "no-groups-body": "Keys live in groups, so make a group first.",
+        "no-keys": "This group has no keys",
+        "add-key": "New key in “{name}”",
+        "edit-key": "Edit",
+        "edit-group": "Edit group",
+        "translate-group": "Translate group",
+        "delete-group": "Delete group",
+        "order-groups": "Order the groups",
+        "order-keys": "Order the keys",
+        "order-keys-of": "Order the keys of “{name}”",
+        "order-body": "Drag them, or use the buttons beside each, then save.",
+        "order-save": "Save the order",
+        "order-saved": "Order saved",
+        "type": {
+          "TEXT": "Text",
+          "TEXTAREA": "Long text",
+          "BOOLEAN": "Yes or no",
+          "NUMBER": "Number",
+          "SELECT": "One choice",
+          "MULTISELECT": "Several choices",
+          "GROUP": "Group"
+        },
+        "edit-title": "Edit “{name}”",
+        "edit-submit": "Save",
+        "edit-toast": "Key saved",
+        "unit": "Unit"
+      }
     }
   }
 }

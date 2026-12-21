@@ -1,0 +1,171 @@
+{
+  "paths": {
+    "list": "/content/spec-forms",
+    "form": "/content/spec-forms/new",
+    "detail": "/content/spec-forms/[id]",
+    "keyForm": "/content/spec-forms/[id]/keys/new"
+  },
+  "editPaths": {
+    "keyForm": "/content/spec-forms/[id]/groups/[groupId]/keys/[keyId]"
+  },
+  "ids": {
+    "views.list.filters.updated": "created",
+    "views.detail.tabs.structure.main.keys-of-material-and-coating": "keys"
+  },
+  "omit": [
+    {
+      "at": "views.detail.tabs.structure.main.groups-and-keys",
+      "why": "Every group is drawn with its own keys in the block below, so a second drawing of the same groups would only be a way to choose one of them."
+    },
+    {
+      "at": "views.detail.tabs.structure.main.keys.actions.edit-group",
+      "why": "The block draws every group, and each has this in its own menu."
+    },
+    {
+      "at": "views.detail.tabs.structure.main.keys.actions.translate-group",
+      "why": "The block draws every group, and each has this in its own menu."
+    },
+    {
+      "at": "views.detail.tabs.structure.main.keys.actions.delete-group",
+      "why": "The block draws every group, and each has this in its own menu."
+    },
+    {
+      "at": "views.detail.tabs.structure.main.keys.columns.tr",
+      "why": "Translations are written and never answered, so nothing says which languages a key has."
+    },
+    {
+      "at": "views.detail.tabs.structure.main.keys.rowActions.edit",
+      "why": "It leads to the drawn edit page, which is left out below. The block adds an entry for the new key form’s own edit address."
+    },
+    {
+      "at": "views.detail.tabs.structure.main.keys.rowActions.move-up",
+      "why": "The order is one list the server takes whole. A dialog sets it at once, where this would ask and send for every step."
+    },
+    {
+      "at": "views.detail.tabs.structure.side.where-it-is-used",
+      "why": "No operation answers which terms and content types a form is attached to."
+    },
+    {
+      "at": "views.detail.tabs.translations",
+      "why": "Translations are written and never answered, so there is no coverage to draw."
+    },
+    {
+      "at": "views.keyEdit",
+      "why": "It has no place for the unit and the bounds, which the contract lets a key change. The new key form edits a key too, with the key and the type fixed."
+    }
+  ],
+  "text": {
+    "views.list.filters.created.label": ["ساخته‌شده", "Created"],
+    "views.detail.tabs.structure.main.keys.title": ["گروه‌ها و کلیدها", "Groups and keys"],
+    "views.form.sections.basics.fields.key.help": [
+      "حرف کوچک لاتین، عدد، - و _. بعداً عوض نمی‌شود و در فرم دیگری تکرار نمی‌شود.",
+      "Lowercase Latin letters, digits, - and _. It cannot change later, and no other form can have it."
+    ],
+    "views.keyForm.title": ["کلید جدید", "New key"],
+    "views.keyForm.sections.key.fields.key.help": [
+      "حرف کوچک لاتین، عدد، - و _. در کل این فرم یکتا.",
+      "Lowercase Latin letters, digits, - and _. Unique in the whole form."
+    ],
+    "views.keyForm.sections.key.fields.type.help": [
+      "بعد از ساخت عوض نمی‌شود.",
+      "It cannot change once the key is made."
+    ],
+    "views.keyForm.sections.key.fields.unit.help": ["فقط برای عدد", "For a number only"],
+    "views.keyForm.sections.rules.fields.min.label": ["کمینه (برای عدد)", "Min (for a number)"],
+    "views.keyForm.sections.rules.fields.max.label": ["بیشینه (برای عدد)", "Max (for a number)"],
+    "views.keyForm.sections.rules.fields.opts.label": [
+      "گزینه‌ها (برای انتخابی و چندانتخابی)",
+      "Options (for one choice or several)"
+    ],
+    "views.keyForm.sections.rules.fields.opts.help": [
+      "گزینه‌ای که محصولی آن را دارد حذف یا بازنویسی نمی‌شود. برای نامی دیگر، کلید را ترجمه کنید.",
+      "An option a product holds cannot be removed or reworded. To call it something else, translate the key."
+    ],
+    "views.keyForm.sections.rules.fields.sub.label": [
+      "زیرکلیدها (برای گروه)",
+      "Sub-keys (for a group)"
+    ],
+    "views.keyForm.sections.rules.fields.sub.help": [
+      "زیرکلید انتخابی گزینه لازم دارد و اینجا جایی برای نوشتنش نیست؛ برای آن از مجموعه‌فیلد استفاده کنید.",
+      "A sub-key of choices needs its options, and there is no place for them here. Use a field set for one."
+    ],
+    "views.keyForm.sections.rules.fields.set.label": [
+      "یا از مجموعه‌فیلد (برای گروه)",
+      "Or from a field set (for a group)"
+    ],
+    "views.keyForm.sections.rules.fields.active.help": [
+      "غیرفعال: از برگهٔ مشخصات و سایت پنهان می‌شود.",
+      "Off: hidden from the sheet and the site."
+    ],
+    "dialogs.deleteForm.title": ["حذف «{name}»؟", "Delete “{name}”?"],
+    "dialogs.deleteForm.callout.body": [
+      "برای کنار گذاشتن بدون از دست دادن داده، در ویرایش فرم آن را غیرفعال کنید.",
+      "To set it aside without losing data, turn it off in “Edit form” instead."
+    ],
+    "dialogs.translateForm.body": [
+      "سرور ترجمه‌ی فعلی را نشان نمی‌دهد. توضیحی که خالی بماند فرستاده نمی‌شود.",
+      "The server does not show the translation there is now. A description left empty is not sent."
+    ],
+    "dialogs.translateGroup.title": ["ترجمه‌ی گروه «{name}»", "Translate “{name}”"],
+    "dialogs.translateGroup.body": [
+      "سرور ترجمه‌ی فعلی را نشان نمی‌دهد. توضیحی که خالی بماند فرستاده نمی‌شود.",
+      "The server does not show the translation there is now. A description left empty is not sent."
+    ],
+    "dialogs.deleteGroup.title": ["حذف گروه «{name}»؟", "Delete “{name}”?"],
+    "dialogs.deleteGroup.body": [
+      "کلیدهای این گروه ({count, number}) و همه‌ی مقدارهایی که محصولات برایشان پر کرده‌اند پاک می‌شوند. برگشت ندارد.",
+      "Its keys ({count, number}) and every value products filled for them are erased. This cannot be undone."
+    ],
+    "dialogs.translateKey.title": ["ترجمه‌ی «{name}»", "Translate “{name}”"],
+    "dialogs.translateKey.body": [
+      "سرور ترجمه‌ی فعلی را نشان نمی‌دهد. آنچه خالی بماند فرستاده نمی‌شود.",
+      "The server does not show the translation there is now. What is left empty is not sent."
+    ],
+    "dialogs.translateKey.fields.opts.help": [
+      "همه با هم فرستاده می‌شوند؛ هر گزینه‌ای را که در این زبان لازم دارید پر کنید.",
+      "They are sent together. Fill in every option you want in this language."
+    ],
+    "dialogs.deleteKey.title": ["حذف کلید «{name}»؟", "Delete the “{name}” key?"]
+  },
+  "words": {
+    "active": ["فعال", "Active"],
+    "retired": ["بازنشسته", "Retired"],
+    "inactive": ["غیرفعال", "Inactive"],
+    "detail-sub": [
+      "{key} · {groups, number} گروه · {keys, number} کلید",
+      "{key} · {groups, plural, one {# group} other {# groups}} · {keys, plural, one {# key} other {# keys}}"
+    ],
+    "keys-of": ["کلیدهای «{name}»", "Keys of “{name}”"],
+    "no-groups": ["هنوز گروهی نیست", "No groups yet"],
+    "no-groups-body": [
+      "کلیدها درون گروه‌اند؛ اول یک گروه بسازید.",
+      "Keys live in groups, so make a group first."
+    ],
+    "no-keys": ["این گروه کلیدی ندارد", "This group has no keys"],
+    "add-key": ["کلید جدید در «{name}»", "New key in “{name}”"],
+    "edit-key": ["ویرایش", "Edit"],
+    "edit-group": ["ویرایش گروه", "Edit group"],
+    "translate-group": ["ترجمه‌ی گروه", "Translate group"],
+    "delete-group": ["حذف گروه", "Delete group"],
+    "order-groups": ["ترتیب گروه‌ها", "Order the groups"],
+    "order-keys": ["ترتیب کلیدها", "Order the keys"],
+    "order-keys-of": ["ترتیب کلیدهای «{name}»", "Order the keys of “{name}”"],
+    "order-body": [
+      "بکشید یا با دکمه‌های کنار هر مورد جابه‌جا کنید، بعد ذخیره کنید.",
+      "Drag them, or use the buttons beside each, then save."
+    ],
+    "order-save": ["ذخیره‌ی ترتیب", "Save the order"],
+    "order-saved": ["ترتیب ذخیره شد", "Order saved"],
+    "type.TEXT": ["متن", "Text"],
+    "type.TEXTAREA": ["متن چندخطی", "Long text"],
+    "type.BOOLEAN": ["بله یا خیر", "Yes or no"],
+    "type.NUMBER": ["عدد", "Number"],
+    "type.SELECT": ["انتخابی", "One choice"],
+    "type.MULTISELECT": ["چندانتخابی", "Several choices"],
+    "type.GROUP": ["گروه", "Group"],
+    "edit-title": ["ویرایش «{name}»", "Edit “{name}”"],
+    "edit-submit": ["ذخیره", "Save"],
+    "edit-toast": ["کلید ذخیره شد", "Key saved"],
+    "unit": ["واحد", "Unit"]
+  }
+}

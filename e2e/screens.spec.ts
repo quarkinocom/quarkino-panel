@@ -476,5 +476,17 @@ test("a method, a zone and a carrier are opened, and a fee is changed", async ({
   const saved = page.waitForRequest((request) => request.method() === "PATCH");
   await page.getByRole("button", { name: "Save", exact: true }).click();
   expect((await saved).postDataJSON()).toEqual({ amountMinor: 50000, currencyCode: "IRT" });
+test("a spec form is opened, and a key of it changed", async ({ page, consoleErrors }) => {
+  await page.goto("/content/spec-forms");
+  await page.getByRole("link", { name: "Kitchenware", exact: true }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Kitchenware" })).toBeVisible();
+  await expect(page.getByText("Body material")).toBeVisible();
+  await page.goto("/content/spec-forms/spf_kitchen/keys/new?group=spg_material");
+  await expect(page.getByLabel("Group", { exact: true })).toHaveValue("spg_material");
+  await page.goto("/content/spec-forms/spf_kitchen/groups/spg_size/keys/spk_diameter");
+  await expect(page.getByLabel("Label", { exact: true })).toHaveValue("Diameter");
+  await page.getByLabel("Unit").fill("mm");
+  // Only what changed goes with the name and the switch.
+  expect((await saved).postDataJSON()).toEqual({ label: "Diameter", isActive: true, unit: "mm" });
   expect(consoleErrors).toEqual([]);
 });

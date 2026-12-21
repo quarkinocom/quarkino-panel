@@ -22,6 +22,8 @@ interface Exchange {
 const code = { code: "123456" };
 const negar = { id: "usr_negar" };
 const spring = { id: "ent_1" };
+const kitchen = { id: "spf_kitchen" };
+const material = { ...kitchen, groupId: "spg_material" };
 const EXCHANGES: Exchange[] = [
   { operation: operations.listCurrencies },
   { operation: operations.getCurrency, params: { code: "EUR" } },
@@ -1115,6 +1117,63 @@ const EXCHANGES: Exchange[] = [
     body: { leadDays: 1, maxAdvanceDays: 7 },
   },
   { operation: operations.getShippingMethodAvailability, params: { methodId: "mth_courier" } },
+  { operation: operations.listFieldSets },
+  { operation: operations.getSpecForm, params: kitchen },
+  { operation: operations.getSpecForm, params: { id: "nope" }, status: 404 },
+  { operation: operations.createSpecForm, body: { key: "toys", name: "Toys" }, status: 201 },
+  { operation: operations.createSpecForm, body: { key: "books", name: "Again" }, status: 409 },
+  { operation: operations.updateSpecForm, params: kitchen, body: { name: "Kitchen" } },
+  {
+    operation: operations.setSpecFormTranslation,
+    params: { ...kitchen, locale: "fa" },
+    body: { name: "آشپزخانه" },
+  },
+  {
+    operation: operations.addSpecFormGroup,
+    params: kitchen,
+    body: { name: "Power" },
+  },
+  {
+    operation: operations.reorderSpecFormGroups,
+    params: kitchen,
+    body: { orderedIds: ["spg_size"] },
+  },
+  { operation: operations.updateSpecFormGroup, params: material, body: { name: "Material" } },
+  {
+    operation: operations.setSpecFormGroupTranslation,
+    params: { ...material, locale: "fa" },
+    body: { name: "جنس" },
+  },
+  {
+    operation: operations.addSpecFormKey,
+    params: material,
+    body: { key: "finish", label: "Finish", type: "TEXT" },
+  },
+  {
+    operation: operations.addSpecFormKey,
+    params: material,
+    body: { key: "diameter", label: "Again", type: "TEXT" },
+  },
+  {
+    operation: operations.reorderSpecFormKeys,
+    params: { ...kitchen, groupId: "spg_size" },
+    body: { orderedIds: ["spk_weight", "spk_diameter"] },
+  },
+  {
+    operation: operations.updateSpecFormKey,
+    params: { ...material, keyId: "spk_body" },
+    body: { options: ["Steel"] },
+  },
+  {
+    operation: operations.updateSpecFormKey,
+    params: { ...material, keyId: "spk_body" },
+    body: { label: "Body" },
+  },
+  {
+    operation: operations.setSpecFormKeyTranslation,
+    params: { ...material, keyId: "spk_body", locale: "fa" },
+    body: { label: "جنس بدنه" },
+  },
 ];
 
 test("every answer has the shape the contract gives it", () => {
@@ -1160,6 +1219,9 @@ test("what is deleted is answered with nothing, and is gone", () => {
     [operations.deleteShippingMethod, { id: "mth_digital" }],
     [operations.deleteShippingZone, { id: "zon_islands" }],
     [operations.deleteShippingCarrier, { id: "car_second" }],
+    [operations.deleteSpecFormKey, { id: "spf_books", groupId: "spg_print", keyId: "spk_pages" }],
+    [operations.deleteSpecFormGroup, { id: "spf_books", groupId: "spg_print" }],
+    [operations.deleteSpecForm, { id: "spf_books" }],
   ] as const) {
     const asked = { method: operation.method, path: fillPath(operation.path, params) };
     const given = answer(asked, "en");
