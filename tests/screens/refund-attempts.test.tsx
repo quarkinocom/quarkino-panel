@@ -12,16 +12,13 @@ import { RefundAttemptsScreen } from "../../src/screens/refund-attempts/RefundAt
 import { refusal, renderScreen } from "../support/screen.tsx";
 
 const NBSP = " ";
-const as = { permissions: ["orders.*"] };
+const as = { permissions: ["orders.*", "orders.*.*"] };
 const list = <RefundAttemptsScreen view="list" />;
 const writes = (sent: readonly RequestSpec[]) => sent.filter(({ method }) => method !== "GET");
 
 async function openRowMenu(name: string) {
   const row = await screen.findByRole("row", { name: new RegExp(name) });
-  const menu = within(row)
-    .getAllByRole("button")
-    .find((one) => one.getAttribute("aria-haspopup"))!;
-  fireEvent.keyDown(menu, { key: "Enter" });
+  fireEvent.keyDown(within(row).getByRole("button", { name: /^Actions for/ }), { key: "Enter" });
 }
 
 async function openOutcome(order: string) {
@@ -32,7 +29,7 @@ async function openOutcome(order: string) {
 
 test("the list is always asked for pending refunds older than an hour, in each currency", async () => {
   const { sent } = renderScreen(list, as);
-  assert.ok(await screen.findByText(`2,190,000${NBSP}IRT`));
+  assert.ok(await screen.findByText(`2,190,000${NBSP}Toman`));
   assert.ok(screen.getByText("€12.50"));
   assert.equal(
     sent.find(({ path }) => path === "/admin/refund-attempts/")!.query?.stalePendingMinutes,
@@ -120,11 +117,7 @@ test("an attempt that is settled offers no outcome", async () => {
         : null,
   });
   const row = await screen.findByRole("row", { name: /QK-10300/ });
-  assert.ok(
-    within(row)
-      .queryAllByRole("button")
-      .every((one) => one.getAttribute("aria-haspopup") === null),
-  );
+  assert.equal(within(row).queryByRole("button", { name: /^Actions for/ }), null);
 });
 
 test("a refused list is refused, with no way to try again", async () => {

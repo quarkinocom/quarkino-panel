@@ -72,6 +72,7 @@ const seed = (): Product[] => [
     priceMinor: 150000,
     priceCurrencyCode: "IRT",
     visibility: "unlisted",
+    soldByPayment: false,
     enabled: false,
     sortOrder: 4,
     createdAt: "2026-10-25T08:00:00.000Z",

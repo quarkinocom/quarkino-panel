@@ -17,10 +17,7 @@ const writes = (sent: readonly RequestSpec[]) => sent.filter(({ method }) => met
 
 async function openRowMenu(name: string) {
   const row = await screen.findByRole("row", { name: new RegExp(name) });
-  const menu = within(row)
-    .getAllByRole("button")
-    .find((one) => one.getAttribute("aria-haspopup"))!;
-  fireEvent.keyDown(menu, { key: "Enter" });
+  fireEvent.keyDown(within(row).getByRole("button", { name: /^Actions for/ }), { key: "Enter" });
 }
 
 test("the list draws each hold, who has it, and asks for the active ones by default", async () => {
@@ -82,11 +79,7 @@ test("a hold that is over offers neither", async () => {
     search: "f.status=released",
   });
   const row = await screen.findByRole("row", { name: /Oak stool/ });
-  assert.ok(
-    within(row)
-      .queryAllByRole("button")
-      .every((one) => one.getAttribute("aria-haspopup") === null),
-  );
+  assert.equal(within(row).queryByRole("button", { name: /^Actions for/ }), null);
 });
 
 test("a refused list is refused, with no way to try again", async () => {

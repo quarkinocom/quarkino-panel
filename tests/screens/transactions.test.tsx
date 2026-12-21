@@ -18,15 +18,12 @@ const writes = (sent: readonly RequestSpec[]) => sent.filter(({ method }) => met
 
 async function openRowMenu(name: string) {
   const row = await screen.findByRole("row", { name: new RegExp(name) });
-  const menu = within(row)
-    .getAllByRole("button")
-    .find((one) => one.getAttribute("aria-haspopup"))!;
-  fireEvent.keyDown(menu, { key: "Enter" });
+  fireEvent.keyDown(within(row).getByRole("button", { name: /^Actions for/ }), { key: "Enter" });
 }
 
 test("each payment's amount is in the currency that came with it", async () => {
   renderScreen(list, as);
-  assert.ok(await screen.findByText(`1,840,000${NBSP}IRT`));
+  assert.ok(await screen.findByText(`1,840,000${NBSP}Toman`));
   assert.ok(screen.getByText("€12.50"));
   assert.ok(screen.getByText("$200.00"));
   assert.ok(screen.getByText("Negar Rezaei"));
@@ -46,7 +43,7 @@ test("confirming names the amount and the payer, asks first, and is sent once", 
   await openRowMenu("PAY-2026-000123");
   fireEvent.click(await screen.findByRole("menuitem", { name: "Confirm the money arrived" }));
   const dialog = await screen.findByRole("alertdialog");
-  assert.ok(within(dialog).getByText(`Confirm 1,840,000${NBSP}IRT from Negar Rezaei arrived?`));
+  assert.ok(within(dialog).getByText(`Confirm 1,840,000${NBSP}Toman from Negar Rezaei arrived?`));
   assert.equal(writes(sent).length, 0);
   const confirm = within(dialog).getByRole("button", { name: "Confirm" });
   fireEvent.click(confirm);

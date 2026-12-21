@@ -30,7 +30,7 @@ test("credit and price are each in the currency that came with them", async () =
   assert.equal(link.getAttribute("href"), "/commerce/wallet-top-up-products/eur-10");
   assert.ok(screen.getByText("€10.00"));
   assert.ok(screen.getByText("$11.50"));
-  assert.ok(screen.getAllByText(`100,000${NBSP}IRT`).length >= 2);
+  assert.ok(screen.getAllByText(`100,000${NBSP}Toman`).length >= 2);
 });
 
 test("a product that is on and cannot be sold says so", async () => {

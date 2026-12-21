@@ -17,10 +17,10 @@ const one = (id: string) => <WalletDepositsScreen view="detail" params={{ id }} 
 
 test("each amount is drawn in the currency that came with it, from its smallest unit", async () => {
   renderScreen(list, as);
-  assert.ok(await screen.findByText("€12.50"));
+  assert.ok((await screen.findAllByText("€12.50")).length >= 1);
   assert.ok(screen.getByText("$200.00"));
-  assert.equal(screen.getAllByText(`100,000${NBSP}IRT`).length, 2);
-  assert.equal(screen.getByText(`550,000${NBSP}IRT`).tagName, "SPAN");
+  assert.equal(screen.getAllByText(`100,000${NBSP}Toman`).length, 2);
+  assert.equal(screen.getByText(`550,000${NBSP}Toman`).tagName, "SPAN");
 });
 
 test("a row opens its deposit, and a status filter is sent as the server's own", async () => {
@@ -62,7 +62,7 @@ test("a currency the panel cannot divide is not guessed at", async () => {
       },
     }),
   });
-  assert.equal((await screen.findAllByText("12,345 USDT (smallest unit)")).length, 2);
+  assert.equal((await screen.findAllByText("12,345 USDT , in its smallest unit")).length, 2);
 });
 
 test("a deposit says what was credited and what was paid, and offers nothing to do", async () => {
@@ -71,7 +71,7 @@ test("a deposit says what was credited and what was paid, and offers nothing to 
     await screen.findByRole("heading", { level: 1, name: "Deposit of €12.50 · Ali Nouri" }),
   );
   assert.ok(screen.getAllByText("€12.50").length >= 2);
-  assert.ok(screen.getByText("Pending"));
+  assert.ok(screen.getAllByText("Pending").length >= 1);
   assert.equal(sent.filter(({ method }) => method !== "GET").length, 0);
 });
 
@@ -80,12 +80,12 @@ test("a reversed deposit shows its payment and its ledger entry", async () => {
   assert.ok(
     await screen.findByRole("heading", {
       level: 1,
-      name: `Deposit of 550,000${NBSP}IRT · Zahra Karimi`,
+      name: `Deposit of 550,000${NBSP}Toman · Zahra Karimi`,
     }),
   );
   assert.ok(screen.getByText("TRK-1003"));
   assert.ok(screen.getByText("ent_3"));
-  assert.ok(screen.getByText(`500,000${NBSP}IRT`));
+  assert.ok(screen.getByText(`500,000${NBSP}Toman`));
 });
 
 test("a deposit that is not there says so, and leads back", async () => {

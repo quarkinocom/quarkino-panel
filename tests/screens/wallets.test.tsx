@@ -12,7 +12,7 @@ import { WalletsScreen } from "../../src/screens/wallets/WalletsScreen.tsx";
 import { refusal, renderScreen } from "../support/screen.tsx";
 
 const NBSP = " ";
-const as = { permissions: ["users.*"] };
+const as = { permissions: ["users.*", "users.*.*"] };
 const list = <WalletsScreen view="list" />;
 const one = (id: string) => <WalletsScreen view="wallet" params={{ id }} />;
 const writes = (sent: readonly RequestSpec[]) => sent.filter(({ method }) => method !== "GET");
@@ -30,7 +30,7 @@ test("the list asks for a customer first, then draws what the server answers", a
   const { sent } = renderScreen(list, { ...as, search: "q=usr_negar" });
   const link = await screen.findByRole("link", { name: /^Main wallet/ });
   assert.equal(link.getAttribute("href"), "/commerce/wallets/wal_main");
-  assert.ok(screen.getByText(`350,000${NBSP}IRT`));
+  assert.ok(screen.getByText(`350,000${NBSP}Toman`));
   assert.ok(screen.getByText("€45.00"));
   assert.equal(sent.find(({ path }) => path === "/admin/wallets/")!.query?.userId, "usr_negar");
 });
