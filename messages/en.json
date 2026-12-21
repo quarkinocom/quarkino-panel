@@ -6997,6 +6997,394 @@
         "received": "Received {date}",
         "file-note": "A file the sender attached cannot be opened in the panel."
       }
+    },
+    "forms": {
+      "title": "Forms",
+      "views": {
+        "list": {
+          "actions": {
+            "form-fields": {
+              "label": "Form fields"
+            },
+            "new-form": {
+              "label": "New form"
+            }
+          },
+          "filters": {
+            "created": {
+              "label": "Created"
+            }
+          },
+          "columns": {
+            "title": {
+              "label": "Form"
+            },
+            "status": {
+              "label": "Status"
+            },
+            "fields": {
+              "label": "Questions"
+            },
+            "notify": {
+              "label": "Notifies"
+            }
+          },
+          "rowActions": {
+            "open-and-edit": {
+              "label": "Open and edit"
+            },
+            "publish": {
+              "label": "Publish"
+            },
+            "disable": {
+              "label": "Disable"
+            },
+            "export-leads": {
+              "label": "Export leads"
+            },
+            "delete": {
+              "label": "Delete"
+            }
+          },
+          "empty": {
+            "title": "No forms yet",
+            "body": "Make the questions in Form fields first, then put them together in a form.",
+            "action": {
+              "label": "New form"
+            }
+          }
+        },
+        "edit": {
+          "title": "Edit “{name}”",
+          "actions": {
+            "export-leads": {
+              "label": "Export leads"
+            }
+          },
+          "side": {
+            "where-this-form-is-used": {
+              "title": "Questions in this form",
+              "note": "Each save of the questions replaces the whole set."
+            }
+          },
+          "sections": {
+            "basics": {
+              "title": "Basics",
+              "fields": {
+                "title": {
+                  "label": "Title"
+                },
+                "slug": {
+                  "label": "Address",
+                  "help": "Lower-case letters, digits and hyphens. Each form has an address of its own."
+                },
+                "description": {
+                  "label": "Description"
+                },
+                "status": {
+                  "options": {
+                    "draft": {
+                      "label": "Draft",
+                      "description": "Not shown to the public"
+                    },
+                    "published": {
+                      "label": "Published",
+                      "description": "Takes answers at its public address"
+                    },
+                    "disabled": {
+                      "label": "Disabled",
+                      "description": "Closed; earlier leads are kept"
+                    }
+                  },
+                  "label": "Status"
+                }
+              }
+            },
+            "thank-you": {
+              "title": "Thank-you",
+              "description": "What the sender sees after sending, and reads in the confirmation email.",
+              "fields": {
+                "ackHeadline": {
+                  "label": "Thank-you headline"
+                },
+                "ackSubject": {
+                  "label": "Confirmation email subject"
+                },
+                "ackBody": {
+                  "label": "Thank-you text"
+                }
+              }
+            },
+            "notifications": {
+              "title": "Notifications",
+              "fields": {
+                "notifyEmails": {
+                  "label": "These addresses hear about every new lead",
+                  "help": "Each address is told of every new lead."
+                }
+              }
+            },
+            "spam-trap": {
+              "title": "Spam trap",
+              "fields": {
+                "honeypotKey": {
+                  "label": "Hidden field name",
+                  "help": "A field people never see and robots fill. It must not match any question’s key, or every answer is silently thrown away."
+                }
+              }
+            }
+          },
+          "submit": {
+            "label": "Save",
+            "toast": "Form saved"
+          }
+        },
+        "form": {
+          "title": "New form",
+          "subtitle": "Created as a draft; add questions afterwards.",
+          "side": {
+            "questions-are-shared": {
+              "title": "Questions are shared",
+              "body": "Each question is made once in Form fields and any form can use it."
+            }
+          },
+          "sections": {
+            "basics": {
+              "title": "Basics",
+              "fields": {
+                "title": {
+                  "label": "Title"
+                },
+                "slug": {
+                  "label": "Address"
+                },
+                "description": {
+                  "label": "Description"
+                }
+              }
+            }
+          },
+          "submit": {
+            "label": "Create draft",
+            "toast": "Draft form created"
+          }
+        },
+        "fields": {
+          "title": "Form fields",
+          "subtitle": "Questions are shared by every organisation.",
+          "actions": {
+            "new-question": {
+              "label": "New question"
+            }
+          },
+          "filters": {
+            "type": {
+              "label": "Type"
+            },
+            "active": {
+              "label": "Active"
+            },
+            "created": {
+              "label": "Created"
+            }
+          },
+          "columns": {
+            "label": {
+              "label": "Question"
+            },
+            "key": {
+              "label": "Key"
+            },
+            "type": {
+              "label": "Type"
+            },
+            "opts": {
+              "label": "Options"
+            },
+            "active": {
+              "label": "Active"
+            }
+          },
+          "rowActions": {
+            "open-and-edit": {
+              "label": "Open and edit"
+            },
+            "retire": {
+              "label": "Retire",
+              "toast": "Question retired"
+            },
+            "delete": {
+              "label": "Delete"
+            }
+          },
+          "empty": {
+            "title": "No questions yet",
+            "body": "Make each question once and use it in any number of forms.",
+            "action": {
+              "label": "New question"
+            }
+          }
+        },
+        "field": {
+          "title": "Edit “{name}”",
+          "side": {
+            "an-edit-reaches-everywhere": {
+              "title": "An edit reaches everywhere",
+              "body": "This question is shared by every form that uses it, and a change to it reaches all of them."
+            }
+          },
+          "sections": {
+            "question": {
+              "title": "Question",
+              "fields": {
+                "label": {
+                  "label": "Label"
+                },
+                "key": {
+                  "label": "Key",
+                  "help": "Lower-case letters, digits and _, starting with a letter."
+                },
+                "type": {
+                  "label": "Type",
+                  "help": "Choose how the question is answered."
+                },
+                "placeholder": {
+                  "label": "Placeholder"
+                },
+                "helpText": {
+                  "label": "Help text"
+                }
+              }
+            },
+            "options": {
+              "title": "Options",
+              "description": "Needed for select, multi-select and radio.",
+              "fields": {
+                "options": {
+                  "columns": {
+                    "label": {
+                      "label": "Label"
+                    },
+                    "value": {
+                      "label": "Value"
+                    }
+                  },
+                  "label": "Options",
+                  "add": "Add option"
+                }
+              }
+            },
+            "rules": {
+              "title": "Rules",
+              "fields": {
+                "minLength": {
+                  "label": "Minimum length"
+                },
+                "maxLength": {
+                  "label": "Maximum length"
+                },
+                "uploadPolicyKey": {
+                  "label": "Upload policy (file only)",
+                  "placeholder": "—"
+                },
+                "requiredByDefault": {
+                  "label": "Required by default"
+                },
+                "isActive": {
+                  "label": "Active",
+                  "help": "Retiring only tidies this list; it does not take the question out of forms."
+                }
+              }
+            }
+          },
+          "submit": {
+            "label": "Save question",
+            "toast": "Question saved"
+          }
+        }
+      },
+      "dialogs": {
+        "publish": {
+          "title": "Publish “{name}”?",
+          "body": "From now on the form takes answers.",
+          "callout": {
+            "body": "The server does not check that the form has questions. Look at them before you publish."
+          },
+          "confirm": {
+            "label": "Publish"
+          },
+          "toast": "Form published"
+        },
+        "disable": {
+          "title": "Disable “{name}”?",
+          "body": "The public address closes and earlier leads are kept. You can publish it again at any time.",
+          "confirm": {
+            "label": "Disable"
+          },
+          "toast": "Form disabled"
+        },
+        "delete": {
+          "title": "Delete “{name}”?",
+          "body": "Only a form that never received a lead can be deleted, and it goes for good. Disable a form that has leads.",
+          "confirm": {
+            "label": "Delete forever"
+          },
+          "toast": "Form deleted"
+        },
+        "deleteField": {
+          "title": "Delete the question “{name}”?",
+          "body": "Only a question that is in no form can be deleted, and it goes for good.",
+          "callout": {
+            "body": "A question that is still in a form is not deleted."
+          },
+          "confirm": {
+            "label": "Delete"
+          },
+          "toast": "Question deleted"
+        },
+        "export": {
+          "title": "Export the leads of this form",
+          "body": "Every lead of this form comes in one CSV file, with the contact columns and one column for each question. If the file takes a while, it is prepared in Exports.",
+          "confirm": {
+            "label": "Build the file"
+          },
+          "toast": "The file was saved"
+        }
+      },
+      "words": {
+        "type": {
+          "TEXT": "Short text",
+          "TEXTAREA": "Long text",
+          "EMAIL": "Email",
+          "PHONE": "Phone",
+          "NUMBER": "Number",
+          "SELECT": "Select",
+          "MULTISELECT": "Multi-select",
+          "CHECKBOX": "Checkbox",
+          "RADIO": "Radio",
+          "DATE": "Date",
+          "FILE": "File"
+        },
+        "draft": "Draft",
+        "published": "Published",
+        "disabled": "Disabled",
+        "no-questions": "This form has no question yet.",
+        "required-one": "Required: {name}",
+        "required": "Required",
+        "up-one": "Move “{name}” up",
+        "down-one": "Move “{name}” down",
+        "remove-one": "Take “{name}” out of the form",
+        "add-question": "Add a question from the bank",
+        "bank-empty": "There is no question left to add.",
+        "save-questions": "Save the questions",
+        "questions-saved": "Questions saved",
+        "question-line": "{key} • {type}",
+        "label-here": "Label in this form: {label}",
+        "shows-when": "Only when “{field}” is {value}",
+        "untitled": "Untitled",
+        "active-only": "Active",
+        "retired-only": "Retired"
+      }
     }
   }
 }

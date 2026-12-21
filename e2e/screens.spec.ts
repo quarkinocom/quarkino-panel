@@ -241,3 +241,17 @@ test("a lead is opened and its page reads without errors", async ({ page, consol
   await passesAxe(page);
   expect(consoleErrors).toEqual([]);
 });
+
+test("a form is opened with its questions and a question's page opens", async ({
+  page,
+  consoleErrors,
+}) => {
+  await page.goto("/engagement/forms");
+  await page.getByRole("link", { name: "Request a quote" }).click();
+  await expect(page.getByLabel(/^Title/)).toHaveValue("Request a quote");
+  await passesAxe(page);
+  await page.goto("/engagement/forms/fields/ff_kind");
+  await expect(page.getByLabel(/^Label/)).toHaveValue("Kind of request");
+  await passesAxe(page);
+  expect(consoleErrors).toEqual([]);
+});

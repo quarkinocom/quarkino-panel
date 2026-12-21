@@ -440,6 +440,8 @@ function fixtureAccess(requested: string | null): Response {
           "taxonomy.*",
           "menus.*",
           "submissions.*",
+          "forms.*",
+          "media.*",
         ]
       : ["content.*.list:own"],
     organization: { id: acting.id, isRoot: acting.isRoot, key: acting.key, name: acting.name },

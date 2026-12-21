@@ -1,0 +1,300 @@
+import {
+  getForm,
+  getFormField,
+  listFormFields,
+  listForms,
+  listUploadPolicies,
+  updateForm,
+  updateFormField,
+} from "@/lib/api/generated/quarkino-operations";
+import type { Answer, Body, Row } from "@/lib/api/shapes";
+import type {
+  ChoiceSource,
+  Chip,
+  ConfirmDialogBinding,
+  FieldBindings,
+  FormBinding,
+  FormDialogBinding,
+  ListBinding,
+  PageBinding,
+  Reading,
+  RecordSource,
+} from "@/lib/pages/binding";
+
+import { DeleteFieldDialog } from "./DeleteFieldDialog";
+import { DeleteFormDialog } from "./DeleteFormDialog";
+import { FormQuestions } from "./FormQuestions";
+import { CHOICE_TYPES, TYPES, type Bank, type BankField, type Form, type Listed } from "./forms";
+
+const text = (value: unknown) => (typeof value === "string" ? value.trim() : "");
+const optional = (value: unknown) => text(value) || null;
+const count = (value: unknown) =>
+  value === null || value === undefined || value === "" ? null : Number(value);
+
+const SLUG = { pattern: "^[a-z0-9]+(?:-[a-z0-9]+)*$", maxLength: 120 };
+const KEY = { pattern: "^[a-z][a-z0-9_]*$", maxLength: 80 };
+
+type Status = NonNullable<Form["status"]>;
+const STATUSES = { draft: "DRAFT", published: "PUBLISHED", disabled: "DISABLED" } as const;
+
+const standing = (status: Status | undefined, { words }: Reading): Chip => {
+  switch (status) {
+    case "PUBLISHED":
+      return { label: words("published"), tone: "success" };
+    case "DISABLED":
+      return { label: words("disabled"), tone: "neutral" };
+    default:
+      return { label: words("draft"), tone: "info" };
+  }
+};
+
+const typeName = (type: string | undefined, { words }: Reading) =>
+  type ? words(`type.${type}`) : null;
+
+/* ---- The forms ---------------------------------------------------------- */
+
+const formSource: RecordSource<Form> = {
+  operation: getForm,
+  pick: (answer: Answer<"getForm">) => answer.form,
+};
+
+const list: ListBinding<Listed> = {
+  kind: "list",
+  operation: listForms,
+  rowId: ({ id = "" }) => id,
+  rowName: ({ title }, { words }) => title || words("untitled"),
+  rowParams: ({ id = "" }) => ({ id }),
+  columns: {
+    title: { value: ({ title }) => title },
+    status: { value: ({ status }, reading) => standing(status, reading) },
+    fields: { value: ({ fields }) => fields?.length ?? 0 },
+    notify: { value: ({ notifyEmails }) => notifyEmails?.join(", ") },
+  },
+  filters: { created: { key: "created", range: true } },
+};
+
+const settings = {
+  title: { name: "title", rules: { maxLength: 200 } },
+  slug: { name: "slug", rules: SLUG },
+  description: { name: "description" },
+} satisfies FieldBindings;
+
+const create: FormBinding<Form> = {
+  kind: "form",
+  fields: settings,
+  request: (values) => ({
+    body: {
+      title: text(values.title),
+      slug: text(values.slug),
+      ...(optional(values.description) ? { description: optional(values.description) } : {}),
+    } satisfies Body<"createForm">,
+  }),
+  after: ({ form }: Answer<"createForm">, tools) => tools.go("edit", { id: form?.id ?? "" }),
+};
+
+const edit: FormBinding<Form> = {
+  kind: "form",
+  fields: {
+    ...settings,
+    status: { name: "status", values: STATUSES },
+    ackHeadline: { name: "ackHeadline" },
+    ackSubject: { name: "ackSubject" },
+    ackBody: { name: "ackBody" },
+    notifyEmails: { name: "notifyEmails" },
+    honeypotKey: { name: "honeypotKey", rules: { maxLength: 80 } },
+  },
+  request: () => {
+    throw new Error("The edit page never creates.");
+  },
+  blocks: { "where-this-form-is-used": { kind: "custom", Component: FormQuestions } },
+  edit: {
+    source: formSource,
+    operation: updateForm,
+    name: ({ title }) => title ?? "",
+    initial: (form) => ({
+      title: form.title ?? "",
+      slug: form.slug ?? "",
+      description: form.description ?? "",
+      status: form.status ?? "DRAFT",
+      ackHeadline: form.ackHeadline ?? "",
+      ackSubject: form.ackSubject ?? "",
+      ackBody: form.ackBody ?? "",
+      notifyEmails: form.notifyEmails ?? [],
+      honeypotKey: form.honeypotKey ?? "",
+    }),
+    // The questions are not sent: they have a block of their own, and an update that
+    // names none leaves them as they are.
+    request: (values, params, form) => ({
+      params: { id: params.id ?? form.id ?? "" },
+      body: {
+        title: text(values.title),
+        slug: text(values.slug),
+        description: optional(values.description),
+        status: (text(values.status) || "DRAFT") as Status,
+        ackHeadline: optional(values.ackHeadline),
+        ackSubject: optional(values.ackSubject),
+        ackBody: optional(values.ackBody),
+        notifyEmails: ((values.notifyEmails ?? []) as string[]).map((one) => one.trim()),
+        honeypotKey: optional(values.honeypotKey),
+      } satisfies Body<"updateForm">,
+    }),
+  },
+};
+
+const setting = (status: Status): ConfirmDialogBinding<Listed> => ({
+  kind: "confirm",
+  request: ({ id }) => ({
+    params: { id: id ?? "" },
+    body: { status } satisfies Body<"updateForm">,
+  }),
+});
+
+/** From the list the record is the row; from a form's own page, the page's address. */
+const exportLeads: FormDialogBinding<Listed | undefined> = {
+  kind: "form",
+  fields: {},
+  request: (_values, page, form) => ({ params: { id: form?.id ?? page.id ?? "" } }),
+};
+
+/* ---- The questions ------------------------------------------------------ */
+
+const fieldSource: RecordSource<BankField> = {
+  operation: getFormField,
+  pick: (answer: Answer<"getFormField">) => answer.field,
+};
+
+const fieldList: ListBinding<Bank> = {
+  kind: "list",
+  operation: listFormFields,
+  rowId: ({ id = "" }) => id,
+  rowName: ({ label, key }) => label || key || "",
+  rowParams: ({ id = "" }) => ({ id }),
+  columns: {
+    label: { value: ({ label }) => label },
+    key: { value: ({ key }) => key },
+    type: {
+      value: ({ type }, reading): Chip | null =>
+        type ? { label: typeName(type, reading) ?? type, tone: "neutral" } : null,
+    },
+    opts: { value: ({ options }) => options?.length ?? 0 },
+    active: { value: ({ isActive }) => isActive },
+  },
+  filters: {
+    type: {
+      key: "type",
+      options: (reading) => TYPES.map((type) => ({ value: type, label: typeName(type, reading)! })),
+    },
+    active: {
+      key: "isActive",
+      options: ({ words }) => [
+        { value: "true", label: words("active-only") },
+        { value: "false", label: words("retired-only") },
+      ],
+    },
+    created: { key: "created", range: true },
+  },
+};
+
+const policies: ChoiceSource = {
+  operation: listUploadPolicies,
+  choice: (policy: Row<"listUploadPolicies", "policies">) =>
+    policy.key ? { value: policy.key, label: policy.displayTitle ?? policy.key } : null,
+};
+
+const fieldFields: FieldBindings = {
+  label: { name: "label" },
+  key: { name: "key", rules: KEY },
+  type: {
+    name: "type",
+    options: (reading) => TYPES.map((type) => ({ value: type, label: typeName(type, reading)! })),
+  },
+  placeholder: { name: "placeholder" },
+  helpText: { name: "helpText" },
+  options: {
+    name: "options",
+    columns: { label: { name: "label" }, value: { name: "value", ltr: true } },
+    newRow: { label: "", value: "" },
+  },
+  minLength: { name: "minLength", rules: { min: 0 } },
+  maxLength: { name: "maxLength", rules: { min: 0 } },
+  uploadPolicyKey: { name: "uploadPolicyKey", choices: policies },
+  requiredByDefault: { name: "requiredByDefault" },
+  isActive: { name: "isActive" },
+};
+
+type Row2 = { label?: unknown; value?: unknown };
+
+/** What both forms send. A type with no list of options sends none. */
+const question = (values: Record<string, unknown>) => {
+  const type = text(values.type);
+  const options = ((values.options ?? []) as Row2[])
+    .map(({ label, value }) => ({ label: text(label), value: text(value) }))
+    .filter(({ label, value }) => label && value);
+  const policy = optional(values.uploadPolicyKey);
+  return {
+    label: text(values.label),
+    key: text(values.key),
+    type: type as (typeof TYPES)[number],
+    placeholder: optional(values.placeholder),
+    helpText: optional(values.helpText),
+    options: CHOICE_TYPES.includes(type) ? options : null,
+    minLength: count(values.minLength),
+    maxLength: count(values.maxLength),
+    config: type === "FILE" && policy ? { uploadPolicyKey: policy } : null,
+    requiredByDefault: values.requiredByDefault === true,
+    isActive: values.isActive !== false,
+  };
+};
+
+const field: FormBinding<BankField> = {
+  kind: "form",
+  fields: fieldFields,
+  initial: { type: "TEXT", options: [], requiredByDefault: false, isActive: true },
+  request: (values) => ({ body: question(values) satisfies Body<"createFormField"> }),
+  after: (_made: Answer<"createFormField">, tools) => tools.go("fields"),
+  edit: {
+    source: fieldSource,
+    operation: updateFormField,
+    name: ({ label }) => label ?? "",
+    initial: (one) => ({
+      label: one.label ?? "",
+      key: one.key ?? "",
+      type: one.type ?? "TEXT",
+      placeholder: one.placeholder ?? "",
+      helpText: one.helpText ?? "",
+      options: one.options ?? [],
+      minLength: one.minLength ?? null,
+      maxLength: one.maxLength ?? null,
+      uploadPolicyKey: one.config?.uploadPolicyKey ?? null,
+      requiredByDefault: one.requiredByDefault === true,
+      isActive: one.isActive !== false,
+    }),
+    request: (values, params, one) => ({
+      params: { id: params.id ?? one.id ?? "" },
+      body: question(values) satisfies Body<"updateFormField">,
+    }),
+  },
+};
+
+export const binding: PageBinding = {
+  recordName: ({ title, label }: { title?: string; label?: string }) => title ?? label ?? "",
+  views: { list, edit, form: create, fields: fieldList, field },
+  actions: {
+    publish: { when: ({ status }: Listed) => status !== "PUBLISHED" },
+    disable: { when: ({ status }: Listed) => status === "PUBLISHED" },
+    retire: {
+      when: ({ isActive }: Bank) => isActive !== false,
+      request: ({ id }: Bank) => ({
+        params: { id: id ?? "" },
+        body: { isActive: false } satisfies Body<"updateFormField">,
+      }),
+    },
+  },
+  dialogs: {
+    publish: setting("PUBLISHED"),
+    disable: setting("DISABLED"),
+    export: exportLeads,
+    delete: { kind: "custom", Component: DeleteFormDialog },
+    deleteField: { kind: "custom", Component: DeleteFieldDialog },
+  },
+};
