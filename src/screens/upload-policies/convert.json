@@ -63,6 +63,7 @@
     "kind.SVG": ["SVG", "SVG"],
     "any": ["هر چیزی", "Anything"],
     "between": ["{from} تا {to}", "{from} to {to}"],
+    "or-more": ["{from} یا بیشتر", "{from} or more"],
     "up-to": ["{kind}: تا {size}", "{kind}: up to {size}"],
     "default-storage": ["پیش‌فرض", "Default"],
     "width": ["عرض {width}", "{width} wide"],
