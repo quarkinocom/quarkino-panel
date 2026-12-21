@@ -116,6 +116,8 @@ const EXCHANGES: Exchange[] = [
   { operation: operations.listRemarks, params: { targetType: "user", targetId: "usr_negar" } },
   { operation: operations.listPrivacyRequests },
   { operation: operations.getRealtimeOverview },
+  { operation: operations.getRetentionReport },
+  { operation: operations.dryRunRetention },
   { operation: operations.listIpBlocks },
   { operation: operations.listIpBlocks, query: { active: "false", ids: "blk_3" } },
   { operation: operations.getIpBlockOverview },

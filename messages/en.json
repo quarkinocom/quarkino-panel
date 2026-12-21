@@ -17237,6 +17237,61 @@
         "not-reported": "Not reported",
         "callout": "A person has at most {count, number} connections over all tabs and devices. An operator cannot end one person’s connections here; access is rechecked every {seconds, number} s."
       }
+    },
+    "retention": {
+      "title": "Data retention",
+      "views": {
+        "report": {
+          "title": "Data retention",
+          "subtitle": "Tables purged by age, the job that purges each, its window and its last run. Read only.",
+          "actions": {
+            "preview": {
+              "label": "Preview the purge"
+            }
+          }
+        },
+        "dry": {
+          "title": "If the purge ran now",
+          "subtitle": "Counts and ids only, never the rows’ contents. Everything is counted at one instant. Nothing was deleted.",
+          "actions": {
+            "run-again": {
+              "label": "Run again"
+            }
+          }
+        }
+      },
+      "words": {
+        "dry-run": "Dry run",
+        "purgeable": "Purgeable tables",
+        "no-job": "No purge job",
+        "last-run": "Last run",
+        "tables": "Tables",
+        "reload": "Reload",
+        "change-windows": "Change windows in Settings",
+        "table": "Table",
+        "owner": "Owner",
+        "job": "Job",
+        "window": "Window",
+        "days": "{count, plural, one {# day} other {# days}}",
+        "never": "Not yet",
+        "no-window": "No window",
+        "run-deleted": "{count, plural, one {# row} other {# rows}}",
+        "run-unknown": "Count unknown",
+        "no-rows": "No table is in this report",
+        "not-covered": "What this report does not cover",
+        "nothing-uncovered": "Nothing is listed",
+        "total-rows": "Total rows",
+        "direct": "Direct",
+        "cascaded": "By cascade",
+        "counted-at": "Counted at {when}",
+        "cutoff": "Cutoff",
+        "deletes": "Deletes",
+        "sample": "Sample ids",
+        "truncated": "and more",
+        "cascaded-by": "With the delete of {jobs}",
+        "nothing-to-delete": "No row would be deleted",
+        "slow": "It counts every table in one request, which takes a while on a large instance. Run it once and read it, not repeatedly."
+      }
     }
   }
 }

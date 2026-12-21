@@ -45,6 +45,7 @@ import { inventoryAnswers } from "./screen-inventory.ts";
 import { shippingAnswers } from "./screen-shipping.ts";
 import { serviceClientAnswers } from "./screen-service-clients.ts";
 import { realtimeAnswers } from "./screen-realtime.ts";
+import { retentionAnswers } from "./screen-retention.ts";
 
 /** `/a/{id}` against `/a/x`, with the parameters it found, or `null`. */
 function matched(pattern: string, path: string): Record<string, string> | null {
@@ -96,6 +97,7 @@ const everyAnswer = () => [
   ...orderAnswers(),
   ...orderWorkflowAnswers(),
   ...realtimeAnswers(),
+  ...retentionAnswers(),
 ];
 
 const OPERATIONS = everyAnswer().map(([operation]) => operation);
