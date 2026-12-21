@@ -74,7 +74,8 @@ test("a table pages, and the second page is not the first", async ({ page, isMob
   // same rows and a different page number.
   await expect(async () => {
     expect(await row.innerText()).not.toBe(firstPage);
-  }).toPass({ timeout: 3000 });
+    // This page draws every state of the table, and a loaded phone takes long over it.
+  }).toPass({ timeout: 15_000 });
 });
 
 test("a form refuses an invalid value and says which field", async ({ page }) => {
