@@ -343,6 +343,15 @@ test("a reference is followed, and a choice has to match", () => {
   assert.deepEqual(offences(choice, 1), ["body: matches 0 branches of its anyOf"]);
 });
 
+test("what the contract only describes may be anything, and what it types may not", () => {
+  const open = { description: "A string or a map, by the kind beside it." };
+  assert.deepEqual(offences(open, { any: { thing: 1 } }), []);
+  assert.deepEqual(offences(open, "text"), []);
+  assert.deepEqual(offences({ ...open, type: "object" }, { any: 1 }), [
+    "body.any: not in the contract",
+  ]);
+});
+
 test("a keyword the check cannot read stops it", () => {
   assert.throws(() => offences({ type: "object", minProperties: 1 }, {}), /minProperties/);
 });
