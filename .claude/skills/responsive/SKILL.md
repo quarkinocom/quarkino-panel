@@ -44,8 +44,11 @@ Below `lg`, the panel is an app:
   away rather than behind a hamburger.
 - **Four to five items**, no more. A bottom bar with seven items is a menu that has been moved
   to the bottom.
-- The last slot is **More**, opening the full navigation tree. The bar carries the destinations
-  an operator uses constantly; everything else lives behind More.
+- **Two destinations, *Create*, the inbox, and the menu**, which opens the full navigation tree
+  as a sheet. The destinations are home and what the operator pinned first; the server says what
+  they may create, and with nothing to create there is no button.
+- **The bar is for the menu's own pages.** A page under one of them has a way back at its head
+  and its own actions at its foot, and the bar would sit on them.
 - **One navigation source.** The bar and the desktop sidebar both render from the navigation
   registry — one tree, two presentations. Two hardcoded arrays drift within a week.
 - The bar respects **safe-area insets** on notched devices. Nothing in the repo handles them
