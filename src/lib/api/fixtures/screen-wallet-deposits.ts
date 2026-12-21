@@ -1,0 +1,115 @@
+import { getWalletDeposit, listWalletDeposits } from "../generated/quarkino-operations.ts";
+import type { Answer, Row } from "../shapes.ts";
+import { ok, refuse, type FixtureAnswer } from "./screen-answers.ts";
+import { cursored } from "./screen-cursor.ts";
+
+type Deposit = Answer<"getWalletDeposit">["deposit"];
+type Listed = Row<"listWalletDeposits", "items">;
+
+const person = (id: string, displayName: string) => ({
+  id,
+  displayName,
+  avatarUrl: null,
+  deleted: false,
+});
+
+/** Invented deposits, in the currencies a wallet can be in: the figures are minor units. */
+const seed = (): Deposit[] => [
+  {
+    depositId: "dep_1",
+    walletId: "wal_negar",
+    userId: "usr_negar",
+    user: person("usr_negar", "Negar Rezaei"),
+    status: "PAID",
+    amountMinor: 100000,
+    currencyCode: "IRT",
+    priceMinor: 100000,
+    priceCurrencyCode: "IRT",
+    product: { key: "credit-100", title: "100,000 credit" },
+    paidBy: { kind: "method", key: "gateway", label: "Gateway" },
+    payment: { trackingCode: "TRK-1001", status: "SUCCEEDED" },
+    rejectReason: null,
+    entryId: "ent_1",
+    paidAt: "2026-12-18T14:02:00.000Z",
+    createdAt: "2026-12-18T13:58:00.000Z",
+  },
+  {
+    depositId: "dep_2",
+    walletId: "wal_ali",
+    userId: "usr_ali",
+    user: person("usr_ali", "Ali Nouri"),
+    status: "PENDING",
+    amountMinor: 1250,
+    currencyCode: "EUR",
+    priceMinor: 1250,
+    priceCurrencyCode: "EUR",
+    product: { key: "free-amount", title: null },
+    paidBy: { kind: "method", key: "bank-transfer", label: null },
+    payment: { trackingCode: null, status: "PENDING" },
+    rejectReason: null,
+    entryId: null,
+    paidAt: null,
+    createdAt: "2026-12-18T11:00:00.000Z",
+  },
+  {
+    depositId: "dep_3",
+    walletId: "wal_zahra",
+    userId: "usr_zahra",
+    user: person("usr_zahra", "Zahra Karimi"),
+    status: "REVERSED",
+    amountMinor: 550000,
+    currencyCode: "IRT",
+    priceMinor: 500000,
+    priceCurrencyCode: "IRT",
+    product: { key: "credit-500", title: "500,000 + bonus" },
+    paidBy: { kind: "store", key: "app-store", label: "App store", providerKey: "apple" },
+    payment: { trackingCode: "TRK-1003", status: "REFUNDED" },
+    rejectReason: null,
+    entryId: "ent_3",
+    paidAt: "2026-12-18T14:02:00.000Z",
+    createdAt: "2026-12-18T14:00:00.000Z",
+  },
+  {
+    depositId: "dep_4",
+    walletId: "wal_hossein",
+    userId: "usr_hossein",
+    user: person("usr_hossein", "Hossein Moradi"),
+    status: "FAILED",
+    amountMinor: 20000,
+    currencyCode: "USD",
+    priceMinor: 20000,
+    priceCurrencyCode: "USD",
+    product: { key: "free-amount", title: null },
+    paidBy: { kind: "method", key: "bank-transfer", label: null },
+    payment: { trackingCode: "TRK-1004", status: "REJECTED" },
+    rejectReason: "The receipt does not show this amount.",
+    entryId: null,
+    paidAt: null,
+    createdAt: "2026-12-16T09:30:00.000Z",
+  },
+];
+
+export function walletDepositAnswers(): FixtureAnswer[] {
+  const deposits = seed();
+  return [
+    [
+      listWalletDeposits,
+      (request) => {
+        const wanted = request.query.status;
+        const rows: Listed[] = wanted
+          ? deposits.filter(({ status }) => status === wanted)
+          : deposits;
+        return cursored(rows, request);
+      },
+    ],
+    [
+      getWalletDeposit,
+      ({ params }) => {
+        const found = deposits.find(({ depositId }) => depositId === params.id);
+        return found
+          ? ok({ deposit: found })
+          : refuse(404, "NOT_FOUND", "wallet_deposit.not_found", "There is no such deposit.");
+      },
+    ],
+  ];
+}

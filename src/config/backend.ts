@@ -174,4 +174,7 @@ export const experimentalOperations: readonly string[] = [
   "createClaimReason",
   "updateClaimReason",
   "deleteClaimReason",
+  // The deposits screen: every wallet's top-ups, read-only. Nothing promised lists them.
+  "listWalletDeposits",
+  "getWalletDeposit",
 ];

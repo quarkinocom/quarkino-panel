@@ -21139,6 +21139,131 @@
         "refresh": "تازه کردن",
         "close": "بستن"
       }
+    },
+    "wallet-deposits": {
+      "title": "واریزها",
+      "views": {
+        "list": {
+          "subtitle": "هر شارژ یک واریز است. تصمیم دربارهٔ آن از راه پرداختش گرفته می‌شود، نه از اینجا.",
+          "filters": {
+            "status": {
+              "label": "وضعیت"
+            }
+          },
+          "columns": {
+            "who": {
+              "label": "مشتری"
+            },
+            "what": {
+              "label": "بسته یا مبلغ"
+            },
+            "credit": {
+              "label": "اعتبار"
+            },
+            "price": {
+              "label": "پرداختی"
+            },
+            "by": {
+              "label": "راه"
+            },
+            "st": {
+              "label": "وضعیت"
+            },
+            "when": {
+              "label": "زمان"
+            }
+          },
+          "rowActions": {
+            "open": {
+              "label": "باز کردن"
+            }
+          },
+          "empty": {
+            "title": "هنوز واریزی نیست",
+            "body": "وقتی مشتری‌ای کیف پولش را شارژ کند، اینجا می‌آید."
+          }
+        },
+        "detail": {
+          "tabs": {
+            "details": {
+              "side": {
+                "statuses": {
+                  "title": "وضعیت‌ها",
+                  "items": {
+                    "pending": {
+                      "label": "در انتظار",
+                      "description": "باز شده و هنوز پرداخت نشده"
+                    },
+                    "paid": {
+                      "label": "پرداخت‌شده",
+                      "description": "یک بار به کیف پول نشست"
+                    },
+                    "failed-cancelled": {
+                      "label": "ناموفق / انصراف",
+                      "description": "تأیید دیرهنگام درگاه هنوز می‌تواند پرداختش کند"
+                    },
+                    "superseded": {
+                      "label": "جایگزین‌شده",
+                      "description": "همان خرید به واریز دیگری نشست"
+                    },
+                    "reversed": {
+                      "label": "برگشت‌خورده",
+                      "description": "فروشگاه پول را پس داد و اعتبار برداشته شد"
+                    }
+                  }
+                }
+              },
+              "label": "جزئیات",
+              "main": {
+                "fields": {
+                  "rows": {
+                    "id": {
+                      "label": "شناسه"
+                    },
+                    "credit": {
+                      "label": "اعتبار"
+                    },
+                    "price-paid": {
+                      "label": "پرداختی"
+                    },
+                    "product": {
+                      "label": "بسته"
+                    },
+                    "paid-by": {
+                      "label": "راه پرداخت"
+                    },
+                    "payment-tracking-code": {
+                      "label": "کد پیگیری پرداخت"
+                    },
+                    "payment-status": {
+                      "label": "وضعیت پرداخت"
+                    },
+                    "paid-at": {
+                      "label": "پرداخت در"
+                    },
+                    "ledger-entry": {
+                      "label": "ردیف دفتر"
+                    },
+                    "reject-reason": {
+                      "label": "دلیل رد"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "words": {
+        "pending": "در انتظار",
+        "paid": "پرداخت‌شده",
+        "failed": "ناموفق",
+        "cancelled": "انصراف",
+        "superseded": "جایگزین‌شده",
+        "reversed": "برگشت‌خورده",
+        "title": "واریز {amount} · {name}",
+        "detail-sub": "{product} · {by} · {date}"
+      }
     }
   }
 }

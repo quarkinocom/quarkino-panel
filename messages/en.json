@@ -21139,6 +21139,131 @@
         "refresh": "Refresh",
         "close": "Close"
       }
+    },
+    "wallet-deposits": {
+      "title": "Deposits",
+      "views": {
+        "list": {
+          "subtitle": "Every top-up is a deposit. Decisions about it are made through its payment, not here.",
+          "filters": {
+            "status": {
+              "label": "Status"
+            }
+          },
+          "columns": {
+            "who": {
+              "label": "Customer"
+            },
+            "what": {
+              "label": "Product or amount"
+            },
+            "credit": {
+              "label": "Credit"
+            },
+            "price": {
+              "label": "Paid"
+            },
+            "by": {
+              "label": "Paid by"
+            },
+            "st": {
+              "label": "Status"
+            },
+            "when": {
+              "label": "When"
+            }
+          },
+          "rowActions": {
+            "open": {
+              "label": "Open"
+            }
+          },
+          "empty": {
+            "title": "No deposits yet",
+            "body": "They appear when a customer tops up a wallet."
+          }
+        },
+        "detail": {
+          "tabs": {
+            "details": {
+              "side": {
+                "statuses": {
+                  "title": "Statuses",
+                  "items": {
+                    "pending": {
+                      "label": "Pending",
+                      "description": "Opened, not paid yet"
+                    },
+                    "paid": {
+                      "label": "Paid",
+                      "description": "Credited, once"
+                    },
+                    "failed-cancelled": {
+                      "label": "Failed / cancelled",
+                      "description": "A late gateway confirmation can still pay it"
+                    },
+                    "superseded": {
+                      "label": "Superseded",
+                      "description": "The same purchase credited another deposit"
+                    },
+                    "reversed": {
+                      "label": "Reversed",
+                      "description": "The store refunded and the credit was taken back"
+                    }
+                  }
+                }
+              },
+              "label": "Details",
+              "main": {
+                "fields": {
+                  "rows": {
+                    "id": {
+                      "label": "ID"
+                    },
+                    "credit": {
+                      "label": "Credit"
+                    },
+                    "price-paid": {
+                      "label": "Price paid"
+                    },
+                    "product": {
+                      "label": "Product"
+                    },
+                    "paid-by": {
+                      "label": "Paid by"
+                    },
+                    "payment-tracking-code": {
+                      "label": "Payment tracking code"
+                    },
+                    "payment-status": {
+                      "label": "Payment status"
+                    },
+                    "paid-at": {
+                      "label": "Paid at"
+                    },
+                    "ledger-entry": {
+                      "label": "Ledger entry"
+                    },
+                    "reject-reason": {
+                      "label": "Reject reason"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "words": {
+        "pending": "Pending",
+        "paid": "Paid",
+        "failed": "Failed",
+        "cancelled": "Cancelled",
+        "superseded": "Superseded",
+        "reversed": "Reversed",
+        "title": "Deposit of {amount} · {name}",
+        "detail-sub": "{product} · {by} · {date}"
+      }
     }
   }
 }

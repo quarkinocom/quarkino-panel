@@ -1968,6 +1968,10 @@ const EXCHANGES: Exchange[] = [
     operation: operations.getRecordHistory,
     params: { targetType: "setting", targetId: "cart_hold_minutes" },
   },
+  { operation: operations.listWalletDeposits },
+  { operation: operations.listWalletDeposits, query: { status: "PAID", limit: "1" } },
+  { operation: operations.getWalletDeposit, params: { id: "dep_2" } },
+  { operation: operations.getWalletDeposit, params: { id: "dep_none" }, status: 404 },
 ];
 
 test("every answer has the shape the contract gives it", () => {

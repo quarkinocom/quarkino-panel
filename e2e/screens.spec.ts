@@ -909,3 +909,19 @@ test("a label is made, and a record's notes and changes are read", async ({
   await passesAxe(page);
   expect(consoleErrors).toEqual([]);
 });
+
+test("a deposit is opened from the list, and its money is in the currency it came with", async ({
+  page,
+  consoleErrors,
+}) => {
+  await page.goto("/commerce/wallet-deposits");
+  await passesAxe(page);
+  await page
+    .getByRole("link", { name: /^Ali Nouri/ })
+    .first()
+    .click();
+  await expect(page).toHaveURL(/\/commerce\/wallet-deposits\/dep_2$/);
+  await expect(page.getByRole("heading", { level: 1, name: /€12\.50/ })).toBeVisible();
+  await passesAxe(page);
+  expect(consoleErrors).toEqual([]);
+});

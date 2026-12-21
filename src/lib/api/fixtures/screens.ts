@@ -58,6 +58,7 @@ import { retentionAnswers } from "./screen-retention.ts";
 import { caseAnswers } from "./screen-cases.ts";
 import { claimAnswers } from "./screen-claims.ts";
 import { webhookAnswers } from "./screen-webhooks.ts";
+import { walletDepositAnswers } from "./screen-wallet-deposits.ts";
 
 /** `/a/{id}` against `/a/x`, with the parameters it found, or `null`. */
 function matched(pattern: string, path: string): Record<string, string> | null {
@@ -124,6 +125,7 @@ const everyAnswer = () => [
   ...membershipPlanAnswers(),
   ...dashboardAnswers(),
   ...reportAnswers(),
+  ...walletDepositAnswers(),
 ];
 
 const OPERATIONS = everyAnswer().map(([operation]) => operation);

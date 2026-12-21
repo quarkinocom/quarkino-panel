@@ -313,6 +313,12 @@ export const ROUTE_EXCLUSIONS: RouteExclusion[] = [
       "A dynamic segment has no address until a record is chosen. e2e/screens.spec.ts opens " +
       "it on a fixture record and runs the same axe rules there.",
   })),
+  ...["wallet-deposits/[id]"].map((page) => ({
+    file: `src/app/(admin)/commerce/${page}/page.tsx`,
+    reason:
+      "A dynamic segment has no address until a record is chosen. e2e/screens.spec.ts opens " +
+      "it on a fixture record and runs the same axe rules there.",
+  })),
 ];
 
 /**

@@ -50,6 +50,7 @@ const PROTECTED = [
   "/people",
   "/account",
   "/data",
+  "/commerce",
 ];
 
 /**
