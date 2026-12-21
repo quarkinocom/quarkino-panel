@@ -745,7 +745,7 @@ export function DataTable<T>({
               }
             }
           />
-          <DataTableCards
+          <DataTableCards<T>
             columns={shown}
             headerIndex={headerIndex}
             rows={rows}
@@ -758,7 +758,7 @@ export function DataTable<T>({
             selection={
               selection && {
                 selected: selection.selected,
-                selectable: (id, row) => selection.selectable?.(id, row) ?? true,
+                selectable: (id: string, row: T) => selection.selectable?.(id, row) ?? true,
                 onToggle: onToggleRow,
                 label: selectRowLabel,
               }
@@ -766,7 +766,7 @@ export function DataTable<T>({
             expansion={
               expansion && {
                 expanded: expansion.expanded,
-                expandable: (id, row) => expansion.expandable?.(id, row) ?? true,
+                expandable: (id: string, row: T) => expansion.expandable?.(id, row) ?? true,
                 panelId: (id) => `${panelPrefix}-${id}`,
                 render: expansion.render,
                 control: (id, open) => (
