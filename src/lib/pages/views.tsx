@@ -22,6 +22,7 @@ import { ActionButton, ActionButtons, ActionMenu } from "./actions";
 import type { AskedAgain, FormBinding, ListBinding, RecordBinding } from "./binding";
 import { Chips } from "./cells";
 import { useChoices } from "./choices";
+import { PageBulk, type Ticked } from "./bulk";
 import { PageIcon } from "./icons";
 import { PageBlockView, PageColumns, ReadFailure } from "./blocks";
 import { PageForm } from "./PageForm";
@@ -78,12 +79,20 @@ function PageFrame({
 }
 
 export function ListView({ view, binding }: { view: PageListView; binding: ListBinding<unknown> }) {
-  const { t, reading, params } = usePage();
+  const { t, reading, params, offered } = usePage();
   const tPages = useTranslations("pages");
   const title = t(view.title, params);
   const [query, setQuery] = useListQueryUrl(PAGE);
   const rows = useRows(binding, query);
   const { result, error, endpoint } = rows;
+
+  const [ticked, setTicked] = React.useState<Ticked>(new Map());
+  const here = new Map(
+    (result?.items ?? []).map((row) => [binding.rowId(row), binding.rowName(row, reading)]),
+  );
+  const tick = (ids: ReadonlySet<string>) =>
+    setTicked((now) => new Map([...ids].map((id) => [id, here.get(id) ?? now.get(id) ?? id])));
+  const { bulk } = binding;
 
   const offers = (view.filters ?? []).flatMap(({ id }) => {
     const choices = binding.filters?.[id]?.choices;
@@ -163,6 +172,15 @@ export function ListView({ view, binding }: { view: PageListView; binding: ListB
             searching={rows.isFetching}
           />
         )}
+        {bulk && (
+          <PageBulk
+            acts={view.bulk}
+            binding={bulk}
+            ticked={ticked}
+            onTicked={tick}
+            onPage={[...here.keys()]}
+          />
+        )}
         {waiting ? (
           <EmptyState title={reading.words(binding.needsSearch!)} action={null} />
         ) : (
@@ -173,6 +191,11 @@ export function ListView({ view, binding }: { view: PageListView; binding: ListB
             bindings={binding.columns}
             rowActions={view.rowActions}
             open={view.open}
+            selection={
+              bulk && offered(bulk.operation)
+                ? { selected: new Set(ticked.keys()), onChange: tick }
+                : undefined
+            }
             label={title}
             rows={rows}
             query={query}

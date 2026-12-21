@@ -291,6 +291,41 @@ test("a list a view may go without is started by the first thing put in it", () 
   assert.match(configSource(page), /"id": "switched-off"/);
 });
 
+test("a dialog the spec forgot is put in by its name", () => {
+  const page = convert(
+    spec(),
+    recipe({
+      add: [
+        {
+          to: "dialogs",
+          key: "sure",
+          entry: { title: ["مطمئنید؟", "Sure?"], confirm: { label: ["بله", "Yes"] } },
+          why: "Nothing asks.",
+        },
+      ],
+    }),
+  );
+  assert.deepEqual(page.errors, []);
+  assert.deepEqual(Object.keys(page.config.dialogs), ["sure"]);
+});
+
+test("an act on many rows stands over them, and opens no dialog of its own", () => {
+  const given = spec();
+  const page = convert({
+    ...given,
+    views: {
+      list: {
+        ...given.views.list,
+        bulk: [{ label: ["حذف", "Remove"], icon: "trash", tone: "bad", to: "dialog:bulk" }],
+      },
+    },
+  });
+  assert.deepEqual(page.errors, []);
+  const [act] = (page.config.views as { list: { bulk: { id: string; to?: string }[] } }).list.bulk;
+  assert.equal(act!.id, "remove");
+  assert.equal(act!.to, undefined);
+});
+
 test("a dialog's part nothing draws stops it until it is left out", () => {
   const given = spec() as Record<string, unknown>;
   given.dialogs = {

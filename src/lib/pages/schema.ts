@@ -184,6 +184,8 @@ export interface PageListView extends ViewBase {
   columns: readonly PageColumn[];
   card?: PageCard;
   rowActions?: readonly PageAction[];
+  /** What can be done to many rows at once. */
+  bulk?: readonly PageAction[];
   empty: { title: TextKey; body?: TextKey; icon?: PageIconName; action?: PageAction };
 }
 

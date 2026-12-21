@@ -1,0 +1,94 @@
+"use client";
+import { useTranslations } from "next-intl";
+
+import { BulkActionBar } from "@/components/ui/bulk-actions";
+import { useToast } from "@/components/ui/toast";
+import { isAppError } from "@/lib/api/app-error";
+import { summariseBulk, type BulkAction, type BulkRecordResult } from "@/lib/api/bulk";
+
+import type { BulkBinding } from "./binding";
+import { usePage, useRecord } from "./PageProvider";
+import type { PageAction } from "./schema";
+
+/** The rows that are ticked, by id, with what each is called. */
+export type Ticked = ReadonlyMap<string, string>;
+
+const isResults = (value: unknown): value is { results: BulkRecordResult[] } =>
+  typeof value === "object" && value !== null && "results" in value && Array.isArray(value.results);
+
+/** Ids of this many at a time: the server takes no more in one request. */
+export function batches<Id>(ids: readonly Id[], most: number): Id[][] {
+  const out: Id[][] = [];
+  for (let at = 0; at < ids.length; at += most) out.push(ids.slice(at, at + most));
+  return out;
+}
+
+/** What can be done to the ticked rows, and what came of it row by row. */
+export function PageBulk({
+  acts = [],
+  binding,
+  ticked,
+  onTicked,
+  onPage,
+}: {
+  acts?: readonly PageAction[];
+  binding: BulkBinding;
+  ticked: Ticked;
+  onTicked: (ids: ReadonlySet<string>) => void;
+  /** The ids of the rows in front of the operator. */
+  onPage: readonly string[];
+}) {
+  const { perform, reading, t } = usePage();
+  const tBulk = useTranslations("bulk");
+  const toast = useToast();
+  const { record: allowed } = useRecord<{ actions: { action: string }[] }>(
+    ticked.size > 0 ? { operation: binding.offered, params: () => binding.params } : undefined,
+  );
+
+  const actions = acts.flatMap((act): BulkAction[] => {
+    const action = binding.acts[act.id];
+    if (!action || !allowed?.actions.some((one) => one.action === action)) return [];
+    return [{ action, label: t(act.label), destructive: act.tone === "danger" }];
+  });
+
+  return (
+    <BulkActionBar
+      count={ticked.size}
+      countOnPage={onPage.filter((id) => ticked.has(id)).length}
+      actions={actions}
+      subject={(count) => reading.words(binding.subject, { count })}
+      onClear={() => onTicked(new Set())}
+      onRun={async ({ action }) => {
+        const results: BulkRecordResult[] = [];
+        for (const ids of batches([...ticked.keys()], binding.most)) {
+          try {
+            const answer = await perform(binding.operation, {
+              params: binding.params,
+              body: { action, ids },
+            });
+            if (isResults(answer)) results.push(...answer.results);
+          } catch (error) {
+            if (!isAppError(error)) throw error;
+            toast({ title: error.message, variant: "error", requestId: error.requestId });
+            results.push(...ids.map((id) => ({ id, ok: false, error: error.message })));
+          }
+        }
+        // The ones that failed are what is left to do. Without any, the bar is gone
+        // and has nowhere to say so.
+        const left = results.flatMap(({ id, ok }) => (ok ? [] : [id]));
+        if (left.length === 0)
+          toast({ title: tBulk("succeeded", { count: results.length }), variant: "success" });
+        onTicked(new Set(left));
+        const names = [...ticked.values()];
+        return summariseBulk(
+          action,
+          results.map((one) => {
+            const name = ticked.get(one.id);
+            const alone = name && names.filter((other) => other === name).length === 1;
+            return { ...one, id: alone ? name : one.id };
+          }),
+        );
+      }}
+    />
+  );
+}

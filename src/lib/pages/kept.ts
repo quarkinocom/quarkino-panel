@@ -24,6 +24,16 @@ export function readKept(key: string): string | null {
   }
 }
 
+/** Keeps it, for a `useKept` anywhere on the page to read. */
+export function keep(key: string, value: string): void {
+  try {
+    window.localStorage.setItem(STORAGE_PREFIX + key, value);
+  } catch {
+    // Not kept. What was started goes on all the same.
+  }
+  for (const listener of listeners) listener();
+}
+
 /**
  * A word a page keeps in this browser, for what no request answers: the id of
  * something it started that the server never lists. `null` on the server, and
@@ -35,16 +45,6 @@ export function useKept(key: string): [string | null, (value: string) => void] {
     () => readKept(key),
     () => null,
   );
-  const keep = React.useCallback(
-    (next: string) => {
-      try {
-        window.localStorage.setItem(STORAGE_PREFIX + key, next);
-      } catch {
-        // Not kept. What was started goes on all the same.
-      }
-      for (const listener of listeners) listener();
-    },
-    [key],
-  );
-  return [value, keep];
+  const set = React.useCallback((next: string) => keep(key, next), [key]);
+  return [value, set];
 }

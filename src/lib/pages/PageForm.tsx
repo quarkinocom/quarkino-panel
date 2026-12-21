@@ -43,10 +43,10 @@ function useSearch(
       const choices = field && bindings[field.id]?.choices;
       if (!choices) return [];
       const words = query.trim();
-      const source = words ? choices : choices.search?.first;
-      if (!source) return [];
-      const { operation, params: own } = source;
-      const always = "query" in source ? source.query?.(params) : undefined;
+      const first = words ? undefined : choices.search?.first;
+      if (!words && !first && !choices.query) return [];
+      const { operation, params: own } = first ?? choices;
+      const always = first ? first.query?.(params) : choices.query?.(params, about as never);
       const { items } = await api.list<unknown>(
         fillPath(operation.path, own?.(params) ?? params),
         operation.list!,
