@@ -492,6 +492,15 @@
     }
   ],
   "text": {
+    "dialogs.pin.confirm.label": ["سنجاق کردن", "Pin"],
+    "dialogs.parent.confirm.label": ["جابه‌جا کردن", "Move"],
+    "dialogs.revoke.confirm.label": ["باطل کردن", "Revoke"],
+    "dialogs.unlink.confirm.label": ["جدا کردن", "Detach"],
+    "dialogs.applyTemplate.fields.mode.options.add-below-the-current-layout.label": [
+      "اضافه شدن زیر چیدمان فعلی",
+      "Add below the current layout"
+    ],
+    "dialogs.applyTemplate.fields.mode.options.replace-it.label": ["جایگزین شدن", "Replace it"],
     "views.detail.tabs.content.main.fields.title": ["فیلدها", "Fields"],
     "views.detail.tabs.terms-and-specs.label": ["مشخصات", "Specs"],
     "views.detail.tabs.terms-and-specs.main.spec-sheet.title": ["برگهٔ مشخصات", "Spec sheet"],
