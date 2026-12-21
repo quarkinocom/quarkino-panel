@@ -1,0 +1,71 @@
+{
+  "paths": { "list": "/system/features" },
+  "ids": {},
+  "omit": [
+    {
+      "at": "views.list.views",
+      "why": "The four saved views are the State filter and the Core group under another name."
+    },
+    {
+      "at": "views.list.bulk",
+      "why": "Switch several at once holds every feature with a box, so choosing rows first would be a second way to the same dialog."
+    },
+    {
+      "at": "dialogs.bulk.dry",
+      "why": "No operation answers the order the server will run, and the list does not carry enough to promise it."
+    },
+    {
+      "at": "dialogs.bulk.fields",
+      "why": "The boxes are the features themselves with the state they are in, so the dialog is drawn by hand."
+    }
+  ],
+  "text": {
+    "dialogs.disable.title": ["خاموش کردن «{name}»؟", "Switch “{name}” off?"],
+    "dialogs.disable.body": [
+      "نشانی‌هایش برای فروشگاه «پیدا نشد» می‌شوند، از منو و جستجو برداشته می‌شود و کارهای زمان‌بندی‌شده‌اش رد می‌شود. داده‌هایش می‌ماند و با روشن کردن دوباره برمی‌گردد.",
+      "Its addresses answer “not found” to the store, it leaves the menu and search, and its scheduled runs are skipped. Its data stays and comes back when you switch it on."
+    ],
+    "dialogs.disable.callout.body": [
+      "هر کسی که همین حالا با آن کار می‌کند، هنگام فرستادن خطا می‌گیرد.",
+      "Anyone using it right now gets an error on sending."
+    ],
+    "dialogs.disable.confirm.label": ["خاموش کردن", "Switch off"],
+    "dialogs.disable.toast": ["«{name}» خاموش شد", "“{name}” switched off"],
+    "dialogs.enable.title": ["روشن کردن «{name}»؟", "Switch “{name}” on?"],
+    "dialogs.enable.body": [
+      "کارهایی که در زمان خاموشی منتظر مانده‌اند در اجرای بعدی انجام می‌شوند. اگر پیش‌نیازی خاموش باشد، سرور می‌گوید کدام.",
+      "Work that waited while it was off runs at the next schedule. If something it needs is off, the server says which."
+    ],
+    "dialogs.enable.confirm.label": ["روشن کردن", "Switch on"],
+    "dialogs.enable.toast": ["«{name}» روشن شد", "“{name}” switched on"],
+    "dialogs.refused.title": ["«{name}» خاموش نمی‌شود", "“{name}” cannot be switched off"],
+    "dialogs.bulk.title": ["تغییر چند قابلیت با هم", "Switch several at once"],
+    "dialogs.bulk.confirm.label": ["اعمال تغییرها", "Apply the changes"],
+    "dialogs.bulk.toast": ["قابلیت‌ها تغییر کردند", "Features changed"]
+  },
+  "words": {
+    "on": ["روشن", "On"],
+    "off": ["خاموش", "Off"],
+    "core": ["هسته؛ خاموش نمی‌شود", "Core; cannot be switched off"],
+    "core-body": [
+      "این قابلیت بخشی از هسته است و همیشه روشن می‌ماند.",
+      "This feature is part of the core and is always on."
+    ],
+    "needed": ["قابلیت‌های دیگر به آن نیاز دارند", "Other features need it"],
+    "needed-body": [
+      "اول این‌ها را خاموش کنید، یا همه را با هم از «تغییر چند قابلیت با هم» بفرستید.",
+      "Switch these off first, or send them all together from “Switch several at once”."
+    ],
+    "several": ["تغییر چند قابلیت با هم", "Switch several at once"],
+    "boxes": ["قابلیت‌های روشن", "Features that are on"],
+    "count": [
+      "{count, plural, =0 {چیزی تغییر نکرده} other {# تغییر فرستاده می‌شود}}",
+      "{count, plural, =0 {Nothing changed} one {# change to send} other {# changes to send}}"
+    ],
+    "partial": ["همه‌ی تغییرها انجام نشد", "Not every change was made"],
+    "partial-body": [
+      "این‌ها رد شدند. هر کدام را جداگانه امتحان کنید تا دلیلش را ببینید.",
+      "These were refused. Try each alone to see why."
+    ]
+  }
+}

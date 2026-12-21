@@ -2212,6 +2212,116 @@
         "save-failed": "This was not saved",
         "passkey-failed": "The passkey was not added"
       }
+    },
+    "features": {
+      "title": "Features",
+      "views": {
+        "list": {
+          "subtitle": "Switches for the whole instance. A feature switched off disappears from the store and the panel; its data stays.",
+          "actions": {
+            "reload": {
+              "label": "Reload"
+            },
+            "switch-several-at-once": {
+              "label": "Switch several at once"
+            }
+          },
+          "filters": {
+            "group": {
+              "label": "Group"
+            },
+            "state": {
+              "label": "State"
+            }
+          },
+          "search": "Search by name or key",
+          "columns": {
+            "name": {
+              "label": "Feature"
+            },
+            "key": {
+              "label": "Key"
+            },
+            "group": {
+              "label": "Group"
+            },
+            "deps": {
+              "label": "Needs"
+            },
+            "used": {
+              "label": "Needed by"
+            },
+            "on": {
+              "label": "On"
+            }
+          },
+          "rowActions": {
+            "switch-off": {
+              "label": "Switch off"
+            },
+            "switch-on": {
+              "label": "Switch on"
+            },
+            "why-can-t-it-go-off": {
+              "label": "Why can’t it go off?"
+            }
+          },
+          "empty": {
+            "title": "No features installed",
+            "body": "Only the features of installed modules appear here."
+          }
+        }
+      },
+      "dialogs": {
+        "disable": {
+          "title": "Switch “{name}” off?",
+          "body": "Its addresses answer “not found” to the store, it leaves the menu and search, and its scheduled runs are skipped. Its data stays and comes back when you switch it on.",
+          "callout": {
+            "body": "Anyone using it right now gets an error on sending."
+          },
+          "confirm": {
+            "label": "Switch off"
+          },
+          "toast": "“{name}” switched off"
+        },
+        "enable": {
+          "title": "Switch “{name}” on?",
+          "body": "Work that waited while it was off runs at the next schedule. If something it needs is off, the server says which.",
+          "confirm": {
+            "label": "Switch on"
+          },
+          "toast": "“{name}” switched on"
+        },
+        "refused": {
+          "title": "“{name}” cannot be switched off",
+          "confirm": {
+            "label": "Close"
+          }
+        },
+        "bulk": {
+          "title": "Switch several at once",
+          "callout": {
+            "body": "Each feature writes one audit row and one email to admins. If the connection drops half-way, read the list again and send the same again."
+          },
+          "confirm": {
+            "label": "Apply the changes"
+          },
+          "toast": "Features changed"
+        }
+      },
+      "words": {
+        "on": "On",
+        "off": "Off",
+        "core": "Core; cannot be switched off",
+        "core-body": "This feature is part of the core and is always on.",
+        "needed": "Other features need it",
+        "needed-body": "Switch these off first, or send them all together from “Switch several at once”.",
+        "several": "Switch several at once",
+        "boxes": "Features that are on",
+        "count": "{count, plural, =0 {Nothing changed} one {# change to send} other {# changes to send}}",
+        "partial": "Not every change was made",
+        "partial-body": "These were refused. Try each alone to see why."
+      }
     }
   }
 }
