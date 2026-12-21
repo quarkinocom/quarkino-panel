@@ -19,6 +19,7 @@
  */
 import type { BackendConfig } from "../session/backend.ts";
 import { provesWork, type ProofChallenge } from "../session/proof-of-work.ts";
+import { FIXTURE_WORKSPACES } from "./workspaces.ts";
 
 /**
  * The operator a fixture session signs in as.
@@ -299,6 +300,14 @@ export async function fixtureUpstream(
     return json({ admin: FIXTURE_OPERATOR }, 200);
   }
 
+  if (path === config.workspacesPath || path === config.accessPath) {
+    if (!presents(init, FIXTURE_ACCESS_TOKEN, config.cookieNames.access)) {
+      return refused("auth.missing_or_invalid_access_token");
+    }
+    if (path === config.workspacesPath) return json({ organizations: FIXTURE_MEMBERSHIPS });
+    return fixtureAccess(new Headers(init.headers).get(config.workspaceHeader));
+  }
+
   if (path === config.passwordResetPath) {
     const body = typeof init.body === "string" ? safeParse(init.body) : null;
     if (body?.email === FIXTURE_THROTTLED.withWait) return throttled(true);
@@ -326,6 +335,47 @@ export async function fixtureUpstream(
   }
 
   return null;
+}
+
+/** The fixture workspaces as the backend lists them, and one that is suspended. */
+const FIXTURE_MEMBERSHIPS = [
+  ...FIXTURE_WORKSPACES.map(({ id, name }, index) => ({
+    id: `org_${id}`,
+    key: id,
+    name,
+    isRoot: index === 0,
+    roleId: null,
+    status: "ACTIVE",
+  })),
+  {
+    id: "org_ws-closed",
+    key: "ws-closed",
+    name: "Closed",
+    isRoot: false,
+    roleId: null,
+    status: "SUSPENDED",
+  },
+];
+
+/** What the fixture operator may do there: less outside the default workspace. */
+function fixtureAccess(requested: string | null): Response {
+  const acting = FIXTURE_MEMBERSHIPS.find(
+    ({ key, isRoot, status }) => status === "ACTIVE" && (requested ? key === requested : isRoot),
+  );
+  if (!acting) {
+    const key = "authz.organization_unknown_or_not_a_member";
+    return json({ error: { code: "FORBIDDEN", key, message: "Refused." } }, 403);
+  }
+  const { id, email, firstName, lastName, capabilities } = FIXTURE_OPERATOR;
+  return json({
+    id,
+    email,
+    firstName,
+    lastName,
+    capabilities: acting.isRoot ? capabilities : ["content:read"],
+    permissions: acting.isRoot ? ["content.*.*", "users.list"] : ["content.*.list:own"],
+    organization: { id: acting.id, isRoot: acting.isRoot, key: acting.key, name: acting.name },
+  });
 }
 
 /**

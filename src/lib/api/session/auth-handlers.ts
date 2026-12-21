@@ -6,7 +6,7 @@ import { fixtureUpstream } from "../fixtures/upstream";
 import { quarkinoAdapter } from "../adapters/quarkino";
 import { TRANSPORT_ERROR, withRetryAfter, type AppError } from "../app-error";
 import { LOCALE_COOKIE } from "@/i18n/config";
-import { readSession } from "./capabilities";
+import { readAccess, readSession } from "./capabilities";
 import {
   PASSKEY_COOKIE,
   PASSWORD_RESET_COOKIE,
@@ -37,6 +37,8 @@ import {
   routeError,
   upstreamCookieValues,
   type HeldCredentials,
+  requestedWorkspace,
+  workspaceHeaders,
 } from "./forward";
 
 /**
@@ -63,6 +65,7 @@ const ACTIONS = new Set([
   "logout",
   "refresh",
   "me",
+  "access",
   "step-up",
   "password",
   "password-reset",
@@ -100,6 +103,8 @@ export async function handleAuthAction(
       return request.method === "POST" ? logout(request, config) : notFound();
     case "me":
       return request.method === "GET" ? me(request, config) : notFound();
+    case "access":
+      return request.method === "GET" ? access(request, config) : notFound();
     default:
       return notFound();
   }
@@ -385,6 +390,19 @@ async function me(request: NextRequest, config: BackendConfig) {
 
   const session = readSession(await parseUpstream(upstream), config.name);
   return NextResponse.json({ session }, { status: 200 });
+}
+
+/** What the operator may do in the workspace this request names. */
+async function access(request: NextRequest, config: BackendConfig) {
+  const workspace = workspaceHeaders(config, requestedWorkspace(request.headers));
+  if (!workspace) return routeError("FORBIDDEN", 403);
+  const upstream = await callUpstream(config, config.accessPath, {
+    method: "GET",
+    headers: { ...workspace, ...credentialHeaders(config, heldCredentials(request), "access") },
+  });
+
+  if (!upstream.ok) return await failure(upstream);
+  return NextResponse.json({ access: readAccess(await parseUpstream(upstream)) }, { status: 200 });
 }
 
 /* ---- Plumbing ----------------------------------------------------------- */

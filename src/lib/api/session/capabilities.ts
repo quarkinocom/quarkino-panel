@@ -16,6 +16,7 @@
  * the browser.** Which is doubly true here, because the browser does
  * not have the JWT at all.
  */
+import type { Workspace } from "@/lib/workspace/resolve";
 
 export interface Session {
   /** Stable id of the signed-in operator. */
@@ -97,6 +98,68 @@ export function restoreSession(value: unknown): Session | null {
     backend,
   };
 }
+
+/**
+ * What the operator may do **in one workspace**.
+ *
+ * Apart from `Session` because it changes when they move and who they are does
+ * not: acting in a workspace replaces what they may do, it does not add to it.
+ */
+export interface Access {
+  /** The workspace the backend says it answered for. */
+  workspace: string | null;
+  /** The coarse vocabulary. What navigation and `can()` compare. */
+  capabilities: readonly string[];
+  /** The fine one, which operations name. Compared by `covers()`, never by equality. */
+  permissions: readonly string[];
+}
+
+/** An `Access` out of the backend's identity route. */
+export function readAccess(body: unknown): Access | null {
+  const record = asRecord(body);
+  if (!record || !asString(record.id)) return null;
+  return {
+    workspace: asString(asRecord(record.organization)?.key),
+    capabilities: strings(record.capabilities),
+    permissions: strings(record.permissions),
+  };
+}
+
+/** An `Access` this panel's own route sent, rebuilt on the same rule as a session. */
+export function restoreAccess(value: unknown): Access | null {
+  const record = asRecord(value);
+  if (!record || !Array.isArray(record.capabilities)) return null;
+  return {
+    workspace: asString(record.workspace),
+    capabilities: strings(record.capabilities),
+    permissions: strings(record.permissions),
+  };
+}
+
+/**
+ * The workspaces an operator can act in, out of the backend's list of
+ * memberships: the active ones, the default first. `null` for a body that is
+ * not such a list. A workspace's id is its `key`, which is what a request names.
+ */
+export function readWorkspaces(body: unknown): readonly Workspace[] | null {
+  const list = asRecord(body)?.organizations;
+  if (!Array.isArray(list)) return null;
+  return list
+    .map(asRecord)
+    .filter((entry) => entry?.status === "ACTIVE")
+    .sort((a, b) => Number(b?.isRoot === true) - Number(a?.isRoot === true))
+    .flatMap((entry) => {
+      const id = asString(entry?.key);
+      return id ? [{ id, name: asString(entry?.name) ?? id }] : [];
+    });
+}
+
+const strings = (value: unknown): readonly string[] =>
+  Object.freeze([
+    ...new Set(
+      (Array.isArray(value) ? value : []).filter((entry) => typeof entry === "string" && entry),
+    ),
+  ]) as readonly string[];
 
 /**
  * Capabilities, from any of the shapes an identity endpoint might use.

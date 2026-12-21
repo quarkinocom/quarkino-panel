@@ -114,6 +114,30 @@ export function forwardRequestHeaders(incoming: Headers): Headers {
   return out;
 }
 
+/** The header the panel's pages name a workspace in. `WORKSPACE_HEADER` in `transport.ts`. */
+const PANEL_WORKSPACE_HEADER = "x-workspace";
+
+/** Wider than any backend's own rule, and nothing that could end a header. */
+const WORKSPACE_NAME = /^[A-Za-z0-9_-]{1,64}$/;
+
+/**
+ * The workspace a call acts in, under the backend's own header name.
+ *
+ * `null` when a name was given that cannot be one. The call is then refused,
+ * never sent without it: a request with no workspace acts in the default one,
+ * and that is somebody else's data under this address.
+ */
+export function workspaceHeaders(
+  config: Pick<BackendConfig, "workspaceHeader">,
+  name: string | null | undefined,
+): Record<string, string> | null {
+  if (!name) return {};
+  return WORKSPACE_NAME.test(name) ? { [config.workspaceHeader]: name } : null;
+}
+
+export const requestedWorkspace = (headers: Headers): string | null =>
+  headers.get(PANEL_WORKSPACE_HEADER);
+
 /**
  * The response headers the browser needs, and never a cookie.
  *
@@ -258,10 +282,12 @@ export async function forwardData(
   const url = resolveUpstreamUrl(request.segments, request.search, config.baseUrl);
   if (!url) return routeError("NOT_FOUND", 404);
 
+  const workspace = workspaceHeaders(config, requestedWorkspace(request.headers));
+  if (!workspace) return routeError("FORBIDDEN", 403);
+
   const headers = forwardRequestHeaders(request.headers);
-  for (const [name, value] of Object.entries(credentialHeaders(config, request.held, "access"))) {
-    headers.set(name, value);
-  }
+  const added = { ...workspace, ...credentialHeaders(config, request.held, "access") };
+  for (const [name, value] of Object.entries(added)) headers.set(name, value);
 
   const hasBody = request.method !== "GET" && request.method !== "HEAD" && request.body !== null;
   let upstream: Response;

@@ -9,12 +9,19 @@ import { SessionEndedDialog } from "@/components/session/SessionEndedDialog";
 import { StepUpProvider } from "@/components/common/StepUpProvider";
 import { ApiProvider } from "@/lib/api/react/ApiProvider";
 import { createSessionRefresh, endSession } from "@/lib/api/react/session-refresh";
-import { SessionProvider, useSession } from "@/lib/api/react/SessionProvider";
-import { restoreSession, type Session } from "@/lib/api/session/capabilities";
+import { ACCESS_QUERY_KEY, SessionProvider, useSession } from "@/lib/api/react/SessionProvider";
+import {
+  restoreAccess,
+  restoreSession,
+  type Access,
+  type Session,
+} from "@/lib/api/session/capabilities";
 import { panelRouteAdapter } from "@/lib/api/session/route-adapter";
 import { ApiClient, DATA_ROUTE, fetchTransport } from "@/lib/api/transport";
 import { fixtureTransport } from "@/lib/api/fixtures/transport";
-import { adapter, extendFixtures, stepUp } from "@/config/backend";
+import { adapter, experimentalOperations, extendFixtures, stepUp } from "@/config/backend";
+import { actingWorkspace } from "@/lib/workspace/resolve";
+import { useWorkspace } from "@/lib/workspace/WorkspaceProvider";
 import { registerBasicFields, registerComplexFields } from "@/components/fields";
 
 /**
@@ -40,6 +47,9 @@ import { registerBasicFields, registerComplexFields } from "@/components/fields"
 export function AppApiProvider({ children }: { children: React.ReactNode }) {
   const t = useTranslations("common");
   const queryClient = useQueryClient();
+  // The same reading the cache keys take (`useKeyRoot`): what is asked in one
+  // workspace is stored under it. A switch builds a new client.
+  const workspace = actingWorkspace(useWorkspace().state);
 
   registerBasicFields();
   registerComplexFields();
@@ -92,8 +102,12 @@ export function AppApiProvider({ children }: { children: React.ReactNode }) {
       fallbackMessage: t("backend-unavailable"),
       offlineMessage: t("offline"),
       refresh,
+      workspace,
+      // A grant can end while the page is open. Ask again what is allowed, so
+      // the next door that is locked is not drawn.
+      onForbidden: () => void queryClient.invalidateQueries({ queryKey: ACCESS_QUERY_KEY }),
     });
-  }, [fixtures, t, refresh]);
+  }, [fixtures, t, refresh, workspace, queryClient]);
 
   /**
    * The panel's own `/api/auth`, for a signed-in operator. Through an
@@ -111,8 +125,9 @@ export function AppApiProvider({ children }: { children: React.ReactNode }) {
         fallbackMessage: t("backend-unavailable"),
         offlineMessage: t("offline"),
         refresh,
+        workspace,
       }),
-    [t, refresh],
+    [t, refresh, workspace],
   );
 
   /**
@@ -128,9 +143,19 @@ export function AppApiProvider({ children }: { children: React.ReactNode }) {
     };
   }, [auth]);
 
+  /** What they may do in this workspace, asked again on every switch. */
+  const loadAccess = React.useCallback(async (): Promise<Access | null> => {
+    const body = await auth.request<{ access?: unknown }>({ method: "GET", path: "/access" });
+    return restoreAccess(body?.access);
+  }, [auth]);
+
   return (
     <ApiProvider client={client}>
-      <SessionProvider load={loadSession}>
+      <SessionProvider
+        load={loadSession}
+        loadAccess={loadAccess}
+        experimental={experimentalOperations}
+      >
         <PasswordChangeGate
           onChangePassword={async (change) => {
             await auth.request({ method: "POST", path: "/password", body: change });

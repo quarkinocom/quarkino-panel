@@ -19,7 +19,9 @@ import { SessionSeedProvider, type SessionSeed } from "../../src/lib/api/react/s
 import { ApiClient } from "../../src/lib/api/transport.ts";
 import { quarkinoAdapter } from "../../src/lib/api/adapters/quarkino.ts";
 import type { AppError } from "../../src/lib/api/app-error.ts";
-import type { Session } from "../../src/lib/api/session/capabilities.ts";
+import type { Access, Session } from "../../src/lib/api/session/capabilities.ts";
+import { resolveWorkspace } from "../../src/lib/workspace/resolve.ts";
+import { WorkspaceStateProvider } from "../../src/lib/workspace/WorkspaceProvider.tsx";
 import UserDropdown from "../../src/components/header/UserDropdown.tsx";
 import { demoUser } from "../../src/config/demo-user.ts";
 
@@ -153,4 +155,82 @@ test("with no session, the account menu shows the demo user rather than an empty
   await settle();
   const trigger = container.querySelector("button")!;
   assert.match(trigger.textContent ?? "", new RegExp(demoUser.firstName));
+});
+
+/* ---- What they may do, per workspace ------------------------------------- */
+
+const WORKSPACES = [
+  { id: "north", name: "North" },
+  { id: "south", name: "South" },
+];
+
+const accessIn = (workspace: string, ...capabilities: string[]): Access => ({
+  workspace,
+  capabilities,
+  permissions: [],
+});
+
+function mountIn(workspace: string, seed: SessionSeed, loadAccess: () => Promise<Access | null>) {
+  let latest: ReturnType<typeof useSession> | null = null;
+  let reloads = 0;
+  renderPanel(
+    <WorkspaceStateProvider
+      value={{
+        workspaces: WORKSPACES,
+        state: resolveWorkspace(WORKSPACES, workspace, null),
+        select: () => {},
+        reload: () => (reloads += 1),
+      }}
+    >
+      <SessionSeedProvider seed={seed}>
+        <SessionProvider loadAccess={loadAccess}>
+          <Probe onSession={(value) => (latest = value)} />
+        </SessionProvider>
+      </SessionSeedProvider>
+    </WorkspaceStateProvider>,
+  );
+  return { current: () => latest!, reloads: () => reloads };
+}
+
+test("the server's answer is used when it was for this workspace", async () => {
+  let loads = 0;
+  const seed = { session: OPERATOR, hasCredential: true, access: accessIn("south", "media:read") };
+  const { current } = mountIn("south", seed, async () => {
+    loads += 1;
+    return null;
+  });
+  assert.equal(current().can("media:read"), true);
+  await settle();
+  assert.equal(loads, 0);
+});
+
+test("in another workspace nothing is offered until that workspace answers", async () => {
+  // The operator may read content in North. What they may do in South is not
+  // known yet, and showing North's answer there is the mistake.
+  const seed = {
+    session: OPERATOR,
+    hasCredential: true,
+    access: accessIn("north", "content:read"),
+  };
+  const { current } = mountIn("south", seed, async () => accessIn("south", "media:read"));
+  assert.equal(current().can("content:read"), false);
+  assert.equal(current().session?.displayName, "Grace Hopper", "who it is does not change");
+  for (let hop = 0; hop < 50 && !current().can("media:read"); hop++) await settle();
+  assert.equal(current().can("media:read"), true);
+  assert.equal(current().can("content:read"), false);
+});
+
+test("a workspace that refuses has the server read the list again, once", async () => {
+  const refusal: AppError = { code: "FORBIDDEN", message: "", status: 403 };
+  const { current, reloads } = mountIn(
+    "south",
+    { session: OPERATOR, hasCredential: true },
+    async () => {
+      throw refusal;
+    },
+  );
+  for (let hop = 0; hop < 50 && reloads() === 0; hop++) await settle();
+  await settle();
+  assert.equal(reloads(), 1);
+  assert.equal(current().can("content:read"), false);
 });

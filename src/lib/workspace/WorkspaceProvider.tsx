@@ -16,9 +16,13 @@ export interface WorkspaceContextValue {
   state: WorkspaceState;
   /** Move to another workspace: the same page, in it, with nothing else carried. */
   select: (id: string) => void;
+  /** Have the server read the list and the session again, keeping the page. */
+  reload?: () => void;
 }
 
 const NONE: WorkspaceContextValue = { workspaces: [], state: { kind: "none" }, select: () => {} };
+
+const NO_WORKSPACES: readonly Workspace[] = [];
 
 const WorkspaceContext = React.createContext<WorkspaceContextValue>(NONE);
 
@@ -40,7 +44,8 @@ export function WorkspaceProvider({
   remembered,
   children,
 }: {
-  workspaces: readonly Workspace[];
+  /** `null` when the server could not read the list, which is not an empty one. */
+  workspaces: readonly Workspace[] | null;
   /** The cookie as the server read it, so the first paint agrees with the server's. */
   remembered: string | null;
   children: React.ReactNode;
@@ -82,7 +87,15 @@ export function WorkspaceProvider({
     [pathname, router],
   );
 
-  const value = React.useMemo(() => ({ workspaces, state, select }), [workspaces, state, select]);
+  const value = React.useMemo(
+    () => ({
+      workspaces: workspaces ?? NO_WORKSPACES,
+      state,
+      select,
+      reload: () => router.refresh(),
+    }),
+    [workspaces, state, select, router],
+  );
   return <WorkspaceStateProvider value={value}>{children}</WorkspaceStateProvider>;
 }
 
