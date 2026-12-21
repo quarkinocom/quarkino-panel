@@ -231,9 +231,9 @@ test("a day inside a chosen range says so, and the band's ends are logical", () 
   assert.doesNotMatch(day(view.container, "2026-03-10").getAttribute("aria-label")!, /range/);
   assert.equal(day(view.container, "2026-03-10").getAttribute("aria-pressed"), "true");
   const cell = (iso: string) => day(view.container, iso).closest("td")!.className;
-  assert.match(cell("2026-03-10"), /rounded-s-control/);
-  assert.doesNotMatch(cell("2026-03-11"), /rounded-[se]-control/);
-  assert.match(cell("2026-03-12"), /rounded-e-control/);
+  assert.match(cell("2026-03-10"), /rounded-s-item/);
+  assert.doesNotMatch(cell("2026-03-11"), /rounded-[se]-item/);
+  assert.match(cell("2026-03-12"), /rounded-e-item/);
   view.unmount();
 });
 
