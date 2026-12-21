@@ -119,9 +119,12 @@ test("an attempt that is settled offers no outcome", async () => {
           }
         : null,
   });
-  await openRowMenu("QK-10300");
-  await screen.findByRole("menu");
-  assert.ok(screen.queryByRole("menuitem", { name: "Record the outcome" }) === null);
+  const row = await screen.findByRole("row", { name: /QK-10300/ });
+  assert.ok(
+    within(row)
+      .queryAllByRole("button")
+      .every((one) => one.getAttribute("aria-haspopup") === null),
+  );
 });
 
 test("a refused list is refused, with no way to try again", async () => {
