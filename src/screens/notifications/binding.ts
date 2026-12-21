@@ -24,6 +24,8 @@ import { perAnswer } from "@/lib/pages/per-answer";
 import { BindPatternDialog } from "./BindPatternDialog";
 import { EditChannel, NewChannel } from "./ChannelForm";
 import { Configuration } from "./Configuration";
+import { deliveries } from "./deliveries";
+import { DeliveryDialog } from "./DeliveryDialog";
 import { Events } from "./Events";
 import {
   audienceChip,
@@ -514,6 +516,7 @@ export const binding: PageBinding = {
     template: { kind: "custom", Component: Template },
     reminders,
     reminder,
+    deliveries,
   },
   actions: {
     deactivate: { when: (one: Channel) => one.isActive },
@@ -541,5 +544,6 @@ export const binding: PageBinding = {
     reset: { kind: "custom", Component: ResetDialog },
     reminder: setUp,
     reminderOff,
+    delivery: { kind: "custom", Component: DeliveryDialog },
   },
 };

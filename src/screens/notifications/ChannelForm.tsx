@@ -7,7 +7,7 @@ import { FormField } from "@/components/ui/form-field";
 import { NativeSelect } from "@/components/ui/native-select";
 import { SchemaForm } from "@/components/ui/schema-form";
 import { SkeletonText } from "@/components/ui/skeleton";
-import type { AppError } from "@/lib/api/app-error";
+import { isAppError, type AppError } from "@/lib/api/app-error";
 import {
   createNotificationChannel,
   listNotificationChannels,
@@ -22,6 +22,7 @@ import { registerPageFields } from "@/lib/pages/fields";
 import { usePage, useRecord } from "@/lib/pages/PageProvider";
 
 import {
+  changedConfig,
   configFrom,
   connectionFields,
   connectionOf,
@@ -29,15 +30,23 @@ import {
   otherProvider,
   parsedConfig,
   providersOf,
+  refusedConfig,
   routingFields,
   routingOf,
   text,
 } from "./channel-form";
-import { thisChannel, type Channel } from "./notifications";
+import { thisChannel, type Channel, type ConfigField } from "./notifications";
 
 registerPageFields();
 
 const OTHER = "other";
+
+/** What the server says of a field, said on that field. */
+const placed =
+  (declared: readonly ConfigField[] | undefined) =>
+  (error: unknown): never => {
+    throw isAppError(error) ? refusedConfig(error, declared) : error;
+  };
 
 /** Nobody signed in is not somebody refused: the page guard deals with them. */
 function useRefused(operation: Operation) {
@@ -98,7 +107,7 @@ export function NewChannel() {
         ...routing,
         ...(destinationMatch.length > 0 ? { destinationMatch } : {}),
       } satisfies Body<"createNotificationChannel">,
-    })) as Answer<"createNotificationChannel">;
+    }).catch(placed(declared))) as Answer<"createNotificationChannel">;
     tools.go("channel", { id: created.id });
   };
 
@@ -153,10 +162,8 @@ export function EditChannel() {
   if (!channel) return <Waiting read={read} />;
 
   const { configFields: declared } = channel;
-  const connection = connectionOf(channel);
   const send = async (values: FormValues) => {
-    const now = configFrom(declared, values.config, channel);
-    const was = configFrom(declared, connection, channel);
+    const connected = changedConfig(channel, values.config);
     const { destinationMatch, isActive, isDefault } = routingOf(values);
     await perform(updateNotificationChannel, {
       params: { id: channel.id },
@@ -164,12 +171,12 @@ export function EditChannel() {
       // refused, and a new name should not have to wait for them.
       body: {
         name: text(values.name),
-        ...(same(now, was) ? {} : { config: now }),
+        ...(Object.keys(connected).length > 0 ? { config: connected } : {}),
         ...(same(destinationMatch, channel.destinationMatch ?? []) ? {} : { destinationMatch }),
         ...(isActive === channel.isActive ? {} : { isActive }),
         ...(isDefault === channel.isDefault ? {} : { isDefault }),
       } satisfies Body<"updateNotificationChannel">,
-    });
+    }).catch(placed(declared));
     tools.go("channel", { id: channel.id });
   };
 
@@ -190,7 +197,7 @@ export function EditChannel() {
             ]}
             defaultValues={{
               name: channel.name,
-              config: connection,
+              config: connectionOf(channel),
               destinationMatch: channel.destinationMatch ?? [],
               isActive: channel.isActive,
               isDefault: channel.isDefault,

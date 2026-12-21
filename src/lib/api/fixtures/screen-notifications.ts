@@ -4,11 +4,13 @@ import {
   createNotificationChannel,
   deleteNotificationChannel,
   getNotificationChannel,
+  getNotificationDelivery,
   getNotificationEvent,
   getNotificationReminder,
   getNotificationTemplate,
   listNotificationChannelPatterns,
   listNotificationChannels,
+  listNotificationDeliveries,
   listNotificationEvents,
   listNotificationReminderOccurrences,
   listNotificationReminders,
@@ -37,20 +39,23 @@ type Group = Row<"listNotificationEvents", "groups">;
 type Template = Answer<"getNotificationTemplate">;
 type Reminder = Answer<"getNotificationReminder">["reminder"];
 type Occurrence = Row<"listNotificationReminderOccurrences", "occurrences">;
+type Delivery = Answer<"getNotificationDelivery">["delivery"];
 type Trial = Answer<"testNotificationChannel">;
 
 const ago = (hours: number) => new Date(Date.now() - hours * 3_600_000).toISOString();
 
 const SMTP: NonNullable<Channel["configFields"]> = [
-  { name: "host", type: "string", required: true, identity: true },
+  { name: "host", type: "string", required: true },
   { name: "port", type: "number", required: true },
-  { name: "user", type: "string" },
-  { name: "pass", type: "string", required: true, secret: true },
-  { name: "from", type: "string" },
+  { name: "user", type: "string", required: true },
+  { name: "password", type: "string", required: true, secret: true },
+  { name: "fromEmail", type: "string", required: true, identity: true },
+  { name: "replyTo", type: "string", identity: true },
 ];
 const GATEWAY: NonNullable<Channel["configFields"]> = [
   { name: "apiKey", type: "string", required: true, secret: true },
-  { name: "sender", type: "string" },
+  { name: "fromNumber", type: "string", required: true, identity: true },
+  { name: "pricePerMessageMinor", type: "number" },
 ];
 
 const CHANNELS: readonly Channel[] = [
@@ -66,8 +71,10 @@ const CHANNELS: readonly Channel[] = [
       host: "smtp.example.test",
       port: 587,
       user: "mailer",
-      from: "shop@example.test",
-      hasPass: true,
+      fromEmail: "shop@example.test",
+      replyTo: "care@example.test",
+      hasPassword: true,
+      identities: {},
     },
     configFields: SMTP,
     destinationMatch: [],
@@ -83,7 +90,7 @@ const CHANNELS: readonly Channel[] = [
     isActive: true,
     isDefault: true,
     available: true,
-    config: { sender: "3000505", hasApiKey: true },
+    config: { fromNumber: "3000505", pricePerMessageMinor: 1200, hasApiKey: true },
     configFields: GATEWAY,
     destinationMatch: ["+98"],
     health: {
@@ -286,6 +293,115 @@ const OCCURRENCES: readonly Occurrence[] = [
   occurrence("nro_3", "QK-10451", "CANCELLED", "It was paid."),
 ];
 
+const delivery = (
+  id: string,
+  hours: number,
+  more: Partial<Delivery> & Pick<Delivery, "eventKey" | "status">,
+): Delivery => ({
+  id,
+  channelKind: "sms",
+  channelType: "SMS_PATTERNS",
+  channelId: "ntc_sms",
+  audience: "USER",
+  recipient: "+98 912 ••• ••00",
+  recipientKind: "phone",
+  userId: "usr_1",
+  locale: "fa",
+  attempts: more.attemptLog?.length ?? 0,
+  attemptLog: [],
+  error: null,
+  failureClass: null,
+  isTest: false,
+  broadcastId: null,
+  originType: null,
+  originId: null,
+  createdAt: ago(hours),
+  sentAt: more.status === "SENT" ? ago(hours) : null,
+  ...more,
+});
+
+const tried = (
+  hours: number,
+  more: Partial<Delivery["attemptLog"][number]> = {},
+): Delivery["attemptLog"][number] => ({
+  routePosition: 0,
+  attemptNumber: 1,
+  channelType: "SMS_PATTERNS",
+  outcome: "OK",
+  failureClass: null,
+  error: null,
+  units: 1,
+  costMinor: 1200,
+  currencyCode: "IRT",
+  receiptState: "delivered",
+  createdAt: ago(hours),
+  ...more,
+});
+
+const DELIVERIES: readonly Delivery[] = [
+  delivery("ntd_queued", 0.01, { eventKey: "auth.otp", status: "QUEUED" }),
+  delivery("ntd_failed", 1, {
+    eventKey: "order.placed",
+    status: "FAILED",
+    originType: "order",
+    originId: "QK-10377",
+    failureClass: "terminal",
+    error: "The gateway refused the number.",
+    channelType: "SMS_TEXT",
+    channelId: "ntc_world",
+    attemptLog: [
+      tried(1, {
+        outcome: "REFUSED",
+        failureClass: "retry_elsewhere",
+        error: "The gateway did not answer.",
+        units: 0,
+        costMinor: 0,
+        currencyCode: null,
+        receiptState: "not_supported",
+      }),
+      tried(1, {
+        routePosition: 1,
+        channelType: "SMS_TEXT",
+        outcome: "FAILED",
+        failureClass: "terminal",
+        error: "The gateway refused the number.",
+        units: 0,
+        costMinor: 0,
+        currencyCode: null,
+        receiptState: "not_supported",
+      }),
+    ],
+  }),
+  delivery("ntd_sent", 3, {
+    eventKey: "order.placed",
+    status: "SENT",
+    originType: "order",
+    originId: "QK-10376",
+    attemptLog: [tried(3, { units: 2, costMinor: 2400 })],
+  }),
+  delivery("ntd_test", 26, {
+    eventKey: "order.placed",
+    status: "SENT",
+    isTest: true,
+    channelKind: "email",
+    channelType: "EMAIL_SMTP",
+    channelId: "ntc_mail",
+    recipient: "o•••@example.test",
+    recipientKind: "email",
+    userId: "u1",
+    locale: "en",
+    attemptLog: [
+      tried(26, {
+        channelType: "EMAIL_SMTP",
+        units: 0,
+        costMinor: 0,
+        currencyCode: null,
+        receiptState: "not_supported",
+      }),
+    ],
+  }),
+];
+
 /** A configuration as the server answers it: of a secret, only that there is one. */
 const answered = (config: Channel["config"], fields: Channel["configFields"]): Channel["config"] =>
   Object.fromEntries(
@@ -402,14 +518,22 @@ export function notificationAnswers(): FixtureAnswer[] {
           config &&
           config.host !== undefined &&
           config.host !== found.config.host &&
-          !config.pass
-        )
-          return refuse(
-            422,
-            "VALIDATION_ERROR",
-            "notification.secret_required",
-            "Enter the password again for the new host.",
-          );
+          !config.password
+        ) {
+          const message = "Enter the password again for the new host.";
+          return {
+            ok: false,
+            status: 422,
+            body: {
+              error: {
+                code: "VALIDATION_ERROR",
+                key: "notification.channel_rebind_needs_secret",
+                message,
+                details: { fields: { host: message, password: message } },
+              },
+            },
+          };
+        }
         const changed: Channel = {
           ...found,
           ...rest,
@@ -665,6 +789,32 @@ export function notificationAnswers(): FixtureAnswer[] {
                 locale: String(body.locale ?? "en"),
               };
         return ok(answer);
+      },
+    ],
+    [
+      listNotificationDeliveries,
+      (request) => {
+        const { query } = request;
+        const wanted = (["eventKey", "channelKind", "status", "userId"] as const).filter(
+          (key) => query[key],
+        );
+        return paged(
+          "deliveries",
+          DELIVERIES.filter((one) => wanted.every((key) => one[key] === query[key])).map((one) =>
+            // Only one delivery on its own has its tries, and why it failed.
+            Object.fromEntries(
+              Object.entries(one).filter(([key]) => key !== "attemptLog" && key !== "error"),
+            ),
+          ),
+          request,
+        );
+      },
+    ],
+    [
+      getNotificationDelivery,
+      ({ params }) => {
+        const found = DELIVERIES.find(({ id }) => id === params.id);
+        return found ? ok({ delivery: found }) : missing();
       },
     ],
     [listNotificationReminders, () => ok({ reminders })],

@@ -5,11 +5,13 @@ import {
   createNotificationChannel,
   deleteNotificationChannel,
   getNotificationChannel,
+  getNotificationDelivery,
   getNotificationEvent,
   getNotificationReminder,
   getNotificationTemplate,
   listNotificationChannelPatterns,
   listNotificationChannels,
+  listNotificationDeliveries,
   listNotificationEvents,
   listNotificationReminderOccurrences,
   listNotificationReminders,
@@ -40,11 +42,13 @@ export const config: PageConfig = {
     createNotificationChannel,
     deleteNotificationChannel,
     getNotificationChannel,
+    getNotificationDelivery,
     getNotificationEvent,
     getNotificationReminder,
     getNotificationTemplate,
     listNotificationChannelPatterns,
     listNotificationChannels,
+    listNotificationDeliveries,
     listNotificationEvents,
     listNotificationReminderOccurrences,
     listNotificationReminders,
@@ -76,6 +80,13 @@ export const config: PageConfig = {
           icon: "bell",
           operation: listNotificationEvents,
           to: "view:events",
+        },
+        {
+          id: "delivery-log",
+          label: "views.channels.actions.delivery-log.label",
+          icon: "history",
+          operation: listNotificationDeliveries,
+          to: "view:deliveries",
         },
         {
           id: "new-channel",
@@ -239,6 +250,12 @@ export const config: PageConfig = {
         title: "views.channel.callout.title",
         tone: "warning",
         body: "views.channel.callout.body",
+        action: {
+          id: "delivery-log",
+          label: "views.channel.callout.action.label",
+          icon: "history",
+          to: "view:deliveries",
+        },
       },
       tabs: [
         {
@@ -797,6 +814,98 @@ export const config: PageConfig = {
         },
       ],
     },
+    deliveries: {
+      kind: "list",
+      title: "views.deliveries.title",
+      subtitle: "views.deliveries.subtitle",
+      path: "/system/notifications/deliveries",
+      actions: [
+        {
+          id: "channels",
+          label: "views.deliveries.actions.channels.label",
+          icon: "send",
+          to: "view:channels",
+        },
+      ],
+      search: "views.deliveries.search",
+      filters: [
+        {
+          id: "event",
+          label: "views.deliveries.filters.event.label",
+        },
+        {
+          id: "channel-kind",
+          label: "views.deliveries.filters.channel-kind.label",
+        },
+        {
+          id: "status",
+          label: "views.deliveries.filters.status.label",
+        },
+        {
+          id: "date",
+          label: "views.deliveries.filters.date.label",
+        },
+      ],
+      columns: [
+        {
+          id: "ev",
+          label: "views.deliveries.columns.ev.label",
+          kind: "code",
+        },
+        {
+          id: "to",
+          label: "views.deliveries.columns.to.label",
+          kind: "code",
+        },
+        {
+          id: "kind",
+          label: "views.deliveries.columns.kind.label",
+          kind: "chip",
+        },
+        {
+          id: "ch",
+          label: "views.deliveries.columns.ch.label",
+          kind: "code",
+        },
+        {
+          id: "s",
+          label: "views.deliveries.columns.s.label",
+          kind: "chip",
+        },
+        {
+          id: "tries",
+          label: "views.deliveries.columns.tries.label",
+          kind: "num",
+        },
+        {
+          id: "at",
+          label: "views.deliveries.columns.at.label",
+          kind: "date",
+        },
+      ],
+      card: {
+        title: "ev",
+        sub: "to",
+        chips: ["s"],
+        meta: ["ch", "at"],
+        end: "tries",
+      },
+      rowActions: [
+        {
+          id: "details-and-tries",
+          label: "views.deliveries.rowActions.details-and-tries.label",
+          icon: "eye",
+          operation: getNotificationDelivery,
+          to: "dialog:delivery",
+        },
+      ],
+      open: "dialog:delivery",
+      empty: {
+        title: "views.deliveries.empty.title",
+        body: "views.deliveries.empty.body",
+        icon: "history",
+      },
+    },
   },
   dialogs: {
     verify: {
@@ -1149,6 +1258,15 @@ export const config: PageConfig = {
         operation: updateNotificationReminder,
       },
       toast: "dialogs.reminderOff.toast",
+    },
+    delivery: {
+      kind: "form",
+      title: "dialogs.delivery.title",
+      design: ["fields", "timeline", "callout"],
+      confirm: {
+        id: "confirm",
+        label: "dialogs.delivery.confirm.label",
+      },
     },
   },
 };

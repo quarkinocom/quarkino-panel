@@ -14716,6 +14716,9 @@
             "events": {
               "label": "Events"
             },
+            "delivery-log": {
+              "label": "Delivery log"
+            },
             "new-channel": {
               "label": "New channel"
             }
@@ -14796,7 +14799,10 @@
           },
           "callout": {
             "title": "The delivery rate dropped",
-            "body": "Of the {accepted} accepted messages, {delivered} were confirmed delivered. Last error: {error}"
+            "body": "Of the {accepted} accepted messages, {delivered} were confirmed delivered. Last error: {error}",
+            "action": {
+              "label": "Delivery log"
+            }
           },
           "tabs": {
             "overview": {
@@ -15125,6 +15131,62 @@
               }
             }
           }
+        },
+        "deliveries": {
+          "title": "Notifications · Delivery log",
+          "subtitle": "What was sent, to whom (masked), on which channel and how it went. No message text is kept.",
+          "actions": {
+            "channels": {
+              "label": "Channels"
+            }
+          },
+          "filters": {
+            "event": {
+              "label": "Event"
+            },
+            "channel-kind": {
+              "label": "Channel kind"
+            },
+            "status": {
+              "label": "Status"
+            },
+            "date": {
+              "label": "Date"
+            }
+          },
+          "search": "Account id",
+          "columns": {
+            "ev": {
+              "label": "Event"
+            },
+            "to": {
+              "label": "Recipient"
+            },
+            "kind": {
+              "label": "Kind"
+            },
+            "ch": {
+              "label": "Provider"
+            },
+            "s": {
+              "label": "Status"
+            },
+            "tries": {
+              "label": "Tries"
+            },
+            "at": {
+              "label": "When"
+            }
+          },
+          "rowActions": {
+            "details-and-tries": {
+              "label": "Details and tries"
+            }
+          },
+          "empty": {
+            "title": "Nothing sent yet",
+            "body": "Every message that leaves is logged here."
+          }
         }
       },
       "dialogs": {
@@ -15359,9 +15421,56 @@
             "label": "Switch off"
           },
           "toast": "Reminder switched off"
+        },
+        "delivery": {
+          "title": "Delivery of “{name}”",
+          "confirm": {
+            "label": "Close"
+          }
         }
       },
       "words": {
+        "reminders": "Reminders",
+        "status": {
+          "QUEUED": "Queued",
+          "FAILED": "Failed",
+          "PENDING": "Pending",
+          "SENT": "Sent",
+          "SKIPPED": "Skipped",
+          "CANCELLED": "Cancelled"
+        },
+        "test": "Test",
+        "delivery": {
+          "status": "Status",
+          "recipient": "Recipient",
+          "language": "Language",
+          "audience": "Audience",
+          "origin": "Origin",
+          "failure": "Failure class",
+          "error": "Reason",
+          "tries": "Tries",
+          "no-tries": "Nothing has been tried yet.",
+          "no-resend": "There is no resend: the text is not kept, and a code must never be sent again."
+        },
+        "try": "Step {step, number}, try {number, number}",
+        "units": "{n, plural, one {# unit} other {# units}}",
+        "failure": {
+          "retry_here": "Temporary: tried again on the same channel",
+          "retry_elsewhere": "Not on this channel: the next one is tried",
+          "terminal": "Final: not tried again"
+        },
+        "outcome": {
+          "OK": "Accepted",
+          "FAILED": "Failed",
+          "REFUSED": "Refused"
+        },
+        "receipt": {
+          "not_supported": "This channel gives no receipt",
+          "pending": "Receipt awaited",
+          "delivered": "Receipt: delivered",
+          "undelivered": "Receipt: not delivered",
+          "unknown": "No receipt came"
+        },
         "kind": {
           "email": "Email",
           "sms": "SMS",
@@ -15400,11 +15509,20 @@
           "host": "Host",
           "port": "Port",
           "user": "Username",
-          "pass": "Password",
-          "from": "From address",
+          "password": "Password",
+          "fromEmail": "From address",
+          "fromName": "From name",
+          "replyTo": "Reply to",
           "apiKey": "API key",
-          "sender": "Sender number",
-          "token": "Token"
+          "fromNumber": "Sender number",
+          "pricePerMessageMinor": "Price per message, in the smallest unit",
+          "currencyCode": "Currency code",
+          "accountSid": "Account SID",
+          "authToken": "Auth token",
+          "webhookSecret": "Webhook secret",
+          "projectId": "Project id",
+          "clientEmail": "Service account email",
+          "privateKey": "Private key"
         },
         "provider": "Provider",
         "provider-other": "Another provider",
@@ -15531,13 +15649,7 @@
         "hours": "{n, plural, one {# hour} other {# hours}}",
         "days": "{n, plural, one {# day} other {# days}}",
         "own-timing": "Its own timing",
-        "no-occurrences": "No occurrences yet",
-        "status": {
-          "PENDING": "Pending",
-          "SENT": "Sent",
-          "SKIPPED": "Skipped",
-          "CANCELLED": "Cancelled"
-        }
+        "no-occurrences": "No occurrences yet"
       }
     }
   }

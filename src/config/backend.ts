@@ -145,4 +145,7 @@ export const experimentalOperations: readonly string[] = [
   "recordStocktakeCounts",
   "completeStocktake",
   "abandonStocktake",
+  // The delivery log: nothing else says what was sent, or why it was not.
+  "listNotificationDeliveries",
+  "getNotificationDelivery",
 ];

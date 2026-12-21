@@ -67,8 +67,13 @@ test("a secret is only said to be there, even if the answer held it", async () =
               kind: "email",
               isActive: true,
               isDefault: true,
-              config: { host: "smtp.example.test", pass: "hunter2", hasPass: true, odd: "leak" },
-              configFields: [{ name: "host" }, { name: "pass", secret: true }],
+              config: {
+                host: "smtp.example.test",
+                password: "hunter2",
+                hasPassword: true,
+                odd: "leak",
+              },
+              configFields: [{ name: "host" }, { name: "password", secret: true }],
             },
           }
         : null,
@@ -130,12 +135,33 @@ test("a new host is refused without the password, and the form stays", async () 
   const { sent, pushed } = renderScreen(editing("ntc_mail"), as);
   fireEvent.change(await screen.findByLabelText(/^Host/), { target: { value: "other.test" } });
   submit();
-  assert.ok(await screen.findByText("Enter the password again for the new host."));
+  // On the two fields it is about, not only above the form.
+  await waitFor(() =>
+    assert.equal(screen.getByLabelText(/^Password/).getAttribute("aria-invalid"), "true"),
+  );
+  assert.equal(screen.getByLabelText(/^Host/).getAttribute("aria-invalid"), "true");
   assert.deepEqual(writes(sent)[0]!.body, {
     name: "Main email",
-    config: { host: "other.test", port: 587, user: "mailer", from: "shop@example.test" },
+    // The rest of the connection stays as the server has it.
+    config: { host: "other.test" },
   });
   assert.deepEqual(pushed, []);
+});
+
+test("a field that was emptied is sent empty, and alone", async () => {
+  const { sent } = renderScreen(editing("ntc_mail"), as);
+  fireEvent.change(await screen.findByLabelText(/^Reply to/), { target: { value: "" } });
+  submit();
+  await waitFor(() => assert.equal(writes(sent).length, 1));
+  assert.deepEqual(writes(sent)[0]!.body, { name: "Main email", config: { replyTo: "" } });
+});
+
+test("the channels lead to the reminders and to the delivery log", async () => {
+  renderScreen(list, as);
+  await screen.findByRole("link", { name: /^Pattern SMS/ });
+  const to = (name: string) => screen.getByRole("link", { name }).getAttribute("href");
+  assert.equal(to("Reminders"), "/system/notifications/reminders");
+  assert.equal(to("Delivery log"), "/system/notifications/deliveries");
 });
 
 test("a new channel asks for what its provider declares", async () => {
@@ -143,13 +169,21 @@ test("a new channel asks for what its provider declares", async () => {
   fireEvent.change(await screen.findByLabelText(/^Name/), { target: { value: "Second email" } });
   fireEvent.change(screen.getByLabelText(/^Host/), { target: { value: "a.test" } });
   fireEvent.change(screen.getByLabelText(/^Port/), { target: { value: "25" } });
+  fireEvent.change(screen.getByLabelText(/^Username/), { target: { value: "shop" } });
+  fireEvent.change(screen.getByLabelText(/^From address/), { target: { value: "s@a.test" } });
   fireEvent.change(screen.getByLabelText(/^Password/), { target: { value: "s3cret " } });
   submit();
   await waitFor(() => assert.equal(writes(sent).length, 1));
   assert.deepEqual(writes(sent)[0]!.body, {
     type: "EMAIL_SMTP",
     name: "Second email",
-    config: { host: "a.test", port: 25, pass: "s3cret " },
+    config: {
+      host: "a.test",
+      port: 25,
+      user: "shop",
+      password: "s3cret ",
+      fromEmail: "s@a.test",
+    },
     isActive: true,
     isDefault: false,
   });
@@ -183,6 +217,45 @@ test("the events of every group are drawn, with what their group says", async ()
   const link = within(code).getByRole("link", { name: /^Sign-in code/ });
   assert.equal(link.getAttribute("href"), "/system/notifications/events/auth.otp");
   assert.ok(screen.getByRole("row", { name: /Order placed/ }));
+});
+
+test("the events are paged by the event, though the server pages its groups", async () => {
+  const { sent } = renderScreen(<NotificationsScreen view="events" />, {
+    ...as,
+    search: "?pageSize=10&page=2",
+    answer: ({ path }) =>
+      path === "/admin/notifications/events/"
+        ? {
+            ok: true,
+            status: 200,
+            body: {
+              groups: [
+                {
+                  key: "marketing",
+                  label: "Offers",
+                  description: "",
+                  mandatory: false,
+                  marketing: true,
+                  events: Array.from({ length: 12 }, (_, index) => ({
+                    key: `offer.${index + 1}`,
+                    label: `Offer number ${index + 1}`,
+                    isEnabled: true,
+                    channels: [],
+                    variables: [],
+                  })),
+                },
+              ],
+              total: 1,
+              page: 1,
+              pageSize: 100,
+            },
+          }
+        : null,
+  });
+  assert.ok(await screen.findByRole("row", { name: /Offer number 11/ }));
+  assert.ok(screen.getByRole("row", { name: /Offer number 12/ }));
+  assert.ok(screen.queryByRole("row", { name: /Offer number 10/ }) === null);
+  assert.equal(sent.length, 1);
 });
 
 test("switching an event off asks for its key", async () => {
@@ -285,6 +358,32 @@ test("a saved text goes to the operator alone, and a skipped one is said", async
   fireEvent.click(within(dialog).getByRole("button", { name: "Send to me" }));
   assert.ok(await within(dialog).findByText("Your account has no verified phone number."));
   assert.deepEqual(writes(sent)[0]!.body, { audience: "USER", locale: "en" });
+});
+
+/* ---- The delivery log ---------------------------------------------------- */
+
+test("a delivery opens on each try at it, and offers no resend", async () => {
+  const { sent } = renderScreen(<NotificationsScreen view="deliveries" />, as);
+  const failed = await screen.findByRole("row", { name: /Failed/ });
+  fireEvent.click(within(failed).getByRole("button", { name: "order.placed" }));
+  const dialog = await screen.findByRole("dialog");
+  assert.ok(await within(dialog).findByText("The gateway did not answer."));
+  assert.ok(within(dialog).getByText("order · QK-10377"));
+  assert.ok(within(dialog).getByText(/^Step 2, try 1/));
+  assert.ok(within(dialog).getByText(/^There is no resend/));
+  assert.equal(writes(sent).length, 0);
+});
+
+test("the log is searched by account and narrowed by event", async () => {
+  const { sent } = renderScreen(<NotificationsScreen view="deliveries" />, {
+    ...as,
+    search: "?q=u1&f.eventKey=order.placed",
+  });
+  assert.ok(await screen.findByRole("row", { name: /order\.placed.*Test/ }));
+  const asked = sent.find(({ path }) => path === "/admin/notifications/deliveries/")!;
+  assert.equal(asked.query?.userId, "u1");
+  assert.equal(asked.query?.eventKey, "order.placed");
+  assert.equal(asked.query?.q, undefined);
 });
 
 /* ---- Reminders ----------------------------------------------------------- */

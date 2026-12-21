@@ -14716,6 +14716,9 @@
             "events": {
               "label": "رویدادها"
             },
+            "delivery-log": {
+              "label": "گزارش ارسال"
+            },
             "new-channel": {
               "label": "کانال جدید"
             }
@@ -14796,7 +14799,10 @@
           },
           "callout": {
             "title": "نرخ تحویل پایین آمده",
-            "body": "از {accepted} پیام پذیرفته‌شده، تحویل {delivered} پیام تأیید شده است. آخرین خطا: {error}"
+            "body": "از {accepted} پیام پذیرفته‌شده، تحویل {delivered} پیام تأیید شده است. آخرین خطا: {error}",
+            "action": {
+              "label": "گزارش ارسال"
+            }
           },
           "tabs": {
             "overview": {
@@ -15125,6 +15131,62 @@
               }
             }
           }
+        },
+        "deliveries": {
+          "title": "اعلان‌ها · گزارش ارسال",
+          "subtitle": "چه رفت، به چه کسی (نشانی پوشیده)، از کدام کانال و چه شد. متن پیام نگه داشته نمی‌شود.",
+          "actions": {
+            "channels": {
+              "label": "کانال‌ها"
+            }
+          },
+          "filters": {
+            "event": {
+              "label": "رویداد"
+            },
+            "channel-kind": {
+              "label": "نوع کانال"
+            },
+            "status": {
+              "label": "وضعیت"
+            },
+            "date": {
+              "label": "تاریخ"
+            }
+          },
+          "search": "شناسهٔ حساب",
+          "columns": {
+            "ev": {
+              "label": "رویداد"
+            },
+            "to": {
+              "label": "گیرنده"
+            },
+            "kind": {
+              "label": "نوع"
+            },
+            "ch": {
+              "label": "ارائه‌دهنده"
+            },
+            "s": {
+              "label": "وضعیت"
+            },
+            "tries": {
+              "label": "تلاش"
+            },
+            "at": {
+              "label": "زمان"
+            }
+          },
+          "rowActions": {
+            "details-and-tries": {
+              "label": "جزئیات و تلاش‌ها"
+            }
+          },
+          "empty": {
+            "title": "هنوز چیزی فرستاده نشده",
+            "body": "هر پیامی که بیرون برود اینجا ثبت می‌شود."
+          }
         }
       },
       "dialogs": {
@@ -15359,9 +15421,56 @@
             "label": "خاموش کردن"
           },
           "toast": "یادآور خاموش شد"
+        },
+        "delivery": {
+          "title": "ارسال «{name}»",
+          "confirm": {
+            "label": "بستن"
+          }
         }
       },
       "words": {
+        "reminders": "یادآورها",
+        "status": {
+          "QUEUED": "در صف",
+          "FAILED": "ناموفق",
+          "PENDING": "در انتظار",
+          "SENT": "فرستاده شد",
+          "SKIPPED": "رد شد",
+          "CANCELLED": "لغو شد"
+        },
+        "test": "آزمایشی",
+        "delivery": {
+          "status": "وضعیت",
+          "recipient": "گیرنده",
+          "language": "زبان",
+          "audience": "مخاطب",
+          "origin": "منشأ",
+          "failure": "دستهٔ خطا",
+          "error": "دلیل",
+          "tries": "تلاش‌ها",
+          "no-tries": "هنوز تلاشی نشده است.",
+          "no-resend": "ارسال دوباره ممکن نیست: متن پیام نگه داشته نمی‌شود و کد هرگز نباید دوباره برود."
+        },
+        "try": "گام {step, number}، تلاش {number, number}",
+        "units": "{n, number} واحد",
+        "failure": {
+          "retry_here": "موقت؛ از همین کانال دوباره امتحان می‌شود",
+          "retry_elsewhere": "از این کانال نشد؛ کانال بعدی امتحان می‌شود",
+          "terminal": "قطعی؛ دوباره امتحان نمی‌شود"
+        },
+        "outcome": {
+          "OK": "پذیرفته شد",
+          "FAILED": "ناموفق",
+          "REFUSED": "رد شد"
+        },
+        "receipt": {
+          "not_supported": "این کانال رسید نمی‌دهد",
+          "pending": "در انتظار رسید",
+          "delivered": "رسید: تحویل شد",
+          "undelivered": "رسید: تحویل نشد",
+          "unknown": "رسیدی نیامد"
+        },
         "kind": {
           "email": "ایمیل",
           "sms": "پیامک",
@@ -15400,11 +15509,20 @@
           "host": "میزبان",
           "port": "درگاه",
           "user": "نام کاربری",
-          "pass": "گذرواژه",
-          "from": "فرستنده",
+          "password": "گذرواژه",
+          "fromEmail": "ایمیل فرستنده",
+          "fromName": "نام فرستنده",
+          "replyTo": "پاسخ به",
           "apiKey": "کلید API",
-          "sender": "شمارهٔ فرستنده",
-          "token": "توکن"
+          "fromNumber": "شمارهٔ فرستنده",
+          "pricePerMessageMinor": "هزینهٔ هر پیامک، به کوچک‌ترین واحد پول",
+          "currencyCode": "کد ارز",
+          "accountSid": "شناسهٔ حساب نزد درگاه",
+          "authToken": "توکن حساب",
+          "webhookSecret": "راز وب‌هوک",
+          "projectId": "شناسهٔ پروژه",
+          "clientEmail": "ایمیل حساب سرویس",
+          "privateKey": "کلید خصوصی"
         },
         "provider": "ارائه‌دهنده",
         "provider-other": "ارائه‌دهندهٔ دیگر",
@@ -15531,13 +15649,7 @@
         "hours": "{n, number} ساعت",
         "days": "{n, number} روز",
         "own-timing": "زمان‌بندی خودش",
-        "no-occurrences": "هنوز موردی نیست",
-        "status": {
-          "PENDING": "در انتظار",
-          "SENT": "فرستاده شد",
-          "SKIPPED": "رد شد",
-          "CANCELLED": "لغو شد"
-        }
+        "no-occurrences": "هنوز موردی نیست"
       }
     }
   }

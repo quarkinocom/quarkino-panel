@@ -1183,7 +1183,7 @@ const EXCHANGES: Exchange[] = [
   { operation: operations.getNotificationChannel, params: { id: "nope" }, status: 404 },
   {
     operation: operations.createNotificationChannel,
-    body: { type: "EMAIL_SMTP", name: "Second email", config: { host: "a.test", pass: "x" } },
+    body: { type: "EMAIL_SMTP", name: "Second email", config: { host: "a.test", password: "x" } },
     status: 201,
   },
   {
@@ -1278,6 +1278,9 @@ const EXCHANGES: Exchange[] = [
     params: placedMail,
     body: { audience: "USER", locale: "en" },
   },
+  { operation: operations.listNotificationDeliveries, query: { sort: "-createdAt" } },
+  { operation: operations.getNotificationDelivery, params: { id: "ntd_failed" } },
+  { operation: operations.getNotificationDelivery, params: { id: "nope" }, status: 404 },
   { operation: operations.listNotificationReminders },
   { operation: operations.getNotificationReminder, params: { key: "order.unpaid" } },
   {

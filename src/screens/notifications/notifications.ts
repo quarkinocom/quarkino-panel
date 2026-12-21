@@ -4,6 +4,7 @@ import {
   getNotificationEvent,
   getNotificationReminder,
   listNotificationEvents,
+  listNotificationReminders,
   setNotificationRouteOrder,
   testNotificationEvent,
   updateNotificationEvent,
@@ -82,9 +83,36 @@ export const holdsSecret = (config: Channel["config"], name: string) =>
   config[`has${name.charAt(0).toUpperCase()}${name.slice(1)}`] === true;
 
 /** The names the panel has words for. A plugin's own is shown as it is. */
-const FIELD_WORDS = ["host", "port", "user", "pass", "from", "apiKey", "sender", "token"];
+const FIELD_WORDS = [
+  "host",
+  "port",
+  "user",
+  "password",
+  "fromEmail",
+  "fromName",
+  "replyTo",
+  "apiKey",
+  "fromNumber",
+  "pricePerMessageMinor",
+  "currencyCode",
+  "accountSid",
+  "authToken",
+  "webhookSecret",
+  "projectId",
+  "clientEmail",
+  "privateKey",
+];
 export const fieldLabel = (name: string, { words }: Reading) =>
   FIELD_WORDS.includes(name) ? words(`field.${name}`) : name;
+
+/** The design has it in a menu above the list, and a list has only buttons there. */
+export const TO_REMINDERS: PageAction = {
+  id: "reminders",
+  label: "words.reminders",
+  icon: "clock",
+  operation: listNotificationReminders,
+  to: "view:reminders",
+};
 
 /* ---- Events ------------------------------------------------------------- */
 

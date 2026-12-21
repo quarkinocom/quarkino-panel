@@ -507,6 +507,15 @@ test("a channel is tried once, and an event’s route and text are opened", asyn
   await expect(dialog.getByText("Test sent")).toBeVisible();
   await expect(dialog.getByRole("button", { name: "Send to me" })).toHaveCount(0);
 
+  // What was sent, and each try at it.
+  await page.goto("/system/notifications/deliveries");
+  await page
+    .getByRole("row", { name: /Failed/ })
+    .getByRole("button", { name: "order.placed", exact: true })
+    .click();
+  await expect(dialog.getByText("The gateway did not answer.")).toBeVisible();
+  await passesAxe(page);
+
   await page.goto("/system/notifications/channels/ntc_mail/edit");
   await expect(page.getByLabel("Password", { exact: true })).toHaveValue("");
   await passesAxe(page);

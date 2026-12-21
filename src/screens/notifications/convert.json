@@ -8,6 +8,7 @@
     "event": "/system/notifications/events/[key]",
     "template": "/system/notifications/events/[key]/templates/[channelKind]",
     "reminders": "/system/notifications/reminders",
+    "deliveries": "/system/notifications/deliveries",
     "reminder": "/system/notifications/reminders/[key]"
   },
   "ids": {
@@ -36,28 +37,8 @@
   ],
   "omit": [
     {
-      "at": "views.deliveries",
-      "why": "listNotificationDeliveries and getNotificationDelivery are experimental in the contract. The other pages work without the log."
-    },
-    {
-      "at": "dialogs.delivery",
-      "why": "listNotificationDeliveries and getNotificationDelivery are experimental in the contract. The other pages work without the log."
-    },
-    {
-      "at": "ops.listNotificationDeliveries",
-      "why": "listNotificationDeliveries and getNotificationDelivery are experimental in the contract. The other pages work without the log."
-    },
-    {
-      "at": "ops.getNotificationDelivery",
-      "why": "listNotificationDeliveries and getNotificationDelivery are experimental in the contract. The other pages work without the log."
-    },
-    {
-      "at": "views.channels.actions.delivery-log",
-      "why": "listNotificationDeliveries and getNotificationDelivery are experimental in the contract. The other pages work without the log."
-    },
-    {
-      "at": "views.channel.callout.action",
-      "why": "listNotificationDeliveries and getNotificationDelivery are experimental in the contract. The other pages work without the log."
+      "at": "views.deliveries.views",
+      "why": "Tabs over the list repeat the Status filter, which has the same choices."
     },
     {
       "at": "views.bots",
@@ -185,6 +166,17 @@
     }
   ],
   "text": {
+    "views.deliveries.subtitle": [
+      "چه رفت، به چه کسی (نشانی پوشیده)، از کدام کانال و چه شد. متن پیام نگه داشته نمی‌شود.",
+      "What was sent, to whom (masked), on which channel and how it went. No message text is kept."
+    ],
+    "views.deliveries.search": ["شناسهٔ حساب", "Account id"],
+    "views.deliveries.columns.ch.label": ["ارائه‌دهنده", "Provider"],
+    "views.deliveries.empty.body": [
+      "هر پیامی که بیرون برود اینجا ثبت می‌شود.",
+      "Every message that leaves is logged here."
+    ],
+    "dialogs.delivery.title": ["ارسال «{name}»", "Delivery of “{name}”"],
     "title": ["اعلان‌ها", "Notifications"],
     "views.channels.filters.state.label": ["وضعیت", "State"],
     "views.channels.empty.body": [
@@ -337,6 +329,45 @@
     "dialogs.reminderOff.confirm.label": ["خاموش کردن", "Switch off"]
   },
   "words": {
+    "reminders": ["یادآورها", "Reminders"],
+    "status.QUEUED": ["در صف", "Queued"],
+    "status.FAILED": ["ناموفق", "Failed"],
+    "test": ["آزمایشی", "Test"],
+    "delivery.status": ["وضعیت", "Status"],
+    "delivery.recipient": ["گیرنده", "Recipient"],
+    "delivery.language": ["زبان", "Language"],
+    "delivery.audience": ["مخاطب", "Audience"],
+    "delivery.origin": ["منشأ", "Origin"],
+    "delivery.failure": ["دستهٔ خطا", "Failure class"],
+    "delivery.error": ["دلیل", "Reason"],
+    "delivery.tries": ["تلاش‌ها", "Tries"],
+    "delivery.no-tries": ["هنوز تلاشی نشده است.", "Nothing has been tried yet."],
+    "delivery.no-resend": [
+      "ارسال دوباره ممکن نیست: متن پیام نگه داشته نمی‌شود و کد هرگز نباید دوباره برود.",
+      "There is no resend: the text is not kept, and a code must never be sent again."
+    ],
+    "try": [
+      "گام {step, number}، تلاش {number, number}",
+      "Step {step, number}, try {number, number}"
+    ],
+    "units": ["{n, number} واحد", "{n, plural, one {# unit} other {# units}}"],
+    "failure.retry_here": [
+      "موقت؛ از همین کانال دوباره امتحان می‌شود",
+      "Temporary: tried again on the same channel"
+    ],
+    "failure.retry_elsewhere": [
+      "از این کانال نشد؛ کانال بعدی امتحان می‌شود",
+      "Not on this channel: the next one is tried"
+    ],
+    "failure.terminal": ["قطعی؛ دوباره امتحان نمی‌شود", "Final: not tried again"],
+    "outcome.OK": ["پذیرفته شد", "Accepted"],
+    "outcome.FAILED": ["ناموفق", "Failed"],
+    "outcome.REFUSED": ["رد شد", "Refused"],
+    "receipt.not_supported": ["این کانال رسید نمی‌دهد", "This channel gives no receipt"],
+    "receipt.pending": ["در انتظار رسید", "Receipt awaited"],
+    "receipt.delivered": ["رسید: تحویل شد", "Receipt: delivered"],
+    "receipt.undelivered": ["رسید: تحویل نشد", "Receipt: not delivered"],
+    "receipt.unknown": ["رسیدی نیامد", "No receipt came"],
     "kind.email": ["ایمیل", "Email"],
     "kind.sms": ["پیامک", "SMS"],
     "kind.inbox": ["صندوق", "Inbox"],
@@ -366,11 +397,23 @@
     "field.host": ["میزبان", "Host"],
     "field.port": ["درگاه", "Port"],
     "field.user": ["نام کاربری", "Username"],
-    "field.pass": ["گذرواژه", "Password"],
-    "field.from": ["فرستنده", "From address"],
+    "field.password": ["گذرواژه", "Password"],
+    "field.fromEmail": ["ایمیل فرستنده", "From address"],
+    "field.fromName": ["نام فرستنده", "From name"],
+    "field.replyTo": ["پاسخ به", "Reply to"],
     "field.apiKey": ["کلید API", "API key"],
-    "field.sender": ["شمارهٔ فرستنده", "Sender number"],
-    "field.token": ["توکن", "Token"],
+    "field.fromNumber": ["شمارهٔ فرستنده", "Sender number"],
+    "field.pricePerMessageMinor": [
+      "هزینهٔ هر پیامک، به کوچک‌ترین واحد پول",
+      "Price per message, in the smallest unit"
+    ],
+    "field.currencyCode": ["کد ارز", "Currency code"],
+    "field.accountSid": ["شناسهٔ حساب نزد درگاه", "Account SID"],
+    "field.authToken": ["توکن حساب", "Auth token"],
+    "field.webhookSecret": ["راز وب‌هوک", "Webhook secret"],
+    "field.projectId": ["شناسهٔ پروژه", "Project id"],
+    "field.clientEmail": ["ایمیل حساب سرویس", "Service account email"],
+    "field.privateKey": ["کلید خصوصی", "Private key"],
     "provider": ["ارائه‌دهنده", "Provider"],
     "provider-other": ["ارائه‌دهندهٔ دیگر", "Another provider"],
     "provider-help": [
