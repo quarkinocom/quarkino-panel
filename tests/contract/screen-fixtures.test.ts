@@ -1972,6 +1972,35 @@ const EXCHANGES: Exchange[] = [
   { operation: operations.listWalletDeposits, query: { status: "PAID", limit: "1" } },
   { operation: operations.getWalletDeposit, params: { id: "dep_2" } },
   { operation: operations.getWalletDeposit, params: { id: "dep_none" }, status: 404 },
+  { operation: operations.listWalletTopUpProducts },
+  { operation: operations.getWalletTopUpProduct, params: { key: "eur-10" } },
+  { operation: operations.getWalletTopUpProduct, params: { key: "nope" }, status: 404 },
+  {
+    operation: operations.createWalletTopUpProduct,
+    body: { key: "eur-20", creditMinor: 2000, currencyCode: "EUR", priceMinor: 2500 },
+    status: 201,
+  },
+  {
+    operation: operations.createWalletTopUpProduct,
+    body: { key: "credit-100", creditMinor: 1, currencyCode: "IRT", priceMinor: 1 },
+    status: 409,
+  },
+  {
+    operation: operations.createWalletTopUpProduct,
+    body: { key: "dead", creditMinor: 1, currencyCode: "IRT", priceMinor: 1, enabled: true },
+    status: 422,
+  },
+  {
+    operation: operations.updateWalletTopUpProduct,
+    params: { key: "credit-100" },
+    body: { priceMinor: 90000 },
+  },
+  {
+    operation: operations.updateWalletTopUpProduct,
+    params: { key: "partner-gift" },
+    body: { enabled: true },
+    status: 422,
+  },
 ];
 
 test("every answer has the shape the contract gives it", () => {

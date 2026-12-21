@@ -925,3 +925,21 @@ test("a deposit is opened from the list, and its money is in the currency it cam
   await passesAxe(page);
   expect(consoleErrors).toEqual([]);
 });
+
+test("a top-up product is opened, and what it sells is in its own currencies", async ({
+  page,
+  consoleErrors,
+}) => {
+  await page.goto("/commerce/wallet-top-up-products");
+  await passesAxe(page);
+  await page.getByRole("link", { name: /^10 euro credit/ }).click();
+  await expect(page).toHaveURL(/\/commerce\/wallet-top-up-products\/eur-10$/);
+  await expect(page.getByText("€10.00")).toBeVisible();
+  await expect(page.getByText("$11.50")).toBeVisible();
+  await passesAxe(page);
+
+  await page.goto("/commerce/wallet-top-up-products/eur-10/edit");
+  await expect(page.getByLabel("Title")).toHaveValue("10 euro credit");
+  await passesAxe(page);
+  expect(consoleErrors).toEqual([]);
+});

@@ -1,0 +1,13 @@
+import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
+
+import { WalletTopUpsScreen } from "@/screens/wallet-top-ups/WalletTopUpsScreen";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("screens.wallet-top-ups");
+  return { title: t("title") };
+}
+
+export default function Page() {
+  return <WalletTopUpsScreen view="list" />;
+}

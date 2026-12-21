@@ -21269,6 +21269,262 @@
         "toman": "IRT",
         "minor-units": "{amount} {code} (smallest unit)"
       }
+    },
+    "wallet-top-ups": {
+      "title": "Top-up products",
+      "views": {
+        "list": {
+          "subtitle": "The amounts of credit on sale. Seen only when the deposit mode is “products” or “both”.",
+          "actions": {
+            "new-product": {
+              "label": "New product"
+            }
+          },
+          "filters": {
+            "created": {
+              "label": "Created"
+            }
+          },
+          "search": "Search key and title",
+          "columns": {
+            "name": {
+              "label": "Product"
+            },
+            "credit": {
+              "label": "Credit"
+            },
+            "price": {
+              "label": "Price"
+            },
+            "ways": {
+              "label": "Sold by"
+            },
+            "vis": {
+              "label": "Visibility"
+            },
+            "on": {
+              "label": "On"
+            }
+          },
+          "rowActions": {
+            "open": {
+              "label": "Open"
+            },
+            "edit": {
+              "label": "Edit"
+            },
+            "switch-on": {
+              "label": "Switch on"
+            },
+            "switch-off": {
+              "label": "Switch off"
+            }
+          },
+          "empty": {
+            "title": "No top-up products yet",
+            "body": "Customers top up any amount. To sell fixed amounts, or give a bonus on larger ones, make products.",
+            "action": {
+              "label": "New product"
+            }
+          }
+        },
+        "detail": {
+          "actions": {
+            "switch-off": {
+              "label": "Switch off"
+            },
+            "edit": {
+              "label": "Edit"
+            }
+          },
+          "tabs": {
+            "overview": {
+              "side": {
+                "callout": {
+                  "body": "Key and credit currency cannot change. Make a new product and switch this one off. There is no delete."
+                }
+              },
+              "label": "Overview",
+              "main": {
+                "fields": {
+                  "rows": {
+                    "credit": {
+                      "label": "Credit"
+                    },
+                    "price": {
+                      "label": "Price"
+                    },
+                    "price-currency": {
+                      "label": "Price currency"
+                    },
+                    "sold-by-payment": {
+                      "label": "Sold by payment"
+                    },
+                    "payment-works-now": {
+                      "label": "Payment works now"
+                    },
+                    "store": {
+                      "label": "Store"
+                    },
+                    "store-available-now": {
+                      "label": "Store available now"
+                    },
+                    "visibility": {
+                      "label": "Visibility"
+                    },
+                    "order": {
+                      "label": "Order"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "form": {
+          "title": "New top-up product",
+          "sections": {
+            "product": {
+              "title": "Product",
+              "fields": {
+                "key": {
+                  "label": "Key",
+                  "help": "2–64: lower-case letters, digits, _ . -; cannot change."
+                },
+                "title": {
+                  "label": "Title",
+                  "help": "Left empty, the key is shown."
+                },
+                "desc": {
+                  "label": "Description"
+                }
+              }
+            },
+            "credit-and-price": {
+              "title": "Credit and price",
+              "fields": {
+                "credit": {
+                  "label": "Credit"
+                },
+                "cur": {
+                  "label": "Credit currency",
+                  "help": "Cannot change later."
+                },
+                "price": {
+                  "label": "Price",
+                  "help": "In the price currency. A price under the shop’s minimum for it is refused."
+                },
+                "pcur": {
+                  "label": "Price currency"
+                }
+              }
+            },
+            "how-it-is-sold": {
+              "title": "How it is sold",
+              "fields": {
+                "pay": {
+                  "label": "Sold by payment"
+                },
+                "prov": {
+                  "label": "App store key",
+                  "help": "Together with the product’s id there, or neither."
+                },
+                "pid": {
+                  "label": "Product id at the store",
+                  "help": "Together with the store’s key, or neither."
+                },
+                "vis": {
+                  "options": {
+                    "listed": {
+                      "label": "Listed"
+                    },
+                    "unlisted": {
+                      "label": "Unlisted",
+                      "description": "Not on the public list"
+                    }
+                  },
+                  "label": "Visibility"
+                },
+                "order": {
+                  "label": "Order"
+                },
+                "on": {
+                  "label": "Switched on",
+                  "help": "Created off; switching on checks it can be sold."
+                }
+              }
+            }
+          },
+          "submit": {
+            "label": "Create product",
+            "toast": "Product created (off)"
+          }
+        },
+        "edit": {
+          "title": "Edit “{name}”",
+          "sections": {
+            "product": {
+              "title": "Product",
+              "fields": {
+                "key": {
+                  "label": "Key"
+                },
+                "title": {
+                  "label": "Title"
+                },
+                "credit": {
+                  "label": "Credit"
+                },
+                "price": {
+                  "label": "Price",
+                  "help": "The new price and credit are for later deposits; a deposit already begun keeps the old ones."
+                },
+                "pay": {
+                  "label": "Sold by payment"
+                },
+                "on": {
+                  "label": "Switched on"
+                }
+              }
+            }
+          },
+          "submit": {
+            "label": "Save",
+            "toast": "Saved"
+          }
+        }
+      },
+      "dialogs": {
+        "enable": {
+          "title": "Switch “{name}” on?",
+          "body": "We check that a payment method or store can sell it. If none can, it stays off.",
+          "confirm": {
+            "label": "Switch on"
+          },
+          "toast": "Product switched on"
+        },
+        "disable": {
+          "title": "Switch “{name}” off?",
+          "body": "It leaves the list and is no longer sold. Deposits already begun complete.",
+          "confirm": {
+            "label": "Switch off"
+          },
+          "toast": "Product switched off"
+        }
+      },
+      "words": {
+        "payment": "Payment",
+        "store": "App store",
+        "listed": "Listed",
+        "unlisted": "Unlisted",
+        "on": "On",
+        "off": "Off",
+        "not-sellable": "Not sellable",
+        "detail-sub": "{key} · credit in {currency} · created {date}",
+        "toman": "IRT",
+        "minor-units": "{amount} {code} (smallest unit)",
+        "no-store": "No store"
+      }
     }
   }
 }
