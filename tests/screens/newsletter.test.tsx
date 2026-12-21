@@ -26,11 +26,31 @@ test("the list draws each address with its consent and where it came from", asyn
   );
 });
 
-test("nothing offers a file, a removal or an unsubscribe", async () => {
+test("nothing offers a removal or an unsubscribe on someone's behalf", async () => {
   renderScreen(list, as);
   await screen.findByRole("row", { name: /negar@example\.test/ });
-  assert.ok(screen.queryByRole("button", { name: /export|csv|download/i }) === null);
   assert.ok(screen.queryByText(/unsubscribe on request/i) === null);
+});
+
+test("the export asks for what the list shows, and is saved under the server's name", async (t) => {
+  const saved: string[] = [];
+  t.mock.method(URL, "createObjectURL", () => "blob:test");
+  t.mock.method(window.HTMLAnchorElement.prototype, "click", function (this: HTMLAnchorElement) {
+    saved.push(this.download);
+  });
+  const { sent } = renderScreen(list, { ...as, search: "?f.consentStatus=SUBSCRIBED&q=amir" });
+  fireEvent.click(await screen.findByRole("button", { name: "Export CSV" }));
+  const dialog = await screen.findByRole("alertdialog");
+  fireEvent.click(within(dialog).getByRole("button", { name: "Download CSV" }));
+  await waitFor(() => assert.deepEqual(saved, ["newsletter-subscribers.csv"]));
+  const asked = sent.find(({ path }) => path === "/admin/newsletter/subscribers/export");
+  assert.deepEqual(asked?.query, { q: "amir", consentStatus: "SUBSCRIBED" });
+});
+
+test("whoever may not export is not offered it", async () => {
+  renderScreen(list, { permissions: ["newsletter.list"] });
+  await screen.findByRole("row", { name: /negar@example\.test/ });
+  assert.ok(screen.queryByRole("button", { name: "Export CSV" }) === null);
 });
 
 test("an email typed in the search is sent as the backend's own search", async () => {

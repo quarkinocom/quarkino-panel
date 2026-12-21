@@ -1,6 +1,9 @@
-import { listNewsletterSubscribers } from "../generated/quarkino-operations.ts";
+import {
+  exportNewsletterSubscribers,
+  listNewsletterSubscribers,
+} from "../generated/quarkino-operations.ts";
 import type { Row } from "../shapes.ts";
-import { paged, type FixtureAnswer } from "./screen-answers.ts";
+import { file, paged, type FixtureAnswer } from "./screen-answers.ts";
 
 type Subscriber = Row<"listNewsletterSubscribers", "subscribers">;
 
@@ -58,17 +61,28 @@ const seed = (): Subscriber[] => [
 
 export function newsletterAnswers(): FixtureAnswer[] {
   const rows = seed();
+  const matching = ({ consentStatus, source }: Record<string, string>) =>
+    rows.filter(
+      (row) =>
+        (!consentStatus || row.consentStatus === consentStatus) &&
+        (!source || row.source === source),
+    );
   return [
+    [
+      exportNewsletterSubscribers,
+      ({ query }) =>
+        file(
+          "newsletter-subscribers.csv",
+          [
+            "email,consent,source",
+            ...matching(query).map((row) => [row.email, row.consentStatus, row.source].join(",")),
+          ].join("\n"),
+        ),
+    ],
     [
       listNewsletterSubscribers,
       (request) => {
-        const { consentStatus, source } = request.query;
-        const kept = rows.filter(
-          (row) =>
-            (!consentStatus || row.consentStatus === consentStatus) &&
-            (!source || row.source === source),
-        );
-        return paged("subscribers", kept, request);
+        return paged("subscribers", matching(request.query), request);
       },
     ],
   ];

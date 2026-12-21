@@ -16,6 +16,16 @@ export const config: PageConfig = {
       title: "title",
       subtitle: "views.list.subtitle",
       path: "/engagement/newsletter",
+      actions: [
+        {
+          id: "export-csv",
+          label: "views.list.actions.export-csv.label",
+          icon: "download",
+          primary: true,
+          operation: exportNewsletterSubscribers,
+          to: "dialog:export",
+        },
+      ],
       search: "views.list.search",
       filters: [
         {
@@ -91,6 +101,18 @@ export const config: PageConfig = {
         id: "confirm",
         label: "dialogs.row.confirm.label",
       },
+    },
+    export: {
+      kind: "confirm",
+      icon: "download",
+      title: "dialogs.export.title",
+      body: "dialogs.export.body",
+      confirm: {
+        id: "confirm",
+        label: "dialogs.export.confirm.label",
+        operation: exportNewsletterSubscribers,
+      },
+      toast: "dialogs.export.toast",
     },
   },
 };

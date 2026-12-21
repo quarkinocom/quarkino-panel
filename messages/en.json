@@ -11401,6 +11401,11 @@
       "views": {
         "list": {
           "subtitle": "Read only. The list belongs to the whole instance, not one organisation.",
+          "actions": {
+            "export-csv": {
+              "label": "Export CSV"
+            }
+          },
           "filters": {
             "consent": {
               "label": "Consent"
@@ -11447,6 +11452,14 @@
           "confirm": {
             "label": "Close"
           }
+        },
+        "export": {
+          "title": "Export subscribers",
+          "body": "The file holds every row that matches the list’s search and filters now. If the consent filter is cleared, people who unsubscribed are in it too.",
+          "confirm": {
+            "label": "Download CSV"
+          },
+          "toast": "A 2,980-row file downloaded"
         }
       },
       "words": {

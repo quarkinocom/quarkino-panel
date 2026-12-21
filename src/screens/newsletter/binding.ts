@@ -1,5 +1,5 @@
 import { listNewsletterSubscribers } from "@/lib/api/generated/quarkino-operations";
-import type { ListBinding, PageBinding } from "@/lib/pages/binding";
+import type { ConfirmDialogBinding, ListBinding, PageBinding } from "@/lib/pages/binding";
 
 import { NewsletterRowDialog } from "./NewsletterRowDialog";
 import {
@@ -31,7 +31,24 @@ const list: ListBinding<Subscriber> = {
   },
 };
 
+/** What the list shows now, under the words the export is asked with. */
+const exportList: ConfirmDialogBinding<undefined> = {
+  kind: "confirm",
+  request: (_none, _page, asked) => {
+    const { consentStatus, source } = asked?.filters ?? {};
+    const [by] = asked?.sort ?? [];
+    return {
+      query: {
+        ...(asked?.search ? { q: asked.search } : {}),
+        ...(consentStatus ? { consentStatus: String(consentStatus) } : {}),
+        ...(source ? { source: String(source) } : {}),
+        ...(by ? { sort: `${by.dir === "desc" ? "-" : ""}${by.field}` } : {}),
+      },
+    };
+  },
+};
+
 export const binding: PageBinding = {
   views: { list },
-  dialogs: { row: { kind: "custom", Component: NewsletterRowDialog } },
+  dialogs: { export: exportList, row: { kind: "custom", Component: NewsletterRowDialog } },
 };
