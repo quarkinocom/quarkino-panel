@@ -200,3 +200,25 @@ test("a block is opened from the overview, and lifted", async ({ page, consoleEr
   await expect(page.getByText("Block lifted", { exact: true })).toBeVisible();
   expect(consoleErrors).toEqual([]);
 });
+
+test("a taxonomy is opened, a term is edited, and the form pages open", async ({
+  page,
+  consoleErrors,
+}) => {
+  await page.goto("/content/taxonomy");
+  await page.getByRole("link", { name: "Store categories" }).click();
+  await expect(page.getByRole("tree")).toBeVisible();
+  await passesAxe(page);
+  await page.goto("/content/taxonomy/tax_cat/edit");
+  await expect(page.getByLabel("Name")).toHaveValue("Store categories");
+  await passesAxe(page);
+  await page.goto("/content/taxonomy/tax_cat/terms/new");
+  await passesAxe(page);
+  await page.goto("/content/taxonomy/tax_cat/terms/term_pans");
+  await expect(page.getByLabel("Name")).toHaveValue("Pans");
+  const saved = page.waitForRequest((request) => request.method() === "PATCH");
+  await page.getByLabel("Name").fill("Frying pans");
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  expect((await saved).postDataJSON()).toMatchObject({ name: "Frying pans" });
+  expect(consoleErrors).toEqual([]);
+});

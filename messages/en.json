@@ -6068,6 +6068,313 @@
           "locales-manage": "Languages"
         }
       }
+    },
+    "taxonomies": {
+      "title": "Taxonomy",
+      "views": {
+        "list": {
+          "subtitle": "The categories and tags entries and products are sorted by.",
+          "actions": {
+            "new-taxonomy": {
+              "label": "New taxonomy"
+            }
+          },
+          "search": "Search name or key",
+          "columns": {
+            "n": {
+              "label": "Name"
+            },
+            "k": {
+              "label": "Key"
+            },
+            "s": {
+              "label": "Structure"
+            },
+            "t": {
+              "label": "For types"
+            },
+            "a": {
+              "label": "State"
+            },
+            "u": {
+              "label": "Updated"
+            }
+          },
+          "rowActions": {
+            "open": {
+              "label": "Open"
+            },
+            "edit": {
+              "label": "Edit"
+            },
+            "delete": {
+              "label": "Delete"
+            }
+          },
+          "empty": {
+            "title": "No taxonomies yet",
+            "body": "Create a taxonomy, like “Store categories”, and arrange its terms.",
+            "action": {
+              "label": "New taxonomy"
+            }
+          }
+        },
+        "detail": {
+          "actions": {
+            "edit": {
+              "label": "Edit"
+            },
+            "new-term": {
+              "label": "New term"
+            }
+          },
+          "more": {
+            "delete-taxonomy": {
+              "label": "Delete taxonomy"
+            }
+          },
+          "tabs": {
+            "terms": {
+              "label": "Terms",
+              "main": {
+                "term-tree": {
+                  "title": "Term tree",
+                  "actions": {
+                    "new-term": {
+                      "label": "New term"
+                    }
+                  }
+                }
+              }
+            },
+            "settings": {
+              "label": "Settings",
+              "main": {
+                "fields": {
+                  "actions": {
+                    "edit": {
+                      "label": "Edit"
+                    }
+                  },
+                  "rows": {
+                    "key": {
+                      "label": "Key"
+                    },
+                    "structure": {
+                      "label": "Structure"
+                    },
+                    "for-types": {
+                      "label": "For types"
+                    },
+                    "description": {
+                      "label": "Description"
+                    },
+                    "active-on-the-site": {
+                      "label": "Active on the site"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "form": {
+          "title": "New taxonomy",
+          "sections": {
+            "basics": {
+              "title": "Basics",
+              "fields": {
+                "name": {
+                  "label": "Name"
+                },
+                "key": {
+                  "label": "Key",
+                  "help": "Lowercase Latin, digits, _ or -. Permanent."
+                },
+                "desc": {
+                  "label": "Description"
+                },
+                "tree": {
+                  "label": "Hierarchical",
+                  "help": "Terms may have children."
+                },
+                "types": {
+                  "label": "For content types",
+                  "help": "Empty means every type."
+                },
+                "active": {
+                  "label": "Active on the site"
+                }
+              }
+            }
+          },
+          "submit": {
+            "label": "Create taxonomy",
+            "toast": "Taxonomy created"
+          }
+        },
+        "edit": {
+          "title": "Edit taxonomy",
+          "sections": {
+            "basics": {
+              "title": "Basics",
+              "fields": {
+                "name": {
+                  "label": "Name"
+                },
+                "key": {
+                  "label": "Key"
+                },
+                "desc": {
+                  "label": "Description"
+                },
+                "tree": {
+                  "label": "Hierarchical",
+                  "help": "Turning it off does not flatten existing nesting; only new children are refused."
+                },
+                "types": {
+                  "label": "For content types",
+                  "help": "Removing a type keeps existing assignments but refuses new ones."
+                },
+                "active": {
+                  "label": "Active on the site",
+                  "help": "Off: the tree and term pages are gone from the site; work in the panel continues."
+                }
+              }
+            }
+          },
+          "submit": {
+            "label": "Save",
+            "toast": "Saved"
+          }
+        },
+        "termForm": {
+          "title": "New term",
+          "sections": {
+            "term": {
+              "title": "Term",
+              "fields": {
+                "name": {
+                  "label": "Name"
+                },
+                "desc": {
+                  "label": "Description"
+                }
+              }
+            },
+            "display": {
+              "title": "Display",
+              "description": "An image or an icon; not both.",
+              "fields": {
+                "icon": {
+                  "label": "Icon"
+                },
+                "spec": {
+                  "label": "Spec form for products in this term",
+                  "help": "Active forms only."
+                },
+                "active": {
+                  "label": "Active"
+                }
+              }
+            }
+          },
+          "submit": {
+            "label": "Create term",
+            "toast": "Term created"
+          }
+        },
+        "termEdit": {
+          "title": "Edit term",
+          "sections": {
+            "term": {
+              "title": "Term",
+              "fields": {
+                "name": {
+                  "label": "Name"
+                },
+                "spec": {
+                  "label": "Spec form"
+                },
+                "active": {
+                  "label": "Active",
+                  "help": "Off: the branch is hidden from the site tree."
+                }
+              }
+            }
+          },
+          "submit": {
+            "label": "Save",
+            "toast": "Term saved"
+          }
+        }
+      },
+      "dialogs": {
+        "delete": {
+          "title": "Delete “{name}”?",
+          "body": "All of its terms and every entry and product assignment are erased. Fields that point to it refuse entry saves until fixed. This cannot be undone.",
+          "callout": {
+            "body": "To just hide it from the site, deactivate it instead."
+          },
+          "confirm": {
+            "label": "Delete forever"
+          },
+          "toast": "Taxonomy deleted"
+        },
+        "deleteTerm": {
+          "title": "Delete “{name}” and its branch?",
+          "body": "This term and all the terms below it are deleted and removed from every entry and product in them. This cannot be undone.",
+          "confirm": {
+            "label": "Delete branch"
+          },
+          "toast": "Branch deleted"
+        },
+        "translate": {
+          "fields": {
+            "loc": {
+              "label": "Language"
+            },
+            "name": {
+              "label": "Name"
+            },
+            "desc": {
+              "label": "Description"
+            }
+          },
+          "title": "Translate “{name}”",
+          "confirm": {
+            "label": "Save translation"
+          },
+          "toast": "Translation saved"
+        }
+      },
+      "words": {
+        "tree": "Tree",
+        "flat": "Flat",
+        "active": "Active",
+        "inactive": "Inactive",
+        "all-types": "All types",
+        "detail-sub": "{key} • {structure} • {count, plural, =0 {no terms} one {# term} other {# terms}}",
+        "inactive-mark": "(inactive)",
+        "move-failed": "The move was not saved",
+        "no-terms": "There are no terms yet. Start with “New term”.",
+        "tree-label": "Terms of “{name}”",
+        "term-summary": "Slug {slug} • {count, plural, =0 {no terms below} one {# term below} other {# terms below}}",
+        "edit": "Edit",
+        "edit-term": "Edit “{name}”",
+        "translate": "Translate",
+        "translate-term": "Translate “{name}”",
+        "delete": "Delete",
+        "delete-term": "Delete “{name}”",
+        "pick-term": "Pick a term to see its address and actions. Move it with Alt and the arrow keys.",
+        "branch-size": "{count, plural, =0 {It has no terms below it.} one {# term below it goes too.} other {# terms below it go too.}}",
+        "edit-title": "Edit “{name}”",
+        "edit-submit": "Save",
+        "edit-toast": "Changes saved",
+        "term-edit-title": "Edit “{name}”",
+        "term-edit-submit": "Save",
+        "term-edit-toast": "Term saved"
+      }
     }
   }
 }

@@ -22,6 +22,7 @@ import { profileFieldAnswers } from "./screen-profile-fields.ts";
 import { roleAnswers } from "./screen-roles.ts";
 import { securityAnswers } from "./screen-security.ts";
 import { userAnswers } from "./screen-users.ts";
+import { taxonomyAnswers } from "./screen-taxonomies.ts";
 import { serviceClientAnswers } from "./screen-service-clients.ts";
 
 /** `/a/{id}` against `/a/x`, with the parameters it found, or `null`. */
@@ -53,6 +54,7 @@ const everyAnswer = () => [
   ...serviceClientAnswers(),
   ...profileFieldAnswers(),
   ...organizationAnswers(),
+  ...taxonomyAnswers(),
 ];
 
 const OPERATIONS = everyAnswer().map(([operation]) => operation);

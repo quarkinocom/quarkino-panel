@@ -1,0 +1,151 @@
+{
+  "paths": {
+    "list": "/content/taxonomy",
+    "detail": "/content/taxonomy/[id]",
+    "form": "/content/taxonomy/new",
+    "edit": "/content/taxonomy/[id]/edit",
+    "termForm": "/content/taxonomy/[id]/terms/new",
+    "termEdit": "/content/taxonomy/[id]/terms/[termId]"
+  },
+  "editPaths": {
+    "edit": "/content/taxonomy/[id]/edit",
+    "termEdit": "/content/taxonomy/[id]/terms/[termId]"
+  },
+  "omit": [
+    {
+      "at": "views.list.filters.structure",
+      "why": "The list is paged by the server, which filters only by search and dates. Structure is not one of them."
+    },
+    {
+      "at": "views.list.filters.updated",
+      "why": "The server's date range is not drawn by the list yet."
+    },
+    {
+      "at": "views.detail.tabs.terms.side.pans",
+      "why": "It shows one selected term. The term tree shows the selected term's address and its buttons under the tree."
+    },
+    {
+      "at": "views.detail.tabs.terms.side.pans-translations",
+      "why": "The contract reads no translations of a term, only writes one. Each term's menu opens the translate dialog."
+    },
+    {
+      "at": "views.detail.tabs.terms.side.term-actions",
+      "why": "Edit, translate and delete are buttons under the tree, for the selected term."
+    },
+    {
+      "at": "views.termForm.sections.term.fields.parent",
+      "why": "Terms are read only as a tree, which no field can list. A term is moved under another in the tree, by keyboard or drag."
+    },
+    {
+      "at": "views.termForm.sections.display.fields.img",
+      "why": "Nothing draws a media chooser yet. The term's image is left as it is."
+    },
+    {
+      "at": "views.termForm.sections.display.fields.meta",
+      "why": "PENDING keyvalue: the term's metadata is left as it is until the field kind lands."
+    },
+    {
+      "at": "views.termForm.sections.translations",
+      "why": "PENDING translations: names in other languages are saved one language at a time from the tree meanwhile."
+    },
+    {
+      "at": "views.termEdit.sections.term.fields.parent",
+      "why": "Terms are read only as a tree, which no field can list. A term is moved under another in the tree, by keyboard or drag."
+    },
+    {
+      "at": "views.termEdit.sections.term.fields.img",
+      "why": "Nothing draws a media chooser yet. The term's image is left as it is."
+    },
+    {
+      "at": "views.termEdit.secondary",
+      "why": "Deleting a term is in its menu in the tree, with the count of what goes with it."
+    },
+    {
+      "at": "dialogs.delete.typed",
+      "why": "The dialog is the screen's own and asks for the taxonomy's real key."
+    },
+    {
+      "at": "dialogs.deleteTerm.typed",
+      "why": "The dialog is the screen's own and asks for the term's real address."
+    },
+    {
+      "at": "dialogs.translate.fields.name.help",
+      "why": "The contract sets no length for the name."
+    },
+    {
+      "at": "views.detail.tabs.terms.main.term-tree.actions.save-order",
+      "why": "The tree saves each move as it is made, so there is no order waiting to be saved."
+    },
+    {
+      "at": "views.termForm.sections.term.fields.slug",
+      "why": "PENDING slug: the address of a term waits for the slug field kind."
+    },
+    {
+      "at": "views.termEdit.sections.term.fields.slug",
+      "why": "PENDING slug: the address of a term waits for the slug field kind."
+    }
+  ],
+  "kinds": [],
+  "text": {
+    "views.edit.title": ["ویرایش طبقه‌بندی", "Edit taxonomy"],
+    "views.termForm.title": ["دسته‌ی جدید", "New term"],
+    "views.termEdit.title": ["ویرایش دسته", "Edit term"],
+    "dialogs.delete.body": [
+      "همه‌ی دسته‌های آن و دسته‌بندی همه‌ی نوشته‌ها و محصولات پاک می‌شود. فیلدهایی که به این طبقه‌بندی اشاره می‌کنند تا اصلاح نشوند ذخیره‌ی نوشته را رد می‌کنند. برگشت ندارد.",
+      "All of its terms and every entry and product assignment are erased. Fields that point to it refuse entry saves until fixed. This cannot be undone."
+    ],
+    "dialogs.deleteTerm.title": [
+      "«{name}» و زیردسته‌هایش حذف شود؟",
+      "Delete “{name}” and its branch?"
+    ],
+    "dialogs.deleteTerm.body": [
+      "این دسته و همه‌ی زیردسته‌هایش حذف می‌شوند و از همه‌ی نوشته‌ها و محصولاتی که در آن‌ها بودند برداشته می‌شوند. برگشت ندارد.",
+      "This term and all the terms below it are deleted and removed from every entry and product in them. This cannot be undone."
+    ],
+    "dialogs.delete.title": ["«{name}» حذف شود؟", "Delete “{name}”?"],
+    "dialogs.translate.title": ["ترجمه‌ی «{name}»", "Translate “{name}”"]
+  },
+  "ids": {},
+  "words": {
+    "tree": ["درختی", "Tree"],
+    "flat": ["مسطح", "Flat"],
+    "active": ["فعال", "Active"],
+    "inactive": ["غیرفعال", "Inactive"],
+    "all-types": ["همه‌ی نوع‌ها", "All types"],
+    "detail-sub": [
+      "{key} • {structure} • {count, plural, =0 {بدون دسته} other {# دسته}}",
+      "{key} • {structure} • {count, plural, =0 {no terms} one {# term} other {# terms}}"
+    ],
+    "inactive-mark": ["(غیرفعال)", "(inactive)"],
+    "move-failed": ["جابه‌جایی ذخیره نشد", "The move was not saved"],
+    "no-terms": [
+      "هنوز دسته‌ای نیست. با «دسته‌ی جدید» شروع کنید.",
+      "There are no terms yet. Start with “New term”."
+    ],
+    "tree-label": ["دسته‌های «{name}»", "Terms of “{name}”"],
+    "term-summary": [
+      "نشانی {slug} • {count, plural, =0 {بدون زیردسته} other {# زیردسته}}",
+      "Slug {slug} • {count, plural, =0 {no terms below} one {# term below} other {# terms below}}"
+    ],
+    "edit": ["ویرایش", "Edit"],
+    "edit-term": ["ویرایش «{name}»", "Edit “{name}”"],
+    "translate": ["ترجمه", "Translate"],
+    "translate-term": ["ترجمه‌ی «{name}»", "Translate “{name}”"],
+    "delete": ["حذف", "Delete"],
+    "delete-term": ["حذف «{name}»", "Delete “{name}”"],
+    "pick-term": [
+      "یک دسته را انتخاب کنید تا نشانی و کارهایش را ببینید. با Alt و کلیدهای جهت‌نما جابه‌جایش کنید.",
+      "Pick a term to see its address and actions. Move it with Alt and the arrow keys."
+    ],
+    "branch-size": [
+      "{count, plural, =0 {زیردسته‌ای ندارد} other {# زیردسته} } هم حذف می‌شود.",
+      "{count, plural, =0 {It has no terms below it.} one {# term below it goes too.} other {# terms below it go too.}}"
+    ],
+    "edit-title": ["ویرایش «{name}»", "Edit “{name}”"],
+    "edit-submit": ["ذخیره", "Save"],
+    "edit-toast": ["تغییرات ذخیره شد", "Changes saved"],
+    "term-edit-title": ["ویرایش «{name}»", "Edit “{name}”"],
+    "term-edit-submit": ["ذخیره", "Save"],
+    "term-edit-toast": ["دسته ذخیره شد", "Term saved"]
+  }
+}
