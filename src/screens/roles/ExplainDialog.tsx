@@ -31,6 +31,7 @@ type Explanation = Answer<"explainPermission">;
 function Answered({ answer }: { answer: Explanation }) {
   const { reading } = usePage();
   const { words } = reading;
+  const tPages = useTranslations("pages");
   const missing = answer.missingCapabilities.join(", ");
   return (
     <div className="flex flex-col gap-5" aria-live="polite">
@@ -61,14 +62,14 @@ function Answered({ answer }: { answer: Explanation }) {
           {
             id: "who",
             label: words("who"),
-            value: <bdi>{answer.subject.displayName}</bdi>,
-            missingReason: words("refused"),
+            value: answer.subject && <bdi>{answer.subject.displayName}</bdi>,
+            missingReason: tPages("not-set"),
           },
           {
             id: "organisation",
             label: words("in-organisation"),
-            value: <bdi>{answer.organization.name}</bdi>,
-            missingReason: words("refused"),
+            value: answer.organization && <bdi>{answer.organization.name}</bdi>,
+            missingReason: tPages("not-set"),
           },
           answer.allowed
             ? {

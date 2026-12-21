@@ -184,7 +184,7 @@ const detail: RecordBinding<Org> = {
         "vat-id-country": { value: (org: Org) => org.vatIdCountry },
         "contact-email": { value: (org: Org) => org.contactEmail },
         "contact-phone": { value: (org: Org) => org.contactPhone },
-        status,
+        status: { value: status },
       },
     },
     "overview.danger-zone": { kind: "callout", when: (org: Org) => !org.isRoot },
@@ -222,7 +222,7 @@ const create: FormBinding<Org> = {
     body: {
       name: text(values.name),
       key: text(values.key),
-      ...(values.status && { status: values.status as Created["status"] }),
+      ...(values.status ? { status: values.status as Created["status"] } : {}),
       ...(text(values.legalName) && { legalName: text(values.legalName) }),
       ...(text(values.registrationNumber) && {
         registrationNumber: text(values.registrationNumber),
@@ -272,10 +272,9 @@ const edit: FormBinding<Org> = {
         // Only what changed: the key and the status are a platform administrator's,
         // and sending them back as they were would be refused for everyone else.
         ...(text(values.key) && text(values.key) !== org.key && { key: text(values.key) }),
-        ...(values.status &&
-          values.status !== org.status && {
-            status: values.status as Changes["status"],
-          }),
+        ...(values.status && values.status !== org.status
+          ? { status: values.status as Changes["status"] }
+          : {}),
         legalName: optional(values.legalName),
         registrationNumber: optional(values.registrationNumber),
         vatId: optional(values.vatId),
