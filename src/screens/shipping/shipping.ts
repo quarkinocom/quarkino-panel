@@ -394,6 +394,12 @@ export const newRateFields: FieldBindings = {
   },
 };
 
+/** A day of the calendar as the contract writes one, and one that exists. */
+export const isDay = (value: string) => {
+  const at = /^\d{4}-\d{2}-\d{2}$/.test(value) ? new Date(`${value}T00:00:00Z`) : null;
+  return at !== null && !Number.isNaN(at.getTime()) && at.toISOString().startsWith(value);
+};
+
 export const text = (value: unknown) => (typeof value === "string" ? value.trim() : "");
 export const number = (value: unknown) => (typeof value === "number" ? value : null);
 export const list = (value: unknown): string[] =>

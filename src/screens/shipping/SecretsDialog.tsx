@@ -21,7 +21,7 @@ import type { Carrier } from "./shipping";
 
 /**
  * The secrets of a carrier: one field for each that is set, and one for another.
- * What is left empty is not sent, and what is taken away is sent as nothing.
+ * What is left empty is not sent and stays; what is taken away is sent as `null`.
  */
 export function SecretsDialog({ record, onClose }: CustomDialogProps) {
   const { credentialFields, id } = record as Carrier;

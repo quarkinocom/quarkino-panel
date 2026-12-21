@@ -75,7 +75,12 @@ const seedMethods = (): Method[] => [
     taxClassKey: "standard",
   }),
   method("mth_post", "Standard post", 10, {
-    rules: [{ type: "rate.weight-tiers", config: { tiers: [{ upToGrams: 2000, amount: 70000 }] } }],
+    rules: [
+      {
+        type: "tiered_by_weight",
+        config: { tiers: [{ upToGrams: 2000, amountMinor: 70_000 }, { amountMinor: 120_000 }] },
+      },
+    ],
   }),
   method("mth_pickup", "Pickup at the shop", 20, {
     deliveryType: "PRIVATE_PICKUP",
@@ -179,6 +184,9 @@ const BOOKED: Record<string, Record<string, number>> = {
   "2026-12-26": { slt_morning: 4, slt_afternoon: 4 },
 };
 
+/** These days are all still to come, so what is booked in them is waited for. */
+const isBooked = (id: string) => Object.values(BOOKED).some((taken) => (taken[id] ?? 0) > 0);
+
 export function shippingAnswers(): FixtureAnswer[] {
   let methods = seedMethods();
   let zones = seedZones();
@@ -187,6 +195,7 @@ export function shippingAnswers(): FixtureAnswer[] {
   let slots = [
     slot("slt_morning", "Morning", "09:00", "12:00", 10),
     slot("slt_afternoon", "Afternoon", "16:00", "20:00", 8),
+    { ...slot("slt_evening", "Evening", "20:00", "22:00", 5), enabled: false },
   ];
   const windows: Record<string, Window> = {
     mth_courier: {
@@ -226,12 +235,15 @@ export function shippingAnswers(): FixtureAnswer[] {
     [one.countryCodes, one.regionCodes, one.divisionIds, one.postcodePatterns].every(
       (places) => !places?.length,
     )
-      ? unprocessable("shipping.zone_without_place", "Give the zone at least one place.")
+      ? unprocessable("shipping.zone_matches_nothing", "Give the zone at least one place.")
       : null;
 
   const secretInSettings = (settings: Carrier["settings"]) =>
     Object.keys(settings ?? {}).some((key) => /key|secret|token|password/i.test(key))
-      ? unprocessable("shipping.settings_hold_secret", "A setting looks like a secret.")
+      ? unprocessable(
+          "validation.credential_in_plaintext_settings",
+          "A setting looks like a secret.",
+        )
       : null;
 
   return [
@@ -241,7 +253,7 @@ export function shippingAnswers(): FixtureAnswer[] {
       ({ body }) => {
         const own = body as Partial<Method> & Pick<Method, "key" | "title">;
         if (methods.some(({ key }) => key === own.key))
-          return conflict("shipping.method_key_taken", "Another method has this key.");
+          return conflict("shipping.method_key_exists", "Another method has this key.");
         const next = method(`mth_new_${++made}`, own.title, own.sortOrder ?? 0, own);
         methods = [...methods, next];
         return ok({ method: next }, 201);
@@ -261,6 +273,8 @@ export function shippingAnswers(): FixtureAnswer[] {
       deleteShippingMethod,
       ({ params }) => {
         if (!known(params.id)) return missing();
+        if (slots.some(({ id, methodId }) => methodId === params.id && isBooked(id)))
+          return conflict("shipping.method_booked", "A delivery is still booked on this method.");
         methods = methods.filter(({ id }) => id !== params.id);
         rates = rates.filter(({ methodId }) => methodId !== params.id);
         return ok(null, 204);
@@ -361,7 +375,7 @@ export function shippingAnswers(): FixtureAnswer[] {
         const refused = secretInSettings(own.settings);
         if (refused) return refused;
         if (carriers.some(({ key }) => key === own.key))
-          return conflict("shipping.carrier_key_taken", "Another carrier has this key.");
+          return conflict("shipping.carrier_key_exists", "Another carrier has this key.");
         const next = carrier(`car_new_${++made}`, own.name, own);
         carriers = [...carriers, next];
         return ok({ carrier: next }, 201);
@@ -384,9 +398,13 @@ export function shippingAnswers(): FixtureAnswer[] {
         };
         const refused = secretInSettings(own.settings);
         if (refused) return refused;
-        const kept = found.credentialFields.filter((name) => !(name in credentials));
-        const set = Object.keys(credentials).filter((name) => credentials[name] !== null);
-        const next = { ...found, ...own, credentialFields: [...kept, ...set] };
+        // `null` takes one away, an empty text leaves it, and what is not named stays.
+        const fields = new Set(found.credentialFields);
+        for (const [name, secret] of Object.entries(credentials)) {
+          if (secret === null) fields.delete(name);
+          else if (secret !== "") fields.add(name);
+        }
+        const next = { ...found, ...own, credentialFields: [...fields] };
         carriers = carriers.map((one) => (one === found ? next : one));
         return ok({ carrier: next });
       },
@@ -414,7 +432,7 @@ export function shippingAnswers(): FixtureAnswer[] {
         if (!known(params.methodId)) return missing();
         const own = body as Pick<Slot, "capacity" | "startTime" | "endTime"> & Partial<Slot>;
         if (own.endTime <= own.startTime)
-          return unprocessable("shipping.slot_ends_first", "A slot ends after it starts.");
+          return unprocessable("shipping.slot_ends_before_start", "A slot ends after it starts.");
         const next: Slot = {
           label: null,
           enabled: true,
@@ -447,6 +465,8 @@ export function shippingAnswers(): FixtureAnswer[] {
       deleteShippingSlot,
       ({ params }) => {
         if (!slots.some(({ id }) => id === params.slotId)) return missing();
+        if (isBooked(params.slotId!))
+          return conflict("shipping.slot_booked", "A delivery is still booked in this slot.");
         slots = slots.filter(({ id }) => id !== params.slotId);
         return ok(null, 204);
       },

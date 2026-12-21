@@ -21,11 +21,11 @@ import type {
   TableBlockBinding,
 } from "@/lib/pages/binding";
 
-import { CarrierSecrets, CarrierSettings } from "./CarrierParts";
-import { DeleteCarrierDialog, DeleteZoneDialog } from "./DeleteDialogs";
+import { CarrierSecrets, CarrierSettings } from "./carrier-parts";
+import { DeleteCarrierDialog, DeleteZoneDialog } from "./delete-dialogs";
 import { Hub } from "./Hub";
 import { MethodRates } from "./MethodRates";
-import { MethodRules } from "./MethodRules";
+import { MethodRules, RuleTypes } from "./MethodRules";
 import { NewRateDialog } from "./NewRateDialog";
 import { SeatsLeft } from "./SeatsLeft";
 import { SecretsDialog } from "./SecretsDialog";
@@ -234,6 +234,7 @@ const methodForm: FormBinding<Method> = {
     rules: "[]",
     enabled: false,
   },
+  blocks: { "rule-types": { kind: "custom", Component: RuleTypes } },
   request: (values) => ({ body: methodBody(values) }),
   after: ({ method: made }: Answer<"createShippingMethod">, tools) =>
     made ? tools.go("method", { id: made.id }) : tools.go("hub"),

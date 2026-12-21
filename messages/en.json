@@ -13474,6 +13474,12 @@
           },
           "tabs": {
             "overview": {
+              "side": {
+                "the-order-of-rules-matters": {
+                  "title": "The order of rules matters",
+                  "body": "The handling fee, the fragile surcharge and free from an amount up work on the fee so far. Every other price rule sets the fee anew."
+                }
+              },
               "label": "Overview",
               "main": {
                 "settings": {
@@ -13509,7 +13515,8 @@
                   }
                 },
                 "rules": {
-                  "title": "Rules"
+                  "title": "Rules",
+                  "note": "Gates run first, wherever they stand. The price rules follow, in order."
                 }
               }
             },
@@ -13555,7 +13562,7 @@
                   "items": {
                     "remove-the-calendar": {
                       "label": "Remove the calendar",
-                      "description": "Without a calendar the method has no bookable days.",
+                      "description": "A method that needs a slot takes no order without a calendar.",
                       "action": {
                         "label": "Remove calendar"
                       }
@@ -13655,6 +13662,12 @@
         "methodForm": {
           "title": "New method",
           "subtitle": "Create it off, give it a rate, then switch it on.",
+          "side": {
+            "rule-types": {
+              "title": "Rule types",
+              "body": "The types the server comes with, and the settings each one takes. Modules can add others."
+            }
+          },
           "sections": {
             "basics": {
               "title": "Basics",
@@ -13700,7 +13713,7 @@
                 },
                 "slot": {
                   "label": "Needs a delivery slot",
-                  "help": "Give it days and slots after saving."
+                  "help": "Without a calendar, orders are refused. Give it days and slots after saving."
                 },
                 "ship": {
                   "label": "Makes a parcel"
@@ -13712,7 +13725,7 @@
             },
             "pricing-and-gate-rules": {
               "title": "Pricing and gate rules",
-              "description": "The rules are kept in the order they have here.",
+              "description": "A gate says whether the method is offered, a price rule how much it costs. With no price rule, the zone’s rate is used.",
               "fields": {
                 "rules": {
                   "label": "Rules",
@@ -13764,6 +13777,10 @@
                   "label": "Status"
                 }
               }
+            },
+            "a-narrow-zone-hides-methods": {
+              "title": "A narrow zone hides methods",
+              "body": "An address falls in one zone only. A method with no rate in it, and no price rule, is not offered there."
             }
           },
           "sections": {
@@ -13774,13 +13791,14 @@
                   "label": "Name"
                 },
                 "order": {
-                  "label": "Order"
+                  "label": "Order",
+                  "help": "Between two zones that match equally well, the smaller number wins."
                 }
               }
             },
             "places": {
               "title": "Places",
-              "description": "The places this zone covers.",
+              "description": "The most exact place wins: a postcode, then a division, a region, a country and the union. A zone that names countries applies only inside them.",
               "fields": {
                 "countries": {
                   "label": "Countries (two letters)"
@@ -13821,9 +13839,13 @@
           "tabs": {
             "overview": {
               "side": {
+                "changing-the-key": {
+                  "title": "Changing the key",
+                  "body": "A price rule that names this key finds no carrier after the change, and its method is not offered."
+                },
                 "callout": {
                   "title": "Connection test",
-                  "body": "The connection cannot be tested from here."
+                  "body": "There is no connection test. The first parcel or quote shows whether the secrets are right."
                 }
               },
               "label": "Overview",
@@ -13909,7 +13931,7 @@
         },
         "deleteMethod": {
           "title": "Delete “{name}”?",
-          "body": "This cannot be undone. Switching it off keeps it.",
+          "body": "This cannot be undone. Its rates, calendar, slots and past bookings are deleted with it. A method booked for today or later is not deleted: switch it off instead.",
           "confirm": {
             "label": "Delete forever"
           },
@@ -13942,7 +13964,7 @@
         },
         "deleteZone": {
           "title": "Delete the “{name}” zone?",
-          "body": "This cannot be undone. The rates of this zone stop being of use.",
+          "body": "This cannot be undone. Its rates are deleted with it, and its addresses fall to the next zone that covers them.",
           "confirm": {
             "label": "Delete zone"
           },
@@ -13986,7 +14008,7 @@
         },
         "deleteRate": {
           "title": "Delete the rate of {name}?",
-          "body": "The method no longer has a rate in this zone.",
+          "body": "The method is no longer offered in this zone, unless it has a price rule.",
           "confirm": {
             "label": "Delete"
           },
@@ -14029,7 +14051,7 @@
             },
             "hol": {
               "label": "Holidays",
-              "help": "As 2027-03-21."
+              "help": "As 2027-03-21. The day in your own calendar is written below."
             },
             "cut": {
               "label": "Cut-off time",
@@ -14051,7 +14073,7 @@
         },
         "deleteWindow": {
           "title": "Remove the calendar?",
-          "body": "Without a calendar the method has no bookable days. If it needs a slot, switch that off too.",
+          "body": "The slots and the bookings stay. While the method needs a slot, it takes no order without a calendar.",
           "confirm": {
             "label": "Remove calendar"
           },
@@ -14115,7 +14137,7 @@
         },
         "deleteSlot": {
           "title": "Delete the “{name}” slot?",
-          "body": "This cannot be undone, and the slot’s bookings may be lost with it. Switching it off is safer.",
+          "body": "This cannot be undone, and its past bookings are deleted with it. A slot booked for today or later is not deleted: switch it off instead.",
           "confirm": {
             "label": "Delete slot"
           },
@@ -14123,7 +14145,7 @@
         },
         "deleteCarrier": {
           "title": "Delete “{name}”?",
-          "body": "The account and its secrets are deleted, and this cannot be undone. Its shipments are kept.",
+          "body": "The account and its secrets are deleted, and this cannot be undone. Its shipments are kept. Price rules that name its key stop pricing.",
           "confirm": {
             "label": "Delete"
           },
@@ -14132,7 +14154,7 @@
         "secrets": {
           "title": "Replace carrier secrets",
           "callout": {
-            "body": "Only what you type is sent. The old secret is never shown."
+            "body": "Only what you type is replaced, and the others stay. The old secret is never shown."
           },
           "confirm": {
             "label": "Save secrets"
@@ -14241,6 +14263,32 @@
         "new-secret-value": "Value of the new secret",
         "secret-pair": "Give both the name and the value.",
         "nothing-to-save": "Nothing has changed.",
+        "rule": {
+          "destination": "Destination",
+          "weight_range": "Weight range",
+          "dimension_limit": "Longest side",
+          "order_value_range": "Order value",
+          "item_count": "Number of items",
+          "category_allow": "Only these collections",
+          "category_deny": "Not these collections",
+          "product_kind": "Kind of product",
+          "customer_group": "Customer group",
+          "flat": "Flat fee",
+          "tiered_by_price": "Tiers by order value",
+          "tiered_by_weight": "Tiers by weight",
+          "per_item": "For each item",
+          "per_kg": "For each kilogram",
+          "free_over_threshold": "Free from an amount up",
+          "handling_fee": "Handling fee",
+          "percent_of_subtotal": "Percent of the order",
+          "provider_quote": "Carrier’s quote",
+          "volumetric_weight": "Weight or volume, whichever is more",
+          "fragile_surcharge": "Fragile surcharge"
+        },
+        "gate": "Gate",
+        "price": "Price",
+        "not-a-day": "Not a date",
+        "manual-secrets": "The manual connection takes no secrets.",
         "carrier-connection": "{key} connection",
         "weekday": {
           "0": "Sunday",

@@ -1155,7 +1155,7 @@ test("what is deleted is answered with nothing, and is gone", () => {
     [operations.deleteCampaign, { id: "cmp_old" }],
     [operations.deleteStockReason, { id: "rsn_show_sample" }],
     [operations.deleteShippingRate, { id: "rat_3" }],
-    [operations.deleteShippingSlot, { slotId: "slt_morning" }],
+    [operations.deleteShippingSlot, { slotId: "slt_evening" }],
     [operations.deleteShippingMethodWindow, { methodId: "mth_courier" }],
     [operations.deleteShippingMethod, { id: "mth_digital" }],
     [operations.deleteShippingZone, { id: "zon_islands" }],

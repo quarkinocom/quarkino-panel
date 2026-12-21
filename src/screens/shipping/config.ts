@@ -169,7 +169,17 @@ export const config: PageConfig = {
               id: "rules",
               type: "list",
               title: "views.method.tabs.overview.main.rules.title",
+              note: "views.method.tabs.overview.main.rules.note",
               items: [],
+            },
+          ],
+          side: [
+            {
+              id: "the-order-of-rules-matters",
+              type: "callout",
+              title: "views.method.tabs.overview.side.the-order-of-rules-matters.title",
+              tone: "warning",
+              body: "views.method.tabs.overview.side.the-order-of-rules-matters.body",
             },
           ],
         },
@@ -575,6 +585,15 @@ export const config: PageConfig = {
           ],
         },
       ],
+      side: [
+        {
+          id: "rule-types",
+          type: "callout",
+          title: "views.methodForm.side.rule-types.title",
+          tone: "info",
+          body: "views.methodForm.side.rule-types.body",
+        },
+      ],
       submit: {
         id: "submit",
         label: "views.methodForm.submit.label",
@@ -606,6 +625,7 @@ export const config: PageConfig = {
               label: "views.zoneForm.sections.name-and-order.fields.order.label",
               kind: "number",
               width: "half",
+              help: "views.zoneForm.sections.name-and-order.fields.order.help",
             },
           ],
         },
@@ -650,6 +670,13 @@ export const config: PageConfig = {
               kind: "chip",
             },
           ],
+        },
+        {
+          id: "a-narrow-zone-hides-methods",
+          type: "callout",
+          title: "views.zoneForm.side.a-narrow-zone-hides-methods.title",
+          tone: "warning",
+          body: "views.zoneForm.side.a-narrow-zone-hides-methods.body",
         },
       ],
       submit: {
@@ -739,6 +766,13 @@ export const config: PageConfig = {
             },
           ],
           side: [
+            {
+              id: "changing-the-key",
+              type: "callout",
+              title: "views.carrier.tabs.overview.side.changing-the-key.title",
+              tone: "warning",
+              body: "views.carrier.tabs.overview.side.changing-the-key.body",
+            },
             {
               id: "callout",
               type: "callout",

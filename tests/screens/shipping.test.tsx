@@ -17,6 +17,7 @@ const as = {
 };
 const hub = <ShippingScreen view="hub" />;
 const courier = <ShippingScreen view="method" params={{ id: "mth_courier" }} />;
+const post = <ShippingScreen view="method" params={{ id: "mth_post" }} />;
 const sample = <ShippingScreen view="carrier" params={{ id: "car_sample" }} />;
 
 const writes = (sent: readonly RequestSpec[]) => sent.filter(({ method }) => method !== "GET");
@@ -97,8 +98,8 @@ test("a new rate cannot be sent without its currency", async () => {
 });
 
 test("deleting a method asks for its key, and leads back to the list", async () => {
-  const { sent, pushed } = renderScreen(courier, as);
-  await screen.findByRole("heading", { level: 1, name: "Store courier" });
+  const { sent, pushed } = renderScreen(post, as);
+  await screen.findByRole("heading", { level: 1, name: "Standard post" });
   const more = screen
     .getAllByRole("button")
     .find((one) => one.getAttribute("aria-haspopup") === "menu")!;
@@ -107,10 +108,10 @@ test("deleting a method asks for its key, and leads back to the list", async () 
   const dialog = within(await screen.findByRole("alertdialog"));
   const remove = dialog.getByRole("button", { name: "Delete forever" }) as HTMLButtonElement;
   assert.equal(remove.disabled, true);
-  fireEvent.change(dialog.getByRole("textbox"), { target: { value: "courier" } });
+  fireEvent.change(dialog.getByRole("textbox"), { target: { value: "post" } });
   fireEvent.click(remove);
   await waitFor(() => assert.deepEqual(pushed, ["/commerce/shipping"]));
-  assert.deepEqual(writes(sent).map(call), ["DELETE /admin/shipping/methods/mth_courier"]);
+  assert.deepEqual(writes(sent).map(call), ["DELETE /admin/shipping/methods/mth_post"]);
 });
 
 test("a method that is off is not offered to be switched off", async () => {
@@ -155,6 +156,50 @@ test("the calendar is saved whole, with what was not changed", async () => {
   });
 });
 
+test("a holiday is read in the reader's own calendar beside its date", async () => {
+  renderScreen(courier, { ...as, locale: "fa" });
+  await tab("تقویم و نوبت‌ها");
+  fireEvent.click(await screen.findByRole("button", { name: "ویرایش روزها" }));
+  const dialog = within(await screen.findByRole("dialog"));
+  assert.ok(await dialog.findByText(/۱ فروردین ۱۴۰۶/));
+  const box = dialog.getByRole("textbox", { name: /تعطیل/ });
+  fireEvent.change(box, { target: { value: "2027-02-31" } });
+  fireEvent.keyDown(box, { key: "Enter" });
+  assert.ok(await dialog.findByText("تاریخ درستی نیست"));
+});
+
+test("a slot a delivery is booked in is not deleted, and the dialog says why", async () => {
+  const { sent } = renderScreen(courier, as);
+  await tab("Calendar and slots");
+  await openRowMenu(/Afternoon/);
+  await choose("Delete");
+  const dialog = within(await screen.findByRole("alertdialog"));
+  fireEvent.change(dialog.getByRole("textbox"), { target: { value: "Afternoon" } });
+  fireEvent.click(dialog.getByRole("button", { name: "Delete slot" }));
+  assert.ok(await dialog.findByText("A delivery is still booked in this slot."));
+  assert.equal(call(writes(sent)[0]!), "DELETE /admin/shipping/slots/slt_afternoon");
+});
+
+test("a rule is named by what it does, and the form lists the types there are", async () => {
+  const { unmount } = renderScreen(post, as);
+  assert.ok(await screen.findByText("Tiers by weight"));
+  assert.ok(screen.getByText("Price"));
+  unmount();
+  renderScreen(<ShippingScreen view="methodForm" />, as);
+  assert.ok(await screen.findByText("Free from an amount up"));
+  assert.ok(screen.getByText("thresholdMinor"));
+});
+
+test("a secret taken away is sent as null, and the others are not sent", async () => {
+  const { sent } = renderScreen(sample, as);
+  fireEvent.click(await screen.findByRole("button", { name: "Replace secrets" }));
+  const dialog = await screen.findByRole("dialog");
+  fireEvent.click(within(dialog).getByRole("checkbox", { name: "apiKey" }));
+  fireEvent.submit(dialog.querySelector("form")!);
+  await waitFor(() => assert.equal(writes(sent).length, 1));
+  assert.deepEqual(writes(sent)[0]!.body, { credentials: { apiKey: null } });
+});
+
 test("fewer seats are saved, and the days that go over are named", async () => {
   const { sent } = renderScreen(courier, as);
   await tab("Calendar and slots");
@@ -175,7 +220,7 @@ test("the days ahead show what is left, and a method with no calendar says so", 
   assert.ok(await screen.findByText("Full"));
   assert.ok(screen.getByText("3 of 8"));
   unmount();
-  renderScreen(<ShippingScreen view="method" params={{ id: "mth_post" }} />, as);
+  renderScreen(post, as);
   await tab("Next days");
   assert.ok(await screen.findByText("This method has no calendar."));
 });

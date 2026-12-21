@@ -39,10 +39,12 @@ export function CarrierSettings({ record: { settings = {} } }: { record: Carrier
 }
 
 /** The names of the secrets that are set. Their values never come back. */
-export function CarrierSecrets({ record: { credentialFields } }: { record: Carrier }) {
+export function CarrierSecrets({ record: { credentialFields, providerKey } }: { record: Carrier }) {
   const { words } = usePage().reading;
   if (credentialFields.length === 0) {
-    return <p className="text-theme-sm text-foreground-muted">{words("no-secrets")}</p>;
+    // The one connection the server comes with. What another takes, its module knows.
+    const none = providerKey === "manual" ? "manual-secrets" : "no-secrets";
+    return <p className="text-theme-sm text-foreground-muted">{words(none)}</p>;
   }
   return (
     <ItemGroup separated>
