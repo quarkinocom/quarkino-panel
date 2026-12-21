@@ -12,7 +12,7 @@ import { ActionMenu } from "./actions";
 import type { ColumnBindings, RowSource } from "./binding";
 import { Cell } from "./cells";
 import { resourceOf, usePage, useRecord, type Subject } from "./PageProvider";
-import { fillPath, type PageAction, type PageColumn } from "./schema";
+import { fillPath, type PageAction, type PageCard, type PageColumn } from "./schema";
 
 /** How an operation that answers every row at once is read as one page. */
 const WHOLE: ListEndpoint = { pagination: "capped" };
@@ -59,6 +59,7 @@ export function useRows(source: RowSource<unknown>, query: ListQuery) {
 export function PageTable({
   source,
   columns,
+  card,
   bindings,
   rowActions = NO_ACTIONS,
   open,
@@ -71,6 +72,7 @@ export function PageTable({
 }: {
   source: RowSource<unknown>;
   columns: readonly PageColumn[];
+  card?: PageCard;
   bindings: ColumnBindings<unknown>;
   rowActions?: readonly PageAction[];
   /** The view a row's name leads to. */
@@ -138,6 +140,7 @@ export function PageTable({
   return (
     <DataTable<unknown>
       columns={drawn}
+      card={card}
       endpoint={rows.endpoint}
       query={query}
       onQueryChange={onQueryChange}

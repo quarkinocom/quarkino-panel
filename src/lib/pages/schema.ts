@@ -56,6 +56,15 @@ export interface PageColumn {
   kind: ColumnKind;
 }
 
+/** Which column goes where on a phone's card, by its id. */
+export interface PageCard {
+  title?: string;
+  sub?: string;
+  chips?: readonly string[];
+  meta?: readonly string[];
+  end?: string;
+}
+
 export interface PageOption {
   id: string;
   label: TextKey;
@@ -101,6 +110,7 @@ export type PageBlock = BlockBase &
     | {
         type: "table";
         columns: readonly PageColumn[];
+        card?: PageCard;
         rowActions?: readonly PageAction[];
       }
     | { type: "timeline" }
@@ -143,6 +153,7 @@ export interface PageListView extends ViewBase {
   /** The view a row's name leads to, as an action's `to`. */
   open?: string;
   columns: readonly PageColumn[];
+  card?: PageCard;
   rowActions?: readonly PageAction[];
   empty: { title: TextKey; body?: TextKey; icon?: PageIconName; action?: PageAction };
 }

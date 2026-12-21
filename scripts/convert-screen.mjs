@@ -182,6 +182,30 @@ export function convertScreen(spec, recipe, { operations, icons }) {
       (col, here) => ({ label: text(`${here}.label`, col.label), kind: kind(here, col.type) }),
     );
 
+  /** Which columns a phone's card is made of. One that is left out leaves its place. */
+  const card = (at, entry, drawn) => {
+    if (!entry.card) return undefined;
+    const place = (key) => {
+      if (key === undefined) return undefined;
+      if (!entry.cols?.some((col) => col.k === key))
+        errors.push(`${at}.card: there is no column "${key}"`);
+      const id = recipe.ids?.[`${at}.columns.${key}`] ?? key;
+      return drawn.some((column) => column.id === id) ? id : undefined;
+    };
+    const some = (keys) => {
+      const known = keys.map(place).filter(Boolean);
+      return known.length > 0 ? known : undefined;
+    };
+    const { title, sub, chip, meta = [], end } = entry.card;
+    return {
+      title: place(title),
+      sub: place(sub),
+      chips: some([chip]),
+      meta: some(meta),
+      end: place(end),
+    };
+  };
+
   const fields = (at, entries) =>
     each(
       at,
@@ -257,13 +281,16 @@ export function convertScreen(spec, recipe, { operations, icons }) {
         };
       case "stats":
         return { type: "stats", ...shared, items: facts("items", entry.items) };
-      case "table":
+      case "table": {
+        const drawn = columns(`${at}.columns`, entry.cols);
         return {
           type: "table",
           ...shared,
-          columns: columns(`${at}.columns`, entry.cols),
+          columns: drawn,
+          card: card(at, entry, drawn),
           rowActions: actions(`${at}.rowActions`, entry.rowActions),
         };
+      }
       case "timeline":
         return { type: "timeline", ...shared };
       case "callout":
@@ -336,11 +363,14 @@ export function convertScreen(spec, recipe, { operations, icons }) {
           (filter, here) => ({ label: text(`${here}.label`, filter.k) }),
         );
         if (entry.open) targets.push({ at, to: entry.open });
+        const search = optional(`${at}.search`, entry.search);
+        const drawn = columns(`${at}.columns`, entry.cols);
         return {
           ...base,
-          search: optional(`${at}.search`, entry.search),
+          search,
           filters: filters.length > 0 ? filters : undefined,
-          columns: columns(`${at}.columns`, entry.cols),
+          columns: drawn,
+          card: card(at, entry, drawn),
           rowActions: actions(`${at}.rowActions`, entry.rowActions),
           open: entry.open,
           empty: {

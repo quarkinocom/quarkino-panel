@@ -76,6 +76,32 @@ test("an operation the contract does not have stops it", () => {
   assert.match(convert(bad).errors.join("\n"), /no operation "explodeThing"/);
 });
 
+test("a phone's card keeps its columns, and loses one that is left out", () => {
+  const cards = spec();
+  const more = { k: "s", label: ["وضعیت", "State"], type: "chip" };
+  const list = {
+    ...cards.views.list,
+    cols: [...cards.views.list.cols, more],
+    card: { title: "n", chip: "s", end: "s" },
+  };
+  const given = { ...cards, views: { list } };
+  const drawn = (own?: object) => {
+    const { errors, config } = convert(given, own);
+    assert.deepEqual(errors, []);
+    return JSON.parse(
+      JSON.stringify((config.views as unknown as { list: { card: object } }).list.card),
+    );
+  };
+  assert.deepEqual(drawn(), { title: "n", chips: ["s"], end: "s" });
+  const ids = { "views.list.columns.n": "name" };
+  assert.deepEqual(drawn(recipe({ ids })), { title: "name", chips: ["s"], end: "s" });
+  const omit = [{ at: "views.list.columns.s", why: "The contract has no state." }];
+  assert.deepEqual(drawn(recipe({ omit })), { title: "n" });
+
+  const wrong = { ...cards, views: { list: { ...list, card: { title: "x" } } } };
+  assert.match(convert(wrong).errors.join("\n"), /there is no column "x"/);
+});
+
 test("so does a permission the contract disagrees with", () => {
   const bad = spec();
   bad.views.list.rowActions[0]!.perm = "things.edit";

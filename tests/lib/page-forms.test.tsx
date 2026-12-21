@@ -18,26 +18,14 @@ const bindings = [{ name: "name" }, { name: "code", errors: ["thing.code_taken"]
 
 test("a refusal goes to the fields it names, by either name", () => {
   const byField = { code: "X", message: "No.", status: 422, fields: { name: "Too plain." } };
-  assert.deepEqual(placeRefusal(byField, paths, bindings), {
-    fields: { "main.name": "Too plain." },
-    whole: false,
-  });
+  assert.deepEqual(placeRefusal(byField, paths, bindings).fields, { "main.name": "Too plain." });
   const byKey = { code: "X", key: "thing.code_taken", message: "Taken.", status: 409 };
-  assert.deepEqual(placeRefusal(byKey, paths, bindings), {
-    fields: { code: "Taken." },
-    whole: false,
-  });
+  assert.deepEqual(placeRefusal(byKey, paths, bindings).fields, { code: "Taken." });
 });
 
-test("and to the whole form when it names none it draws", () => {
-  const { whole } = placeRefusal(
-    { code: "X", message: "No.", status: 422, fields: { hidden: "?" } },
-    paths,
-    bindings,
-  );
-  assert.equal(whole, true);
-  assert.equal(
-    placeRefusal({ code: "X", message: "No.", status: 500 }, paths, bindings).whole,
-    true,
-  );
+test("and what names none the form draws is left for the form to say", () => {
+  const hidden = { code: "X", message: "No.", status: 422, fields: { hidden: "?" } };
+  assert.deepEqual(placeRefusal(hidden, paths, bindings).fields, { hidden: "?" });
+  const whole = { code: "X", message: "No.", status: 500 };
+  assert.equal(placeRefusal(whole, paths, bindings), whole);
 });

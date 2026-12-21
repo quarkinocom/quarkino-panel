@@ -4,8 +4,8 @@ import { useTranslations } from "next-intl";
 import * as React from "react";
 
 import { Alert } from "@/components/ui/alert";
-import { SchemaForm } from "@/components/ui/schema-form";
-import { TRANSPORT_ERROR, isAppError, type AppError } from "@/lib/api/app-error";
+import { SchemaForm, type SchemaFormProps } from "@/components/ui/schema-form";
+import { isAppError, type AppError } from "@/lib/api/app-error";
 import { emptyListQuery } from "@/lib/api/list-query";
 import { queryKeys } from "@/lib/api/query-keys";
 import { useApi } from "@/lib/api/react/hooks";
@@ -63,34 +63,27 @@ function useChoices(groups: readonly FormGroup[], bindings: FieldBindings, about
   return { byField, failed: answers.some((answer) => answer.isError) };
 }
 
-/** Where a refusal belongs on this form, field by field. */
+/**
+ * A refusal, with each thing it says put on the field it is about. What no field
+ * here answers to keeps its own name, and the form says it above the fields.
+ */
 export function placeRefusal(
   error: AppError,
   pathOf: ReadonlyMap<string, string>,
   bindings: readonly FieldBinding[],
-): { fields: Record<string, string>; whole: boolean } {
+): AppError {
   const known = (name: string) =>
     pathOf.get(name) ??
     pathOf.get(bindings.find((binding) => binding.errors?.includes(name))?.name ?? "");
 
-  const fields: Record<string, string> = {};
-  let whole = false;
   const entries = Object.entries(error.fields ?? {});
-  for (const [name, message] of entries) {
-    const path = known(name);
-    if (path) fields[path] = message;
-    else whole = true;
+  if (entries.length > 0) {
+    const fields = entries.map(([name, message]) => [known(name) ?? name, message]);
+    return { ...error, fields: Object.fromEntries(fields) as Record<string, string> };
   }
-  if (entries.length === 0) {
-    const path = error.key ? known(error.key) : undefined;
-    if (path) fields[path] = error.message;
-    else whole = true;
-  }
-  return { fields, whole };
+  const path = error.key ? known(error.key) : undefined;
+  return path ? { ...error, fields: { [path]: error.message } } : error;
 }
-
-/** The path no field has: a refusal of the form as a whole. */
-const WHOLE_FORM = "_form";
 
 export function PageForm({
   groups,
@@ -101,6 +94,7 @@ export function PageForm({
   submitLabel,
   successMessage,
   cancel,
+  saveBar,
   onSubmit,
 }: {
   groups: readonly FormGroup[];
@@ -112,12 +106,13 @@ export function PageForm({
   submitLabel: string;
   successMessage: string;
   cancel?: React.ReactNode;
+  /** For a form that is the page: its buttons stay in view at the foot. */
+  saveBar?: SchemaFormProps["saveBar"];
   /** The values flat, by request property, whatever the sections were. */
   onSubmit: (values: FormValues) => Promise<void>;
 }) {
   const { t } = usePage();
   const tPages = useTranslations("pages");
-  const [failure, setFailure] = React.useState<AppError | null>(null);
   const { byField, failed } = useChoices(groups, bindings, about);
 
   const pathOf = new Map<string, string>();
@@ -160,35 +155,15 @@ export function PageForm({
     ) as FormValues;
 
   const submit = async (values: FormValues) => {
-    setFailure(null);
     try {
       await onSubmit(flattened(values));
-    } catch (cause) {
-      const error = isAppError(cause)
-        ? cause
-        : { code: TRANSPORT_ERROR.UNKNOWN, message: tPages("not-saved-body"), status: 0 };
-      const placed = placeRefusal(error, pathOf, drawn);
-      if (placed.whole) setFailure(error);
-      // The schema form reads a refusal's fields and throws one without any
-      // on, unhandled. This one was said above the form instead.
-      throw {
-        ...error,
-        fields: placed.whole ? { ...placed.fields, [WHOLE_FORM]: error.message } : placed.fields,
-      };
+    } catch (error) {
+      throw isAppError(error) ? placeRefusal(error, pathOf, drawn) : error;
     }
   };
 
   return (
     <div className="flex flex-col gap-5">
-      {failure && (
-        <div role="alert">
-          <Alert
-            variant="danger"
-            title={tPages("not-saved")}
-            message={failure.message || tPages("not-saved-body")}
-          />
-        </div>
-      )}
       {failed && (
         <Alert
           variant="warning"
@@ -202,6 +177,7 @@ export function PageForm({
         submitLabel={submitLabel}
         successMessage={successMessage}
         cancel={cancel}
+        saveBar={saveBar}
         onSubmit={submit}
       />
     </div>

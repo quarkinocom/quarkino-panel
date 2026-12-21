@@ -123,6 +123,7 @@ function TableBlock({
     <PageTable
       source={binding}
       columns={block.columns}
+      card={block.card}
       bindings={binding.columns}
       rowActions={block.rowActions}
       label={t(block.title ?? "title")}

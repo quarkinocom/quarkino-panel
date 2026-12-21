@@ -70,6 +70,13 @@ export const config: PageConfig = {
           kind: "chips",
         },
       ],
+      card: {
+        title: "n",
+        sub: "c",
+        chips: ["s"],
+        meta: ["sym"],
+        end: "mu",
+      },
       rowActions: [
         {
           id: "open",

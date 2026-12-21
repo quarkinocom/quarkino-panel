@@ -5,7 +5,6 @@ import * as React from "react";
 
 import { Breadcrumb, type BreadcrumbCrumb } from "@/components/ui/breadcrumb";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
 import { DetailShell } from "@/components/ui/detail-shell";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ErrorState } from "@/components/ui/error-state";
@@ -154,6 +153,7 @@ export function ListView({ view, binding }: { view: PageListView; binding: ListB
         <PageTable
           source={binding}
           columns={view.columns}
+          card={view.card}
           bindings={binding.columns}
           rowActions={view.rowActions}
           open={view.open}
@@ -290,9 +290,8 @@ export function FormView({
   binding: FormBinding<unknown>;
   editing: boolean;
 }) {
-  const { params, offered, perform, reading, t, tools, viewHref } = usePage();
+  const { params, offered, perform, reading, t, tools } = usePage();
   const { session } = useSession();
-  const tPages = useTranslations("pages");
   const edit = editing ? binding.edit : undefined;
   const asked = useRecord(edit?.source);
   const operation = edit?.operation ?? view.submit.operation;
@@ -303,11 +302,6 @@ export function FormView({
     edit && loaded ? reading.words(edit.title, { name: edit.name(record) }) : t(view.title);
 
   const back = view.back;
-  const cancel = back && (
-    <Button asChild variant="outline">
-      <Link href={viewHref(back)}>{tPages("cancel")}</Link>
-    </Button>
-  );
 
   const send = async (values: FormValues) => {
     const parts = edit ? edit.request(values, params, record) : binding.request(values, params);
@@ -329,28 +323,24 @@ export function FormView({
     return (
       <PageColumns
         main={
-          <Card>
-            <CardContent>
-              <PageForm
-                groups={view.sections.map((section) => ({
-                  id: section.id,
-                  title: t(section.title),
-                  description: section.description && t(section.description),
-                  fields: section.fields,
-                }))}
-                bindings={binding.fields}
-                initial={edit ? edit.initial(record) : binding.initial}
-                about={record}
-                editing={edit !== undefined}
-                submitLabel={edit ? reading.words(edit.submit) : t(view.submit.label)}
-                successMessage={
-                  edit ? reading.words(edit.toast) : t(view.submit.toast ?? view.submit.label)
-                }
-                cancel={cancel}
-                onSubmit={send}
-              />
-            </CardContent>
-          </Card>
+          <PageForm
+            groups={view.sections.map((section) => ({
+              id: section.id,
+              title: t(section.title),
+              description: section.description && t(section.description),
+              fields: section.fields,
+            }))}
+            bindings={binding.fields}
+            initial={edit ? edit.initial(record) : binding.initial}
+            about={record}
+            editing={edit !== undefined}
+            submitLabel={edit ? reading.words(edit.submit) : t(view.submit.label)}
+            successMessage={
+              edit ? reading.words(edit.toast) : t(view.submit.toast ?? view.submit.label)
+            }
+            saveBar={{ onCancel: back ? () => tools.go(back) : undefined }}
+            onSubmit={send}
+          />
         }
         side={view.side?.map((block) => (
           <PageBlockView
