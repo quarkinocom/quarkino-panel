@@ -324,7 +324,7 @@ test("the pages of a content type, its fields and its sale rules open", async ({
   await // The name's link carries the type's description too.
   await page.getByRole("link", { name: /^Product What the shop sells/ }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Product" })).toBeVisible();
-  await expect(page.getByRole("cell", { name: /^Shipping weight/ })).toBeVisible();
+  await expect(page.getByRole("rowheader", { name: /^Shipping weight/ })).toBeVisible();
   await passesAxe(page);
   for (const [address, seen] of [
     ["cty_1/settings", "Product settings"],
@@ -373,7 +373,7 @@ test("a missing translation is written, and the pages of the machine's text open
 
 test("an entry is found, read, edited, laid out and compared", async ({ page, consoleErrors }) => {
   await page.goto("/content/entries");
-  await page.getByRole("link", { name: "Spring collection", exact: true }).click();
+  await page.getByRole("link", { name: /^Spring collection/ }).click();
   await expect(page).toHaveURL(/\/content\/entries\/ent_1(\?|$)/);
   await expect(page.getByRole("heading", { level: 1, name: "Spring collection" })).toBeVisible();
   await expect(page.getByText("What is new this spring, and how it was made.")).toBeVisible();

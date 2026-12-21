@@ -143,9 +143,12 @@ export function PageTable({
   // what heads the record's card on a phone. Only one that is drawn: a column
   // with nothing to fill it cannot carry the way in.
   const drawable = columns.filter(({ id }) => bindings[id] !== undefined);
+  // A person or a picture names the record only where nothing else is said to:
+  // the one who made a rule is not the rule.
   const naming =
-    drawable.find(({ kind }) => kind === "title" || kind === "person" || kind === "thumb") ??
+    drawable.find(({ kind }) => kind === "title") ??
     drawable.find((column) => column.id === card?.title) ??
+    drawable.find(({ kind }) => kind === "person" || kind === "thumb") ??
     drawable[0];
   const opens = open?.startsWith("view:") ? open.slice("view:".length) : undefined;
 
