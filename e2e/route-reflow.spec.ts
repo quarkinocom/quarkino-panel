@@ -216,7 +216,9 @@ test("with the reader's font size doubled, every route is its 640 layout at twic
   browserName,
 }) => {
   test.skip(browserName !== "chromium", "the font-size preference is emulated through CDP");
-  test.setTimeout(240_000);
+  // Each route is loaded twice, at two font sizes: about two seconds a route on a
+  // CI runner, so the time grows with the routes rather than being one fixed figure.
+  test.setTimeout(60_000 + ROUTES.length * 4_000);
 
   const measure = (target: Page) =>
     target.evaluate(() => {
