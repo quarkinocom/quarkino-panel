@@ -172,7 +172,6 @@ export const PAGE_ICONS = {
   truck: Truck,
   clipboard: ClipboardList,
   sparkles: Sparkles,
-  fileCheck: FileCheck,
   receipt: Receipt,
   card: CreditCard,
   chevUp: ChevronUp,

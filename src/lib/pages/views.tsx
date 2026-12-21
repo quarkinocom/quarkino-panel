@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { DetailShell } from "@/components/ui/detail-shell";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ErrorState } from "@/components/ui/error-state";
-import { FilterBar } from "@/components/ui/filter-bar";
+import { FilterBar, type FilterDefinition } from "@/components/ui/filter-bar";
 import { HeadingLevelProvider } from "@/components/ui/heading-level";
 import { ListShell } from "@/components/ui/list-shell";
 import { SkeletonText } from "@/components/ui/skeleton";
@@ -89,14 +89,14 @@ export function ListView({ view, binding }: { view: PageListView; binding: ListB
     return choices ? [{ id, choices }] : [];
   });
   const { byId } = useChoices(offers);
-  const filters = (view.filters ?? []).flatMap((filter) => {
+  const filters = (view.filters ?? []).flatMap((filter): FilterDefinition[] => {
     const own = binding.filters?.[filter.id];
-    if (own?.range) return [{ key: own.key, kind: "date-range" as const, label: t(filter.label) }];
+    if (own?.range) return [{ key: own.key, kind: "date-range", label: t(filter.label) }];
     return own
       ? [
           {
             key: own.key,
-            kind: "select" as const,
+            kind: "select",
             label: t(filter.label),
             options: [...(own.options?.(reading, rows.every) ?? []), ...(byId[filter.id] ?? [])],
           },
