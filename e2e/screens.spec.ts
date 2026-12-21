@@ -118,7 +118,7 @@ test("a file is tried against an upload policy", async ({ page, consoleErrors })
   await passesAxe(page);
 
   await page.goto("/system/upload-policies/upl_1/edit");
-  await expect(page.getByLabel("Name", { exact: true })).toHaveValue("Product gallery");
+  await expect(page.getByRole("textbox", { name: /^Name/ })).toHaveValue("Product gallery");
   await passesAxe(page);
   expect(consoleErrors).toEqual([]);
 });
