@@ -1,11 +1,27 @@
 {
-  "totalBytes": 1068544,
+  "totalBytes": 1087384,
   "chunkCount": 45,
   "largest": [
-    { "file": "1f52e4b9m9gda.js", "bytes": 160815, "routes": [] },
-    { "file": "3htugfcqsu8po.js", "bytes": 153950, "routes": [] },
-    { "file": "3lmoxfyd-b_4s.js", "bytes": 112538, "routes": [] },
-    { "file": "3_a41zux7vzmg.js", "bytes": 98714, "routes": ["/catalog"] },
+    {
+      "file": "1f52e4b9m9gda.js",
+      "bytes": 160815,
+      "routes": []
+    },
+    {
+      "file": "3htugfcqsu8po.js",
+      "bytes": 153950,
+      "routes": []
+    },
+    {
+      "file": "0pickr5b0n3r4.js",
+      "bytes": 114773,
+      "routes": []
+    },
+    {
+      "file": "1k3gr_llsoz9q.js",
+      "bytes": 105455,
+      "routes": ["/catalog"]
+    },
     {
       "file": "1fifh2j7bliha.js",
       "bytes": 73821,
@@ -21,14 +37,14 @@
     }
   ],
   "routes": {
-    "/": 385843,
-    "/_global-error": 189952,
-    "/_not-found": 264909,
-    "/catalog": 479949,
-    "/forgot-password": 280371,
+    "/": 395565,
+    "/_global-error": 190000,
+    "/_not-found": 264895,
+    "/catalog": 496426,
+    "/forgot-password": 280361,
     "/manifest.webmanifest": 0,
-    "/reset-password": 281907,
-    "/signin": 291021
+    "/reset-password": 281890,
+    "/signin": 291077
   },
   "overrides": [
     {
@@ -48,6 +64,13 @@
       "reason": "Phase 11 grew the catalogue from 121 entries to 132, and the index page carries every entry's declaration (description, keywords, props, whenNotToUse) so it can search them in the browser. That is about 9.6 KB of the 22.1 KB. The rest is the admin shell, which every signed-in route gained alike (+12.5 KB on /blank, which draws nothing of its own): the connection banner, Toast's capped stack and Close all, the sidebar's current-page and count labels, and the palette's row icons and shortcuts. The two signed-out routes fell 3.7 KB, which is what says it is the shell and not the root layout.",
       "issue": "Phase 11",
       "spent": "2026-09-27"
+    },
+    {
+      "kind": "chunk-ceiling:/catalog",
+      "upToKb": 110,
+      "reason": "The largest chunk only /catalog loads went from 96.4 KB to 103.0 KB as the catalogue grew from 140 entries to 153. The index page searches every entry's declaration in the browser, so it holds all of them. No other route asks for the chunk. Past 110 KB the index has to stop carrying what the search does not read.",
+      "issue": "the shared components",
+      "spent": "2026-12-21"
     }
   ]
 }

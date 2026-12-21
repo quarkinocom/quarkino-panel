@@ -109,8 +109,7 @@
       "language": "Panel language",
       "theme": "Theme",
       "light": "Light",
-      "dark": "Dark",
-      "account": "My account"
+      "dark": "Dark"
     }
   },
   "tables": {

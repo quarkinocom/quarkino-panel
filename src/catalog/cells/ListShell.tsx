@@ -57,7 +57,7 @@ function ListShellCell({ state, t }: RenderArgs) {
   return (
     // A containing block of its own, so on a phone the floating action floats in
     // its cell and not over every other one.
-    <div className="transform-gpu">
+    <div className="w-full min-w-0 transform-gpu">
       <ListShell
         status={status}
         title={is(state, "long") ? sampleList.longTitle : sampleList.title}

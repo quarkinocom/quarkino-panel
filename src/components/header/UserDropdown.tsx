@@ -1,8 +1,7 @@
 "use client";
-import { LogOut, UserRound } from "lucide-react";
+import { LogOut } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
-import Link from "next/link";
 import React from "react";
 
 import {
@@ -91,16 +90,6 @@ export default function UserDropdown() {
         </DropdownMenuLabel>
 
         <DropdownMenuSeparator className="mt-4" />
-
-        {/* The backend's navigation has no entry for the operator's own
-            account, so this is the way to it. */}
-        <DropdownMenuItem asChild>
-          <Link href="/account">
-            <UserRound className="size-5 shrink-0" aria-hidden="true" />
-            {t("account")}
-          </Link>
-        </DropdownMenuItem>
-        <DropdownMenuSeparator />
 
         {showLocaleSwitcher && locales.length > 1 && (
           <>
