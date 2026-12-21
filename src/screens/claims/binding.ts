@@ -174,13 +174,13 @@ const inspect: FormDialogBinding<ClaimItem> = {
 const decide: FormDialogBinding<ClaimItem> = {
   kind: "form",
   fields: {
-    outcome: { name: "outcome" },
+    outcome: { name: "outcome", values: { accept: "ACCEPTED", reject: "REJECTED" } },
     qty: { name: "acceptedQty", required: false, rules: { min: 1, max: 10000 } },
     why: { name: "rejectedReason", required: false, rules: { maxLength: 1000 } },
   },
-  initial: (one) => ({ outcome: "accept", qty: one.requestedQty }),
+  initial: (one) => ({ outcome: "ACCEPTED", qty: one.requestedQty }),
   request: ({ outcome, qty, why }, page, one) => {
-    const accepting = outcome !== "reject";
+    const accepting = outcome !== "REJECTED";
     return {
       params: { id: page.id ?? "" },
       body: {
@@ -223,14 +223,18 @@ const reason: FormDialogBinding<Reason> = {
   }),
 };
 
+/** The order of the reasons is set when one is made; the edit page has no field for it. */
+const editFields: FieldBindings = Object.fromEntries(
+  Object.entries(reasonFields).filter(([id]) => id !== "sort"),
+);
+
 const reasonEdit: FormDialogBinding<Reason> = {
   kind: "form",
-  fields: reasonFields,
+  fields: editFields,
   initial: (one) => ({
     key: one.key,
     name: one.name,
     days: one.deadlineDays ?? "",
-    sort: one.sortOrder,
     ev: one.requiresEvidence,
     rs: one.restocks,
     on: one.isActive,
@@ -240,7 +244,6 @@ const reasonEdit: FormDialogBinding<Reason> = {
     body: {
       name: text(values.name),
       deadlineDays: days(values.days),
-      ...(whole(values.sort) !== null ? { sortOrder: whole(values.sort) as number } : {}),
       requiresEvidence: values.ev === true,
       restocks: values.rs === true,
       isActive: values.on === true,

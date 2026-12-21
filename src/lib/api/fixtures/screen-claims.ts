@@ -135,6 +135,8 @@ export function claimAnswers(): FixtureAnswer[] {
         return paged("claims", rows, request);
       },
     ],
+    // Before the one-claim route: "reasons" is not a claim id.
+    [listClaimReasonsForAdmin, () => ok({ reasons: rules })],
     [
       getClaim,
       ({ params }) => {
@@ -215,7 +217,6 @@ export function claimAnswers(): FixtureAnswer[] {
         });
       },
     ],
-    [listClaimReasonsForAdmin, () => ok({ reasons: rules })],
     [
       createClaimReason,
       ({ body }) => {

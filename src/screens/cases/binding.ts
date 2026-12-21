@@ -64,10 +64,8 @@ const list: ListBinding<Item> = {
       key: "contentTypeId",
       choices: {
         operation: listContentTypes,
-        choice: (type: Row<"listContentTypes", "contentTypes">): FieldChoice => ({
-          value: type.id,
-          label: type.name,
-        }),
+        choice: (type: Row<"listContentTypes", "contentTypes">): FieldChoice | null =>
+          type.id ? { value: type.id, label: type.name ?? type.id } : null,
       },
     },
     submitted: { key: "created", range: true },
@@ -114,12 +112,12 @@ const timeline: TimelineBlockBinding<Event> = {
     title:
       one.fromStatus && one.toStatus
         ? reading.words("moved", { from: one.fromStatus, to: one.toStatus })
-        : one.type,
+        : (one.type ?? ""),
     detail: metaLine(
       [one.actor && reading.words("by", { name: one.actor.displayName }), one.note],
       reading,
     ),
-    at: one.at,
+    at: one.at ?? "",
   }),
 };
 

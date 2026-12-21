@@ -45,7 +45,9 @@ test("a refused list is refused, with nothing to create", async () => {
 test("a subscription shows what was sent to it", async () => {
   renderScreen(<WebhooksScreen view="detail" params={one} />, as);
   await screen.findByRole("heading", { level: 1 });
-  fireEvent.click(await screen.findByRole("tab", { name: "Deliveries" }));
+  const tab = await screen.findByRole("tab", { name: "Deliveries" });
+  fireEvent.mouseDown(tab, { button: 0 });
+  fireEvent.focus(tab);
   const table = await screen.findByRole("table", { name: "What was sent" });
   assert.ok(within(table).getAllByText("user.created").length > 0);
 });

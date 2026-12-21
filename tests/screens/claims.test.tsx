@@ -42,7 +42,8 @@ test("a deciding is sent with the item, and is not offered again for a decided i
   const { sent } = renderScreen(<ClaimsScreen view="detail" params={raised} />, as);
   const table = await screen.findByRole("table", { name: "Items coming back" });
   const row = within(table).getAllByRole("row")[1]!;
-  fireEvent.click(within(row).getByRole("button", { name: /Decide|actions|more/i }));
+  fireEvent.keyDown(within(row).getByRole("button", { expanded: false }), { key: "Enter" });
+  fireEvent.click(await screen.findByRole("menuitem", { name: "Decide" }));
   const dialog = await screen.findByRole("dialog");
   fireEvent.click(within(dialog).getByRole("button", { name: "Save decision" }));
   await waitFor(() => assert.equal(writes(sent).length, 1));
@@ -52,10 +53,8 @@ test("a deciding is sent with the item, and is not offered again for a decided i
 
 test("calling off a return sends the confirmation the server asks for", async () => {
   const { sent } = renderScreen(<ClaimsScreen view="list" />, as);
-  await screen.findByRole("link", { name: /^RT-2041/ });
-  fireEvent.click(
-    within(screen.getAllByRole("row")[1]!).getByRole("button", { name: /more|actions/i }),
-  );
+  const row = await screen.findByRole("row", { name: /RT-2041/ });
+  fireEvent.keyDown(within(row).getByRole("button", { expanded: false }), { key: "Enter" });
   fireEvent.click(await screen.findByRole("menuitem", { name: "Call off (raised only)" }));
   const dialog = await screen.findByRole("alertdialog");
   fireEvent.click(within(dialog).getByRole("button", { name: "Call off" }));

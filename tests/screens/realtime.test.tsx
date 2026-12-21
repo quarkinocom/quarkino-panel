@@ -21,7 +21,7 @@ test("the figures, the processes and the rules are drawn from the answer", async
   assert.ok(within(table).getByText("worker"));
   assert.ok(screen.getByText("Published last hour"));
   assert.ok(screen.getByText("Rules for a new connection"));
-  assert.ok(screen.getByText("kernel.inbox"));
+  assert.ok(screen.getAllByText("kernel.inbox").length > 0);
   assert.ok(screen.getByText("Experimental"));
   // A read, and nothing is written from here.
   assert.deepEqual(

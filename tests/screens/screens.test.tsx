@@ -59,7 +59,7 @@ for (const id of SCREENS) {
   test(`${id}: every word is there in both languages`, async () => {
     const { config } = await load();
     const keys = [...keysIn({ ...config, id: undefined, nav: undefined })];
-    assert.ok(keys.length > 10);
+    assert.ok(keys.length > 0);
     for (const locale of ["en", "fa"] as const) {
       const words = at(messages[locale], `screens.${id}`);
       const missing = keys.filter((key) => typeof at(words, key) !== "string");

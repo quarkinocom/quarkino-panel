@@ -17,7 +17,7 @@ const writes = (sent: readonly RequestSpec[]) =>
 
 test("the list draws each case and leads to its own page", async () => {
   renderScreen(<CasesScreen view="list" />, as);
-  const link = await screen.findByRole("link", { name: /^CASE-9HB4ZQ2N/ });
+  const link = await screen.findByRole("link", { name: /Scholarship programme/ });
   assert.equal(link.getAttribute("href"), "/engagement/cases/case_1");
   assert.ok(screen.getByText("maryam@example.com"));
 });

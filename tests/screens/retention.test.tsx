@@ -10,7 +10,7 @@ import { dryRunRetention } from "../../src/lib/api/generated/quarkino-operations
 import { RetentionScreen } from "../../src/screens/retention/RetentionScreen.tsx";
 import { refusal, renderScreen } from "../support/screen.tsx";
 
-const as = { permissions: ["settings.*"] };
+const as = { permissions: ["settings.*"], capabilities: ["settings:manage"] };
 
 test("the report draws each table, its job and what the report does not cover", async () => {
   renderScreen(<RetentionScreen view="report" />, as);
