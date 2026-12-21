@@ -18469,6 +18469,281 @@
         "credentials-empty": "This method stores no credential fields yet.",
         "credentials-keep": "Leave empty to keep what is stored"
       }
+    },
+    "collections": {
+      "title": "Collections",
+      "views": {
+        "list": {
+          "actions": {
+            "new-collection": {
+              "label": "New collection"
+            }
+          },
+          "search": "Search title or key",
+          "columns": {
+            "title": {
+              "label": "Title"
+            },
+            "key": {
+              "label": "Key"
+            },
+            "n": {
+              "label": "Members"
+            },
+            "updated": {
+              "label": "Updated"
+            }
+          },
+          "rowActions": {
+            "open-and-arrange": {
+              "label": "Open and arrange"
+            },
+            "rename-or-change-purpose": {
+              "label": "Rename or change purpose"
+            },
+            "delete": {
+              "label": "Delete"
+            }
+          },
+          "empty": {
+            "title": "No collections yet",
+            "body": "A collection is a shelf you arrange by hand: entries, terms or people, in your order. The site reads it by its key.",
+            "action": {
+              "label": "New collection"
+            }
+          }
+        },
+        "detail": {
+          "actions": {
+            "save-order": {
+              "label": "Save order"
+            },
+            "add-member": {
+              "label": "Add member"
+            }
+          },
+          "more": {
+            "rename-or-change-purpose": {
+              "label": "Rename or change purpose"
+            },
+            "delete-collection": {
+              "label": "Delete collection"
+            }
+          },
+          "tabs": {
+            "members": {
+              "side": {
+                "collection": {
+                  "title": "Collection",
+                  "actions": {
+                    "edit": {
+                      "label": "Edit"
+                    }
+                  },
+                  "rows": {
+                    "key": {
+                      "label": "Key"
+                    },
+                    "title": {
+                      "label": "Title"
+                    },
+                    "purpose": {
+                      "label": "Purpose"
+                    },
+                    "order-version": {
+                      "label": "Order version"
+                    },
+                    "created": {
+                      "label": "Created"
+                    }
+                  }
+                },
+                "purpose-is-public": {
+                  "title": "“Purpose” is public",
+                  "body": "The purpose text is served to visitors too; do not write internal notes in it."
+                },
+                "callout": {
+                  "body": "The site shows only members the reader may see in their language, numbered without gaps."
+                }
+              },
+              "label": "Members",
+              "main": {
+                "in-display-order": {
+                  "title": "In display order",
+                  "actions": {
+                    "add-a-member-at-the-end": {
+                      "label": "Add a member at the end"
+                    },
+                    "refresh": {
+                      "label": "Refresh"
+                    }
+                  },
+                  "columns": {
+                    "p": {
+                      "label": "#"
+                    },
+                    "m": {
+                      "label": "Member"
+                    },
+                    "t": {
+                      "label": "Type"
+                    },
+                    "v": {
+                      "label": "Visible"
+                    }
+                  },
+                  "rowActions": {
+                    "remove-from-collection": {
+                      "label": "Remove from collection"
+                    }
+                  }
+                }
+              }
+            },
+            "what-the-site-reads": {
+              "label": "What the site reads",
+              "main": {
+                "address": {
+                  "title": "Where the site reads it"
+                },
+                "callout": {
+                  "body": "A guest answer is cached for a minute; a new order may take up to a minute to show."
+                }
+              }
+            }
+          }
+        },
+        "form": {
+          "title": "New collection",
+          "subtitle": "A collection has no draft or schedule; it is live from the moment it exists.",
+          "side": {
+            "after-creating": {
+              "title": "After creating",
+              "body": "Add members one by one from the entry, term or people picker."
+            }
+          },
+          "sections": {
+            "collection": {
+              "title": "Collection",
+              "fields": {
+                "title": {
+                  "label": "Title",
+                  "help": "Up to 200 characters. Cannot be translated yet."
+                },
+                "key": {
+                  "label": "Key"
+                },
+                "purpose": {
+                  "label": "Purpose (optional)",
+                  "help": "Up to 1,000 characters. Also shown to visitors."
+                }
+              }
+            }
+          },
+          "submit": {
+            "label": "Create collection",
+            "toast": "Collection created"
+          }
+        },
+        "edit": {
+          "title": "Edit “Start here”",
+          "sections": {
+            "collection": {
+              "title": "Collection",
+              "fields": {
+                "key": {
+                  "label": "Key",
+                  "help": "The key never changes."
+                },
+                "title": {
+                  "label": "Title"
+                },
+                "purpose": {
+                  "label": "Purpose"
+                }
+              }
+            }
+          },
+          "submit": {
+            "label": "Save",
+            "toast": "Saved"
+          }
+        }
+      },
+      "dialogs": {
+        "add": {
+          "fields": {
+            "memberType": {
+              "options": {
+                "entry": {
+                  "label": "Entry",
+                  "description": "Page, post, product"
+                },
+                "term": {
+                  "label": "Term",
+                  "description": "Category or tag"
+                },
+                "person": {
+                  "label": "Person",
+                  "description": "Shown only with an approved public profile"
+                }
+              },
+              "label": "Type"
+            },
+            "memberId": {
+              "label": "Member id"
+            }
+          },
+          "title": "Add a member",
+          "callout": {
+            "body": "Do not add one piece in two languages: the site resolves each to the reader’s language and the piece shows twice."
+          },
+          "confirm": {
+            "label": "Add at the end"
+          },
+          "toast": "Member added at the end"
+        },
+        "remove": {
+          "title": "Remove “{name}” from the collection?",
+          "body": "It leaves the collection only; the entry itself is untouched. Added again, it goes to the end.",
+          "confirm": {
+            "label": "Remove"
+          },
+          "toast": "Member removed"
+        },
+        "order": {
+          "title": "Save the new order",
+          "body": "All {count, number} members are saved together in this order; the order is saved whole or not at all.",
+          "confirm": {
+            "label": "Save order"
+          },
+          "toast": "Order saved"
+        },
+        "delete": {
+          "title": "Delete “{name}”?",
+          "body": "The collection and its list of {count, number} members are removed for good; the entries, terms and people themselves are untouched. Any page reading this key goes empty. There is no trash.",
+          "confirm": {
+            "label": "Delete forever"
+          },
+          "toast": "Collection deleted"
+        }
+      },
+      "words": {
+        "live": "Live",
+        "detail-sub": "{key} · {count, plural, one {# member} other {# members}} · live on the site at once",
+        "entry": "Entry",
+        "term": "Term",
+        "person": "Person",
+        "visible": "Visible",
+        "hidden": "Hidden from visitors",
+        "no-members": "No members yet",
+        "edit-title": "Edit “{name}”",
+        "edit-submit": "Save",
+        "edit-toast": "Collection saved",
+        "member": "{type} {id}",
+        "too-many": "More than {max, number} members cannot be arranged in this window.",
+        "nothing-to-order": "Arranging needs at least two members."
+      }
     }
   }
 }

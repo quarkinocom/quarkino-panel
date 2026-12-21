@@ -14,6 +14,7 @@ import { accountAnswers } from "./screen-account.ts";
 import { contentTypeAnswers } from "./screen-content-types.ts";
 import { broadcastAnswers } from "./screen-broadcasts.ts";
 import { campaignAnswers } from "./screen-campaigns.ts";
+import { collectionAnswers } from "./screen-collections.ts";
 import { currencyAnswers } from "./screen-currencies.ts";
 import { divisionAnswers } from "./screen-divisions.ts";
 import { documentAnswers } from "./screen-documents.ts";
@@ -106,6 +107,7 @@ const everyAnswer = () => [
   ...webhookAnswers(),
   ...claimAnswers(),
   ...paymentMethodAnswers(),
+  ...collectionAnswers(),
 ];
 
 const OPERATIONS = everyAnswer().map(([operation]) => operation);
