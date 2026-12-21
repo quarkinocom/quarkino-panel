@@ -395,7 +395,7 @@ async function me(request: NextRequest, config: BackendConfig) {
 /** What the operator may do in the workspace this request names. */
 async function access(request: NextRequest, config: BackendConfig) {
   const workspace = workspaceHeaders(config, requestedWorkspace(request.headers));
-  if (!workspace) return routeError("FORBIDDEN", 403);
+  if (!workspace) return await failure(routeError("FORBIDDEN", 403));
   const upstream = await callUpstream(config, config.accessPath, {
     method: "GET",
     headers: { ...workspace, ...credentialHeaders(config, heldCredentials(request), "access") },
