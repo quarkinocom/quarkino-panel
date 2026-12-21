@@ -200,6 +200,18 @@ test("a sheet is approved for its own entry, and the queue is next", async () =>
   await waitFor(() => assert.deepEqual(pushed, ["/content/translation/review"]));
 });
 
+test("a text that is wrong is corrected where the entry is written", async () => {
+  const { pushed } = renderScreen(
+    <TranslationScreen view="sheet" params={{ id: "ent_21" }} />,
+    all,
+  );
+  await screen.findByRole("heading", { level: 1, name: /^Cotton shirt/ });
+  const menu = screen.getAllByRole("button").find((one) => one.getAttribute("aria-haspopup"))!;
+  fireEvent.keyDown(menu, { key: "Enter" });
+  fireEvent.click(await screen.findByRole("menuitem", { name: "Correct in the entry editor" }));
+  await waitFor(() => assert.deepEqual(pushed, ["/content/entries/ent_21/edit"]));
+});
+
 test("who may only read the queue is offered no verdict", async () => {
   renderScreen(<TranslationScreen view="sheet" params={{ id: "ent_21" }} />, {
     permissions: ["content.*.view"],

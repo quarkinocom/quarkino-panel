@@ -727,6 +727,14 @@ export const config: PageConfig = {
                   kind: "date",
                 },
               ],
+              rowActions: [
+                {
+                  id: "open-the-entry",
+                  label:
+                    "views.check.tabs.broken.main.broken-links.rowActions.open-the-entry.label",
+                  icon: "external",
+                },
+              ],
             },
           ],
           side: [

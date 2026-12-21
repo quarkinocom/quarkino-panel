@@ -48,10 +48,6 @@
       "why": "The file is read in the browser: only its rows are sent."
     },
     {
-      "at": "views.sheet.more.correct-in-the-entry-editor",
-      "why": "The entry editor is a screen that does not exist yet."
-    },
-    {
       "at": "views.sheet.more.next-in-the-queue",
       "why": "The answer names no next one. The queue is one step back, and an approved page has left it."
     }
