@@ -65,10 +65,11 @@ export function ShippingDialog({ record, onClose }: CustomDialogProps) {
           ? [
               {
                 value: `${date}${AND}${slotId}`,
-                label: [formatDay(date, { locale }), label ?? `${startTime}–${endTime}`].join(
-                  " · ",
-                ),
-                description: words("ship.left", { count: remaining }),
+                label: [
+                  formatDay(date, { locale }),
+                  label ?? `${startTime}–${endTime}`,
+                  words("ship.left", { count: remaining }),
+                ].join(" · "),
               },
             ]
           : [],

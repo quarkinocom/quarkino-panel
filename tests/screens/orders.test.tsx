@@ -11,7 +11,14 @@ import { OrdersScreen } from "../../src/screens/orders/OrdersScreen.tsx";
 import { refusal, renderScreen } from "../support/screen.tsx";
 
 const as = {
-  permissions: ["orders.*", "order_desk.*", "order_workflow.view", "coupons.release.create"],
+  permissions: [
+    "orders.*",
+    "orders.reopen.create",
+    "order_desk.*",
+    "order_desk.payments.create",
+    "order_workflow.view",
+    "coupons.release.create",
+  ],
   capabilities: ["orders:manage"],
 };
 const list = <OrdersScreen view="list" />;

@@ -16,7 +16,7 @@ import { usePage } from "@/lib/pages/PageProvider";
 
 import { config } from "./config";
 import type { DraftLine } from "./draft";
-import { RemoveLineDialog } from "./DraftConfirms";
+import { RemoveLineDialog } from "./draft-confirms";
 import { amount, type Order } from "./orders";
 import { ProductLink } from "./ProductLink";
 

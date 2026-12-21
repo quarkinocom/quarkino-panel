@@ -9,7 +9,7 @@ import type {
 import { perAnswer } from "@/lib/pages/per-answer";
 
 import { EffectList, StateList } from "./StateList";
-import { MoveForm, StateForm } from "./WorkflowForms";
+import { MoveForm, StateForm } from "./workflow-forms";
 import {
   categoryChip,
   effectsOf,

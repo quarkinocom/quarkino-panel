@@ -36,7 +36,7 @@ import { sentAddress } from "./address";
 import { config } from "./config";
 import { CUSTOMERS, PIECES, type BookAddress, type FoundCustomer, type FoundPiece } from "./desk";
 import { LookupField } from "./LookupField";
-import type { MadeCustomer } from "./OrderDialogs";
+import type { MadeCustomer } from "./order-dialogs";
 import { addressLine, amount } from "./orders";
 import { isUnanswered } from "./sent-once";
 

@@ -9,7 +9,6 @@ import {
   listOrderPaymentLinks,
   listOrderReopens,
   listOrders,
-  listRemarks,
   mintOrderPaymentLink,
   recordOrderPayment,
   refundOrder,
@@ -405,7 +404,8 @@ const pageOf = (
   renders,
 });
 
-const REMARKS: readonly Remark[] = [
+/** Answered with every other remark, by the one operation there is for them. */
+export const orderRemarks: readonly Remark[] = [
   {
     id: "rem_1",
     targetType: "order",
@@ -436,9 +436,17 @@ export function orderAnswers(): FixtureAnswer[] {
   const noDocument = () =>
     refuse(404, "NOT_FOUND", "fiscal.document_not_found", "There is no such document.");
   const find = (id: string | undefined) => orders.find((one) => one.id === id);
-  const keep = (next: Order): Order => {
+  /** Only the read of one order says who took the goods, and whether its money can go back. */
+  const listed = (one: Order): Row<"listOrders", "orders"> => {
+    const row = { ...one };
+    delete row.handedOverTo;
+    delete row.handedOverByUserId;
+    delete row.refundSupported;
+    return row;
+  };
+  const keep = (next: Order) => {
     orders = orders.map((one) => (one.id === next.id ? next : one));
-    return next;
+    return listed(next);
   };
   const owedOn = (one: Order) => Math.max(0, one.totalCents - (one.paidCents ?? 0));
   const refuseIt = (key: string, message: string) => refuse(409, "CONFLICT", key, message);
@@ -453,19 +461,12 @@ export function orderAnswers(): FixtureAnswer[] {
     if ("ok" in result) return result;
     return ok({ order: keep({ ...found, ...result }) });
   };
-  /** The list never says who took the goods, nor whether the money can go back. */
-  const listed = (one: Order): Row<"listOrders", "orders"> => {
-    const row = { ...one };
-    delete row.handedOverTo;
-    delete row.handedOverByUserId;
-    delete row.refundSupported;
-    return row;
-  };
 
   return [
     ...deskAnswers({
       find,
       keep,
+      listed,
       missing,
       add: (more) => {
         const next = order("", "", "draft", { ...more, createdAt: NOW });
@@ -720,16 +721,6 @@ export function orderAnswers(): FixtureAnswer[] {
         };
         renders[found.id] = [...own.filter((one) => one !== known), render];
         return ok({ render }, 202);
-      },
-    ],
-    [
-      listRemarks,
-      (request) => {
-        const { targetType, targetId } = request.params;
-        const asked = REMARKS.filter(
-          (one) => one.targetType === targetType && one.targetId === targetId,
-        );
-        return paged("remarks", asked, request);
       },
     ],
   ];

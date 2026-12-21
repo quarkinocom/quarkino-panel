@@ -2,7 +2,7 @@ import { getOrderDraft } from "@/lib/api/generated/quarkino-operations";
 import type { Answer } from "@/lib/api/shapes";
 import type { DialogBinding, RecordBinding } from "@/lib/pages/binding";
 
-import { AbandonDialog, PriceLockDialog, RemoveAdjustmentDialog } from "./DraftConfirms";
+import { AbandonDialog, PriceLockDialog, RemoveAdjustmentDialog } from "./draft-confirms";
 import { DraftCodes } from "./DraftCodes";
 import {
   AdjustmentDialog,
@@ -14,7 +14,7 @@ import {
   PieceDialog,
   ProvenanceDialog,
   SuppressionDialog,
-} from "./DraftForms";
+} from "./draft-forms";
 import { DraftLines } from "./DraftLines";
 import {
   addressLine,

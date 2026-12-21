@@ -24,7 +24,7 @@ import { documentChip, type FiscalDocument, type FiscalPage } from "./fiscal";
 import { fiscalActions, invoice, invoices } from "./fiscal-binding";
 import { LinkDialog } from "./LinkDialog";
 import { NewDraft } from "./NewDraft";
-import { AddressDialog, CustomerDialog, LineDialog } from "./OrderDialogs";
+import { AddressDialog, CustomerDialog, LineDialog } from "./order-dialogs";
 import {
   addressLine,
   amount,

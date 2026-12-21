@@ -143,7 +143,9 @@ const TAX_CLASSES: readonly TaxClass[] = [
 /** The orders themselves, which the desk and the order's own page both change. */
 export interface OrderBook {
   find(id: string | undefined): Order | undefined;
-  keep(order: Order): Order;
+  /** Gives back what a write answers, which is less than the read of one order. */
+  keep(order: Order): Partial<Order>;
+  listed(order: Order): Partial<Order>;
   add(more: Partial<Order>): Order;
   missing(): ReturnType<typeof refuse>;
 }
@@ -170,7 +172,7 @@ function composed(order: Order): Order {
 }
 
 /** Everything the order desk does: drafts, and lines on an order that was placed. */
-export function deskAnswers({ find, keep, add, missing }: OrderBook): FixtureAnswer[] {
+export function deskAnswers({ find, keep, listed, add, missing }: OrderBook): FixtureAnswer[] {
   const customers = [...CUSTOMERS];
   let made = 0;
   let placed = 10_482;
@@ -325,7 +327,7 @@ export function deskAnswers({ find, keep, add, missing }: OrderBook): FixtureAns
       getOrderDraft,
       ({ params }) => {
         const draft = find(params.id);
-        return draft?.status === "draft" ? ok({ order: composed(draft) }) : missing();
+        return draft?.status === "draft" ? ok({ order: listed(composed(draft)) }) : missing();
       },
     ],
     onDraft(

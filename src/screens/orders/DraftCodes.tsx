@@ -7,7 +7,7 @@ import { Item, ItemActions, ItemContent, ItemGroup, ItemTitle } from "@/componen
 import { detachOrderDraftCoupon } from "@/lib/api/generated/quarkino-operations";
 import { usePage } from "@/lib/pages/PageProvider";
 
-import { RemoveCodeDialog } from "./DraftConfirms";
+import { RemoveCodeDialog } from "./draft-confirms";
 import type { Order } from "./orders";
 
 /** The code on a draft: an order's read has the one. */

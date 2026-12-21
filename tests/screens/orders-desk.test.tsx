@@ -343,7 +343,12 @@ test("a piece fills the line it is added as, and the refusal of one that is gone
   await press("Add a line");
   const dialog = await screen.findByRole("dialog");
   await find(/^Find a piece/, "lamp", /Brass desk lamp/);
-  await within(dialog).findByDisplayValue("Brass desk lamp");
+  await waitFor(() =>
+    assert.equal(
+      within(dialog).getByLabelText<HTMLInputElement>(/^Title/).value,
+      "Brass desk lamp",
+    ),
+  );
   submit(dialog);
   assert.ok(await within(dialog).findByText("Somebody else has this piece."));
   assert.deepEqual(writes(sent)[0]!.body, {
@@ -364,7 +369,12 @@ test("a line that got no answer is looked for on the order, not added again", as
   await press("Add a line");
   const dialog = await screen.findByRole("dialog");
   await find(/^Find a piece/, "lamp", /Brass desk lamp/);
-  await within(dialog).findByDisplayValue("Brass desk lamp");
+  await waitFor(() =>
+    assert.equal(
+      within(dialog).getByLabelText<HTMLInputElement>(/^Title/).value,
+      "Brass desk lamp",
+    ),
+  );
   const before = reads(sent, "/admin/orders/ord_2");
   submit(dialog);
   assert.ok(await within(dialog).findByText(/the line may have been added/));
