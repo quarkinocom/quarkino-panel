@@ -141,14 +141,7 @@ test("signing out ends the session and forgets the operator, and keeps the devic
     localStorage.setItem("theme", "dark");
   });
 
-  // On a phone the account menu is inside *Settings and account*.
   const account = page.getByRole("button", { name: /^User\b/ });
-  const phoneMenu = page.getByRole("button", { name: "Settings and account" });
-  // Wait for whichever the width draws before asking which it is: straight
-  // after the sign-in redirect the header may not be painted yet, and
-  // `isVisible()` answers at once rather than waiting.
-  await expect(account.or(phoneMenu).first()).toBeVisible();
-  if (!(await account.isVisible())) await phoneMenu.click();
   await account.click();
   await page.getByRole("menuitem", { name: "Sign out" }).click();
   await expect(page).toHaveURL(/\/signin/);

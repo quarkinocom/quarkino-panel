@@ -104,11 +104,12 @@
   },
   "header": {
     "userdropdown": {
-      "edit-profile": "ویرایش نمایه",
-      "account-settings": "تنظیمات حساب",
-      "support": "پشتیبانی",
       "sign-out": "خروج",
-      "user": "کاربر"
+      "user": "کاربر",
+      "language": "زبان پنل",
+      "theme": "پوسته",
+      "light": "روشن",
+      "dark": "تیره"
     }
   },
   "tables": {
@@ -136,8 +137,7 @@
   },
   "appheader": {
     "toggle-sidebar": "باز و بستن نوار کناری",
-    "application-menu": "تنظیمات و حساب کاربری",
-    "search-or-type-command": "جست‌وجو یا تایپ دستور…"
+    "search-or-type-command": "جست‌وجوی صفحه‌ها و کنش‌ها…"
   },
   "ui": {
     "modal": {
@@ -249,9 +249,7 @@
   "nav": {
     "sidebar": "ناوبری",
     "menu": "منو",
-    "others": "سایر",
     "alerts": "هشدارها",
-    "authentication": "احراز هویت",
     "avatar": "آواتار",
     "badge": "نشان",
     "bar-chart": "نمودار میله‌ای",
@@ -267,19 +265,12 @@
     "images": "تصاویر",
     "line-chart": "نمودار خطی",
     "pages": "صفحه‌ها",
-    "sign-in": "ورود",
     "tables": "جدول‌ها",
     "ui-elements": "اجزای رابط",
     "user-profile": "پروفایل کاربر",
     "videos": "ویدیوها",
-    "more": "بیشتر",
     "bar": {
-      "home": "خانه",
-      "calendar": "تقویم",
-      "profile": "پروفایل",
-      "forms": "فرم",
-      "more": "بیشتر",
-      "catalog": "کاتالوگ"
+      "home": "خانه"
     },
     "catalog": "کاتالوگ",
     "users": "کاربران",
@@ -291,7 +282,20 @@
     "board": "تابلو",
     "statement": "صورت‌حساب",
     "create-flow": "فضای کاری تازه",
-    "one-time-code": "ورود با کد"
+    "one-time-code": "ورود با کد",
+    "location": "جای شما در پنل",
+    "collapse": "جمع کردن منو",
+    "expand": "باز کردن منو",
+    "search": "جست‌وجو در منو",
+    "search-empty": "چیزی در منو با «{term}» جور نیست.",
+    "sections": "{count, plural, one {# بخش} other {# بخش}}",
+    "loading": "در حال بارگذاری منو",
+    "error": "منو بارگذاری نشد.",
+    "retry": "تلاش دوباره",
+    "empty": "هنوز چیزی در این فضای کاری برای شما باز نیست.",
+    "create": "ایجاد",
+    "create-hint": "فقط مواردی که اجازهٔ ساختنشان را دارید.",
+    "back": "بازگشت به {page}"
   },
   "page-title": {
     "dashboard": "داشبورد",

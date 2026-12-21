@@ -104,11 +104,12 @@
   },
   "header": {
     "userdropdown": {
-      "edit-profile": "Edit profile",
-      "account-settings": "Account settings",
-      "support": "Support",
       "sign-out": "Sign out",
-      "user": "User"
+      "user": "User",
+      "language": "Panel language",
+      "theme": "Theme",
+      "light": "Light",
+      "dark": "Dark"
     }
   },
   "tables": {
@@ -136,8 +137,7 @@
   },
   "appheader": {
     "toggle-sidebar": "Toggle sidebar",
-    "application-menu": "Settings and account",
-    "search-or-type-command": "Search or type command..."
+    "search-or-type-command": "Search pages and actions…"
   },
   "ui": {
     "modal": {
@@ -249,9 +249,7 @@
   "nav": {
     "sidebar": "Navigation",
     "menu": "Menu",
-    "others": "Others",
     "alerts": "Alerts",
-    "authentication": "Authentication",
     "avatar": "Avatar",
     "badge": "Badge",
     "bar-chart": "Bar Chart",
@@ -267,19 +265,12 @@
     "images": "Images",
     "line-chart": "Line Chart",
     "pages": "Pages",
-    "sign-in": "Sign In",
     "tables": "Tables",
     "ui-elements": "UI Elements",
     "user-profile": "User Profile",
     "videos": "Videos",
-    "more": "More",
     "bar": {
-      "home": "Home",
-      "calendar": "Calendar",
-      "profile": "Profile",
-      "forms": "Forms",
-      "more": "More",
-      "catalog": "Catalogue"
+      "home": "Home"
     },
     "catalog": "Catalogue",
     "users": "Users",
@@ -291,7 +282,20 @@
     "board": "Board",
     "statement": "Statement",
     "create-flow": "New workspace",
-    "one-time-code": "Sign in with a code"
+    "one-time-code": "Sign in with a code",
+    "location": "Where you are",
+    "collapse": "Collapse menu",
+    "expand": "Expand menu",
+    "search": "Search the menu",
+    "search-empty": "Nothing in the menu matches “{term}”.",
+    "sections": "{count, plural, one {# section} other {# sections}}",
+    "loading": "Loading the menu",
+    "error": "The menu could not be loaded.",
+    "retry": "Try again",
+    "empty": "Nothing in this workspace is open to you yet.",
+    "create": "Create",
+    "create-hint": "Only what you are allowed to create is listed.",
+    "back": "Back to {page}"
   },
   "page-title": {
     "dashboard": "Dashboard",
