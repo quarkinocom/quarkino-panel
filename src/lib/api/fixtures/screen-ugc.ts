@@ -110,7 +110,7 @@ export function ugcAnswers(): FixtureAnswer[] {
             (one) =>
               (!status || one.status === status) &&
               (!kind || one.kind === kind) &&
-              (reportedOnly !== "true" || one.reportCount > 0),
+              (reportedOnly !== "true" || (one.reportCount ?? 0) > 0),
           ),
           request,
         );
@@ -122,7 +122,7 @@ export function ugcAnswers(): FixtureAnswer[] {
         const found = find(params.id);
         if (!found) return missing();
         const thread = posts.filter((one) => one.parentId === found.id).map(withoutTitle);
-        const reports = Array.from({ length: found.reportCount }, (_, index) => ({
+        const reports = Array.from({ length: found.reportCount ?? 0 }, (_, index) => ({
           id: `rep_${found.id}_${index}`,
           reporterId: `usr_reporter_${index}`,
           reason: index === 0 ? "Contains a phone number" : null,

@@ -21,6 +21,8 @@ import type {
 import {
   called,
   flags,
+  hasId,
+  idOf,
   kindChip,
   KINDS,
   profileName,
@@ -40,9 +42,9 @@ const text = (value: unknown) => (typeof value === "string" ? value.trim() : "")
 export const list: ListBinding<Post> = {
   kind: "list",
   operation: listUgcPosts,
-  rowId: ({ id }) => id,
+  rowId: idOf,
   rowName: called,
-  rowParams: ({ id }) => ({ id }),
+  rowParams: (post) => ({ id: idOf(post) }),
   columns: {
     post: { value: (post) => ({ title: called(post), subtitle: post.entryTitle }) },
     kind: { value: (post, reading) => kindChip(post, reading) },
@@ -71,8 +73,8 @@ export const list: ListBinding<Post> = {
 const profiles: ListBinding<Profile> = {
   kind: "list",
   operation: listUgcProfiles,
-  rowId: ({ userId }) => userId,
-  rowName: ({ handle }) => handle,
+  rowId: ({ userId }) => userId ?? "",
+  rowName: ({ handle }) => handle ?? "",
   columns: {
     handle: { value: ({ handle }) => handle },
     name: { value: (profile) => profileName(profile) },
@@ -93,15 +95,17 @@ const thread: TimelineBlockBinding<Reply> = {
   kind: "timeline",
   operation: getUgcPost,
   pick: (answer: Answer<"getUgcPost">) => answer.thread ?? [],
-  rowId: ({ id }) => id,
+  rowId: idOf,
   rowName: called,
   empty: "no-thread",
   entry: (reply, reading) => ({
     title: called(reply),
     detail: [
       reply.isOfficial ? reading.words("official") : whoWrote(reply, reading),
-      statusChip(reply, reading).label,
-    ].join(" · "),
+      statusChip(reply, reading)?.label ?? "",
+    ]
+      .filter(Boolean)
+      .join(" · "),
     at: reply.createdAt,
   }),
 };
@@ -110,8 +114,8 @@ const reports: TableBlockBinding<Report> = {
   kind: "table",
   operation: getUgcPost,
   pick: (answer: Answer<"getUgcPost">) => answer.reports ?? [],
-  rowId: ({ id }) => id,
-  rowName: ({ id }) => id,
+  rowId: idOf,
+  rowName: idOf,
   empty: "no-reports",
   columns: {
     r: { value: ({ reason }, { words }) => reason || words("no-reason") },
@@ -129,11 +133,10 @@ export const detail: RecordBinding<Detail> = {
     }),
   subtitle: ({ entryTitle }, { words }) =>
     entryTitle ? words("detail-sub", { entry: entryTitle }) : "",
-  chips: (post, reading) => [
-    statusChip(post, reading),
-    kindChip(post, reading),
-    ...flags(post, reading),
-  ],
+  chips: (post, reading) =>
+    [statusChip(post, reading), kindChip(post, reading), ...flags(post, reading)].filter(
+      (chip) => chip !== null,
+    ),
   blocks: {
     "post-and-thread.post": {
       kind: "fields",
@@ -142,7 +145,7 @@ export const detail: RecordBinding<Detail> = {
         edited: { value: ({ editedAt }: Detail) => editedAt },
         "likes-dislikes": {
           value: ({ likeCount, dislikeCount }: Detail, { words }) =>
-            words("likes", { likes: likeCount, dislikes: dislikeCount }),
+            words("likes", { likes: likeCount ?? 0, dislikes: dislikeCount ?? 0 }),
         },
         private: { value: ({ isPrivate }: Detail) => isPrivate },
       },
@@ -170,7 +173,7 @@ export const moderate: FormDialogBinding<Post> = {
   kind: "form",
   fields: decision,
   request: (values, _page, post) => ({
-    params: { id: post.id },
+    params: { id: idOf(post) },
     body: {
       status: values.status as Body<"moderateUgcPost">["status"],
       ...note(values),
@@ -182,7 +185,7 @@ const profile: FormDialogBinding<Profile> = {
   kind: "form",
   fields: decision,
   request: (values, _page, one) => ({
-    params: { userId: one.userId },
+    params: { userId: one.userId ?? "" },
     body: {
       status: values.status as Body<"moderateUgcProfile">["status"],
       ...note(values),
@@ -198,7 +201,7 @@ export const reply: FormDialogBinding<Post> = {
   },
   initial: () => ({ bodyFormat: "plain" }),
   request: (values, _page, post) => ({
-    params: { id: post.id },
+    params: { id: idOf(post) },
     body: {
       bodySource: text(values.bodySource),
       bodyFormat: (text(values.bodyFormat) || "plain") as Body<"replyToUgcPost">["bodyFormat"],
@@ -207,8 +210,8 @@ export const reply: FormDialogBinding<Post> = {
 };
 
 const hidden = (isPrivate: boolean) => ({
-  request: ({ id }: Pick<Post, "id">) => ({
-    params: { id },
+  request: (post: Post) => ({
+    params: { id: idOf(post) },
     body: { isPrivate } satisfies Body<"setUgcPostPrivate">,
   }),
 });
@@ -224,22 +227,34 @@ export const binding: PageBinding = {
   actions: {
     approve: {
       when: (record: Post | Profile) =>
-        isProfile(record) ? record.profileStatus !== "APPROVED" : record.status !== "APPROVED",
+        isProfile(record)
+          ? Boolean(record.userId) && record.profileStatus !== "APPROVED"
+          : hasId(record) && record.status !== "APPROVED",
       request: (record: Post | Profile) =>
         isProfile(record)
           ? {
-              params: { userId: record.userId },
+              params: { userId: record.userId ?? "" },
               body: { status: "APPROVED" } satisfies Body<"moderateUgcProfile">,
             }
           : {
-              params: { id: record.id },
+              params: { id: idOf(record) },
               body: { status: "APPROVED" } satisfies Body<"moderateUgcPost">,
             },
     },
-    "reject-with-a-note": { when: (post: Post) => post.status !== "REJECTED" },
-    spam: { when: (post: Post) => post.status !== "SPAM" },
-    "make-private": { when: (post: Post) => !post.isPrivate },
-    "make-public-again": { when: (post: Post) => post.isPrivate, ...hidden(false) },
+    "reject-with-a-note": { when: (post: Post) => hasId(post) && post.status !== "REJECTED" },
+    spam: { when: (post: Post) => hasId(post) && post.status !== "SPAM" },
+    "open-the-author": {
+      // An erased account has no page to open, and a guest never had one.
+      href: (post: Post) =>
+        post.author && !post.author.deleted
+          ? `/people/users/${encodeURIComponent(post.author.id)}`
+          : null,
+    },
+    "make-private": { when: (post: Post) => hasId(post) && post.isPrivate !== true },
+    "make-public-again": {
+      when: (post: Post) => hasId(post) && post.isPrivate === true,
+      ...hidden(false),
+    },
   },
   dialogs: { moderate, reply, private: makePrivate, profile },
 };

@@ -161,6 +161,11 @@ export const config: PageConfig = {
           operation: setUgcPostPrivate,
           toast: "views.detail.more.make-public-again.toast",
         },
+        {
+          id: "open-the-author",
+          label: "views.detail.more.open-the-author.label",
+          icon: "user",
+        },
       ],
       tabs: [
         {

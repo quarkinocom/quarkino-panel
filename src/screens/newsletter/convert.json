@@ -16,10 +16,6 @@
       "why": "The list takes no date range; only consent, source, a search and a sort."
     },
     {
-      "at": "views.list.rowActions.open-the-person",
-      "why": "A row action opens a view or dialog of this page, not another screen. The consent dialog links to the account."
-    },
-    {
       "at": "views.list.rowActions.unsubscribe-on-request",
       "why": "The contract has no operation that unsubscribes or removes an address; the sheet only said so."
     },

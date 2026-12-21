@@ -76,11 +76,19 @@ export function statusChip(campaign: Campaign, { words }: Reading, now = Date.no
 /** `isActive` is the switch. Unsaid is on, as the contract does not say otherwise. */
 export const isOn = (campaign: Pick<Campaign, "isActive">) => campaign.isActive;
 
-/** One campaign out of the list, which is the only thing that reads them. */
+/** The most campaigns the list answers at once. */
+const LARGEST_PAGE = "100";
+
+/**
+ * One campaign out of the list, which is the only thing that reads them. It asks
+ * for the largest page the list allows; a campaign beyond that is not in the
+ * answer, and the page says it is not found rather than draw an empty form.
+ */
 export const campaignAt = (
   id: (page: PageParams) => string | undefined,
 ): RecordSource<Campaign> => ({
   operation: listCampaigns,
+  query: () => ({ pageSize: LARGEST_PAGE }),
   pick: (answer: Answer<"listCampaigns">, page: PageParams) => {
     const wanted = id(page);
     return answer.campaigns.find((campaign) => campaign.id === wanted);

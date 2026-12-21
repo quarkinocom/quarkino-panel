@@ -16,7 +16,9 @@ type Responses<Id extends keyof operations> = operations[Id] extends { responses
 
 /** What the operation answers when it works. */
 export type Answer<Id extends keyof operations> = {
-  [Status in keyof Responses<Id>]: Status extends 200 | 201 | 202 ? Json<Responses<Id>[Status]> : never;
+  [Status in keyof Responses<Id>]: Status extends 200 | 201 | 202
+    ? Json<Responses<Id>[Status]>
+    : never;
 }[keyof Responses<Id>];
 
 /** What it is sent. */

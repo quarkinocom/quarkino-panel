@@ -21,10 +21,6 @@
       "why": "Why a post is held is not in the contract, and the page cannot read it from the answer."
     },
     {
-      "at": "views.detail.more.open-the-author",
-      "why": "A menu entry opens a view or dialog of this page, not another screen."
-    },
-    {
       "at": "views.detail.more.view-the-entry-on-site",
       "why": "The contract gives the entry's id and title and no address on the site."
     },

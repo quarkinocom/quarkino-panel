@@ -15,8 +15,8 @@ import {
 const list: ListBinding<Subscriber> = {
   kind: "list",
   operation: listNewsletterSubscribers,
-  rowId: ({ id }) => id,
-  rowName: ({ email }) => email,
+  rowId: ({ id }) => id ?? "",
+  rowName: ({ email }) => email ?? "",
   columns: {
     email: { value: ({ email }) => email, sort: "email" },
     status: { value: ({ consentStatus }, reading) => consentChip(consentStatus, reading) },
@@ -50,5 +50,14 @@ const exportList: ConfirmDialogBinding<undefined> = {
 
 export const binding: PageBinding = {
   views: { list },
+  actions: {
+    "open-the-person": {
+      // An address nobody signed up with, or an erased account, has no page.
+      href: (subscriber: Subscriber) =>
+        subscriber.user && !subscriber.user.deleted
+          ? `/people/users/${encodeURIComponent(subscriber.user.id)}`
+          : null,
+    },
+  },
   dialogs: { export: exportList, row: { kind: "custom", Component: NewsletterRowDialog } },
 };

@@ -9,9 +9,15 @@ type Standing = Pick<Post, "status">;
 export const STATUSES = ["PENDING", "APPROVED", "REJECTED", "SPAM"] as const;
 export const KINDS = ["REVIEW", "COMMENT"] as const;
 
-const known = (list: readonly string[], value: string) => list.includes(value);
+/** A row that came without an id is listed, and offered nothing that needs one. */
+export const idOf = (one: { id?: string }) => one.id ?? "";
+export const hasId = (one: { id?: string }) => Boolean(one.id);
 
-export function statusChip({ status }: Standing, { words }: Reading): Chip {
+const known = (list: readonly string[], value: string | undefined): value is string =>
+  value !== undefined && list.includes(value);
+
+export function statusChip({ status }: Standing, { words }: Reading): Chip | null {
+  if (status === undefined) return null;
   const label = known(STATUSES, status) ? words(status.toLowerCase()) : status;
   return {
     label,
@@ -26,20 +32,20 @@ export function statusChip({ status }: Standing, { words }: Reading): Chip {
   };
 }
 
-export const kindChip = ({ kind }: Pick<Post, "kind">, { words }: Reading): Chip => ({
-  label: known(KINDS, kind) ? words(kind.toLowerCase()) : kind,
-  tone: "info",
-});
+export const kindChip = ({ kind }: Pick<Post, "kind">, { words }: Reading): Chip | null =>
+  kind === undefined
+    ? null
+    : { label: known(KINDS, kind) ? words(kind.toLowerCase()) : kind, tone: "info" };
 
 export function flags(
   post: Pick<Post, "reportCount" | "isPrivate" | "isOfficial">,
   { words }: Reading,
 ) {
   const chips: Chip[] = [];
-  if (post.reportCount > 0)
+  if (post.reportCount !== undefined && post.reportCount > 0)
     chips.push({ label: words("reports", { count: post.reportCount }), tone: "danger" });
-  if (post.isPrivate) chips.push({ label: words("private"), tone: "neutral" });
-  if (post.isOfficial) chips.push({ label: words("official"), tone: "info" });
+  if (post.isPrivate === true) chips.push({ label: words("private"), tone: "neutral" });
+  if (post.isOfficial === true) chips.push({ label: words("official"), tone: "info" });
   return chips;
 }
 

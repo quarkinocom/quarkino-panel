@@ -30,7 +30,7 @@ export function NewsletterRowDialog({ record, onClose }: CustomDialogProps) {
   const account = subscriber.user && !subscriber.user.deleted ? subscriber.user : null;
   return (
     <Modal isOpen onClose={onClose} layout="sections">
-      <DialogHeading dialog={config.dialogs.row!} values={{ name: subscriber.email }} />
+      <DialogHeading dialog={config.dialogs.row!} values={{ name: subscriber.email ?? "" }} />
       <ModalBody scroll className="flex flex-col gap-5">
         <FactList
           items={facts.map(([id, kind, value]) => ({

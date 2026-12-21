@@ -145,8 +145,8 @@ export const binding: PageBinding = {
   recordName: (campaign: Campaign) => campaign.name,
   views: { list, form: create, edit },
   actions: {
-    "stop-now": { when: (campaign: Campaign) => campaign.isActive },
-    "switch-on": { when: (campaign: Campaign) => !campaign.isActive, ...turned(true) },
+    "stop-now": { when: (campaign: Campaign) => campaign.isActive !== false },
+    "switch-on": { when: (campaign: Campaign) => campaign.isActive === false, ...turned(true) },
     "copy-as-a-new-campaign": { query: ({ id }: Campaign) => ({ copy: id }) },
   },
   dialogs: {

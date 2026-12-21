@@ -82,6 +82,11 @@ export const config: PageConfig = {
           operation: listNewsletterSubscribers,
           to: "dialog:row",
         },
+        {
+          id: "open-the-person",
+          label: "views.list.rowActions.open-the-person.label",
+          icon: "user",
+        },
       ],
       open: "dialog:row",
       empty: {

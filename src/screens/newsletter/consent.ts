@@ -9,17 +9,23 @@ export const CONSENTS = ["SUBSCRIBED", "PENDING", "UNSUBSCRIBED"] as const;
 /** Where an address can have come from. */
 export const SOURCES = ["FOOTER", "CHECKOUT", "REGISTRATION", "ADMIN", "JOURNAL"] as const;
 
-export const consentChip = (status: string, { words }: Reading): Chip =>
-  status === "SUBSCRIBED"
-    ? { label: words("subscribed"), tone: "success" }
-    : status === "PENDING"
-      ? { label: words("pending"), tone: "warning" }
-      : { label: words("unsubscribed"), tone: "danger" };
+/** A consent the answer left out is drawn as nothing, not as a guess. */
+export const consentChip = (status: string | undefined, { words }: Reading): Chip | null =>
+  status === undefined
+    ? null
+    : status === "SUBSCRIBED"
+      ? { label: words("subscribed"), tone: "success" }
+      : status === "PENDING"
+        ? { label: words("pending"), tone: "warning" }
+        : { label: words("unsubscribed"), tone: "danger" };
 
-export const sourceChip = (source: string, { words }: Reading): Chip => ({
-  label: SOURCES.some((one) => one === source) ? words(source.toLowerCase()) : source,
-  tone: "neutral",
-});
+export const sourceChip = (source: string | undefined, { words }: Reading): Chip | null =>
+  source === undefined
+    ? null
+    : {
+        label: SOURCES.some((one) => one === source) ? words(source.toLowerCase()) : source,
+        tone: "neutral",
+      };
 
 export const consentOptions = ({ words }: Reading): FieldChoice[] =>
   CONSENTS.map((value) => ({ value, label: words(value.toLowerCase()) }));

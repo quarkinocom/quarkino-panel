@@ -11438,6 +11438,9 @@
           "rowActions": {
             "consent-details": {
               "label": "Consent details"
+            },
+            "open-the-person": {
+              "label": "Open the person"
             }
           },
           "empty": {
@@ -11459,7 +11462,7 @@
           "confirm": {
             "label": "Download CSV"
           },
-          "toast": "A 2,980-row file downloaded"
+          "toast": "The file was downloaded"
         }
       },
       "words": {
@@ -12152,6 +12155,9 @@
             "make-public-again": {
               "label": "Make public again",
               "toast": "Made public again"
+            },
+            "open-the-author": {
+              "label": "Open the author"
             }
           },
           "tabs": {
@@ -12443,6 +12449,9 @@
             "make-public-again": {
               "label": "Make public again",
               "toast": "Made public again"
+            },
+            "open-the-author": {
+              "label": "Open the author"
             }
           },
           "tabs": {
