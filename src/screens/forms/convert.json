@@ -1,0 +1,181 @@
+{
+  "paths": {
+    "list": "/engagement/forms",
+    "form": "/engagement/forms/new",
+    "edit": "/engagement/forms/[id]",
+    "fields": "/engagement/forms/fields",
+    "field": "/engagement/forms/fields/new"
+  },
+  "editPaths": {
+    "edit": "/engagement/forms/[id]",
+    "field": "/engagement/forms/fields/[id]"
+  },
+  "omit": [
+    {
+      "at": "views.edit.nav",
+      "why": "The sections are drawn one under the other and need no index."
+    },
+    {
+      "at": "views.edit.sections.questions",
+      "why": "A question is picked from the bank, which a repeater's cells cannot read, so the questions are edited in a block of the screen's own beside the form."
+    },
+    {
+      "at": "views.form.sections.questions",
+      "why": "The questions are added on the form's own page once it exists, as the design's sentence says."
+    },
+    {
+      "at": "views.edit.side.no-email-question",
+      "why": "That a guest cannot send a form without an email question is not in the contract."
+    },
+    {
+      "at": "views.form.side.questions-are-shared.action",
+      "why": "An action cannot lead to another view of the page from a callout."
+    },
+    {
+      "at": "views.fields.views",
+      "why": "The saved views are the active filter's two values, which the filter offers."
+    },
+    {
+      "at": "views.field.secondary",
+      "why": "Nothing draws a second submit yet."
+    },
+    {
+      "at": "views.field.side.in-these-forms",
+      "why": "The contract does not say which forms use a question."
+    },
+    {
+      "at": "views.edit.side.where-this-form-is-used.items.case-type",
+      "why": "A sample: the contract does not say where a form is used. The block is drawn by hand, as the form's questions."
+    },
+    {
+      "at": "views.edit.side.public-address",
+      "why": "Where a form's public page lives is not in the contract, and its status is the chip on the page."
+    },
+    {
+      "at": "views.list.rowActions.see-its-leads",
+      "why": "An action cannot lead to another screen's page yet."
+    },
+    {
+      "at": "dialogs.addField",
+      "why": "The questions are added in the screen's own block, which picks from the bank itself."
+    },
+    {
+      "at": "dialogs.hasLeads",
+      "why": "It assumes a lead count the contract does not give; the delete dialog says why a form with leads is refused."
+    },
+    {
+      "at": "dialogs.export.callout",
+      "why": "What an export leaves out for someone without the personal-data right is not in the contract."
+    },
+    {
+      "at": "views.list.columns.created",
+      "why": "The list's rows carry no creation date."
+    },
+    {
+      "at": "views.edit.subtitle",
+      "why": "The address, the lead count and the status are not all read; the status is the chip and the address the field."
+    },
+    {
+      "at": "views.field.subtitle",
+      "why": "How many forms use a question is not in the contract."
+    },
+    {
+      "at": "dialogs.export.blocks",
+      "why": "The design shows the file's steps before it is asked for. The browser says a file has come, and the engine says when it will come later."
+    }
+  ],
+  "text": {
+    "views.edit.title": ["ویرایش «{name}»", "Edit “{name}”"],
+    "views.field.title": ["ویرایش «{name}»", "Edit “{name}”"],
+    "views.edit.sections.basics.fields.slug.help": [
+      "حروف کوچک لاتین، رقم و خط تیره. هر فرم نشانی خودش را دارد.",
+      "Lower-case letters, digits and hyphens. Each form has an address of its own."
+    ],
+    "views.edit.sections.notifications.fields.notifyEmails.help": [
+      "هر نشانی از هر پیام تازه خبردار می‌شود.",
+      "Each address is told of every new lead."
+    ],
+    "views.edit.side.where-this-form-is-used.title": ["پرسش‌های این فرم", "Questions in this form"],
+    "views.edit.side.where-this-form-is-used.note": [
+      "هر بار ذخیره‌ی پرسش‌ها، کل مجموعه را جایگزین می‌کند.",
+      "Each save of the questions replaces the whole set."
+    ],
+    "views.field.sections.question.fields.type.help": [
+      "شیوه‌ی پاسخ دادن به پرسش را انتخاب کنید.",
+      "Choose how the question is answered."
+    ],
+    "views.field.submit.toast": ["پرسش ذخیره شد", "Question saved"],
+    "views.field.side.an-edit-reaches-everywhere.body": [
+      "این پرسش میان همه‌ی فرم‌هایی که از آن استفاده می‌کنند مشترک است و هر تغییرش به همه می‌رسد.",
+      "This question is shared by every form that uses it, and a change to it reaches all of them."
+    ],
+    "dialogs.publish.title": ["«{name}» منتشر شود؟", "Publish “{name}”?"],
+    "dialogs.publish.body": ["از این پس فرم پاسخ می‌گیرد.", "From now on the form takes answers."],
+    "dialogs.publish.callout.body": [
+      "سرور نمی‌سنجد که فرم پرسش دارد. پیش از انتشار پرسش‌ها را ببینید.",
+      "The server does not check that the form has questions. Look at them before you publish."
+    ],
+    "dialogs.publish.confirm.label": ["انتشار", "Publish"],
+    "dialogs.disable.title": ["«{name}» غیرفعال شود؟", "Disable “{name}”?"],
+    "dialogs.disable.body": [
+      "نشانی عمومی بسته می‌شود و پیام‌های قبلی می‌مانند. هر زمان بخواهید دوباره منتشرش کنید.",
+      "The public address closes and earlier leads are kept. You can publish it again at any time."
+    ],
+    "dialogs.disable.confirm.label": ["غیرفعال کردن", "Disable"],
+    "dialogs.delete.title": ["«{name}» حذف شود؟", "Delete “{name}”?"],
+    "dialogs.delete.body": [
+      "فقط فرمی که هرگز پیامی نگرفته حذف می‌شود و برای همیشه می‌رود. فرمی که پیام دارد را غیرفعال کنید.",
+      "Only a form that never received a lead can be deleted, and it goes for good. Disable a form that has leads."
+    ],
+    "dialogs.delete.confirm.label": ["حذف دائمی", "Delete forever"],
+    "dialogs.deleteField.title": ["پرسش «{name}» حذف شود؟", "Delete the question “{name}”?"],
+    "dialogs.deleteField.body": [
+      "فقط پرسشی که در هیچ فرمی نیست حذف می‌شود و برای همیشه می‌رود.",
+      "Only a question that is in no form can be deleted, and it goes for good."
+    ],
+    "dialogs.deleteField.callout.body": [
+      "پرسشی که هنوز در فرمی هست حذف نمی‌شود.",
+      "A question that is still in a form is not deleted."
+    ],
+    "dialogs.deleteField.confirm.label": ["حذف", "Delete"],
+    "dialogs.export.title": ["خروجی پیام‌های این فرم", "Export the leads of this form"],
+    "dialogs.export.body": [
+      "همه‌ی پیام‌های این فرم، با ستون‌های تماس و یک ستون برای هر پرسش، در یک فایل CSV می‌آیند. اگر ساخت فایل کمی طول بکشد، در بخش خروجی‌ها آماده می‌شود.",
+      "Every lead of this form comes in one CSV file, with the contact columns and one column for each question. If the file takes a while, it is prepared in Exports."
+    ],
+    "dialogs.export.confirm.label": ["ساخت فایل", "Build the file"],
+    "dialogs.export.toast": ["فایل ذخیره شد", "The file was saved"]
+  },
+  "words": {
+    "type.TEXT": ["متن کوتاه", "Short text"],
+    "type.TEXTAREA": ["متن بلند", "Long text"],
+    "type.EMAIL": ["ایمیل", "Email"],
+    "type.PHONE": ["تلفن", "Phone"],
+    "type.NUMBER": ["عدد", "Number"],
+    "type.SELECT": ["انتخاب از فهرست", "Select"],
+    "type.MULTISELECT": ["انتخاب چندتایی", "Multi-select"],
+    "type.CHECKBOX": ["کادر تیک", "Checkbox"],
+    "type.RADIO": ["گزینه‌ی یکتا", "Radio"],
+    "type.DATE": ["تاریخ", "Date"],
+    "type.FILE": ["پرونده", "File"],
+    "draft": ["پیش‌نویس", "Draft"],
+    "published": ["منتشرشده", "Published"],
+    "disabled": ["غیرفعال", "Disabled"],
+    "no-questions": ["این فرم هنوز پرسشی ندارد.", "This form has no question yet."],
+    "required-one": ["اجباری: {name}", "Required: {name}"],
+    "required": ["اجباری", "Required"],
+    "up-one": ["بالا بردن «{name}»", "Move “{name}” up"],
+    "down-one": ["پایین بردن «{name}»", "Move “{name}” down"],
+    "remove-one": ["برداشتن «{name}» از فرم", "Take “{name}” out of the form"],
+    "add-question": ["افزودن پرسش از بانک", "Add a question from the bank"],
+    "bank-empty": ["پرسشی برای افزودن نمانده است.", "There is no question left to add."],
+    "save-questions": ["ذخیره‌ی پرسش‌ها", "Save the questions"],
+    "questions-saved": ["پرسش‌ها ذخیره شد", "Questions saved"],
+    "question-line": ["{key} • {type}", "{key} • {type}"],
+    "label-here": ["عنوان در این فرم: {label}", "Label in this form: {label}"],
+    "shows-when": ["فقط وقتی «{field}» برابر است با {value}", "Only when “{field}” is {value}"],
+    "untitled": ["بدون عنوان", "Untitled"],
+    "active-only": ["فعال", "Active"],
+    "retired-only": ["بازنشسته", "Retired"]
+  }
+}

@@ -200,3 +200,67 @@ test("a block is opened from the overview, and lifted", async ({ page, consoleEr
   await expect(page.getByText("Block lifted", { exact: true })).toBeVisible();
   expect(consoleErrors).toEqual([]);
 });
+
+test("a taxonomy is opened, a term is edited, and the form pages open", async ({
+  page,
+  consoleErrors,
+}) => {
+  await page.goto("/content/taxonomy");
+  await page.getByRole("link", { name: "Store categories" }).click();
+  await expect(page.getByRole("tree")).toBeVisible();
+  await passesAxe(page);
+  await page.goto("/content/taxonomy/tax_cat/edit");
+  await expect(page.getByLabel("Name")).toHaveValue("Store categories");
+  await passesAxe(page);
+  await page.goto("/content/taxonomy/tax_cat/terms/new");
+  await passesAxe(page);
+  await page.goto("/content/taxonomy/tax_cat/terms/term_pans");
+  await expect(page.getByLabel("Name")).toHaveValue("Pans");
+  const saved = page.waitForRequest((request) => request.method() === "PATCH");
+  await page.getByLabel("Name").fill("Frying pans");
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  expect((await saved).postDataJSON()).toMatchObject({ name: "Frying pans" });
+  expect(consoleErrors).toEqual([]);
+});
+
+test("a menu is opened as a tree and its settings page opens", async ({ page, consoleErrors }) => {
+  await page.goto("/content/menus");
+  await page.getByRole("link", { name: "Main menu" }).click();
+  await expect(page.getByRole("tree")).toBeVisible();
+  await passesAxe(page);
+  await page.goto("/content/menus/menu_main/edit");
+  await expect(page.getByLabel("Name")).toHaveValue("Main menu");
+  await passesAxe(page);
+  expect(consoleErrors).toEqual([]);
+});
+
+test("a lead is opened and its page reads without errors", async ({ page, consoleErrors }) => {
+  await page.goto("/engagement/submissions");
+  await page.getByRole("link", { name: /^Sample Sender/ }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  await passesAxe(page);
+  expect(consoleErrors).toEqual([]);
+});
+
+test("a form is opened with its questions and a question's page opens", async ({
+  page,
+  consoleErrors,
+}) => {
+  await page.goto("/engagement/forms");
+  await page.getByRole("link", { name: "Request a quote" }).click();
+  await expect(page.getByLabel(/^Title/)).toHaveValue("Request a quote");
+  await passesAxe(page);
+  await page.goto("/engagement/forms/fields/ff_kind");
+  await expect(page.getByLabel(/^Label/).first()).toHaveValue("Kind of request");
+  await passesAxe(page);
+  expect(consoleErrors).toEqual([]);
+});
+
+test("a layout template is opened and drawn row by row", async ({ page, consoleErrors }) => {
+  await page.goto("/content/layout-templates");
+  await page.getByRole("link", { name: /^Product story/ }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  await expect(page.getByText(/Row 1/)).toBeVisible();
+  await passesAxe(page);
+  expect(consoleErrors).toEqual([]);
+});

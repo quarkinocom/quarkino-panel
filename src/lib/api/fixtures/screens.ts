@@ -9,6 +9,7 @@
  * for every page, and two runs against it must read the same.
  */
 import type { RawResponse, RequestSpec } from "../transport.ts";
+import type { FixtureAnswer } from "./screen-answers.ts";
 import { accountAnswers } from "./screen-account.ts";
 import { currencyAnswers } from "./screen-currencies.ts";
 import { divisionAnswers } from "./screen-divisions.ts";
@@ -22,6 +23,11 @@ import { profileFieldAnswers } from "./screen-profile-fields.ts";
 import { roleAnswers } from "./screen-roles.ts";
 import { securityAnswers } from "./screen-security.ts";
 import { userAnswers } from "./screen-users.ts";
+import { menuAnswers } from "./screen-menus.ts";
+import { submissionAnswers } from "./screen-submissions.ts";
+import { taxonomyAnswers } from "./screen-taxonomies.ts";
+import { formAnswers } from "./screen-forms.ts";
+import { layoutTemplateAnswers } from "./screen-layout-templates.ts";
 import { serviceClientAnswers } from "./screen-service-clients.ts";
 
 /** `/a/{id}` against `/a/x`, with the parameters it found, or `null`. */
@@ -53,6 +59,11 @@ const everyAnswer = () => [
   ...serviceClientAnswers(),
   ...profileFieldAnswers(),
   ...organizationAnswers(),
+  ...taxonomyAnswers(),
+  ...menuAnswers(),
+  ...submissionAnswers(),
+  ...formAnswers(),
+  ...layoutTemplateAnswers(),
 ];
 
 const OPERATIONS = everyAnswer().map(([operation]) => operation);
@@ -63,7 +74,9 @@ export const isScreenCall = ({ method, path }: Pick<RequestSpec, "method" | "pat
 
 /** A panel's worth of answers with a memory of their own. */
 export function createScreenFixtures(): (spec: RequestSpec, locale: string) => RawResponse | null {
-  const answers = everyAnswer();
+  // `/terms/reorder` is a path of its own and not the term called "reorder", as it is to a server.
+  const holes = ([{ path }]: FixtureAnswer) => path.split("{").length;
+  const answers = everyAnswer().toSorted((a, b) => holes(a) - holes(b));
   return (spec, locale) => {
     for (const [operation, answer] of answers) {
       if (operation.method !== spec.method) continue;

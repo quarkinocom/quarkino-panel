@@ -6068,6 +6068,1593 @@
           "locales-manage": "Languages"
         }
       }
+    },
+    "taxonomies": {
+      "title": "Taxonomy",
+      "views": {
+        "list": {
+          "subtitle": "The categories and tags entries and products are sorted by.",
+          "actions": {
+            "new-taxonomy": {
+              "label": "New taxonomy"
+            }
+          },
+          "search": "Search name or key",
+          "columns": {
+            "n": {
+              "label": "Name"
+            },
+            "k": {
+              "label": "Key"
+            },
+            "s": {
+              "label": "Structure"
+            },
+            "t": {
+              "label": "For types"
+            },
+            "a": {
+              "label": "State"
+            },
+            "u": {
+              "label": "Updated"
+            }
+          },
+          "rowActions": {
+            "open": {
+              "label": "Open"
+            },
+            "edit": {
+              "label": "Edit"
+            },
+            "delete": {
+              "label": "Delete"
+            }
+          },
+          "empty": {
+            "title": "No taxonomies yet",
+            "body": "Create a taxonomy, like “Store categories”, and arrange its terms.",
+            "action": {
+              "label": "New taxonomy"
+            }
+          }
+        },
+        "detail": {
+          "actions": {
+            "edit": {
+              "label": "Edit"
+            },
+            "new-term": {
+              "label": "New term"
+            }
+          },
+          "more": {
+            "delete-taxonomy": {
+              "label": "Delete taxonomy"
+            }
+          },
+          "tabs": {
+            "terms": {
+              "label": "Terms",
+              "main": {
+                "term-tree": {
+                  "title": "Term tree",
+                  "actions": {
+                    "new-term": {
+                      "label": "New term"
+                    }
+                  }
+                }
+              }
+            },
+            "settings": {
+              "label": "Settings",
+              "main": {
+                "fields": {
+                  "actions": {
+                    "edit": {
+                      "label": "Edit"
+                    }
+                  },
+                  "rows": {
+                    "key": {
+                      "label": "Key"
+                    },
+                    "structure": {
+                      "label": "Structure"
+                    },
+                    "for-types": {
+                      "label": "For types"
+                    },
+                    "description": {
+                      "label": "Description"
+                    },
+                    "active-on-the-site": {
+                      "label": "Active on the site"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "form": {
+          "title": "New taxonomy",
+          "sections": {
+            "basics": {
+              "title": "Basics",
+              "fields": {
+                "name": {
+                  "label": "Name"
+                },
+                "key": {
+                  "label": "Key",
+                  "help": "Lowercase Latin, digits, _ or -. Permanent."
+                },
+                "desc": {
+                  "label": "Description"
+                },
+                "tree": {
+                  "label": "Hierarchical",
+                  "help": "Terms may have children."
+                },
+                "types": {
+                  "label": "For content types",
+                  "help": "Empty means every type."
+                },
+                "active": {
+                  "label": "Active on the site"
+                }
+              }
+            }
+          },
+          "submit": {
+            "label": "Create taxonomy",
+            "toast": "Taxonomy created"
+          }
+        },
+        "edit": {
+          "title": "Edit taxonomy",
+          "sections": {
+            "basics": {
+              "title": "Basics",
+              "fields": {
+                "name": {
+                  "label": "Name"
+                },
+                "key": {
+                  "label": "Key"
+                },
+                "desc": {
+                  "label": "Description"
+                },
+                "tree": {
+                  "label": "Hierarchical",
+                  "help": "Turning it off does not flatten existing nesting; only new children are refused."
+                },
+                "types": {
+                  "label": "For content types",
+                  "help": "Removing a type keeps existing assignments but refuses new ones."
+                },
+                "active": {
+                  "label": "Active on the site",
+                  "help": "Off: the tree and term pages are gone from the site; work in the panel continues."
+                }
+              }
+            }
+          },
+          "submit": {
+            "label": "Save",
+            "toast": "Saved"
+          }
+        },
+        "termForm": {
+          "title": "New term",
+          "sections": {
+            "term": {
+              "title": "Term",
+              "fields": {
+                "name": {
+                  "label": "Name"
+                },
+                "slug": {
+                  "label": "Slug",
+                  "help": "Lowercase Latin, digits and hyphens. Unique in the whole taxonomy."
+                },
+                "desc": {
+                  "label": "Description"
+                }
+              }
+            },
+            "display": {
+              "title": "Display",
+              "description": "An image or an icon; not both.",
+              "fields": {
+                "icon": {
+                  "label": "Icon"
+                },
+                "spec": {
+                  "label": "Spec form for products in this term",
+                  "help": "Active forms only."
+                },
+                "meta": {
+                  "label": "Custom data for the storefront"
+                },
+                "active": {
+                  "label": "Active"
+                }
+              }
+            }
+          },
+          "submit": {
+            "label": "Create term",
+            "toast": "Term created"
+          }
+        },
+        "termEdit": {
+          "title": "Edit term",
+          "sections": {
+            "term": {
+              "title": "Term",
+              "fields": {
+                "name": {
+                  "label": "Name"
+                },
+                "slug": {
+                  "label": "Slug",
+                  "help": "Changing it retires the old address without a redirect."
+                },
+                "spec": {
+                  "label": "Spec form"
+                },
+                "active": {
+                  "label": "Active",
+                  "help": "Off: the branch is hidden from the site tree."
+                }
+              }
+            }
+          },
+          "submit": {
+            "label": "Save",
+            "toast": "Term saved"
+          }
+        }
+      },
+      "dialogs": {
+        "delete": {
+          "title": "Delete “{name}”?",
+          "body": "All of its terms and every entry and product assignment are erased. Fields that point to it refuse entry saves until fixed. This cannot be undone.",
+          "callout": {
+            "body": "To just hide it from the site, deactivate it instead."
+          },
+          "confirm": {
+            "label": "Delete forever"
+          },
+          "toast": "Taxonomy deleted"
+        },
+        "deleteTerm": {
+          "title": "Delete “{name}” and its branch?",
+          "body": "This term and all the terms below it are deleted and removed from every entry and product in them. This cannot be undone.",
+          "confirm": {
+            "label": "Delete branch"
+          },
+          "toast": "Branch deleted"
+        },
+        "translate": {
+          "fields": {
+            "loc": {
+              "label": "Language"
+            },
+            "name": {
+              "label": "Name"
+            },
+            "desc": {
+              "label": "Description"
+            }
+          },
+          "title": "Translate “{name}”",
+          "confirm": {
+            "label": "Save translation"
+          },
+          "toast": "Translation saved"
+        }
+      },
+      "words": {
+        "tree": "Tree",
+        "flat": "Flat",
+        "active": "Active",
+        "inactive": "Inactive",
+        "all-types": "All types",
+        "detail-sub": "{key} • {structure} • {count, plural, =0 {no terms} one {# term} other {# terms}}",
+        "inactive-mark": "(inactive)",
+        "move-failed": "The move was not saved",
+        "no-terms": "There are no terms yet. Start with “New term”.",
+        "tree-label": "Terms of “{name}”",
+        "term-summary": "Slug {slug} • {count, plural, =0 {no terms below} one {# term below} other {# terms below}}",
+        "edit": "Edit",
+        "edit-term": "Edit “{name}”",
+        "translate": "Translate",
+        "translate-term": "Translate “{name}”",
+        "delete": "Delete",
+        "delete-term": "Delete “{name}”",
+        "pick-term": "Pick a term to see its address and actions. Move it with Alt and the arrow keys.",
+        "branch-size": "{count, plural, =0 {It has no terms below it.} one {# term below it goes too.} other {# terms below it go too.}}",
+        "edit-title": "Edit “{name}”",
+        "edit-submit": "Save",
+        "edit-toast": "Changes saved",
+        "term-edit-title": "Edit “{name}”",
+        "term-edit-submit": "Save",
+        "term-edit-toast": "Term saved"
+      }
+    },
+    "menus": {
+      "title": "Menus",
+      "views": {
+        "list": {
+          "actions": {
+            "new-menu": {
+              "label": "New menu"
+            }
+          },
+          "columns": {
+            "name": {
+              "label": "Name"
+            },
+            "slug": {
+              "label": "Slug"
+            },
+            "loc": {
+              "label": "Location"
+            },
+            "layout": {
+              "label": "Layout"
+            },
+            "locale": {
+              "label": "Language"
+            },
+            "updated": {
+              "label": "Last changed"
+            }
+          },
+          "rowActions": {
+            "open-and-edit-items": {
+              "label": "Open and edit items"
+            },
+            "menu-settings": {
+              "label": "Menu settings"
+            },
+            "switch-off": {
+              "label": "Switch off"
+            },
+            "delete": {
+              "label": "Delete"
+            }
+          },
+          "empty": {
+            "title": "No menus yet",
+            "body": "A menu is a tree of links the storefront draws in its header, footer or side. Start with the main menu.",
+            "action": {
+              "label": "New menu"
+            }
+          }
+        },
+        "detail": {
+          "actions": {
+            "menu-settings": {
+              "label": "Menu settings"
+            },
+            "new-item": {
+              "label": "New item"
+            }
+          },
+          "more": {
+            "switch-the-menu-off": {
+              "label": "Switch the menu off"
+            },
+            "delete-menu": {
+              "label": "Delete menu"
+            }
+          },
+          "tabs": {
+            "items": {
+              "label": "Items",
+              "main": {
+                "menu-tree": {
+                  "title": "Menu tree",
+                  "note": "Drag and drop, or use the keyboard: up, down, in, out. Three levels at most.",
+                  "actions": {
+                    "new-item-at-the-end-of-this-level": {
+                      "label": "New item at the end of this level"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "form": {
+          "title": "New menu",
+          "subtitle": "A menu is live at once unless you switch it off.",
+          "sections": {
+            "identity": {
+              "title": "Identity",
+              "fields": {
+                "name": {
+                  "label": "Name",
+                  "help": "Seen in the panel only. Up to 160 characters."
+                },
+                "slug": {
+                  "label": "Slug",
+                  "help": "The storefront reads the menu by this slug and it never changes. Only a-z, 0-9 and hyphens."
+                }
+              }
+            },
+            "place-and-look": {
+              "title": "Place and look",
+              "fields": {
+                "location": {
+                  "label": "Location",
+                  "help": "Free text, up to 60 characters. It must match a place the storefront knows."
+                },
+                "locale": {
+                  "options": {
+                    "no-language": {
+                      "label": "No language"
+                    },
+                    "persian-fa": {
+                      "label": "Persian (fa)"
+                    },
+                    "english-en": {
+                      "label": "English (en)"
+                    }
+                  },
+                  "label": "Language",
+                  "help": "A label only; make one menu with its own slug per language."
+                },
+                "layout": {
+                  "options": {
+                    "standard": {
+                      "label": "Standard",
+                      "description": "A plain drop-down"
+                    },
+                    "mega": {
+                      "label": "Mega",
+                      "description": "A wide panel with columns and headings"
+                    },
+                    "multi-column": {
+                      "label": "Multi-column",
+                      "description": "Good for a footer"
+                    }
+                  },
+                  "label": "Layout"
+                },
+                "isActive": {
+                  "label": "Active",
+                  "help": "Off: the storefront gets “not found” for this slug."
+                }
+              }
+            }
+          },
+          "submit": {
+            "label": "Create menu",
+            "toast": "Menu created"
+          }
+        },
+        "edit": {
+          "title": "Menu settings",
+          "sections": {
+            "menu": {
+              "title": "Menu",
+              "fields": {
+                "name": {
+                  "label": "Name"
+                },
+                "slug": {
+                  "label": "Slug",
+                  "help": "The slug never changes. For a new one, make another menu."
+                },
+                "location": {
+                  "label": "Location"
+                },
+                "locale": {
+                  "label": "Language"
+                },
+                "layout": {
+                  "options": {
+                    "standard": {
+                      "label": "Standard"
+                    },
+                    "mega": {
+                      "label": "Mega"
+                    },
+                    "multi-column": {
+                      "label": "Multi-column"
+                    }
+                  },
+                  "label": "Layout",
+                  "help": "Items keep their depth and settings; the storefront decides what it draws."
+                },
+                "isActive": {
+                  "label": "Active"
+                }
+              }
+            }
+          },
+          "submit": {
+            "label": "Save",
+            "toast": "Menu saved"
+          }
+        }
+      },
+      "dialogs": {
+        "item": {
+          "fields": {
+            "label": {
+              "label": "Label",
+              "help": "Shown as written; up to 160 characters."
+            },
+            "linkType": {
+              "options": {
+                "a-page-of-this-site": {
+                  "label": "A page of this site",
+                  "description": "A path, like /about"
+                },
+                "another-site": {
+                  "label": "Another site",
+                  "description": "A full https address"
+                },
+                "heading": {
+                  "label": "Heading",
+                  "description": "No link"
+                }
+              },
+              "label": "Kind"
+            },
+            "href": {
+              "label": "Address",
+              "help": "Nobody checks that a page answers."
+            },
+            "target": {
+              "options": {
+                "same-tab": {
+                  "label": "Same tab"
+                },
+                "new-tab-blank": {
+                  "label": "New tab (_blank)"
+                }
+              },
+              "label": "Opens in"
+            },
+            "rel": {
+              "label": "rel",
+              "placeholder": "noopener"
+            },
+            "config": {
+              "label": "Layout settings (optional)"
+            },
+            "isActive": {
+              "label": "Active"
+            }
+          },
+          "title": "New item",
+          "confirm": {
+            "label": "Add item"
+          },
+          "toast": "Item added at the end of this level"
+        },
+        "editItem": {
+          "fields": {
+            "label": {
+              "label": "Label"
+            },
+            "linkType": {
+              "options": {
+                "a-page-of-this-site": {
+                  "label": "A page of this site"
+                },
+                "another-site": {
+                  "label": "Another site"
+                },
+                "heading": {
+                  "label": "Heading"
+                }
+              },
+              "label": "Kind",
+              "help": "Turning it into a heading empties the address too."
+            },
+            "href": {
+              "label": "Address"
+            },
+            "target": {
+              "label": "Opens in"
+            },
+            "iconSlug": {
+              "label": "Icon name"
+            },
+            "isActive": {
+              "label": "Active",
+              "help": "Off: this item and everything below it vanish. The reversible way instead of deleting."
+            }
+          },
+          "title": "Edit “{name}”",
+          "confirm": {
+            "label": "Save"
+          },
+          "toast": "Item saved"
+        },
+        "deleteItem": {
+          "title": "Delete “{name}” and everything below it?",
+          "body": "The item and everything below it are removed for good; there is no way back. To hide it for now, switch it off.",
+          "confirm": {
+            "label": "Delete the items"
+          },
+          "toast": "Items deleted"
+        },
+        "off": {
+          "title": "Switch off “{name}”?",
+          "body": "The site header stops getting this menu until you switch it back on. Items are untouched.",
+          "confirm": {
+            "label": "Switch off"
+          },
+          "toast": "Menu switched off"
+        },
+        "delete": {
+          "title": "Delete “{name}” and its items?",
+          "body": "The menu and all its items are removed for good and the site header goes empty. Icon files stay in the library.",
+          "callout": {
+            "body": "Better: switch it off first, look at the site, then delete."
+          },
+          "confirm": {
+            "label": "Delete forever"
+          },
+          "toast": "Menu deleted"
+        }
+      },
+      "words": {
+        "active": "Active",
+        "inactive": "Inactive",
+        "standard": "Standard",
+        "mega": "Mega",
+        "multi-column": "Multi-column",
+        "detail-sub": "{slug} • {where} • {layout}",
+        "no-location": "no location",
+        "items-count": "{count, plural, =0 {No items} one {# item} other {# items}}",
+        "no-language": "No language",
+        "persian": "Persian (fa)",
+        "english": "English (en)",
+        "same-tab": "Same tab",
+        "new-tab": "New tab (_blank)",
+        "edit-title": "Edit “{name}”",
+        "edit-submit": "Save",
+        "edit-toast": "Changes saved",
+        "inactive-mark": "(inactive)",
+        "move-failed": "The move was not saved",
+        "no-items": "There are no items yet. Start with “New item”.",
+        "tree-label": "Items of “{name}”",
+        "item-summary": "{target} • {count, plural, =0 {nothing below} one {# item below} other {# items below}}",
+        "heading-item": "Heading, no link",
+        "edit": "Edit",
+        "edit-item": "Edit “{name}”",
+        "add-below": "Add below it",
+        "add-below-item": "Add below “{name}”",
+        "show": "Show",
+        "show-item": "Show “{name}”",
+        "hide": "Hide",
+        "hide-item": "Hide “{name}”",
+        "delete": "Delete",
+        "delete-item": "Delete “{name}”",
+        "shown": "Item shown",
+        "hidden": "Item hidden",
+        "pick-item": "Pick an item to see its actions. Move it with Alt and the arrow keys.",
+        "branch-size": "{count, plural, =0 {It has nothing below it.} one {# item below it goes too.} other {# items below it go too.}}",
+        "menu-items": "{count, plural, =0 {No items go with it.} one {# item goes with it.} other {# items go with it.}}"
+      }
+    },
+    "submissions": {
+      "title": "Leads",
+      "views": {
+        "list": {
+          "actions": {
+            "export-a-form-s-leads": {
+              "label": "Export a form’s leads"
+            }
+          },
+          "filters": {
+            "form": {
+              "label": "Form"
+            },
+            "status": {
+              "label": "Status"
+            },
+            "read": {
+              "label": "Read"
+            },
+            "received": {
+              "label": "Received"
+            }
+          },
+          "search": "Search by sender name, email or phone",
+          "columns": {
+            "who": {
+              "label": "Sender"
+            },
+            "form": {
+              "label": "Form"
+            },
+            "status": {
+              "label": "Status"
+            },
+            "read": {
+              "label": "Read"
+            },
+            "replies": {
+              "label": "Replies"
+            },
+            "at": {
+              "label": "Received"
+            }
+          },
+          "rowActions": {
+            "open": {
+              "label": "Open"
+            },
+            "mark-as-read": {
+              "label": "Mark as read",
+              "toast": "Marked as read"
+            },
+            "mark-as-unread": {
+              "label": "Mark as unread",
+              "toast": "Marked as unread"
+            },
+            "reply-by-email": {
+              "label": "Reply by email"
+            },
+            "change-status": {
+              "label": "Change status"
+            },
+            "archive": {
+              "label": "Archive",
+              "toast": "Archived"
+            }
+          },
+          "empty": {
+            "title": "No leads yet",
+            "body": "When someone sends one of your published forms, it shows up here. Build and publish a form first."
+          }
+        },
+        "detail": {
+          "actions": {
+            "change-status": {
+              "label": "Change status"
+            },
+            "reply-by-email": {
+              "label": "Reply by email"
+            }
+          },
+          "more": {
+            "mark-as-unread": {
+              "label": "Mark as unread",
+              "toast": "Marked as unread"
+            },
+            "close": {
+              "label": "Close",
+              "toast": "Closed"
+            },
+            "archive": {
+              "label": "Archive",
+              "toast": "Archived"
+            },
+            "export-this-form-s-leads": {
+              "label": "Export this form’s leads"
+            }
+          },
+          "tabs": {
+            "message": {
+              "side": {
+                "sender": {
+                  "title": "Sender",
+                  "rows": {
+                    "account": {
+                      "label": "Account"
+                    },
+                    "contact-email": {
+                      "label": "Contact email"
+                    },
+                    "contact-phone": {
+                      "label": "Contact phone"
+                    }
+                  }
+                },
+                "the-sender-s-answer-does-not-come-here": {
+                  "title": "The sender’s answer does not come here",
+                  "body": "This page does not receive the sender’s answer to the email."
+                }
+              },
+              "label": "Message",
+              "main": {
+                "form-answers": {
+                  "title": "Form answers",
+                  "note": "Labels are as the sender saw them."
+                },
+                "replies-sent": {
+                  "title": "Replies sent",
+                  "actions": {
+                    "new-reply": {
+                      "label": "New reply"
+                    }
+                  }
+                }
+              }
+            },
+            "replies": {
+              "label": "Replies",
+              "main": {
+                "replies-and-delivery": {
+                  "title": "Replies and delivery",
+                  "note": "A reply cannot be edited or withdrawn.",
+                  "columns": {
+                    "by": {
+                      "label": "By"
+                    },
+                    "body": {
+                      "label": "Text"
+                    },
+                    "state": {
+                      "label": "Delivery"
+                    },
+                    "at": {
+                      "label": "When"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "dialogs": {
+        "reply": {
+          "fields": {
+            "to": {
+              "label": "To"
+            },
+            "body": {
+              "label": "Reply",
+              "help": "Between 1 and 5,000 characters."
+            }
+          },
+          "title": "Reply to {name}",
+          "callout": {
+            "body": "A sent reply cannot be edited or withdrawn, and your email is shown beside it to colleagues."
+          },
+          "confirm": {
+            "label": "Send reply"
+          },
+          "toast": "Reply queued for sending"
+        },
+        "status": {
+          "fields": {
+            "status": {
+              "options": {
+                "new": {
+                  "label": "New",
+                  "description": "Nobody has taken it yet"
+                },
+                "in-progress": {
+                  "label": "In progress",
+                  "description": "Someone is working on it"
+                },
+                "closed": {
+                  "label": "Closed",
+                  "description": "Done"
+                },
+                "archived": {
+                  "label": "Archived",
+                  "description": "Out of the way"
+                }
+              },
+              "label": "Status"
+            }
+          },
+          "title": "Status of this lead",
+          "body": "Status is separate from read, and assigns nobody. Every change is written to the audit log.",
+          "confirm": {
+            "label": "Save status"
+          },
+          "toast": "Status changed"
+        },
+        "export": {
+          "fields": {
+            "form": {
+              "label": "Form"
+            }
+          },
+          "title": "Export a form’s leads",
+          "body": "Every lead of this form comes in one CSV file, with the contact columns and one column for each question. The status and date filters do not apply. If the file takes a while, it is prepared in Exports.",
+          "confirm": {
+            "label": "Build the file"
+          },
+          "toast": "The file is ready and downloading"
+        }
+      },
+      "words": {
+        "new": "New",
+        "in-progress": "In progress",
+        "closed": "Closed",
+        "archived": "Archived",
+        "read": "Read",
+        "unread": "Unread",
+        "queued": "Queued",
+        "delivered": "Delivered",
+        "failed": "Failed",
+        "no-name": "No name",
+        "erased-account": "Erased account",
+        "no-account": "No account (guest)",
+        "no-replies": "No reply has been sent yet.",
+        "no-answers": "The sender answered no question.",
+        "no-answer": "No answer",
+        "file-answer": "Private file • {id}",
+        "received": "Received {date}",
+        "file-note": "A file the sender attached cannot be opened in the panel."
+      }
+    },
+    "forms": {
+      "title": "Forms",
+      "views": {
+        "list": {
+          "actions": {
+            "form-fields": {
+              "label": "Form fields"
+            },
+            "new-form": {
+              "label": "New form"
+            }
+          },
+          "filters": {
+            "created": {
+              "label": "Created"
+            }
+          },
+          "columns": {
+            "title": {
+              "label": "Form"
+            },
+            "status": {
+              "label": "Status"
+            },
+            "fields": {
+              "label": "Questions"
+            },
+            "notify": {
+              "label": "Notifies"
+            }
+          },
+          "rowActions": {
+            "open-and-edit": {
+              "label": "Open and edit"
+            },
+            "publish": {
+              "label": "Publish"
+            },
+            "disable": {
+              "label": "Disable"
+            },
+            "export-leads": {
+              "label": "Export leads"
+            },
+            "delete": {
+              "label": "Delete"
+            }
+          },
+          "empty": {
+            "title": "No forms yet",
+            "body": "Make the questions in Form fields first, then put them together in a form.",
+            "action": {
+              "label": "New form"
+            }
+          }
+        },
+        "edit": {
+          "title": "Edit “{name}”",
+          "actions": {
+            "export-leads": {
+              "label": "Export leads"
+            }
+          },
+          "side": {
+            "where-this-form-is-used": {
+              "title": "Questions in this form",
+              "note": "Each save of the questions replaces the whole set."
+            }
+          },
+          "sections": {
+            "basics": {
+              "title": "Basics",
+              "fields": {
+                "title": {
+                  "label": "Title"
+                },
+                "slug": {
+                  "label": "Address",
+                  "help": "Lower-case letters, digits and hyphens. Each form has an address of its own."
+                },
+                "description": {
+                  "label": "Description"
+                },
+                "status": {
+                  "options": {
+                    "draft": {
+                      "label": "Draft",
+                      "description": "Not shown to the public"
+                    },
+                    "published": {
+                      "label": "Published",
+                      "description": "Takes answers at its public address"
+                    },
+                    "disabled": {
+                      "label": "Disabled",
+                      "description": "Closed; earlier leads are kept"
+                    }
+                  },
+                  "label": "Status"
+                }
+              }
+            },
+            "thank-you": {
+              "title": "Thank-you",
+              "description": "What the sender sees after sending, and reads in the confirmation email.",
+              "fields": {
+                "ackHeadline": {
+                  "label": "Thank-you headline"
+                },
+                "ackSubject": {
+                  "label": "Confirmation email subject"
+                },
+                "ackBody": {
+                  "label": "Thank-you text"
+                }
+              }
+            },
+            "notifications": {
+              "title": "Notifications",
+              "fields": {
+                "notifyEmails": {
+                  "label": "These addresses hear about every new lead",
+                  "help": "Each address is told of every new lead."
+                }
+              }
+            },
+            "spam-trap": {
+              "title": "Spam trap",
+              "fields": {
+                "honeypotKey": {
+                  "label": "Hidden field name",
+                  "help": "A field people never see and robots fill. It must not match any question’s key, or every answer is silently thrown away."
+                }
+              }
+            }
+          },
+          "submit": {
+            "label": "Save",
+            "toast": "Form saved"
+          }
+        },
+        "form": {
+          "title": "New form",
+          "subtitle": "Created as a draft; add questions afterwards.",
+          "side": {
+            "questions-are-shared": {
+              "title": "Questions are shared",
+              "body": "Each question is made once in Form fields and any form can use it."
+            }
+          },
+          "sections": {
+            "basics": {
+              "title": "Basics",
+              "fields": {
+                "title": {
+                  "label": "Title"
+                },
+                "slug": {
+                  "label": "Address"
+                },
+                "description": {
+                  "label": "Description"
+                }
+              }
+            }
+          },
+          "submit": {
+            "label": "Create draft",
+            "toast": "Draft form created"
+          }
+        },
+        "fields": {
+          "title": "Form fields",
+          "subtitle": "Questions are shared by every organisation.",
+          "actions": {
+            "new-question": {
+              "label": "New question"
+            }
+          },
+          "filters": {
+            "type": {
+              "label": "Type"
+            },
+            "active": {
+              "label": "Active"
+            },
+            "created": {
+              "label": "Created"
+            }
+          },
+          "columns": {
+            "label": {
+              "label": "Question"
+            },
+            "key": {
+              "label": "Key"
+            },
+            "type": {
+              "label": "Type"
+            },
+            "opts": {
+              "label": "Options"
+            },
+            "active": {
+              "label": "Active"
+            }
+          },
+          "rowActions": {
+            "open-and-edit": {
+              "label": "Open and edit"
+            },
+            "retire": {
+              "label": "Retire",
+              "toast": "Question retired"
+            },
+            "delete": {
+              "label": "Delete"
+            }
+          },
+          "empty": {
+            "title": "No questions yet",
+            "body": "Make each question once and use it in any number of forms.",
+            "action": {
+              "label": "New question"
+            }
+          }
+        },
+        "field": {
+          "title": "Edit “{name}”",
+          "side": {
+            "an-edit-reaches-everywhere": {
+              "title": "An edit reaches everywhere",
+              "body": "This question is shared by every form that uses it, and a change to it reaches all of them."
+            }
+          },
+          "sections": {
+            "question": {
+              "title": "Question",
+              "fields": {
+                "label": {
+                  "label": "Label"
+                },
+                "key": {
+                  "label": "Key",
+                  "help": "Lower-case letters, digits and _, starting with a letter."
+                },
+                "type": {
+                  "label": "Type",
+                  "help": "Choose how the question is answered."
+                },
+                "placeholder": {
+                  "label": "Placeholder"
+                },
+                "helpText": {
+                  "label": "Help text"
+                }
+              }
+            },
+            "options": {
+              "title": "Options",
+              "description": "Needed for select, multi-select and radio.",
+              "fields": {
+                "options": {
+                  "columns": {
+                    "label": {
+                      "label": "Label"
+                    },
+                    "value": {
+                      "label": "Value"
+                    }
+                  },
+                  "label": "Options",
+                  "add": "Add option"
+                }
+              }
+            },
+            "rules": {
+              "title": "Rules",
+              "fields": {
+                "minLength": {
+                  "label": "Minimum length"
+                },
+                "maxLength": {
+                  "label": "Maximum length"
+                },
+                "uploadPolicyKey": {
+                  "label": "Upload policy (file only)",
+                  "placeholder": "—"
+                },
+                "requiredByDefault": {
+                  "label": "Required by default"
+                },
+                "isActive": {
+                  "label": "Active",
+                  "help": "Retiring only tidies this list; it does not take the question out of forms."
+                }
+              }
+            }
+          },
+          "submit": {
+            "label": "Save question",
+            "toast": "Question saved"
+          }
+        }
+      },
+      "dialogs": {
+        "publish": {
+          "title": "Publish “{name}”?",
+          "body": "From now on the form takes answers.",
+          "callout": {
+            "body": "The server does not check that the form has questions. Look at them before you publish."
+          },
+          "confirm": {
+            "label": "Publish"
+          },
+          "toast": "Form published"
+        },
+        "disable": {
+          "title": "Disable “{name}”?",
+          "body": "The public address closes and earlier leads are kept. You can publish it again at any time.",
+          "confirm": {
+            "label": "Disable"
+          },
+          "toast": "Form disabled"
+        },
+        "delete": {
+          "title": "Delete “{name}”?",
+          "body": "Only a form that never received a lead can be deleted, and it goes for good. Disable a form that has leads.",
+          "confirm": {
+            "label": "Delete forever"
+          },
+          "toast": "Form deleted"
+        },
+        "deleteField": {
+          "title": "Delete the question “{name}”?",
+          "body": "Only a question that is in no form can be deleted, and it goes for good.",
+          "callout": {
+            "body": "A question that is still in a form is not deleted."
+          },
+          "confirm": {
+            "label": "Delete"
+          },
+          "toast": "Question deleted"
+        },
+        "export": {
+          "title": "Export the leads of this form",
+          "body": "Every lead of this form comes in one CSV file, with the contact columns and one column for each question. If the file takes a while, it is prepared in Exports.",
+          "confirm": {
+            "label": "Build the file"
+          },
+          "toast": "The file was saved"
+        }
+      },
+      "words": {
+        "type": {
+          "TEXT": "Short text",
+          "TEXTAREA": "Long text",
+          "EMAIL": "Email",
+          "PHONE": "Phone",
+          "NUMBER": "Number",
+          "SELECT": "Select",
+          "MULTISELECT": "Multi-select",
+          "CHECKBOX": "Checkbox",
+          "RADIO": "Radio",
+          "DATE": "Date",
+          "FILE": "File"
+        },
+        "draft": "Draft",
+        "published": "Published",
+        "disabled": "Disabled",
+        "no-questions": "This form has no question yet.",
+        "required-one": "Required: {name}",
+        "required": "Required",
+        "up-one": "Move “{name}” up",
+        "down-one": "Move “{name}” down",
+        "remove-one": "Take “{name}” out of the form",
+        "add-question": "Add a question from the bank",
+        "bank-empty": "There is no question left to add.",
+        "save-questions": "Save the questions",
+        "questions-saved": "Questions saved",
+        "question-line": "{key} • {type}",
+        "label-here": "Label in this form: {label}",
+        "shows-when": "Only when “{field}” is {value}",
+        "untitled": "Untitled",
+        "active-only": "Active",
+        "retired-only": "Retired"
+      }
+    },
+    "layout-templates": {
+      "title": "Layout templates",
+      "views": {
+        "list": {
+          "subtitle": "Ready row-and-column layouts for pages.",
+          "actions": {
+            "capture-from-a-page": {
+              "label": "Capture from a page"
+            },
+            "new-template": {
+              "label": "New template"
+            }
+          },
+          "filters": {
+            "content-type": {
+              "label": "Content type"
+            },
+            "created": {
+              "label": "Created"
+            }
+          },
+          "search": "Search name or key",
+          "columns": {
+            "name": {
+              "label": "Template"
+            },
+            "key": {
+              "label": "Key"
+            },
+            "rows": {
+              "label": "Rows"
+            },
+            "blocks": {
+              "label": "Blocks"
+            },
+            "origin": {
+              "label": "Origin"
+            },
+            "created": {
+              "label": "Created"
+            }
+          },
+          "rowActions": {
+            "open": {
+              "label": "Open"
+            },
+            "rename-or-change-type": {
+              "label": "Rename or change type"
+            },
+            "delete": {
+              "label": "Delete"
+            }
+          },
+          "empty": {
+            "title": "No templates yet",
+            "body": "Build a layout, or save the layout of a page you like, so writers can start from it in one click.",
+            "action": {
+              "label": "New template"
+            }
+          }
+        },
+        "detail": {
+          "actions": {
+            "rename-or-change-type": {
+              "label": "Rename or change type"
+            }
+          },
+          "more": {
+            "delete-template": {
+              "label": "Delete template"
+            }
+          },
+          "tabs": {
+            "structure": {
+              "side": {
+                "details": {
+                  "title": "Details",
+                  "rows": {
+                    "key": {
+                      "label": "Key"
+                    },
+                    "content-type": {
+                      "label": "Content type"
+                    },
+                    "rows": {
+                      "label": "Rows"
+                    },
+                    "blocks": {
+                      "label": "Blocks"
+                    },
+                    "created": {
+                      "label": "Created"
+                    },
+                    "preset": {
+                      "label": "Preset"
+                    }
+                  }
+                }
+              },
+              "label": "Structure",
+              "main": {
+                "rows-cannot-change-after-saving": {
+                  "title": "Rows cannot change after saving",
+                  "body": "For another layout, make a new template or capture one from a page. Name, description and type can change."
+                },
+                "rows-and-blocks": {
+                  "title": "Rows and blocks"
+                }
+              }
+            },
+            "description": {
+              "label": "Description",
+              "main": {
+                "fields": {
+                  "rows": {
+                    "description": {
+                      "label": "Description"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "form": {
+          "title": "New template",
+          "subtitle": "Lay out the rows and put blocks in each column. Rows are fixed once saved.",
+          "side": {
+            "row-shapes": {
+              "title": "Row shapes",
+              "items": {
+                "12": {
+                  "label": "12",
+                  "description": "One full-width column"
+                },
+                "6-6": {
+                  "label": "6-6",
+                  "description": "Two equal columns"
+                },
+                "4-4-4": {
+                  "label": "4-4-4",
+                  "description": "Three columns"
+                },
+                "3-3-3-3": {
+                  "label": "3-3-3-3",
+                  "description": "Four columns"
+                },
+                "8-4-4-8": {
+                  "label": "8-4 · 4-8",
+                  "description": "Wide and narrow"
+                },
+                "9-3-3-9": {
+                  "label": "9-3 · 3-9",
+                  "description": "Text and a sidebar"
+                }
+              }
+            }
+          },
+          "sections": {
+            "identity": {
+              "title": "Identity",
+              "fields": {
+                "name": {
+                  "label": "Name",
+                  "help": "Up to 200 characters"
+                },
+                "key": {
+                  "label": "Key",
+                  "help": "Lower-case letters, digits and hyphens. The key cannot be changed later."
+                },
+                "type": {
+                  "label": "Only for content type",
+                  "help": "Left empty, the template is for no content type in particular."
+                },
+                "desc": {
+                  "label": "Description",
+                  "help": "Up to 1000 characters"
+                }
+              }
+            },
+            "rows": {
+              "title": "Rows",
+              "description": "Up to 50 rows. A row’s shape sets its columns and widths.",
+              "fields": {
+                "rows": {
+                  "columns": {
+                    "shape": {
+                      "label": "Shape"
+                    }
+                  },
+                  "label": "Rows",
+                  "add": "Add a row"
+                }
+              }
+            }
+          },
+          "submit": {
+            "label": "Create template",
+            "toast": "Template created"
+          }
+        }
+      },
+      "dialogs": {
+        "capture": {
+          "fields": {
+            "entry": {
+              "label": "Page"
+            },
+            "name": {
+              "label": "Template name"
+            },
+            "key": {
+              "label": "Key"
+            },
+            "desc": {
+              "label": "Description"
+            }
+          },
+          "title": "Capture a page’s layout",
+          "body": "The template takes the rows and blocks of the page’s saved layout.",
+          "confirm": {
+            "label": "Capture"
+          },
+          "toast": "Template captured"
+        },
+        "edit": {
+          "fields": {
+            "name": {
+              "label": "Name"
+            },
+            "type": {
+              "label": "Only for content type"
+            },
+            "desc": {
+              "label": "Description"
+            },
+            "key": {
+              "label": "Key",
+              "help": "Key and rows cannot change."
+            }
+          },
+          "title": "Rename or change the type of “{name}”",
+          "confirm": {
+            "label": "Save"
+          },
+          "toast": "Template saved"
+        },
+        "delete": {
+          "title": "Delete “{name}”?",
+          "body": "The template is deleted and cannot be brought back from the panel.",
+          "confirm": {
+            "label": "Delete template"
+          },
+          "toast": "Template deleted"
+        }
+      },
+      "words": {
+        "preset": "Preset",
+        "made-here": "Made here",
+        "detail-sub": "{key} • {origin}",
+        "every-type": "Every type",
+        "no-name": "No name",
+        "no-rows": "This template has no row.",
+        "row-title": "Row {n, number} • {shape}",
+        "column-line": "Column {n, number}: {blocks}",
+        "empty-column": "empty",
+        "with-data": "{name} (with default data)",
+        "rows-label": "Rows of “{name}”"
+      }
     }
   }
 }

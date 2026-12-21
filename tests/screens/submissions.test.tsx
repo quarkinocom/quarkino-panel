@@ -1,0 +1,105 @@
+/**
+ * Leads: what the screen sends, what it refuses and what it does not offer.
+ */
+import assert from "node:assert/strict";
+import test from "node:test";
+import * as React from "react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
+
+import type { RequestSpec } from "../../src/lib/api/transport.ts";
+import { SubmissionsScreen } from "../../src/screens/submissions/SubmissionsScreen.tsx";
+import { refusal, renderScreen } from "../support/screen.tsx";
+
+const as = { permissions: ["submissions.*"] };
+const writes = (sent: readonly RequestSpec[]) => sent.filter(({ method }) => method !== "GET");
+const call = ({ method, path }: RequestSpec) => `${method} ${path}`;
+
+test("the list draws each lead and leads to its page", async () => {
+  renderScreen(<SubmissionsScreen view="list" />, as);
+  const link = await screen.findByRole("link", { name: /^Sample Sender/ });
+  assert.equal(link.getAttribute("href"), "/engagement/submissions/lead_new");
+});
+
+test("a refused list is refused", async () => {
+  renderScreen(<SubmissionsScreen view="list" />, {
+    ...as,
+    answer: () => refusal(403, "FORBIDDEN", "Not yours."),
+  });
+  assert.ok(await screen.findByText("Not yours."));
+});
+
+test("a lead shows each answer under the label the sender saw, and its replies", async () => {
+  renderScreen(<SubmissionsScreen view="detail" params={{ id: "lead_new" }} />, as);
+  assert.ok(await screen.findByText("Kind of request"));
+  assert.ok(screen.getByText("Wholesale order"));
+  assert.ok(screen.getByText(/Private file/));
+});
+
+test("a reply is sent as typed and not before it is asked", async () => {
+  const { sent } = renderScreen(
+    <SubmissionsScreen view="detail" params={{ id: "lead_new" }} />,
+    as,
+  );
+  fireEvent.click(await screen.findByRole("button", { name: "Reply by email" }));
+  const body = (await screen.findByRole("textbox", { name: /^Reply/ })) as HTMLTextAreaElement;
+  fireEvent.change(body, { target: { value: "  Hello there  " } });
+  fireEvent.click(screen.getByRole("button", { name: "Send reply" }));
+  await waitFor(() => assert.equal(writes(sent).length, 1));
+  const [made] = writes(sent);
+  assert.equal(call(made!), "POST /admin/submissions/lead_new/replies");
+  assert.deepEqual(made!.body, { body: "Hello there" });
+});
+
+test("the status is changed to the one picked", async () => {
+  const { sent } = renderScreen(
+    <SubmissionsScreen view="detail" params={{ id: "lead_new" }} />,
+    as,
+  );
+  fireEvent.click(await screen.findByRole("button", { name: "Change status" }));
+  fireEvent.click(await screen.findByRole("radio", { name: /^Closed/ }));
+  fireEvent.click(screen.getByRole("button", { name: "Save status" }));
+  await waitFor(() => assert.equal(writes(sent).length, 1));
+  const [made] = writes(sent);
+  assert.equal(call(made!), "PATCH /admin/submissions/lead_new/status");
+  assert.deepEqual(made!.body, { status: "CLOSED" });
+});
+
+test("who may only view is offered no reply and no status change", async () => {
+  renderScreen(<SubmissionsScreen view="detail" params={{ id: "lead_new" }} />, {
+    permissions: ["submissions.view", "submissions.list"],
+  });
+  assert.ok(await screen.findByText("Kind of request"));
+  assert.ok(screen.queryByRole("button", { name: "Reply by email" }) === null);
+  assert.ok(screen.queryByRole("button", { name: "Change status" }) === null);
+});
+
+test("the screen is Persian for a Persian reader", async () => {
+  renderScreen(<SubmissionsScreen view="list" />, { ...as, locale: "fa" });
+  assert.ok(await screen.findByRole("heading", { level: 1, name: "پیام‌های دریافتی" }));
+});
+
+test("the export asks for the form picked and is saved under the server's name", async (t) => {
+  const saved: string[] = [];
+  t.mock.method(URL, "createObjectURL", () => "blob:test");
+  t.mock.method(window.HTMLAnchorElement.prototype, "click", function (this: HTMLAnchorElement) {
+    saved.push(this.download);
+  });
+  const { sent } = renderScreen(<SubmissionsScreen view="list" />, as);
+  fireEvent.click(await screen.findByRole("button", { name: "Export a form’s leads" }));
+  const dialog = await screen.findByRole("dialog");
+  await within(dialog).findByRole("option", { name: "Request a quote" });
+  fireEvent.change(within(dialog).getByRole("combobox"), { target: { value: "form_quote" } });
+  fireEvent.click(within(dialog).getByRole("button", { name: "Build the file" }));
+  await waitFor(() => assert.deepEqual(saved, ["leads.csv"]));
+  assert.ok(sent.some(({ path }) => path === "/admin/forms/form_quote/submissions/export"));
+});
+
+test("the list is asked for a form by its slug", async () => {
+  const { sent } = renderScreen(<SubmissionsScreen view="list" />, {
+    ...as,
+    search: "?f.formSlug=contact",
+  });
+  await screen.findByRole("link", { name: /^Old Sender/ });
+  const asked = sent.find(({ path }) => path === "/admin/submissions/");
+  assert.equal(asked?.query?.formSlug, "contact");
+});

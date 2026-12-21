@@ -1,0 +1,149 @@
+{
+  "paths": {
+    "list": "/content/menus",
+    "detail": "/content/menus/[id]",
+    "form": "/content/menus/new",
+    "edit": "/content/menus/[id]/edit"
+  },
+  "editPaths": {
+    "edit": "/content/menus/[id]/edit"
+  },
+  "omit": [
+    {
+      "at": "views.list.views",
+      "why": "The only saved views are filters on the active state, which the list does not offer."
+    },
+    {
+      "at": "views.list.filters.created",
+      "why": "The server's date range is not drawn by the list yet."
+    },
+    {
+      "at": "views.list.columns.active",
+      "why": "A toggle column needs a row action that switches a menu on and one that switches it off; the list has only Switch off, which is drawn as a row action."
+    },
+    {
+      "at": "views.detail.callout",
+      "why": "The claim that changes are live at once and shared by every organisation is not in the contract."
+    },
+    {
+      "at": "views.detail.more.copy-slug",
+      "why": "Nothing on the page copies a value yet."
+    },
+    {
+      "at": "views.detail.tabs.items.main.menu-tree.actions.order-this-level",
+      "why": "The tree orders each level in place, by keyboard or drag, so there is no order dialog."
+    },
+    {
+      "at": "views.detail.tabs.items.side.selected-item-winter-sale",
+      "why": "The selected item and its buttons are drawn under the tree itself."
+    },
+    {
+      "at": "views.detail.tabs.what-the-site-reads",
+      "why": "The cache times and the storefront response are not in the contract."
+    },
+    {
+      "at": "views.detail.tabs.items.side.links-are-stored-as-text",
+      "why": "What happens to a link when a page moves is not in the contract."
+    },
+    {
+      "at": "views.form.side.menus-are-shared-by-organisations",
+      "why": "The claim that every organisation shares a menu is not in the contract."
+    },
+    {
+      "at": "views.edit.side.callout",
+      "why": "The claim about the last save winning is not in the contract."
+    },
+    {
+      "at": "dialogs.move",
+      "why": "The tree moves an item under another parent, by keyboard or drag."
+    },
+    {
+      "at": "dialogs.reorder",
+      "why": "The tree orders each level in place, by keyboard or drag."
+    },
+    {
+      "at": "dialogs.item.fields.parentId",
+      "why": "An item is added under the selected item, or at the top level from the page's own button."
+    },
+    {
+      "at": "dialogs.item.fields.icon",
+      "why": "Nothing draws a media chooser yet."
+    },
+    {
+      "at": "dialogs.delete.typed",
+      "why": "The dialog is the screen's own and asks for the menu's real slug."
+    }
+  ],
+  "text": {
+    "views.edit.title": ["تنظیمات منو", "Menu settings"],
+    "dialogs.item.title": ["آیتم جدید", "New item"],
+    "dialogs.editItem.title": ["ویرایش «{name}»", "Edit “{name}”"],
+    "dialogs.deleteItem.title": [
+      "«{name}» و زیرمجموعه‌هایش حذف شود؟",
+      "Delete “{name}” and everything below it?"
+    ],
+    "dialogs.deleteItem.confirm.label": ["حذف آیتم‌ها", "Delete the items"],
+    "dialogs.deleteItem.toast": ["آیتم‌ها حذف شدند", "Items deleted"],
+    "dialogs.off.title": ["«{name}» خاموش شود؟", "Switch off “{name}”?"],
+    "dialogs.off.confirm.label": ["خاموش کردن", "Switch off"],
+    "dialogs.delete.title": ["«{name}» و آیتم‌هایش حذف شود؟", "Delete “{name}” and its items?"],
+    "dialogs.item.confirm.label": ["افزودن آیتم", "Add item"]
+  },
+  "words": {
+    "active": ["فعال", "Active"],
+    "inactive": ["غیرفعال", "Inactive"],
+    "standard": ["ساده", "Standard"],
+    "mega": ["مگامنو", "Mega"],
+    "multi-column": ["چندستونه", "Multi-column"],
+    "detail-sub": ["{slug} • {where} • {layout}", "{slug} • {where} • {layout}"],
+    "no-location": ["بدون جایگاه", "no location"],
+    "items-count": [
+      "{count, plural, =0 {بدون آیتم} other {# آیتم}}",
+      "{count, plural, =0 {No items} one {# item} other {# items}}"
+    ],
+    "no-language": ["بدون زبان", "No language"],
+    "persian": ["فارسی (fa)", "Persian (fa)"],
+    "english": ["انگلیسی (en)", "English (en)"],
+    "same-tab": ["همین زبانه", "Same tab"],
+    "new-tab": ["زبانه‌ی تازه (_blank)", "New tab (_blank)"],
+    "edit-title": ["ویرایش «{name}»", "Edit “{name}”"],
+    "edit-submit": ["ذخیره", "Save"],
+    "edit-toast": ["تغییرات ذخیره شد", "Changes saved"],
+    "inactive-mark": ["(غیرفعال)", "(inactive)"],
+    "move-failed": ["جابه‌جایی ذخیره نشد", "The move was not saved"],
+    "no-items": [
+      "هنوز آیتمی نیست. با «آیتم جدید» شروع کنید.",
+      "There are no items yet. Start with “New item”."
+    ],
+    "tree-label": ["آیتم‌های «{name}»", "Items of “{name}”"],
+    "item-summary": [
+      "{target} • {count, plural, =0 {بدون زیرمجموعه} other {# زیرمجموعه}}",
+      "{target} • {count, plural, =0 {nothing below} one {# item below} other {# items below}}"
+    ],
+    "heading-item": ["سرتیتر، بدون پیوند", "Heading, no link"],
+    "edit": ["ویرایش", "Edit"],
+    "edit-item": ["ویرایش «{name}»", "Edit “{name}”"],
+    "add-below": ["افزودن زیر آن", "Add below it"],
+    "add-below-item": ["افزودن زیر «{name}»", "Add below “{name}”"],
+    "show": ["نمایش", "Show"],
+    "show-item": ["نمایش «{name}»", "Show “{name}”"],
+    "hide": ["پنهان کردن", "Hide"],
+    "hide-item": ["پنهان کردن «{name}»", "Hide “{name}”"],
+    "delete": ["حذف", "Delete"],
+    "delete-item": ["حذف «{name}»", "Delete “{name}”"],
+    "shown": ["آیتم نمایش داده شد", "Item shown"],
+    "hidden": ["آیتم پنهان شد", "Item hidden"],
+    "pick-item": [
+      "یک آیتم را انتخاب کنید تا کارهایش را ببینید. با Alt و کلیدهای جهت‌نما جابه‌جایش کنید.",
+      "Pick an item to see its actions. Move it with Alt and the arrow keys."
+    ],
+    "branch-size": [
+      "{count, plural, =0 {زیرمجموعه‌ای ندارد} other {# زیرمجموعه} } هم حذف می‌شود.",
+      "{count, plural, =0 {It has nothing below it.} one {# item below it goes too.} other {# items below it go too.}}"
+    ],
+    "menu-items": [
+      "{count, plural, =0 {هیچ آیتمی} other {# آیتم}} هم با آن حذف می‌شود.",
+      "{count, plural, =0 {No items go with it.} one {# item goes with it.} other {# items go with it.}}"
+    ]
+  }
+}

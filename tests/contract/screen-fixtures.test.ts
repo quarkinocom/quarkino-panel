@@ -237,6 +237,134 @@ const EXCHANGES: Exchange[] = [
     status: 201,
   },
   { operation: operations.revokeStorefrontKey, params: { id: "org_north", keyId: "sfk_1" } },
+  { operation: operations.listContentTypes },
+  { operation: operations.listSpecForms },
+  { operation: operations.listTaxonomies },
+  { operation: operations.getTaxonomy, params: { id: "tax_cat" } },
+  { operation: operations.getTaxonomy, params: { id: "nope" }, status: 404 },
+  { operation: operations.createTaxonomy, body: { key: "tags", name: "Tags" }, status: 201 },
+  { operation: operations.createTaxonomy, body: { key: "brands", name: "x" }, status: 409 },
+  { operation: operations.updateTaxonomy, params: { id: "tax_cat" }, body: { name: "Shop" } },
+  {
+    operation: operations.createTaxonomyTerm,
+    params: { id: "tax_cat" },
+    body: { name: "Kettles", slug: "kettles" },
+    status: 201,
+  },
+  {
+    operation: operations.createTaxonomyTerm,
+    params: { id: "tax_cat" },
+    body: { name: "x", slug: "pans" },
+    status: 409,
+  },
+  {
+    operation: operations.updateTaxonomyTerm,
+    params: { id: "tax_cat", termId: "term_pans" },
+    body: { name: "Pan" },
+  },
+  {
+    operation: operations.reorderTaxonomyTerms,
+    params: { id: "tax_cat" },
+    body: { orderedTermIds: ["term_gift", "term_home"], parentId: null },
+  },
+  {
+    operation: operations.setTaxonomyTermTranslation,
+    params: { id: "tax_cat", termId: "term_pans", locale: "fa" },
+    body: { name: "تابه" },
+  },
+  { operation: operations.listMenus },
+  { operation: operations.getMenu, params: { id: "menu_main" } },
+  { operation: operations.getMenu, params: { id: "nope" }, status: 404 },
+  { operation: operations.createMenu, body: { slug: "side", name: "Side" }, status: 201 },
+  { operation: operations.createMenu, body: { slug: "main", name: "x" }, status: 409 },
+  { operation: operations.updateMenu, params: { id: "menu_main" }, body: { isActive: false } },
+  {
+    operation: operations.addMenuItem,
+    params: { id: "menu_main" },
+    body: { label: "About", href: "/about" },
+    status: 201,
+  },
+  {
+    operation: operations.updateMenuItem,
+    params: { id: "menu_main", itemId: "mi_blog" },
+    body: { label: "News" },
+  },
+  {
+    operation: operations.reorderMenuItems,
+    params: { id: "menu_main" },
+    body: { orderedItemIds: ["mi_shop", "mi_home"], parentId: null },
+  },
+  { operation: operations.listSubmissions },
+  { operation: operations.getSubmission, params: { id: "lead_open" } },
+  { operation: operations.getSubmission, params: { id: "nope" }, status: 404 },
+  { operation: operations.markSubmissionRead, params: { id: "lead_new" }, body: { isRead: true } },
+  {
+    operation: operations.updateSubmissionStatus,
+    params: { id: "lead_new" },
+    body: { status: "CLOSED" },
+  },
+  {
+    operation: operations.replyToSubmission,
+    params: { id: "lead_new" },
+    body: { body: "Hello" },
+    status: 201,
+  },
+  { operation: operations.listSubmissions },
+  { operation: operations.getSubmission, params: { id: "lead_open" } },
+  { operation: operations.getSubmission, params: { id: "nope" }, status: 404 },
+  { operation: operations.markSubmissionRead, params: { id: "lead_new" }, body: { isRead: true } },
+  {
+    operation: operations.updateSubmissionStatus,
+    params: { id: "lead_new" },
+    body: { status: "CLOSED" },
+  },
+  {
+    operation: operations.replyToSubmission,
+    params: { id: "lead_new" },
+    body: { body: "Hello" },
+    status: 201,
+  },
+  { operation: operations.listForms },
+  { operation: operations.getForm, params: { id: "form_quote" } },
+  { operation: operations.getForm, params: { id: "nope" }, status: 404 },
+  { operation: operations.createForm, body: { slug: "fresh", title: "Fresh" }, status: 201 },
+  { operation: operations.createForm, body: { slug: "quote", title: "x" }, status: 409 },
+  { operation: operations.updateForm, params: { id: "form_event" }, body: { status: "PUBLISHED" } },
+  { operation: operations.deleteForm, params: { id: "form_quote" }, status: 409 },
+  { operation: operations.listFormFields },
+  { operation: operations.getFormField, params: { id: "ff_kind" } },
+  {
+    operation: operations.createFormField,
+    body: { key: "color", label: "Colour", type: "TEXT" },
+    status: 201,
+  },
+  {
+    operation: operations.createFormField,
+    body: { key: "email", label: "x", type: "TEXT" },
+    status: 409,
+  },
+  { operation: operations.updateFormField, params: { id: "ff_old" }, body: { isActive: true } },
+  { operation: operations.deleteFormField, params: { id: "ff_name" }, status: 409 },
+  { operation: operations.listUploadPolicies },
+  { operation: operations.listLayoutTemplates },
+  { operation: operations.getLayoutTemplate, params: { id: "lt_story" } },
+  { operation: operations.getLayoutTemplate, params: { id: "nope" }, status: 404 },
+  {
+    operation: operations.createLayoutTemplate,
+    body: { key: "fresh", name: "Fresh", rows: [{ shape: "6-6" }] },
+    status: 201,
+  },
+  { operation: operations.createLayoutTemplate, body: { key: "plain", name: "x" }, status: 409 },
+  {
+    operation: operations.captureLayoutTemplate,
+    body: { entryId: "en_sample", key: "caught", name: "Caught" },
+    status: 201,
+  },
+  {
+    operation: operations.updateLayoutTemplate,
+    params: { id: "lt_story" },
+    body: { name: "Story" },
+  },
   { operation: operations.listFeatures },
   { operation: operations.updateFeature, params: { key: "sms" }, body: { enabled: true } },
   { operation: operations.updateFeature, params: { key: "auth" }, body: {}, status: 409 },
@@ -374,17 +502,17 @@ const EXCHANGES: Exchange[] = [
 test("every answer has the shape the contract gives it", () => {
   // One memory through all of them, as a page has.
   const answer = createScreenFixtures();
-  for (const { operation, params = {}, body, query, status = 200 } of EXCHANGES) {
+  // All of them at once: a list with three mistakes in it takes one run to mend.
+  const wrong = EXCHANGES.flatMap(({ operation, params = {}, body, query, status = 200 }) => {
     const path = fillPath(operation.path, params);
     const given = answer({ method: operation.method, path, body, query }, "en");
-    assert.ok(given, `nothing answers ${operation.id}`);
-    assert.equal(given.status, status, operation.id);
-    assert.deepEqual(
-      answerOffences("quarkino", operation.method, operation.path, status, given.body),
-      [],
-      operation.id,
+    if (!given) return [`${operation.id}: nothing answers it`];
+    if (given.status !== status) return [`${operation.id}: ${given.status}, not ${status}`];
+    return answerOffences("quarkino", operation.method, operation.path, status, given.body).map(
+      (offence) => `${operation.id}: ${offence}`,
     );
-  }
+  });
+  assert.deepEqual(wrong, []);
 });
 
 // A 204 has no shape for the test above to hold it to: only that it says nothing.
@@ -394,6 +522,10 @@ test("what is deleted is answered with nothing, and is gone", () => {
     [operations.deleteDivision, { id: "div_4" }],
     [operations.deleteSetting, { key: "loyalty_season" }],
     [operations.deleteUploadPolicy, { id: "upl_3" }],
+    [operations.deleteTaxonomyTerm, { id: "tax_cat", termId: "term_pots" }],
+    [operations.deleteTaxonomy, { id: "tax_old" }],
+    [operations.deleteMenuItem, { id: "menu_main", itemId: "mi_sale" }],
+    [operations.deleteMenu, { id: "menu_footer" }],
   ] as const) {
     const asked = { method: operation.method, path: fillPath(operation.path, params) };
     const given = answer(asked, "en");
