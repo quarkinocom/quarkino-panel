@@ -2,7 +2,6 @@ import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
 
 import { addTestStyle, expect, settle, STILL_CSS, test } from "./fixtures";
-import { expect, settle, test } from "./fixtures";
 
 /**
  * The converted screens in a real browser, on the fixture backend.
@@ -15,8 +14,6 @@ async function passesAxe(page: Page) {
   // A control that has just been enabled is still fading in, and axe would
   // read a contrast nobody sees.
   await addTestStyle(page, STILL_CSS);
-  // A control the page has just let go of is still fading in, and a half-faded
-  // one is measured as text nobody can read.
   await settle(page);
   const { violations } = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"])

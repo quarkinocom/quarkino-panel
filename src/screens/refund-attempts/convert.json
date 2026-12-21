@@ -29,7 +29,7 @@
     },
     {
       "at": "views.list.filters.pending-older-than",
-      "why": "The operation is read whole here, and the page cannot send it an age; the list shows what the server answers without one."
+      "why": "The age is fixed at an hour, which the page always sends; the list lists what is older, and no one chooses another age."
     },
     {
       "at": "dialogs.resolve.blocks",

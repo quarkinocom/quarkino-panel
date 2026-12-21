@@ -27,6 +27,9 @@ const list: ListBinding<Listed> = {
   kind: "list",
   operation: listRefundAttempts,
   pick: ({ attempts }: Answer<"listRefundAttempts">) => attempts,
+  // Without an age the server leaves every pending refund out. An hour is how long
+  // a gateway is given before its silence is worth an operator's look.
+  query: () => ({ filters: { stalePendingMinutes: "60" } }),
   searchText: ({ orderNumber, refundRef }) => `${orderNumber} ${refundRef ?? ""}`,
   rowId: ({ id }) => id,
   rowName: ({ orderNumber }) => orderNumber,

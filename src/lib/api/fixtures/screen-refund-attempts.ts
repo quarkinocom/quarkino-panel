@@ -34,6 +34,8 @@ export function refundAttemptAnswers(): FixtureAnswer[] {
   let attempts: Attempt[] = [
     attempt("ra_1", "QK-10377", "ERROR", 2190000, "IRT", "2026-12-17T15:08:00.000Z"),
     attempt("ra_2", "QK-10401", "ERROR", 1250, "EUR", "2026-12-18T09:00:00.000Z"),
+    // Asked of the gateway and never answered: listed only when an age is sent.
+    attempt("ra_3", "QK-10415", "PENDING", 480000, "IRT", "2026-12-18T11:30:00.000Z"),
   ];
   return [
     [

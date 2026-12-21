@@ -33,6 +33,13 @@ test("each refund is drawn in the currency that came with it", async () => {
   assert.ok(sent.some(({ path }) => path === "/admin/refund-attempts/"));
 });
 
+test("the list asks for refunds pending over an hour, which the server leaves out otherwise", async () => {
+  const { sent } = renderScreen(list, as);
+  assert.ok(await screen.findByRole("row", { name: /QK-10415/ }));
+  const asked = sent.find(({ path }) => path === "/admin/refund-attempts/");
+  assert.equal(asked?.query?.stalePendingMinutes, "60");
+});
+
 test("nothing is sent until the statement's outcome is chosen and a note written", async () => {
   const { sent } = renderScreen(list, as);
   const dialog = await openOutcome("QK-10377");
