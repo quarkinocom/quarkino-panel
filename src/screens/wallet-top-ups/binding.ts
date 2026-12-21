@@ -61,7 +61,7 @@ const list: ListBinding<Listed> = {
   operation: listWalletTopUpProducts,
   rowId: ({ key }) => key ?? "",
   rowName: ({ key, title }) => title || key || "",
-  rowParams: ({ key }) => (key ? { key } : {}),
+  rowParams: ({ key }): Record<string, string> => (key ? { key } : {}),
   columns: {
     name: {
       value: ({ key, title }) => ({ title: title || key || "", subtitle: title ? key : null }),
