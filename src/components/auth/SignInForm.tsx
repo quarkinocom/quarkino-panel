@@ -1,5 +1,6 @@
 "use client";
 import { useTranslations } from "next-intl";
+import Link from "next/link";
 import * as React from "react";
 
 import { TwoFactorForm } from "@/components/auth/TwoFactorForm";
@@ -15,8 +16,7 @@ import { signInFailureMessage, signInWaitLabel, useSignIn } from "@/lib/api/reac
  *
  * There is no "keep me signed in". The template drew one that did nothing, and
  * how long a session lasts is the backend's setting rather than a choice made
- * here. A link to the password reset belongs beside the password field, and
- * arrives with the screen it leads to.
+ * here.
  */
 export default function SignInForm() {
   const t = useTranslations("auth.signinform");
@@ -109,6 +109,9 @@ export default function SignInForm() {
                 onChange={(event) => setPassword(event.target.value)}
               />
             </FormField>
+            <Button asChild variant="ghost" size="sm">
+              <Link href="/forgot-password">{t("forgot-password")}</Link>
+            </Button>
             <Button
               className="w-full"
               size="sm"

@@ -13,9 +13,11 @@ import { resolve } from "node:path";
 import {
   FIXTURE_FIRST_PASSWORD,
   FIXTURE_OPERATOR,
+  FIXTURE_RESET_TOKEN,
   FIXTURE_SECOND_STEP,
 } from "../../src/lib/api/fixtures/upstream.ts";
 import {
+  PASSWORD_RESET_COOKIE,
   REFRESH_COOKIE,
   RETURN_TO_COOKIE,
   SESSION_COOKIE,
@@ -35,6 +37,7 @@ interface RouteAnswer {
     error?: { code: string; key?: string; fields?: Record<string, string> };
   };
   setCookie: string[];
+  location: string | null;
 }
 
 function route(action: string, body: unknown, cookie = "-"): RouteAnswer {
@@ -47,7 +50,7 @@ function route(action: string, body: unknown, cookie = "-"): RouteAnswer {
       "--disable-warning=ExperimentalWarning",
       resolve(repoRoot, "tests/support/auth-route.mts"),
       action,
-      JSON.stringify(body),
+      typeof body === "string" ? body : JSON.stringify(body),
       cookie,
     ],
     {
@@ -183,4 +186,50 @@ test("a password change says which half was refused, and leaves the session alon
   const done = change(password, "long enough");
   assert.deepEqual(done.body, { ok: true });
   assert.deepEqual(done.setCookie, []);
+});
+
+test("a reset link's token leaves the address, and is spent from a cookie", () => {
+  const opened = route("open-reset-link", FIXTURE_RESET_TOKEN);
+  assert.equal(opened.status, 303);
+  assert.equal(opened.location, "/reset-password");
+  assert.match(opened.setCookie[0]!, /HttpOnly/i);
+  const link = `${PASSWORD_RESET_COOKIE}=${kept(opened)[PASSWORD_RESET_COOKIE]}`;
+
+  // Refused by the policy: the link is still good.
+  const short = route("password-reset-complete", { password: "short" }, link);
+  assert.equal(short.status, 422);
+  assert.deepEqual(short.setCookie, []);
+
+  const done = route("password-reset-complete", { password: "long enough" }, link);
+  assert.deepEqual(done.body, { ok: true });
+  assert.deepEqual(kept(done), {});
+  // The backend ended every session, so this browser's cannot be left behind.
+  for (const name of [PASSWORD_RESET_COOKIE, SESSION_COOKIE, REFRESH_COOKIE, STEP_UP_COOKIE]) {
+    assert.ok(
+      done.setCookie.some((line) => line.startsWith(`${name}=;`)),
+      `${name} was kept`,
+    );
+  }
+});
+
+test("a link that is not honoured is one answer, held or not", () => {
+  const unknown = route(
+    "password-reset-complete",
+    { password: "long enough" },
+    `${PASSWORD_RESET_COOKIE}=spent`,
+  );
+  const absent = route("password-reset-complete", { password: "long enough" });
+  for (const answer of [unknown, absent]) {
+    assert.equal(answer.status, 400);
+    assert.equal(answer.body.error?.key, "auth.password_reset_invalid");
+  }
+  assert.ok(unknown.setCookie.some((line) => line.startsWith(`${PASSWORD_RESET_COOKIE}=;`)));
+});
+
+test("asking for a link answers the same for any address", () => {
+  const known = route("password-reset", { email: FIXTURE_OPERATOR.email });
+  const unknown = route("password-reset", { email: "nobody@example.test" });
+  assert.deepEqual(known, unknown);
+  assert.deepEqual(known.body, { ok: true });
+  assert.equal(route("password-reset", {}).status, 400);
 });

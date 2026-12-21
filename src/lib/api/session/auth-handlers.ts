@@ -8,6 +8,8 @@ import { TRANSPORT_ERROR, withRetryAfter, type AppError } from "../app-error";
 import { LOCALE_COOKIE } from "@/i18n/config";
 import { readSession } from "./capabilities";
 import {
+  PASSWORD_RESET_COOKIE,
+  PASSWORD_RESET_SECONDS,
   REFRESH_COOKIE,
   RETURN_TO_COOKIE,
   SESSION_COOKIE,
@@ -45,7 +47,20 @@ import {
  * through `/api/backend/…` (`data-proxy.ts`), for the same reason.
  */
 
-const ACTIONS = new Set(["login", "two-factor", "logout", "refresh", "me", "step-up", "password"]);
+/** The backend's one answer to a link that is unknown, expired or spent. */
+const RESET_INVALID = "auth.password_reset_invalid";
+
+const ACTIONS = new Set([
+  "login",
+  "two-factor",
+  "logout",
+  "refresh",
+  "me",
+  "step-up",
+  "password",
+  "password-reset",
+  "password-reset-complete",
+]);
 
 export async function handleAuthAction(
   request: NextRequest,
@@ -65,6 +80,10 @@ export async function handleAuthAction(
       return request.method === "POST" ? stepUp(request, config) : notFound();
     case "password":
       return request.method === "POST" ? changePassword(request, config) : notFound();
+    case "password-reset":
+      return request.method === "POST" ? requestPasswordReset(request, config) : notFound();
+    case "password-reset-complete":
+      return request.method === "POST" ? completePasswordReset(request, config) : notFound();
     case "refresh":
       return request.method === "POST" ? refresh(request, config) : notFound();
     case "logout":
@@ -236,6 +255,73 @@ async function changePassword(request: NextRequest, config: BackendConfig) {
   return NextResponse.json({ ok: true }, { status: 200 });
 }
 
+/**
+ * Asks for a link. The answer is the same whether or not the address belongs
+ * to anybody, and the panel adds nothing to it.
+ */
+async function requestPasswordReset(request: NextRequest, config: BackendConfig) {
+  const wanted = pickStrings(await readJson(request), ["email"]);
+  if (!wanted.email) return badRequest();
+  const upstream = await callUpstream(
+    config,
+    config.passwordResetPath,
+    jsonPost(wanted, languageOf(request)),
+  );
+  if (!upstream.ok) return await failure(upstream);
+  return NextResponse.json({ ok: true }, { status: 200 });
+}
+
+/**
+ * The address in the email. Moves the token into a cookie and goes on to the
+ * form, so the address bar, the history and any referrer hold nothing.
+ */
+export function openPasswordResetLink(token: string): NextResponse {
+  const response = new NextResponse(null, {
+    status: 303,
+    headers: {
+      // Relative on purpose: behind a proxy the server does not know the
+      // origin the browser used.
+      location: "/reset-password",
+      "cache-control": "no-store",
+      "referrer-policy": "no-referrer",
+    },
+  });
+  response.cookies.set(PASSWORD_RESET_COOKIE, token, sessionCookieOptions(PASSWORD_RESET_SECONDS));
+  return response;
+}
+
+/** Spends the link. The backend ends every session the account has. */
+async function completePasswordReset(request: NextRequest, config: BackendConfig) {
+  const { password } = pickStrings(await readJson(request), ["password"]);
+  if (!password) return badRequest();
+
+  const token = request.cookies.get(PASSWORD_RESET_COOKIE)?.value;
+  if (!token) return appErrorResponse("BAD_REQUEST", 400, RESET_INVALID);
+
+  const upstream = await callUpstream(
+    config,
+    config.passwordResetCompletePath,
+    jsonPost({ token, password }, languageOf(request)),
+  );
+  if (!upstream.ok) {
+    const response = await failure(upstream);
+    // A password the policy refused leaves the link good for another try. A
+    // link the backend does not honour is not worth keeping.
+    const { error } = (await response.clone().json()) as { error: AppError };
+    if (error.key === RESET_INVALID) {
+      response.cookies.set(PASSWORD_RESET_COOKIE, "", sessionCookieOptions(0));
+    }
+    return response;
+  }
+
+  const response = NextResponse.json({ ok: true }, { status: 200 });
+  response.cookies.set(PASSWORD_RESET_COOKIE, "", sessionCookieOptions(0));
+  // Whoever was signed in here is not any more, and with the cookie left the
+  // sign-in page would send them into a panel that refuses everything.
+  clearSession(response.cookies);
+  return response;
+}
+
 async function logout(request: NextRequest, config: BackendConfig) {
   // Told to the backend first, so a network failure does not leave the operator
   // looking signed out while the session is still live on the server.
@@ -345,11 +431,11 @@ export async function parseUpstream(response: Response): Promise<unknown> {
   }
 }
 
-function jsonPost(body: Record<string, string>): RequestInit {
+function jsonPost(body: Record<string, string>, headers: Record<string, string> = {}): RequestInit {
   return {
     method: "POST",
     body: JSON.stringify(body),
-    headers: { "content-type": "application/json" },
+    headers: { "content-type": "application/json", ...headers },
   };
 }
 
@@ -364,15 +450,10 @@ function asOperator(
   config: BackendConfig,
   body: Record<string, string>,
 ): RequestInit {
-  const init = jsonPost(body);
-  return {
-    ...init,
-    headers: {
-      ...(init.headers as Record<string, string>),
-      ...languageOf(request),
-      ...credentialHeaders(config, heldCredentials(request), "access"),
-    },
-  };
+  return jsonPost(body, {
+    ...languageOf(request),
+    ...credentialHeaders(config, heldCredentials(request), "access"),
+  });
 }
 
 function languageOf(request: NextRequest): Record<string, string> {
@@ -438,8 +519,8 @@ async function failure(upstream: Response): Promise<NextResponse> {
  * Empty rather than English because the words belong to the message catalogue;
  * the client maps the **code** to a key, which is `data-layer`'s rule.
  */
-function appErrorResponse(code: string, status: number): NextResponse {
-  const error: AppError = { code, message: "", status };
+function appErrorResponse(code: string, status: number, key?: string): NextResponse {
+  const error: AppError = { code, message: "", status, ...(key ? { key } : {}) };
   return NextResponse.json({ error }, { status });
 }
 

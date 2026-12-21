@@ -2,6 +2,7 @@
 import * as React from "react";
 
 import { RETRY_AFTER_CAP_SECONDS, TRANSPORT_ERROR, isAppError, type AppError } from "../app-error";
+import { postAuth, unusable } from "./auth-request";
 import { solveProof } from "../session/proof-of-work";
 import { TWO_FACTOR_EXPIRED, readSignInAnswer, type SignInAnswer } from "../session/sign-in";
 
@@ -180,38 +181,16 @@ export function useSignIn() {
   };
 }
 
-/** One call to the panel's own route. Every failure is thrown as an `AppError`. */
+/** One half of a sign-in, with the answer read rather than trusted. */
 async function post(
   action: "login" | "two-factor",
-  body: Record<string, string>,
+  body: Record<string, unknown>,
   fallbackMessage: string,
 ): Promise<SignInAnswer> {
-  const response = await fetch(`/api/auth/${action}`, {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify(body),
-  }).catch((): never => {
-    // The request never completed. Same shape as every other failure, so the
-    // form has one error path rather than two.
-    throw { code: TRANSPORT_ERROR.NETWORK, message: fallbackMessage, status: 0 } satisfies AppError;
-  });
-
-  const payload = (await response.json().catch(() => null)) as { error?: unknown } | null;
-  if (!response.ok) {
-    throw isAppError(payload?.error)
-      ? payload.error
-      : { ...unusable(fallbackMessage), status: response.status };
-  }
-  const answer = readSignInAnswer(payload);
+  const answer = readSignInAnswer(await postAuth(action, body, fallbackMessage));
   if (!answer) throw unusable(fallbackMessage);
   return answer;
 }
-
-const unusable = (message: string): AppError => ({
-  code: TRANSPORT_ERROR.UNKNOWN,
-  message,
-  status: 0,
-});
 
 /**
  * The message key for a failure code.

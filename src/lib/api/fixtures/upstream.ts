@@ -62,6 +62,9 @@ export const FIXTURE_FIRST_PASSWORD = {
   tooShort: "Use at least 8 characters.",
 } as const;
 
+/** The one reset link the fixture backend honours, as often as it is used. */
+export const FIXTURE_RESET_TOKEN = "fixture-reset-token";
+
 const FIXTURE_CHALLENGE_TOKEN = "fixture-two-factor-challenge";
 /** Easy on purpose: what is being shown is the exchange, not the wait. */
 const FIXTURE_PROOF: ProofChallenge = { prefix: "fixture-proof", difficulty: 8 };
@@ -272,6 +275,21 @@ export async function fixtureUpstream(
       return refused("auth.missing_or_invalid_access_token");
     }
     return json({ admin: FIXTURE_OPERATOR }, 200);
+  }
+
+  if (path === config.passwordResetPath) {
+    const body = typeof init.body === "string" ? safeParse(init.body) : null;
+    if (body?.email === FIXTURE_THROTTLED.withWait) return throttled(true);
+    return json({ accepted: true });
+  }
+
+  if (path === config.passwordResetCompletePath) {
+    const body = typeof init.body === "string" ? safeParse(init.body) : null;
+    if (body?.token !== FIXTURE_RESET_TOKEN) {
+      return invalid("auth.password_reset_invalid", "This link is no longer valid.");
+    }
+    if (`${body.password}`.length < 8) return tooShort();
+    return json({ status: "success" });
   }
 
   if (path === config.stepUpPath) {

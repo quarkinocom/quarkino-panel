@@ -1,5 +1,6 @@
 import {
   FIXTURE_FIRST_PASSWORD,
+  FIXTURE_RESET_TOKEN,
   FIXTURE_SECOND_STEP,
   FIXTURE_THROTTLED,
 } from "../src/lib/api/fixtures/upstream";
@@ -204,5 +205,22 @@ test("a first password is replaced before the panel opens", async ({ page, conso
 
   await expect(page.getByRole("heading", { name: "Change your password" })).toHaveCount(0);
   await expect(page.getByRole("navigation").first()).toBeVisible();
+  expect(consoleErrors).toEqual([]);
+});
+
+test("an emailed link sets a new password, and its token never stays in the address", async ({
+  page,
+  consoleErrors,
+}) => {
+  await page.goto(`/admin/reset-password/${FIXTURE_RESET_TOKEN}`);
+  await expect(page).toHaveURL(/\/reset-password$/);
+
+  await page.locator("input[name=new-password]").fill("a longer password");
+  await page.locator("input[name=repeat-password]").fill("a longer password");
+  await page.getByRole("button", { name: "Save password" }).click();
+  await expect(page.getByRole("heading", { name: "Password changed" })).toBeVisible();
+
+  await page.getByRole("link", { name: "Sign in", exact: true }).click();
+  await expect(page).toHaveURL(/\/signin$/);
   expect(consoleErrors).toEqual([]);
 });

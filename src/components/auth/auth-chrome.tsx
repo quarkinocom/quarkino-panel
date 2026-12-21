@@ -16,11 +16,11 @@ import { ChevronLeft } from "lucide-react";
  */
 
 /** Back out of the auth screens. Its chevron flips; a `<` means *back*, not *left*. */
-export function AuthBackLink({ label }: { label: string }) {
+export function AuthBackLink({ label, href = "/" }: { label: string; href?: string }) {
   return (
     <div className="mx-auto mb-5 w-full max-w-md sm:pt-10">
       <Button asChild variant="ghost" size="sm">
-        <Link href="/">
+        <Link href={href}>
           <ChevronLeft className="rtl:rotate-180" />
           {label}
         </Link>
@@ -40,6 +40,24 @@ export function AuthHeading({ title, description }: { title: string; description
     <div className="mb-5 sm:mb-8">
       <h1 className="text-title-sm sm:text-title-md text-foreground mb-2 font-semibold">{title}</h1>
       <p className="text-foreground-muted text-sm">{description}</p>
+    </div>
+  );
+}
+
+/** An auth screen under its back link: one narrow column, centred. */
+export function AuthScreen({
+  backLabel,
+  backHref,
+  children,
+}: {
+  backLabel: string;
+  backHref: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="flex w-full flex-1 flex-col">
+      <AuthBackLink label={backLabel} href={backHref} />
+      <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center">{children}</div>
     </div>
   );
 }

@@ -28,6 +28,8 @@ const QUARKINO: BackendConfig = {
   twoFactorPath: "/auth/2fa",
   refreshPath: "/auth/refresh",
   logoutPath: "/admin/auth/logout",
+  passwordResetPath: "/admin/auth/password-reset",
+  passwordResetCompletePath: "/admin/auth/password-reset/complete",
   stepUpPath: "/me/security/step-up",
   mePath: "/admin/auth/me",
   cookieNames: { access: "access_token", refresh: "refresh_token", stepUp: "step_up" },

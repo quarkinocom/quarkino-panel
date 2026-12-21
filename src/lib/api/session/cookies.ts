@@ -88,6 +88,18 @@ export const TWO_FACTOR_SECONDS = 300;
  */
 export const STEP_UP_COOKIE = secureContext ? "__Host-panel_step_up" : "panel_step_up";
 
+/**
+ * The token out of a password reset link, between opening it and spending it.
+ *
+ * The backend puts it in the address, where it would stay in the history and
+ * travel in referrers. It is moved here as soon as the link is opened, and
+ * kept as long as the backend honours it, thirty minutes.
+ */
+export const PASSWORD_RESET_COOKIE = secureContext
+  ? "__Host-panel_password_reset"
+  : "panel_password_reset";
+export const PASSWORD_RESET_SECONDS = 1800;
+
 export interface CookieOptions {
   httpOnly: true;
   secure: boolean;

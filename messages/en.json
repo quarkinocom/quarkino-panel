@@ -41,7 +41,8 @@
       "two-factor-expired": "The time to enter the code ran out. Sign in again.",
       "captcha-required": "There were several failed sign-ins, and the server asks for a check this panel cannot show. Wait a while and try again, or contact an administrator.",
       "password-expired": "This password has expired. It has to be replaced before you can sign in.",
-      "checking": "Quick security check…"
+      "checking": "Quick security check…",
+      "forgot-password": "Forgot your password?"
     },
     "password": {
       "must-title": "Change your password",
@@ -53,7 +54,20 @@
       "new-password-required": "Enter a new password.",
       "passwords-differ": "The two passwords are not the same.",
       "save": "Save password",
-      "sign-out": "Sign out"
+      "sign-out": "Sign out",
+      "back-to-sign-in": "Back to sign in",
+      "forgot-title": "Reset password",
+      "forgot-description": "Enter your admin email and we will send a link to set a new password.",
+      "send-link": "Send link",
+      "sent-title": "Check your email",
+      "sent-description": "If an account exists for this email, we sent it a link to set a new password.",
+      "sent-hint": "Nothing arrived? Check spam, or ask again in a few minutes.",
+      "reset-description": "Choose a new password for your account.",
+      "expired-title": "Link expired",
+      "expired-description": "This link is no longer valid or was already used.",
+      "new-link": "Get a new link",
+      "done-title": "Password changed",
+      "done-description": "Sign in with the new password. Your other sessions were ended."
     }
   },
   "common": {
@@ -304,7 +318,9 @@
     "board": "Board",
     "statement": "Statement",
     "create-flow": "New workspace",
-    "one-time-code": "Sign in with a code"
+    "one-time-code": "Sign in with a code",
+    "forgot-password": "Reset password",
+    "reset-password": "New password"
   },
   "feedback": {
     "error-title": "Could not load this section",

@@ -25,6 +25,10 @@ export interface BackendConfig {
   refreshPath: string;
   /** Where a session is ended. */
   logoutPath: string;
+  /** Where a link to set a new password is asked for. */
+  passwordResetPath: string;
+  /** Where that link is spent. */
+  passwordResetCompletePath: string;
   /** Where an operator proves again that it is them. */
   stepUpPath: string;
   /**
@@ -58,6 +62,8 @@ const BACKENDS: Record<BackendName, Omit<BackendConfig, "baseUrl">> = {
     twoFactorPath: "/auth/2fa",
     refreshPath: "/auth/refresh",
     logoutPath: "/admin/auth/logout",
+    passwordResetPath: "/admin/auth/password-reset",
+    passwordResetCompletePath: "/admin/auth/password-reset/complete",
     stepUpPath: "/me/security/step-up",
     mePath: "/admin/auth/me",
     cookieNames: { access: "access_token", refresh: "refresh_token", stepUp: "step_up" },
