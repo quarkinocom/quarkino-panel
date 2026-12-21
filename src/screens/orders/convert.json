@@ -37,51 +37,11 @@
       "why": "Comes with a later part of this screen."
     },
     {
-      "at": "views.list.rowActions.move-to",
-      "why": "Comes with a later part of this screen."
-    },
-    {
-      "at": "views.list.rowActions.payment-link",
-      "why": "Comes with a later part of this screen."
-    },
-    {
-      "at": "views.list.rowActions.record-a-payment",
-      "why": "Comes with a later part of this screen."
-    },
-    {
       "at": "views.list.rowActions.continue-the-draft",
       "why": "Comes with a later part of this screen."
     },
     {
-      "at": "views.detail.actions.refund",
-      "why": "Comes with a later part of this screen."
-    },
-    {
-      "at": "views.detail.actions.hand-to-courier",
-      "why": "Comes with a later part of this screen."
-    },
-    {
       "at": "views.detail.more.edit-the-order",
-      "why": "Comes with a later part of this screen."
-    },
-    {
-      "at": "views.detail.more.record-a-handover",
-      "why": "Comes with a later part of this screen."
-    },
-    {
-      "at": "views.detail.more.record-a-payment",
-      "why": "Comes with a later part of this screen."
-    },
-    {
-      "at": "views.detail.more.payment-link",
-      "why": "Comes with a later part of this screen."
-    },
-    {
-      "at": "views.detail.more.close-the-order",
-      "why": "Comes with a later part of this screen."
-    },
-    {
-      "at": "views.detail.more.reopen",
       "why": "Comes with a later part of this screen."
     },
     {
@@ -113,15 +73,7 @@
       "why": "What is owed is in the answer about editing, not on the order. Recording a payment shows it."
     },
     {
-      "at": "views.detail.tabs.overview.main.money.actions.give-back-code-welcome",
-      "why": "Comes with a later part of this screen."
-    },
-    {
       "at": "views.detail.tabs.overview.side.delivery.actions.correct-address",
-      "why": "Comes with a later part of this screen."
-    },
-    {
-      "at": "views.detail.tabs.overview.side.handover.actions.record",
       "why": "Comes with a later part of this screen."
     },
     {
@@ -135,18 +87,6 @@
     {
       "at": "views.detail.tabs.payments.main.payment-links.actions.refresh",
       "why": "The list is read again after every change, and when it fails it offers to try again."
-    },
-    {
-      "at": "views.detail.tabs.payments.main.payment-links.actions.new-link",
-      "why": "Comes with a later part of this screen."
-    },
-    {
-      "at": "views.detail.tabs.payments.main.payment-links.rowActions.revoke-link",
-      "why": "Comes with a later part of this screen."
-    },
-    {
-      "at": "views.detail.tabs.payments.main.refund",
-      "why": "Comes with a later part of this screen."
     },
     {
       "at": "views.detail.tabs.invoices.main.invoice-and-credit-notes.columns.page",
@@ -167,14 +107,6 @@
     {
       "at": "views.detail.tabs.closing.main.closure.rows.automatic-close",
       "why": "Automatic closing is a setting of the instance and is not on the order."
-    },
-    {
-      "at": "views.detail.tabs.closing.main.closure.actions.close",
-      "why": "Comes with a later part of this screen."
-    },
-    {
-      "at": "views.detail.tabs.closing.main.closure.actions.reopen",
-      "why": "Comes with a later part of this screen."
     },
     {
       "at": "views.detail.tabs.closing.main.reopens.actions.refresh",
@@ -211,42 +143,6 @@
     {
       "at": "dialogs.bulkMove",
       "why": "The operations of this screen move one order at a time."
-    },
-    {
-      "at": "dialogs.status",
-      "why": "Comes with a later part of this screen."
-    },
-    {
-      "at": "dialogs.handover",
-      "why": "Comes with a later part of this screen."
-    },
-    {
-      "at": "dialogs.refund",
-      "why": "Comes with a later part of this screen."
-    },
-    {
-      "at": "dialogs.close",
-      "why": "Comes with a later part of this screen."
-    },
-    {
-      "at": "dialogs.reopen",
-      "why": "Comes with a later part of this screen."
-    },
-    {
-      "at": "dialogs.releaseCoupon",
-      "why": "Comes with a later part of this screen."
-    },
-    {
-      "at": "dialogs.mintLink",
-      "why": "Comes with a later part of this screen."
-    },
-    {
-      "at": "dialogs.revokeLink",
-      "why": "Comes with a later part of this screen."
-    },
-    {
-      "at": "dialogs.recordPayment",
-      "why": "Comes with a later part of this screen."
     },
     {
       "at": "dialogs.address",
@@ -317,26 +213,6 @@
       "why": "Comes with a later part of this screen."
     },
     {
-      "at": "ops.updateOrderStatus",
-      "why": "Comes with a later part of this screen."
-    },
-    {
-      "at": "ops.handoverOrder",
-      "why": "Comes with a later part of this screen."
-    },
-    {
-      "at": "ops.refundOrder",
-      "why": "Comes with a later part of this screen."
-    },
-    {
-      "at": "ops.closeOrder",
-      "why": "Comes with a later part of this screen."
-    },
-    {
-      "at": "ops.reopenOrder",
-      "why": "Comes with a later part of this screen."
-    },
-    {
       "at": "ops.getOrderEditPolicy",
       "why": "Comes with a later part of this screen."
     },
@@ -350,22 +226,6 @@
     },
     {
       "at": "ops.removeOrderLine",
-      "why": "Comes with a later part of this screen."
-    },
-    {
-      "at": "ops.releaseOrderCoupon",
-      "why": "Comes with a later part of this screen."
-    },
-    {
-      "at": "ops.mintOrderPaymentLink",
-      "why": "Comes with a later part of this screen."
-    },
-    {
-      "at": "ops.revokeOrderPaymentLink",
-      "why": "Comes with a later part of this screen."
-    },
-    {
-      "at": "ops.recordOrderPayment",
       "why": "Comes with a later part of this screen."
     },
     {
@@ -463,6 +323,38 @@
     {
       "at": "ops.renderFiscalDocument",
       "why": "Comes with a later part of this screen."
+    },
+    {
+      "at": "dialogs.status.fields.to.options.handed-to-courier",
+      "why": "A sample. The moves are read from the workflow."
+    },
+    {
+      "at": "dialogs.status.fields.to.options.refunded",
+      "why": "A sample. The moves are read from the workflow."
+    },
+    {
+      "at": "dialogs.status.fields.to.options.at-the-workshop",
+      "why": "A sample. The moves are read from the workflow."
+    },
+    {
+      "at": "dialogs.refund.blocks",
+      "why": "The contract says only that the order is refunded. What happens to stock, codes, downloads and emails is the owner's own workflow."
+    },
+    {
+      "at": "dialogs.reopen.callout",
+      "why": "Whether orders close by themselves is a setting of the instance, and this page does not know it."
+    },
+    {
+      "at": "dialogs.releaseCoupon.callout",
+      "why": "Whether the order has an invoice differs from order to order, and the invoices have a tab."
+    },
+    {
+      "at": "dialogs.mintLink.blocks",
+      "why": "The link's token is shown once by the dialog that follows. The contract has no address to put it in."
+    },
+    {
+      "at": "dialogs.recordPayment.fields.receipt",
+      "why": "A receipt is an asset of the media library, and nothing uploads one from a dialog yet."
     }
   ],
   "text": {
@@ -479,10 +371,97 @@
       "درباره‌ی این سفارش ایمیلی به مشتری نمی‌رود. دلیل: {reason}",
       "The customer is sent no email about this order. Reason: {reason}"
     ],
+    "views.detail.tabs.payments.main.refund.body": [
+      "پرداخت این سفارش از پنل برگشت‌پذیر است. فقط کل آن برمی‌گردد، نه بخشی از آن.",
+      "This order’s payment can be refunded from here. Only all of it goes back, never a part."
+    ],
     "views.detail.tabs.closing.main.only-a-finished-order-can-be-closed.body": [
-      "با بستن، اقلام و نشانی قفل می‌شوند و تا بازگشایی پرداختی ثبت نمی‌شود. بازپرداخت همچنان ممکن است.",
-      "Closing freezes the lines and the address, and no payment can be recorded until the order is reopened. A refund still works."
-    ]
+      "بستن، اقلام، قیمت‌ها و نشانی را قفل می‌کند. بازپرداخت همچنان ممکن است.",
+      "Closing freezes the lines, the prices and the address. A refund still works."
+    ],
+    "views.detail.actions.move-to.label": ["تغییر وضعیت", "Move to…"],
+    "views.detail.tabs.overview.main.money.actions.release-coupon.label": [
+      "پس دادن کد",
+      "Give the code back"
+    ],
+    "dialogs.status.title": ["تغییر وضعیت سفارش {name}", "Move order {name}"],
+    "dialogs.status.callout.body": [
+      "این‌ها حرکت‌هایی است که گردش‌کار از «{state}» اجازه می‌دهد و در اختیار شماست.",
+      "These are the moves the workflow allows from “{state}” and leaves to you."
+    ],
+    "dialogs.status.confirm.label": ["تغییر وضعیت", "Move"],
+    "dialogs.status.toast": ["وضعیت سفارش عوض شد", "The order was moved"],
+    "dialogs.handover.title": ["ثبت تحویل حضوری {name}", "Record the handover of {name}"],
+    "dialogs.handover.body": [
+      "تحویل‌دهنده شما هستید و نوشته نمی‌شود. وضعیت سفارش عوض نمی‌شود.",
+      "You are recorded as the giver. The state of the order does not change."
+    ],
+    "dialogs.handover.fields.at.help": [
+      "خالی یعنی همین حالا. زمان آینده پذیرفته نیست.",
+      "Empty means now. A time in the future is refused."
+    ],
+    "dialogs.refund.title": ["بازپرداخت سفارش {name}؟", "Refund order {name}?"],
+    "dialogs.refund.body": [
+      "همه‌ی {amount} که پرداخت شده به {customer} برمی‌گردد؛ بخشی از آن ممکن نیست.",
+      "All of the {amount} that was paid goes back to {customer}. A part is not possible."
+    ],
+    "dialogs.refund.callout.body": ["این کار برگشت ندارد.", "This cannot be undone."],
+    "dialogs.refund.toast": ["سفارش بازپرداخت شد", "The order was refunded"],
+    "dialogs.close.title": ["سفارش {name} بسته شود؟", "Close order {name}?"],
+    "dialogs.close.body": [
+      "فقط سفارشی که به پایان رسیده بسته می‌شود. اقلام، قیمت‌ها و نشانی قفل می‌شوند تا کسی با دلیل بازش کند.",
+      "Only a finished order can be closed. Its lines, prices and address freeze until somebody reopens it with a reason."
+    ],
+    "dialogs.close.confirm.label": ["بستن", "Close the order"],
+    "dialogs.reopen.title": ["بازگشایی سفارش {name}", "Reopen order {name}"],
+    "dialogs.reopen.body": [
+      "دلیل در تاریخچه‌ی سفارش می‌ماند.",
+      "The reason stays in the order’s history."
+    ],
+    "dialogs.releaseCoupon.title": [
+      "کد {code} از سفارش {name} پس داده شود؟",
+      "Give back code {code} from order {name}?"
+    ],
+    "dialogs.releaseCoupon.body": [
+      "کد از سفارش برداشته می‌شود و دوباره قابل استفاده است. مبلغ کل به اندازه‌ی ارزش کد بالا می‌رود و مابه‌التفاوت بدهی مشتری می‌شود؛ پولی خودبه‌خود جابه‌جا نمی‌شود.",
+      "The code comes off the order and can be used again. The total rises by what it was worth and the difference is owed; no money moves by itself."
+    ],
+    "dialogs.releaseCoupon.confirm.label": ["پس دادن", "Give back"],
+    "dialogs.releaseCoupon.toast": [
+      "کد پس داده شد؛ مبلغ کل {amount} بالا رفت",
+      "Code given back; the total rose by {amount}"
+    ],
+    "dialogs.mintLink.title": ["پیوند پرداخت برای سفارش {name}", "Payment link for order {name}"],
+    "dialogs.mintLink.callout.body": [
+      "چیزی برای مشتری فرستاده نمی‌شود. توکن پیوند فقط یک بار نشان داده می‌شود و خودتان باید آن را بفرستید.",
+      "Nothing is sent to the customer. The link’s token is shown once, and it is yours to send."
+    ],
+    "dialogs.mintLink.toast": ["پیوند پرداخت ساخته شد", "The payment link was made"],
+    "dialogs.revokeLink.confirm.label": ["باطل کردن", "Revoke"],
+    "dialogs.revokeLink.title": ["این پیوند باطل شود؟", "Revoke this link?"],
+    "dialogs.revokeLink.body": [
+      "پیوند از همین حالا کار نمی‌کند.",
+      "The link stops working at once."
+    ],
+    "dialogs.revokeLink.toast": ["پیوند باطل شد", "Link revoked"],
+    "views.detail.tabs.payments.main.payment-links.rowActions.revoke-link.label": [
+      "باطل کردن پیوند",
+      "Revoke link"
+    ],
+    "dialogs.recordPayment.title": [
+      "ثبت پرداخت برای سفارش {name}",
+      "Record a payment for order {name}"
+    ],
+    "dialogs.recordPayment.body": [
+      "پولی که بیرون از درگاه رسیده است. مانده: {owed}.",
+      "Money that arrived outside the gateway. Owed: {owed}."
+    ],
+    "dialogs.recordPayment.callout.body": [
+      "اگر کل مانده پرداخت شود، سفارش پرداخت‌شده می‌شود. این ثبت از پنل برگشت ندارد.",
+      "If the whole amount is paid, the order becomes paid. The record cannot be undone from the panel."
+    ],
+    "dialogs.recordPayment.toast": ["پرداخت ثبت شد", "Payment recorded"],
+    "dialogs.recordPayment.confirm.label": ["ادامه", "Continue"]
   },
   "words": {
     "state.draft": ["پیش‌نویس", "Draft"],
@@ -522,9 +501,40 @@
     "no-documents": ["فاکتوری صادر نشده", "No invoice has been issued"],
     "no-events": ["رویدادی ثبت نشده", "Nothing has happened yet"],
     "no-remarks": ["یادداشتی نوشته نشده", "No remarks have been written"],
-    "no-reopens": ["هرگز بازگشایی نشده", "It has never been reopened"]
+    "no-reopens": ["هرگز بازگشایی نشده", "It has never been reopened"],
+    "move-money-title": ["سفارش {number} به «{state}» برود؟", "Move order {number} to “{state}”?"],
+    "move-money-body": [
+      "مبلغ این سفارش {amount} است. این حرکت سفارش را پایان می‌دهد و ممکن است پول آن را برگرداند.",
+      "This order is worth {amount}. The move ends it, and may send its money back."
+    ],
+    "no-moves": [
+      "از این وضعیت حرکتی در اختیار شما نیست.",
+      "There is no move from this state for you to make."
+    ],
+    "unanswered": [
+      "پاسخی نرسید و ممکن است پول برگشته باشد. دوباره نفرستید؛ اول در «بازپرداخت‌های ناتمام» نتیجه را ببینید.",
+      "No answer came, and the money may have gone back. Do not send it again: look in the refund attempts first."
+    ],
+    "payment-title": ["{amount} روی سفارش {number} ثبت شود؟", "Record {amount} on order {number}?"],
+    "payment-body": [
+      "روش: {method}. این ثبت از پنل برگشت ندارد.",
+      "Method: {method}. It cannot be undone from the panel."
+    ],
+    "payment-confirm": ["ثبت پرداخت", "Record the payment"],
+    "payment-unanswered": [
+      "پاسخی نرسید. فرستادن دوباره همین پرداخت را می‌پرسد و پرداخت دومی نمی‌سازد.",
+      "No answer came. Sending again asks about this same payment and does not make a second one."
+    ],
+    "coupon-reason": ["دلیل", "Reason"],
+    "token-title": ["توکن پیوند پرداخت سفارش {number}", "The payment link token of order {number}"],
+    "toman": ["تومان", "IRT"]
   },
   "ids": {
-    "views.detail.tabs.overview.main.money.rows.code-welcome": "discount"
+    "views.detail.tabs.overview.main.money.rows.code-welcome": "discount",
+    "views.detail.actions.hand-to-courier": "move-to",
+    "views.detail.tabs.overview.side.handover.actions.record": "record-a-handover",
+    "views.detail.tabs.closing.main.closure.actions.close": "close-the-order",
+    "views.detail.tabs.overview.main.money.actions.give-back-code-welcome": "release-coupon",
+    "views.detail.tabs.payments.main.payment-links.actions.new-link": "payment-link"
   }
 }

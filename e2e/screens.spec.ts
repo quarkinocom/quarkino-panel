@@ -549,5 +549,12 @@ test("a channel is tried once, and an event’s route and text are opened", asyn
   await page.goto("/system/notifications/reminders/order.unpaid");
   await expect(page.getByRole("heading", { level: 1, name: "Unpaid order" })).toBeVisible();
   await passesAxe(page);
+  await page.goto("/commerce/orders/ord_1");
+  await page.getByRole("button", { name: "Move to…" }).click();
+  await page.getByRole("radio", { name: "Hand to the courier" }).click();
+  const moved = page.waitForRequest((request) => request.method() === "PATCH");
+  await page.getByRole("dialog").getByRole("button", { name: "Move", exact: true }).click();
+  expect((await moved).postDataJSON()).toEqual({ status: "handed_to_courier" });
+  await expect(page.getByText("The order was moved")).toBeVisible();
   expect(consoleErrors).toEqual([]);
 });

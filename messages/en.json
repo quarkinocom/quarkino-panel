@@ -15691,6 +15691,15 @@
           "rowActions": {
             "open": {
               "label": "Open"
+            },
+            "move-to": {
+              "label": "Move to…"
+            },
+            "payment-link": {
+              "label": "Payment link"
+            },
+            "record-a-payment": {
+              "label": "Record a payment"
             }
           },
           "empty": {
@@ -15699,6 +15708,31 @@
           }
         },
         "detail": {
+          "actions": {
+            "refund": {
+              "label": "Refund"
+            },
+            "move-to": {
+              "label": "Move to…"
+            }
+          },
+          "more": {
+            "record-a-handover": {
+              "label": "Record a handover"
+            },
+            "record-a-payment": {
+              "label": "Record a payment"
+            },
+            "payment-link": {
+              "label": "Payment link"
+            },
+            "close-the-order": {
+              "label": "Close the order"
+            },
+            "reopen": {
+              "label": "Reopen"
+            }
+          },
           "tabs": {
             "overview": {
               "side": {
@@ -15739,6 +15773,11 @@
                 "handover": {
                   "title": "Handover",
                   "note": "The customer sees the time, not the name.",
+                  "actions": {
+                    "record-a-handover": {
+                      "label": "Record"
+                    }
+                  },
                   "rows": {
                     "received-by": {
                       "label": "Received by"
@@ -15774,6 +15813,11 @@
                 },
                 "money": {
                   "title": "Money",
+                  "actions": {
+                    "release-coupon": {
+                      "label": "Give the code back"
+                    }
+                  },
                   "rows": {
                     "subtotal": {
                       "label": "Subtotal"
@@ -15802,6 +15846,11 @@
               "main": {
                 "payment-links": {
                   "title": "Payment links",
+                  "actions": {
+                    "payment-link": {
+                      "label": "New link"
+                    }
+                  },
                   "columns": {
                     "id": {
                       "label": "Link"
@@ -15818,6 +15867,18 @@
                     "until": {
                       "label": "Until"
                     }
+                  },
+                  "rowActions": {
+                    "revoke-link": {
+                      "label": "Revoke link"
+                    }
+                  }
+                },
+                "refund": {
+                  "title": "Refund",
+                  "body": "This order’s payment can be refunded from here. Only all of it goes back, never a part.",
+                  "action": {
+                    "label": "Refund"
                   }
                 }
               }
@@ -15860,10 +15921,18 @@
               "main": {
                 "only-a-finished-order-can-be-closed": {
                   "title": "Only a finished order can be closed",
-                  "body": "Closing freezes the lines and the address, and no payment can be recorded until the order is reopened. A refund still works."
+                  "body": "Closing freezes the lines, the prices and the address. A refund still works."
                 },
                 "closure": {
                   "title": "Closure",
+                  "actions": {
+                    "close-the-order": {
+                      "label": "Close"
+                    },
+                    "reopen": {
+                      "label": "Reopen"
+                    }
+                  },
                   "rows": {
                     "closed": {
                       "label": "Closed"
@@ -15876,6 +15945,155 @@
               }
             }
           }
+        }
+      },
+      "dialogs": {
+        "status": {
+          "fields": {
+            "to": {
+              "label": "Next state"
+            },
+            "tracking": {
+              "label": "Tracking code",
+              "help": "Leave empty: unchanged."
+            },
+            "eta": {
+              "label": "Estimated delivery"
+            },
+            "note": {
+              "label": "Note",
+              "placeholder": "Kept on the order event"
+            }
+          },
+          "title": "Move order {name}",
+          "callout": {
+            "body": "These are the moves the workflow allows from “{state}” and leaves to you."
+          },
+          "confirm": {
+            "label": "Move"
+          },
+          "toast": "The order was moved"
+        },
+        "handover": {
+          "fields": {
+            "to": {
+              "label": "Received by"
+            },
+            "at": {
+              "label": "When (if earlier)",
+              "help": "Empty means now. A time in the future is refused.",
+              "placeholder": "Now"
+            }
+          },
+          "title": "Record the handover of {name}",
+          "body": "You are recorded as the giver. The state of the order does not change.",
+          "confirm": {
+            "label": "Record"
+          },
+          "toast": "Handover recorded"
+        },
+        "refund": {
+          "title": "Refund order {name}?",
+          "body": "All of the {amount} that was paid goes back to {customer}. A part is not possible.",
+          "callout": {
+            "body": "This cannot be undone."
+          },
+          "confirm": {
+            "label": "Refund"
+          },
+          "toast": "The order was refunded"
+        },
+        "close": {
+          "title": "Close order {name}?",
+          "body": "Only a finished order can be closed. Its lines, prices and address freeze until somebody reopens it with a reason.",
+          "confirm": {
+            "label": "Close the order"
+          },
+          "toast": "Order closed"
+        },
+        "reopen": {
+          "fields": {
+            "reason": {
+              "label": "Reason"
+            }
+          },
+          "title": "Reopen order {name}",
+          "body": "The reason stays in the order’s history.",
+          "confirm": {
+            "label": "Reopen"
+          },
+          "toast": "Order reopened"
+        },
+        "releaseCoupon": {
+          "title": "Give back code {code} from order {name}?",
+          "body": "The code comes off the order and can be used again. The total rises by what it was worth and the difference is owed; no money moves by itself.",
+          "confirm": {
+            "label": "Give back"
+          },
+          "toast": "Code given back; the total rose by {amount}"
+        },
+        "mintLink": {
+          "fields": {
+            "ttl": {
+              "label": "Valid for (hours)",
+              "help": "1 to 8760"
+            },
+            "replace": {
+              "label": "Revoke earlier links"
+            }
+          },
+          "title": "Payment link for order {name}",
+          "callout": {
+            "body": "Nothing is sent to the customer. The link’s token is shown once, and it is yours to send."
+          },
+          "confirm": {
+            "label": "Make the link"
+          },
+          "toast": "The payment link was made"
+        },
+        "revokeLink": {
+          "title": "Revoke this link?",
+          "body": "The link stops working at once.",
+          "confirm": {
+            "label": "Revoke"
+          },
+          "toast": "Link revoked"
+        },
+        "recordPayment": {
+          "fields": {
+            "amount": {
+              "label": "Amount"
+            },
+            "method": {
+              "options": {
+                "cash": {
+                  "label": "Cash"
+                },
+                "bank-transfer": {
+                  "label": "Bank transfer"
+                },
+                "card-reader": {
+                  "label": "Card reader"
+                }
+              },
+              "label": "Method"
+            },
+            "bankRef": {
+              "label": "Bank reference"
+            },
+            "at": {
+              "label": "Date received"
+            }
+          },
+          "title": "Record a payment for order {name}",
+          "body": "Money that arrived outside the gateway. Owed: {owed}.",
+          "callout": {
+            "body": "If the whole amount is paid, the order becomes paid. The record cannot be undone from the panel."
+          },
+          "confirm": {
+            "label": "Continue"
+          },
+          "toast": "Payment recorded"
         }
       },
       "words": {
@@ -15928,7 +16146,18 @@
         "no-documents": "No invoice has been issued",
         "no-events": "Nothing has happened yet",
         "no-remarks": "No remarks have been written",
-        "no-reopens": "It has never been reopened"
+        "no-reopens": "It has never been reopened",
+        "move-money-title": "Move order {number} to “{state}”?",
+        "move-money-body": "This order is worth {amount}. The move ends it, and may send its money back.",
+        "no-moves": "There is no move from this state for you to make.",
+        "unanswered": "No answer came, and the money may have gone back. Do not send it again: look in the refund attempts first.",
+        "payment-title": "Record {amount} on order {number}?",
+        "payment-body": "Method: {method}. It cannot be undone from the panel.",
+        "payment-confirm": "Record the payment",
+        "payment-unanswered": "No answer came. Sending again asks about this same payment and does not make a second one.",
+        "coupon-reason": "Reason",
+        "token-title": "The payment link token of order {number}",
+        "toman": "IRT"
       }
     }
   }

@@ -40,7 +40,14 @@ export const FIXTURE_OPERATOR = {
   email: "operator@example.test",
   firstName: "Fixture",
   lastName: "Operator",
-  capabilities: ["content:manage", "media:manage", "users:manage", "instance:manage"],
+  capabilities: [
+    "content:manage",
+    "media:manage",
+    "users:manage",
+    "instance:manage",
+    "orders:manage",
+    "order_desk:manage",
+  ],
   twoFactor: { enabled: false, policy: "optional" },
   passwordChangeRequired: false,
 };

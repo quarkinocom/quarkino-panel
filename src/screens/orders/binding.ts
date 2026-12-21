@@ -6,8 +6,9 @@ import {
   listOrders,
   listRemarks,
 } from "@/lib/api/generated/quarkino-operations";
-import type { Answer, Row } from "@/lib/api/shapes";
+import type { Answer, Body, Row } from "@/lib/api/shapes";
 import type {
+  FormDialogBinding,
   ListBinding,
   PageBinding,
   RecordBinding,
@@ -16,11 +17,14 @@ import type {
 } from "@/lib/pages/binding";
 import { perAnswer } from "@/lib/pages/per-answer";
 
+import { CouponDialog } from "./CouponDialog";
+import { LinkDialog } from "./LinkDialog";
 import {
   addressLine,
   amount,
   customerName,
   day,
+  isDraft,
   KNOWN_STATES,
   kindWord,
   languageWord,
@@ -28,17 +32,29 @@ import {
   orderTitle,
   paymentChip,
   stateChip,
+  text,
   type FiscalDocument,
   type ListedOrder,
   type Order,
   type OrderLine,
+  type PaymentLink,
 } from "./orders";
+import { PaymentDialog } from "./PaymentDialog";
 import { PaymentLinks } from "./PaymentLinks";
+import { RefundDialog } from "./RefundDialog";
+import { StatusDialog } from "./StatusDialog";
 
 type Event = NonNullable<Order["events"]>[number];
 type Reopen = Row<"listOrderReopens", "reopens">;
 type Remark = Row<"listRemarks", "remarks">;
 type State = Answer<"getOrderWorkflow">["states"][number];
+
+/** Whether money may still come in. What is owed exactly, the dialogs ask the server. */
+const payable = (order: ListedOrder) =>
+  !isDraft(order) && order.paymentStatus !== "PAID" && order.paymentStatus !== "REFUNDED";
+const placed = (order: ListedOrder) => !isDraft(order);
+const refundable = ({ refundSupported, paymentStatus }: Order) =>
+  refundSupported === true && paymentStatus === "PAID";
 
 const list: ListBinding<ListedOrder> = {
   kind: "list",
@@ -262,6 +278,7 @@ const detail: RecordBinding<Order> = {
         reason: suppressionReason || words("no-reason"),
       }),
     },
+    "payments.refund": { kind: "callout", when: refundable },
     "payments.payment-links": { kind: "custom", Component: PaymentLinks },
     "invoices.invoice-and-credit-notes": documents,
     "timeline.order-events": events,
@@ -274,7 +291,59 @@ const detail: RecordBinding<Order> = {
   },
 };
 
+const handover: FormDialogBinding<ListedOrder> = {
+  kind: "form",
+  fields: {
+    to: { name: "handedOverTo", rules: { maxLength: 200 } },
+    at: { name: "handedOverAt" },
+  },
+  request: (values, _page, { id }) => {
+    const at = text(values.handedOverAt);
+    return {
+      params: { id },
+      body: {
+        handedOverTo: text(values.handedOverTo),
+        ...(at && { handedOverAt: at }),
+      } satisfies Body<"handoverOrder">,
+    };
+  },
+};
+
+const reopen: FormDialogBinding<ListedOrder> = {
+  kind: "form",
+  fields: { reason: { name: "reason", rules: { maxLength: 1000 } } },
+  request: (values, _page, { id }) => ({
+    params: { id },
+    body: { reason: text(values.reason) } satisfies Body<"reopenOrder">,
+  }),
+};
+
 export const binding: PageBinding = {
   recordName: ({ orderNumber }: Order) => orderNumber,
   views: { list, detail },
+  actions: {
+    "move-to": { when: placed },
+    "record-a-handover": { when: placed },
+    "record-a-payment": { when: payable },
+    "payment-link": { when: payable },
+    refund: { when: refundable },
+    "close-the-order": { when: (order: Order) => placed(order) && !order.closedAt },
+    reopen: { when: ({ closedAt }: Order) => Boolean(closedAt) },
+    "release-coupon": { when: (order: Order) => placed(order) && Boolean(order.couponCode) },
+    "revoke-link": { when: ({ status }: PaymentLink) => status !== "revoked" },
+  },
+  dialogs: {
+    status: { kind: "custom", Component: StatusDialog },
+    refund: { kind: "custom", Component: RefundDialog },
+    releaseCoupon: { kind: "custom", Component: CouponDialog },
+    mintLink: { kind: "custom", Component: LinkDialog },
+    recordPayment: { kind: "custom", Component: PaymentDialog },
+    handover,
+    close: { kind: "confirm", request: ({ id }: Order) => ({ params: { id } }) },
+    reopen,
+    revokeLink: {
+      kind: "confirm",
+      request: ({ id }: PaymentLink, page) => ({ params: { id: page.id ?? "", linkId: id } }),
+    },
+  },
 };

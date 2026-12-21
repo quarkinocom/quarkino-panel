@@ -1,5 +1,11 @@
 import type { Answer, Row } from "@/lib/api/shapes";
-import { formatDate, formatDateTime } from "@/lib/format";
+import {
+  formatDate,
+  formatDateTime,
+  majorToMinorUnits,
+  minorToMajorUnits,
+  minorUnitDigits,
+} from "@/lib/format";
 import type { Chip, Reading } from "@/lib/pages/binding";
 
 export type Order = Answer<"getOrder">["order"];
@@ -78,6 +84,27 @@ export const amount = (
   currency: string | undefined,
   reading: Reading,
 ) => (minor === null || minor === undefined ? null : reading.money(minor, currency ?? ""));
+
+/** Zero for a currency of the instance's own: what is typed is then what is sent. */
+const digitsOf = (currency: string) => {
+  try {
+    return minorUnitDigits(currency);
+  } catch {
+    return 0;
+  }
+};
+
+/** What a money box shows of an amount, and what is sent of what it holds. */
+export const toMajor = (minor: number, currency: string) =>
+  minorToMajorUnits(minor, currency, digitsOf(currency));
+export const fromMajor = (major: number, currency: string) =>
+  majorToMinorUnits(major, currency, digitsOf(currency));
+
+/** The currency beside a money box, in the word the panel has for it. */
+export const moneyUnit = (currency: string, { words }: Reading) =>
+  currency === "IRT" ? words("toman") : currency;
+
+export const text = (value: unknown) => (typeof value === "string" ? value.trim() : "");
 
 export const isDraft = ({ status }: Pick<Order, "status">) => status === "draft";
 

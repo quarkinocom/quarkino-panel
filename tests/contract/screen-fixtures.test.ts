@@ -1308,6 +1308,52 @@ const EXCHANGES: Exchange[] = [
   { operation: operations.listFiscalDocuments, query: { orderId: "ord_4" } },
   { operation: operations.listRemarks, params: { targetType: "order", targetId: "ord_1" } },
   { operation: operations.getOrderWorkflow },
+  { operation: operations.getOrderEditPolicy, params: { id: "ord_2" } },
+  {
+    operation: operations.updateOrderStatus,
+    params: { id: "ord_7" },
+    body: { status: "handed_to_courier", trackingCode: "TRK-1" },
+  },
+  {
+    operation: operations.updateOrderStatus,
+    params: { id: "ord_7" },
+    body: { status: "delivered" },
+    status: 409,
+  },
+  {
+    operation: operations.handoverOrder,
+    params: { id: "ord_7" },
+    body: { handedOverTo: "A neighbour" },
+  },
+  {
+    operation: operations.recordOrderPayment,
+    params: { id: "ord_2" },
+    body: { amountCents: 9_000_000, method: "cash" },
+    status: 422,
+  },
+  {
+    operation: operations.recordOrderPayment,
+    params: { id: "ord_2" },
+    body: { amountCents: 300_000, method: "cash", idempotencyKey: "one" },
+    status: 201,
+  },
+  {
+    operation: operations.mintOrderPaymentLink,
+    params: { id: "ord_2" },
+    body: { replaceExisting: true, ttlHours: 24 },
+    status: 201,
+  },
+  { operation: operations.revokeOrderPaymentLink, params: { id: "ord_2", linkId: "link_live" } },
+  {
+    operation: operations.releaseOrderCoupon,
+    params: { id: "ord_1", code: "WELCOME" },
+    body: { reason: "Asked for it" },
+  },
+  { operation: operations.refundOrder, params: { id: "ord_1" } },
+  { operation: operations.refundOrder, params: { id: "ord_1" }, status: 422 },
+  { operation: operations.closeOrder, params: { id: "ord_3" } },
+  { operation: operations.closeOrder, params: { id: "ord_2" }, status: 409 },
+  { operation: operations.reopenOrder, params: { id: "ord_3" }, body: { reason: "A mistake" } },
 ];
 
 test("every answer has the shape the contract gives it", () => {

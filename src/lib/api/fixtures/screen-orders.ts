@@ -1,12 +1,23 @@
 import {
+  closeOrder,
   getOrder,
+  getOrderEditPolicy,
+  handoverOrder,
   listFiscalDocuments,
   listOrderPaymentLinks,
   listOrderReopens,
   listOrders,
   listRemarks,
+  mintOrderPaymentLink,
+  recordOrderPayment,
+  refundOrder,
+  releaseOrderCoupon,
+  reopenOrder,
+  revokeOrderPaymentLink,
+  updateOrderStatus,
 } from "../generated/quarkino-operations.ts";
 import type { Answer, Row } from "../shapes.ts";
+import { seedWorkflow } from "./screen-order-workflow.ts";
 import { ok, paged, refuse, type FixtureAnswer } from "./screen-answers.ts";
 
 type Order = Answer<"getOrder">["order"];
@@ -103,6 +114,8 @@ const order = (id: string, orderNumber: string, status: string, more: Partial<Or
   events: [],
   ...more,
 });
+
+const NOW = "2026-12-20T08:00:00.000Z";
 
 /** Invented orders and people: nothing here is anybody's. */
 const seedOrders = (): Order[] => [
@@ -297,13 +310,34 @@ const REMARKS: readonly Remark[] = [
 ];
 
 export function orderAnswers(): FixtureAnswer[] {
-  const orders = seedOrders();
+  let orders = seedOrders();
+  const { states, transitions } = seedWorkflow();
+  /** The payments already recorded, by the key each was sent with. */
+  const recorded = new Map<string, unknown>();
+  let made = 0;
   const links = seedLinks();
   const reopens = seedReopens();
   const documents = seedDocuments();
 
   const missing = () => refuse(404, "NOT_FOUND", "order.not_found", "There is no such order.");
   const find = (id: string | undefined) => orders.find((one) => one.id === id);
+  const keep = (next: Order): Order => {
+    orders = orders.map((one) => (one.id === next.id ? next : one));
+    return next;
+  };
+  const owedOn = (one: Order) => Math.max(0, one.totalCents - (one.paidCents ?? 0));
+  const refuseIt = (key: string, message: string) => refuse(409, "CONFLICT", key, message);
+  /** One order changed, or the refusal that says why not. */
+  const change = (
+    id: string | undefined,
+    how: (found: Order) => Partial<Order> | ReturnType<typeof refuse>,
+  ) => {
+    const found = find(id);
+    if (!found) return missing();
+    const result = how(found);
+    if ("ok" in result) return result;
+    return ok({ order: keep({ ...found, ...result }) });
+  };
   /** The list never says who took the goods, nor whether the money can go back. */
   const listed = (one: Order): Row<"listOrders", "orders"> => {
     const row = { ...one };
@@ -334,6 +368,185 @@ export function orderAnswers(): FixtureAnswer[] {
       ({ params }) => (find(params.id) ? ok({ links: links[params.id!] ?? [] }) : missing()),
     ],
     [listOrderReopens, (request) => paged("reopens", reopens[request.params.id!] ?? [], request)],
+    [
+      updateOrderStatus,
+      ({ params, body }) =>
+        change(params.id, (found) => {
+          const move = transitions.find(
+            ({ fromKey, toKey }) => fromKey === found.status && toKey === body.status,
+          );
+          if (!move || !move.allowAdmin) {
+            return refuseIt(
+              "order.invalid_status_transition",
+              "This order cannot go to that state from where it is.",
+            );
+          }
+          return {
+            status: move.toKey!,
+            trackingCode: (body.trackingCode as string | undefined) ?? found.trackingCode,
+            estimatedDeliveryAt:
+              (body.estimatedDeliveryAt as string | undefined) ?? found.estimatedDeliveryAt,
+            events: [
+              ...(found.events ?? []),
+              {
+                type: move.toKey!,
+                message: (body.note as string | undefined) ?? null,
+                createdAt: NOW,
+              },
+            ],
+          };
+        }),
+    ],
+    [
+      handoverOrder,
+      ({ params, body }) =>
+        change(params.id, () => ({
+          handedOverTo: String(body.handedOverTo),
+          handedOverAt: (body.handedOverAt as string | undefined) ?? NOW,
+          handedOverByUserId: operator.id,
+        })),
+    ],
+    [
+      refundOrder,
+      ({ params }) =>
+        change(params.id, (found) =>
+          found.paymentStatus === "PAID"
+            ? { status: "refunded", paymentStatus: "REFUNDED", refundSupported: false }
+            : refuse(422, "VALIDATION_FAILED", "order.only_paid_refundable", "It is not paid."),
+        ),
+    ],
+    [
+      closeOrder,
+      ({ params }) =>
+        change(params.id, (found) =>
+          states.find(({ key }) => key === found.status)?.isTerminal
+            ? { closedAt: NOW }
+            : refuseIt("order_close.not_finished", "Only a finished order can be closed."),
+        ),
+    ],
+    [
+      reopenOrder,
+      ({ params, body }) =>
+        change(params.id, (found) => {
+          if (!found.closedAt) return refuseIt("order_close.not_closed", "It is not closed.");
+          const own = reopens[found.id] ?? [];
+          reopens[found.id] = [
+            reopened(`reo_${own.length + 10}`, String(body.reason), found.closedAt),
+            ...own,
+          ];
+          return { closedAt: null };
+        }),
+    ],
+    [
+      getOrderEditPolicy,
+      ({ params }) => {
+        const found = find(params.id);
+        if (!found) return missing();
+        const state = states.find(({ key }) => key === found.status);
+        const refusedBecause = found.closedAt
+          ? "order_close.edit_closed"
+          : state?.isEntry
+            ? "order_desk.edit_draft"
+            : state?.isTerminal
+              ? "order_desk.edit_terminal"
+              : null;
+        const free = refusedBecause === null && !state?.fulfilled;
+        return ok({
+          policy: {
+            mayEditLines: free,
+            mayEditAddress: free,
+            amountChangesNeedSettlement: Boolean(state?.paid),
+            stockFollows: Boolean(state?.stockCommitted),
+            refusedBecause,
+            amountChangesRefusedBecause:
+              refusedBecause ?? (found.invoiceNumber ? "order_desk.edit_invoiced" : null),
+          },
+          settlement: { owedCents: owedOn(found), refundableCents: 0 },
+        } satisfies Answer<"getOrderEditPolicy">);
+      },
+    ],
+    [
+      releaseOrderCoupon,
+      ({ params }) => {
+        const found = find(params.id);
+        if (!found || found.couponCode !== params.code) return missing();
+        const restoredCents = found.discountCents ?? 0;
+        const next = keep({
+          ...found,
+          couponCode: null,
+          discountCents: 0,
+          totalCents: found.totalCents + restoredCents,
+        });
+        return ok({ order: next, restoredCents });
+      },
+    ],
+    [
+      mintOrderPaymentLink,
+      ({ params, body }) => {
+        const found = find(params.id);
+        if (!found) return missing();
+        made += 1;
+        const own = links[found.id] ?? [];
+        const link: Link = {
+          id: `link_new_${made}`,
+          amountCents: owedOn(found),
+          status: "live",
+          useCount: 0,
+          createdAt: NOW,
+          expiresAt: "2026-12-27T08:00:00.000Z",
+          revokedAt: null,
+          usedAt: null,
+        };
+        links[found.id] = [
+          link,
+          ...own.map((one) =>
+            body.replaceExisting ? { ...one, status: "revoked", revokedAt: NOW } : one,
+          ),
+        ];
+        const { id, amountCents = 0, expiresAt } = link;
+        return ok({ link: { id, amountCents, expiresAt, token: `example-token-${made}` } }, 201);
+      },
+    ],
+    [
+      revokeOrderPaymentLink,
+      ({ params }) => {
+        const own = links[params.id!] ?? [];
+        if (!own.some(({ id }) => id === params.linkId)) return missing();
+        links[params.id!] = own.map((one) =>
+          one.id === params.linkId ? { ...one, status: "revoked", revokedAt: NOW } : one,
+        );
+        return ok({ links: links[params.id!] });
+      },
+    ],
+    [
+      recordOrderPayment,
+      ({ params, body }) => {
+        const found = find(params.id);
+        if (!found) return missing();
+        const key = String(body.idempotencyKey ?? "");
+        if (key && recorded.has(key)) return ok(recorded.get(key), 201);
+        const amountCents = Number(body.amountCents);
+        if (amountCents > owedOn(found)) {
+          return refuse(
+            422,
+            "VALIDATION_FAILED",
+            "order_desk.payment_exceeds_owed",
+            "That is more than is owed.",
+          );
+        }
+        const paidCents = (found.paidCents ?? 0) + amountCents;
+        const status = paidCents >= found.totalCents ? "PAID" : "PARTIALLY_PAID";
+        keep({
+          ...found,
+          paidCents,
+          paymentStatus: status,
+          status: status === "PAID" ? "paid" : found.status,
+        });
+        const answer = { transactionId: `txn_${recorded.size + 1}`, paidCents, status };
+        if (key) recorded.set(key, answer);
+        return ok(answer, 201);
+      },
+    ],
     [
       listFiscalDocuments,
       (request) => {
