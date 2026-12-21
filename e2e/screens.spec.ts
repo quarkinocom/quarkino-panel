@@ -555,7 +555,7 @@ test("a channel is tried once, and an event’s route and text are opened", asyn
   const moved = page.waitForRequest((request) => request.method() === "PATCH");
   await page.getByRole("dialog").getByRole("button", { name: "Move", exact: true }).click();
   expect((await moved).postDataJSON()).toEqual({ status: "handed_to_courier" });
-  await expect(page.getByText("The order was moved")).toBeVisible();
+  await expect(page.getByText("The order was moved", { exact: true })).toBeVisible();
   expect(consoleErrors).toEqual([]);
 });
 
@@ -583,7 +583,7 @@ test("a draft is started, and written on from the version it was read with", asy
   const sent = page.waitForRequest((request) => request.method() === "PUT");
   await page.getByRole("dialog").getByRole("button", { name: "Save" }).click();
   expect((await sent).headers()["if-match"]).toBe("5");
-  await expect(page.getByText("Courier saved")).toBeVisible();
+  await expect(page.getByText("Courier saved", { exact: true })).toBeVisible();
   await page.getByRole("tab", { name: "Origin and emails" }).click();
   await passesAxe(page);
 
@@ -627,19 +627,21 @@ test("the order workflow is read state by state, and a move is edited", async ({
     await passesAxe(page);
   }
   await page.goto("/commerce/order-workflow/move?key=hand_to_courier");
-  await expect(page.getByLabel(/^Button label/)).toHaveValue("Hand to the courier");
+  await expect(page.getByRole("textbox", { name: /^Button label/ })).toHaveValue(
+    "Hand to the courier",
+  );
   await passesAxe(page);
   const saved = page.waitForRequest((request) => request.method() === "PUT");
-  await page.getByLabel(/^Button label/).fill("Give to the courier");
+  await page.getByRole("textbox", { name: /^Button label/ }).fill("Give to the courier");
   await page.getByRole("button", { name: "Save move" }).click();
   expect((await saved).postDataJSON()).toMatchObject({
     key: "hand_to_courier",
     label: "Give to the courier",
     effectKeys: ["effect.snapshot_tracking"],
   });
-  await expect(page.getByText("Move saved")).toBeVisible();
+  await expect(page.getByText("Move saved", { exact: true })).toBeVisible();
   await page.goto("/commerce/order-workflow/state?key=at_workshop");
-  await expect(page.getByLabel(/^Name/)).toHaveValue("At the workshop");
+  await expect(page.getByRole("textbox", { name: /^Name/ })).toHaveValue("At the workshop");
   await passesAxe(page);
   expect(consoleErrors).toEqual([]);
 });
