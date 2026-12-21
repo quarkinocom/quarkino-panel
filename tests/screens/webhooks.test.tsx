@@ -49,7 +49,7 @@ test("a subscription shows what was sent to it", async () => {
   fireEvent.mouseDown(tab, { button: 0 });
   fireEvent.focus(tab);
   const table = await screen.findByRole("table", { name: "What was sent" });
-  assert.ok(within(table).getAllByText("user.created").length > 0);
+  assert.ok((await within(table).findAllByText("user.created")).length > 0);
 });
 
 test("rotating shows the new secret once, and it is nowhere in the address or the page after", async () => {

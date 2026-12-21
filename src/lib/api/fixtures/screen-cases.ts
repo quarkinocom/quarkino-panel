@@ -66,7 +66,6 @@ const seed = (): Case[] => [
     submittedAt: "2026-12-16T09:00:00.000Z",
     createdAt: "2026-12-15T09:00:00.000Z",
     updatedAt: "2026-12-19T10:00:00.000Z",
-    data: { country: "Iran" },
     documents: [
       doc("doc_1", "Identity", "pending", null),
       doc("doc_2", "Certificate", "approved", null),

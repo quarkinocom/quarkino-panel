@@ -46,7 +46,7 @@ test("a case is moved to one of the statuses of its own type, and only that is s
   assert.ok((await within(dialog).findAllByRole("radio")).length > 0);
   assert.ok(within(dialog).queryByRole("radio", { name: "needs_info" }) === null);
   fireEvent.click(within(dialog).getByRole("radio", { name: "in_review" }));
-  fireEvent.click(within(dialog).getByRole("button", { name: "Move", exact: true }));
+  fireEvent.click(within(dialog).getByRole("button", { name: /^Move$/ }));
   await waitFor(() => assert.equal(writes(sent).length, 1));
   assert.deepEqual(writes(sent)[0], {
     call: "PATCH /admin/cases/case_1/status",
@@ -63,7 +63,7 @@ test("a move the server refuses is said in the dialog", async () => {
   fireEvent.click(await screen.findByRole("button", { name: "Move to a status" }));
   const dialog = await screen.findByRole("dialog");
   fireEvent.click(await within(dialog).findByRole("radio", { name: "approved" }));
-  fireEvent.click(within(dialog).getByRole("button", { name: "Move", exact: true }));
+  fireEvent.click(within(dialog).getByRole("button", { name: /^Move$/ }));
   assert.ok(await screen.findByText("It cannot move from here."));
 });
 

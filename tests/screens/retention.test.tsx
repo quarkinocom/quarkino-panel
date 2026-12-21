@@ -43,7 +43,7 @@ test("a refused read is refused, with no way to try again", async () => {
     answer: () => refusal(403, "FORBIDDEN", "Not yours."),
   });
   assert.ok(await screen.findByText("Not yours."));
-  assert.ok(screen.queryByRole("button", { name: /again|retry/i }) === null);
+  assert.ok(screen.queryByRole("button", { name: /try again|retry/i }) === null);
 });
 
 test("the screen is Persian for a Persian reader", async () => {

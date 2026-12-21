@@ -8,7 +8,6 @@ import type { Answer, Body } from "@/lib/api/shapes";
 import { formatDate, formatDateTime, metaLine } from "@/lib/format";
 import type { FormValues } from "@/lib/forms/types";
 import type {
-  Chip,
   FieldBinding,
   FieldBindings,
   FormBinding,
