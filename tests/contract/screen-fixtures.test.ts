@@ -622,6 +622,98 @@ const EXCHANGES: Exchange[] = [
     status: 409,
   },
   { operation: operations.setFeatures, body: { features: { reviews: false, shipping: false } } },
+  { operation: operations.listContentTypes, query: { kind: "BLOCK" } },
+  { operation: operations.getContentType, params: { id: "cty_1" } },
+  { operation: operations.getContentType, params: { id: "nope" }, status: 404 },
+  {
+    operation: operations.createContentType,
+    body: { key: "event", name: "Event", kind: "COLLECTION" },
+    status: 201,
+  },
+  {
+    operation: operations.createContentType,
+    body: { key: "product", name: "Product", kind: "COLLECTION" },
+    status: 409,
+  },
+  {
+    operation: operations.updateContentType,
+    params: { id: "cty_1" },
+    body: { config: { layout: { enabled: false } } },
+  },
+  {
+    operation: operations.attachContentTypeField,
+    params: { id: "cty_1" },
+    body: { fieldId: "cfd_4", required: true },
+  },
+  {
+    operation: operations.attachContentTypeField,
+    params: { id: "cty_1" },
+    body: { fieldId: "cfd_1" },
+    status: 409,
+  },
+  {
+    operation: operations.reorderContentTypeFields,
+    params: { id: "cty_1" },
+    body: { fieldIds: ["cfd_2", "cfd_1", "cfd_3", "cfd_5", "cfd_4"] },
+  },
+  {
+    operation: operations.detachContentTypeField,
+    params: { id: "cty_1", fieldId: "cfd_4" },
+  },
+  { operation: operations.getContentTypeSaleRules, params: { key: "product" } },
+  {
+    operation: operations.previewContentTypeSaleRules,
+    params: { key: "product" },
+    body: { values: { max_per_order: 5 } },
+  },
+  {
+    operation: operations.setContentTypeSaleRules,
+    params: { key: "product" },
+    body: { values: { max_per_order: 5 }, updatedAt: "2026-08-18T12:00:00.000Z" },
+  },
+  {
+    operation: operations.setContentTypeSaleRules,
+    params: { key: "product" },
+    body: { enabled: false, updatedAt: "2026-08-18T12:00:00.000Z" },
+    status: 409,
+  },
+  { operation: operations.listContentFields, query: { includeInactive: "true" } },
+  { operation: operations.getContentField, params: { id: "cfd_3" } },
+  {
+    operation: operations.createContentField,
+    body: { key: "size", label: "Size", type: "TEXT" },
+    status: 201,
+  },
+  {
+    operation: operations.updateContentField,
+    params: { id: "cfd_3" },
+    body: { key: "color" },
+    status: 409,
+  },
+  {
+    operation: operations.updateContentField,
+    params: { id: "cfd_3" },
+    body: { key: "color", force: true },
+  },
+  { operation: operations.deactivateContentField, params: { id: "cfd_5" } },
+  { operation: operations.deleteContentField, params: { id: "cfd_1" }, status: 409 },
+  { operation: operations.listFieldSets, query: { q: "address" } },
+  { operation: operations.getFieldSet, params: { id: "fst_1" } },
+  {
+    operation: operations.createFieldSet,
+    body: { key: "contact", name: "Contact" },
+    status: 201,
+  },
+  {
+    operation: operations.updateFieldSet,
+    params: { id: "fst_1" },
+    body: { members: [] },
+    status: 409,
+  },
+  { operation: operations.updateFieldSet, params: { id: "fst_1" }, body: { name: "Addresses" } },
+  { operation: operations.deleteFieldSet, params: { id: "fst_1" }, status: 409 },
+  { operation: operations.listTaxonomies },
+  { operation: operations.listSpecForms },
 ];
 
 test("every answer has the shape the contract gives it", () => {
@@ -655,6 +747,8 @@ test("what is deleted is answered with nothing, and is gone", () => {
     [operations.deleteGlossaryTerm, { id: "gls_2" }],
     [operations.deleteRedirect, { id: "red_1" }],
     [operations.deleteShortLink, { id: "shl_2" }],
+    [operations.deleteContentField, { id: "cfd_6" }],
+    [operations.deleteFieldSet, { id: "fst_2" }],
   ] as const) {
     const asked = { method: operation.method, path: fillPath(operation.path, params) };
     const given = answer(asked, "en");

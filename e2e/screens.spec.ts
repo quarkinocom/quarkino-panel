@@ -307,6 +307,29 @@ test("the pages of redirects, broken addresses, checks and short links open", as
   expect(consoleErrors).toEqual([]);
 });
 
+test("the pages of a content type, its fields and its sale rules open", async ({
+  page,
+  consoleErrors,
+}) => {
+  await page.goto("/content/types");
+  await page.getByRole("link", { name: "Product", exact: true }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Product" })).toBeVisible();
+  await expect(page.getByRole("cell", { name: /^Shipping weight/ })).toBeVisible();
+  await passesAxe(page);
+  for (const [address, seen] of [
+    ["cty_1/settings", "Product settings"],
+    ["cty_1/sale-rules", "Purchase limits"],
+    ["fields/cfd_3/edit", "Edit field “Colour”"],
+    ["field-sets/fst_1", "One change, everywhere"],
+    ["field-sets/fst_1/edit", "Edit set “Address”"],
+  ] as const) {
+    await page.goto(`/content/types/${address}`);
+    await expect(page.getByText(seen).first()).toBeVisible();
+    await passesAxe(page);
+  }
+  expect(consoleErrors).toEqual([]);
+});
+
 test("a missing translation is written, and the pages of the machine's text open", async ({
   page,
   consoleErrors,
