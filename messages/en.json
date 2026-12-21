@@ -1362,7 +1362,9 @@
     "unreadable": "This part could not be shown",
     "unreadable-body": "What the server sent is not what this part expects. The rest of the page still works.",
     "file-later": "The file is being prepared",
-    "file-later-body": "It takes longer than a moment. It will be under Exports once it is ready."
+    "file-later-body": "It takes longer than a moment. It will be under Exports once it is ready.",
+    "toman": "Toman",
+    "minor-units": "{amount} {currency}, in its smallest unit"
   },
   "screens": {
     "currencies": {

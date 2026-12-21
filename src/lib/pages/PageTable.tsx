@@ -159,7 +159,7 @@ export function PageTable({
       return {
         id: column.id,
         header: t(column.label),
-        numeric: column.kind === "num" || undefined,
+        numeric: column.kind === "num" || column.kind === "money" || undefined,
         rowHeader: column === naming || undefined,
         sortable: binding.sort !== undefined,
         sortField: binding.sort,

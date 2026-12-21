@@ -34,6 +34,8 @@ export interface Operation {
   list?: ListEndpoint;
   /** It answers a file, not JSON. */
   file?: true;
+  /** It takes a key that makes a repeated attempt the same attempt. */
+  idempotent?: true;
 }
 
 /** What is held, as much of it as the decision reads. */

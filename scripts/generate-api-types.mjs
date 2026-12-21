@@ -144,6 +144,7 @@ function operationsOf(specPath) {
         ...(operation["x-stability"] === "experimental" ? { experimental: true } : {}),
         ...(list ? { list } : {}),
         ...(answersFile(operation, deref) ? { file: true } : {}),
+        ...(takesHeader(operation, "idempotency-key") ? { idempotent: true } : {}),
       });
     }
   }
@@ -169,6 +170,11 @@ function accessOf(operation, where) {
       throw new Error(`${where}: unknown x-authorization "${kind}"`);
   }
 }
+
+const takesHeader = (operation, name) =>
+  (operation.parameters ?? []).some(
+    (one) => one.in === "header" && one.name.toLowerCase() === name,
+  );
 
 /**
  * Whether it answers a file. A type that is not JSON says so, unless the JSON

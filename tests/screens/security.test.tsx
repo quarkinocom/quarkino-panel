@@ -43,7 +43,11 @@ test("one block after a quiet week is not a surge", () => {
 });
 
 test("a length is said in the largest unit that is exact", () => {
-  const reading: Reading = { locale: "en", words: (key, values) => `${values?.count} ${key}` };
+  const reading: Reading = {
+    locale: "en",
+    words: (key, values) => `${values?.count} ${key}`,
+    money: String,
+  };
   assert.equal(lengthOf(15, reading), "15 minutes");
   assert.equal(lengthOf(90, reading), "90 minutes");
   assert.equal(lengthOf(360, reading), "6 hours");

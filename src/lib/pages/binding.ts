@@ -23,6 +23,8 @@ export type Words = (key: string, values?: Record<string, string | number>) => s
 export interface Reading {
   words: Words;
   locale: string;
+  /** An amount in its currency's smallest unit, as the server has it, in words to read. */
+  money(minor: number, currency: string): string;
 }
 
 export interface Chip {
@@ -51,6 +53,8 @@ export interface RequestParts {
   params?: PageParams;
   query?: Record<string, string>;
   body?: unknown;
+  /** The version it was made from, for an operation that asks for one. */
+  ifMatch?: string;
 }
 
 /** What a screen may do once a write has worked. */

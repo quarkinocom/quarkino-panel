@@ -62,6 +62,8 @@ export function Cell({ kind, value }: { kind: ColumnKind; value: CellValue }) {
   if (typeof value === "number") {
     return <span className="tabular-nums">{formatNumber(value, { locale })}</span>;
   }
+  // Already written by `reading.money`, with the currency that came with it.
+  if (kind === "money") return <bdi className="tabular-nums">{value}</bdi>;
   if (kind === "date") return <RelativeTime value={value} />;
   if (kind === "code") {
     const identifier = identifierProps();

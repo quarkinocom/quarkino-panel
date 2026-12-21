@@ -7,12 +7,14 @@ import * as React from "react";
 import { useToast } from "@/components/ui/toast";
 import { isLocale } from "@/i18n/config";
 import { useSwitchLocale } from "@/i18n/useSwitchLocale";
+import { isAppError } from "@/lib/api/app-error";
 import { isFileAnswer, saveFile } from "@/lib/api/file-answer";
 import type { ListQuery } from "@/lib/api/list-query";
 import type { Operation } from "@/lib/api/operations";
 import { useApi, useApiMutation, useDetail } from "@/lib/api/react/hooks";
 import { useSession } from "@/lib/api/react/SessionProvider";
 import { useKeyRoot } from "@/lib/api/react/useKeyRoot";
+import { formatMoney, formatNumber } from "@/lib/format";
 
 import type {
   PageBinding,
@@ -98,19 +100,23 @@ export function PageProvider({
   const queryClient = useQueryClient();
   const { offers, signOut } = useSession();
   const { switchLocale } = useSwitchLocale();
+  /** The keys of the attempts nobody has heard the end of, by what they ask. */
+  const attempts = React.useRef(new Map<string, string>());
   const [opened, setOpened] = React.useState<OpenDialog | null>(null);
 
   // `none`: the page's reads are several resources, and `refresh` names them all.
   const { mutateAsync } = useApiMutation<
     unknown,
-    { operation: Operation; parts: RequestParts | undefined }
-  >({ resource: config.id, invalidate: "none" }, ({ operation, parts }) =>
+    { operation: Operation; parts: RequestParts | undefined; key: string | undefined }
+  >({ resource: config.id, invalidate: "none" }, ({ operation, parts, key }) =>
     api.request({
       method: operation.method,
       path: fillPath(operation.path, { ...params, ...parts?.params }),
       query: parts?.query,
       body: parts?.body,
       file: operation.file,
+      ifMatch: parts?.ifMatch,
+      idempotencyKey: key,
     }),
   );
 
@@ -120,8 +126,21 @@ export function PageProvider({
     [config, params],
   );
   const reading = React.useMemo<Reading>(
-    () => ({ locale, words: (key, values) => t(`words.${key}`, values) }),
-    [locale, t],
+    () => ({
+      locale,
+      words: (key, values) => t(`words.${key}`, values),
+      money: (minor, currency) => {
+        const word = currency.trim().toUpperCase() === "IRT" ? tPages("toman") : undefined;
+        try {
+          return formatMoney(minor, currency, locale, { minor: true, word });
+        } catch {
+          // A currency of the instance's own, whose digits nothing here knows. The
+          // server's whole number is said as that, and never divided by a guess.
+          return tPages("minor-units", { amount: formatNumber(minor, { locale }), currency });
+        }
+      },
+    }),
+    [locale, t, tPages],
   );
 
   const refresh = () =>
@@ -164,7 +183,22 @@ export function PageProvider({
       return query ? `${href}?${new URLSearchParams(query)}` : href;
     },
     perform: async (operation, parts) => {
-      const answer = await mutateAsync({ operation, parts });
+      const asked = JSON.stringify([operation.id, params, parts]);
+      const key = operation.idempotent
+        ? (attempts.current.get(asked) ?? crypto.randomUUID())
+        : undefined;
+      if (key) attempts.current.set(asked, key);
+      let answer: unknown;
+      try {
+        answer = await mutateAsync({ operation, parts, key });
+        attempts.current.delete(asked);
+      } catch (error) {
+        // A refusal ends the attempt. Without an answer it may have happened, and
+        // pressing the button again has to ask about the same one.
+        if (isAppError(error) && error.status > 0 && error.status < 500)
+          attempts.current.delete(asked);
+        throw error;
+      }
       if (isFileAnswer(answer)) {
         saveFile(answer);
         return answer;

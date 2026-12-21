@@ -29,7 +29,9 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 
-const COLUMN_KINDS = new Set("text title person code chip chips num date bool toggle".split(" "));
+const COLUMN_KINDS = new Set(
+  "text title person code chip chips num money date bool toggle".split(" "),
+);
 const FIELD_KINDS = new Set(
   (
     "text email password number textarea select multiselect radio checks toggle date datetime " +

@@ -33,6 +33,10 @@ export interface RequestSpec {
   signal?: AbortSignal;
   /** Its answer is a file: the body is a `FileAnswer`. A refusal is still JSON. */
   file?: true;
+  /** The version a write was made from: the server refuses it if there is a newer one. */
+  ifMatch?: string;
+  /** Names one attempt, so that sending it again does not do it again. */
+  idempotencyKey?: string;
   /** Which workspace it is made in. Set by the client, never at a call site. */
   workspace?: string;
 }
@@ -262,6 +266,8 @@ export const fetchTransport: Transport = async (spec, baseUrl) => {
   if (spec.body !== undefined) headers["content-type"] = "application/json";
   // Encoded, because it can come straight from the address bar and a header
   // refuses most of what an address may hold.
+  if (spec.ifMatch !== undefined) headers["if-match"] = spec.ifMatch;
+  if (spec.idempotencyKey) headers["idempotency-key"] = spec.idempotencyKey;
   if (spec.workspace) headers[WORKSPACE_HEADER] = encodeURIComponent(spec.workspace);
 
   const response = await fetch(url, {
