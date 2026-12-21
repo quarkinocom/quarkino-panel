@@ -233,7 +233,7 @@ and every corner changed, and nothing else was touched. **If re-branding ever re
 a component, that component has a hardcoded value — fix the component, not the block.**
 
 That rule caught a real one. The navigation utilities in `globals.css`
-(`menu-item-active`, `menu-dropdown-item-active` and their icon and badge variants) applied
+(`menu-item-active` and its icon variant) applied
 `bg-brand-50 text-brand-500` — the raw scale, not the semantic tier. Everything else turned
 green under a runtime rebrand and the active sidebar item stayed indigo. Nothing outside
 `@theme` references `--color-brand-*` any more.

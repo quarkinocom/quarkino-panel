@@ -1042,7 +1042,7 @@
      a fork changing the sidebar's width changes it here and the content
      follows. */
   --sidebar-width: calc(var(--spacing) * 66); /* 264px */
-  --sidebar-width-collapsed: calc(var(--spacing) * 22.5);
+  --sidebar-width-collapsed: calc(var(--spacing) * 19); /* 76px */
 
   /* The admin header's height, and the bottom bar's, for everything that must
      stay clear of them: `scroll-padding` on the page, so a focused
@@ -1059,7 +1059,7 @@
      uses before they have: the header's resting row below `lg` — the one
      width where anything reads it that early, the sidebar's offset — and no
      bar at all. */
-  --header-height: calc(var(--spacing) * 17);
+  --header-height: calc(var(--spacing) * 16);
   --bottom-nav-height: 0px;
   /* The minimised-windows tray, fixed over the bottom of the page from `lg`
      up. Zero while it holds nothing, which is while it does not exist. */
@@ -1664,42 +1664,6 @@
 
 @utility menu-item-icon-inactive {
   @apply text-foreground-subtle group-hover:text-foreground-muted;
-}
-
-@utility menu-item-arrow {
-  @apply relative;
-}
-
-@utility menu-item-arrow-active {
-  @apply text-primary-strong rotate-180;
-}
-
-@utility menu-item-arrow-inactive {
-  @apply text-foreground-subtle group-hover:text-foreground-muted;
-}
-
-@utility menu-dropdown-item {
-  @apply text-theme-sm rounded-item focus-visible:outline-ring relative flex items-center gap-3 px-3 py-2.5 font-medium focus-visible:outline-2 focus-visible:-outline-offset-2;
-}
-
-@utility menu-dropdown-item-active {
-  @apply bg-primary-subtle text-primary-strong;
-}
-
-@utility menu-dropdown-item-inactive {
-  @apply text-foreground-muted hover:bg-surface-raised;
-}
-
-@utility menu-dropdown-badge {
-  @apply text-primary-strong rounded-chip block px-2.5 py-0.5 text-xs font-medium;
-}
-
-@utility menu-dropdown-badge-active {
-  @apply bg-primary-subtle text-primary-strong;
-}
-
-@utility menu-dropdown-badge-inactive {
-  @apply bg-primary-subtle;
 }
 
 /* ======================================================================

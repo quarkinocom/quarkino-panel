@@ -1,11 +1,11 @@
 {
-  "totalBytes": 1057557,
-  "chunkCount": 44,
+  "totalBytes": 1068544,
+  "chunkCount": 45,
   "largest": [
     { "file": "1f52e4b9m9gda.js", "bytes": 160815, "routes": [] },
     { "file": "3htugfcqsu8po.js", "bytes": 153950, "routes": [] },
-    { "file": "362nwj9_7s_xe.js", "bytes": 113691, "routes": [] },
-    { "file": "3e0tliuqf26_-.js", "bytes": 98567, "routes": ["/catalog"] },
+    { "file": "3lmoxfyd-b_4s.js", "bytes": 112538, "routes": [] },
+    { "file": "3_a41zux7vzmg.js", "bytes": 98714, "routes": ["/catalog"] },
     {
       "file": "1fifh2j7bliha.js",
       "bytes": 73821,
@@ -21,14 +21,14 @@
     }
   ],
   "routes": {
-    "/": 376575,
-    "/_global-error": 189997,
-    "/_not-found": 264802,
-    "/catalog": 470599,
-    "/forgot-password": 280307,
+    "/": 385843,
+    "/_global-error": 189952,
+    "/_not-found": 264909,
+    "/catalog": 479949,
+    "/forgot-password": 280371,
     "/manifest.webmanifest": 0,
-    "/reset-password": 281836,
-    "/signin": 290994
+    "/reset-password": 281907,
+    "/signin": 291021
   },
   "overrides": [
     {

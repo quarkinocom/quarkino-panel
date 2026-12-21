@@ -257,6 +257,11 @@ export interface DataRequest {
   body: BodyInit | null;
   /** The origin this request arrived at, for the cross-site check. */
   ownOrigin: string;
+  /**
+   * The language the panel is in, which is the operator's choice and not the
+   * browser's. A menu asked for in the browser's language comes back in it.
+   */
+  language?: string;
   held: HeldCredentials;
 }
 
@@ -288,6 +293,8 @@ export async function forwardData(
   const headers = forwardRequestHeaders(request.headers);
   const added = { ...workspace, ...credentialHeaders(config, request.held, "access") };
   for (const [name, value] of Object.entries(added)) headers.set(name, value);
+
+  if (request.language) headers.set("accept-language", request.language);
 
   const hasBody = request.method !== "GET" && request.method !== "HEAD" && request.body !== null;
   let upstream: Response;

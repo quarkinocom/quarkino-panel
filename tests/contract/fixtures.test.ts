@@ -14,6 +14,7 @@ import {
   FIXTURE_RESET_TOKEN,
   FIXTURE_SECOND_STEP,
   FIXTURE_THROTTLED,
+  fixtureFetch,
   fixtureUpstream,
 } from "../../src/lib/api/fixtures/upstream.ts";
 import type { BackendConfig } from "../../src/lib/api/session/backend.ts";
@@ -203,6 +204,49 @@ for (const exchange of EXCHANGES) {
     );
   });
 }
+
+const DATA = [
+  // Next drops the trailing slash the contract writes, so the server asks without it.
+  { what: "the menu", method: "GET", asked: "/admin/navigation", path: "/admin/navigation/" },
+  { what: "the inbox", method: "GET", asked: "/me/notifications", path: "/me/notifications" },
+  {
+    what: "a notice read",
+    method: "POST",
+    asked: "/me/notifications/read",
+    path: "/me/notifications/read",
+    body: { ids: ["n1"] },
+  },
+] as const;
+
+for (const { what, method, asked, path, ...rest } of DATA) {
+  test(`the contract describes the fixture's answer to ${what}, and it needs a session`, async () => {
+    const ask = (cookie: string) =>
+      fixtureFetch(CONFIG)(new URL(asked, CONFIG.baseUrl), {
+        method,
+        headers: { cookie, "accept-language": "fa" },
+        ...("body" in rest ? { body: JSON.stringify(rest.body) } : {}),
+      });
+    const response = await ask(signedIn);
+    assert.equal(response.status, 200);
+    assert.deepEqual(answerOffences("quarkino", method, path, 200, await response.json()), []);
+    // Whoever has just replaced their first password is on that sign-in's token.
+    assert.equal((await ask(firstPassword)).status, 200);
+    assert.equal((await ask("")).status, 401);
+  });
+}
+
+test("a data call the fixtures do not know goes where it was going", async () => {
+  const gone: string[] = [];
+  const next = (async (input: RequestInfo | URL) => {
+    gone.push(String(input));
+    return Response.json({});
+  }) as typeof fetch;
+  const body = new Response("{}").body;
+  const url = new URL("/admin/users", CONFIG.baseUrl);
+  await fixtureFetch(CONFIG, next)(url, { method: "POST", body });
+  assert.deepEqual(gone, ["http://fixtures.invalid/admin/users"]);
+  assert.equal(body?.locked, false, "its body was read on the way");
+});
 
 test("the one answer the contract does not document is still the one", async () => {
   // Quarkino rate-limits every route and documents a 429 on some. The panel has

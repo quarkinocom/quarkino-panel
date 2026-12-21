@@ -168,7 +168,7 @@ export function Avatar({
           // announcing "AL" after "Ada Lovelace" is noise. And when the name is
           // written beside the avatar, the name is too.
           {...(hidden ? { "aria-hidden": true } : { role: "img", "aria-label": name })}
-          className="bg-surface-sunken text-foreground-muted flex h-full w-full items-center justify-center rounded-full font-medium select-none"
+          className="bg-primary-subtle text-primary-strong flex h-full w-full items-center justify-center rounded-full font-medium select-none"
         >
           <span aria-hidden="true">{initialsOf(name)}</span>
         </span>

@@ -21,6 +21,7 @@ import {
   navLeaves,
   navSectionTitle,
   primaryDestinations,
+  quickCreateFrom,
   resolveNavigation,
   unnamedIcons,
   type NavSection,
@@ -297,14 +298,13 @@ test("a leaf takes its group's icon only when it has none of its own", () => {
 /**
  * The phone's bar names its destinations by path. A path the tree does not
  * reach — forbidden, renamed, deleted by a fork — is dropped rather than drawn
- * as a dead tab, and a declaration that reaches nothing at all falls back to
- * the tree's own first leaves, because a bar with no destinations is no bar.
+ * as a dead tab, and the tree's own first leaves take what is left.
  */
-test("the bar takes the declared paths the tree reaches, or else its first leaves", () => {
+test("the bar takes the declared paths the tree reaches, then its first leaves", () => {
   const tree = manifest();
   assert.deepEqual(
     primaryDestinations(tree, ["/billing", "/gone", "/"]).map((entry) => entry.key),
-    ["billing", "dashboard"],
+    ["billing", "dashboard", "records", "audit"],
   );
   assert.deepEqual(
     primaryDestinations(tree, ["/gone"], 2).map((entry) => entry.key),
@@ -375,4 +375,42 @@ test("an icon already drawn is kept, and a name the set cannot draw is none", ()
 test("with nothing to apply, the tree is handed back as it came", () => {
   const tree = manifest();
   assert.equal(resolveNavigation(tree), tree);
+});
+
+test("a section's own icon is resolved, and reported when it is not", () => {
+  const sections = fromServerNavigation({
+    groups: [
+      { key: "a", label: "A", icon: "box", items: [] },
+      { key: "b", label: "B", icon: "nope", items: [] },
+    ],
+  });
+  const drawn = applyNavigationIcons(sections, (name) => (name === "box" ? "<box>" : null));
+  assert.equal(drawn[0].icon, "<box>");
+  assert.deepEqual(unnamedIcons(drawn), ["nope"]);
+});
+
+test("only the server's pinned group is the operator's shortlist", () => {
+  const sections = fromServerNavigation({
+    groups: [
+      { key: "pinned", label: "Pinned", items: [] },
+      { key: "content", label: "Content", items: [] },
+    ],
+  });
+  assert.deepEqual(
+    sections.map((section) => section.pinned),
+    [true, undefined],
+  );
+});
+
+test("what may be created comes with the tree, and a response without it offers nothing", () => {
+  const response = {
+    groups: [],
+    quickCreate: [{ key: "entries", label: "Entries", icon: "file", path: "/entries" }],
+  };
+  assert.deepEqual(
+    quickCreateFrom(response).map((entry) => [entry.key, entry.path, entry.iconName]),
+    [["entries", "/entries", "file"]],
+  );
+  assert.deepEqual(quickCreateFrom({ groups: [] }), []);
+  assert.deepEqual(quickCreateFrom(undefined), []);
 });

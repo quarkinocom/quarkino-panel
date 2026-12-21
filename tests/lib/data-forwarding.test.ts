@@ -225,6 +225,18 @@ test("a data request carries Quarkino's cookie, rebuilt on the server, and nothi
   assert.equal(seen[0]!.init.redirect, "manual");
 });
 
+test("a call asks in the panel's language, and in the browser's only where none was chosen", async () => {
+  const seen: Seen[] = [];
+  const headers = new Headers({ "accept-language": "en-GB,en;q=0.9" });
+  const fetchStub = stubFetch(() => Response.json({}), seen);
+  await forwardData(dataRequest({ headers, language: "fa" }), QUARKINO, fetchStub);
+  await forwardData(dataRequest({ headers }), QUARKINO, fetchStub);
+  assert.deepEqual(
+    seen.map(({ init }) => new Headers(init.headers).get("accept-language")),
+    ["fa", "en-GB,en;q=0.9"],
+  );
+});
+
 test("a body is forwarded on a write, and a 401 comes back untouched for the client to refresh", async () => {
   const seen: Seen[] = [];
   const response = await forwardData(

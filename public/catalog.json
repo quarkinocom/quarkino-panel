@@ -1,6 +1,6 @@
 {
   "formatVersion": 1,
-  "generatedAt": "2026-12-21T14:02:38.259Z",
+  "generatedAt": "2026-12-21T14:26:25.878Z",
   "entries": [
     {
       "name": "Button",
@@ -4464,6 +4464,11 @@
           "name": "onSelect",
           "type": "(id: string) => void",
           "description": "Called with the chosen id. In the shell this is `useWorkspace().select`, which writes `?workspace=` and remembers the choice."
+        },
+        {
+          "name": "trigger",
+          "type": "ReactElement",
+          "description": "The button to open it from, where the caller draws the workspace's name itself, as the sidebar's head does. Absent, the switcher draws its own."
         }
       ],
       "example": "const { workspaces, state, select } = useWorkspace();\n<WorkspaceSwitcher workspaces={workspaces} current={currentOf(state)} onSelect={select} />"
@@ -9456,6 +9461,11 @@
           "name": "allHref",
           "type": "string",
           "description": "A fork with a full notifications screen links to it. Absent, and the footer is not rendered rather than being a link to nowhere."
+        },
+        {
+          "name": "caption",
+          "type": "string",
+          "description": "A word under the bell, where the trigger is one tab of a bottom bar. The accessible name already says more, so it is drawn and not announced twice."
         }
       ],
       "example": "<NotificationCentre source={notifications} allHref=\"/notifications\" />"

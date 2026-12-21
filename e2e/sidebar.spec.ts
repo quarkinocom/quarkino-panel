@@ -4,12 +4,8 @@ import type { Page } from "@playwright/test";
 import { expect, test, useLocale } from "./fixtures";
 
 /**
- * The sidebar as a keyboard meets it, as a drawer and as a rail.
- *
- * Measured before the change, at 375 on every admin route: the first ten Tab
- * stops were at x = −70, inside a drawer nobody could see, and the drawer's
- * rail was a tree of unnamed buttons and links. At 1280 none of it showed,
- * which is where every gate looked.
+ * The navigation as a keyboard meets it: the phone's menu, and the desktop's
+ * sidebar as a rail. A gate that only looks at 1280 sees neither.
  */
 
 const PHONE = { width: 375, height: 812 };
@@ -62,67 +58,58 @@ for (const locale of ["en", "fa"] as const) {
     expect(consoleErrors).toEqual([]);
   });
 
-  test(`the drawer takes focus, gives it back, and shuts on Escape (${locale})`, async ({
+  test(`the menu takes focus, gives it back, and shuts on Escape (${locale})`, async ({
     page,
     consoleErrors,
   }) => {
     await page.setViewportSize(PHONE);
     await useLocale(page, locale);
     await page.goto("/catalog");
-    const toggle = page.locator('[data-app-header] button[aria-controls="app-sidebar"]');
-    const drawer = page.locator("#app-sidebar");
+    const trigger = page.locator("[data-shell-menu]");
+    const menu = page.getByRole("dialog");
 
-    // Closed: in the page, and nowhere a keyboard or a screen reader can reach.
-    await expect(drawer).toBeHidden();
+    // There is no sidebar here for a keyboard or a screen reader to fall into.
+    await expect(page.locator("#app-sidebar")).toBeHidden();
 
-    await toggle.focus();
+    await trigger.focus();
     await page.keyboard.press("Enter");
-    await expect(toggle).toHaveAttribute("aria-expanded", "true");
-    await expect(drawer).toBeVisible();
+    await expect(menu).toBeVisible();
+    await expect(trigger).toHaveAttribute("aria-expanded", "true");
     await expect
-      .poll(() => page.evaluate(() => !!document.activeElement?.closest("#app-sidebar")))
+      .poll(() => page.evaluate(() => !!document.activeElement?.closest('[role="dialog"]')))
       .toBe(true);
 
-    // The close button the toggle becomes is above the scrim, not under it.
-    const box = (await toggle.boundingBox())!;
-    expect(
-      await page.evaluate(
-        ({ x, y }) => !!document.elementFromPoint(x, y)?.closest('[aria-controls="app-sidebar"]'),
-        { x: box.x + box.width / 2, y: box.y + box.height / 2 },
-      ),
-      "the scrim covers the header's close button",
-    ).toBe(true);
-
     await page.keyboard.press("Escape");
-    await expect(toggle).toHaveAttribute("aria-expanded", "false");
-    await expect(toggle).toBeFocused();
-    await expect(drawer).toBeHidden();
+    await expect(menu).toBeHidden();
+    await expect(trigger).toBeFocused();
 
     // And following a link from it shuts it, rather than leaving it over the
     // page it just opened.
-    await toggle.click();
-    await drawer.locator('nav a[href="/"]').click();
+    await trigger.click();
+    await menu.getByRole("button", { name: /^(Overview|نمای کلی)/ }).click();
+    await menu.locator('a[href="/"]').click();
     await expect(page).toHaveURL(/:\d+\/(\?.*)?$/);
-    await expect(toggle).toHaveAttribute("aria-expanded", "false");
-    await expect(drawer).toBeHidden();
+    await expect(menu).toBeHidden();
     expect(consoleErrors).toEqual([]);
   });
 }
 
-test("the collapsed rail names every item, and a Tab into it opens it", async ({
+test("the rail names every item, and a keyboard opens a section beside it", async ({
   page,
   consoleErrors,
 }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto("/catalog");
-  const toggle = page.locator('[data-app-header] button[aria-controls="app-sidebar"]');
+  const sidebar = page.locator("#app-sidebar");
+  const toggle = sidebar.locator('button[aria-controls="app-sidebar"]');
+  const section = sidebar.getByRole("button", { name: /^Commerce/ });
+  await expect(section).toBeVisible();
+
   await toggle.click();
   await expect(toggle).toHaveAttribute("aria-expanded", "false");
-  // Off the rail, so hover is not what is holding it open.
+  // Off the rail, so no tooltip is open over it.
   await page.mouse.move(1200, 800);
 
-  // Collapsed: the labels are not drawn, and every item still has one.
-  await expect(page.locator("#app-sidebar .menu-item-text")).toHaveCount(0);
   const results = await new AxeBuilder({ page })
     .include("#app-sidebar")
     .withRules([
@@ -136,13 +123,16 @@ test("the collapsed rail names every item, and a Tab into it opens it", async ({
   expect(
     results.violations.flatMap((v) => v.nodes.map((n) => `${v.id} ${n.target.join(" ")}`)),
   ).toEqual([]);
-  const snapshot = await page.locator("#app-sidebar nav").ariaSnapshot();
+  const snapshot = await sidebar.locator("nav").ariaSnapshot();
   expect(snapshot).not.toMatch(/- (link|button)\s*$/m);
 
-  // A keyboard reaches the rail and the rail opens for it, as it does for a
-  // pointer — otherwise a submenu is somewhere only a mouse can go.
-  await page.locator("#app-sidebar a").first().focus();
-  await expect(page.locator("#app-sidebar .menu-item-text").first()).toBeVisible();
+  await section.focus();
+  await page.keyboard.press("Enter");
+  const menu = page.getByRole("menu");
+  await expect(menu.getByRole("menuitem", { name: /^Payments to review/ })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(menu).toBeHidden();
+  await expect(section).toBeFocused();
   expect(consoleErrors).toEqual([]);
 });
 

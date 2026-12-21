@@ -65,6 +65,8 @@ export interface NavEntry {
   capability?: string;
   /** A live count. Quarkino sends it *inside* the navigation response. */
   badge?: number;
+  /** The session may create one of these, by the server's own answer. */
+  creatable?: boolean;
   /** One level. Groups contain items, and the spec nests no deeper. */
   items?: NavEntry[];
 }
@@ -73,6 +75,14 @@ export interface NavSection {
   key: string;
   titleKey?: string;
   title?: string;
+  /** What stands for the whole section where only one glyph fits: the rail. */
+  iconName?: string;
+  icon?: ReactNode;
+  /**
+   * The operator's own shortlist rather than a part of the product. Always
+   * open, and each of its entries keeps its own place on the rail.
+   */
+  pinned?: boolean;
   items: NavEntry[];
 }
 
@@ -117,14 +127,42 @@ export interface NavigationPreferences {
  */
 export const NAVIGATION_REFRESH_MS = 60_000;
 
+interface ServerNavigationItem {
+  key: string;
+  label: string;
+  icon?: string;
+  path: string;
+  badge?: number;
+  creatable?: boolean;
+}
+
 /** Quarkino's `GET /admin/navigation/` response, as much of it as this reads. */
 export interface ServerNavigation {
-  groups: {
-    key: string;
-    label: string;
-    icon?: string;
-    items: { key: string; label: string; icon?: string; path: string; badge?: number }[];
-  }[];
+  groups: { key: string; label: string; icon?: string; items: ServerNavigationItem[] }[];
+  /** What the session may create, wherever the operator's preferences put it. */
+  quickCreate?: ServerNavigationItem[];
+}
+
+/** The key the server gives the group it hoists pinned entries into. */
+const PINNED_GROUP = "pinned";
+
+function fromServerItems(items: unknown): NavEntry[] {
+  if (!Array.isArray(items)) return [];
+  return (items as ServerNavigationItem[])
+    .filter((item) => item && typeof item.key === "string")
+    .map((item) => ({
+      key: item.key,
+      label: item.label,
+      iconName: item.icon,
+      path: item.path,
+      badge: typeof item.badge === "number" ? item.badge : undefined,
+      creatable: item.creatable === true ? true : undefined,
+    }));
+}
+
+/** What a *Create* menu offers. Nothing at all where the response lost it. */
+export function quickCreateFrom(response: unknown): NavEntry[] {
+  return fromServerItems((response as ServerNavigation | undefined)?.quickCreate);
 }
 
 /**
@@ -142,15 +180,9 @@ export function fromServerNavigation(response: unknown): NavSection[] {
     .map((group) => ({
       key: group.key,
       title: group.label,
-      items: group.items
-        .filter((item) => item && typeof item.key === "string")
-        .map((item) => ({
-          key: item.key,
-          label: item.label,
-          iconName: item.icon,
-          path: item.path,
-          badge: typeof item.badge === "number" ? item.badge : undefined,
-        })),
+      iconName: group.icon,
+      pinned: group.key === PINNED_GROUP ? true : undefined,
+      items: fromServerItems(group.items),
     }));
 }
 
@@ -162,7 +194,7 @@ export function fromServerNavigation(response: unknown): NavSection[] {
  * than go somewhere. One level down, which is all the nesting there is.
  *
  * Written once because two things needed it and one of them had already
- * written it inline — `BottomNav`'s More sheet — and that file's own doc block
+ * written it inline — the phone's menu sheet — and that file's own doc block
  * is the argument: *two hardcoded arrays drift within a week, and the one that
  * drifts is always the one fewer people look at.*
  *
@@ -187,24 +219,15 @@ export function navLeaves(sections: NavSection[]): NavEntry[] {
 /**
  * The handful of destinations a bottom bar holds, from whichever source has them.
  *
- * `responsive` caps this at four plus More: a bar with seven items is a menu
+ * `responsive` caps this at four: a bar with seven items is a menu
  * somebody moved to the bottom.
  *
- * **Two sources, in that order, and the second is not the guess it looks
- * like**. A fork declares the paths it wants — that is the manifest
- * case, and it keeps its own short labels because a fifth of a 375px bar is
- * not a sidebar row. A fork whose navigation comes from
- * `GET /admin/navigation/` declares nothing, because the endpoint has no field
- * for it, and until now that fork got a bar containing only More: the declared
- * paths were resolved against the *manifest* at import time and then
- * intersected with a tree that shares none of them.
- *
- * So the fallback is the first `limit` destinations of the tree — and the
- * ordering is already the operator's. `applyNavigationPreferences` raises
- * pinned entries to the top of their section before this ever sees the tree,
- * so "the first four" is "the ones this operator pinned, then the declared
- * order". Which is why a `primary` flag was refused: it would be a third
- * spelling of a choice two sources already express.
+ * **Declared first, then filled from the tree.** The panel declares the slots
+ * that are its own decision — home — with short labels, because a fifth of a
+ * 375px bar is not a sidebar row. The rest are the first destinations of the
+ * tree, and that order is already the operator's: the server hoists what they
+ * pinned to the top. Which is why a `primary` flag was refused: it would be a
+ * third spelling of a choice two sources already express.
  *
  * An empty result is impossible for a tree with anything in it, which is the
  * point — the failure being fixed is silent, and a narrower bar looks exactly
@@ -225,7 +248,8 @@ export function primaryDestinations(
     .map((path) => reachable.get(path))
     .filter((entry): entry is NavEntry => entry !== undefined);
 
-  return (chosen.length > 0 ? chosen : leaves.filter((leaf) => leaf.path)).slice(0, limit);
+  const rest = leaves.filter((leaf) => leaf.path && !chosen.includes(leaf));
+  return [...chosen, ...rest].slice(0, limit);
 }
 
 /**
@@ -345,7 +369,11 @@ export function applyNavigationIcons(sections: NavSection[], icons: NavigationIc
     return items ? { ...entry, icon, items } : { ...entry, icon };
   };
 
-  return sections.map((section) => ({ ...section, items: section.items.map(draw) }));
+  return sections.map((section) => {
+    const items = section.items.map(draw);
+    const icon = section.icon ?? (section.iconName ? icons(section.iconName) : undefined);
+    return icon ? { ...section, icon, items } : { ...section, items };
+  });
 }
 
 /**
@@ -366,6 +394,9 @@ export function unnamedIcons(sections: NavSection[]): string[] {
     if (entry.iconName && !entry.icon) names.add(entry.iconName);
     entry.items?.forEach(walk);
   };
-  sections.forEach((section) => section.items.forEach(walk));
+  sections.forEach((section) => {
+    if (section.iconName && !section.icon) names.add(section.iconName);
+    section.items.forEach(walk);
+  });
   return [...names];
 }

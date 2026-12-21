@@ -670,8 +670,8 @@ test("this suite says how much of the panel it opens", () => {
       `  surfaces: ${gestures} gestures over ${SURFACE_ENTRIES.length} entries that declare an ` +
       `overlay, in ${SURFACE_COMBOS.length} of the ${COMBOS.length} combinations — a portalled ` +
       `surface does not follow the catalogue's direction switch, which the test above holds.\n` +
-      `  what it still does not open: a surface below \`lg\` (\`BottomNav\`'s More is a ` +
-      `dialog trigger this viewport never shows), and a hover state anywhere. axe walks a page ` +
+      `  what it still does not open: a surface below \`lg\` (\`BottomNav\`'s are ` +
+      `dialog triggers this viewport never shows), and a hover state anywhere. axe walks a page ` +
       `as loaded, so every colour here is a resting one.`,
   );
 });
@@ -858,7 +858,7 @@ for (const route of SWEPT) {
         /**
          * Visible ones only, and the filter is not a convenience.
          *
-         * `BottomNav`'s *More* is a dialog trigger that is `lg:hidden`, so at
+         * `BottomNav`'s menu is a dialog trigger that is `lg:hidden`, so at
          * the 1280 this project runs at it is in the tree and not on the
          * screen. Clicking it spent a whole 300s budget retrying — which is
          * the right behaviour from Playwright and the wrong question from the
@@ -958,26 +958,17 @@ for (const route of SWEPT) {
 /**
  * The admin shell on a phone.
  *
- * Every sweep above runs at 1280, where the header's two icon buttons and the
- * bottom bar are `lg:hidden` — `display: none`, so axe never meets them. The
- * header's application-menu button had no name at all, `button-name` on every
- * admin route, and no gate could say so. This is the shell at 375 with a
- * touch pointer, in both locales and both themes, with each thing a phone
- * opens from the chrome opened: the header's menu, the drawer, and the bottom
- * bar's *More*. One route, because the chrome is the same on every one; the
- * pages under it are what the sweep above is for. Widening the sweep itself to
- * a phone width is the earlier question.
+ * Every sweep above runs at 1280, where the phone's chrome is `lg:hidden` —
+ * `display: none`, so axe never meets it. This is the shell at 375 with a touch
+ * pointer, in both locales and both themes, with each thing a phone opens from
+ * the chrome opened: the account menu, and the bottom bar's three — what can be
+ * created, the inbox, and the menu. One route, because the chrome is the same
+ * on every one.
  *
- * The whole page, not only the header: the closed drawer is the half of the
- * shell a phone never sees, and it was 308 unnamed buttons, 132 unnamed links,
- * 132 empty headings and 32 `aria-controls` naming nothing across the admin
- * routes.
- *
- * `/catalog` rather than the dashboard, because a fork keeps it. And the
- * page under the chrome has to fit the phone, or the phone zooms the whole
- * layout out and every coordinate here is in a viewport nobody has: the
- * dashboard's date picker was 25px too wide at 375, which put the bottom
- * bar's *More* at x = 376, one pixel off a 375px screen.
+ * `/catalog` rather than the dashboard, because it is the page whose content
+ * this repository owns. And the page under the chrome has to fit the phone, or
+ * the phone zooms the whole layout out and every coordinate here is in a
+ * viewport nobody has.
  */
 
 test("the admin shell at a phone width has no mechanical accessibility failures", async ({
@@ -1016,9 +1007,10 @@ test("the admin shell at a phone width has no mechanical accessibility failures"
         "the page is wider than the phone, so the phone has zoomed it out",
       ).toBeLessThanOrEqual(375);
 
-      const header = page.locator("[data-app-header]");
-      const sidebarToggle = header.locator('button[aria-controls="app-sidebar"]');
-      const menuToggle = header.locator("button[aria-controls]").nth(1);
+      const account = page.locator("[data-app-header]").getByRole("button").last();
+      const sheets = page.locator('[data-bottom-nav] [aria-haspopup="dialog"]');
+      // The tree is fetched, and what can be created comes with it.
+      await expect(sheets).toHaveCount(3);
 
       // Criterion 2: a finger's width, on the pointer that needs it.
       const tap = await page.evaluate(() =>
@@ -1027,7 +1019,7 @@ test("the admin shell at a phone width has no mechanical accessibility failures"
       const rem = await page.evaluate(() =>
         parseFloat(getComputedStyle(document.documentElement).fontSize),
       );
-      for (const button of [sidebarToggle, menuToggle]) {
+      for (const button of [account, ...(await sheets.all())]) {
         const box = (await button.boundingBox())!;
         expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(tap * rem - 0.5);
       }
@@ -1041,40 +1033,24 @@ test("the admin shell at a phone width has no mechanical accessibility failures"
         await paint(page);
         record("page", combo, await violationsOn(page, undefined, ROUTE_AXE));
 
-        for (const [name, toggle] of [
-          ["application menu", menuToggle],
-          ["drawer", sidebarToggle],
-        ] as const) {
-          await expect(toggle).toHaveAttribute("aria-expanded", "false");
-          await toggle.tap();
-          await expect(toggle, `${name} does not say it opened`).toHaveAttribute(
-            "aria-expanded",
-            "true",
-          );
+        await account.tap();
+        await expect(page.getByRole("menu")).toBeVisible();
+        await settle(page);
+        record("account menu", combo, await violationsOn(page, '[role="menu"]', ROUTE_AXE));
+        await page.keyboard.press("Escape");
+        await expect(page.getByRole("menu")).toBeHidden();
+        await settle(page);
+
+        for (const [index, name] of ["create", "inbox", "menu"].entries()) {
+          await sheets.nth(index).tap();
+          const dialog = page.locator('[role="dialog"]').first();
+          await expect(dialog, `${name} did not open`).toBeVisible();
           await settle(page);
-          record(name, combo, await violationsOn(page, undefined, ROUTE_AXE));
-          if (name === "drawer") {
-            // Shut the way a finger shuts it: the scrim beside the drawer,
-            // on whichever side the drawer is not.
-            const drawer = (await page.locator("#app-sidebar").boundingBox())!;
-            const x = drawer.x > 0 ? drawer.x / 2 : drawer.x + drawer.width + 20;
-            await page.touchscreen.tap(x, 400);
-          } else {
-            await toggle.tap();
-          }
-          await expect(toggle).toHaveAttribute("aria-expanded", "false");
+          record(name, combo, await violationsOn(page, '[role="dialog"]', ROUTE_AXE));
+          await page.keyboard.press("Escape");
+          await expect(dialog).toBeHidden();
           await settle(page);
         }
-
-        const more = page.locator('[data-bottom-nav] [aria-haspopup="dialog"]');
-        await more.tap();
-        const dialog = page.locator('[role="dialog"]').first();
-        await expect(dialog).toBeVisible();
-        await settle(page);
-        record("bottom bar's More", combo, await violationsOn(page, '[role="dialog"]', ROUTE_AXE));
-        await page.keyboard.press("Escape");
-        await expect(dialog).toBeHidden();
-        await settle(page);
       }
     }
   } finally {

@@ -36,7 +36,7 @@ const settle = (ms = 30) =>
     await new Promise((resolve) => setTimeout(resolve, ms));
   });
 
-async function mount(locale: "en" | "fa" = "en") {
+async function mount(locale: "en" | "fa" = "en", caption?: string) {
   // `gcTime: Infinity` schedules no collection timer; the default five minutes
   // kept `node --test` from exiting.
   const queryClient = new QueryClient({
@@ -44,7 +44,7 @@ async function mount(locale: "en" | "fa" = "en") {
   });
   const view = renderPanel(
     <ClockProvider now={NOW}>
-      <NotificationCentre source={source} />
+      <NotificationCentre source={source} caption={caption} />
     </ClockProvider>,
     { locale, queryClient },
   );
@@ -69,6 +69,12 @@ test("the two most recent days are named relatively, older ones keep the date", 
   assert.doesNotMatch(headings[2] ?? "", /day/i);
   // The day is still on the element for anyone who needs it.
   assert.equal(layerRoot.querySelector("h3 time")?.getAttribute("datetime"), "2026-09-26");
+});
+
+test("a bell with a caption is named from inside, so no label has to repeat its digits", async () => {
+  const { getByRole } = await mount("en", "Notifications");
+  const trigger = getByRole("button", { name: "Notifications, 2 unread" });
+  assert.equal(trigger.hasAttribute("aria-label"), false);
 });
 
 test("in Persian the words are the platform's own", async () => {

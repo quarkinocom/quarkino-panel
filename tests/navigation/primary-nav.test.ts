@@ -1,5 +1,5 @@
 /**
- * The bottom bar's four slots, and what happens when nothing declares them.
+ * The bottom bar's destinations: the declared ones, then the tree's own first.
  *
  * `primaryNavItems` was resolved against the manifest at module scope and
  * then intersected with the tree actually being drawn, so a fork whose
@@ -33,7 +33,7 @@ import {
  * compile — the same reason `check-messages.mjs` follows a key it cannot
  * execute and `state-union-parity.test.ts` takes a union out of `types.ts` as
  * text. The split is by position: the `primaryNav` block declares the bar's
- * four slots, and every other `path:` in the file belongs to the manifest.
+ * own slots, and every other `path:` in the file belongs to the manifest.
  *
  * Both extractors **throw** rather than return an empty list. A parity check
  * that finds one side missing and reports nothing is the same failure wearing a
@@ -155,8 +155,8 @@ test("the declaration wins where the tree has it, in the order it was declared",
   // Declared order, not tree order: the bar's order is a decision about thumbs
   // and the tree's is a decision about hierarchy.
   assert.deepEqual(
-    primaryDestinations(manifest, primaryNavPaths).map((entry) => entry.path),
-    ["/", "/catalog"],
+    primaryDestinations(manifest, ["/somewhere", "/"]).map((entry) => entry.path),
+    ["/somewhere", "/", "/catalog"],
   );
 });
 
@@ -186,11 +186,10 @@ test("an empty tree is the only thing that empties the bar", () => {
 });
 
 test("the fallback inherits the operator's pins for free", () => {
-  // `applyNavigationPreferences` raises pinned entries to the top of their
-  // section before this ever sees the tree, so "the first four" is already
-  // "the ones this operator pinned, then the declared order" — which is why a
-  // `primary` flag on NavEntry was refused as a third spelling of a choice two
-  // sources already express.
+  // The server hoists pinned entries to the top before this ever sees the
+  // tree, so the first of it is already what this operator pinned — which is
+  // why a `primary` flag on NavEntry was refused as a third spelling of a
+  // choice two sources already express.
   const pinnedFirst: NavSection[] = [
     {
       key: "content",
