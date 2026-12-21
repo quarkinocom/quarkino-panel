@@ -229,6 +229,8 @@ for (const { what, method, asked, path, ...rest } of DATA) {
     const response = await ask(signedIn);
     assert.equal(response.status, 200);
     assert.deepEqual(answerOffences("quarkino", method, path, 200, await response.json()), []);
+    // Whoever has just replaced their first password is on that sign-in's token.
+    assert.equal((await ask(firstPassword)).status, 200);
     assert.equal((await ask("")).status, 401);
   });
 }
@@ -239,8 +241,11 @@ test("a data call the fixtures do not know goes where it was going", async () =>
     gone.push(String(input));
     return Response.json({});
   }) as typeof fetch;
-  await fixtureFetch(CONFIG, next)(new URL("/admin/users", CONFIG.baseUrl), {});
+  const body = new Response("{}").body;
+  const url = new URL("/admin/users", CONFIG.baseUrl);
+  await fixtureFetch(CONFIG, next)(url, { method: "POST", body });
   assert.deepEqual(gone, ["http://fixtures.invalid/admin/users"]);
+  assert.equal(body?.locked, false, "its body was read on the way");
 });
 
 test("the one answer the contract does not document is still the one", async () => {

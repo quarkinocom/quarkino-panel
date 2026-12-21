@@ -362,9 +362,12 @@ const NOTICES: [id: string, kind: string, minutes: number, en: string, fa: strin
   ["n3", "export.ready", 60 * 26, "The “Users” export is ready", "خروجی «کاربران» آماده است"],
 ];
 
-const read = new Set<string>(["n3"]);
+export const unopened = () => new Set<string>(["n3"]);
 
-function fixtureInbox(locale: string): Inbox {
+/** What this browser has read, until it reloads. */
+const remembered = unopened();
+
+function fixtureInbox(locale: string, read: ReadonlySet<string>): Inbox {
   const notifications = NOTICES.map(([id, kind, minutes, en, fa]) => ({
     id,
     kind,
@@ -383,8 +386,18 @@ function fixtureInbox(locale: string): Inbox {
 
 const ok = (body: unknown): RawResponse => ({ ok: true, status: 200, body });
 
-/** The answer, or `null` for a path that is not the shell's. */
-export function answerShell(spec: RequestSpec, locale: string): RawResponse | null {
+/**
+ * The answer, or `null` for a path that is not the shell's.
+ *
+ * `read` is whose memory a notice read goes into. The panel's server passes a
+ * fresh one per call: it is one process for every page, and a count that
+ * depended on who had opened the bell before would differ between two runs.
+ */
+export function answerShell(
+  spec: RequestSpec,
+  locale: string,
+  read: Set<string> = remembered,
+): RawResponse | null {
   // Next drops a trailing slash on the way in, and the contract's paths have one.
   const bare = (method: string, path: string) => `${method} ${path.replace(/\/$/, "")}`;
   const asked = bare(spec.method ?? "GET", spec.path);
@@ -392,12 +405,12 @@ export function answerShell(spec: RequestSpec, locale: string): RawResponse | nu
     return ok(fixtureNavigation(locale));
   }
   if (asked === bare(listMyNotifications.method, listMyNotifications.path)) {
-    return ok(fixtureInbox(locale));
+    return ok(fixtureInbox(locale, read));
   }
   if (asked === bare(markMyNotificationsRead.method, markMyNotificationsRead.path)) {
     const ids = (spec.body as { ids?: string[] } | undefined)?.ids ?? NOTICES.map(([id]) => id);
     ids.forEach((id) => read.add(id));
-    return ok({ unreadCount: fixtureInbox(locale).unreadCount } satisfies Marked);
+    return ok({ unreadCount: fixtureInbox(locale, read).unreadCount } satisfies Marked);
   }
   return null;
 }
