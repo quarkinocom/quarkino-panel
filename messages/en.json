@@ -18200,6 +18200,275 @@
       "title": "Documents are reviewed inside each case",
       "body": "The server lists documents only within one case, so there is no queue across cases. Open a case to approve or reject its documents.",
       "action": "Open the cases"
+    },
+    "payment-methods": {
+      "title": "Payment methods",
+      "views": {
+        "list": {
+          "actions": {
+            "new-method": {
+              "label": "New method"
+            }
+          },
+          "filters": {
+            "kind": {
+              "label": "Kind"
+            },
+            "trash": {
+              "label": "Show"
+            }
+          },
+          "search": "Search key and title",
+          "columns": {
+            "t": {
+              "label": "Method"
+            },
+            "p": {
+              "label": "Provider"
+            },
+            "k": {
+              "label": "Kind"
+            },
+            "c": {
+              "label": "Currencies"
+            },
+            "n": {
+              "label": "Provider’s payments"
+            },
+            "e": {
+              "label": "On"
+            }
+          },
+          "rowActions": {
+            "open": {
+              "label": "Open"
+            },
+            "edit": {
+              "label": "Edit"
+            },
+            "switch-off": {
+              "label": "Switch off"
+            },
+            "move-to-trash": {
+              "label": "Move to trash"
+            },
+            "restore-in-trash": {
+              "label": "Restore (in trash)"
+            }
+          },
+          "empty": {
+            "title": "No way to pay yet",
+            "body": "Add an online gateway or an offline method such as bank transfer. Without one, nobody can pay.",
+            "action": {
+              "label": "New method"
+            }
+          }
+        },
+        "detail": {
+          "actions": {
+            "replace-credentials": {
+              "label": "Replace credentials"
+            },
+            "edit": {
+              "label": "Edit"
+            }
+          },
+          "more": {
+            "refresh": {
+              "label": "Refresh"
+            },
+            "switch-off": {
+              "label": "Switch off"
+            },
+            "move-to-trash": {
+              "label": "Move to trash"
+            }
+          },
+          "tabs": {
+            "overview": {
+              "side": {
+                "stats": {
+                  "items": {
+                    "this-provider-s-payments": {
+                      "label": "This provider’s payments"
+                    }
+                  }
+                },
+                "one-language-for-all": {
+                  "title": "One language for all",
+                  "body": "The title and instructions have no translations; every payer reads the same text."
+                }
+              },
+              "label": "Overview",
+              "main": {
+                "method": {
+                  "title": "Method",
+                  "rows": {
+                    "key": {
+                      "label": "Key"
+                    },
+                    "title": {
+                      "label": "Title"
+                    },
+                    "display-title": {
+                      "label": "Display title"
+                    },
+                    "provider": {
+                      "label": "Provider"
+                    },
+                    "offline": {
+                      "label": "Offline"
+                    },
+                    "currencies": {
+                      "label": "Currencies"
+                    },
+                    "order": {
+                      "label": "Order"
+                    },
+                    "created": {
+                      "label": "Created"
+                    }
+                  }
+                },
+                "what-a-payer-reads": {
+                  "title": "What a payer reads",
+                  "body": "{text}"
+                }
+              }
+            },
+            "credentials": {
+              "label": "Credentials",
+              "main": {
+                "plain-settings": {
+                  "title": "Stored credentials",
+                  "note": "Only the field name shows, never the value. A stored field cannot be removed.",
+                  "rows": {
+                    "sandbox": {
+                      "label": "Field names"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "form": {
+          "title": "New payment method",
+          "subtitle": "A switched-on method is shown to payers at once.",
+          "side": {
+            "after-creating-it": {
+              "title": "After creating it",
+              "body": "There is no test button. Pay a small amount as a customer."
+            }
+          },
+          "sections": {
+            "provider": {
+              "title": "Provider",
+              "fields": {
+                "provider": {
+                  "label": "Provider",
+                  "help": "The provider’s key, as this instance knows it. For a manual method it is “offline”."
+                },
+                "offline": {
+                  "label": "Offline; the payer sends a receipt"
+                }
+              }
+            },
+            "what-the-payer-sees": {
+              "title": "What the payer sees",
+              "fields": {
+                "key": {
+                  "label": "Key"
+                },
+                "title": {
+                  "label": "Title"
+                },
+                "display": {
+                  "label": "Display title"
+                },
+                "desc": {
+                  "label": "Payment instructions",
+                  "help": "Written for the payer. Up to 2000 characters. Visitors who are not signed in see it too."
+                },
+                "order": {
+                  "label": "Order"
+                },
+                "on": {
+                  "label": "Switched on"
+                }
+              }
+            }
+          },
+          "submit": {
+            "label": "Create method",
+            "toast": "Payment method created"
+          }
+        }
+      },
+      "dialogs": {
+        "disable": {
+          "title": "Switch off “{name}”?",
+          "body": "It leaves the payers’ list. Payments already begun go on and their receipts are still accepted. This is the safe way to retire it.",
+          "confirm": {
+            "label": "Switch off"
+          },
+          "toast": "Method switched off"
+        },
+        "trash": {
+          "title": "Move “{name}” to the trash?",
+          "body": "Its key stays taken and it can be restored later.",
+          "callout": {
+            "body": "A payer who transferred and has not yet sent the receipt can no longer send it, and loses the instructions. If anyone is still paying with it, switch it off instead."
+          },
+          "confirm": {
+            "label": "Move to trash"
+          },
+          "toast": "Moved to the trash"
+        },
+        "restore": {
+          "title": "Restore “{name}”?",
+          "body": "It comes back with the same key and whatever on/off state it had.",
+          "confirm": {
+            "label": "Restore"
+          },
+          "toast": "Method restored"
+        },
+        "credentials": {
+          "fields": {
+            "merchant": {
+              "label": "merchantId",
+              "placeholder": "Stored · leave empty to keep it"
+            }
+          },
+          "title": "Replace credentials",
+          "callout": {
+            "body": "Only what you type is replaced. The old value cannot be read. The next payment uses the new one; a payment already at the gateway keeps the old."
+          },
+          "confirm": {
+            "label": "Save"
+          },
+          "toast": "Credentials saved"
+        }
+      },
+      "words": {
+        "online": "Online",
+        "offline": "Offline",
+        "offline-receipt": "Offline · receipt",
+        "offline-takes-receipt": "Offline · takes a receipt",
+        "on": "On",
+        "off": "Off",
+        "trashed": "In the trash",
+        "show-trash": "Only the trash",
+        "all-currencies": "All",
+        "none-stored": "Nothing stored",
+        "edit-title": "Edit “{name}”",
+        "edit-submit": "Save",
+        "edit-toast": "Payment method saved",
+        "detail-sub": "{key} · provider {provider} · order {order}",
+        "credentials-intro": "Only what you type is replaced. The old value cannot be read.",
+        "credentials-empty": "This method stores no credential fields yet.",
+        "credentials-keep": "Leave empty to keep what is stored"
+      }
     }
   }
 }

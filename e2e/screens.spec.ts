@@ -720,3 +720,17 @@ test("a return is opened from the queue", async ({ page, consoleErrors }) => {
   await passesAxe(page);
   expect(consoleErrors).toEqual([]);
 });
+
+test("a payment method is found, opened and edited", async ({ page, consoleErrors }) => {
+  await page.goto("/commerce/payment-methods");
+  await page.getByRole("link", { name: "Bank transfer", exact: true }).click();
+  await expect(page).toHaveURL(/\/commerce\/payment-methods\/pm_transfer$/);
+  await expect(page.getByRole("heading", { level: 1, name: "Bank transfer" })).toBeVisible();
+  await passesAxe(page);
+
+  await page.getByRole("link", { name: "Edit", exact: true }).click();
+  await expect(page).toHaveURL(/\/commerce\/payment-methods\/pm_transfer\/edit$/);
+  await expect(page.getByLabel("Title", { exact: true })).toHaveValue("Bank transfer");
+  await passesAxe(page);
+  expect(consoleErrors).toEqual([]);
+});

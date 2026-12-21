@@ -29,6 +29,7 @@ import { newsletterAnswers } from "./screen-newsletter.ts";
 import { orderWorkflowAnswers } from "./screen-order-workflow.ts";
 import { orderAnswers } from "./screen-orders.ts";
 import { organizationAnswers } from "./screen-organizations.ts";
+import { paymentMethodAnswers } from "./screen-payment-methods.ts";
 import { profileFieldAnswers } from "./screen-profile-fields.ts";
 import { roleAnswers } from "./screen-roles.ts";
 import { securityAnswers } from "./screen-security.ts";
@@ -104,6 +105,7 @@ const everyAnswer = () => [
   ...caseAnswers(),
   ...webhookAnswers(),
   ...claimAnswers(),
+  ...paymentMethodAnswers(),
 ];
 
 const OPERATIONS = everyAnswer().map(([operation]) => operation);

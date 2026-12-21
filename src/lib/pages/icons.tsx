@@ -105,6 +105,7 @@ export const PAGE_ICONS = {
   alert: CircleAlert,
   archive: Archive,
   bell: Bell,
+  card: CreditCard,
   calendar: Calendar,
   check: Check,
   chevFwd: ChevronRight,
