@@ -17,7 +17,9 @@ import test from "node:test";
 
 import { paginationParams, setUnsupportedHandler } from "../../src/lib/api/adapter.ts";
 import type { ListEndpoint, ListQuery } from "../../src/lib/api/list-query.ts";
-import { paginatedEndpoints, type PaginationShape } from "../support/specs.ts";
+import { quarkinoAdapter } from "../../src/lib/api/adapters/quarkino.ts";
+import { withFilter, withPage, withPageSize, withSort } from "../../src/lib/api/list-query.ts";
+import { loadSpec, NOT_LISTS, paginatedEndpoints, type PaginationShape } from "../support/specs.ts";
 
 const ENDPOINTS = paginatedEndpoints();
 
@@ -29,6 +31,7 @@ const HANDLED: Record<Exclude<PaginationShape, "unknown">, true> = {
   "page-per-page": true,
   "page-size": true,
   "limit-offset": true,
+  cursor: true,
   capped: true,
 };
 
@@ -57,7 +60,7 @@ test("the spec still contains the shapes the Quarkino adapter relies on", () => 
   // endpoints take `page`+`pageSize`, and its capped ones take a bare
   // `limit`. If either disappears, the adapter's assumptions have moved on.
   const present = new Set(ENDPOINTS.map((endpoint) => endpoint.shape));
-  for (const shape of ["page-size", "capped"] as const) {
+  for (const shape of ["page-size", "cursor", "capped"] as const) {
     assert.ok(
       present.has(shape),
       `no endpoint in the spec uses "${shape}" any more — the spec moved on`,
@@ -73,7 +76,13 @@ test("each shape sends exactly the parameters its endpoints declare", () => {
     if (endpoint.shape === "unknown" || endpoint.shape === "capped") continue;
 
     const descriptor: ListEndpoint = { pagination: endpoint.shape };
-    const sent = Object.keys(paginationParams(endpoint.backend, query(2, 25), descriptor));
+    const sent = Object.keys(
+      paginationParams(
+        endpoint.backend,
+        endpoint.shape === "cursor" ? { ...query(2, 25), cursor: "abc" } : query(2, 25),
+        descriptor,
+      ),
+    );
 
     for (const name of sent) {
       assert.ok(
@@ -95,6 +104,60 @@ test("limit-offset multiplies the page out rather than renaming it", () => {
     limit: "20",
     offset: "0",
   });
+});
+
+test("a cursor endpoint sends the cursor it was given, and refuses a page without one", () => {
+  const refusals: string[] = [];
+  const previous = setUnsupportedHandler((error) => refusals.push(error.message));
+
+  try {
+    const cursor: ListEndpoint = { pagination: "cursor" };
+    assert.deepEqual(paginationParams("quarkino", query(1, 20), cursor), { limit: "20" });
+    assert.deepEqual(paginationParams("quarkino", { ...query(2, 20), cursor: "abc" }, cursor), {
+      limit: "20",
+      cursor: "abc",
+    });
+    assert.equal(refusals.length, 0);
+
+    paginationParams("quarkino", query(2, 20), cursor);
+    assert.equal(refusals.length, 1, "without its cursor, page 2 would be page 1 again");
+  } finally {
+    setUnsupportedHandler(previous);
+  }
+});
+
+test("nextCursor alone says whether a cursor list has more", () => {
+  const endpoint: ListEndpoint = { pagination: "cursor", itemsKey: "items" };
+  const read = (nextCursor: string | null) =>
+    quarkinoAdapter.fromResponse(
+      { items: [{ id: 1 }, { id: 2 }], nextCursor, limit: 2 },
+      query(1, 2),
+      endpoint,
+    );
+
+  assert.equal(read("abc").hasMore, true);
+  assert.equal(read("abc").nextCursor, "abc");
+  // A full page that is the last one: counting rows would offer a next page.
+  assert.equal(read(null).hasMore, false);
+  assert.equal(read(null).nextCursor, null);
+});
+
+test("changing the question drops the cursor", () => {
+  const asked: ListQuery = { page: 3, pageSize: 20, cursor: "abc" };
+  for (const next of [
+    withSort(asked, "createdAt", "desc"),
+    withFilter(asked, "status", "PAID"),
+    withPage(asked, 1),
+    withPageSize(asked, 50),
+  ]) {
+    assert.ok(!("cursor" in next), "a cursor belongs to the question it was given for");
+  }
+});
+
+test("the endpoints set aside as not lists are still in the spec", () => {
+  for (const path of Object.keys(NOT_LISTS)) {
+    assert.ok(loadSpec("quarkino").paths[path], `${path} left the spec; take it out of NOT_LISTS`);
+  }
 });
 
 test("a capped endpoint sends only its limit, and refuses a second page", () => {

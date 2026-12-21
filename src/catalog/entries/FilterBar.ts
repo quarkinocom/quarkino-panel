@@ -47,7 +47,7 @@ export const filterBarEntry: CatalogMeta = {
       type: "ListEndpoint",
       required: true,
       description:
-        "Decides whether a search box exists. Only 7 of Quarkino's 79 list endpoints take `q`, so it is read rather than assumed.",
+        "Decides whether a search box exists. Only 44 of Quarkino's 131 paged lists take `q`, so it is read rather than assumed.",
     },
     {
       name: "query",

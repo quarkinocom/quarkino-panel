@@ -1,12 +1,12 @@
 /**
  * Quarkino Core.
  *
- * One request dialect, many response shapes.
+ * Two request dialects, many response shapes.
  *
- * Every list endpoint takes `page`+`pageSize` — 79 of them, no exceptions — and
- * 64 take `sort`. But the array of records is named per endpoint: `entries`,
+ * 131 list endpoints take `page`+`pageSize`, and 97 of them take `sort`. Six
+ * more (deposits, wallet entries, broadcast deliveries) go by `cursor`. But the array of records is named per endpoint: `entries`,
  * `items`, `products`, `rates`, `addresses`, `orders`, `wallets`, `fields`,
- * `zones`… **58 distinct keys across 81 endpoints.** There is no default worth
+ * `zones`… **90 distinct keys.** There is no default worth
  * guessing, so `itemsKey` is required here in practice, and a missing one is
  * reported rather than assumed.
  *
@@ -77,8 +77,21 @@ export const quarkinoAdapter: ListAdapter = {
       return toListResult<T>([], 0, query.page, query.pageSize);
     }
 
+    // `{ items, nextCursor, limit }`: no page and no total. `nextCursor` is the
+    // only truth about whether there is more; a full last page is still last.
+    if (endpoint.pagination === "cursor") {
+      const nextCursor =
+        typeof envelope.nextCursor === "string" && envelope.nextCursor ? envelope.nextCursor : null;
+      const limit = readNumber(envelope.limit) ?? query.pageSize;
+      return {
+        ...toListResult<T>(raw as T[], null, query.page, limit),
+        hasMore: nextCursor !== null,
+        nextCursor,
+      };
+    }
+
     // Page info sits at the top level beside the records, in the same three
-    // keys on 59 of 81 endpoints. No `hasMore` — it is derived.
+    // keys on the paged endpoints. No `hasMore` — it is derived.
     const pageSize = readNumber(envelope.pageSize) ?? query.pageSize;
     const page = readNumber(envelope.page) ?? query.page;
     const total = readNumber(envelope.total);
