@@ -837,8 +837,8 @@ for (const route of SWEPT) {
       // meant to.
       expect(
         response?.status(),
-        `${path} answered ${response?.status()}. If it is gone on purpose, ` +
-          `e2e/app-routes.ts should know that switch`,
+        `${path} answered ${response?.status()}. If it is gone on purpose, its ` +
+          `page.tsx should be gone too`,
       ).toBe(route.probe ? 404 : 200);
       await addTestStyle(page, STILL_CSS);
       await settle(page);
