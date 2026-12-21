@@ -1,0 +1,103 @@
+import {
+  Activity,
+  Archive,
+  Bell,
+  Calendar,
+  Check,
+  Clock,
+  Coins,
+  Copy,
+  Download,
+  ExternalLink,
+  Eye,
+  EyeOff,
+  File,
+  Funnel,
+  History,
+  Inbox,
+  Key,
+  Link,
+  Lock,
+  LogOut,
+  Mail,
+  Pause,
+  Pencil,
+  Pin,
+  Play,
+  Plus,
+  RefreshCw,
+  Search,
+  Send,
+  Settings,
+  Shield,
+  ShieldCheck,
+  Smartphone,
+  Star,
+  Tag,
+  Trash2,
+  Undo2,
+  Upload,
+  User,
+  Users,
+  X,
+  type LucideIcon,
+} from "lucide-react";
+
+/**
+ * The glyphs a page's own controls draw, under the names the design gives them.
+ *
+ * Closed on purpose: a converted config naming one that is not here fails
+ * typecheck, and the fix is one line in this map. Navigation has its own map,
+ * because it speaks the backend's names and not the design's.
+ */
+export const PAGE_ICONS = {
+  activity: Activity,
+  archive: Archive,
+  bell: Bell,
+  calendar: Calendar,
+  check: Check,
+  clock: Clock,
+  coins: Coins,
+  copy: Copy,
+  download: Download,
+  edit: Pencil,
+  external: ExternalLink,
+  eye: Eye,
+  eyeOff: EyeOff,
+  file: File,
+  filter: Funnel,
+  history: History,
+  inbox: Inbox,
+  key: Key,
+  link: Link,
+  lock: Lock,
+  logout: LogOut,
+  mail: Mail,
+  pause: Pause,
+  phone: Smartphone,
+  pin: Pin,
+  play: Play,
+  plus: Plus,
+  refresh: RefreshCw,
+  search: Search,
+  send: Send,
+  settings: Settings,
+  shield: Shield,
+  shieldCheck: ShieldCheck,
+  star: Star,
+  tag: Tag,
+  trash: Trash2,
+  undo: Undo2,
+  upload: Upload,
+  user: User,
+  users: Users,
+  x: X,
+} as const satisfies Record<string, LucideIcon>;
+
+export type PageIconName = keyof typeof PAGE_ICONS;
+
+export function PageIcon({ name, className }: { name?: PageIconName; className?: string }) {
+  if (!name) return null;
+  const Icon = PAGE_ICONS[name];
+  return <Icon aria-hidden="true" className={className ?? "size-4"} />;
+}

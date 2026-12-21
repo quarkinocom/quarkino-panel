@@ -1,0 +1,122 @@
+/**
+ * The converter, on specs small enough to read.
+ *
+ * What it refuses matters more than what it writes: a spec naming an operation
+ * the contract does not have must never become a page.
+ */
+import assert from "node:assert/strict";
+import test from "node:test";
+
+import {
+  configSource,
+  convertScreen,
+  iconNames,
+  nested,
+  orthography,
+  slug,
+} from "../../scripts/convert-screen.mjs";
+
+const operations = {
+  listThings: {
+    id: "listThings",
+    method: "GET",
+    path: "/things",
+    access: { kind: "permission", permission: "things.list" },
+  },
+  removeThing: {
+    id: "removeThing",
+    method: "DELETE",
+    path: "/things/{id}",
+    access: { kind: "permission", permission: "things.delete" },
+  },
+};
+const icons = new Set(["plus", "trash"]);
+
+const spec = () => ({
+  id: "things",
+  title: ["چیزها", "Things"],
+  ops: ["listThings", "removeThing"],
+  views: {
+    list: {
+      kind: "list",
+      title: ["چیزها", "Things"],
+      cols: [{ k: "n", label: ["نام", "Name"], type: "title" }],
+      rows: [{ n: "A sample nobody should see" }],
+      rowActions: [
+        {
+          label: ["حذف", "Remove"],
+          icon: "trash",
+          tone: "bad",
+          op: "removeThing",
+          perm: "things.delete",
+        },
+      ],
+      empty: { title: ["چیزی نیست", "No things"] },
+    },
+  },
+});
+const recipe = (more: object = {}) => ({ paths: { list: "/things" }, ...more });
+const convert = (given: object, own: object = recipe()) =>
+  convertScreen(given, own, { operations, icons });
+
+test("a spec becomes a config and its words, and its sample rows become nothing", () => {
+  const page = convert(spec());
+  assert.deepEqual(page.errors, []);
+  const source = configSource(page);
+  assert.match(source, /"operation": removeThing/);
+  assert.match(source, /"path": "\/things"/);
+  assert.doesNotMatch(source + JSON.stringify(page.messages), /sample nobody/);
+  const words = nested(page.messages.fa) as { title: string };
+  assert.equal(words.title, "چیزها");
+});
+
+test("an operation the contract does not have stops it", () => {
+  const bad = spec();
+  bad.views.list.rowActions[0]!.op = "explodeThing";
+  assert.match(convert(bad).errors.join("\n"), /no operation "explodeThing"/);
+});
+
+test("so does a permission the contract disagrees with", () => {
+  const bad = spec();
+  bad.views.list.rowActions[0]!.perm = "things.edit";
+  assert.match(convert(bad).errors.join("\n"), /wants "things.edit".*says "things.delete"/);
+});
+
+test("and an icon, a cell or a target nothing draws", () => {
+  const bad = spec();
+  Object.assign(bad.views.list.rowActions[0]!, { icon: "unicorn", to: "dialog:gone" });
+  bad.views.list.cols[0]!.type = "hologram";
+  const said = convert(bad).errors.join("\n");
+  assert.match(said, /unicorn/);
+  assert.match(said, /hologram/);
+  assert.match(said, /dialog:gone/);
+});
+
+test("a view with no address, and a decision about something gone, are said", () => {
+  const said = convert(spec(), {
+    omit: [{ at: "views.list.columns.zzz", why: "It was there once." }],
+  }).errors.join("\n");
+  assert.match(said, /say where it lives/);
+  assert.match(said, /zzz.*not there/);
+});
+
+test("a part left out needs a reason, and is gone with one", () => {
+  const at = "views.list.rowActions.remove";
+  assert.match(convert(spec(), recipe({ omit: [{ at }] })).errors.join("\n"), /without a reason/);
+  const page = convert(spec(), recipe({ omit: [{ at, why: "Not yet." }] }));
+  assert.deepEqual(page.errors, []);
+  assert.doesNotMatch(JSON.stringify(page.messages), /Remove/);
+});
+
+test("ids come from the English words, and icon names from the map", () => {
+  assert.equal(slug("Make default!"), "make-default");
+  assert.deepEqual(
+    [...iconNames("export const PAGE_ICONS = {\n  bell: Bell,\n  key: Key,\n} as const;")],
+    ["bell", "key"],
+  );
+});
+
+test("Persian words get the spelling the panel's copy is held to", () => {
+  assert.equal(orthography("تایید همه\u200cی کدها"), "تأیید همهٔ کدها");
+  assert.equal(orthography("خانه\u200cیکی"), "خانه\u200cیکی");
+});

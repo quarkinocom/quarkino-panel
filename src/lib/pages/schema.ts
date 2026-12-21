@@ -1,0 +1,249 @@
+/**
+ * The shape of a page, as data.
+ *
+ * `scripts/convert-screen.mjs` writes one of these per screen from the design's
+ * spec, and `PageFromSpec` draws it. It holds what a page *is made of* — its
+ * columns, fields, actions and the operation behind each — and nothing about a
+ * record: which response field a column reads is the screen's binding
+ * (`binding.ts`), so a converted config can be written again without losing the
+ * work somebody did by hand.
+ *
+ * Every text here is a message key under the screen's own namespace.
+ */
+import type { Operation } from "../api/operations.ts";
+import type { PageIconName } from "./icons.tsx";
+
+/** A key under `screens.<id>`. */
+export type TextKey = string;
+
+export type ColumnKind =
+  "text" | "title" | "person" | "code" | "chip" | "chips" | "num" | "date" | "bool";
+
+export type FieldKind =
+  | "text"
+  | "email"
+  | "password"
+  | "number"
+  | "textarea"
+  | "select"
+  | "multiselect"
+  | "radio"
+  | "checks"
+  | "toggle"
+  | "date"
+  | "datetime"
+  | "readonly";
+
+export type BlockTone = "info" | "success" | "warning" | "danger";
+
+export interface PageAction {
+  id: string;
+  label: TextKey;
+  icon?: PageIconName;
+  tone?: "danger";
+  primary?: true;
+  /** What it calls, and so who is offered it. */
+  operation?: Operation;
+  /** `view:<id>` or `dialog:<id>`. */
+  to?: string;
+  /** Said once it has worked. */
+  toast?: TextKey;
+}
+
+export interface PageColumn {
+  id: string;
+  label: TextKey;
+  kind: ColumnKind;
+}
+
+export interface PageOption {
+  id: string;
+  label: TextKey;
+  description?: TextKey;
+}
+
+export interface PageField {
+  id: string;
+  label: TextKey;
+  kind: FieldKind;
+  required?: true;
+  /** Latin input, whatever the page's direction. */
+  ltr?: true;
+  help?: TextKey;
+  placeholder?: TextKey;
+  options?: readonly PageOption[];
+}
+
+export interface PageFact {
+  id: string;
+  label: TextKey;
+  kind: ColumnKind;
+}
+
+export interface PageListItem {
+  id: string;
+  label: TextKey;
+  description?: TextKey;
+  icon?: PageIconName;
+  action?: PageAction;
+}
+
+interface BlockBase {
+  id: string;
+  title?: TextKey;
+  note?: TextKey;
+  actions?: readonly PageAction[];
+}
+
+export type PageBlock = BlockBase &
+  (
+    | { type: "fields"; rows: readonly PageFact[] }
+    | {
+        type: "table";
+        columns: readonly PageColumn[];
+        rowActions?: readonly PageAction[];
+      }
+    | { type: "timeline" }
+    | { type: "stats"; items: readonly PageFact[] }
+    | { type: "callout"; tone: BlockTone; body?: TextKey; action?: PageAction }
+    | { type: "list"; items: readonly PageListItem[] }
+    | { type: "form"; fields: readonly PageField[]; submit?: PageAction }
+    /** A shape the renderer does not draw. The binding must bring the component. */
+    | { type: "custom"; design: string }
+  );
+
+export interface PageTab {
+  id: string;
+  label: TextKey;
+  main: readonly PageBlock[];
+  side?: readonly PageBlock[];
+}
+
+export interface PageSection {
+  id: string;
+  title: TextKey;
+  description?: TextKey;
+  fields: readonly PageField[];
+}
+
+interface ViewBase {
+  title: TextKey;
+  subtitle?: TextKey;
+  /** Where it lives, with its `[params]` still in it. */
+  path: string;
+  /** The view above this one. */
+  back?: string;
+  actions?: readonly PageAction[];
+}
+
+export interface PageListView extends ViewBase {
+  kind: "list";
+  search?: TextKey;
+  filters?: readonly { id: string; label: TextKey }[];
+  /** The view a row's name leads to, as an action's `to`. */
+  open?: string;
+  columns: readonly PageColumn[];
+  rowActions?: readonly PageAction[];
+  empty: { title: TextKey; body?: TextKey; icon?: PageIconName; action?: PageAction };
+}
+
+export interface PageRecordView extends ViewBase {
+  kind: "detail" | "blocks";
+  more?: readonly PageAction[];
+  tabs: readonly PageTab[];
+}
+
+export interface PageFormView extends ViewBase {
+  kind: "form";
+  /** Set when the same form edits a record: the page that does it. */
+  editPath?: string;
+  sections: readonly PageSection[];
+  side?: readonly PageBlock[];
+  submit: PageAction;
+}
+
+/** A page the binding draws whole, under the heading the design gave it. */
+export interface PageCustomView extends ViewBase {
+  kind: "custom";
+  submit?: PageAction;
+}
+
+export type PageView = PageListView | PageRecordView | PageFormView | PageCustomView;
+
+export interface PageDialog {
+  kind: "confirm" | "form";
+  tone?: "danger";
+  icon?: PageIconName;
+  title: TextKey;
+  body?: TextKey;
+  callout?: { tone: BlockTone; body: TextKey };
+  fields?: readonly PageField[];
+  /** Blocks the design put in the dialog. Any of them needs a component. */
+  design?: readonly string[];
+  confirm: PageAction;
+  toast?: TextKey;
+}
+
+export interface PageConfig {
+  id: string;
+  /** Its entry in the navigation registry; absent when it is reached another way. */
+  nav?: string;
+  title: TextKey;
+  /** Every operation the page may call. */
+  operations: readonly Operation[];
+  views: Readonly<Record<string, PageView>>;
+  dialogs: Readonly<Record<string, PageDialog>>;
+}
+
+/** Every action a view offers, wherever it is drawn. */
+export function actionsOf(view: PageView): PageAction[] {
+  const found: PageAction[] = [...(view.actions ?? [])];
+  const fromBlocks = (blocks: readonly PageBlock[] = []) => {
+    for (const block of blocks) {
+      found.push(...(block.actions ?? []));
+      if (block.type === "table") found.push(...(block.rowActions ?? []));
+      if (block.type === "callout" && block.action) found.push(block.action);
+      if (block.type === "form" && block.submit) found.push(block.submit);
+      if (block.type === "list") {
+        for (const item of block.items) if (item.action) found.push(item.action);
+      }
+    }
+  };
+  if (view.kind === "list") {
+    found.push(...(view.rowActions ?? []));
+    if (view.empty.action) found.push(view.empty.action);
+  } else if (view.kind === "form") {
+    found.push(view.submit);
+    fromBlocks(view.side);
+  } else if (view.kind === "custom") {
+    if (view.submit) found.push(view.submit);
+  } else {
+    found.push(...(view.more ?? []));
+    for (const tab of view.tabs) {
+      fromBlocks(tab.main);
+      fromBlocks(tab.side);
+    }
+  }
+  return found;
+}
+
+/** Every block of a view, in the order it is drawn. */
+export function blocksOf(view: PageView): PageBlock[] {
+  if (view.kind === "list" || view.kind === "custom") return [];
+  if (view.kind === "form") return [...(view.side ?? [])];
+  return view.tabs.flatMap((tab) => [...tab.main, ...(tab.side ?? [])]);
+}
+
+/** Every field of a form view, section by section. */
+export const fieldsOf = (view: PageFormView): PageField[] =>
+  view.sections.flatMap((section) => [...section.fields]);
+
+/** `/system/things/[code]` and `{ code: "a b" }` → `/system/things/a%20b`. */
+export function fillPath(pattern: string, params: Readonly<Record<string, string>>): string {
+  return pattern.replace(/\[(\w+)\]|\{(\w+)\}/g, (_, route?: string, operation?: string) => {
+    const name = (route ?? operation)!;
+    const value = params[name];
+    if (value === undefined) throw new Error(`"${pattern}" needs a "${name}".`);
+    return encodeURIComponent(value);
+  });
+}
