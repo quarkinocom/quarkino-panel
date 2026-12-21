@@ -97,7 +97,7 @@ const ACTS: Act[] = [
     targetType: "address",
     targetId: "adr_2",
     at: "2026-12-20T08:48:00.000Z",
-    metadata: { field: "line1" },
+    metadata: {},
   },
   {
     id: "act_3",
