@@ -12,6 +12,8 @@ import { fillPath } from "./schema";
 
 /** Options are asked for a page at a time, and this is the largest one. */
 const CHOICES = 100;
+/** Past this many pages it is no longer a list anyone picks from, and the reading stops. */
+const PAGES = 10;
 
 /** The options that other operations answer, by the id of the field or filter that offers them. */
 export function useChoices(
@@ -37,9 +39,18 @@ export function useChoices(
       const list = operation.list;
       const query = emptyListQuery(Math.min(CHOICES, list.maxPageSize ?? CHOICES));
       return {
-        queryKey: queryKeys.list(root, `${resource}#${path}`, query),
-        queryFn: ({ signal }: { signal: AbortSignal }): Promise<unknown> =>
-          api.list<unknown>(path, list, query, signal),
+        // Not the name of the first page alone, which a table may have read.
+        queryKey: queryKeys.list(root, `${resource}#${path}#choices`, query),
+        queryFn: async ({ signal }: { signal: AbortSignal }): Promise<unknown> => {
+          const items: unknown[] = [];
+          let next = query;
+          for (let page = 1; ; page += 1) {
+            const answer = await api.list<unknown>(path, list, next, signal);
+            items.push(...answer.items);
+            if (!answer.hasMore || page === PAGES) return { items };
+            next = { ...query, page: page + 1, cursor: answer.nextCursor ?? undefined };
+          }
+        },
       };
     }),
   });
