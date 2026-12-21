@@ -2020,6 +2020,16 @@ const EXCHANGES: Exchange[] = [
   },
   { operation: operations.setWalletStatus, params: { id: "wal_eur" }, body: { status: "FROZEN" } },
   { operation: operations.backfillWallets },
+  { operation: operations.listPaymentTransactions },
+  { operation: operations.listPaymentTransactions, query: { status: "CLAIMED" } },
+  { operation: operations.confirmPaymentTransaction, params: { id: "pay_1" } },
+  { operation: operations.confirmPaymentTransaction, params: { id: "pay_4" }, status: 409 },
+  {
+    operation: operations.rejectPaymentTransaction,
+    params: { id: "pay_2" },
+    body: { reason: "No" },
+  },
+  { operation: operations.rejectPaymentTransaction, params: { id: "nope" }, status: 404 },
 ];
 
 test("every answer has the shape the contract gives it", () => {

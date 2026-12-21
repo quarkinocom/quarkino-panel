@@ -958,3 +958,13 @@ test("a customer's wallets are found by id, and one is opened with its entries",
   await passesAxe(page);
   expect(consoleErrors).toEqual([]);
 });
+
+test("the payments to review are listed with each amount in its own currency", async ({
+  page,
+  consoleErrors,
+}) => {
+  await page.goto("/commerce/payment-transactions");
+  await expect(page.getByText("€12.50")).toBeVisible();
+  await passesAxe(page);
+  expect(consoleErrors).toEqual([]);
+});

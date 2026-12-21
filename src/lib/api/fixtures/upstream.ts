@@ -488,6 +488,7 @@ function fixtureAccess(requested: string | null): Response {
           "customer_groups.*",
           "coupons.*",
           "tax.*",
+          "payments.*",
           "wallet_top_up_products.*",
           "wallet_deposits.*",
         ]

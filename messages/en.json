@@ -21766,6 +21766,120 @@
         "adjust-recorded": "It is recorded and cannot be removed; to undo, record the opposite.",
         "drifted": "Ledger drift"
       }
+    },
+    "transactions": {
+      "title": "Payments to review",
+      "views": {
+        "list": {
+          "filters": {
+            "status": {
+              "label": "Status"
+            },
+            "date": {
+              "label": "Date"
+            }
+          },
+          "search": "Tracking code, gateway or bank reference",
+          "columns": {
+            "code": {
+              "label": "Tracking code"
+            },
+            "payer": {
+              "label": "Payer"
+            },
+            "for": {
+              "label": "For"
+            },
+            "amount": {
+              "label": "Amount"
+            },
+            "prov": {
+              "label": "Provider"
+            },
+            "status": {
+              "label": "Status"
+            },
+            "flag": {
+              "label": "Flag"
+            },
+            "when": {
+              "label": "When"
+            }
+          },
+          "rowActions": {
+            "review": {
+              "label": "Review"
+            },
+            "download-receipt": {
+              "label": "Download receipt",
+              "toast": "Receipt download started"
+            },
+            "confirm-the-money-arrived": {
+              "label": "Confirm the money arrived"
+            },
+            "reject": {
+              "label": "Reject"
+            }
+          },
+          "empty": {
+            "title": "Nothing to review",
+            "body": "When someone sends a transfer receipt it appears here and you are told."
+          }
+        }
+      },
+      "dialogs": {
+        "review": {
+          "title": "Payment {name}",
+          "confirm": {
+            "label": "Close"
+          }
+        },
+        "confirm": {
+          "title": "Confirm {amount} from {payer} arrived?",
+          "body": "What the payment is for is settled in the same step: an order moves to paid, a top-up is credited. Confirming twice settles once, and it cannot be undone.",
+          "confirm": {
+            "label": "Confirm"
+          },
+          "toast": "Payment confirmed"
+        },
+        "reject": {
+          "fields": {
+            "reason": {
+              "label": "Reason",
+              "help": "Up to 300 characters. The payer is told it."
+            }
+          },
+          "title": "Reject the receipt of {payer}?",
+          "body": "The payer is told the reason. What the payment was for goes back to awaiting money.",
+          "confirm": {
+            "label": "Reject"
+          },
+          "toast": "Receipt rejected"
+        }
+      },
+      "words": {
+        "pending": "Pending",
+        "claimed": "Claimed",
+        "confirmed": "Confirmed",
+        "failed": "Failed",
+        "cancelled": "Cancelled",
+        "status": "Status",
+        "amount": "Amount",
+        "for": "For",
+        "payer": "Payer",
+        "provider": "Provider",
+        "bank-ref": "Bank reference",
+        "claimed-at": "Claimed",
+        "flag": "Flag",
+        "reason": "Reject reason",
+        "receipt": "Receipt",
+        "download": "Download the receipt",
+        "receipt-note": "It is downloaded, never opened in the panel.",
+        "close": "Close",
+        "confirm": "Confirm",
+        "reject": "Reject",
+        "unknown-payer": "Unknown payer"
+      }
     }
   }
 }

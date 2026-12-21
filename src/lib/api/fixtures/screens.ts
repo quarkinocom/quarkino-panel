@@ -60,6 +60,7 @@ import { claimAnswers } from "./screen-claims.ts";
 import { webhookAnswers } from "./screen-webhooks.ts";
 import { walletDepositAnswers } from "./screen-wallet-deposits.ts";
 import { walletTopUpAnswers } from "./screen-wallet-top-ups.ts";
+import { transactionAnswers } from "./screen-transactions.ts";
 import { walletAnswers } from "./screen-wallets.ts";
 
 /** `/a/{id}` against `/a/x`, with the parameters it found, or `null`. */
@@ -130,6 +131,7 @@ const everyAnswer = () => [
   ...walletDepositAnswers(),
   ...walletTopUpAnswers(),
   ...walletAnswers(),
+  ...transactionAnswers(),
 ];
 
 const OPERATIONS = everyAnswer().map(([operation]) => operation);
