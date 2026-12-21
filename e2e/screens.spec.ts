@@ -1013,3 +1013,23 @@ test("an export destination is opened, and its address changed", async ({
   expect((await saved).postDataJSON()).toEqual({ bucket: "warehouse-2" });
   expect(consoleErrors).toEqual([]);
 });
+
+test("an export is followed from its list to its page, and a schedule is opened", async ({
+  page,
+  consoleErrors,
+}) => {
+  await page.goto("/data/exports");
+  await page.getByRole("link", { name: /^customers-2026-12-12\.csv/ }).click();
+  await expect(page).toHaveURL(/\/data\/exports\/jobs\/tj_ready$/);
+  await expect(page.getByRole("button", { name: "Download" })).toBeVisible();
+  await passesAxe(page);
+
+  await page.goto("/data/exports/schedules");
+  await page.getByRole("link", { name: /^Orders for the warehouse/ }).click();
+  await expect(page).toHaveURL(/\/data\/exports\/schedules\/sch_1$/);
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Orders for the warehouse" }),
+  ).toBeVisible();
+  await passesAxe(page);
+  expect(consoleErrors).toEqual([]);
+});

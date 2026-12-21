@@ -1,0 +1,260 @@
+{
+  "paths": {
+    "jobs": "/data/exports",
+    "new": "/data/exports/new",
+    "job": "/data/exports/jobs/[id]",
+    "presets": "/data/exports/presets",
+    "schedules": "/data/exports/schedules",
+    "schedule": "/data/exports/schedules/[id]",
+    "schedForm": "/data/exports/schedules/new"
+  },
+  "custom": [
+    {
+      "at": "views.job",
+      "why": "A job that runs is read again every few seconds until it ends, and the one page draws whatever its status says: being built, ready, failed, cancelled or gone."
+    }
+  ],
+  "text": {
+    "views.new.sections.reason.fields.reason.placeholder": [
+      "برای نمونه: فهرست تماس برای یک کمپین",
+      "For example: a contact list for a campaign"
+    ],
+    "views.job.title": ["کار خروجی", "Export job"],
+    "views.new.side.before-you-open-it.body": [
+      "سرستون‌های فایل همیشه انگلیسی است.",
+      "Column headers in the file are always in English."
+    ],
+    "views.schedule.tabs.runs.main.what-was-actually-delivered.note": [
+      "آخرین اجراها. فایل هر اجرا در «کارهای من» سازنده‌اش هم هست و در سهمیه‌اش شمرده می‌شود.",
+      "The latest runs. Each run’s file is also in the creator’s My jobs and counts in their quota."
+    ],
+    "views.schedForm.submit.toast": ["خروجی شبانه ساخته شد", "Scheduled export created"],
+    "views.schedule.actions.switch-off.label": ["تغییر وضعیت", "Switch on or off"],
+    "dialogs.cancel.confirm.label": ["لغو کار", "Cancel the job"],
+    "dialogs.presetDelete.title": ["«{name}» حذف شود؟", "Delete “{name}”?"],
+    "dialogs.presetDelete.confirm.label": ["حذف", "Delete"],
+    "dialogs.schedDelete.title": ["«{name}» حذف شود؟", "Delete “{name}”?"],
+    "dialogs.schedDelete.confirm.label": ["حذف", "Delete"],
+    "dialogs.presetEdit.title": ["ویرایش «{name}»", "Edit “{name}”"],
+    "dialogs.presetEdit.confirm.label": ["ذخیره", "Save"],
+    "dialogs.schedToggle.title": ["{action}: «{name}»؟", "{action}: “{name}”?"],
+    "dialogs.schedToggle.confirm.label": ["تغییر وضعیت", "Switch"],
+    "views.new.sections.columns.fields.presetId.help": [
+      "اگر خالی بماند، همه‌ی ستون‌هایی که اجازه‌اش را دارید در فایل می‌آید.",
+      "Left empty, the file holds every column you may take."
+    ],
+    "views.new.sections.which-list.fields.definitionKey.help": [
+      "فقط فهرست‌هایی که اجازه‌ی خروجی گرفتن از آن‌ها را دارید.",
+      "Only the lists you may export are offered."
+    ],
+    "views.new.side.your-quota.items.rows-in-30-days.label": ["ردیف‌های شمرده‌شده", "Rows counted"]
+  },
+  "words": {
+    "queued": ["در صف", "Queued"],
+    "running": ["در حال ساخت", "Running"],
+    "previewed": ["پیش‌نمایش‌شده", "Previewed"],
+    "ready": ["آماده", "Ready"],
+    "failed": ["ناموفق", "Failed"],
+    "cancelled": ["لغوشده", "Cancelled"],
+    "expired": ["منقضی", "Expired"],
+    "export": ["خروجی", "Export"],
+    "import": ["ورودی", "Import"],
+    "no-name": ["بدون نام", "No name"],
+    "f-list": ["فهرست", "List"],
+    "f-format": ["قالب", "Format"],
+    "f-columns": ["ستون‌ها", "Columns"],
+    "f-filters": ["فیلترها", "Filters"],
+    "f-personal": ["ستون‌های شخصی", "Personal columns"],
+    "f-id": ["شناسه‌ی کار", "Job id"],
+    "f-rows": ["ردیف‌ها", "Rows"],
+    "f-size": ["اندازه", "Size"],
+    "f-asked": ["درخواست", "Asked"],
+    "f-started": ["شروع", "Started"],
+    "f-finished": ["پایان", "Finished"],
+    "f-kept": ["نگهداری تا", "Kept until"],
+    "f-progress": ["پیشرفت", "Progress"],
+    "f-refused": ["ردیف‌های ردشده", "Rows refused"],
+    "f-error": ["کلید خطا", "Error key"],
+    "f-removed": ["فایل پاک شد", "File removed"],
+    "yes": ["بله", "Yes"],
+    "no": ["خیر", "No"],
+    "all-columns": ["همه‌ی ستون‌هایی که اجازه‌اش را دارید", "Every column you may take"],
+    "none": ["ندارد", "None"],
+    "personal": ["ستون شخصی دارد", "Personal columns"],
+    "building-title": ["در حال ساخت", "Being built"],
+    "building-body": [
+      "این صفحه هر چند ثانیه وضعیت را می‌پرسد. وقتی آماده شد خبری فرستاده نمی‌شود؛ بعداً هم می‌توانید فایل را از «کارهای من» بگیرید.",
+      "This page asks for the status every few seconds. No notice is sent when it is ready; you can collect the file later from My jobs."
+    ],
+    "failed-title": ["فایل ساخته نشد", "The file was not built"],
+    "failed-body": [
+      "علت دقیق نشان داده نمی‌شود. ممکن است اجازه‌ی شما بین درخواست و اجرا برداشته شده باشد. یک بار دیگر امتحان کنید؛ اگر باز هم نشد، از مدیر فنی بپرسید.",
+      "The exact cause is not shown. Your right may have been withdrawn between the request and the run. Try once more; if it fails again, ask your technical administrator."
+    ],
+    "cancelled-title": ["کار لغو شد", "The job was cancelled"],
+    "cancelled-body": [
+      "فایلی ساخته نشد و چیزی نگهداری نمی‌شود.",
+      "No file was made and nothing is kept."
+    ],
+    "expired-title": ["فایل دیگر در دسترس نیست", "The file is no longer available"],
+    "expired-body": [
+      "مهلت نگهداری فایل گذشته و فایل پاک شده است. این ردیف به‌عنوان تاریخچه می‌ماند. ساخت دوباره، ردیف‌های امروز را می‌دهد.",
+      "The time it was kept for is over and the file was removed. This row stays as history. Building it again gives today’s rows."
+    ],
+    "ready-body": [
+      "فایل تا پایان مهلت نگهداری آن آماده‌ی دریافت است.",
+      "The file can be collected until its time is over."
+    ],
+    "previewed-body": [
+      "این کار یک ورودی است که پیش‌نمایش شده و هنوز اعمال نشده است. آن را از صفحه‌ی ورودی‌ها ادامه دهید.",
+      "This is an import that was previewed and not yet applied. Carry on from the imports page."
+    ],
+    "live-note": [
+      "ردیف‌ها از داده‌ی زنده خوانده می‌شوند، نه از تصویری در لحظه‌ی درخواست. رکوردی که در همین فاصله ساخته شود ممکن است نیاید.",
+      "Rows are read from live data, not a snapshot of the moment you asked. A record created meanwhile may be missed."
+    ],
+    "download": ["دریافت", "Download"],
+    "cancel-job": ["لغو", "Cancel"],
+    "again": ["ساخت دوباره", "Build it again"],
+    "retry": ["تلاش دوباره", "Try again"],
+    "back-to-jobs": ["بازگشت به کارها", "Back to my jobs"],
+    "polling-gave-up": [
+      "دیگر وضعیت را نمی‌پرسیم. صفحه را تازه کنید.",
+      "The status is no longer asked for. Reload the page."
+    ],
+    "daily-at": ["هر روز ساعت {time}", "Daily at {time}"],
+    "weekly-at": ["هر {day} ساعت {time}", "Every {day} at {time}"],
+    "monthly-at": ["روز {day} هر ماه ساعت {time}", "Day {day} of every month at {time}"],
+    "on": ["روشن", "On"],
+    "off": ["خاموش", "Off"],
+    "switch-on": ["روشن کردن", "Switch on"],
+    "switch-off": ["خاموش کردن", "Switch off"],
+    "no-personal": ["ستون شخصی ندارد", "No personal columns"],
+    "run-failed": ["ناموفق", "Failed"],
+    "run-pending": ["در انتظار", "Pending"],
+    "run-delivered": ["تحویل شد", "Delivered"],
+    "no-runs": ["هنوز اجرایی نبوده", "No runs yet"],
+    "live-title": ["داده‌ی زنده", "Live data"],
+    "personal-column": ["{name} · شخصی", "{name} · personal"]
+  },
+  "ids": {},
+  "kinds": [],
+  "omit": [
+    {
+      "at": "views.jobReady",
+      "why": "The same page as job, drawn from the job's status."
+    },
+    {
+      "at": "views.jobFailed",
+      "why": "The same page as job, drawn from the job's status."
+    },
+    {
+      "at": "views.jobExpired",
+      "why": "The same page as job, drawn from the job's status."
+    },
+    {
+      "at": "views.link",
+      "why": "No operation names the file behind a token, its size or its state; the jobs page collects a file by its job."
+    },
+    {
+      "at": "views.jobs.callout",
+      "why": "Nothing draws a callout above a list. The quota is on the new export page."
+    },
+    {
+      "at": "views.jobs.views",
+      "why": "Saved views come with their own control; the status filter reaches the same rows."
+    },
+    {
+      "at": "views.jobs.columns.prog",
+      "why": "Nothing draws a progress cell. A job that is running shows it on its own page."
+    },
+    {
+      "at": "views.jobs.filters.direction",
+      "why": "The jobs answer is asked for by status only."
+    },
+    {
+      "at": "views.new.secondary",
+      "why": "Saving columns needs the columns the form no longer draws."
+    },
+    {
+      "at": "views.new.sections.columns.fields.columns",
+      "why": "The columns depend on the list chosen above it, and a form cannot draw a field from another field's choice."
+    },
+    {
+      "at": "views.schedules.views",
+      "why": "Saved views come with their own control; the list is short."
+    },
+    {
+      "at": "views.schedForm.secondary",
+      "why": "The destinations are chosen in the form's own picker."
+    },
+    {
+      "at": "views.schedForm.sections.which-list.fields.format.options.csv.description",
+      "why": "The design has no description for it."
+    },
+    {
+      "at": "views.schedForm.sections.which-list.fields.format.options.xlsx.description",
+      "why": "The design has no description for it."
+    },
+    {
+      "at": "views.schedForm.sections.which-list.fields.format.options.json.description",
+      "why": "The design has no description for it."
+    },
+    {
+      "at": "views.new.sections.which-rows",
+      "why": "The saved views and filters depend on the list chosen: each exporter's answer carries a JSON schema for them, which nothing draws."
+    },
+    {
+      "at": "views.new.side.your-quota.items.exports-this-hour",
+      "why": "The quota answer has no count of exports this hour."
+    },
+    {
+      "at": "views.job.actions.cancel",
+      "why": "The page draws it itself, where the job is known."
+    },
+    {
+      "at": "views.presets.rowActions.use-in-an-export",
+      "why": "A form cannot start from a column set."
+    },
+    {
+      "at": "views.presets.columns.p",
+      "why": "A column set does not say whether any of its columns is personal."
+    },
+    {
+      "at": "views.schedules.columns.last",
+      "why": "A schedule carries when it last ran, not how: the runs tab has the result."
+    },
+    {
+      "at": "dialogs.quota",
+      "why": "Nothing draws a callout above a list to open it; the figures are on the new export page."
+    },
+    {
+      "at": "dialogs.presetSave",
+      "why": "It saves the columns ticked in the form, and the form does not draw them."
+    },
+    {
+      "at": "dialogs.presetEdit.fields.columns.options.order-number",
+      "why": "A sample. The columns are read from the list's own definition."
+    },
+    {
+      "at": "dialogs.presetEdit.fields.columns.options.placed",
+      "why": "A sample. The columns are read from the list's own definition."
+    },
+    {
+      "at": "dialogs.presetEdit.fields.columns.options.total",
+      "why": "A sample. The columns are read from the list's own definition."
+    },
+    {
+      "at": "dialogs.presetEdit.fields.columns.options.tax",
+      "why": "A sample. The columns are read from the list's own definition."
+    },
+    {
+      "at": "dialogs.presetEdit.fields.columns.options.currency",
+      "why": "A sample. The columns are read from the list's own definition."
+    },
+    {
+      "at": "dialogs.presetEdit.fields.columns.options.customer-name-personal",
+      "why": "A sample. The columns are read from the list's own definition."
+    }
+  ]
+}

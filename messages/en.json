@@ -22297,6 +22297,541 @@
       "words": {
         "sealed": "Stored sealed; never shown again"
       }
+    },
+    "exports": {
+      "title": "Exports",
+      "views": {
+        "jobs": {
+          "title": "My jobs",
+          "subtitle": "Every file is a job: exports, imports, report files and nightly runs. You see only your own.",
+          "actions": {
+            "column-sets": {
+              "label": "Column sets"
+            },
+            "scheduled-exports": {
+              "label": "Scheduled exports"
+            },
+            "new-export": {
+              "label": "New export"
+            }
+          },
+          "filters": {
+            "status": {
+              "label": "Status"
+            }
+          },
+          "columns": {
+            "file": {
+              "label": "File"
+            },
+            "dir": {
+              "label": "Direction"
+            },
+            "status": {
+              "label": "Status"
+            },
+            "rows": {
+              "label": "Rows"
+            },
+            "size": {
+              "label": "Size"
+            },
+            "when": {
+              "label": "Asked"
+            },
+            "keep": {
+              "label": "Kept until"
+            }
+          },
+          "rowActions": {
+            "open": {
+              "label": "Open"
+            },
+            "download": {
+              "label": "Download",
+              "toast": "Download started"
+            },
+            "cancel": {
+              "label": "Cancel"
+            }
+          },
+          "empty": {
+            "title": "No files yet",
+            "body": "Any list you may see can go out as CSV or Excel. Files stay here for a few days.",
+            "action": {
+              "label": "New export"
+            }
+          }
+        },
+        "new": {
+          "title": "New export",
+          "subtitle": "The file holds exactly the rows you may list and the columns you may see.",
+          "side": {
+            "your-quota": {
+              "title": "Your quota",
+              "items": {
+                "rows-in-30-days": {
+                  "label": "Rows counted"
+                }
+              }
+            },
+            "before-you-open-it": {
+              "title": "Before you open it",
+              "body": "Column headers in the file are always in English."
+            },
+            "callout": {
+              "body": "Each press builds another file. If the connection drops, look at My jobs first."
+            }
+          },
+          "sections": {
+            "which-list": {
+              "title": "Which list",
+              "fields": {
+                "definitionKey": {
+                  "label": "List",
+                  "help": "Only the lists you may export are offered."
+                },
+                "format": {
+                  "options": {
+                    "csv": {
+                      "label": "CSV",
+                      "description": "Any spreadsheet"
+                    },
+                    "xlsx": {
+                      "label": "XLSX",
+                      "description": "Excel"
+                    },
+                    "jsonl": {
+                      "label": "JSONL",
+                      "description": "One row per line"
+                    },
+                    "json": {
+                      "label": "JSON",
+                      "description": "One array"
+                    }
+                  },
+                  "label": "Format"
+                }
+              }
+            },
+            "columns": {
+              "title": "Columns",
+              "description": "Personal columns name or reach a person and need a reason.",
+              "fields": {
+                "presetId": {
+                  "label": "Column set",
+                  "help": "Left empty, the file holds every column you may take."
+                }
+              }
+            },
+            "reason": {
+              "title": "Reason",
+              "fields": {
+                "reason": {
+                  "label": "Why are people’s details needed?",
+                  "help": "3 to 500 characters. Written on its own in the audit log. Leave empty without a personal column.",
+                  "placeholder": "For example: a contact list for a campaign"
+                }
+              }
+            }
+          },
+          "submit": {
+            "label": "Build the file",
+            "toast": "Queued; follow it in My jobs"
+          }
+        },
+        "job": {
+          "title": "Export job"
+        },
+        "presets": {
+          "title": "Column sets",
+          "subtitle": "Your own choice of columns for one list. It holds no filters or format and is never shared.",
+          "filters": {
+            "list": {
+              "label": "List"
+            }
+          },
+          "columns": {
+            "name": {
+              "label": "Name"
+            },
+            "exp": {
+              "label": "List"
+            },
+            "n": {
+              "label": "Columns"
+            },
+            "upd": {
+              "label": "Updated"
+            }
+          },
+          "rowActions": {
+            "edit": {
+              "label": "Edit"
+            },
+            "delete": {
+              "label": "Delete"
+            }
+          },
+          "empty": {
+            "title": "No column sets yet",
+            "body": "Tick columns in the export form and choose Save these columns, so next month you do not tick them again.",
+            "action": {
+              "label": "New export"
+            }
+          }
+        },
+        "schedules": {
+          "title": "Scheduled exports",
+          "subtitle": "A file sent every night, week or month to an outside destination, with nobody at the screen.",
+          "actions": {
+            "new-scheduled-export": {
+              "label": "New scheduled export"
+            }
+          },
+          "columns": {
+            "name": {
+              "label": "Name"
+            },
+            "cad": {
+              "label": "Repeats"
+            },
+            "dest": {
+              "label": "Destination"
+            },
+            "next": {
+              "label": "Next run"
+            },
+            "on": {
+              "label": "On"
+            }
+          },
+          "rowActions": {
+            "open": {
+              "label": "Open"
+            },
+            "switch-off-or-on": {
+              "label": "Switch off or on"
+            },
+            "delete": {
+              "label": "Delete"
+            }
+          },
+          "empty": {
+            "title": "No scheduled exports",
+            "body": "Make a destination first, then schedule a list for every night. The feature must be on in Features.",
+            "action": {
+              "label": "New scheduled export"
+            }
+          }
+        },
+        "schedule": {
+          "actions": {
+            "switch-off": {
+              "label": "Switch on or off"
+            }
+          },
+          "more": {
+            "delete": {
+              "label": "Delete"
+            }
+          },
+          "callout": {
+            "body": "A scheduled export cannot be edited. To change columns, filters or the destination, delete it and make it again."
+          },
+          "tabs": {
+            "overview": {
+              "side": {
+                "callout": {
+                  "body": "It runs with its creator’s rights, checked again each time. If the creator loses the export or personal right, it is switched off."
+                }
+              },
+              "label": "Overview",
+              "main": {
+                "what-is-sent": {
+                  "title": "What is sent",
+                  "rows": {
+                    "list": {
+                      "label": "List"
+                    },
+                    "format": {
+                      "label": "Format"
+                    },
+                    "columns-fixed-when-made": {
+                      "label": "Columns (fixed when made)"
+                    },
+                    "filters-fixed-values": {
+                      "label": "Filters (fixed values)"
+                    },
+                    "reason": {
+                      "label": "Reason"
+                    }
+                  }
+                },
+                "when-and-where": {
+                  "title": "When and where",
+                  "rows": {
+                    "repeats": {
+                      "label": "Repeats"
+                    },
+                    "at": {
+                      "label": "At"
+                    },
+                    "next-run": {
+                      "label": "Next run"
+                    },
+                    "destination": {
+                      "label": "Destination"
+                    }
+                  }
+                }
+              }
+            },
+            "runs": {
+              "label": "Runs",
+              "main": {
+                "what-was-actually-delivered": {
+                  "title": "What was actually delivered",
+                  "note": "The latest runs. Each run’s file is also in the creator’s My jobs and counts in their quota.",
+                  "columns": {
+                    "due": {
+                      "label": "Due"
+                    },
+                    "s": {
+                      "label": "Result"
+                    },
+                    "b": {
+                      "label": "Size"
+                    },
+                    "key": {
+                      "label": "Object key"
+                    },
+                    "why": {
+                      "label": "Why"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "schedForm": {
+          "title": "New scheduled export",
+          "subtitle": "It cannot be edited once made: only switched off, on, or deleted.",
+          "side": {
+            "the-scheduled-exports-feature": {
+              "title": "The “Scheduled exports” feature",
+              "body": "Off by default. While off, schedules cannot be made or switched on; they can be read, switched off and deleted."
+            },
+            "callout": {
+              "body": "It runs with your rights. The first run is the next matching moment after now."
+            }
+          },
+          "sections": {
+            "which-list": {
+              "title": "Which list",
+              "fields": {
+                "name": {
+                  "label": "Name"
+                },
+                "exporterKey": {
+                  "label": "List"
+                },
+                "format": {
+                  "options": {
+                    "csv": {
+                      "label": "CSV"
+                    },
+                    "xlsx": {
+                      "label": "XLSX"
+                    },
+                    "json": {
+                      "label": "JSON"
+                    }
+                  },
+                  "label": "Format",
+                  "help": "JSONL is not offered for a schedule."
+                },
+                "presetId": {
+                  "label": "Columns from",
+                  "help": "Columns are fixed now; a later change to the set changes nothing."
+                },
+                "filters": {
+                  "label": "Filters",
+                  "help": "Values are fixed; there is no “yesterday” or “this month”."
+                }
+              }
+            },
+            "when": {
+              "title": "When",
+              "fields": {
+                "cadence": {
+                  "options": {
+                    "daily": {
+                      "label": "Daily"
+                    },
+                    "weekly": {
+                      "label": "Weekly"
+                    },
+                    "monthly": {
+                      "label": "Monthly"
+                    }
+                  },
+                  "label": "Repeats"
+                },
+                "dayOfWeek": {
+                  "label": "Day of the week",
+                  "help": "Needed for weekly."
+                },
+                "dayOfMonth": {
+                  "label": "Day of the month",
+                  "help": "Needed for monthly.",
+                  "placeholder": "1 to 28"
+                },
+                "sendAt": {
+                  "label": "At",
+                  "help": "Shop time"
+                }
+              }
+            },
+            "where": {
+              "title": "Where",
+              "fields": {
+                "destinationId": {
+                  "label": "Destination",
+                  "help": "Only destinations of this organisation. Make one under Export destinations."
+                },
+                "reason": {
+                  "label": "Reason (personal columns only)",
+                  "help": "Leave empty without personal columns, or every run fails."
+                }
+              }
+            }
+          },
+          "submit": {
+            "label": "Create scheduled export",
+            "toast": "Scheduled export created"
+          }
+        }
+      },
+      "dialogs": {
+        "cancel": {
+          "title": "Cancel this job?",
+          "body": "Building stops between two pages of rows and nothing is kept. If the last page was already written, it may still end up ready.",
+          "confirm": {
+            "label": "Cancel the job"
+          },
+          "toast": "Cancellation asked"
+        },
+        "presetEdit": {
+          "fields": {
+            "name": {
+              "label": "Name"
+            },
+            "exp": {
+              "label": "List",
+              "help": "It cannot move to another list."
+            },
+            "columns": {
+              "label": "Columns"
+            }
+          },
+          "title": "Edit “{name}”",
+          "body": "The file always writes columns in the list’s own order.",
+          "confirm": {
+            "label": "Save"
+          },
+          "toast": "Saved"
+        },
+        "presetDelete": {
+          "title": "Delete “{name}”?",
+          "body": "This cannot be undone. Scheduled exports made from it keep their own columns and are not affected.",
+          "confirm": {
+            "label": "Delete"
+          },
+          "toast": "Deleted"
+        },
+        "schedToggle": {
+          "title": "{action}: “{name}”?",
+          "body": "Nothing is sent until it is switched on. Switching on counts the next moment from then; missed nights are not made up.",
+          "confirm": {
+            "label": "Switch"
+          },
+          "toast": "Switched off"
+        },
+        "schedDelete": {
+          "title": "Delete “{name}”?",
+          "body": "The schedule and its run history are removed. Files already in the bucket stay there. This cannot be undone.",
+          "confirm": {
+            "label": "Delete"
+          },
+          "toast": "Deleted"
+        }
+      },
+      "words": {
+        "queued": "Queued",
+        "running": "Running",
+        "previewed": "Previewed",
+        "ready": "Ready",
+        "failed": "Failed",
+        "cancelled": "Cancelled",
+        "expired": "Expired",
+        "export": "Export",
+        "import": "Import",
+        "no-name": "No name",
+        "f-list": "List",
+        "f-format": "Format",
+        "f-columns": "Columns",
+        "f-filters": "Filters",
+        "f-personal": "Personal columns",
+        "f-id": "Job id",
+        "f-rows": "Rows",
+        "f-size": "Size",
+        "f-asked": "Asked",
+        "f-started": "Started",
+        "f-finished": "Finished",
+        "f-kept": "Kept until",
+        "f-progress": "Progress",
+        "f-refused": "Rows refused",
+        "f-error": "Error key",
+        "f-removed": "File removed",
+        "yes": "Yes",
+        "no": "No",
+        "all-columns": "Every column you may take",
+        "none": "None",
+        "personal": "Personal columns",
+        "building-title": "Being built",
+        "building-body": "This page asks for the status every few seconds. No notice is sent when it is ready; you can collect the file later from My jobs.",
+        "failed-title": "The file was not built",
+        "failed-body": "The exact cause is not shown. Your right may have been withdrawn between the request and the run. Try once more; if it fails again, ask your technical administrator.",
+        "cancelled-title": "The job was cancelled",
+        "cancelled-body": "No file was made and nothing is kept.",
+        "expired-title": "The file is no longer available",
+        "expired-body": "The time it was kept for is over and the file was removed. This row stays as history. Building it again gives today’s rows.",
+        "ready-body": "The file can be collected until its time is over.",
+        "previewed-body": "This is an import that was previewed and not yet applied. Carry on from the imports page.",
+        "live-note": "Rows are read from live data, not a snapshot of the moment you asked. A record created meanwhile may be missed.",
+        "download": "Download",
+        "cancel-job": "Cancel",
+        "again": "Build it again",
+        "retry": "Try again",
+        "back-to-jobs": "Back to my jobs",
+        "polling-gave-up": "The status is no longer asked for. Reload the page.",
+        "daily-at": "Daily at {time}",
+        "weekly-at": "Every {day} at {time}",
+        "monthly-at": "Day {day} of every month at {time}",
+        "on": "On",
+        "off": "Off",
+        "switch-on": "Switch on",
+        "switch-off": "Switch off",
+        "no-personal": "No personal columns",
+        "run-failed": "Failed",
+        "run-pending": "Pending",
+        "run-delivered": "Delivered",
+        "no-runs": "No runs yet",
+        "live-title": "Live data",
+        "personal-column": "{name} · personal"
+      }
     }
   }
 }
