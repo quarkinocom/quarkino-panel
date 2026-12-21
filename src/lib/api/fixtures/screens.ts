@@ -47,6 +47,7 @@ import { serviceClientAnswers } from "./screen-service-clients.ts";
 import { realtimeAnswers } from "./screen-realtime.ts";
 import { retentionAnswers } from "./screen-retention.ts";
 import { caseAnswers } from "./screen-cases.ts";
+import { claimAnswers } from "./screen-claims.ts";
 import { webhookAnswers } from "./screen-webhooks.ts";
 
 /** `/a/{id}` against `/a/x`, with the parameters it found, or `null`. */
@@ -102,6 +103,7 @@ const everyAnswer = () => [
   ...retentionAnswers(),
   ...caseAnswers(),
   ...webhookAnswers(),
+  ...claimAnswers(),
 ];
 
 const OPERATIONS = everyAnswer().map(([operation]) => operation);

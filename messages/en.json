@@ -17839,6 +17839,358 @@
         "copy": "Copy",
         "copied": "Copied"
       }
+    },
+    "claims": {
+      "title": "Returns and claims",
+      "views": {
+        "list": {
+          "actions": {
+            "return-reasons": {
+              "label": "Return reasons"
+            }
+          },
+          "filters": {
+            "reason": {
+              "label": "Reason"
+            },
+            "raised": {
+              "label": "Raised"
+            }
+          },
+          "search": "Return number or email",
+          "columns": {
+            "no": {
+              "label": "Return"
+            },
+            "order": {
+              "label": "Order"
+            },
+            "reason": {
+              "label": "Reason"
+            },
+            "items": {
+              "label": "Items"
+            },
+            "state": {
+              "label": "State"
+            },
+            "raised": {
+              "label": "Raised"
+            },
+            "due": {
+              "label": "Deadline"
+            }
+          },
+          "rowActions": {
+            "open": {
+              "label": "Open"
+            },
+            "mark-received": {
+              "label": "Mark received"
+            },
+            "reject": {
+              "label": "Reject"
+            },
+            "call-off-raised-only": {
+              "label": "Call off (raised only)"
+            }
+          },
+          "empty": {
+            "title": "No returns yet",
+            "body": "Returns your customers ask for, or that you open for them, appear here."
+          }
+        },
+        "detail": {
+          "actions": {
+            "inspection-complete": {
+              "label": "Inspection complete"
+            },
+            "finalise-and-refund": {
+              "label": "Finalise and refund"
+            }
+          },
+          "more": {
+            "reject-the-whole-return": {
+              "label": "Reject the whole return"
+            }
+          },
+          "tabs": {
+            "items": {
+              "side": {
+                "the-return": {
+                  "title": "The return",
+                  "rows": {
+                    "reason": {
+                      "label": "Reason"
+                    },
+                    "customer-note": {
+                      "label": "Customer note"
+                    }
+                  }
+                }
+              },
+              "label": "Items",
+              "main": {
+                "items-coming-back": {
+                  "title": "Items coming back",
+                  "columns": {
+                    "item": {
+                      "label": "Item"
+                    },
+                    "qty": {
+                      "label": "Qty"
+                    },
+                    "insp": {
+                      "label": "Inspection"
+                    },
+                    "out": {
+                      "label": "Decision"
+                    }
+                  },
+                  "rowActions": {
+                    "record-inspection": {
+                      "label": "Record inspection"
+                    },
+                    "decide": {
+                      "label": "Decide"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "reasons": {
+          "title": "Return reasons",
+          "subtitle": "The rules of every return raised under each reason. They are the instance’s, not one organisation’s.",
+          "actions": {
+            "returns-queue": {
+              "label": "Returns queue"
+            },
+            "new-reason": {
+              "label": "New reason"
+            }
+          }
+        }
+      },
+      "dialogs": {
+        "receive": {
+          "fields": {
+            "notify": {
+              "label": "Tell the customer"
+            }
+          },
+          "title": "Has the parcel of {name} arrived?",
+          "body": "The time it arrived is recorded.",
+          "confirm": {
+            "label": "Mark received"
+          },
+          "toast": "Marked received"
+        },
+        "inspect": {
+          "fields": {
+            "damaged": {
+              "label": "It is damaged"
+            },
+            "condition": {
+              "label": "Condition",
+              "help": "Up to 200 characters"
+            },
+            "reason": {
+              "label": "What the inspector found",
+              "placeholder": "Up to 1000 characters"
+            }
+          },
+          "title": "Inspect {name}",
+          "body": "The inspection is kept apart from what the customer said, and can be read after finalising.",
+          "confirm": {
+            "label": "Save inspection"
+          },
+          "toast": "Inspection saved"
+        },
+        "decide": {
+          "fields": {
+            "outcome": {
+              "options": {
+                "accept": {
+                  "label": "Accept",
+                  "description": "Refunded when the return is finalised"
+                },
+                "reject": {
+                  "label": "Reject",
+                  "description": "Give the reason below"
+                }
+              },
+              "label": "Decision"
+            },
+            "qty": {
+              "label": "Quantity accepted",
+              "help": "Up to the quantity asked for."
+            },
+            "why": {
+              "label": "Reason for rejecting",
+              "placeholder": "Only when rejecting"
+            }
+          },
+          "title": "Decide {name}",
+          "callout": {
+            "body": "A decision is made once. The server refuses a second one on the same item."
+          },
+          "confirm": {
+            "label": "Save decision"
+          },
+          "toast": "Decision saved"
+        },
+        "inspected": {
+          "title": "Is the inspection of {name} complete?",
+          "body": "The return moves to inspected.",
+          "confirm": {
+            "label": "Mark inspected"
+          },
+          "toast": "Return marked inspected"
+        },
+        "finalise": {
+          "fields": {
+            "notify": {
+              "label": "Tell the customer"
+            }
+          },
+          "title": "Finalise {name} and refund?",
+          "callout": {
+            "body": "It cannot be undone. Press once and wait for the answer."
+          },
+          "confirm": {
+            "label": "Finalise"
+          },
+          "toast": "Return finalised"
+        },
+        "reject": {
+          "fields": {
+            "notify": {
+              "label": "Tell the customer"
+            }
+          },
+          "title": "Reject the whole of {name}?",
+          "body": "The return is rejected as a whole.",
+          "confirm": {
+            "label": "Reject"
+          },
+          "toast": "Return rejected"
+        },
+        "cancel": {
+          "title": "Call off {name}?",
+          "body": "The return is called off.",
+          "confirm": {
+            "label": "Call off"
+          },
+          "toast": "Return called off"
+        },
+        "reason": {
+          "fields": {
+            "key": {
+              "label": "Key",
+              "help": "Claims are filed under the key, so it cannot be changed later."
+            },
+            "name": {
+              "label": "Name",
+              "help": "Up to 120 characters."
+            },
+            "days": {
+              "label": "Window (days from delivery)",
+              "help": "0 to 3650 days; empty means no deadline."
+            },
+            "sort": {
+              "label": "Order"
+            },
+            "ev": {
+              "label": "Evidence required"
+            },
+            "rs": {
+              "label": "Goes back on sale"
+            },
+            "on": {
+              "label": "Active"
+            }
+          },
+          "title": "New reason",
+          "confirm": {
+            "label": "Add"
+          },
+          "toast": "Reason added"
+        },
+        "reasonEdit": {
+          "fields": {
+            "key": {
+              "label": "Key"
+            },
+            "name": {
+              "label": "Name",
+              "help": "Renaming a shipped reason drops its translations for good."
+            },
+            "days": {
+              "label": "Window (days)"
+            },
+            "ev": {
+              "label": "Evidence required"
+            },
+            "rs": {
+              "label": "Goes back on sale"
+            },
+            "on": {
+              "label": "Active"
+            }
+          },
+          "title": "Edit “{name}”",
+          "callout": {
+            "body": "Open returns keep the window they were raised under; “back on sale” is read at finalising, so it reaches them too."
+          },
+          "confirm": {
+            "label": "Save"
+          },
+          "toast": "Reason saved"
+        },
+        "reasonDelete": {
+          "title": "Delete “{name}”?",
+          "body": "Only a reason no return names and the core does not ship. Otherwise switch it off.",
+          "confirm": {
+            "label": "Delete"
+          },
+          "toast": "Reason deleted"
+        }
+      },
+      "words": {
+        "return-title": "Return {number}",
+        "raised": "Raised",
+        "received": "Received",
+        "resolved": "Resolved",
+        "steps": "Steps of the return",
+        "state": "State",
+        "pending": "Undecided",
+        "accepted": "Accepted · {count, number}",
+        "rejected": "Rejected",
+        "damaged": "Damaged",
+        "inspected-ok": "Not damaged",
+        "not-inspected": "Not inspected",
+        "decided-of": "{done, number} of {total, number} decided",
+        "no-items": "No items",
+        "no-reasons": "No reason is set up",
+        "reasons": "Reasons",
+        "reason": "Reason",
+        "window": "Window",
+        "no-deadline": "No deadline",
+        "evidence": "Evidence",
+        "restocks": "Back on sale",
+        "active": "Active",
+        "kind": "Kind",
+        "system": "Shipped",
+        "own": "Your own",
+        "edit": "Edit",
+        "delete": "Delete",
+        "order-number": "order {number}",
+        "raised-on": "raised {when}",
+        "yes": "Yes",
+        "no": "No"
+      }
     }
   }
 }

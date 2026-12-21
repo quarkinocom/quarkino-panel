@@ -710,3 +710,13 @@ test("a webhook is opened from the list", async ({ page, consoleErrors }) => {
   await passesAxe(page);
   expect(consoleErrors).toEqual([]);
 });
+
+test("a return is opened from the queue", async ({ page, consoleErrors }) => {
+  await page.goto("/commerce/claims");
+  await passesAxe(page);
+  await page.getByRole("link", { name: "RT-2041" }).click();
+  await expect(page).toHaveURL(/\/commerce\/claims\/clm_2041/);
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  await passesAxe(page);
+  expect(consoleErrors).toEqual([]);
+});

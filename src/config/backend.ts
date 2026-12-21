@@ -168,4 +168,10 @@ export const experimentalOperations: readonly string[] = [
   "resendWebhookDelivery",
   "rotateWebhookSecret",
   "sendTestWebhook",
+  // The return reasons: the rules every return is raised under. The claims queue
+  // reads them to filter by reason, and the reasons page is made of them.
+  "listClaimReasonsForAdmin",
+  "createClaimReason",
+  "updateClaimReason",
+  "deleteClaimReason",
 ];

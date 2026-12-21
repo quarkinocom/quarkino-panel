@@ -52,6 +52,7 @@ const PROTECTED = [
   "/account",
   "/commerce",
   "/engagement",
+  "/commerce",
 ];
 
 /**

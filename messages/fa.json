@@ -17839,6 +17839,358 @@
         "copy": "رونوشت",
         "copied": "رونوشت شد"
       }
+    },
+    "claims": {
+      "title": "مرجوعی‌ها و شکایت‌ها",
+      "views": {
+        "list": {
+          "actions": {
+            "return-reasons": {
+              "label": "دلیل‌های مرجوعی"
+            }
+          },
+          "filters": {
+            "reason": {
+              "label": "دلیل"
+            },
+            "raised": {
+              "label": "تاریخ ثبت"
+            }
+          },
+          "search": "شمارهٔ مرجوعی یا ایمیل",
+          "columns": {
+            "no": {
+              "label": "مرجوعی"
+            },
+            "order": {
+              "label": "سفارش"
+            },
+            "reason": {
+              "label": "دلیل"
+            },
+            "items": {
+              "label": "قطعه"
+            },
+            "state": {
+              "label": "وضعیت"
+            },
+            "raised": {
+              "label": "ثبت"
+            },
+            "due": {
+              "label": "مهلت"
+            }
+          },
+          "rowActions": {
+            "open": {
+              "label": "باز کردن"
+            },
+            "mark-received": {
+              "label": "ثبت رسیدن بسته"
+            },
+            "reject": {
+              "label": "رد کردن"
+            },
+            "call-off-raised-only": {
+              "label": "لغو (فقط ثبت‌شده)"
+            }
+          },
+          "empty": {
+            "title": "مرجوعی‌ای نیست",
+            "body": "درخواست مرجوعی مشتری‌ها یا آنچه برایشان ثبت می‌کنید اینجا می‌آید."
+          }
+        },
+        "detail": {
+          "actions": {
+            "inspection-complete": {
+              "label": "بازبینی تمام شد"
+            },
+            "finalise-and-refund": {
+              "label": "نهایی کردن و بازپرداخت"
+            }
+          },
+          "more": {
+            "reject-the-whole-return": {
+              "label": "رد کل مرجوعی"
+            }
+          },
+          "tabs": {
+            "items": {
+              "side": {
+                "the-return": {
+                  "title": "مرجوعی",
+                  "rows": {
+                    "reason": {
+                      "label": "دلیل"
+                    },
+                    "customer-note": {
+                      "label": "یادداشت مشتری"
+                    }
+                  }
+                }
+              },
+              "label": "قطعه‌ها",
+              "main": {
+                "items-coming-back": {
+                  "title": "قطعه‌های برگشتی",
+                  "columns": {
+                    "item": {
+                      "label": "قطعه"
+                    },
+                    "qty": {
+                      "label": "تعداد"
+                    },
+                    "insp": {
+                      "label": "بازبینی"
+                    },
+                    "out": {
+                      "label": "تصمیم"
+                    }
+                  },
+                  "rowActions": {
+                    "record-inspection": {
+                      "label": "ثبت بازبینی"
+                    },
+                    "decide": {
+                      "label": "تصمیم"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "reasons": {
+          "title": "دلیل‌های مرجوعی",
+          "subtitle": "قواعد هر مرجوعی که با هر دلیل ثبت می‌شود. این‌ها قواعد نمونه‌اند، نه یک سازمان.",
+          "actions": {
+            "returns-queue": {
+              "label": "صف مرجوعی‌ها"
+            },
+            "new-reason": {
+              "label": "دلیل جدید"
+            }
+          }
+        }
+      },
+      "dialogs": {
+        "receive": {
+          "fields": {
+            "notify": {
+              "label": "اطلاع‌رسانی به مشتری"
+            }
+          },
+          "title": "بستهٔ {name} رسیده است؟",
+          "body": "زمان رسیدن ثبت می‌شود.",
+          "confirm": {
+            "label": "ثبت رسیدن"
+          },
+          "toast": "بسته رسیده ثبت شد"
+        },
+        "inspect": {
+          "fields": {
+            "damaged": {
+              "label": "آسیب‌دیده است"
+            },
+            "condition": {
+              "label": "وضعیت ظاهری",
+              "help": "تا ۲۰۰ نویسه"
+            },
+            "reason": {
+              "label": "آنچه بازبین دید",
+              "placeholder": "تا ۱۰۰۰ نویسه"
+            }
+          },
+          "title": "بازبینی {name}",
+          "body": "بازبینی جدا از گفتهٔ مشتری نگه داشته می‌شود و پس از نهایی شدن هم خواندنی است.",
+          "confirm": {
+            "label": "ثبت بازبینی"
+          },
+          "toast": "بازبینی ثبت شد"
+        },
+        "decide": {
+          "fields": {
+            "outcome": {
+              "options": {
+                "accept": {
+                  "label": "پذیرفتن",
+                  "description": "مبلغ در نهایی کردن بازگردانده می‌شود"
+                },
+                "reject": {
+                  "label": "رد کردن",
+                  "description": "دلیل را پایین بنویسید"
+                }
+              },
+              "label": "تصمیم"
+            },
+            "qty": {
+              "label": "تعداد پذیرفته",
+              "help": "تا تعداد درخواستی."
+            },
+            "why": {
+              "label": "دلیل رد",
+              "placeholder": "فقط برای رد"
+            }
+          },
+          "title": "تصمیم برای {name}",
+          "callout": {
+            "body": "تصمیم یک بار گرفته می‌شود. سرور تصمیم دوباره برای همین قطعه را رد می‌کند."
+          },
+          "confirm": {
+            "label": "ثبت تصمیم"
+          },
+          "toast": "تصمیم ثبت شد"
+        },
+        "inspected": {
+          "title": "بازبینی {name} تمام شد؟",
+          "body": "مرجوعی «بازبینی‌شده» می‌شود.",
+          "confirm": {
+            "label": "بازبینی‌شده"
+          },
+          "toast": "مرجوعی بازبینی‌شده است"
+        },
+        "finalise": {
+          "fields": {
+            "notify": {
+              "label": "اطلاع‌رسانی به مشتری"
+            }
+          },
+          "title": "نهایی کردن و بازپرداخت {name}؟",
+          "callout": {
+            "body": "برگشت ندارد. یک بار بزنید و منتظر پاسخ بمانید."
+          },
+          "confirm": {
+            "label": "نهایی‌سازی"
+          },
+          "toast": "مرجوعی نهایی شد"
+        },
+        "reject": {
+          "fields": {
+            "notify": {
+              "label": "اطلاع‌رسانی به مشتری"
+            }
+          },
+          "title": "{name} به‌طور کامل رد شود؟",
+          "body": "مرجوعی به‌طور کامل رد می‌شود.",
+          "confirm": {
+            "label": "رد کردن"
+          },
+          "toast": "مرجوعی رد شد"
+        },
+        "cancel": {
+          "title": "{name} لغو شود؟",
+          "body": "مرجوعی لغو می‌شود.",
+          "confirm": {
+            "label": "لغو"
+          },
+          "toast": "مرجوعی لغو شد"
+        },
+        "reason": {
+          "fields": {
+            "key": {
+              "label": "کلید",
+              "help": "ادعاها با همین کلید ثبت می‌شوند، پس بعداً عوض نمی‌شود."
+            },
+            "name": {
+              "label": "نام",
+              "help": "تا ۱۲۰ نویسه."
+            },
+            "days": {
+              "label": "مهلت (روز از تحویل)",
+              "help": "۰ تا ۳۶۵۰ روز؛ خالی یعنی بی‌مهلت."
+            },
+            "sort": {
+              "label": "ترتیب"
+            },
+            "ev": {
+              "label": "عکس لازم است"
+            },
+            "rs": {
+              "label": "به انبار برمی‌گردد"
+            },
+            "on": {
+              "label": "فعال"
+            }
+          },
+          "title": "دلیل جدید",
+          "confirm": {
+            "label": "افزودن"
+          },
+          "toast": "دلیل اضافه شد"
+        },
+        "reasonEdit": {
+          "fields": {
+            "key": {
+              "label": "کلید"
+            },
+            "name": {
+              "label": "نام",
+              "help": "تغییر نام دلیل همراه سیستم، ترجمه‌اش را برای همیشه حذف می‌کند."
+            },
+            "days": {
+              "label": "مهلت (روز)"
+            },
+            "ev": {
+              "label": "عکس لازم است"
+            },
+            "rs": {
+              "label": "به انبار برمی‌گردد"
+            },
+            "on": {
+              "label": "فعال"
+            }
+          },
+          "title": "ویرایش «{name}»",
+          "callout": {
+            "body": "مرجوعی‌های باز مهلت قبلی را نگه می‌دارند؛ «برگشت به انبار» در نهایی کردن خوانده می‌شود و به آن‌ها هم می‌رسد."
+          },
+          "confirm": {
+            "label": "ذخیره"
+          },
+          "toast": "دلیل ذخیره شد"
+        },
+        "reasonDelete": {
+          "title": "«{name}» حذف شود؟",
+          "body": "فقط دلیلی که هیچ مرجوعی به آن اشاره نکرده و همراه سیستم نیست. در غیر این صورت خاموشش کنید.",
+          "confirm": {
+            "label": "حذف"
+          },
+          "toast": "دلیل حذف شد"
+        }
+      },
+      "words": {
+        "return-title": "مرجوعی {number}",
+        "raised": "ثبت‌شده",
+        "received": "رسیده",
+        "resolved": "پایان‌یافته",
+        "steps": "مرحله‌های مرجوعی",
+        "state": "وضعیت",
+        "pending": "بدون تصمیم",
+        "accepted": "پذیرفته · {count, number}",
+        "rejected": "ردشده",
+        "damaged": "آسیب‌دیده",
+        "inspected-ok": "سالم",
+        "not-inspected": "بازبینی نشده",
+        "decided-of": "{done, number} از {total, number} تصمیم‌گیری شده",
+        "no-items": "قطعه‌ای نیست",
+        "no-reasons": "دلیلی ثبت نشده است",
+        "reasons": "دلیل‌ها",
+        "reason": "دلیل",
+        "window": "مهلت",
+        "no-deadline": "بی‌مهلت",
+        "evidence": "مدرک لازم",
+        "restocks": "به انبار برمی‌گردد",
+        "active": "فعال",
+        "kind": "نوع",
+        "system": "همراه سیستم",
+        "own": "دلیل شما",
+        "edit": "ویرایش",
+        "delete": "حذف",
+        "order-number": "سفارش {number}",
+        "raised-on": "ثبت‌شده در {when}",
+        "yes": "بله",
+        "no": "خیر"
+      }
     }
   }
 }
