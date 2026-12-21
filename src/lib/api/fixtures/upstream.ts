@@ -466,6 +466,11 @@ function fixtureAccess(requested: string | null): Response {
           "specs.*",
           "content_types.list",
           "notifications.*",
+          "orders.*",
+          "order_desk.*",
+          "order_workflow.*",
+          "coupons.release.create",
+          "tax.*",
         ]
       : ["content.*.list:own"],
     organization: { id: acting.id, isRoot: acting.isRoot, key: acting.key, name: acting.name },

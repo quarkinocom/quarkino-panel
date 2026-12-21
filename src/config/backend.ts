@@ -148,4 +148,6 @@ export const experimentalOperations: readonly string[] = [
   // The delivery log: nothing else says what was sent, or why it was not.
   "listNotificationDeliveries",
   "getNotificationDelivery",
+  // The invoices of an order. The contract has no promised way to read one.
+  "listFiscalDocuments",
 ];

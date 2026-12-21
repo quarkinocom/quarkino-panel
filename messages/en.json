@@ -15651,6 +15651,285 @@
         "own-timing": "Its own timing",
         "no-occurrences": "No occurrences yet"
       }
+    },
+    "orders": {
+      "title": "Orders",
+      "views": {
+        "list": {
+          "filters": {
+            "state": {
+              "label": "State"
+            },
+            "created": {
+              "label": "Created"
+            }
+          },
+          "search": "Order number, email, tracking code or invoice number",
+          "columns": {
+            "no": {
+              "label": "Order"
+            },
+            "who": {
+              "label": "Customer"
+            },
+            "state": {
+              "label": "State"
+            },
+            "pay": {
+              "label": "Payment"
+            },
+            "total": {
+              "label": "Total"
+            },
+            "items": {
+              "label": "Items"
+            },
+            "when": {
+              "label": "Placed"
+            }
+          },
+          "rowActions": {
+            "open": {
+              "label": "Open"
+            }
+          },
+          "empty": {
+            "title": "No orders yet",
+            "body": "Orders from the shop arrive here."
+          }
+        },
+        "detail": {
+          "tabs": {
+            "overview": {
+              "side": {
+                "customer": {
+                  "title": "Customer",
+                  "rows": {
+                    "name": {
+                      "label": "Name"
+                    },
+                    "email": {
+                      "label": "Email"
+                    },
+                    "phone": {
+                      "label": "Phone"
+                    },
+                    "order-language": {
+                      "label": "Order language"
+                    }
+                  }
+                },
+                "delivery": {
+                  "title": "Delivery",
+                  "rows": {
+                    "address": {
+                      "label": "Address"
+                    },
+                    "method": {
+                      "label": "Method"
+                    },
+                    "tracking-code": {
+                      "label": "Tracking code"
+                    },
+                    "estimated-delivery": {
+                      "label": "Estimated delivery"
+                    }
+                  }
+                },
+                "handover": {
+                  "title": "Handover",
+                  "note": "The customer sees the time, not the name.",
+                  "rows": {
+                    "received-by": {
+                      "label": "Received by"
+                    },
+                    "when": {
+                      "label": "When"
+                    }
+                  }
+                },
+                "callout": {
+                  "title": "The customer’s emails are silenced",
+                  "body": "The customer is sent no email about this order. Reason: {reason}"
+                }
+              },
+              "label": "Overview",
+              "main": {
+                "items": {
+                  "title": "Items",
+                  "columns": {
+                    "item": {
+                      "label": "Item"
+                    },
+                    "kind": {
+                      "label": "Kind"
+                    },
+                    "qty": {
+                      "label": "Qty"
+                    },
+                    "unit": {
+                      "label": "Unit price"
+                    }
+                  }
+                },
+                "money": {
+                  "title": "Money",
+                  "rows": {
+                    "subtotal": {
+                      "label": "Subtotal"
+                    },
+                    "shipping": {
+                      "label": "Shipping"
+                    },
+                    "discount": {
+                      "label": "Discount"
+                    },
+                    "tax": {
+                      "label": "Tax"
+                    },
+                    "total": {
+                      "label": "Total"
+                    },
+                    "paid": {
+                      "label": "Paid"
+                    }
+                  }
+                }
+              }
+            },
+            "payments": {
+              "label": "Payments",
+              "main": {
+                "payment-links": {
+                  "title": "Payment links",
+                  "columns": {
+                    "id": {
+                      "label": "Link"
+                    },
+                    "amt": {
+                      "label": "Amount"
+                    },
+                    "st": {
+                      "label": "Status"
+                    },
+                    "opened": {
+                      "label": "Opened"
+                    },
+                    "until": {
+                      "label": "Until"
+                    }
+                  }
+                }
+              }
+            },
+            "invoices": {
+              "label": "Invoices",
+              "main": {
+                "invoice-and-credit-notes": {
+                  "title": "Invoice and credit notes",
+                  "columns": {
+                    "no": {
+                      "label": "Number"
+                    },
+                    "kind": {
+                      "label": "Kind"
+                    },
+                    "date": {
+                      "label": "Issued"
+                    },
+                    "total": {
+                      "label": "Total"
+                    }
+                  }
+                }
+              }
+            },
+            "timeline": {
+              "label": "Timeline",
+              "main": {
+                "order-events": {
+                  "title": "Order events"
+                },
+                "internal-remarks": {
+                  "title": "Internal remarks"
+                }
+              }
+            },
+            "closing": {
+              "label": "Closing",
+              "main": {
+                "only-a-finished-order-can-be-closed": {
+                  "title": "Only a finished order can be closed",
+                  "body": "Closing freezes the lines and the address, and no payment can be recorded until the order is reopened. A refund still works."
+                },
+                "closure": {
+                  "title": "Closure",
+                  "rows": {
+                    "closed": {
+                      "label": "Closed"
+                    }
+                  }
+                },
+                "reopens": {
+                  "title": "Reopens"
+                }
+              }
+            }
+          }
+        }
+      },
+      "words": {
+        "state": {
+          "draft": "Draft",
+          "pending_payment": "Pending payment",
+          "paid": "Paid",
+          "handed_to_courier": "Handed to courier",
+          "shipped": "Shipped",
+          "out_for_delivery": "Out for delivery",
+          "delivered": "Delivered",
+          "cancelled": "Cancelled",
+          "refunded": "Refunded"
+        },
+        "payment": {
+          "PENDING": "Unpaid",
+          "PARTIALLY_PAID": "Partly paid",
+          "PAID": "Paid in full",
+          "FAILED": "Payment failed",
+          "REFUNDED": "Refunded"
+        },
+        "kind": {
+          "PHYSICAL": "Physical",
+          "DIGITAL": "Digital",
+          "SERVICE": "Service"
+        },
+        "link": {
+          "live": "Live",
+          "revoked": "Revoked",
+          "expired": "Expired",
+          "amount_changed": "Amount changed"
+        },
+        "document": {
+          "INVOICE": "Invoice",
+          "CREDIT_NOTE": "Credit note"
+        },
+        "language": {
+          "fa": "Persian",
+          "en": "English"
+        },
+        "closed": "Closed",
+        "open": "Open",
+        "order-title": "Order {number}",
+        "draft-title": "Draft {number}",
+        "placed": "placed {date}",
+        "code": "Code {code}",
+        "no-reason": "not given",
+        "no-lines": "This order has no lines",
+        "no-links": "No payment link has been made",
+        "no-documents": "No invoice has been issued",
+        "no-events": "Nothing has happened yet",
+        "no-remarks": "No remarks have been written",
+        "no-reopens": "It has never been reopened"
+      }
     }
   }
 }

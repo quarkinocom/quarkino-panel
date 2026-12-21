@@ -269,6 +269,15 @@ test("a file of the library is opened, described and looked for among the unused
   for (const [tab, seen] of [
     ["Sizes", "200×200"],
     ["Usages", "ent_7Q2K"],
+test("an order is opened tab by tab", async ({ page, consoleErrors }) => {
+  await page.goto("/commerce/orders");
+  await page.getByRole("link", { name: /^Hossein Moradi/ }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Order QK-10481" })).toBeVisible();
+  await expect(page.getByText("Oak bookshelf")).toBeVisible();
+    ["Payments", "link_live"],
+    ["Invoices", "No invoice has been issued"],
+    ["Timeline", "Nothing has happened yet"],
+    ["Closing", "It has never been reopened"],
   ] as const) {
     await page.getByRole("tab", { name: tab }).click();
     await expect(page.getByText(seen, { exact: true }).first()).toBeVisible();

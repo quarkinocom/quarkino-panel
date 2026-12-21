@@ -1,0 +1,358 @@
+import {
+  getOrder,
+  listFiscalDocuments,
+  listOrderPaymentLinks,
+  listOrderReopens,
+  listOrders,
+  listRemarks,
+} from "../generated/quarkino-operations.ts";
+import type { Answer, Row } from "../shapes.ts";
+import { ok, paged, refuse, type FixtureAnswer } from "./screen-answers.ts";
+
+type Order = Answer<"getOrder">["order"];
+type Line = Order["lines"][number];
+type Address = NonNullable<Order["shipTo"]>;
+type Link = Answer<"listOrderPaymentLinks">["links"][number];
+type Reopen = Row<"listOrderReopens", "reopens">;
+type Document = Row<"listFiscalDocuments", "documents">;
+type Remark = Row<"listRemarks", "remarks">;
+
+const address = (firstName: string, lastName: string, more: Partial<Address> = {}): Address => ({
+  firstName,
+  lastName,
+  address1: "12 Example Street",
+  address2: null,
+  city: "Tehran",
+  province: "Tehran",
+  zip: "1234567890",
+  countryCode: "IR",
+  phone: "+989120000000",
+  company: null,
+  divisionId: null,
+  ...more,
+});
+
+const line = (
+  id: string,
+  title: string,
+  unitPriceCents: number,
+  more: Partial<Line> = {},
+): Line => ({
+  id,
+  title,
+  unitPriceCents,
+  quantity: 1,
+  kind: "PHYSICAL",
+  kindAvailable: true,
+  origin: "catalogue",
+  reference: null,
+  description: null,
+  overriddenUnitPriceCents: null,
+  overrideReason: null,
+  productEntryId: `prd_${id}`,
+  reason: null,
+  taxClassKey: "standard",
+  unavailableAt: null,
+  ...more,
+});
+
+const order = (id: string, orderNumber: string, status: string, more: Partial<Order>): Order => ({
+  id,
+  orderNumber,
+  status,
+  paymentStatus: "PAID",
+  currency: "IRT",
+  email: "",
+  locale: "en",
+  lines: [],
+  shipTo: null,
+  subtotalCents: 0,
+  shippingCents: 0,
+  discountCents: 0,
+  manualDiscountCents: 0,
+  manualDiscountReason: null,
+  vatCents: 0,
+  netCents: 0,
+  totalCents: 0,
+  paidCents: 0,
+  walletAppliedCents: 0,
+  couponCode: null,
+  createdAt: "2026-12-19T06:10:00.000Z",
+  paidAt: null,
+  closedAt: null,
+  cancelledAt: null,
+  expiresAt: null,
+  effectiveAt: null,
+  estimatedDeliveryAt: null,
+  handedOverAt: null,
+  handedOverTo: null,
+  handedOverByUserId: null,
+  trackingCode: null,
+  shippingMethodTitle: null,
+  shippingCourier: null,
+  invoiceNumber: null,
+  consentMethod: null,
+  notificationsSuppressed: false,
+  suppressionReason: null,
+  priceLocked: false,
+  priceLockedBy: null,
+  referrerUserId: null,
+  refundSupported: false,
+  version: 1,
+  workflowVersion: 7,
+  events: [],
+  ...more,
+});
+
+/** Invented orders and people: nothing here is anybody's. */
+const seedOrders = (): Order[] => [
+  order("ord_1", "QK-10482", "paid", {
+    email: "negar@example.test",
+    shipTo: address("Negar", "Rezaei"),
+    lines: [
+      line("line_1", "Walnut side table", 1_250_000, { reference: "REF-1048" }),
+      line("line_2", "Linen lampshade", 450_000, { reference: "REF-0877" }),
+    ],
+    subtotalCents: 1_700_000,
+    shippingCents: 140_000,
+    discountCents: 170_000,
+    couponCode: "WELCOME",
+    vatCents: 151_818,
+    netCents: 1_518_182,
+    totalCents: 1_670_000,
+    paidCents: 1_670_000,
+    paidAt: "2026-12-19T07:25:00.000Z",
+    invoiceNumber: "INV-2026-000812",
+    shippingMethodTitle: "Store courier",
+    refundSupported: true,
+    events: [
+      { type: "pending_payment", message: "Order placed.", createdAt: "2026-12-19T06:10:00.000Z" },
+      { type: "paid", message: null, createdAt: "2026-12-19T07:25:00.000Z" },
+    ],
+  }),
+  order("ord_2", "QK-10481", "pending_payment", {
+    paymentStatus: "PARTIALLY_PAID",
+    email: "hossein@example.test",
+    shipTo: address("Hossein", "Moradi", { city: "Shiraz", province: "Fars" }),
+    lines: [
+      line("line_3", "Oak bookshelf", 2_400_000, { reference: "REF-1301" }),
+      line("line_4", "Assembly at home", 200_000, { kind: "SERVICE" }),
+    ],
+    subtotalCents: 2_600_000,
+    vatCents: 236_364,
+    netCents: 2_363_636,
+    totalCents: 2_600_000,
+    paidCents: 1_300_000,
+    createdAt: "2026-12-19T05:45:00.000Z",
+    notificationsSuppressed: true,
+    suppressionReason: "The customer asked not to",
+  }),
+  order("ord_7", "QK-10470", "at_workshop", {
+    email: "sara@example.test",
+    shipTo: address("Sara", "Mohammadi"),
+    lines: [line("line_7", "Engraved ring", 640_000)],
+    subtotalCents: 640_000,
+    totalCents: 640_000,
+    paidCents: 640_000,
+    createdAt: "2026-12-17T08:00:00.000Z",
+  }),
+  order("ord_3", "QK-10459", "delivered", {
+    email: "reza@example.test",
+    shipTo: address("Reza", "Akbari"),
+    lines: [line("line_5", "Copper kettle", 780_000)],
+    subtotalCents: 780_000,
+    totalCents: 780_000,
+    paidCents: 780_000,
+    handedOverAt: "2026-12-16T12:30:00.000Z",
+    handedOverTo: "A neighbour",
+    createdAt: "2026-12-14T08:00:00.000Z",
+  }),
+  order("ord_5", "QK-10440", "cancelled", {
+    paymentStatus: "PENDING",
+    email: "guest@example.test",
+    lines: [line("line_6", "Glass vase", 960_000)],
+    subtotalCents: 960_000,
+    totalCents: 960_000,
+    createdAt: "2026-12-12T08:00:00.000Z",
+    cancelledAt: "2026-12-14T08:00:00.000Z",
+  }),
+  order("ord_4", "QK-10377", "delivered", {
+    email: "negar@example.test",
+    shipTo: address("Negar", "Rezaei"),
+    lines: [line("line_8", "Wool rug", 2_190_000)],
+    subtotalCents: 2_190_000,
+    totalCents: 2_190_000,
+    paidCents: 2_190_000,
+    createdAt: "2026-11-23T08:00:00.000Z",
+    closedAt: "2026-12-10T08:00:00.000Z",
+  }),
+];
+
+const seedLinks = (): Record<string, Link[]> => ({
+  ord_2: [
+    {
+      id: "link_live",
+      amountCents: 1_300_000,
+      status: "live",
+      useCount: 2,
+      createdAt: "2026-12-19T08:00:00.000Z",
+      expiresAt: "2026-12-26T08:00:00.000Z",
+      revokedAt: null,
+      usedAt: null,
+    },
+    {
+      id: "link_old",
+      amountCents: 2_600_000,
+      status: "amount_changed",
+      useCount: 0,
+      createdAt: "2026-12-19T06:00:00.000Z",
+      expiresAt: "2026-12-24T08:00:00.000Z",
+      revokedAt: null,
+      usedAt: null,
+    },
+  ],
+});
+
+const operator = { id: "usr_sara", displayName: "Sara Mohammadi", avatarUrl: null, deleted: false };
+
+const reopened = (id: string, reason: string, closedAt: string): Reopen => ({
+  id,
+  reason,
+  closedAt,
+  actorId: operator.id,
+  actor: operator,
+  createdAt: "2026-12-09T08:00:00.000Z",
+});
+
+const seedReopens = (): Record<string, Reopen[]> => ({
+  ord_4: [reopened("reo_1", "The invoice address was wrong", "2026-12-01T08:00:00.000Z")],
+});
+
+const document = (id: string, documentNumber: string, more: Partial<Document>): Document => ({
+  id,
+  documentNumber,
+  kind: "INVOICE",
+  orderId: null,
+  orderNumber: null,
+  buyerName: null,
+  currency: "IRT",
+  netMinor: 0,
+  taxMinor: 0,
+  grossMinor: 0,
+  issuedAt: "2026-12-19T07:25:00.000Z",
+  effectiveAt: "2026-12-19T07:25:00.000Z",
+  reversesDocumentId: null,
+  reversesDocumentNumber: null,
+  ...more,
+});
+
+const seedDocuments = (): Document[] => [
+  document("doc_1", "INV-2026-000812", {
+    orderId: "ord_1",
+    orderNumber: "QK-10482",
+    buyerName: "Negar Rezaei",
+    netMinor: 1_518_182,
+    taxMinor: 151_818,
+    grossMinor: 1_670_000,
+  }),
+  document("doc_2", "INV-2026-000790", {
+    orderId: "ord_4",
+    orderNumber: "QK-10377",
+    buyerName: "Negar Rezaei",
+    netMinor: 1_990_909,
+    taxMinor: 199_091,
+    grossMinor: 2_190_000,
+    issuedAt: "2026-11-23T09:00:00.000Z",
+    effectiveAt: "2026-11-23T09:00:00.000Z",
+  }),
+  document("doc_3", "CN-2026-000031", {
+    kind: "CREDIT_NOTE",
+    orderId: "ord_4",
+    orderNumber: "QK-10377",
+    buyerName: "Negar Rezaei",
+    netMinor: -90_909,
+    taxMinor: -9_091,
+    grossMinor: -100_000,
+    issuedAt: "2026-11-30T09:00:00.000Z",
+    effectiveAt: "2026-11-30T09:00:00.000Z",
+    reversesDocumentId: "doc_2",
+    reversesDocumentNumber: "INV-2026-000790",
+  }),
+];
+
+const REMARKS: readonly Remark[] = [
+  {
+    id: "rem_1",
+    targetType: "order",
+    targetId: "ord_1",
+    body: "The customer asked us to call before sending.",
+    authorId: operator.id,
+    author: operator,
+    isPinned: false,
+    parentId: null,
+    threadRootId: null,
+    createdAt: "2026-12-19T07:32:00.000Z",
+    updatedAt: "2026-12-19T07:32:00.000Z",
+  },
+];
+
+export function orderAnswers(): FixtureAnswer[] {
+  const orders = seedOrders();
+  const links = seedLinks();
+  const reopens = seedReopens();
+  const documents = seedDocuments();
+
+  const missing = () => refuse(404, "NOT_FOUND", "order.not_found", "There is no such order.");
+  const find = (id: string | undefined) => orders.find((one) => one.id === id);
+  /** The list never says who took the goods, nor whether the money can go back. */
+  const listed = (one: Order): Row<"listOrders", "orders"> => {
+    const row = { ...one };
+    delete row.handedOverTo;
+    delete row.handedOverByUserId;
+    delete row.refundSupported;
+    return row;
+  };
+
+  return [
+    [
+      listOrders,
+      (request) => {
+        const { status } = request.query;
+        const asked = orders.filter((one) => !status || one.status === status);
+        return paged("orders", asked.map(listed), request);
+      },
+    ],
+    [
+      getOrder,
+      ({ params }) => {
+        const found = find(params.id);
+        return found ? ok({ order: found }) : missing();
+      },
+    ],
+    [
+      listOrderPaymentLinks,
+      ({ params }) => (find(params.id) ? ok({ links: links[params.id!] ?? [] }) : missing()),
+    ],
+    [listOrderReopens, (request) => paged("reopens", reopens[request.params.id!] ?? [], request)],
+    [
+      listFiscalDocuments,
+      (request) => {
+        const { orderId, kind } = request.query;
+        const asked = documents.filter(
+          (one) => (!orderId || one.orderId === orderId) && (!kind || one.kind === kind),
+        );
+        return paged("documents", asked, request);
+      },
+    ],
+    [
+      listRemarks,
+      (request) => {
+        const { targetType, targetId } = request.params;
+        const asked = REMARKS.filter(
+          (one) => one.targetType === targetType && one.targetId === targetId,
+        );
+        return paged("remarks", asked, request);
+      },
+    ],
+  ];
+}

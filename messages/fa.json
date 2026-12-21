@@ -15651,6 +15651,285 @@
         "own-timing": "زمان‌بندی خودش",
         "no-occurrences": "هنوز موردی نیست"
       }
+    },
+    "orders": {
+      "title": "سفارش‌ها",
+      "views": {
+        "list": {
+          "filters": {
+            "state": {
+              "label": "وضعیت"
+            },
+            "created": {
+              "label": "تاریخ ثبت"
+            }
+          },
+          "search": "شمارهٔ سفارش، ایمیل، کد رهگیری یا شمارهٔ فاکتور",
+          "columns": {
+            "no": {
+              "label": "سفارش"
+            },
+            "who": {
+              "label": "مشتری"
+            },
+            "state": {
+              "label": "وضعیت"
+            },
+            "pay": {
+              "label": "پرداخت"
+            },
+            "total": {
+              "label": "مبلغ"
+            },
+            "items": {
+              "label": "قلم"
+            },
+            "when": {
+              "label": "ثبت"
+            }
+          },
+          "rowActions": {
+            "open": {
+              "label": "باز کردن"
+            }
+          },
+          "empty": {
+            "title": "هنوز سفارشی نیست",
+            "body": "سفارش‌های فروشگاه اینجا می‌آیند."
+          }
+        },
+        "detail": {
+          "tabs": {
+            "overview": {
+              "side": {
+                "customer": {
+                  "title": "مشتری",
+                  "rows": {
+                    "name": {
+                      "label": "نام"
+                    },
+                    "email": {
+                      "label": "ایمیل"
+                    },
+                    "phone": {
+                      "label": "تلفن"
+                    },
+                    "order-language": {
+                      "label": "زبان سفارش"
+                    }
+                  }
+                },
+                "delivery": {
+                  "title": "ارسال",
+                  "rows": {
+                    "address": {
+                      "label": "نشانی"
+                    },
+                    "method": {
+                      "label": "روش ارسال"
+                    },
+                    "tracking-code": {
+                      "label": "کد رهگیری"
+                    },
+                    "estimated-delivery": {
+                      "label": "تحویل تقریبی"
+                    }
+                  }
+                },
+                "handover": {
+                  "title": "تحویل حضوری",
+                  "note": "زمان به مشتری نشان داده می‌شود؛ نام گیرنده نه.",
+                  "rows": {
+                    "received-by": {
+                      "label": "گیرنده"
+                    },
+                    "when": {
+                      "label": "زمان"
+                    }
+                  }
+                },
+                "callout": {
+                  "title": "ایمیل‌های مشتری بی‌صداست",
+                  "body": "دربارهٔ این سفارش ایمیلی به مشتری نمی‌رود. دلیل: {reason}"
+                }
+              },
+              "label": "نمای کلی",
+              "main": {
+                "items": {
+                  "title": "اقلام",
+                  "columns": {
+                    "item": {
+                      "label": "قلم"
+                    },
+                    "kind": {
+                      "label": "نوع"
+                    },
+                    "qty": {
+                      "label": "تعداد"
+                    },
+                    "unit": {
+                      "label": "قیمت واحد"
+                    }
+                  }
+                },
+                "money": {
+                  "title": "مبلغ",
+                  "rows": {
+                    "subtotal": {
+                      "label": "جمع اقلام"
+                    },
+                    "shipping": {
+                      "label": "ارسال"
+                    },
+                    "discount": {
+                      "label": "تخفیف"
+                    },
+                    "tax": {
+                      "label": "مالیات"
+                    },
+                    "total": {
+                      "label": "مبلغ کل"
+                    },
+                    "paid": {
+                      "label": "پرداخت‌شده"
+                    }
+                  }
+                }
+              }
+            },
+            "payments": {
+              "label": "پرداخت‌ها",
+              "main": {
+                "payment-links": {
+                  "title": "پیوندهای پرداخت",
+                  "columns": {
+                    "id": {
+                      "label": "پیوند"
+                    },
+                    "amt": {
+                      "label": "مبلغ"
+                    },
+                    "st": {
+                      "label": "وضعیت"
+                    },
+                    "opened": {
+                      "label": "بازدید"
+                    },
+                    "until": {
+                      "label": "تا"
+                    }
+                  }
+                }
+              }
+            },
+            "invoices": {
+              "label": "فاکتورها",
+              "main": {
+                "invoice-and-credit-notes": {
+                  "title": "فاکتور و اعلامیه‌های بستانکاری",
+                  "columns": {
+                    "no": {
+                      "label": "شماره"
+                    },
+                    "kind": {
+                      "label": "نوع"
+                    },
+                    "date": {
+                      "label": "صدور"
+                    },
+                    "total": {
+                      "label": "مبلغ"
+                    }
+                  }
+                }
+              }
+            },
+            "timeline": {
+              "label": "رویدادها",
+              "main": {
+                "order-events": {
+                  "title": "رویدادهای سفارش"
+                },
+                "internal-remarks": {
+                  "title": "یادداشت‌های داخلی"
+                }
+              }
+            },
+            "closing": {
+              "label": "بستن",
+              "main": {
+                "only-a-finished-order-can-be-closed": {
+                  "title": "فقط وضعیت پایانی بسته می‌شود",
+                  "body": "با بستن، اقلام و نشانی قفل می‌شوند و تا بازگشایی پرداختی ثبت نمی‌شود. بازپرداخت همچنان ممکن است."
+                },
+                "closure": {
+                  "title": "وضعیت بستن",
+                  "rows": {
+                    "closed": {
+                      "label": "بسته"
+                    }
+                  }
+                },
+                "reopens": {
+                  "title": "بازگشایی‌ها"
+                }
+              }
+            }
+          }
+        }
+      },
+      "words": {
+        "state": {
+          "draft": "پیش‌نویس",
+          "pending_payment": "در انتظار پرداخت",
+          "paid": "پرداخت‌شده",
+          "handed_to_courier": "تحویل به پیک",
+          "shipped": "ارسال‌شده",
+          "out_for_delivery": "در راه تحویل",
+          "delivered": "تحویل‌شده",
+          "cancelled": "لغوشده",
+          "refunded": "بازپرداخت‌شده"
+        },
+        "payment": {
+          "PENDING": "پرداخت‌نشده",
+          "PARTIALLY_PAID": "بخشی پرداخت‌شده",
+          "PAID": "پرداخت کامل",
+          "FAILED": "پرداخت ناموفق",
+          "REFUNDED": "بازپرداخت‌شده"
+        },
+        "kind": {
+          "PHYSICAL": "فیزیکی",
+          "DIGITAL": "دیجیتال",
+          "SERVICE": "خدمت"
+        },
+        "link": {
+          "live": "فعال",
+          "revoked": "باطل‌شده",
+          "expired": "منقضی",
+          "amount_changed": "مبلغ عوض شده"
+        },
+        "document": {
+          "INVOICE": "فاکتور",
+          "CREDIT_NOTE": "اعلامیهٔ بستانکاری"
+        },
+        "language": {
+          "fa": "فارسی",
+          "en": "انگلیسی"
+        },
+        "closed": "بسته",
+        "open": "باز",
+        "order-title": "سفارش {number}",
+        "draft-title": "پیش‌نویس {number}",
+        "placed": "ثبت {date}",
+        "code": "کد {code}",
+        "no-reason": "گفته نشده",
+        "no-lines": "این سفارش قلمی ندارد",
+        "no-links": "پیوندی ساخته نشده",
+        "no-documents": "فاکتوری صادر نشده",
+        "no-events": "رویدادی ثبت نشده",
+        "no-remarks": "یادداشتی نوشته نشده",
+        "no-reopens": "هرگز بازگشایی نشده"
+      }
     }
   }
 }

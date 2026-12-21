@@ -1299,6 +1299,15 @@ const EXCHANGES: Exchange[] = [
     params: { key: "order.unpaid" },
     query: { sort: "dueAt" },
   },
+  { operation: operations.listOrders },
+  { operation: operations.listOrders, query: { status: "at_workshop" } },
+  { operation: operations.getOrder, params: { id: "ord_1" } },
+  { operation: operations.getOrder, params: { id: "nope" }, status: 404 },
+  { operation: operations.listOrderPaymentLinks, params: { id: "ord_2" } },
+  { operation: operations.listOrderReopens, params: { id: "ord_4" } },
+  { operation: operations.listFiscalDocuments, query: { orderId: "ord_4" } },
+  { operation: operations.listRemarks, params: { targetType: "order", targetId: "ord_1" } },
+  { operation: operations.getOrderWorkflow },
 ];
 
 test("every answer has the shape the contract gives it", () => {
