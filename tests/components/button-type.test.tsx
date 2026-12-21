@@ -19,7 +19,7 @@ import { renderPanel } from "../support/render.tsx";
  * submitted the form the operator was filling in. Proven by a throwaway test
  * on the issue; this is the one that stays.
  *
- * Sign-in and sign-up are held in `e2e/auth.spec.ts`, because both import an
+ * Sign-in is held in `e2e/auth.spec.ts`, because it imports an
  * `.svg` that only the bundler can load.
  */
 

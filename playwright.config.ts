@@ -38,7 +38,7 @@ const PORT = Number(process.env.E2E_PORT ?? 4311);
  * `focus()` failing silently, a font falling back per glyph. So Firefox,
  * WebKit and a touch phone each run **the flows**, not the sweeps:
  *
- * - signed out, `auth` and `direction`: sign-in, the guard, sign-up, and the
+ * - signed out, `auth` and `direction`: sign-in, the guard, and the
  *   sign-in page in Persian;
  * - signed in, the catalogue's standalone flows (a list, a form, the palette,
  *   the editor, the mask, the stepper…), the landmarks and focus clearance,

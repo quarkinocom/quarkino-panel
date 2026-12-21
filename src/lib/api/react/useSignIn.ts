@@ -6,9 +6,9 @@ import { RETRY_AFTER_CAP_SECONDS, TRANSPORT_ERROR, isAppError, type AppError } f
 /**
  * Submitting the sign-in form, and everything that can come back.
  *
- * A hook rather than logic in the component so both forms behave identically
- * and neither has to remember that a 401 means "wrong credentials" while a 429
- * means "wait" — and, more importantly, so neither has to remember that
+ * A hook rather than logic in the component so the form
+ * does not have to remember that a 401 means "wrong credentials" while a 429
+ * means "wait" — and, more importantly, so it does not have to remember that
  * `AppError.fields` exists at all. A form that shows only the top-level message
  * makes an operator hunt for the field that was rejected.
  */
@@ -51,7 +51,7 @@ export function secondsUntil(retryAt: number | null, now: number): number {
   return retryAt === null ? 0 : Math.max(0, Math.ceil((retryAt - now) / 1000));
 }
 
-export function useSignIn(path = "/api/auth/login") {
+export function useSignIn() {
   const [state, setState] = React.useState<SignInState>(IDLE);
   const [now, setNow] = React.useState(() => Date.now());
   const waiting = state.retryAt !== null;
@@ -77,7 +77,7 @@ export function useSignIn(path = "/api/auth/login") {
       setState({ pending: true, error: null, fields: {}, retryAt: null });
 
       try {
-        const response = await fetch(path, {
+        const response = await fetch("/api/auth/login", {
           method: "POST",
           headers: { "content-type": "application/json" },
           body: JSON.stringify(credentials),
@@ -125,7 +125,7 @@ export function useSignIn(path = "/api/auth/login") {
         return { ok: false, returnTo: "/" };
       }
     },
-    [path],
+    [],
   );
 
   return {
@@ -162,10 +162,7 @@ export const SIGN_IN_MESSAGE_KEY: Record<string, string> = {
 };
 
 /**
- * The sentence for a failed sign-in or registration, in the sign-in form's
- * words — shared, because a 429 or a dropped connection reads the same
- * whichever form met it, and a second copy of this is how the two would come
- * to disagree.
+ * The sentence for a failed sign-in, in the sign-in form's words.
  *
  * `t` is `auth.signinform`'s translator. `waitSeconds` is the live count from
  * `useSignIn`, so the sentence can change once when a wait is over.
