@@ -6375,6 +6375,362 @@
         "term-edit-submit": "ذخیره",
         "term-edit-toast": "دسته ذخیره شد"
       }
+    },
+    "menus": {
+      "title": "منوها",
+      "views": {
+        "list": {
+          "actions": {
+            "new-menu": {
+              "label": "منوی جدید"
+            }
+          },
+          "columns": {
+            "name": {
+              "label": "نام"
+            },
+            "slug": {
+              "label": "شناسه"
+            },
+            "loc": {
+              "label": "جایگاه"
+            },
+            "layout": {
+              "label": "چیدمان"
+            },
+            "locale": {
+              "label": "زبان"
+            },
+            "updated": {
+              "label": "آخرین تغییر"
+            }
+          },
+          "rowActions": {
+            "open-and-edit-items": {
+              "label": "باز کردن و ویرایش آیتم‌ها"
+            },
+            "menu-settings": {
+              "label": "تنظیمات منو"
+            },
+            "switch-off": {
+              "label": "خاموش کردن"
+            },
+            "delete": {
+              "label": "حذف"
+            }
+          },
+          "empty": {
+            "title": "هنوز منویی ندارید",
+            "body": "منو درختی از پیوندهاست که فروشگاه در سربرگ، پاورقی یا کنار صفحه نشان می‌دهد. با منوی اصلی شروع کنید.",
+            "action": {
+              "label": "منوی جدید"
+            }
+          }
+        },
+        "detail": {
+          "actions": {
+            "menu-settings": {
+              "label": "تنظیمات منو"
+            },
+            "new-item": {
+              "label": "آیتم جدید"
+            }
+          },
+          "more": {
+            "switch-the-menu-off": {
+              "label": "خاموش کردن منو"
+            },
+            "delete-menu": {
+              "label": "حذف منو"
+            }
+          },
+          "tabs": {
+            "items": {
+              "label": "آیتم‌ها",
+              "main": {
+                "menu-tree": {
+                  "title": "درخت منو",
+                  "note": "بکشید و رها کنید، یا با صفحه‌کلید: بالا، پایین، داخل، بیرون. حداکثر سه سطح.",
+                  "actions": {
+                    "new-item-at-the-end-of-this-level": {
+                      "label": "آیتم جدید در انتهای این سطح"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "form": {
+          "title": "منوی جدید",
+          "subtitle": "منو بلافاصله فعال است مگر خاموشش کنید.",
+          "sections": {
+            "identity": {
+              "title": "شناسایی",
+              "fields": {
+                "name": {
+                  "label": "نام",
+                  "help": "فقط در پنل دیده می‌شود. حداکثر ۱۶۰ نویسه."
+                }
+              }
+            },
+            "place-and-look": {
+              "title": "جایگاه و ظاهر",
+              "fields": {
+                "location": {
+                  "label": "جایگاه",
+                  "help": "متن آزاد، حداکثر ۶۰ نویسه. باید با جایگاهی که فروشگاه می‌شناسد یکی باشد."
+                },
+                "locale": {
+                  "options": {
+                    "no-language": {
+                      "label": "بدون زبان"
+                    },
+                    "persian-fa": {
+                      "label": "فارسی (fa)"
+                    },
+                    "english-en": {
+                      "label": "انگلیسی (en)"
+                    }
+                  },
+                  "label": "زبان",
+                  "help": "فقط برچسب است؛ برای هر زبان منوی جدا با شناسهٔ جدا بسازید."
+                },
+                "layout": {
+                  "options": {
+                    "standard": {
+                      "label": "ساده",
+                      "description": "فهرست کشویی معمولی"
+                    },
+                    "mega": {
+                      "label": "مگامنو",
+                      "description": "پنل پهن با ستون و سرتیتر"
+                    },
+                    "multi-column": {
+                      "label": "چندستونه",
+                      "description": "مناسب پاورقی"
+                    }
+                  },
+                  "label": "چیدمان"
+                },
+                "isActive": {
+                  "label": "فعال",
+                  "help": "خاموش: فروشگاه برای این شناسه «پیدا نشد» می‌گیرد."
+                }
+              }
+            }
+          },
+          "submit": {
+            "label": "ساخت منو",
+            "toast": "منو ساخته شد"
+          }
+        },
+        "edit": {
+          "title": "تنظیمات منو",
+          "sections": {
+            "menu": {
+              "title": "منو",
+              "fields": {
+                "name": {
+                  "label": "نام"
+                },
+                "slug": {
+                  "label": "شناسه",
+                  "help": "شناسه هرگز عوض نمی‌شود. برای نام تازه، منوی دیگری بسازید."
+                },
+                "location": {
+                  "label": "جایگاه"
+                },
+                "locale": {
+                  "label": "زبان"
+                },
+                "layout": {
+                  "options": {
+                    "standard": {
+                      "label": "ساده"
+                    },
+                    "mega": {
+                      "label": "مگامنو"
+                    },
+                    "multi-column": {
+                      "label": "چندستونه"
+                    }
+                  },
+                  "label": "چیدمان",
+                  "help": "آیتم‌ها عمق و تنظیماتشان را نگه می‌دارند؛ فروشگاه تصمیم می‌گیرد چه بکشد."
+                },
+                "isActive": {
+                  "label": "فعال"
+                }
+              }
+            }
+          },
+          "submit": {
+            "label": "ذخیره",
+            "toast": "منو ذخیره شد"
+          }
+        }
+      },
+      "dialogs": {
+        "item": {
+          "fields": {
+            "label": {
+              "label": "برچسب",
+              "help": "همان‌طور که نوشته شود نشان داده می‌شود؛ حداکثر ۱۶۰ نویسه."
+            },
+            "linkType": {
+              "options": {
+                "a-page-of-this-site": {
+                  "label": "صفحه‌ای از همین سایت",
+                  "description": "مسیر، مثل ‎/about"
+                },
+                "another-site": {
+                  "label": "سایت دیگر",
+                  "description": "نشانی کامل https"
+                },
+                "heading": {
+                  "label": "سرتیتر",
+                  "description": "بدون پیوند"
+                }
+              },
+              "label": "نوع"
+            },
+            "href": {
+              "label": "نشانی",
+              "help": "بررسی نمی‌شود که صفحه‌ای پاسخ دهد."
+            },
+            "target": {
+              "options": {
+                "same-tab": {
+                  "label": "همین زبانه"
+                },
+                "new-tab-blank": {
+                  "label": "زبانهٔ تازه (_blank)"
+                }
+              },
+              "label": "باز شدن در"
+            },
+            "rel": {
+              "label": "rel",
+              "placeholder": "noopener"
+            },
+            "isActive": {
+              "label": "فعال"
+            }
+          },
+          "title": "آیتم جدید",
+          "confirm": {
+            "label": "افزودن آیتم"
+          },
+          "toast": "آیتم در انتهای این سطح اضافه شد"
+        },
+        "editItem": {
+          "fields": {
+            "label": {
+              "label": "برچسب"
+            },
+            "linkType": {
+              "options": {
+                "a-page-of-this-site": {
+                  "label": "صفحه‌ای از همین سایت"
+                },
+                "another-site": {
+                  "label": "سایت دیگر"
+                },
+                "heading": {
+                  "label": "سرتیتر"
+                }
+              },
+              "label": "نوع",
+              "help": "تبدیل به سرتیتر نشانی را هم خالی می‌کند."
+            },
+            "href": {
+              "label": "نشانی"
+            },
+            "target": {
+              "label": "باز شدن در"
+            },
+            "iconSlug": {
+              "label": "نام آیکن"
+            },
+            "isActive": {
+              "label": "فعال",
+              "help": "خاموش: این آیتم و همهٔ زیرمجموعه‌هایش پنهان می‌شوند. راه برگشت‌پذیرِ به جای حذف."
+            }
+          },
+          "title": "ویرایش «{name}»",
+          "confirm": {
+            "label": "ذخیره"
+          },
+          "toast": "آیتم ذخیره شد"
+        },
+        "deleteItem": {
+          "title": "«{name}» و زیرمجموعه‌هایش حذف شود؟",
+          "body": "آیتم و همهٔ زیرمجموعه‌هایش برای همیشه حذف می‌شوند و راه برگشتی نیست. برای پنهان کردن موقت، آن را خاموش کنید.",
+          "confirm": {
+            "label": "حذف آیتم‌ها"
+          },
+          "toast": "آیتم‌ها حذف شدند"
+        },
+        "off": {
+          "title": "«{name}» خاموش شود؟",
+          "body": "سربرگ سایت دیگر این منو را نمی‌گیرد تا دوباره روشنش کنید. آیتم‌ها دست نمی‌خورند.",
+          "confirm": {
+            "label": "خاموش کردن"
+          },
+          "toast": "منو خاموش شد"
+        },
+        "delete": {
+          "title": "«{name}» و آیتم‌هایش حذف شود؟",
+          "body": "منو و همهٔ آیتم‌هایش برای همیشه حذف می‌شوند و سربرگ سایت خالی می‌ماند. فایل‌های آیکن در کتابخانه می‌مانند.",
+          "callout": {
+            "body": "بهتر است اول خاموشش کنید، سایت را ببینید و بعد حذف کنید."
+          },
+          "confirm": {
+            "label": "حذف برای همیشه"
+          },
+          "toast": "منو حذف شد"
+        }
+      },
+      "words": {
+        "active": "فعال",
+        "inactive": "غیرفعال",
+        "standard": "ساده",
+        "mega": "مگامنو",
+        "multi-column": "چندستونه",
+        "detail-sub": "{slug} • {where} • {layout}",
+        "no-location": "بدون جایگاه",
+        "items-count": "{count, plural, =0 {بدون آیتم} other {# آیتم}}",
+        "no-language": "بدون زبان",
+        "persian": "فارسی (fa)",
+        "english": "انگلیسی (en)",
+        "same-tab": "همین زبانه",
+        "new-tab": "زبانهٔ تازه (_blank)",
+        "edit-title": "ویرایش «{name}»",
+        "edit-submit": "ذخیره",
+        "edit-toast": "تغییرات ذخیره شد",
+        "inactive-mark": "(غیرفعال)",
+        "move-failed": "جابه‌جایی ذخیره نشد",
+        "no-items": "هنوز آیتمی نیست. با «آیتم جدید» شروع کنید.",
+        "tree-label": "آیتم‌های «{name}»",
+        "item-summary": "{target} • {count, plural, =0 {بدون زیرمجموعه} other {# زیرمجموعه}}",
+        "heading-item": "سرتیتر، بدون پیوند",
+        "edit": "ویرایش",
+        "edit-item": "ویرایش «{name}»",
+        "add-below": "افزودن زیر آن",
+        "add-below-item": "افزودن زیر «{name}»",
+        "show": "نمایش",
+        "show-item": "نمایش «{name}»",
+        "hide": "پنهان کردن",
+        "hide-item": "پنهان کردن «{name}»",
+        "delete": "حذف",
+        "delete-item": "حذف «{name}»",
+        "shown": "آیتم نمایش داده شد",
+        "hidden": "آیتم پنهان شد",
+        "pick-item": "یک آیتم را انتخاب کنید تا کارهایش را ببینید. با Alt و کلیدهای جهت‌نما جابه‌جایش کنید.",
+        "branch-size": "{count, plural, =0 {زیرمجموعه‌ای ندارد} other {# زیرمجموعه} } هم حذف می‌شود.",
+        "menu-items": "{count, plural, =0 {هیچ آیتمی} other {# آیتم}} هم با آن حذف می‌شود."
+      }
     }
   }
 }

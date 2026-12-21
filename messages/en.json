@@ -6375,6 +6375,362 @@
         "term-edit-submit": "Save",
         "term-edit-toast": "Term saved"
       }
+    },
+    "menus": {
+      "title": "Menus",
+      "views": {
+        "list": {
+          "actions": {
+            "new-menu": {
+              "label": "New menu"
+            }
+          },
+          "columns": {
+            "name": {
+              "label": "Name"
+            },
+            "slug": {
+              "label": "Slug"
+            },
+            "loc": {
+              "label": "Location"
+            },
+            "layout": {
+              "label": "Layout"
+            },
+            "locale": {
+              "label": "Language"
+            },
+            "updated": {
+              "label": "Last changed"
+            }
+          },
+          "rowActions": {
+            "open-and-edit-items": {
+              "label": "Open and edit items"
+            },
+            "menu-settings": {
+              "label": "Menu settings"
+            },
+            "switch-off": {
+              "label": "Switch off"
+            },
+            "delete": {
+              "label": "Delete"
+            }
+          },
+          "empty": {
+            "title": "No menus yet",
+            "body": "A menu is a tree of links the storefront draws in its header, footer or side. Start with the main menu.",
+            "action": {
+              "label": "New menu"
+            }
+          }
+        },
+        "detail": {
+          "actions": {
+            "menu-settings": {
+              "label": "Menu settings"
+            },
+            "new-item": {
+              "label": "New item"
+            }
+          },
+          "more": {
+            "switch-the-menu-off": {
+              "label": "Switch the menu off"
+            },
+            "delete-menu": {
+              "label": "Delete menu"
+            }
+          },
+          "tabs": {
+            "items": {
+              "label": "Items",
+              "main": {
+                "menu-tree": {
+                  "title": "Menu tree",
+                  "note": "Drag and drop, or use the keyboard: up, down, in, out. Three levels at most.",
+                  "actions": {
+                    "new-item-at-the-end-of-this-level": {
+                      "label": "New item at the end of this level"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "form": {
+          "title": "New menu",
+          "subtitle": "A menu is live at once unless you switch it off.",
+          "sections": {
+            "identity": {
+              "title": "Identity",
+              "fields": {
+                "name": {
+                  "label": "Name",
+                  "help": "Seen in the panel only. Up to 160 characters."
+                }
+              }
+            },
+            "place-and-look": {
+              "title": "Place and look",
+              "fields": {
+                "location": {
+                  "label": "Location",
+                  "help": "Free text, up to 60 characters. It must match a place the storefront knows."
+                },
+                "locale": {
+                  "options": {
+                    "no-language": {
+                      "label": "No language"
+                    },
+                    "persian-fa": {
+                      "label": "Persian (fa)"
+                    },
+                    "english-en": {
+                      "label": "English (en)"
+                    }
+                  },
+                  "label": "Language",
+                  "help": "A label only; make one menu with its own slug per language."
+                },
+                "layout": {
+                  "options": {
+                    "standard": {
+                      "label": "Standard",
+                      "description": "A plain drop-down"
+                    },
+                    "mega": {
+                      "label": "Mega",
+                      "description": "A wide panel with columns and headings"
+                    },
+                    "multi-column": {
+                      "label": "Multi-column",
+                      "description": "Good for a footer"
+                    }
+                  },
+                  "label": "Layout"
+                },
+                "isActive": {
+                  "label": "Active",
+                  "help": "Off: the storefront gets “not found” for this slug."
+                }
+              }
+            }
+          },
+          "submit": {
+            "label": "Create menu",
+            "toast": "Menu created"
+          }
+        },
+        "edit": {
+          "title": "Menu settings",
+          "sections": {
+            "menu": {
+              "title": "Menu",
+              "fields": {
+                "name": {
+                  "label": "Name"
+                },
+                "slug": {
+                  "label": "Slug",
+                  "help": "The slug never changes. For a new one, make another menu."
+                },
+                "location": {
+                  "label": "Location"
+                },
+                "locale": {
+                  "label": "Language"
+                },
+                "layout": {
+                  "options": {
+                    "standard": {
+                      "label": "Standard"
+                    },
+                    "mega": {
+                      "label": "Mega"
+                    },
+                    "multi-column": {
+                      "label": "Multi-column"
+                    }
+                  },
+                  "label": "Layout",
+                  "help": "Items keep their depth and settings; the storefront decides what it draws."
+                },
+                "isActive": {
+                  "label": "Active"
+                }
+              }
+            }
+          },
+          "submit": {
+            "label": "Save",
+            "toast": "Menu saved"
+          }
+        }
+      },
+      "dialogs": {
+        "item": {
+          "fields": {
+            "label": {
+              "label": "Label",
+              "help": "Shown as written; up to 160 characters."
+            },
+            "linkType": {
+              "options": {
+                "a-page-of-this-site": {
+                  "label": "A page of this site",
+                  "description": "A path, like /about"
+                },
+                "another-site": {
+                  "label": "Another site",
+                  "description": "A full https address"
+                },
+                "heading": {
+                  "label": "Heading",
+                  "description": "No link"
+                }
+              },
+              "label": "Kind"
+            },
+            "href": {
+              "label": "Address",
+              "help": "Nobody checks that a page answers."
+            },
+            "target": {
+              "options": {
+                "same-tab": {
+                  "label": "Same tab"
+                },
+                "new-tab-blank": {
+                  "label": "New tab (_blank)"
+                }
+              },
+              "label": "Opens in"
+            },
+            "rel": {
+              "label": "rel",
+              "placeholder": "noopener"
+            },
+            "isActive": {
+              "label": "Active"
+            }
+          },
+          "title": "New item",
+          "confirm": {
+            "label": "Add item"
+          },
+          "toast": "Item added at the end of this level"
+        },
+        "editItem": {
+          "fields": {
+            "label": {
+              "label": "Label"
+            },
+            "linkType": {
+              "options": {
+                "a-page-of-this-site": {
+                  "label": "A page of this site"
+                },
+                "another-site": {
+                  "label": "Another site"
+                },
+                "heading": {
+                  "label": "Heading"
+                }
+              },
+              "label": "Kind",
+              "help": "Turning it into a heading empties the address too."
+            },
+            "href": {
+              "label": "Address"
+            },
+            "target": {
+              "label": "Opens in"
+            },
+            "iconSlug": {
+              "label": "Icon name"
+            },
+            "isActive": {
+              "label": "Active",
+              "help": "Off: this item and everything below it vanish. The reversible way instead of deleting."
+            }
+          },
+          "title": "Edit “{name}”",
+          "confirm": {
+            "label": "Save"
+          },
+          "toast": "Item saved"
+        },
+        "deleteItem": {
+          "title": "Delete “{name}” and everything below it?",
+          "body": "The item and everything below it are removed for good; there is no way back. To hide it for now, switch it off.",
+          "confirm": {
+            "label": "Delete the items"
+          },
+          "toast": "Items deleted"
+        },
+        "off": {
+          "title": "Switch off “{name}”?",
+          "body": "The site header stops getting this menu until you switch it back on. Items are untouched.",
+          "confirm": {
+            "label": "Switch off"
+          },
+          "toast": "Menu switched off"
+        },
+        "delete": {
+          "title": "Delete “{name}” and its items?",
+          "body": "The menu and all its items are removed for good and the site header goes empty. Icon files stay in the library.",
+          "callout": {
+            "body": "Better: switch it off first, look at the site, then delete."
+          },
+          "confirm": {
+            "label": "Delete forever"
+          },
+          "toast": "Menu deleted"
+        }
+      },
+      "words": {
+        "active": "Active",
+        "inactive": "Inactive",
+        "standard": "Standard",
+        "mega": "Mega",
+        "multi-column": "Multi-column",
+        "detail-sub": "{slug} • {where} • {layout}",
+        "no-location": "no location",
+        "items-count": "{count, plural, =0 {No items} one {# item} other {# items}}",
+        "no-language": "No language",
+        "persian": "Persian (fa)",
+        "english": "English (en)",
+        "same-tab": "Same tab",
+        "new-tab": "New tab (_blank)",
+        "edit-title": "Edit “{name}”",
+        "edit-submit": "Save",
+        "edit-toast": "Changes saved",
+        "inactive-mark": "(inactive)",
+        "move-failed": "The move was not saved",
+        "no-items": "There are no items yet. Start with “New item”.",
+        "tree-label": "Items of “{name}”",
+        "item-summary": "{target} • {count, plural, =0 {nothing below} one {# item below} other {# items below}}",
+        "heading-item": "Heading, no link",
+        "edit": "Edit",
+        "edit-item": "Edit “{name}”",
+        "add-below": "Add below it",
+        "add-below-item": "Add below “{name}”",
+        "show": "Show",
+        "show-item": "Show “{name}”",
+        "hide": "Hide",
+        "hide-item": "Hide “{name}”",
+        "delete": "Delete",
+        "delete-item": "Delete “{name}”",
+        "shown": "Item shown",
+        "hidden": "Item hidden",
+        "pick-item": "Pick an item to see its actions. Move it with Alt and the arrow keys.",
+        "branch-size": "{count, plural, =0 {It has nothing below it.} one {# item below it goes too.} other {# items below it go too.}}",
+        "menu-items": "{count, plural, =0 {No items go with it.} one {# item goes with it.} other {# items go with it.}}"
+      }
     }
   }
 }

@@ -222,3 +222,14 @@ test("a taxonomy is opened, a term is edited, and the form pages open", async ({
   expect((await saved).postDataJSON()).toMatchObject({ name: "Frying pans" });
   expect(consoleErrors).toEqual([]);
 });
+
+test("a menu is opened as a tree and its settings page opens", async ({ page, consoleErrors }) => {
+  await page.goto("/content/menus");
+  await page.getByRole("link", { name: "Main menu" }).click();
+  await expect(page.getByRole("tree")).toBeVisible();
+  await passesAxe(page);
+  await page.goto("/content/menus/menu_main/edit");
+  await expect(page.getByLabel("Name")).toHaveValue("Main menu");
+  await passesAxe(page);
+  expect(consoleErrors).toEqual([]);
+});

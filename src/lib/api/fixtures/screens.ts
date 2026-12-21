@@ -22,6 +22,7 @@ import { profileFieldAnswers } from "./screen-profile-fields.ts";
 import { roleAnswers } from "./screen-roles.ts";
 import { securityAnswers } from "./screen-security.ts";
 import { userAnswers } from "./screen-users.ts";
+import { menuAnswers } from "./screen-menus.ts";
 import { taxonomyAnswers } from "./screen-taxonomies.ts";
 import { serviceClientAnswers } from "./screen-service-clients.ts";
 
@@ -55,6 +56,7 @@ const everyAnswer = () => [
   ...profileFieldAnswers(),
   ...organizationAnswers(),
   ...taxonomyAnswers(),
+  ...menuAnswers(),
 ];
 
 const OPERATIONS = everyAnswer().map(([operation]) => operation);
