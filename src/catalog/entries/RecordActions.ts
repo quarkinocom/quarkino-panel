@@ -50,6 +50,11 @@ export const recordActionsEntry: CatalogMeta = {
         "Raised as a ConfirmDialog the component owns, so no caller wires open state per row. title, description, confirmLabel and cancelLabel are all required by ConfirmDialog — ux asks a confirmation to name what will be affected and how many. reason adds the attributable note both products' audit trails want, and it reaches onSelect rather than being collected and dropped.",
     },
     {
+      name: "actions[].confirm.typed",
+      type: "string",
+      description: "The word ConfirmDialog asks for before an action nothing can undo.",
+    },
+    {
       name: "record",
       type: "string",
       required: true,

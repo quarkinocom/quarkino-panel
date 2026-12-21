@@ -59,6 +59,12 @@ export const dataTableEntry: CatalogMeta = {
         "The column arrives switched off and an operator turns it on once, through the visibility menu. The answer to a support code that was in every row of every screen: a value of a record is a column, and the defect was never that there was nowhere to put it — it was that everybody saw it always. It requires columnPreferences and throws in development without it, because a column nothing can turn back on is worse than one shown too often. Undecided and decided-to-show are different: hidden: undefined lets this apply, hidden: [] overrides it, and the menu writes the complete list on its first toggle.",
     },
     {
+      name: "card",
+      type: "DataTableCard",
+      description:
+        "Which columns a phone's card is made of, by id: title, sub, chips, meta and the one figure at the end. Below md the table is a list of cards; without this, each card carries every shown column under its own heading.",
+    },
+    {
       name: "viewportRows",
       type: "number",
       default: "14",

@@ -11,6 +11,7 @@ import {
   resolveScope,
   type ListScope,
 } from "@/components/ui/list-scope";
+import { ErrorState } from "@/components/ui/error-state";
 import { NumberValue } from "@/components/ui/number-value";
 import { Section } from "@/components/ui/section";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -40,7 +41,7 @@ import { cn } from "@/lib/cn";
  * count contract has closed quietly is how two answers drift apart.
  * `DetailShell` declares no `partial` either, for the same shape of reason.
  */
-export type ListShellStatus = "loading" | "ready" | "empty" | "no-matches" | "error";
+export type ListShellStatus = "loading" | "ready" | "empty" | "no-matches" | "error" | "forbidden";
 
 export interface ListShellProps extends Omit<React.ComponentPropsWithoutRef<"div">, "title"> {
   status: ListShellStatus;
@@ -109,6 +110,8 @@ export interface ListShellProps extends Omit<React.ComponentPropsWithoutRef<"div
   /** The normalised `AppError.message`. Never a raw exception. */
   errorMessage?: React.ReactNode;
   requestId?: string;
+  /** A way on from `forbidden`: another workspace, or back. */
+  recovery?: React.ReactNode;
   onRetry?: () => void;
   /** Whatever narrows and shows the records. See the note on the component. */
   children: React.ReactNode;
@@ -153,6 +156,7 @@ export function ListShell({
   noMatches,
   errorMessage,
   requestId,
+  recovery,
   onRetry,
   children,
   className,
@@ -173,7 +177,10 @@ export function ListShell({
     );
   }
 
-  const body = (
+  const forbidden = status === "forbidden";
+  const body = forbidden ? (
+    <ErrorState kind="forbidden" message={errorMessage} requestId={requestId} action={recovery} />
+  ) : (
     <Section
       // `no-matches` is `empty` to `Section` — one implementation of the five
       // states, as the issue requires — and the split survives in which node
@@ -238,7 +245,8 @@ export function ListShell({
             )}
           </div>
 
-          {(actions || primaryAction) && (
+          {/* A page that may not be read offers nothing to do on it. */}
+          {!forbidden && (actions || primaryAction) && (
             // Two groups rather than one row: the secondaries sit tight at
             // `gap-2` and the primary is set off by the outer `gap-3`. That gap
             // is the visual half of the structural decision above — the
@@ -250,7 +258,7 @@ export function ListShell({
           )}
         </header>
 
-        {active ? (
+        {active && !forbidden ? (
           <Tabs
             value={active.id}
             onValueChange={onScopeChange}

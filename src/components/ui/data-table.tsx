@@ -6,6 +6,7 @@ import * as React from "react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { DisclosureMarker } from "@/components/ui/disclosure-parts";
+import { DataTableCards, type DataTableCard } from "@/components/ui/data-table-cards";
 import { rowWindow, type OpenPanel } from "@/components/ui/data-table-window";
 import { DISCLOSURE_CONTROL_SIZE, hitSlop } from "@/components/ui/hit-slop";
 import { ErrorState } from "@/components/ui/error-state";
@@ -23,7 +24,7 @@ import {
 } from "@/components/ui/table";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { useDelayedFlag } from "@/hooks/useDelayedFlag";
-import { useMediaQuery } from "@/hooks/useMediaQuery";
+import { useIsMobile, useMediaQuery } from "@/hooks/useMediaQuery";
 import {
   applyColumnPreferences,
   moveColumn,
@@ -203,6 +204,8 @@ export interface DataTableProps<T> extends Omit<
    * and pays nothing for the possibility.
    */
   expansion?: DataTableExpansion<T>;
+  /** Which columns a phone's card is made of. See `DataTableCard`. */
+  card?: DataTableCard;
   /** How tall the window is when virtualisation engages, in rows. */
   viewportRows?: number;
 }
@@ -266,6 +269,11 @@ export interface DataTableExpansion<T> {
    * who presses two of them learns to distrust the rest.
    */
   expandable?: (id: string, row: T) => boolean;
+}
+
+/** The actions column: last, and headed only for a screen reader. */
+function isPinnedEnd<T>(columns: readonly DataColumn<T>[], index: number): boolean {
+  return index > 0 && index === columns.length - 1 && Boolean(columns[index]?.headerHidden);
 }
 
 const DEFAULT_PAGE_SIZES = [10, 25, 50, 100] as const;
@@ -345,6 +353,7 @@ export function DataTable<T>({
   selection,
   expansion,
   columnPreferences,
+  card,
   viewportRows = DEFAULT_VIEWPORT_ROWS,
   className,
   ...props
@@ -642,13 +651,19 @@ export function DataTable<T>({
    * and a `useMediaQuery` inside it would be one subscription per row and a
    * new one every time the window moved.
    */
+  const mobile = useIsMobile();
   const coarse = useMediaQuery("(pointer: coarse)");
   const disclosureSlop = coarse ? hitSlop(DISCLOSURE_CONTROL_SIZE) : 0;
 
   if (state === "error" && error) {
     return (
       <section {...props} className={className}>
-        <ErrorState message={error.message} requestId={error.requestId} onRetry={onRetry} />
+        {error.status === 403 ? (
+          // Trying again would be refused again, so this one offers no retry.
+          <ErrorState kind="forbidden" message={error.message} requestId={error.requestId} />
+        ) : (
+          <ErrorState message={error.message} requestId={error.requestId} onRetry={onRetry} />
+        )}
       </section>
     );
   }
@@ -706,7 +721,7 @@ export function DataTable<T>({
       {...props}
       className={cn("flex flex-col gap-4", className)}
     >
-      {columnPreferences && (
+      {!mobile && columnPreferences && (
         <ColumnControls
           columns={columns}
           preferences={columnPreferences.value}
@@ -715,44 +730,97 @@ export function DataTable<T>({
         />
       )}
 
-      <TableScroll
-        pinFirstColumn
-        label={label}
-        // Focusable so the window can be scrolled from the keyboard. Windowing
-        // means an unrendered row cannot be tabbed to — that is inherent, not
-        // an omission — so the container itself has to be reachable, and
-        // `aria-rowcount` below keeps the count honest about what is missing.
-        focusable={virtualise}
-        onScroll={
-          virtualise
-            ? (event) => setScrollTop((event.target as HTMLDivElement).scrollTop)
-            : undefined
-        }
-        style={virtualise ? { maxHeight: viewportRows * rowHeight } : undefined}
-        className={cn(
-          virtualise && "focus-visible:outline-ring overflow-y-auto focus-visible:outline-2",
-        )}
-      >
-        <Table
-          // `DataTable` owns every row's geometry — the virtualiser measures it —
-          // so the primitive's default styling stays out of it.
-          unstyled
-          style={totalWidth ? { width: totalWidth, minWidth: totalWidth } : undefined}
+      {mobile ? (
+        <>
+          <CardControls
+            columns={shown.filter(canSort)}
+            query={query}
+            disabled={state === "loading"}
+            onQueryChange={onQueryChange}
+            selectPage={
+              selection && {
+                checked: headerChecked,
+                disabled: state === "loading" || selectableIds.length === 0,
+                onChange: togglePage,
+              }
+            }
+          />
+          <DataTableCards
+            columns={shown}
+            headerIndex={headerIndex}
+            rows={rows}
+            rowKey={rowKey}
+            label={label}
+            card={card}
+            loading={state === "loading"}
+            placeholders={Math.min(pageSize, 8)}
+            dimmed={showRefreshing}
+            selection={
+              selection && {
+                selected: selection.selected,
+                selectable: (id, row) => selection.selectable?.(id, row) ?? true,
+                onToggle: onToggleRow,
+                label: selectRowLabel,
+              }
+            }
+            expansion={
+              expansion && {
+                expanded: expansion.expanded,
+                expandable: (id, row) => expansion.expandable?.(id, row) ?? true,
+                panelId: (id) => `${panelPrefix}-${id}`,
+                render: expansion.render,
+                control: (id, open) => (
+                  <DisclosureButton
+                    expanded={open}
+                    panelId={`${panelPrefix}-${id}`}
+                    label={open ? collapseLabel : expandLabel}
+                    slop={disclosureSlop}
+                    onClick={() => onToggleExpanded(id, !open)}
+                  />
+                ),
+              }
+            }
+          />
+        </>
+      ) : (
+        <TableScroll
+          pinFirstColumn
+          label={label}
+          // Focusable so the window can be scrolled from the keyboard. Windowing
+          // means an unrendered row cannot be tabbed to — that is inherent, not
+          // an omission — so the container itself has to be reachable, and
+          // `aria-rowcount` below keeps the count honest about what is missing.
+          focusable={virtualise}
+          onScroll={
+            virtualise
+              ? (event) => setScrollTop((event.target as HTMLDivElement).scrollTop)
+              : undefined
+          }
+          style={virtualise ? { maxHeight: viewportRows * rowHeight } : undefined}
           className={cn(
-            "transition-opacity",
-            showRefreshing && "opacity-60",
-            hasWidths && "table-fixed",
+            virtualise && "focus-visible:outline-ring overflow-y-auto focus-visible:outline-2",
           )}
-          // The DOM holds a window; this says how many rows there really are,
-          // so a screen reader is told "row 40 of 4,000" rather than
-          // "row 40 of 40". The header counts as a row, hence the +1.
-          aria-rowcount={virtualise ? rows.length + 1 : undefined}
         >
-          {/* A caption names the table for a screen reader listing the page's
+          <Table
+            // `DataTable` owns every row's geometry — the virtualiser measures it —
+            // so the primitive's default styling stays out of it.
+            unstyled
+            style={totalWidth ? { width: totalWidth, minWidth: totalWidth } : undefined}
+            className={cn(
+              "transition-opacity",
+              showRefreshing && "opacity-60",
+              hasWidths && "table-fixed",
+            )}
+            // The DOM holds a window; this says how many rows there really are,
+            // so a screen reader is told "row 40 of 4,000" rather than
+            // "row 40 of 40". The header counts as a row, hence the +1.
+            aria-rowcount={virtualise ? rows.length + 1 : undefined}
+          >
+            {/* A caption names the table for a screen reader listing the page's
               tables, and unlike aria-label it survives being copied out. */}
-          <caption className="sr-only">{label}</caption>
+            <caption className="sr-only">{label}</caption>
 
-          {/* Widths go on `<col>` rather than on `<th>`, and the table switches
+            {/* Widths go on `<col>` rather than on `<th>`, and the table switches
               to fixed layout **only once a width exists**.
               Measured, because the first version left the layout automatic on
               the theory that a `col` width is respected either way: it is not.
@@ -761,186 +829,188 @@ export function DataTable<T>({
               suggestion and rebalances against the content. Fixed layout is
               what makes the number mean something, and a table nobody has
               resized never enters it. */}
-          {hasWidths && (
-            <colgroup>
-              {expansion && <col />}
-              {selection && <col />}
-              {shown.map((column) => (
-                <col
-                  key={column.id}
-                  style={widths?.[column.id] ? { width: widths[column.id] } : undefined}
-                />
-              ))}
-            </colgroup>
-          )}
-
-          <TableHeader className={cn(virtualise && "bg-surface z-raised sticky top-0")}>
-            <TableRow
-              ref={head}
-              aria-rowindex={virtualise ? 1 : undefined}
-              className="border-border border-b"
-            >
-              {expansion && (
-                // The column exists for a screen reader listing the header
-                // row; a visible heading over a chevron would name the
-                // control rather than the column.
-                <TableHead scope="col" className="w-px px-2 py-2.5">
-                  <span className="sr-only">{t("expansion")}</span>
-                </TableHead>
-              )}
-              {selection && (
-                <TableHead scope="col" className="w-px px-4 py-2.5">
-                  <Checkbox
-                    checked={headerChecked}
-                    disabled={state === "loading" || selectableIds.length === 0}
-                    onCheckedChange={(checked) => togglePage(checked === true)}
-                    aria-label={t("select-page")}
-                  />
-                </TableHead>
-              )}
-              {shown.map((column) => {
-                const dir = sortOf(column);
-                const sortable = canSort(column);
-                return (
-                  <TableHead
+            {hasWidths && (
+              <colgroup>
+                {expansion && <col />}
+                {selection && <col />}
+                {shown.map((column) => (
+                  <col
                     key={column.id}
-                    data-column={column.id}
-                    aria-sort={
-                      !sortable
-                        ? undefined
-                        : dir === "asc"
-                          ? "ascending"
-                          : dir === "desc"
-                            ? "descending"
-                            : "none"
-                    }
-                    className={cn(
-                      "text-theme-xs text-foreground-subtle relative px-4 py-2.5 font-medium",
-                      alignClass[column.align ?? (column.numeric ? "end" : "start")],
-                      column.width === "min" && "w-px whitespace-nowrap",
-                      column.width === "grow" && "w-full",
-                    )}
-                  >
-                    {column.headerHidden ? (
-                      <span className="sr-only">{column.header}</span>
-                    ) : sortable ? (
-                      <button
-                        type="button"
-                        onClick={() => toggleSort(column)}
-                        disabled={state === "loading"}
-                        // `tap-area`: 18px tall in a header row, and a finger
-                        // needs 44. It sorts rather than writes, so it
-                        // may reach over the row below.
-                        className="focus-visible:outline-ring hover:text-foreground rounded-item tap-area inline-flex items-center gap-1 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed"
-                      >
-                        {column.header}
-                        <SortGlyph dir={dir} />
-                        {/* What pressing it will do. `aria-sort` on the cell
-                            says where it is now; this says where it goes. */}
-                        <span className="sr-only">
-                          {dir === "asc"
-                            ? t("sort-desc")
-                            : dir === "desc"
-                              ? t("sort-clear")
-                              : t("sort-asc")}
-                        </span>
-                      </button>
-                    ) : (
-                      column.header
-                    )}
-                    {columnPreferences && !column.headerHidden && (
-                      <ResizeGrip
-                        label={t("resize", { column: column.header })}
-                        width={widths?.[column.id]}
-                        onResize={(next) => onResizeColumn(column.id, next)}
-                      />
-                    )}
-                  </TableHead>
-                );
-              })}
-            </TableRow>
-          </TableHeader>
+                    style={widths?.[column.id] ? { width: widths[column.id] } : undefined}
+                  />
+                ))}
+              </colgroup>
+            )}
 
-          <TableBody ref={body}>
-            {state === "loading" ? (
-              // Shaped like the content: the real column count, the real
-              // alignment, the real row height. A grey block would only say
-              // that something is missing.
-              Array.from({ length: Math.min(pageSize, 8) }, (_, row) => (
-                <TableRow key={row} className="border-border border-b last:border-0">
-                  {expansion && (
-                    // The size the control is drawn at, not a size that looks
-                    // about right: `loading-and-feedback` asks a skeleton to
-                    // occupy the same space as the content, and a 28px
-                    // placeholder over a 24px control moves every row 4px when
-                    // the page arrives.
-                    <TableCell className="w-px px-2 py-2.5">
-                      <Skeleton className="rounded-item h-6 w-6" />
-                    </TableCell>
-                  )}
-                  {selection && (
-                    <TableCell className="w-px px-4 py-2.5">
-                      <Skeleton className="rounded-item h-5 w-5" />
-                    </TableCell>
-                  )}
-                  {shown.map((column) => (
-                    <TableCell key={column.id} className="px-4 py-2.5">
-                      <Skeleton
-                        className={cn("h-4", column.numeric ? "ms-auto w-16" : "w-full max-w-40")}
-                      />
-                    </TableCell>
-                  ))}
-                </TableRow>
-              ))
-            ) : (
-              <>
-                {/* Spacers hold the scrollbar honest about the rows that are
-                    not in the DOM. Hidden from assistive technology, which is
-                    reading `aria-rowindex` instead. */}
-                {virtualise && view.before > 0 && (
-                  <tr aria-hidden="true" style={{ height: view.before }}>
-                    <td colSpan={colCount} />
-                  </tr>
+            <TableHeader className={cn(virtualise && "bg-surface z-raised sticky top-0")}>
+              <TableRow
+                ref={head}
+                aria-rowindex={virtualise ? 1 : undefined}
+                className="border-border border-b"
+              >
+                {expansion && (
+                  // The column exists for a screen reader listing the header
+                  // row; a visible heading over a chevron would name the
+                  // control rather than the column.
+                  <TableHead scope="col" className="w-px px-2 py-2.5">
+                    <span className="sr-only">{t("expansion")}</span>
+                  </TableHead>
                 )}
-                {windowed.map((row, index) => {
-                  const id = rowKey(row);
-                  return (
-                    <DataTableRow
-                      key={id}
-                      id={id}
-                      row={row}
-                      columns={shown}
-                      headerIndex={headerIndex}
-                      showCheckbox={Boolean(selection)}
-                      selectable={selection ? (selection.selectable?.(id, row) ?? true) : false}
-                      selected={selection ? selection.selected.has(id) : false}
-                      onToggle={onToggleRow}
-                      selectLabel={selectRowLabel}
-                      rowIndex={virtualise ? windowStart + index + 2 : undefined}
-                      showDisclosure={Boolean(expansion)}
-                      expandable={expansion ? (expandable?.(id, row) ?? true) : false}
-                      expanded={expandedIds?.has(id) ?? false}
-                      onToggleExpanded={onToggleExpanded}
-                      renderExpanded={renderExpanded}
-                      expandLabel={expandLabel}
-                      collapseLabel={collapseLabel}
-                      panelId={`${panelPrefix}-${id}`}
-                      colCount={colCount}
-                      disclosureSlop={disclosureSlop}
-                      observePanel={virtualise ? observePanel : undefined}
+                {selection && (
+                  <TableHead scope="col" className="w-px px-4 py-2.5">
+                    <Checkbox
+                      checked={headerChecked}
+                      disabled={state === "loading" || selectableIds.length === 0}
+                      onCheckedChange={(checked) => togglePage(checked === true)}
+                      aria-label={t("select-page")}
                     />
+                  </TableHead>
+                )}
+                {shown.map((column, index) => {
+                  const dir = sortOf(column);
+                  const sortable = canSort(column);
+                  return (
+                    <TableHead
+                      key={column.id}
+                      data-column={column.id}
+                      aria-sort={
+                        !sortable
+                          ? undefined
+                          : dir === "asc"
+                            ? "ascending"
+                            : dir === "desc"
+                              ? "descending"
+                              : "none"
+                      }
+                      className={cn(
+                        "text-theme-xs text-foreground-subtle relative px-4 py-2.5 font-medium",
+                        alignClass[column.align ?? (column.numeric ? "end" : "start")],
+                        column.width === "min" && "w-px whitespace-nowrap",
+                        isPinnedEnd(shown, index) && "bg-surface-raised z-raised sticky end-0",
+                        column.width === "grow" && "w-full",
+                      )}
+                    >
+                      {column.headerHidden ? (
+                        <span className="sr-only">{column.header}</span>
+                      ) : sortable ? (
+                        <button
+                          type="button"
+                          onClick={() => toggleSort(column)}
+                          disabled={state === "loading"}
+                          // `tap-area`: 18px tall in a header row, and a finger
+                          // needs 44. It sorts rather than writes, so it
+                          // may reach over the row below.
+                          className="focus-visible:outline-ring hover:text-foreground rounded-item tap-area inline-flex items-center gap-1 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed"
+                        >
+                          {column.header}
+                          <SortGlyph dir={dir} />
+                          {/* What pressing it will do. `aria-sort` on the cell
+                            says where it is now; this says where it goes. */}
+                          <span className="sr-only">
+                            {dir === "asc"
+                              ? t("sort-desc")
+                              : dir === "desc"
+                                ? t("sort-clear")
+                                : t("sort-asc")}
+                          </span>
+                        </button>
+                      ) : (
+                        column.header
+                      )}
+                      {columnPreferences && !column.headerHidden && (
+                        <ResizeGrip
+                          label={t("resize", { column: column.header })}
+                          width={widths?.[column.id]}
+                          onResize={(next) => onResizeColumn(column.id, next)}
+                        />
+                      )}
+                    </TableHead>
                   );
                 })}
-                {virtualise && view.after > 0 && (
-                  <tr aria-hidden="true" style={{ height: view.after }}>
-                    <td colSpan={colCount} />
-                  </tr>
-                )}
-              </>
-            )}
-          </TableBody>
-        </Table>
-      </TableScroll>
+              </TableRow>
+            </TableHeader>
+
+            <TableBody ref={body}>
+              {state === "loading" ? (
+                // Shaped like the content: the real column count, the real
+                // alignment, the real row height. A grey block would only say
+                // that something is missing.
+                Array.from({ length: Math.min(pageSize, 8) }, (_, row) => (
+                  <TableRow key={row} className="border-border border-b last:border-0">
+                    {expansion && (
+                      // The size the control is drawn at, not a size that looks
+                      // about right: `loading-and-feedback` asks a skeleton to
+                      // occupy the same space as the content, and a 28px
+                      // placeholder over a 24px control moves every row 4px when
+                      // the page arrives.
+                      <TableCell className="w-px px-2 py-2.5">
+                        <Skeleton className="rounded-item h-6 w-6" />
+                      </TableCell>
+                    )}
+                    {selection && (
+                      <TableCell className="w-px px-4 py-2.5">
+                        <Skeleton className="rounded-item h-5 w-5" />
+                      </TableCell>
+                    )}
+                    {shown.map((column) => (
+                      <TableCell key={column.id} className="px-4 py-2.5">
+                        <Skeleton
+                          className={cn("h-4", column.numeric ? "ms-auto w-16" : "w-full max-w-40")}
+                        />
+                      </TableCell>
+                    ))}
+                  </TableRow>
+                ))
+              ) : (
+                <>
+                  {/* Spacers hold the scrollbar honest about the rows that are
+                    not in the DOM. Hidden from assistive technology, which is
+                    reading `aria-rowindex` instead. */}
+                  {virtualise && view.before > 0 && (
+                    <tr aria-hidden="true" style={{ height: view.before }}>
+                      <td colSpan={colCount} />
+                    </tr>
+                  )}
+                  {windowed.map((row, index) => {
+                    const id = rowKey(row);
+                    return (
+                      <DataTableRow
+                        key={id}
+                        id={id}
+                        row={row}
+                        columns={shown}
+                        headerIndex={headerIndex}
+                        showCheckbox={Boolean(selection)}
+                        selectable={selection ? (selection.selectable?.(id, row) ?? true) : false}
+                        selected={selection ? selection.selected.has(id) : false}
+                        onToggle={onToggleRow}
+                        selectLabel={selectRowLabel}
+                        rowIndex={virtualise ? windowStart + index + 2 : undefined}
+                        showDisclosure={Boolean(expansion)}
+                        expandable={expansion ? (expandable?.(id, row) ?? true) : false}
+                        expanded={expandedIds?.has(id) ?? false}
+                        onToggleExpanded={onToggleExpanded}
+                        renderExpanded={renderExpanded}
+                        expandLabel={expandLabel}
+                        collapseLabel={collapseLabel}
+                        panelId={`${panelPrefix}-${id}`}
+                        colCount={colCount}
+                        disclosureSlop={disclosureSlop}
+                        observePanel={virtualise ? observePanel : undefined}
+                      />
+                    );
+                  })}
+                  {virtualise && view.after > 0 && (
+                    <tr aria-hidden="true" style={{ height: view.after }}>
+                      <td colSpan={colCount} />
+                    </tr>
+                  )}
+                </>
+              )}
+            </TableBody>
+          </Table>
+        </TableScroll>
+      )}
 
       <Pager
         page={page}
@@ -1019,6 +1089,82 @@ function SortGlyph({ dir }: { dir?: "asc" | "desc" }) {
       {dir !== "desc" && <path d="M6 9.5V2.5M3.2 5.3 6 2.5l2.8 2.8" />}
       {dir !== "asc" && <path d="M6 2.5v7M3.2 6.7 6 9.5l2.8-2.8" />}
     </svg>
+  );
+}
+
+/**
+ * What the header row does, for a list that has no header row: the order, and
+ * every record on the page at once.
+ */
+function CardControls<T>({
+  columns,
+  query,
+  disabled,
+  onQueryChange,
+  selectPage,
+}: {
+  columns: readonly DataColumn<T>[];
+  query: ListQuery;
+  disabled: boolean;
+  onQueryChange: (query: ListQuery) => void;
+  selectPage?: {
+    checked: boolean | "indeterminate";
+    disabled: boolean;
+    onChange: (checked: boolean) => void;
+  };
+}) {
+  const t = useTranslations("tables.data");
+  if (columns.length === 0 && !selectPage) return null;
+  const fieldOf = (column: DataColumn<T>) => column.sortField ?? column.id;
+  const sorted = columns.find((column) => sortDirectionFor(query, fieldOf(column)));
+  const value = sorted ? `${fieldOf(sorted)}:${sortDirectionFor(query, fieldOf(sorted))}` : "";
+
+  return (
+    <div className="flex items-center gap-3">
+      {selectPage && (
+        <Checkbox
+          checked={selectPage.checked}
+          disabled={selectPage.disabled}
+          onCheckedChange={(checked) => selectPage.onChange(checked === true)}
+          aria-label={t("select-page")}
+        />
+      )}
+      {columns.length > 0 && (
+        <NativeSelect
+          aria-label={t("sort-by")}
+          value={value}
+          disabled={disabled}
+          onChange={(event) => {
+            const chosen = event.target.value;
+            const split = chosen.lastIndexOf(":");
+            if (split < 0) {
+              if (sorted) onQueryChange(withSort(query, fieldOf(sorted), undefined));
+              return;
+            }
+            onQueryChange(
+              withSort(
+                query,
+                chosen.slice(0, split),
+                chosen.slice(split + 1) === "desc" ? "desc" : "asc",
+              ),
+            );
+          }}
+          className="w-auto max-w-full"
+        >
+          <option value="">{t("sort-none")}</option>
+          {columns.map((column) => (
+            <React.Fragment key={column.id}>
+              <option value={`${fieldOf(column)}:asc`}>
+                {t("sort-option-asc", { column: column.header })}
+              </option>
+              <option value={`${fieldOf(column)}:desc`}>
+                {t("sort-option-desc", { column: column.header })}
+              </option>
+            </React.Fragment>
+          ))}
+        </NativeSelect>
+      )}
+    </div>
   );
 }
 
@@ -1337,6 +1483,11 @@ function DataTableRowInner<T>({
                 alignClass[column.align ?? (column.numeric ? "end" : "start")],
                 column.numeric && "tabular-nums",
                 column.width === "min" && "whitespace-nowrap",
+                // The row's actions stay in reach while the rest scrolls past.
+                isPinnedEnd(columns, index) && [
+                  "z-raised sticky end-0",
+                  selected ? "bg-primary-subtle" : "bg-surface",
+                ],
               )}
             >
               {content}
@@ -1742,3 +1893,5 @@ function MoveButton({
     </button>
   );
 }
+
+export type { DataTableCard };
