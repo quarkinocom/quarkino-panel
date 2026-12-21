@@ -432,7 +432,7 @@ export function contentTypeAnswers(): FixtureAnswer[] {
       getContentTypeFieldMetadata,
       ({ params }) => {
         const found = types.find(({ key }) => key === params.key);
-        if (!found) return missing();
+        if (!found?.key) return missing();
         const own = (found.fields ?? []).map(described);
         const groups = [...new Set(own.flatMap(({ group }) => group ?? []))];
         return ok({

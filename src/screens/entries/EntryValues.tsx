@@ -11,7 +11,7 @@ import { same, shownValue } from "./content";
 import { inheritance, type Entry } from "./entries";
 import { useKnown, useTypeFields } from "./useKnown";
 
-const NO_DATA = {};
+const NO_DATA: Record<string, unknown> = {};
 
 /** What is written in the entry's own fields, whatever its type has. */
 export function EntryValues({ record: entry }: { record: Entry }) {
