@@ -72,9 +72,10 @@ carries who may call it and whether its shape is promised, which `useSession().o
 turns into *draw it*, *do not*, or *ask the record*. An experimental operation is not offered
 until its id is in `experimentalOperations` in `src/config/backend.ts`. Only files under
 `src/app/` and `src/screens/` may import the table, and `@/lib/api/shapes` beside it
-(`Answer<"getCurrency">`, `Body<…>`, `Row<…>`); a component takes what it needs as props. The three operations the
-shell asks on every page are in `quarkino-shell-operations.ts`, so that no route carries the
-operations of screens it does not draw; the list of them is in `scripts/generate-api-types.mjs`.
+(`Answer<"getCurrency">`, `Body<…>`, `Row<…>`); a component takes what it needs as props. It names
+them from `generated/operations/`, a file for each area of the API, because a bundler ships a
+module whole to every route that shares it: a screen carries the areas it asks and no others.
+The three operations the shell asks on every page are in `quarkino-shell-operations.ts`.
 
 Two measurements forced that shape.
 
