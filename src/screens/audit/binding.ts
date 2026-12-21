@@ -125,7 +125,7 @@ const visit: RecordBinding<Detail> = {
   blocks: {
     callout: {
       kind: "callout",
-      values: (one, { words, locale }) => ({
+      values: (one: Detail, { words, locale }) => ({
         acts: formatNumber(one.actionCount, { locale }),
         reads: one.volume
           ? formatNumber(one.volume.recordsRead, { locale })

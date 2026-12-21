@@ -23307,7 +23307,9 @@
         "e-stock_movement-serial_unknown": "This unit has no piece with this serial. Import the row that received it first.",
         "e-stock_movement-recorded": "This movement is already recorded, and a recorded movement cannot be changed. Restore the column to what the export wrote, and record a correcting movement instead.",
         "e-row-service_failed": "Row {value} could not be processed.",
-        "e-row-write_failed": "Row {value} could not be saved."
+        "e-row-write_failed": "Row {value} could not be saved.",
+        "apply-nothing-title": "Nothing would be written",
+        "apply-warn-title": "There is no undo"
       }
     }
   }

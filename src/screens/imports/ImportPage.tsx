@@ -338,7 +338,7 @@ export function ImportPage() {
   };
 
   const done = job.status === "READY";
-  const another = fillPath(config.views.upload!.path, { key: job.definitionKey });
+  const another = fillPath(config.views.upload!.path, { key: job.definitionKey ?? "" });
   const step = done ? 2 : job.status === "PREVIEWED" ? 1 : 0;
   const refused = applied?.counts?.failed ?? job.failedCount ?? 0;
 

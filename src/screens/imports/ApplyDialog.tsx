@@ -55,9 +55,17 @@ export function ApplyDialog({ record, onClose }: CustomDialogProps) {
           ))}
         </ul>
         {request.mode === "all_or_nothing" && counts.error > 0 && (
-          <Alert variant="warning" message={words("apply-nothing")} />
+          <Alert
+            variant="warning"
+            title={words("apply-nothing-title")}
+            message={words("apply-nothing")}
+          />
         )}
-        <Alert variant="warning" message={t("dialogs.apply.callout.body")} />
+        <Alert
+          variant="warning"
+          title={words("apply-warn-title")}
+          message={t("dialogs.apply.callout.body")}
+        />
       </div>
     </ConfirmDialog>
   );

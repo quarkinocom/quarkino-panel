@@ -1,5 +1,6 @@
 "use client";
 import { Upload } from "lucide-react";
+import { useTranslations } from "next-intl";
 import * as React from "react";
 
 import { Alert } from "@/components/ui/alert";
@@ -27,6 +28,7 @@ import type { Importer } from "./imports";
 export function UploadPage() {
   const { params, reading, tools, perform, offered } = usePage();
   const { words } = reading;
+  const tPages = useTranslations("pages");
   const key = params.key ?? "";
   const all = useRecord<Importer[]>({
     operation: listImporters,
@@ -85,14 +87,27 @@ export function UploadPage() {
         <CardContent className="flex flex-col gap-4">
           <FactList
             items={[
-              { id: "f-key", label: words("f-key"), value: <code dir="ltr">{importer.key}</code> },
+              {
+                id: "f-key",
+                label: words("f-key"),
+                value: <code dir="ltr">{importer.key}</code>,
+                missingReason: tPages("not-set"),
+              },
               ...(importer.description
-                ? [{ id: "f-about", label: words("f-about"), value: importer.description }]
+                ? [
+                    {
+                      id: "f-about",
+                      label: words("f-about"),
+                      value: importer.description,
+                      missingReason: tPages("not-set"),
+                    },
+                  ]
                 : []),
               {
                 id: "f-match",
                 label: words("f-match"),
                 value: importer.matchColumns?.join(", ") || words("none"),
+                missingReason: tPages("not-set"),
               },
             ]}
           />
@@ -165,7 +180,7 @@ export function UploadPage() {
             <p className="text-foreground-muted" aria-live="polite">
               {file ? words("chosen", { name: file.name }) : words("no-file")}
             </p>
-            {refusal && <Alert variant="danger" message={refusal} />}
+            {refusal && <Alert variant="danger" title={words("upload-failed")} message={refusal} />}
             <div>
               <Button type="button" disabled={!ready || busy} onClick={() => void send()}>
                 {busy ? words("uploading") : words("upload")}

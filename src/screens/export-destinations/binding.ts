@@ -44,7 +44,7 @@ const list: ListBinding<Listed> = {
     [destination.label, destination.bucket, destination.endpoint].join(" "),
   columns: {
     label: {
-      value: (destination) => ({ title: destination.label, subtitle: destination.endpoint }),
+      value: (destination) => ({ title: destination.label ?? "", subtitle: destination.endpoint }),
     },
     kind: { value: kind },
     bucket: { value: (destination) => destination.bucket },

@@ -410,7 +410,9 @@
       "This movement is already recorded, and a recorded movement cannot be changed. Restore the column to what the export wrote, and record a correcting movement instead."
     ],
     "e-row-service_failed": ["سطر {value} پردازش نشد.", "Row {value} could not be processed."],
-    "e-row-write_failed": ["سطر {value} ذخیره نشد.", "Row {value} could not be saved."]
+    "e-row-write_failed": ["سطر {value} ذخیره نشد.", "Row {value} could not be saved."],
+    "apply-nothing-title": ["چیزی نوشته نمی‌شود", "Nothing would be written"],
+    "apply-warn-title": ["بازگشتی در کار نیست", "There is no undo"]
   },
   "ids": {},
   "kinds": [],
