@@ -19,6 +19,8 @@ import type { RawResponse, RequestSpec } from "../transport.ts";
 
 type Navigation = operations["getNavigation"]["responses"][200]["content"]["application/json"];
 type Inbox = operations["listMyNotifications"]["responses"][200]["content"]["application/json"];
+type Marked =
+  operations["markMyNotificationsRead"]["responses"][200]["content"]["application/json"];
 
 type Row = [
   key: string,
@@ -395,7 +397,7 @@ export function answerShell(spec: RequestSpec, locale: string): RawResponse | nu
   if (asked === bare(markMyNotificationsRead.method, markMyNotificationsRead.path)) {
     const ids = (spec.body as { ids?: string[] } | undefined)?.ids ?? NOTICES.map(([id]) => id);
     ids.forEach((id) => read.add(id));
-    return ok({ ok: true });
+    return ok({ unreadCount: fixtureInbox(locale).unreadCount } satisfies Marked);
   }
   return null;
 }
