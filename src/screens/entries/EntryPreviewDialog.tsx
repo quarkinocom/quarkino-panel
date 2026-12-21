@@ -55,6 +55,7 @@ export function EntryPreviewDialog({ record, onClose }: CustomDialogProps) {
           {link && (
             <>
               <CodeBlock
+                label={t(dialog.title)}
                 code={link.url ?? link.token}
                 copy={{ label: words("copy"), copiedLabel: words("copied") }}
               />
