@@ -740,7 +740,7 @@ export function Combobox({
                 inputRef.current?.focus();
                 setOpen(true);
               }}
-              className="bg-surface-raised text-theme-xs text-foreground rounded-control focus-visible:outline-ring flex min-h-(--target-min) items-center px-2 font-medium tabular-nums focus-visible:outline-2 focus-visible:outline-offset-1"
+              className="bg-surface-raised text-theme-xs text-foreground rounded-chip focus-visible:outline-ring flex min-h-(--target-min) items-center px-2 font-medium tabular-nums focus-visible:outline-2 focus-visible:outline-offset-1"
             >
               {t("more-chosen", { count: selectedValues.length - maxVisibleChips })}
             </button>
@@ -795,7 +795,7 @@ export function Combobox({
               type="button"
               aria-label={t("clear")}
               onClick={clearAll}
-              className="text-foreground-subtle hover:text-foreground focus-visible:outline-ring rounded-control tap-area flex size-(--target-min) shrink-0 items-center justify-center transition-colors focus-visible:outline-2 focus-visible:outline-offset-1"
+              className="text-foreground-subtle hover:text-foreground focus-visible:outline-ring rounded-item tap-area flex size-(--target-min) shrink-0 items-center justify-center transition-colors focus-visible:outline-2 focus-visible:outline-offset-1"
             >
               <svg aria-hidden="true" className="h-3.5 w-3.5" viewBox="0 0 12 12" fill="none">
                 <path
@@ -919,7 +919,7 @@ export function Combobox({
                         setActiveRow({ kind: "option", value: option.value }, false)
                       }
                       className={cn(
-                        "rounded-control relative flex cursor-default items-center gap-2 py-2 ps-9 pe-3 text-start transition-colors select-none",
+                        "rounded-item relative flex cursor-default items-center gap-2 py-2 ps-9 pe-3 text-start transition-colors select-none",
                         "text-theme-sm text-foreground-muted font-medium",
                         option.value === activeOption?.value && "bg-surface-raised text-foreground",
                         refused(option) && "pointer-events-none opacity-50",
@@ -984,7 +984,7 @@ export function Combobox({
                     }}
                     onPointerEnter={() => setActiveRow({ kind: "action" }, false)}
                     className={cn(
-                      "border-border-strong rounded-control mt-1 flex cursor-default items-center gap-2 border-t py-2 ps-3 pe-3 text-start transition-colors select-none",
+                      "border-border-strong rounded-item mt-1 flex cursor-default items-center gap-2 border-t py-2 ps-3 pe-3 text-start transition-colors select-none",
                       "text-theme-sm text-foreground-muted font-medium",
                       activeRow?.kind === "action" && "bg-surface-raised text-foreground",
                     )}

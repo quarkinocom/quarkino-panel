@@ -477,10 +477,10 @@ export function Calendar(props: CalendarProps) {
                         banded && "bg-primary-subtle",
                         banded &&
                           (day === low || column === 0 || day === pageFirst) &&
-                          "rounded-s-control",
+                          "rounded-s-item",
                         banded &&
                           (day === high || column === 6 || day === pageLast) &&
-                          "rounded-e-control",
+                          "rounded-e-item",
                       )}
                     >
                       <button
@@ -504,7 +504,7 @@ export function Calendar(props: CalendarProps) {
                         // thing to go looking for.
                         aria-label={name}
                         className={cn(
-                          "text-theme-sm rounded-control flex items-center justify-center tabular-nums transition-colors",
+                          "text-theme-sm rounded-item flex items-center justify-center tabular-nums transition-colors",
                           // The cell grows only where a mark exists, so an
                           // unmarked picker is the same six states it was.
                           marked ? "h-12 w-12 flex-col gap-0.5 px-0.5" : "h-9 w-9",
@@ -589,7 +589,7 @@ export function Calendar(props: CalendarProps) {
               show(today);
               choose(today);
             }}
-            className="text-theme-xs text-primary-strong hover:bg-primary-subtle focus-visible:outline-ring rounded-control inline-flex min-h-(--target-min) items-center px-2 font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-50 pointer-coarse:min-h-(--tap-target)"
+            className="text-theme-xs text-primary-strong hover:bg-primary-subtle focus-visible:outline-ring rounded-item inline-flex min-h-(--target-min) items-center px-2 font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-50 pointer-coarse:min-h-(--tap-target)"
           >
             {t("today")}
           </button>
@@ -602,7 +602,7 @@ export function Calendar(props: CalendarProps) {
               setPreview(null);
               onDone?.();
             }}
-            className="text-theme-xs text-foreground-subtle hover:text-foreground focus-visible:outline-ring rounded-control inline-flex min-h-(--target-min) items-center px-2 font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 pointer-coarse:min-h-(--tap-target)"
+            className="text-theme-xs text-foreground-subtle hover:text-foreground focus-visible:outline-ring rounded-item inline-flex min-h-(--target-min) items-center px-2 font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 pointer-coarse:min-h-(--tap-target)"
           >
             {t("clear")}
           </button>
@@ -613,4 +613,4 @@ export function Calendar(props: CalendarProps) {
 }
 
 const NAV =
-  "text-foreground-subtle hover:text-foreground focus-visible:outline-ring rounded-control flex h-8 w-8 items-center justify-center transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-40";
+  "text-foreground-subtle hover:text-foreground focus-visible:outline-ring rounded-item flex h-8 w-8 items-center justify-center transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-40";

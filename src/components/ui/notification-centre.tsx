@@ -240,7 +240,7 @@ export function NotificationCentre({
             )}
             <PopoverClose
               aria-label={t("close")}
-              className="text-foreground-subtle hover:text-foreground focus-visible:outline-ring rounded-control flex h-9 w-9 items-center justify-center transition-colors focus-visible:outline-2"
+              className="text-foreground-subtle hover:text-foreground focus-visible:outline-ring rounded-item flex h-9 w-9 items-center justify-center transition-colors focus-visible:outline-2"
             >
               <X aria-hidden="true" className="size-5" />
             </PopoverClose>
@@ -412,7 +412,7 @@ function NotificationRow({
   );
 
   const className =
-    "text-theme-sm text-foreground-muted hover:bg-surface-raised focus-visible:outline-ring flex min-h-11 w-full flex-col rounded-control px-2 py-2.5 text-start transition-colors focus-visible:outline-2";
+    "text-theme-sm text-foreground-muted hover:bg-surface-raised focus-visible:outline-ring flex min-h-11 w-full flex-col rounded-item px-2 py-2.5 text-start transition-colors focus-visible:outline-2";
 
   return (
     <li>

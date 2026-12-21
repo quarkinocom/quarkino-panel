@@ -111,7 +111,7 @@ export function SectionNav({ sections, label, className }: SectionNavProps) {
                   jump(section.id);
                 }}
                 className={cn(
-                  "rounded-control text-theme-sm block px-3 py-2 transition-colors",
+                  "rounded-item text-theme-sm block px-3 py-2 transition-colors",
                   "focus-visible:outline-ring focus-visible:outline-2 focus-visible:outline-offset-2",
                   "pointer-coarse:flex pointer-coarse:min-h-(--tap-target) pointer-coarse:items-center",
                   active

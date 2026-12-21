@@ -267,7 +267,7 @@ export const Rating = React.forwardRef<
             onPointerEnter={() => setPreview(item)}
             onFocus={() => setPreview(item)}
             className={cn(
-              "rounded-control flex shrink-0 items-center justify-center px-1 transition",
+              "rounded-item flex shrink-0 items-center justify-center px-1 transition",
               small ? "h-6 min-w-6" : "h-8 min-w-8",
               "focus-visible:outline-ring focus-visible:outline-2 focus-visible:outline-offset-2",
               RATING_COARSE_TARGET_CLASS,

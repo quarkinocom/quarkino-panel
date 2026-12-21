@@ -26,7 +26,7 @@ type BrandLogoProps = {
 export default function BrandLogo({
   markOnly = false,
   size,
-  wordmarkClassName = "text-lg text-gray-900 dark:text-white/90",
+  wordmarkClassName = "text-foreground text-lg",
   className = "",
   priority = true,
 }: BrandLogoProps) {

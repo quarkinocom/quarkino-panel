@@ -179,7 +179,7 @@ export function AuditTimeline({
       <div {...props} className={cn("flex flex-col gap-6", className)}>
         {[0, 1, 2].map((row) => (
           <div key={row} className="flex gap-3">
-            <Skeleton className="rounded-control h-8 w-8 shrink-0" />
+            <Skeleton className="h-8 w-8 shrink-0 rounded-full" />
             <div className="flex-1 space-y-2">
               <Skeleton className="h-4 w-1/3" />
               <Skeleton className="h-3 w-2/3" />

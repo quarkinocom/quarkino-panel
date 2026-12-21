@@ -831,7 +831,7 @@ export function DataTable<T>({
                         // `tap-area`: 18px tall in a header row, and a finger
                         // needs 44. It sorts rather than writes, so it
                         // may reach over the row below.
-                        className="focus-visible:outline-ring hover:text-foreground rounded-control tap-area inline-flex items-center gap-1 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed"
+                        className="focus-visible:outline-ring hover:text-foreground rounded-item tap-area inline-flex items-center gap-1 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed"
                       >
                         {column.header}
                         <SortGlyph dir={dir} />
@@ -875,12 +875,12 @@ export function DataTable<T>({
                     // placeholder over a 24px control moves every row 4px when
                     // the page arrives.
                     <TableCell className="w-px px-2 py-2.5">
-                      <Skeleton className="rounded-control h-6 w-6" />
+                      <Skeleton className="rounded-item h-6 w-6" />
                     </TableCell>
                   )}
                   {selection && (
                     <TableCell className="w-px px-4 py-2.5">
-                      <Skeleton className="rounded-control h-5 w-5" />
+                      <Skeleton className="rounded-item h-5 w-5" />
                     </TableCell>
                   )}
                   {shown.map((column) => (
@@ -1449,7 +1449,7 @@ function DisclosureButton({
       data-state={expanded ? "open" : "closed"}
       aria-label={label}
       onClick={onClick}
-      className="text-foreground-subtle hover:text-foreground hover:bg-surface-raised focus-visible:outline-ring rounded-control relative flex h-6 w-6 items-center justify-center transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
+      className="text-foreground-subtle hover:text-foreground hover:bg-surface-raised focus-visible:outline-ring rounded-item relative flex h-6 w-6 items-center justify-center transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
     >
       {/* The target a finger needs, reaching past a box drawn for an eye —
           `Checkbox` spends the same arithmetic the same way in this same
@@ -1671,7 +1671,7 @@ function ColumnControls<T>({
                 onDragOver={(event) => event.preventDefault()}
                 onDrop={() => dropOn(id)}
                 className={cn(
-                  "hover:bg-surface-raised rounded-control flex items-center gap-2 px-2 py-1.5",
+                  "hover:bg-surface-raised rounded-item flex items-center gap-2 px-2 py-1.5",
                   dragging === id && "opacity-50",
                 )}
               >
@@ -1724,7 +1724,7 @@ function MoveButton({
       disabled={disabled}
       onClick={onClick}
       aria-label={label}
-      className="text-foreground-subtle hover:text-foreground focus-visible:outline-ring rounded-control flex h-6 w-6 items-center justify-center transition-colors focus-visible:outline-2 disabled:opacity-30"
+      className="text-foreground-subtle hover:text-foreground focus-visible:outline-ring rounded-item flex h-6 w-6 items-center justify-center transition-colors focus-visible:outline-2 disabled:opacity-30"
     >
       {/* Up and down are not reading directions, so this does not mirror. */}
       <svg

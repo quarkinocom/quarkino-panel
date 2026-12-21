@@ -39,7 +39,7 @@ export function Hint({ bodyKey, labelKey, className }: HintProps) {
       <PopoverTrigger
         aria-label={t("about", { label: t(labelKey) })}
         className={cn(
-          "text-foreground-subtle hover:text-foreground focus-visible:outline-ring rounded-control inline-flex h-6 w-6 items-center justify-center transition-colors focus-visible:outline-2 focus-visible:outline-offset-2",
+          "text-foreground-subtle hover:text-foreground focus-visible:outline-ring rounded-item inline-flex h-6 w-6 items-center justify-center transition-colors focus-visible:outline-2 focus-visible:outline-offset-2",
           className,
         )}
       >

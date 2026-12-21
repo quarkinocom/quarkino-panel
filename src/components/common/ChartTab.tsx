@@ -7,15 +7,13 @@ const ChartTab: React.FC = () => {
   const [selected, setSelected] = useState<"optionOne" | "optionTwo" | "optionThree">("optionOne");
 
   const getButtonClass = (option: "optionOne" | "optionTwo" | "optionThree") =>
-    selected === option
-      ? "shadow-theme-xs text-gray-900 dark:text-white bg-white dark:bg-gray-800"
-      : "text-gray-500 dark:text-gray-400";
+    selected === option ? "shadow-theme-xs text-foreground bg-surface" : "text-foreground-subtle";
 
   return (
-    <div className="rounded-panel flex items-center gap-0.5 bg-gray-100 p-0.5 dark:bg-gray-900">
+    <div className="rounded-panel bg-surface-raised flex items-center gap-0.5 p-0.5">
       <button
         onClick={() => setSelected("optionOne")}
-        className={`text-theme-sm rounded-control w-full px-3 py-2 font-medium hover:text-gray-900 dark:hover:text-white ${getButtonClass(
+        className={`text-theme-sm rounded-control hover:text-foreground w-full px-3 py-2 font-medium ${getButtonClass(
           "optionOne",
         )}`}
       >
@@ -24,7 +22,7 @@ const ChartTab: React.FC = () => {
 
       <button
         onClick={() => setSelected("optionTwo")}
-        className={`text-theme-sm rounded-control w-full px-3 py-2 font-medium hover:text-gray-900 dark:hover:text-white ${getButtonClass(
+        className={`text-theme-sm rounded-control hover:text-foreground w-full px-3 py-2 font-medium ${getButtonClass(
           "optionTwo",
         )}`}
       >
@@ -33,7 +31,7 @@ const ChartTab: React.FC = () => {
 
       <button
         onClick={() => setSelected("optionThree")}
-        className={`text-theme-sm rounded-control w-full px-3 py-2 font-medium hover:text-gray-900 dark:hover:text-white ${getButtonClass(
+        className={`text-theme-sm rounded-control hover:text-foreground w-full px-3 py-2 font-medium ${getButtonClass(
           "optionThree",
         )}`}
       >

@@ -1,5 +1,5 @@
 /**
- * The four roles, every side variant, and the two shapes that are off the scale
+ * The roles, every side variant, and the two shapes that are off the scale
  * on purpose.
  *
  * The prose is part of the fixture: a sentence naming `rounded-lg` or
@@ -16,6 +16,8 @@ export function Corners({ label }: { label: string }) {
       <button className="rounded-control px-3">{rounded}</button>
       <div className="rounded-panel first:rounded-t-control last:rounded-b-control" />
       <div className="rounded-s-surface rounded-e-mark" />
+      <div className="rounded-dialog rounded-t-sheet" />
+      <span className="rounded-chip rounded-s-item" />
       {/* A circle, and this file is in PILLS with a reason — which is the only
           way one is legal now. */}
       <div className="size-8 rounded-full" />

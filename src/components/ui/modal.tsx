@@ -45,8 +45,8 @@ const modalContentVariants = cva("relative flex max-h-full w-full flex-col bg-su
      * corner radius and `ModalBody` has something to scroll inside.
      */
     layout: {
-      bare: "rounded-surface",
-      sections: "overflow-hidden rounded-surface",
+      bare: "rounded-dialog",
+      sections: "overflow-hidden rounded-dialog",
     },
     /**
      * A ceiling, never a width: the dialog is `w-full` under it, so a narrow
@@ -174,7 +174,7 @@ export const Modal: React.FC<ModalProps> = ({
           paints above the backdrop and is not dimmed. A token is meant to replace this.
         */}
         {!isFullscreen && (
-          <DialogPrimitive.Overlay className="z-modal bg-overlay backdrop-blur-scrim data-[state=open]:animate-dialog-fade-in data-[state=closed]:animate-dialog-fade-out fixed inset-0 h-full w-full" />
+          <DialogPrimitive.Overlay className="z-modal bg-overlay data-[state=open]:animate-dialog-fade-in data-[state=closed]:animate-dialog-fade-out fixed inset-0 h-full w-full" />
         )}
         {/*
           Positioning wrapper: Radix owns behaviour, this owns layout.

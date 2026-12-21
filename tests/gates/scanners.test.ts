@@ -598,7 +598,7 @@ test("check-form-primitives.mjs refuses an excuse that gives no reason", () => {
 const RADIUS_GOOD = "tests/fixtures/gates/radius-good";
 const RADIUS_BAD = "tests/fixtures/gates/radius-bad";
 
-test("check-radius.mjs passes a tree whose corners are all one of the four roles", () => {
+test("check-radius.mjs passes a tree whose corners are all roles", () => {
   const { exitCode, output } = runScanner("check-radius.mjs", RADIUS_GOOD);
 
   assert.equal(exitCode, 0, output);

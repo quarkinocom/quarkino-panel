@@ -122,7 +122,7 @@ export function ReferencePicker(props: ReferencePickerProps) {
                 )}
               </span>
               {record.badge && (
-                <span className="bg-surface-raised text-foreground-muted rounded-control shrink-0 px-1.5 py-0.5">
+                <span className="bg-surface-raised text-foreground-muted rounded-item shrink-0 px-1.5 py-0.5">
                   {record.badge}
                 </span>
               )}

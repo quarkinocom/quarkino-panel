@@ -247,7 +247,7 @@ export const NumberInput = React.forwardRef<HTMLInputElement, NumberInputProps>(
                 className={cn(
                   // 24px at any density, a finger's width under a coarse
                   // pointer.
-                  "text-theme-xs rounded-control inline-flex min-h-(--target-min) items-center px-2.5 font-medium tabular-nums ring-1 transition-colors ring-inset pointer-coarse:min-h-(--tap-target)",
+                  "text-theme-xs rounded-item inline-flex min-h-(--target-min) items-center px-2.5 font-medium tabular-nums ring-1 transition-colors ring-inset pointer-coarse:min-h-(--tap-target)",
                   "focus-visible:outline-ring focus-visible:outline-2 focus-visible:outline-offset-2",
                   "disabled:cursor-not-allowed disabled:opacity-50",
                   value === preset

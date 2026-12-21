@@ -275,7 +275,7 @@ const AppSidebar: React.FC = () => {
          ran a header's height past the bottom of the viewport — behind the
          bottom bar too — so the last items of a long tree could not be
          scrolled into view. The margins take both bars out of its box. */
-      className={`z-chrome border-border bg-surface text-foreground fixed start-0 top-0 bottom-0 mt-(--header-height) mb-(--bottom-nav-height) flex flex-col border-e px-5 transition-all duration-300 ease-in-out lg:mt-0 print:hidden ${
+      className={`z-chrome border-border bg-sidebar text-foreground fixed start-0 top-0 bottom-0 mt-(--header-height) mb-(--bottom-nav-height) flex flex-col border-e px-5 transition-all duration-300 ease-in-out lg:mt-0 print:hidden ${
         isExpanded || isMobileOpen
           ? "w-(--sidebar-width)"
           : isHovered

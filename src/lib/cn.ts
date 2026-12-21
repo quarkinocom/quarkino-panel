@@ -50,7 +50,7 @@ const SHADOWS = [
 const BORDER_WIDTHS = ["control", "indicator"];
 
 /**
- * The four corner roles, which tailwind-merge cannot infer.
+ * The corner roles, which tailwind-merge cannot infer.
  *
  * Measured before the rename rather than after: `twMerge("rounded-lg",
  * "rounded-2xl")` returns `rounded-2xl`, because both are on Tailwind's own
@@ -63,7 +63,7 @@ const BORDER_WIDTHS = ["control", "indicator"];
  * `rounded-t-*` and `rounded-ss-*` as their own groups, so teaching it the bare
  * form leaves `rounded-t-control` fighting `rounded-t-surface`.
  */
-const RADII = ["mark", "control", "panel", "surface"];
+const RADII = ["mark", "item", "chip", "control", "panel", "surface", "dialog", "sheet"];
 const RADIUS_SIDES = ["s", "e", "t", "b", "ss", "se", "es", "ee"];
 
 const twMerge = extendTailwindMerge({
@@ -78,8 +78,6 @@ const twMerge = extendTailwindMerge({
       ),
       "max-h": [{ "max-h": ["sheet"] }],
       "max-w": [{ "max-w": ["sheet"] }],
-      blur: [{ blur: ["scrim"] }],
-      "backdrop-blur": [{ "backdrop-blur": ["scrim"] }],
     },
   },
 });
@@ -102,7 +100,6 @@ export const customClassNames = {
   borderWidth: BORDER_WIDTHS.map((name) => `border-${name}`),
   maxHeight: ["max-h-sheet"],
   maxWidth: ["max-w-sheet"],
-  blur: ["blur-scrim", "backdrop-blur-scrim"],
   radius: [
     ...RADII.map((name) => `rounded-${name}`),
     ...RADIUS_SIDES.flatMap((side) => RADII.map((name) => `rounded-${side}-${name}`)),

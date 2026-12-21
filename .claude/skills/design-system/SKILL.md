@@ -112,7 +112,7 @@ Which token comes from config and which is derived is the decision worth knowing
 | | |
 |---|---|
 | `--app-primary`, `--app-ring` | from config, verbatim; one value in both themes |
-| `--radius-mark/control/panel/surface`, `--app-font` | from config, **by role** |
+| `--radius-*` except `chip`, `--app-font` | from config, **by role**; `item` follows `control` and `dialog` follows `surface` when unset |
 | `--app-primary-subtle`, `--app-primary-strong` | **derived** from the primary, per theme |
 | `--app-on-primary` | **derived** from the primary: white or the near-black, whichever carries |
 | `--app-primary-hover` | config's where it works, **derived or corrected** where it does not |
@@ -128,8 +128,8 @@ two fills, both on the same side of it.** Three things followed from that.
 - **A missing `primaryHover` is derived, not left.** Both palette fields are optional, so a
   config that named a brand and stopped kept the base's `brand-600`: a teal button that turned
   **indigo** under the pointer. The derivation is the smallest shift, searched in *both*
-  directions, that carries the ink at 4.5:1 and separates from the resting fill by **1.3434:1**
-  — which is what `brand-500` and `brand-600` measure against each other, so a derived hover
+  directions, that carries the ink at 4.5:1 and separates from the resting fill by **1.34:1**
+  — just under what `brand-500` and `brand-700` measure against each other, so a derived hover
   reproduces the step the panel already ships. Both directions matter rather than one: for a
   yellow brand the lighter side reaches the separation only at pure white.
 - **A configured hover is measured, and kept where it works.** The endpoint asked for a
@@ -141,7 +141,7 @@ luminance sits between about 0.18 and 0.21 fails 4.5:1 under both inks, bottomin
 it did not ask for, so the panel takes the better ink, leaves the brand alone, and the hover is
 still corrected because it is a value the config need never have sent.
 
-The radius keys are the four **roles**, and that is a correction rather than a naming
+The radius keys are the **roles**, and that is a correction rather than a naming
 preference: they were `lg`, `xl` and `2xl` until the t-shirt scale was replaced and set
 `--radius-*: initial`, after which the config wrote three custom properties no utility
 resolves — a fork re-branding its corners got the base's back, silently. A radius the config
@@ -240,18 +240,25 @@ green under a runtime rebrand and the active sidebar item stayed indigo. Nothing
 
 ## The corner language
 
-**Four roles, and a component names the role rather than a size.** The scale below is the
+**Eight roles, and a component names the role rather than a size.** The scale below is the
 whole vocabulary; `--radius-*: initial` in `@theme static` removes Tailwind's own, so
-`rounded-md`, `rounded-lg`, `rounded-2xl` and the bare `rounded` are not merely discouraged —
-they emit no CSS at all.
+`rounded-md`, `rounded-lg`, `rounded-2xl` and the bare `rounded` are not merely discouraged:
+they emit no CSS at all. The values are the design handoff's.
 
 | token | value | for |
 |---|---|---|
-| `rounded-mark` | 2px | an inline mark **inside a line of text**: `Kbd`, a code span, a diff highlight, a meter |
-| `rounded-control` | 6px | anything a person operates **and anything control-sized beside it**: button, field box, menu item, nav row, tab, chip, badge, avatar, step marker, the halo behind an icon |
-| `rounded-panel` | 8px | a box that holds controls: alert, toast, toolbar, pagination bar, window |
-| `rounded-surface` | 12px | a card, a dialog, a portalled panel, a page-level box |
+| `rounded-mark` | 5px | a mark **inside a line of text** (`Kbd`, a code span, a diff highlight), and a checkbox |
+| `rounded-item` | 8px | a row or a small control **inside** something: menu item, option, nav row, calendar day, a table's icon button |
+| `rounded-chip` | 99px | a badge, a status chip, a tag, a removable filter |
+| `rounded-control` | 10px | a control that stands on its own: button, field box, icon halo |
+| `rounded-panel` | 12px | a box that holds controls: alert, toast, toolbar, a segmented tray |
+| `rounded-surface` | 14px, 18px below `lg` | a card, a popover, a page-level box |
+| `rounded-dialog` | 16px | a modal, a confirmation, the command palette |
+| `rounded-sheet` | 24px | the open edge of a sheet |
 | `rounded-full` | — | **only where round is the shape's identity**, and only with a reason |
+
+**Size decides between `item` and `control`.** At 10px a 20px box is a circle, and a checkbox
+drawn round is a radio. Anything under about 28px is an `item` or a `mark`.
 
 `rounded-none` is off the scale unconditionally — it is the absence of a corner. Everything
 else fails `scripts/check-radius.mjs`, which reads class strings, `@apply` directives and every
@@ -260,26 +267,18 @@ that produced this scale lived there.
 
 ### `rounded-full` is an exemption, and an exemption nobody audits is a second language
 
-It began as one line — *"a circle or a capsule by intent"* — and it covered **6,071 of the
-panel's 17,488 corners**. Classified, **1,568 of those were buttons**: the header drew four
-circles beside the `rounded-control` buttons `AppHeader` writes itself, so one row was speaking
-two languages and the owner could see it from across the screen.
-
-The test is what the round shape **means**, not how round it looks:
+It began as one line, *"a circle or a capsule by intent"*, and it covered **6,071 of the
+panel's 17,488 corners**, 1,568 of them buttons. The test is what the round shape **means**, not
+how round it looks:
 
 | round is the identity | round was only the default |
 |---|---|
-| radio · switch · slider thumb · scrollbar thumb | an icon button — bell, help, theme, locale, modal close, carousel arrow |
+| radio · switch · slider thumb · scrollbar thumb | an icon button |
 | a rail or bar whose fill meets its ends | a step marker, and the halo behind an icon |
-| a dot, whose whole content is its roundness | an avatar, a chip, a badge, a tag |
+| a dot, and a person's avatar | a chip, a badge, a tag, which are `rounded-chip` |
 
-Everything in the right-hand column takes a role, and in practice that role is `control` —
-including the avatar, which is round by convention rather than by necessity, and the chip, which
-is the size of the button it sits beside. **A `Badge` and a `Button` at two different corners is
-exactly the defect this scale exists to prevent.** The left-hand column
-is enumerated in `check-radius.mjs` as `PILLS`, file by file with a sentence each, and an entry
-nothing uses fails the build — the rule `a11y-suppressions` has always had, and it found one on
-its first run.
+The right-hand column takes a role. The left-hand column is enumerated in `check-radius.mjs` as
+`PILLS`, file by file with a sentence each, and an entry nothing uses fails the build.
 
 The single exception on something a person operates is `ToggleGroup`'s `pill` variant, because
 there the shape is the **caller's declaration**: a variant named `pill` is somebody asking for a
@@ -287,26 +286,26 @@ capsule by name, not a default nobody chose.
 
 **Why roles rather than sizes.** `rounded-lg` on a button, on a nav row and on a small panel
 is three intents wearing one name, and a fork that wants softer controls with the same cards
-cannot express it. A role can, and the promise the override surface makes — *change four
-values, change every corner* — is only true when every corner is one of them. Measured: it is,
-and the proof is running the census with the four values moved a step and finding nothing left
+cannot express it. A role can, and the promise the override surface makes — *change the
+roles, change every corner* — is only true when every corner is one of them. Measured: it is,
+and the proof is running the census with the values moved a step and finding nothing left
 behind. That measurement is what found ApexCharts' axis tooltip, whose hardcoded 2px was
 invisible for as long as it happened to equal `--radius-mark`.
 
 **The concentric rule.** A row sitting flush inside a surface's padding wants
-`surface radius − padding`. `control` inside `surface` is `12 − 6 = 6`, exact, and it is
+`surface radius − padding`. `item` inside `surface` is `14 − 6 = 8`, exact, and it is
 checked in a browser on an *opened* menu rather than derived — the pair lives inside a surface
-nothing on a loaded page ever renders. Move `control` and `surface` together or the rows stop
+nothing on a loaded page ever renders. Move `item` and `surface` together or the rows stop
 looking like they belong to the panel.
 
 Three things about it that have each been got wrong once:
 
 - **It only governs a row that *meets* the padding.** A box with ground on every side floats
   the way a button floats in a card and owes the card's corner nothing. `NotificationCentre`
-  draws 6px rows inside a 12px panel at `p-3` and is correct; reading the rule as arithmetic
+  draws 8px rows inside a 14px surface at `p-3` and is correct; reading the rule as arithmetic
   rather than as a statement about flush edges says it should be square.
 - **A negative inset is an inset of zero.** `Card`'s media strip is `first:-mt-4 last:-mb-4`,
-  so it is flush at `12 − 0 = 12` — the same corner as the card, which looks like a coincidence
+  so it is flush at `14 − 0 = 14` — the same corner as the card, which looks like a coincidence
   and is the rule.
 - **It points outwards too.** A ring drawn at offset *n* around a box of radius *r* is
   concentric at `r + n`. That is `TourProvider`'s spotlight, which cannot name a role at all:
@@ -355,14 +354,11 @@ The second row of that table is there because it was missing, and dark's hover f
 **2.9:1** under white for as long as the table had existed. Two rules follow from it,
 and the second is the one that generalises.
 
-**A hover fill is decided by the ink, not by the ground.** Dark's other accent tokens move
-*up* the ramp — `-strong` and `ring` are both `brand-400` — because they are read against a
-near-black surface. A hover fill is read *through* `--app-on-primary`, which is white in both
-themes, and white clears AA on `brand-500` and on nothing lighter. So dark's hover moves down
-the ramp exactly as light's does. A component names one ink and two fills in a single class
-string, so **both fills have to sit on the same side of that ink**; a fill that crosses it
-needs a second ink token and a colour flip under the pointer, which is API surface and a
-flinch, for one hover.
+**A hover fill is decided by the ink, not by the ground.** A component names one ink and two
+fills in a single class string, so **both fills have to sit on the same side of that ink**. In
+light the accent is dark and its ink is white, so the hover goes darker (`brand-700`). In dark
+the accent is light and its ink is near-black, so the hover goes lighter. Either one moved the
+other way loses its label under the pointer.
 
 **And a state is measured at the call site, not in this table.** The tier can state
 `on-primary` on `primary-hover`; it cannot state which components pair them, and that is
@@ -381,14 +377,16 @@ colour.
 
 ## The palette of record
 
-Currently TailAdmin's indigo `--color-brand-500: #465fff`, inherited from the template and
-**deliberately not yet replaced** — a Quarkino palette is an open decision. Until it lands:
+The Quarkino design's, from its `tokens.css`: an indigo accent (`#4f46e5` in light, `#8b8cfa`
+in dark), and for each status one tone and one soft fill per theme. The tone is both the text
+and the solid fill, so `--app-success` and `--app-success-strong` hold one value. They stay two
+names because a fork may split them.
 
-- Do not introduce a second accent to "work around" the indigo.
-- Do not hardcode the Quarkino magenta (`#e12179`) anywhere; it lives in the logo asset only.
+- Do not introduce a second accent.
+- Do not hardcode the logo's magenta (`#e12179`) anywhere; it lives in the logo asset only.
 
-When the palette is chosen, it changes values in `globals.css` and nothing else. If changing
-it requires touching a component, that component has a hardcoded value — fix the component.
+A palette change moves values in `globals.css` and nothing else. If it requires touching a
+component, that component has a hardcoded value: fix the component.
 
 ## Tailwind v4 gotcha
 

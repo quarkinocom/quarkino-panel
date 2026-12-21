@@ -173,7 +173,7 @@ function Marker({ state }: { state: StatusStepState }) {
   return (
     <span
       className={cn(
-        "rounded-control flex h-6 w-6 shrink-0 items-center justify-center border",
+        "rounded-item flex h-6 w-6 shrink-0 items-center justify-center border",
         markerRing[state],
       )}
     >

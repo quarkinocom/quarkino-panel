@@ -334,7 +334,7 @@ export function FilterBar({
               key={chip.id}
               type="button"
               onClick={() => onQueryChange(chip.remove(query))}
-              className="border-border-strong bg-surface-raised text-theme-xs text-foreground-muted hover:text-foreground focus-visible:outline-ring rounded-control inline-flex items-center gap-1.5 border px-2.5 py-1 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
+              className="border-border-strong bg-surface-raised text-theme-xs text-foreground-muted hover:text-foreground focus-visible:outline-ring rounded-chip inline-flex items-center gap-1.5 border px-2.5 py-1 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
             >
               <span className="text-foreground-subtle">{chip.label}</span>
               {chip.value}

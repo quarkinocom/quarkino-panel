@@ -155,7 +155,6 @@ const MUST_KEEP_LAST: Array<[string, string]> = [
   ["text-theme-sm", "text-theme-xs"],
   ["border-control", "border-2"],
   ["max-h-sheet", "max-h-96"],
-  ["backdrop-blur-scrim", "backdrop-blur-sm"],
   ["shadow-theme-xs", "shadow-theme-xl"],
   ["rounded-control", "rounded-surface"],
   ["rounded-t-control", "rounded-t-surface"],

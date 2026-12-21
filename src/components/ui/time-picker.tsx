@@ -243,7 +243,7 @@ function ClearTime({ onClear, className }: { onClear: () => void; className?: st
       onClick={onClear}
       // 24px at a mouse and a finger's reach at a touch.
       className={cn(
-        "text-foreground-subtle hover:text-foreground focus-visible:outline-ring rounded-control tap-area me-2.5 flex size-(--target-min) shrink-0 items-center justify-center transition-colors focus-visible:outline-2 focus-visible:outline-offset-1",
+        "text-foreground-subtle hover:text-foreground focus-visible:outline-ring rounded-item tap-area me-2.5 flex size-(--target-min) shrink-0 items-center justify-center transition-colors focus-visible:outline-2 focus-visible:outline-offset-1",
         className,
       )}
     >
@@ -824,7 +824,7 @@ function NowButton({
         type="button"
         disabled={!allowed}
         onClick={() => now && allowed && onChoose(now)}
-        className="text-theme-xs text-primary-strong hover:bg-primary-subtle focus-visible:outline-ring rounded-control inline-flex min-h-(--target-min) items-center px-2 font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-50 pointer-coarse:min-h-(--tap-target)"
+        className="text-theme-xs text-primary-strong hover:bg-primary-subtle focus-visible:outline-ring rounded-item inline-flex min-h-(--target-min) items-center px-2 font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-50 pointer-coarse:min-h-(--tap-target)"
       >
         {t("now")}
       </button>
@@ -944,7 +944,7 @@ function Column<T extends string | number>({
               onSelect(option);
             }}
             className={cn(
-              "rounded-control focus-visible:outline-ring flex min-h-9 w-full items-center justify-center px-2 text-sm tabular-nums transition-colors focus-visible:outline-2 focus-visible:outline-offset-1",
+              "rounded-item focus-visible:outline-ring flex min-h-9 w-full items-center justify-center px-2 text-sm tabular-nums transition-colors focus-visible:outline-2 focus-visible:outline-offset-1",
               isSelected
                 ? "bg-primary text-on-primary"
                 : isRefused

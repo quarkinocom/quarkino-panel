@@ -39,16 +39,16 @@ export const statusTones: readonly StatusTone[] = [
  * the component failing.
  */
 export const statusChipVariants = cva(
-  "rounded-control inline-flex items-center gap-1.5 border font-medium whitespace-nowrap",
+  "rounded-chip inline-flex items-center gap-1.5 font-medium whitespace-nowrap",
   {
     variants: {
       tone: {
-        neutral: "border-border bg-surface-sunken text-foreground-muted",
-        info: "border-info/30 bg-info-subtle text-info-strong",
-        progress: "border-primary/30 bg-primary-subtle text-primary-strong",
-        success: "border-success/30 bg-success-subtle text-success-strong",
-        warning: "border-warning/30 bg-warning-subtle text-warning-strong",
-        danger: "border-danger/30 bg-danger-subtle text-danger-strong",
+        neutral: "bg-surface-raised text-foreground-muted",
+        info: "bg-info-subtle text-info-strong",
+        progress: "bg-primary-subtle text-primary-strong",
+        success: "bg-success-subtle text-success-strong",
+        warning: "bg-warning-subtle text-warning-strong",
+        danger: "bg-danger-subtle text-danger-strong",
       },
       size: {
         sm: "px-2 py-0.5 text-theme-xs",

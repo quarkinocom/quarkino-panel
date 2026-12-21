@@ -89,7 +89,7 @@ export function TaxonomyField({ field, value, onChange, disabled }: FieldControl
           labels.map((label) => (
             <span
               key={label}
-              className="bg-surface-raised text-theme-xs text-foreground rounded-control px-2 py-0.5 font-medium"
+              className="bg-surface-raised text-theme-xs text-foreground rounded-chip px-2 py-0.5 font-medium"
             >
               {label}
             </span>
@@ -177,7 +177,7 @@ function TaxonomyBranch({
             // The label names the term rather than the action, because a list
             // of forty "Expand" buttons tells a screen-reader user nothing.
             aria-label={node.label}
-            className="text-foreground-subtle hover:text-foreground focus-visible:outline-ring rounded-control tap-area flex size-(--target-min) shrink-0 items-center justify-center focus-visible:outline-2"
+            className="text-foreground-subtle hover:text-foreground focus-visible:outline-ring rounded-item tap-area flex size-(--target-min) shrink-0 items-center justify-center focus-visible:outline-2"
           >
             {/* A disclosure chevron encodes direction, so it mirrors in RTL. */}
             <svg

@@ -171,7 +171,7 @@ export default async function RootLayout({
         the semantic tier to a raw grey. So `body` had no colour at all and
         every element that did not set its own inherited the browser default:
         **black**. In light that is readable by luck; in dark it is black on
-        `#101828`, a contrast of 1.2:1, which is not text so much as a rumour
+        near-black, a contrast of 1.2:1, which is not text so much as a rumour
         of one.
 
         Found by the accessibility sweep, which reported it 172 times

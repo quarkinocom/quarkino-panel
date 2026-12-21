@@ -53,7 +53,7 @@ export type CheckboxAppearance = "box" | "icon" | "card";
  * cannot leave a `card`'s tick box a different shape from a bare one.
  */
 const BOX_SHAPE =
-  "border-control border-border-strong flex h-5 w-5 shrink-0 items-center justify-center rounded-control transition-colors";
+  "border-control border-border-strong flex h-5 w-5 shrink-0 items-center justify-center rounded-mark transition-colors";
 
 /**
  * The six tones of the square, written **twice**, and the duplication is

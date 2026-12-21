@@ -365,7 +365,7 @@ const MoveButton = React.forwardRef<
       onClick={onClick}
       className={cn(
         "text-foreground-subtle hover:text-foreground hover:bg-surface-raised",
-        "focus-visible:outline-ring rounded-control inline-flex size-8 items-center justify-center",
+        "focus-visible:outline-ring rounded-item inline-flex size-8 items-center justify-center",
         "focus-visible:outline-2 focus-visible:outline-offset-2",
         "disabled:pointer-events-none disabled:opacity-40",
       )}

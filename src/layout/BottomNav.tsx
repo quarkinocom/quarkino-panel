@@ -168,7 +168,7 @@ export default function BottomNav() {
                                 className={cn(
                                   // 44px minimum, and the gap between rows is the
                                   // 8px `responsive` asks for between targets.
-                                  "text-theme-sm rounded-control flex min-h-11 items-center px-3 py-2.5",
+                                  "text-theme-sm rounded-item flex min-h-11 items-center px-3 py-2.5",
                                   "focus-visible:outline-ring transition-colors focus-visible:outline-2 focus-visible:outline-offset-2",
                                   isActive(leaf.path!)
                                     ? "bg-primary-subtle text-primary-strong font-medium"

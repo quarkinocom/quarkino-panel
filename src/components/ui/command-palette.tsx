@@ -309,7 +309,7 @@ function CommandPalette({ onClose, items, search, session, usageStore }: Command
     // Always `open`: this component exists only while the palette is open.
     <DialogPrimitive.Root open onOpenChange={(next) => !next && onClose()}>
       <DialogPrimitive.Portal container={portalContainer}>
-        <DialogPrimitive.Overlay className="z-palette bg-overlay backdrop-blur-scrim fixed inset-0" />
+        <DialogPrimitive.Overlay className="z-palette bg-overlay fixed inset-0" />
         {/* Above modal, overlay and toast on the one scale in globals.css. A
             palette opened from inside a dialog has to paint over it, and a
             palette that opens behind what it was opened from is worse than one
@@ -317,7 +317,7 @@ function CommandPalette({ onClose, items, search, session, usageStore }: Command
         <div className="z-palette palette-offset fixed inset-0 flex items-start justify-center p-4">
           <DialogPrimitive.Content
             aria-label={t("title")}
-            className="bg-surface border-border shadow-theme-lg palette-max-height rounded-surface flex w-full max-w-2xl flex-col overflow-hidden border"
+            className="bg-surface border-border shadow-theme-lg palette-max-height rounded-dialog flex w-full max-w-2xl flex-col overflow-hidden border"
           >
             <DialogPrimitive.Title className="sr-only">{t("title")}</DialogPrimitive.Title>
             <DialogPrimitive.Description className="sr-only">
@@ -428,7 +428,7 @@ function CommandPalette({ onClose, items, search, session, usageStore }: Command
                                    desktop, which is exactly where a
                                    `pointer-coarse:` version of this would stop
                                    applying. */
-                                "group rounded-control flex min-h-11 w-full items-center gap-3 px-3 py-2 text-start",
+                                "group rounded-item flex min-h-11 w-full items-center gap-3 px-3 py-2 text-start",
                                 "data-[highlighted]:bg-primary-subtle data-[highlighted]:text-primary-strong",
                                 "text-foreground-muted text-theme-sm",
                               )}
