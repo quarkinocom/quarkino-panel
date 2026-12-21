@@ -21,6 +21,7 @@ interface Exchange {
 
 const code = { code: "123456" };
 const negar = { id: "usr_negar" };
+const spring = { id: "ent_1" };
 const EXCHANGES: Exchange[] = [
   { operation: operations.listCurrencies },
   { operation: operations.getCurrency, params: { code: "EUR" } },
@@ -714,6 +715,159 @@ const EXCHANGES: Exchange[] = [
   { operation: operations.deleteFieldSet, params: { id: "fst_1" }, status: 409 },
   { operation: operations.listTaxonomies },
   { operation: operations.listSpecForms },
+  { operation: operations.getContentTypeFieldMetadata, params: { key: "article" } },
+  { operation: operations.getContentTypeFieldMetadata, params: { key: "nope" }, status: 404 },
+  { operation: operations.getTaxonomy, params: { id: "txn_1" } },
+  { operation: operations.listEntries, query: { deleted: "only" } },
+  { operation: operations.getEntry, params: spring },
+  { operation: operations.getEntry, params: { id: "nope" }, status: 404 },
+  { operation: operations.listEntryVersions, params: spring },
+  { operation: operations.getEntryVersion, params: { ...spring, versionId: "ent_1_v1" } },
+  { operation: operations.getEntryInheritance, params: { id: "ent_2" } },
+  { operation: operations.listIncomingEntryReferences, params: spring },
+  { operation: operations.deleteEntry, params: spring, status: 409 },
+  { operation: operations.updateEntry, params: spring, body: { title: "Spring" } },
+  {
+    operation: operations.updateEntry,
+    params: spring,
+    body: { slug: "summer-plans" },
+    status: 409,
+  },
+  {
+    operation: operations.createEntry,
+    body: { contentTypeId: "cty_5", title: "New", slug: "new", data: { summary: "It is new." } },
+    status: 201,
+  },
+  {
+    operation: operations.createEntry,
+    body: { contentTypeId: "cty_5", title: "New", slug: "summer-plans", locale: "en", data: {} },
+    status: 409,
+  },
+  { operation: operations.unpublishEntry, params: spring },
+  { operation: operations.publishEntry, params: spring },
+  { operation: operations.scheduleEntry, params: spring, body: { publishAt: null } },
+  {
+    operation: operations.scheduleEntry,
+    params: spring,
+    body: { publishAt: "2020-01-01T00:00:00.000Z" },
+    status: 400,
+  },
+  { operation: operations.pinEntry, params: spring, body: { order: 1 } },
+  { operation: operations.unpinEntry, params: spring },
+  { operation: operations.setEntryParent, params: { id: "ent_2" }, body: { parentId: "ent_1" } },
+  { operation: operations.setEntryParent, params: { id: "ent_2" }, body: {}, status: 400 },
+  { operation: operations.duplicateEntry, params: spring, body: { count: 2 }, status: 201 },
+  { operation: operations.mintEntryPreviewToken, params: spring, status: 201 },
+  { operation: operations.revokeEntryPreviewTokens, params: spring },
+  { operation: operations.restoreEntry, params: { id: "ent_31" } },
+  { operation: operations.listEntryRows, params: spring },
+  { operation: operations.addEntryRow, params: spring, body: { shape: "8-4" }, status: 201 },
+  {
+    operation: operations.updateEntryRow,
+    params: { ...spring, rowId: "row_2" },
+    body: { shape: "4-8" },
+  },
+  {
+    operation: operations.updateEntryRow,
+    params: { ...spring, rowId: "row_2" },
+    body: { shape: "12" },
+    status: 400,
+  },
+  {
+    operation: operations.reorderEntryRows,
+    params: spring,
+    body: { rowIds: ["row_2", "row_1"], expectedVersion: "old" },
+    status: 409,
+  },
+  {
+    operation: operations.reorderEntryRows,
+    params: { id: "ent_2" },
+    body: { rowIds: ["row_9"], expectedVersion: "2026-06-10T09:00:00.000Z" },
+  },
+  {
+    operation: operations.arrangeEntryLayout,
+    params: { id: "ent_4" },
+    body: { columns: [], expectedVersion: "2026-06-10T09:00:00.000Z" },
+  },
+  {
+    operation: operations.copyEntryRow,
+    params: { id: "ent_4" },
+    body: { sourceRowId: "row_1", version: "old" },
+    status: 409,
+  },
+  {
+    operation: operations.copyEntryRow,
+    params: { id: "ent_3" },
+    body: { sourceRowId: "row_1", version: "2026-06-10T09:00:00.000Z" },
+    status: 201,
+  },
+  {
+    operation: operations.addEntryBlock,
+    params: spring,
+    body: { blockTypeId: "cty_6", data: { heading: "Hello" } },
+  },
+  {
+    operation: operations.updateEntryBlock,
+    params: { ...spring, blockId: "blk_1" },
+    body: { data: { heading: "Hello again" } },
+  },
+  { operation: operations.removeEntryBlock, params: { ...spring, blockId: "blk_3" } },
+  { operation: operations.listLayoutTemplates },
+  {
+    operation: operations.applyEntryLayoutTemplate,
+    params: spring,
+    body: { templateId: "ltp_1", mode: "append" },
+  },
+  { operation: operations.listMembershipPlanEntitlements },
+  { operation: operations.getEntrySpecs, params: spring },
+  { operation: operations.getEntrySpecs, params: { id: "ent_21" } },
+  { operation: operations.setEntrySpecs, params: spring, body: { values: { spk_1: "Wool" } } },
+  { operation: operations.listEntryPrices, params: spring },
+  {
+    operation: operations.setEntryPrice,
+    params: spring,
+    body: { currencyCode: "USD", amountMinor: 5500 },
+  },
+  { operation: operations.listPriceLists },
+  { operation: operations.getEntryTranslationGroup, params: spring },
+  { operation: operations.getEntryTranslationCoverage, params: spring },
+  { operation: operations.getEntryTranslationCoverage, params: { id: "ent_2" } },
+  {
+    operation: operations.createEntryTranslation,
+    params: { id: "ent_2" },
+    body: { locale: "fa", mode: "clone" },
+    status: 201,
+  },
+  {
+    operation: operations.createEntryTranslation,
+    params: { id: "ent_2" },
+    body: { locale: "fa" },
+    status: 409,
+  },
+  { operation: operations.unlinkEntryTranslation, params: { id: "ent_3" } },
+  {
+    operation: operations.linkEntryTranslation,
+    params: spring,
+    body: { targetEntryId: "ent_3" },
+  },
+  {
+    operation: operations.linkEntryTranslation,
+    params: spring,
+    body: { targetEntryId: "ent_23" },
+    status: 400,
+  },
+  {
+    operation: operations.translateEntry,
+    params: spring,
+    body: { targetLocales: ["fa"], force: true },
+    status: 202,
+  },
+  { operation: operations.listBulkActions, params: { resource: "entries" } },
+  {
+    operation: operations.runBulkAction,
+    params: { resource: "entries" },
+    body: { action: "delete", ids: ["ent_1", "ent_22", "nope"] },
+  },
 ];
 
 test("every answer has the shape the contract gives it", () => {
@@ -749,6 +903,8 @@ test("what is deleted is answered with nothing, and is gone", () => {
     [operations.deleteShortLink, { id: "shl_2" }],
     [operations.deleteContentField, { id: "cfd_6" }],
     [operations.deleteFieldSet, { id: "fst_2" }],
+    [operations.removeEntryRow, { id: "ent_2", rowId: "row_9" }],
+    [operations.deleteEntryPrice, { id: "ent_1", priceId: "prc_1" }],
   ] as const) {
     const asked = { method: operation.method, path: fillPath(operation.path, params) };
     const given = answer(asked, "en");

@@ -15,6 +15,7 @@ import { contentTypeAnswers } from "./screen-content-types.ts";
 import { currencyAnswers } from "./screen-currencies.ts";
 import { divisionAnswers } from "./screen-divisions.ts";
 import { documentAnswers } from "./screen-documents.ts";
+import { entryAnswers } from "./screen-entries.ts";
 import { featureAnswers } from "./screen-features.ts";
 import { instanceAnswers } from "./screen-instance.ts";
 import { linkAnswers } from "./screen-links.ts";
@@ -59,6 +60,7 @@ const everyAnswer = () => [
   ...documentAnswers(),
   ...linkAnswers(),
   ...contentTypeAnswers(),
+  ...entryAnswers(),
   ...mediaAnswers(),
   ...translationAnswers(),
   ...roleAnswers(),
