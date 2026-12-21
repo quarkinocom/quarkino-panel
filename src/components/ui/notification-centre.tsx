@@ -185,13 +185,17 @@ export function NotificationCentre({
     return formatDate(date, { locale, style: "medium" });
   };
 
+  const name = inbox.unread > 0 ? t("label-unread", { count: inbox.unread }) : t("label");
+
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger
         // The count is in the name, not only in the dot. A screen reader hears
         // "Notifications, 3 unread" rather than "Notifications" and a coloured
         // circle it cannot see.
-        aria-label={inbox.unread > 0 ? t("label-unread", { count: inbox.unread }) : t("label")}
+        // With a caption the same words are inside instead: an `aria-label`
+        // over drawn text has to repeat all of it, the badge's digits included.
+        aria-label={caption ? undefined : name}
         className={cn(
           "text-foreground-muted hover:bg-surface-raised focus-visible:outline-ring rounded-control relative flex h-11 w-11 items-center justify-center transition-colors focus-visible:outline-2 focus-visible:outline-offset-2",
           className,
@@ -220,7 +224,12 @@ export function NotificationCentre({
           )}
           <Bell aria-hidden="true" className="size-5" />
         </span>
-        {caption && <span aria-hidden="true">{caption}</span>}
+        {caption && (
+          <>
+            <span aria-hidden="true">{caption}</span>
+            <span className="sr-only">{name}</span>
+          </>
+        )}
       </PopoverTrigger>
 
       {/* Announced politely and without moving focus: something happening
