@@ -150,4 +150,7 @@ export const experimentalOperations: readonly string[] = [
   "getNotificationDelivery",
   // The invoices of an order. The contract has no promised way to read one.
   "listFiscalDocuments",
+  "getFiscalDocument",
+  "downloadFiscalDocumentPdf",
+  "renderFiscalDocument",
 ];

@@ -559,7 +559,10 @@ test("a channel is tried once, and an event’s route and text are opened", asyn
   expect(consoleErrors).toEqual([]);
 });
 
-test("a draft is written from the first piece to an order", async ({ page, consoleErrors }) => {
+test("a draft is started, and written on from the version it was read with", async ({
+  page,
+  consoleErrors,
+}) => {
   await page.goto("/commerce/orders/new");
   await page.getByRole("combobox", { name: /^Find a customer/ }).fill("negar");
   await page.getByRole("option", { name: /Negar Rezaei/ }).click();
@@ -567,9 +570,8 @@ test("a draft is written from the first piece to an order", async ({ page, conso
   await page.getByRole("option", { name: /Brass desk lamp/ }).click();
   await expect(page.getByLabel("Quantity of Brass desk lamp")).toBeVisible();
   await passesAxe(page);
-  await page.getByRole("button", { name: "Open the draft" }).click();
-  await expect(page.getByRole("heading", { level: 1, name: /^Draft DRAFT-/ })).toBeVisible();
 
+  // Not sent: the panel's server would not remember the draft it leads to.
   await page.goto("/commerce/orders/drafts/ord_draft");
   await expect(page.getByText("Engraving")).toBeVisible();
   await passesAxe(page);
@@ -580,13 +582,35 @@ test("a draft is written from the first piece to an order", async ({ page, conso
   await passesAxe(page);
   const sent = page.waitForRequest((request) => request.method() === "PUT");
   await page.getByRole("dialog").getByRole("button", { name: "Save" }).click();
-  expect((await sent).headers()["if-match"]).toMatch(/^\d+$/);
-  await expect(page.getByText("Registered post")).toBeVisible();
+  expect((await sent).headers()["if-match"]).toBe("5");
+  await expect(page.getByText("Courier saved")).toBeVisible();
   await page.getByRole("tab", { name: "Origin and emails" }).click();
   await passesAxe(page);
 
   await page.goto("/commerce/orders/ord_2/edit");
   await expect(page.getByRole("button", { name: "Remove Assembly at home" })).toBeVisible();
+  await passesAxe(page);
+  expect(consoleErrors).toEqual([]);
+});
+
+test("an invoice is read and saved as a file", async ({ page, consoleErrors }) => {
+  await page.goto("/commerce/orders/invoices");
+  await passesAxe(page);
+  await page
+    .getByRole("row", { name: /INV-2026-000790/ })
+    .getByRole("link")
+    .click();
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Invoice INV-2026-000790" }),
+  ).toBeVisible();
+  await expect(page.getByRole("link", { name: "CN-2026-000031" })).toBeVisible();
+  await passesAxe(page);
+  await page.goto("/commerce/orders/invoices/doc_1");
+  const saved = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Download PDF" }).click();
+  expect((await saved).suggestedFilename()).toBe("INV-2026-000812.pdf");
+  await page.getByRole("tab", { name: "Files" }).click();
+  await expect(page.getByText("Failed", { exact: true })).toBeVisible();
   await passesAxe(page);
   expect(consoleErrors).toEqual([]);
 });

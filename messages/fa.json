@@ -15657,6 +15657,9 @@
       "views": {
         "list": {
           "actions": {
+            "invoices-and-credit-notes": {
+              "label": "فاکتورها و اعلامیه‌ها"
+            },
             "new-order": {
               "label": "سفارش جدید"
             }
@@ -15915,6 +15918,15 @@
                     "total": {
                       "label": "مبلغ"
                     }
+                  },
+                  "rowActions": {
+                    "open": {
+                      "label": "باز کردن"
+                    },
+                    "download-pdf": {
+                      "label": "دانلود PDF",
+                      "toast": "دانلود شروع شد"
+                    }
                   }
                 }
               }
@@ -16151,6 +16163,141 @@
                   "rows": {
                     "silenced": {
                       "label": "بی‌صدا"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "invoices": {
+          "title": "فاکتورها و اعلامیه‌های بستانکاری",
+          "actions": {
+            "orders": {
+              "label": "سفارش‌ها"
+            }
+          },
+          "filters": {
+            "kind": {
+              "label": "نوع"
+            },
+            "issued": {
+              "label": "تاریخ صدور"
+            },
+            "effective": {
+              "label": "تاریخ اثر"
+            }
+          },
+          "search": "بخشی از شمارهٔ سند یا سفارش",
+          "columns": {
+            "no": {
+              "label": "شماره"
+            },
+            "kind": {
+              "label": "نوع"
+            },
+            "order": {
+              "label": "سفارش"
+            },
+            "buyer": {
+              "label": "خریدار"
+            },
+            "date": {
+              "label": "صدور"
+            },
+            "total": {
+              "label": "مبلغ"
+            }
+          },
+          "rowActions": {
+            "open": {
+              "label": "باز کردن"
+            },
+            "download-pdf": {
+              "label": "دانلود PDF",
+              "toast": "در حال آماده‌سازی؛ چند لحظه بعد دانلود می‌شود"
+            }
+          },
+          "empty": {
+            "title": "هنوز سندی صادر نشده",
+            "body": "فاکتور پس از پرداخت سفارش و اعلامیهٔ بستانکاری برای اصلاح آن صادر می‌شود."
+          }
+        },
+        "invoice": {
+          "title": "سند مالی",
+          "actions": {
+            "download-pdf": {
+              "label": "دانلود PDF",
+              "toast": "دانلود شروع شد"
+            }
+          },
+          "tabs": {
+            "document": {
+              "label": "سند",
+              "main": {
+                "seller-and-buyer-as-printed": {
+                  "title": "فروشنده و خریدار (همان‌طور که چاپ شده)",
+                  "rows": {
+                    "seller": {
+                      "label": "فروشنده"
+                    },
+                    "buyer": {
+                      "label": "خریدار"
+                    },
+                    "due": {
+                      "label": "سررسید"
+                    }
+                  }
+                },
+                "lines": {
+                  "title": "اقلام",
+                  "columns": {
+                    "item": {
+                      "label": "قلم"
+                    },
+                    "net": {
+                      "label": "خالص"
+                    },
+                    "tax": {
+                      "label": "مالیات"
+                    },
+                    "sum": {
+                      "label": "جمع"
+                    }
+                  }
+                },
+                "credit-notes-on-this-invoice": {
+                  "title": "اعلامیه‌های بستانکاری این فاکتور"
+                }
+              }
+            },
+            "files": {
+              "label": "فایل‌ها",
+              "main": {
+                "rendered-pages": {
+                  "title": "نسخه‌های چاپی",
+                  "note": "هر زبان و تقویم یک فایل دارد که وقتی خواسته شود ساخته می‌شود. خود سند هرگز عوض نمی‌شود.",
+                  "columns": {
+                    "loc": {
+                      "label": "زبان"
+                    },
+                    "st": {
+                      "label": "وضعیت"
+                    },
+                    "tries": {
+                      "label": "تلاش"
+                    },
+                    "when": {
+                      "label": "زمان"
+                    }
+                  },
+                  "rowActions": {
+                    "try-again": {
+                      "label": "ساخت دوباره",
+                      "toast": "در صف ساخت قرار گرفت"
+                    },
+                    "download": {
+                      "label": "دانلود"
                     }
                   }
                 }
@@ -16743,7 +16890,27 @@
           "no-slot": "بدون زمان",
           "left": "{count, number} جای خالی"
         },
-        "abandon-reason": "دلیل (اختیاری)"
+        "abandon-reason": "دلیل (اختیاری)",
+        "document-title": "{kind} {number}",
+        "document-sub": "سفارش {order}؛ صدور {date}؛ مبلغ {amount}",
+        "document-sub-alone": "صدور {date}؛ مبلغ {amount}",
+        "reverses": "اصلاح {number}",
+        "no-credit-notes": "اعلامیهٔ بستانکاری ندارد. سند صادرشده فقط با سند دیگری اصلاح می‌شود.",
+        "no-document-lines": "این سند قلمی ندارد",
+        "no-renders": "هنوز فایلی ساخته نشده. با دانلود ساخته می‌شود.",
+        "render": {
+          "PENDING": "در صف",
+          "RUNNING": "در حال ساخت",
+          "READY": "آماده",
+          "FAILED": "ناموفق"
+        },
+        "calendar": {
+          "jalali": "جلالی",
+          "gregorian": "میلادی"
+        },
+        "registration": "شناسه {number}",
+        "vat": "شمارهٔ مالیاتی {number}",
+        "no-buyer": "بدون نام خریدار"
       }
     }
   }

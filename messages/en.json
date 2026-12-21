@@ -15657,6 +15657,9 @@
       "views": {
         "list": {
           "actions": {
+            "invoices-and-credit-notes": {
+              "label": "Invoices and credit notes"
+            },
             "new-order": {
               "label": "New order"
             }
@@ -15915,6 +15918,15 @@
                     "total": {
                       "label": "Total"
                     }
+                  },
+                  "rowActions": {
+                    "open": {
+                      "label": "Open"
+                    },
+                    "download-pdf": {
+                      "label": "Download PDF",
+                      "toast": "Download started"
+                    }
                   }
                 }
               }
@@ -16151,6 +16163,141 @@
                   "rows": {
                     "silenced": {
                       "label": "Silenced"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "invoices": {
+          "title": "Invoices and credit notes",
+          "actions": {
+            "orders": {
+              "label": "Orders"
+            }
+          },
+          "filters": {
+            "kind": {
+              "label": "Kind"
+            },
+            "issued": {
+              "label": "Issued"
+            },
+            "effective": {
+              "label": "Effective"
+            }
+          },
+          "search": "Part of a document or order number",
+          "columns": {
+            "no": {
+              "label": "Number"
+            },
+            "kind": {
+              "label": "Kind"
+            },
+            "order": {
+              "label": "Order"
+            },
+            "buyer": {
+              "label": "Buyer"
+            },
+            "date": {
+              "label": "Issued"
+            },
+            "total": {
+              "label": "Total"
+            }
+          },
+          "rowActions": {
+            "open": {
+              "label": "Open"
+            },
+            "download-pdf": {
+              "label": "Download PDF",
+              "toast": "Being prepared; the download starts shortly"
+            }
+          },
+          "empty": {
+            "title": "No documents yet",
+            "body": "An invoice is issued once an order is paid, and a credit note to correct one."
+          }
+        },
+        "invoice": {
+          "title": "Fiscal document",
+          "actions": {
+            "download-pdf": {
+              "label": "Download PDF",
+              "toast": "Download started"
+            }
+          },
+          "tabs": {
+            "document": {
+              "label": "Document",
+              "main": {
+                "seller-and-buyer-as-printed": {
+                  "title": "Seller and buyer (as printed)",
+                  "rows": {
+                    "seller": {
+                      "label": "Seller"
+                    },
+                    "buyer": {
+                      "label": "Buyer"
+                    },
+                    "due": {
+                      "label": "Due"
+                    }
+                  }
+                },
+                "lines": {
+                  "title": "Lines",
+                  "columns": {
+                    "item": {
+                      "label": "Line"
+                    },
+                    "net": {
+                      "label": "Net"
+                    },
+                    "tax": {
+                      "label": "Tax"
+                    },
+                    "sum": {
+                      "label": "Total"
+                    }
+                  }
+                },
+                "credit-notes-on-this-invoice": {
+                  "title": "Credit notes on this invoice"
+                }
+              }
+            },
+            "files": {
+              "label": "Files",
+              "main": {
+                "rendered-pages": {
+                  "title": "Rendered pages",
+                  "note": "One file per language and calendar, made when it is asked for. The document itself never changes.",
+                  "columns": {
+                    "loc": {
+                      "label": "Language"
+                    },
+                    "st": {
+                      "label": "Status"
+                    },
+                    "tries": {
+                      "label": "Attempts"
+                    },
+                    "when": {
+                      "label": "When"
+                    }
+                  },
+                  "rowActions": {
+                    "try-again": {
+                      "label": "Make it again",
+                      "toast": "Queued"
+                    },
+                    "download": {
+                      "label": "Download"
                     }
                   }
                 }
@@ -16743,7 +16890,27 @@
           "no-slot": "No slot",
           "left": "{count, plural, one {# place left} other {# places left}}"
         },
-        "abandon-reason": "Reason (optional)"
+        "abandon-reason": "Reason (optional)",
+        "document-title": "{kind} {number}",
+        "document-sub": "Order {order}, issued {date}, {amount}",
+        "document-sub-alone": "Issued {date}, {amount}",
+        "reverses": "Corrects {number}",
+        "no-credit-notes": "There is no credit note. A document that was issued is only ever corrected by another.",
+        "no-document-lines": "This document has no lines",
+        "no-renders": "No file has been made yet. Downloading makes one.",
+        "render": {
+          "PENDING": "Queued",
+          "RUNNING": "Being made",
+          "READY": "Ready",
+          "FAILED": "Failed"
+        },
+        "calendar": {
+          "jalali": "Jalali",
+          "gregorian": "Gregorian"
+        },
+        "registration": "Registration {number}",
+        "vat": "VAT {number}",
+        "no-buyer": "No buyer named"
       }
     }
   }

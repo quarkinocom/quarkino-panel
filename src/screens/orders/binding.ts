@@ -20,6 +20,8 @@ import { perAnswer } from "@/lib/pages/per-answer";
 import { CouponDialog } from "./CouponDialog";
 import { draft, draftDialogs } from "./draft-binding";
 import { EditOrder } from "./EditOrder";
+import { documentChip, type FiscalDocument, type FiscalPage } from "./fiscal";
+import { fiscalActions, invoice, invoices } from "./fiscal-binding";
 import { LinkDialog } from "./LinkDialog";
 import { NewDraft } from "./NewDraft";
 import { AddressDialog, CustomerDialog, LineDialog } from "./OrderDialogs";
@@ -38,7 +40,6 @@ import {
   paymentChip,
   stateChip,
   text,
-  type FiscalDocument,
   type ListedOrder,
   type Order,
   type OrderLine,
@@ -148,10 +149,7 @@ const documents: TableBlockBinding<FiscalDocument> = {
   columns: {
     no: { value: ({ documentNumber }) => documentNumber, sort: "number" },
     kind: {
-      value: ({ kind }, { words }) => ({
-        label: words(`document.${kind}`),
-        tone: kind === "INVOICE" ? "info" : "neutral",
-      }),
+      value: ({ kind }, reading) => documentChip(kind, reading),
     },
     date: { value: ({ issuedAt }) => issuedAt, sort: "issuedAt" },
     total: {
@@ -312,15 +310,20 @@ const reopen: FormDialogBinding<ListedOrder> = {
 };
 
 export const binding: PageBinding = {
-  recordName: ({ orderNumber }: Order) => orderNumber,
+  // An order by its number, and an invoice by its own rather than its order's.
+  recordName: (record: Order | FiscalPage) =>
+    "documentNumber" in record ? record.documentNumber : record.orderNumber,
   views: {
     list,
     detail,
     draft,
+    invoices,
+    invoice,
     edit: { kind: "custom", Component: EditOrder },
     newDraft: { kind: "custom", Component: NewDraft },
   },
   actions: {
+    ...fiscalActions,
     "continue-the-draft": { when: isDraft },
     "edit-the-order": { when: placed },
     "remove-discount": { when: ({ manualDiscountCents }: Order) => Boolean(manualDiscountCents) },

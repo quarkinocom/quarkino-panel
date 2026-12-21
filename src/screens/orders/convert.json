@@ -4,7 +4,9 @@
     "detail": "/commerce/orders/[id]",
     "edit": "/commerce/orders/[id]/edit",
     "newDraft": "/commerce/orders/new",
-    "draft": "/commerce/orders/drafts/[id]"
+    "draft": "/commerce/orders/drafts/[id]",
+    "invoices": "/commerce/orders/invoices",
+    "invoice": "/commerce/orders/invoices/[id]"
   },
   "omit": [
     {
@@ -26,10 +28,6 @@
     {
       "at": "views.list.filters.updated",
       "why": "The list has one span of dates to ask for, and it is the day an order was placed."
-    },
-    {
-      "at": "views.list.actions.invoices-and-credit-notes",
-      "why": "Comes with a later part of this screen."
     },
     {
       "at": "views.detail.more.cancel-the-order",
@@ -80,14 +78,6 @@
       "why": "Whether the file is ready is in the document itself, not in the list."
     },
     {
-      "at": "views.detail.tabs.invoices.main.invoice-and-credit-notes.rowActions.open",
-      "why": "Comes with a later part of this screen."
-    },
-    {
-      "at": "views.detail.tabs.invoices.main.invoice-and-credit-notes.rowActions.download-pdf",
-      "why": "Comes with a later part of this screen."
-    },
-    {
       "at": "views.detail.tabs.timeline.main.order-events.note",
       "why": "The contract says nothing of what happens to an email that fails."
     },
@@ -100,14 +90,6 @@
       "why": "The list is read again after every change, and when it fails it offers to try again."
     },
     {
-      "at": "views.invoices",
-      "why": "Comes with a later part of this screen."
-    },
-    {
-      "at": "views.invoice",
-      "why": "Comes with a later part of this screen."
-    },
-    {
       "at": "dialogs.cancel",
       "why": "A cancellation is one of the moves the workflow allows, and asks for itself there."
     },
@@ -118,18 +100,6 @@
     {
       "at": "dialogs.bulkMove",
       "why": "The operations of this screen move one order at a time."
-    },
-    {
-      "at": "ops.getFiscalDocument",
-      "why": "Comes with a later part of this screen."
-    },
-    {
-      "at": "ops.downloadFiscalDocumentPdf",
-      "why": "Comes with a later part of this screen."
-    },
-    {
-      "at": "ops.renderFiscalDocument",
-      "why": "Comes with a later part of this screen."
     },
     {
       "at": "dialogs.status.fields.to.options.handed-to-courier",
@@ -266,6 +236,22 @@
     {
       "at": "views.draft.subtitle",
       "why": "The page says its own number and the day it ends."
+    },
+    {
+      "at": "views.invoices.views",
+      "why": "The filter of the kind asks for the same rows, and the contract counts neither."
+    },
+    {
+      "at": "views.invoices.filters.order",
+      "why": "The search finds a document by its order's number, and an order's own page lists its documents."
+    },
+    {
+      "at": "views.invoice.tabs.document.main.credit-notes-on-this-invoice.items.none",
+      "why": "A sample. The notes are the document's own."
+    },
+    {
+      "at": "views.invoice.tabs.files.main.callout",
+      "why": "The contract now tells a page that failed from one that is being made."
     }
   ],
   "text": {
@@ -478,7 +464,20 @@
     "dialogs.removeAdjustment.confirm.label": ["برداشتن", "Remove"],
     "dialogs.abandon.title": ["این پیش‌نویس رها شود؟", "Give up this draft?"],
     "dialogs.abandon.confirm.label": ["رها کردن", "Give up"],
-    "dialogs.finalise.confirm.label": ["نهایی کردن", "Finalise"]
+    "dialogs.finalise.confirm.label": ["نهایی کردن", "Finalise"],
+    "views.invoices.empty.body": [
+      "فاکتور پس از پرداخت سفارش و اعلامیه‌ی بستانکاری برای اصلاح آن صادر می‌شود.",
+      "An invoice is issued once an order is paid, and a credit note to correct one."
+    ],
+    "views.invoice.title": ["سند مالی", "Fiscal document"],
+    "views.invoice.tabs.files.main.rendered-pages.note": [
+      "هر زبان و تقویم یک فایل دارد که وقتی خواسته شود ساخته می‌شود. خود سند هرگز عوض نمی‌شود.",
+      "One file per language and calendar, made when it is asked for. The document itself never changes."
+    ],
+    "views.invoice.tabs.files.main.rendered-pages.rowActions.try-again.label": [
+      "ساخت دوباره",
+      "Make it again"
+    ]
   },
   "words": {
     "state.draft": ["پیش‌نویس", "Draft"],
@@ -688,7 +687,32 @@
       "{count, number} جای خالی",
       "{count, plural, one {# place left} other {# places left}}"
     ],
-    "abandon-reason": ["دلیل (اختیاری)", "Reason (optional)"]
+    "abandon-reason": ["دلیل (اختیاری)", "Reason (optional)"],
+    "document-title": ["{kind} {number}", "{kind} {number}"],
+    "document-sub": [
+      "سفارش {order}؛ صدور {date}؛ مبلغ {amount}",
+      "Order {order}, issued {date}, {amount}"
+    ],
+    "document-sub-alone": ["صدور {date}؛ مبلغ {amount}", "Issued {date}, {amount}"],
+    "reverses": ["اصلاح {number}", "Corrects {number}"],
+    "no-credit-notes": [
+      "اعلامیه‌ی بستانکاری ندارد. سند صادرشده فقط با سند دیگری اصلاح می‌شود.",
+      "There is no credit note. A document that was issued is only ever corrected by another."
+    ],
+    "no-document-lines": ["این سند قلمی ندارد", "This document has no lines"],
+    "no-renders": [
+      "هنوز فایلی ساخته نشده. با دانلود ساخته می‌شود.",
+      "No file has been made yet. Downloading makes one."
+    ],
+    "render.PENDING": ["در صف", "Queued"],
+    "render.RUNNING": ["در حال ساخت", "Being made"],
+    "render.READY": ["آماده", "Ready"],
+    "render.FAILED": ["ناموفق", "Failed"],
+    "calendar.jalali": ["جلالی", "Jalali"],
+    "calendar.gregorian": ["میلادی", "Gregorian"],
+    "registration": ["شناسه {number}", "Registration {number}"],
+    "vat": ["شماره‌ی مالیاتی {number}", "VAT {number}"],
+    "no-buyer": ["بدون نام خریدار", "No buyer named"]
   },
   "ids": {
     "views.detail.tabs.overview.main.money.rows.code-welcome": "discount",

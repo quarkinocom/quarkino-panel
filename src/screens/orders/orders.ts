@@ -13,7 +13,6 @@ export type ListedOrder = Row<"listOrders", "orders">;
 export type OrderLine = Order["lines"][number];
 export type ShipTo = NonNullable<Order["shipTo"]>;
 export type PaymentLink = Answer<"listOrderPaymentLinks">["links"][number];
-export type FiscalDocument = Row<"listFiscalDocuments", "documents">;
 
 /** What the list and the page both know of an order. */
 type Common = Pick<

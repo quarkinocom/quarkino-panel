@@ -10,7 +10,9 @@ import {
   createDeskCustomer,
   createOrderDraft,
   detachOrderDraftCoupon,
+  downloadFiscalDocumentPdf,
   finaliseOrderDraft,
+  getFiscalDocument,
   getOrder,
   getOrderDraft,
   getOrderEditPolicy,
@@ -30,6 +32,7 @@ import {
   removeOrderDraftAdjustment,
   removeOrderDraftLine,
   removeOrderLine,
+  renderFiscalDocument,
   reopenOrder,
   revokeOrderPaymentLink,
   setOrderDraftAddress,
@@ -57,7 +60,9 @@ export const config: PageConfig = {
     createDeskCustomer,
     createOrderDraft,
     detachOrderDraftCoupon,
+    downloadFiscalDocumentPdf,
     finaliseOrderDraft,
+    getFiscalDocument,
     getOrder,
     getOrderDraft,
     getOrderEditPolicy,
@@ -77,6 +82,7 @@ export const config: PageConfig = {
     removeOrderDraftAdjustment,
     removeOrderDraftLine,
     removeOrderLine,
+    renderFiscalDocument,
     reopenOrder,
     revokeOrderPaymentLink,
     setOrderDraftAddress,
@@ -93,6 +99,13 @@ export const config: PageConfig = {
       title: "title",
       path: "/commerce/orders",
       actions: [
+        {
+          id: "invoices-and-credit-notes",
+          label: "views.list.actions.invoices-and-credit-notes.label",
+          icon: "fileText",
+          operation: listFiscalDocuments,
+          to: "view:invoices",
+        },
         {
           id: "new-order",
           label: "views.list.actions.new-order.label",
@@ -550,6 +563,25 @@ export const config: PageConfig = {
                   kind: "money",
                 },
               ],
+              rowActions: [
+                {
+                  id: "open",
+                  label:
+                    "views.detail.tabs.invoices.main.invoice-and-credit-notes.rowActions.open.label",
+                  icon: "eye",
+                  operation: getFiscalDocument,
+                  to: "view:invoice",
+                },
+                {
+                  id: "download-pdf",
+                  label:
+                    "views.detail.tabs.invoices.main.invoice-and-credit-notes.rowActions.download-pdf.label",
+                  icon: "download",
+                  operation: downloadFiscalDocumentPdf,
+                  toast:
+                    "views.detail.tabs.invoices.main.invoice-and-credit-notes.rowActions.download-pdf.toast",
+                },
+              ],
             },
           ],
         },
@@ -950,6 +982,228 @@ export const config: PageConfig = {
                   label:
                     "views.draft.tabs.origin-and-emails.main.customer-emails.rows.silenced.label",
                   kind: "bool",
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    },
+    invoices: {
+      kind: "list",
+      title: "views.invoices.title",
+      path: "/commerce/orders/invoices",
+      back: "list",
+      actions: [
+        {
+          id: "orders",
+          label: "views.invoices.actions.orders.label",
+          icon: "receipt",
+          operation: listOrders,
+          to: "view:list",
+        },
+      ],
+      search: "views.invoices.search",
+      filters: [
+        {
+          id: "kind",
+          label: "views.invoices.filters.kind.label",
+        },
+        {
+          id: "issued",
+          label: "views.invoices.filters.issued.label",
+        },
+        {
+          id: "effective",
+          label: "views.invoices.filters.effective.label",
+        },
+      ],
+      columns: [
+        {
+          id: "no",
+          label: "views.invoices.columns.no.label",
+          kind: "code",
+        },
+        {
+          id: "kind",
+          label: "views.invoices.columns.kind.label",
+          kind: "chip",
+        },
+        {
+          id: "order",
+          label: "views.invoices.columns.order.label",
+          kind: "code",
+        },
+        {
+          id: "buyer",
+          label: "views.invoices.columns.buyer.label",
+          kind: "person",
+        },
+        {
+          id: "date",
+          label: "views.invoices.columns.date.label",
+          kind: "date",
+        },
+        {
+          id: "total",
+          label: "views.invoices.columns.total.label",
+          kind: "money",
+        },
+      ],
+      card: {
+        title: "no",
+        sub: "buyer",
+        chips: ["kind"],
+        meta: ["order", "date"],
+        end: "total",
+      },
+      rowActions: [
+        {
+          id: "open",
+          label: "views.invoices.rowActions.open.label",
+          icon: "eye",
+          operation: getFiscalDocument,
+          to: "view:invoice",
+        },
+        {
+          id: "download-pdf",
+          label: "views.invoices.rowActions.download-pdf.label",
+          icon: "download",
+          operation: downloadFiscalDocumentPdf,
+          toast: "views.invoices.rowActions.download-pdf.toast",
+        },
+      ],
+      open: "view:invoice",
+      empty: {
+        title: "views.invoices.empty.title",
+        body: "views.invoices.empty.body",
+        icon: "fileText",
+      },
+    },
+    invoice: {
+      kind: "detail",
+      title: "views.invoice.title",
+      path: "/commerce/orders/invoices/[id]",
+      back: "invoices",
+      actions: [
+        {
+          id: "download-pdf",
+          label: "views.invoice.actions.download-pdf.label",
+          icon: "download",
+          primary: true,
+          operation: downloadFiscalDocumentPdf,
+          toast: "views.invoice.actions.download-pdf.toast",
+        },
+      ],
+      tabs: [
+        {
+          id: "document",
+          label: "views.invoice.tabs.document.label",
+          main: [
+            {
+              id: "seller-and-buyer-as-printed",
+              type: "fields",
+              title: "views.invoice.tabs.document.main.seller-and-buyer-as-printed.title",
+              rows: [
+                {
+                  id: "seller",
+                  label:
+                    "views.invoice.tabs.document.main.seller-and-buyer-as-printed.rows.seller.label",
+                  kind: "text",
+                },
+                {
+                  id: "buyer",
+                  label:
+                    "views.invoice.tabs.document.main.seller-and-buyer-as-printed.rows.buyer.label",
+                  kind: "text",
+                },
+                {
+                  id: "due",
+                  label:
+                    "views.invoice.tabs.document.main.seller-and-buyer-as-printed.rows.due.label",
+                  kind: "text",
+                },
+              ],
+            },
+            {
+              id: "lines",
+              type: "table",
+              title: "views.invoice.tabs.document.main.lines.title",
+              columns: [
+                {
+                  id: "item",
+                  label: "views.invoice.tabs.document.main.lines.columns.item.label",
+                  kind: "title",
+                },
+                {
+                  id: "net",
+                  label: "views.invoice.tabs.document.main.lines.columns.net.label",
+                  kind: "money",
+                },
+                {
+                  id: "tax",
+                  label: "views.invoice.tabs.document.main.lines.columns.tax.label",
+                  kind: "text",
+                },
+                {
+                  id: "sum",
+                  label: "views.invoice.tabs.document.main.lines.columns.sum.label",
+                  kind: "money",
+                },
+              ],
+            },
+            {
+              id: "credit-notes-on-this-invoice",
+              type: "list",
+              title: "views.invoice.tabs.document.main.credit-notes-on-this-invoice.title",
+              items: [],
+            },
+          ],
+        },
+        {
+          id: "files",
+          label: "views.invoice.tabs.files.label",
+          main: [
+            {
+              id: "rendered-pages",
+              type: "table",
+              title: "views.invoice.tabs.files.main.rendered-pages.title",
+              note: "views.invoice.tabs.files.main.rendered-pages.note",
+              columns: [
+                {
+                  id: "loc",
+                  label: "views.invoice.tabs.files.main.rendered-pages.columns.loc.label",
+                  kind: "text",
+                },
+                {
+                  id: "st",
+                  label: "views.invoice.tabs.files.main.rendered-pages.columns.st.label",
+                  kind: "chip",
+                },
+                {
+                  id: "tries",
+                  label: "views.invoice.tabs.files.main.rendered-pages.columns.tries.label",
+                  kind: "num",
+                },
+                {
+                  id: "when",
+                  label: "views.invoice.tabs.files.main.rendered-pages.columns.when.label",
+                  kind: "date",
+                },
+              ],
+              rowActions: [
+                {
+                  id: "try-again",
+                  label: "views.invoice.tabs.files.main.rendered-pages.rowActions.try-again.label",
+                  icon: "refresh",
+                  operation: renderFiscalDocument,
+                  toast: "views.invoice.tabs.files.main.rendered-pages.rowActions.try-again.toast",
+                },
+                {
+                  id: "download",
+                  label: "views.invoice.tabs.files.main.rendered-pages.rowActions.download.label",
+                  icon: "download",
+                  operation: downloadFiscalDocumentPdf,
                 },
               ],
             },

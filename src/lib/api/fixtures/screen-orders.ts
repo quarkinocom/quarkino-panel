@@ -1,5 +1,7 @@
 import {
   closeOrder,
+  downloadFiscalDocumentPdf,
+  getFiscalDocument,
   getOrder,
   getOrderEditPolicy,
   handoverOrder,
@@ -12,6 +14,7 @@ import {
   recordOrderPayment,
   refundOrder,
   releaseOrderCoupon,
+  renderFiscalDocument,
   reopenOrder,
   revokeOrderPaymentLink,
   updateOrderStatus,
@@ -19,7 +22,7 @@ import {
 import type { Answer, Row } from "../shapes.ts";
 import { deskAnswers } from "./screen-order-desk.ts";
 import { seedWorkflow } from "./screen-order-workflow.ts";
-import { ok, paged, refuse, type FixtureAnswer } from "./screen-answers.ts";
+import { file, ok, paged, refuse, type FixtureAnswer } from "./screen-answers.ts";
 
 type Order = Answer<"getOrder">["order"];
 type Line = Order["lines"][number];
@@ -27,6 +30,8 @@ type Address = NonNullable<Order["shipTo"]>;
 type Link = Answer<"listOrderPaymentLinks">["links"][number];
 type Reopen = Row<"listOrderReopens", "reopens">;
 type Document = Row<"listFiscalDocuments", "documents">;
+type DocumentPage = Answer<"getFiscalDocument">["document"];
+type Render = DocumentPage["renders"][number];
 type Remark = Row<"listRemarks", "remarks">;
 
 const address = (firstName: string, lastName: string, more: Partial<Address> = {}): Address => ({
@@ -318,6 +323,88 @@ const seedDocuments = (): Document[] => [
   }),
 ];
 
+/** The files made of each document so far. */
+const seedRenders = (): Record<string, Render[]> => ({
+  doc_1: [
+    {
+      id: "ren_1",
+      locale: "fa",
+      calendar: "jalali",
+      status: "READY",
+      attemptCount: 1,
+      renderedAt: "2026-12-19T07:26:00.000Z",
+      sizeBytes: 48_200,
+    },
+    {
+      id: "ren_2",
+      locale: "en",
+      calendar: "jalali",
+      status: "FAILED",
+      attemptCount: 3,
+      renderedAt: null,
+      sizeBytes: null,
+    },
+  ],
+});
+
+/** A document as it was printed, with what its order had on it that day. */
+const pageOf = (
+  one: Document,
+  every: readonly Document[],
+  renders: Render[],
+  from: Order | undefined,
+): DocumentPage => ({
+  ...one,
+  dueAt: one.issuedAt,
+  discountMinor: 0,
+  shippingMinor: 0,
+  paymentReference: null,
+  reasonKey: null,
+  reasonNote: null,
+  reverseCharge: false,
+  taxNoteKey: null,
+  taxBreakdown: [],
+  seller: {
+    legalName: "Sample Store",
+    registrationNumber: "000000",
+    vatNumber: null,
+    address: "1 Example Street",
+    city: "Tehran",
+    postalCode: "1234567890",
+    countryCode: "IR",
+  },
+  buyer: {
+    name: one.buyerName,
+    email: from?.email ?? null,
+    address: from?.shipTo?.address1 ?? null,
+    city: from?.shipTo?.city ?? null,
+    postalCode: from?.shipTo?.zip ?? null,
+    countryCode: "IR",
+    vatNumber: null,
+  },
+  lines: [
+    {
+      title: from?.lines[0]?.title ?? "Correction",
+      reference: from?.lines[0]?.reference ?? null,
+      quantity: 1,
+      unit: "piece",
+      unitPriceMinor: one.grossMinor,
+      netMinor: one.netMinor,
+      taxMinor: one.taxMinor,
+      grossMinor: one.grossMinor,
+    },
+  ],
+  creditNotes: every
+    .filter(({ reversesDocumentId }) => reversesDocumentId === one.id)
+    .map(({ id, documentNumber, grossMinor, issuedAt }) => ({
+      id,
+      documentNumber,
+      grossMinor,
+      issuedAt,
+    })),
+  renders,
+});
+
 const REMARKS: readonly Remark[] = [
   {
     id: "rem_1",
@@ -343,8 +430,11 @@ export function orderAnswers(): FixtureAnswer[] {
   const links = seedLinks();
   const reopens = seedReopens();
   const documents = seedDocuments();
+  const renders = seedRenders();
 
   const missing = () => refuse(404, "NOT_FOUND", "order.not_found", "There is no such order.");
+  const noDocument = () =>
+    refuse(404, "NOT_FOUND", "fiscal.document_not_found", "There is no such document.");
   const find = (id: string | undefined) => orders.find((one) => one.id === id);
   const keep = (next: Order): Order => {
     orders = orders.map((one) => (one.id === next.id ? next : one));
@@ -590,6 +680,46 @@ export function orderAnswers(): FixtureAnswer[] {
           (one) => (!orderId || one.orderId === orderId) && (!kind || one.kind === kind),
         );
         return paged("documents", asked, request);
+      },
+    ],
+    [
+      getFiscalDocument,
+      ({ params }) => {
+        const found = documents.find(({ id }) => id === params.id);
+        if (!found) return noDocument();
+        const own = renders[found.id] ?? [];
+        return ok({ document: pageOf(found, documents, own, find(found.orderId ?? "")) });
+      },
+    ],
+    [
+      downloadFiscalDocumentPdf,
+      ({ params }) => {
+        const found = documents.find(({ id }) => id === params.id);
+        return found
+          ? file(`${found.documentNumber}.pdf`, "%PDF-1.4 sample", "application/pdf")
+          : noDocument();
+      },
+    ],
+    [
+      renderFiscalDocument,
+      ({ params, body, locale }) => {
+        const found = documents.find(({ id }) => id === params.id);
+        if (!found) return noDocument();
+        const wanted = String(body.locale ?? locale);
+        const own = renders[found.id] ?? [];
+        const known = own.find((one) => one.locale === wanted);
+        if (known?.status === "READY") return ok({ render: known });
+        const render: Render = {
+          id: known?.id ?? `ren_${found.id}_${wanted}`,
+          locale: wanted,
+          calendar: "jalali",
+          status: "PENDING",
+          attemptCount: known?.attemptCount ?? 0,
+          renderedAt: null,
+          sizeBytes: null,
+        };
+        renders[found.id] = [...own.filter((one) => one !== known), render];
+        return ok({ render }, 202);
       },
     ],
     [
