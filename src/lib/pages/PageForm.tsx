@@ -3,6 +3,7 @@ import { useQueries } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import * as React from "react";
 
+import { FieldServicesProvider, type FieldServices } from "@/components/fields/services";
 import { Alert } from "@/components/ui/alert";
 import { SchemaForm, type SchemaFormProps } from "@/components/ui/schema-form";
 import { isAppError, type AppError } from "@/lib/api/app-error";
@@ -32,14 +33,14 @@ const CHOICES = 100;
 
 /** The options of every field that reads them from an operation, by field id. */
 function useChoices(groups: readonly FormGroup[], bindings: FieldBindings, about: unknown) {
-  const { config, params } = usePage();
+  const { config, params, reading } = usePage();
   const api = useApi();
   const root = useKeyRoot();
   const asked = groups
     .flatMap((group) => group.fields)
     .flatMap((field) => {
       const choices = bindings[field.id]?.choices;
-      return choices?.operation.list ? [{ id: field.id, choices }] : [];
+      return choices?.operation.list && !choices.search ? [{ id: field.id, choices }] : [];
     });
 
   const answers = useQueries({
@@ -57,10 +58,44 @@ function useChoices(groups: readonly FormGroup[], bindings: FieldBindings, about
   const byField: Record<string, FieldChoice[]> = {};
   asked.forEach(({ id, choices }, index) => {
     byField[id] = (answers[index]?.data?.items ?? []).flatMap(
-      (row) => choices.choice(row as never, params, about as never) ?? [],
+      (row) => choices.choice(row as never, params, about as never, reading) ?? [],
     );
   });
   return { byField, failed: answers.some((answer) => answer.isError) };
+}
+
+/** The rows of a field that searches, before and after anything is typed. */
+const SEARCHED = 20;
+
+/** Answers the fields whose options are searched for, by field id. */
+function useSearch(
+  groups: readonly FormGroup[],
+  bindings: FieldBindings,
+  about: unknown,
+): FieldServices {
+  const { params, reading } = usePage();
+  const api = useApi();
+  return {
+    search: async ({ resource, query, signal }) => {
+      const field = groups.flatMap((group) => group.fields).find(({ id }) => id === resource);
+      const choices = field && bindings[field.id]?.choices;
+      if (!choices) return [];
+      const words = query.trim();
+      const source = words ? choices : choices.search?.first;
+      if (!source) return [];
+      const { operation, params: own } = source;
+      const always = "query" in source ? source.query?.(params) : undefined;
+      const { items } = await api.list<unknown>(
+        fillPath(operation.path, own?.(params) ?? params),
+        operation.list!,
+        { ...emptyListQuery(SEARCHED), ...always, ...(words && { search: words }) },
+        signal,
+      );
+      return items.flatMap(
+        (row) => choices.choice(row as never, params, about as never, reading) ?? [],
+      );
+    },
+  };
 }
 
 /**
@@ -111,9 +146,10 @@ export function PageForm({
   /** The values flat, by request property, whatever the sections were. */
   onSubmit: (values: FormValues) => Promise<void>;
 }) {
-  const { t } = usePage();
+  const { t, reading } = usePage();
   const tPages = useTranslations("pages");
   const { byField, failed } = useChoices(groups, bindings, about);
+  const services = useSearch(groups, bindings, about);
 
   const pathOf = new Map<string, string>();
   const drawn: FieldBinding[] = [];
@@ -127,6 +163,8 @@ export function PageForm({
         t,
         editing,
         choices: byField[field.id],
+        chosen: binding.choices?.search?.chosen?.(about as never, reading),
+        reading,
         describe: (label, description) => tPages("option", { label, description }),
       });
     });
@@ -171,15 +209,17 @@ export function PageForm({
           message={tPages("choices-failed-body")}
         />
       )}
-      <SchemaForm
-        fields={fields}
-        defaultValues={nested(initial)}
-        submitLabel={submitLabel}
-        successMessage={successMessage}
-        cancel={cancel}
-        saveBar={saveBar}
-        onSubmit={submit}
-      />
+      <FieldServicesProvider services={services}>
+        <SchemaForm
+          fields={fields}
+          defaultValues={nested(initial)}
+          submitLabel={submitLabel}
+          successMessage={successMessage}
+          cancel={cancel}
+          saveBar={saveBar}
+          onSubmit={submit}
+        />
+      </FieldServicesProvider>
     </div>
   );
 }

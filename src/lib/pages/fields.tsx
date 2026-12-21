@@ -13,7 +13,7 @@ import { clockIn, formatDateTime, isoDayIn } from "@/lib/format";
 import { registerField, type FieldControlProps } from "@/lib/forms/registry";
 import type { FieldMetadata } from "@/lib/forms/types";
 
-import type { FieldBinding, FieldChoice } from "./binding";
+import type { FieldBinding, FieldChoice, Reading } from "./binding";
 import { FIELD_TYPES } from "./field-types";
 import type { PageText } from "./PageProvider";
 import type { PageField } from "./schema";
@@ -134,12 +134,17 @@ export function fieldMetadata(
     t,
     editing,
     choices,
+    chosen,
+    reading,
     describe,
   }: {
     t: PageText;
     editing: boolean;
     /** Read from the server, for a field that names a source. */
     choices?: readonly FieldChoice[];
+    /** For a field that searches: what it opens on. */
+    chosen?: FieldChoice | null;
+    reading: Reading;
     /** Puts an option's description beside its label. */
     describe: (label: string, description: string) => string;
   },
@@ -148,6 +153,19 @@ export function fieldMetadata(
     value: binding.values?.[option.id] ?? option.id,
     label: option.description ? describe(t(option.label), t(option.description)) : t(option.label),
   }));
+  if (binding.choices?.search) {
+    return {
+      key: binding.name,
+      type: "REFERENCE",
+      label: t(field.label),
+      help: field.help ? t(field.help) : undefined,
+      required: field.required ?? false,
+      config: {
+        resource: field.id,
+        selectedLabels: chosen ? { [chosen.value]: chosen.label } : undefined,
+      },
+    };
+  }
   return {
     key: binding.name,
     type: field.kind === "text" && field.ltr ? "PAGE_LATIN" : FIELD_TYPES[field.kind],
@@ -157,7 +175,7 @@ export function fieldMetadata(
     readOnly: field.kind === "readonly" || (editing && binding.createOnly) || undefined,
     config: {
       ...binding.rules,
-      options: choices ?? own,
+      options: choices ?? binding.options?.(reading) ?? own,
       placeholder: field.placeholder ? t(field.placeholder) : undefined,
       autocomplete: binding.autocomplete,
     },

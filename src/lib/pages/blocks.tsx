@@ -52,6 +52,26 @@ export function ReadFailure({ error, onRetry }: { error: AppError; onRetry: () =
   return <ErrorState message={error.message} requestId={error.requestId} onRetry={onRetry} />;
 }
 
+/**
+ * One block, caught. An answer in a shape nobody expected throws while it is
+ * drawn, and without this it would take the whole page along. A class, because
+ * React has no hook for it.
+ */
+class BlockBoundary extends React.Component<
+  { fallback: React.ReactNode; children: React.ReactNode },
+  { failed: boolean }
+> {
+  state = { failed: false };
+
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+
+  render() {
+    return this.state.failed ? this.props.fallback : this.props.children;
+  }
+}
+
 /** The title, the buttons and the note every block has, around what it shows. */
 function BlockFrame({
   block,
@@ -63,7 +83,15 @@ function BlockFrame({
   children: React.ReactNode;
 }) {
   const { t } = usePage();
+  const tPages = useTranslations("pages");
   const headed = block.title !== undefined || Boolean(block.actions?.length);
+  const body = (
+    <BlockBoundary
+      fallback={<ErrorState title={tPages("unreadable")} message={tPages("unreadable-body")} />}
+    >
+      {children}
+    </BlockBoundary>
+  );
   return (
     <div className="flex min-w-0 flex-col gap-3">
       {headed && (
@@ -78,11 +106,7 @@ function BlockFrame({
       )}
       {/* One level deeper only under a title: a block without one has drawn no
           heading, and its cards would start a level too low. */}
-      {block.title ? (
-        <HeadingLevelProvider level="nested">{children}</HeadingLevelProvider>
-      ) : (
-        children
-      )}
+      {block.title ? <HeadingLevelProvider level="nested">{body}</HeadingLevelProvider> : body}
       {block.note && (
         <p className="text-theme-sm text-foreground-muted leading-prose">{t(block.note)}</p>
       )}
@@ -315,16 +339,20 @@ export function PageBlockView({
   if (binding?.kind === "custom") {
     return (
       <BlockFrame block={block} subject={subject}>
-        <binding.Component />
+        <binding.Component record={subject.record as never} />
       </BlockFrame>
     );
   }
   if (block.type === "callout") {
     const own = binding?.kind === "callout" ? binding : undefined;
     return (
-      <WithRecord source={own?.source} subject={subject} quiet>
-        {(record) => <CalloutBlock block={block} binding={own} record={record} subject={subject} />}
-      </WithRecord>
+      <BlockBoundary fallback={null}>
+        <WithRecord source={own?.source} subject={subject} quiet>
+          {(record) => (
+            <CalloutBlock block={block} binding={own} record={record} subject={subject} />
+          )}
+        </WithRecord>
+      </BlockBoundary>
     );
   }
 

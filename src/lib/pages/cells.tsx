@@ -18,7 +18,8 @@ export function Chips({ chips }: { chips: readonly Chip[] }) {
     <span className="inline-flex flex-wrap items-center gap-1.5">
       {chips.map((chip) => (
         <StatusChip key={chip.label} tone={chip.tone}>
-          {chip.label}
+          {/* A name or a version keeps its own order in the other direction. */}
+          <bdi>{chip.label}</bdi>
         </StatusChip>
       ))}
     </span>
@@ -33,6 +34,7 @@ export function Cell({ kind, value }: { kind: ColumnKind; value: CellValue }) {
   if (value === null || value === undefined || value === "") {
     return <MissingValue reason={t("not-set")} />;
   }
+  // A `toggle` nobody bound an action to is read, not switched.
   if (typeof value === "boolean") return <>{t(value ? "yes" : "no")}</>;
   if (typeof value === "object") {
     if (Array.isArray(value)) {

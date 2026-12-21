@@ -102,6 +102,13 @@ test("a phone's card keeps its columns, and loses one that is left out", () => {
   assert.match(convert(wrong).errors.join("\n"), /there is no column "x"/);
 });
 
+test("one that is only listed may be left out with a reason", () => {
+  const more = { ...spec(), ops: [...spec().ops, "explodeThing"] };
+  assert.match(convert(more).errors.join("\n"), /no operation "explodeThing"/);
+  const omit = [{ at: "ops.explodeThing", why: "The contract has no such thing." }];
+  assert.deepEqual(convert(more, recipe({ omit })).errors, []);
+});
+
 test("so does a permission the contract disagrees with", () => {
   const bad = spec();
   bad.views.list.rowActions[0]!.perm = "things.edit";
@@ -132,6 +139,42 @@ test("a part left out needs a reason, and is gone with one", () => {
   const page = convert(spec(), recipe({ omit: [{ at, why: "Not yet." }] }));
   assert.deepEqual(page.errors, []);
   assert.doesNotMatch(JSON.stringify(page.messages), /Remove/);
+});
+
+test("a word that is also a group of words would lose the group, and is said", () => {
+  const words = { level: ["سطح", "Level"], "level.TOP": ["بالا", "Top"] };
+  assert.match(convert(spec(), recipe({ words })).errors.join("\n"), /words\.level: is a word and/);
+});
+
+test("a dialog's part nothing draws stops it until it is left out", () => {
+  const given = spec() as Record<string, unknown>;
+  given.dialogs = {
+    remove: {
+      title: ["حذف؟", "Remove?"],
+      typed: true,
+      confirm: { label: ["حذف", "Remove"], op: "removeThing" },
+    },
+    look: {
+      title: ["چیز", "Thing"],
+      blocks: [{ type: "fields", rows: [] }],
+      noConfirm: true,
+    },
+  };
+  assert.match(convert(given).errors.join("\n"), /dialogs\.remove\.typed/);
+
+  const { config, messages, errors } = convert(
+    given,
+    recipe({
+      omit: [{ at: "dialogs.remove.typed", why: "Nothing types it." }],
+      text: { "dialogs.remove.body": ["برنمی‌گردد.", "It does not come back."] },
+    }),
+  );
+  assert.deepEqual(errors, []);
+  assert.match(JSON.stringify(config), /"remove":\{"kind":"confirm"/);
+  // Words of our own, where the design had none.
+  assert.match(JSON.stringify(messages.en), /It does not come back\./);
+  // One that only shows something has a button that closes it.
+  assert.match(JSON.stringify(messages.en), /"dialogs\.look\.confirm\.label":"Close"/);
 });
 
 test("ids come from the English words, and icon names from the map", () => {

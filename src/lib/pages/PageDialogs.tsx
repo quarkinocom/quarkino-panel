@@ -132,7 +132,14 @@ function Confirmation({ open, onClose }: { open: OpenDialog; onClose: () => void
       tone={dialog.tone}
       icon={dialog.icon && <PageIcon name={dialog.icon} className="size-6" />}
       title={t(dialog.title, values)}
-      description={dialog.body ? t(dialog.body, values) : ""}
+      description={
+        <>
+          {dialog.body && t(dialog.body, values)}
+          {dialog.callout && (
+            <span className="text-foreground mt-3 block">{t(dialog.callout.body, values)}</span>
+          )}
+        </>
+      }
       confirmLabel={t(dialog.confirm.label)}
       onConfirm={() => confirm(id, subject)}
     />

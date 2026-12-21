@@ -6,8 +6,11 @@ import * as React from "react";
 
 import { Button } from "@/components/ui/button";
 import { RecordActions, type RecordAction } from "@/components/ui/record-actions";
+import { Switch } from "@/components/ui/switch";
 import { useToast } from "@/components/ui/toast";
+import { isAppError } from "@/lib/api/app-error";
 
+import type { PageBinding } from "./binding";
 import { PageIcon } from "./icons";
 import { operationOf, usePage, type Subject } from "./PageProvider";
 import type { PageAction, PageConfig } from "./schema";
@@ -16,10 +19,12 @@ import type { PageAction, PageConfig } from "./schema";
 const isRefresh = (action: PageAction) => !action.to && action.operation?.method === "GET";
 
 /** The confirmation an action leads to, where that is all its dialog is. */
-function confirmationOf(config: PageConfig, action: PageAction) {
+function confirmationOf(config: PageConfig, binding: PageBinding, action: PageAction) {
   const id = action.to?.startsWith("dialog:") ? action.to.slice("dialog:".length) : null;
   const dialog = id === null ? undefined : config.dialogs[id];
-  return id !== null && dialog?.kind === "confirm" ? { id, dialog } : null;
+  // The binding may draw one itself, and then it is opened like any other dialog.
+  if (id === null || binding.dialogs?.[id]?.kind === "custom") return null;
+  return dialog?.kind === "confirm" ? { id, dialog } : null;
 }
 
 /** Whether an action is drawn for this subject, and what doing it does. */
@@ -29,6 +34,9 @@ export function usePageActions() {
 
   const available = (action: PageAction, subject: Subject): boolean =>
     offered(operationOf(config, action)) &&
+    // One that opens a dialog also needs what the dialog calls.
+    (!action.to?.startsWith("dialog:") ||
+      offered(operationOf(config, { ...action, operation: undefined }))) &&
     (binding.actions?.[action.id]?.when?.(subject.record) ?? true);
 
   /** Sends an action that calls its operation itself. */
@@ -45,9 +53,18 @@ export function usePageActions() {
     const dialog = config.dialogs[id]!;
     const own = binding.dialogs?.[id];
     if (own?.kind !== "confirm" || !dialog.confirm.operation) return;
-    const answer = await perform(dialog.confirm.operation, own.request(subject.record, params));
-    if (dialog.toast) toast({ title: t(dialog.toast), variant: "success" });
-    own.after?.(answer as never, tools);
+    let answer: unknown;
+    try {
+      answer = await perform(dialog.confirm.operation, own.request(subject.record, params));
+    } catch (error) {
+      if (!isAppError(error) || !error.key || !own.overtaken?.includes(error.key)) throw error;
+      toast({ title: error.message, variant: "info" });
+      tools.refresh();
+      return;
+    }
+    if (dialog.toast)
+      toast({ title: t(dialog.toast, dialogValues(id, subject)), variant: "success" });
+    own.after?.(answer as never, tools, subject.record, params);
   };
 
   /** The words of a dialog, with the subject's name in them. */
@@ -114,6 +131,34 @@ export function ActionButton({
   );
 }
 
+/**
+ * A state drawn as the switch that changes it. It moves when the server's answer
+ * is read again and not before: what it starts may still be refused or called off.
+ */
+export function ActionSwitch({
+  checked,
+  action,
+  subject,
+  label,
+}: {
+  checked: boolean;
+  /** What pressing it does. Without one, or not offered, it only shows. */
+  action: PageAction | undefined;
+  subject: Subject;
+  label: string;
+}) {
+  const { available, start } = usePageActions();
+  const offered = action !== undefined && available(action, subject);
+  return (
+    <Switch
+      aria-label={`${subject.name}: ${label}`}
+      checked={checked}
+      disabled={!offered}
+      onCheckedChange={() => offered && start(action, subject)}
+    />
+  );
+}
+
 export function ActionButtons({
   actions = [],
   subject,
@@ -134,7 +179,7 @@ export function ActionMenu({
   actions?: readonly PageAction[];
   subject: Subject;
 }) {
-  const { config, t, hrefOf } = usePage();
+  const { config, binding, t, hrefOf } = usePage();
   const tPages = useTranslations("pages");
   const router = useRouter();
   const { available, call, confirm, dialogValues, start } = usePageActions();
@@ -151,7 +196,7 @@ export function ActionMenu({
       const href = hrefOf(action, subject);
       if (href !== null) return { ...base, onSelect: () => router.push(href) };
 
-      const asked = confirmationOf(config, action);
+      const asked = confirmationOf(config, binding, action);
       if (asked) {
         const { id, dialog } = asked;
         const values = dialogValues(id, subject);

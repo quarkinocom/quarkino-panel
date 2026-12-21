@@ -31,7 +31,8 @@ export function bindingProblems(config: PageConfig, binding: PageBinding): strin
       const own = bound[field.id];
       if (!own) continue;
       const choice = ["select", "multiselect", "radio", "checks"].includes(field.kind);
-      if (choice && !own.choices) same(`${where}.${field.id}`, ids(field.options), own.values);
+      if (choice && !own.choices && !own.options)
+        same(`${where}.${field.id}`, ids(field.options), own.values);
     }
   };
 
@@ -81,8 +82,15 @@ export function bindingProblems(config: PageConfig, binding: PageBinding): strin
         fields(`${where}.fields`, fieldsOf(view), bound.fields);
         for (const one of blocksOf(view))
           block(`${where}.blocks.${one.id}`, one, bound.blocks?.[one.id]);
-        if (Boolean(view.editPath) !== Boolean(bound.edit))
-          problems.push(`${where} has ${view.editPath ? "a page to edit on and no" : "an"} edit`);
+        // A change with one address reads its record first, or needs nothing read:
+        // a new password starts from an empty form.
+        const changes = view.submit.operation?.method === "PATCH";
+        if (!bound.request && !(changes && bound.edit))
+          problems.push(`${where} has nothing to send`);
+        if (view.editPath && !bound.edit)
+          problems.push(`${where} has a page to edit on and no edit`);
+        if (!view.editPath && !changes && bound.edit)
+          problems.push(`${where} has an edit and no page for it`);
       }
     } else if (bound.kind !== "record") {
       problems.push(`${where} is a record`);

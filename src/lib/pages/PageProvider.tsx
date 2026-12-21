@@ -134,7 +134,8 @@ export function PageProvider({
     viewHref,
     tools: {
       go: (view, own) => router.push(viewHref(view, own)),
-      open: (dialog, record) => setOpened({ dialog, subject: { ...NO_SUBJECT, record } }),
+      open: (dialog, record, name = NO_SUBJECT.name) =>
+        setOpened({ dialog, subject: { ...NO_SUBJECT, record, name } }),
       refresh,
       switchLocale: (next) => {
         if (isLocale(next)) switchLocale(next);
@@ -149,7 +150,9 @@ export function PageProvider({
       // One form, two pages: an action that changes a record goes to the second.
       const changes = action.operation?.method === "PATCH" || action.operation?.method === "PUT";
       const path = changes && view.kind === "form" && view.editPath ? view.editPath : view.path;
-      return fillPath(path, { ...params, ...subject?.params });
+      const query = binding.actions?.[action.id]?.query?.(subject?.record, params);
+      const href = fillPath(path, { ...params, ...subject?.params });
+      return query ? `${href}?${new URLSearchParams(query)}` : href;
     },
     perform: async (operation, parts) => {
       const answer = await mutateAsync({ operation, parts });

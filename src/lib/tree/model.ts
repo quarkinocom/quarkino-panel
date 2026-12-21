@@ -23,6 +23,14 @@ export interface TreeNode {
   /** Already translated, or the record's own name. The base names nothing. */
   label: string;
   children?: TreeNode[];
+  /**
+   * Its children are read when it is opened, and `onExpand` says when. Until
+   * they are here `children` is left out, and an empty list is a node that was
+   * read and holds nothing.
+   */
+  lazy?: true;
+  /** Why the children of a `lazy` one could not be read, already translated. */
+  failed?: string;
   /** A node the caller will not let anything move into or out of. */
   locked?: boolean;
 }
@@ -32,6 +40,12 @@ export interface TreeMove {
   parentId: string | null;
   orderedIds: string[];
 }
+
+/** What an open `lazy` node has under it while it has no children to show. */
+export type BranchStatus = "loading" | "failed" | "empty";
+
+/** The id of the row that says so. No record's id ends like this. */
+export const statusRowId = (id: string) => `${id}::status`;
 
 /** Every node, flattened with its depth — what a tree renders and windows. */
 export interface FlatNode {
@@ -43,6 +57,16 @@ export interface FlatNode {
   siblingCount: number;
   hasChildren: boolean;
   expanded: boolean;
+  /** On an open `lazy` node with nothing under it: why there is nothing. */
+  status?: BranchStatus;
+  /** On the row below that one: the node it speaks for. */
+  about?: TreeNode;
+}
+
+function statusOf(node: TreeNode): BranchStatus | undefined {
+  if (!node.lazy || node.children?.length) return undefined;
+  if (node.children) return "empty";
+  return node.failed === undefined ? "loading" : "failed";
 }
 
 /**
@@ -59,8 +83,9 @@ export function flattenTree(
 ): FlatNode[] {
   const rows: FlatNode[] = [];
   nodes.forEach((node, index) => {
-    const hasChildren = !!node.children?.length;
+    const hasChildren = !!node.children?.length || node.lazy === true;
     const isExpanded = hasChildren && expanded.has(node.id);
+    const status = isExpanded ? statusOf(node) : undefined;
     rows.push({
       node,
       depth,
@@ -69,7 +94,21 @@ export function flattenTree(
       siblingCount: nodes.length,
       hasChildren,
       expanded: isExpanded,
+      ...(status && { status }),
     });
+    if (status) {
+      rows.push({
+        node: { id: statusRowId(node.id), label: "" },
+        depth: depth + 1,
+        parentId: node.id,
+        index: 0,
+        siblingCount: 1,
+        hasChildren: false,
+        expanded: false,
+        status,
+        about: node,
+      });
+    }
     if (isExpanded && node.children) {
       rows.push(...flattenTree(node.children, expanded, depth + 1, node.id));
     }

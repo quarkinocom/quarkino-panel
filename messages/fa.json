@@ -1013,7 +1013,14 @@
     "reorder-hint": "Alt به‌همراه کلید جهت، مورد انتخاب‌شده را جابه‌جا می‌کند.",
     "cannot-move": "به آنجا جابه‌جا نمی‌شود.",
     "moved-under": "به جایگاه {position, number} از {total, number} زیر {parent} رفت.",
-    "moved-root": "به جایگاه {position, number} از {total, number} رفت."
+    "moved-root": "به جایگاه {position, number} از {total, number} رفت.",
+    "loading": "در حال بارگذاری…",
+    "empty": "چیزی اینجا نیست",
+    "retry": "تلاش دوباره",
+    "loading-in": "محتوای {name} در حال بارگذاری است.",
+    "failed-in": "{name} خوانده نشد. {reason}",
+    "empty-in": "چیزی در {name} نیست.",
+    "opened": "{count, number} مورد در {name}."
   },
   "permissions": {
     "caption": "نقش‌ها و توانایی‌هایی که می‌دهند",
@@ -1351,7 +1358,9 @@
     "choices-failed-body": "گزینه‌های یکی از فهرست‌های این فرم نیامده است. صفحه را دوباره باز کنید.",
     "option": "{label} ({description})",
     "event": "رویداد",
-    "when": "زمان"
+    "when": "زمان",
+    "unreadable": "این بخش نمایش داده نشد",
+    "unreadable-body": "پاسخ سرور با آنچه این بخش انتظار دارد جور نیست. بقیهٔ صفحه کار می‌کند."
   },
   "screens": {
     "currencies": {

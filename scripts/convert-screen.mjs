@@ -28,7 +28,7 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 
-const COLUMN_KINDS = new Set("text title person code chip chips num date bool".split(" "));
+const COLUMN_KINDS = new Set("text title person code chip chips num date bool toggle".split(" "));
 const FIELD_KINDS = new Set(
   "text email password number textarea select multiselect radio checks toggle date datetime readonly".split(
     " ",
@@ -37,7 +37,6 @@ const FIELD_KINDS = new Set(
 const DRAWN_BLOCKS = new Set("fields table timeline stats callout list form".split(" "));
 const TONES = { info: "info", ok: "success", warn: "warning", bad: "danger" };
 
-/** `HALF_UP` and `Half up` are both `half-up`; an id a person can read in a binding. */
 /** The Academy's spelling, which the panel's copy keeps and a design need not. */
 export const orthography = (text) =>
   Object.entries({ جستجو: "جست‌وجو", تایید: "تأیید", تاثیر: "تأثیر", تاخیر: "تأخیر" }).reduce(
@@ -45,6 +44,7 @@ export const orthography = (text) =>
     text.replaceAll("'", "’").replace(/ه\u200cی(?![\u0600-\u06FF\u200c])/gu, "هٔ"),
   );
 
+/** `HALF_UP` and `Half up` are both `half-up`; an id a person can read in a binding. */
 export function slug(text) {
   return text
     .toLowerCase()
@@ -118,7 +118,9 @@ export function convertScreen(spec, recipe, { operations, icons }) {
     }
     return at;
   };
-  const optional = (at, pair) => (pair && !omitted(at) ? text(at, pair) : undefined);
+  // The recipe may have words for a place where the spec has none.
+  const optional = (at, pair) =>
+    (pair || recipe.text?.[at]) && !omitted(at) ? text(at, pair) : undefined;
 
   const english = (pair) => (Array.isArray(pair) ? pair[1] : String(pair ?? ""));
 
@@ -427,8 +429,17 @@ export function convertScreen(spec, recipe, { operations, icons }) {
   };
 
   const dialog = (entry, at) => {
-    const design = (entry.blocks ?? []).map((part) => part.type);
-    const own = fields(`${at}.fields`, entry.fields);
+    const drawn = entry.blocks?.length && !omitted(`${at}.blocks`) ? entry.blocks : [];
+    const design = drawn.map((part) => part.type);
+    for (const part of ["dry", "typed"]) {
+      if (entry[part] && !omitted(`${at}.${part}`))
+        errors.push(
+          `${at}.${part}: nothing draws this yet. Leave it out with a reason, or add it.`,
+        );
+    }
+    // One that only shows something still has the button that closes it.
+    const confirm = entry.noConfirm ? { label: ["بستن", "Close"] } : entry.confirm;
+    const own = entry.fields && omitted(`${at}.fields`) ? [] : fields(`${at}.fields`, entry.fields);
     return {
       kind: own.length === 0 && design.length === 0 ? "confirm" : "form",
       tone: entry.tone === "bad" ? "danger" : undefined,
@@ -444,7 +455,7 @@ export function convertScreen(spec, recipe, { operations, icons }) {
           : undefined,
       fields: own.length > 0 ? own : undefined,
       design: design.length > 0 ? design : undefined,
-      confirm: { id: "confirm", ...action(entry.confirm, `${at}.confirm`) },
+      confirm: { id: "confirm", ...action(confirm, `${at}.confirm`) },
       toast: optional(`${at}.toast`, entry.toast),
     };
   };
@@ -453,7 +464,9 @@ export function convertScreen(spec, recipe, { operations, icons }) {
 
   const known = (name) => Object.hasOwn(operations, name);
   for (const name of spec.ops ?? []) {
-    if (!known(name)) errors.push(`ops: the contract has no operation "${name}"`);
+    // One the recipe leaves out may be one the contract never had.
+    if (!omitted(`ops.${name}`) && !known(name))
+      errors.push(`ops: the contract has no operation "${name}"`);
   }
   for (const { at, op, perm } of operationsNamed(spec)) {
     if (!known(op)) {
@@ -462,7 +475,7 @@ export function convertScreen(spec, recipe, { operations, icons }) {
     }
     if (perm) {
       const access = operations[op].access;
-      const held = access?.kind === "permission" ? access.permission : (access?.kind ?? "nothing");
+      const held = access?.permission ?? access?.capability ?? access?.kind ?? "nothing";
       if (held !== perm)
         errors.push(`${at}: the spec wants "${perm}" for ${op}, the contract says "${held}"`);
     }
@@ -480,6 +493,11 @@ export function convertScreen(spec, recipe, { operations, icons }) {
     if (!omitted(`dialogs.${id}`)) dialogs[id] = dialog(entry, `dialogs.${id}`);
   }
   for (const [key, pair] of Object.entries(recipe.words ?? {})) words(`words.${key}`, pair);
+  // The dots nest, so one key cannot be both a word and a group of them.
+  for (const at of Object.keys(messages.en)) {
+    if (Object.keys(messages.en).some((other) => other.startsWith(`${at}.`)))
+      errors.push(`${at}: is a word and also the start of others. Give one of them another key.`);
+  }
 
   for (const { at, to } of targets) {
     const [where, id] = to.split(":");

@@ -12,6 +12,7 @@ import {
   moveIntoPreviousSibling,
   moveOutToGrandparent,
   moveWithinSiblings,
+  statusRowId,
   type TreeMove,
   type TreeNode,
 } from "@/lib/tree/model";
@@ -35,6 +36,11 @@ export interface TreeViewProps extends Omit<
   onMove?: (nodeId: string, move: TreeMove) => void;
   selectedId?: string;
   onSelect?: (id: string) => void;
+  /**
+   * A node was opened: where the children of a `lazy` one are asked for. Called
+   * again for one that `failed`, when the operator asks for another try.
+   */
+  onExpand?: (id: string) => void;
   /** Open at first render. After that the tree remembers what was opened. */
   defaultExpanded?: readonly string[];
 }
@@ -51,6 +57,11 @@ export interface TreeViewProps extends Omit<
  * demos well: Alt with an arrow moves the focused node, and the result is
  * announced. A move nobody can hear is a move a keyboard user cannot verify.
  *
+ * **A branch that is read late says how that goes.** An open `lazy` node has a
+ * row under it while it loads, when it failed and when it turned out empty. The
+ * row is an item of the tree like any other, so the arrows reach it and Enter
+ * tries a failed one again; the node itself is `aria-busy` while it waits.
+ *
  * Indentation and the expand glyph mirror, because a tree is structure rather
  * than content — the depth of a node reads from the inline start in both
  * directions. What does *not* mirror is which physical key means "in": in a
@@ -64,6 +75,7 @@ export function TreeView({
   onMove,
   selectedId,
   onSelect,
+  onExpand,
   defaultExpanded = [],
   className,
   ...props
@@ -76,14 +88,22 @@ export function TreeView({
   const [expanded, setExpanded] = React.useState<Set<string>>(() => new Set(defaultExpanded));
   const [focusId, setFocusId] = React.useState<string | null>(null);
   const [announcement, setAnnouncement] = React.useState("");
+  const [openedId, setOpenedId] = React.useState<string | null>(null);
 
   const rows = React.useMemo(() => flattenTree(nodes, expanded), [nodes, expanded]);
-  const activeId =
-    focusId && rows.some((row) => row.node.id === focusId) ? focusId : rows[0]?.node.id;
+  const has = (id: string) => rows.some((row) => row.node.id === id);
+  // A status row goes away when the children arrive. Its node keeps the place.
+  const above = rows.find((row) => statusRowId(row.node.id) === focusId)?.node.id;
+  const activeId = focusId && has(focusId) ? focusId : (above ?? rows[0]?.node.id);
   const activeIndex = rows.findIndex((row) => row.node.id === activeId);
   const active = rows[activeIndex];
 
   const toggle = (id: string, open?: boolean) => {
+    if (open ?? !expanded.has(id)) {
+      onExpand?.(id);
+      setOpenedId(id);
+    }
+    setAnnouncement("");
     setExpanded((current) => {
       const next = new Set(current);
       const shouldOpen = open ?? !next.has(id);
@@ -91,6 +111,24 @@ export function TreeView({
       else next.delete(id);
       return next;
     });
+  };
+
+  /** Another try at a branch that failed. It is open already. */
+  const retry = (id: string) => {
+    setAnnouncement("");
+    setOpenedId(id);
+    onExpand?.(id);
+  };
+
+  /** How the branch that was opened last is doing, for who cannot see its rows. */
+  const progress = (): string => {
+    const opened = rows.find((row) => row.node.id === openedId);
+    if (!opened?.expanded || !opened.node.lazy) return "";
+    const { label: name, children, failed } = opened.node;
+    if (opened.status === "loading") return t("loading-in", { name });
+    if (opened.status === "failed") return t("failed-in", { name, reason: failed ?? "" });
+    if (opened.status === "empty") return t("empty-in", { name });
+    return t("opened", { name, count: children?.length ?? 0 });
   };
 
   /**
@@ -124,9 +162,10 @@ export function TreeView({
       setAnnouncement(t("cannot-move"));
       return;
     }
-    announceMove(nodeId, move);
     onMove(nodeId, move);
+    // Opening clears what was said before, so the move is announced after it.
     if (move.parentId) toggle(move.parentId, true);
+    announceMove(nodeId, move);
   };
 
   const onKeyDown = (event: React.KeyboardEvent) => {
@@ -179,6 +218,10 @@ export function TreeView({
       setFocusId(rows[rows.length - 1]?.node.id ?? id);
     } else if (event.key === "Enter" || event.key === " ") {
       event.preventDefault();
+      if (active.about) {
+        if (active.status === "failed") retry(active.about.id);
+        return;
+      }
       if (active.hasChildren) toggle(id);
       onSelect?.(id);
     }
@@ -205,10 +248,12 @@ export function TreeView({
             aria-posinset={row.index + 1}
             aria-setsize={row.siblingCount}
             aria-expanded={row.hasChildren ? row.expanded : undefined}
+            aria-busy={(!row.about && row.status === "loading") || undefined}
             aria-selected={selectedId === row.node.id}
             onClick={() => {
               setFocusId(row.node.id);
-              onSelect?.(row.node.id);
+              if (!row.about) onSelect?.(row.node.id);
+              else if (row.status === "failed") retry(row.about.id);
             }}
             className={cn(
               "text-theme-sm rounded-item flex min-h-11 cursor-default items-center gap-1 py-1 pe-2",
@@ -239,9 +284,24 @@ export function TreeView({
             ) : (
               <span aria-hidden="true" className="h-6 w-6 shrink-0" />
             )}
-            <span dir="auto" className="truncate">
-              {row.node.label}
-            </span>
+            {row.about ? (
+              <span className="text-foreground-muted">
+                {row.status === "failed" ? (
+                  <>
+                    <span dir="auto" className="text-danger-strong">
+                      {row.about.failed}
+                    </span>{" "}
+                    <span className="text-foreground underline">{t("retry")}</span>
+                  </>
+                ) : (
+                  t(row.status === "loading" ? "loading" : "empty")
+                )}
+              </span>
+            ) : (
+              <span dir="auto" className="truncate">
+                {row.node.label}
+              </span>
+            )}
             {row.node.locked && (
               <span className="text-theme-xs text-foreground-subtle ms-2">{t("locked")}</span>
             )}
@@ -254,7 +314,7 @@ export function TreeView({
       {/* Politely: the operator initiated the move and is not waiting to be
           interrupted, but they do need to hear where the node landed. */}
       <span aria-live="polite" className="sr-only">
-        {announcement}
+        {announcement || progress()}
       </span>
     </div>
   );

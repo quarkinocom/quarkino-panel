@@ -1013,7 +1013,14 @@
     "reorder-hint": "Alt with an arrow key moves the focused item.",
     "cannot-move": "It cannot move there.",
     "moved-under": "Moved to position {position, number} of {total, number} under {parent}.",
-    "moved-root": "Moved to position {position, number} of {total, number}."
+    "moved-root": "Moved to position {position, number} of {total, number}.",
+    "loading": "Loading…",
+    "empty": "Nothing in here",
+    "retry": "Try again",
+    "loading-in": "Loading what is in {name}.",
+    "failed-in": "{name} could not be read. {reason}",
+    "empty-in": "There is nothing in {name}.",
+    "opened": "{count, plural, one {# item} other {# items}} in {name}."
   },
   "permissions": {
     "caption": "Roles and the capabilities they grant",
@@ -1351,7 +1358,9 @@
     "choices-failed-body": "A list on this form is missing its options. Reload the page to try again.",
     "option": "{label} ({description})",
     "event": "What happened",
-    "when": "When"
+    "when": "When",
+    "unreadable": "This part could not be shown",
+    "unreadable-body": "What the server sent is not what this part expects. The rest of the page still works."
   },
   "screens": {
     "currencies": {

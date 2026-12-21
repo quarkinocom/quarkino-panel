@@ -24,7 +24,7 @@ import { PageIcon } from "./icons";
 import { PageBlockView, PageColumns, ReadFailure } from "./blocks";
 import { PageForm } from "./PageForm";
 import { NO_SUBJECT, usePage, useRecord, type Subject } from "./PageProvider";
-import { PageTable, useRows } from "./PageTable";
+import { PageTable, unasked, useRows } from "./PageTable";
 import type { PageBlock, PageFormView, PageListView, PageRecordView, PageView } from "./schema";
 
 const PAGE = { pageSize: 25 };
@@ -76,8 +76,9 @@ function PageFrame({
 }
 
 export function ListView({ view, binding }: { view: PageListView; binding: ListBinding<unknown> }) {
-  const { t, reading } = usePage();
+  const { t, reading, params } = usePage();
   const tPages = useTranslations("pages");
+  const title = t(view.title, params);
   const [query, setQuery] = useListQueryUrl(PAGE);
   const rows = useRows(binding, query);
   const { result, error, endpoint } = rows;
@@ -90,7 +91,7 @@ export function ListView({ view, binding }: { view: PageListView; binding: ListB
             key: own.key,
             kind: "select" as const,
             label: t(filter.label),
-            options: own.options(reading),
+            options: own.options(reading, rows.every),
           },
         ]
       : [];
@@ -108,28 +109,31 @@ export function ListView({ view, binding }: { view: PageListView; binding: ListB
   // Refused is not failed: a retry would be refused again.
   if (!result && error?.status === 403) {
     return (
-      <PageFrame view={{ ...view, actions: undefined }} title={t(view.title)}>
+      <PageFrame view={{ ...view, actions: undefined }} title={title}>
         <ErrorState kind="forbidden" message={error.message} />
       </PageFrame>
     );
   }
 
+  const waiting = unasked(binding, query);
   const primary = view.actions?.filter((action) => action.primary);
   const others = view.actions?.filter((action) => !action.primary);
   return (
     <ListShell
-      title={t(view.title)}
+      title={title}
       description={view.subtitle && t(view.subtitle)}
       status={
-        !result
-          ? error
-            ? "error"
-            : "loading"
-          : // A search that matched nothing keeps its box on the page: that is
-            // the thing to change. The table says so instead of the shell.
-            result.total === 0 && !isFiltered(query)
-            ? "empty"
-            : "ready"
+        waiting
+          ? "ready"
+          : !result
+            ? error
+              ? "error"
+              : "loading"
+            : // A search that matched nothing keeps its box on the page: that is
+              // the thing to change. The table says so instead of the shell.
+              result.total === 0 && !isFiltered(query)
+              ? "empty"
+              : "ready"
       }
       actions={others?.length ? <ActionButtons actions={others} subject={NO_SUBJECT} /> : undefined}
       primaryAction={<ActionButtons actions={primary} subject={NO_SUBJECT} />}
@@ -150,35 +154,39 @@ export function ListView({ view, binding }: { view: PageListView; binding: ListB
             searching={rows.isFetching}
           />
         )}
-        <PageTable
-          source={binding}
-          columns={view.columns}
-          card={view.card}
-          bindings={binding.columns}
-          rowActions={view.rowActions}
-          open={view.open}
-          label={t(view.title)}
-          rows={rows}
-          query={query}
-          onQueryChange={setQuery}
-          empty={empty}
-          emptyFiltered={
-            <EmptyState
-              title={tPages("no-results")}
-              description={tPages("no-results-body")}
-              action={
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="outline"
-                  onClick={() => setQuery(clearedQuery(query))}
-                >
-                  {tPages("clear")}
-                </Button>
-              }
-            />
-          }
-        />
+        {waiting ? (
+          <EmptyState title={reading.words(binding.needsSearch!)} action={null} />
+        ) : (
+          <PageTable
+            source={binding}
+            columns={view.columns}
+            card={view.card}
+            bindings={binding.columns}
+            rowActions={view.rowActions}
+            open={view.open}
+            label={title}
+            rows={rows}
+            query={query}
+            onQueryChange={setQuery}
+            empty={empty}
+            emptyFiltered={
+              <EmptyState
+                title={tPages("no-results")}
+                description={tPages("no-results-body")}
+                action={
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    onClick={() => setQuery(clearedQuery(query))}
+                  >
+                    {tPages("clear")}
+                  </Button>
+                }
+              />
+            }
+          />
+        )}
       </div>
     </ListShell>
   );
@@ -214,7 +222,10 @@ export function RecordView({
           : "loading";
 
   const [first, ...rest] = ready ? (binding.chips?.(record, reading) ?? []) : [];
-  const words = ready ? binding.subtitle?.(record, reading) : view.subtitle && t(view.subtitle);
+  const words =
+    ready && binding.subtitle
+      ? binding.subtitle(record, reading)
+      : view.subtitle && t(view.subtitle);
 
   const blocks = (tab: string, list: readonly PageBlock[]) =>
     list.map((block) => (
@@ -293,18 +304,23 @@ export function FormView({
   const { params, offered, perform, reading, t, tools } = usePage();
   const { session } = useSession();
   const edit = editing ? binding.edit : undefined;
-  const asked = useRecord(edit?.source);
+  const start = editing ? undefined : binding.from?.(params);
+  const asked = useRecord(edit?.source ?? start);
   const operation = edit?.operation ?? view.submit.operation;
 
   const { record } = asked;
-  const loaded = !edit || (record !== undefined && record !== null);
+  const loaded = !(edit ?? start) || (record !== undefined && record !== null);
   const title =
-    edit && loaded ? reading.words(edit.title, { name: edit.name(record) }) : t(view.title);
+    edit && loaded
+      ? edit.title
+        ? reading.words(edit.title, { name: edit.name(record) })
+        : t(view.title, { name: edit.name(record) })
+      : t(view.title, { ...params, name: "" });
 
   const back = view.back;
 
   const send = async (values: FormValues) => {
-    const parts = edit ? edit.request(values, params, record) : binding.request(values, params);
+    const parts = edit ? edit.request(values, params, record) : binding.request?.(values, params);
     const answer = await perform(operation!, parts);
     if (!edit && binding.after) binding.after(answer as never, tools);
     else if (back) tools.go(back);
@@ -331,12 +347,18 @@ export function FormView({
               fields: section.fields,
             }))}
             bindings={binding.fields}
-            initial={edit ? edit.initial(record) : binding.initial}
+            initial={
+              edit
+                ? edit.initial(record)
+                : binding.initialFrom
+                  ? binding.initialFrom(record ?? undefined)
+                  : binding.initial
+            }
             about={record}
             editing={edit !== undefined}
-            submitLabel={edit ? reading.words(edit.submit) : t(view.submit.label)}
+            submitLabel={edit?.submit ? reading.words(edit.submit) : t(view.submit.label)}
             successMessage={
-              edit ? reading.words(edit.toast) : t(view.submit.toast ?? view.submit.label)
+              edit?.toast ? reading.words(edit.toast) : t(view.submit.toast ?? view.submit.label)
             }
             saveBar={{ onCancel: back ? () => tools.go(back) : undefined }}
             onSubmit={send}

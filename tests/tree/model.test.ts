@@ -29,6 +29,28 @@ const tree = (): TreeNode[] => [
 const ids = (nodes: readonly TreeNode[]): string[] =>
   nodes.flatMap((node) => [node.id, ...ids(node.children ?? [])]);
 
+test("an open branch with nothing under it says why, on a row of its own", () => {
+  const row = (node: Partial<TreeNode>) =>
+    flattenTree([{ id: "a", label: "A", ...node }], new Set(["a"]));
+  const why = (node: Partial<TreeNode>) => row(node).map(({ status }) => status);
+  assert.deepEqual(why({ lazy: true }), ["loading", "loading"]);
+  assert.deepEqual(why({ lazy: true, failed: "No." }), ["failed", "failed"]);
+  assert.deepEqual(why({ lazy: true, children: [] }), ["empty", "empty"]);
+  assert.deepEqual(why({ lazy: true, children: [{ id: "b", label: "B" }] }), [
+    undefined,
+    undefined,
+  ]);
+  // One that is not read late has nothing to say, and does not open.
+  assert.deepEqual(why({ children: [] }), [undefined]);
+  assert.equal(row({})[0]!.hasChildren, false);
+
+  const [node, below] = row({ lazy: true });
+  assert.equal(node!.about, undefined);
+  assert.equal(below!.about, node!.node);
+  assert.equal(below!.parentId, "a");
+  assert.equal(below!.depth, 1);
+});
+
 test("a collapsed subtree is not rendered and not walked", () => {
   const collapsed = flattenTree(tree(), new Set());
   assert.deepEqual(

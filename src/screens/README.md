@@ -46,6 +46,21 @@ The words go to `screens.<id>` in `messages/en.json` and `messages/fa.json`, by 
 6. `tests/screens/screens.test.tsx` finds the folder by itself and checks the binding, the words,
    the routes and the menu. Add a test of the screen's own for what it does with an answer.
 
+## What a binding can do besides read a field
+
+- **A list the server answers whole** takes `pick`. Its search and filters then run here:
+  `searchText` says what a search looks in, and a filter's `holds` whether a row is asked for.
+  Rows a `pick` builds go through `perAnswer`, so the table sees the same ones on every render.
+- **An operation that only searches** takes `needsSearch`, the word shown until something is typed.
+- **A field with too many choices to list** takes `choices.search`: the operator types, and
+  `first` is what is offered before that.
+- **A form that starts from another record** takes `from`, and an action's `query` carries the
+  record there in the address.
+- **A `toggle` column** names the two row actions that switch it. It asks what those ask, and
+  moves once the server has answered.
+- **An experimental operation** is offered to nobody until its id is in `experimentalOperations`
+  (`src/config/backend.ts`), with the reason.
+
 ## Drawing something by hand
 
 A view, a block or a dialog bound with `kind: "custom"` is a component of the screen's own.

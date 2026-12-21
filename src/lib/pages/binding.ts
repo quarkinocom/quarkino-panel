@@ -1,6 +1,7 @@
 import type { ComponentType } from "react";
 
 import type { StatusTone } from "@/components/ui/status-chip";
+import type { ListQuery } from "@/lib/api/list-query";
 import type { Operation } from "@/lib/api/operations";
 import type { FormValues } from "@/lib/forms/types";
 
@@ -55,7 +56,7 @@ export interface RequestParts {
 export interface PageTools {
   /** To another view of the page. */
   go: (view: string, params?: PageParams) => void;
-  open: (dialog: string, record?: unknown) => void;
+  open: (dialog: string, record?: unknown, name?: string) => void;
   /** Reads everything the page shows again. */
   refresh: () => void;
   switchLocale: (locale: string) => void;
@@ -76,6 +77,8 @@ export interface RowSource<Row> {
   params?(page: PageParams): PageParams;
   /** For an operation that answers every row at once. */
   pick?(answer: never): readonly Row[];
+  /** What the operation is always asked for, under what the operator asks. */
+  query?(page: PageParams): Pick<ListQuery, "filters" | "sort">;
   rowId(row: Row): string;
   /** What this row is called, for a screen reader and for a confirmation. */
   rowName(row: Row, reading: Reading): string;
@@ -86,6 +89,8 @@ export interface RowSource<Row> {
 export interface ColumnBinding<Row> extends Fact<Row> {
   /** The field the server sorts by. Left out where it does not sort by this. */
   sort?: string;
+  /** For a `toggle`: the row actions that switch it on and off. */
+  toggle?: { on: string; off: string };
 }
 export type ColumnBindings<Row> = Readonly<Record<string, ColumnBinding<Row>>>;
 
@@ -99,12 +104,21 @@ export interface FieldBinding {
   name: string;
   /** What each of the config's options sends, by the option's id. */
   values?: Readonly<Record<string, string>>;
+  /** Options the binding itself makes, where neither the config nor a read has them. */
+  options?(reading: Reading): FieldChoice[];
   /** Options read from another operation. */
   choices?: {
     operation: Operation;
+    /** Too many to list: the operator types and the operation searches. */
+    search?: {
+      /** What is offered before anything is typed. */
+      first?: Pick<RowSource<never>, "operation" | "params" | "query">;
+      /** What the form opens on, which no search has found yet. */
+      chosen?(about: never, reading: Reading): FieldChoice | null;
+    };
     params?(page: PageParams): PageParams;
     /** `null` leaves the row out. `about` is the record the form is about, if any. */
-    choice(row: never, page: PageParams, about: never): FieldChoice | null;
+    choice(row: never, page: PageParams, about: never, reading: Reading): FieldChoice | null;
   };
   rules?: {
     minLength?: number;
@@ -127,7 +141,22 @@ export interface ListBinding<Row> extends RowSource<Row> {
   kind: "list";
   columns: ColumnBindings<Row>;
   /** The config's filters, by id: the `ListQuery.filters` key and its options. */
-  filters?: Readonly<Record<string, { key: string; options(reading: Reading): FieldChoice[] }>>;
+  filters?: Readonly<
+    Record<
+      string,
+      {
+        key: string;
+        /** `rows` are all there are, where the operation answers every row at once. */
+        options(reading: Reading, rows: readonly Row[]): FieldChoice[];
+        /** For rows read all at once: whether this one is what was asked for. */
+        holds?(row: Row, value: string): boolean;
+      }
+    >
+  >;
+  /** For rows read all at once: the text a search looks in. */
+  searchText?(row: Row, reading: Reading): string;
+  /** For an operation that only searches: what to say before it is asked, under `words`. */
+  needsSearch?: string;
 }
 
 export interface RecordBinding<T> {
@@ -144,8 +173,13 @@ export interface RecordBinding<T> {
 export interface FormBinding<T> {
   kind: "form";
   fields: FieldBindings;
+  /** A record the new one starts from, where the address names one. */
+  from?(page: PageParams): RecordSource<T> | undefined;
   initial?: FormValues;
-  request(values: FormValues, page: PageParams): RequestParts;
+  /** Instead of `initial`, where it depends on that record. */
+  initialFrom?(from: T | undefined): FormValues;
+  /** Left out only where the form never creates. */
+  request?(values: FormValues, page: PageParams): RequestParts;
   /** Left out, the operator goes back to the view above. */
   after?(answer: never, tools: PageTools): void;
   /** The same form on an existing record. The words are keys under `words`. */
@@ -155,9 +189,10 @@ export interface FormBinding<T> {
     name(record: T): string;
     initial(record: T): FormValues;
     request(values: FormValues, page: PageParams, record: T): RequestParts;
-    title: string;
-    submit: string;
-    toast: string;
+    /** Left out, the view is only ever an edit and has the words itself. */
+    title?: string;
+    submit?: string;
+    toast?: string;
   };
   /** Blocks beside the form, by id. */
   blocks?: Readonly<Record<string, BlockBinding>>;
@@ -229,7 +264,8 @@ export interface FormBlockBinding<T> extends Sourced<T> {
 }
 export interface CustomBlockBinding {
   kind: "custom";
-  Component: ComponentType;
+  /** `record` is the page's own. */
+  Component: ComponentType<{ record: never }>;
 }
 
 export type BlockBinding =
@@ -248,6 +284,8 @@ export interface ActionBinding<T> {
   /** For an action that calls its operation itself. */
   request?(record: T, page: PageParams): RequestParts;
   after?(record: T, tools: PageTools): void;
+  /** For an action that leads to a page: what its address carries along. */
+  query?(record: T, page: PageParams): Record<string, string>;
 }
 
 /** Values for the `{name}` and its like in a dialog's words. `name` is there already. */
@@ -258,7 +296,12 @@ interface Named<T> {
 export interface ConfirmDialogBinding<T> extends Named<T> {
   kind: "confirm";
   request(record: T, page: PageParams): RequestParts;
-  after?(answer: never, tools: PageTools): void;
+  after?(answer: never, tools: PageTools, record: T, page: PageParams): void;
+  /**
+   * The `error.key`s that say there is nothing left to do: somebody was faster.
+   * The dialog closes, the operator is told, and the page is read again.
+   */
+  overtaken?: readonly string[];
 }
 
 export interface FormDialogBinding<T> extends Named<T> {

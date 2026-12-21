@@ -17,6 +17,7 @@ import {
   SearchParamsContext,
 } from "next/dist/shared/lib/hooks-client-context.shared-runtime";
 
+import { experimentalOperations } from "../../src/config/backend.ts";
 import { quarkinoAdapter } from "../../src/lib/api/adapters/quarkino.ts";
 import { createScreenFixtures } from "../../src/lib/api/fixtures/screens.ts";
 import { ApiProvider } from "../../src/lib/api/react/ApiProvider.tsx";
@@ -51,6 +52,10 @@ const OPERATOR: Session = {
 export interface ScreenOptions extends PanelRenderOptions {
   /** What the operator may do. */
   permissions?: readonly string[];
+  /** The coarse ones, for the operations that ask for those. */
+  capabilities?: readonly string[];
+  /** What the address carries after its `?`. */
+  search?: string;
   /** Answers before the fixtures do. `null` leaves it to them. */
   answer?: (spec: RequestSpec) => RawResponse | null;
 }
@@ -62,7 +67,13 @@ export const refusal = (status: number, code: string, message = "Refused."): Raw
 });
 
 export function renderScreen(ui: React.ReactNode, options: ScreenOptions = {}) {
-  const { permissions = ["currencies.*"], answer, ...panel } = options;
+  const {
+    permissions = ["currencies.*"],
+    capabilities = [],
+    search = "",
+    answer,
+    ...panel
+  } = options;
   const fixtures = createScreenFixtures();
   const sent: RequestSpec[] = [];
   const pushed: string[] = [];
@@ -81,7 +92,7 @@ export function renderScreen(ui: React.ReactNode, options: ScreenOptions = {}) {
   });
 
   function Address({ children }: { children: React.ReactNode }) {
-    const [query, setQuery] = React.useState("");
+    const [query, setQuery] = React.useState(search);
     const router = React.useMemo<AppRouterInstance>(() => {
       const noop = () => {};
       return {
@@ -104,11 +115,11 @@ export function renderScreen(ui: React.ReactNode, options: ScreenOptions = {}) {
     );
   }
 
-  const access = { workspace: null, capabilities: [], permissions };
+  const access = { workspace: null, capabilities, permissions };
   const view = renderPanel(
     <Address>
       <SessionSeedProvider seed={{ session: OPERATOR, hasCredential: true, access }}>
-        <SessionProvider>
+        <SessionProvider experimental={experimentalOperations}>
           <ApiProvider client={client}>{ui}</ApiProvider>
         </SessionProvider>
       </SessionSeedProvider>

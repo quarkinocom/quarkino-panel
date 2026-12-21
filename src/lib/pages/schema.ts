@@ -17,7 +17,7 @@ import type { PageIconName } from "./icons.tsx";
 export type TextKey = string;
 
 export type ColumnKind =
-  "text" | "title" | "person" | "code" | "chip" | "chips" | "num" | "date" | "bool";
+  "text" | "title" | "person" | "code" | "chip" | "chips" | "num" | "date" | "bool" | "toggle";
 
 export type FieldKind =
   | "text"
