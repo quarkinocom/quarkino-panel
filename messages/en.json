@@ -21521,6 +21521,251 @@
         "detail-sub": "{key} · credit in {currency} · created {date}",
         "no-store": "No store"
       }
+    },
+    "wallets": {
+      "title": "Wallets",
+      "views": {
+        "list": {
+          "title": "A customer’s wallets",
+          "subtitle": "Wallets are seen one customer at a time; there is no list of every wallet.",
+          "actions": {
+            "wallets-for-everybody": {
+              "label": "Wallets for everybody"
+            }
+          },
+          "filters": {
+            "created": {
+              "label": "Created"
+            }
+          },
+          "search": "The customer’s id",
+          "columns": {
+            "title": {
+              "label": "Wallet"
+            },
+            "cur": {
+              "label": "Currency"
+            },
+            "bal": {
+              "label": "Balance"
+            },
+            "held": {
+              "label": "Held"
+            },
+            "avail": {
+              "label": "Available"
+            },
+            "status": {
+              "label": "Status"
+            }
+          },
+          "rowActions": {
+            "open": {
+              "label": "Open"
+            },
+            "credit-or-debit": {
+              "label": "Credit or debit"
+            },
+            "freeze": {
+              "label": "Freeze"
+            },
+            "unfreeze": {
+              "label": "Unfreeze"
+            }
+          },
+          "empty": {
+            "title": "Type a customer’s id",
+            "body": "Their wallets show here. If they have none yet and auto-provisioning is on, this very read creates them."
+          }
+        },
+        "wallet": {
+          "actions": {
+            "freeze": {
+              "label": "Freeze"
+            },
+            "credit-or-debit": {
+              "label": "Credit or debit"
+            }
+          },
+          "more": {
+            "unfreeze": {
+              "label": "Unfreeze"
+            }
+          },
+          "tabs": {
+            "entries": {
+              "side": {
+                "wallet": {
+                  "title": "Wallet",
+                  "rows": {
+                    "code": {
+                      "label": "Code"
+                    },
+                    "currency": {
+                      "label": "Currency"
+                    },
+                    "purpose": {
+                      "label": "Purpose"
+                    },
+                    "default": {
+                      "label": "Default"
+                    }
+                  }
+                },
+                "callout": {
+                  "body": "Each entry’s number is the one the customer sees in their own history; quote it when tracing."
+                }
+              },
+              "label": "Entries",
+              "main": {
+                "stats": {
+                  "items": {
+                    "balance": {
+                      "label": "Balance"
+                    },
+                    "held-for-checkouts": {
+                      "label": "Held for checkouts"
+                    },
+                    "available": {
+                      "label": "Available"
+                    },
+                    "ledger-drift": {
+                      "label": "Ledger drift"
+                    }
+                  }
+                },
+                "entries-newest-first": {
+                  "title": "Entries, newest first",
+                  "note": "The next page loads with “More” (cursor).",
+                  "columns": {
+                    "code": {
+                      "label": "No."
+                    },
+                    "kind": {
+                      "label": "Kind"
+                    },
+                    "amt": {
+                      "label": "Amount"
+                    },
+                    "after": {
+                      "label": "Balance after"
+                    },
+                    "when": {
+                      "label": "When"
+                    }
+                  }
+                }
+              }
+            },
+            "summary": {
+              "label": "Summary",
+              "main": {
+                "stats": {
+                  "items": {
+                    "opening": {
+                      "label": "Opening balance"
+                    },
+                    "closing": {
+                      "label": "Closing balance"
+                    }
+                  }
+                },
+                "by-kind": {
+                  "title": "By kind",
+                  "columns": {
+                    "k": {
+                      "label": "Kind"
+                    },
+                    "d": {
+                      "label": "Direction"
+                    },
+                    "n": {
+                      "label": "Count"
+                    },
+                    "t": {
+                      "label": "Total"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "dialogs": {
+        "adjust": {
+          "fields": {
+            "dir": {
+              "options": {
+                "credit": {
+                  "label": "Credit",
+                  "description": "Added to the balance"
+                },
+                "debit": {
+                  "label": "Debit",
+                  "description": "Up to what is available"
+                }
+              },
+              "label": "Direction"
+            },
+            "amt": {
+              "label": "Amount"
+            },
+            "reason": {
+              "label": "Reason",
+              "help": "Up to 500 characters."
+            }
+          },
+          "title": "Credit or debit “{name}” by hand",
+          "callout": {
+            "body": "It is recorded and cannot be removed; to undo, record the opposite. You cannot adjust your own wallet."
+          },
+          "confirm": {
+            "label": "Record"
+          },
+          "toast": "Adjustment recorded"
+        },
+        "freeze": {
+          "title": "Freeze “{name}”?",
+          "body": "The customer cannot spend, transfer or top it up, and checkout skips it. Credits such as refunds still land. No reason is recorded and the customer is not told.",
+          "confirm": {
+            "label": "Freeze"
+          },
+          "toast": "Wallet frozen"
+        },
+        "unfreeze": {
+          "title": "Unfreeze “{name}”?",
+          "body": "If the system froze it after a store refund of spent credit, unfreezing forgives that debt. Check Deposits first.",
+          "confirm": {
+            "label": "Unfreeze"
+          },
+          "toast": "Wallet active again"
+        },
+        "backfill": {
+          "title": "Make wallets for every existing user?",
+          "body": "Users without their automatic wallets get them. It is a one-off and safe to repeat. The page waits until it ends, and on a large shop it may be cut off half way; press again then.",
+          "confirm": {
+            "label": "Start"
+          },
+          "toast": "Wallets made"
+        }
+      },
+      "words": {
+        "active": "Active",
+        "frozen": "Frozen",
+        "default": "Default",
+        "detail-sub": "{code} · {currency}",
+        "search-first": "Type a customer’s id",
+        "no-entries": "No entries yet",
+        "credit": "Credit",
+        "debit": "Debit",
+        "credit-amount": "+{amount}",
+        "debit-amount": "−{amount}",
+        "adjust-credit": "Credit {amount} to “{name}”?",
+        "adjust-debit": "Debit {amount} from “{name}”?",
+        "adjust-recorded": "It is recorded and cannot be removed; to undo, record the opposite.",
+        "drifted": "Ledger drift"
+      }
     }
   }
 }

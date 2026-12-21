@@ -2001,6 +2001,25 @@ const EXCHANGES: Exchange[] = [
     body: { enabled: true },
     status: 422,
   },
+  { operation: operations.listWallets, query: { userId: "usr_negar" } },
+  { operation: operations.listWallets, status: 400 },
+  { operation: operations.getWallet, params: { id: "wal_eur" } },
+  { operation: operations.getWallet, params: { id: "wal_none" }, status: 404 },
+  { operation: operations.listWalletEntries, params: { id: "wal_main" } },
+  { operation: operations.summariseWalletEntries, params: { id: "wal_main" } },
+  {
+    operation: operations.adjustWallet,
+    params: { id: "wal_eur" },
+    body: { direction: "CREDIT", amountMinor: 1250, reason: "Apology", idempotencyKey: "k-1" },
+  },
+  {
+    operation: operations.adjustWallet,
+    params: { id: "wal_eur" },
+    body: { direction: "DEBIT", amountMinor: 999999, reason: "Too much" },
+    status: 409,
+  },
+  { operation: operations.setWalletStatus, params: { id: "wal_eur" }, body: { status: "FROZEN" } },
+  { operation: operations.backfillWallets },
 ];
 
 test("every answer has the shape the contract gives it", () => {

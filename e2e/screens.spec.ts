@@ -943,3 +943,18 @@ test("a top-up product is opened, and what it sells is in its own currencies", a
   await passesAxe(page);
   expect(consoleErrors).toEqual([]);
 });
+
+test("a customer's wallets are found by id, and one is opened with its entries", async ({
+  page,
+  consoleErrors,
+}) => {
+  await page.goto("/commerce/wallets?q=usr_negar");
+  await expect(page.getByRole("link", { name: /^Euro wallet/ })).toBeVisible();
+  await passesAxe(page);
+  await page.getByRole("link", { name: /^Euro wallet/ }).click();
+  await expect(page).toHaveURL(/\/commerce\/wallets\/wal_eur$/);
+  await expect(page.getByRole("heading", { level: 1, name: "Euro wallet" })).toBeVisible();
+  await expect(page.getByText("+€45.00")).toBeVisible();
+  await passesAxe(page);
+  expect(consoleErrors).toEqual([]);
+});
