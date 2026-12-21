@@ -88,6 +88,15 @@ test("setting up the app ends with the codes, and only keeping them closes it", 
   );
 });
 
+test("no heading is more than one level below the one before it", async () => {
+  renderScreen(account);
+  await tab("Security");
+  await screen.findByText("Work laptop");
+  const levels = screen.getAllByRole("heading").map((node) => Number(node.tagName.slice(1)));
+  const skips = levels.filter((level, at) => at > 0 && level > levels[at - 1]! + 1);
+  assert.equal(skips.length, 0, levels.join(" "));
+});
+
 test("only what was changed is sent, and a mandatory group cannot be", async () => {
   const { sent } = renderScreen(<MyAccountScreen view="notifications" />);
   const sms = await screen.findByRole("switch", { name: "My cases: SMS" });

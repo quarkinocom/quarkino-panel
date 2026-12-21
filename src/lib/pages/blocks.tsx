@@ -76,7 +76,13 @@ function BlockFrame({
           </div>
         </div>
       )}
-      <HeadingLevelProvider level="nested">{children}</HeadingLevelProvider>
+      {/* One level deeper only under a title: a block without one has drawn no
+          heading, and its cards would start a level too low. */}
+      {block.title ? (
+        <HeadingLevelProvider level="nested">{children}</HeadingLevelProvider>
+      ) : (
+        children
+      )}
       {block.note && (
         <p className="text-theme-sm text-foreground-muted leading-prose">{t(block.note)}</p>
       )}
