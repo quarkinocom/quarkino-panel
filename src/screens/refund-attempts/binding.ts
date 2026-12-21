@@ -59,8 +59,8 @@ const resolve: FormDialogBinding<Attempt> = {
     note: { name: "note", rules: { maxLength: 2000 } },
     ref: { name: "refundRef", rules: { maxLength: 200 } },
   },
-  request: ({ outcome, note, ref }, _page, attempt) => {
-    const refundRef = typeof ref === "string" ? ref.trim() : "";
+  request: ({ outcome, note, refundRef: typed }, _page, attempt) => {
+    const refundRef = typeof typed === "string" ? typed.trim() : "";
     return {
       params: { id: attempt.id },
       body: {
