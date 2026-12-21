@@ -36,7 +36,7 @@ test("the hub draws the rates with where each stands, and a rate opens", async (
 test("the classes and the zones have their own tabs", async () => {
   renderScreen(hub, as);
   fireEvent.mouseDown(await screen.findByRole("tab", { name: /Classes/ }), { button: 0 });
-  assert.ok(await screen.findByText("Reduced"));
+  assert.ok((await screen.findAllByText("Reduced")).length > 0);
   fireEvent.mouseDown(screen.getByRole("tab", { name: /Zones/ }), { button: 0 });
   assert.ok(await screen.findByText("Rest of the world"));
 });
