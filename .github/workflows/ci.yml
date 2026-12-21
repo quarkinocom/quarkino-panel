@@ -129,7 +129,10 @@ jobs:
       # has to build to get it. Committing it is still somebody's decision.
       - name: Record the baseline this build would have
         if: failure()
-        run: npm run bundle:update
+        # Printed as well as uploaded, so the figures to commit are in the log.
+        run: |
+          npm run bundle:update
+          cat performance-baseline.json
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
