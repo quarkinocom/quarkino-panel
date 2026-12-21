@@ -28,6 +28,8 @@ const OPERATOR: Session = {
   email: "grace@example.test",
   displayName: "Grace Hopper",
   capabilities: Object.freeze(["content:read"]),
+  twoFactor: false,
+  passwordChangeRequired: false,
   backend: "quarkino",
 };
 

@@ -105,21 +105,23 @@ export class ApiClient {
   async request<T>(spec: RequestSpec): Promise<T> {
     const first = await this.send(spec);
 
-    // Not a 401, or nothing to refresh with: answer as-is.
-    if (first.status !== 401 || !this.options.refresh) return this.unwrap<T>(first);
+    // Not about the session, or nothing to refresh with: answer as-is.
+    if (!this.options.refresh || !this.sessionExpired(first)) return this.unwrap<T>(first);
 
     const refreshed = await this.options.refresh.ensureFreshSession();
     if (!refreshed) {
-      // Throttled rather than ended: the session may be fine, and the
-      // server has said how long to wait. That is the answer this request
-      // gets, rather than a 401 that reads as "signed out".
-      const backoff = this.options.refresh.backoff();
-      if (backoff) throw backoff;
+      // Held up rather than ended: the refresh was throttled or never got an
+      // answer, and the session may be fine. That is what this request reports,
+      // rather than a 401 that reads as "signed out".
+      const refusal = this.options.refresh.refusal();
+      if (refusal) {
+        throw refusal.message ? refusal : { ...refusal, message: this.options.fallbackMessage };
+      }
       return this.unwrap<T>(first);
     }
 
     const second = await this.send(spec);
-    if (second.status === 401) {
+    if (this.sessionExpired(second)) {
       // `security-review`: one refresh per 401, and a second 401 routes to
       // sign-in. The refresh appeared to work and the new credential was still
       // refused, so the session is genuinely over — retrying again is an
@@ -130,6 +132,14 @@ export class ApiClient {
     }
 
     return this.unwrap<T>(second);
+  }
+
+  private sessionExpired(response: RawResponse): boolean {
+    if (response.status !== 401) return false;
+    const { adapter, fallbackMessage } = this.options;
+    return adapter.isSessionExpired(
+      adapter.toAppError(response.body, response.status, fallbackMessage),
+    );
   }
 
   private async send(spec: RequestSpec): Promise<RawResponse> {

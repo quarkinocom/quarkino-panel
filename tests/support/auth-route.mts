@@ -10,29 +10,39 @@
  *
  *   node --conditions=react-server --import tsx tests/support/auth-route.mts \
  *     <action> <json body | -> <cookie header | ->
+ *
+ * The action `open-reset-link` opens an emailed link instead; its body is the
+ * token.
  */
 import { NextRequest } from "next/server";
 
-import { handleAuthAction } from "../../src/lib/api/session/auth-handlers.ts";
+import {
+  handleAuthAction,
+  openPasswordResetLink,
+} from "../../src/lib/api/session/auth-handlers.ts";
 
 const [action = "login", body = "-", cookie = "-"] = process.argv.slice(2);
 
 const headers = new Headers({ "content-type": "application/json" });
 if (cookie !== "-") headers.set("cookie", cookie);
 
-const response = await handleAuthAction(
-  new NextRequest(`http://localhost/api/auth/${action}`, {
-    method: "POST",
-    headers,
-    body: body === "-" ? undefined : body,
-  }),
-  action,
-);
+const response =
+  action === "open-reset-link"
+    ? openPasswordResetLink(body)
+    : await handleAuthAction(
+        new NextRequest(`http://localhost/api/auth/${action}`, {
+          method: "POST",
+          headers,
+          body: body === "-" ? undefined : body,
+        }),
+        action,
+      );
 
 process.stdout.write(
   JSON.stringify({
     status: response.status,
-    body: await response.json(),
+    body: await response.json().catch(() => null),
+    location: response.headers.get("location"),
     setCookie: response.headers.getSetCookie(),
   }),
 );

@@ -202,8 +202,7 @@ type. A screen that needs one registers `SecretField` itself.
 ## Step-up
 
 The backend can demand a fresh factor before a sensitive action, and the panel owns the part
-that does not vary. **A mutation declares it** — `useApiMutation({ resource, stepUp: true }, fn)` — so
-no screen has to remember to ask. When the action fails with what the configured `StepUpAdapter`
+that does not vary. **Every `useApiMutation` can be asked**, so no screen has to remember to. When the action fails with what the configured `StepUpAdapter`
 recognises, `StepUpDialog` asks **over** the form that asked, the form stays mounted with what
 was typed, and the same mutation runs again with the same variables.
 
@@ -216,7 +215,8 @@ was typed, and the same mutation runs again with the same variables.
   A second lapse fails the action with its own error rather than looping.
 - **Nothing is left waiting.** Two actions asking at once share one dialog and one answer, and a
   gate that unmounts answers *no* — an ask nobody answers is a mutation pending for ever.
-- **Recognising the demand is the adapter's job.** The spec declares no error code for it.
+- **Recognising the demand is the adapter's job**: Quarkino's is a 403 `STEP_UP_REQUIRED`, in
+  `src/lib/api/adapters/quarkino-step-up.ts`.
 
 ## PII and error output
 

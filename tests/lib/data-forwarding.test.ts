@@ -25,10 +25,15 @@ const QUARKINO: BackendConfig = {
   name: "quarkino",
   baseUrl: "https://api.quarkino.test",
   loginPath: "/admin/auth/login",
+  twoFactorPath: "/auth/2fa",
+  passkeyOptionsPath: "/auth/2fa/webauthn/options",
   refreshPath: "/auth/refresh",
   logoutPath: "/admin/auth/logout",
-  mePath: "/admin/me",
-  cookieNames: { access: "access_token", refresh: "refresh_token" },
+  passwordResetPath: "/admin/auth/password-reset",
+  passwordResetCompletePath: "/admin/auth/password-reset/complete",
+  stepUpPath: "/me/security/step-up",
+  mePath: "/admin/auth/me",
+  cookieNames: { access: "access_token", refresh: "refresh_token", stepUp: "step_up" },
 };
 
 const PANEL = "https://panel.test";
@@ -132,6 +137,13 @@ test("each call presents the right credential", () => {
     cookie: "access_token=A; refresh_token=R",
   });
 
+  // The proof of a recent re-authentication goes with data calls and nowhere else.
+  const proven = { ...held, stepUp: "S" };
+  assert.deepEqual(credentialHeaders(QUARKINO, proven, "access"), {
+    cookie: "access_token=A; step_up=S",
+  });
+  assert.deepEqual(credentialHeaders(QUARKINO, proven, "refresh"), { cookie: "refresh_token=R" });
+
   assert.deepEqual(credentialHeaders(QUARKINO, {}, "access"), {});
   assert.deepEqual(credentialHeaders(QUARKINO, { access: "A" }, "logout"), {
     cookie: "access_token=A",
@@ -146,18 +158,19 @@ test("the refresh presents the refresh cookie alone, with no body", () => {
   assert.equal(new Headers(init.headers).get("authorization"), null);
 });
 
-test("the backend's Set-Cookie lines yield its two values and nothing else", () => {
+test("the backend's Set-Cookie lines yield its own values and nothing else", () => {
   const values = upstreamCookieValues(
     [
       "access_token=eyJ.a.b; Path=/; HttpOnly; Secure; SameSite=Lax; Domain=api.quarkino.test",
       "refresh_token=r-123; Path=/auth; HttpOnly",
+      "step_up=s-1; Path=/; HttpOnly; SameSite=Strict",
       "tracking=1; Path=/",
       "broken",
       "access_token=; Max-Age=0",
     ],
     QUARKINO.cookieNames,
   );
-  assert.deepEqual(values, { access: "eyJ.a.b", refresh: "r-123" });
+  assert.deepEqual(values, { access: "eyJ.a.b", refresh: "r-123", stepUp: "s-1" });
 });
 
 /* ---- The whole hop ------------------------------------------------------ */

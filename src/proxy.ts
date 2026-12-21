@@ -56,7 +56,7 @@ const PROTECTED = [
  * lists stay live, and being in neither becomes impossible rather than
  * defaulting somewhere.
  */
-const PUBLIC = ["/signin"];
+const PUBLIC = ["/signin", "/forgot-password", "/reset-password"];
 
 /**
  * Whether there is anything to sign in *to*.

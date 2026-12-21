@@ -86,7 +86,14 @@ function refusingNetwork() {
     const url = new URL(String(input), "http://localhost");
     if (url.pathname === "/api/auth/logout") return Response.json({ ok: true });
     return Response.json(
-      { error: { code: "UNAUTHORIZED", message: "", status: 401 } },
+      {
+        error: {
+          code: "UNAUTHORIZED",
+          key: "auth.missing_or_invalid_access_token",
+          message: "",
+          status: 401,
+        },
+      },
       {
         status: 401,
       },

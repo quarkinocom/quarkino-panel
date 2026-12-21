@@ -23,8 +23,9 @@
  *   3. Nothing else. The base wires the rest.
  */
 import { quarkinoAdapter } from "@/lib/api/adapters/quarkino";
+import { quarkinoStepUp } from "@/lib/api/adapters/quarkino-step-up";
 import type { ListAdapter } from "@/lib/api/adapter";
-import type { StepUpAdapter } from "@/lib/api/react/step-up";
+import type { StepUpFactory } from "@/lib/api/react/step-up";
 import type { Transport } from "@/lib/api/transport";
 
 /**
@@ -56,24 +57,7 @@ export type FixtureExtension = (base: Transport) => Transport;
 export const extendFixtures: FixtureExtension | undefined = undefined;
 
 /**
- * Step-up re-authentication, where this backend has it. **`null` in the
- * base**: then a mutation that declares `stepUp` simply runs, and its refusal is
- * its own error.
- *
- * Quarkino has one. Its `POST /me/security/step-up` takes `{ password }` or
- * `{ code }` and sets a short-lived cookie its write guard honours. The adapter
- * is the factor the operator proves, what the guard's refusal looks like, and
- * the exchange through the panel's own route:
- *
- * ```ts
- * export const stepUp: StepUpAdapter = {
- *   factor: () => (operatorHasTwoFactors() ? "code" : "password"),
- *   required: (error) => isAppError(error) && error.status === 403 && error.code === "STEP_UP_REQUIRED",
- *   exchange: async (proof, signal) => { … POST /me/security/step-up … },
- * };
- * ```
- *
- * The code in `required` is illustrative: the spec declares none, so check
- * what the guard actually sends before relying on it.
+ * Step-up re-authentication: how this backend asks for it and what answers it.
+ * `null` where a backend has none; then such a refusal is an action's own error.
  */
-export const stepUp: StepUpAdapter | null = null;
+export const stepUp: StepUpFactory | null = quarkinoStepUp;

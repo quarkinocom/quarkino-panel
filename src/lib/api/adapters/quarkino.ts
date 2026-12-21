@@ -28,9 +28,25 @@ import {
   resolveSearch,
 } from "../adapter.ts";
 import type { ListEndpoint, ListQuery, ListResult } from "../list-query.ts";
-import { TRANSPORT_ERROR, flattenFields, isRecord, type AppError } from "../app-error.ts";
+import {
+  RETRY_AFTER_CAP_SECONDS,
+  TRANSPORT_ERROR,
+  flattenFields,
+  isRecord,
+  type AppError,
+} from "../app-error.ts";
 
 const NAME = "quarkino";
+
+/**
+ * The 401s that are about the session, by `error.key`. The backend's guide
+ * names these two as the only ones to refresh on; any other key (a wrong
+ * current password, a wrong second factor) is about the request itself.
+ */
+const SESSION_EXPIRED_KEYS = new Set([
+  "auth.access_expired",
+  "auth.missing_or_invalid_access_token",
+]);
 
 export const quarkinoAdapter: ListAdapter = {
   name: NAME,
@@ -132,14 +148,29 @@ export const quarkinoAdapter: ListAdapter = {
       status,
     };
 
+    if (typeof inner.key === "string" && inner.key) error.key = inner.key;
+
     // `details` is `additionalProperties: true`, so it can carry more than
-    // fields. Only the fields are read; the rest is left where it is, because
-    // `security-review` says details must not be rendered blindly — it can
-    // carry internal field names.
+    // fields. Only the declared members are read; the rest is left where it
+    // is, because `security-review` says details must not be rendered blindly
+    // — it can carry internal field names. In particular `details` itself is
+    // never read as a map of fields: `retryAfterSeconds` and `fieldKeys` sit
+    // beside `fields`, and would each arrive as an error on a form input.
     const details = isRecord(inner.details) ? inner.details : null;
-    const fields = flattenFields(details?.fields ?? details);
+    const fields = flattenFields(details?.fields);
     if (fields) error.fields = fields;
 
+    // The same number as the `Retry-After` header, which wins where it is read
+    // (`withRetryAfter`). Bounded the same way, on the same argument.
+    const wait = details?.retryAfterSeconds;
+    if (typeof wait === "number" && Number.isFinite(wait) && wait > 0) {
+      error.retryAfterSeconds = Math.min(Math.ceil(wait), RETRY_AFTER_CAP_SECONDS);
+    }
+
     return error;
+  },
+
+  isSessionExpired(error: AppError): boolean {
+    return error.status === 401 && error.key !== undefined && SESSION_EXPIRED_KEYS.has(error.key);
   },
 };

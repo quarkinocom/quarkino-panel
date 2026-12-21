@@ -1,5 +1,5 @@
 /**
- * The backend's own answers to the four auth calls, without a backend.
+ * The backend's own answers to the auth calls, without a backend.
  *
  * CLAUDE.md says of the fixture layer: *"Fixtures are a `Transport`, so
  * development, tests and E2E drive the same ones."* That was true of lists and
@@ -18,12 +18,13 @@
  * around `storeCredentials` would be a path where that rule is untested.
  */
 import type { BackendConfig } from "../session/backend.ts";
+import { provesWork, type ProofChallenge } from "../session/proof-of-work.ts";
 
 /**
  * The operator a fixture session signs in as.
  *
  * Named the way the backend names a person — `firstName` and `lastName`, as
- * Quarkino's `/admin/me` declares them — and **not** `displayName`, which it
+ * Quarkino's `/admin/auth/me` declares them — and **not** `displayName`, which it
  * does not send. The fixture had one, `readSession` rightly ignored it, and
  * the session's name came out empty; nothing read the name until the account
  * menu did. A fixture that sends a shape the server does not produce
@@ -35,11 +36,46 @@ export const FIXTURE_OPERATOR = {
   firstName: "Fixture",
   lastName: "Operator",
   capabilities: ["content:read", "content:manage", "media:read", "users:read"],
+  twoFactor: { enabled: false, policy: "optional" },
+  passwordChangeRequired: false,
 };
+
+/**
+ * Addresses whose sign-in is not over with the password, all with the
+ * operator's own password.
+ */
+export const FIXTURE_SECOND_STEP = {
+  /** Owes a second factor. */
+  twoFactor: "two-factor@example.test",
+  code: "123456",
+  /** The id of the passkey that operator also has. */
+  passkey: "fixture-passkey",
+  /** Has failed too often, and must solve a puzzle first. */
+  proof: "proof@example.test",
+  /** The same, on an instance that asks for a CAPTCHA instead. */
+  captcha: "captcha@example.test",
+} as const;
+
+/** An operator still on the password they were given. */
+export const FIXTURE_FIRST_PASSWORD = {
+  email: "first-password@example.test",
+  accessToken: "fixture-first-password-access-token",
+  /** What the backend says of a password that is too short. */
+  tooShort: "Use at least 8 characters.",
+} as const;
+
+/** The one reset link the fixture backend honours, as often as it is used. */
+export const FIXTURE_RESET_TOKEN = "fixture-reset-token";
+
+const FIXTURE_PASSKEY_TOKEN = "fixture-passkey-token";
+const FIXTURE_CHALLENGE_TOKEN = "fixture-two-factor-challenge";
+/** Easy on purpose: what is being shown is the exchange, not the wait. */
+const FIXTURE_PROOF: ProofChallenge = { prefix: "fixture-proof", difficulty: 8 };
 
 /** Anything at all, as long as it is not a real credential. */
 const FIXTURE_ACCESS_TOKEN = "fixture-access-token";
 const FIXTURE_REFRESH_TOKEN = "fixture-refresh-token";
+const FIXTURE_STEP_UP_TOKEN = "fixture-step-up-token";
 
 /**
  * Addresses and a token the fixture backend rate-limits, so the panel's answer
@@ -69,6 +105,16 @@ function throttled(wait: boolean): Response {
   );
 }
 
+/** A 401, with the key the backend names it by. */
+function refused(key: string): Response {
+  return json({ error: { code: "UNAUTHORIZED", key, message: "Refused." } }, 401);
+}
+
+/** A 400, with the key the backend names it by. */
+function invalid(key: string, message: string): Response {
+  return json({ error: { code: "BAD_REQUEST", key, message } }, 400);
+}
+
 function json(body: unknown, status = 200, extra: [string, string][] = []): Response {
   // A list of pairs rather than a record, because the backend sets two
   // cookies and a record cannot hold two `set-cookie` keys.
@@ -78,18 +124,27 @@ function json(body: unknown, status = 200, extra: [string, string][] = []): Resp
 }
 
 /**
- * Quarkino answers flat and carries its credential in cookies, never in the
- * body — which is what `storeCredentials` reads.
+ * Quarkino carries its credential in cookies, never in the body — which is
+ * what `storeCredentials` reads.
  */
-const SESSION_BODY = FIXTURE_OPERATOR;
-
-function credentialHeaders(config: BackendConfig): [string, string][] {
-  // The backend sets both of its cookies upstream — Quarkino's login *"sets the
+function credentialHeaders(
+  config: BackendConfig,
+  accessToken: string = FIXTURE_ACCESS_TOKEN,
+): [string, string][] {
+  // The backend sets its session cookies upstream — Quarkino's login *"sets the
   // session cookies"*, plural, and its refresh reads the second one.
   const names = config.cookieNames;
   return [
-    ["set-cookie", `${names.access}=${FIXTURE_ACCESS_TOKEN}; Path=/; HttpOnly; SameSite=Lax`],
+    ["set-cookie", `${names.access}=${accessToken}; Path=/; HttpOnly; SameSite=Lax`],
     ["set-cookie", `${names.refresh}=${FIXTURE_REFRESH_TOKEN}; Path=/auth; HttpOnly; SameSite=Lax`],
+  ];
+}
+
+/** What a sign-in and a step-up set, and a refresh does not. */
+function stepUpHeader(config: BackendConfig): [string, string] {
+  return [
+    "set-cookie",
+    `${config.cookieNames.stepUp}=${FIXTURE_STEP_UP_TOKEN}; Path=/; HttpOnly; SameSite=Strict`,
   ];
 }
 
@@ -132,7 +187,21 @@ export async function fixtureUpstream(
     // A wrong password must fail, and fail the way the backend fails. A
     // fixture that signed everybody in would leave the failure path — the one
     // an operator actually meets — untested.
-    if (!body || body.email !== ACCEPTED.email || body.password !== ACCEPTED.password) {
+    const { twoFactor, proof, captcha } = FIXTURE_SECOND_STEP;
+    // Before the password, as the backend does: the puzzle says nothing about
+    // whether the password was right.
+    if (body?.email === captcha) {
+      return json({ challengeRequired: true, captcha: { provider: "turnstile" } });
+    }
+    if (
+      body?.email === proof &&
+      !(body.powPrefix === FIXTURE_PROOF.prefix && provesWork(FIXTURE_PROOF, `${body.powSolution}`))
+    ) {
+      return json({ challengeRequired: true, powChallenge: FIXTURE_PROOF });
+    }
+
+    const known: unknown[] = [ACCEPTED.email, twoFactor, proof, FIXTURE_FIRST_PASSWORD.email];
+    if (!body || !known.includes(body.email) || body.password !== ACCEPTED.password) {
       return json(
         // `UNAUTHORIZED`, because that is the example Quarkino's own
         // `ErrorResponse` schema gives for `error.code`. The first version of
@@ -140,12 +209,62 @@ export async function fixtureUpstream(
         // backend sends — so the panel fell through to its generic failure
         // message and the E2E caught it. A fixture that sends a shape the
         // server does not produce tests nothing.
-        { error: { code: "UNAUTHORIZED", message: "Wrong email or password." } },
+        {
+          error: {
+            code: "UNAUTHORIZED",
+            key: "auth.invalid_credentials",
+            message: "Wrong email or password.",
+          },
+        },
         401,
       );
     }
 
-    return json(SESSION_BODY, 200, credentialHeaders(config));
+    if (body.email === twoFactor) {
+      return json({ twoFactorRequired: true, challengeToken: FIXTURE_CHALLENGE_TOKEN });
+    }
+    if (body.email === FIXTURE_FIRST_PASSWORD.email) {
+      firstPassword.replaced = false;
+      return json(
+        { admin: firstPasswordOperator() },
+        200,
+        credentialHeaders(config, FIXTURE_FIRST_PASSWORD.accessToken),
+      );
+    }
+    return json({ admin: FIXTURE_OPERATOR }, 200, [
+      ...credentialHeaders(config),
+      stepUpHeader(config),
+    ]);
+  }
+
+  if (path === config.twoFactorPath) {
+    const body = typeof init.body === "string" ? safeParse(init.body) : null;
+    const webauthn = body?.webauthn as
+      { authToken?: unknown; response?: { id?: unknown } } | undefined;
+    const proven = webauthn
+      ? webauthn.authToken === FIXTURE_PASSKEY_TOKEN &&
+        webauthn.response?.id === FIXTURE_SECOND_STEP.passkey
+      : body?.code === FIXTURE_SECOND_STEP.code;
+    if (body?.challengeToken !== FIXTURE_CHALLENGE_TOKEN || !proven) {
+      return refused("security.invalid_two_factor_challenge");
+    }
+    return json({ authenticated: true }, 200, [...credentialHeaders(config), stepUpHeader(config)]);
+  }
+
+  if (path === config.passkeyOptionsPath) {
+    const body = typeof init.body === "string" ? safeParse(init.body) : null;
+    if (body?.challengeToken !== FIXTURE_CHALLENGE_TOKEN) {
+      return refused("security.invalid_two_factor_challenge");
+    }
+    return json({
+      options: {
+        challenge: "Zml4dHVyZS1jaGFsbGVuZ2U",
+        rpId: "localhost",
+        allowCredentials: [],
+        userVerification: "preferred",
+      },
+      token: FIXTURE_PASSKEY_TOKEN,
+    });
   }
 
   if (path === config.refreshPath) {
@@ -153,10 +272,10 @@ export async function fixtureUpstream(
     if (presents(init, FIXTURE_THROTTLED.refreshToken, names.refresh)) return throttled(true);
     // The backend's own contract: Quarkino reads its `refresh_token` cookie.
     if (!presents(init, FIXTURE_REFRESH_TOKEN, names.refresh)) {
-      return json({ error: { code: "unauthorized", message: "No session." } }, 401);
+      return refused("auth.refresh_invalid");
     }
 
-    return json(SESSION_BODY, 200, credentialHeaders(config));
+    return json({ message: "Session refreshed." }, 200, credentialHeaders(config));
   }
 
   if (path === config.logoutPath) {
@@ -164,13 +283,80 @@ export async function fixtureUpstream(
   }
 
   if (path === config.mePath) {
-    if (!presents(init, FIXTURE_ACCESS_TOKEN, config.cookieNames.access)) {
-      return json({ error: { code: "unauthorized", message: "No session." } }, 401);
+    const first = presents(init, FIXTURE_FIRST_PASSWORD.accessToken, config.cookieNames.access);
+    if (first && init.method === "PATCH") {
+      const body = typeof init.body === "string" ? safeParse(init.body) : null;
+      if (body?.currentPassword !== ACCEPTED.password) {
+        return refused("auth.current_password_incorrect");
+      }
+      if (`${body.newPassword}`.length < 8) return tooShort();
+      firstPassword.replaced = true;
     }
-    return json(SESSION_BODY, 200);
+    if (first) return json({ admin: firstPasswordOperator() }, 200);
+    if (!presents(init, FIXTURE_ACCESS_TOKEN, config.cookieNames.access)) {
+      return refused("auth.missing_or_invalid_access_token");
+    }
+    return json({ admin: FIXTURE_OPERATOR }, 200);
+  }
+
+  if (path === config.passwordResetPath) {
+    const body = typeof init.body === "string" ? safeParse(init.body) : null;
+    if (body?.email === FIXTURE_THROTTLED.withWait) return throttled(true);
+    return json({ accepted: true });
+  }
+
+  if (path === config.passwordResetCompletePath) {
+    const body = typeof init.body === "string" ? safeParse(init.body) : null;
+    if (body?.token !== FIXTURE_RESET_TOKEN) {
+      return invalid("auth.password_reset_invalid", "This link is no longer valid.");
+    }
+    if (`${body.password}`.length < 8) return tooShort();
+    return json({ status: "success" });
+  }
+
+  if (path === config.stepUpPath) {
+    if (!presents(init, FIXTURE_ACCESS_TOKEN, config.cookieNames.access)) {
+      return refused("auth.missing_or_invalid_access_token");
+    }
+    const body = typeof init.body === "string" ? safeParse(init.body) : null;
+    if (body?.password !== ACCEPTED.password) {
+      return invalid("security.password_incorrect", "That password is not right.");
+    }
+    return json({ steppedUp: true, stepUpExpiresInSeconds: 600 }, 200, [stepUpHeader(config)]);
   }
 
   return null;
+}
+
+/**
+ * Whether that operator has replaced it. On `globalThis`, because the route
+ * and the page are separate bundles of the same server and each would
+ * otherwise hold its own copy.
+ */
+const firstPassword = ((
+  globalThis as { __fixtureFirstPassword?: { replaced: boolean } }
+).__fixtureFirstPassword ??= { replaced: false });
+
+const firstPasswordOperator = () => ({
+  ...FIXTURE_OPERATOR,
+  email: FIXTURE_FIRST_PASSWORD.email,
+  passwordChangeRequired: !firstPassword.replaced,
+});
+
+/** The password policy's refusal: always about `password`, whatever was sent. */
+function tooShort(): Response {
+  const message = FIXTURE_FIRST_PASSWORD.tooShort;
+  return json(
+    {
+      error: {
+        code: "VALIDATION_FAILED",
+        key: "auth.password_too_short",
+        message,
+        details: { fields: { password: message } },
+      },
+    },
+    422,
+  );
 }
 
 function safeParse(input: string): Record<string, unknown> | null {

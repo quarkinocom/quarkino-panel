@@ -19,14 +19,30 @@ export interface BackendConfig {
   baseUrl: string;
   /** Where a password sign-in goes. */
   loginPath: string;
+  /** Where the second factor of a sign-in goes. */
+  twoFactorPath: string;
+  /** Where a passkey is asked for, in place of the code. */
+  passkeyOptionsPath: string;
   /** Where a session is rotated. */
   refreshPath: string;
   /** Where a session is ended. */
   logoutPath: string;
-  /** Identity plus capabilities. */
+  /** Where a link to set a new password is asked for. */
+  passwordResetPath: string;
+  /** Where that link is spent. */
+  passwordResetCompletePath: string;
+  /** Where an operator proves again that it is them. */
+  stepUpPath: string;
+  /**
+   * Identity plus capabilities.
+   *
+   * `/admin/auth/me` rather than `/admin/me`: it is the one identity route that
+   * answers an operator who still has to replace their first password, and it
+   * says so. It does not name the acting organisation; `/admin/me` does.
+   */
   mePath: string;
   /**
-   * What the backend calls its two cookies, from its own spec.
+   * What the backend calls its cookies, from its own spec.
    *
    * The backend sets its own HttpOnly cookies; the panel never forwards them to
    * the browser. Quarkino declares `cookieAuth` as `in: cookie, name:
@@ -34,18 +50,26 @@ export interface BackendConfig {
    * token pair from the `refresh_token` cookie"*. The panel reads these two out
    * of the backend's `Set-Cookie` and replays them on its own server-side
    * calls; the browser never holds the backend's cookies at all.
+   *
+   * `stepUp` is the short-lived proof of a recent re-authentication, set by a
+   * sign-in and by `stepUpPath`.
    */
-  cookieNames: { access: string; refresh: string };
+  cookieNames: { access: string; refresh: string; stepUp: string };
 }
 
 const BACKENDS: Record<BackendName, Omit<BackendConfig, "baseUrl">> = {
   quarkino: {
     name: "quarkino",
     loginPath: "/admin/auth/login",
+    twoFactorPath: "/auth/2fa",
+    passkeyOptionsPath: "/auth/2fa/webauthn/options",
     refreshPath: "/auth/refresh",
     logoutPath: "/admin/auth/logout",
-    mePath: "/admin/me",
-    cookieNames: { access: "access_token", refresh: "refresh_token" },
+    passwordResetPath: "/admin/auth/password-reset",
+    passwordResetCompletePath: "/admin/auth/password-reset/complete",
+    stepUpPath: "/me/security/step-up",
+    mePath: "/admin/auth/me",
+    cookieNames: { access: "access_token", refresh: "refresh_token", stepUp: "step_up" },
   },
 };
 

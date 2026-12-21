@@ -36,7 +36,7 @@ function Screen({
   onOutcome: (outcome: "success" | "error") => void;
 }) {
   const [name, setName] = React.useState("");
-  const mutation = useApiMutation({ resource: "records", stepUp: true, invalidate: "none" }, save, {
+  const mutation = useApiMutation({ resource: "records", invalidate: "none" }, save, {
     // On the mutation rather than on `mutate`, so they still fire once the
     // screen has gone — which is the case the last test is about.
     onSuccess: () => onOutcome("success"),
@@ -290,4 +290,38 @@ test("with no adapter the provider is only its children, and the action fails as
   assert.equal(view.queryByRole("dialog"), null);
   assert.deepEqual(view.payloads, [""]);
   assert.deepEqual(view.outcomes, ["error"]);
+});
+
+test("a server that wants the other factor is answered with it, not shown as a refusal", async () => {
+  const proofs: unknown[] = [];
+  const view = mount(
+    async (proof) => {
+      proofs.push(proof);
+      if (proof.code) return { granted: true };
+      return {
+        granted: false,
+        error: { code: "BAD_REQUEST", message: "That code is not right.", status: 400 },
+        factor: "code",
+      };
+    },
+    1,
+    "password",
+  );
+  act(() => view.getByRole("button", { name: "Save" }).click());
+  await settle();
+
+  const answer = async (value: string) => {
+    const dialog = view.getByRole("dialog");
+    fireEvent.change(dialog.querySelector("input")!, { target: { value } });
+    fireEvent.submit(dialog.querySelector("form")!);
+    await settle();
+  };
+  await answer("secret");
+  const dialog = view.getByRole("dialog");
+  assert.match(dialog.textContent ?? "", /Authentication or recovery code/);
+  assert.doesNotMatch(dialog.textContent ?? "", /not right/);
+
+  await answer("ABCDE-FGHIJ");
+  assert.deepEqual(proofs, [{ password: "secret" }, { code: "ABCDE-FGHIJ" }]);
+  assert.deepEqual(view.outcomes, ["success"]);
 });

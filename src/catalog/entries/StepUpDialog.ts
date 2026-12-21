@@ -6,9 +6,9 @@ export const stepUpDialogEntry: CatalogMeta = {
   sourcePath: "src/components/ui/step-up.tsx",
   kind: "primitive",
   summary:
-    "Asks the operator to prove it is still them before a sensitive action runs, over the form that asked, then runs the same action again with the same input. A mutation opts in with `stepUp: true`, and the shell's `StepUpProvider` draws it with the adapter a fork sets in `src/config/backend.ts`.",
+    "Asks the operator to prove it is still them before a sensitive action runs, over the form that asked, then runs the same action again with the same input. Every `useApiMutation` can ask, and the shell's `StepUpProvider` draws it with the adapter set in `src/config/backend.ts`.",
   whenNotToUse:
-    "Not ConfirmDialog, which asks whether you are sure: this asks who you are, and a wrong answer is a retry rather than a cancel. Not the session ending, which is SessionEndedDialog and signs in again. Never drawn by a screen for itself: a screen declares `stepUp` on its mutation, and where the fork has no step-up endpoint the declaration does nothing.",
+    "Not ConfirmDialog, which asks whether you are sure: this asks who you are, and a wrong answer is a retry rather than a cancel. Not the session ending, which is SessionEndedDialog and signs in again. Never drawn by a screen for itself: the backend asks, and the mutation answers with nothing declared on the screen.",
   keywords: [
     "step up",
     "re-authenticate",
@@ -63,9 +63,9 @@ export const stepUpDialogEntry: CatalogMeta = {
       description: "`true` once a grant is held, `false` when the operator cancels.",
     },
   ],
-  example: `// src/config/backend.ts — the shell mounts it; a fork only supplies the adapter:
-export const stepUp: StepUpAdapter = { factor: "password", required, exchange };
+  example: `// src/config/backend.ts — the shell mounts it; the backend supplies the adapter:
+export const stepUp: StepUpFactory = ({ session, auth }) => ({ factor, required, exchange });
 
-// On the action that needs it:
-const remove = useApiMutation({ resource: "records", stepUp: true }, deleteRecord);`,
+// Nothing to declare on the action:
+const remove = useApiMutation({ resource: "records" }, deleteRecord);`,
 };

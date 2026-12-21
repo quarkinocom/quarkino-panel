@@ -2,6 +2,8 @@
 import * as React from "react";
 
 import type { AppError } from "../app-error";
+import type { Session } from "../session/capabilities";
+import type { ApiClient } from "../transport";
 
 /**
  * Step-up re-authentication, as a seam.
@@ -23,7 +25,13 @@ export type StepUpOutcome =
    * adapter's allowlist, and its `retryAfterSeconds` is a wait to count down;
    * `attemptsLeft` is drawn when the backend sends one.
    */
-  | { granted: false; error: AppError; attemptsLeft?: number };
+  | {
+      granted: false;
+      error: AppError;
+      attemptsLeft?: number;
+      /** The backend wants this factor instead; the dialog asks for it next. */
+      factor?: StepUpFactor;
+    };
 
 export interface StepUpAdapter {
   /**
@@ -33,9 +41,8 @@ export interface StepUpAdapter {
    */
   factor: StepUpFactor | (() => StepUpFactor);
   /**
-   * Whether a failed action means *step up first*. The spec declares no
-   * code for it — Quarkino's guarded operations answer its standard 403 — so
-   * recognising it is the fork's knowledge, not the base's guess.
+   * Whether a failed action means *step up first*. Recognising it is the
+   * backend's own knowledge, not the generic layer's guess.
    */
   required: (error: unknown) => boolean;
   /**
@@ -48,6 +55,15 @@ export interface StepUpAdapter {
     signal: AbortSignal,
   ) => Promise<StepUpOutcome>;
 }
+
+/** What an adapter is built from: who is signed in, and the panel's auth route. */
+export interface StepUpContext {
+  session: Session | null;
+  /** A client on `/api/auth`, sharing the one session refresh. */
+  auth: ApiClient;
+}
+
+export type StepUpFactory = (context: StepUpContext) => StepUpAdapter;
 
 /** Why the dialog is asking: the first time, or because the grant lapsed. */
 export type StepUpReason = "required" | "expired";

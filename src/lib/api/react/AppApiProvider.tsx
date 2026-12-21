@@ -4,12 +4,14 @@ import * as React from "react";
 import { useTranslations } from "next-intl";
 import { useQueryClient } from "@tanstack/react-query";
 
+import { PasswordChangeGate } from "@/components/session/PasswordChangeGate";
 import { SessionEndedDialog } from "@/components/session/SessionEndedDialog";
 import { StepUpProvider } from "@/components/common/StepUpProvider";
 import { ApiProvider } from "@/lib/api/react/ApiProvider";
 import { createSessionRefresh, endSession } from "@/lib/api/react/session-refresh";
-import { SessionProvider } from "@/lib/api/react/SessionProvider";
+import { SessionProvider, useSession } from "@/lib/api/react/SessionProvider";
 import { restoreSession, type Session } from "@/lib/api/session/capabilities";
+import { panelRouteAdapter } from "@/lib/api/session/route-adapter";
 import { ApiClient, DATA_ROUTE, fetchTransport } from "@/lib/api/transport";
 import { fixtureTransport } from "@/lib/api/fixtures/transport";
 import { adapter, extendFixtures, stepUp } from "@/config/backend";
@@ -94,34 +96,48 @@ export function AppApiProvider({ children }: { children: React.ReactNode }) {
   }, [fixtures, t, refresh]);
 
   /**
-   * Who is signed in, asked of the panel's own `/api/auth/me` — only when the
-   * server rendered with a credential and no session. Through an
+   * The panel's own `/api/auth`, for a signed-in operator. Through an
    * `ApiClient` rather than a bare `fetch` for one reason: it shares `refresh`,
    * so a 401 here is the same single refresh a data request would get, not a
    * second one racing it for a rotated token. The real transport even under
    * fixtures, because `/api/auth` is the panel's own route either way.
    */
+  const auth = React.useMemo(
+    () =>
+      new ApiClient({
+        baseUrl: "/api/auth",
+        adapter: panelRouteAdapter(adapter),
+        transport: fetchTransport,
+        fallbackMessage: t("backend-unavailable"),
+        offlineMessage: t("offline"),
+        refresh,
+      }),
+    [t, refresh],
+  );
+
+  /**
+   * Who is signed in, asked only when the server rendered with a credential
+   * and no session.
+   */
   const loadSession = React.useMemo(() => {
-    const auth = new ApiClient({
-      baseUrl: "/api/auth",
-      adapter,
-      transport: fetchTransport,
-      fallbackMessage: t("backend-unavailable"),
-      refresh,
-    });
     return async (): Promise<Session | null> => {
       const body = await auth.request<{ session?: unknown }>({ method: "GET", path: "/me" });
       // The route already built it; rebuilt here anyway, on the rule that the
       // browser does not take a payload's shape on trust.
       return restoreSession(body?.session);
     };
-  }, [t, refresh]);
+  }, [auth]);
 
   return (
     <ApiProvider client={client}>
       <SessionProvider load={loadSession}>
-        {/* Step-up where the backend has it; `null` passes straight through. */}
-        <StepUpProvider adapter={stepUp}>{children}</StepUpProvider>
+        <PasswordChangeGate
+          onChangePassword={async (change) => {
+            await auth.request({ method: "POST", path: "/password", body: change });
+          }}
+        >
+          <SessionStepUp auth={auth}>{children}</SessionStepUp>
+        </PasswordChangeGate>
       </SessionProvider>
       {refresh && (
         <SessionEndedDialog
@@ -140,4 +156,11 @@ export function AppApiProvider({ children }: { children: React.ReactNode }) {
       )}
     </ApiProvider>
   );
+}
+
+/** Step-up where the backend has it, asking for the factor this operator has. */
+function SessionStepUp({ auth, children }: { auth: ApiClient; children: React.ReactNode }) {
+  const { session } = useSession();
+  const adapter = React.useMemo(() => stepUp?.({ session, auth }) ?? null, [session, auth]);
+  return <StepUpProvider adapter={adapter}>{children}</StepUpProvider>;
 }

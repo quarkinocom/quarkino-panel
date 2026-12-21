@@ -2,6 +2,10 @@
 import * as React from "react";
 
 import { RETRY_AFTER_CAP_SECONDS, TRANSPORT_ERROR, isAppError, type AppError } from "../app-error";
+import { postAuth, unusable } from "./auth-request";
+import { askForPasskey } from "./passkey";
+import { solveProof } from "../session/proof-of-work";
+import { TWO_FACTOR_EXPIRED, readSignInAnswer, type SignInAnswer } from "../session/sign-in";
 
 /**
  * Submitting the sign-in form, and everything that can come back.
@@ -14,7 +18,11 @@ import { RETRY_AFTER_CAP_SECONDS, TRANSPORT_ERROR, isAppError, type AppError } f
  */
 
 export interface SignInState {
+  /** Which half of the sign-in is on screen. */
+  step: "credentials" | "two-factor";
   pending: boolean;
+  /** Pending because the browser is solving the backend's puzzle, not waiting on it. */
+  checking: boolean;
   /** The top-level failure. Shown once, above the form. */
   error: AppError | null;
   /** Per-field messages from the server, keyed by input name. */
@@ -28,12 +36,21 @@ export interface SignInState {
   retryAt: number | null;
 }
 
-export interface SignInResult {
-  ok: boolean;
-  returnTo: string;
-}
+const IDLE: SignInState = {
+  step: "credentials",
+  pending: false,
+  checking: false,
+  error: null,
+  fields: {},
+  retryAt: null,
+};
 
-const IDLE: SignInState = { pending: false, error: null, fields: {}, retryAt: null };
+/** The backend asks for a CAPTCHA the panel cannot draw. */
+const CAPTCHA_REQUIRED = "CAPTCHA_REQUIRED";
+/** The passkey was offered and not accepted, by the browser or by the backend. */
+const PASSKEY_FAILED = "PASSKEY_FAILED";
+/** What the backend calls any refused second factor. */
+const REFUSED_FACTOR = "security.invalid_two_factor_challenge";
 
 /**
  * A wait read off a payload, which is data: a number, positive, finite and no
@@ -72,68 +89,144 @@ export function useSignIn() {
     return () => clearInterval(timer);
   }, [waiting]);
 
-  const submit = React.useCallback(
-    async (credentials: Record<string, string>, fallbackMessage: string): Promise<SignInResult> => {
-      setState({ pending: true, error: null, fields: {}, retryAt: null });
+  // Leaving the page stops a puzzle that is still being solved.
+  const leaving = React.useRef<AbortController | null>(null);
+  React.useEffect(() => {
+    const controller = new AbortController();
+    leaving.current = controller;
+    return () => controller.abort();
+  }, []);
 
+  /** Shows a failure, on the step it belongs to. */
+  const fail = React.useCallback((error: AppError) => {
+    const wait = waitOf(error);
+    const at = Date.now();
+    setNow(at);
+    setState((previous) => ({
+      // The challenge ran out: there is no code that could still work, so the
+      // operator is taken back to the password with the reason above it.
+      step: error.code === TWO_FACTOR_EXPIRED ? "credentials" : previous.step,
+      pending: false,
+      checking: false,
+      error: wait === null ? error : { ...error, retryAfterSeconds: wait },
+      fields: error.fields ?? {},
+      retryAt: wait === null ? null : at + wait * 1000,
+    }));
+  }, []);
+
+  /**
+   * Sends one half of the sign-in. Resolves to where to go when it is
+   * complete, and to `null` whenever there is something more on screen: a
+   * failure, or the second step.
+   */
+  const send = React.useCallback(
+    async (
+      action: "login" | "two-factor",
+      body: Record<string, unknown>,
+      fallbackMessage: string,
+    ): Promise<string | null> => {
+      setState((previous) => ({ ...IDLE, step: previous.step, pending: true }));
       try {
-        const response = await fetch("/api/auth/login", {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify(credentials),
-        });
+        let answer = await post(action, body, fallbackMessage);
 
-        const body = (await response.json().catch(() => null)) as {
-          session?: unknown;
-          returnTo?: string;
-          error?: AppError;
-        } | null;
-
-        if (!response.ok) {
-          const error: AppError =
-            body?.error && isAppError(body.error)
-              ? body.error
-              : {
-                  code: TRANSPORT_ERROR.UNKNOWN,
-                  message: fallbackMessage,
-                  status: response.status,
-                };
-
-          const wait = waitOf(error);
-          const at = Date.now();
-          setNow(at);
-          setState({
-            pending: false,
-            error: wait === null ? error : { ...error, retryAfterSeconds: wait },
-            fields: error.fields ?? {},
-            retryAt: wait === null ? null : at + wait * 1000,
-          });
-          return { ok: false, returnTo: "/" };
+        if (answer.step === "proof") {
+          setState((previous) => ({ ...previous, checking: true }));
+          const { challenge } = answer;
+          const powSolution = await solveProof(challenge, leaving.current?.signal);
+          if (powSolution === null) throw unusable(fallbackMessage);
+          setState((previous) => ({ ...previous, checking: false }));
+          answer = await post(
+            action,
+            { ...body, powPrefix: challenge.prefix, powSolution },
+            fallbackMessage,
+          );
+          // Once. A solved puzzle answered with another is a server that will
+          // not be satisfied, not one more thing to try.
+          if (answer.step === "proof") throw unusable(fallbackMessage);
         }
 
-        setState(IDLE);
-        return { ok: true, returnTo: body?.returnTo ?? "/" };
-      } catch {
-        // The request never completed. Same shape as every other failure, so
-        // the form has one error path rather than two.
-        setState({
-          pending: false,
-          error: { code: TRANSPORT_ERROR.NETWORK, message: fallbackMessage, status: 0 },
-          fields: {},
-          retryAt: null,
-        });
-        return { ok: false, returnTo: "/" };
+        if (answer.step === "captcha") {
+          throw { code: CAPTCHA_REQUIRED, message: fallbackMessage, status: 0 } satisfies AppError;
+        }
+        if (answer.step === "two-factor") {
+          setState({ ...IDLE, step: "two-factor" });
+          return null;
+        }
+        // Still pending: the page is about to be left, and a form that woke up
+        // in the meantime could be sent twice.
+        return answer.returnTo;
+      } catch (cause) {
+        if (leaving.current?.signal.aborted) return null;
+        const failure = isAppError(cause) ? cause : unusable(fallbackMessage);
+        // The backend refuses a code and a passkey with one key, and "that
+        // code is wrong" is no answer to somebody who typed none.
+        fail(
+          "passkey" in body && failure.key === REFUSED_FACTOR
+            ? { ...failure, key: undefined, code: PASSKEY_FAILED }
+            : failure,
+        );
+        return null;
       }
     },
-    [],
+    [fail],
   );
+
+  const submit = React.useCallback(
+    (credentials: { email: string; password: string }, fallbackMessage: string) =>
+      send("login", credentials, fallbackMessage),
+    [send],
+  );
+  const submitCode = React.useCallback(
+    (code: string, fallbackMessage: string) => send("two-factor", { code }, fallbackMessage),
+    [send],
+  );
+  /** The second step, with a passkey in place of a code. */
+  const submitPasskey = React.useCallback(
+    async (fallbackMessage: string): Promise<string | null> => {
+      setState((previous) => ({ ...IDLE, step: previous.step, pending: true }));
+      let passkey: Record<string, unknown> | null;
+      try {
+        const asked = (await postAuth("passkey-options", {}, fallbackMessage)) as {
+          options?: unknown;
+        } | null;
+        passkey = await askForPasskey(asked?.options, leaving.current?.signal);
+      } catch (cause) {
+        if (leaving.current?.signal.aborted) return null;
+        fail(isAppError(cause) ? cause : { ...unusable(fallbackMessage), code: PASSKEY_FAILED });
+        return null;
+      }
+      if (!passkey) {
+        // Closed by the operator, which is not a failure to report.
+        setState((previous) => ({ ...previous, pending: false }));
+        return null;
+      }
+      return send("two-factor", { passkey }, fallbackMessage);
+    },
+    [fail, send],
+  );
+  /** Back from the second step to the password. */
+  const restart = React.useCallback(() => setState(IDLE), []);
 
   return {
     ...state,
     /** Seconds until the form may be sent again; 0 when it may be sent now. */
     waitSeconds: secondsUntil(state.retryAt, now),
     submit,
+    submitCode,
+    submitPasskey,
+    restart,
   };
+}
+
+/** One half of a sign-in, with the answer read rather than trusted. */
+async function post(
+  action: "login" | "two-factor",
+  body: Record<string, unknown>,
+  fallbackMessage: string,
+): Promise<SignInAnswer> {
+  const answer = readSignInAnswer(await postAuth(action, body, fallbackMessage));
+  if (!answer) throw unusable(fallbackMessage);
+  return answer;
 }
 
 /**
@@ -157,8 +250,22 @@ export const SIGN_IN_MESSAGE_KEY: Record<string, string> = {
   RATE_LIMITED: "too-many-attempts",
   VALIDATION_FAILED: "check-the-form",
   BACKEND_NOT_CONFIGURED: "backend-not-configured",
+  [TWO_FACTOR_EXPIRED]: "two-factor-expired",
+  [CAPTCHA_REQUIRED]: "captcha-required",
+  [PASSKEY_FAILED]: "passkey-failed",
   [TRANSPORT_ERROR.NETWORK]: "network",
   [TRANSPORT_ERROR.TIMEOUT]: "network",
+};
+
+/**
+ * The refusals that share a code with a wrong password and are not one. Read
+ * before the table above: *"that email and password do not match"* about a
+ * mistyped code sends the operator to fix the wrong thing.
+ */
+const MESSAGE_KEY_BY_REFUSAL: Record<string, string> = {
+  [REFUSED_FACTOR]: "wrong-code",
+  "security.webauthn_no_passkeys": "no-passkeys",
+  "auth.password_has_expired": "password-expired",
 };
 
 /**
@@ -182,9 +289,20 @@ export function signInFailureMessage(
       ? t("too-many-attempts-minutes", { minutes: Math.ceil(failure.retryAfterSeconds / 60) })
       : t("too-many-attempts-seconds", { seconds: failure.retryAfterSeconds });
   }
-  const key = SIGN_IN_MESSAGE_KEY[failure.code];
+  const key = MESSAGE_KEY_BY_REFUSAL[failure.key ?? ""] ?? SIGN_IN_MESSAGE_KEY[failure.code];
   // No key for this code: show the server's own message, which Quarkino
   // localises per request. `data-layer` — branch on the code, show the
   // message, never parse it.
   return key ? t(key) : failure.message || t("generic-failure");
+}
+
+/** What the submit button says while a wait runs, or `null` when none does. */
+export function signInWaitLabel(
+  waitSeconds: number,
+  t: (key: string, values?: Record<string, number>) => string,
+): string | null {
+  if (waitSeconds === 0) return null;
+  return waitSeconds >= 90
+    ? t("wait-minutes", { minutes: Math.ceil(waitSeconds / 60) })
+    : t("wait-seconds", { seconds: waitSeconds });
 }

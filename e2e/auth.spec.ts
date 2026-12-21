@@ -1,4 +1,9 @@
-import { FIXTURE_THROTTLED } from "../src/lib/api/fixtures/upstream";
+import {
+  FIXTURE_FIRST_PASSWORD,
+  FIXTURE_RESET_TOKEN,
+  FIXTURE_SECOND_STEP,
+  FIXTURE_THROTTLED,
+} from "../src/lib/api/fixtures/upstream";
 import { OPERATOR, expect, test } from "./fixtures";
 
 /**
@@ -152,5 +157,70 @@ test("signing out ends the session and forgets the operator, and keeps the devic
   expect(session.map((c) => c.name)).toEqual([]);
   const kept = await page.evaluate(() => Object.keys(localStorage).sort());
   expect(kept).toEqual(["theme"]);
+  expect(consoleErrors).toEqual([]);
+});
+
+test("a second factor is asked for, and signs in", async ({ page, context, consoleErrors }) => {
+  await page.goto("/signin");
+  await page.getByLabel("Email").fill(FIXTURE_SECOND_STEP.twoFactor);
+  await page.getByLabel(/^Password/).fill(OPERATOR.password);
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
+
+  await expect(page.getByRole("heading", { name: "Two-step code" })).toBeVisible();
+  const signedIn = async () => (await context.cookies()).some((c) => /panel_session$/.test(c.name));
+  expect(await signedIn()).toBe(false);
+
+  await page.keyboard.type(FIXTURE_SECOND_STEP.code);
+  await page.keyboard.press("Enter");
+  await expect(page).not.toHaveURL(/\/signin/);
+  expect(await signedIn()).toBe(true);
+  expect(consoleErrors).toEqual([]);
+});
+
+test("a puzzle is solved without asking the operator for anything", async ({
+  page,
+  consoleErrors,
+}) => {
+  await page.goto("/signin");
+  await page.getByLabel("Email").fill(FIXTURE_SECOND_STEP.proof);
+  await page.getByLabel(/^Password/).fill(OPERATOR.password);
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
+  await expect(page).not.toHaveURL(/\/signin/);
+  expect(consoleErrors).toEqual([]);
+});
+
+test("a first password is replaced before the panel opens", async ({ page, consoleErrors }) => {
+  await page.goto("/signin");
+  await page.getByLabel("Email").fill(FIXTURE_FIRST_PASSWORD.email);
+  await page.getByLabel(/^Password/).fill(OPERATOR.password);
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
+
+  await expect(page.getByRole("heading", { name: "Change your password" })).toBeVisible();
+  await expect(page.getByRole("navigation")).toHaveCount(0);
+
+  await page.locator("input[name=current-password]").fill(OPERATOR.password);
+  await page.locator("input[name=new-password]").fill("a longer password");
+  await page.locator("input[name=repeat-password]").fill("a longer password");
+  await page.getByRole("button", { name: "Save password" }).click();
+
+  await expect(page.getByRole("heading", { name: "Change your password" })).toHaveCount(0);
+  await expect(page.getByRole("navigation").first()).toBeVisible();
+  expect(consoleErrors).toEqual([]);
+});
+
+test("an emailed link sets a new password, and its token never stays in the address", async ({
+  page,
+  consoleErrors,
+}) => {
+  await page.goto(`/admin/reset-password/${FIXTURE_RESET_TOKEN}`);
+  await expect(page).toHaveURL(/\/reset-password$/);
+
+  await page.locator("input[name=new-password]").fill("a longer password");
+  await page.locator("input[name=repeat-password]").fill("a longer password");
+  await page.getByRole("button", { name: "Save password" }).click();
+  await expect(page.getByRole("heading", { name: "Password changed" })).toBeVisible();
+
+  await page.getByRole("link", { name: "Sign in", exact: true }).click();
+  await expect(page).toHaveURL(/\/signin$/);
   expect(consoleErrors).toEqual([]);
 });

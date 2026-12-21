@@ -1,0 +1,86 @@
+/**
+ * Quarkino's step-up, against an auth route that answers as the panel's does.
+ */
+import assert from "node:assert/strict";
+import test from "node:test";
+
+import { quarkinoAdapter } from "../../src/lib/api/adapters/quarkino.ts";
+import { quarkinoStepUp } from "../../src/lib/api/adapters/quarkino-step-up.ts";
+import type { AppError } from "../../src/lib/api/app-error.ts";
+import type { Session } from "../../src/lib/api/session/capabilities.ts";
+import { panelRouteAdapter } from "../../src/lib/api/session/route-adapter.ts";
+import { ApiClient } from "../../src/lib/api/transport.ts";
+
+const signal = new AbortController().signal;
+
+function stepUpAgainst(error: AppError | null, session: Session | null = null) {
+  const auth = new ApiClient({
+    baseUrl: "/api/auth",
+    adapter: panelRouteAdapter(quarkinoAdapter),
+    transport: async () =>
+      error
+        ? { ok: false, status: error.status, body: { error } }
+        : { ok: true, status: 200, body: { ok: true } },
+    fallbackMessage: "No answer.",
+  });
+  return quarkinoStepUp({ session, auth });
+}
+
+test("only the backend's own demand is one", () => {
+  const { required } = stepUpAgainst(null);
+  assert.equal(required({ code: "STEP_UP_REQUIRED", message: "", status: 403 }), true);
+  assert.equal(required({ code: "FORBIDDEN", message: "", status: 403 }), false);
+  assert.equal(required(new Error("STEP_UP_REQUIRED")), false);
+});
+
+test("the factor is whichever the operator has", () => {
+  const operator: Session = {
+    id: "u1",
+    email: "op@example.test",
+    displayName: "Op",
+    capabilities: [],
+    twoFactor: true,
+    passwordChangeRequired: false,
+    backend: "quarkino",
+  };
+  const factorOf = (session: Session | null) => {
+    const { factor } = stepUpAgainst(null, session);
+    return typeof factor === "function" ? factor() : factor;
+  };
+  assert.equal(factorOf(operator), "code");
+  assert.equal(factorOf({ ...operator, twoFactor: false }), "password");
+  assert.equal(factorOf(null), "password");
+});
+
+test("a refusal is handed to the dialog, with its wait, and an outage is thrown", async () => {
+  const throttled = {
+    code: "RATE_LIMITED",
+    message: "Slow down.",
+    status: 429,
+    retryAfterSeconds: 30,
+  };
+  assert.deepEqual(await stepUpAgainst(throttled).exchange({ password: "x" }, signal), {
+    granted: false,
+    error: throttled,
+  });
+  assert.deepEqual(await stepUpAgainst(null).exchange({ password: "x" }, signal), {
+    granted: true,
+  });
+
+  const down = { code: "NETWORK_ERROR", message: "", status: 502 };
+  await assert.rejects(
+    stepUpAgainst(down).exchange({ password: "x" }, signal),
+    (error: AppError) => error.status === 502 && error.message === "No answer.",
+  );
+});
+
+test("a password refused for want of a code asks for the code", async () => {
+  const outcome = await stepUpAgainst({
+    code: "BAD_REQUEST",
+    key: "security.code_invalid",
+    message: "That code is not right.",
+    status: 400,
+  }).exchange({ password: "x" }, signal);
+  assert.equal(outcome.granted, false);
+  assert.equal(!outcome.granted && outcome.factor, "code");
+});

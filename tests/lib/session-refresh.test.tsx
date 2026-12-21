@@ -53,7 +53,7 @@ function fakeNetwork(options: { refreshSucceeds: boolean; retryStillRefused?: bo
     if (url.pathname.startsWith(`${DATA_ROUTE}/`)) {
       if (!refreshed || options.retryStillRefused) {
         return Response.json(
-          { error: { code: "UNAUTHORIZED", message: "expired" } },
+          { error: { code: "UNAUTHORIZED", key: "auth.access_expired", message: "expired" } },
           { status: 401 },
         );
       }
@@ -197,4 +197,55 @@ test("released input no longer holds the page", async () => {
   const { navigations } = await endedSession({ refreshSucceeds: false, onHold: () => (held += 1) });
   assert.equal(held, 0);
   assert.deepEqual(navigations, ["/users?status=active"]);
+});
+
+test("two tabs with one expired session refresh one after the other, never together", async () => {
+  // Both present the refresh token from the cookie they share. Together, the
+  // second replays a token the first has just retired, which the backend reads
+  // as theft and answers by revoking every session the operator has.
+  let turn: Promise<void> = Promise.resolve();
+  const lock = (run: () => Promise<void>) => (turn = turn.then(run, run));
+
+  let running = 0;
+  let most = 0;
+  let refreshes = 0;
+  const original = globalThis.fetch;
+  globalThis.fetch = (async () => {
+    refreshes++;
+    most = Math.max(most, ++running);
+    await new Promise((resolve) => setTimeout(resolve, 10));
+    running--;
+    return Response.json({ ok: true });
+  }) as typeof fetch;
+
+  try {
+    const tabs = [0, 1].map(() => createSessionRefresh(new QueryClient(), { lock }));
+    assert.deepEqual(await Promise.all(tabs.map((tab) => tab.ensureFreshSession())), [true, true]);
+    assert.equal(refreshes, 2);
+    assert.equal(most, 1, "two refreshes were in flight at once");
+  } finally {
+    globalThis.fetch = original;
+  }
+});
+
+test("the lock is the browser's own, under one name for every tab", async () => {
+  const names: string[] = [];
+  const original = globalThis.fetch;
+  globalThis.fetch = (async () => Response.json({ ok: true })) as typeof fetch;
+  Object.defineProperty(navigator, "locks", {
+    configurable: true,
+    value: {
+      request: (name: string, run: () => Promise<void>) => {
+        names.push(name);
+        return run();
+      },
+    },
+  });
+  try {
+    assert.equal(await createSessionRefresh(new QueryClient()).ensureFreshSession(), true);
+    assert.deepEqual(names, ["panel-session-refresh"]);
+  } finally {
+    globalThis.fetch = original;
+    Reflect.deleteProperty(navigator, "locks");
+  }
 });

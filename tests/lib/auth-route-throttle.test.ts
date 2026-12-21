@@ -23,7 +23,13 @@ interface RouteAnswer {
   setCookie: string[];
 }
 
-function route(backend: string, action: string, body: unknown, cookie?: string): RouteAnswer {
+function route(
+  backend: string,
+  action: string,
+  body: unknown,
+  cookie?: string,
+  env: Record<string, string> = {},
+): RouteAnswer {
   const output = execFileSync(
     process.execPath,
     [
@@ -44,6 +50,7 @@ function route(backend: string, action: string, body: unknown, cookie?: string):
         API_FIXTURES: "1",
         API_BACKEND: backend,
         API_BASE_URL: "http://fixtures.invalid",
+        ...env,
       },
     },
   );
@@ -82,3 +89,17 @@ for (const backend of ["quarkino"]) {
     );
   });
 }
+
+test("a backend that is down is a network error, and signs nobody out", () => {
+  // Nothing listens on port 1: the real last hop, refused.
+  const down = { API_FIXTURES: "", API_BASE_URL: "http://127.0.0.1:1" };
+
+  const login = route("quarkino", "login", { email: "a@example.test", password: "x" }, "-", down);
+  assert.equal(login.status, 502);
+  assert.equal(login.body.error?.code, "NETWORK_ERROR");
+
+  const cookie = `${SESSION_COOKIE}=still-good; ${REFRESH_COOKIE}=still-good`;
+  const refresh = route("quarkino", "refresh", undefined, cookie, down);
+  assert.equal(refresh.status, 502);
+  assert.deepEqual(refresh.setCookie, [], "a backend restart signed the operator out");
+});

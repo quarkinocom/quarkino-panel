@@ -5,20 +5,36 @@ import { usingFixtures } from "../fixtures";
 import { fixtureUpstream } from "../fixtures/upstream";
 import { quarkinoAdapter } from "../adapters/quarkino";
 import { TRANSPORT_ERROR, withRetryAfter, type AppError } from "../app-error";
+import { LOCALE_COOKIE } from "@/i18n/config";
 import { readSession } from "./capabilities";
 import {
+  PASSKEY_COOKIE,
+  PASSWORD_RESET_COOKIE,
+  PASSWORD_RESET_SECONDS,
   REFRESH_COOKIE,
   RETURN_TO_COOKIE,
   SESSION_COOKIE,
+  STEP_UP_COOKIE,
+  TWO_FACTOR_COOKIE,
+  TWO_FACTOR_SECONDS,
   clearSession,
   safeReturnPath,
   sessionCookieOptions,
 } from "./cookies";
 
 import { backendConfig, type BackendConfig } from "./backend";
+import { isFinalRefusal } from "./refresh";
+import {
+  TWO_FACTOR_EXPIRED,
+  isRecord,
+  readPasskeyOptions,
+  readUpstreamSignIn,
+  type SignInAnswer,
+} from "./sign-in";
 import {
   credentialHeaders,
   refreshRequestInit,
+  routeError,
   upstreamCookieValues,
   type HeldCredentials,
 } from "./forward";
@@ -38,7 +54,21 @@ import {
  * through `/api/backend/…` (`data-proxy.ts`), for the same reason.
  */
 
-const ACTIONS = new Set(["login", "logout", "refresh", "me"]);
+/** The backend's one answer to a link that is unknown, expired or spent. */
+const RESET_INVALID = "auth.password_reset_invalid";
+
+const ACTIONS = new Set([
+  "login",
+  "two-factor",
+  "logout",
+  "refresh",
+  "me",
+  "step-up",
+  "password",
+  "password-reset",
+  "password-reset-complete",
+  "passkey-options",
+]);
 
 export async function handleAuthAction(
   request: NextRequest,
@@ -52,6 +82,18 @@ export async function handleAuthAction(
   switch (action) {
     case "login":
       return request.method === "POST" ? login(request, config) : notFound();
+    case "two-factor":
+      return request.method === "POST" ? twoFactor(request, config) : notFound();
+    case "step-up":
+      return request.method === "POST" ? stepUp(request, config) : notFound();
+    case "passkey-options":
+      return request.method === "POST" ? passkeyOptions(request, config) : notFound();
+    case "password":
+      return request.method === "POST" ? changePassword(request, config) : notFound();
+    case "password-reset":
+      return request.method === "POST" ? requestPasswordReset(request, config) : notFound();
+    case "password-reset-complete":
+      return request.method === "POST" ? completePasswordReset(request, config) : notFound();
     case "refresh":
       return request.method === "POST" ? refresh(request, config) : notFound();
     case "logout":
@@ -65,39 +107,117 @@ export async function handleAuthAction(
 
 /* ---- Actions ------------------------------------------------------------ */
 
+/** What a sign-in may carry, and nothing else the page happened to post. */
+const CREDENTIALS = ["email", "password", "powPrefix", "powSolution"];
+
 async function login(request: NextRequest, config: BackendConfig) {
-  const credentials = await readJson(request);
-  if (!credentials) return badRequest();
+  const credentials = pickStrings(await readJson(request), CREDENTIALS);
+  if (!credentials.email || !credentials.password) return badRequest();
 
-  const upstream = await callUpstream(config, config.loginPath, {
-    method: "POST",
-    body: JSON.stringify(credentials),
-    headers: { "content-type": "application/json" },
-  });
-
+  const upstream = await callUpstream(config, config.loginPath, jsonPost(credentials));
   if (!upstream.ok) return await failure(upstream);
-  return await signedIn(request, config, upstream);
+
+  // The upstream body is *not* forwarded: `readUpstreamSignIn` reads which of
+  // the three answers it is, and each is answered in the panel's own words.
+  const said = readUpstreamSignIn(await parseUpstream(upstream));
+  switch (said?.kind) {
+    case "signed-in":
+      return signedIn(request, config, upstream);
+    case "two-factor": {
+      const response = answer({ step: "two-factor" });
+      response.cookies.set(
+        TWO_FACTOR_COOKIE,
+        said.challengeToken,
+        sessionCookieOptions(TWO_FACTOR_SECONDS),
+      );
+      return response;
+    }
+    case "proof":
+      return answer({ step: "proof", challenge: said.challenge });
+    case "captcha":
+      return answer({ step: "captcha" });
+    default:
+      return appErrorResponse(TRANSPORT_ERROR.MALFORMED, 502);
+  }
 }
 
-/** A sign-in that succeeded: the session out, the credentials kept. */
-async function signedIn(request: NextRequest, config: BackendConfig, upstream: Response) {
-  const body = await parseUpstream(upstream);
+/**
+ * The second half of a sign-in: the code, with the challenge the first half
+ * left in our cookie.
+ *
+ * A refused code leaves the challenge alone, because the backend does: it is
+ * spent by a success and by nothing else, so the operator types the next code
+ * rather than the password again.
+ */
+async function twoFactor(request: NextRequest, config: BackendConfig) {
+  const body = await readJson(request);
+  const { code } = pickStrings(body, ["code"]);
+  const passkey = isRecord(body) && isRecord(body.passkey) ? body.passkey : null;
+  if (!code && !passkey) return badRequest();
 
-  // The upstream body is *not* forwarded. Only the session is returned,
-  // rebuilt field by field by `readSession`, so whatever else a backend puts in
-  // its sign-in body never reaches the browser.
-  const response = NextResponse.json(
-    {
-      session: readSession(body, config.name),
-      returnTo: safeReturnPath(request.cookies.get(RETURN_TO_COOKIE)?.value),
-    },
-    { status: 200 },
+  const challengeToken = request.cookies.get(TWO_FACTOR_COOKIE)?.value;
+  const authToken = request.cookies.get(PASSKEY_COOKIE)?.value;
+  if (!challengeToken || (passkey && !authToken)) return appErrorResponse(TWO_FACTOR_EXPIRED, 401);
+
+  const upstream = await callUpstream(
+    config,
+    config.twoFactorPath,
+    // The browser's answer is passed on as it is: what is in it is between the
+    // passkey and the backend, which checks every part.
+    jsonPost(
+      passkey
+        ? { challengeToken, webauthn: { authToken, response: passkey } }
+        : { challengeToken, code },
+    ),
   );
+  if (!upstream.ok) return await failure(upstream);
+  return signedIn(request, config, upstream);
+}
 
-  storeCredentials(config, upstream, response);
-  response.cookies.set(RETURN_TO_COOKIE, "", sessionCookieOptions(0));
+/** Asks the backend what to prompt a passkey with, for the sign-in underway. */
+async function passkeyOptions(request: NextRequest, config: BackendConfig) {
+  const challengeToken = request.cookies.get(TWO_FACTOR_COOKIE)?.value;
+  if (!challengeToken) return appErrorResponse(TWO_FACTOR_EXPIRED, 401);
+
+  const upstream = await callUpstream(
+    config,
+    config.passkeyOptionsPath,
+    jsonPost({ challengeToken }),
+  );
+  // Nothing but the challenge was sent, so a 401 can only be about that.
+  if (upstream.status === 401) return appErrorResponse(TWO_FACTOR_EXPIRED, 401);
+  if (!upstream.ok) return await failure(upstream);
+
+  const asked = readPasskeyOptions(await parseUpstream(upstream));
+  if (!asked) return appErrorResponse(TRANSPORT_ERROR.MALFORMED, 502);
+  const response = NextResponse.json({ options: asked.options }, { status: 200 });
+  response.cookies.set(PASSKEY_COOKIE, asked.token, sessionCookieOptions(TWO_FACTOR_SECONDS));
   return response;
 }
+
+/**
+ * A sign-in that succeeded: the credentials kept, and where to go next.
+ *
+ * Who signed in is not in the answer. The page that follows is a full
+ * navigation, and the server reads the session for it (`readServerSession`).
+ */
+function signedIn(request: NextRequest, config: BackendConfig, upstream: Response) {
+  const response = answer({
+    step: "done",
+    returnTo: safeReturnPath(request.cookies.get(RETURN_TO_COOKIE)?.value),
+  });
+  if (!storeCredentials(config, upstream, response)) {
+    // A 200 with no session in it. Sent on, the operator would land on a page
+    // that sends them straight back here with nothing said.
+    return appErrorResponse(TRANSPORT_ERROR.MALFORMED, 502);
+  }
+  response.cookies.set(RETURN_TO_COOKIE, "", sessionCookieOptions(0));
+  response.cookies.set(TWO_FACTOR_COOKIE, "", sessionCookieOptions(0));
+  response.cookies.set(PASSKEY_COOKIE, "", sessionCookieOptions(0));
+  return response;
+}
+
+const answer = (body: SignInAnswer) => NextResponse.json(body, { status: 200 });
 
 async function refresh(request: NextRequest, config: BackendConfig) {
   const held = heldCredentials(request);
@@ -112,19 +232,133 @@ async function refresh(request: NextRequest, config: BackendConfig) {
   const upstream = await callUpstream(config, config.refreshPath, refreshRequestInit(config, held));
 
   if (!upstream.ok) {
-    // A refresh that fails is a session that is over. Clearing here rather than
-    // waiting for the client to ask again means the next navigation goes to
+    // A refresh that is refused is a session that is over. Clearing here rather
+    // than waiting for the client to ask again means the next navigation goes to
     // sign-in instead of retrying with a credential that is known dead.
     const response = await failure(upstream);
-    // **Except a 429**. A refusal to answer *yet* says nothing about whether the credential is
-    // good. Clearing on it turned "slow down" into a sign-out; the client holds
-    // off for the stated time instead (`RefreshCoordinator.backoff`).
-    if (upstream.status !== 429) clearSession(response.cookies);
+    // **Only a refusal.** A 429 or a 5xx says nothing about whether the
+    // credential is good. Clearing on those turned "slow down", and every
+    // restart of the backend, into a sign-out.
+    if (isFinalRefusal(upstream.status)) clearSession(response.cookies);
     return response;
   }
 
   const response = NextResponse.json({ ok: true }, { status: 200 });
   storeCredentials(config, upstream, response);
+  return response;
+}
+
+/**
+ * The operator proving again that it is them, before a write that asks.
+ *
+ * Its own action rather than a data call because the answer is a cookie, and
+ * the data route drops those on purpose. The body names the proof as well;
+ * that part stops here.
+ */
+async function stepUp(request: NextRequest, config: BackendConfig) {
+  const proof = pickStrings(await readJson(request), ["password", "code"]);
+  if (!proof.password && !proof.code) return badRequest();
+
+  const upstream = await callUpstream(
+    config,
+    config.stepUpPath,
+    asOperator(request, config, proof),
+  );
+  if (!upstream.ok) return await failure(upstream);
+
+  const { stepUp: granted } = upstreamCookieValues(
+    upstream.headers.getSetCookie?.() ?? [],
+    config.cookieNames,
+  );
+  // Said to be granted with nothing to show for it: the write would only ask
+  // again, and the operator would answer the same question for ever.
+  if (!granted) return appErrorResponse(TRANSPORT_ERROR.MALFORMED, 502);
+  const response = NextResponse.json({ ok: true }, { status: 200 });
+  response.cookies.set(STEP_UP_COOKIE, granted, sessionCookieOptions());
+  return response;
+}
+
+/**
+ * The operator replacing their own password.
+ *
+ * The backend keeps the session that asks and ends every other one, so there
+ * are no new credentials to keep.
+ */
+async function changePassword(request: NextRequest, config: BackendConfig) {
+  const change = pickStrings(await readJson(request), ["currentPassword", "newPassword"]);
+  if (!change.currentPassword || !change.newPassword) return badRequest();
+
+  const upstream = await callUpstream(config, config.mePath, {
+    ...asOperator(request, config, change),
+    method: "PATCH",
+  });
+  if (!upstream.ok) return await failure(upstream);
+  return NextResponse.json({ ok: true }, { status: 200 });
+}
+
+/**
+ * Asks for a link. The answer is the same whether or not the address belongs
+ * to anybody, and the panel adds nothing to it.
+ */
+async function requestPasswordReset(request: NextRequest, config: BackendConfig) {
+  const wanted = pickStrings(await readJson(request), ["email"]);
+  if (!wanted.email) return badRequest();
+  const upstream = await callUpstream(
+    config,
+    config.passwordResetPath,
+    jsonPost(wanted, languageOf(request)),
+  );
+  if (!upstream.ok) return await failure(upstream);
+  return NextResponse.json({ ok: true }, { status: 200 });
+}
+
+/**
+ * The address in the email. Moves the token into a cookie and goes on to the
+ * form, so the address bar, the history and any referrer hold nothing.
+ */
+export function openPasswordResetLink(token: string): NextResponse {
+  const response = new NextResponse(null, {
+    status: 303,
+    headers: {
+      // Relative on purpose: behind a proxy the server does not know the
+      // origin the browser used.
+      location: "/reset-password",
+      "cache-control": "no-store",
+    },
+  });
+  response.cookies.set(PASSWORD_RESET_COOKIE, token, sessionCookieOptions(PASSWORD_RESET_SECONDS));
+  return response;
+}
+
+/** Spends the link. The backend ends every session the account has. */
+async function completePasswordReset(request: NextRequest, config: BackendConfig) {
+  const { password } = pickStrings(await readJson(request), ["password"]);
+  if (!password) return badRequest();
+
+  const token = request.cookies.get(PASSWORD_RESET_COOKIE)?.value;
+  if (!token) return appErrorResponse("BAD_REQUEST", 400, RESET_INVALID);
+
+  const upstream = await callUpstream(
+    config,
+    config.passwordResetCompletePath,
+    jsonPost({ token, password }, languageOf(request)),
+  );
+  if (!upstream.ok) {
+    const response = await failure(upstream);
+    // A password the policy refused leaves the link good for another try. A
+    // link the backend does not honour is not worth keeping.
+    const { error } = (await response.clone().json()) as { error: AppError };
+    if (error.key === RESET_INVALID) {
+      response.cookies.set(PASSWORD_RESET_COOKIE, "", sessionCookieOptions(0));
+    }
+    return response;
+  }
+
+  const response = NextResponse.json({ ok: true }, { status: 200 });
+  response.cookies.set(PASSWORD_RESET_COOKIE, "", sessionCookieOptions(0));
+  // Whoever was signed in here is not any more, and with the cookie left the
+  // sign-in page would send them into a panel that refuses everything.
+  clearSession(response.cookies);
   return response;
 }
 
@@ -171,13 +405,20 @@ export async function callUpstream(
     // invent an answer, so a routing mistake stays a routing mistake.
     if (fixture) return fixture;
   }
-  return fetch(new URL(path, config.baseUrl), { ...init, cache: "no-store" });
+  try {
+    return await fetch(new URL(path, config.baseUrl), { ...init, cache: "no-store" });
+  } catch {
+    // A backend that did not answer is a failure like any other, in the shape
+    // every caller already reads. Thrown, it was a 500 with an HTML body, and
+    // the sign-in form could only say "something went wrong".
+    return routeError(TRANSPORT_ERROR.NETWORK, 502);
+  }
 }
 
 /**
  * The credentials the panel holds for this operator, read from its own cookies.
  *
- * The two values live in two cookies of ours, from which `credentialHeaders`
+ * The values live in cookies of ours, from which `credentialHeaders`
  * in `forward.ts` builds the outbound credential. Until the session proxy the cookie scheme kept only
  * a marker — `"1"` — in the session cookie and forwarded the backend's own
  * cookies to the browser, so every server-side call to Quarkino presented
@@ -188,6 +429,7 @@ export function heldCredentials(request: NextRequest): HeldCredentials {
   return {
     access: request.cookies.get(SESSION_COOKIE)?.value || undefined,
     refresh: request.cookies.get(REFRESH_COOKIE)?.value || undefined,
+    stepUp: request.cookies.get(STEP_UP_COOKIE)?.value || undefined,
   };
 }
 
@@ -196,8 +438,13 @@ export function heldCredentials(request: NextRequest): HeldCredentials {
  *
  * The one place in the codebase that touches a raw token. Everything else —
  * every hook, every screen, every adapter — deals in sessions and capabilities.
+ * Answers whether there was a session to keep.
  */
-function storeCredentials(config: BackendConfig, upstream: Response, response: NextResponse): void {
+function storeCredentials(
+  config: BackendConfig,
+  upstream: Response,
+  response: NextResponse,
+): boolean {
   // The backend's cookies are read and **not** forwarded. Forwarded, they land
   // on the panel's origin under the backend's names and attributes — a
   // `Domain` for another host is dropped by the browser, a `Path` scoped to
@@ -209,6 +456,9 @@ function storeCredentials(config: BackendConfig, upstream: Response, response: N
   if (values.refresh) {
     response.cookies.set(REFRESH_COOKIE, values.refresh, sessionCookieOptions());
   }
+  // A sign-in counts as a recent proof, so the first write does not ask.
+  if (values.stepUp) response.cookies.set(STEP_UP_COOKIE, values.stepUp, sessionCookieOptions());
+  return values.access !== undefined;
 }
 
 export async function parseUpstream(response: Response): Promise<unknown> {
@@ -219,6 +469,51 @@ export async function parseUpstream(response: Response): Promise<unknown> {
   } catch {
     return null;
   }
+}
+
+function jsonPost(
+  body: Record<string, unknown>,
+  headers: Record<string, string> = {},
+): RequestInit {
+  return {
+    method: "POST",
+    body: JSON.stringify(body),
+    headers: { "content-type": "application/json", ...headers },
+  };
+}
+
+/**
+ * A write by the signed-in operator, answered in the language of the panel.
+ *
+ * The language matters here and not at sign-in, whose refusals the panel words
+ * itself: what a password must have is the backend's own sentence.
+ */
+function asOperator(
+  request: NextRequest,
+  config: BackendConfig,
+  body: Record<string, string>,
+): RequestInit {
+  return jsonPost(body, {
+    ...languageOf(request),
+    ...credentialHeaders(config, heldCredentials(request), "access"),
+  });
+}
+
+function languageOf(request: NextRequest): Record<string, string> {
+  const language =
+    request.cookies.get(LOCALE_COOKIE)?.value ?? request.headers.get("accept-language");
+  return language ? { "accept-language": language } : {};
+}
+
+/** The named members of `body` that are non-empty strings. */
+function pickStrings(body: unknown, names: readonly string[]): Record<string, string> {
+  const from = (typeof body === "object" && body !== null ? body : {}) as Record<string, unknown>;
+  return Object.fromEntries(
+    names.flatMap((name) => {
+      const value = from[name];
+      return typeof value === "string" && value !== "" ? [[name, value]] : [];
+    }),
+  );
 }
 
 async function readJson(request: NextRequest): Promise<unknown> {
@@ -267,8 +562,8 @@ async function failure(upstream: Response): Promise<NextResponse> {
  * Empty rather than English because the words belong to the message catalogue;
  * the client maps the **code** to a key, which is `data-layer`'s rule.
  */
-function appErrorResponse(code: string, status: number): NextResponse {
-  const error: AppError = { code, message: "", status };
+function appErrorResponse(code: string, status: number, key?: string): NextResponse {
+  const error: AppError = { code, message: "", status, ...(key ? { key } : {}) };
   return NextResponse.json({ error }, { status });
 }
 

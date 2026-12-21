@@ -24,6 +24,13 @@ export interface Session {
   displayName: string;
   /** Whatever the server said this session may do. Order is not meaningful. */
   capabilities: readonly string[];
+  /**
+   * The operator proves themselves with a code rather than a password. Only a
+   * first guess at what to ask for: the backend has the last word.
+   */
+  twoFactor: boolean;
+  /** Nothing but replacing the password is allowed until it is replaced. */
+  passwordChangeRequired: boolean;
   /** The backend that answered. */
   backend: string;
 }
@@ -32,9 +39,8 @@ export interface Session {
  * Reads a session out of whatever an identity endpoint returned.
  *
  * Defensive because an identity can arrive in more than one shape: Quarkino's
- * `GET /admin/me` is documented as *"The current admin's identity +
- * capabilities"* with `capabilities: string[]`, and a login body need not
- * match it.
+ * `GET /admin/auth/me` nests it under `admin`, `GET /admin/me` answers flat,
+ * and a login body need not match either.
  *
  * Same posture as the error normaliser: read the shapes a server plausibly
  * sends, rebuild every value, and never pass anything through unread.
@@ -58,6 +64,8 @@ export function readSession(body: unknown, backend: string): Session | null {
     email: asString(record.email) ?? "",
     displayName: displayNameOf(record) || (asString(record.email) ?? ""),
     capabilities: readCapabilities(record),
+    twoFactor: asRecord(record.twoFactor)?.enabled === true,
+    passwordChangeRequired: record.passwordChangeRequired === true,
     backend,
   };
 }
@@ -84,6 +92,8 @@ export function restoreSession(value: unknown): Session | null {
     email: asString(record.email) ?? "",
     displayName: asString(record.displayName) ?? asString(record.email) ?? "",
     capabilities: Object.freeze([...new Set(capabilities)]),
+    twoFactor: record.twoFactor === true,
+    passwordChangeRequired: record.passwordChangeRequired === true,
     backend,
   };
 }
