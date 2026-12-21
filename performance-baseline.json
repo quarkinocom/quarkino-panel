@@ -1,6 +1,6 @@
 {
-  "totalBytes": 1180133,
-  "chunkCount": 59,
+  "totalBytes": 1200543,
+  "chunkCount": 61,
   "largest": [
     {
       "file": "1f52e4b9m9gda.js",
@@ -41,34 +41,40 @@
         "/system/divisions",
         "/system/divisions/new",
         "/system/divisions/search",
+        "/system/documents",
         "/system/features",
         "/system/instance",
         "/system/settings",
-        "/system/settings/keys"
+        "/system/settings/keys",
+        "/system/upload-policies",
+        "/system/upload-policies/new"
       ]
     }
   ],
   "routes": {
-    "/": 400635,
+    "/": 400803,
     "/_global-error": 190003,
     "/_not-found": 265166,
-    "/account": 444716,
-    "/account/notifications": 444716,
-    "/account/password": 444716,
-    "/catalog": 501700,
+    "/account": 445349,
+    "/account/notifications": 445349,
+    "/account/password": 445349,
+    "/catalog": 501868,
     "/forgot-password": 280683,
     "/manifest.webmanifest": 0,
     "/reset-password": 282220,
     "/signin": 291990,
-    "/system/currencies": 438802,
-    "/system/currencies/new": 438802,
-    "/system/divisions": 445042,
-    "/system/divisions/new": 445042,
-    "/system/divisions/search": 445042,
-    "/system/features": 438844,
-    "/system/instance": 440402,
-    "/system/settings": 440676,
-    "/system/settings/keys": 440676
+    "/system/currencies": 439439,
+    "/system/currencies/new": 439439,
+    "/system/divisions": 445680,
+    "/system/divisions/new": 445680,
+    "/system/divisions/search": 445680,
+    "/system/documents": 440866,
+    "/system/features": 439467,
+    "/system/instance": 441025,
+    "/system/settings": 441312,
+    "/system/settings/keys": 441312,
+    "/system/upload-policies": 440739,
+    "/system/upload-policies/new": 440739
   },
   "overrides": [
     {
@@ -106,6 +112,12 @@
       "kind": "total-growth",
       "reason": "Four screens on the page engine, countries and provinces, features, instance and settings: 46.7 KB gzipped in five more chunks. Each new route starts between 428.6 KB and 434.6 KB, under the 500 KB ceiling, and brings its config, its binding and its words. The routes that were there before grew by 2.9 KB at most.",
       "issue": "the instance screens",
+      "spent": "2026-12-21"
+    },
+    {
+      "kind": "total-growth",
+      "reason": "Upload policies and legal documents: 19.9 KB gzipped in two more chunks, inside the budget and recorded so that the next screens are measured from here. The routes that were there before grew by 0.6 KB at most.",
+      "issue": "the library screens",
       "spent": "2026-12-21"
     }
   ]
