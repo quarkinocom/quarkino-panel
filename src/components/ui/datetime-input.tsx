@@ -57,6 +57,9 @@ export function DateTimeInput({
   const t = useTranslations("datetime-input");
   const locale = useLocale();
   const field = useFormField({ role: "group" });
+  // Said on the inputs and not on the group: `aria-invalid` means nothing on a
+  // `group`, and a red message over untouched-looking inputs points nowhere.
+  const failed = invalid || field["aria-invalid"] === true;
   const labelId = useFormFieldLabelId();
   const isDisabled = disabled ?? Boolean(field.disabled);
 
@@ -92,7 +95,6 @@ export function DateTimeInput({
       role="group"
       aria-labelledby={labelId}
       aria-describedby={field["aria-describedby"]}
-      aria-invalid={field["aria-invalid"] ?? (invalid || undefined)}
       className={cn("flex w-full min-w-0 flex-col gap-3 sm:flex-row", className)}
     >
       <FormFieldBoundary>
@@ -104,7 +106,7 @@ export function DateTimeInput({
             min={min}
             max={max}
             disabled={isDisabled}
-            invalid={invalid}
+            invalid={failed}
           />
         </div>
         <div className="min-w-0 flex-1">
@@ -114,7 +116,7 @@ export function DateTimeInput({
             onValueChange={(time) => choose({ ...parts, time })}
             minuteStep={minuteStep}
             disabled={isDisabled}
-            invalid={invalid}
+            invalid={failed}
           />
         </div>
       </FormFieldBoundary>

@@ -92,3 +92,16 @@ test("read-only keeps both boxes focusable; disabled switches them off", () => {
     assert.equal(box.disabled, true);
   }
 });
+
+test("an error on the field is said on both inputs, not on the group", () => {
+  const view = renderPanel(
+    <FormField label="Order size" error="Too wide.">
+      <RangeInput value={{ from: 1, to: 9 }} onChange={() => {}} />
+    </FormField>,
+  );
+  for (const box of view.getAllByRole("textbox")) {
+    assert.equal(box.getAttribute("aria-invalid"), "true");
+  }
+  const group = view.getByRole("group", { name: /Order size/ });
+  assert.equal(group.hasAttribute("aria-invalid"), false);
+});

@@ -58,12 +58,15 @@ export function RangeInput({
 }: RangeInputProps) {
   const t = useTranslations("range-input");
   const field = useFormField({ role: "group" });
+  // Said on the inputs and not on the group: `aria-invalid` means nothing on a
+  // `group`, and a red message over untouched-looking inputs points nowhere.
+  const failed = invalid || field["aria-invalid"] === true;
   const labelId = useFormFieldLabelId();
   const base = React.useId();
   const isDisabled = disabled ?? Boolean(field.disabled);
   const reversed = isRangeReversed(value);
   const noteId = `${base}-order`;
-  const marked = invalid || reversed;
+  const marked = failed || reversed;
 
   const end = (which: "from" | "to", label: string) => {
     const id = `${base}-${which}`;
@@ -97,7 +100,6 @@ export function RangeInput({
       role="group"
       aria-labelledby={labelId}
       aria-describedby={field["aria-describedby"]}
-      aria-invalid={field["aria-invalid"] ?? (invalid || undefined)}
       className={cn("flex w-full min-w-0 flex-col gap-1.5", className)}
     >
       <FormFieldBoundary>

@@ -97,6 +97,9 @@ export function RepeaterInput<Row>({
 }: RepeaterInputProps<Row>) {
   const t = useTranslations("repeater");
   const field = useFormField({ role: "group" });
+  // Said on the inputs and not on the group: `aria-invalid` means nothing on a
+  // `group`, and a red message over untouched-looking inputs points nowhere.
+  const failed = invalid || field["aria-invalid"] === true;
   const labelId = useFormFieldLabelId();
   const frame = React.useRef<HTMLDivElement>(null);
   const added = React.useRef(false);
@@ -120,7 +123,6 @@ export function RepeaterInput<Row>({
       role="group"
       aria-labelledby={labelId}
       aria-describedby={field["aria-describedby"]}
-      aria-invalid={field["aria-invalid"] ?? (invalid || undefined)}
       className={cn("flex w-full min-w-0 flex-col gap-3", className)}
     >
       <FormFieldBoundary>
@@ -131,7 +133,7 @@ export function RepeaterInput<Row>({
             ref={frame}
             className={cn(
               "rounded-panel border-border overflow-x-auto border",
-              invalid && "border-danger",
+              failed && "border-danger",
             )}
           >
             <Table>
@@ -160,7 +162,7 @@ export function RepeaterInput<Row>({
                             onChange(rows.map((current, at) => (at === index ? next : current))),
                           disabled: isDisabled,
                           readOnly,
-                          invalid,
+                          invalid: failed,
                         })}
                       </TableCell>
                     ))}

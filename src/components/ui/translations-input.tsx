@@ -64,6 +64,9 @@ export function TranslationsInput({
   const t = useTranslations("translations");
   const base = React.useId();
   const field = useFormField({ role: "group" });
+  // Said on the inputs and not on the group: `aria-invalid` means nothing on a
+  // `group`, and a red message over untouched-looking inputs points nowhere.
+  const failed = invalid || field["aria-invalid"] === true;
   const labelId = useFormFieldLabelId();
   const isDisabled = disabled ?? Boolean(field.disabled);
   const missing = flagMissing
@@ -81,7 +84,6 @@ export function TranslationsInput({
       role="group"
       aria-labelledby={labelId}
       aria-describedby={field["aria-describedby"]}
-      aria-invalid={field["aria-invalid"] ?? (invalid || undefined)}
       className={cn("flex w-full min-w-0 flex-col gap-3", className)}
     >
       <FormFieldBoundary>
@@ -95,7 +97,8 @@ export function TranslationsInput({
             value: value[locale.code] ?? "",
             disabled: isDisabled || undefined,
             readOnly,
-            invalid,
+            invalid: failed,
+            "aria-invalid": failed || undefined,
             maxLength,
             "aria-describedby": missing.has(locale.code) ? noteId : undefined,
           } as const;
