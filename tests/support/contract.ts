@@ -148,6 +148,8 @@ export function offences(
     within(Object.keys(value).length, schema.minProperties, schema.maxProperties, "properties");
     const properties = isRecord(schema.properties) ? schema.properties : {};
     const rest = schema.additionalProperties;
+    // The branch that passed has read every key already.
+    const judged = !isRecord(schema.properties) && ("anyOf" in schema || "oneOf" in schema);
     for (const key of (schema.required as string[] | undefined) ?? []) {
       if (!(key in value)) found.push(`${at}.${key}: missing`);
     }
@@ -163,7 +165,7 @@ export function offences(
     for (const [key, entry] of Object.entries(value)) {
       const declared = properties[key] ?? (isRecord(rest) ? rest : undefined);
       if (isRecord(declared)) found.push(...offences(declared, entry, schemas, `${at}.${key}`));
-      else if (rest !== true) found.push(`${at}.${key}: not in the contract`);
+      else if (rest !== true && !judged) found.push(`${at}.${key}: not in the contract`);
     }
   }
   return found;

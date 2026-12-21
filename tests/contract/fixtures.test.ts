@@ -341,6 +341,12 @@ test("a reference is followed, and a choice has to match", () => {
   const choice: Schema = { anyOf: [{ type: "string" }, { type: "null" }] };
   assert.deepEqual(offences(choice, null), []);
   assert.deepEqual(offences(choice, 1), ["body: matches 0 branches of its anyOf"]);
+  // An object that may be missing is still held to its own keys, once.
+  const maybe = { anyOf: [PERSON, { type: "null" }] };
+  assert.deepEqual(offences(maybe, { id: "1" }), []);
+  assert.deepEqual(offences(maybe, { id: "1", extra: 1 }), [
+    "body: matches 0 branches of its anyOf",
+  ]);
 });
 
 test("a map's keys are held to their own rule", () => {
