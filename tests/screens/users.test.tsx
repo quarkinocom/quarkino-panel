@@ -1,0 +1,159 @@
+/** Users: what each page does with the server's answers, and what it sends. */
+import assert from "node:assert/strict";
+import test from "node:test";
+import * as React from "react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
+
+import type { RequestSpec } from "../../src/lib/api/transport.ts";
+import { nameOf } from "../../src/screens/users/users.ts";
+import { UsersScreen } from "../../src/screens/users/UsersScreen.tsx";
+import { refusal, renderScreen, type ScreenOptions } from "../support/screen.tsx";
+
+const show = (ui: React.ReactElement, options: ScreenOptions = {}) =>
+  renderScreen(ui, { permissions: ["users.*", "roles.*"], ...options });
+const negar = { id: "usr_negar" };
+const writes = (sent: readonly RequestSpec[]) =>
+  sent
+    .filter(({ method }) => method !== "GET")
+    .map(({ method, path, body }) => ({ call: `${method} ${path}`, body }));
+
+/** Opens the page's own menu and chooses an entry. */
+const choose = async (entry: string, id = negar.id) => {
+  const view = show(<UsersScreen view="detail" params={{ id }} />);
+  await screen.findByRole("heading", { level: 1 });
+  fireEvent.keyDown(await screen.findByRole("button", { name: /more|actions/i }), { key: "Enter" });
+  fireEvent.click(await screen.findByRole("menuitem", { name: entry }));
+  return view;
+};
+
+test("somebody is called by the first thing they gave", () => {
+  assert.equal(nameOf({ firstName: "Negar", lastName: null }), "Negar");
+  assert.equal(nameOf({ email: "a@example.com", phone: "+98" }), "a@example.com");
+  assert.equal(nameOf({}), "");
+});
+
+test("the list names people, leads to each, and flags an unverified email", async () => {
+  show(<UsersScreen view="list" />);
+  const link = await screen.findByRole("link", { name: "Negar Rezaei" });
+  assert.equal(link.getAttribute("href"), "/people/users/usr_negar");
+  const maryam = screen.getByRole("row", { name: /Maryam Hosseini/ });
+  assert.ok(within(maryam).getByText("Email not verified"));
+});
+
+test("a refused list is refused", async () => {
+  show(<UsersScreen view="list" />, { answer: () => refusal(403, "FORBIDDEN", "Not yours.") });
+  assert.ok(await screen.findByText("Not yours."));
+});
+
+test("no support visit is offered: its session cannot reach the panel", async () => {
+  show(<UsersScreen view="detail" params={negar} />, {
+    permissions: ["users.*", "impersonation.*"],
+  });
+  await screen.findByRole("heading", { level: 1, name: "Negar Rezaei" });
+  assert.ok(screen.queryByRole("button", { name: /impersonate/i }) === null);
+});
+
+test("a new person is sent as the server wants them", async () => {
+  const { sent, pushed } = show(<UsersScreen view="form" />);
+  const type = (name: RegExp, value: string) =>
+    fireEvent.change(screen.getByLabelText(name), { target: { value } });
+  await screen.findByLabelText(/^First name/);
+  type(/^First name/, "Ali");
+  type(/^Last name/, "Nouri");
+  type(/^Email/, "ali@example.com");
+  fireEvent.submit(document.querySelector("form")!);
+  await waitFor(() => assert.deepEqual(pushed, ["/people/users/usr_new"]));
+  assert.deepEqual(writes(sent), [
+    {
+      call: "POST /admin/users/",
+      body: {
+        firstName: "Ali",
+        lastName: "Nouri",
+        email: "ali@example.com",
+        phone: null,
+        marketingConsent: false,
+      },
+    },
+  ]);
+});
+
+test("an edit shows the email and does not send it", async () => {
+  const { sent } = show(<UsersScreen view="edit" params={negar} />);
+  await screen.findByDisplayValue("negar@example.com");
+  fireEvent.change(screen.getByLabelText(/^First name/), { target: { value: "Negin" } });
+  fireEvent.submit(document.querySelector("form")!);
+  await waitFor(() => assert.equal(writes(sent).length, 1));
+  assert.deepEqual(writes(sent)[0], {
+    call: "PATCH /admin/users/usr_negar",
+    body: {
+      firstName: "Negin",
+      lastName: "Rezaei",
+      phone: "+989120000000",
+      marketingConsent: true,
+    },
+  });
+});
+
+test("making an admin needs a password", async () => {
+  const { sent } = await choose("Make admin");
+  const dialog = await screen.findByRole("alertdialog");
+  const go = within(dialog).getByRole("button", { name: "Make admin" }) as HTMLButtonElement;
+  assert.equal(go.disabled, true);
+  fireEvent.change(within(dialog).getByLabelText(/^First password/), {
+    target: { value: "long enough" },
+  });
+  fireEvent.click(go);
+  await waitFor(() => assert.equal(writes(sent).length, 1));
+  assert.deepEqual(writes(sent)[0], {
+    call: "PATCH /admin/users/usr_negar/role",
+    body: { role: "ADMIN", password: "long enough" },
+  });
+});
+
+test("erasing somebody asks for the word, then leaves their page", async () => {
+  const { sent, pushed } = await choose("Delete and erase");
+  const dialog = await screen.findByRole("alertdialog");
+  const go = within(dialog).getByRole("button", { name: "Delete forever" }) as HTMLButtonElement;
+  assert.equal(go.disabled, true);
+  fireEvent.change(within(dialog).getByRole("textbox"), { target: { value: "DELETE" } });
+  fireEvent.click(go);
+  await waitFor(() => assert.deepEqual(pushed, ["/people/users"]));
+  assert.equal(writes(sent)[0]!.call, "DELETE /admin/users/usr_negar");
+});
+
+test("only a disabled account can be reactivated", async () => {
+  const { sent } = await choose("Reactivate", "usr_reza");
+  const dialog = await screen.findByRole("alertdialog");
+  fireEvent.click(within(dialog).getByRole("button", { name: "Reactivate" }));
+  await waitFor(() => assert.equal(writes(sent)[0]?.call, "POST /admin/users/usr_reza/activate"));
+});
+
+test("one role is given an end date, and only that one", async () => {
+  const { sent } = show(<UsersScreen view="detail" params={negar} />);
+  fireEvent.click(await screen.findByRole("button", { name: "End date of Support" }));
+  const dialog = await screen.findByRole("dialog");
+  fireEvent.click(within(dialog).getByRole("button", { name: "Save" }));
+  await waitFor(() => assert.equal(writes(sent).length, 1));
+  assert.equal(writes(sent)[0]!.call, "PATCH /admin/users/usr_negar/roles/role_support");
+});
+
+test("an address is deleted by name", async () => {
+  const { sent } = show(<UsersScreen view="detail" params={negar} />);
+  await screen.findByRole("heading", { level: 1, name: "Negar Rezaei" });
+  const tab = screen.getByRole("tab", { name: "Addresses" });
+  fireEvent.mouseDown(tab);
+  fireEvent.click(tab);
+  fireEvent.click(await screen.findByRole("button", { name: "Delete the Work address" }));
+  const dialog = await screen.findByRole("alertdialog");
+  assert.ok(within(dialog).getByText("Delete the “Work” address?"));
+  fireEvent.click(within(dialog).getByRole("button", { name: "Delete" }));
+  await waitFor(() =>
+    assert.equal(writes(sent)[0]?.call, "DELETE /admin/users/usr_negar/addresses/adr_2"),
+  );
+});
+
+test("an erased person's request still has a row", async () => {
+  show(<UsersScreen view="privacy" />);
+  const row = await screen.findByRole("row", { name: /Erased person/ });
+  assert.ok(within(row).getByText("Overdue"));
+});

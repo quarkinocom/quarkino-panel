@@ -16,49 +16,18 @@ import {
   TableRow,
   TableScroll,
 } from "@/components/ui/table";
-import {
-  explainPermission,
-  listOrganizations,
-  listUsers,
-} from "@/lib/api/generated/quarkino-operations";
+import { explainPermission } from "@/lib/api/generated/quarkino-operations";
 import { useApi } from "@/lib/api/react/hooks";
-import type { Answer, Row } from "@/lib/api/shapes";
-import type { CustomDialogProps, FieldBindings, Reading } from "@/lib/pages/binding";
+import type { Answer } from "@/lib/api/shapes";
+import type { CustomDialogProps } from "@/lib/pages/binding";
 import { Cell } from "@/lib/pages/cells";
 import { DialogHeading } from "@/lib/pages/PageDialogs";
 import { PageForm } from "@/lib/pages/PageForm";
 import { usePage } from "@/lib/pages/PageProvider";
 
+import { BINDINGS, NEEDS } from "./explain";
+
 type Explanation = Answer<"explainPermission">;
-type Person = Row<"listUsers", "users">;
-type Organization = Row<"listOrganizations", "organizations">;
-
-const BINDINGS: FieldBindings = {
-  who: {
-    name: "userId",
-    choices: {
-      operation: listUsers,
-      search: { first: { operation: listUsers } },
-      choice: ({ id, email, firstName, lastName }: Person, _page, _about, { words }: Reading) => {
-        const name = [firstName, lastName].filter(Boolean).join(" ");
-        const label = name && email ? words("person-choice", { name, email }) : name || email || id;
-        return { value: id, label };
-      },
-    },
-  },
-  perm: { name: "permission", rules: { minLength: 3, maxLength: 120 } },
-  org: {
-    name: "organization",
-    choices: {
-      operation: listOrganizations,
-      choice: ({ key, name }: Organization) => ({ value: key, label: `${name} (${key})` }),
-    },
-  },
-};
-
-/** Which list a field needs. Whoever may not read it asks about themselves, here. */
-const NEEDS = { who: listUsers, org: listOrganizations } as const;
-
 function Answered({ answer }: { answer: Explanation }) {
   const { reading } = usePage();
   const { words } = reading;

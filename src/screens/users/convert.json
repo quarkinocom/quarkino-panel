@@ -1,0 +1,267 @@
+{
+  "paths": {
+    "list": "/people/users",
+    "detail": "/people/users/[id]",
+    "form": "/people/users/new",
+    "edit": "/people/users/[id]/edit",
+    "privacy": "/people/users/privacy"
+  },
+  "ids": {},
+  "custom": [
+    {
+      "at": "views.privacy",
+      "why": "The page is one table with no tabs around it, and two of the design's figures are not counted by the contract."
+    }
+  ],
+  "omit": [
+    {
+      "at": "views.list.actions.export-csv",
+      "why": "exportUsers answers a file, and the data layer cannot save one yet. It is added once, for every export."
+    },
+    {
+      "at": "views.list.views",
+      "why": "Saved views come with their own control; the role and status filters reach the same rows until then."
+    },
+    {
+      "at": "views.list.filters.joined",
+      "why": "The page's filters are choices. A range of dates is added with the control the design draws for it."
+    },
+    {
+      "at": "views.list.columns.orders",
+      "why": "listUsers does not count orders."
+    },
+    {
+      "at": "views.list.rowActions.read-only-support-visit",
+      "why": "A support visit is a cookie on the backend's own origin, and the panel's server passes none on: started here, it would go nowhere."
+    },
+    {
+      "at": "views.detail.actions.impersonate",
+      "why": "The same as the read-only visit."
+    },
+    {
+      "at": "dialogs.impersonate",
+      "why": "The same as the read-only visit."
+    },
+    {
+      "at": "views.detail.more.merge-another-account-into-this-one",
+      "why": "absorbUser is experimental and cannot be undone, and no operation says what would move, which the design shows first."
+    },
+    {
+      "at": "dialogs.absorb",
+      "why": "The same as its menu entry."
+    },
+    {
+      "at": "dialogs.export",
+      "why": "The same as its button."
+    },
+    {
+      "at": "dialogs.delete.typed",
+      "why": "The dialog is the screen's own and asks for the word."
+    },
+    {
+      "at": "dialogs.grant.fields.until.help",
+      "why": "Said once, in the dialog's own text."
+    },
+    {
+      "at": "dialogs.roles.fields.until",
+      "why": "replaceUserRoles takes the roles and no dates; an end date is set on one role at a time."
+    },
+    {
+      "at": "views.detail.tabs.overview.main.stats",
+      "why": "getUser counts addresses and submissions only. Orders, spending and the wallet come with the store's screens."
+    },
+    {
+      "at": "views.detail.tabs.overview.main.recent-orders",
+      "why": "It comes with the orders screen it links to."
+    },
+    {
+      "at": "views.detail.tabs.overview.side.customer-groups",
+      "why": "It comes with the customer groups screen."
+    },
+    {
+      "at": "views.detail.tabs.overview.main.profile.rows.custom-profile-field",
+      "why": "getUser does not answer the profile questions."
+    },
+    {
+      "at": "views.detail.tabs.sessions.main.where-this-account-is-signed-in.columns.loc",
+      "why": "A session has an address and no place."
+    },
+    {
+      "at": "views.form.sections.identity.fields.locale",
+      "why": "No operation lists the languages of this instance's store."
+    },
+    {
+      "at": "views.edit.sections.profile.fields.locale",
+      "why": "No operation lists the languages of this instance's store."
+    },
+    {
+      "at": "views.edit.sections.profile-questions",
+      "why": "getUser does not answer the profile questions."
+    },
+    {
+      "at": "views.detail.tabs.overview.side.roles.actions.grant-expiry",
+      "why": "It is about one role, so the block draws it beside that role."
+    },
+    {
+      "at": "views.detail.tabs.overview.side.roles.actions.change",
+      "why": "It needs the roles held now, which the block reads and hands to the dialog."
+    },
+    {
+      "at": "views.detail.tabs.overview.side.roles.items.customer",
+      "why": "The roles are the server's."
+    },
+    {
+      "at": "views.detail.tabs.overview.side.outside-identities.actions.unlink-google",
+      "why": "Each identity has its own button."
+    },
+    {
+      "at": "views.detail.tabs.overview.side.outside-identities.items.google",
+      "why": "The identities are the server's."
+    },
+    {
+      "at": "views.detail.tabs.addresses.main.address-book.actions.delete-work",
+      "why": "Each address has its own button."
+    },
+    {
+      "at": "views.detail.tabs.addresses.main.address-book.items.home-default",
+      "why": "The addresses are the server's."
+    },
+    {
+      "at": "views.detail.tabs.addresses.main.address-book.items.work",
+      "why": "The addresses are the server's."
+    },
+    {
+      "at": "ops.stopImpersonation",
+      "why": "The contract has it outside the panel's operations, and no visit is started here."
+    },
+    {
+      "at": "dialogs.roles.fields.roles.options.customer",
+      "why": "The roles are the server's."
+    },
+    {
+      "at": "dialogs.roles.fields.roles.options.support",
+      "why": "The roles are the server's."
+    },
+    {
+      "at": "dialogs.roles.fields.roles.options.editor",
+      "why": "The roles are the server's."
+    },
+    {
+      "at": "dialogs.roles.fields.roles.options.stock-keeper",
+      "why": "The roles are the server's."
+    }
+  ],
+  "text": {
+    "views.edit.title": ["ویرایش {name}", "Edit {name}"],
+    "views.form.sections.identity.fields.phone.placeholder": ["+989120000000", "+989120000000"],
+    "views.form.sections.identity.fields.phone.help": [
+      "با کد کشور و بی‌فاصله، مثل +989120000000.",
+      "With the country code and no spaces, like +989120000000."
+    ],
+    "views.edit.sections.profile.fields.phone.help": [
+      "با کد کشور و بی‌فاصله، مثل +989120000000.",
+      "With the country code and no spaces, like +989120000000."
+    ],
+    "views.detail.tabs.sessions.main.where-this-account-is-signed-in.columns.last.label": [
+      "زمان ورود",
+      "Signed in"
+    ],
+    "views.detail.more.reactivate-disabled-accounts.label": ["فعال کردن دوباره", "Reactivate"],
+    "dialogs.grant.title": ["مهلت نقش «{name}»", "Expiry of the {name} role"],
+    "dialogs.unlink.title": ["جدا کردن حساب {name}؟", "Unlink the {name} account?"],
+    "dialogs.unlink.body": [
+      "این شخص دیگر نمی‌تواند با {name} وارد شود. خودش می‌تواند دوباره وصلش کند.",
+      "This person can no longer sign in with {name}. They can link it again themselves."
+    ],
+    "dialogs.unlink.toast": ["حساب جدا شد", "The account was unlinked"],
+    "dialogs.delAddress.title": ["حذف نشانی «{name}»؟", "Delete the “{name}” address?"],
+    "dialogs.delete.title": ["حذف و پاک کردن دادهٔ {name}؟", "Delete and erase {name}?"],
+    "dialogs.deactivate.body": [
+      "این شخص دیگر نمی‌تواند وارد شود و همهٔ نشست‌هایش پایان می‌یابد. هر وقت بخواهید دوباره فعالش می‌کنید.",
+      "This person can no longer sign in and every session ends. You can reactivate them any time."
+    ],
+    "dialogs.role.title": ["مدیر کردن {name}؟", "Make {name} an admin?"],
+    "dialogs.role.body": [
+      "این شخص به پنل دسترسی پیدا می‌کند. کارهایی که می‌تواند بکند را نقش‌ها تعیین می‌کنند.",
+      "They get into the panel. Their roles decide what they can do there."
+    ],
+    "dialogs.roles.title": ["نقش‌های {name}", "{name}’s roles"],
+    "dialogs.revokeAll.body": [
+      "این شخص از همهٔ دستگاه‌ها خارج می‌شود و باید دوباره وارد شود.",
+      "This person is signed out on every device and must sign in again."
+    ],
+    "dialogs.email.body": [
+      "ایمیل همین حالا عوض می‌شود و یک پیوند تأیید به نشانی تازه می‌رود. نشست‌های باز سر جایشان می‌مانند.",
+      "The email changes right away, and a verification link goes to the new address. Open sessions stay signed in."
+    ],
+    "dialogs.email.confirm.label": ["تغییر ایمیل", "Change email"],
+    "dialogs.email.toast": [
+      "ایمیل عوض شد و پیوند تأیید فرستاده شد",
+      "Email changed; the verification link is on its way"
+    ],
+    "dialogs.role.toast": ["این شخص حالا مدیر است", "This person is an admin now"],
+    "views.form.sections.communication.fields.verify.help": [
+      "خاموش یعنی ایمیل از همین حالا تأییدشده حساب می‌شود.",
+      "Off means the email counts as verified from now on."
+    ]
+  },
+  "words": {
+    "active": ["فعال", "Active"],
+    "disabled": ["غیرفعال", "Disabled"],
+    "verified": ["ایمیل تأییدشده", "Email verified"],
+    "unverified": ["ایمیل تأییدنشده", "Email not verified"],
+    "customer": ["مشتری", "Customer"],
+    "admin": ["مدیر", "Admin"],
+    "no-name": ["بی‌نام", "No name"],
+    "since": ["عضو از {date}", "member since {date}"],
+    "no-roles": ["نقشی ندارد", "No role"],
+    "until": ["تا {date}", "until {date}"],
+    "no-end": ["بدون پایان", "no end date"],
+    "ended": ["منقضی شده", "Ended"],
+    "change-roles": ["تغییر نقش‌ها", "Change roles"],
+    "set-end": ["مهلت نقش {name}", "End date of {name}"],
+    "end-short": ["مهلت", "End date"],
+    "no-identities": ["حساب بیرونی وصل نیست", "No outside account is linked"],
+    "unlink": ["جدا کردن", "Unlink"],
+    "unlink-one": ["جدا کردن {name}", "Unlink {name}"],
+    "no-addresses": ["نشانی‌ای ثبت نشده است", "No address yet"],
+    "default-address": ["پیش‌فرض", "Default"],
+    "unnamed-address": ["نشانی بی‌نام", "Unnamed address"],
+    "delete-address": ["حذف نشانی {name}", "Delete the {name} address"],
+    "delete": ["حذف", "Delete"],
+    "no-remarks": ["یادداشتی نیست", "No remark yet"],
+    "no-sessions": ["از هیچ دستگاهی وارد نشده است", "Not signed in anywhere"],
+    "no-activity": ["فعالیتی ثبت نشده است", "No activity yet"],
+    "no-history": ["تغییری ثبت نشده است", "No change yet"],
+    "unknown-device": ["دستگاه ناشناس", "Unknown device"],
+    "device": ["{browser} روی {system}", "{browser} on {system}"],
+    "support-visit": ["ورود پشتیبانی · {name}", "Support visit · {name}"],
+    "by": ["به دست {name}", "by {name}"],
+    "change.CREATE": ["ساخته شد", "Created"],
+    "change.UPDATE": ["تغییر کرد: {fields}", "Changed: {fields}"],
+    "change.DELETE": ["حذف شد", "Deleted"],
+    "change.RESTORE": ["بازگردانده شد: {fields}", "Restored: {fields}"],
+    "password": ["رمز نخستین برای پنل", "First password for the panel"],
+    "password-help": [
+      "دست‌کم ۸ نویسه. مدیرها با رمز وارد می‌شوند؛ آن را از راهی امن به خودش برسانید.",
+      "At least 8 characters. Admins sign in with a password; give it to them in a safe way."
+    ],
+    "privacy-who": ["شخص", "Person"],
+    "privacy-kind": ["نوع", "Kind"],
+    "privacy-status": ["وضعیت", "Status"],
+    "privacy-asked": ["درخواست", "Requested"],
+    "privacy-due": ["سررسید", "Due"],
+    "no-privacy": ["درخواستی نیست", "No request"],
+    "refresh": ["تازه کردن", "Refresh"],
+    "erased-person": ["شخص پاک‌شده", "Erased person"],
+    "kind.export": ["نسخهٔ داده", "Data copy"],
+    "kind.erasure": ["پاک‌سازی تعویقی", "Postponed erasure"],
+    "overdue": ["گذشته از سررسید", "Overdue"],
+    "request.PENDING": ["در انتظار", "Pending"],
+    "request.BUILDING": ["در حال ساخت", "Being built"],
+    "request.READY": ["آماده", "Ready"],
+    "request.FAILED": ["ناموفق", "Failed"],
+    "request.EXPIRED": ["منقضی", "Expired"],
+    "request.DISCHARGED": ["انجام شد", "Carried out"]
+  }
+}

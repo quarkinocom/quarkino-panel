@@ -1,0 +1,371 @@
+import {
+  getRecordHistory,
+  getUser,
+  listRemarks,
+  listRoles,
+  listUserActivity,
+  listUsers,
+  listUserSessions,
+  updateUser,
+} from "@/lib/api/generated/quarkino-operations";
+import type { Answer, Body } from "@/lib/api/shapes";
+import { formatDate, formatList, isoDayIn, metaLine } from "@/lib/format";
+import type { FormValues } from "@/lib/forms/types";
+import type {
+  Chip,
+  ConfirmDialogBinding,
+  FieldBindings,
+  FormBinding,
+  FormDialogBinding,
+  ListBinding,
+  PageBinding,
+  Reading,
+  RecordBinding,
+  RecordSource,
+  TableBlockBinding,
+  TimelineBlockBinding,
+} from "@/lib/pages/binding";
+import { instantOf } from "@/lib/pages/fields";
+
+import { AddressBook } from "./AddressBook";
+import { DeleteUserDialog } from "./DeleteUserDialog";
+import { Identities } from "./Identities";
+import { MakeAdminDialog } from "./MakeAdminDialog";
+import { PrivacyRequests } from "./PrivacyRequests";
+import { UserRoles } from "./UserRoles";
+import {
+  deviceName,
+  nameOf,
+  type Address,
+  type HeldRole,
+  type HeldRoles,
+  type Identity,
+  type User,
+} from "./users";
+
+type Row = Answer<"listUsers">["users"][number];
+type Session = Answer<"listUserSessions">["sessions"][number];
+type Activity = Answer<"listUserActivity">["items"][number];
+type Change = Answer<"getRecordHistory">["changes"][number];
+type Remark = Answer<"listRemarks">["remarks"][number];
+
+const source: RecordSource<User> = {
+  operation: getUser,
+  pick: (answer: Answer<"getUser">) => answer.user,
+};
+
+const called = (user: Row | User, { words }: Reading) => nameOf(user) || words("no-name");
+
+const status = ({ status }: Row | User, { words }: Reading): Chip =>
+  status === "ACTIVE"
+    ? { label: words("active"), tone: "success" }
+    : { label: words("disabled"), tone: "danger" };
+
+const verified = (user: Row | User, { words }: Reading): Chip[] => {
+  if (!user.email) return [];
+  return user.emailVerifiedAt
+    ? [{ label: words("verified"), tone: "info" }]
+    : [{ label: words("unverified"), tone: "warning" }];
+};
+
+const role = ({ role }: Row | User, { words }: Reading): Chip =>
+  role === "ADMIN"
+    ? { label: words("admin"), tone: "info" }
+    : { label: words("customer"), tone: "neutral" };
+
+const list: ListBinding<Row> = {
+  kind: "list",
+  operation: listUsers,
+  rowId: ({ id }) => id,
+  rowName: called,
+  rowParams: ({ id }) => ({ id }),
+  columns: {
+    name: { value: called },
+    email: { value: ({ email }) => email, sort: "email" },
+    role: { value: role },
+    status: {
+      value: (user, reading) => [
+        status(user, reading),
+        ...(user.emailVerifiedAt ? [] : verified(user, reading)),
+      ],
+    },
+    joined: { value: ({ createdAt }) => createdAt, sort: "createdAt" },
+    last: { value: ({ lastLoginAt }) => lastLoginAt, sort: "lastLoginAt" },
+  },
+  filters: {
+    role: {
+      key: "role",
+      options: ({ words }) => [
+        { value: "CUSTOMER", label: words("customer") },
+        { value: "ADMIN", label: words("admin") },
+      ],
+    },
+    status: {
+      key: "status",
+      options: ({ words }) => [
+        { value: "ACTIVE", label: words("active") },
+        { value: "DISABLED", label: words("disabled") },
+      ],
+    },
+  },
+};
+
+const sessions: TableBlockBinding<Session> = {
+  kind: "table",
+  operation: listUserSessions,
+  rowId: ({ id }) => id,
+  rowName: ({ userAgent }, reading) => deviceName(userAgent, reading),
+  empty: "no-sessions",
+  columns: {
+    dev: {
+      value: ({ kind, supportOperator, userAgent }, reading) => ({
+        title: deviceName(userAgent, reading),
+        subtitle:
+          kind === "support"
+            ? reading.words("support-visit", { name: supportOperator?.displayName ?? "" })
+            : null,
+      }),
+    },
+    ip: { value: ({ ipAddress }) => ipAddress },
+    last: { value: ({ createdAt }) => createdAt, sort: "createdAt" },
+  },
+};
+
+const activity: TimelineBlockBinding<Activity> = {
+  kind: "timeline",
+  operation: listUserActivity,
+  rowId: ({ id }) => id,
+  rowName: ({ label }) => label,
+  empty: "no-activity",
+  entry: ({ label, at, ipAddress, userAgent, performedBy }, reading) => ({
+    title: label,
+    detail: metaLine(
+      [
+        performedBy && reading.words("by", { name: performedBy.displayName }),
+        userAgent && deviceName(userAgent, reading),
+        ipAddress,
+      ],
+      reading,
+    ),
+    at,
+  }),
+};
+
+const ofThisUser = ({ id = "" }: Readonly<Record<string, string>>) => ({
+  targetType: "user",
+  targetId: id,
+});
+
+const changeTitle = ({ operation, changes }: Change, { words, locale }: Reading) =>
+  words(`change.${operation}`, {
+    fields: formatList(
+      changes.map(({ label }) => label),
+      { locale },
+    ),
+  });
+
+const history: TimelineBlockBinding<Change> = {
+  kind: "timeline",
+  operation: getRecordHistory,
+  params: ofThisUser,
+  rowId: ({ id }) => id,
+  rowName: changeTitle,
+  empty: "no-history",
+  entry: (change, reading) => ({
+    title: changeTitle(change, reading),
+    detail: change.actor && reading.words("by", { name: change.actor.displayName }),
+    at: change.occurredAt,
+  }),
+};
+
+const remarks: TimelineBlockBinding<Remark> = {
+  kind: "timeline",
+  operation: listRemarks,
+  params: ofThisUser,
+  rowId: ({ id }) => id,
+  rowName: ({ body }) => body,
+  empty: "no-remarks",
+  entry: ({ body, author, createdAt }) => ({
+    title: body,
+    detail: author?.displayName,
+    at: createdAt,
+  }),
+};
+
+const detail: RecordBinding<User> = {
+  kind: "record",
+  source,
+  title: called,
+  subtitle: ({ email, phone, createdAt }, { words, locale }) =>
+    metaLine([email, phone, words("since", { date: formatDate(createdAt, { locale }) })], {
+      locale,
+    }),
+  chips: (user, reading) => [
+    status(user, reading),
+    ...verified(user, reading),
+    role(user, reading),
+  ],
+  blocks: {
+    "overview.profile": {
+      kind: "fields",
+      rows: {
+        "first-name": { value: ({ firstName }: User) => firstName },
+        "last-name": { value: ({ lastName }: User) => lastName },
+        email: { value: ({ email }: User) => email },
+        phone: { value: ({ phone }: User) => phone },
+        language: {
+          value: (user: User, { locale }) =>
+            new Intl.DisplayNames([locale], { type: "language" }).of(user.locale),
+        },
+        "newsletter-consent": { value: ({ marketingConsent }: User) => marketingConsent },
+      },
+    },
+    "overview.roles": { kind: "custom", Component: UserRoles },
+    "overview.outside-identities": { kind: "custom", Component: Identities },
+    "overview.remarks": remarks,
+    "sessions.where-this-account-is-signed-in": sessions,
+    "activity.sign-ins-and-security-changes": activity,
+    "addresses.address-book": { kind: "custom", Component: AddressBook },
+    "history.change-history": history,
+  },
+};
+
+const fields = {
+  first: { name: "firstName", rules: { maxLength: 100 } },
+  last: { name: "lastName", rules: { maxLength: 100 } },
+  phone: { name: "phone", rules: { pattern: "^\\+[1-9]\\d{6,14}$" } },
+  consent: { name: "marketingConsent" },
+} satisfies FieldBindings;
+
+const text = (value: unknown) => String(value ?? "").trim() || null;
+
+/** What both forms hold. */
+const changes = ({ firstName, lastName, phone, marketingConsent }: FormValues) => ({
+  firstName: text(firstName),
+  lastName: text(lastName),
+  phone: text(phone),
+  marketingConsent: marketingConsent === true,
+});
+
+const form: FormBinding<User> = {
+  kind: "form",
+  fields: {
+    ...fields,
+    email: { name: "email" },
+    // The form asks whether to send the link; the server, whether it is needed.
+    verify: { name: "verify", errors: ["emailVerified"] },
+  },
+  initial: { verify: true, marketingConsent: false },
+  request: (values) => ({
+    body: {
+      ...changes(values),
+      email: text(values.email),
+      ...(values.verify !== true && { emailVerified: true }),
+    } satisfies Body<"createUser">,
+  }),
+  after: ({ user }: Answer<"createUser">, tools) => tools.go("detail", { id: user.id }),
+};
+
+const edit: FormBinding<User> = {
+  kind: "form",
+  fields: { ...fields, email: { name: "email" } },
+  edit: {
+    source,
+    operation: updateUser,
+    name: nameOf,
+    initial: ({ firstName, lastName, email, phone, marketingConsent }) => ({
+      firstName: firstName ?? "",
+      lastName: lastName ?? "",
+      email: email ?? "",
+      phone: phone ?? "",
+      marketingConsent,
+    }),
+    // The email is shown and never sent: the server refuses it here.
+    request: (values) => ({ body: changes(values) satisfies Body<"updateUser"> }),
+  },
+};
+
+const onUser: ConfirmDialogBinding<User> = {
+  kind: "confirm",
+  request: ({ id }) => ({ params: { id } }),
+};
+
+const grant: FormDialogBinding<HeldRole> = {
+  kind: "form",
+  fields: { until: { name: "expiresAt" } },
+  initial: ({ expiresAt }) => ({ expiresAt: expiresAt ? isoDayIn(expiresAt) : null }),
+  request: ({ expiresAt }, _page, { id }) => ({
+    params: { roleId: id },
+    // The day named is the last one the role holds on.
+    body: {
+      expiresAt: expiresAt ? instantOf(String(expiresAt), "23:59") : null,
+    } satisfies Body<"updateUserRoleGrant">,
+  }),
+};
+
+const roles: FormDialogBinding<HeldRoles> = {
+  kind: "form",
+  fields: {
+    roles: {
+      name: "roleIds",
+      choices: {
+        operation: listRoles,
+        choice: ({ id, name }: Answer<"listRoles">["roles"][number]) => ({
+          value: id,
+          label: name,
+        }),
+      },
+    },
+  },
+  initial: (held) => ({ roleIds: held.roles.map(({ id }) => id) }),
+  request: ({ roleIds }, _page, { userId }) => ({
+    params: { id: userId },
+    body: { roleIds: (roleIds ?? []) as string[] } satisfies Body<"replaceUserRoles">,
+  }),
+};
+
+const email: FormDialogBinding<User> = {
+  kind: "form",
+  fields: { cur: { name: "current" }, new: { name: "email" } },
+  initial: (user) => ({ current: user.email ?? "", email: "" }),
+  request: (values, _page, { id }) => ({
+    params: { id },
+    body: { email: text(values.email) } satisfies Body<"changeUserEmail">,
+  }),
+};
+
+const unlink: ConfirmDialogBinding<Identity> = {
+  kind: "confirm",
+  request: ({ provider }) => ({ params: { provider } }),
+  overtaken: ["identity.not_linked"],
+};
+
+const delAddress: ConfirmDialogBinding<Address> = {
+  kind: "confirm",
+  request: ({ id }) => ({ params: { addressId: id } }),
+};
+
+export const binding: PageBinding = {
+  recordName: nameOf,
+  views: { list, detail, form, edit, privacy: { kind: "custom", Component: PrivacyRequests } },
+  actions: {
+    "make-admin": { when: ({ role }: User) => role === "CUSTOMER" },
+    deactivate: { when: ({ status }: User) => status === "ACTIVE" },
+    "reactivate-disabled-accounts": {
+      when: ({ status }: User) => status === "DISABLED",
+      request: ({ id }: User) => ({ params: { id } }),
+    },
+    "end-this-session": { request: ({ id }: Session) => ({ params: { sessionId: id } }) },
+  },
+  dialogs: {
+    grant,
+    roles,
+    email,
+    unlink,
+    delAddress,
+    delete: { kind: "custom", Component: DeleteUserDialog },
+    role: { kind: "custom", Component: MakeAdminDialog },
+    deactivate: onUser,
+    revokeAll: onUser,
+  },
+};
