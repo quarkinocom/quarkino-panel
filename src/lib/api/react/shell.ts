@@ -11,7 +11,7 @@ import {
   getNavigation,
   listMyNotifications,
   markMyNotificationsRead,
-} from "../generated/quarkino-operations";
+} from "../generated/quarkino-shell-operations";
 import { useApi, useDetail } from "./hooks";
 
 /** The contract's own answer, so a change to it fails here and not in the sidebar. */

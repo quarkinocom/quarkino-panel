@@ -17,7 +17,7 @@
  * call each operation, whether its shape is promised, and how its list is paged.
  */
 import { execFileSync } from "node:child_process";
-import { readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, resolve } from "node:path";
 
@@ -51,6 +51,13 @@ const SPECS = [
     spec: "src/lib/api/specs/quarkino.openapi.json",
     out: "src/lib/api/generated/quarkino.ts",
     operations: "src/lib/api/generated/quarkino-operations.ts",
+    // What every page asks, in a file of its own. A bundler keeps a module whole
+    // for all the routes that share it, so the shell importing the table above
+    // would hand every route the operations of every screen.
+    shell: {
+      out: "src/lib/api/generated/quarkino-shell-operations.ts",
+      ids: ["getNavigation", "listMyNotifications", "markMyNotificationsRead"],
+    },
   },
 ];
 
@@ -259,7 +266,7 @@ function operationsSource(operations) {
 let stale = 0;
 const rows = [];
 
-for (const { name, spec, out, operations } of SPECS) {
+for (const { name, spec, out, operations, shell } of SPECS) {
   const before = check ? readFileSync(out, "utf8") : null;
 
   execFileSync(process.execPath, [OPENAPI_CLI, spec, "-o", out], {
@@ -272,12 +279,22 @@ for (const { name, spec, out, operations } of SPECS) {
     writeFileSync(out, before);
   }
 
-  const table = operationsSource(operationsOf(spec));
-  if (!check) {
-    writeFileSync(operations, table);
-  } else if (readFileSync(operations, "utf8") !== table) {
-    stale++;
-    console.error(`  ${operations} is stale. Run: npm run api:types`);
+  const all = operationsOf(spec);
+  const asked = shell.ids.map((id) => {
+    const found = all.find((operation) => operation.id === id);
+    if (!found) throw new Error(`The shell asks for ${id}, which ${spec} does not have.`);
+    return found;
+  });
+  for (const [file, source] of [
+    [operations, operationsSource(all)],
+    [shell.out, operationsSource(asked)],
+  ]) {
+    if (!check) {
+      writeFileSync(file, source);
+    } else if (!existsSync(file) || readFileSync(file, "utf8") !== source) {
+      stale++;
+      console.error(`  ${file} is stale. Run: npm run api:types`);
+    }
   }
 
   const c = coverageOf(spec);
