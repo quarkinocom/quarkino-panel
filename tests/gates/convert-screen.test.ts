@@ -102,6 +102,38 @@ test("a phone's card keeps its columns, and loses one that is left out", () => {
   assert.match(convert(wrong).errors.join("\n"), /there is no column "x"/);
 });
 
+test("a word to type is asked for, and a record's callout stands above its tabs", () => {
+  const given = {
+    ...spec(),
+    views: {
+      ...spec().views,
+      detail: {
+        kind: "detail",
+        callout: { tone: "warn", title: ["هشدار", "Mind this"] },
+        tabs: [{ label: ["شرح", "About"], main: [{ type: "timeline" }] }],
+      },
+    },
+    dialogs: {
+      remove: {
+        type: "confirm",
+        typed: "a sample",
+        title: ["حذف", "Remove"],
+        confirm: { label: ["حذف", "Remove"], op: "removeThing" },
+      },
+    },
+  };
+  const own = recipe({ paths: { list: "/things", detail: "/things/[id]" } });
+  const { errors, config } = convert(given, own);
+  assert.deepEqual(errors, []);
+  const { views, dialogs } = config as unknown as {
+    views: { detail: { callout: { id: string; type: string; tone: string } } };
+    dialogs: { remove: { typed?: boolean } };
+  };
+  const { id, type, tone } = views.detail.callout;
+  assert.deepEqual([id, type, tone], ["callout", "callout", "warning"]);
+  assert.equal(dialogs.remove.typed, true);
+});
+
 test("a field keeps its width and what stands before its address", () => {
   const field = { k: "slug", label: ["نشانی", "Address"], type: "slug", w: "half", prefix: "/s/" };
   const form = {

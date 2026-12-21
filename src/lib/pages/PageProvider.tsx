@@ -187,7 +187,7 @@ export function useRecord<T>(source: RecordSource<T> | undefined) {
     query.data === undefined || !source
       ? undefined
       : source.pick
-        ? source.pick(query.data as never)
+        ? source.pick(query.data as never, params)
         : (query.data as T);
   return { ...query, record };
 }

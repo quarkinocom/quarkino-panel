@@ -353,7 +353,8 @@ export function convertScreen(spec, recipe, { operations, icons }) {
           : undefined,
       };
     }
-    for (const part of ["callout", "bulk", "views", "secondary", "nav"]) {
+    const above = entry.kind === "detail" && entry.callout && !omitted(`${at}.callout`);
+    for (const part of [...(above ? [] : ["callout"]), "bulk", "views", "secondary", "nav"]) {
       if (entry[part] && !omitted(`${at}.${part}`))
         errors.push(
           `${at}.${part}: nothing draws this yet. Leave it out with a reason, or add it.`,
@@ -392,6 +393,9 @@ export function convertScreen(spec, recipe, { operations, icons }) {
         return {
           ...base,
           more: actions(`${at}.more`, entry.more),
+          callout: above
+            ? { id: "callout", ...block({ ...entry.callout, type: "callout" }, `${at}.callout`) }
+            : undefined,
           tabs: each(
             `${at}.tabs`,
             entry.tabs,
@@ -434,12 +438,8 @@ export function convertScreen(spec, recipe, { operations, icons }) {
   const dialog = (entry, at) => {
     const drawn = entry.blocks?.length && !omitted(`${at}.blocks`) ? entry.blocks : [];
     const design = drawn.map((part) => part.type);
-    for (const part of ["dry", "typed"]) {
-      if (entry[part] && !omitted(`${at}.${part}`))
-        errors.push(
-          `${at}.${part}: nothing draws this yet. Leave it out with a reason, or add it.`,
-        );
-    }
+    if (entry.dry && !omitted(`${at}.dry`))
+      errors.push(`${at}.dry: nothing draws this yet. Leave it out with a reason, or add it.`);
     // One that only shows something still has the button that closes it.
     const confirm = entry.noConfirm ? { label: ["بستن", "Close"] } : entry.confirm;
     const own = entry.fields && omitted(`${at}.fields`) ? [] : fields(`${at}.fields`, entry.fields);
@@ -458,6 +458,7 @@ export function convertScreen(spec, recipe, { operations, icons }) {
           : undefined,
       fields: own.length > 0 ? own : undefined,
       design: design.length > 0 ? design : undefined,
+      typed: entry.typed && !omitted(`${at}.typed`) ? true : undefined,
       confirm: { id: "confirm", ...action(confirm, `${at}.confirm`) },
       toast: optional(`${at}.toast`, entry.toast),
     };

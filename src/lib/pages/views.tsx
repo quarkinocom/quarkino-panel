@@ -282,6 +282,14 @@ export function RecordView({
       }
     />
   );
+  if (ready && view.callout) {
+    return (
+      <div className="flex flex-col gap-5">
+        <PageBlockView block={view.callout} binding={binding.blocks.callout} subject={subject} />
+        {shell}
+      </div>
+    );
+  }
   if (status !== "loading") return shell;
   // The shell draws a bone where the name will be. The page has one already.
   return (
@@ -332,6 +340,9 @@ export function FormView({
     if (!loaded) {
       return asked.error ? (
         <ReadFailure error={asked.error} onRetry={() => void asked.refetch()} />
+      ) : asked.data !== undefined ? (
+        // The answer came, and what the address names is not in it.
+        <ErrorState kind="not-found" />
       ) : (
         <SkeletonText lines={6} />
       );

@@ -100,7 +100,7 @@ function FormDialog({
 function Confirmation({ open, onClose }: { open: OpenDialog; onClose: () => void }) {
   const { config, t } = usePage();
   const tPages = useTranslations("pages");
-  const { call, confirm, dialogValues } = usePageActions();
+  const { call, confirm, dialogValues, typedFor } = usePageActions();
   const { subject } = open;
   const shared = {
     open: true,
@@ -130,6 +130,7 @@ function Confirmation({ open, onClose }: { open: OpenDialog; onClose: () => void
     <ConfirmDialog
       {...shared}
       tone={dialog.tone}
+      typed={typedFor(id, subject)}
       icon={dialog.icon && <PageIcon name={dialog.icon} className="size-6" />}
       title={t(dialog.title, values)}
       description={

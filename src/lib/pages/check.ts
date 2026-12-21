@@ -95,9 +95,12 @@ export function bindingProblems(config: PageConfig, binding: PageBinding): strin
     } else if (bound.kind !== "record") {
       problems.push(`${where} is a record`);
     } else {
-      const drawn = view.tabs.flatMap((tab) =>
-        [...tab.main, ...(tab.side ?? [])].map((one) => [`${tab.id}.${one.id}`, one] as const),
-      );
+      const drawn = [
+        ...(view.callout ? [["callout", view.callout] as const] : []),
+        ...view.tabs.flatMap((tab) =>
+          [...tab.main, ...(tab.side ?? [])].map((one) => [`${tab.id}.${one.id}`, one] as const),
+        ),
+      ];
       for (const [key, one] of drawn) block(`${where}.blocks.${key}`, one, bound.blocks[key]);
       for (const key of Object.keys(bound.blocks))
         if (!drawn.some(([known]) => known === key))
@@ -111,6 +114,7 @@ export function bindingProblems(config: PageConfig, binding: PageBinding): strin
     if (dialog.design) problems.push(`dialogs.${id} holds ${dialog.design.join(", ")}: draw it`);
     else if (bound.kind !== dialog.kind) problems.push(`dialogs.${id} is a ${dialog.kind}`);
     else if (bound.kind === "form") fields(`dialogs.${id}`, dialog.fields ?? [], bound.fields);
+    else if (dialog.typed && !bound.typed) problems.push(`dialogs.${id} has no word to type`);
   }
 
   const actions = Object.values(config.views).flatMap(actionsOf);

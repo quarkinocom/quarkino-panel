@@ -173,6 +173,8 @@ export interface PageListView extends ViewBase {
 export interface PageRecordView extends ViewBase {
   kind: "detail" | "blocks";
   more?: readonly PageAction[];
+  /** Above the tabs, whichever is open. The binding has it as `blocks.callout`. */
+  callout?: PageBlock;
   tabs: readonly PageTab[];
 }
 
@@ -203,6 +205,8 @@ export interface PageDialog {
   fields?: readonly PageField[];
   /** Blocks the design put in the dialog. Any of them needs a component. */
   design?: readonly string[];
+  /** A word is typed before this can be confirmed. The binding says which. */
+  typed?: true;
   confirm: PageAction;
   toast?: TextKey;
 }
@@ -242,6 +246,7 @@ export function actionsOf(view: PageView): PageAction[] {
     if (view.submit) found.push(view.submit);
   } else {
     found.push(...(view.more ?? []));
+    fromBlocks(view.callout && [view.callout]);
     for (const tab of view.tabs) {
       fromBlocks(tab.main);
       fromBlocks(tab.side);
@@ -254,7 +259,10 @@ export function actionsOf(view: PageView): PageAction[] {
 export function blocksOf(view: PageView): PageBlock[] {
   if (view.kind === "list" || view.kind === "custom") return [];
   if (view.kind === "form") return [...(view.side ?? [])];
-  return view.tabs.flatMap((tab) => [...tab.main, ...(tab.side ?? [])]);
+  return [
+    ...(view.callout ? [view.callout] : []),
+    ...view.tabs.flatMap((tab) => [...tab.main, ...(tab.side ?? [])]),
+  ];
 }
 
 /** Every field of a form view, section by section. */

@@ -68,7 +68,7 @@ export interface RecordSource<T> {
   operation: Operation;
   params?(page: PageParams): PageParams;
   /** The record inside the answer, where the answer wraps it. */
-  pick?(answer: never): T | undefined;
+  pick?(answer: never, page: PageParams): T | undefined;
 }
 
 /** A list of records, paged by the server unless `pick` takes them all. */
@@ -168,7 +168,7 @@ export interface RecordBinding<T> {
   title?(record: T, reading: Reading): string;
   subtitle?(record: T, reading: Reading): string;
   chips?(record: T, reading: Reading): Chip[];
-  /** By `<tab>.<block>`. */
+  /** By `<tab>.<block>`, and `callout` for the one above the tabs. */
   blocks: Readonly<Record<string, BlockBinding>>;
 }
 
@@ -298,6 +298,8 @@ interface Named<T> {
 export interface ConfirmDialogBinding<T> extends Named<T> {
   kind: "confirm";
   request(record: T, page: PageParams): RequestParts;
+  /** What is typed before a dialog the config calls `typed` can be confirmed. */
+  typed?(record: T): string;
   after?(answer: never, tools: PageTools, record: T, page: PageParams): void;
   /**
    * The `error.key`s that say there is nothing left to do: somebody was faster.

@@ -76,6 +76,14 @@ export function usePageActions() {
     };
   };
 
+  /** What the operator types before the dialog lets them confirm, if anything. */
+  const typedFor = (id: string, subject: Subject): string | undefined => {
+    const own = binding.dialogs?.[id];
+    return config.dialogs[id]?.typed && own?.kind === "confirm"
+      ? own.typed?.(subject.record)
+      : undefined;
+  };
+
   /** What a button or a menu entry does when it is not a link. */
   const start = (action: PageAction, subject: Subject): void => {
     if (action.to) setOpened({ dialog: action.to.slice("dialog:".length), subject });
@@ -84,7 +92,7 @@ export function usePageActions() {
     else setOpened({ action, subject });
   };
 
-  return { available, call, confirm, dialogValues, start };
+  return { available, call, confirm, dialogValues, start, typedFor };
 }
 
 /** One action as a button, or as a link where it goes somewhere. */
@@ -182,7 +190,7 @@ export function ActionMenu({
   const { config, binding, t, hrefOf } = usePage();
   const tPages = useTranslations("pages");
   const router = useRouter();
-  const { available, call, confirm, dialogValues, start } = usePageActions();
+  const { available, call, confirm, dialogValues, start, typedFor } = usePageActions();
 
   const entries = actions
     .filter((action) => available(action, subject))
@@ -209,6 +217,7 @@ export function ActionMenu({
             description: dialog.body ? t(dialog.body, values) : "",
             confirmLabel: t(dialog.confirm.label),
             cancelLabel: tPages("cancel"),
+            typed: typedFor(id, subject),
           },
           onSelect: () => confirm(id, subject),
         };
