@@ -356,7 +356,7 @@ function SchemaFields({
               {rows.map((row, index) => (
                 <div
                   key={index}
-                  className="border-border rounded-panel flex flex-col gap-4 border p-4"
+                  className="border-border bg-surface rounded-panel flex flex-col gap-4 border p-4"
                 >
                   <SchemaFields
                     formId={formId}
