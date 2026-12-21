@@ -27,7 +27,6 @@ const KNOWN = new Set([
   "properties",
   "required",
   "additionalProperties",
-  "propertyNames",
   "items",
   "maxItems",
   "minItems",
@@ -158,9 +157,6 @@ export function offences(
       for (const key of Object.keys(value)) {
         found.push(...offences(names, key, schemas, `${at}, its key ${key}`));
       }
-    if (isRecord(schema.propertyNames)) {
-      for (const key of Object.keys(value))
-        found.push(...offences(schema.propertyNames, key, schemas, `${at}.${key} (name)`));
     }
     for (const [key, entry] of Object.entries(value)) {
       const declared = properties[key] ?? (isRecord(rest) ? rest : undefined);
