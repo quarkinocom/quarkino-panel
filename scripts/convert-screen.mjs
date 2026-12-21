@@ -499,8 +499,10 @@ export function convertScreen(spec, recipe, { operations, icons }) {
       errors.push(`${at}: the contract has no operation "${op}"`);
       continue;
     }
-    if (perm) {
-      const access = operations[op].access;
+    const access = operations[op].access;
+    // For a "target" the permission is that of the record it is asked about, which the
+    // contract cannot name.
+    if (perm && access?.kind !== "target") {
       const held = access?.permission ?? access?.capability ?? access?.kind ?? "nothing";
       if (held !== perm)
         errors.push(`${at}: the spec wants "${perm}" for ${op}, the contract says "${held}"`);

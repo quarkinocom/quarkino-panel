@@ -30,7 +30,8 @@ function confirmationOf(config: PageConfig, binding: PageBinding, action: PageAc
 
 /** Whether an action is drawn for this subject, and what doing it does. */
 export function usePageActions() {
-  const { config, binding, t, params, tools, offered, perform, setOpened, reading } = usePage();
+  const { config, binding, t, params, tools, offered, perform, setOpened, reading, hrefOf } =
+    usePage();
   const toast = useToast();
 
   const available = (action: PageAction, subject: Subject): boolean =>
@@ -38,7 +39,9 @@ export function usePageActions() {
     // One that opens a dialog also needs what the dialog calls.
     (!action.to?.startsWith("dialog:") ||
       offered(operationOf(config, { ...action, operation: undefined }))) &&
-    (binding.actions?.[action.id]?.when?.(subject.record) ?? true);
+    (binding.actions?.[action.id]?.when?.(subject.record) ?? true) &&
+    // One that opens another screen, for a record that has nothing there.
+    (!binding.actions?.[action.id]?.href || hrefOf(action, subject) !== null);
 
   /** Sends an action that calls its operation itself. */
   const call = async (action: PageAction, subject: Subject): Promise<void> => {

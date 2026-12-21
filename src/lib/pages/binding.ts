@@ -329,6 +329,8 @@ export interface ActionBinding<T> {
   after?(record: T, tools: PageTools): void;
   /** For an action that leads to a page: what its address carries along. */
   query?(record: T, page: PageParams): Record<string, string>;
+  /** Another screen's page, for an action that opens one. `null` where this record has none. */
+  href?(record: T, page: PageParams): string | null;
 }
 
 /** Values for the `{name}` and its like in a dialog's words. `name` is there already. */

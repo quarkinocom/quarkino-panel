@@ -133,8 +133,16 @@ export function bindingProblems(config: PageConfig, binding: PageBinding): strin
     ]),
   );
   for (const action of actions) {
-    if (calls(action) && !submits.has(action) && !binding.actions?.[action.id]?.request)
+    if (
+      calls(action) &&
+      !submits.has(action) &&
+      !binding.actions?.[action.id]?.request &&
+      !binding.actions?.[action.id]?.href
+    )
       problems.push(`actions.${action.id} calls ${action.operation!.id} with nothing to send`);
+    const own = binding.actions?.[action.id];
+    if (!action.to && !action.operation && !own?.href && !submits.has(action))
+      problems.push(`actions.${action.id} does nothing when it is pressed`);
   }
   for (const id of Object.keys(binding.actions ?? {}))
     if (!actions.some((action) => action.id === id)) problems.push(`actions.${id} is not drawn`);

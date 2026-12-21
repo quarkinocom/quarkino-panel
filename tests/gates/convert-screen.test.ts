@@ -30,6 +30,10 @@ const operations = {
     access: { kind: "permission", permission: "things.delete" },
   },
 };
+const byTarget = {
+  ...operations,
+  removeThing: { ...operations.removeThing, access: { kind: "target" } },
+};
 const icons = new Set(["plus", "trash"]);
 
 const spec = () => ({
@@ -74,6 +78,14 @@ test("an operation the contract does not have stops it", () => {
   const bad = spec();
   bad.views.list.rowActions[0]!.op = "explodeThing";
   assert.match(convert(bad).errors.join("\n"), /no operation "explodeThing"/);
+});
+
+test("a permission the contract disagrees with stops it, unless the target decides", () => {
+  const other = spec();
+  other.views.list.rowActions[0]!.perm = "things.edit";
+  assert.match(convert(other).errors.join(), /wants "things.edit" for removeThing/);
+  const page = convertScreen(other, recipe(), { operations: byTarget, icons });
+  assert.deepEqual(page.errors, []);
 });
 
 test("a phone's card keeps its columns, and loses one that is left out", () => {

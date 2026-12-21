@@ -57,7 +57,7 @@ interface PageState {
   setOpened: React.Dispatch<React.SetStateAction<OpenDialog | null>>;
   /** Whether to draw a control that calls this. */
   offered: (operation: Operation | undefined) => boolean;
-  /** Where a `view:` target is, or `null` when the action does not go to one. */
+  /** Where an action leads, or `null` when it does not go to a page. */
   hrefOf: (action: PageAction, subject?: Subject) => string | null;
   /** The address of one of the page's views. */
   viewHref: (view: string, params?: PageParams) => string;
@@ -172,6 +172,8 @@ export function PageProvider({
     },
     offered: (operation) => !operation || offers(operation) !== "no",
     hrefOf: (action, subject) => {
+      const elsewhere = binding.actions?.[action.id]?.href;
+      if (elsewhere) return elsewhere(subject?.record, params);
       const id = action.to?.startsWith("view:") ? action.to.slice("view:".length) : null;
       if (id === null) return null;
       const view = config.views[id]!;
