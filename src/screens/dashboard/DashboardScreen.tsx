@@ -1,6 +1,7 @@
 "use client";
 import { keepPreviousData, useQueryClient } from "@tanstack/react-query";
 import { RefreshCw, SlidersHorizontal } from "lucide-react";
+import dynamic from "next/dynamic";
 import { useTranslations } from "next-intl";
 import * as React from "react";
 
@@ -8,6 +9,7 @@ import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { DashboardGrid } from "@/components/ui/dashboard-grid";
 import { SaveBar } from "@/components/ui/save-bar";
+import { SkeletonText } from "@/components/ui/skeleton";
 import { useToast } from "@/components/ui/toast";
 import {
   getDashboard,
@@ -31,12 +33,17 @@ import {
 } from "@/lib/dashboard/types";
 import { ReadFailure } from "@/lib/pages/blocks";
 import { fillPath } from "@/lib/pages/schema";
-import { ArrangeTiles } from "./ArrangeTiles";
 import { NeedsAction } from "./NeedsAction";
 import { registerDashboardKinds } from "./widget-kinds";
 import { layoutBody, toWidget, withFigures, type Board, type Entry } from "./widgets";
 
 registerDashboardKinds();
+
+/** Behind a button, and it brings the settings' form and the sorting with it. */
+const ArrangeTiles = dynamic(() => import("./ArrangeTiles").then((module) => module.ArrangeTiles), {
+  ssr: false,
+  loading: () => <SkeletonText lines={5} />,
+});
 
 /** Held open while the first answer is on its way, in the usual sizes. */
 const PLACES: readonly DashboardWidget[] = (["M", "M", "XL", "M", "M"] as const).map(

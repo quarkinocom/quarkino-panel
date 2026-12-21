@@ -138,7 +138,7 @@ test("tiles are added, moved, resized and taken off, and saved in one request", 
   assert.ok(within(await card("New signups")).getByText(/^342/));
   press("Take Orders by status off");
   press("Move Waiting for a reply earlier");
-  const sizes = screen.getByRole("group", { name: "Size of Revenue" });
+  const sizes = screen.getByRole("radiogroup", { name: "Size of Revenue" });
   assert.ok(within(sizes).queryByRole("radio", { name: "Small" }) === null);
   fireEvent.click(within(sizes).getByRole("radio", { name: "Large" }));
   press("Save layout");

@@ -12,9 +12,9 @@
  * Everything below is either a browser API jsdom does not implement or one a
  * test must not be allowed to reach.
  */
-import { registerHooks } from "node:module";
-
 import { JSDOM } from "jsdom";
+
+import "./no-chart-hook.mjs";
 
 const dom = new JSDOM("<!doctype html><html><body></body></html>", {
   url: "http://localhost/",
@@ -168,22 +168,6 @@ define(
     }
   },
 );
-
-/**
- * The chart library, which draws nothing here.
- *
- * It reads a global it only sets on a real page and then measures its own SVG,
- * and jsdom has neither. It arrives in a chunk of its own, so whether it failed
- * a test depended on how long that test stayed open. What a chart draws is
- * checked in a browser; the title, the words and the table beside it are here.
- */
-registerHooks({
-  resolve: (specifier, context, next) =>
-    next(
-      specifier === "react-apexcharts" ? new URL("./no-chart.ts", import.meta.url).href : specifier,
-      context,
-    ),
-});
 
 /** `scrollIntoView` is called by the palette, the tree and the tour. */
 (dom.window.Element.prototype as unknown as Record<string, unknown>).scrollIntoView = () => {};
