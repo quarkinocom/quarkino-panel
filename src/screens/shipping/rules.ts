@@ -1,14 +1,10 @@
-import type { Method } from "./shipping";
-
-export type Rule = NonNullable<Method["rules"]>[number];
+const AMOUNT = ["amountMinor", "currency"];
 
 /**
  * The rule types the server comes with, and the settings each takes. The contract
  * leaves both open. A gate decides whether a method is offered, a price rule what
  * it costs. A module may add types this list does not have.
  */
-const AMOUNT = ["amountMinor", "currency"];
-
 export const GATES: Readonly<Record<string, readonly string[]>> = {
   destination: ["countries", "regions"],
   weight_range: ["minGrams", "maxGrams"],
