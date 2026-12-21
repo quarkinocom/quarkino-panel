@@ -228,7 +228,15 @@ export function deskAnswers({ find, keep, listed, add, missing }: OrderBook): Fi
       const result = how(order, request);
       if ("ok" in result) return result;
       const next = { ...order, ...result };
-      return ok({ order: keep(result.lines ? composed(next) : next) }, status);
+      const changed = result.lines ? composed(next) : next;
+      const over = changed.totalCents - (changed.paidCents ?? 0);
+      return ok(
+        {
+          order: keep(changed),
+          settlement: { owedCents: Math.max(0, over), refundableCents: Math.max(0, -over) },
+        },
+        status,
+      );
     },
   ];
   const shipTo = ({ body }: FixtureRequest) => ({
