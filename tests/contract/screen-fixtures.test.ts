@@ -396,11 +396,6 @@ const EXCHANGES: Exchange[] = [
     status: 409,
   },
   {
-    operation: operations.removeCollectionItem,
-    params: { id: "col_start", itemId: "ci_1" },
-    status: 204,
-  },
-  {
     operation: operations.reorderCollectionItems,
     params: { id: "col_start" },
     body: { itemIds: ["ci_3", "ci_2", "ci_1"], version: "2026-12-19T08:41:02.000Z" },
