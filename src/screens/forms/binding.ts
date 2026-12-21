@@ -14,7 +14,6 @@ import type {
   ConfirmDialogBinding,
   FieldBindings,
   FormBinding,
-  FormDialogBinding,
   ListBinding,
   PageBinding,
   Reading,
@@ -150,10 +149,9 @@ const setting = (status: Status): ConfirmDialogBinding<Listed> => ({
 });
 
 /** From the list the record is the row; from a form's own page, the page's address. */
-const exportLeads: FormDialogBinding<Listed | undefined> = {
-  kind: "form",
-  fields: {},
-  request: (_values, page, form) => ({ params: { id: form?.id ?? page.id ?? "" } }),
+const exportLeads: ConfirmDialogBinding<Listed | undefined> = {
+  kind: "confirm",
+  request: (form, page) => ({ params: { id: form?.id ?? page.id ?? "" } }),
 };
 
 /* ---- The questions ------------------------------------------------------ */

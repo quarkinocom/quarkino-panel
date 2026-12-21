@@ -1,7 +1,6 @@
 import {
   exportFormSubmissions,
   getSubmission,
-  listForms,
   listSubmissions,
   markSubmissionRead,
   replyToSubmission,
@@ -62,7 +61,12 @@ const seed = (): Submission[] => [
       reply("r_2", "A second note.", "failed"),
     ],
   }),
-  lead("lead_done", "Old Sender", { status: "CLOSED", isRead: true, formTitle: "Contact us" }),
+  lead("lead_done", "Old Sender", {
+    status: "CLOSED",
+    isRead: true,
+    formSlug: "contact",
+    formTitle: "Contact us",
+  }),
 ];
 
 const listed = (all: Submission[]) =>
@@ -96,18 +100,6 @@ export function submissionAnswers(): FixtureAnswer[] {
         );
         return paged("submissions", rows, request);
       },
-    ],
-    [
-      listForms,
-      (request) =>
-        paged(
-          "forms",
-          [
-            { id: "form_quote", slug: "quote", title: "Request a quote", status: "PUBLISHED" },
-            { id: "form_contact", slug: "contact", title: "Contact us", status: "PUBLISHED" },
-          ],
-          request,
-        ),
     ],
     [
       exportFormSubmissions,
