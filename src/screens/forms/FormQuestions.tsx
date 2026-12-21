@@ -38,6 +38,7 @@ const formSource: RecordSource<Form> = {
 
 const bankSource: RecordSource<readonly Bank[]> = {
   operation: listFormFields,
+  query: () => ({ pageSize: "100" }),
   pick: (answer: Answer<"listFormFields">) => answer.fields,
 };
 
