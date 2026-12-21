@@ -1,0 +1,692 @@
+import {
+  getEntryTranslationGroup,
+  listBulkActions,
+  listEntries,
+  listEntryPrices,
+  listEntryRows,
+  listEntryVersions,
+  listIncomingEntryReferences,
+  listLayoutTemplates,
+  listPriceLists,
+  runBulkAction,
+} from "@/lib/api/generated/quarkino-operations";
+import type { Answer, Body, Row } from "@/lib/api/shapes";
+import type { FormValues } from "@/lib/forms/types";
+import { formatDate, formatNumber, metaLine } from "@/lib/format";
+import type {
+  ChoiceSource,
+  ConfirmDialogBinding,
+  FieldBinding,
+  FieldsBlockBinding,
+  FormDialogBinding,
+  ListBinding,
+  ListBlockBinding,
+  PageBinding,
+  Reading,
+  RecordBinding,
+  StatsBlockBinding,
+  TableBlockBinding,
+} from "@/lib/pages/binding";
+import { keep } from "@/lib/pages/kept";
+
+import { AddBlockDialog, EditBlockDialog } from "./block-dialogs";
+import { DeleteEntryDialog } from "./DeleteEntryDialog";
+import {
+  canPublish,
+  chipsOf,
+  coverage,
+  eventChip,
+  languageName,
+  lastJobKey,
+  moment,
+  pointing,
+  priceState,
+  statusChip,
+  STATUSES,
+  thisEntry,
+  translationBody,
+  typeNames,
+  validity,
+  type Coverage,
+  type Entry,
+  type EntryRow,
+  type Job,
+  type Price,
+  type Reference,
+  type Sister,
+  type Version,
+} from "./entries";
+import { EditEntry, NewEntry } from "./entry-pages";
+import { EntryPreviewDialog } from "./EntryPreviewDialog";
+import { EntryValues, InheritedValues } from "./EntryValues";
+import {
+  blockUp,
+  countIn,
+  placedRows,
+  rowName,
+  rowUp,
+  shapeName,
+  SHAPES,
+  type PlacedBlock,
+  type PlacedRow,
+} from "./layout";
+import { LayoutBlocks } from "./LayoutBlocks";
+import { AddRowDialog, CopyRowDialog, MoveBlockDialog } from "./layout-dialogs";
+import { PriceDialog } from "./PriceDialog";
+import { EffectiveDialog, JobDialog, VersionDialog } from "./read-dialogs";
+import { SpecsDialog } from "./SpecsDialog";
+import { SpecSheet } from "./SpecSheet";
+import { CoverageList, LastJob } from "./entry-translations";
+
+const text = (value: unknown) => (typeof value === "string" ? value.trim() : "");
+const time = (value: unknown) => text(value) || null;
+const whole = (value: unknown) => (typeof value === "number" ? value : undefined);
+const count = (value: number | undefined, { locale }: Reading) =>
+  formatNumber(value ?? 0, { locale });
+
+/* ---- The lists ---------------------------------------------------------- */
+
+const row = {
+  rowId: ({ id }: EntryRow) => id!,
+  rowName: ({ title }: EntryRow) => title ?? "",
+  rowParams: ({ id }: EntryRow) => ({ id: id! }),
+};
+const named = ({ title, slug }: { title?: string; slug?: string }) => ({
+  title: title ?? "",
+  subtitle: slug,
+});
+const typeColumn = { value: ({ contentTypeId }: EntryRow) => contentTypeId, names: typeNames };
+const byType = { key: "contentTypeId", choices: typeNames };
+
+const list: ListBinding<EntryRow> = {
+  kind: "list",
+  operation: listEntries,
+  ...row,
+  searchUnsorted: true,
+  columns: {
+    title: { value: named, sort: "title" },
+    type: typeColumn,
+    status: { value: chipsOf },
+    loc: { value: ({ locale }) => locale },
+    author: { value: ({ author }) => author?.displayName },
+    updated: { value: ({ updatedAt }) => updatedAt, sort: "updatedAt" },
+  },
+  filters: {
+    "content-type": byType,
+    status: {
+      key: "status",
+      options: (reading) =>
+        STATUSES.map((value) => ({ value, label: statusChip(value, reading)!.label })),
+    },
+    template: {
+      key: "isTemplate",
+      options: ({ words }) => [
+        { value: "true", label: words("only-templates") },
+        { value: "false", label: words("no-templates") },
+      ],
+    },
+    created: { key: "created", range: true },
+  },
+  bulk: {
+    operation: runBulkAction,
+    offered: listBulkActions,
+    params: { resource: "entries" },
+    acts: {
+      publish: "publish",
+      unpublish: "unpublish",
+      pin: "pin",
+      unpin: "unpin",
+      duplicate: "duplicate",
+      "move-to-trash": "delete",
+    },
+    most: 200,
+    subject: "entries",
+  },
+};
+
+const trash: ListBinding<EntryRow> = {
+  kind: "list",
+  operation: listEntries,
+  ...row,
+  searchUnsorted: true,
+  query: () => ({ filters: { deleted: "only" } }),
+  columns: {
+    title: { value: named },
+    type: typeColumn,
+    was: { value: ({ status }, reading) => statusChip(status, reading) },
+    when: { value: ({ deletedAt }) => deletedAt },
+  },
+  filters: { "content-type": byType },
+};
+
+/* ---- One entry ---------------------------------------------------------- */
+
+const priceListNames: ChoiceSource = {
+  operation: listPriceLists,
+  choice: ({ id, name }: Row<"listPriceLists", "priceLists">) => ({ value: id, label: name }),
+};
+
+const prices: TableBlockBinding<Price> = {
+  kind: "table",
+  operation: listEntryPrices,
+  rowId: ({ id }) => id,
+  rowName: ({ currencyCode }) => currencyCode,
+  empty: "no-prices",
+  columns: {
+    cur: { value: ({ currencyCode }) => currencyCode },
+    list: { value: ({ priceListId }) => priceListId, names: priceListNames },
+    amount: {
+      value: ({ amountMinor, currencyCode }, { money }) => money(amountMinor, currencyCode),
+    },
+    compare: {
+      value: ({ compareAtMinor, currencyCode }, { money }) =>
+        typeof compareAtMinor === "number" ? money(compareAtMinor, currencyCode) : null,
+    },
+    valid: { value: validity },
+    s: { value: (price, reading) => priceState(price, reading) },
+  },
+};
+
+const NO_SISTERS: Sister[] = [];
+const group: TableBlockBinding<Sister> = {
+  kind: "table",
+  operation: getEntryTranslationGroup,
+  pick: ({ entries }: Answer<"getEntryTranslationGroup">) => entries ?? NO_SISTERS,
+  rowId: ({ id }) => id!,
+  rowName: ({ locale = "" }, reading) => languageName(locale, reading),
+  rowParams: ({ id }) => ({ id: id! }),
+  empty: "no-sisters",
+  columns: {
+    loc: { value: ({ locale }) => locale },
+    t: { value: named },
+    s: { value: ({ status }, reading) => statusChip(status, reading) },
+  },
+};
+
+const references: TableBlockBinding<Reference> = {
+  kind: "table",
+  operation: listIncomingEntryReferences,
+  pick: pointing,
+  rowId: ({ fromEntryId, fieldKey }) => `${fromEntryId}/${fieldKey}`,
+  rowName: ({ fromTitle }) => fromTitle ?? "",
+  rowParams: ({ fromEntryId }) => ({ id: fromEntryId! }),
+  empty: "no-references",
+  columns: {
+    t: { value: ({ fromTitle, fromSlug }) => named({ title: fromTitle, slug: fromSlug }) },
+    f: { value: ({ fieldKey }) => fieldKey },
+    s: { value: ({ fromStatus }, reading) => statusChip(fromStatus, reading) },
+  },
+};
+
+const isLimited = ({ visibleToRoleIds }: Entry) => (visibleToRoleIds ?? []).length > 0;
+
+const detail: RecordBinding<Entry> = {
+  kind: "record",
+  source: thisEntry,
+  title: ({ title }) => title ?? "",
+  subtitle: ({ slug, locale: language = "", author, updatedAt }, reading) =>
+    metaLine(
+      [
+        slug,
+        languageName(language, reading),
+        author?.displayName,
+        updatedAt && formatDate(updatedAt, { locale: reading.locale }),
+      ],
+      { locale: reading.locale },
+    ),
+  chips: chipsOf,
+  blocks: {
+    callout: { kind: "callout", when: ({ status }: Entry) => status === "PUBLISHED" },
+    "content.fields": { kind: "custom", Component: EntryValues },
+    "content.inherited": { kind: "custom", Component: InheritedValues },
+    "content.publishing": {
+      kind: "fields",
+      rows: {
+        status: { value: ({ status }, reading) => statusChip(status, reading) },
+        "first-published": { value: ({ publishedAt }, reading) => moment(publishedAt, reading) },
+        "publishes-on": {
+          value: ({ scheduledPublishAt }, reading) => moment(scheduledPublishAt, reading),
+        },
+        "unpublishes-on": {
+          value: ({ scheduledUnpublishAt }, reading) => moment(scheduledUnpublishAt, reading),
+        },
+        template: { value: ({ isTemplate }) => isTemplate === true },
+      },
+    } satisfies FieldsBlockBinding<Entry>,
+    "content.seo": {
+      kind: "fields",
+      rows: {
+        "seo-title": { value: ({ seo }) => seo?.metaTitle ?? seo?.title },
+        description: { value: ({ seo }) => seo?.metaDescription ?? seo?.description },
+      },
+    } satisfies FieldsBlockBinding<Entry>,
+    "content.visibility": {
+      kind: "list",
+      items: {
+        everyone: { when: (entry) => !isLimited(entry) },
+        "some-roles-only": {
+          when: isLimited,
+          chip: ({ visibleToRoleIds }, { words }) => ({
+            label: words("roles-count", { count: visibleToRoleIds?.length ?? 0 }),
+            tone: "info",
+          }),
+        },
+      },
+    } satisfies ListBlockBinding<Entry>,
+    "terms-and-specs.spec-sheet": { kind: "custom", Component: SpecSheet },
+    "prices.authored-prices": prices,
+    "translations.translation-group": group,
+    "translations.stats": {
+      kind: "stats",
+      source: coverage,
+      items: {
+        covered: { value: ({ covered }, reading) => count(covered, reading) },
+        stale: { value: ({ stale }, reading) => count(stale, reading) },
+        missing: { value: ({ missing }, reading) => count(missing, reading) },
+        "awaiting-review": {
+          value: ({ locales = [] }, reading) =>
+            count(locales.filter(({ reviewNeeded }) => reviewNeeded).length, reading),
+        },
+      },
+    } satisfies StatsBlockBinding<Coverage>,
+    "translations.translation-coverage": { kind: "custom", Component: CoverageList },
+    "translations.last-translation-job": { kind: "custom", Component: LastJob },
+    "references.entries-that-point-to-this-one": references,
+  },
+};
+
+const layout: RecordBinding<Entry> = {
+  kind: "record",
+  source: thisEntry,
+  title: ({ title = "" }, { words }) => words("layout-of", { name: title }),
+  blocks: {
+    "all.rows": {
+      kind: "table",
+      operation: listEntryRows,
+      pick: placedRows,
+      rowId: ({ id }) => id,
+      rowName,
+      empty: "no-rows",
+      columns: {
+        r: {
+          value: (row, reading) => ({
+            title: rowName(row, reading),
+            subtitle: shapeName(row.shape, reading),
+          }),
+        },
+        n: { value: countIn },
+      },
+    } satisfies TableBlockBinding<PlacedRow>,
+    "all.blocks": { kind: "custom", Component: LayoutBlocks },
+  },
+};
+
+const versions: RecordBinding<Entry> = {
+  kind: "record",
+  source: thisEntry,
+  title: ({ title = "" }, { words }) => words("versions-of", { name: title }),
+  blocks: {
+    "all.table": {
+      kind: "table",
+      operation: listEntryVersions,
+      rowId: ({ id }) => id,
+      rowName: ({ versionNumber }, { words }) => words("version", { number: versionNumber }),
+      empty: "no-versions",
+      columns: {
+        e: { value: eventChip },
+        t: { value: named },
+        s: { value: ({ status }, reading) => statusChip(status, reading) },
+        who: { value: ({ createdBy }) => createdBy?.displayName },
+        when: { value: ({ createdAt }) => createdAt, sort: "createdAt" },
+      },
+    } satisfies TableBlockBinding<Version>,
+  },
+};
+
+/* ---- Its dialogs -------------------------------------------------------- */
+
+const ofRow = {
+  kind: "confirm",
+  request: ({ id }: { id?: string }) => ({ params: { id: id! } }),
+} satisfies ConfirmDialogBinding<{ id?: string }>;
+
+/** The spec draws one type's address before the slug; every type has its own. */
+const slugOnly = { config: () => ({ prefix: undefined }) } satisfies Partial<FieldBinding>;
+
+const pin: FormDialogBinding<EntryRow> = {
+  kind: "form",
+  fields: {
+    order: { name: "order", rules: { min: 0 }, errors: ["entry.pin_order_not_integer"] },
+    until: { name: "until", errors: ["entry.pin_until_in_the_past", "entry.pin_until_too_far"] },
+  },
+  request: ({ order, until }, _page, { id }) => ({
+    params: { id: id! },
+    body: {
+      ...(typeof order === "number" && { order }),
+      ...(text(until) && { until: text(until) }),
+    } satisfies Body<"pinEntry">,
+  }),
+};
+
+const schedule: FormDialogBinding<Entry> = {
+  kind: "form",
+  fields: {
+    pub: { name: "publishAt", errors: ["entry.schedule_must_be_future"] },
+    unpub: { name: "unpublishAt", errors: ["entry.unpublish_after_publish"] },
+  },
+  initial: ({ scheduledPublishAt, scheduledUnpublishAt }) => ({
+    publishAt: scheduledPublishAt,
+    unpublishAt: scheduledUnpublishAt,
+  }),
+  request: ({ publishAt, unpublishAt }) => ({
+    body: {
+      publishAt: time(publishAt),
+      unpublishAt: time(unpublishAt),
+    } satisfies Body<"scheduleEntry">,
+  }),
+};
+
+/** Entries of the same type as the one the dialog is about, by a search. */
+const alike = (fits: (row: EntryRow, about: Entry) => boolean) =>
+  ({
+    operation: listEntries,
+    query: (_page: unknown, { contentTypeId }: Entry) => ({
+      filters: { contentTypeId: contentTypeId! },
+    }),
+    choice: (row: EntryRow, _page: unknown, about: Entry) =>
+      row.id !== about.id && fits(row, about)
+        ? { value: row.id!, label: `${row.title} · ${row.locale}` }
+        : null,
+    search: {},
+  }) satisfies FieldBinding["choices"];
+
+const parent: FormDialogBinding<Entry> = {
+  kind: "form",
+  fields: {
+    parent: {
+      name: "parentId",
+      errors: [
+        "entry.parent_is_self",
+        "entry.parent_would_cycle",
+        "entry.parent_wrong_type",
+        "entry.parent_wrong_locale",
+        "entry.hierarchy_too_deep",
+      ],
+      choices: alike((row, { locale }) => row.locale === locale),
+      when: ({ top }) => top !== true,
+    },
+    top: { name: "top" },
+  },
+  // Nothing chosen is not the same as the top: it is sent as nothing, and refused.
+  request: ({ parentId, top }) => ({
+    body: top === true ? { parentId: null } : parentId ? { parentId } : {},
+  }),
+};
+
+const SCOPE = {
+  fields: "fields",
+  "blocks-and-layout": "blocks",
+  terms: "terms",
+  specs: "specs",
+  attachments: "attachments",
+  references: "references",
+  prices: "prices",
+  "child-pages-up-to-5-levels": "children",
+} as const;
+
+const duplicate: FormDialogBinding<EntryRow> = {
+  kind: "form",
+  fields: {
+    title: { name: "title" },
+    slug: {
+      name: "slug",
+      errors: ["entry.slug_exists"],
+      // Several copies cannot share one.
+      when: ({ count: copies }) => (whole(copies) ?? 1) === 1,
+      ...slugOnly,
+    },
+    count: { name: "count", rules: { min: 1, max: 20 } },
+    scope: { name: "scope", values: SCOPE },
+  },
+  initial: () => ({
+    count: 1,
+    scope: Object.values(SCOPE).filter((part) => part !== "children"),
+  }),
+  request: ({ title, slug, count: copies, scope }, _page, { id }) => {
+    const chosen = Array.isArray(scope) ? (scope as string[]) : [];
+    return {
+      params: { id: id! },
+      body: {
+        ...(text(title) && { title: text(title) }),
+        ...(text(slug) && (whole(copies) ?? 1) === 1 && { slug: text(slug) }),
+        count: whole(copies) ?? 1,
+        scope: Object.fromEntries(
+          Object.values(SCOPE).map((part) => [part, chosen.includes(part)]),
+        ),
+      } satisfies Body<"duplicateEntry">,
+    };
+  },
+  after: ({ entries = [] }: Answer<"duplicateEntry">, tools) => {
+    if (entries[0]?.id) tools.go("detail", { id: entries[0].id });
+  },
+};
+
+const NO_LOCALES: string[] = [];
+const addTranslation: FormDialogBinding<Entry> = {
+  kind: "form",
+  fields: {
+    loc: {
+      name: "locale",
+      errors: ["entry.translation_locale_exists"],
+      choices: {
+        operation: getEntryTranslationGroup,
+        pick: ({ missingLocales }: Answer<"getEntryTranslationGroup">) =>
+          missingLocales ?? NO_LOCALES,
+        choice: (code: string, _page, _about, reading) => ({
+          value: code,
+          label: languageName(code, reading),
+        }),
+      },
+    },
+    mode: { name: "mode", values: { "a-copy-of-this-entry": "clone", blank: "blank" } },
+    slug: { name: "slug", errors: ["entry.slug_exists"], ...slugOnly },
+  },
+  initial: () => ({ mode: "clone" }),
+  request: ({ locale, mode, slug }) => ({
+    body: {
+      locale: text(locale),
+      mode: mode as Body<"createEntryTranslation">["mode"],
+      ...(text(slug) && { slug: text(slug) }),
+    } satisfies Body<"createEntryTranslation">,
+  }),
+  after: ({ entry }: Answer<"createEntryTranslation">, tools) => {
+    if (entry?.id) tools.go("edit", { id: entry.id });
+  },
+};
+
+const link: FormDialogBinding<Entry> = {
+  kind: "form",
+  fields: {
+    target: {
+      name: "targetEntryId",
+      errors: ["entry.translation_type_mismatch", "entry.translation_locale_exists"],
+      choices: alike((row, { locale }) => row.locale !== locale),
+    },
+  },
+  request: ({ targetEntryId }) => ({
+    body: { targetEntryId: text(targetEntryId) } satisfies Body<"linkEntryTranslation">,
+  }),
+};
+
+const translate: FormDialogBinding<Entry> = {
+  kind: "form",
+  fields: {
+    to: {
+      name: "to",
+      errors: ["targetLocales"],
+      choices: {
+        operation: getEntryTranslationGroup,
+        pick: ({ entries = [], missingLocales = [] }: Answer<"getEntryTranslationGroup">) => [
+          ...missingLocales,
+          ...entries.map(({ locale }) => locale!),
+        ],
+        choice: (code: string, _page, about: Entry, reading) =>
+          code === about.locale ? null : { value: code, label: languageName(code, reading) },
+      },
+    },
+    mode: {
+      name: "mode",
+      values: {
+        "only-missing-languages": "missing",
+        "only-stale-fields": "stale",
+        overwrite: "overwrite",
+      },
+    },
+    only: { name: "only", when: ({ mode }) => mode !== "stale" },
+  },
+  initial: () => ({ mode: "missing" }),
+  request: (values) => ({
+    body: translationBody(
+      values as { to?: unknown; mode?: unknown; only?: unknown },
+    ) satisfies Body<"translateEntry">,
+  }),
+  after: ({ job }: { job?: Job }, tools) => {
+    if (!job?.id || !job.entryId) return;
+    keep(lastJobKey(job.entryId), job.id);
+    tools.open("job", { id: job.entryId });
+  },
+};
+
+const reshape: FormDialogBinding<PlacedRow> = {
+  kind: "form",
+  fields: {
+    shape: {
+      name: "shape",
+      errors: ["layout.reshape_would_discard_blocks", "layout.shape_unknown"],
+      options: (reading) => SHAPES.map((value) => ({ value, label: shapeName(value, reading) })),
+    },
+  },
+  initial: ({ shape }) => ({ shape }),
+  request: ({ shape }, _page, { id }) => ({
+    params: { rowId: id },
+    body: { shape: shape as PlacedRow["shape"] } satisfies Body<"updateEntryRow">,
+  }),
+};
+
+const applyTemplate: FormDialogBinding<Entry> = {
+  kind: "form",
+  fields: {
+    tpl: {
+      name: "templateId",
+      errors: ["layout.template_not_applicable", "layout.template_not_found"],
+      choices: {
+        operation: listLayoutTemplates,
+        choice: (
+          { id, name, contentTypeId }: Row<"listLayoutTemplates", "templates">,
+          _page,
+          about: Entry,
+        ) =>
+          contentTypeId && contentTypeId !== about.contentTypeId
+            ? null
+            : { value: id, label: name },
+      },
+    },
+    mode: {
+      name: "mode",
+      values: { "add-below-the-current-layout": "append", "replace-it": "replace" },
+    },
+  },
+  initial: () => ({ mode: "append" }),
+  request: ({ templateId, mode }: FormValues) => ({
+    body: {
+      templateId: text(templateId),
+      mode: mode as Body<"applyEntryLayoutTemplate">["mode"],
+    } satisfies Body<"applyEntryLayoutTemplate">,
+  }),
+};
+
+/** The dialog has said that what is inside goes too, so the server need not ask. */
+const withContents = { force: "true" };
+
+/* ---- The page ----------------------------------------------------------- */
+
+export const binding: PageBinding = {
+  recordName: ({ title }: Entry) => title,
+  views: {
+    list,
+    trash,
+    detail,
+    form: { kind: "custom", Component: NewEntry },
+    edit: { kind: "custom", Component: EditEntry },
+    layout,
+    versions,
+  },
+  actions: {
+    publish: { when: canPublish },
+    "publish-drafts": { when: canPublish },
+    unpublish: { when: ({ status }: Entry) => status === "PUBLISHED" },
+    unpin: { request: () => ({}) },
+    "move-up": {
+      when: ({ number }: PlacedRow) => number > 1,
+      request: (row: PlacedRow) => ({ body: rowUp(row) }),
+    },
+    "move-block-up": {
+      when: ({ index }: PlacedBlock) => index > 0,
+      request: (placed: PlacedBlock) => ({ body: blockUp(placed) }),
+    },
+    // One the entry's answer does not have cannot be opened.
+    "edit-data-and-timing": { when: ({ block }: PlacedBlock) => block !== undefined },
+  },
+  dialogs: {
+    publish: ofRow,
+    unpublish: ofRow,
+    schedule,
+    pin,
+    parent,
+    duplicate,
+    delete: { kind: "custom", Component: DeleteEntryDialog },
+    restore: {
+      ...ofRow,
+      answered: ({ entry }: Answer<"restoreEntry">) => ({ slug: entry.slug ?? "" }),
+    } satisfies ConfirmDialogBinding<EntryRow>,
+    preview: { kind: "custom", Component: EntryPreviewDialog },
+    revoke: ofRow,
+    effective: { kind: "custom", Component: EffectiveDialog },
+    specs: { kind: "custom", Component: SpecsDialog },
+    price: { kind: "custom", Component: PriceDialog },
+    deletePrice: {
+      kind: "confirm",
+      values: ({ currencyCode }) => ({ currency: currencyCode }),
+      request: ({ id }) => ({ params: { priceId: id } }),
+    } satisfies ConfirmDialogBinding<Price>,
+    addTranslation,
+    link,
+    unlink: {
+      ...ofRow,
+      values: ({ locale = "" }, reading) => ({ language: languageName(locale, reading) }),
+    } satisfies ConfirmDialogBinding<Sister>,
+    translate,
+    job: { kind: "custom", Component: JobDialog },
+    addRow: { kind: "custom", Component: AddRowDialog },
+    reshape,
+    removeRow: {
+      kind: "confirm",
+      request: ({ id }) => ({ params: { rowId: id }, query: withContents }),
+    } satisfies ConfirmDialogBinding<PlacedRow>,
+    copyRow: { kind: "custom", Component: CopyRowDialog },
+    addBlock: { kind: "custom", Component: AddBlockDialog },
+    editBlock: { kind: "custom", Component: EditBlockDialog },
+    removeBlock: {
+      kind: "confirm",
+      request: ({ id }) => ({ params: { blockId: id }, query: withContents }),
+    } satisfies ConfirmDialogBinding<PlacedBlock>,
+    applyTemplate,
+    version: { kind: "custom", Component: VersionDialog },
+    rollback: {
+      kind: "confirm",
+      values: ({ versionNumber }) => ({ number: versionNumber }),
+      request: ({ id }) => ({ params: { versionId: id } }),
+    } satisfies ConfirmDialogBinding<Version>,
+    moveBlock: { kind: "custom", Component: MoveBlockDialog },
+  },
+};

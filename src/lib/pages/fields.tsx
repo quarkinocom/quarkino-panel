@@ -244,7 +244,7 @@ export function fieldMetadata(
       const cell = binding.columns?.[id];
       if (!cell) return [];
       const { options, kind = "text", ...rest } = cell;
-      return [{ ...rest, kind, header: t(label), options: options?.(reading) }];
+      return [{ ...rest, kind, header: t(label), options: options?.(reading, about as never) }];
     }),
     newRow: binding.newRow ?? {},
     add: field.add && t(field.add),
@@ -261,6 +261,7 @@ export function fieldMetadata(
       width: field.width,
       config: {
         resource: field.id,
+        multiple: field.kind === "multiselect",
         selectedLabels: chosen ? { [chosen.value]: chosen.label } : undefined,
       },
     };

@@ -1,0 +1,126 @@
+"use client";
+import * as React from "react";
+
+import {
+  addOrderLine,
+  correctOrderAddress,
+  createDeskCustomer,
+} from "@/lib/api/generated/quarkino-operations";
+import type { Answer, Body } from "@/lib/api/shapes";
+import type { CustomDialogProps } from "@/lib/pages/binding";
+import { Note } from "@/lib/pages/PageDialogs";
+import { usePage } from "@/lib/pages/PageProvider";
+
+import { addressBindings, addressFields, sentAddress } from "./address";
+import { PIECES, type FoundPiece } from "./desk";
+import { customerFields, orderLineFields } from "./dialog-fields";
+import { DialogForm, takenOver, unsent } from "./DialogForm";
+import { LookupField } from "./LookupField";
+import { fromMajor, KINDS, moneyUnit, text, toMajor, type Order } from "./orders";
+import { isUnanswered } from "./sent-once";
+
+export function AddressDialog({ record, onClose }: CustomDialogProps) {
+  const { id, shipTo } = record as Order;
+  const { perform } = usePage();
+  return (
+    <DialogForm
+      id="address"
+      fields={addressFields}
+      bindings={addressBindings}
+      initial={{ ...shipTo }}
+      onClose={onClose}
+      onSubmit={async (values) => {
+        const body: Body<"correctOrderAddress"> = { address: sentAddress(values) };
+        await perform(correctOrderAddress, { params: { id }, body });
+        onClose();
+      }}
+    />
+  );
+}
+
+/**
+ * A piece on an order that was placed, at the price it is given here. Nothing
+ * tells the server that a second one is the first one again, so without an answer
+ * the form is gone, and the order's lines say what became of it.
+ */
+export function LineDialog({ record, onClose }: CustomDialogProps) {
+  const { id, currency = "" } = record as Order;
+  const { perform, reading, tools } = usePage();
+  const [silent, setSilent] = React.useState(false);
+  const [piece, setPiece] = React.useState<FoundPiece | null>(null);
+  // Its catalogue price is an answer only in the money the order was made in.
+  const price =
+    piece?.currency === currency && typeof piece.unitPriceCents === "number"
+      ? toMajor(piece.unitPriceCents, currency)
+      : null;
+  return (
+    <DialogForm
+      id="addLine"
+      formKey={piece?.id ?? ""}
+      bindings={orderLineFields(moneyUnit(currency, reading), piece?.kind)}
+      initial={{
+        title: piece?.title.slice(0, 200) ?? "",
+        unitPriceCents: price,
+        quantity: 1,
+        kind: piece?.kind ?? KINDS[0],
+      }}
+      onClose={onClose}
+      onSubmit={async (values) => {
+        if (!piece) throw unsent(reading.words("piece-missing"));
+        const { productEntryId, productUnitId, reference } = piece;
+        const quantity = Number(values.quantity);
+        const body: Body<"addOrderLine"> = {
+          productEntryId,
+          ...(productUnitId && { productUnitId }),
+          ...(reference && { reference }),
+          title: text(values.title),
+          kind: text(values.kind),
+          unitPriceCents: fromMajor(Number(values.unitPriceCents), currency),
+          ...(quantity > 0 && { quantity }),
+        };
+        try {
+          await perform(addOrderLine, { params: { id }, body });
+        } catch (error) {
+          if (!isUnanswered(error)) throw error;
+          tools.refresh();
+          setSilent(true);
+          return takenOver();
+        }
+        onClose();
+      }}
+      instead={silent && <Note tone="warning">{reading.words("line-unanswered")}</Note>}
+    >
+      <LookupField lookup={PIECES} value={piece} onChoose={setPiece} />
+    </DialogForm>
+  );
+}
+
+export type MadeCustomer = Answer<"createDeskCustomer">["customer"];
+
+/** Opened by the page a new draft is written on, which is told who was made. */
+export function CustomerDialog({ record, onClose }: CustomDialogProps) {
+  const { onMade } = record as { onMade: (customer: MadeCustomer) => void };
+  const { perform } = usePage();
+  return (
+    <DialogForm
+      id="newCustomer"
+      bindings={customerFields}
+      onClose={onClose}
+      onSubmit={async (values) => {
+        const locale = text(values.locale);
+        const body: Body<"createDeskCustomer"> = {
+          email: text(values.email),
+          firstName: text(values.firstName) || null,
+          lastName: text(values.lastName) || null,
+          phone: text(values.phone) || null,
+          ...(locale && { locale }),
+        };
+        const { customer } = (await perform(createDeskCustomer, {
+          body,
+        })) as Answer<"createDeskCustomer">;
+        onMade(customer);
+        onClose();
+      }}
+    />
+  );
+}

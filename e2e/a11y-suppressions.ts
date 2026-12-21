@@ -193,6 +193,14 @@ export const ROUTE_EXCLUSIONS: RouteExclusion[] = [
       "A dynamic segment has no address until a record is chosen. e2e/screens.spec.ts opens " +
       "it on a fixture record and runs the same axe rules there.",
   })),
+  ...["orders/[id]", "orders/[id]/edit", "orders/drafts/[id]", "orders/invoices/[id]"].map(
+    (page) => ({
+      file: `src/app/(admin)/commerce/${page}/page.tsx`,
+      reason:
+        "A dynamic segment has no address until a record is chosen. e2e/screens.spec.ts opens " +
+        "it on a fixture record and runs the same axe rules there.",
+    }),
+  ),
   ...[
     "system/security/blocks/[id]",
     "system/service-clients/[id]",
@@ -209,8 +217,60 @@ export const ROUTE_EXCLUSIONS: RouteExclusion[] = [
     "content/layout-templates/[id]",
     "engagement/forms/[id]",
     "engagement/forms/fields/[id]",
+    "content/media/[id]",
+    "content/media/[id]/edit",
+    "content/translation/records/[entityType]/[id]",
+    "content/translation/review/[id]",
+    "content/translation/runs/[id]",
+    "content/entries/[id]",
+    "content/entries/[id]/edit",
+    "content/entries/[id]/layout",
+    "content/entries/[id]/versions",
+    "content/types/[id]",
+    "content/types/[id]/settings",
+    "content/types/[id]/sale-rules",
+    "content/types/fields/[id]/edit",
+    "content/types/field-sets/[id]",
+    "content/types/field-sets/[id]/edit",
+    "content/links/redirects/[id]",
+    "content/links/redirects/[id]/edit",
+    "content/links/checks/[id]",
+    "content/links/short/[id]",
+    "content/links/short/[id]/edit",
+    "commerce/campaigns/[id]/edit",
+    "engagement/broadcasts/[id]",
+    "engagement/broadcasts/[id]/edit",
+    "engagement/ugc/[id]",
+    "commerce/inventory/products/[entryId]",
+    "commerce/inventory/products/[entryId]/units/[id]/edit",
+    "commerce/inventory/stocktakes/[id]",
+    "commerce/inventory/stocktakes/[id]/count",
+    "commerce/inventory/items/[serial]",
+    "commerce/shipping/methods/[id]",
+    "commerce/shipping/methods/[id]/edit",
+    "commerce/shipping/zones/[id]/edit",
+    "commerce/shipping/carriers/[id]",
+    "commerce/shipping/carriers/[id]/edit",
   ].map((route) => ({
     file: `src/app/(admin)/${route}/page.tsx`,
+    reason:
+      "A dynamic segment has no address until a record is chosen. e2e/screens.spec.ts opens " +
+      "it on a fixture record and runs the same axe rules there.",
+  })),
+  ...[
+    "channels/[id]",
+    "channels/[id]/edit",
+    "events/[key]",
+    "events/[key]/templates/[channelKind]",
+    "reminders/[key]",
+  ].map((page) => ({
+    file: `src/app/(admin)/system/notifications/${page}/page.tsx`,
+    reason:
+      "A dynamic segment has no address until a record is chosen. e2e/screens.spec.ts opens " +
+      "it on a fixture record and runs the same axe rules there.",
+  })),
+  ...["", "/keys/new", "/groups/[groupId]/keys/[keyId]"].map((page) => ({
+    file: `src/app/(admin)/content/spec-forms/[id]${page}/page.tsx`,
     reason:
       "A dynamic segment has no address until a record is chosen. e2e/screens.spec.ts opens " +
       "it on a fixture record and runs the same axe rules there.",

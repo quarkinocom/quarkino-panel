@@ -19,6 +19,11 @@
  *   words      words the binding needs that the spec only shows as sample data
  *   ids        a shorter id where the spec's own text makes a poor one
  *   kinds      a field drawn as another kind than the spec's, each with the reason
+ *   perms      where the spec draws another permission than the contract's, which
+ *              is the one kept, each with the reason
+ *   add        what the contract needs and the spec forgot, each with the reason: `entry`
+ *              in the spec's own spelling, put at `index` of the list `to` names, or
+ *              under `key` where `to` is `dialogs`
  *
  * It refuses rather than guesses. An operation the contract does not have, a
  * permission the contract does not agree with, a control nothing here draws, a
@@ -30,7 +35,7 @@ import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 
 const COLUMN_KINDS = new Set(
-  "text title person code chip chips num money date bool toggle".split(" "),
+  "text title person thumb code chip chips num money date bool toggle".split(" "),
 );
 const FIELD_KINDS = new Set(
   (
@@ -71,13 +76,35 @@ function operationsNamed(node, at = "", found = []) {
   return found;
 }
 
+const EMPTY_LISTS = new Set(["actions", "filters", "more", "rowActions", "side"]);
+
+/** The spec with the recipe's own entries in it. The one given is left as it was. */
+function completed(spec, additions, errors) {
+  const whole = structuredClone(spec);
+  for (const { to, index, key, entry, why } of additions) {
+    if (!why?.trim()) errors.push(`convert.json: "${to}" is added to without a reason`);
+    const path = to.split(".");
+    const last = path.pop();
+    const above = path.reduce((node, key) => node?.[key], whole);
+    // A view may go without these, so having none is an empty list of them.
+    if (above && above[last] === undefined && EMPTY_LISTS.has(last)) above[last] = [];
+    const list = above?.[last];
+    // The dialogs are by name, and not in an order.
+    if (last === "dialogs" && key && !list?.[key]) above[last] = { ...list, [key]: entry };
+    else if (Array.isArray(list)) list.splice(index ?? list.length, 0, entry);
+    else errors.push(`convert.json: "add" names "${to}", which is not a list there`);
+  }
+  return whole;
+}
+
 /**
  * The spec as a config, its words and what is wrong with it.
  *
  * `operations` is the generated table, `icons` the names `PageIcon` draws.
  */
-export function convertScreen(spec, recipe, { operations, icons }) {
+export function convertScreen(drawing, recipe, { operations, icons }) {
   const errors = [];
+  const spec = completed(drawing, recipe.add ?? [], errors);
   const warnings = [];
   const messages = { en: {}, fa: {} };
   const usedOmit = new Set();
@@ -85,6 +112,7 @@ export function convertScreen(spec, recipe, { operations, icons }) {
   const usedIds = new Set();
   const usedCustom = new Set();
   const usedKinds = new Set();
+  const usedPerms = new Set();
   const usedOperations = new Set();
   const targets = [];
 
@@ -234,7 +262,11 @@ export function convertScreen(spec, recipe, { operations, icons }) {
           (option) => slug(english(option.t ?? option)),
           (option, place) => ({
             label: text(`${place}.label`, option.t ?? option),
-            description: optional(`${place}.description`, option.sub),
+            // A bare word has a `sub` too: the string's own method.
+            description: optional(
+              `${place}.description`,
+              typeof option === "string" ? undefined : option.sub,
+            ),
           }),
         );
         // The sample rows beside the columns are left where they are.
@@ -376,7 +408,13 @@ export function convertScreen(spec, recipe, { operations, icons }) {
       };
     }
     const above = entry.kind === "detail" && entry.callout && !omitted(`${at}.callout`);
-    for (const part of [...(above ? [] : ["callout"]), "bulk", "views", "secondary", "nav"]) {
+    for (const part of [
+      ...(above ? [] : ["callout"]),
+      ...(entry.kind === "list" ? [] : ["bulk"]),
+      "views",
+      "secondary",
+      "nav",
+    ]) {
       if (entry[part] && !omitted(`${at}.${part}`))
         errors.push(
           `${at}.${part}: nothing draws this yet. Leave it out with a reason, or add it.`,
@@ -390,7 +428,8 @@ export function convertScreen(spec, recipe, { operations, icons }) {
           (filter) => slug(english(filter.k)),
           (filter, here) => ({ label: text(`${here}.label`, filter.k) }),
         );
-        if (entry.open) targets.push({ at, to: entry.open });
+        const open = entry.open && !omitted(`${at}.open`) ? entry.open : undefined;
+        if (open) targets.push({ at, to: open });
         const search = optional(`${at}.search`, entry.search);
         const drawn = columns(`${at}.columns`, entry.cols);
         return {
@@ -400,7 +439,12 @@ export function convertScreen(spec, recipe, { operations, icons }) {
           columns: drawn,
           card: card(at, entry, drawn),
           rowActions: actions(`${at}.rowActions`, entry.rowActions),
-          open: entry.open,
+          // The bar over the rows asks and reports, so no act leads to a dialog.
+          bulk: actions(
+            `${at}.bulk`,
+            entry.bulk?.map((act) => ({ ...act, to: undefined })),
+          ),
+          open,
           empty: {
             title: text(`${at}.empty.title`, entry.empty?.title),
             body: optional(`${at}.empty.body`, entry.empty?.body),
@@ -411,7 +455,6 @@ export function convertScreen(spec, recipe, { operations, icons }) {
       }
       case "detail":
       case "blocks":
-        if (!entry.tabs?.length) errors.push(`${at}: a page without tabs is not drawn yet`);
         return {
           ...base,
           more: actions(`${at}.more`, entry.more),
@@ -420,7 +463,8 @@ export function convertScreen(spec, recipe, { operations, icons }) {
             : undefined,
           tabs: each(
             `${at}.tabs`,
-            entry.tabs,
+            // One without tabs is a page of one, and nothing draws the tab.
+            entry.tabs ?? [{ label: ["همه", "All"], main: entry.blocks }],
             (tab) => slug(english(tab.label)),
             (tab, here) => {
               const side = blocks(`${here}.side`, tab.side);
@@ -504,7 +548,12 @@ export function convertScreen(spec, recipe, { operations, icons }) {
     // contract cannot name.
     if (perm && access?.kind !== "target") {
       const held = access?.permission ?? access?.capability ?? access?.kind ?? "nothing";
-      if (held !== perm)
+      const settled = (recipe.perms ?? []).find((entry) => entry.at === at);
+      if (settled) {
+        usedPerms.add(at);
+        if (!settled.why?.trim())
+          errors.push(`convert.json: "${at}" has another permission without a reason`);
+      } else if (held !== perm)
         errors.push(`${at}: the spec wants "${perm}" for ${op}, the contract says "${held}"`);
     }
   }
@@ -560,6 +609,11 @@ export function convertScreen(spec, recipe, { operations, icons }) {
     "kinds",
     (recipe.kinds ?? []).map((entry) => entry.at),
     usedKinds,
+  );
+  stale(
+    "perms",
+    (recipe.perms ?? []).map((entry) => entry.at),
+    usedPerms,
   );
   stale("text", Object.keys(recipe.text ?? {}), usedText);
   stale("ids", Object.keys(recipe.ids ?? {}), usedIds);

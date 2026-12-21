@@ -35,15 +35,15 @@ test("a refused list is refused and offers nothing to create", async () => {
 
 test("a taxonomy is made from the form, with its key, and its page opens", async () => {
   const { sent, pushed } = renderScreen(<TaxonomiesScreen view="form" />, as);
-  fireEvent.change(await screen.findByLabelText(/^Name/), { target: { value: "Tags" } });
-  fireEvent.change(screen.getByLabelText(/^Key/), { target: { value: "tags" } });
+  fireEvent.change(await screen.findByLabelText(/^Name/), { target: { value: "Colours" } });
+  fireEvent.change(screen.getByLabelText(/^Key/), { target: { value: "colours" } });
   fireEvent.submit(document.querySelector("form")!);
   await waitFor(() => assert.deepEqual(pushed, ["/content/taxonomy/tax_new_1"]));
   const [made] = writes(sent);
   assert.equal(call(made!), "POST /admin/taxonomies/");
   assert.deepEqual(made!.body, {
-    name: "Tags",
-    key: "tags",
+    name: "Colours",
+    key: "colours",
     hierarchical: true,
     contentTypeKeys: [],
     isActive: true,

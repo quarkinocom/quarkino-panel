@@ -43,11 +43,14 @@ import { contentSecurityPolicy, createNonce, originOf } from "@/lib/security/pol
 const PROTECTED = [
   "/", // the dashboard
   "/catalog",
+  "/content",
   "/system",
   "/people",
   "/content",
   "/engagement",
+  "/commerce",
   "/account",
+  "/commerce",
 ];
 
 /**

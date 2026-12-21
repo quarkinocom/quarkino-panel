@@ -81,6 +81,7 @@ export function bindingProblems(config: PageConfig, binding: PageBinding): strin
       else {
         same(`${where}.columns`, ids(view.columns), bound.columns);
         same(`${where}.filters`, ids(view.filters), bound.filters);
+        same(`${where}.bulk`, ids(view.bulk), bound.bulk?.acts);
       }
     } else if (view.kind === "form") {
       if (bound.kind !== "form") problems.push(`${where} is a form`);

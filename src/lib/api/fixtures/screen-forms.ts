@@ -3,17 +3,15 @@ import {
   createFormField,
   deleteForm,
   deleteFormField,
-  exportFormSubmissions,
   getForm,
   getFormField,
   listFormFields,
   listForms,
-  listUploadPolicies,
   updateForm,
   updateFormField,
 } from "../generated/quarkino-operations.ts";
 import type { Answer } from "../shapes.ts";
-import { file, ok, paged, refuse, type FixtureAnswer } from "./screen-answers.ts";
+import { ok, paged, refuse, type FixtureAnswer } from "./screen-answers.ts";
 
 type Form = NonNullable<Answer<"getForm">["form"]>;
 type Question = NonNullable<Form["fields"]>[number];
@@ -203,10 +201,6 @@ export function formAnswers(): FixtureAnswer[] {
       },
     ],
     [
-      exportFormSubmissions,
-      ({ params }) => (form(params.id) ? file("leads.csv", "email,status\n") : noForm()),
-    ],
-    [
       listFormFields,
       (request) => {
         const { type, isActive } = request.query;
@@ -261,15 +255,6 @@ export function formAnswers(): FixtureAnswer[] {
         fields = fields.filter((one) => one.id !== params.id);
         return ok({ deleted: true });
       },
-    ],
-    [
-      listUploadPolicies,
-      (request) =>
-        paged(
-          "policies",
-          [{ id: "up_form", key: "form_file", displayTitle: "Form files" }],
-          request,
-        ),
     ],
   ];
 }

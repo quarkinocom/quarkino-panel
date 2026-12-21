@@ -132,7 +132,8 @@ export function RepeaterInput<Row>({
           <div
             ref={frame}
             className={cn(
-              "rounded-panel border-border overflow-x-auto border",
+              // Relative, so what is drawn for a screen reader alone stays inside the frame.
+              "rounded-panel border-border relative overflow-x-auto border",
               failed && "border-danger",
             )}
           >

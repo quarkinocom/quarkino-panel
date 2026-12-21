@@ -27,8 +27,10 @@ import { localSavedViewStore } from "../../src/lib/views/local-store.ts";
 import { localPaletteUsageStore } from "../../src/lib/palette/local-store.ts";
 import { localDashboardLayoutStore } from "../../src/lib/dashboard/local-store.ts";
 import { localTourDismissalStore } from "../../src/lib/help/local-store.ts";
+import { useKept } from "../../src/lib/pages/kept.ts";
 import { saveLayout } from "../../src/lib/windows/persistence.ts";
 import { localColumnPreferenceStore } from "../../src/hooks/useTablePreferences.tsx";
+import { writeUnsent } from "../../src/lib/unsent/local-store.ts";
 import { THEME_STORAGE_KEY } from "../../src/context/theme-init.ts";
 import { SessionProvider, useSession } from "../../src/lib/api/react/SessionProvider.tsx";
 import { createSessionRefresh } from "../../src/lib/api/react/session-refresh.ts";
@@ -38,6 +40,13 @@ import { quarkinoAdapter } from "../../src/lib/api/adapters/quarkino.ts";
 
 /** A fork's own key, which the base must leave where it found it. */
 const FORKS_OWN = "fork-device-setting";
+
+/** A page that keeps the id of what it started. */
+function StartsSomething() {
+  const [, keep] = useKept("run");
+  React.useEffect(() => keep("run_1"), [keep]);
+  return null;
+}
 
 /** An operator at work: every store the base keeps in this browser, written. */
 async function anOperatorWorked() {
@@ -66,6 +75,9 @@ async function anOperatorWorked() {
     },
   ]);
   localColumnPreferenceStore.save("users", { hidden: ["email"] });
+  const { unmount } = renderPanel(<StartsSomething />);
+  unmount();
+  writeUnsent("work-1", [{ id: "a" }]);
   window.localStorage.setItem(THEME_STORAGE_KEY, "dark");
   window.localStorage.setItem(FORKS_OWN, "compact");
 }
@@ -107,9 +119,9 @@ function refusingNetwork() {
 test("the premise: every store the base keeps wrote a key, and each is classified", async () => {
   await anOperatorWorked();
   const written = keys().filter((key) => key !== FORKS_OWN);
-  // Seven stores, seven keys — a store that wrote nothing would make every
+  // Nine stores, nine keys — a store that wrote nothing would make every
   // assertion below vacuous.
-  assert.equal(written.length, 7, `wrote ${written.join(", ")}`);
+  assert.equal(written.length, 9, `wrote ${written.join(", ")}`);
   for (const key of written) {
     assert.ok(operatorData(key) || DEVICE_KEYS.includes(key), `${key} is in neither list`);
   }
@@ -201,7 +213,9 @@ const WRITERS = [
   "src/hooks/useTablePreferences.tsx",
   "src/lib/dashboard/local-store.ts",
   "src/lib/help/local-store.ts",
+  "src/lib/pages/kept.ts",
   "src/lib/palette/local-store.ts",
+  "src/lib/unsent/local-store.ts",
   "src/lib/views/local-store.ts",
   "src/lib/windows/persistence.ts",
 ];
@@ -222,7 +236,9 @@ test("every file that writes to browser storage is one the registry knows", () =
   for (const store of [
     "dashboard/local-store",
     "help/local-store",
+    "pages/kept",
     "palette/local-store",
+    "unsent/local-store",
     "views/local-store",
     "windows/persistence",
     "useTablePreferences",

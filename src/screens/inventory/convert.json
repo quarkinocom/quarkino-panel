@@ -1,0 +1,497 @@
+{
+  "paths": {
+    "stock": "/commerce/inventory",
+    "units": "/commerce/inventory/products/[entryId]",
+    "unitForm": "/commerce/inventory/products/[entryId]/units/[id]/edit",
+    "stocktakes": "/commerce/inventory/stocktakes",
+    "stocktake": "/commerce/inventory/stocktakes/[id]",
+    "count": "/commerce/inventory/stocktakes/[id]/count",
+    "reasons": "/commerce/inventory/reasons",
+    "item": "/commerce/inventory/items/[serial]"
+  },
+  "editPaths": {
+    "unitForm": "/commerce/inventory/products/[entryId]/units/[id]/edit"
+  },
+  "custom": [
+    {
+      "at": "views.count",
+      "why": "The counts wait on the page until they are sent together, and a unit is found by its code. No block does either."
+    },
+    {
+      "at": "views.reasons",
+      "why": "The reasons that are off come only when they are asked for, and a list read whole cannot ask."
+    }
+  ],
+  "ids": {
+    "views.unitForm.sections.identity.fields.size": "options",
+    "dialogs.variant.fields.size": "options",
+    "views.stocktake.actions.close-and-correct-14-figures": "close-and-correct",
+    "views.item.tabs.piece.main.no-order-names-this-piece": "orders"
+  },
+  "kinds": [
+    {
+      "at": "views.unitForm.sections.identity.fields.options",
+      "kind": "keyvalue",
+      "why": "The contract does not say which options a product type has, so their names are typed beside their values."
+    },
+    {
+      "at": "dialogs.variant.fields.options",
+      "kind": "keyvalue",
+      "why": "The contract does not say which options a product type has, so their names are typed beside their values."
+    }
+  ],
+  "omit": [
+    {
+      "at": "views.stock.callout",
+      "why": "Nothing draws a note above a list, and its figure is a sample. The empty state says when a product has no unit yet."
+    },
+    {
+      "at": "views.stock.views",
+      "why": "Saved views are the two filters, one address each."
+    },
+    {
+      "at": "views.stock.bulk",
+      "why": "Nothing draws an action on several rows yet. A stocktake of one product is offered on the product's page."
+    },
+    {
+      "at": "views.stock.empty.action",
+      "why": "The panel has no products page to go to yet."
+    },
+    {
+      "at": "views.units.more.open-the-product-page",
+      "why": "The panel has no products page to go to yet."
+    },
+    {
+      "at": "views.units.tabs.variants.main.stats",
+      "why": "The figures are sums over the variants. Stock is the server's own figure for one unit, and nothing in the contract gives these totals."
+    },
+    {
+      "at": "views.units.tabs.variants.main.variants-in-display-order.actions.new-variant",
+      "why": "The page has the same button in its heading."
+    },
+    {
+      "at": "views.units.tabs.variants.main.retired.items.xl-black",
+      "why": "A sample. The retired variants are read from listProductUnits and drawn by the screen."
+    },
+    {
+      "at": "views.units.tabs.variants.side.what-tells-the-variants-apart.rows.most-options",
+      "why": "The contract does not answer these two limits; it refuses what goes over them."
+    },
+    {
+      "at": "views.units.tabs.variants.side.what-tells-the-variants-apart.rows.most-live-variants",
+      "why": "The contract does not answer these two limits; it refuses what goes over them."
+    },
+    {
+      "at": "views.units.tabs.pictures-by-option.main.values-with-their-own-pictures.items.colour-black",
+      "why": "A sample. The values are read from the server and drawn by the screen."
+    },
+    {
+      "at": "views.units.tabs.pictures-by-option.main.values-with-their-own-pictures.items.colour-white",
+      "why": "A sample. The values are read from the server and drawn by the screen."
+    },
+    {
+      "at": "views.units.tabs.pictures-by-option.main.values-with-their-own-pictures.items.colour-navy",
+      "why": "A sample. The values are read from the server and drawn by the screen."
+    },
+    {
+      "at": "views.units.tabs.pictures-by-option.main.values-with-their-own-pictures.actions.set-pictures",
+      "why": "The pictures of a value are set beside that value, which says which one."
+    },
+    {
+      "at": "views.units.tabs.pictures-by-option.main.colour-black",
+      "why": "A gallery of one sample value. Each value's pictures are named in the dialog that sets them."
+    },
+    {
+      "at": "views.units.tabs.stock-ledger",
+      "why": "No operation lists a unit's movements, and the panel has no stock reports page to send anybody to."
+    },
+    {
+      "at": "views.unitForm.subtitle",
+      "why": "Sample names. The page's own title says which variant it is."
+    },
+    {
+      "at": "views.unitForm.sections.identity.fields.colour",
+      "why": "One field holds every option, because the contract does not say which options a product type has."
+    },
+    {
+      "at": "dialogs.variant.fields.colour",
+      "why": "One field holds every option, because the contract does not say which options a product type has."
+    },
+    {
+      "at": "views.stocktakes.callout",
+      "why": "Nothing draws a note above a list. That two open stocktakes correct twice is said where one is opened."
+    },
+    {
+      "at": "views.stocktakes.views",
+      "why": "Saved views are the state filter, one address each."
+    },
+    {
+      "at": "views.stocktakes.columns.pr",
+      "why": "Nothing draws a progress cell. The next column says how many of the lines were counted."
+    },
+    {
+      "at": "views.stocktake.tabs.lines.main.stats.items.left",
+      "why": "The panel would have to subtract it. The two figures it comes from stand beside each other."
+    },
+    {
+      "at": "views.stocktake.tabs.lines.main.counted-lines.actions.differing-only",
+      "why": "The contract knows which lines differ only after the close, and then the correction column sorts by it."
+    },
+    {
+      "at": "views.stocktake.tabs.lines.side.this-count.rows.scope",
+      "why": "The contract does not say whether a stocktake was of chosen units or of all."
+    },
+    {
+      "at": "views.stocktake.tabs.history",
+      "why": "The contract keeps no list of a stocktake's events."
+    },
+    {
+      "at": "views.count.actions.send-3-counts",
+      "why": "The page has its own button, which is about the counts waiting on it."
+    },
+    {
+      "at": "views.item.tabs.piece.main.what-we-know-about-this-piece.rows.cost",
+      "why": "The contract answers the cost without its currency, so it cannot be written as an amount."
+    },
+    {
+      "at": "views.item.tabs.piece.main.what-we-know-about-this-piece.note",
+      "why": "It is about the cost, which is left out."
+    },
+    {
+      "at": "views.item.more.this-piece-s-unit",
+      "why": "The answer names the unit's translation group and not the product's entry, which is what the page's address needs."
+    },
+    {
+      "at": "dialogs.retire.dry",
+      "why": "Nothing in the contract counts the carts or orders a variant is in. The dialog says the stock the server gave."
+    },
+    {
+      "at": "dialogs.optionImages.fields",
+      "why": "The two fields are the value whose button was pressed, and the title says it."
+    },
+    {
+      "at": "dialogs.openStocktake.fields.scope",
+      "why": "What is counted depends on where the button was: every unit, or those of one product. The dialog says which."
+    },
+    {
+      "at": "dialogs.complete.dry",
+      "why": "The server works the corrections out when it closes the stocktake and gives none beforehand."
+    },
+    {
+      "at": "dialogs.serial.blocks",
+      "why": "It shows the found piece. The panel opens its page instead."
+    }
+  ],
+  "text": {
+    "views.stock.empty.body": [
+      "محصول وقتی واحد می‌گیرد که کسی آن را در سبد بگذارد یا موجودی‌اش را باز کند.",
+      "A product gets its unit when somebody puts it in a cart or opens its stock."
+    ],
+    "views.units.title": ["واحدهای محصول", "Product units"],
+    "views.units.tabs.variants.main.retired.note": [
+      "گونهٔ بازنشسته به کسی فروخته نمی‌شود. کد و ترکیبش برای گونهٔ تازه آزاد است.",
+      "A retired variant is offered to nobody. Its code and combination are free for a new one."
+    ],
+    "views.units.tabs.variants.side.what-tells-the-variants-apart.note": [
+      "اولین گونه تعیین می‌کند محصول با کدام گزینه‌ها فروخته شود، و گونه‌های بعدی همان‌ها را دارند.",
+      "The first variant decides which options the product uses, and every later one has the same."
+    ],
+    "views.unitForm.title": ["ویرایش {name}", "Edit {name}"],
+    "views.unitForm.sections.identity.fields.options.label": ["گزینه‌ها", "Options"],
+    "views.unitForm.sections.identity.fields.options.help": [
+      "نام گزینه و مقدارش. فقط تا وقتی هیچ سبد یا سفارشی این گونه را ندارد عوض می‌شود، و واحد خود محصول گزینه ندارد.",
+      "An option’s name and its value. They change only while no cart or order names this variant, and a product’s own unit has none."
+    ],
+    "views.unitForm.sections.counting.fields.tracks.help": [
+      "خاموش: در شمارش انبار نمی‌آید.",
+      "Off: left out of stocktakes."
+    ],
+    "views.unitForm.sections.sale-window.description": [
+      "بیرون از این بازه فروخته نمی‌شود.",
+      "It is not sold outside these days."
+    ],
+    "views.unitForm.sections.package.description": [
+      "اندازهٔ واحد بسته‌بندی‌شده.",
+      "The size of the packed unit."
+    ],
+    "views.unitForm.side.two-people-at-once.body": [
+      "اگر دو نفر یک واحد را هم‌زمان ویرایش کنند، ذخیرهٔ آخر می‌ماند و به هیچ‌کدام گفته نمی‌شود. فقط آنچه عوض کرده‌اید فرستاده می‌شود.",
+      "If two people edit one unit, the last save stays and neither is told. Only what you changed is sent."
+    ],
+    "views.stocktakes.columns.l.label": ["شمرده از خط‌ها", "Counted of lines"],
+    "views.stocktakes.empty.body": [
+      "شمارش، رقم سیستم را با آنچه در قفسه است مقایسه و یک‌جا اصلاح می‌کند. فقط واحدهایی که موجودی‌شان شمرده می‌شود در آن می‌آیند.",
+      "A stocktake compares the system’s figure with the shelf and corrects it in one go. Only units whose quantity is counted are in it."
+    ],
+    "views.stocktake.title": ["شمارش", "Stocktake"],
+    "views.stocktake.actions.close-and-correct.label": ["بستن و اصلاح ارقام", "Close and correct"],
+    "views.stocktake.callout.body": [
+      "آنچه هنگام شمارش جابه‌جا می‌شود موقع بستن حساب می‌شود. خط شمرده‌نشده دست نمی‌خورد.",
+      "What moves while the count runs is taken into account at the close. A line nobody counted is left alone."
+    ],
+    "views.stocktake.tabs.lines.main.stats.items.differing.label": ["اصلاح‌شده", "Adjusted"],
+    "views.stocktake.tabs.not-counted.main.still-to-count.note": [
+      "بستن شمارش این خط‌ها را دست نمی‌زند.",
+      "Closing the stocktake leaves these lines as they are."
+    ],
+    "views.stocktake.tabs.lines.side.manual-corrections-meanwhile.body": [
+      "اگر بین شمارش و بستن، همان رقم را دستی هم اصلاح کنید، ممکن است یک اختلاف دو بار اصلاح شود.",
+      "If you also correct a figure by hand between the count and the close, one difference may be corrected twice."
+    ],
+    "views.count.title": ["شمارش در قفسه", "Counting at the shelf"],
+    "views.count.subtitle": [
+      "کد هر واحد را بخوانید، تعداد را بنویسید و شمارش‌ها را با هم بفرستید.",
+      "Read each unit’s code, enter how many there are, and send the counts together."
+    ],
+    "views.item.title": ["قطعه", "Piece"],
+    "views.item.tabs.piece.main.what-we-know-about-this-piece.rows.unit.label": [
+      "کد واحد",
+      "Unit code"
+    ],
+    "views.item.tabs.piece.main.orders.title": [
+      "سفارش‌هایی که این قطعه را نام برده‌اند",
+      "Orders that name this piece"
+    ],
+    "views.item.tabs.piece.side.exact-match.body": [
+      "سریال را دقیقاً همان‌طور که حک شده وارد کنید؛ بخشی از آن کافی نیست.",
+      "Type the serial exactly as engraved; part of it is not enough."
+    ],
+    "views.reasons.subtitle": [
+      "هر دلیل فقط یک نوع دارد. نوع و کلیدش بعد از ساخت عوض نمی‌شود.",
+      "Each reason has one kind. Its kind and key never change once saved."
+    ],
+    "dialogs.movement.title": ["ثبت موجودی", "Record stock"],
+    "dialogs.movement.fields.qty.help": [
+      "فقط عدد بنویسید. دلیل می‌گوید این تعداد وارد می‌شود یا خارج.",
+      "Enter a number only. The reason says whether it goes in or out."
+    ],
+    "dialogs.movement.fields.note.help": ["تا ۵۰۰ نویسه.", "Up to 500 characters."],
+    "dialogs.movement.callout.body": [
+      "هر بار ثبت، یک جابه‌جایی تازه است و یک بار فرستاده می‌شود.",
+      "Every recording is a new movement, and it is sent once."
+    ],
+    "dialogs.movement.confirm.label": ["ثبت موجودی", "Record stock"],
+    "dialogs.movement.toast": [
+      "ثبت شد. موجودی اکنون {count, number} است.",
+      "Recorded. There are now {count, number} in stock."
+    ],
+    "dialogs.thresholds.title": ["آستانه‌های {name}", "Thresholds of {name}"],
+    "dialogs.thresholds.fields.stop.help": [
+      "خالی یعنی بدون توقف. نمی‌تواند بالاتر از هشدار باشد.",
+      "Empty means no stop. It cannot be above the warning."
+    ],
+    "dialogs.thresholds.body": [
+      "در هشدار یا کمتر از آن خبر داده می‌شود، و در توقف یا کمتر از آن واحد فروخته نمی‌شود.",
+      "At the warning or below, the alert is raised. At the stop or below, the unit is not sold."
+    ],
+    "dialogs.retire.title": ["«{name}» بازنشسته شود؟", "Retire “{name}”?"],
+    "dialogs.retire.fields.reason.help": ["همراه این کار ثبت می‌شود.", "Recorded with the change."],
+    "dialogs.retire.callout.body": [
+      "برگشت ندارد و دیگر به کسی فروخته نمی‌شود. سفارش‌ها و جابه‌جایی‌های قبلی آن می‌مانند، و کد و ترکیبش برای گونهٔ تازه آزاد می‌شود.",
+      "This cannot be undone, and it is offered to nobody again. Its earlier orders and movements stay, and its code and combination become free for a new variant."
+    ],
+    "dialogs.retire.confirm.label": ["بازنشسته کردن", "Retire"],
+    "dialogs.variant.fields.options.label": ["گزینه‌ها", "Options"],
+    "dialogs.variant.fields.options.help": [
+      "نام هر گزینه و مقدارش، مثلاً size و M. گونه‌های بعدی همان گزینه‌های گونهٔ اول را دارند.",
+      "Each option’s name and its value, such as size and M. Later variants have the same options as the first."
+    ],
+    "dialogs.variant.callout.body": [
+      "گونهٔ تازه بدون موجودی شروع می‌شود. اولین گونهٔ یک محصول ساده همان واحد خود محصول است و موجودی و سابقهٔ آن را نگه می‌دارد.",
+      "A new variant starts with no stock. The first variant of a plain product is the product’s own unit, and keeps its stock and history."
+    ],
+    "dialogs.optionImages.title": ["تصویرهای این مقدار", "Pictures of this value"],
+    "dialogs.optionImages.body": [
+      "این فهرست جای فهرست قبلی را می‌گیرد. خالی یعنی این مقدار تصویر خودش را ندارد. حداکثر ۲۰ تصویر عمومی همین سازمان. تصویر به‌کاررفته از کتابخانه حذف نمی‌شود.",
+      "This list replaces the earlier one. Empty means the value has no pictures of its own. Up to 20 public pictures of this organisation. A picture used here cannot be deleted from the library."
+    ],
+    "dialogs.optionImages.toast": ["تصویرها ذخیره شد", "Pictures saved"],
+    "dialogs.openStocktake.body": ["{scope}", "{scope}"],
+    "dialogs.openStocktake.callout.body": [
+      "رقم هر واحد همین لحظه یادداشت می‌شود و فروش ادامه دارد. واحدهایی که موجودی‌شان شمرده نمی‌شود در آن نمی‌آیند. دو شمارش باز از یک قفسه ممکن است یک اختلاف را دو بار اصلاح کنند.",
+      "Each unit’s figure is written down at this moment, and selling goes on. Units whose quantity is not counted are left out. Two open stocktakes of one shelf may correct the same difference twice."
+    ],
+    "dialogs.counts.title": ["شمارش «{name}»", "Count “{name}”"],
+    "dialogs.counts.fields.note.help": [
+      "شمارش تازه جای شمارش قبلی و یادداشتش را می‌گیرد.",
+      "A recount replaces the earlier count and its note."
+    ],
+    "dialogs.complete.title": [
+      "شمارش بسته و ارقام اصلاح شود؟",
+      "Close the stocktake and correct the stock?"
+    ],
+    "dialogs.complete.callout.body": [
+      "برگشت ندارد. هر خط شمرده‌شده که با سیستم فرق دارد، با در نظر گرفتن جابه‌جایی‌های این مدت اصلاح می‌شود. خط‌های شمرده‌نشده دست نمی‌خورند.",
+      "This cannot be undone. Every counted line that disagrees is adjusted, after what moved while the count ran. Lines nobody counted are left alone."
+    ],
+    "dialogs.complete.toast": [
+      "شمارش بسته شد. {count, plural, other {# رقم اصلاح شد.}}",
+      "Stocktake closed. {count, plural, one {# figure was corrected.} other {# figures were corrected.}}"
+    ],
+    "dialogs.abandon.title": ["«{name}» رها شود؟", "Abandon “{name}”?"],
+    "dialogs.abandon.body": [
+      "هیچ رقمی اصلاح نمی‌شود و شمارش برای همیشه بسته می‌شود، اما در فهرست می‌ماند. برای ادامه، تعداد خط‌های شمرده‌شده را بنویسید.",
+      "No figure is corrected and the stocktake is closed for good, but it stays in the list. To go on, type how many lines were counted."
+    ],
+    "dialogs.abandon.confirm.label": ["رها کردن", "Abandon"],
+    "dialogs.serial.fields.serial.help": ["دقیقاً همان‌طور که حک شده.", "Exactly as engraved."],
+    "dialogs.serial.toast": ["قطعه پیدا شد", "Piece found"],
+    "dialogs.newReason.fields.key.help": [
+      "نامی کوتاه با حروف لاتین، مثلاً water_damage. بعد از ساخت عوض نمی‌شود.",
+      "A short name in Latin letters, such as water_damage. Cannot change after saving."
+    ],
+    "dialogs.reason.title": ["ویرایش «{name}»", "Edit “{name}”"],
+    "dialogs.reason.fields.active.help": [
+      "دلیل خاموش دیگر هنگام ثبت موجودی پیشنهاد نمی‌شود.",
+      "A reason that is off is no longer offered when stock is recorded."
+    ],
+    "dialogs.deleteReason.title": ["«{name}» حذف شود؟", "Delete “{name}”?"]
+  },
+  "words": {
+    "in-stock": ["موجود", "In stock"],
+    "held": ["رزروشده", "Held"],
+    "sold-out": ["ناموجود", "Sold out"],
+    "retired": ["بازنشسته", "Retired"],
+    "low": ["کم", "Low"],
+    "out": ["تمام‌شده", "Out"],
+    "with-retired": ["با بازنشسته‌ها", "Including retired"],
+    "own-unit": ["خود محصول", "The product itself"],
+    "no-product": ["محصول در دسترس نیست", "Product not available"],
+    "from-day": ["از {day}", "From {day}"],
+    "until-day": ["تا {day}", "Until {day}"],
+    "no-code": ["بدون کد", "No code"],
+    "no-units": ["هنوز گونه‌ای نیست.", "No live variants."],
+    "retired-on": [
+      "بازنشسته در {day}، با موجودی {count, number}",
+      "Retired on {day}, with {count, number} in stock"
+    ],
+    "nothing-retired": ["چیزی بازنشسته نشده است.", "Nothing has been retired."],
+    "product": ["این واحدها مال «{name}» است.", "These units belong to “{name}”."],
+    "option-value": ["{option}: {value}", "{option}: {value}"],
+    "pictures": [
+      "{count, plural, other {# تصویر}}",
+      "{count, plural, one {# picture} other {# pictures}}"
+    ],
+    "no-pictures": ["بدون تصویر خودش", "No pictures of its own"],
+    "no-options": [
+      "این محصول گزینه‌ای ندارد که برایش تصویر جدا بگذارید.",
+      "This product has no options to give pictures to."
+    ],
+    "edit-pictures": ["ویرایش تصویرها", "Edit pictures"],
+    "edit-pictures-of": ["ویرایش تصویرهای {name}", "Edit pictures of {name}"],
+    "add-picture": ["افزودن از کتابخانه", "Add from the library"],
+    "remove-picture": ["برداشتن {name}", "Remove {name}"],
+    "remove": ["برداشتن", "Remove"],
+    "picture-limit": ["بیشتر از ۲۰ تصویر نمی‌شود.", "No more than 20 pictures."],
+    "open": ["باز", "Open"],
+    "completed": ["بسته‌شده", "Completed"],
+    "abandoned": ["رهاشده", "Abandoned"],
+    "no-note": ["بدون یادداشت", "No note"],
+    "counted-of": ["{counted, number} از {lines, number}", "{counted, number} of {lines, number}"],
+    "opened-by": ["باز کرد: {name}", "Opened by {name}"],
+    "closed-by": ["بست: {name}", "Closed by {name}"],
+    "no-correction": ["بدون اصلاح", "None"],
+    "present-but-sold": ["در قفسه است ولی فروخته‌شده ثبت شده", "On the shelf but recorded as sold"],
+    "nothing-counted": ["هنوز خطی شمرده نشده است.", "No line has been counted yet."],
+    "all-counted": ["همهٔ خط‌ها شمرده شده است.", "Every line has been counted."],
+    "count-every": [
+      "همهٔ واحدهایی که موجودی‌شان شمرده می‌شود در این شمارش می‌آیند.",
+      "Every unit whose quantity is counted goes into this stocktake."
+    ],
+    "count-product": [
+      "فقط واحدهای فعال این محصول در این شمارش می‌آیند.",
+      "Only this product’s live units go into this stocktake."
+    ],
+    "counted-now": [
+      "{counted, number} خط از {lines, number} خط شمرده شده است. برای ادامه، تعداد خط‌های شمرده‌شده را بنویسید.",
+      "{counted, number} of {lines, number} lines were counted. To go on, type how many were counted."
+    ],
+    "code": ["کد یا اسکن", "Code or scan"],
+    "code-help": [
+      "کد کامل واحد، مثل آنچه روی برچسب است.",
+      "The unit’s whole code, as on its label."
+    ],
+    "shelf-count": ["تعداد در قفسه", "On the shelf"],
+    "count-note": ["یادداشت (اختیاری)", "Note (optional)"],
+    "add-count": ["افزودن به صف", "Add to the queue"],
+    "no-such-code": ["واحدی با این کد نیست.", "No unit has this code."],
+    "waiting": ["در صف ارسال", "Waiting to send"],
+    "waiting-help": [
+      "این شمارش‌ها هنوز فرستاده نشده‌اند. در همین مرورگر می‌مانند تا فرستاده شوند یا از حساب خارج شوید. اگر یکی از واحدها در این شمارش نباشد، هیچ‌کدام ثبت نمی‌شود.",
+      "These counts have not been sent. This browser keeps them until you send them or sign out. If one of the units is not in this stocktake, none of them is recorded."
+    ],
+    "nothing-waiting": ["هنوز چیزی در صف نیست.", "Nothing is waiting."],
+    "send-counts": [
+      "ارسال {count, plural, other {# شمارش}}",
+      "Send {count, plural, one {# count} other {# counts}}"
+    ],
+    "counts-sent": [
+      "{count, plural, other {# شمارش ثبت شد}}",
+      "{count, plural, one {# count recorded} other {# counts recorded}}"
+    ],
+    "queue-full": [
+      "صف پر است. اول این شمارش‌ها را بفرستید.",
+      "The queue is full. Send these counts first."
+    ],
+    "stocktake-closed": [
+      "این شمارش بسته شده و دیگر شمارشی نمی‌گیرد.",
+      "This stocktake is closed and takes no more counts."
+    ],
+    "back-to-stocktake": ["بازگشت به شمارش", "Back to the stocktake"],
+    "take-off": ["برداشتن {name} از صف", "Remove {name} from the queue"],
+    "edit-unit-title": ["ویرایش واحد", "Edit unit"],
+    "unit-code": ["کد", "Code"],
+    "close": ["بستن", "Close"],
+    "no-orders": ["هیچ سفارشی این قطعه را نام نبرده است.", "No order names this piece."],
+    "no-warranty": [
+      "برای این قطعه گارانتی ثبت نشده است.",
+      "No warranty is registered on this piece."
+    ],
+    "cover": [
+      "{months, plural, other {# ماه}}، از {from} تا {to}",
+      "{months, plural, one {# month} other {# months}}, from {from} to {to}"
+    ],
+    "in": ["ورود", "In"],
+    "out-way": ["خروج", "Out"],
+    "either": ["هر دو", "Either"],
+    "reason": ["دلیل", "Reason"],
+    "kind-column": ["نوع", "Kind"],
+    "system": ["سیستمی", "System"],
+    "order": ["ترتیب", "Order"],
+    "state": ["وضعیت", "State"],
+    "active": ["فعال", "Active"],
+    "off": ["خاموش", "Off"],
+    "edit-reason": ["ویرایش", "Edit"],
+    "delete-reason": ["حذف", "Delete"],
+    "no-reasons": ["دلیلی نیست.", "There are no reasons."],
+    "choose-reason": ["انتخاب دلیل", "Choose a reason"],
+    "choose-way": ["انتخاب جهت", "Choose a way"],
+    "way": ["جهت", "Way"],
+    "needed": ["این را پر کنید.", "Fill this in."],
+    "whole": ["عدد صحیح و بزرگ‌تر از صفر بنویسید.", "Enter a whole number above zero."],
+    "review": ["بازبینی", "Review"],
+    "add-title": ["{count, number} عدد به موجودی اضافه شود؟", "Add {count, number} to the stock?"],
+    "take-title": [
+      "{count, number} عدد از موجودی کم شود؟",
+      "Take {count, number} out of the stock?"
+    ],
+    "move-item": ["واحد", "Unit"],
+    "move-place": ["محل", "Place"],
+    "default-place": ["محل پیش‌فرض انبار سازمان", "The organisation’s default stock location"],
+    "move-now": ["موجودی فعلی", "In stock now"],
+    "no-answer": [
+      "پاسخی نرسید و شاید ثبت شده باشد. این پنجره را ببندید و پیش از ثبت دوباره، رقم موجودی را ببینید.",
+      "No answer came, and it may have been recorded. Close this and check the stock figure before recording again."
+    ],
+    "retire-stock": [
+      "موجودی این گونه {count, number} است و بازنشستگی آن را کم نمی‌کند.",
+      "This variant has {count, number} in stock, and retiring does not take it out."
+    ],
+    "kind.stock_in": ["ورود", "Stock in"],
+    "kind.sold_out": ["فروخته‌شده", "Sold out"],
+    "kind.returned_in": ["برگشتی", "Returned in"],
+    "kind.returned_to_supplier": ["برگشت به تأمین‌کننده", "Returned to supplier"],
+    "kind.written_off": ["از دست‌رفته", "Written off"],
+    "kind.adjustment": ["اصلاح", "Adjustment"]
+  }
+}

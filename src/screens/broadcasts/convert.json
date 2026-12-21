@@ -1,0 +1,168 @@
+{
+  "paths": {
+    "list": "/engagement/broadcasts",
+    "detail": "/engagement/broadcasts/[id]",
+    "form": "/engagement/broadcasts/new"
+  },
+  "editPaths": {
+    "form": "/engagement/broadcasts/[id]/edit"
+  },
+  "omit": [
+    {
+      "at": "views.list.views",
+      "why": "The contract has no filter that groups the statuses the way these saved views do; the status filter holds each one."
+    },
+    {
+      "at": "views.list.columns.prog",
+      "why": "Nothing draws a progress cell. The counts are on the broadcast's own page."
+    },
+    {
+      "at": "views.detail.callout",
+      "why": "The design's text promises an estimated time and an email to the sender; the contract says neither."
+    },
+    {
+      "at": "views.form.secondary",
+      "why": "Nothing draws extra actions on a form; the list's row menu has Test and estimate."
+    },
+    {
+      "at": "dialogs.send.dry",
+      "why": "The audience's size is not known before it is sent; the contract answers it in the send's own reply. The dialog says what the contract says about the send."
+    },
+    {
+      "at": "dialogs.send.typed",
+      "why": "The dialog is the screen's own and asks for a word of its own."
+    },
+    {
+      "at": "views.detail.tabs.overview.main.progress",
+      "why": "Nothing draws a bar. The counts above it say the same."
+    },
+    {
+      "at": "views.detail.tabs.overview.main.content-fa-default-locale",
+      "why": "Nothing draws a preview of a message. The form holds each locale's text."
+    },
+    {
+      "at": "views.detail.tabs.overview.side.events",
+      "why": "No operation lists what happened to a broadcast; the details carry the times the contract has."
+    },
+    {
+      "at": "views.detail.tabs.not-delivered.main.callout",
+      "why": "The 90 days it states are not in the contract."
+    },
+    {
+      "at": "views.detail.tabs.not-delivered.main.failed.actions.skipped-instead",
+      "why": "The list of deliveries takes a status and a page; the table below pages itself, and skipped ones are not drawn."
+    },
+    {
+      "at": "views.detail.tabs.not-delivered.main.failed.rowActions.open-the-person",
+      "why": "A row action opens a view or dialog of this page, not another screen."
+    },
+    {
+      "at": "views.detail.tabs.not-delivered.main.why-people-were-skipped",
+      "why": "The contract lists skipped deliveries one by one, not counted by reason."
+    },
+    {
+      "at": "views.form.side.preview",
+      "why": "Nothing draws a preview of a message."
+    },
+    {
+      "at": "views.form.sections.content.fields.buttons",
+      "why": "Buttons belong to one locale's content and to chat channels only; the form has one list for every locale."
+    },
+    {
+      "at": "views.detail.tabs.not-delivered.main.failed.actions.load-more",
+      "why": "The table pages itself."
+    }
+  ],
+  "text": {
+    "dialogs.send.title": ["«{name}» ارسال شود؟", "Send “{name}”?"],
+    "dialogs.send.body": [
+      "پیام در صف می‌رود و با سرعت کانال به همهٔ مخاطبان می‌رسد؛ همین حالا، یا در زمان شروعی که برایش گذاشته‌اید. اندازهٔ مخاطبان پیش از ارسال معلوم نیست و پس از ارسال گفته می‌شود. بعد از ارسال پیام را نمی‌شود ویرایش کرد. توقف فقط پیام‌هایی را رد می‌کند که هنوز نرفته‌اند؛ پیامی که رفته است پس گرفته نمی‌شود. ارسال به تأیید دوبارهٔ هویت شما نیاز دارد.",
+      "The message is queued and goes to everyone in the audience at the channel’s pace: now, or at the start time it was given. The audience’s size is not known before sending and is told after. Once sent it cannot be edited. Stopping only skips what has not gone yet; a message that has gone cannot be called back. Sending asks you to confirm your identity again."
+    ],
+    "dialogs.send.callout.body": [
+      "اگر پس از «ارسال» اتصال قطع شد، صفحه را تازه کنید و پیش از هر کاری وضعیت پیام را ببینید.",
+      "If the connection drops after you press Send, reload the page and look at the broadcast’s status before doing anything else."
+    ],
+    "dialogs.send.confirm.label": ["ارسال", "Send"],
+    "dialogs.send.toast": ["پیام در صف ارسال قرار گرفت", "The broadcast is queued"],
+    "dialogs.preview.callout.body": [
+      "یک پیام واقعی از همین کانال به نشانی یا حساب خودتان در آن کانال می‌رود و اگر کانال هزینه دارد، هزینه می‌شود. جزو ارسال‌های این پیام انبوه به‌شمار نمی‌آید.",
+      "One real message goes through this channel to your own address or account on it, and is billed where the channel bills. It is not counted among the broadcast’s deliveries."
+    ],
+    "dialogs.preview.confirm.label": ["ارسال آزمایش به خودم", "Send the test to me"],
+    "dialogs.preview.toast": ["آزمایش انجام شد", "Test done"],
+    "dialogs.cancel.title": ["«{name}» متوقف شود؟", "Stop “{name}”?"],
+    "dialogs.cancel.body": [
+      "دیگر هیچ پیامی نوشته یا فرستاده نمی‌شود: هر پیامی که هنوز منتظر است رد می‌شود. پیامی که همان لحظه دست ارائه‌دهنده است می‌رود و پس گرفته نمی‌شود.",
+      "No further message is written or sent: every one still waiting is skipped. A message in a provider’s hands at that moment still goes, and cannot be called back."
+    ],
+    "dialogs.cancel.confirm.label": ["توقف ارسال", "Stop sending"],
+    "dialogs.cancel.toast": ["ارسال متوقف شد", "Sending stopped"],
+    "views.form.sections.basics.fields.class.options.marketing.description": [
+      "فقط به کسانی می‌رسد که رضایت تبلیغاتی‌شان ثبت شده است، همراه پیوندی که آن را پس می‌گیرد",
+      "Reaches only people whose marketing consent is recorded, with the link that withdraws it"
+    ],
+    "views.form.sections.basics.fields.scheduledAt.help": [
+      "خالی: همین که ارسال شود. زمان گذشته هم یعنی همین حالا.",
+      "Empty: as soon as it is sent. A time already past also means at once."
+    ],
+    "views.form.sections.content.description": [
+      "برای هر زبان. زبان پیش‌فرض الزامی است. متن ساده است و هرگز نشانه‌گذاری خوانده نمی‌شود.",
+      "Per locale. The default locale is required. Plain text: it is never read as markup."
+    ]
+  },
+  "words": {
+    "draft": ["پیش‌نویس", "Draft"],
+    "queued": ["در صف", "Queued"],
+    "sending": ["در حال ارسال", "Sending"],
+    "sent": ["فرستاده‌شده", "Sent"],
+    "cancelled": ["متوقف‌شده", "Stopped"],
+    "failed": ["ناموفق", "Failed"],
+    "service": ["خدماتی", "Service"],
+    "marketing": ["تبلیغاتی", "Marketing"],
+    "no-audience": ["مخاطبی نیست", "No audience"],
+    "unavailable": ["{label} (دیگر در دسترس نیست)", "{label} (no longer available)"],
+    "no-failures": ["هیچ پیامی ناموفق نبوده", "Nothing has failed"],
+    "terminal": ["نهایی", "Final"],
+    "retry_elsewhere": ["تلاش از مسیر دیگر", "Retry elsewhere"],
+    "retry": ["تلاش دوباره", "Retry"],
+    "skipped": ["رد شده", "Skipped"],
+    "detail-sub": ["{channel} · {audience} · {class}", "{channel} · {audience} · {class}"],
+    "edit-title": ["ویرایش «{name}»", "Edit “{name}”"],
+    "edit-submit": ["ذخیره", "Save"],
+    "edit-toast": ["پیش‌نویس ذخیره شد", "Draft saved"],
+    "locale-default": ["{locale} (پیش‌فرض)", "{locale} (default)"],
+    "estimate": ["برآورد", "Estimate"],
+    "audience-today": ["حساب‌های مخاطب اکنون", "Accounts in the audience now"],
+    "audience-note": [
+      "این‌ها حساب‌اند، نه کسانی که حتماً پیام می‌گیرند؛ بی‌نشانی‌ها و بی‌رضایت‌ها رد می‌شوند.",
+      "These are accounts, not who will certainly be sent to; people without an address or consent are skipped."
+    ],
+    "parts": ["بخش هر پیامک", "Parts per message"],
+    "cost": ["هزینهٔ کل", "Total cost"],
+    "cost-unknown": ["نامعلوم", "Unknown"],
+    "test-queued": ["آزمایش به {destination} در صف است", "Test queued to {destination}"],
+    "test-skipped": ["آزمایش رد شد: {reason}", "Test skipped: {reason}"],
+    "close": ["بستن", "Close"],
+    "typed-send": ["ارسال", "send"],
+    "typed-note": ["برای تأیید، «{word}» را بنویسید.", "To confirm, type “{word}”."],
+    "audience-params": [
+      "این مخاطبان پارامتر می‌گیرند؛ این فرم هنوز نمی‌تواند آن را بگیرد.",
+      "This audience takes parameters; this form cannot take them yet."
+    ],
+    "queued-count": [
+      "برای {count, number} نفر در صف ارسال قرار گرفت",
+      "Queued for {count, number} people"
+    ],
+    "send-summary": [
+      "{channel} · {audience} · {class} · {when}",
+      "{channel} · {audience} · {class} · {when}"
+    ],
+    "at-once": ["همین که ارسال شود", "as soon as it is sent"],
+    "not-ready": [
+      "مخاطبان این پیام دیگر در دسترس نیستند و ارسال نمی‌شود.",
+      "This audience is no longer available, so it cannot be sent."
+    ],
+    "test-failed": ["آزمایش فرستاده نشد", "The test could not be sent"]
+  }
+}

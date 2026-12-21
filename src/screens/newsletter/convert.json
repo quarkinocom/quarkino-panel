@@ -1,0 +1,72 @@
+{
+  "paths": {
+    "list": "/engagement/newsletter"
+  },
+  "omit": [
+    {
+      "at": "views.list.views",
+      "why": "The consent filter already holds the three states; the saved views would repeat it."
+    },
+    {
+      "at": "views.list.filters.joined",
+      "why": "The list takes no date range; only consent, source, a search and a sort."
+    },
+    {
+      "at": "views.list.filters.last-changed",
+      "why": "The list takes no date range; only consent, source, a search and a sort."
+    },
+    {
+      "at": "views.list.rowActions.unsubscribe-on-request",
+      "why": "The contract has no operation that unsubscribes or removes an address; the sheet only said so."
+    },
+    {
+      "at": "dialogs.remove",
+      "why": "The contract has no operation that unsubscribes or removes an address; the sheet only said so."
+    },
+    {
+      "at": "dialogs.export.fields.onlySub",
+      "why": "The file holds what the list's own consent filter holds; a second switch beside it would say the same thing twice."
+    },
+    {
+      "at": "dialogs.export.callout",
+      "why": "Whether an export is written to the audit log is not in the contract."
+    }
+  ],
+  "custom": [],
+  "text": {
+    "dialogs.row.title": ["{name}", "{name}"],
+    "views.list.subtitle": [
+      "فقط خواندنی. فهرست برای کل نمونه است، نه یک سازمان.",
+      "Read only. The list belongs to the whole instance, not one organisation."
+    ],
+    "dialogs.export.body": [
+      "فایل همهٔ ردیف‌هایی را دارد که با جست‌وجو و فیلترهای فعلی فهرست می‌خواند. اگر فیلتر رضایت برداشته شود، کسانی که اشتراکشان را لغو کرده‌اند هم در فایل می‌آیند.",
+      "The file holds every row that matches the list’s search and filters now. If the consent filter is cleared, people who unsubscribed are in it too."
+    ],
+    "dialogs.export.confirm.label": ["دریافت CSV", "Download CSV"],
+    "dialogs.export.toast": ["فایل دریافت شد", "The file was downloaded"]
+  },
+  "words": {
+    "subscribed": ["مشترک", "Subscribed"],
+    "pending": ["در انتظار تأیید", "Pending"],
+    "unsubscribed": ["لغو اشتراک", "Unsubscribed"],
+    "footer": ["پانویس", "Footer"],
+    "checkout": ["پرداخت", "Checkout"],
+    "registration": ["ثبت‌نام", "Registration"],
+    "admin": ["مدیر", "Admin"],
+    "journal": ["نشریه", "Journal"],
+    "consent": ["رضایت", "Consent"],
+    "source": ["منبع", "Source"],
+    "account": ["حساب", "Account"],
+    "joined": ["عضویت", "Joined"],
+    "confirmed": ["تأیید", "Confirmed"],
+    "left": ["لغو", "Left"],
+    "close": ["بستن", "Close"],
+    "open-account": ["صفحهٔ حساب", "Open the account"],
+    "erased-account": ["حساب پاک‌شده", "Erased account"],
+    "row-note": [
+      "تاریخچهٔ کامل رضایت در دسترس نیست؛ فقط آخرین زمان‌های تأیید و لغو نگه داشته می‌شود.",
+      "No full consent history is available; only the latest times of confirming and leaving are kept."
+    ]
+  }
+}

@@ -103,6 +103,22 @@ export const experimentalOperations: readonly string[] = [
   // support both ask for them, and nothing promised does either.
   "listPrivacyRequests",
   "unlinkUserIdentity",
+  // The words written about a file, and the folders it can be in. Nothing
+  // promised writes an alt text.
+  "listMediaFolders",
+  "updateMediaMetadata",
+  // Machine translation: the queue of what it wrote, what it costs before it is
+  // bought, and what the memory saved. The words people write by hand and the
+  // glossary are promised, and stand without these.
+  "listTranslationReviews",
+  "getTranslationReview",
+  "approveTranslationReview",
+  "rejectTranslationReview",
+  "listTranslationMemory",
+  "getTranslationMemorySavings",
+  "estimateBulkTranslation",
+  "startBulkTranslation",
+  "getBulkTranslation",
   // The whole of the service clients screen.
   "listServiceClients",
   "getServiceClient",
@@ -110,4 +126,31 @@ export const experimentalOperations: readonly string[] = [
   "updateServiceClient",
   "issueServiceClientKey",
   "revokeServiceClientKey",
+  // Broadcasts: a page that sends nothing and reads nothing is not one.
+  "listBroadcasts",
+  "getBroadcast",
+  "createBroadcast",
+  "updateBroadcast",
+  "previewBroadcast",
+  "sendBroadcast",
+  "cancelBroadcast",
+  "listBroadcastDeliveries",
+  // Stock across every product is what the inventory page opens on, and nothing
+  // promised lists it. The rest is the whole of its stocktakes.
+  "listStock",
+  "listStocktakes",
+  "getStocktake",
+  "listStocktakeLines",
+  "openStocktake",
+  "recordStocktakeCounts",
+  "completeStocktake",
+  "abandonStocktake",
+  // The delivery log: nothing else says what was sent, or why it was not.
+  "listNotificationDeliveries",
+  "getNotificationDelivery",
+  // The invoices of an order. The contract has no promised way to read one.
+  "listFiscalDocuments",
+  "getFiscalDocument",
+  "downloadFiscalDocumentPdf",
+  "renderFiscalDocument",
 ];

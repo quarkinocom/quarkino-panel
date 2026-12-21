@@ -13,14 +13,16 @@ import { HeadingLevelProvider } from "@/components/ui/heading-level";
 import { ListShell } from "@/components/ui/list-shell";
 import { SkeletonText } from "@/components/ui/skeleton";
 import { useListQueryUrl } from "@/hooks/useListQueryUrl";
+import { isAppError } from "@/lib/api/app-error";
 import { clearedQuery, isFiltered } from "@/lib/api/list-query";
 import { useSession } from "@/lib/api/react/SessionProvider";
 import type { FormValues } from "@/lib/forms/types";
 
 import { ActionButton, ActionButtons, ActionMenu } from "./actions";
-import type { FormBinding, ListBinding, RecordBinding } from "./binding";
+import type { AskedAgain, FormBinding, ListBinding, RecordBinding } from "./binding";
 import { Chips } from "./cells";
 import { useChoices } from "./choices";
+import { PageBulk, type Ticked } from "./bulk";
 import { PageIcon } from "./icons";
 import { PageBlockView, PageColumns, ReadFailure } from "./blocks";
 import { PageForm } from "./PageForm";
@@ -77,12 +79,20 @@ function PageFrame({
 }
 
 export function ListView({ view, binding }: { view: PageListView; binding: ListBinding<unknown> }) {
-  const { t, reading, params } = usePage();
+  const { t, reading, params, offered } = usePage();
   const tPages = useTranslations("pages");
   const title = t(view.title, params);
   const [query, setQuery] = useListQueryUrl(PAGE);
   const rows = useRows(binding, query);
   const { result, error, endpoint } = rows;
+
+  const [ticked, setTicked] = React.useState<Ticked>(new Map());
+  const here = new Map(
+    (result?.items ?? []).map((row) => [binding.rowId(row), binding.rowName(row, reading)]),
+  );
+  const tick = (ids: ReadonlySet<string>) =>
+    setTicked((now) => new Map([...ids].map((id) => [id, here.get(id) ?? now.get(id) ?? id])));
+  const { bulk } = binding;
 
   const offers = (view.filters ?? []).flatMap(({ id }) => {
     const choices = binding.filters?.[id]?.choices;
@@ -162,6 +172,15 @@ export function ListView({ view, binding }: { view: PageListView; binding: ListB
             searching={rows.isFetching}
           />
         )}
+        {bulk && (
+          <PageBulk
+            acts={view.bulk}
+            binding={bulk}
+            ticked={ticked}
+            onTicked={tick}
+            onPage={[...here.keys()]}
+          />
+        )}
         {waiting ? (
           <EmptyState title={reading.words(binding.needsSearch!)} action={null} />
         ) : (
@@ -172,6 +191,11 @@ export function ListView({ view, binding }: { view: PageListView; binding: ListB
             bindings={binding.columns}
             rowActions={view.rowActions}
             open={view.open}
+            selection={
+              bulk && offered(bulk.operation)
+                ? { selected: new Set(ticked.keys()), onChange: tick }
+                : undefined
+            }
             label={title}
             rows={rows}
             query={query}
@@ -290,6 +314,18 @@ export function RecordView({
       }
     />
   );
+  // A page of blocks is one page: a single tab would lead only to itself.
+  if (ready && view.kind === "blocks" && view.tabs.length === 1) {
+    const [only] = view.tabs;
+    return (
+      <PageFrame view={view} title={title} subject={subject}>
+        <PageColumns
+          main={blocks(only!.id, only!.main)}
+          side={only!.side && blocks(only!.id, only!.side)}
+        />
+      </PageFrame>
+    );
+  }
   if (ready && view.callout) {
     return (
       <div className="flex flex-col gap-5">
@@ -337,7 +373,17 @@ export function FormView({
 
   const send = async (values: FormValues) => {
     const parts = edit ? edit.request(values, params, record) : binding.request?.(values, params);
-    const answer = await perform(operation!, parts);
+    let answer: unknown;
+    try {
+      answer = await perform(operation!, parts);
+    } catch (error) {
+      const dialog = isAppError(error) && error.key ? edit?.asksAgain?.[error.key] : undefined;
+      if (dialog && isAppError(error)) {
+        const again: AskedAgain<unknown> = { record, values, reason: error.message };
+        tools.open(dialog, again, edit!.name(record));
+      }
+      throw error;
+    }
     if (!edit && binding.after) binding.after(answer as never, tools);
     else if (back) tools.go(back);
   };
@@ -404,9 +450,9 @@ export function FormView({
 
 /** A view drawn by hand, under the heading its config gives it. */
 export function CustomView({ view, children }: { view: PageView; children: React.ReactNode }) {
-  const { t } = usePage();
+  const { params, t } = usePage();
   return (
-    <PageFrame view={view} title={t(view.title)}>
+    <PageFrame view={view} title={t(view.title, params)}>
       {children}
     </PageFrame>
   );

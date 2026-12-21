@@ -203,7 +203,7 @@ const GROUPS: [key: string, icon: string, en: string, fa: string, items: Row[]][
       [
         "engagement.ugc_reported",
         "flag",
-        "/engagement/ugc?reportedOnly=true",
+        "/engagement/ugc/reported",
         "Reported UGC",
         "دیدگاه‌های گزارش‌شده",
         { badge: 0 },

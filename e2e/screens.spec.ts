@@ -264,3 +264,429 @@ test("a layout template is opened and drawn row by row", async ({ page, consoleE
   await passesAxe(page);
   expect(consoleErrors).toEqual([]);
 });
+
+test("a file of the library is opened, described and looked for among the unused", async ({
+  page,
+  consoleErrors,
+}) => {
+  await page.goto("/content/media");
+  await page.getByRole("link", { name: "banner-home.jpg", exact: true }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "banner-home.jpg" })).toBeVisible();
+  await expect(page.getByText("A shop window in autumn")).toBeVisible();
+  await passesAxe(page);
+  for (const [tab, seen] of [
+    ["Sizes", "200×200"],
+    ["Usages", "ent_7Q2K"],
+  ] as const) {
+    await page.getByRole("tab", { name: tab }).click();
+    await expect(page.getByText(seen, { exact: true }).first()).toBeVisible();
+    await passesAxe(page);
+  }
+  await page.goto("/content/media/med_1/edit");
+  await expect(page.getByText("Describe banner-home.jpg").first()).toBeVisible();
+  await passesAxe(page);
+  await page.goto("/content/media/unused");
+  await expect(page.getByText("The text search was not complete")).toBeVisible();
+  await passesAxe(page);
+  expect(consoleErrors).toEqual([]);
+});
+
+test("the pages of redirects, broken addresses, checks and short links open", async ({
+  page,
+  consoleErrors,
+}) => {
+  await page.goto("/content/links");
+  await page.getByRole("link", { name: "/winter-sale", exact: true }).click();
+  await expect(page.getByText("A paused exact rule also stops patterns")).toBeVisible();
+  await passesAxe(page);
+  for (const [address, seen] of [
+    ["redirects/red_2/edit", "Edit /blog/*"],
+    ["checks/lcr_1", "What was read"],
+    ["short/shl_1", "Clicks per day · last 30 days"],
+    ["short/shl_1/edit", "Edit /s/spring"],
+  ] as const) {
+    await page.goto(`/content/links/${address}`);
+    await expect(page.getByText(seen).first()).toBeVisible();
+    await passesAxe(page);
+  }
+  await page.goto("/content/links/not-found");
+  await page.getByRole("button", { name: "/products/old-item", exact: true }).click();
+  await expect(page.getByRole("dialog").getByLabel(/^To/)).toBeVisible();
+  await passesAxe(page);
+  expect(consoleErrors).toEqual([]);
+});
+
+test("the pages of a content type, its fields and its sale rules open", async ({
+  page,
+  consoleErrors,
+}) => {
+  await page.goto("/content/types");
+  await // The name's link carries the type's description too.
+  await page.getByRole("link", { name: /^Product What the shop sells/ }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Product" })).toBeVisible();
+  await expect(page.getByRole("rowheader", { name: /^Shipping weight/ })).toBeVisible();
+  await passesAxe(page);
+  for (const [address, seen] of [
+    ["cty_1/settings", "Product settings"],
+    ["cty_1/sale-rules", "Purchase limits"],
+    ["fields/cfd_3/edit", "Edit field “Colour”"],
+    ["field-sets/fst_1", "One change, everywhere"],
+    ["field-sets/fst_1/edit", "Edit set “Address”"],
+  ] as const) {
+    await page.goto(`/content/types/${address}`);
+    await expect(page.getByText(seen).first()).toBeVisible();
+    await passesAxe(page);
+  }
+  expect(consoleErrors).toEqual([]);
+});
+
+test("a missing translation is written, and the pages of the machine's text open", async ({
+  page,
+  consoleErrors,
+}) => {
+  await page.goto("/content/translation?language=en&kind=coupon");
+  await expect(page.getByRole("cell", { name: "1 of 3 · 33%" })).toBeVisible();
+  await passesAxe(page);
+  await page.getByRole("link", { name: "Translate: cpn_81A" }).click();
+  await expect(page).toHaveURL(/records\/coupon\/cpn_81A\?language=en/);
+  await passesAxe(page);
+  const saved = page.waitForRequest((request) => request.method() === "PUT");
+  await page.getByLabel("Description in English").fill("Ten per cent off");
+  await page.getByRole("button", { name: "Save translation" }).click();
+  expect((await saved).postDataJSON()).toEqual({
+    locale: "en",
+    values: { description: "Ten per cent off" },
+  });
+  for (const [address, seen] of [
+    ["records/specKey/spk_1?language=en", "Option labels in English"],
+    ["review/ent_21", "Source next to machine text"],
+    ["glossary", "Always unchanged"],
+    ["memory", "Free delivery"],
+    ["runs/blk_1", "Quoted at start"],
+  ] as const) {
+    await page.goto(`/content/translation/${address}`);
+    await expect(page.getByText(seen).first()).toBeVisible();
+    await passesAxe(page);
+  }
+  expect(consoleErrors).toEqual([]);
+});
+
+test("an entry is found, read, edited, laid out and compared", async ({ page, consoleErrors }) => {
+  await page.goto("/content/entries");
+  await page.getByRole("link", { name: /^Spring collection/ }).click();
+  await expect(page).toHaveURL(/\/content\/entries\/ent_1(\?|$)/);
+  await expect(page.getByRole("heading", { level: 1, name: "Spring collection" })).toBeVisible();
+  await expect(page.getByText("What is new this spring, and how it was made.")).toBeVisible();
+  await passesAxe(page);
+  for (const [tab, seen] of [
+    ["Specs", "180 g/m²"],
+    ["Prices", "Wholesale"],
+    ["Translations", "Persian"],
+    ["References", "Summer plans"],
+  ] as const) {
+    await page.getByRole("tab", { name: tab, exact: true }).click();
+    await expect(page.getByText(seen).first()).toBeVisible();
+    await passesAxe(page);
+  }
+  for (const [address, seen] of [
+    ["ent_1/layout", "Layout of “Spring collection”"],
+    ["ent_1/versions", "Versions of “Spring collection”"],
+    ["trash", "Winter sale"],
+  ] as const) {
+    await page.goto(`/content/entries/${address}`);
+    await expect(page.getByText(seen).first()).toBeVisible();
+    await passesAxe(page);
+  }
+
+  await page.goto("/content/entries/ent_1/edit");
+  const title = page.getByRole("textbox", { name: /^Title/ });
+  await expect(title).toHaveValue("Spring collection");
+  await passesAxe(page);
+  const saved = page.waitForRequest((request) => request.method() === "PATCH");
+  await title.fill("Spring, at last");
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  // Only what was changed.
+  expect((await saved).postDataJSON()).toEqual({ title: "Spring, at last" });
+  await expect(page.getByText("Entry saved", { exact: true })).toBeVisible();
+  expect(consoleErrors).toEqual([]);
+});
+
+test("a campaign is opened from the list, and edited", async ({ page, consoleErrors }) => {
+  await page.goto("/commerce/campaigns");
+  await page.getByRole("link", { name: /^Winter night sale/ }).click();
+  await expect(page).toHaveURL(/\/commerce\/campaigns\/cmp_yalda\/edit/);
+  await expect(page.getByLabel("Name")).toHaveValue("Winter night sale");
+  await passesAxe(page);
+  const saved = page.waitForRequest((request) => request.method() === "PATCH");
+  await page.getByLabel("Name").fill("Winter sale");
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  expect((await saved).postDataJSON()).toMatchObject({ name: "Winter sale", value: 1250 });
+  expect(consoleErrors).toEqual([]);
+});
+
+test("stock is recorded, and a stocktake opened and counted", async ({ page, consoleErrors }) => {
+  await page.goto("/commerce/inventory");
+  await page
+    .getByRole("link", { name: /^Cotton T-shirt/ })
+    .first()
+    .click();
+  await expect(page.getByRole("heading", { level: 1, name: "Product units" })).toBeVisible();
+  await expect(page.getByText("TS-BLK-M")).toBeVisible();
+  await passesAxe(page);
+
+  await page.goto("/commerce/inventory/products/ent_shirt/units/unit_m/edit");
+  await expect(page.getByLabel("Code", { exact: true })).toHaveValue("TS-BLK-M");
+  await passesAxe(page);
+
+  await page.goto("/commerce/inventory/stocktakes/stk_back");
+  await expect(page.getByRole("heading", { level: 1, name: "Back room" })).toBeVisible();
+  await expect(page.getByText("MUG-01")).toBeVisible();
+  await passesAxe(page);
+
+  await page.goto("/commerce/inventory/stocktakes/stk_back/count");
+  await page.getByLabel("Code or scan").fill("HP-WHT");
+  await page.getByLabel("On the shelf").fill("5");
+  await page.getByRole("button", { name: "Add to the queue" }).click();
+  await expect(page.getByRole("button", { name: "Send 1 count" })).toBeVisible();
+  await page.reload();
+  const counted = page.waitForRequest((request) => request.method() === "PUT");
+  await page.getByRole("button", { name: "Send 1 count" }).click();
+  expect((await counted).postDataJSON()).toEqual({
+    counts: [{ productUnitId: "unit_headphones", countedQuantity: 5, note: null }],
+  });
+  await passesAxe(page);
+
+  await page.goto("/commerce/inventory/items/SN-4821-7730");
+  await expect(page.getByText("QK-10377")).toBeVisible();
+  await passesAxe(page);
+  expect(consoleErrors).toEqual([]);
+});
+
+test("a method, a zone and a carrier are opened, and a fee is changed", async ({
+  page,
+  consoleErrors,
+}) => {
+  await page.goto("/commerce/shipping");
+  await page.getByRole("link", { name: /^Store courier/ }).click();
+  await expect(page).toHaveURL(/\/commerce\/shipping\/methods\/mth_courier/);
+  await expect(page.getByRole("heading", { level: 1, name: "Store courier" })).toBeVisible();
+  for (const [tab, seen] of [
+    ["Rates", "Whole country"],
+    ["Calendar and slots", "Asia/Tehran"],
+    ["Next days", "3 of 8"],
+  ] as const) {
+    await page.getByRole("tab", { name: tab, exact: true }).click();
+    await expect(page.getByText(seen).first()).toBeVisible();
+    await passesAxe(page);
+  }
+
+  await page.goto("/commerce/shipping/methods/mth_courier/edit");
+  await expect(page.getByRole("textbox", { name: /^Title/ })).toHaveValue("Store courier");
+  await passesAxe(page);
+  await page.goto("/commerce/shipping/zones/zon_country/edit");
+  await expect(page.getByRole("textbox", { name: /^Name/ })).toHaveValue("Whole country");
+  await passesAxe(page);
+  await page.goto("/commerce/shipping/carriers/car_sample");
+  await expect(page.getByRole("heading", { level: 1, name: "Sample carrier" })).toBeVisible();
+  await passesAxe(page);
+  await page.goto("/commerce/shipping/carriers/car_sample/edit");
+  await expect(page.getByRole("textbox", { name: /^Name/ })).toHaveValue("Sample carrier");
+  await passesAxe(page);
+
+  await page.goto("/commerce/shipping");
+  await page.getByRole("tab", { name: "Rates", exact: true }).click();
+  const row = page.getByRole("row", { name: /Store courier.*Tehran/ });
+  await expect(row).toBeVisible();
+  await passesAxe(page);
+  await row.getByRole("button").click();
+  await page.getByRole("menuitem", { name: "Change fee" }).click();
+  await page.getByRole("dialog").getByRole("textbox", { name: /^Fee/ }).fill("50000");
+  const saved = page.waitForRequest((request) => request.method() === "PATCH");
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  expect((await saved).postDataJSON()).toEqual({ amountMinor: 50000, currencyCode: "IRT" });
+  expect(consoleErrors).toEqual([]);
+});
+
+test("a spec form is opened, and a key of it changed", async ({ page, consoleErrors }) => {
+  await page.goto("/content/spec-forms");
+  await page.getByRole("link", { name: "Kitchenware", exact: true }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Kitchenware" })).toBeVisible();
+  await expect(page.getByText("Body material")).toBeVisible();
+  await passesAxe(page);
+
+  await page.goto("/content/spec-forms/spf_kitchen/keys/new?group=spg_material");
+  await expect(page.getByLabel("Group", { exact: true })).toHaveValue("spg_material");
+  await passesAxe(page);
+
+  await page.goto("/content/spec-forms/spf_kitchen/groups/spg_size/keys/spk_diameter");
+  await expect(page.getByRole("textbox", { name: /^Label/ })).toHaveValue("Diameter");
+  await passesAxe(page);
+  const saved = page.waitForRequest((request) => request.method() === "PATCH");
+  await page.getByRole("textbox", { name: /^Unit/ }).fill("mm");
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  // Only what changed goes with the name and the switch.
+  expect((await saved).postDataJSON()).toEqual({ label: "Diameter", isActive: true, unit: "mm" });
+  expect(consoleErrors).toEqual([]);
+});
+
+test("a channel is tried once, and an event’s route and text are opened", async ({
+  page,
+  consoleErrors,
+}) => {
+  await page.goto("/system/notifications");
+  await page.getByRole("link", { name: /^Pattern SMS/ }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Pattern SMS" })).toBeVisible();
+  await passesAxe(page);
+  await page.getByRole("button", { name: "Send a test" }).click();
+  const dialog = page.getByRole("dialog");
+  // Who gets it is said before anything goes out.
+  await expect(dialog.getByText(/to your own verified address: the account \S+@/)).toBeVisible();
+  await dialog.getByRole("button", { name: "Send to me" }).click();
+  await expect(dialog.getByText("Test sent")).toBeVisible();
+  await expect(dialog.getByRole("button", { name: "Send to me" })).toHaveCount(0);
+
+  // What was sent, and each try at it.
+  await page.goto("/system/notifications/deliveries");
+  await page
+    .getByRole("row", { name: /Failed/ })
+    .getByRole("button", { name: "order.placed", exact: true })
+    .click();
+  await expect(dialog.getByText("The gateway did not answer.")).toBeVisible();
+  await passesAxe(page);
+
+  await page.goto("/system/notifications/channels/ntc_mail/edit");
+  await expect(page.getByLabel("Password", { exact: true })).toHaveValue("");
+  await passesAxe(page);
+
+  await page.goto("/system/notifications/events/order.placed");
+  await expect(page.getByRole("heading", { name: "SMS · User" })).toBeVisible();
+  await passesAxe(page);
+
+  await page.goto(
+    "/system/notifications/events/order.placed/templates/email?audience=USER&locale=en",
+  );
+  await expect(page.getByRole("textbox", { name: /^Subject/ })).toHaveValue(
+    "Order {{orderNumber}}",
+  );
+  await passesAxe(page);
+
+  await page.goto("/system/notifications/reminders/order.unpaid");
+  await expect(page.getByRole("heading", { level: 1, name: "Unpaid order" })).toBeVisible();
+  await passesAxe(page);
+  expect(consoleErrors).toEqual([]);
+});
+
+test("an order is opened tab by tab", async ({ page, consoleErrors }) => {
+  await page.goto("/commerce/orders");
+  await page.getByRole("link", { name: /^Hossein Moradi/ }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Order QK-10481" })).toBeVisible();
+  await expect(page.getByText("Oak bookshelf")).toBeVisible();
+  await passesAxe(page);
+  for (const [tab, seen] of [
+    ["Payments", "link_live"],
+    ["Invoices", "No invoice has been issued"],
+    ["Timeline", "Nothing has happened yet"],
+    ["Closing", "It has never been reopened"],
+  ] as const) {
+    await page.getByRole("tab", { name: tab }).click();
+    await expect(page.getByText(seen, { exact: true }).first()).toBeVisible();
+    await passesAxe(page);
+  }
+
+  await page.goto("/commerce/orders/ord_1");
+  await page.getByRole("button", { name: "Move to…" }).click();
+  await page.getByRole("radio", { name: "Hand to the courier" }).click();
+  await passesAxe(page);
+  const moved = page.waitForRequest((request) => request.method() === "PATCH");
+  await page.getByRole("dialog").getByRole("button", { name: "Move", exact: true }).click();
+  expect((await moved).postDataJSON()).toEqual({ status: "handed_to_courier" });
+  await expect(page.getByText("The order was moved", { exact: true })).toBeVisible();
+  expect(consoleErrors).toEqual([]);
+});
+
+test("a draft is started, and written on from the version it was read with", async ({
+  page,
+  consoleErrors,
+}) => {
+  await page.goto("/commerce/orders/new");
+  await page.getByRole("combobox", { name: /^Find a customer/ }).fill("negar");
+  await page.getByRole("option", { name: /Negar Rezaei/ }).click();
+  await page.getByRole("combobox", { name: /^Find a piece/ }).fill("lamp");
+  await page.getByRole("option", { name: /Brass desk lamp/ }).click();
+  await expect(page.getByLabel("Quantity of Brass desk lamp")).toBeVisible();
+  await passesAxe(page);
+
+  // Not sent: the panel's server would not remember the draft it leads to.
+  await page.goto("/commerce/orders/drafts/ord_draft");
+  await expect(page.getByText("Engraving")).toBeVisible();
+  await passesAxe(page);
+  await page.getByRole("tab", { name: "Delivery and codes" }).click();
+  await passesAxe(page);
+  await page.getByRole("button", { name: "Choose" }).click();
+  await page.getByLabel(/^Method/).selectOption({ label: "Standard post" });
+  await passesAxe(page);
+  const sent = page.waitForRequest((request) => request.method() === "PUT");
+  await page.getByRole("dialog").getByRole("button", { name: "Save" }).click();
+  expect((await sent).headers()["if-match"]).toBe("5");
+  await expect(page.getByText("Courier saved", { exact: true })).toBeVisible();
+  await page.getByRole("tab", { name: "Origin and emails" }).click();
+  await passesAxe(page);
+
+  await page.goto("/commerce/orders/ord_2/edit");
+  await expect(page.getByRole("button", { name: "Remove Assembly at home" })).toBeVisible();
+  await passesAxe(page);
+  expect(consoleErrors).toEqual([]);
+});
+
+test("an invoice is read and saved as a file", async ({ page, consoleErrors }) => {
+  await page.goto("/commerce/orders/invoices");
+  await passesAxe(page);
+  await page
+    .getByRole("row", { name: /INV-2026-000790/ })
+    .getByRole("link")
+    .click();
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Invoice INV-2026-000790" }),
+  ).toBeVisible();
+  await expect(page.getByRole("link", { name: "CN-2026-000031" })).toBeVisible();
+  await passesAxe(page);
+  await page.goto("/commerce/orders/invoices/doc_1");
+  const saved = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Download PDF" }).click();
+  expect((await saved).suggestedFilename()).toBe("INV-2026-000812.pdf");
+  await page.getByRole("tab", { name: "Files" }).click();
+  await expect(page.getByText("Failed", { exact: true })).toBeVisible();
+  await passesAxe(page);
+  expect(consoleErrors).toEqual([]);
+});
+
+test("the order workflow is read state by state, and a move is edited", async ({
+  page,
+  consoleErrors,
+}) => {
+  await page.goto("/commerce/order-workflow");
+  await expect(page.getByText("No move leads out of it").first()).toBeVisible();
+  await passesAxe(page);
+  for (const tab of ["States", "Moves", "Effects"]) {
+    await page.getByRole("tab", { name: tab }).click();
+    await passesAxe(page);
+  }
+  await page.goto("/commerce/order-workflow/move?key=hand_to_courier");
+  await expect(page.getByRole("textbox", { name: /^Button label/ })).toHaveValue(
+    "Hand to the courier",
+  );
+  await passesAxe(page);
+  const saved = page.waitForRequest((request) => request.method() === "PUT");
+  await page.getByRole("textbox", { name: /^Button label/ }).fill("Give to the courier");
+  await page.getByRole("button", { name: "Save move" }).click();
+  expect((await saved).postDataJSON()).toMatchObject({
+    key: "hand_to_courier",
+    label: "Give to the courier",
+    effectKeys: ["effect.snapshot_tracking"],
+  });
+  await expect(page.getByText("Move saved", { exact: true })).toBeVisible();
+  await page.goto("/commerce/order-workflow/state?key=at_workshop");
+  await expect(page.getByRole("textbox", { name: /^Name/ })).toHaveValue("At the workshop");
+  await passesAxe(page);
+  expect(consoleErrors).toEqual([]);
+});

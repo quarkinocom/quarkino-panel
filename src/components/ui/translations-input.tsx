@@ -9,6 +9,17 @@ import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/cn";
 import { missingTranslations, type TranslationValues } from "@/lib/forms/translations";
 
+/** A code a browser can name as a language. Any other is not put on `lang`, where it would be wrong. */
+function isLanguage(code: string): boolean {
+  try {
+    return (
+      new Intl.DisplayNames(["en"], { type: "language", fallback: "none" }).of(code) !== undefined
+    );
+  } catch {
+    return false;
+  }
+}
+
 /** One language the value is written in. Both words are the caller's. */
 export interface TranslationLocale {
   /** The key the text is stored under: `fa`, `en`. */
@@ -93,7 +104,7 @@ export function TranslationsInput({
           const shared = {
             id,
             dir: locale.dir ?? "auto",
-            lang: locale.code,
+            lang: isLanguage(locale.code) ? locale.code : undefined,
             value: value[locale.code] ?? "",
             disabled: isDisabled || undefined,
             readOnly,

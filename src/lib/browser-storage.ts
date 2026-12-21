@@ -1,6 +1,8 @@
 import { STORAGE_KEY as DASHBOARD_LAYOUT } from "./dashboard/local-store.ts";
 import { STORAGE_KEY as TOUR_DISMISSALS } from "./help/local-store.ts";
+import { STORAGE_PREFIX as KEPT_BY_PAGES } from "./pages/kept.ts";
 import { STORAGE_KEY as PALETTE_USAGE } from "./palette/local-store.ts";
+import { STORAGE_PREFIX as UNSENT } from "./unsent/local-store.ts";
 import { STORAGE_KEY as SAVED_VIEWS } from "./views/local-store.ts";
 import { STORAGE_KEY as WINDOW_LAYOUT } from "./windows/persistence.ts";
 import { STORAGE_PREFIX as TABLE_PREFERENCES } from "../hooks/useTablePreferences.tsx";
@@ -44,8 +46,11 @@ export const OPERATOR_KEYS: readonly string[] = [
   TOUR_DISMISSALS,
 ];
 
-/** Operator data kept under a prefix — one key per table. */
-export const OPERATOR_PREFIXES: readonly string[] = [TABLE_PREFERENCES];
+/**
+ * Operator data kept under a prefix: one key per table, one per thing a page
+ * keeps, and one per piece of unsent work.
+ */
+export const OPERATOR_PREFIXES: readonly string[] = [TABLE_PREFERENCES, KEPT_BY_PAGES, UNSENT];
 
 /** Kept on sign-out: a fact about this device, not about who is using it. */
 export const DEVICE_KEYS: readonly string[] = [THEME];

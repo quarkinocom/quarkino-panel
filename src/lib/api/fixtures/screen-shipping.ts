@@ -1,0 +1,535 @@
+import {
+  addShippingMethodSlot,
+  createShippingCarrier,
+  createShippingMethod,
+  createShippingRate,
+  createShippingZone,
+  deleteShippingCarrier,
+  deleteShippingMethod,
+  deleteShippingMethodWindow,
+  deleteShippingRate,
+  deleteShippingSlot,
+  deleteShippingZone,
+  getShippingCarrier,
+  getShippingMethodAvailability,
+  getShippingMethodWindow,
+  listShippingCarriers,
+  listShippingMethods,
+  listShippingMethodSlots,
+  listShippingRates,
+  listShippingZones,
+  setShippingMethodWindow,
+  updateShippingCarrier,
+  updateShippingMethod,
+  updateShippingRate,
+  updateShippingSlot,
+  updateShippingZone,
+} from "../generated/quarkino-operations.ts";
+import type { Answer, Row } from "../shapes.ts";
+import type { RawResponse } from "../transport.ts";
+import { ok, paged, refuse, type FixtureAnswer, type FixtureRequest } from "./screen-answers.ts";
+
+type Method = Row<"listShippingMethods", "methods">;
+type Zone = Row<"listShippingZones", "zones">;
+type Rate = Row<"listShippingRates", "rates">;
+type Carrier = Row<"listShippingCarriers", "carriers">;
+type Slot = Row<"listShippingMethodSlots", "slots">;
+type Window = NonNullable<Answer<"getShippingMethodWindow">["window"]>;
+
+const method = (
+  id: string,
+  title: string,
+  sortOrder: number,
+  own: Partial<Method> = {},
+): Method => ({
+  id,
+  key: id.replace("mth_", ""),
+  title,
+  sortOrder,
+  courier: null,
+  deliveryType: "HOME_DELIVERY",
+  description: null,
+  enabled: true,
+  requiresAddress: true,
+  requiresPickupLocation: false,
+  requiresSlot: false,
+  producesShipment: true,
+  chargesRate: true,
+  rules: [],
+  taxClassKey: null,
+  taxClassResolved: true,
+  formId: null,
+  formResolved: true,
+  mediaAssetId: null,
+  mediaAssetResolved: true,
+  maxOffers: null,
+  ...own,
+});
+
+const seedMethods = (): Method[] => [
+  method("mth_courier", "Store courier", 0, {
+    courier: "City couriers",
+    requiresSlot: true,
+    taxClassKey: "standard",
+  }),
+  method("mth_post", "Standard post", 10, {
+    rules: [
+      {
+        type: "tiered_by_weight",
+        config: { tiers: [{ upToGrams: 2000, amountMinor: 70_000 }, { amountMinor: 120_000 }] },
+      },
+    ],
+  }),
+  method("mth_pickup", "Pickup at the shop", 20, {
+    deliveryType: "PRIVATE_PICKUP",
+    requiresAddress: false,
+    requiresPickupLocation: true,
+    producesShipment: false,
+    chargesRate: false,
+  }),
+  method("mth_digital", "Digital gift card", 30, {
+    deliveryType: "DIGITAL",
+    enabled: false,
+    requiresAddress: false,
+    producesShipment: false,
+    chargesRate: false,
+    taxClassKey: "gone",
+    taxClassResolved: false,
+  }),
+];
+
+const zone = (id: string, name: string, sortOrder: number, own: Partial<Zone>): Zone => ({
+  id,
+  name,
+  sortOrder,
+  countryCodes: [],
+  regionCodes: [],
+  divisionIds: [],
+  postcodePatterns: [],
+  matchesUnion: false,
+  matchable: true,
+  ...own,
+});
+
+const seedZones = (): Zone[] => [
+  zone("zon_tehran", "Tehran", 0, { divisionIds: ["div_1"], postcodePatterns: ["1*"] }),
+  zone("zon_country", "Whole country", 20, { countryCodes: ["IR"] }),
+  zone("zon_islands", "Islands", 5, { matchable: false }),
+];
+
+const rate = (
+  id: string,
+  methodId: string,
+  zoneId: string,
+  amountMinor: number,
+  currencyCode = "IRT",
+): Rate => ({
+  id,
+  methodId,
+  zoneId,
+  amountMinor,
+  currencyCode,
+  currencyQuotable: currencyCode === "IRT",
+});
+
+const seedRates = (): Rate[] => [
+  rate("rat_1", "mth_courier", "zon_tehran", 45_000),
+  rate("rat_2", "mth_courier", "zon_country", 90_000),
+  rate("rat_3", "mth_post", "zon_islands", 1290, "EUR"),
+];
+
+const carrier = (id: string, name: string, own: Partial<Carrier> = {}): Carrier => ({
+  id,
+  key: id.replace("car_", ""),
+  name,
+  providerKey: "manual",
+  enabled: true,
+  sortOrder: 0,
+  settings: {},
+  credentialFields: [],
+  ...own,
+});
+
+const seedCarriers = (): Carrier[] => [
+  carrier("car_sample", "Sample carrier", {
+    settings: { region: "north", sandbox: true },
+    credentialFields: ["apiKey"],
+  }),
+  carrier("car_second", "Second carrier", { enabled: false, sortOrder: 1 }),
+];
+
+const slot = (
+  id: string,
+  label: string,
+  startTime: string,
+  endTime: string,
+  capacity: number,
+): Slot => ({
+  id,
+  methodId: "mth_courier",
+  label,
+  startTime,
+  endTime,
+  capacity,
+  enabled: true,
+  sortOrder: 0,
+});
+
+/** Seats taken on each bookable day, by slot. */
+const BOOKED: Record<string, Record<string, number>> = {
+  "2026-12-23": { slt_morning: 3, slt_afternoon: 0 },
+  "2026-12-24": { slt_morning: 10, slt_afternoon: 5 },
+  "2026-12-26": { slt_morning: 4, slt_afternoon: 4 },
+};
+
+/** These days are all still to come, so what is booked in them is waited for. */
+const isBooked = (id: string) => Object.values(BOOKED).some((taken) => (taken[id] ?? 0) > 0);
+
+export function shippingAnswers(): FixtureAnswer[] {
+  let methods = seedMethods();
+  let zones = seedZones();
+  let rates = seedRates();
+  let carriers = seedCarriers();
+  let slots = [
+    slot("slt_morning", "Morning", "09:00", "12:00", 10),
+    slot("slt_afternoon", "Afternoon", "16:00", "20:00", 8),
+    { ...slot("slt_evening", "Evening", "20:00", "22:00", 5), enabled: false },
+  ];
+  const windows: Record<string, Window> = {
+    mth_courier: {
+      leadDays: 2,
+      maxAdvanceDays: 14,
+      closedWeekdays: [5],
+      cutoffTime: "14:00",
+      holidays: ["2027-03-21"],
+      timezone: "Asia/Tehran",
+    },
+  };
+  let made = 0;
+
+  const missing = () => refuse(404, "NOT_FOUND", "shipping.not_found", "Not found.");
+  const conflict = (key: string, message: string) => refuse(409, "CONFLICT", key, message);
+  const unprocessable = (key: string, message: string) =>
+    refuse(422, "UNPROCESSABLE_ENTITY", key, message);
+
+  /** The rows asked for by their ids, where any are. */
+  const page = <T extends { id: string }>(
+    itemsKey: string,
+    rows: readonly T[],
+    request: FixtureRequest,
+  ): RawResponse => {
+    const ids = request.query.ids?.split(",");
+    return paged(itemsKey, ids ? rows.filter(({ id }) => ids.includes(id)) : rows, request);
+  };
+  const bySortOrder = (request: FixtureRequest): FixtureRequest => ({
+    ...request,
+    query: { ...request.query, sort: request.query.sort ?? "sortOrder" },
+  });
+  const known = (id: string | undefined) => methods.some((one) => one.id === id);
+
+  /** What a write of these places answers when there is none among them. */
+  const noPlace = (one: Zone) =>
+    !one.matchesUnion &&
+    [one.countryCodes, one.regionCodes, one.divisionIds, one.postcodePatterns].every(
+      (places) => !places?.length,
+    )
+      ? unprocessable("shipping.zone_matches_nothing", "Give the zone at least one place.")
+      : null;
+
+  const secretInSettings = (settings: Carrier["settings"]) =>
+    Object.keys(settings ?? {}).some((key) => /key|secret|token|password/i.test(key))
+      ? unprocessable(
+          "validation.credential_in_plaintext_settings",
+          "A setting looks like a secret.",
+        )
+      : null;
+
+  return [
+    [listShippingMethods, (request) => page("methods", methods, bySortOrder(request))],
+    [
+      createShippingMethod,
+      ({ body }) => {
+        const own = body as Partial<Method> & Pick<Method, "key" | "title">;
+        if (methods.some(({ key }) => key === own.key))
+          return conflict("shipping.method_key_exists", "Another method has this key.");
+        const next = method(`mth_new_${++made}`, own.title, own.sortOrder ?? 0, own);
+        methods = [...methods, next];
+        return ok({ method: next }, 201);
+      },
+    ],
+    [
+      updateShippingMethod,
+      ({ params, body }) => {
+        const found = methods.find(({ id }) => id === params.id);
+        if (!found) return missing();
+        const next = { ...found, ...(body as Partial<Method>) };
+        methods = methods.map((one) => (one === found ? next : one));
+        return ok({ method: next });
+      },
+    ],
+    [
+      deleteShippingMethod,
+      ({ params }) => {
+        if (!known(params.id)) return missing();
+        if (slots.some(({ id, methodId }) => methodId === params.id && isBooked(id)))
+          return conflict("shipping.method_booked", "A delivery is still booked on this method.");
+        methods = methods.filter(({ id }) => id !== params.id);
+        rates = rates.filter(({ methodId }) => methodId !== params.id);
+        return ok(null, 204);
+      },
+    ],
+    [listShippingZones, (request) => page("zones", zones, bySortOrder(request))],
+    [
+      createShippingZone,
+      ({ body }) => {
+        const own = body as Partial<Zone> & Pick<Zone, "name">;
+        const next = zone(`zon_new_${++made}`, own.name, own.sortOrder ?? 0, own);
+        const refused = noPlace(next);
+        if (refused) return refused;
+        zones = [...zones, next];
+        return ok({ zone: next }, 201);
+      },
+    ],
+    [
+      updateShippingZone,
+      ({ params, body }) => {
+        const found = zones.find(({ id }) => id === params.id);
+        if (!found) return missing();
+        const next = { ...found, ...(body as Partial<Zone>) };
+        const refused = noPlace(next);
+        if (refused) return refused;
+        const served = { ...next, matchable: true };
+        zones = zones.map((one) => (one === found ? served : one));
+        return ok({ zone: served });
+      },
+    ],
+    [
+      deleteShippingZone,
+      ({ params }) => {
+        if (!zones.some(({ id }) => id === params.id)) return missing();
+        zones = zones.filter(({ id }) => id !== params.id);
+        rates = rates.filter(({ zoneId }) => zoneId !== params.id);
+        return ok(null, 204);
+      },
+    ],
+    [
+      listShippingRates,
+      (request) =>
+        page("rates", rates, {
+          ...request,
+          query: {
+            ...request.query,
+            sort: request.query.sort?.replace("amount", "amountMinor") ?? "id",
+          },
+        }),
+    ],
+    [
+      createShippingRate,
+      ({ body }) => {
+        const own = body as Pick<Rate, "methodId" | "zoneId" | "amountMinor"> & Partial<Rate>;
+        if (!known(own.methodId) || !zones.some(({ id }) => id === own.zoneId)) return missing();
+        if (rates.some((one) => one.methodId === own.methodId && one.zoneId === own.zoneId))
+          return conflict("shipping.rate_exists", "This method already has a rate in this zone.");
+        const next = rate(
+          `rat_new_${++made}`,
+          own.methodId,
+          own.zoneId,
+          own.amountMinor,
+          own.currencyCode,
+        );
+        rates = [...rates, next];
+        return ok({ rate: next }, 201);
+      },
+    ],
+    [
+      updateShippingRate,
+      ({ params, body }) => {
+        const found = rates.find(({ id }) => id === params.id);
+        if (!found) return missing();
+        const next = { ...found, ...(body as Partial<Rate>) };
+        rates = rates.map((one) => (one === found ? next : one));
+        return ok({ rate: next });
+      },
+    ],
+    [
+      deleteShippingRate,
+      ({ params }) => {
+        if (!rates.some(({ id }) => id === params.id)) return missing();
+        rates = rates.filter(({ id }) => id !== params.id);
+        return ok(null, 204);
+      },
+    ],
+    [
+      listShippingCarriers,
+      (request) => {
+        const answer = page("carriers", carriers, bySortOrder(request));
+        return { ...answer, body: { ...(answer.body as object), providers: ["manual"] } };
+      },
+    ],
+    [
+      createShippingCarrier,
+      ({ body }) => {
+        const own = body as Partial<Carrier> & Pick<Carrier, "key" | "name">;
+        const refused = secretInSettings(own.settings);
+        if (refused) return refused;
+        if (carriers.some(({ key }) => key === own.key))
+          return conflict("shipping.carrier_key_exists", "Another carrier has this key.");
+        const next = carrier(`car_new_${++made}`, own.name, own);
+        carriers = [...carriers, next];
+        return ok({ carrier: next }, 201);
+      },
+    ],
+    [
+      getShippingCarrier,
+      ({ params }) => {
+        const found = carriers.find(({ id }) => id === params.id);
+        return found ? ok({ carrier: found }) : missing();
+      },
+    ],
+    [
+      updateShippingCarrier,
+      ({ params, body }) => {
+        const found = carriers.find(({ id }) => id === params.id);
+        if (!found) return missing();
+        const { credentials = {}, ...own } = body as Partial<Carrier> & {
+          credentials?: Record<string, string | null>;
+        };
+        const refused = secretInSettings(own.settings);
+        if (refused) return refused;
+        // `null` takes one away, an empty text leaves it, and what is not named stays.
+        const fields = new Set(found.credentialFields);
+        for (const [name, secret] of Object.entries(credentials)) {
+          if (secret === null) fields.delete(name);
+          else if (secret !== "") fields.add(name);
+        }
+        const next = { ...found, ...own, credentialFields: [...fields] };
+        carriers = carriers.map((one) => (one === found ? next : one));
+        return ok({ carrier: next });
+      },
+    ],
+    [
+      deleteShippingCarrier,
+      ({ params }) => {
+        if (!carriers.some(({ id }) => id === params.id)) return missing();
+        carriers = carriers.filter(({ id }) => id !== params.id);
+        return ok(null, 204);
+      },
+    ],
+    [
+      listShippingMethodSlots,
+      (request) =>
+        page(
+          "slots",
+          slots.filter(({ methodId }) => methodId === request.params.methodId),
+          request,
+        ),
+    ],
+    [
+      addShippingMethodSlot,
+      ({ params, body }) => {
+        if (!known(params.methodId)) return missing();
+        const own = body as Pick<Slot, "capacity" | "startTime" | "endTime"> & Partial<Slot>;
+        if (own.endTime <= own.startTime)
+          return unprocessable("shipping.slot_ends_before_start", "A slot ends after it starts.");
+        const next: Slot = {
+          label: null,
+          enabled: true,
+          sortOrder: 0,
+          ...own,
+          id: `slt_new_${++made}`,
+          methodId: params.methodId!,
+        };
+        slots = [...slots, next];
+        return ok({ slot: next }, 201);
+      },
+    ],
+    [
+      updateShippingSlot,
+      ({ params, body }) => {
+        const found = slots.find(({ id }) => id === params.slotId);
+        if (!found) return missing();
+        const next = { ...found, ...(body as Partial<Slot>) };
+        slots = slots.map((one) => (one === found ? next : one));
+        const overSubscribed = Object.entries(BOOKED).flatMap(([date, taken]) => {
+          const booked = taken[next.id] ?? 0;
+          return booked > next.capacity && booked <= found.capacity
+            ? [{ date, booked, capacity: next.capacity }]
+            : [];
+        });
+        return ok({ slot: next, ...(overSubscribed.length > 0 ? { overSubscribed } : {}) });
+      },
+    ],
+    [
+      deleteShippingSlot,
+      ({ params }) => {
+        if (!slots.some(({ id }) => id === params.slotId)) return missing();
+        if (isBooked(params.slotId!))
+          return conflict("shipping.slot_booked", "A delivery is still booked in this slot.");
+        slots = slots.filter(({ id }) => id !== params.slotId);
+        return ok(null, 204);
+      },
+    ],
+    [
+      getShippingMethodWindow,
+      ({ params }) =>
+        known(params.methodId) ? ok({ window: windows[params.methodId!] ?? null }) : missing(),
+    ],
+    [
+      setShippingMethodWindow,
+      ({ params, body }) => {
+        if (!known(params.methodId)) return missing();
+        const next: Window = {
+          leadDays: 0,
+          maxAdvanceDays: 14,
+          timezone: "UTC",
+          closedWeekdays: [],
+          holidays: [],
+          cutoffTime: null,
+          ...(body as Partial<Window>),
+        };
+        windows[params.methodId!] = next;
+        return ok({ window: next });
+      },
+    ],
+    [
+      deleteShippingMethodWindow,
+      ({ params }) => {
+        if (!windows[params.methodId!]) return missing();
+        delete windows[params.methodId!];
+        return ok(null, 204);
+      },
+    ],
+    [
+      getShippingMethodAvailability,
+      ({ params }) => {
+        if (!known(params.methodId)) return missing();
+        const window = windows[params.methodId!];
+        const own = slots.filter(({ methodId }) => methodId === params.methodId);
+        const answer: Answer<"getShippingMethodAvailability"> = {
+          windowConfigured: window !== undefined,
+          timezone: window?.timezone ?? null,
+          days: window
+            ? Object.entries(BOOKED).map(([date, taken]) => ({
+                date,
+                slots: own.map(({ id, label = null, startTime, endTime, capacity, enabled }) => {
+                  const booked = taken[id] ?? 0;
+                  return {
+                    slotId: id,
+                    label,
+                    startTime,
+                    endTime,
+                    capacity,
+                    enabled,
+                    booked,
+                    remaining: capacity - booked,
+                  };
+                }),
+              }))
+            : [],
+        };
+        return ok(answer);
+      },
+    ],
+    // What the method's form offers of the taxes and of the forms, and no more of either.
+  ];
+}

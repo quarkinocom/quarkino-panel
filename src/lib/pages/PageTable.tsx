@@ -4,13 +4,14 @@ import { useTranslations } from "next-intl";
 import Link from "next/link";
 import * as React from "react";
 
-import { DataTable, type DataColumn } from "@/components/ui/data-table";
+import { DataTable, type DataColumn, type DataTableSelection } from "@/components/ui/data-table";
 import type { ListEndpoint, ListQuery, ListResult } from "@/lib/api/list-query";
 import { useList } from "@/lib/api/react/hooks";
 
 import { ActionMenu, ActionSwitch } from "./actions";
-import type { ColumnBindings, ListBinding, Reading, RowSource } from "./binding";
+import type { CellValue, ColumnBindings, ListBinding, Reading, RowSource } from "./binding";
 import { Cell } from "./cells";
+import { useChoices } from "./choices";
 import { resourceOf, usePage, useRecord, type Subject } from "./PageProvider";
 import { fillPath, type PageAction, type PageCard, type PageColumn } from "./schema";
 
@@ -61,11 +62,15 @@ export function useRows(
   const path = fillPath(operation.path, source.params?.(params) ?? params);
 
   const always = source.query?.(params);
+  // What was asked for, less the order a search may not have beside it.
   const { search, ...rest } = query;
+  const unsorted = source.searchUnsorted === true && Boolean(search?.trim());
   const asked =
     source.searchAs && search
       ? { ...rest, filters: { ...query.filters, [source.searchAs]: search } }
-      : query;
+      : unsorted
+        ? { ...query, sort: undefined }
+        : query;
   const page = useList<unknown>(
     `${resourceOf(config, operation)}#${path}`,
     path,
@@ -80,7 +85,9 @@ export function useRows(
   if (paged) {
     const endpoint: ListEndpoint = source.searchAs
       ? { ...operation.list!, searchable: true }
-      : operation.list!;
+      : unsorted
+        ? { ...operation.list!, sortable: undefined }
+        : operation.list!;
     return { ...page, endpoint, result: page.data, every: NO_ROWS };
   }
   const every = all.record ?? NO_ROWS;
@@ -112,6 +119,7 @@ export function PageTable({
   onQueryChange,
   empty,
   emptyFiltered,
+  selection,
 }: {
   source: RowSource<unknown>;
   columns: readonly PageColumn[];
@@ -126,16 +134,22 @@ export function PageTable({
   onQueryChange: (query: ListQuery) => void;
   empty: React.ReactNode;
   emptyFiltered?: React.ReactNode;
+  selection?: DataTableSelection;
 }) {
   const { config, offered, t, reading, viewHref, tools } = usePage();
   const tPages = useTranslations("pages");
 
   // The column that says which record this is: the first drawn as a title, or
-  // what heads the record's card on a phone.
+  // what heads the record's card on a phone. Only one that is drawn: a column
+  // with nothing to fill it cannot carry the way in.
+  const drawable = columns.filter(({ id }) => bindings[id] !== undefined);
+  // In the order they are drawn: a deposit is its payer's, while the one who made
+  // a rule, drawn after it, is not the rule.
   const naming =
-    columns.find((column) => column.kind === "title" || column.kind === "person") ??
-    columns.find((column) => column.id === card?.title) ??
-    columns[0];
+    drawable.find(
+      ({ id, kind }) =>
+        kind === "title" || kind === "person" || kind === "thumb" || id === card?.title,
+    ) ?? drawable[0];
   const opens = open?.startsWith("view:") ? open.slice("view:".length) : undefined;
 
   const dialog = open?.startsWith("dialog:") ? open.slice("dialog:".length) : undefined;
@@ -146,6 +160,16 @@ export function PageTable({
     opener.current = tools;
   });
 
+  // What the ids in a column are called. Kept as text, because the answers come
+  // as new objects on every render and the columns must not.
+  const { byId } = useChoices(
+    columns.flatMap(({ id }) => {
+      const choices = bindings[id]?.names;
+      return choices ? [{ id, choices }] : [];
+    }),
+  );
+  const known = JSON.stringify(byId);
+
   // Kept between renders: the table's rows are memoised on it.
   const drawn = React.useMemo(() => {
     const subjectOf = (row: unknown): Subject => ({
@@ -153,6 +177,12 @@ export function PageTable({
       name: source.rowName(row, reading),
       params: source.rowParams?.(row),
     });
+    const names = JSON.parse(known) as typeof byId;
+    /** An id nobody can name is left out: it says nothing to a reader. */
+    const named = (column: PageColumn, value: CellValue): CellValue => {
+      const found = names[column.id]?.find((one) => one.value === value)?.label;
+      return found && column.kind === "chip" ? { label: found, tone: "neutral" } : found;
+    };
     const made: DataColumn<unknown>[] = columns.flatMap((column) => {
       const binding = bindings[column.id];
       if (!binding) return [];
@@ -164,7 +194,8 @@ export function PageTable({
         sortable: binding.sort !== undefined,
         sortField: binding.sort,
         cell: (row: unknown) => {
-          const value = binding.value(row, reading);
+          const read = binding.value(row, reading);
+          const value = binding.names ? named(column, read) : read;
           if (binding.toggle) {
             const { on, off } = binding.toggle;
             return (
@@ -213,7 +244,20 @@ export function PageTable({
       });
     }
     return made;
-  }, [columns, bindings, source, rowActions, naming, opens, asks, reading, viewHref, t, tPages]);
+  }, [
+    columns,
+    bindings,
+    source,
+    rowActions,
+    naming,
+    opens,
+    asks,
+    reading,
+    viewHref,
+    t,
+    tPages,
+    known,
+  ]);
 
   return (
     <DataTable<unknown>
@@ -229,6 +273,7 @@ export function PageTable({
       label={label}
       empty={empty}
       emptyFiltered={emptyFiltered}
+      selection={selection}
       onRetry={() => void rows.refetch()}
     />
   );

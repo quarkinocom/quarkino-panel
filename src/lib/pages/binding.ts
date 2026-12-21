@@ -32,16 +32,16 @@ export interface Chip {
   tone: StatusTone;
 }
 
+export interface Titled {
+  title: string;
+  subtitle?: string | null;
+  /** For a `thumb`: the picture beside the name. Without one, the place for it. */
+  image?: string | null;
+}
+
 /** What a cell shows. The config's `kind` says how; nothing at all is shown as missing. */
 export type CellValue =
-  | string
-  | number
-  | boolean
-  | null
-  | undefined
-  | Chip
-  | readonly Chip[]
-  | { title: string; subtitle?: string | null };
+  string | number | boolean | null | undefined | Chip | readonly Chip[] | Titled;
 
 export interface Fact<T> {
   value(record: T, reading: Reading): CellValue;
@@ -93,6 +93,8 @@ export interface RowSource<Row> {
   rowName(row: Row, reading: Reading): string;
   /** The parameters of the row's own page. */
   rowParams?(row: Row): PageParams;
+  /** The operation refuses an order beside a search, so a search goes without one. */
+  searchUnsorted?: true;
 }
 
 export interface ColumnBinding<Row> extends Fact<Row> {
@@ -100,6 +102,8 @@ export interface ColumnBinding<Row> extends Fact<Row> {
   sort?: string;
   /** For a `toggle`: the row actions that switch it on and off. */
   toggle?: { on: string; off: string };
+  /** For a value that is an id: the operation that knows what it is called. */
+  names?: ChoiceSource;
 }
 export type ColumnBindings<Row> = Readonly<Record<string, ColumnBinding<Row>>>;
 
@@ -112,6 +116,8 @@ export interface FieldChoice {
 export interface ChoiceSource {
   operation: Operation;
   params?(page: PageParams): PageParams;
+  /** For a search: what the operation is always asked for, by the record the form is about. */
+  query?(page: PageParams, about: never): Pick<ListQuery, "filters" | "sort">;
   /** For an operation that answers every row at once. */
   pick?(answer: never): readonly unknown[];
   /** `null` leaves the row out. `about` is the record the form is about, if any. */
@@ -124,7 +130,7 @@ export interface RowCellBinding {
   name: string;
   /** Plain text where it is left out. */
   kind?: "text" | "number" | "check" | "select";
-  options?(reading: Reading): FieldChoice[];
+  options?(reading: Reading, about: never): FieldChoice[];
   /** Latin text, whatever the page's direction. */
   ltr?: true;
   min?: number;
@@ -169,8 +175,14 @@ export interface FieldBinding {
   columns?: Readonly<Record<string, RowCellBinding>>;
   /** For a `repeater`: what a new row starts with. */
   newRow?: Readonly<Record<string, unknown>>;
-  /** What else the server calls this field in a refusal: an error key, or another name. */
+  /**
+   * What else the server calls this field in a refusal: an error key, or another
+   * name. A name stands for everything inside it too: `config.options` is also
+   * `config.options[2].value`.
+   */
   errors?: readonly string[];
+  /** Drawn, checked and sent only while the rest of the form, by request property, says so. */
+  when?(values: FormValues): boolean;
   /** Shown and not sent when the form edits a record. */
   createOnly?: true;
 }
@@ -200,6 +212,23 @@ export interface ListBinding<Row> extends RowSource<Row> {
   searchText?(row: Row, reading: Reading): string;
   /** For an operation that only searches: what to say before it is asked, under `words`. */
   needsSearch?: string;
+  bulk?: BulkBinding;
+}
+
+/** The acts on many rows at once, each row answered for by itself. */
+export interface BulkBinding {
+  /** Takes the act and the ids, and answers for each id. */
+  operation: Operation;
+  /** Answers which of the acts this operator may do. */
+  offered: Operation;
+  /** Fills both operations' `{parameters}`. */
+  params: PageParams;
+  /** The server's own name for each of the config's acts, by id. */
+  acts: Readonly<Record<string, string>>;
+  /** How many rows one request may name. */
+  most: number;
+  /** The word that counts the rows, under `words`: it is given `count`. */
+  subject: string;
 }
 
 export interface RecordBinding<T> {
@@ -211,6 +240,15 @@ export interface RecordBinding<T> {
   chips?(record: T, reading: Reading): Chip[];
   /** By `<tab>.<block>`, and `callout` for the one above the tabs. */
   blocks: Readonly<Record<string, BlockBinding>>;
+}
+
+/** What a dialog is opened with when the server wants to be told twice. */
+export interface AskedAgain<T> {
+  record: T;
+  /** What the form sent. */
+  values: FormValues;
+  /** Why it was refused, in the operator's language. */
+  reason: string;
 }
 
 export interface FormBinding<T> {
@@ -236,6 +274,11 @@ export interface FormBinding<T> {
     title?: string;
     submit?: string;
     toast?: string;
+    /**
+     * Refusals that a second yes gets past, by `error.key`: the dialog that asks
+     * for it, opened with an `AskedAgain`. The form keeps what was typed.
+     */
+    asksAgain?: Readonly<Record<string, string>>;
   };
   /** Blocks beside the form, by id. */
   blocks?: Readonly<Record<string, BlockBinding>>;
@@ -345,6 +388,8 @@ export interface ConfirmDialogBinding<T> extends Named<T> {
   /** What is typed before a dialog the config calls `typed` can be confirmed. */
   typed?(record: T): string;
   after?(answer: never, tools: PageTools, record: T, page: PageParams): void;
+  /** More values for the toast's words, which only the answer has. */
+  answered?(answer: never): Record<string, string | number>;
   /**
    * The `error.key`s that say there is nothing left to do: somebody was faster.
    * The dialog closes, the operator is told, and the page is read again.
@@ -357,7 +402,8 @@ export interface FormDialogBinding<T> extends Named<T> {
   fields: FieldBindings;
   initial?(record: T): FormValues;
   request(values: FormValues, page: PageParams, record: T): RequestParts;
-  after?(answer: never, tools: PageTools): void;
+  /** `values` are what was sent, for a dialog that leads to another about the same thing. */
+  after?(answer: never, tools: PageTools, values: FormValues): void;
 }
 
 export interface CustomDialogProps {
@@ -376,7 +422,7 @@ export type DialogBinding =
 
 export interface PageBinding {
   /** What the page's own record is called in its dialogs and menus, where not its title. */
-  recordName?(record: never): string;
+  recordName?(record: never): string | undefined;
   views: Readonly<Record<string, ViewBinding>>;
   /** By the action's id, wherever on the page it is. */
   actions?: Readonly<Record<string, ActionBinding<unknown>>>;

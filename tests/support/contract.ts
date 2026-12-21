@@ -30,6 +30,9 @@ const KNOWN = new Set([
   "items",
   "maxItems",
   "minItems",
+  "minProperties",
+  "maxProperties",
+  "propertyNames",
   "uniqueItems",
   "minLength",
   "maxLength",
@@ -37,6 +40,16 @@ const KNOWN = new Set([
   "minimum",
   "maximum",
   "format",
+  "description",
+  "title",
+  "examples",
+  "example",
+  "default",
+  "deprecated",
+]);
+
+/** Of those, the ones that hold a value to nothing. */
+const SAYS_NOTHING = new Set([
   "description",
   "title",
   "examples",
@@ -71,6 +84,9 @@ export function offences(
   for (const keyword of Object.keys(schema)) {
     if (!KNOWN.has(keyword)) throw new Error(`${at}: this check does not read \`${keyword}\`.`);
   }
+
+  // No type and no rule, only words about it: the contract leaves it open by design.
+  if (Object.keys(schema).every((keyword) => SAYS_NOTHING.has(keyword))) return [];
 
   for (const keyword of ["anyOf", "oneOf"] as const) {
     const branches = schema[keyword];
@@ -128,15 +144,24 @@ export function offences(
   }
 
   if (isRecord(value)) {
+    within(Object.keys(value).length, schema.minProperties, schema.maxProperties, "properties");
     const properties = isRecord(schema.properties) ? schema.properties : {};
     const rest = schema.additionalProperties;
+    // The branch that passed has read every key already.
+    const judged = !isRecord(schema.properties) && ("anyOf" in schema || "oneOf" in schema);
     for (const key of (schema.required as string[] | undefined) ?? []) {
       if (!(key in value)) found.push(`${at}.${key}: missing`);
+    }
+    const names = schema.propertyNames;
+    if (isRecord(names)) {
+      for (const key of Object.keys(value)) {
+        found.push(...offences(names, key, schemas, `${at}, its key ${key}`));
+      }
     }
     for (const [key, entry] of Object.entries(value)) {
       const declared = properties[key] ?? (isRecord(rest) ? rest : undefined);
       if (isRecord(declared)) found.push(...offences(declared, entry, schemas, `${at}.${key}`));
-      else if (rest !== true) found.push(`${at}.${key}: not in the contract`);
+      else if (rest !== true && !judged) found.push(`${at}.${key}: not in the contract`);
     }
   }
   return found;

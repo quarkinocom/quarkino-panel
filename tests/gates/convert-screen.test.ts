@@ -84,6 +84,12 @@ test("a permission the contract disagrees with stops it, unless the target decid
   const other = spec();
   other.views.list.rowActions[0]!.perm = "things.edit";
   assert.match(convert(other).errors.join(), /wants "things.edit" for removeThing/);
+  const at = "views.list.rowActions.0";
+  assert.deepEqual(convert(other, recipe({ perms: [{ at, why: "A slip." }] })).errors, []);
+  assert.match(
+    convert(other, recipe({ perms: [{ at }] })).errors.join(),
+    /another permission without a reason/,
+  );
   const page = convertScreen(other, recipe(), { operations: byTarget, icons });
   assert.deepEqual(page.errors, []);
 });
@@ -267,6 +273,63 @@ test("a field drawn as another kind says why, and loses the options it cannot sh
   assert.match(silent.errors.join(), /without a reason/);
   const gone = convert(spec(), recipe({ kinds: [{ at, kind: "textarea", why: "One." }] }));
   assert.match(gone.errors.join(), /names "dialogs.edit.fields.tags"/);
+});
+
+test("what the spec forgot is put in with a reason, and the spec is left as it was", () => {
+  const given = spec();
+  const entry = { k: "s", label: ["وضعیت", "State"], type: "chip" };
+  const why = "The contract has it.";
+  const page = convert(given, recipe({ add: [{ to: "views.list.cols", index: 0, entry, why }] }));
+  assert.deepEqual(page.errors, []);
+  assert.match(configSource(page), /"id": "s"[^]*"id": "n"/);
+  assert.equal(given.views.list.cols.length, 1);
+  const silent = convert(given, recipe({ add: [{ to: "views.list.cols", entry }] }));
+  assert.match(silent.errors.join(), /without a reason/);
+  const lost = convert(given, recipe({ add: [{ to: "views.gone.cols", entry, why }] }));
+  assert.match(lost.errors.join(), /not a list/);
+});
+
+test("a list a view may go without is started by the first thing put in it", () => {
+  const entry = { k: ["خاموش‌ها", "Switched off"], v: ["—", "—"] };
+  const add = [{ to: "views.list.filters", entry, why: "The contract has it." }];
+  const page = convert(spec(), recipe({ add }));
+  assert.deepEqual(page.errors, []);
+  assert.match(configSource(page), /"id": "switched-off"/);
+});
+
+test("a dialog the spec forgot is put in by its name", () => {
+  const page = convert(
+    spec(),
+    recipe({
+      add: [
+        {
+          to: "dialogs",
+          key: "sure",
+          entry: { title: ["مطمئنید؟", "Sure?"], confirm: { label: ["بله", "Yes"] } },
+          why: "Nothing asks.",
+        },
+      ],
+    }),
+  );
+  assert.deepEqual(page.errors, []);
+  assert.deepEqual(Object.keys(page.config.dialogs), ["sure"]);
+});
+
+test("an act on many rows stands over them, and opens no dialog of its own", () => {
+  const given = spec();
+  const page = convert({
+    ...given,
+    views: {
+      list: {
+        ...given.views.list,
+        bulk: [{ label: ["حذف", "Remove"], icon: "trash", tone: "bad", to: "dialog:bulk" }],
+      },
+    },
+  });
+  assert.deepEqual(page.errors, []);
+  const [act] = (page.config.views as { list: { bulk: { id: string; to?: string }[] } }).list.bulk;
+  assert.equal(act!.id, "remove");
+  assert.equal(act!.to, undefined);
 });
 
 test("a dialog's part nothing draws stops it until it is left out", () => {

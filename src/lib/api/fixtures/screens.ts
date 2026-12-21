@@ -11,23 +11,38 @@
 import type { RawResponse, RequestSpec } from "../transport.ts";
 import type { FixtureAnswer } from "./screen-answers.ts";
 import { accountAnswers } from "./screen-account.ts";
+import { contentTypeAnswers } from "./screen-content-types.ts";
+import { broadcastAnswers } from "./screen-broadcasts.ts";
+import { campaignAnswers } from "./screen-campaigns.ts";
 import { currencyAnswers } from "./screen-currencies.ts";
 import { divisionAnswers } from "./screen-divisions.ts";
 import { documentAnswers } from "./screen-documents.ts";
+import { entryAnswers } from "./screen-entries.ts";
 import { featureAnswers } from "./screen-features.ts";
 import { instanceAnswers } from "./screen-instance.ts";
+import { linkAnswers } from "./screen-links.ts";
+import { mediaAnswers } from "./screen-media.ts";
 import { settingAnswers } from "./screen-settings.ts";
+import { translationAnswers } from "./screen-translation.ts";
 import { uploadPolicyAnswers } from "./screen-upload-policies.ts";
+import { newsletterAnswers } from "./screen-newsletter.ts";
+import { orderWorkflowAnswers } from "./screen-order-workflow.ts";
+import { orderAnswers } from "./screen-orders.ts";
 import { organizationAnswers } from "./screen-organizations.ts";
 import { profileFieldAnswers } from "./screen-profile-fields.ts";
 import { roleAnswers } from "./screen-roles.ts";
 import { securityAnswers } from "./screen-security.ts";
+import { ugcAnswers } from "./screen-ugc.ts";
+import { specFormAnswers } from "./screen-spec-forms.ts";
+import { notificationAnswers } from "./screen-notifications.ts";
 import { userAnswers } from "./screen-users.ts";
 import { menuAnswers } from "./screen-menus.ts";
 import { submissionAnswers } from "./screen-submissions.ts";
 import { taxonomyAnswers } from "./screen-taxonomies.ts";
 import { formAnswers } from "./screen-forms.ts";
 import { layoutTemplateAnswers } from "./screen-layout-templates.ts";
+import { inventoryAnswers } from "./screen-inventory.ts";
+import { shippingAnswers } from "./screen-shipping.ts";
 import { serviceClientAnswers } from "./screen-service-clients.ts";
 
 /** `/a/{id}` against `/a/x`, with the parameters it found, or `null`. */
@@ -53,6 +68,11 @@ const everyAnswer = () => [
   ...instanceAnswers(),
   ...uploadPolicyAnswers(),
   ...documentAnswers(),
+  ...linkAnswers(),
+  ...contentTypeAnswers(),
+  ...entryAnswers(),
+  ...mediaAnswers(),
+  ...translationAnswers(),
   ...roleAnswers(),
   ...userAnswers(),
   ...securityAnswers(),
@@ -64,6 +84,16 @@ const everyAnswer = () => [
   ...submissionAnswers(),
   ...formAnswers(),
   ...layoutTemplateAnswers(),
+  ...newsletterAnswers(),
+  ...campaignAnswers(),
+  ...broadcastAnswers(),
+  ...ugcAnswers(),
+  ...inventoryAnswers(),
+  ...shippingAnswers(),
+  ...specFormAnswers(),
+  ...notificationAnswers(),
+  ...orderAnswers(),
+  ...orderWorkflowAnswers(),
 ];
 
 const OPERATIONS = everyAnswer().map(([operation]) => operation);

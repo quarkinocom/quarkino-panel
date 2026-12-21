@@ -8,7 +8,8 @@ import { StatusChip } from "@/components/ui/status-chip";
 import { cn } from "@/lib/cn";
 import { formatNumber, identifierProps } from "@/lib/format";
 
-import type { CellValue, Chip } from "./binding";
+import type { CellValue, Chip, Titled } from "./binding";
+import { PageIcon } from "./icons";
 import type { ColumnKind } from "./schema";
 
 const isChip = (value: object): value is Chip => "tone" in value;
@@ -44,9 +45,9 @@ export function Cell({ kind, value }: { kind: ColumnKind; value: CellValue }) {
         <Chips chips={value as readonly Chip[]} />
       );
     }
-    const one = value as Chip | { title: string; subtitle?: string | null };
+    const one = value as Chip | Titled;
     if (isChip(one)) return <Chips chips={[one]} />;
-    return (
+    const words = (
       <span className="flex min-w-0 flex-col">
         <span dir="auto" className="text-foreground font-medium">
           {one.title}
@@ -56,6 +57,22 @@ export function Cell({ kind, value }: { kind: ColumnKind; value: CellValue }) {
             {one.subtitle}
           </span>
         )}
+      </span>
+    );
+    if (kind !== "thumb") return words;
+    return (
+      <span className="flex min-w-0 items-center gap-3">
+        <span className="bg-surface-raised text-foreground-muted rounded-item grid size-10 shrink-0 place-items-center overflow-hidden">
+          {one.image ? (
+            // The name beside it says what it is. Through `<img>` and never
+            // inline: an SVG is a script container.
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={one.image} alt="" loading="lazy" className="size-full object-cover" />
+          ) : (
+            <PageIcon name="file" className="size-4" />
+          )}
+        </span>
+        {words}
       </span>
     );
   }

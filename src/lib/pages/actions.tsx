@@ -72,7 +72,13 @@ export function usePageActions() {
       return;
     }
     if (dialog.toast && !dialog.confirm.operation.file)
-      toast({ title: t(dialog.toast, dialogValues(id, subject)), variant: "success" });
+      toast({
+        title: t(dialog.toast, {
+          ...dialogValues(id, subject),
+          ...own.answered?.(answer as never),
+        }),
+        variant: "success",
+      });
     own.after?.(answer as never, tools, subject.record, params);
   };
 

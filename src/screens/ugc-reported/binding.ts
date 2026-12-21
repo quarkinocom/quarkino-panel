@@ -1,0 +1,27 @@
+import type { PageBinding } from "@/lib/pages/binding";
+
+import { binding as ugc, detail, list, queueFilters } from "../ugc/binding";
+
+/**
+ * The same queue as reviews and comments, asked only for the posts readers have
+ * reported. There is no endpoint of its own: `reportedOnly` is a filter of the
+ * list, so every decision, reply and switch is the one the other screen binds.
+ */
+export const binding: PageBinding = {
+  recordName: ugc.recordName,
+  views: {
+    list: {
+      ...list,
+      // The list is always the reported posts, so there is no filter for it.
+      filters: queueFilters,
+      query: () => ({ filters: { reportedOnly: "true" } }),
+    },
+    detail,
+  },
+  actions: ugc.actions,
+  dialogs: {
+    moderate: ugc.dialogs!.moderate!,
+    reply: ugc.dialogs!.reply!,
+    private: ugc.dialogs!.private!,
+  },
+};

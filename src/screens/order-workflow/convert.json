@@ -1,0 +1,225 @@
+{
+  "paths": {
+    "graph": "/commerce/order-workflow",
+    "state": "/commerce/order-workflow/state",
+    "transition": "/commerce/order-workflow/move"
+  },
+  "omit": [
+    {
+      "at": "views.graph.callout",
+      "why": "The problems are the server's own and there may be several, so they stand above the states, in its words."
+    },
+    {
+      "at": "views.graph.tabs.effects.main.effect-registry-from-the-code.items.guard-customer-confirmed",
+      "why": "A sample. The list is the server's."
+    },
+    {
+      "at": "views.graph.tabs.effects.main.effect-registry-from-the-code.items.pre-refund-payment",
+      "why": "A sample. The list is the server's."
+    },
+    {
+      "at": "views.graph.tabs.effects.main.effect-registry-from-the-code.items.effect-mark-paid",
+      "why": "A sample. The list is the server's."
+    },
+    {
+      "at": "views.graph.tabs.effects.main.effect-registry-from-the-code.items.effect-release-reservations",
+      "why": "A sample. The list is the server's."
+    },
+    {
+      "at": "views.graph.tabs.effects.main.effect-registry-from-the-code.items.effect-release-slot-booking",
+      "why": "A sample. The list is the server's."
+    },
+    {
+      "at": "views.graph.tabs.effects.main.effect-registry-from-the-code.items.effect-revoke-downloads",
+      "why": "A sample. The list is the server's."
+    },
+    {
+      "at": "views.graph.tabs.effects.main.effect-registry-from-the-code.items.effect-create-shipment",
+      "why": "A sample. The list is the server's."
+    },
+    {
+      "at": "views.graph.tabs.effects.main.effect-registry-from-the-code.items.post-grant-downloads",
+      "why": "A sample. The list is the server's."
+    },
+    {
+      "at": "views.graph.tabs.effects.main.effect-registry-from-the-code.items.post-notify-event",
+      "why": "A sample. The list is the server's."
+    }
+  ],
+  "text": {
+    "views.graph.subtitle": [
+      "وضعیت‌های سفارش و حرکت‌های میان آن‌ها. یک گردش‌کار برای کل نمونه است.",
+      "The states of an order and the moves between them. There is one workflow for the whole instance."
+    ],
+    "views.graph.tabs.graph.label": ["مسیر", "Path"],
+    "views.graph.tabs.graph.main.the-order-s-path.title": [
+      "وضعیت‌ها و حرکت‌های هرکدام",
+      "The states, and the moves out of each"
+    ],
+    "views.graph.tabs.graph.main.callout.body": [
+      "رفتار سفارش در هر وضعیت را پرچم‌هایش تعیین می‌کند، نه نامش.",
+      "An order behaves by the flags of the state it is in, not by its name."
+    ],
+    "views.graph.tabs.graph.main.callout.title": ["پرچم‌ها تعیین می‌کنند", "The flags decide"],
+    "views.graph.tabs.moves.main.moves.columns.path.label": ["از / به", "From / to"],
+    "views.graph.tabs.moves.main.moves.rowActions.remove-move.label": ["حذف حرکت", "Remove move"],
+    "views.graph.tabs.states.main.states.rowActions.retire.label": ["کنار گذاشتن", "Retire"],
+    "views.graph.tabs.effects.main.effect-registry-from-the-code.title": [
+      "کارهایی که یک حرکت می‌تواند بکند",
+      "What a move can do"
+    ],
+    "views.graph.tabs.effects.main.effect-registry-from-the-code.note": [
+      "این فهرست را کد نمونه تعیین می‌کند. حرکت فقط از میان همین‌ها نام می‌برد.",
+      "The instance’s code sets this list. A move only names things on it."
+    ],
+    "views.state.title": ["وضعیت گردش‌کار", "Workflow state"],
+    "views.state.subtitle": [
+      "ذخیره، کل وضعیت را جایگزین می‌کند.",
+      "Saving replaces the whole state."
+    ],
+    "views.transition.title": ["حرکت گردش‌کار", "Workflow move"],
+    "views.transition.subtitle": [
+      "ذخیره، کل حرکت را با همه‌ی کارهایش جایگزین می‌کند.",
+      "Saving replaces the whole move, with everything it does."
+    ],
+    "dialogs.retire.title": ["«{name}» کنار گذاشته شود؟", "Retire “{name}”?"],
+    "dialogs.retire.body": [
+      "این وضعیت از گردش‌کار برداشته می‌شود. تا سفارشی در آن باشد سرور نمی‌پذیرد؛ اول آن سفارش‌ها را جابه‌جا کنید.",
+      "The state leaves the workflow. While an order sits in it the server refuses: move those orders first."
+    ],
+    "dialogs.retire.callout.body": [
+      "اگر گردش‌کار بدون آن درست نماند هم رد می‌شود.",
+      "It is refused too if the workflow would not hold together without it."
+    ],
+    "dialogs.retire.confirm.label": ["کنار گذاشتن", "Retire"],
+    "dialogs.retire.toast": ["وضعیت کنار گذاشته شد", "State retired"],
+    "dialogs.removeMove.title": ["حرکت «{name}» حذف شود؟", "Remove the move “{name}”?"],
+    "dialogs.removeMove.body": [
+      "سفارش‌ها دیگر از این راه جابه‌جا نمی‌شوند. اگر گردش‌کار بدون آن درست نماند سرور نمی‌پذیرد.",
+      "Orders can no longer go this way. The server refuses if the workflow would not hold together without it."
+    ]
+  },
+  "words": {
+    "category.PENDING": ["در انتظار", "Pending"],
+    "category.PROCESSING": ["در حال انجام", "Processing"],
+    "category.COMPLETED": ["کامل", "Completed"],
+    "category.CANCELLED": ["لغو", "Cancelled"],
+    "category.REFUNDED": ["بازپرداخت", "Refunded"],
+    "flag.isInitial": ["آغازین", "Initial"],
+    "flag.isEntry": ["ورودی", "Entry"],
+    "flag.paid": ["پرداخت‌شده", "Paid"],
+    "flag.fulfilled": ["ارسال‌شده", "Fulfilled"],
+    "flag.stockCommitted": ["کالا قطعی", "Stock committed"],
+    "flag.isTerminal": ["پایانی", "Terminal"],
+    "phase.guard": ["نگهبان", "Guard"],
+    "phase.pre": ["پیش از ثبت", "Before"],
+    "phase.effect": ["هنگام ثبت", "During"],
+    "phase.post": ["پس از ثبت", "After"],
+    "no-moves-out": ["از این وضعیت حرکتی نیست", "No move leads out of it"],
+    "in-out": ["{in, number} / {out, number}", "{in, number} / {out, number}"],
+    "path": ["{from} ← {to}", "{from} → {to}"],
+    "goes-to": ["به {to}", "to {to}"],
+    "by-operator": ["اپراتور", "Operator"],
+    "by-customer": ["مشتری", "Customer"],
+    "by-system": ["فقط سیستم", "System only"],
+    "after-hours": [
+      "خودکار پس از {count, number} ساعت",
+      "{count, plural, one {By itself after # hour} other {By itself after # hours}}"
+    ],
+    "after-minutes": [
+      "خودکار پس از {count, number} دقیقه",
+      "{count, plural, one {By itself after # minute} other {By itself after # minutes}}"
+    ],
+    "problems": [
+      "گردش‌کار {count, number} مشکل دارد",
+      "{count, plural, one {The workflow has # problem} other {The workflow has # problems}}"
+    ],
+    "no-states": ["وضعیتی نیست", "There are no states"],
+    "no-moves": ["حرکتی نیست", "There are no moves"],
+    "no-effects": ["چیزی در فهرست نیست", "There is nothing on the list"],
+    "not-there": [
+      "این مورد در گردش‌کار نیست. شاید کس دیگری آن را حذف کرده است.",
+      "That is not in the workflow. Somebody else may have removed it."
+    ],
+    "key-taken": [
+      "این کلید هست. همان را ویرایش کنید.",
+      "This key is there already. Edit that one."
+    ],
+    "group.name": ["شناسه", "Identity"],
+    "group.flags": ["پرچم‌ها", "Flags"],
+    "group.flags-help": [
+      "رفتار سفارش در این وضعیت را همین‌ها تعیین می‌کنند.",
+      "These decide how an order behaves in this state."
+    ],
+    "group.path": ["مسیر", "Path"],
+    "group.who": ["چه کسی", "Who"],
+    "group.does": ["چه می‌کند", "What it does"],
+    "group.does-help": [
+      "نام‌ها از فهرست سرور است و نامی که در آن نباشد رد می‌شود.",
+      "The names are the server’s, and one it does not know is refused."
+    ],
+    "field.key": ["کلید", "Key"],
+    "field.key-help": [
+      "حروف کوچک لاتین، رقم و _ . بعداً عوض نمی‌شود.",
+      "Lower-case letters, digits and _. It cannot change later."
+    ],
+    "field.name": ["نام", "Name"],
+    "field.category": ["دسته", "Category"],
+    "field.paid": ["پرداخت‌شده", "Paid"],
+    "field.paid-help": ["پول رسیده است.", "The money has arrived."],
+    "field.fulfilled": ["ارسال‌شده", "Fulfilled"],
+    "field.fulfilled-help": ["کالا دیگر دست فروشگاه نیست.", "The goods have left the shop."],
+    "field.stock": ["کالا قطعی", "Stock committed"],
+    "field.terminal": ["پایانی", "Terminal"],
+    "field.terminal-help": [
+      "سفارش اینجا به پایان می‌رسد و می‌تواند بسته شود.",
+      "An order ends here, and can be closed."
+    ],
+    "field.initial": ["آغازین", "Initial"],
+    "field.initial-help": ["سفارش ثبت‌شده از اینجا شروع می‌کند.", "A placed order starts here."],
+    "field.entry": ["ورودی", "Entry"],
+    "field.entry-help": [
+      "سفارش پیش از ثبت از اینجا وارد گردش‌کار می‌شود.",
+      "An order enters the workflow here, before it is placed."
+    ],
+    "field.visible": ["مشتری می‌بیند", "The customer sees it"],
+    "field.label": ["برچسب دکمه", "Button label"],
+    "field.from": ["از", "From"],
+    "field.to": ["به", "To"],
+    "field.admin": ["اپراتور می‌تواند بزند", "An operator may do it"],
+    "field.customer": ["مشتری می‌تواند بزند", "The customer may do it"],
+    "field.capability": ["توانایی لازم", "Required capability"],
+    "field.capability-help": [
+      "مانند orders:manage. خالی یعنی توانایی جداگانه‌ای لازم نیست.",
+      "Such as orders:manage. Empty asks for none of its own."
+    ],
+    "field.auto": ["خودکار پس از (دقیقه)", "By itself after (minutes)"],
+    "field.auto-help": ["خالی یعنی هرگز.", "Empty means never."],
+    "field.guards": ["نگهبان‌ها", "Guards"],
+    "field.pre": ["پیش از ثبت", "Before"],
+    "field.effects": ["هنگام ثبت", "During"],
+    "field.post": ["پس از ثبت", "After"],
+    "field.post-help": [
+      "نام پیام پس از دونقطه می‌آید، مانند post.notify:order.shipped",
+      "A message is named after the colon, such as post.notify:order.shipped"
+    ],
+    "state-note-title": ["اول وضعیت، بعد حرکت", "The state first, then a move"],
+    "state-note": [
+      "سفارش تنها با یک حرکت به وضعیت تازه می‌رسد. تا وقتی حرکتی به آن نباشد، میان مشکل‌ها می‌آید.",
+      "An order reaches a new state only by a move. Until one leads to it, it stands among the problems."
+    ],
+    "used-title": ["کجا به کار رفته", "Where it is used"],
+    "moves-in": ["حرکت‌های ورودی", "Moves in"],
+    "moves-out": ["حرکت‌های خروجی", "Moves out"]
+  },
+  "custom": [
+    {
+      "at": "views.state",
+      "why": "Saving replaces the whole state, and a key that is taken would silently replace another one. The form reads the workflow first."
+    },
+    {
+      "at": "views.transition",
+      "why": "Saving replaces the whole move. The states and the effects to choose from are parts of the workflow the form reads first."
+    }
+  ]
+}

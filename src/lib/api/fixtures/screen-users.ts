@@ -24,6 +24,7 @@ import {
 } from "../generated/quarkino-operations.ts";
 import type { Answer } from "../shapes.ts";
 import { file, ok, paged, refuse, type FixtureAnswer } from "./screen-answers.ts";
+import { orderRemarks } from "./screen-orders.ts";
 
 type User = Answer<"getUser">["user"];
 type Listed = Answer<"listUsers">["users"][number];
@@ -460,7 +461,10 @@ export function userAnswers(): FixtureAnswer[] {
       (request) =>
         paged(
           "remarks",
-          remarks.filter(({ targetId }) => targetId === request.params.targetId),
+          [...remarks, ...orderRemarks].filter(
+            ({ targetType, targetId }) =>
+              targetType === request.params.targetType && targetId === request.params.targetId,
+          ),
           request,
         ),
     ],

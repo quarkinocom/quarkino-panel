@@ -1,0 +1,313 @@
+"use client";
+import { useTranslations } from "next-intl";
+import Link from "next/link";
+import * as React from "react";
+
+import { Alert } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { ErrorState } from "@/components/ui/error-state";
+import { FormField } from "@/components/ui/form-field";
+import { Heading } from "@/components/ui/heading-level";
+import { Input } from "@/components/ui/input";
+import {
+  Item,
+  ItemActions,
+  ItemContent,
+  ItemDescription,
+  ItemGroup,
+  ItemTitle,
+} from "@/components/ui/item";
+import { NumberInput } from "@/components/ui/number-input";
+import { NumberValue } from "@/components/ui/number-value";
+import { SkeletonText } from "@/components/ui/skeleton";
+import { useToast } from "@/components/ui/toast";
+import { isAppError } from "@/lib/api/app-error";
+import { listStock, recordStocktakeCounts } from "@/lib/api/generated/quarkino-operations";
+import { emptyListQuery } from "@/lib/api/list-query";
+import { useApi } from "@/lib/api/react/hooks";
+import { useUnsavedWork } from "@/lib/api/react/unsaved-work";
+import type { Answer, Body } from "@/lib/api/shapes";
+import { ReadFailure } from "@/lib/pages/blocks";
+import { usePage, useRecord } from "@/lib/pages/PageProvider";
+import { readUnsent, writeUnsent } from "@/lib/unsent/local-store";
+
+import {
+  isOpen,
+  oneStocktake,
+  stocktakeName,
+  unitName,
+  type Listed,
+  type Stocktake,
+} from "./stock";
+
+/** The contract takes no more counts at once. */
+const MOST = 200;
+/** The contract's largest count of one unit. */
+const LARGEST = 2_147_483_647;
+
+interface Count {
+  id: string;
+  name: string;
+  code: string;
+  quantity: number;
+  note: string;
+}
+
+const isCount = (value: unknown): value is Count => {
+  const count = value as Partial<Count> | null;
+  return (
+    typeof count?.id === "string" &&
+    typeof count.name === "string" &&
+    typeof count.code === "string" &&
+    typeof count.note === "string" &&
+    Number.isInteger(count.quantity)
+  );
+};
+const sameCount = (one: Count, other: Count) =>
+  one.id === other.id && one.quantity === other.quantity && one.note === other.note;
+
+/** The counts of one stocktake that are not sent yet. A reload finds them again. */
+function useWaiting(stocktake: string) {
+  const [waiting, setWaiting] = React.useState(() => readUnsent(stocktake, isCount));
+  const change = (next: (now: readonly Count[]) => Count[]) => {
+    setWaiting(next);
+    // From what is stored, which another tab may have added to.
+    writeUnsent(stocktake, next(readUnsent(stocktake, isCount)));
+  };
+  return [waiting, change] as const;
+}
+
+const sameCode = (one: string | null, other: string) =>
+  one?.trim().toLowerCase() === other.trim().toLowerCase();
+
+/** The next unit: its code, and how many of it are on the shelf. */
+function NextCount({ full, onCount }: { full: boolean; onCount: (count: Count) => void }) {
+  const { reading } = usePage();
+  const { words } = reading;
+  const tPages = useTranslations("pages");
+  const api = useApi();
+  const [code, setCode] = React.useState("");
+  const [quantity, setQuantity] = React.useState<number | null>(null);
+  const [note, setNote] = React.useState("");
+  const [problem, setProblem] = React.useState<{ code?: string; quantity?: string }>({});
+  const [finding, setFinding] = React.useState(false);
+  const first = React.useRef<HTMLInputElement>(null);
+  useUnsavedWork(code !== "" || quantity !== null || note !== "");
+
+  const find = async () => {
+    const wanted = code.trim();
+    const enough = quantity !== null && Number.isInteger(quantity) && quantity >= 0;
+    setProblem({
+      ...(wanted ? {} : { code: words("needed") }),
+      ...(enough ? {} : { quantity: words("needed") }),
+    });
+    if (!wanted || !enough) return;
+    setFinding(true);
+    try {
+      const { items } = await api.list<Listed>(listStock.path, listStock.list, {
+        ...emptyListQuery(100),
+        search: wanted,
+      });
+      const unit = items.find((one) => sameCode(one.code, wanted));
+      if (!unit) return setProblem({ code: words("no-such-code") });
+      onCount({
+        id: unit.id,
+        name: unitName(unit, reading),
+        code: unit.code!,
+        quantity,
+        note: note.trim(),
+      });
+      setCode("");
+      setQuantity(null);
+      setNote("");
+      first.current?.focus();
+    } catch (error) {
+      setProblem({ code: isAppError(error) ? error.message : tPages("not-saved-body") });
+    } finally {
+      setFinding(false);
+    }
+  };
+
+  return (
+    <Card>
+      <CardContent>
+        <form
+          noValidate
+          className="flex flex-col gap-5"
+          onSubmit={(event) => {
+            event.preventDefault();
+            if (!finding && !full) void find();
+          }}
+        >
+          <FormField
+            label={words("code")}
+            description={words("code-help")}
+            error={problem.code}
+            required
+          >
+            <Input
+              ref={first}
+              dir="ltr"
+              value={code}
+              autoComplete="off"
+              autoCapitalize="none"
+              spellCheck={false}
+              onChange={(event) => setCode(event.target.value)}
+            />
+          </FormField>
+          <FormField label={words("shelf-count")} error={problem.quantity} required>
+            <NumberInput value={quantity} onChange={setQuantity} min={0} max={LARGEST} />
+          </FormField>
+          <FormField label={words("count-note")}>
+            <Input
+              value={note}
+              maxLength={2000}
+              onChange={(event) => setNote(event.target.value)}
+            />
+          </FormField>
+          {full && <p className="text-theme-sm text-foreground-muted">{words("queue-full")}</p>}
+          <div>
+            <Button type="submit" variant="outline" loading={finding} disabled={full}>
+              {words("add-count")}
+            </Button>
+          </div>
+        </form>
+      </CardContent>
+    </Card>
+  );
+}
+
+function Counting() {
+  const { params, perform, reading } = usePage();
+  const { words } = reading;
+  const tPages = useTranslations("pages");
+  const toast = useToast();
+  const [waiting, changeWaiting] = useWaiting(params.id!);
+  const [failure, setFailure] = React.useState<string | null>(null);
+  const [sending, setSending] = React.useState(false);
+  // The end of a session empties the browser's copy, so the page has to stay then.
+  useUnsavedWork(waiting.length > 0);
+
+  const send = async () => {
+    setSending(true);
+    setFailure(null);
+    const going = waiting;
+    try {
+      const answer = (await perform(recordStocktakeCounts, {
+        body: {
+          counts: going.map(({ id, quantity, note }) => ({
+            productUnitId: id,
+            countedQuantity: quantity,
+            note: note || null,
+          })),
+        } satisfies Body<"recordStocktakeCounts">,
+      })) as Answer<"recordStocktakeCounts">;
+      // What was added while these were on their way is still waiting.
+      changeWaiting((now) => now.filter((count) => !going.some((sent) => sameCount(sent, count))));
+      toast({ title: words("counts-sent", { count: answer.recorded }), variant: "success" });
+    } catch (error) {
+      setFailure(isAppError(error) ? error.message : tPages("not-saved-body"));
+    } finally {
+      setSending(false);
+    }
+  };
+
+  return (
+    <>
+      <NextCount
+        full={waiting.length >= MOST}
+        onCount={(count) =>
+          changeWaiting((now) => [count, ...now.filter((other) => other.id !== count.id)])
+        }
+      />
+      <section className="flex flex-col gap-3">
+        <Heading className="text-foreground text-lg font-semibold">{words("waiting")}</Heading>
+        {failure !== null && (
+          <div role="alert">
+            <Alert variant="danger" title={tPages("not-saved")} message={failure} />
+          </div>
+        )}
+        {waiting.length === 0 ? (
+          <p className="text-theme-sm text-foreground-muted">{words("nothing-waiting")}</p>
+        ) : (
+          <>
+            <ItemGroup separated>
+              {waiting.map((count) => (
+                <Item key={count.id} className="flex-wrap">
+                  <ItemContent>
+                    <ItemTitle>
+                      <bdi>{count.name}</bdi>
+                    </ItemTitle>
+                    <ItemDescription>
+                      <bdi>{count.code}</bdi>
+                    </ItemDescription>
+                  </ItemContent>
+                  <ItemActions>
+                    <NumberValue value={count.quantity} />
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="ghost"
+                      disabled={sending}
+                      aria-label={words("take-off", { name: count.name })}
+                      onClick={() =>
+                        changeWaiting((now) => now.filter(({ id }) => id !== count.id))
+                      }
+                    >
+                      {words("remove")}
+                    </Button>
+                  </ItemActions>
+                </Item>
+              ))}
+            </ItemGroup>
+            <p className="text-theme-sm text-foreground-muted leading-prose">
+              {words("waiting-help")}
+            </p>
+            <div>
+              <Button type="button" loading={sending} onClick={() => void send()}>
+                {words("send-counts", { count: waiting.length })}
+              </Button>
+            </div>
+          </>
+        )}
+      </section>
+    </>
+  );
+}
+
+/** Walking the shelves: one code after another, and the counts sent together. */
+export function CountPage() {
+  const { offered, params, reading, viewHref } = usePage();
+  const { words } = reading;
+  const { record, error, refetch } = useRecord<Stocktake>(oneStocktake);
+  if (!record) {
+    return error ? (
+      <ReadFailure error={error} onRetry={() => void refetch()} />
+    ) : (
+      <SkeletonText lines={6} />
+    );
+  }
+  if (!offered(recordStocktakeCounts) || !offered(listStock))
+    return <ErrorState kind="forbidden" />;
+  return (
+    <div className="flex max-w-prose flex-col gap-8">
+      <p className="text-foreground">
+        <bdi className="font-medium">{stocktakeName(record, reading)}</bdi>{" "}
+        <span className="text-foreground-muted">
+          {words("counted-of", { counted: record.linesCounted, lines: record.lines })}
+        </span>
+      </p>
+      {isOpen(record) ? (
+        <Counting />
+      ) : (
+        <div className="flex flex-col items-start gap-3">
+          <p className="text-foreground-muted">{words("stocktake-closed")}</p>
+          <Button asChild size="sm" variant="outline">
+            <Link href={viewHref("stocktake", params)}>{words("back-to-stocktake")}</Link>
+          </Button>
+        </div>
+      )}
+    </div>
+  );
+}

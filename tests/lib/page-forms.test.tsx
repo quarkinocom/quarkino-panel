@@ -40,6 +40,19 @@ test("one cell of a list of rows is refused on the field that holds the rows", (
   assert.deepEqual(placeRefusal(cell, paths, bindings).fields, { "main.name": "Over 100." });
 });
 
+test("a field that stands for a part of the request is told of everything inside it", () => {
+  const options = [{ name: "code", errors: ["config.options"] }];
+  const refused = (name: string) =>
+    placeRefusal(
+      { code: "X", message: "No.", status: 422, fields: { [name]: "?" } },
+      paths,
+      options,
+    ).fields;
+  assert.deepEqual(refused("config.options[2].value"), { code: "?" });
+  assert.deepEqual(refused("config.options.2"), { code: "?" });
+  assert.deepEqual(refused("config.optionsFrom"), { "config.optionsFrom": "?" });
+});
+
 test("and what names none the form draws is left for the form to say", () => {
   const hidden = { code: "X", message: "No.", status: 422, fields: { hidden: "?" } };
   assert.deepEqual(placeRefusal(hidden, paths, bindings).fields, { hidden: "?" });

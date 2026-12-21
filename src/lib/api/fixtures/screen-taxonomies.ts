@@ -4,8 +4,6 @@ import {
   deleteTaxonomy,
   deleteTaxonomyTerm,
   getTaxonomy,
-  listContentTypes,
-  listSpecForms,
   listTaxonomies,
   reorderTaxonomyTerms,
   setTaxonomyTermTranslation,
@@ -67,6 +65,13 @@ const seed = (): Taxonomy[] => [
     ],
   }),
   taxonomy("tax_brand", "brands", "Brands", { hierarchical: false, contentTypeKeys: ["product"] }),
+  taxonomy("txn_1", "tags", "Tags", {
+    contentTypeKeys: ["product"],
+    terms: [
+      term("trm_1", "Season", "season", [term("trm_2", "Spring", "spring", [], { depth: 1 })]),
+      term("trm_3", "Care", "care", [], { sortOrder: 1 }),
+    ],
+  }),
   taxonomy("tax_old", "seasons", "Seasons", { isActive: false }),
 ];
 
@@ -91,27 +96,6 @@ export function taxonomyAnswers(): FixtureAnswer[] {
   };
 
   return [
-    [
-      listContentTypes,
-      (request) =>
-        paged(
-          "contentTypes",
-          [
-            { id: "ct_product", key: "product", name: "Product" },
-            { id: "ct_article", key: "article", name: "Article" },
-          ],
-          request,
-        ),
-    ],
-    [
-      listSpecForms,
-      (request) =>
-        paged(
-          "forms",
-          [{ id: "sf_pans", key: "pans", name: "Pans spec", isActive: true }],
-          request,
-        ),
-    ],
     [listTaxonomies, (request) => paged("taxonomies", all.map(bare), request)],
     [
       getTaxonomy,

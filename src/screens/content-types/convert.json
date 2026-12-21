@@ -1,0 +1,455 @@
+{
+  "paths": {
+    "list": "/content/types",
+    "detail": "/content/types/[id]",
+    "form": "/content/types/new",
+    "settings": "/content/types/[id]/settings",
+    "saleRules": "/content/types/[id]/sale-rules",
+    "fields": "/content/types/fields",
+    "fieldForm": "/content/types/fields/new",
+    "fieldSets": "/content/types/field-sets",
+    "fieldSet": "/content/types/field-sets/[id]",
+    "fieldSetForm": "/content/types/field-sets/new"
+  },
+  "editPaths": {
+    "fieldForm": "/content/types/fields/[id]/edit",
+    "fieldSetForm": "/content/types/field-sets/[id]/edit"
+  },
+  "custom": [
+    {
+      "at": "views.saleRules",
+      "why": "Which rules there are, and under which panels, is in the answer: it depends on the features that are on and on who asks."
+    }
+  ],
+  "kinds": [
+    {
+      "at": "views.fieldForm.sections.options.fields.from",
+      "kind": "text",
+      "why": "No operation lists the ready lists, so the one wanted is named."
+    },
+    {
+      "at": "dialogs.attach.fields.when",
+      "kind": "select",
+      "why": "The controlling field is one of those attached, so it is chosen and not typed."
+    }
+  ],
+  "add": [
+    {
+      "to": "ops",
+      "entry": "listTaxonomies",
+      "why": "A TAXONOMY field names its taxonomy."
+    },
+    {
+      "to": "ops",
+      "entry": "listUploadPolicies",
+      "why": "A field that holds files may name an upload policy."
+    },
+    {
+      "to": "ops",
+      "entry": "listSpecForms",
+      "why": "The default spec form is chosen from them."
+    },
+    {
+      "to": "views.fields.filters",
+      "entry": {
+        "k": ["خاموش‌ها", "Inactive ones"],
+        "v": ["—", "—"]
+      },
+      "why": "The design's saved view, as the filter the contract has."
+    },
+    {
+      "to": "views.fieldSets.filters",
+      "entry": {
+        "k": ["خاموش‌ها", "Inactive ones"],
+        "v": ["—", "—"]
+      },
+      "why": "The design's saved view, as the filter the contract has. Without it a retired set could not be found again."
+    },
+    {
+      "to": "views.fields.rowActions",
+      "index": 0,
+      "entry": {
+        "label": ["ویرایش فیلد", "Edit field"],
+        "icon": "edit",
+        "to": "view:fieldForm",
+        "op": "updateContentField",
+        "perm": "content_types.edit"
+      },
+      "why": "A field has one form: the design's edit page lacks most of what its create page has."
+    },
+    {
+      "to": "views.detail.tabs.0.main.0.rowActions",
+      "index": 0,
+      "entry": {
+        "label": ["ویرایش تعریف فیلد", "Edit the field definition"],
+        "icon": "edit",
+        "to": "view:fieldForm",
+        "op": "updateContentField",
+        "perm": "content_types.edit"
+      },
+      "why": "A field has one form: the design's edit page lacks most of what its create page has."
+    },
+    {
+      "to": "views.detail.tabs.0.main.0.rowActions",
+      "index": 3,
+      "entry": {
+        "label": ["پایین بردن", "Move down"],
+        "icon": "chevDown",
+        "op": "reorderContentTypeFields",
+        "toast": ["ترتیب ذخیره شد", "Order saved"]
+      },
+      "why": "The way back from Move up."
+    },
+    {
+      "to": "views.fieldSets.rowActions",
+      "index": 1,
+      "entry": {
+        "label": ["ویرایش مجموعه", "Edit set"],
+        "icon": "edit",
+        "to": "view:fieldSetForm",
+        "op": "updateFieldSet",
+        "perm": "content_types.edit"
+      },
+      "why": "A field set has one form: the design's edit page has the members alone."
+    },
+    {
+      "to": "views.fieldSet.actions",
+      "index": 0,
+      "entry": {
+        "label": ["ویرایش مجموعه", "Edit set"],
+        "icon": "edit",
+        "to": "view:fieldSetForm",
+        "primary": true,
+        "op": "updateFieldSet",
+        "perm": "content_types.edit"
+      },
+      "why": "A field set has one form: the design's edit page has the members alone."
+    },
+    {
+      "to": "views.fieldSetForm.sections.0.fields",
+      "entry": {
+        "k": "active",
+        "label": ["فعال", "Active"],
+        "type": "toggle"
+      },
+      "why": "A field set has one form: the design's edit page has the members alone. A retired set is offered to no field."
+    },
+    {
+      "to": "views.fieldSetForm.sections.1.fields.0.cols",
+      "index": 3,
+      "entry": ["گزینه‌ها", "Choices"],
+      "why": "A member that is a choice needs what it chooses from."
+    },
+    {
+      "to": "views.fieldForm.sections.0.fields",
+      "index": 3,
+      "entry": {
+        "k": "ref",
+        "label": ["نوع مقصد", "Target type"],
+        "type": "select",
+        "req": true
+      },
+      "why": "The contract needs it for this type, and the design only says so beside the form."
+    },
+    {
+      "to": "views.fieldForm.sections.0.fields",
+      "index": 4,
+      "entry": {
+        "k": "taxonomy",
+        "label": ["طبقه‌بندی", "Taxonomy"],
+        "type": "select",
+        "req": true
+      },
+      "why": "The contract needs it for this type, and the design only says so beside the form."
+    },
+    {
+      "to": "views.fieldForm.sections.0.fields",
+      "index": 5,
+      "entry": {
+        "k": "multiple",
+        "label": ["چند انتخاب", "More than one"],
+        "type": "toggle"
+      },
+      "why": "The contract needs it for this type, and the design only says so beside the form."
+    },
+    {
+      "to": "views.fieldForm.sections.0.fields",
+      "index": 6,
+      "entry": {
+        "k": "kind",
+        "label": ["نوع فایل", "Kind of file"],
+        "type": "select"
+      },
+      "why": "The contract needs it for this type, and the design only says so beside the form."
+    },
+    {
+      "to": "views.fieldForm.sections.0.fields",
+      "index": 7,
+      "entry": {
+        "k": "access",
+        "label": ["چه کسی می‌بیند", "Who sees it"],
+        "type": "select"
+      },
+      "why": "The contract needs it for this type, and the design only says so beside the form."
+    },
+    {
+      "to": "views.fieldForm.sections.0.fields",
+      "index": 8,
+      "entry": {
+        "k": "policy",
+        "label": ["سیاست بارگذاری", "Upload policy"],
+        "type": "select"
+      },
+      "why": "The contract needs it for this type, and the design only says so beside the form."
+    },
+    {
+      "to": "views.fieldForm.sections.2.fields",
+      "index": 4,
+      "entry": {
+        "k": "least",
+        "label": ["کمترین مقدار", "Smallest value"],
+        "type": "number",
+        "w": "half"
+      },
+      "why": "The contract needs it for this type, and the design only says so beside the form."
+    },
+    {
+      "to": "views.fieldForm.sections.2.fields",
+      "index": 5,
+      "entry": {
+        "k": "most",
+        "label": ["بیشترین مقدار", "Largest value"],
+        "type": "number",
+        "w": "half"
+      },
+      "why": "The contract needs it for this type, and the design only says so beside the form."
+    },
+    {
+      "to": "dialogs.attach.fields",
+      "index": 5,
+      "entry": {
+        "k": "equals",
+        "label": ["برابر با", "Equals"],
+        "type": "text",
+        "help": [
+          "برای بله/خیر true یا false، و برای چندانتخابی مقدارها با ویرگول.",
+          "For yes/no write true or false, and for several choices their values with commas."
+        ]
+      },
+      "why": "A condition is a field and a value: the design writes both in one box."
+    },
+    {
+      "to": "dialogs.attach.fields",
+      "index": 7,
+      "entry": {
+        "k": "write",
+        "label": ["مجوز نوشتن (اختیاری)", "Write permission (optional)"],
+        "type": "text",
+        "ltr": true,
+        "w": "half"
+      },
+      "why": "Reading and writing are two permissions."
+    }
+  ],
+  "omit": [
+    {
+      "at": "views.fieldEdit",
+      "why": "A field has one form: the design's edit page lacks most of what its create page has."
+    },
+    {
+      "at": "views.fieldSetEdit",
+      "why": "A field set has one form: the design's edit page has the members alone."
+    },
+    {
+      "at": "views.list.views",
+      "why": "The filter above the list says the same with what the contract has."
+    },
+    {
+      "at": "views.fields.views",
+      "why": "The filter above the list says the same with what the contract has."
+    },
+    {
+      "at": "views.fields.open",
+      "why": "A field has one form: the design's edit page lacks most of what its create page has."
+    },
+    {
+      "at": "views.fields.rowActions.edit",
+      "why": "A field has one form: the design's edit page lacks most of what its create page has."
+    },
+    {
+      "at": "views.fieldSets.views",
+      "why": "The filter above the list says the same with what the contract has."
+    },
+    {
+      "at": "views.detail.tabs.fields.main.fields-in-form-order.rowActions.open-the-field-definition",
+      "why": "A field has one form: the design's edit page lacks most of what its create page has."
+    },
+    {
+      "at": "views.detail.tabs.fields.main.fields-in-form-order.actions.save-order",
+      "why": "Each move is saved as it is made."
+    },
+    {
+      "at": "views.fieldSet.actions.edit-members",
+      "why": "A field set has one form: the design's edit page has the members alone."
+    },
+    {
+      "at": "views.detail.tabs.sale-rules",
+      "why": "The button above leads to the rules, and a chip says when the type is sold."
+    },
+    {
+      "at": "views.settings.nav",
+      "why": "The sections stand under each other on one page."
+    },
+    {
+      "at": "dialogs.salePreview.blocks",
+      "why": "Drawn by the dialog itself, from the answer."
+    }
+  ],
+  "text": {
+    "views.settings.title": ["تنظیمات «{name}»", "{name} settings"],
+    "views.settings.sections.tree-and-layout.fields.depth.help": ["۱ تا ۲۰", "1 to 20"],
+    "views.settings.sections.reviews.fields.reply.help": ["۱ تا ۵", "1 to 5"],
+    "views.saleRules.title": ["قواعد فروش", "Sale rules"],
+    "dialogs.attach.confirm.label": ["وصل کردن", "Attach"],
+    "dialogs.detach.confirm.label": ["جدا کردن", "Detach"],
+    "dialogs.deactivateType.confirm.label": ["غیرفعال کردن", "Deactivate"],
+    "dialogs.deactivateField.confirm.label": ["غیرفعال کردن", "Deactivate"],
+    "dialogs.attach.title": ["وصل کردن فیلد به «{name}»", "Attach a field to {name}"],
+    "dialogs.attach.fields.when.label": ["نمایش وقتی فیلدِ", "Show when the field"],
+    "dialogs.attach.fields.when.help": [
+      "اختیاری. از فیلدهایی که همین حالا وصل‌اند.",
+      "Optional. One of the fields attached now."
+    ],
+    "dialogs.attach.fields.perm.label": ["مجوز خواندن (اختیاری)", "Read permission (optional)"],
+    "dialogs.detach.title": ["«{name}» از این نوع جدا شود؟", "Detach “{name}” from this type?"],
+    "dialogs.detach.toast": [
+      "{count, plural, =0 {فیلد جدا شد} other {فیلد جدا شد؛ {count, number} نوشته هنوز مقدار ذخیره‌شده دارد}}",
+      "{count, plural, =0 {Field detached} one {Detached; {count, number} entry keeps a stored value} other {Detached; {count, number} entries keep a stored value}}"
+    ],
+    "dialogs.deactivateType.title": ["«{name}» غیرفعال شود؟", "Deactivate “{name}”?"],
+    "dialogs.deactivateField.title": ["«{name}» غیرفعال شود؟", "Deactivate “{name}”?"],
+    "dialogs.deleteField.title": ["فیلد «{name}» حذف شود؟", "Delete the “{name}” field?"],
+    "dialogs.deleteFieldSet.title": ["«{name}» حذف شود؟", "Delete “{name}”?"],
+    "dialogs.renameForce.title": [
+      "«{name}» با وجود مقدارها ذخیره شود؟",
+      "Save “{name}” although values are stored?"
+    ],
+    "dialogs.renameForce.body": ["{reason}", "{reason}"],
+    "dialogs.renameForce.callout.body": [
+      "با تغییر کلید، مقدارها در نوشته‌ها و نسخه‌ها به کلید تازه می‌روند. مقدارِ گزینه یا عضوی که برداشته شده می‌ماند، ولی دیگر قابل انتخاب یا خواندن نیست.",
+      "When the key changes, the values move to the new key in entries and versions. Values of a removed option or member are kept, but can no longer be chosen or read."
+    ],
+    "dialogs.renameForce.confirm.label": ["ذخیره با وجود مقدارها", "Save anyway"],
+    "dialogs.renameForce.toast": ["فیلد ذخیره شد", "Field saved"],
+    "dialogs.fieldSetForce.title": [
+      "«{name}» با وجود مقدارها ذخیره شود؟",
+      "Save “{name}” although values are stored?"
+    ],
+    "dialogs.fieldSetForce.body": [
+      "{reason} مقدارها می‌مانند ولی دیگر خوانده نمی‌شوند.",
+      "{reason} The values are kept but can no longer be read."
+    ],
+    "views.fieldSet.tabs.members.side.everywhere.title": [
+      "یک تغییر، همه‌جا",
+      "One change, everywhere"
+    ],
+    "views.settings.sections.general.fields.key.label": ["کلید", "Key"],
+    "views.settings.side.configuration-saves-as-a-whole.body": [
+      "بخش‌هایی که این صفحه نشان نمی‌دهد همان‌طور که خوانده شده‌اند برمی‌گردند. اگر همکارتان همین حالا چیزی را در آن‌ها عوض کرده باشد، تغییرش از بین می‌رود. قواعد فروش جدا ذخیره می‌شوند.",
+      "Sections this page does not show go back as they were read. If a colleague changed one just now, that change is lost. Sale rules are saved apart."
+    ],
+    "views.saleRules.subtitle": [
+      "فقط بخش‌هایی که اجازهٔ تغییرشان را دارید نشان داده می‌شود. کنار هر مقدار منبعش آمده است.",
+      "Only the panels you may change are shown. Each value says where it comes from."
+    ]
+  },
+  "ids": {
+    "views.fieldSet.tabs.members.side.used-in-4-places": "everywhere"
+  },
+  "words": {
+    "active": ["فعال", "Active"],
+    "inactive": ["غیرفعال", "Inactive"],
+    "sold": ["فروخته می‌شود", "Sold"],
+    "show-inactive": ["غیرفعال‌ها هم نشان داده شوند", "Show inactive ones too"],
+    "kind-COLLECTION": ["مجموعه", "Collection"],
+    "kind-SINGLETON": ["تکی", "Singleton"],
+    "kind-BLOCK": ["بلوک", "Block"],
+    "public-pages": ["صفحهٔ عمومی دارد", "has public pages"],
+    "searched": ["در جستجوی سایت", "in site search"],
+    "fixed": ["{kind} · ثابت", "{kind} · fixed"],
+    "group-general": ["عمومی", "General"],
+    "group-contact": ["تماس", "Contact"],
+    "group-address": ["نشانی", "Address"],
+    "group-billing": ["صورتحساب", "Billing"],
+    "group-preferences": ["ترجیح‌ها", "Preferences"],
+    "group-internal": ["داخلی", "Internal"],
+    "rule-target": ["به {target}", "to {target}"],
+    "rule-several": ["چند انتخابی", "Several"],
+    "rule-computed": ["محاسبه‌ای", "Computed"],
+    "rule-between": ["{min, number} تا {max, number}", "{min, number} to {max, number}"],
+    "rule-least": ["از {min, number}", "from {min, number}"],
+    "rule-most": ["تا {max, number}", "up to {max, number}"],
+    "rule-when": ["وقتی {field} = {value}", "When {field} = {value}"],
+    "no-fields": ["هنوز فیلدی وصل نشده است.", "No field is attached yet."],
+    "no-relations": ["رابطهٔ وارونه‌ای تعریف نشده است.", "No reverse relation is defined."],
+    "no-members": ["این مجموعه عضوی ندارد.", "This set has no members."],
+    "by-field": ["فیلد {field}", "Field {field}"],
+    "levels": [
+      "روشن · تا {count, number} سطح",
+      "On · up to {count, plural, one {{count, number} level} other {{count, number} levels}}"
+    ],
+    "stars": ["روشن · مقیاس {count, number}", "On · scale of {count, number}"],
+    "off": ["خاموش", "Off"],
+    "members": [
+      "{count, number} عضو",
+      "{count, plural, one {{count, number} member} other {{count, number} members}}"
+    ],
+    "used-in": [
+      "در {count, number} جا استفاده شده",
+      "used in {count, plural, one {{count, number} place} other {{count, number} places}}"
+    ],
+    "edit-field": ["ویرایش فیلد «{name}»", "Edit field “{name}”"],
+    "edit-set": ["ویرایش مجموعهٔ «{name}»", "Edit set “{name}”"],
+    "save": ["ذخیره", "Save"],
+    "field-saved": ["فیلد ذخیره شد", "Field saved"],
+    "set-saved": ["مجموعه ذخیره شد", "Set saved"],
+    "asset-IMAGE": ["تصویر", "Images"],
+    "asset-VIDEO": ["ویدیو", "Videos"],
+    "asset-RAW": ["فایل", "Files"],
+    "access-public": ["همه", "Everyone"],
+    "access-members": ["کاربران واردشده", "Signed-in people"],
+    "access-lead": ["کسی که ایمیلش را می‌دهد", "Whoever leaves an email"],
+    "selling": ["فروش", "Selling"],
+    "is-sold": ["این نوع فروخته می‌شود", "This type is sold"],
+    "is-sold-help": [
+      "خاموش: سبد و سفارش این نوع را نمی‌پذیرند.",
+      "Off: the cart and orders refuse this type."
+    ],
+    "source-type": ["منبع: همین نوع", "Source: this type"],
+    "source-setting": ["منبع: تنظیم عمومی", "Source: general setting"],
+    "source-default": ["منبع: پیش‌فرض", "Source: default"],
+    "minor": ["به کوچک‌ترین واحد ارز", "In the currency’s smallest unit"],
+    "hours": ["به ساعت", "In hours"],
+    "percent": ["درصد", "Percent"],
+    "no-panels": ["قاعده‌ای برای نشان دادن نیست.", "There are no rules to show."],
+    "no-panels-body": [
+      "بخش‌ها به قابلیت‌های روشن و دسترسی شما بستگی دارند.",
+      "The panels depend on the features that are on and on what you may change."
+    ],
+    "preview-first": ["اول ببینید چه تغییر می‌کند", "See what changes first"],
+    "preview-body": [
+      "پیش‌نمایش قواعد را قبل و بعد نشان می‌دهد، نه قیمت‌ها را.",
+      "The preview shows the rules before and after, not prices."
+    ],
+    "preview": ["پیش‌نمایش تغییرها", "Preview changes"],
+    "rule": ["قاعده", "Rule"],
+    "panel": ["بخش", "Panel"],
+    "before": ["قبل", "Before"],
+    "after": ["بعد", "After"],
+    "yes": ["بله", "Yes"],
+    "no": ["خیر", "No"],
+    "not-set": ["بدون مقدار", "Not set"],
+    "on": ["روشن", "On"],
+    "nothing-changed": ["هنوز چیزی را تغییر نداده‌اید.", "You have not changed anything yet."]
+  }
+}

@@ -1,0 +1,297 @@
+{
+  "paths": {
+    "redirects": "/content/links",
+    "redirect": "/content/links/redirects/[id]",
+    "redirectForm": "/content/links/redirects/new",
+    "redirectEdit": "/content/links/redirects/[id]/edit",
+    "notFound": "/content/links/not-found",
+    "checks": "/content/links/checks",
+    "check": "/content/links/checks/[id]",
+    "shortLinks": "/content/links/short",
+    "shortLink": "/content/links/short/[id]",
+    "shortLinkForm": "/content/links/short/new",
+    "shortLinkEdit": "/content/links/short/[id]/edit"
+  },
+  "add": [
+    {
+      "to": "ops",
+      "entry": "listEntries",
+      "why": "A short link to an entry is made by choosing the entry."
+    },
+    {
+      "to": "views.redirects.rowActions",
+      "index": 3,
+      "entry": {
+        "label": ["از سر گرفتن", "Resume"],
+        "icon": "play",
+        "op": "updateRedirect",
+        "perm": "links.edit",
+        "toast": ["تغییر مسیر فعال شد", "Redirect enabled"]
+      },
+      "why": "The switch in the row turns both ways, and the design's menu has only one of them or none."
+    },
+    {
+      "to": "views.redirect.actions",
+      "index": 0,
+      "entry": {
+        "label": ["توقف", "Pause"],
+        "icon": "pause",
+        "op": "updateRedirect",
+        "perm": "links.edit",
+        "toast": ["تغییر مسیر متوقف شد", "Redirect paused"]
+      },
+      "why": "The design draws a paused rule only. One in force can be paused from its page too."
+    },
+    {
+      "to": "views.shortLinks.rowActions",
+      "index": 2,
+      "entry": {
+        "label": ["توقف", "Pause"],
+        "icon": "pause",
+        "op": "updateShortLink",
+        "perm": "links.edit",
+        "toast": ["پیوند متوقف شد", "Link paused"]
+      },
+      "why": "The switch in the row turns both ways, and the design's menu has only one of them or none."
+    },
+    {
+      "to": "views.shortLinks.rowActions",
+      "index": 3,
+      "entry": {
+        "label": ["از سر گرفتن", "Resume"],
+        "icon": "play",
+        "op": "updateShortLink",
+        "perm": "links.edit",
+        "toast": ["پیوند فعال شد", "Link enabled"]
+      },
+      "why": "The switch in the row turns both ways, and the design's menu has only one of them or none."
+    },
+    {
+      "to": "views.shortLink.more",
+      "index": 2,
+      "entry": {
+        "label": ["از سر گرفتن", "Resume"],
+        "icon": "play",
+        "op": "updateShortLink",
+        "perm": "links.edit",
+        "toast": ["پیوند فعال شد", "Link enabled"]
+      },
+      "why": "A paused link has to come back."
+    },
+    {
+      "to": "views.redirectEdit.sections.0.fields",
+      "index": 2,
+      "entry": {
+        "k": "sortOrder",
+        "label": ["ترتیب", "Order"],
+        "type": "number",
+        "help": [
+          "فقط برای الگوها. کمترین، اول امتحان می‌شود (۰ تا ۱۰٬۰۰۰).",
+          "For patterns only. Lowest is tried first (0 to 10,000)."
+        ]
+      },
+      "why": "The order of a pattern can be changed, and without the field it is set for ever when the rule is made."
+    },
+    {
+      "to": "views.notFound.filters",
+      "index": 0,
+      "entry": {
+        "k": ["وضعیت", "Status"]
+      },
+      "why": "The design has the dismissed addresses under a saved view. Without a filter nothing here reaches them."
+    },
+    {
+      "to": "views.shortLinkForm.sections.0.fields",
+      "index": 2,
+      "entry": {
+        "k": "targetUrl",
+        "label": ["نشانی مقصد", "Target address"],
+        "type": "text",
+        "ltr": true,
+        "help": [
+          "برای «نشانی»: مسیری از همین سایت، یا نشانی کامل سایتی که مجاز است.",
+          "For “An address”: a path of this site, or a full address of an allowed site."
+        ]
+      },
+      "why": "The design offers an address as the target and has no field to write it in."
+    },
+    {
+      "to": "views.shortLinkEdit.sections.0.fields",
+      "index": 1,
+      "entry": {
+        "k": "targetType",
+        "label": ["به کجا", "Where to"],
+        "type": "radio",
+        "options": [
+          {
+            "t": ["مطلبی از سایت", "An entry of the site"],
+            "sub": [
+              "اگر نشانی صفحه عوض شود هم کار می‌کند",
+              "Keeps working if the page’s address changes"
+            ]
+          },
+          {
+            "t": ["نشانی", "An address"],
+            "sub": ["مسیر یا سایت مجاز دیگر", "A path or another allowed site"]
+          }
+        ]
+      },
+      "why": "The contract lets a link move between an entry and an address."
+    },
+    {
+      "to": "views.shortLinkEdit.sections.0.fields",
+      "index": 3,
+      "entry": {
+        "k": "targetUrl",
+        "label": ["نشانی مقصد", "Target address"],
+        "type": "text",
+        "ltr": true,
+        "help": [
+          "برای «نشانی»: مسیری از همین سایت، یا نشانی کامل سایتی که مجاز است.",
+          "For “An address”: a path of this site, or a full address of an allowed site."
+        ]
+      },
+      "why": "A link that leads to an address has to be able to lead to another."
+    }
+  ],
+  "omit": [
+    {
+      "at": "views.redirects.views",
+      "why": "Saved views come with their own control; the filters reach the same rows until then."
+    },
+    {
+      "at": "views.notFound.views",
+      "why": "Saved views come with their own control; the filters reach the same rows until then."
+    },
+    {
+      "at": "views.shortLinks.views",
+      "why": "Saved views come with their own control; the filters reach the same rows until then."
+    },
+    {
+      "at": "views.redirect.tabs.history",
+      "why": "No operation answers the history of one rule."
+    },
+    {
+      "at": "views.shortLink.tabs.history",
+      "why": "No operation answers the history of one link."
+    },
+    {
+      "at": "views.notFound.filters.last-seen",
+      "why": "The page's date filter is the list's own range, which is the first day an address was seen. The column sorts by the last."
+    },
+    {
+      "at": "views.shortLinks.filters.expires",
+      "why": "The page's date filter is the list's own range, which is the day a link was made. The column sorts by the expiry."
+    },
+    {
+      "at": "views.shortLinks.rowActions.copy-address",
+      "why": "The contract gives a link's key and not its full address. The QR code holds the address."
+    },
+    {
+      "at": "views.shortLink.more.copy-address",
+      "why": "The contract gives a link's key and not its full address. The QR code holds the address."
+    },
+    {
+      "at": "views.shortLink.tabs.clicks.main.campaigns-utm-source",
+      "why": "The contract counts clicks by day and not by campaign."
+    },
+    {
+      "at": "views.shortLink.tabs.clicks.main.clicks-per-day-last-30-days.actions.30-days",
+      "why": "The chart shows the last thirty days. Another window comes with a control for it."
+    },
+    {
+      "at": "views.check.tabs.broken.main.broken-links.actions.all-results",
+      "why": "The tab beside it has them."
+    },
+    {
+      "at": "views.check.tabs.broken.main.broken-links.rowActions.open-the-address",
+      "why": "The page has no action that leaves the panel. The address stands in the row."
+    },
+    {
+      "at": "dialogs.qr.blocks",
+      "why": "The code is saved as a file. The panel does not draw a picture that an answer holds."
+    }
+  ],
+  "text": {
+    "views.redirect.title": ["تغییر مسیر", "Redirect"],
+    "views.redirect.callout.body": [
+      "تا وقتی این قانون هست، نشانی {path} «پیدا نشد» می‌دهد، حتی اگر الگویی آن را بپوشاند.",
+      "While this rule exists, {path} answers “not found” even if a pattern would cover it."
+    ],
+    "views.redirectForm.subtitle": [
+      "از درخواست بعدی، نشانی قدیمی به جای تازه می‌رود. رشتهٔ پرس‌وجو منتقل نمی‌شود.",
+      "From the next request the old address leads to the new one. The query string is not carried."
+    ],
+    "views.redirectForm.side.outside-sites.body": [
+      "فقط میزبان خود سایت مجاز است، و میزبان‌هایی که تنظیم redirect_allowed_hosts نام برده باشد.",
+      "Only the site’s own host is allowed, and the hosts the setting redirect_allowed_hosts names."
+    ],
+    "views.redirectForm.submit.toast": ["قانون ساخته شد", "Rule created"],
+    "views.redirectEdit.title": ["ویرایش {name}", "Edit {name}"],
+    "views.checks.actions.check-now.label": ["شروع بررسی", "Check now"],
+    "views.checks.empty.action.label": ["شروع بررسی", "Check now"],
+    "views.check.title": ["بررسی پیوندها", "Link check"],
+    "views.shortLink.title": ["پیوند کوتاه", "Short link"],
+    "views.shortLinkEdit.title": ["ویرایش {name}", "Edit {name}"],
+    "dialogs.deleteRedirect.title": ["حذف تغییر مسیر {name}؟", "Delete the redirect from {name}?"],
+    "dialogs.deleteRedirect.body": [
+      "از درخواست بعدی این نشانی «پیدا نشد» می‌دهد و شمار بازدیدش ({count, number}) از بین می‌رود. برای توقف موقت، متوقفش کنید.",
+      "From the next request this address answers “not found” and its hit count ({count, number}) is lost. To stop it for now, pause it."
+    ],
+    "dialogs.nfRedirect.title": ["تغییر مسیر {name}", "Redirect {name}"],
+    "dialogs.qr.title": ["کد QR برای {name}", "QR code for {name}"],
+    "dialogs.deleteShort.title": ["حذف {name}؟", "Delete {name}?"],
+    "dialogs.deleteShort.body": [
+      "هر کد چاپ‌شده «پیدا نشد» می‌دهد و شمار کلیک‌ها ({count, number}) از بین می‌رود. کلید کنار گذاشته می‌شود و فقط همین سازمان می‌تواند دوباره بسازدش. بهتر: متوقف کنید یا مقصد را عوض کنید.",
+      "Every printed code answers “not found” and the click count ({count, number}) is lost. The key is retired; only this organisation can mint it again. Better: pause it or change the target."
+    ]
+  },
+  "words": {
+    "exact": ["دقیق", "Exact"],
+    "pattern": ["الگو", "Pattern"],
+    "pattern-order": ["الگو · ترتیب {order, number}", "Pattern · order {order, number}"],
+    "manual": ["دستی", "Manual"],
+    "automatic": ["خودکار", "Automatic"],
+    "internal": ["داخلی", "Internal"],
+    "external": ["بیرونی", "External"],
+    "system": ["سیستم", "System"],
+    "permanent": ["۳۰۱ · دائمی", "301 · permanent"],
+    "temporary": ["۳۰۲ · موقت", "302 · temporary"],
+    "in-force": ["فعال", "Enabled"],
+    "paused": ["متوقف", "Paused"],
+    "live": ["فعال", "Live"],
+    "expired": ["منقضی", "Expired"],
+    "made-by": ["ساختهٔ {who}", "made by {who}"],
+    "waiting": ["در انتظار", "Waiting"],
+    "dismissed": ["کنار گذاشته", "Dismissed"],
+    "run.PENDING": ["در انتظار", "Pending"],
+    "run.RUNNING": ["در حال اجرا", "Running"],
+    "run.COMPLETED": ["کامل", "Completed"],
+    "run.FAILED": ["ناموفق", "Failed"],
+    "check-of": ["بررسی {when}", "Check of {when}"],
+    "finished": ["پایان {when}", "finished {when}"],
+    "addresses": [
+      "{count, plural, other {# نشانی}}",
+      "{count, plural, one {# address} other {# addresses}}"
+    ],
+    "broken-count": ["{count, plural, other {# شکسته}}", "{count, plural, other {# broken}}"],
+    "no-answer": ["بی‌پاسخ", "No answer"],
+    "outcome.REACHABLE": ["در دسترس", "Reachable"],
+    "outcome.BROKEN": ["شکسته", "Broken"],
+    "outcome.REFUSED": ["رد شده", "Refused"],
+    "outcome.INTERNAL": ["داخلی", "Internal"],
+    "no-broken": ["پیوند شکسته‌ای پیدا نشد", "No broken link was found"],
+    "no-results": ["هنوز نشانی‌ای بررسی نشده", "No address has been checked yet"],
+    "entry": ["مطلب {id}", "Entry {id}"],
+    "entry-status.DRAFT": ["پیش‌نویس", "draft"],
+    "entry-status.PUBLISHED": ["منتشرشده", "published"],
+    "entry-status.ARCHIVED": ["بایگانی‌شده", "archived"],
+    "hand-picked": ["کلید دستی", "hand-picked key"],
+    "expires": ["انقضا {when}", "Expires {when}"],
+    "clicks": ["کلیک", "Clicks"],
+    "clicks-total": [
+      "{count, number} کلیک در این بازه · {lifetime, number} در کل عمر",
+      "{count, number} clicks in this window · {lifetime, number} lifetime"
+    ]
+  }
+}

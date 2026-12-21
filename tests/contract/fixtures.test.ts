@@ -341,10 +341,37 @@ test("a reference is followed, and a choice has to match", () => {
   const choice: Schema = { anyOf: [{ type: "string" }, { type: "null" }] };
   assert.deepEqual(offences(choice, null), []);
   assert.deepEqual(offences(choice, 1), ["body: matches 0 branches of its anyOf"]);
+  // An object that may be missing is still held to its own keys, once.
+  const maybe = { anyOf: [PERSON, { type: "null" }] };
+  assert.deepEqual(offences(maybe, { id: "1" }), []);
+  assert.deepEqual(offences(maybe, { id: "1", extra: 1 }), [
+    "body: matches 0 branches of its anyOf",
+  ]);
+});
+
+test("a map's keys are held to their own rule", () => {
+  const texts = {
+    type: "object",
+    propertyNames: { pattern: "^[a-z]{2}$" },
+    additionalProperties: { type: "string" },
+  };
+  assert.deepEqual(offences(texts, { fa: "a", en: "b" }), []);
+  assert.deepEqual(offences(texts, { Persian: "a" }), [
+    "body, its key Persian: does not match ^[a-z]{2}$",
+  ]);
+});
+
+test("what the contract only describes may be anything, and what it types may not", () => {
+  const open = { description: "A string or a map, by the kind beside it." };
+  assert.deepEqual(offences(open, { any: { thing: 1 } }), []);
+  assert.deepEqual(offences(open, "text"), []);
+  assert.deepEqual(offences({ ...open, type: "object" }, { any: 1 }), [
+    "body.any: not in the contract",
+  ]);
 });
 
 test("a keyword the check cannot read stops it", () => {
-  assert.throws(() => offences({ type: "object", minProperties: 1 }, {}), /minProperties/);
+  assert.throws(() => offences({ type: "number", multipleOf: 2 }, 4), /multipleOf/);
 });
 
 test("an operation, a status or a shape the contract lacks is an offence", () => {
