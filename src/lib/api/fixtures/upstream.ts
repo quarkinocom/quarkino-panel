@@ -456,6 +456,7 @@ function fixtureAccess(requested: string | null): Response {
           "newsletter.*",
           "coupons.*",
           "broadcasts.*",
+          "ugc.*",
           "notifications.*",
         ]
       : ["content.*.list:own"],

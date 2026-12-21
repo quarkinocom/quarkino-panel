@@ -1,0 +1,126 @@
+{
+  "paths": {
+    "list": "/engagement/ugc",
+    "detail": "/engagement/ugc/[id]",
+    "profiles": "/engagement/ugc/profiles"
+  },
+  "omit": [
+    {
+      "at": "views.list.views",
+      "why": "Saved views would repeat the status filter, which holds each state."
+    },
+    {
+      "at": "views.profiles.views",
+      "why": "Saved views would repeat the status filter, which holds each state."
+    },
+    {
+      "at": "views.list.bulk",
+      "why": "The list has no selection column, so there is nothing to apply a bulk action to; runBulkAction is gated by its target and names no resource for posts."
+    },
+    {
+      "at": "dialogs.bulk",
+      "why": "The list has no selection column, so there is nothing to apply a bulk action to."
+    },
+    {
+      "at": "views.list.filters.entry",
+      "why": "The filter takes an entry's id, and nothing here looks one up by its title."
+    },
+    {
+      "at": "views.list.filters.author",
+      "why": "The filter takes an account's id, and nothing here looks one up by its name."
+    },
+    {
+      "at": "views.detail.callout",
+      "why": "Why a post is held is not in the contract, and the page cannot read it from the answer."
+    },
+    {
+      "at": "views.detail.more.open-the-author",
+      "why": "A menu entry opens a view or dialog of this page, not another screen."
+    },
+    {
+      "at": "views.detail.more.view-the-entry-on-site",
+      "why": "The contract gives the entry's id and title and no address on the site."
+    },
+    {
+      "at": "dialogs.reply.fields.bodyFormat.options.html",
+      "why": "Raw HTML in a public reply is not offered: the contract does not say it is cleaned."
+    },
+    {
+      "at": "dialogs.moderate.callout",
+      "why": "Whether the author is told is not in the contract."
+    },
+    {
+      "at": "views.detail.tabs.post-and-thread.side.reports",
+      "why": "The Reports tab has every report."
+    },
+    {
+      "at": "dialogs.profile.blocks",
+      "why": "The profile's details are the row it was opened from."
+    }
+  ],
+  "text": {
+    "views.detail.tabs.post-and-thread.main.post.rows.text-rendered.label": ["متن", "Text"],
+    "views.detail.more.make-public-again.toast": ["دوباره عمومی شد", "Made public again"],
+    "views.list.rowActions.approve.toast": ["تأیید شد", "Approved"],
+    "dialogs.moderate.fields.status.options.approve.description": [
+      "در صفحه نمایش داده می‌شود",
+      "Shown on the page"
+    ],
+    "dialogs.moderate.fields.status.options.reject.description": [
+      "نمایش داده نمی‌شود",
+      "Not shown"
+    ],
+    "dialogs.moderate.fields.status.options.spam.description": [
+      "مثل رد، با برچسب هرزنامه",
+      "Like reject, marked as spam"
+    ],
+    "dialogs.moderate.fields.note.help": [
+      "تا ۵۰۰ نویسه. یادداشت همراه تصمیم ثبت می‌شود و ممکن است به نویسنده برسد.",
+      "Up to 500 characters. The note is kept with the decision and may reach the author."
+    ],
+    "dialogs.moderate.confirm.label": ["ثبت تصمیم", "Save decision"],
+    "dialogs.reply.fields.bodySource.help": ["۱ تا ۲۰٬۰۰۰ نویسه.", "1 to 20,000 characters."],
+    "dialogs.reply.callout.body": [
+      "پنل پاسخ رسمی را پس از انتشار نمی‌تواند ویرایش یا حذف کند.",
+      "Once published, the panel cannot edit or delete an official reply."
+    ],
+    "dialogs.reply.confirm.label": ["انتشار پاسخ", "Publish reply"],
+    "dialogs.reply.toast": ["پاسخ منتشر شد", "Reply published"],
+    "dialogs.private.body": [
+      "از صفحه بیرون می‌رود؛ وضعیتش تغییر نمی‌کند. هر وقت بخواهید دوباره عمومی‌اش می‌کنید.",
+      "It leaves the page; its status does not change. You can make it public again any time."
+    ],
+    "dialogs.private.confirm.label": ["پنهان کردن", "Make private"],
+    "views.list.rowActions.make-private.label": ["پنهان کردن", "Make private"],
+    "dialogs.private.title": ["«{name}» پنهان شود؟", "Make “{name}” private?"],
+    "dialogs.profile.title": ["نمایهٔ @{name}", "Profile @{name}"],
+    "dialogs.profile.fields.note.help": ["تا ۵۰۰ نویسه.", "Up to 500 characters."],
+    "dialogs.profile.confirm.label": ["ثبت تصمیم", "Save decision"],
+    "views.profiles.rowActions.approve.toast": ["نمایه تأیید شد", "Profile approved"]
+  },
+  "words": {
+    "pending": ["در انتظار", "Pending"],
+    "approved": ["تأییدشده", "Approved"],
+    "rejected": ["ردشده", "Rejected"],
+    "spam": ["هرزنامه", "Spam"],
+    "review": ["نقد", "Review"],
+    "comment": ["دیدگاه", "Comment"],
+    "reports": [
+      "{count, plural, one {# گزارش} other {# گزارش}}",
+      "{count, plural, one {# report} other {# reports}}"
+    ],
+    "private": ["پنهان", "Private"],
+    "official": ["رسمی", "Official"],
+    "anonymous": ["بی‌نام", "Anonymous"],
+    "erased": ["حساب پاک‌شده", "Erased account"],
+    "reported-only": ["فقط گزارش‌شده", "Reported only"],
+    "no-reports": ["گزارشی نیست", "No reports"],
+    "no-reason": ["دلیلی گفته نشده", "No reason given"],
+    "no-thread": ["پاسخی نیست", "No replies"],
+    "comment-by": ["دیدگاه {name}", "Comment by {name}"],
+    "review-by": ["نقد {name}", "Review by {name}"],
+    "detail-sub": ["روی {entry}", "On {entry}"],
+    "official-reply": ["پاسخ رسمی", "Official reply"],
+    "likes": ["{likes, number} / {dislikes, number}", "{likes, number} / {dislikes, number}"]
+  }
+}
