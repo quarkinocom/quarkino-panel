@@ -78,6 +78,12 @@ export const config: PageConfig = {
           kind: "date",
         },
       ],
+      card: {
+        title: "n",
+        sub: "k",
+        chips: ["s"],
+        meta: ["t", "a"],
+      },
       rowActions: [
         {
           id: "open",
@@ -106,7 +112,7 @@ export const config: PageConfig = {
       empty: {
         title: "views.list.empty.title",
         body: "views.list.empty.body",
-        icon: "tag",
+        icon: "tags",
         action: {
           id: "new-taxonomy",
           label: "views.list.empty.action.label",
@@ -230,6 +236,7 @@ export const config: PageConfig = {
               label: "views.form.sections.basics.fields.name.label",
               kind: "text",
               required: true,
+              width: "half",
             },
             {
               id: "key",
@@ -237,6 +244,7 @@ export const config: PageConfig = {
               kind: "text",
               required: true,
               ltr: true,
+              width: "half",
               help: "views.form.sections.basics.fields.key.help",
             },
             {
@@ -341,6 +349,16 @@ export const config: PageConfig = {
               label: "views.termForm.sections.term.fields.name.label",
               kind: "text",
               required: true,
+              width: "half",
+            },
+            {
+              id: "slug",
+              label: "views.termForm.sections.term.fields.slug.label",
+              kind: "slug",
+              required: true,
+              width: "half",
+              prefix: "/c/",
+              help: "views.termForm.sections.term.fields.slug.help",
             },
             {
               id: "desc",
@@ -365,6 +383,11 @@ export const config: PageConfig = {
               label: "views.termForm.sections.display.fields.spec.label",
               kind: "select",
               help: "views.termForm.sections.display.fields.spec.help",
+            },
+            {
+              id: "meta",
+              label: "views.termForm.sections.display.fields.meta.label",
+              kind: "keyvalue",
             },
             {
               id: "active",
@@ -397,6 +420,15 @@ export const config: PageConfig = {
               label: "views.termEdit.sections.term.fields.name.label",
               kind: "text",
               required: true,
+              width: "half",
+            },
+            {
+              id: "slug",
+              label: "views.termEdit.sections.term.fields.slug.label",
+              kind: "slug",
+              width: "half",
+              prefix: "/c/",
+              help: "views.termEdit.sections.term.fields.slug.help",
             },
             {
               id: "spec",

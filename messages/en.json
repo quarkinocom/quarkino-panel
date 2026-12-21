@@ -6257,6 +6257,10 @@
                 "name": {
                   "label": "Name"
                 },
+                "slug": {
+                  "label": "Slug",
+                  "help": "Lowercase Latin, digits and hyphens. Unique in the whole taxonomy."
+                },
                 "desc": {
                   "label": "Description"
                 }
@@ -6272,6 +6276,9 @@
                 "spec": {
                   "label": "Spec form for products in this term",
                   "help": "Active forms only."
+                },
+                "meta": {
+                  "label": "Custom data for the storefront"
                 },
                 "active": {
                   "label": "Active"
@@ -6292,6 +6299,10 @@
               "fields": {
                 "name": {
                   "label": "Name"
+                },
+                "slug": {
+                  "label": "Slug",
+                  "help": "Changing it retires the old address without a redirect."
                 },
                 "spec": {
                   "label": "Spec form"

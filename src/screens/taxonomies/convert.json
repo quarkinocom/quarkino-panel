@@ -41,12 +41,8 @@
       "why": "Nothing draws a media chooser yet. The term's image is left as it is."
     },
     {
-      "at": "views.termForm.sections.display.fields.meta",
-      "why": "PENDING keyvalue: the term's metadata is left as it is until the field kind lands."
-    },
-    {
       "at": "views.termForm.sections.translations",
-      "why": "PENDING translations: names in other languages are saved one language at a time from the tree meanwhile."
+      "why": "Creating a term takes no translations. A name is saved per language with setTaxonomyTermTranslation, from the tree's Translate button once the term exists."
     },
     {
       "at": "views.termEdit.sections.term.fields.parent",
@@ -75,14 +71,6 @@
     {
       "at": "views.detail.tabs.terms.main.term-tree.actions.save-order",
       "why": "The tree saves each move as it is made, so there is no order waiting to be saved."
-    },
-    {
-      "at": "views.termForm.sections.term.fields.slug",
-      "why": "PENDING slug: the address of a term waits for the slug field kind."
-    },
-    {
-      "at": "views.termEdit.sections.term.fields.slug",
-      "why": "PENDING slug: the address of a term waits for the slug field kind."
     }
   ],
   "kinds": [],

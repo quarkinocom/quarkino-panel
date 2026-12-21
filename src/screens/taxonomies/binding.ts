@@ -15,6 +15,7 @@ import type {
   FormDialogBinding,
   ListBinding,
   PageBinding,
+  PageParams,
   Reading,
   RecordBinding,
 } from "@/lib/pages/binding";
@@ -22,6 +23,7 @@ import type {
 import { DeleteTaxonomyDialog } from "./DeleteTaxonomyDialog";
 import { DeleteTermDialog } from "./DeleteTermDialog";
 import { TermTree } from "./TermTree";
+import { fromPairs, toPairs } from "@/lib/forms/key-value";
 import { findTerm, type Taxonomy, type Term } from "./taxonomies";
 
 type Listed = Row<"listTaxonomies", "taxonomies">;
@@ -33,9 +35,12 @@ type TermChanges = Body<"updateTaxonomyTerm">;
 const text = (value: unknown) => (typeof value === "string" ? value.trim() : "");
 /** A box left empty is cleared, which the contract says as `null`. */
 const optional = (value: unknown) => text(value) || null;
+/** The rows of a key and value field. */
+const pairs = (value: unknown) => (Array.isArray(value) ? toPairs(value) : []);
 const list = (value: unknown): string[] =>
   Array.isArray(value) ? value.filter((one): one is string => typeof one === "string") : [];
 
+const SLUG = { pattern: "^[a-z0-9]+(?:-[a-z0-9]+)*$", maxLength: 160 };
 const KEY = { pattern: "^[a-z0-9]+(?:[_-][a-z0-9]+)*$", maxLength: 80 };
 
 const structure = ({ hierarchical }: { hierarchical?: boolean }, { words }: Reading): Chip =>
@@ -180,6 +185,7 @@ const edit: FormBinding<Taxonomy> = {
 
 const termFields: FieldBindings = {
   name: { name: "name", rules: { maxLength: 160 } },
+  slug: { name: "slug", rules: SLUG },
   spec: { name: "specFormId", choices: specForms },
   active: { name: "isActive" },
 };
@@ -190,21 +196,24 @@ const termCreate: FormBinding<Term> = {
     ...termFields,
     desc: { name: "description", rules: { maxLength: 1000 } },
     icon: { name: "iconSlug", rules: { maxLength: 120 }, autocomplete: "off" },
+    meta: { name: "metadata" },
   },
   initial: { isActive: true },
   request: (values) => ({
     body: {
       name: text(values.name),
+      slug: text(values.slug),
       ...(text(values.description) ? { description: text(values.description) } : {}),
       ...(text(values.iconSlug) ? { iconSlug: text(values.iconSlug) } : {}),
       ...(text(values.specFormId) ? { specFormId: text(values.specFormId) } : {}),
+      ...(pairs(values.metadata).length > 0 ? { metadata: fromPairs(pairs(values.metadata)) } : {}),
       isActive: values.isActive !== false,
-    } satisfies Omit<TermCreated, "slug">,
+    } satisfies TermCreated,
   }),
 };
 
 /** The form that edits a term, which the taxonomy's own answer holds. */
-const termEdit = (termId: string | undefined): FormBinding<Term> => ({
+const termEdit: FormBinding<Term> = {
   kind: "form",
   fields: termFields,
   request: () => {
@@ -213,12 +222,14 @@ const termEdit = (termId: string | undefined): FormBinding<Term> => ({
   edit: {
     source: {
       operation: getTaxonomy,
-      pick: (answer: Answer<"getTaxonomy">) => findTerm(answer.taxonomy?.terms ?? [], termId),
+      pick: (answer: Answer<"getTaxonomy">, page: PageParams) =>
+        findTerm(answer.taxonomy?.terms ?? [], page.termId),
     },
     operation: updateTaxonomyTerm,
     name: (term) => term.name,
     initial: (term) => ({
       name: term.name,
+      slug: term.slug,
       specFormId: term.specFormId,
       isActive: term.isActive,
     }),
@@ -226,6 +237,8 @@ const termEdit = (termId: string | undefined): FormBinding<Term> => ({
       params: { id: params.id ?? "", termId: params.termId ?? term.id },
       body: {
         name: text(values.name),
+        // An address that did not change is not sent: it would be refused as taken.
+        ...(text(values.slug) && text(values.slug) !== term.slug ? { slug: text(values.slug) } : {}),
         specFormId: optional(values.specFormId),
         isActive: values.isActive !== false,
       } satisfies TermChanges,
@@ -234,7 +247,7 @@ const termEdit = (termId: string | undefined): FormBinding<Term> => ({
     submit: "term-edit-submit",
     toast: "term-edit-toast",
   },
-});
+};
 
 /** The languages the panel is written in: a name is saved in one at a time. */
 const translate: FormDialogBinding<Term> = {
@@ -256,14 +269,12 @@ const translate: FormDialogBinding<Term> = {
   }),
 };
 
-export const bindingFor = (termId?: string): PageBinding => ({
+export const binding: PageBinding = {
   recordName: (taxonomy: Taxonomy) => taxonomy.name,
-  views: { list: listing, detail, form: create, edit, termForm: termCreate, termEdit: termEdit(termId) },
+  views: { list: listing, detail, form: create, edit, termForm: termCreate, termEdit },
   dialogs: {
     delete: { kind: "custom", Component: DeleteTaxonomyDialog },
     deleteTerm: { kind: "custom", Component: DeleteTermDialog },
     translate,
   },
-});
-
-export const binding = bindingFor();
+};

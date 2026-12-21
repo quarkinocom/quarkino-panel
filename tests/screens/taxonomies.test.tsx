@@ -94,3 +94,14 @@ test("the screen is Persian for a Persian reader", async () => {
   renderScreen(<TaxonomiesScreen view="list" />, { ...as, locale: "fa" });
   assert.ok(await screen.findByRole("heading", { level: 1, name: "طبقه‌بندی" }));
 });
+
+test("a term is made with its address, under the taxonomy it was opened in", async () => {
+  const { sent } = renderScreen(<TaxonomiesScreen view="termForm" params={{ id: "tax_cat" }} />, as);
+  fireEvent.change(await screen.findByLabelText(/^Name/), { target: { value: "Kettles" } });
+  fireEvent.change(screen.getByLabelText(/^Slug/), { target: { value: "kettles" } });
+  fireEvent.submit(document.querySelector("form")!);
+  await waitFor(() => assert.equal(writes(sent).length, 1));
+  const [made] = writes(sent);
+  assert.equal(call(made!), "POST /admin/taxonomies/tax_cat/terms");
+  assert.deepEqual(made!.body, { name: "Kettles", slug: "kettles", isActive: true });
+});
