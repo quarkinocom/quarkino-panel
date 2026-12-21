@@ -1,0 +1,130 @@
+/**
+ * One screen, on a backend the test holds.
+ *
+ * What `AppApiProvider` mounts, with the transport and the permissions handed
+ * in, and an address that moves when the screen asks it to.
+ */
+import { afterEach } from "node:test";
+
+import { cleanup } from "@testing-library/react";
+import * as React from "react";
+import {
+  AppRouterContext,
+  type AppRouterInstance,
+} from "next/dist/shared/lib/app-router-context.shared-runtime";
+import {
+  PathnameContext,
+  SearchParamsContext,
+} from "next/dist/shared/lib/hooks-client-context.shared-runtime";
+
+import { experimentalOperations } from "../../src/config/backend.ts";
+import { quarkinoAdapter } from "../../src/lib/api/adapters/quarkino.ts";
+import { createScreenFixtures } from "../../src/lib/api/fixtures/screens.ts";
+import { ApiProvider } from "../../src/lib/api/react/ApiProvider.tsx";
+import { SessionProvider } from "../../src/lib/api/react/SessionProvider.tsx";
+import { SessionSeedProvider } from "../../src/lib/api/react/session-seed.tsx";
+import type { Session } from "../../src/lib/api/session/capabilities.ts";
+import {
+  ApiClient,
+  type RawResponse,
+  type RequestSpec,
+  type Transport,
+} from "../../src/lib/api/transport.ts";
+import { renderPanel, type PanelRenderOptions } from "./render.tsx";
+
+/**
+ * `renderPanel` takes a tree down when the next one goes up, so a file's last
+ * one stays. A page with a relative time on it holds the shared clock, whose
+ * interval keeps the process from ever ending.
+ */
+afterEach(cleanup);
+
+const OPERATOR: Session = {
+  id: "u1",
+  email: "op@example.test",
+  displayName: "Op",
+  capabilities: [],
+  twoFactor: false,
+  passwordChangeRequired: false,
+  backend: "quarkino",
+};
+
+export interface ScreenOptions extends PanelRenderOptions {
+  /** What the operator may do. */
+  permissions?: readonly string[];
+  /** The coarse ones, for the operations that ask for those. */
+  capabilities?: readonly string[];
+  /** What the address carries after its `?`. */
+  search?: string;
+  /** Answers before the fixtures do. `null` leaves it to them. */
+  answer?: (spec: RequestSpec) => RawResponse | null;
+}
+
+export const refusal = (status: number, code: string, message = "Refused."): RawResponse => ({
+  ok: false,
+  status,
+  body: { error: { code, message } },
+});
+
+export function renderScreen(ui: React.ReactNode, options: ScreenOptions = {}) {
+  const {
+    permissions = ["currencies.*"],
+    capabilities = [],
+    search = "",
+    answer,
+    ...panel
+  } = options;
+  const fixtures = createScreenFixtures();
+  const sent: RequestSpec[] = [];
+  const pushed: string[] = [];
+
+  const transport: Transport = async (spec) => {
+    sent.push(spec);
+    const body = answer?.(spec) ?? fixtures(spec, panel.locale ?? "en");
+    if (!body) throw new Error(`Nothing answers ${spec.method} ${spec.path}`);
+    return body;
+  };
+  const client = new ApiClient({
+    baseUrl: "",
+    adapter: quarkinoAdapter,
+    transport,
+    fallbackMessage: "It did not work.",
+  });
+
+  function Address({ children }: { children: React.ReactNode }) {
+    const [query, setQuery] = React.useState(search);
+    const router = React.useMemo<AppRouterInstance>(() => {
+      const noop = () => {};
+      return {
+        refresh: noop,
+        push: (href) => void pushed.push(href),
+        replace: (href) => setQuery(new URL(href, "http://localhost").search),
+        back: noop,
+        forward: noop,
+        prefetch: noop,
+        bfcacheId: "test",
+      };
+    }, []);
+    const params = React.useMemo(() => new URLSearchParams(query), [query]);
+    return (
+      <AppRouterContext.Provider value={router}>
+        <PathnameContext.Provider value="/here">
+          <SearchParamsContext.Provider value={params}>{children}</SearchParamsContext.Provider>
+        </PathnameContext.Provider>
+      </AppRouterContext.Provider>
+    );
+  }
+
+  const access = { workspace: null, capabilities, permissions };
+  const view = renderPanel(
+    <Address>
+      <SessionSeedProvider seed={{ session: OPERATOR, hasCredential: true, access }}>
+        <SessionProvider experimental={experimentalOperations}>
+          <ApiProvider client={client}>{ui}</ApiProvider>
+        </SessionProvider>
+      </SessionSeedProvider>
+    </Address>,
+    panel,
+  );
+  return { ...view, sent, pushed };
+}

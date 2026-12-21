@@ -1,0 +1,278 @@
+import {
+  listDivisions,
+  searchDivisions,
+  updateDivision,
+} from "@/lib/api/generated/quarkino-operations";
+import { localeNames, locales } from "@/i18n/config";
+import type { Answer, Body, Row } from "@/lib/api/shapes";
+import type { FormValues } from "@/lib/forms/types";
+import type {
+  FieldBinding,
+  FieldBindings,
+  FormBinding,
+  FormDialogBinding,
+  ListBinding,
+  PageBinding,
+  Reading,
+  RecordBinding,
+  TableBlockBinding,
+} from "@/lib/pages/binding";
+
+import { Ancestors } from "./Ancestors";
+import { DivisionTree } from "./DivisionTree";
+import { divisionAt, LEVELS, levelName, pathOf, thisDivision } from "./places";
+import type { Division, Level, Place } from "./places";
+import { ReorderDialog } from "./ReorderDialog";
+
+type Found = Row<"searchDivisions", "divisions">;
+
+const search: ListBinding<Found> = {
+  kind: "list",
+  operation: searchDivisions,
+  needsSearch: "search-first",
+  rowId: (place) => place.id,
+  rowName: (place) => place.name,
+  rowParams: ({ id }) => ({ id }),
+  filters: {
+    level: {
+      key: "level",
+      options: (reading) =>
+        LEVELS.map((level) => ({ value: level, label: levelName(level, reading) })),
+    },
+  },
+  columns: {
+    name: { value: (place) => ({ title: place.name, subtitle: pathOf(place.ancestors) }) },
+    lv: { value: (place, reading) => ({ label: levelName(place.level, reading), tone: "info" }) },
+    iso: { value: (place) => place.isoCode },
+    cc: { value: (place) => place.countryCode },
+  },
+};
+
+const inside: TableBlockBinding<Place> = {
+  kind: "table",
+  operation: listDivisions,
+  query: ({ id }) => ({ filters: { parentId: id }, sort: [{ field: "sortOrder", dir: "asc" }] }),
+  rowId: (place) => place.id,
+  rowName: (place) => place.name,
+  rowParams: ({ id }) => ({ id }),
+  empty: "nothing-inside",
+  columns: {
+    // The server counts from nought, and a person from one.
+    o: { value: (place) => place.sortOrder + 1, sort: "sortOrder" },
+    n: { value: (place) => place.name, sort: "name" },
+    lv: {
+      value: (place, reading) => ({ label: levelName(place.level, reading), tone: "neutral" }),
+    },
+  },
+};
+
+/** Six places after the point: about the width of a hand, and all a map needs. */
+const coordinate = (value: number | null | undefined, { locale }: Reading) =>
+  value === null || value === undefined
+    ? null
+    : new Intl.NumberFormat(locale, { maximumFractionDigits: 6 }).format(value);
+
+const detail: RecordBinding<Division> = {
+  kind: "record",
+  source: thisDivision,
+  title: (division) => division.name,
+  subtitle: (division) => pathOf(division.ancestors),
+  chips: (division, reading) => [{ label: levelName(division.level, reading), tone: "info" }],
+  blocks: {
+    "overview.details": {
+      kind: "fields",
+      rows: {
+        name: { value: (division: Division) => division.name },
+        level: { value: (division: Division, reading) => levelName(division.level, reading) },
+        "country-code": { value: (division: Division) => division.countryCode },
+        "iso-code": { value: (division: Division) => division.isoCode },
+        latitude: {
+          value: (division: Division, reading) => coordinate(division.latitude, reading),
+        },
+        longitude: {
+          value: (division: Division, reading) => coordinate(division.longitude, reading),
+        },
+      },
+    },
+    "overview.inside": inside,
+    "overview.ancestors": { kind: "custom", Component: Ancestors },
+  },
+};
+
+const optionOf = (place: Place & { ancestors?: Division["ancestors"] }, reading: Reading) => {
+  const own = reading.words("node", { name: place.name, level: levelName(place.level, reading) });
+  const above = pathOf(place.ancestors ?? []);
+  return { value: place.id, label: above ? `${own} · ${above}` : own };
+};
+
+/** Any place in the tree, found by its name. */
+const parent: FieldBinding = {
+  name: "parentId",
+  errors: ["geo.parent_not_found", "geo.cycle", "geo.too_deep"],
+  choices: {
+    operation: searchDivisions,
+    search: {
+      first: {
+        operation: listDivisions,
+        query: () => ({ sort: [{ field: "depth", dir: "asc" }] }),
+      },
+    },
+    // A place cannot go inside itself, or inside something it holds.
+    choice: (place: Found, page, _about, reading) =>
+      place.id === page.id || (place.ancestors ?? []).some(({ id }) => id === page.id)
+        ? null
+        : optionOf(place, reading),
+  },
+};
+
+const shared: FieldBindings = {
+  name: { name: "name", rules: { maxLength: 200 }, errors: ["geo.sibling_name_taken"] },
+  cc: {
+    name: "countryCode",
+    rules: { minLength: 2, maxLength: 2 },
+    errors: ["geo.country_code_required", "geo.country_unknown", "geo.country_code_not_allowed"],
+  },
+  iso: { name: "isoCode", rules: { maxLength: 12 } },
+  lat: { name: "latitude", rules: { min: -90, max: 90 } },
+  lng: { name: "longitude", rules: { min: -180, max: 180 } },
+};
+
+/** An empty box is "none", and `null` is how the contract says it. */
+function changes(values: FormValues) {
+  const text = (key: string) => String(values[key] ?? "").trim() || null;
+  const number = (key: string) => (typeof values[key] === "number" ? values[key] : null);
+  return {
+    name: String(values.name).trim(),
+    level: values.level as Level,
+    countryCode: text("countryCode")?.toUpperCase() ?? null,
+    isoCode: text("isoCode"),
+    latitude: number("latitude"),
+    longitude: number("longitude"),
+  } satisfies Body<"updateDivision">;
+}
+
+const form: FormBinding<Division> = {
+  kind: "form",
+  fields: {
+    ...shared,
+    parent: {
+      ...parent,
+      choices: {
+        ...parent.choices!,
+        search: {
+          ...parent.choices!.search,
+          chosen: (from: Division | undefined, reading) => (from ? optionOf(from, reading) : null),
+        },
+      },
+    },
+    level: {
+      name: "level",
+      errors: ["geo.level_not_deeper"],
+      values: {
+        continent: "CONTINENT",
+        country: "COUNTRY",
+        province: "PROVINCE",
+        city: "CITY",
+        town: "TOWN",
+        neighbourhood: "NEIGHBOURHOOD",
+      } satisfies Record<string, Level>,
+    },
+  },
+  // `?parent=` is how "add a child" says where.
+  from: (page) => (page.parent ? divisionAt(page.parent) : undefined),
+  initialFrom: (from) => (from ? { parentId: from.id } : {}),
+  request: (values) => ({
+    body: {
+      ...changes(values),
+      parentId: (values.parentId as string | null) || null,
+    } satisfies Body<"createDivision">,
+  }),
+  after: ({ division }: Answer<"createDivision">, tools) => tools.go("detail", { id: division.id }),
+};
+
+const edit: FormBinding<Division> = {
+  kind: "form",
+  fields: {
+    ...shared,
+    level: {
+      name: "level",
+      errors: ["geo.level_not_deeper"],
+      options: (reading) =>
+        LEVELS.map((level) => ({ value: level, label: levelName(level, reading) })),
+    },
+  },
+  edit: {
+    source: thisDivision,
+    operation: updateDivision,
+    name: (division) => division.name,
+    initial: ({ name, level, countryCode, isoCode, latitude, longitude }) => ({
+      name,
+      level,
+      countryCode,
+      isoCode,
+      latitude,
+      longitude,
+    }),
+    request: (values) => ({ body: changes(values) }),
+  },
+};
+
+const move: FormDialogBinding<Place> = {
+  kind: "form",
+  fields: {
+    parent: {
+      ...parent,
+      errors: [...parent.errors!, "geo.level_not_deeper"],
+      choices: {
+        ...parent.choices!,
+        choice: (place: Found, _page, about: Place, reading) =>
+          place.id === about.id || (place.ancestors ?? []).some(({ id }) => id === about.id)
+            ? null
+            : optionOf(place, reading),
+      },
+    },
+  },
+  request: ({ parentId }, _page, { id }) => ({
+    params: { id },
+    body: { parentId: parentId as string } satisfies Body<"moveDivision">,
+  }),
+};
+
+const translation: FormDialogBinding<Division> = {
+  kind: "form",
+  fields: {
+    loc: {
+      name: "locale",
+      options: () => locales.map((locale) => ({ value: locale, label: localeNames[locale] })),
+    },
+    name: { name: "name", rules: { maxLength: 200 } },
+  },
+  request: ({ locale, name }, _page, { id }) => ({
+    params: { id, locale: locale as string },
+    body: { name: name as string } satisfies Body<"setDivisionTranslation">,
+  }),
+};
+
+export const binding: PageBinding = {
+  recordName: (division: Division) => division.name,
+  views: { tree: { kind: "custom", Component: DivisionTree }, search, detail, form, edit },
+  actions: {
+    "add-inside": {
+      when: ({ level }: Division) => level !== "NEIGHBOURHOOD",
+      query: ({ id }: Division) => ({ parent: id }),
+    },
+  },
+  dialogs: {
+    move,
+    translation,
+    reorder: { kind: "custom", Component: ReorderDialog },
+    delete: {
+      kind: "confirm",
+      request: ({ id }: Place) => ({ params: { id } }),
+      // From its own page there is no page left; from its parent's there is.
+      after: (_answer, tools, { id }: Place, page) => {
+        if (page.id === id) tools.go("tree");
+      },
+    },
+  },
+};

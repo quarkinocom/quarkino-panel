@@ -1,0 +1,138 @@
+{
+  "paths": { "page": "/system/settings", "keys": "/system/settings/keys" },
+  "ids": {},
+  "custom": [
+    {
+      "at": "views.page",
+      "why": "The groups and the fields in them are the server's rows, and each changed one is a request of its own. The spec draws samples of them."
+    }
+  ],
+  "omit": [
+    {
+      "at": "views.keys.filters.type",
+      "why": "listSettings takes no parameter for the type; filtering one page here would hide rows on the others."
+    },
+    {
+      "at": "dialogs.setting.blocks",
+      "why": "The value and where it comes from are on the settings page and in the list behind the dialog."
+    },
+    {
+      "at": "dialogs.setting.fields.type",
+      "why": "A stored value is not checked against a new type, so changing one alone leaves a setting its readers cannot use."
+    },
+    {
+      "at": "dialogs.delete.typed",
+      "why": "The panel's confirmation has no box to type a name in. It names the key and says what is lost."
+    }
+  ],
+  "text": {
+    "views.page.subtitle": [
+      "هر مقدار جداگانه ذخیره می‌شود. درون یک سازمان، مقدارهای قابل بازنویسی فقط برای همان سازمان عوض می‌شوند.",
+      "Each value is saved on its own. Inside an organisation, overridable values change for that organisation only."
+    ],
+    "views.page.submit.label": ["ذخیره‌ی تغییرها", "Save the changes"],
+    "views.page.submit.toast": ["تنظیمات ذخیره شد", "Settings saved"],
+    "views.keys.subtitle": [
+      "نمای توسعه‌دهنده: کلید، نوع، گروه و اینکه عمومی یا قابل بازنویسی است. بعضی گروه‌ها فقط با دسترسی توسعه‌دهنده دیده می‌شوند.",
+      "Developer view: key, type, group, and whether public or overridable. Some groups appear only with developer access."
+    ],
+    "views.keys.empty.title": ["تنظیمی نیست", "No settings"],
+    "views.keys.empty.body": [
+      "کلیدی که هرگز مقدار نگرفته در فهرست نیست؛ می‌توانید تعریفش کنید.",
+      "A key that never got a value is not listed; you can define it."
+    ],
+    "dialogs.setting.title": ["{name}", "{name}"],
+    "dialogs.setting.fields.label.help": ["حداکثر ۱۲۰ نویسه", "Up to 120 characters"],
+    "dialogs.define.fields.value.help": [
+      "برای بله/نه «true» یا «false» و برای عدد فقط رقم بنویسید.",
+      "Write “true” or “false” for a yes/no, and digits alone for a number."
+    ],
+    "dialogs.override.title": [
+      "بازگشت «{name}» به مقدار نمونه؟",
+      "Return “{name}” to the instance value?"
+    ],
+    "dialogs.override.body": [
+      "بازنویسی این سازمان پاک می‌شود و از این پس مقدار نمونه ({value}) دنبال می‌شود. بازنویسی تاریخچه ندارد و مقدار فعلی از دست می‌رود.",
+      "This organisation’s override is dropped and the instance value ({value}) is followed from now on. Overrides have no history; the current value is lost."
+    ],
+    "dialogs.delete.title": ["حذف «{key}»؟", "Delete “{key}”?"],
+    "dialogs.delete.body": [
+      "ردیف حذف می‌شود: برای کلیدهای هسته مقدار پیش‌فرض برمی‌گردد و برای رازی که نمونه خودش ساخته، راز تازه ساخته می‌شود و پیوندهای ساخته‌شده با راز قبلی از کار می‌افتند. تاریخچه ردیف حذف‌شده را برنمی‌گرداند.",
+      "The row is removed: a core key falls back to its shipped default, and a self-made secret is made anew, so links made with the old one stop working. History cannot bring a deleted row back."
+    ]
+  },
+  "words": {
+    "groups": ["گروه‌های تنظیمات", "Setting groups"],
+    "group.automation": ["خودکارسازی", "Automation"],
+    "group.branding": ["برند", "Branding"],
+    "group.cases": ["پرونده‌ها", "Cases"],
+    "group.clients": ["اپ‌ها", "Clients"],
+    "group.commerce": ["فروشگاه", "Commerce"],
+    "group.commerce_warranty": ["گارانتی", "Warranty"],
+    "group.contact": ["تماس", "Contact"],
+    "group.frontend": ["وب‌سایت", "Storefront"],
+    "group.general": ["عمومی", "General"],
+    "group.instance": ["نمونه", "Instance"],
+    "group.legal": ["حقوقی", "Legal"],
+    "group.locales": ["زبان‌ها", "Languages"],
+    "group.media": ["رسانه", "Media"],
+    "group.notifications": ["اعلان‌ها", "Notifications"],
+    "group.payments": ["پرداخت", "Payments"],
+    "group.realtime": ["اتصال زنده", "Live connections"],
+    "group.search": ["جست‌وجو", "Search"],
+    "group.security": ["حساب و امنیت", "Accounts and security"],
+    "group.seo": ["سئو", "Search engines"],
+    "group.social": ["شبکه‌های اجتماعی", "Social networks"],
+    "group.ugc": ["محتوای کاربران", "User content"],
+    "group.wallet": ["کیف پول", "Wallet"],
+    "type.TEXT": ["متن", "Text"],
+    "type.TEXTAREA": ["متن بلند", "Long text"],
+    "type.NUMBER": ["عدد", "Number"],
+    "type.BOOLEAN": ["بله/نه", "Yes or no"],
+    "type.URL": ["نشانی", "Address"],
+    "type.EMAIL": ["ایمیل", "Email"],
+    "type.PHONE": ["تلفن", "Phone"],
+    "type.IMAGE": ["تصویر", "Image"],
+    "type.SELECT": ["انتخابی", "Choice"],
+    "yes": ["بله", "Yes"],
+    "no": ["نه", "No"],
+    "set": ["تنظیم شده", "Set"],
+    "not-set": ["تنظیم نشده", "Not set"],
+    "public": ["عمومی", "public"],
+    "overridable": ["قابل بازنویسی", "overridable"],
+    "overridden": ["بازنویسی‌شده برای این سازمان", "overridden for this organisation"],
+    "overridden-chip": ["بازنویسی‌شده", "Overridden"],
+    "instance-value": ["مقدار نمونه: {value}", "Instance value: {value}"],
+    "secret-help": [
+      "مقدار راز نمایش داده نمی‌شود. برای تغییر، مقدار تازه بنویسید.",
+      "A secret’s value is never shown. Write a new one to change it."
+    ],
+    "own-secret-help": [
+      "این راز را نمونه خودش ساخته است. با حذف کلید، راز تازه‌ای ساخته می‌شود.",
+      "The instance made this secret itself. Deleting the key makes a new one."
+    ],
+    "image-help": [
+      "شناسهٔ یک تصویر در رسانه. فعلاً از اینجا عوض نمی‌شود.",
+      "The id of an image in Media. It cannot be changed here yet."
+    ],
+    "no-settings": ["تنظیمی نیست", "No settings"],
+    "overrides": ["بازنویسی‌های این سازمان", "This organisation’s overrides"],
+    "return": ["بازگشت به مقدار نمونه", "Back to the instance value"],
+    "separate": ["هر تغییر یک درخواست است", "Each change is a request of its own"],
+    "separate-body": [
+      "اگر یکی رد شود، بقیه ذخیره شده‌اند و فقط همان باز می‌ماند. اگر کسی هم‌زمان همین مقدار را ذخیره کند، آخرین ذخیره می‌ماند.",
+      "If one is refused, the others are saved and only that one stays open. If someone saves the same value meanwhile, the last save wins."
+    ],
+    "partial": ["همه‌ی تغییرها ذخیره نشد", "Not every change was saved"],
+    "partial-body": [
+      "{saved, number} از {total, number} ذخیره شد. بقیه رد شدند و باز مانده‌اند.",
+      "{saved, number} of {total, number} saved. The rest were refused and stay open."
+    ],
+    "leave": ["رفتن بدون ذخیره؟", "Leave without saving?"],
+    "leave-body": [
+      "تغییرهای این گروه هنوز ذخیره نشده‌اند و از دست می‌روند.",
+      "The changes in this group are not saved yet and would be lost."
+    ],
+    "leave-anyway": ["رفتن", "Leave"]
+  }
+}

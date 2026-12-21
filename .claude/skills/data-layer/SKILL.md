@@ -71,7 +71,8 @@ descriptor under `.list`: `useList("orders", listOrders.path, listOrders.list, q
 carries who may call it and whether its shape is promised, which `useSession().offers(operation)`
 turns into *draw it*, *do not*, or *ask the record*. An experimental operation is not offered
 until its id is in `experimentalOperations` in `src/config/backend.ts`. Only files under
-`src/app/` may import the table; a component takes what it needs as props.
+`src/app/` and `src/screens/` may import the table, and `@/lib/api/shapes` beside it
+(`Answer<"getCurrency">`, `Body<…>`, `Row<…>`); a component takes what it needs as props.
 
 Two measurements forced that shape.
 
@@ -344,8 +345,9 @@ So the split follows the one already drawn for adapters — *the shape, not the 
 
 - **The machinery** is typed against the normalised contract. Generic records: id, name,
   status, two dates, an amount.
-- **`records.ts`** is replaced with data typed against the generated client when a screen needs
-  real shapes. That is where a spec change should break a build.
+- **`fixtures/screen-<name>.ts`** is one screen's own data, typed by `shapes.ts` and held
+  against the contract by `tests/contract/screen-fixtures.test.ts`. That is where a spec change
+  should break a build. `records.ts` answers every path no screen has taken.
 
 Worth knowing how much that guarantee is worth even there: 19% of Quarkino's operations
 declare a 2xx with no schema, and a fixture typed against `unknown` cannot fail.

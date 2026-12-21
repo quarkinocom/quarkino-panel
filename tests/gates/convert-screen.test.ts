@@ -1,0 +1,248 @@
+/**
+ * The converter, on specs small enough to read.
+ *
+ * What it refuses matters more than what it writes: a spec naming an operation
+ * the contract does not have must never become a page.
+ */
+import assert from "node:assert/strict";
+import test from "node:test";
+
+import {
+  configSource,
+  convertScreen,
+  iconNames,
+  nested,
+  orthography,
+  slug,
+} from "../../scripts/convert-screen.mjs";
+
+const operations = {
+  listThings: {
+    id: "listThings",
+    method: "GET",
+    path: "/things",
+    access: { kind: "permission", permission: "things.list" },
+  },
+  removeThing: {
+    id: "removeThing",
+    method: "DELETE",
+    path: "/things/{id}",
+    access: { kind: "permission", permission: "things.delete" },
+  },
+};
+const icons = new Set(["plus", "trash"]);
+
+const spec = () => ({
+  id: "things",
+  title: ["چیزها", "Things"],
+  ops: ["listThings", "removeThing"],
+  views: {
+    list: {
+      kind: "list",
+      title: ["چیزها", "Things"],
+      cols: [{ k: "n", label: ["نام", "Name"], type: "title" }],
+      rows: [{ n: "A sample nobody should see" }],
+      rowActions: [
+        {
+          label: ["حذف", "Remove"],
+          icon: "trash",
+          tone: "bad",
+          op: "removeThing",
+          perm: "things.delete",
+        },
+      ],
+      empty: { title: ["چیزی نیست", "No things"] },
+    },
+  },
+});
+const recipe = (more: object = {}) => ({ paths: { list: "/things" }, ...more });
+const convert = (given: object, own: object = recipe()) =>
+  convertScreen(given, own, { operations, icons });
+
+test("a spec becomes a config and its words, and its sample rows become nothing", () => {
+  const page = convert(spec());
+  assert.deepEqual(page.errors, []);
+  const source = configSource(page);
+  assert.match(source, /"operation": removeThing/);
+  assert.match(source, /"path": "\/things"/);
+  assert.doesNotMatch(source + JSON.stringify(page.messages), /sample nobody/);
+  const words = nested(page.messages.fa) as { title: string };
+  assert.equal(words.title, "چیزها");
+});
+
+test("an operation the contract does not have stops it", () => {
+  const bad = spec();
+  bad.views.list.rowActions[0]!.op = "explodeThing";
+  assert.match(convert(bad).errors.join("\n"), /no operation "explodeThing"/);
+});
+
+test("a phone's card keeps its columns, and loses one that is left out", () => {
+  const cards = spec();
+  const more = { k: "s", label: ["وضعیت", "State"], type: "chip" };
+  const list = {
+    ...cards.views.list,
+    cols: [...cards.views.list.cols, more],
+    card: { title: "n", chip: "s", end: "s" },
+  };
+  const given = { ...cards, views: { list } };
+  const drawn = (own?: object) => {
+    const { errors, config } = convert(given, own);
+    assert.deepEqual(errors, []);
+    return JSON.parse(
+      JSON.stringify((config.views as unknown as { list: { card: object } }).list.card),
+    );
+  };
+  assert.deepEqual(drawn(), { title: "n", chips: ["s"], end: "s" });
+  const ids = { "views.list.columns.n": "name" };
+  assert.deepEqual(drawn(recipe({ ids })), { title: "name", chips: ["s"], end: "s" });
+  const omit = [{ at: "views.list.columns.s", why: "The contract has no state." }];
+  assert.deepEqual(drawn(recipe({ omit })), { title: "n" });
+
+  const wrong = { ...cards, views: { list: { ...list, card: { title: "x" } } } };
+  assert.match(convert(wrong).errors.join("\n"), /there is no column "x"/);
+});
+
+test("a word to type is asked for, and a record's callout stands above its tabs", () => {
+  const given = {
+    ...spec(),
+    views: {
+      ...spec().views,
+      detail: {
+        kind: "detail",
+        callout: { tone: "warn", title: ["هشدار", "Mind this"] },
+        tabs: [{ label: ["شرح", "About"], main: [{ type: "timeline" }] }],
+      },
+    },
+    dialogs: {
+      remove: {
+        type: "confirm",
+        typed: "a sample",
+        title: ["حذف", "Remove"],
+        confirm: { label: ["حذف", "Remove"], op: "removeThing" },
+      },
+    },
+  };
+  const own = recipe({ paths: { list: "/things", detail: "/things/[id]" } });
+  const { errors, config } = convert(given, own);
+  assert.deepEqual(errors, []);
+  const { views, dialogs } = config as unknown as {
+    views: { detail: { callout: { id: string; type: string; tone: string } } };
+    dialogs: { remove: { typed?: boolean } };
+  };
+  const { id, type, tone } = views.detail.callout;
+  assert.deepEqual([id, type, tone], ["callout", "callout", "warning"]);
+  assert.equal(dialogs.remove.typed, true);
+});
+
+test("a field keeps its width and what stands before its address", () => {
+  const field = { k: "slug", label: ["نشانی", "Address"], type: "slug", w: "half", prefix: "/s/" };
+  const form = {
+    kind: "form",
+    title: ["چیز تازه", "New thing"],
+    sections: [{ title: ["شناسه", "Identity"], fields: [field, { ...field, k: "b", w: "full" }] }],
+    submit: { label: ["ساخت", "Create"], op: "removeThing" },
+  };
+  const own = recipe({ paths: { list: "/things", form: "/things/new" } });
+  const { errors, config } = convert({ ...spec(), views: { ...spec().views, form } }, own);
+  assert.deepEqual(errors, []);
+  const { sections } = (config.views as unknown as { form: { sections: { fields: object[] }[] } })
+    .form;
+  const [first, second] = JSON.parse(JSON.stringify(sections[0]!.fields)) as object[];
+  assert.deepEqual(first, {
+    id: "slug",
+    label: "views.form.sections.identity.fields.slug.label",
+    kind: "slug",
+    width: "half",
+    prefix: "/s/",
+  });
+  assert.ok(!Object.hasOwn(second!, "width"));
+});
+
+test("one that is only listed may be left out with a reason", () => {
+  const more = { ...spec(), ops: [...spec().ops, "explodeThing"] };
+  assert.match(convert(more).errors.join("\n"), /no operation "explodeThing"/);
+  const omit = [{ at: "ops.explodeThing", why: "The contract has no such thing." }];
+  assert.deepEqual(convert(more, recipe({ omit })).errors, []);
+});
+
+test("so does a permission the contract disagrees with", () => {
+  const bad = spec();
+  bad.views.list.rowActions[0]!.perm = "things.edit";
+  assert.match(convert(bad).errors.join("\n"), /wants "things.edit".*says "things.delete"/);
+});
+
+test("and an icon, a cell or a target nothing draws", () => {
+  const bad = spec();
+  Object.assign(bad.views.list.rowActions[0]!, { icon: "unicorn", to: "dialog:gone" });
+  bad.views.list.cols[0]!.type = "hologram";
+  const said = convert(bad).errors.join("\n");
+  assert.match(said, /unicorn/);
+  assert.match(said, /hologram/);
+  assert.match(said, /dialog:gone/);
+});
+
+test("a view with no address, and a decision about something gone, are said", () => {
+  const said = convert(spec(), {
+    omit: [{ at: "views.list.columns.zzz", why: "It was there once." }],
+  }).errors.join("\n");
+  assert.match(said, /say where it lives/);
+  assert.match(said, /zzz.*not there/);
+});
+
+test("a part left out needs a reason, and is gone with one", () => {
+  const at = "views.list.rowActions.remove";
+  assert.match(convert(spec(), recipe({ omit: [{ at }] })).errors.join("\n"), /without a reason/);
+  const page = convert(spec(), recipe({ omit: [{ at, why: "Not yet." }] }));
+  assert.deepEqual(page.errors, []);
+  assert.doesNotMatch(JSON.stringify(page.messages), /Remove/);
+});
+
+test("a word that is also a group of words would lose the group, and is said", () => {
+  const words = { level: ["سطح", "Level"], "level.TOP": ["بالا", "Top"] };
+  assert.match(convert(spec(), recipe({ words })).errors.join("\n"), /words\.level: is a word and/);
+});
+
+test("a dialog's part nothing draws stops it until it is left out", () => {
+  const given = spec() as Record<string, unknown>;
+  given.dialogs = {
+    remove: {
+      title: ["حذف؟", "Remove?"],
+      typed: true,
+      dry: ["یک چیز", "One thing"],
+      confirm: { label: ["حذف", "Remove"], op: "removeThing" },
+    },
+    look: {
+      title: ["چیز", "Thing"],
+      blocks: [{ type: "fields", rows: [] }],
+      noConfirm: true,
+    },
+  };
+  assert.match(convert(given).errors.join("\n"), /dialogs\.remove\.dry/);
+
+  const { config, messages, errors } = convert(
+    given,
+    recipe({
+      omit: [{ at: "dialogs.remove.dry", why: "Nothing counts them." }],
+      text: { "dialogs.remove.body": ["برنمی‌گردد.", "It does not come back."] },
+    }),
+  );
+  assert.deepEqual(errors, []);
+  assert.match(JSON.stringify(config), /"remove":\{"kind":"confirm"/);
+  // Words of our own, where the design had none.
+  assert.match(JSON.stringify(messages.en), /It does not come back\./);
+  // One that only shows something has a button that closes it.
+  assert.match(JSON.stringify(messages.en), /"dialogs\.look\.confirm\.label":"Close"/);
+});
+
+test("ids come from the English words, and icon names from the map", () => {
+  assert.equal(slug("Make default!"), "make-default");
+  assert.deepEqual(
+    [...iconNames("export const PAGE_ICONS = {\n  bell: Bell,\n  key: Key,\n} as const;")],
+    ["bell", "key"],
+  );
+});
+
+test("Persian words get the spelling the panel's copy is held to", () => {
+  assert.equal(orthography("تایید همه\u200cی کدها"), "تأیید همهٔ کدها");
+  assert.equal(orthography("خانه\u200cیکی"), "خانه\u200cیکی");
+});

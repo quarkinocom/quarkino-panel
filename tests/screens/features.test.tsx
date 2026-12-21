@@ -1,0 +1,67 @@
+/**
+ * A list the panel reads whole: its search, its filters, the switch in a row,
+ * and a write that works for some and not for others.
+ */
+import assert from "node:assert/strict";
+import test from "node:test";
+import * as React from "react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
+
+import type { RequestSpec } from "../../src/lib/api/transport.ts";
+import { FeaturesScreen } from "../../src/screens/features/FeaturesScreen.tsx";
+import { renderScreen } from "../support/screen.tsx";
+
+const all = { permissions: ["features.*"] };
+const writes = (sent: readonly RequestSpec[]) => sent.filter(({ method }) => method !== "GET");
+const switchOf = (name: string) => screen.findByRole("switch", { name: `${name}: On` });
+
+test("a search looks through every feature without asking the server again", async () => {
+  const { sent } = renderScreen(<FeaturesScreen />, all);
+  await screen.findByText("Reviews");
+  fireEvent.change(screen.getByRole("searchbox"), { target: { value: "coup" } });
+  await waitFor(() => assert.ok(screen.queryByText("Reviews") === null));
+  assert.ok(screen.getByText("Coupons"));
+  assert.equal(sent.length, 1);
+});
+
+test("the switch asks first, and moves once the server has", async () => {
+  const { sent } = renderScreen(<FeaturesScreen />, all);
+  fireEvent.click(await switchOf("Reviews"));
+  const dialog = await screen.findByRole("alertdialog");
+  assert.ok(within(dialog).getByText("Switch “Reviews” off?"));
+  assert.deepEqual(writes(sent), []);
+  fireEvent.click(within(dialog).getByRole("button", { name: "Switch off" }));
+  await waitFor(async () =>
+    assert.equal((await switchOf("Reviews")).getAttribute("aria-checked"), "false"),
+  );
+  const [saved] = writes(sent);
+  assert.equal(`${saved!.method} ${saved!.path}`, "PATCH /admin/features/reviews");
+  assert.deepEqual(saved!.body, { enabled: false });
+});
+
+test("a feature something else needs, or a core one, does not switch off", async () => {
+  renderScreen(<FeaturesScreen />, all);
+  assert.equal(((await switchOf("Catalog")) as HTMLButtonElement).disabled, true);
+  assert.equal(((await switchOf("Settings")) as HTMLButtonElement).disabled, true);
+  assert.equal(((await switchOf("Checkout")) as HTMLButtonElement).disabled, false);
+});
+
+test("who may only read sees the state and no way to change it", async () => {
+  renderScreen(<FeaturesScreen />, { permissions: ["features.list"] });
+  assert.equal(((await switchOf("Reviews")) as HTMLButtonElement).disabled, true);
+  assert.ok(screen.queryByRole("button", { name: "Switch several at once" }) === null);
+});
+
+test("several at once sends what changed and names what was refused", async () => {
+  const { sent } = renderScreen(<FeaturesScreen />, all);
+  fireEvent.click(await screen.findByRole("button", { name: "Switch several at once" }));
+  const dialog = await screen.findByRole("dialog");
+  // Checkout still needs shipping, so one of these works and the other does not.
+  fireEvent.click(await within(dialog).findByRole("checkbox", { name: /^Shipping/ }));
+  fireEvent.click(within(dialog).getByRole("checkbox", { name: /^SMS/ }));
+  fireEvent.click(within(dialog).getByRole("button", { name: "Apply the changes" }));
+  const alert = await within(dialog).findByRole("alert");
+  assert.ok(within(alert).getByText("Shipping"));
+  assert.ok(within(alert).queryByText("SMS") === null);
+  assert.deepEqual(writes(sent)[0]!.body, { features: { shipping: false, sms: true } });
+});

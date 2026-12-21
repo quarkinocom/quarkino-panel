@@ -1,0 +1,146 @@
+/**
+ * Values that are saved one at a time from one form: what is sent, what is not
+ * sent again, and the secrets that never reach the page.
+ */
+import assert from "node:assert/strict";
+import test from "node:test";
+import * as React from "react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
+
+import type { RequestSpec } from "../../src/lib/api/transport.ts";
+import { SettingsScreen } from "../../src/screens/settings/SettingsScreen.tsx";
+import { renderScreen, type ScreenOptions } from "../support/screen.tsx";
+
+const writes = (sent: readonly RequestSpec[]) =>
+  sent
+    .filter(({ method }) => method !== "GET")
+    .map(({ method, path, body }) => [method, path.split("/settings/")[1], body]);
+const show = (view: "page" | "keys", options: ScreenOptions = {}) =>
+  renderScreen(<SettingsScreen view={view} />, { permissions: ["settings.*"], ...options });
+const save = () => fireEvent.submit(document.querySelector("form")!);
+const fill = (field: HTMLElement, value: string) => fireEvent.change(field, { target: { value } });
+
+test("one group is open, and only what changed is sent", async () => {
+  const { sent } = show("page");
+  const name = await screen.findByLabelText(/^Site name/);
+  assert.ok(screen.queryByLabelText(/^Contact email/) === null);
+  assert.equal(screen.getByRole("link", { name: "General" }).getAttribute("aria-current"), "page");
+  // A project's own group has no name here, and is shown by its key.
+  assert.ok(screen.getByRole("link", { name: "loyalty" }));
+
+  fill(name, "New shop");
+  save();
+  await waitFor(() =>
+    assert.deepEqual(writes(sent), [["PATCH", "site_name", { value: "New shop" }]]),
+  );
+  assert.ok(await screen.findByText("Settings saved"));
+});
+
+test("a refused value stays open with its reason, and the saved one is not sent again", async () => {
+  const { sent } = show("page", { search: "?group=commerce" });
+  fill(await screen.findByLabelText(/^Low stock from/), "500");
+  fill(screen.getByLabelText(/^Stock on the product page/), "always");
+  save();
+  assert.ok(await screen.findByText("This is between 0 and 100."));
+  assert.ok(screen.getByText("1 of 2 saved. The rest were refused and stay open."));
+  assert.equal(writes(sent).length, 2);
+
+  fill(screen.getByLabelText(/^Low stock from/), "9");
+  save();
+  await waitFor(() => assert.equal(writes(sent).length, 3));
+  assert.deepEqual(writes(sent)[2], ["PATCH", "commerce_low_stock_threshold", { value: 9 }]);
+  await waitFor(() => assert.ok(screen.queryByText("This is between 0 and 100.") === null));
+});
+
+test("a secret is never on the page, and goes only when a new one is typed", async () => {
+  const { sent, container } = show("page", { search: "?group=security" });
+  const secret = await screen.findByLabelText(/^Captcha secret/);
+  assert.equal((secret as HTMLInputElement).value, "");
+  assert.equal(container.innerHTML.includes("v1:"), false);
+  assert.equal(
+    [...container.querySelectorAll("input")].some(({ value }) => value.includes("v1:")),
+    false,
+  );
+  save();
+  assert.ok(await screen.findByText("Settings saved"));
+  assert.deepEqual(writes(sent), []);
+
+  fill(secret, "a-new-one");
+  save();
+  await waitFor(() =>
+    assert.deepEqual(writes(sent), [["PATCH", "security_captcha_secret", { value: "a-new-one" }]]),
+  );
+});
+
+test("another group does not throw away what was typed without asking", async () => {
+  show("page");
+  fill(await screen.findByLabelText(/^Site name/), "Half done");
+  fireEvent.click(screen.getByRole("link", { name: "Contact" }));
+  const dialog = await screen.findByRole("alertdialog");
+  assert.ok(within(dialog).getByText("Leave without saving?"));
+  fireEvent.click(within(dialog).getByRole("button", { name: "Leave" }));
+  assert.ok(await screen.findByLabelText(/^Contact email/));
+});
+
+test("an override goes back to the instance's value", async () => {
+  const { sent } = show("page");
+  fireEvent.click(
+    await screen.findByRole("button", { name: "Back to the instance value: Site name" }),
+  );
+  const dialog = await screen.findByRole("alertdialog");
+  assert.ok(within(dialog).getByText(/Quarkino/));
+  fireEvent.click(within(dialog).getByRole("button", { name: "Return" }));
+  await waitFor(() =>
+    assert.deepEqual(writes(sent), [["DELETE", "site_name/override", undefined]]),
+  );
+  await waitFor(() => assert.ok(screen.queryByText("This organisation’s overrides") === null));
+});
+
+test("who may only read gets no way to save", async () => {
+  show("page", { permissions: ["settings.list"] });
+  const name = (await screen.findByLabelText(/^Site name/)) as HTMLInputElement;
+  assert.equal(name.disabled, true);
+  const button = screen.getByRole("button", { name: "Save the changes" }) as HTMLButtonElement;
+  assert.equal(button.disabled, true);
+});
+
+test("the list of keys hides a secret and opens a key's properties", async () => {
+  const { sent } = show("keys");
+  assert.ok((await screen.findAllByText("Set")).length > 0);
+  assert.equal(document.body.innerHTML.includes("v1:"), false);
+  fireEvent.click(screen.getByRole("button", { name: "loyalty_season" }));
+  const dialog = await screen.findByRole("dialog");
+  fill(within(dialog).getByLabelText(/^Label/), "This season");
+  fireEvent.submit(dialog.querySelector("form")!);
+  await waitFor(() =>
+    assert.deepEqual(writes(sent), [
+      ["PATCH", "loyalty_season", { label: "This season", isPublic: false, sortOrder: 10 }],
+    ]),
+  );
+});
+
+test("a new setting is defined with a value of its type", async () => {
+  const { sent } = show("keys");
+  fireEvent.click(await screen.findByRole("button", { name: "Define a setting" }));
+  const dialog = await screen.findByRole("dialog");
+  const field = (name: RegExp) => within(dialog).getByLabelText(name);
+  fill(field(/^Key/), "site_name");
+  fill(field(/^Label/), "Points");
+  fill(field(/^Group/), "loyalty");
+  fill(field(/^Type/), "NUMBER");
+  fill(field(/^Value/), "12");
+  fireEvent.submit(dialog.querySelector("form")!);
+  assert.ok(await within(dialog).findByText("A setting with that key already exists."));
+
+  fill(field(/^Key/), "loyalty_points");
+  fireEvent.submit(dialog.querySelector("form")!);
+  await waitFor(() => assert.ok(screen.queryByRole("dialog") === null));
+  assert.deepEqual(writes(sent).at(-1)![2], {
+    key: "loyalty_points",
+    label: "Points",
+    group: "loyalty",
+    type: "NUMBER",
+    isPublic: false,
+    value: 12,
+  });
+});

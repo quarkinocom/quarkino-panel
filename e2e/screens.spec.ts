@@ -1,0 +1,137 @@
+import AxeBuilder from "@axe-core/playwright";
+import type { Page } from "@playwright/test";
+
+import { addTestStyle, expect, settle, STILL_CSS, test } from "./fixtures";
+
+/**
+ * The converted screens in a real browser, on the fixture backend.
+ *
+ * The states and the requests are held in `tests/screens/`. What is here is
+ * what jsdom cannot show: that the menu leads to a page, the page to a record,
+ * and that the addresses the accessibility sweep cannot guess pass its rules.
+ */
+async function passesAxe(page: Page) {
+  // A control that has just been enabled is still fading in, and axe would
+  // read a contrast nobody sees.
+  await addTestStyle(page, STILL_CSS);
+  await settle(page);
+  const { violations } = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"])
+    .analyze();
+  expect(violations.map(({ id, nodes }) => [id, nodes.map((node) => node.target)])).toEqual([]);
+}
+
+test("a currency is found, opened and edited", async ({ page, consoleErrors }) => {
+  await page.goto("/system/currencies");
+  await page.getByRole("link", { name: "Euro", exact: true }).click();
+  await expect(page).toHaveURL(/\/system\/currencies\/EUR/);
+  await expect(page.getByRole("heading", { level: 1, name: "Euro" })).toBeVisible();
+  await expect(page.getByRole("cell", { name: "66480.00" })).toBeVisible();
+  await passesAxe(page);
+
+  await page.getByRole("link", { name: "Edit", exact: true }).click();
+  await expect(page).toHaveURL(/\/system\/currencies\/EUR\/edit/);
+  await expect(page.getByLabel("Name")).toHaveValue("Euro");
+  await passesAxe(page);
+
+  // What is sent, not what comes back: the panel's server remembers no write.
+  const saved = page.waitForRequest((request) => request.method() === "PATCH");
+  await page.getByLabel("Name").fill("The euro");
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  expect((await saved).postDataJSON()).toMatchObject({ name: "The euro" });
+  await expect(page.getByText("Currency saved", { exact: true })).toBeVisible();
+  expect(consoleErrors).toEqual([]);
+});
+
+test("a place is found in the tree, opened and edited", async ({ page, consoleErrors }) => {
+  await page.goto("/system/divisions");
+  await page.getByRole("treeitem", { name: "Asia (Continent)" }).click();
+  await page.getByRole("link", { name: "Open", exact: true }).click();
+  await expect(page).toHaveURL(/\/system\/divisions\/div_1(\?|$)/);
+  await expect(page.getByRole("heading", { level: 1, name: "Asia" })).toBeVisible();
+  await expect(page.getByText("Iran")).toBeVisible();
+  await passesAxe(page);
+
+  await page.getByRole("link", { name: "Edit", exact: true }).click();
+  await expect(page.getByLabel("Base name")).toHaveValue("Asia");
+  await passesAxe(page);
+  expect(consoleErrors).toEqual([]);
+});
+
+test("a setting is saved, and its group stays open", async ({ page, consoleErrors }) => {
+  await page.goto("/system/settings");
+  await page.getByRole("link", { name: "Contact", exact: true }).click();
+  await expect(page).toHaveURL(/group=contact/);
+  await page.getByLabel("Contact email").fill("shop@example.test");
+  await page.getByRole("button", { name: "Save the changes" }).click();
+  await expect(page.getByText("Settings saved", { exact: true })).toBeVisible();
+  await expect(page.getByLabel("Contact email")).toHaveValue("shop@example.test");
+  expect(consoleErrors).toEqual([]);
+});
+
+test("a queue's failed job is opened and tried again", async ({ page, consoleErrors }) => {
+  await page.goto("/system/instance");
+  for (const [tab, seen] of [
+    ["Extension points", "kernel.navItems"],
+    ["Queues", "media-renditions"],
+  ] as const) {
+    await page.getByRole("tab", { name: tab }).click();
+    await expect(page.getByText(seen).first()).toBeVisible();
+    await passesAxe(page);
+  }
+  await page.goto("/system/instance/queues/exports");
+  await page.getByRole("button", { name: /export\.orders/ }).click();
+  await expect(page.getByRole("dialog")).toContainText("ENOSPC");
+  await page.getByRole("dialog").getByRole("button", { name: "Retry once" }).click();
+  await page.getByRole("alertdialog").getByRole("button", { name: "Retry" }).click();
+  await expect(page.getByText("Job back on its queue", { exact: true })).toBeVisible();
+  await passesAxe(page);
+  expect(consoleErrors).toEqual([]);
+});
+
+test("the account page opens every tab", async ({ page, consoleErrors }) => {
+  await page.goto("/account");
+  for (const [tab, seen] of [
+    ["Security", "Work laptop"],
+    ["Sessions", "Chrome on Linux"],
+    ["Activity", "Signed in"],
+    ["Notifications", "My cases"],
+  ] as const) {
+    await page.getByRole("tab", { name: tab }).click();
+    await expect(page.getByText(seen).first()).toBeVisible();
+    await passesAxe(page);
+  }
+  expect(consoleErrors).toEqual([]);
+});
+
+test("a file is tried against an upload policy", async ({ page, consoleErrors }) => {
+  await page.goto("/system/upload-policies/upl_1");
+  await expect(page.getByRole("heading", { level: 1, name: "Product gallery" })).toBeVisible();
+  await passesAxe(page);
+  await page.getByRole("button", { name: "Try a file" }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByRole("textbox").nth(0).fill("logo.svg");
+  await dialog.getByRole("textbox").nth(1).fill("image/svg+xml");
+  await dialog.locator("input").nth(2).fill("900");
+  await dialog.locator("form button[type=submit]").click();
+  await expect(dialog.getByText("“logo.svg” would not be accepted")).toBeVisible();
+  await passesAxe(page);
+
+  await page.goto("/system/upload-policies/upl_1/edit");
+  await expect(page.getByRole("textbox", { name: /^Name/ })).toHaveValue("Product gallery");
+  await passesAxe(page);
+  expect(consoleErrors).toEqual([]);
+});
+
+test("a draft of a document is opened from its versions", async ({ page, consoleErrors }) => {
+  await page.goto("/system/documents/terms");
+  await expect(page.getByText(/^Version 4 takes effect on/)).toBeVisible();
+  await passesAxe(page);
+  await page.goto("/system/documents/terms/versions/new");
+  await expect(page.getByText("Version text")).toBeVisible();
+  await passesAxe(page);
+  await page.goto("/system/documents/terms/versions/5");
+  await expect(page.getByRole("heading", { level: 1, name: "Version 5 · draft" })).toBeVisible();
+  await passesAxe(page);
+  expect(consoleErrors).toEqual([]);
+});

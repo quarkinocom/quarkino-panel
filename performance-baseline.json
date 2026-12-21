@@ -1,6 +1,6 @@
 {
-  "totalBytes": 1087384,
-  "chunkCount": 45,
+  "totalBytes": 1200543,
+  "chunkCount": 61,
   "largest": [
     {
       "file": "1f52e4b9m9gda.js",
@@ -13,38 +13,68 @@
       "routes": []
     },
     {
-      "file": "0pickr5b0n3r4.js",
-      "bytes": 114773,
-      "routes": []
-    },
-    {
-      "file": "1k3gr_llsoz9q.js",
-      "bytes": 105455,
+      "file": "0omde_7hekbyz.js",
+      "bytes": 105635,
       "routes": ["/catalog"]
     },
     {
-      "file": "1fifh2j7bliha.js",
+      "file": "0i0w0aq9i1vur.js",
+      "bytes": 91490,
+      "routes": []
+    },
+    {
+      "file": "3i8b46-tkbuzi.js",
       "bytes": 73821,
       "routes": [
         "/",
         "/_global-error",
         "/_not-found",
+        "/account",
+        "/account/notifications",
+        "/account/password",
         "/catalog",
         "/forgot-password",
         "/reset-password",
-        "/signin"
+        "/signin",
+        "/system/currencies",
+        "/system/currencies/new",
+        "/system/divisions",
+        "/system/divisions/new",
+        "/system/divisions/search",
+        "/system/documents",
+        "/system/features",
+        "/system/instance",
+        "/system/settings",
+        "/system/settings/keys",
+        "/system/upload-policies",
+        "/system/upload-policies/new"
       ]
     }
   ],
   "routes": {
-    "/": 395565,
-    "/_global-error": 190000,
-    "/_not-found": 264895,
-    "/catalog": 496426,
-    "/forgot-password": 280361,
+    "/": 400803,
+    "/_global-error": 190003,
+    "/_not-found": 265166,
+    "/account": 445349,
+    "/account/notifications": 445349,
+    "/account/password": 445349,
+    "/catalog": 501868,
+    "/forgot-password": 280683,
     "/manifest.webmanifest": 0,
-    "/reset-password": 281890,
-    "/signin": 291077
+    "/reset-password": 282220,
+    "/signin": 291990,
+    "/system/currencies": 439439,
+    "/system/currencies/new": 439439,
+    "/system/divisions": 445680,
+    "/system/divisions/new": 445680,
+    "/system/divisions/search": 445680,
+    "/system/documents": 440866,
+    "/system/features": 439467,
+    "/system/instance": 441025,
+    "/system/settings": 441312,
+    "/system/settings/keys": 441312,
+    "/system/upload-policies": 440739,
+    "/system/upload-policies/new": 440739
   },
   "overrides": [
     {
@@ -70,6 +100,24 @@
       "upToKb": 110,
       "reason": "The largest chunk only /catalog loads went from 96.4 KB to 103.0 KB as the catalogue grew from 140 entries to 153. The index page searches every entry's declaration in the browser, so it holds all of them. No other route asks for the chunk. Past 110 KB the index has to stop carrying what the search does not read.",
       "issue": "the shared components",
+      "spent": "2026-12-21"
+    },
+    {
+      "kind": "total-growth",
+      "reason": "The page engine and the first two screens drawn with it, currencies and my account: 43.9 KB gzipped in nine more chunks. The engine brings the table, the detail page, the schema form and its fields to a route for the first time, so /system/currencies starts at 425.7 KB and /account at 431.4 KB, under the 500 KB ceiling. The routes that were there before grew by 3.9 KB at most. A screen after these adds its config, its binding and its words, and not the engine again.",
+      "issue": "the page pipeline",
+      "spent": "2026-12-21"
+    },
+    {
+      "kind": "total-growth",
+      "reason": "Four screens on the page engine, countries and provinces, features, instance and settings: 46.7 KB gzipped in five more chunks. Each new route starts between 428.6 KB and 434.6 KB, under the 500 KB ceiling, and brings its config, its binding and its words. The routes that were there before grew by 2.9 KB at most.",
+      "issue": "the instance screens",
+      "spent": "2026-12-21"
+    },
+    {
+      "kind": "total-growth",
+      "reason": "Upload policies and legal documents: 19.9 KB gzipped in two more chunks, inside the budget and recorded so that the next screens are measured from here. The routes that were there before grew by 0.6 KB at most.",
+      "issue": "the library screens",
       "spent": "2026-12-21"
     }
   ]

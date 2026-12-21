@@ -55,12 +55,24 @@ export const adapter: ListAdapter = quarkinoAdapter;
 export type FixtureExtension = (base: Transport) => Transport;
 
 /**
- * The shell's own answers: the menu and the inbox. Imported when first asked
- * for, so a build that talks to a backend does not ship them.
+ * The shell's own answers, the menu and the inbox, and then each screen's.
+ * Imported when first asked for, so a build that talks to a backend does not
+ * ship them.
+ *
+ * The screens answer for the ordinary scenario only: an empty list, a failure
+ * and a partial one are the base's, which has them for every path.
  */
 export const extendFixtures: FixtureExtension | undefined = (base) => async (spec, baseUrl) => {
-  const { answerShell } = await import("@/lib/api/fixtures/shell");
-  return answerShell(spec, document.documentElement.lang) ?? base(spec, baseUrl);
+  const [{ answerShell }, { answerScreens }] = await Promise.all([
+    import("@/lib/api/fixtures/shell"),
+    import("@/lib/api/fixtures/screens"),
+  ]);
+  const locale = document.documentElement.lang;
+  const shell = answerShell(spec, locale);
+  if (shell) return shell;
+  const scenario = process.env.NEXT_PUBLIC_API_SCENARIO || "populated";
+  const screen = scenario === "populated" ? answerScreens(spec, locale) : null;
+  return screen ?? base(spec, baseUrl);
 };
 
 /**
@@ -80,4 +92,11 @@ export const readBranding: (body: unknown) => unknown = quarkinoBranding;
  * by `operationId`. Anything experimental and not listed here is not offered.
  * Adding one says: a minor release of the backend may break this screen.
  */
-export const experimentalOperations: readonly string[] = [];
+export const experimentalOperations: readonly string[] = [
+  // The instance page: what the queues hold and what this app composed. The
+  // backend has no promised way to see a stopped worker.
+  "listSystemQueues",
+  "listSystemQueueFailedJobs",
+  "retrySystemQueueFailedJob",
+  "listSystemExtensionPoints",
+];

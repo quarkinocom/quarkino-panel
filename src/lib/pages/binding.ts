@@ -1,0 +1,340 @@
+import type { ComponentType } from "react";
+
+import type { StatusTone } from "@/components/ui/status-chip";
+import type { ListQuery } from "@/lib/api/list-query";
+import type { Operation } from "@/lib/api/operations";
+import type { FormValues } from "@/lib/forms/types";
+
+/**
+ * What a screen says about its config: which response field each column reads,
+ * which request field each input fills, and what each action sends.
+ *
+ * The callbacks are declared as methods on purpose. TypeScript compares a
+ * method's parameters loosely, and that is what lets a binding written for one
+ * record type sit in a `PageBinding` that holds screens of every type.
+ */
+
+/** Values of the `[params]` in the page's address, decoded. */
+export type PageParams = Readonly<Record<string, string>>;
+
+/** A word under the screen's `words`. */
+export type Words = (key: string, values?: Record<string, string | number>) => string;
+
+export interface Reading {
+  words: Words;
+  locale: string;
+}
+
+export interface Chip {
+  label: string;
+  tone: StatusTone;
+}
+
+/** What a cell shows. The config's `kind` says how; nothing at all is shown as missing. */
+export type CellValue =
+  | string
+  | number
+  | boolean
+  | null
+  | undefined
+  | Chip
+  | readonly Chip[]
+  | { title: string; subtitle?: string | null };
+
+export interface Fact<T> {
+  value(record: T, reading: Reading): CellValue;
+}
+
+/** The pieces of a request that depend on the record. */
+export interface RequestParts {
+  /** Fills the operation's `{parameters}`, over the page's own. */
+  params?: PageParams;
+  body?: unknown;
+}
+
+/** What a screen may do once a write has worked. */
+export interface PageTools {
+  /** To another view of the page. */
+  go: (view: string, params?: PageParams) => void;
+  open: (dialog: string, record?: unknown, name?: string) => void;
+  /** Reads everything the page shows again. */
+  refresh: () => void;
+  switchLocale: (locale: string) => void;
+  signOut: () => void;
+}
+
+/** One record, read by one operation. */
+export interface RecordSource<T> {
+  operation: Operation;
+  params?(page: PageParams): PageParams;
+  /** The record inside the answer, where the answer wraps it. */
+  pick?(answer: never, page: PageParams): T | undefined;
+}
+
+/** A list of records, paged by the server unless `pick` takes them all. */
+export interface RowSource<Row> {
+  operation: Operation;
+  params?(page: PageParams): PageParams;
+  /** For an operation that answers every row at once. */
+  pick?(answer: never): readonly Row[];
+  /** What the operation is always asked for, under what the operator asks. */
+  query?(page: PageParams): Pick<ListQuery, "filters" | "sort">;
+  rowId(row: Row): string;
+  /** What this row is called, for a screen reader and for a confirmation. */
+  rowName(row: Row, reading: Reading): string;
+  /** The parameters of the row's own page. */
+  rowParams?(row: Row): PageParams;
+}
+
+export interface ColumnBinding<Row> extends Fact<Row> {
+  /** The field the server sorts by. Left out where it does not sort by this. */
+  sort?: string;
+  /** For a `toggle`: the row actions that switch it on and off. */
+  toggle?: { on: string; off: string };
+}
+export type ColumnBindings<Row> = Readonly<Record<string, ColumnBinding<Row>>>;
+
+export interface FieldChoice {
+  value: string;
+  label: string;
+}
+
+export interface FieldBinding {
+  /** The request's property. A server's complaint about it lands on this field. */
+  name: string;
+  /** What each of the config's options sends, by the option's id. */
+  values?: Readonly<Record<string, string>>;
+  /** Options the binding itself makes, where neither the config nor a read has them. */
+  options?(reading: Reading): FieldChoice[];
+  /** Options read from another operation. */
+  choices?: {
+    operation: Operation;
+    /** Too many to list: the operator types and the operation searches. */
+    search?: {
+      /** What is offered before anything is typed. */
+      first?: Pick<RowSource<never>, "operation" | "params" | "query">;
+      /** What the form opens on, which no search has found yet. */
+      chosen?(about: never, reading: Reading): FieldChoice | null;
+    };
+    params?(page: PageParams): PageParams;
+    /** `null` leaves the row out. `about` is the record the form is about, if any. */
+    choice(row: never, page: PageParams, about: never, reading: Reading): FieldChoice | null;
+  };
+  rules?: {
+    minLength?: number;
+    maxLength?: number;
+    min?: number;
+    max?: number;
+    pattern?: string;
+    /** The `name` of the field this one repeats. */
+    equals?: string;
+  };
+  autocomplete?: string;
+  /** What else its control reads: a range's unit, the languages of a translation. */
+  config?(reading: Reading): Readonly<Record<string, unknown>>;
+  /** What else the server calls this field in a refusal: an error key, or another name. */
+  errors?: readonly string[];
+  /** Shown and not sent when the form edits a record. */
+  createOnly?: true;
+}
+export type FieldBindings = Readonly<Record<string, FieldBinding>>;
+
+export interface ListBinding<Row> extends RowSource<Row> {
+  kind: "list";
+  columns: ColumnBindings<Row>;
+  /** The config's filters, by id: the `ListQuery.filters` key and its options. */
+  filters?: Readonly<
+    Record<
+      string,
+      {
+        key: string;
+        /** `rows` are all there are, where the operation answers every row at once. */
+        options(reading: Reading, rows: readonly Row[]): FieldChoice[];
+        /** For rows read all at once: whether this one is what was asked for. */
+        holds?(row: Row, value: string): boolean;
+      }
+    >
+  >;
+  /** For rows read all at once: the text a search looks in. */
+  searchText?(row: Row, reading: Reading): string;
+  /** For an operation that only searches: what to say before it is asked, under `words`. */
+  needsSearch?: string;
+}
+
+export interface RecordBinding<T> {
+  kind: "record";
+  source: RecordSource<T>;
+  /** Left out, the page is called what the config calls it. */
+  title?(record: T, reading: Reading): string;
+  subtitle?(record: T, reading: Reading): string;
+  chips?(record: T, reading: Reading): Chip[];
+  /** By `<tab>.<block>`, and `callout` for the one above the tabs. */
+  blocks: Readonly<Record<string, BlockBinding>>;
+}
+
+export interface FormBinding<T> {
+  kind: "form";
+  fields: FieldBindings;
+  /** A record the new one starts from, where the address names one. */
+  from?(page: PageParams): RecordSource<T> | undefined;
+  initial?: FormValues;
+  /** Instead of `initial`, where it depends on that record. */
+  initialFrom?(from: T | undefined): FormValues;
+  /** Left out only where the form never creates. */
+  request?(values: FormValues, page: PageParams): RequestParts;
+  /** Left out, the operator goes back to the view above. */
+  after?(answer: never, tools: PageTools): void;
+  /** The same form on an existing record. The words are keys under `words`. */
+  edit?: {
+    source: RecordSource<T>;
+    operation: Operation;
+    name(record: T): string;
+    initial(record: T): FormValues;
+    request(values: FormValues, page: PageParams, record: T): RequestParts;
+    /** Left out, the view is only ever an edit and has the words itself. */
+    title?: string;
+    submit?: string;
+    toast?: string;
+  };
+  /** Blocks beside the form, by id. */
+  blocks?: Readonly<Record<string, BlockBinding>>;
+}
+
+export interface CustomViewBinding {
+  kind: "custom";
+  Component: ComponentType;
+}
+
+export type ViewBinding =
+  ListBinding<unknown> | RecordBinding<unknown> | FormBinding<unknown> | CustomViewBinding;
+
+/** `source` is the page's own record unless the block reads another. */
+interface Sourced<T> {
+  source?: RecordSource<T>;
+}
+
+export interface FieldsBlockBinding<T> extends Sourced<T> {
+  kind: "fields";
+  rows: Readonly<Record<string, Fact<T>>>;
+}
+export interface StatsBlockBinding<T> extends Sourced<T> {
+  kind: "stats";
+  items: Readonly<Record<string, Fact<T>>>;
+}
+export interface TableBlockBinding<Row> extends RowSource<Row> {
+  kind: "table";
+  columns: ColumnBindings<Row>;
+  /** Said where there are no rows, as a key under `words`. */
+  empty: string;
+}
+export interface TimelineEntry {
+  title: string;
+  /** Who, from where: one line under it. */
+  detail?: string | null;
+  at: string;
+}
+export interface TimelineBlockBinding<Row> extends RowSource<Row> {
+  kind: "timeline";
+  entry(row: Row, reading: Reading): TimelineEntry;
+  empty: string;
+}
+export interface CalloutBlockBinding<T> extends Sourced<T> {
+  kind: "callout";
+  when?(record: T): boolean;
+  values?(record: T, reading: Reading): Record<string, string | number>;
+}
+export interface ListBlockBinding<T> extends Sourced<T> {
+  kind: "list";
+  items: Readonly<
+    Record<
+      string,
+      {
+        when?(record: T): boolean;
+        chip?(record: T, reading: Reading): Chip | null;
+        /** Instead of the action's own words. */
+        actionLabel?(record: T, reading: Reading): string | null;
+      }
+    >
+  >;
+}
+export interface FormBlockBinding<T> extends Sourced<T> {
+  kind: "form";
+  fields: FieldBindings;
+  initial(record: T): FormValues;
+  request(values: FormValues, page: PageParams, record: T): RequestParts;
+  after?(values: FormValues, tools: PageTools): void;
+}
+export interface CustomBlockBinding {
+  kind: "custom";
+  /** `record` is the page's own. */
+  Component: ComponentType<{ record: never }>;
+}
+
+export type BlockBinding =
+  | FieldsBlockBinding<unknown>
+  | StatsBlockBinding<unknown>
+  | TableBlockBinding<unknown>
+  | TimelineBlockBinding<unknown>
+  | CalloutBlockBinding<unknown>
+  | ListBlockBinding<unknown>
+  | FormBlockBinding<unknown>
+  | CustomBlockBinding;
+
+export interface ActionBinding<T> {
+  /** Whether this record has the action at all. */
+  when?(record: T): boolean;
+  /** For an action that calls its operation itself. */
+  request?(record: T, page: PageParams): RequestParts;
+  after?(record: T, tools: PageTools): void;
+  /** For an action that leads to a page: what its address carries along. */
+  query?(record: T, page: PageParams): Record<string, string>;
+}
+
+/** Values for the `{name}` and its like in a dialog's words. `name` is there already. */
+interface Named<T> {
+  values?(record: T, reading: Reading): Record<string, string | number>;
+}
+
+export interface ConfirmDialogBinding<T> extends Named<T> {
+  kind: "confirm";
+  request(record: T, page: PageParams): RequestParts;
+  /** What is typed before a dialog the config calls `typed` can be confirmed. */
+  typed?(record: T): string;
+  after?(answer: never, tools: PageTools, record: T, page: PageParams): void;
+  /**
+   * The `error.key`s that say there is nothing left to do: somebody was faster.
+   * The dialog closes, the operator is told, and the page is read again.
+   */
+  overtaken?: readonly string[];
+}
+
+export interface FormDialogBinding<T> extends Named<T> {
+  kind: "form";
+  fields: FieldBindings;
+  initial?(record: T): FormValues;
+  request(values: FormValues, page: PageParams, record: T): RequestParts;
+  after?(answer: never, tools: PageTools): void;
+}
+
+export interface CustomDialogProps {
+  /** What the dialog was opened with. */
+  record: unknown;
+  onClose: () => void;
+}
+
+export interface CustomDialogBinding {
+  kind: "custom";
+  Component: ComponentType<CustomDialogProps>;
+}
+
+export type DialogBinding =
+  ConfirmDialogBinding<unknown> | FormDialogBinding<unknown> | CustomDialogBinding;
+
+export interface PageBinding {
+  /** What the page's own record is called in its dialogs and menus, where not its title. */
+  recordName?(record: never): string;
+  views: Readonly<Record<string, ViewBinding>>;
+  /** By the action's id, wherever on the page it is. */
+  actions?: Readonly<Record<string, ActionBinding<unknown>>>;
+  dialogs?: Readonly<Record<string, DialogBinding>>;
+}

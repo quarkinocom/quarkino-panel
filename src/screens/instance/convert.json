@@ -1,0 +1,84 @@
+{
+  "paths": { "overview": "/system/instance", "failed": "/system/instance/queues/[queue]" },
+  "ids": {
+    "views.overview.tabs.build-and-modules.main.deprecated-extension-points-in-use": "deprecated"
+  },
+  "omit": [
+    {
+      "at": "views.overview.tabs.data-retention",
+      "why": "Data retention has a page of its own in the menu. A summary here would ask for another capability than this page does."
+    },
+    {
+      "at": "views.overview.tabs.live-connections",
+      "why": "Live connections has a page of its own in the menu. A summary here would ask for another permission than this page does."
+    },
+    {
+      "at": "views.overview.tabs.build-and-modules.main.deprecated.action",
+      "why": "It leads to another tab of the same page, which is one press away already."
+    }
+  ],
+  "text": {
+    "views.overview.tabs.build-and-modules.main.stats.note": [
+      "مهاجرت ناشناخته بالای صفر یعنی پایگاه داده از کد جدیدتر است.",
+      "Unknown migrations above zero mean the database is newer than the code."
+    ],
+    "views.overview.tabs.build-and-modules.main.deprecated.body": [
+      "این نقطه‌ها در نسخه‌های بعدی برداشته می‌شوند: {points}",
+      "These go away in a later version: {points}"
+    ],
+    "views.failed.title": ["کارهای ناموفق صف {queue}", "Failed jobs of {queue}"],
+    "views.failed.empty.body": [
+      "نبودن کار ناموفق همیشه یعنی همه‌چیز خوب است نیست؛ گزارش‌های سرور را هم ببینید.",
+      "No failed jobs does not always mean all is well; check the server logs too."
+    ],
+    "dialogs.retry.title": ["یک تلاش دیگر برای کار {id}؟", "One more attempt at job {id}?"],
+    "dialogs.retry.confirm.label": ["تلاش دوباره", "Retry"],
+    "dialogs.job.title": ["کار {id}", "Job {id}"],
+    "dialogs.point.title": ["{name}", "{name}"]
+  },
+  "words": {
+    "no-modules": ["ماژولی نیست", "No modules"],
+    "no-queues": ["صفی نیست", "No queues"],
+    "no-points": ["نقطهٔ توسعه‌ای نیست", "No extension points"],
+    "upgrade.RUNNING": ["در حال اجرا", "Running"],
+    "upgrade.COMPLETED": ["کامل شد", "Completed"],
+    "upgrade.FAILED": ["ناموفق", "Failed"],
+    "upgrade.INTERRUPTED": ["نیمه‌کاره ماند", "Interrupted"],
+    "notification.delivered": ["تحویل شد", "Delivered"],
+    "notification.queued": ["در صف", "Queued"],
+    "notification.skipped": ["فرستاده نشد", "Skipped"],
+    "notification.failed": ["نرسید", "Failed"],
+    "queue.paused": ["متوقف", "Paused"],
+    "queue.failed": ["{count, number} ناموفق", "{count, number} failed"],
+    "queue.stuck": ["پردازشگر خاموش؟", "Worker down?"],
+    "queue.flowing": ["روان", "Flowing"],
+    "kind.slot": ["جایگاه", "Slot"],
+    "kind.event": ["رویداد", "Event"],
+    "kind.filter": ["پالایه", "Filter"],
+    "kind.strategy": ["راهبرد", "Strategy"],
+    "kind.decoratable": ["قابل پوشش", "Decoratable"],
+    "stability.experimental": ["آزمایشی", "Experimental"],
+    "stability.stable": ["پایدار", "Stable"],
+    "stability.deprecated": ["منسوخ", "Deprecated"],
+    "job-name": ["نام", "Name"],
+    "job-created": ["ساخته‌شده", "Created"],
+    "job-failed": ["شکست", "Failed"],
+    "job-attempts": ["تلاش‌ها", "Attempts"],
+    "job-error": ["خطا", "Error"],
+    "job-note": [
+      "دادهٔ کار هرگز نمایش داده نمی‌شود. کار ناموفق پس از هفت روز پاک می‌شود.",
+      "A job’s data is never shown. A failed job disappears after seven days."
+    ],
+    "retry": ["یک بار دیگر", "Retry once"],
+    "copy": ["کپی", "Copy"],
+    "copied": ["کپی شد", "Copied"],
+    "point-status": ["وضعیت", "Status"],
+    "point-open": ["باز", "Open"],
+    "point-planned": ["برنامه‌ریزی‌شده", "Planned"],
+    "point-defined": ["تعریف در", "Defined in"],
+    "point-entry": ["ورودی", "Entry"],
+    "point-entries": ["آنچه در آن گذاشته شده", "Composed into it"],
+    "point-empty": ["چیزی در آن گذاشته نشده", "Nothing is composed into it"],
+    "point-replacement": ["جایگزین", "Use instead"]
+  }
+}

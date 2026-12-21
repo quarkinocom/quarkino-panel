@@ -1,0 +1,205 @@
+{
+  "paths": {
+    "account": "/account",
+    "password": "/account/password",
+    "notifications": "/account/notifications"
+  },
+  "ids": {
+    "views.account.tabs.security.main.authenticator-app.items.on-since-4-oct-2025": "app",
+    "views.account.tabs.security.side.ten-minute-step-up": "step-up",
+    "views.account.tabs.profile-and-sign-in.side.stats": "access"
+  },
+  "custom": [
+    {
+      "at": "views.notifications",
+      "why": "The groups, their channels and the preferences all come from the server; the spec draws samples of them."
+    }
+  ],
+  "omit": [
+    {
+      "at": "ops.getMyAccountSecurity",
+      "why": "Experimental in the contract, so its shape may change in a minor release."
+    },
+    {
+      "at": "views.forced",
+      "why": "The panel already asks for a first password before any page is drawn (PasswordChangeGate)."
+    },
+    {
+      "at": "views.account.subtitle",
+      "why": "It is the sample person's name; the binding writes the operator's own."
+    },
+    {
+      "at": "views.account.tabs.profile-and-sign-in.main.you.rows.acting-organisation",
+      "why": "getAdminAccount does not name the organisation; the workspace switcher in the shell shows it."
+    },
+    {
+      "at": "views.account.tabs.profile-and-sign-in.main.you.rows.password",
+      "why": "getAdminAccount does not say whether a password is set."
+    },
+    {
+      "at": "views.account.tabs.security.main.stats.items.remembered-browsers",
+      "why": "getMyTwoFactorStatus does not count them; the table below shows them all."
+    },
+    {
+      "at": "views.account.tabs.security.side.what-protects-the-account",
+      "why": "Read from getMyAccountSecurity, which is experimental. The figures at the top of the tab say the same."
+    },
+    {
+      "at": "views.password.side.this-instance-s-rules",
+      "why": "The rules are the instance's password policy, which none of this page's operations returns. A refused password says which rule it broke."
+    }
+  ],
+  "text": {
+    "views.account.tabs.profile-and-sign-in.main.email-change-waiting-for-confirmation.body": [
+      "پیوندی به {email} رفته و تا {until} اعتبار دارد. تا روی آن نزنید، با ایمیل فعلی وارد می‌شوید. به نشانی قبلی هم خبر داده شد.",
+      "A link went to {email} and is valid until {until}. Until you follow it, you sign in with your current address. The old address was told too."
+    ],
+    "views.account.tabs.security.main.authenticator-app.items.app.label": [
+      "برنامه‌ی احراز هویت",
+      "Authenticator app"
+    ],
+    "views.account.tabs.security.main.authenticator-app.items.app.description": [
+      "وقتی روشن باشد، هر ورود کد برنامه را می‌خواهد.",
+      "While it is on, every sign-in asks for a code from the app."
+    ],
+    "views.account.tabs.security.main.authenticator-app.items.recovery-codes.description": [
+      "ساخت کدهای تازه همه‌ی کدهای قبلی را باطل می‌کند.",
+      "Making new codes voids all earlier ones."
+    ],
+    "views.account.tabs.security.main.remembered-browsers.note": [
+      "این مرورگرها تا تاریخ پایانشان مرحله‌ی دوم را نمی‌پرسند.",
+      "These browsers skip the second step until the date shown."
+    ],
+    "views.account.tabs.security.side.step-up.title": [
+      "یک بار تأیید، چند کار",
+      "Confirm once, not every time"
+    ],
+    "views.account.tabs.security.side.step-up.body": [
+      "کارهای حساس مثل ورود به جای کاربر یا وب‌هوک‌ها تأیید تازه می‌خواهند. یک بار تأیید کنید تا مدتی دوباره پرسیده نشود؛ با خروج هم پاک نمی‌شود.",
+      "Sensitive work such as impersonation or webhooks asks for fresh proof. Confirm once and you are not asked again for a while; signing out does not clear it."
+    ],
+    "views.account.tabs.sessions.main.a-support-visit-cannot-be-ended-here.body": [
+      "خودش پس از مدت کوتاهی تمام می‌شود یا کسی که بازش کرده می‌بندد. اگر انتظارش را نداشتید، به مدیر خبر دهید.",
+      "It ends by itself after a short time, or the person who opened it ends it. If you did not expect it, tell an administrator."
+    ],
+    "views.password.submit.toast": [
+      "رمز عوض شد؛ نشست‌های دیگر بسته شد",
+      "Password changed; your other sessions have ended"
+    ],
+    "dialogs.email.fields.pw.help": [
+      "اگر تازه تأیید هویت کرده‌اید، خالی بگذارید.",
+      "Leave it empty if you have just confirmed it is you."
+    ],
+    "dialogs.codes.body": [
+      "این کدها فقط همین یک بار نشان داده می‌شود. هر کد یک بار به کار می‌رود.",
+      "These codes are shown only this once. Each works one time."
+    ],
+    "dialogs.regen.body": [
+      "کدهای تازه ساخته و همه‌ی کدهای قبلی باطل می‌شود. برگشت ندارد.",
+      "New codes are made and every earlier code is void. This cannot be undone."
+    ],
+    "dialogs.totpDisable.callout.body": [
+      "کلیدهای عبور می‌مانند و ورود همچنان آن‌ها را می‌خواهد، ولی دیگر کد بازیابی ندارید. اگر قانون نمونه «الزامی» باشد، پنل دوباره شما را به روشن کردن می‌فرستد.",
+      "Any passkeys remain and sign-in still asks for one, but you will have no recovery codes. If the instance policy is required, the panel sends you back to enrol."
+    ],
+    "dialogs.passkeyRemove.title": ["برداشتن «{name}»؟", "Remove “{name}”?"],
+    "dialogs.passkeyRemove.body": [
+      "این کلید دیگر برای ورود پذیرفته نمی‌شود. اگر دستگاه گم شده، نشست آن را هم ببندید.",
+      "This key is no longer accepted at sign-in. If the device was lost, also end its session."
+    ],
+    "dialogs.passkeyAdd.body": [
+      "مرورگر از شما می‌خواهد کلید را لمس کنید یا قفل دستگاه را باز کنید.",
+      "The browser asks you to touch the key or unlock the device."
+    ],
+    "dialogs.stepUp.body": [
+      "تا مدتی کارهای حساس دوباره این را نمی‌پرسند.",
+      "For a while sensitive actions will not ask again."
+    ],
+    "dialogs.stepUp.toast": ["هویت شما تأیید شد", "Confirmed it is you"],
+    "dialogs.forgetAll.toast": ["همه‌ی مرورگرها فراموش شد", "Every browser was forgotten"],
+    "dialogs.revokeOthers.toast": ["نشست‌های دیگر پایان یافت", "Your other sessions have ended"],
+    "views.account.tabs.notifications.main.what-and-by-which-channel.note": [
+      "هشدارهای پشت صحنه (سفارش تازه، امنیت فروشگاه) اینجا نیست؛ گیرنده‌هایشان در سیستم › اعلان‌ها تعیین می‌شود.",
+      "Back-office alerts (new orders, store security) are not here; their recipients are set in System › Notifications."
+    ],
+    "views.account.tabs.security.side.step-up.action.label": ["تأیید همین حالا", "Confirm now"],
+    "views.account.tabs.security.main.authenticator-app.items.turn-the-app-off.action.label": [
+      "خاموش کردن",
+      "Turn off"
+    ],
+    "views.account.tabs.security.main.remembered-browsers.rowActions.forget.label": [
+      "فراموش کردن",
+      "Forget"
+    ],
+    "views.account.tabs.activity.side.don-t-recognise-a-sign-in.items.end-other-sessions.action.label": [
+      "باز کردن",
+      "Open"
+    ],
+    "views.account.tabs.activity.side.don-t-recognise-a-sign-in.items.change-the-password.action.label": [
+      "باز کردن",
+      "Open"
+    ],
+    "views.account.tabs.activity.side.don-t-recognise-a-sign-in.items.forget-browsers.action.label": [
+      "باز کردن",
+      "Open"
+    ],
+    "dialogs.totpSetup.confirm.label": ["روشن کردن", "Turn on"],
+    "dialogs.totpDisable.confirm.label": ["خاموش کردن", "Turn off"],
+    "dialogs.passkeyRemove.confirm.label": ["برداشتن", "Remove"],
+    "dialogs.forgetAll.confirm.label": ["فراموش کردن", "Forget all"],
+    "dialogs.revokeOthers.confirm.label": ["پایان دادن", "End them"]
+  },
+  "words": {
+    "on": ["روشن", "On"],
+    "off": ["خاموش", "Off"],
+    "set-up": ["راه‌اندازی", "Set up"],
+    "on-since": ["روشن از {date}", "On since {date}"],
+    "codes-left": [
+      "{count, number} کد مانده",
+      "{count, plural, one {# code left} other {# codes left}}"
+    ],
+    "policy.off": ["خاموش", "Off"],
+    "policy.optional": ["اختیاری", "Optional"],
+    "policy.required": ["الزامی", "Required"],
+    "this-device": ["همین دستگاه", "This device"],
+    "kind.device": ["دستگاه", "Device"],
+    "kind.support": ["پشتیبانی", "Support"],
+    "unnamed-key": ["کلید بی‌نام", "Unnamed key"],
+    "unknown-browser": ["مرورگر ناشناس", "Unknown browser"],
+    "browser-on": ["{browser} روی {system}", "{browser} on {system}"],
+    "succeeded": ["موفق", "Succeeded"],
+    "failed": ["ناموفق", "Failed"],
+    "channel.email": ["ایمیل", "Email"],
+    "channel.inbox": ["اعلان پنل", "Inbox"],
+    "channel.sms": ["پیامک", "SMS"],
+    "channel.push": ["پوش", "Push"],
+    "channel.chat": ["گفتگو", "Chat"],
+    "cadence.realtime": ["فوری", "Right away"],
+    "cadence.hourly": ["خلاصه‌ی ساعتی", "Hourly digest"],
+    "cadence.daily": ["خلاصه‌ی روزانه", "Daily digest"],
+    "cadence-label": ["آهنگ {channel}", "{channel} cadence"],
+    "mandatory": ["اجباری", "Mandatory"],
+    "tracking": ["ردیابی باز شدن و کلیک", "Track opens and clicks"],
+    "other-preferences": ["ترجیح‌های دیگر", "Other preferences"],
+    "scan-or-type": [
+      "این کلید را در برنامه‌ی احراز هویت وارد کنید",
+      "Enter this key in your authenticator app"
+    ],
+    "open-in-app": ["باز کردن در برنامه", "Open in the app"],
+    "setup-key": ["کلید راه‌اندازی", "Setup key"],
+    "copy": ["کپی", "Copy"],
+    "copied": ["کپی شد", "Copied"],
+    "no-passkeys-here": ["این مرورگر کلید عبور نمی‌سازد.", "This browser cannot create a passkey."],
+    "app-code": ["کد شش‌رقمی برنامه", "Six-digit code from the app"],
+    "no-passkeys": ["هنوز کلید عبوری ندارید", "You have no passkeys yet"],
+    "no-browsers": ["هیچ مرورگری به خاطر سپرده نشده", "No browser is remembered"],
+    "no-sessions": ["نشستی نیست", "No sessions"],
+    "no-activity": ["هنوز چیزی ثبت نشده", "Nothing recorded yet"],
+    "no-attempts": ["هنوز ورودی ثبت نشده", "No sign-ins recorded yet"],
+    "no-roles": ["بدون نقش", "No roles"],
+    "by": ["توسط {name}", "by {name}"],
+    "codes-list": ["کدهای بازیابی", "Recovery codes"],
+    "save-failed": ["ذخیره نشد", "This was not saved"],
+    "passkey-failed": ["کلید عبور اضافه نشد", "The passkey was not added"]
+  }
+}

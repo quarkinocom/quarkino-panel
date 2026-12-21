@@ -1,0 +1,238 @@
+/**
+ * The parts of the account page that are drawn by hand, and the bound ones that
+ * a mistake in would cost the operator something.
+ */
+import assert from "node:assert/strict";
+import test from "node:test";
+import * as React from "react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
+
+import type { RequestSpec } from "../../src/lib/api/transport.ts";
+import { MyAccountScreen } from "../../src/screens/my-account/MyAccountScreen.tsx";
+import { readUserAgent } from "../../src/screens/my-account/user-agent.ts";
+import { refusal, renderScreen } from "../support/screen.tsx";
+
+const account = <MyAccountScreen view="account" />;
+const writes = (sent: readonly RequestSpec[]) => sent.filter(({ method }) => method !== "GET");
+
+const tab = async (name: string) => {
+  const target = await screen.findByRole("tab", { name });
+  fireEvent.mouseDown(target, { button: 0 });
+  fireEvent.focus(target);
+};
+
+test("the page says who it is for, and what was asked for and is not confirmed", async () => {
+  renderScreen(account);
+  // The page has its heading before there is anything under it.
+  assert.ok(screen.getByRole("heading", { level: 1 }));
+  assert.ok((await screen.findAllByText("Fixture Operator")).length > 0);
+  assert.ok(screen.queryByText("Email change waiting for confirmation") === null);
+});
+
+test("an email change without a password is sent without one", async () => {
+  const { sent } = renderScreen(account);
+  fireEvent.click((await screen.findAllByRole("button", { name: "Change" }))[0]!);
+  const dialog = await screen.findByRole("dialog");
+  fireEvent.change(within(dialog).getByLabelText(/^New email/), {
+    target: { value: "new@example.test" },
+  });
+  fireEvent.submit(dialog.querySelector("form")!);
+  assert.ok(await screen.findByText("Email change waiting for confirmation"));
+  assert.ok(screen.getByText(/^A link went to new@example\.test/));
+  assert.deepEqual(writes(sent)[0]!.body, { email: "new@example.test" });
+});
+
+test("a wrong current password is said beside it", async () => {
+  renderScreen(<MyAccountScreen view="password" />, {
+    answer: ({ method }) =>
+      method === "PATCH"
+        ? {
+            ok: false,
+            status: 401,
+            body: {
+              error: {
+                code: "UNAUTHORIZED",
+                key: "auth.current_password_incorrect",
+                message: "The current password is not right.",
+              },
+            },
+          }
+        : null,
+  });
+  fireEvent.change(await screen.findByLabelText(/^Current password/), {
+    target: { value: "nope" },
+  });
+  fireEvent.change(screen.getByLabelText(/^New password/), { target: { value: "long enough" } });
+  fireEvent.change(screen.getByLabelText(/^Repeat/), { target: { value: "long enough" } });
+  fireEvent.submit(document.querySelector("form")!);
+  assert.ok(await screen.findByText("The current password is not right."));
+  assert.ok(screen.queryByText("This was not saved") === null);
+});
+
+test("setting up the app ends with the codes, and only keeping them closes it", async () => {
+  const { sent } = renderScreen(account);
+  await tab("Security");
+  fireEvent.click(await screen.findByRole("button", { name: "Set up" }));
+  assert.ok(await screen.findByText("JBSWY3DPEHPK3PXP"));
+  fireEvent.change(screen.getByLabelText(/^Six-digit code/), { target: { value: "123456" } });
+  fireEvent.submit(document.querySelector("[role=dialog] form")!);
+  assert.ok(await screen.findByText("abcde-fghjk"));
+  fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" });
+  assert.ok(screen.getByText("abcde-fghjk"));
+  fireEvent.click(screen.getByRole("button", { name: "I have kept them" }));
+  await waitFor(() => assert.ok(screen.queryByText("abcde-fghjk") === null));
+  assert.equal(
+    writes(sent).filter(({ path }) => path.endsWith("/2fa/setup")).length,
+    1,
+    "one key, or the one shown is not the one that counts",
+  );
+});
+
+test("no heading is more than one level below the one before it", async () => {
+  renderScreen(account);
+  await tab("Security");
+  await screen.findByText("Work laptop");
+  const levels = screen.getAllByRole("heading").map((node) => Number(node.tagName.slice(1)));
+  const skips = levels.filter((level, at) => at > 0 && level > levels[at - 1]! + 1);
+  assert.equal(skips.length, 0, levels.join(" "));
+});
+
+test("only what was changed is sent, and a mandatory group cannot be", async () => {
+  const { sent } = renderScreen(<MyAccountScreen view="notifications" />);
+  const sms = await screen.findByRole("switch", { name: "My cases: SMS" });
+  const locked = screen.getByRole("switch", { name: "Account security: Email" });
+  assert.ok((locked as HTMLButtonElement).disabled);
+  fireEvent.click(sms);
+  fireEvent.click(screen.getByRole("button", { name: "Save notifications" }));
+  assert.ok(await screen.findByText("Notifications saved"));
+  assert.deepEqual(
+    writes(sent).map(({ body }) => body),
+    [{ preferences: [{ groupKey: "case_progress", channelKind: "sms", enabled: true }] }],
+  );
+});
+
+test("a failed save keeps what was changed", async () => {
+  renderScreen(<MyAccountScreen view="notifications" />, {
+    answer: ({ method }) =>
+      method === "PATCH" ? refusal(500, "INTERNAL", "Not this time.") : null,
+  });
+  const sms = await screen.findByRole("switch", { name: "My cases: SMS" });
+  fireEvent.click(sms);
+  fireEvent.click(screen.getByRole("button", { name: "Save notifications" }));
+  assert.ok(await screen.findByText("Not this time."));
+  assert.equal(sms.getAttribute("aria-checked"), "true");
+});
+
+test("the cadence, the tracking and the other preferences each go where they are kept", async () => {
+  const { sent } = renderScreen(<MyAccountScreen view="notifications" />);
+  // The first is the mandatory group's; the second is "My cases".
+  const cadence = (await screen.findAllByLabelText("Email cadence"))[1]!;
+  fireEvent.change(cadence, { target: { value: "hourly" } });
+  fireEvent.click(screen.getByRole("switch", { name: "Track opens and clicks" }));
+  fireEvent.click(screen.getByRole("switch", { name: "News about new features" }));
+  fireEvent.click(screen.getByRole("button", { name: "Save notifications" }));
+  assert.ok(await screen.findByText("Notifications saved"));
+  assert.deepEqual(
+    writes(sent).map(({ path, body }) => [path, body]),
+    [
+      [
+        "/me/notification-preferences",
+        {
+          preferences: [{ groupKey: "case_progress", channelKind: "email", cadence: "hourly" }],
+          tracking: { enabled: false },
+        },
+      ],
+      ["/me/preferences", { "notifications.product_news": true }],
+    ],
+  );
+});
+
+test("a new password goes with the current one, and without its repeat", async () => {
+  const { sent, pushed } = renderScreen(<MyAccountScreen view="password" />);
+  const fill = (label: RegExp, value: string) =>
+    fireEvent.change(screen.getByLabelText(label), { target: { value } });
+  await screen.findByLabelText(/^Current password/);
+  fill(/^Current password/, "fixture");
+  fill(/^New password/, "a longer one");
+  fill(/^Repeat/, "a longer one");
+  fireEvent.submit(document.querySelector("form")!);
+  await waitFor(() => assert.equal(pushed.length, 1));
+  assert.deepEqual(
+    writes(sent).map(({ body }) => body),
+    [{ currentPassword: "fixture", newPassword: "a longer one" }],
+  );
+});
+
+/** Picks one entry of a row's menu, and says yes to what it asks. */
+const choose = async (row: HTMLElement, entry: string, yes: string) => {
+  fireEvent.keyDown(within(row).getByRole("button", { name: /^Actions for/ }), { key: "Enter" });
+  fireEvent.click(await screen.findByRole("menuitem", { name: entry }));
+  const dialog = await screen.findByRole("alertdialog");
+  fireEvent.click(within(dialog).getByRole("button", { name: yes }));
+};
+const rowOf = async (text: string) =>
+  (await screen.findAllByText(text)).map((one) => one.closest("tr")).find(Boolean)!;
+
+test("another device is signed out from its row, and a support visit cannot be", async () => {
+  const { sent } = renderScreen(account);
+  await tab("Sessions");
+  assert.ok(await screen.findByText("This device"));
+  assert.ok(await screen.findByText("A support visit cannot be ended here"));
+  const support = await rowOf("Support team");
+  assert.ok(within(support).queryByRole("button", { name: /^Actions for/ }) === null);
+
+  await choose(await rowOf("Safari on iOS"), "End this session", "End this session");
+  assert.ok(await screen.findByText("Session ended"));
+  await waitFor(() => assert.ok(screen.queryByText("Safari on iOS") === null));
+  assert.deepEqual(
+    writes(sent).map(({ method, path }) => [method, path]),
+    [["DELETE", "/me/security/sessions/ses_2"]],
+  );
+});
+
+test("what happened is told with where from, and a failed sign-in with why", async () => {
+  renderScreen(account);
+  await tab("Activity");
+  assert.ok(await screen.findByText("Passkey added"));
+  const failed = await rowOf("bad_password");
+  assert.ok(within(failed).getByText("Failed"));
+  assert.ok(within(failed).getByText("198.51.100.7"));
+});
+
+test("a passkey is removed, and every remembered browser is forgotten", async () => {
+  const { sent } = renderScreen(account);
+  await tab("Security");
+  await choose(await rowOf("Work laptop"), "Remove", "Remove");
+  assert.ok(await screen.findByText("You have no passkeys yet"));
+
+  assert.ok(await rowOf("Chrome on Linux"));
+  fireEvent.click(await screen.findByRole("button", { name: "Forget all" }));
+  const dialog = await screen.findByRole("alertdialog");
+  fireEvent.click(within(dialog).getByRole("button", { name: "Forget all" }));
+  assert.ok(await screen.findByText("No browser is remembered"));
+  assert.deepEqual(
+    writes(sent).map(({ method, path }) => [method, path]),
+    [
+      ["DELETE", "/me/security/webauthn/pk_1"],
+      ["POST", "/me/security/trusted-devices/revoke-all"],
+    ],
+  );
+});
+
+test("a browser without passkeys is told so rather than given a form", async () => {
+  renderScreen(account);
+  await tab("Security");
+  fireEvent.click(await screen.findByRole("button", { name: "Add a passkey" }));
+  assert.ok(await screen.findByText("This browser cannot create a passkey."));
+});
+
+test("the device is read off what the browser calls itself", () => {
+  const chromeOnMac =
+    "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0 Safari/537.36";
+  assert.deepEqual(readUserAgent(chromeOnMac), { browser: "Chrome", system: "macOS" });
+  assert.deepEqual(readUserAgent(`${chromeOnMac} Edg/140.0`), {
+    browser: "Edge",
+    system: "macOS",
+  });
+  assert.deepEqual(readUserAgent(null), { browser: null, system: null });
+});

@@ -1,0 +1,109 @@
+{
+  "paths": {
+    "tree": "/system/divisions",
+    "search": "/system/divisions/search",
+    "detail": "/system/divisions/[id]",
+    "form": "/system/divisions/new",
+    "edit": "/system/divisions/[id]/edit"
+  },
+  "ids": {
+    "views.detail.tabs.overview.main.cities": "inside",
+    "views.detail.tabs.overview.main.inside.actions.new-city": "add-inside",
+    "views.search.columns.n": "name"
+  },
+  "custom": [
+    {
+      "at": "views.tree",
+      "why": "listDivisions answers one level at a time, so the tree reads a place's children when it is opened. The four counts are left out: each would be a read of its own on every visit."
+    }
+  ],
+  "omit": [
+    {
+      "at": "views.detail.tabs.overview.side.ancestors.items.asia",
+      "why": "A sample; the binding writes the place's own ancestors."
+    },
+    {
+      "at": "views.detail.tabs.overview.side.ancestors.items.iran",
+      "why": "A sample; the binding writes the place's own ancestors."
+    },
+    {
+      "at": "views.detail.tabs.names",
+      "why": "Translated names are written by setDivisionTranslation and answered by no operation, so there is nothing to list."
+    },
+    {
+      "at": "views.detail.tabs.history",
+      "why": "No operation answers the history of one place."
+    },
+    {
+      "at": "dialogs.move.dry",
+      "why": "No operation counts what a move takes along."
+    }
+  ],
+  "text": {
+    "views.detail.tabs.overview.main.inside.title": ["درون این مکان", "Inside this place"],
+    "views.detail.tabs.overview.main.inside.actions.add-inside.label": [
+      "افزودن زیرمجموعه",
+      "Add a child"
+    ],
+    "views.form.sections.place.fields.cc.help": [
+      "دو حرف؛ فقط برای کشور، و برای کشور لازم است.",
+      "Two letters. A country needs one, and nothing else has one."
+    ],
+    "views.form.sections.place.fields.lat.help": ["بین -۹۰ و ۹۰", "Between -90 and 90"],
+    "views.form.sections.place.fields.iso.help": ["حداکثر ۱۲ نویسه", "Up to 12 characters"],
+    "views.edit.title": ["ویرایش {name}", "Edit {name}"],
+    "views.edit.sections.place.fields.name.help": [
+      "نام به زبان‌های دیگر را از منوی صفحهٔ مکان بگذارید.",
+      "Set the name in other languages from the menu of the place’s page."
+    ],
+    "dialogs.move.title": ["جابه‌جایی «{name}»", "Move “{name}”"],
+    "dialogs.move.body": [
+      "«{name}» و هر چه درون آن است، یک‌جا زیر والد تازه می‌رود.",
+      "“{name}” and everything inside it move together under the new parent."
+    ],
+    "dialogs.move.confirm.label": ["جابه‌جایی", "Move"],
+    "dialogs.reorder.title": ["ترتیب مکان‌ها", "Order of the places"],
+    "dialogs.reorder.body": [
+      "همه‌ی مکان‌های هم‌سطح با هم فرستاده می‌شوند.",
+      "Every place at this level is sent together."
+    ],
+    "dialogs.delete.title": ["حذف «{name}»؟", "Delete “{name}”?"],
+    "dialogs.translation.title": ["نام «{name}» به زبان دیگر", "Name “{name}” in another language"]
+  },
+  "words": {
+    "level.CONTINENT": ["قاره", "Continent"],
+    "level.COUNTRY": ["کشور", "Country"],
+    "level.PROVINCE": ["استان", "Province"],
+    "level.CITY": ["شهر", "City"],
+    "level.TOWN": ["شهرک", "Town"],
+    "level.NEIGHBOURHOOD": ["محله", "Neighbourhood"],
+    "node": ["{name} ({level})", "{name} ({level})"],
+    "places": ["درخت مکان‌ها", "Places"],
+    "empty-tree": ["درخت خالی است", "The tree is empty"],
+    "empty-tree-body": [
+      "کشورها و استان‌ها معمولاً از داده‌ی اولیه‌ی نصب می‌آیند.",
+      "Countries and provinces usually come from the installation seed."
+    ],
+    "pick": ["یک مکان را انتخاب کنید", "Choose a place"],
+    "pick-body": ["مشخصاتش اینجا دیده می‌شود.", "Its details appear here."],
+    "level-label": ["سطح", "Level"],
+    "path": ["مسیر", "Path"],
+    "iso": ["کد ISO", "ISO code"],
+    "root": ["ریشه", "Root"],
+    "open": ["باز کردن", "Open"],
+    "add": ["افزودن زیرمجموعه", "Add a child"],
+    "order-inside": ["مرتب کردن زیرمجموعه", "Reorder what is inside"],
+    "tree-note": [
+      "جابه‌جایی یک مکان همه‌ی زیرمجموعه‌هایش را با خود می‌برد. مکانی که زیرمجموعه دارد حذف نمی‌شود.",
+      "Moving a place takes everything inside it along. A place with children cannot be deleted."
+    ],
+    "search-first": ["نام یک مکان را بنویسید", "Type the name of a place"],
+    "nothing-inside": ["چیزی درون این مکان نیست", "Nothing is inside this place"],
+    "top": ["بالاترین سطح است", "This is the top level"],
+    "too-many": [
+      "بیشتر از {max, number} مکان در این سطح هست و سرور ترتیب این تعداد را نمی‌پذیرد.",
+      "There are more than {max, number} places here, and the server cannot take the order of so many."
+    ],
+    "nothing-to-order": ["کمتر از دو مکان اینجاست", "There are fewer than two places here"]
+  }
+}

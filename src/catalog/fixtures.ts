@@ -14,6 +14,7 @@
 import type { ListScope } from "@/components/ui/list-scope";
 import type { StatusReadoutItem } from "@/components/ui/status-readout";
 import type { SummaryFigure } from "@/components/ui/summary-figure";
+import type { TreeNode } from "@/lib/tree/model";
 
 /**
  * The instant every fixture in this file is read against.
@@ -961,6 +962,25 @@ export const sampleTree = [
   // A node the caller will not let anything move into or out of.
   { id: "system", label: "System", locked: true },
 ];
+
+/** Branches read on opening: on their way, read and empty, failed, and read at last. */
+export const sampleLateTree: Record<"waiting" | "failed" | "read", TreeNode[]> = {
+  waiting: [
+    { id: "catalogue", label: "Catalogue", lazy: true },
+    { id: "apparel", label: "Apparel", lazy: true, children: [] },
+  ],
+  failed: [
+    { id: "catalogue", label: "Catalogue", lazy: true, failed: "The server did not answer." },
+  ],
+  read: [
+    {
+      id: "catalogue",
+      label: "Catalogue",
+      lazy: true,
+      children: [{ id: "homeware", label: "Homeware" }],
+    },
+  ],
+};
 
 /**
  * The permission catalogue in Quarkino's three-level shape.

@@ -34,3 +34,28 @@ export async function askForPasskey(
     throw error;
   }
 }
+
+/** Whether this browser can make a passkey, and not only answer with one. */
+export function createsPasskeys(): boolean {
+  return (
+    typeof PublicKeyCredential !== "undefined" &&
+    typeof PublicKeyCredential.parseCreationOptionsFromJSON === "function"
+  );
+}
+
+/** The new passkey's public half, or `null` when the operator closed the prompt. */
+export async function makePasskey(options: unknown): Promise<Record<string, unknown> | null> {
+  try {
+    const credential = await navigator.credentials.create({
+      publicKey: PublicKeyCredential.parseCreationOptionsFromJSON(
+        options as PublicKeyCredentialCreationOptionsJSON,
+      ),
+    });
+    if (!credential) return null;
+    return { ...(credential as PublicKeyCredential).toJSON() };
+  } catch (error) {
+    const name = (error as { name?: unknown } | null)?.name;
+    if (name === "NotAllowedError" || name === "AbortError") return null;
+    throw error;
+  }
+}

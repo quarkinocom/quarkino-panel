@@ -1,0 +1,193 @@
+"use client";
+import { useQueryClient } from "@tanstack/react-query";
+import { useLocale } from "next-intl";
+import { useRouter } from "next/navigation";
+import * as React from "react";
+
+import { isLocale } from "@/i18n/config";
+import { useSwitchLocale } from "@/i18n/useSwitchLocale";
+import type { Operation } from "@/lib/api/operations";
+import { useApi, useApiMutation, useDetail } from "@/lib/api/react/hooks";
+import { useSession } from "@/lib/api/react/SessionProvider";
+import { useKeyRoot } from "@/lib/api/react/useKeyRoot";
+
+import type {
+  PageBinding,
+  PageParams,
+  PageTools,
+  Reading,
+  RecordSource,
+  RequestParts,
+} from "./binding";
+import { fillPath, type PageAction, type PageConfig } from "./schema";
+
+/** The screen's own words, by the keys its config holds. */
+export type PageText = (key: string, values?: Record<string, string | number>) => string;
+
+/** What an action is about: a row, the page's record, or nothing in particular. */
+export interface Subject {
+  record: unknown;
+  name: string;
+  /** The parameters of the record's own page. */
+  params?: PageParams;
+}
+
+export const NO_SUBJECT: Subject = { record: undefined, name: "" };
+
+/** A dialog that is open, and what it is about. `action` is a call that asks first. */
+export type OpenDialog = { subject: Subject } & (
+  { dialog: string; action?: never } | { action: PageAction; dialog?: never }
+);
+
+interface PageState {
+  config: PageConfig;
+  binding: PageBinding;
+  t: PageText;
+  reading: Reading;
+  params: PageParams;
+  tools: PageTools;
+  opened: OpenDialog | null;
+  setOpened: React.Dispatch<React.SetStateAction<OpenDialog | null>>;
+  /** Whether to draw a control that calls this. */
+  offered: (operation: Operation | undefined) => boolean;
+  /** Where a `view:` target is, or `null` when the action does not go to one. */
+  hrefOf: (action: PageAction, subject?: Subject) => string | null;
+  /** The address of one of the page's views. */
+  viewHref: (view: string, params?: PageParams) => string;
+  /** Calls a write, then reads the page again. */
+  perform: (operation: Operation, parts?: RequestParts) => Promise<unknown>;
+}
+
+const PageContext = React.createContext<PageState | null>(null);
+
+/** For a hand-drawn view, block or dialog: the page it is on. */
+export function usePage(): PageState {
+  const page = React.useContext(PageContext);
+  if (!page) throw new Error("usePage() outside a <PageFromSpec>.");
+  return page;
+}
+
+/** The cache name of what one operation answers this page. */
+export const resourceOf = (config: PageConfig, operation: Operation) =>
+  `${config.id}/${operation.id}`;
+
+export function PageProvider({
+  config,
+  binding,
+  t,
+  params,
+  children,
+}: {
+  config: PageConfig;
+  binding: PageBinding;
+  t: PageText;
+  params: PageParams;
+  children: React.ReactNode;
+}) {
+  const api = useApi();
+  const root = useKeyRoot();
+  const locale = useLocale();
+  const router = useRouter();
+  const queryClient = useQueryClient();
+  const { offers, signOut } = useSession();
+  const { switchLocale } = useSwitchLocale();
+  const [opened, setOpened] = React.useState<OpenDialog | null>(null);
+
+  // `none`: the page's reads are several resources, and `refresh` names them all.
+  const { mutateAsync } = useApiMutation<
+    unknown,
+    { operation: Operation; parts: RequestParts | undefined }
+  >({ resource: config.id, invalidate: "none" }, ({ operation, parts }) =>
+    api.request({
+      method: operation.method,
+      path: fillPath(operation.path, { ...params, ...parts?.params }),
+      body: parts?.body,
+    }),
+  );
+
+  // These two are kept between renders: a table's columns are memoised on them.
+  const viewHref = React.useCallback(
+    (view: string, own?: PageParams) => fillPath(config.views[view]!.path, { ...params, ...own }),
+    [config, params],
+  );
+  const reading = React.useMemo<Reading>(
+    () => ({ locale, words: (key, values) => t(`words.${key}`, values) }),
+    [locale, t],
+  );
+
+  const refresh = () =>
+    void queryClient.invalidateQueries({
+      predicate: ({ queryKey: [backend, workspace, resource] }) =>
+        backend === root.backend &&
+        workspace === root.workspace &&
+        String(resource).startsWith(`${config.id}/`),
+    });
+
+  const state: PageState = {
+    config,
+    binding,
+    t,
+    params,
+    reading,
+    opened,
+    setOpened,
+    viewHref,
+    tools: {
+      go: (view, own) => router.push(viewHref(view, own)),
+      open: (dialog, record, name = NO_SUBJECT.name) =>
+        setOpened({ dialog, subject: { ...NO_SUBJECT, record, name } }),
+      refresh,
+      switchLocale: (next) => {
+        if (isLocale(next)) switchLocale(next);
+      },
+      signOut: () => void signOut(),
+    },
+    offered: (operation) => !operation || offers(operation) !== "no",
+    hrefOf: (action, subject) => {
+      const id = action.to?.startsWith("view:") ? action.to.slice("view:".length) : null;
+      if (id === null) return null;
+      const view = config.views[id]!;
+      // One form, two pages: an action that changes a record goes to the second.
+      const changes = action.operation?.method === "PATCH" || action.operation?.method === "PUT";
+      const path = changes && view.kind === "form" && view.editPath ? view.editPath : view.path;
+      const query = binding.actions?.[action.id]?.query?.(subject?.record, params);
+      const href = fillPath(path, { ...params, ...subject?.params });
+      return query ? `${href}?${new URLSearchParams(query)}` : href;
+    },
+    perform: async (operation, parts) => {
+      const answer = await mutateAsync({ operation, parts });
+      refresh();
+      return answer;
+    },
+  };
+
+  return <PageContext.Provider value={state}>{children}</PageContext.Provider>;
+}
+
+/** What a target asks for, where the action itself does not say. */
+export function operationOf(config: PageConfig, action: PageAction): Operation | undefined {
+  if (action.operation || !action.to) return action.operation;
+  const [where, id = ""] = action.to.split(":");
+  if (where === "dialog") return config.dialogs[id]?.confirm.operation;
+  const view = config.views[id];
+  return view?.kind === "form" ? view.submit.operation : undefined;
+}
+
+/** One record from the source a binding names. Idle without one. */
+export function useRecord<T>(source: RecordSource<T> | undefined) {
+  const { config, params } = usePage();
+  const path = source ? fillPath(source.operation.path, source.params?.(params) ?? params) : "";
+  const query = useDetail<unknown>(
+    source ? resourceOf(config, source.operation) : config.id,
+    path,
+    path,
+    { enabled: source !== undefined },
+  );
+  const record =
+    query.data === undefined || !source
+      ? undefined
+      : source.pick
+        ? source.pick(query.data as never, params)
+        : (query.data as T);
+  return { ...query, record };
+}

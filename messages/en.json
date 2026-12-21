@@ -104,6 +104,7 @@
   },
   "header": {
     "userdropdown": {
+      "account": "My account",
       "sign-out": "Sign out",
       "user": "User",
       "language": "Panel language",
@@ -1012,7 +1013,14 @@
     "reorder-hint": "Alt with an arrow key moves the focused item.",
     "cannot-move": "It cannot move there.",
     "moved-under": "Moved to position {position, number} of {total, number} under {parent}.",
-    "moved-root": "Moved to position {position, number} of {total, number}."
+    "moved-root": "Moved to position {position, number} of {total, number}.",
+    "loading": "Loading…",
+    "empty": "Nothing in here",
+    "retry": "Try again",
+    "loading-in": "Loading what is in {name}.",
+    "failed-in": "{name} could not be read. {reason}",
+    "empty-in": "There is nothing in {name}.",
+    "opened": "{count, plural, one {# item} other {# items}} in {name}."
   },
   "permissions": {
     "caption": "Roles and the capabilities they grant",
@@ -1331,5 +1339,2414 @@
     "unavailable-title": "You no longer have access to this workspace",
     "unavailable-description": "The link names a workspace you are not a member of, or your access to it ended while this page was open. Choose one you can work in.",
     "unavailable-choose": "Open {name}"
+  },
+  "pages": {
+    "not-set": "Not set",
+    "yes": "Yes",
+    "no": "No",
+    "cancel": "Cancel",
+    "actions": "Actions",
+    "back": "Back to the list",
+    "clear": "Clear search and filters",
+    "no-results": "Nothing matches",
+    "no-results-body": "Change the search or clear it to see everything.",
+    "confirm-title": "{action}?",
+    "confirm-body": "This is about “{name}”.",
+    "not-saved": "This was not saved",
+    "not-saved-body": "Something went wrong. Nothing was changed; try again.",
+    "choices-failed": "Some options could not be read",
+    "choices-failed-body": "A list on this form is missing its options. Reload the page to try again.",
+    "option": "{label} ({description})",
+    "event": "What happened",
+    "when": "When",
+    "unreadable": "This part could not be shown",
+    "unreadable-body": "What the server sent is not what this part expects. The rest of the page still works."
+  },
+  "screens": {
+    "currencies": {
+      "title": "Currencies",
+      "views": {
+        "list": {
+          "subtitle": "The currencies prices and orders are kept in, and the rates between them.",
+          "actions": {
+            "new-currency": {
+              "label": "New currency"
+            }
+          },
+          "search": "Code or name",
+          "columns": {
+            "c": {
+              "label": "Code"
+            },
+            "n": {
+              "label": "Name"
+            },
+            "sym": {
+              "label": "Symbol"
+            },
+            "mu": {
+              "label": "Minor unit"
+            },
+            "r": {
+              "label": "Rounding"
+            },
+            "s": {
+              "label": "State"
+            }
+          },
+          "rowActions": {
+            "open": {
+              "label": "Open"
+            },
+            "record-a-rate": {
+              "label": "Record a rate"
+            },
+            "deactivate": {
+              "label": "Deactivate"
+            }
+          },
+          "empty": {
+            "title": "No currencies",
+            "body": "At least one default currency is needed.",
+            "action": {
+              "label": "New currency"
+            }
+          }
+        },
+        "detail": {
+          "actions": {
+            "record-a-rate": {
+              "label": "Record a rate"
+            },
+            "edit": {
+              "label": "Edit"
+            }
+          },
+          "more": {
+            "make-default": {
+              "label": "Make default"
+            },
+            "deactivate": {
+              "label": "Deactivate"
+            }
+          },
+          "tabs": {
+            "rates": {
+              "label": "Rates",
+              "main": {
+                "rate-history": {
+                  "title": "Rate history",
+                  "note": "Append-only: a new rate is a new row with a later effective date, so old orders stay reproducible.",
+                  "actions": {
+                    "record-a-rate": {
+                      "label": "Record a rate"
+                    }
+                  },
+                  "columns": {
+                    "to": {
+                      "label": "To"
+                    },
+                    "r": {
+                      "label": "Rate"
+                    },
+                    "at": {
+                      "label": "Effective"
+                    },
+                    "src": {
+                      "label": "Source"
+                    }
+                  }
+                }
+              }
+            },
+            "format": {
+              "label": "Format",
+              "main": {
+                "fields": {
+                  "rows": {
+                    "symbol": {
+                      "label": "Symbol"
+                    },
+                    "symbol-position": {
+                      "label": "Symbol position"
+                    },
+                    "thousand-separator": {
+                      "label": "Thousand separator"
+                    },
+                    "decimal-separator": {
+                      "label": "Decimal separator"
+                    },
+                    "minor-unit": {
+                      "label": "Minor unit"
+                    },
+                    "rounding": {
+                      "label": "Rounding"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "form": {
+          "title": "New currency",
+          "subtitle": "Adding a currency is data only; nothing needs to run afterwards.",
+          "sections": {
+            "currency": {
+              "title": "Currency",
+              "fields": {
+                "code": {
+                  "label": "Code",
+                  "help": "Three letters; cannot change later."
+                },
+                "name": {
+                  "label": "Name"
+                },
+                "mu": {
+                  "label": "Minor unit",
+                  "help": "0 to 8. Locked once amounts exist in this currency."
+                },
+                "round": {
+                  "options": {
+                    "half-up-half-up": {
+                      "label": "Half up · HALF_UP"
+                    },
+                    "half-even-half-even": {
+                      "label": "Half even · HALF_EVEN"
+                    },
+                    "down-down": {
+                      "label": "Down · DOWN"
+                    },
+                    "up-up": {
+                      "label": "Up · UP"
+                    }
+                  },
+                  "label": "Rounding"
+                }
+              }
+            },
+            "display": {
+              "title": "Display",
+              "fields": {
+                "sym": {
+                  "label": "Symbol"
+                },
+                "pos": {
+                  "options": {
+                    "before": {
+                      "label": "Before"
+                    },
+                    "after": {
+                      "label": "After"
+                    }
+                  },
+                  "label": "Symbol position"
+                },
+                "ts": {
+                  "label": "Thousand separator"
+                },
+                "ds": {
+                  "label": "Decimal separator"
+                },
+                "active": {
+                  "label": "Active"
+                },
+                "def": {
+                  "label": "Default currency"
+                }
+              }
+            }
+          },
+          "submit": {
+            "label": "Add currency",
+            "toast": "Currency added"
+          }
+        }
+      },
+      "dialogs": {
+        "rate": {
+          "fields": {
+            "to": {
+              "label": "To currency"
+            },
+            "rate": {
+              "label": "Rate",
+              "help": "Exact decimal text; no rounding."
+            },
+            "at": {
+              "label": "Effective from",
+              "placeholder": "Now"
+            }
+          },
+          "title": "Record a {name} rate",
+          "callout": {
+            "body": "Rates are never edited or deleted; a new one takes over from its own date."
+          },
+          "confirm": {
+            "label": "Record"
+          },
+          "toast": "Rate recorded"
+        },
+        "deactivate": {
+          "title": "Deactivate {name}?",
+          "body": "Refused while a shop type or an order depends on it. Its rates stay.",
+          "confirm": {
+            "label": "Deactivate"
+          },
+          "toast": "Currency deactivated"
+        },
+        "default": {
+          "title": "Make {name} the default?",
+          "body": "New prices default to this currency. Existing amounts are not converted.",
+          "confirm": {
+            "label": "Make default"
+          },
+          "toast": "Default currency changed"
+        }
+      },
+      "words": {
+        "active": "Active",
+        "inactive": "Inactive",
+        "default": "Default",
+        "before": "Before the number",
+        "after": "After the number",
+        "edit-title": "Edit {name}",
+        "edit-submit": "Save",
+        "edit-toast": "Currency saved",
+        "no-rates": "No rates yet"
+      }
+    },
+    "my-account": {
+      "title": "My account",
+      "views": {
+        "account": {
+          "title": "My account",
+          "actions": {
+            "confirm-it-s-you-for-sensitive-work": {
+              "label": "Confirm it’s you for sensitive work"
+            }
+          },
+          "tabs": {
+            "profile-and-sign-in": {
+              "side": {
+                "access": {
+                  "items": {
+                    "capabilities": {
+                      "label": "Capabilities"
+                    },
+                    "2fa-policy": {
+                      "label": "2FA policy"
+                    }
+                  }
+                },
+                "panel-access": {
+                  "title": "Panel access",
+                  "body": "Your access comes from your roles and the acting organisation, and changes when you switch organisation in the user menu."
+                }
+              },
+              "label": "Profile and sign-in",
+              "main": {
+                "you": {
+                  "title": "You",
+                  "note": "The name is not changed here.",
+                  "actions": {
+                    "refresh": {
+                      "label": "Refresh"
+                    }
+                  },
+                  "rows": {
+                    "name": {
+                      "label": "Name"
+                    },
+                    "sign-in-email": {
+                      "label": "Sign-in email"
+                    },
+                    "roles": {
+                      "label": "Roles"
+                    }
+                  }
+                },
+                "email-change-waiting-for-confirmation": {
+                  "title": "Email change waiting for confirmation",
+                  "body": "A link went to {email} and is valid until {until}. Until you follow it, you sign in with your current address. The old address was told too."
+                },
+                "email-and-password": {
+                  "title": "Email and password",
+                  "items": {
+                    "sign-in-email": {
+                      "label": "Sign-in email",
+                      "description": "Needs your password or a step-up; a link goes to the new address.",
+                      "action": {
+                        "label": "Change"
+                      }
+                    },
+                    "password": {
+                      "label": "Password",
+                      "description": "Needs your current password; every other session ends.",
+                      "action": {
+                        "label": "Change"
+                      }
+                    }
+                  }
+                },
+                "panel-language": {
+                  "title": "Panel language",
+                  "fields": {
+                    "locale": {
+                      "options": {
+                        "persian": {
+                          "label": "Persian",
+                          "description": "Right to left"
+                        },
+                        "english": {
+                          "label": "English",
+                          "description": "Left to right"
+                        },
+                        "like-the-browser": {
+                          "label": "Like the browser",
+                          "description": "Read from the browser each time"
+                        }
+                      },
+                      "label": "Language",
+                      "help": "Only this instance’s enabled languages. The language of the content you edit is separate."
+                    }
+                  },
+                  "submit": {
+                    "label": "Save",
+                    "toast": "Panel language saved"
+                  }
+                }
+              }
+            },
+            "security": {
+              "side": {
+                "step-up": {
+                  "title": "Confirm once, not every time",
+                  "body": "Sensitive work such as impersonation or webhooks asks for fresh proof. Confirm once and you are not asked again for a while; signing out does not clear it.",
+                  "action": {
+                    "label": "Confirm now"
+                  }
+                }
+              },
+              "label": "Security",
+              "main": {
+                "stats": {
+                  "items": {
+                    "second-step": {
+                      "label": "Second step"
+                    },
+                    "passkeys": {
+                      "label": "Passkeys"
+                    },
+                    "recovery-codes-left": {
+                      "label": "Recovery codes left"
+                    }
+                  }
+                },
+                "authenticator-app": {
+                  "title": "Authenticator app",
+                  "actions": {
+                    "status": {
+                      "label": "Status"
+                    }
+                  },
+                  "items": {
+                    "app": {
+                      "label": "Authenticator app",
+                      "description": "While it is on, every sign-in asks for a code from the app.",
+                      "action": {
+                        "label": "Move to a new phone"
+                      }
+                    },
+                    "recovery-codes": {
+                      "label": "Recovery codes",
+                      "description": "Making new codes voids all earlier ones.",
+                      "action": {
+                        "label": "Make new codes"
+                      }
+                    },
+                    "turn-the-app-off": {
+                      "label": "Turn the app off",
+                      "description": "Passkeys stay, and sign-in still asks for one.",
+                      "action": {
+                        "label": "Turn off"
+                      }
+                    }
+                  }
+                },
+                "passkeys": {
+                  "title": "Passkeys",
+                  "note": "A passkey’s name cannot be changed later.",
+                  "actions": {
+                    "add-a-passkey": {
+                      "label": "Add a passkey"
+                    },
+                    "refresh": {
+                      "label": "Refresh"
+                    }
+                  },
+                  "columns": {
+                    "n": {
+                      "label": "Name"
+                    },
+                    "t": {
+                      "label": "Transports"
+                    },
+                    "c": {
+                      "label": "Added"
+                    },
+                    "u": {
+                      "label": "Last used"
+                    }
+                  },
+                  "rowActions": {
+                    "remove": {
+                      "label": "Remove"
+                    }
+                  }
+                },
+                "remembered-browsers": {
+                  "title": "Remembered browsers",
+                  "note": "These browsers skip the second step until the date shown.",
+                  "actions": {
+                    "forget-all": {
+                      "label": "Forget all"
+                    },
+                    "refresh": {
+                      "label": "Refresh"
+                    }
+                  },
+                  "columns": {
+                    "n": {
+                      "label": "Browser"
+                    },
+                    "ip": {
+                      "label": "IP"
+                    },
+                    "u": {
+                      "label": "Last used"
+                    },
+                    "e": {
+                      "label": "Until"
+                    }
+                  },
+                  "rowActions": {
+                    "forget": {
+                      "label": "Forget",
+                      "toast": "This browser will ask for the second step again"
+                    }
+                  }
+                }
+              }
+            },
+            "sessions": {
+              "side": {
+                "changing-the-password": {
+                  "title": "Changing the password",
+                  "body": "Ends every other session, but not remembered browsers.",
+                  "action": {
+                    "label": "Change password"
+                  }
+                }
+              },
+              "label": "Sessions",
+              "main": {
+                "where-you-are-signed-in": {
+                  "title": "Where you are signed in",
+                  "actions": {
+                    "end-all-but-this-one": {
+                      "label": "End all but this one"
+                    },
+                    "refresh": {
+                      "label": "Refresh"
+                    }
+                  },
+                  "columns": {
+                    "dev": {
+                      "label": "Device"
+                    },
+                    "kind": {
+                      "label": "Kind"
+                    },
+                    "ip": {
+                      "label": "IP"
+                    },
+                    "start": {
+                      "label": "Started"
+                    },
+                    "exp": {
+                      "label": "Expires"
+                    }
+                  },
+                  "rowActions": {
+                    "end-this-session": {
+                      "label": "End this session",
+                      "toast": "Session ended"
+                    },
+                    "sign-out-of-this-device": {
+                      "label": "Sign out of this device"
+                    }
+                  }
+                },
+                "a-support-visit-cannot-be-ended-here": {
+                  "title": "A support visit cannot be ended here",
+                  "body": "It ends by itself after a short time, or the person who opened it ends it. If you did not expect it, tell an administrator."
+                }
+              }
+            },
+            "activity": {
+              "side": {
+                "don-t-recognise-a-sign-in": {
+                  "title": "Don’t recognise a sign-in?",
+                  "items": {
+                    "end-other-sessions": {
+                      "label": "End other sessions",
+                      "action": {
+                        "label": "Open"
+                      }
+                    },
+                    "change-the-password": {
+                      "label": "Change the password",
+                      "action": {
+                        "label": "Open"
+                      }
+                    },
+                    "forget-browsers": {
+                      "label": "Forget browsers",
+                      "action": {
+                        "label": "Open"
+                      }
+                    }
+                  }
+                }
+              },
+              "label": "Activity",
+              "main": {
+                "what-happened": {
+                  "title": "What happened",
+                  "actions": {
+                    "refresh": {
+                      "label": "Refresh"
+                    }
+                  }
+                },
+                "sign-in-attempts": {
+                  "title": "Sign-in attempts",
+                  "actions": {
+                    "refresh": {
+                      "label": "Refresh"
+                    }
+                  },
+                  "columns": {
+                    "at": {
+                      "label": "When"
+                    },
+                    "ok": {
+                      "label": "Result"
+                    },
+                    "m": {
+                      "label": "Method"
+                    },
+                    "why": {
+                      "label": "Reason"
+                    },
+                    "ip": {
+                      "label": "IP"
+                    }
+                  }
+                }
+              }
+            },
+            "notifications": {
+              "label": "Notifications",
+              "main": {
+                "what-and-by-which-channel": {
+                  "title": "What, and by which channel",
+                  "note": "Back-office alerts (new orders, store security) are not here; their recipients are set in System › Notifications.",
+                  "actions": {
+                    "change": {
+                      "label": "Change"
+                    },
+                    "refresh": {
+                      "label": "Refresh"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "password": {
+          "title": "Change password",
+          "subtitle": "Your current password is needed; a step-up does not replace it.",
+          "side": {
+            "your-other-devices-are-signed-out": {
+              "title": "Your other devices are signed out",
+              "body": "This session stays. A notice goes to your current email. Remembered browsers stay."
+            }
+          },
+          "sections": {
+            "password": {
+              "title": "Password",
+              "fields": {
+                "cur": {
+                  "label": "Current password"
+                },
+                "new": {
+                  "label": "New password"
+                },
+                "rep": {
+                  "label": "Repeat the new password"
+                }
+              }
+            }
+          },
+          "submit": {
+            "label": "Change password",
+            "toast": "Password changed; your other sessions have ended"
+          }
+        },
+        "notifications": {
+          "title": "My notifications",
+          "subtitle": "For you as a person; back-office alerts are set elsewhere.",
+          "submit": {
+            "label": "Save notifications",
+            "toast": "Notifications saved"
+          }
+        }
+      },
+      "dialogs": {
+        "email": {
+          "fields": {
+            "cur": {
+              "label": "Current email"
+            },
+            "new": {
+              "label": "New email"
+            },
+            "pw": {
+              "label": "Current password",
+              "help": "Leave it empty if you have just confirmed it is you."
+            }
+          },
+          "title": "Change the sign-in email",
+          "body": "A confirmation link goes to the new address and the current one is told. Until the link is followed, you sign in with this email.",
+          "confirm": {
+            "label": "Send the confirmation link"
+          },
+          "toast": "Confirmation link sent"
+        },
+        "stepUp": {
+          "fields": {
+            "code": {
+              "label": "App code or recovery code",
+              "help": "An account without a second step: the password.",
+              "placeholder": "••••••"
+            }
+          },
+          "title": "Confirm it’s you",
+          "body": "For a while sensitive actions will not ask again.",
+          "confirm": {
+            "label": "Confirm"
+          },
+          "toast": "Confirmed it is you"
+        },
+        "totpSetup": {
+          "title": "Authenticator app",
+          "callout": {
+            "body": "When moving phones, the old one works until this code is accepted; then earlier recovery codes are void too."
+          },
+          "confirm": {
+            "label": "Turn on"
+          },
+          "toast": "Second step turned on"
+        },
+        "codes": {
+          "title": "Your recovery codes",
+          "body": "These codes are shown only this once. Each works one time.",
+          "callout": {
+            "body": "Copy, download or print them and keep them somewhere safe."
+          },
+          "confirm": {
+            "label": "I have kept them"
+          },
+          "toast": "Keep the codes safe"
+        },
+        "regen": {
+          "fields": {
+            "code": {
+              "label": "App code or a recovery code"
+            },
+            "pw": {
+              "label": "Password"
+            }
+          },
+          "title": "Make new recovery codes",
+          "body": "New codes are made and every earlier code is void. This cannot be undone.",
+          "confirm": {
+            "label": "Make codes"
+          },
+          "toast": "New codes ready; keep them now"
+        },
+        "totpDisable": {
+          "fields": {
+            "code": {
+              "label": "App code or a recovery code"
+            },
+            "pw": {
+              "label": "Password"
+            }
+          },
+          "title": "Turn off the authenticator app?",
+          "body": "The app and every recovery code are removed. Sessions and remembered browsers stay.",
+          "callout": {
+            "body": "Any passkeys remain and sign-in still asks for one, but you will have no recovery codes. If the instance policy is required, the panel sends you back to enrol."
+          },
+          "confirm": {
+            "label": "Turn off"
+          },
+          "toast": "Authenticator turned off"
+        },
+        "passkeyAdd": {
+          "fields": {
+            "label": {
+              "label": "Name",
+              "help": "Up to 100 characters; cannot be changed later."
+            }
+          },
+          "title": "Add a passkey",
+          "body": "The browser asks you to touch the key or unlock the device.",
+          "callout": {
+            "body": "If this is your first second step, recovery codes are shown here once."
+          },
+          "confirm": {
+            "label": "Continue in the browser"
+          },
+          "toast": "Passkey added"
+        },
+        "passkeyRemove": {
+          "title": "Remove “{name}”?",
+          "body": "This key is no longer accepted at sign-in. If the device was lost, also end its session.",
+          "confirm": {
+            "label": "Remove"
+          },
+          "toast": "Passkey removed"
+        },
+        "forgetAll": {
+          "title": "Forget every remembered browser?",
+          "body": "The next sign-in on any browser asks for the second step again. Open sessions are not ended.",
+          "confirm": {
+            "label": "Forget all"
+          },
+          "toast": "Every browser was forgotten"
+        },
+        "revokeOthers": {
+          "title": "End every session but this one?",
+          "body": "Other devices are signed out on their next request. A support visit is not ended by this. Remembered browsers are forgotten separately.",
+          "confirm": {
+            "label": "End them"
+          },
+          "toast": "Your other sessions have ended"
+        },
+        "endCurrent": {
+          "title": "Sign out of this device?",
+          "body": "This is your current session; you go to the sign-in page.",
+          "confirm": {
+            "label": "Sign out"
+          },
+          "toast": "Signed out"
+        }
+      },
+      "words": {
+        "on": "On",
+        "off": "Off",
+        "set-up": "Set up",
+        "on-since": "On since {date}",
+        "codes-left": "{count, plural, one {# code left} other {# codes left}}",
+        "policy": {
+          "off": "Off",
+          "optional": "Optional",
+          "required": "Required"
+        },
+        "this-device": "This device",
+        "kind": {
+          "device": "Device",
+          "support": "Support"
+        },
+        "unnamed-key": "Unnamed key",
+        "unknown-browser": "Unknown browser",
+        "browser-on": "{browser} on {system}",
+        "succeeded": "Succeeded",
+        "failed": "Failed",
+        "channel": {
+          "email": "Email",
+          "inbox": "Inbox",
+          "sms": "SMS",
+          "push": "Push",
+          "chat": "Chat"
+        },
+        "cadence": {
+          "realtime": "Right away",
+          "hourly": "Hourly digest",
+          "daily": "Daily digest"
+        },
+        "cadence-label": "{channel} cadence",
+        "mandatory": "Mandatory",
+        "tracking": "Track opens and clicks",
+        "other-preferences": "Other preferences",
+        "scan-or-type": "Enter this key in your authenticator app",
+        "open-in-app": "Open in the app",
+        "setup-key": "Setup key",
+        "copy": "Copy",
+        "copied": "Copied",
+        "no-passkeys-here": "This browser cannot create a passkey.",
+        "app-code": "Six-digit code from the app",
+        "no-passkeys": "You have no passkeys yet",
+        "no-browsers": "No browser is remembered",
+        "no-sessions": "No sessions",
+        "no-activity": "Nothing recorded yet",
+        "no-attempts": "No sign-ins recorded yet",
+        "no-roles": "No roles",
+        "by": "by {name}",
+        "codes-list": "Recovery codes",
+        "save-failed": "This was not saved",
+        "passkey-failed": "The passkey was not added"
+      }
+    },
+    "features": {
+      "title": "Features",
+      "views": {
+        "list": {
+          "subtitle": "Switches for the whole instance. A feature switched off disappears from the store and the panel; its data stays.",
+          "actions": {
+            "reload": {
+              "label": "Reload"
+            },
+            "switch-several-at-once": {
+              "label": "Switch several at once"
+            }
+          },
+          "filters": {
+            "group": {
+              "label": "Group"
+            },
+            "state": {
+              "label": "State"
+            }
+          },
+          "search": "Search by name or key",
+          "columns": {
+            "name": {
+              "label": "Feature"
+            },
+            "key": {
+              "label": "Key"
+            },
+            "group": {
+              "label": "Group"
+            },
+            "deps": {
+              "label": "Needs"
+            },
+            "used": {
+              "label": "Needed by"
+            },
+            "on": {
+              "label": "On"
+            }
+          },
+          "rowActions": {
+            "switch-off": {
+              "label": "Switch off"
+            },
+            "switch-on": {
+              "label": "Switch on"
+            },
+            "why-can-t-it-go-off": {
+              "label": "Why can’t it go off?"
+            }
+          },
+          "empty": {
+            "title": "No features installed",
+            "body": "Only the features of installed modules appear here."
+          }
+        }
+      },
+      "dialogs": {
+        "disable": {
+          "title": "Switch “{name}” off?",
+          "body": "Its addresses answer “not found” to the store, it leaves the menu and search, and its scheduled runs are skipped. Its data stays and comes back when you switch it on.",
+          "callout": {
+            "body": "Anyone using it right now gets an error on sending."
+          },
+          "confirm": {
+            "label": "Switch off"
+          },
+          "toast": "“{name}” switched off"
+        },
+        "enable": {
+          "title": "Switch “{name}” on?",
+          "body": "Work that waited while it was off runs at the next schedule. If something it needs is off, the server says which.",
+          "confirm": {
+            "label": "Switch on"
+          },
+          "toast": "“{name}” switched on"
+        },
+        "refused": {
+          "title": "“{name}” cannot be switched off",
+          "confirm": {
+            "label": "Close"
+          }
+        },
+        "bulk": {
+          "title": "Switch several at once",
+          "callout": {
+            "body": "Each feature writes one audit row and one email to admins. If the connection drops half-way, read the list again and send the same again."
+          },
+          "confirm": {
+            "label": "Apply the changes"
+          },
+          "toast": "Features changed"
+        }
+      },
+      "words": {
+        "on": "On",
+        "off": "Off",
+        "core": "Core; cannot be switched off",
+        "core-body": "This feature is part of the core and is always on.",
+        "needed": "Other features need it",
+        "needed-body": "Switch these off first, or send them all together from “Switch several at once”.",
+        "several": "Switch several at once",
+        "boxes": "Features that are on",
+        "count": "{count, plural, =0 {Nothing changed} one {# change to send} other {# changes to send}}",
+        "partial": "Not every change was made",
+        "partial-body": "These were refused. Try each alone to see why."
+      }
+    },
+    "divisions": {
+      "title": "Countries and provinces",
+      "views": {
+        "tree": {
+          "title": "Countries and provinces",
+          "subtitle": "One tree for the whole instance, from continent to neighbourhood. Addresses, shipping zones and tax use it.",
+          "actions": {
+            "search": {
+              "label": "Search"
+            },
+            "reorder": {
+              "label": "Reorder"
+            },
+            "new-place": {
+              "label": "New place"
+            }
+          }
+        },
+        "search": {
+          "title": "Find a place",
+          "subtitle": "A name in any language; each result with its ancestors.",
+          "filters": {
+            "level": {
+              "label": "Level"
+            }
+          },
+          "search": "Place name, in any language",
+          "columns": {
+            "name": {
+              "label": "Place"
+            },
+            "lv": {
+              "label": "Level"
+            },
+            "iso": {
+              "label": "Code"
+            },
+            "cc": {
+              "label": "Country"
+            }
+          },
+          "rowActions": {
+            "open": {
+              "label": "Open"
+            },
+            "move": {
+              "label": "Move"
+            }
+          },
+          "empty": {
+            "title": "The tree is empty",
+            "body": "Countries and provinces usually come from the installation seed.",
+            "action": {
+              "label": "New place"
+            }
+          }
+        },
+        "detail": {
+          "actions": {
+            "move": {
+              "label": "Move"
+            },
+            "edit": {
+              "label": "Edit"
+            }
+          },
+          "more": {
+            "name-in-another-language": {
+              "label": "Name in another language"
+            },
+            "delete": {
+              "label": "Delete"
+            }
+          },
+          "tabs": {
+            "overview": {
+              "side": {
+                "ancestors": {
+                  "title": "Ancestors"
+                },
+                "callout": {
+                  "body": "The tree is shared by every organisation; a rename is seen by all."
+                }
+              },
+              "label": "Overview",
+              "main": {
+                "details": {
+                  "title": "Details",
+                  "rows": {
+                    "name": {
+                      "label": "Name"
+                    },
+                    "level": {
+                      "label": "Level"
+                    },
+                    "country-code": {
+                      "label": "Country code"
+                    },
+                    "iso-code": {
+                      "label": "ISO code"
+                    },
+                    "latitude": {
+                      "label": "Latitude"
+                    },
+                    "longitude": {
+                      "label": "Longitude"
+                    }
+                  }
+                },
+                "inside": {
+                  "title": "Inside this place",
+                  "actions": {
+                    "reorder": {
+                      "label": "Reorder"
+                    },
+                    "add-inside": {
+                      "label": "Add a child"
+                    }
+                  },
+                  "columns": {
+                    "o": {
+                      "label": "Order"
+                    },
+                    "n": {
+                      "label": "Name"
+                    },
+                    "lv": {
+                      "label": "Level"
+                    }
+                  },
+                  "rowActions": {
+                    "open": {
+                      "label": "Open"
+                    },
+                    "move": {
+                      "label": "Move"
+                    },
+                    "delete": {
+                      "label": "Delete"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "form": {
+          "title": "New place",
+          "subtitle": "Under a parent, at any level deeper than the parent’s.",
+          "sections": {
+            "place": {
+              "title": "Place",
+              "fields": {
+                "parent": {
+                  "label": "Parent",
+                  "help": "Empty makes a root."
+                },
+                "level": {
+                  "options": {
+                    "continent": {
+                      "label": "Continent"
+                    },
+                    "country": {
+                      "label": "Country"
+                    },
+                    "province": {
+                      "label": "Province"
+                    },
+                    "city": {
+                      "label": "City"
+                    },
+                    "town": {
+                      "label": "Town"
+                    },
+                    "neighbourhood": {
+                      "label": "Neighbourhood"
+                    }
+                  },
+                  "label": "Level"
+                },
+                "name": {
+                  "label": "Name"
+                },
+                "cc": {
+                  "label": "Country code",
+                  "help": "Two letters. A country needs one, and nothing else has one."
+                },
+                "iso": {
+                  "label": "ISO code",
+                  "help": "Up to 12 characters",
+                  "placeholder": "IR-23"
+                },
+                "lat": {
+                  "label": "Latitude",
+                  "help": "Between -90 and 90"
+                },
+                "lng": {
+                  "label": "Longitude"
+                }
+              }
+            }
+          },
+          "submit": {
+            "label": "Create place",
+            "toast": "Place created"
+          }
+        },
+        "edit": {
+          "title": "Edit {name}",
+          "sections": {
+            "place": {
+              "title": "Place",
+              "fields": {
+                "name": {
+                  "label": "Base name",
+                  "help": "Set the name in other languages from the menu of the place’s page."
+                },
+                "level": {
+                  "label": "Level"
+                },
+                "cc": {
+                  "label": "Country code"
+                },
+                "iso": {
+                  "label": "ISO code"
+                },
+                "lat": {
+                  "label": "Latitude"
+                },
+                "lng": {
+                  "label": "Longitude"
+                }
+              }
+            }
+          },
+          "submit": {
+            "label": "Save",
+            "toast": "Place saved"
+          }
+        }
+      },
+      "dialogs": {
+        "move": {
+          "fields": {
+            "parent": {
+              "label": "New parent"
+            }
+          },
+          "title": "Move “{name}”",
+          "body": "“{name}” and everything inside it move together under the new parent.",
+          "callout": {
+            "body": "Refused if the new parent already has a place with this name at this level."
+          },
+          "confirm": {
+            "label": "Move"
+          },
+          "toast": "Moved"
+        },
+        "reorder": {
+          "title": "Order of the places",
+          "body": "Every place at this level is sent together.",
+          "confirm": {
+            "label": "Save order"
+          },
+          "toast": "Order saved"
+        },
+        "delete": {
+          "title": "Delete “{name}”?",
+          "body": "Only a place with nothing inside can be deleted. Refused while a promotion names it. This cannot be undone.",
+          "callout": {
+            "body": "Shipping zones that include this place are not checked; review them before deleting."
+          },
+          "confirm": {
+            "label": "Delete"
+          },
+          "toast": "Place deleted"
+        },
+        "translation": {
+          "fields": {
+            "loc": {
+              "label": "Language"
+            },
+            "name": {
+              "label": "Name"
+            }
+          },
+          "title": "Name “{name}” in another language",
+          "confirm": {
+            "label": "Save"
+          },
+          "toast": "Name saved"
+        }
+      },
+      "words": {
+        "level": {
+          "CONTINENT": "Continent",
+          "COUNTRY": "Country",
+          "PROVINCE": "Province",
+          "CITY": "City",
+          "TOWN": "Town",
+          "NEIGHBOURHOOD": "Neighbourhood"
+        },
+        "node": "{name} ({level})",
+        "places": "Places",
+        "empty-tree": "The tree is empty",
+        "empty-tree-body": "Countries and provinces usually come from the installation seed.",
+        "pick": "Choose a place",
+        "pick-body": "Its details appear here.",
+        "level-label": "Level",
+        "path": "Path",
+        "iso": "ISO code",
+        "root": "Root",
+        "open": "Open",
+        "add": "Add a child",
+        "order-inside": "Reorder what is inside",
+        "tree-note": "Moving a place takes everything inside it along. A place with children cannot be deleted.",
+        "search-first": "Type the name of a place",
+        "nothing-inside": "Nothing is inside this place",
+        "top": "This is the top level",
+        "too-many": "There are more than {max, number} places here, and the server cannot take the order of so many.",
+        "nothing-to-order": "There are fewer than two places here"
+      }
+    },
+    "settings": {
+      "title": "Settings",
+      "views": {
+        "page": {
+          "title": "Settings",
+          "subtitle": "Each value is saved on its own. Inside an organisation, overridable values change for that organisation only.",
+          "actions": {
+            "all-keys": {
+              "label": "All keys"
+            },
+            "define-a-setting": {
+              "label": "Define a setting"
+            }
+          },
+          "submit": {
+            "label": "Save the changes",
+            "toast": "Settings saved"
+          }
+        },
+        "keys": {
+          "title": "All setting keys",
+          "subtitle": "Developer view: key, type, group, and whether public or overridable. Some groups appear only with developer access.",
+          "actions": {
+            "define-a-setting": {
+              "label": "Define a setting"
+            }
+          },
+          "filters": {
+            "group": {
+              "label": "Group"
+            }
+          },
+          "search": "Search key and label",
+          "columns": {
+            "key": {
+              "label": "Key"
+            },
+            "label": {
+              "label": "Label"
+            },
+            "type": {
+              "label": "Type"
+            },
+            "val": {
+              "label": "Value"
+            },
+            "pub": {
+              "label": "Public"
+            },
+            "ov": {
+              "label": "Override"
+            }
+          },
+          "rowActions": {
+            "details-and-properties": {
+              "label": "Details and properties"
+            },
+            "back-to-the-instance-value": {
+              "label": "Back to the instance value"
+            },
+            "delete": {
+              "label": "Delete"
+            }
+          },
+          "empty": {
+            "title": "No settings",
+            "body": "A key that never got a value is not listed; you can define it."
+          }
+        }
+      },
+      "dialogs": {
+        "setting": {
+          "fields": {
+            "label": {
+              "label": "Label",
+              "help": "Up to 120 characters"
+            },
+            "group": {
+              "label": "Group",
+              "help": "A key the core declares keeps its group."
+            },
+            "order": {
+              "label": "Sort order"
+            },
+            "public": {
+              "label": "Public (in the store’s config)",
+              "help": "Only keys the code allows can be public; never a secret."
+            }
+          },
+          "title": "{name}",
+          "confirm": {
+            "label": "Save properties"
+          },
+          "toast": "Setting saved"
+        },
+        "define": {
+          "fields": {
+            "key": {
+              "label": "Key",
+              "help": "Lowercase Latin, digits and _; starts with a letter. Unique."
+            },
+            "label": {
+              "label": "Label"
+            },
+            "group": {
+              "label": "Group"
+            },
+            "type": {
+              "label": "Type"
+            },
+            "value": {
+              "label": "Value",
+              "help": "Write “true” or “false” for a yes/no, and digits alone for a number."
+            },
+            "public": {
+              "label": "Public",
+              "help": "A public value reaches anonymous visitors at once."
+            }
+          },
+          "title": "Define a new setting",
+          "confirm": {
+            "label": "Define"
+          },
+          "toast": "Setting defined"
+        },
+        "override": {
+          "title": "Return “{name}” to the instance value?",
+          "body": "This organisation’s override is dropped and the instance value ({value}) is followed from now on. Overrides have no history; the current value is lost.",
+          "confirm": {
+            "label": "Return"
+          },
+          "toast": "Now following the instance value"
+        },
+        "delete": {
+          "title": "Delete “{key}”?",
+          "body": "The row is removed: a core key falls back to its shipped default, and a self-made secret is made anew, so links made with the old one stop working. History cannot bring a deleted row back.",
+          "confirm": {
+            "label": "Delete"
+          },
+          "toast": "Setting deleted"
+        }
+      },
+      "words": {
+        "groups": "Setting groups",
+        "group": {
+          "automation": "Automation",
+          "branding": "Branding",
+          "cases": "Cases",
+          "clients": "Clients",
+          "commerce": "Commerce",
+          "commerce_warranty": "Warranty",
+          "contact": "Contact",
+          "frontend": "Storefront",
+          "general": "General",
+          "instance": "Instance",
+          "legal": "Legal",
+          "locales": "Languages",
+          "media": "Media",
+          "notifications": "Notifications",
+          "payments": "Payments",
+          "realtime": "Live connections",
+          "search": "Search",
+          "security": "Accounts and security",
+          "seo": "Search engines",
+          "social": "Social networks",
+          "ugc": "User content",
+          "wallet": "Wallet"
+        },
+        "type": {
+          "TEXT": "Text",
+          "TEXTAREA": "Long text",
+          "NUMBER": "Number",
+          "BOOLEAN": "Yes or no",
+          "URL": "Address",
+          "EMAIL": "Email",
+          "PHONE": "Phone",
+          "IMAGE": "Image",
+          "SELECT": "Choice"
+        },
+        "yes": "Yes",
+        "no": "No",
+        "set": "Set",
+        "not-set": "Not set",
+        "public": "public",
+        "overridable": "overridable",
+        "overridden": "overridden for this organisation",
+        "overridden-chip": "Overridden",
+        "instance-value": "Instance value: {value}",
+        "secret-help": "A secret’s value is never shown. Write a new one to change it.",
+        "own-secret-help": "The instance made this secret itself. Deleting the key makes a new one.",
+        "image-help": "The id of an image in Media. It cannot be changed here yet.",
+        "no-settings": "No settings",
+        "overrides": "This organisation’s overrides",
+        "return": "Back to the instance value",
+        "separate": "Each change is a request of its own",
+        "separate-body": "If one is refused, the others are saved and only that one stays open. If someone saves the same value meanwhile, the last save wins.",
+        "partial": "Not every change was saved",
+        "partial-body": "{saved, number} of {total, number} saved. The rest were refused and stay open.",
+        "leave": "Leave without saving?",
+        "leave-body": "The changes in this group are not saved yet and would be lost.",
+        "leave-anyway": "Leave"
+      }
+    },
+    "instance": {
+      "title": "Instance",
+      "views": {
+        "overview": {
+          "title": "Instance",
+          "subtitle": "What this instance runs: build, schema, modules, queues and extension points. Developer tier only.",
+          "actions": {
+            "reload": {
+              "label": "Reload"
+            }
+          },
+          "tabs": {
+            "build-and-modules": {
+              "label": "Build and modules",
+              "main": {
+                "stats": {
+                  "note": "Unknown migrations above zero mean the database is newer than the code.",
+                  "items": {
+                    "version": {
+                      "label": "Version"
+                    },
+                    "pending-migrations": {
+                      "label": "Pending migrations"
+                    },
+                    "unknown-migrations": {
+                      "label": "Unknown migrations"
+                    },
+                    "enabled-modules": {
+                      "label": "Enabled modules"
+                    }
+                  }
+                },
+                "build": {
+                  "title": "Build",
+                  "rows": {
+                    "core": {
+                      "label": "Core"
+                    },
+                    "project-build": {
+                      "label": "Project build"
+                    },
+                    "commit": {
+                      "label": "Commit"
+                    },
+                    "build-date": {
+                      "label": "Build date"
+                    },
+                    "node": {
+                      "label": "Node"
+                    },
+                    "last-migration": {
+                      "label": "Last migration"
+                    }
+                  }
+                },
+                "last-upgrade": {
+                  "title": "Last upgrade",
+                  "rows": {
+                    "status": {
+                      "label": "Status"
+                    },
+                    "from": {
+                      "label": "From"
+                    },
+                    "to": {
+                      "label": "To"
+                    },
+                    "finished": {
+                      "label": "Finished"
+                    },
+                    "notification": {
+                      "label": "Notification"
+                    }
+                  }
+                },
+                "modules-and-their-features": {
+                  "title": "Modules and their features",
+                  "columns": {
+                    "m": {
+                      "label": "Module"
+                    },
+                    "f": {
+                      "label": "Features"
+                    }
+                  }
+                },
+                "deprecated": {
+                  "title": "Deprecated extension points in use",
+                  "body": "These go away in a later version: {points}"
+                }
+              }
+            },
+            "queues": {
+              "label": "Queues",
+              "main": {
+                "callout": {
+                  "body": "A waiting count that grows while active stays 0 means the worker is not running. Failed jobs are kept 7 days."
+                },
+                "background-queues": {
+                  "title": "Background queues",
+                  "actions": {
+                    "reload": {
+                      "label": "Reload"
+                    }
+                  },
+                  "columns": {
+                    "q": {
+                      "label": "Queue"
+                    },
+                    "w": {
+                      "label": "Waiting"
+                    },
+                    "a": {
+                      "label": "Active"
+                    },
+                    "d": {
+                      "label": "Delayed"
+                    },
+                    "f": {
+                      "label": "Failed"
+                    },
+                    "o": {
+                      "label": "Oldest waiting"
+                    },
+                    "s": {
+                      "label": "State"
+                    }
+                  },
+                  "rowActions": {
+                    "failed-jobs": {
+                      "label": "Failed jobs"
+                    }
+                  }
+                }
+              }
+            },
+            "extension-points": {
+              "label": "Extension points",
+              "main": {
+                "catalogue-of-points": {
+                  "title": "Catalogue of points",
+                  "note": "Experimental; shows what the module API decides.",
+                  "actions": {
+                    "reload": {
+                      "label": "Reload"
+                    }
+                  },
+                  "columns": {
+                    "id": {
+                      "label": "Point"
+                    },
+                    "k": {
+                      "label": "Kind"
+                    },
+                    "o": {
+                      "label": "Owner"
+                    },
+                    "v": {
+                      "label": "Since"
+                    },
+                    "s": {
+                      "label": "Stability"
+                    }
+                  },
+                  "rowActions": {
+                    "what-was-composed-into-it": {
+                      "label": "What was composed into it"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "failed": {
+          "title": "Failed jobs of {queue}",
+          "subtitle": "Jobs that used their last attempt, newest failure first. A job’s data is never shown.",
+          "columns": {
+            "n": {
+              "label": "Job"
+            },
+            "a": {
+              "label": "Attempts"
+            },
+            "e": {
+              "label": "Error (first line)"
+            },
+            "f": {
+              "label": "Failed"
+            }
+          },
+          "rowActions": {
+            "retry-once": {
+              "label": "Retry once"
+            },
+            "details": {
+              "label": "Details"
+            }
+          },
+          "empty": {
+            "title": "No failed jobs",
+            "body": "No failed jobs does not always mean all is well; check the server logs too."
+          }
+        }
+      },
+      "dialogs": {
+        "retry": {
+          "title": "One more attempt at job {id}?",
+          "body": "The job runs again with the data it was queued with. If it fails again it is back in this list. The retry is audited.",
+          "callout": {
+            "body": "Refused if the job is no longer failed."
+          },
+          "confirm": {
+            "label": "Retry"
+          },
+          "toast": "Job back on its queue"
+        },
+        "job": {
+          "title": "Job {id}",
+          "confirm": {
+            "label": "Close"
+          }
+        },
+        "point": {
+          "title": "{name}",
+          "confirm": {
+            "label": "Close"
+          }
+        }
+      },
+      "words": {
+        "no-modules": "No modules",
+        "no-queues": "No queues",
+        "no-points": "No extension points",
+        "upgrade": {
+          "RUNNING": "Running",
+          "COMPLETED": "Completed",
+          "FAILED": "Failed",
+          "INTERRUPTED": "Interrupted"
+        },
+        "notification": {
+          "delivered": "Delivered",
+          "queued": "Queued",
+          "skipped": "Skipped",
+          "failed": "Failed"
+        },
+        "queue": {
+          "paused": "Paused",
+          "failed": "{count, number} failed",
+          "stuck": "Worker down?",
+          "flowing": "Flowing"
+        },
+        "kind": {
+          "slot": "Slot",
+          "event": "Event",
+          "filter": "Filter",
+          "strategy": "Strategy",
+          "decoratable": "Decoratable"
+        },
+        "stability": {
+          "experimental": "Experimental",
+          "stable": "Stable",
+          "deprecated": "Deprecated"
+        },
+        "job-name": "Name",
+        "job-created": "Created",
+        "job-failed": "Failed",
+        "job-attempts": "Attempts",
+        "job-error": "Error",
+        "job-note": "A job’s data is never shown. A failed job disappears after seven days.",
+        "retry": "Retry once",
+        "copy": "Copy",
+        "copied": "Copied",
+        "point-status": "Status",
+        "point-open": "Open",
+        "point-planned": "Planned",
+        "point-defined": "Defined in",
+        "point-entry": "Entry",
+        "point-entries": "Composed into it",
+        "point-empty": "Nothing is composed into it",
+        "point-replacement": "Use instead"
+      }
+    },
+    "upload-policies": {
+      "title": "Upload policies",
+      "views": {
+        "list": {
+          "subtitle": "Which files, of what size, where and with which renditions, are accepted for each use.",
+          "actions": {
+            "new-policy": {
+              "label": "New policy"
+            }
+          },
+          "columns": {
+            "n": {
+              "label": "Policy"
+            },
+            "k": {
+              "label": "Key"
+            },
+            "kinds": {
+              "label": "Kinds"
+            },
+            "max": {
+              "label": "Max size"
+            },
+            "priv": {
+              "label": "Private"
+            },
+            "used": {
+              "label": "Assets"
+            }
+          },
+          "rowActions": {
+            "open": {
+              "label": "Open"
+            },
+            "try-a-file": {
+              "label": "Try a file"
+            },
+            "delete": {
+              "label": "Delete"
+            }
+          },
+          "empty": {
+            "title": "No policies",
+            "body": "System policies come with the installation; make your own for your own uses.",
+            "action": {
+              "label": "New policy"
+            }
+          }
+        },
+        "detail": {
+          "actions": {
+            "try-a-file": {
+              "label": "Try a file"
+            },
+            "edit": {
+              "label": "Edit"
+            }
+          },
+          "more": {
+            "rebuild-renditions": {
+              "label": "Rebuild renditions"
+            },
+            "delete": {
+              "label": "Delete"
+            }
+          },
+          "tabs": {
+            "rules": {
+              "side": {
+                "callout": {
+                  "body": "A change applies to later uploads only. Accepted assets keep the policy they passed. Every change is audited with before and after."
+                }
+              },
+              "label": "Rules",
+              "main": {
+                "acceptance": {
+                  "title": "Acceptance",
+                  "rows": {
+                    "kinds": {
+                      "label": "Kinds"
+                    },
+                    "extensions": {
+                      "label": "Extensions"
+                    },
+                    "mime-types": {
+                      "label": "MIME types"
+                    },
+                    "size": {
+                      "label": "Size"
+                    },
+                    "files": {
+                      "label": "Files"
+                    },
+                    "storage": {
+                      "label": "Storage"
+                    }
+                  }
+                },
+                "renditions": {
+                  "title": "Renditions",
+                  "columns": {
+                    "n": {
+                      "label": "Name"
+                    },
+                    "s": {
+                      "label": "Size"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "form": {
+          "title": "New policy",
+          "subtitle": "Sizes are stored in bytes; type megabytes here and the panel converts.",
+          "side": {
+            "callout": {
+              "body": "Loosening a policy is as sensitive as granting a permission, and is audited."
+            }
+          },
+          "sections": {
+            "identity": {
+              "title": "Identity",
+              "fields": {
+                "name": {
+                  "label": "Name"
+                },
+                "key": {
+                  "label": "Key",
+                  "help": "Cannot change later; fields point at the policy by it."
+                },
+                "desc": {
+                  "label": "Description"
+                }
+              }
+            },
+            "what-is-accepted": {
+              "title": "What is accepted",
+              "fields": {
+                "kinds": {
+                  "options": {
+                    "image": {
+                      "label": "Image · IMAGE"
+                    },
+                    "video": {
+                      "label": "Video · VIDEO"
+                    },
+                    "raw": {
+                      "label": "Raw file · RAW"
+                    },
+                    "svg": {
+                      "label": "SVG"
+                    }
+                  },
+                  "label": "Kinds"
+                },
+                "ext": {
+                  "label": "Extensions"
+                },
+                "mime": {
+                  "label": "MIME types"
+                },
+                "size": {
+                  "label": "Size (MB)",
+                  "help": "At most 10,240 MB (10 GB)."
+                },
+                "kmax": {
+                  "label": "Per-kind ceiling",
+                  "help": "Write the kind as IMAGE, VIDEO, RAW or SVG, and the ceiling in megabytes."
+                },
+                "files": {
+                  "label": "Files"
+                }
+              }
+            },
+            "storage-and-renditions": {
+              "title": "Storage and renditions",
+              "fields": {
+                "priv": {
+                  "label": "Private",
+                  "help": "A private file is reached only by a signed link."
+                },
+                "store": {
+                  "label": "Storage target",
+                  "placeholder": "Default"
+                },
+                "rend": {
+                  "label": "Renditions",
+                  "help": "As JSON: each rendition’s name, with width and height in pixels, and fromVideoAtSec in seconds for a video."
+                }
+              }
+            }
+          },
+          "submit": {
+            "label": "Create policy",
+            "toast": "Policy created"
+          }
+        }
+      },
+      "dialogs": {
+        "simulate": {
+          "fields": {
+            "name": {
+              "label": "File name"
+            },
+            "mime": {
+              "label": "Declared type"
+            },
+            "size": {
+              "label": "Size (bytes)"
+            }
+          },
+          "title": "Would this file be accepted?",
+          "body": "Only a description of the file is sent, not the file.",
+          "confirm": {
+            "label": "Try"
+          },
+          "toast": "Checked"
+        },
+        "regenerate": {
+          "title": "Rebuild the renditions of “{name}”?",
+          "body": "{count, plural, one {# file was} other {# files were}} accepted under this policy. This is a long background job: files that already have the renditions are skipped and originals are never changed. You are notified at the end, and it is safe to run again.",
+          "confirm": {
+            "label": "Start"
+          },
+          "toast": "Queued; you’ll be notified when done"
+        },
+        "delete": {
+          "title": "Delete “{name}”?",
+          "body": "A system policy, or one still in use, cannot be deleted. This cannot be undone.",
+          "confirm": {
+            "label": "Delete"
+          },
+          "toast": "Policy deleted"
+        }
+      },
+      "words": {
+        "system": "System",
+        "public": "Public",
+        "private": "Private",
+        "kind": {
+          "IMAGE": "Image",
+          "VIDEO": "Video",
+          "RAW": "Raw file",
+          "SVG": "SVG"
+        },
+        "any": "Anything",
+        "between": "{from} to {to}",
+        "or-more": "{from} or more",
+        "up-to": "{kind}: up to {size}",
+        "default-storage": "Default",
+        "width": "{width} wide",
+        "height": "{height} high",
+        "from-second": "from second {second, number} of the video",
+        "no-renditions": "No renditions are defined",
+        "kind-column": "Kind",
+        "ceiling-column": "Ceiling (MB)",
+        "edit-title": "Edit {name}",
+        "edit-submit": "Save",
+        "edit-toast": "Policy saved",
+        "would": "“{file}” would be accepted",
+        "would-body": "No rule that can be checked without the file refuses it.",
+        "would-not": "“{file}” would not be accepted",
+        "not-checked": "Checks that need the file itself"
+      }
+    },
+    "documents": {
+      "title": "Legal documents",
+      "views": {
+        "list": {
+          "title": "Legal documents",
+          "subtitle": "Texts people accept: terms, privacy, house rules. Each document has versions; a published one never changes, and who accepted which version, and when, is recorded.",
+          "actions": {
+            "new-document": {
+              "label": "New document"
+            }
+          },
+          "search": "Search key or title",
+          "columns": {
+            "title": {
+              "label": "Document"
+            },
+            "cur": {
+              "label": "In force"
+            },
+            "n": {
+              "label": "Versions"
+            },
+            "req": {
+              "label": "Asked of"
+            },
+            "upd": {
+              "label": "Updated"
+            }
+          },
+          "rowActions": {
+            "open": {
+              "label": "Open"
+            },
+            "new-version": {
+              "label": "New version"
+            },
+            "title-and-requirement": {
+              "label": "Title and requirement"
+            }
+          },
+          "empty": {
+            "title": "No documents yet",
+            "body": "Create a document (say, terms) and write its first version. Nobody is asked anything until a version is published. Modules may also place their own document here for you to write.",
+            "action": {
+              "label": "New document"
+            }
+          }
+        },
+        "detail": {
+          "actions": {
+            "title-and-requirement": {
+              "label": "Title and requirement"
+            },
+            "new-version": {
+              "label": "New version"
+            }
+          },
+          "more": {
+            "stop-requiring-it": {
+              "label": "Stop requiring it"
+            }
+          },
+          "callout": {
+            "title": "Version {n, number} takes effect on {when}",
+            "body": "From then, everyone who has not accepted version {n, number}, including those who accepted the one before, must accept again. A scheduled version cannot be changed or withdrawn; only replaced by a new version dated a little later."
+          },
+          "tabs": {
+            "versions": {
+              "side": {
+                "document": {
+                  "title": "Document",
+                  "actions": {
+                    "edit": {
+                      "label": "Edit"
+                    }
+                  },
+                  "rows": {
+                    "key": {
+                      "label": "Key"
+                    },
+                    "title": {
+                      "label": "Title"
+                    },
+                    "required-on-guarded-routes": {
+                      "label": "Required on guarded routes"
+                    },
+                    "required-to-create-an-account": {
+                      "label": "Required to create an account"
+                    },
+                    "in-force": {
+                      "label": "In force"
+                    }
+                  }
+                },
+                "taking-effect": {
+                  "title": "Taking effect",
+                  "items": {
+                    "draft": {
+                      "label": "Draft",
+                      "description": "Text and date editable; asks nobody"
+                    },
+                    "scheduled": {
+                      "label": "Scheduled",
+                      "description": "Published, its date not reached"
+                    },
+                    "in-force": {
+                      "label": "In force",
+                      "description": "The latest one whose date has passed"
+                    }
+                  }
+                }
+              },
+              "label": "Versions",
+              "main": {
+                "versions-newest-first": {
+                  "title": "Versions, newest first",
+                  "columns": {
+                    "v": {
+                      "label": "Version"
+                    },
+                    "s": {
+                      "label": "State"
+                    },
+                    "eff": {
+                      "label": "In force from"
+                    },
+                    "pub": {
+                      "label": "Published"
+                    },
+                    "loc": {
+                      "label": "Languages"
+                    }
+                  },
+                  "rowActions": {
+                    "read-the-text": {
+                      "label": "Read the text"
+                    },
+                    "edit-the-draft": {
+                      "label": "Edit the draft"
+                    },
+                    "publish": {
+                      "label": "Publish"
+                    }
+                  }
+                },
+                "callout": {
+                  "body": "Only a draft can be edited or published. A published version is the text people accepted; to change it, make a new version. Versions and documents are never deleted."
+                }
+              }
+            },
+            "text-in-force": {
+              "label": "Text in force",
+              "main": {
+                "text": {
+                  "title": "The text in force",
+                  "rows": {
+                    "persian": {
+                      "label": "Persian"
+                    },
+                    "english": {
+                      "label": "English"
+                    }
+                  }
+                },
+                "callout": {
+                  "body": "A reader whose language is missing gets the English text. The document title has one language only."
+                }
+              }
+            }
+          }
+        },
+        "newVersion": {
+          "title": "New version of “{key}”",
+          "subtitle": "Saved as a draft with the next number. It asks nobody anything until it is published.",
+          "side": {
+            "a-draft-cannot-be-deleted": {
+              "title": "A draft cannot be deleted",
+              "body": "Pressing “Create” twice makes two drafts, and both stay in the list."
+            },
+            "callout": {
+              "body": "Don’t leave a language out: there is no warning, and its readers get the English text."
+            }
+          },
+          "sections": {
+            "text": {
+              "title": "Text",
+              "description": "One text per language. 1 to 32 languages, each up to 200,000 characters. Plain text; its direction follows the language.",
+              "fields": {
+                "bodies": {
+                  "label": "Version text",
+                  "help": "If a version is in force, its text is here, so you write only the changes."
+                }
+              }
+            },
+            "taking-effect": {
+              "title": "Taking effect",
+              "fields": {
+                "effectiveAt": {
+                  "label": "Date and time",
+                  "help": "Left empty, it takes effect when published. A past date makes a version that may never be in force."
+                }
+              }
+            }
+          },
+          "submit": {
+            "label": "Create draft",
+            "toast": "Draft created"
+          }
+        },
+        "version": {
+          "title": "Version {name} · draft",
+          "subtitle": "The text and date of a draft can be edited until it is published.",
+          "side": {
+            "callout": {
+              "body": "Saving does not check for a newer copy: if a colleague edits at the same time, the last save wins. Read the text again before publishing."
+            }
+          },
+          "sections": {
+            "text": {
+              "title": "Text",
+              "description": "Each language up to 200,000 characters; plain text.",
+              "fields": {
+                "bodies": {
+                  "label": "Version text"
+                }
+              }
+            },
+            "taking-effect": {
+              "title": "Taking effect",
+              "fields": {
+                "effectiveAt": {
+                  "label": "Date and time",
+                  "help": "Left empty, it takes effect when published."
+                }
+              }
+            }
+          },
+          "submit": {
+            "label": "Save draft",
+            "toast": "Draft saved"
+          }
+        }
+      },
+      "dialogs": {
+        "create": {
+          "fields": {
+            "key": {
+              "label": "Key",
+              "help": "2–64 characters: lower-case letters, digits, - or _. It never changes: code and routes name the document by it."
+            },
+            "title": {
+              "label": "Title",
+              "help": "For the panel; up to 200 characters, one language"
+            },
+            "isRequired": {
+              "label": "Required on guarded routes",
+              "help": "A route guarded by this document refuses until the current version is accepted."
+            },
+            "requiredAtRegistration": {
+              "label": "Required to create an account",
+              "help": "A new account is made only with the current version accepted. Existing accounts are never refused at sign-in."
+            }
+          },
+          "title": "New document",
+          "body": "A document starts with no version. Nobody is asked to accept it until one is published and in force.",
+          "confirm": {
+            "label": "Create document"
+          },
+          "toast": "Document created; now write its first version"
+        },
+        "settings": {
+          "fields": {
+            "title": {
+              "label": "Title"
+            },
+            "isRequired": {
+              "label": "Required on guarded routes",
+              "help": "Off opens every guarded route to everybody at once. On closes them at once, with no date, to everyone who has not accepted."
+            },
+            "requiredAtRegistration": {
+              "label": "Required to create an account",
+              "help": "If an old app version does not send the acceptance, new accounts are refused until the app is updated."
+            }
+          },
+          "title": "“{name}”: title and requirement",
+          "body": "The document’s key does not change.",
+          "confirm": {
+            "label": "Save"
+          },
+          "toast": "Document saved"
+        },
+        "notRequired": {
+          "title": "Stop requiring “{name}”?",
+          "body": "Every route guarded by this document opens to everybody now, even people who accepted no version. You can switch it back on.",
+          "confirm": {
+            "label": "Stop requiring"
+          },
+          "toast": "No longer required"
+        },
+        "publish": {
+          "title": "Publish version {n, number}?",
+          "body": "The text and date of this version ({languages}) are fixed for good. {when} it is the version in force, and everyone who has not accepted it, including those who accepted earlier versions, is refused on guarded routes until they do. This cannot be undone.",
+          "callout": {
+            "body": "Nobody is notified; the first thing people see is the request to accept. If a colleague edited a moment ago, the saved text is what gets published."
+          },
+          "confirm": {
+            "label": "Publish for good"
+          },
+          "toast": "Version {n, number} published"
+        },
+        "text": {
+          "title": "{name}",
+          "confirm": {
+            "label": "Close"
+          }
+        }
+      },
+      "words": {
+        "version": "Version {n, number}",
+        "no-version": "None",
+        "guarded": "Guarded routes",
+        "sign-up": "Sign-up",
+        "optional": "Optional",
+        "in-force": "Version {n, number} in force",
+        "nothing-in-force": "No version in force",
+        "required": "Required",
+        "at-sign-up": "At sign-up",
+        "about": "Key {key} · {count, plural, =0 {no versions} one {# version} other {# versions}}",
+        "languages": "Languages",
+        "published": "Published",
+        "in-force-from": "In force from",
+        "fixed-note": "A published version is not edited. To change it, make a new version.",
+        "state-label": "State",
+        "state": {
+          "draft": "Draft",
+          "scheduled": "Scheduled",
+          "current": "In force",
+          "replaced": "Replaced"
+        },
+        "fixed": "Published · fixed",
+        "editable": "Draft · editable",
+        "when-published": "When published",
+        "from-now": "From that moment",
+        "from-date": "From {date}",
+        "no-versions": "No versions yet",
+        "nothing-to-read": "No version is in force, so there is no text to read.",
+        "new-version": "New version"
+      }
+    }
   }
 }

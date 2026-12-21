@@ -1,0 +1,47 @@
+{
+  "paths": {
+    "list": "/system/currencies",
+    "detail": "/system/currencies/[code]",
+    "form": "/system/currencies/new"
+  },
+  "editPaths": {
+    "form": "/system/currencies/[code]/edit"
+  },
+  "ids": {},
+  "omit": [
+    {
+      "at": "views.list.filters.state",
+      "why": "listCurrencies takes no parameter for active or inactive; filtering one page here would hide rows on the others."
+    },
+    {
+      "at": "views.detail.tabs.rates.main.usd-irt",
+      "why": "The chart needs every rate of one pair. listCurrencyRates answers a page of all pairs, and no operation gives the series or the rate in effect."
+    },
+    {
+      "at": "views.detail.tabs.rates.main.rate-history.actions.date-filter",
+      "why": "The contract filters rates by when they were recorded, not by the effective date the column shows, so the filter would not do what it says."
+    },
+    {
+      "at": "views.form.side.sample",
+      "why": "The sample amount follows what is being typed. The form does not hand its unsaved values to the blocks beside it."
+    }
+  ],
+  "text": {
+    "dialogs.rate.title": ["ثبت نرخ {name}", "Record a {name} rate"],
+    "dialogs.deactivate.title": ["غیرفعال کردن {name}؟", "Deactivate {name}?"],
+    "dialogs.default.title": ["{name} ارز پیش‌فرض شود؟", "Make {name} the default?"],
+    "dialogs.deactivate.confirm.label": ["غیرفعال کردن", "Deactivate"],
+    "dialogs.default.confirm.label": ["تعیین به‌عنوان پیش‌فرض", "Make default"]
+  },
+  "words": {
+    "active": ["فعال", "Active"],
+    "inactive": ["غیرفعال", "Inactive"],
+    "default": ["پیش‌فرض", "Default"],
+    "before": ["قبل از عدد", "Before the number"],
+    "after": ["بعد از عدد", "After the number"],
+    "edit-title": ["ویرایش {name}", "Edit {name}"],
+    "edit-submit": ["ذخیره", "Save"],
+    "edit-toast": ["ارز ذخیره شد", "Currency saved"],
+    "no-rates": ["هنوز نرخی ثبت نشده", "No rates yet"]
+  }
+}
