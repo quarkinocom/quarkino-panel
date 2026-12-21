@@ -133,19 +133,52 @@ test("a second sort column is dropped loudly, not quietly", () => {
 
 /* ---- Date ranges ------------------------------------------------------- */
 
+const CREATED = { from: "createdFrom", to: "createdTo" } as const;
+
+test("an endpoint names its own range, and one that has none refuses it", () => {
+  const range = { from: "2026-01-01" };
+  const named = quarkinoAdapter.toQuery(page2({ range }), {
+    pagination: "page-size",
+    range: { from: "occurredFrom", to: "occurredTo" },
+  });
+  assert.equal(named.occurredFrom, "2026-01-01");
+  assert.equal("createdFrom" in named, false);
+
+  const { value, refusals } = collecting(() =>
+    quarkinoAdapter.toQuery(page2({ range }), { pagination: "page-size" }),
+  );
+  assert.deepEqual(value, { page: "2", pageSize: "25" });
+  assert.match(refusals[0]!, /no date range/);
+});
+
+test("a page bigger than the endpoint answers is never asked for", () => {
+  const { value, refusals } = collecting(() =>
+    quarkinoAdapter.toQuery(page2({ pageSize: 500 }), {
+      pagination: "page-size",
+      maxPageSize: 100,
+    }),
+  );
+  assert.equal(value.pageSize, "100");
+  assert.match(refusals[0]!, /at most 100/);
+});
+
 test("a date range takes the backend's own parameter names", () => {
   const range = { from: "2026-01-01", to: "2026-02-01" };
-  assert.deepEqual(quarkinoAdapter.toQuery(page2({ range }), { pagination: "page-size" }), {
-    page: "2",
-    pageSize: "25",
-    createdFrom: "2026-01-01",
-    createdTo: "2026-02-01",
-  });
+  assert.deepEqual(
+    quarkinoAdapter.toQuery(page2({ range }), { pagination: "page-size", range: CREATED }),
+    {
+      page: "2",
+      pageSize: "25",
+      createdFrom: "2026-01-01",
+      createdTo: "2026-02-01",
+    },
+  );
 });
 
 test("half a range is still a range", () => {
   const query = quarkinoAdapter.toQuery(page2({ range: { from: "2026-01-01" } }), {
     pagination: "page-size",
+    range: CREATED,
   });
   assert.equal(query.createdFrom, "2026-01-01");
   assert.equal("createdTo" in query, false);
@@ -284,10 +317,10 @@ test("the wire formats do differ by dialect, which is what the adapter is for", 
   // The counterpart to the test above: one ListQuery, translated per dialect.
   const query: ListQuery = { page: 3, pageSize: 10, range: { from: "2026-01-01" } };
   const { value: offset } = collecting(() =>
-    quarkinoAdapter.toQuery(query, { pagination: "limit-offset" }),
+    quarkinoAdapter.toQuery(query, { pagination: "limit-offset", range: CREATED }),
   );
   const { value: paged } = collecting(() =>
-    quarkinoAdapter.toQuery(query, { pagination: "page-size" }),
+    quarkinoAdapter.toQuery(query, { pagination: "page-size", range: CREATED }),
   );
   assert.deepEqual(offset, { limit: "10", offset: "20", createdFrom: "2026-01-01" });
   assert.deepEqual(paged, { page: "3", pageSize: "10", createdFrom: "2026-01-01" });

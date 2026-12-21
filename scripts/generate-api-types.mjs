@@ -12,6 +12,9 @@
  * only for the operations whose responses carry a shape. Printing the number
  * means nobody reads "typed client" as "typed everywhere", and a drop in it is
  * a signal rather than a surprise.
+ *
+ * Beside the types it writes a table of values, which types cannot be: who may
+ * call each operation, whether its shape is promised, and how its list is paged.
  */
 import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
@@ -47,6 +50,7 @@ const SPECS = [
     name: "quarkino",
     spec: "src/lib/api/specs/quarkino.openapi.json",
     out: "src/lib/api/generated/quarkino.ts",
+    operations: "src/lib/api/generated/quarkino-operations.ts",
   },
 ];
 
@@ -92,10 +96,150 @@ function coverageOf(specPath) {
   };
 }
 
+/** The operations a signed-in operator's panel can call. */
+const PANEL_PATH = /^\/(?:admin|me)(?:\/|$)/;
+
+/**
+ * Where the records are, for a list whose answer holds more than one array.
+ * The contract does not say which is the list, so a person has. A new one fails
+ * the run rather than being guessed.
+ */
+const RECORDS = {
+  "/admin/broadcasts/": "broadcasts",
+  "/admin/payments/methods": "methods",
+  "/admin/reports/{key}": "rows",
+  "/admin/reports/{key}/drill-through": "records",
+  "/admin/service-clients/": "serviceClients",
+  "/admin/shipping/carriers": "carriers",
+};
+
+/** Every value the table holds, from one spec. Throws on what it cannot read. */
+function operationsOf(specPath) {
+  const spec = JSON.parse(readFileSync(specPath, "utf8"));
+  const deref = (node) => {
+    let at = node;
+    while (at?.$ref) {
+      at = at.$ref
+        .slice(2)
+        .split("/")
+        .reduce((from, key) => from[key], spec);
+    }
+    return at ?? {};
+  };
+
+  const found = [];
+  for (const [path, methods] of Object.entries(spec.paths ?? {})) {
+    if (!PANEL_PATH.test(path)) continue;
+    for (const [verb, operation] of Object.entries(methods)) {
+      if (!VERBS.has(verb)) continue;
+      const id = operation.operationId;
+      if (!/^[A-Za-z_$][\w$]*$/.test(id ?? "")) throw new Error(`${verb} ${path}: no usable id`);
+      const access = accessOf(operation, `${verb} ${path}`);
+      const list = verb === "get" ? listOf(path, operation, deref) : null;
+      found.push({
+        id,
+        method: verb.toUpperCase(),
+        path,
+        ...(access ? { access } : {}),
+        ...(operation["x-stability"] === "experimental" ? { experimental: true } : {}),
+        ...(list ? { list } : {}),
+      });
+    }
+  }
+  return found.sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+}
+
+function accessOf(operation, where) {
+  const kind = operation["x-authorization"];
+  switch (kind) {
+    case undefined:
+      return null;
+    case "permission":
+      if (!operation["x-permission"]) throw new Error(`${where}: names no permission`);
+      return { kind, permission: operation["x-permission"] };
+    case "capability":
+      if (!operation["x-capability"]) throw new Error(`${where}: names no capability`);
+      return { kind, capability: operation["x-capability"] };
+    case "target":
+    case "session":
+    case "public":
+      return { kind };
+    default:
+      throw new Error(`${where}: unknown x-authorization "${kind}"`);
+  }
+}
+
+/** How a paged list is asked for, or `null` for an operation that is not one. */
+function listOf(path, operation, deref) {
+  const query = new Map(
+    (operation.parameters ?? [])
+      .map(deref)
+      .filter((parameter) => parameter.in === "query")
+      .map((parameter) => [parameter.name, deref(parameter.schema)]),
+  );
+  const size = query.get("pageSize") ?? query.get("limit");
+  if (!size) return null;
+  const pagination = query.has("pageSize")
+    ? "page-size"
+    : query.has("cursor")
+      ? "cursor"
+      : "capped";
+
+  const body = deref(operation.responses?.["200"]?.content?.["application/json"]?.schema);
+  const arrays = Object.entries(body.properties ?? {})
+    .filter(([, schema]) => [deref(schema).type].flat().includes("array"))
+    .map(([key]) => key);
+  const itemsKey = arrays.length === 1 ? arrays[0] : RECORDS[path];
+  if (!arrays.includes(itemsKey)) {
+    throw new Error(`get ${path}: which of [${arrays}] is the list? Say so in RECORDS.`);
+  }
+
+  // `name` and `-name` are one field in two directions.
+  const sortable = [...new Set((query.get("sort")?.enum ?? []).map((v) => v.replace(/^-/, "")))];
+  const range = rangeOf([...query.keys()]);
+  return {
+    pagination,
+    itemsKey,
+    ...(sortable.length ? { sortable } : {}),
+    ...(query.has("q") ? { searchable: true } : {}),
+    ...(range ? { range } : {}),
+    ...(size.maximum ? { maxPageSize: size.maximum } : {}),
+  };
+}
+
+/**
+ * The two ends of a list's own date range: when it was created if it takes
+ * that, and otherwise the first pair it declares, which is the date it is about.
+ */
+function rangeOf(names) {
+  const pairs = names
+    .filter((name) => /(?:^f|F)rom$/.test(name))
+    .map((from) => ({ from, to: from.replace(/From$/, "To").replace(/^from$/, "to") }))
+    .filter(({ to }) => names.includes(to));
+  return pairs.find(({ from }) => from === "createdFrom") ?? pairs[0] ?? null;
+}
+
+/**
+ * One export per operation, so a screen's bundle carries the ones it names and
+ * not the whole contract.
+ */
+function operationsSource(operations) {
+  return [
+    "/** Generated by scripts/generate-api-types.mjs from the OpenAPI spec. Do not edit. */",
+    'import type { Operation } from "../operations.ts";',
+    "",
+    ...operations.map(
+      (operation) =>
+        `export const ${operation.id} = ${JSON.stringify(operation)} as const satisfies Operation;`,
+    ),
+    "",
+  ].join("\n");
+}
+
 let stale = 0;
 const rows = [];
 
-for (const { name, spec, out } of SPECS) {
+for (const { name, spec, out, operations } of SPECS) {
   const before = check ? readFileSync(out, "utf8") : null;
 
   execFileSync(process.execPath, [OPENAPI_CLI, spec, "-o", out], {
@@ -106,6 +250,14 @@ for (const { name, spec, out } of SPECS) {
     stale++;
     console.error(`  ${out} is stale. Run: npm run api:types`);
     writeFileSync(out, before);
+  }
+
+  const table = operationsSource(operationsOf(spec));
+  if (!check) {
+    writeFileSync(operations, table);
+  } else if (readFileSync(operations, "utf8") !== table) {
+    stale++;
+    console.error(`  ${operations} is stale. Run: npm run api:types`);
   }
 
   const c = coverageOf(spec);

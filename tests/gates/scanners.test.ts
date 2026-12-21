@@ -107,7 +107,11 @@ const SCANNERS = [
     script: "check-api-boundary.mjs",
     // A component naming a backend's own response shape is one a fork that
     // uses another backend cannot take with it.
-    catches: ["@/lib/api", "@/lib/api/adapters/quarkino"],
+    catches: [
+      "@/lib/api",
+      "@/lib/api/adapters/quarkino",
+      "@/lib/api/generated/quarkino-operations",
+    ],
   },
 ];
 
@@ -143,7 +147,7 @@ test("the scanners are looking at the fixtures at all", () => {
   // A glob that matches nothing exits 0 and prints a cheerful summary, which
   // would make every "passes the good fixture" assertion above meaningless.
   const { output } = runScanner("check-logical-properties.mjs", GOOD);
-  assert.match(output, /across 2 files/);
+  assert.match(output, /across 3 files/);
 });
 
 /* ---- The counts scanner, which needs a whole small tree ----------------- */

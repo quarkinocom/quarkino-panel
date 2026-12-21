@@ -1,7 +1,7 @@
 "use client";
 import * as React from "react";
 
-import type { Session } from "../session/capabilities";
+import type { Access, Session } from "../session/capabilities";
 
 /**
  * What the server knew about the session when it rendered the page.
@@ -15,6 +15,12 @@ import type { Session } from "../session/capabilities";
 export interface SessionSeed {
   /** The operator, or `null` when the server could not say. */
   session: Session | null;
+  /**
+   * What they may do in the workspace this browser was last in. The server
+   * renders the layout without the address, so it may not be the one the page
+   * is in; `access.workspace` says which it is for.
+   */
+  access?: Access | null;
   /**
    * A credential cookie was present. With a `null` session this is the
    * expired-access-token case the server cannot repair, and the one case the

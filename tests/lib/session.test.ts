@@ -8,7 +8,14 @@ import assert from "node:assert/strict";
 import type { AppError } from "../../src/lib/api/app-error.ts";
 import { quarkinoAdapter } from "../../src/lib/api/adapters/quarkino.ts";
 import { RefreshCoordinator } from "../../src/lib/api/session/refresh.ts";
-import { can, canAll, canAny, readSession } from "../../src/lib/api/session/capabilities.ts";
+import {
+  can,
+  canAll,
+  canAny,
+  readAccess,
+  readSession,
+  readWorkspaces,
+} from "../../src/lib/api/session/capabilities.ts";
 import { cookiesOverHttp, safeReturnPath } from "../../src/lib/api/session/cookies.ts";
 import { ApiClient, type RawResponse, type Transport } from "../../src/lib/api/transport.ts";
 
@@ -533,4 +540,46 @@ test("cookies go over http only for a fixtures server that asked", () => {
   assert.equal(cookiesOverHttp({ SESSION_COOKIES_OVER_HTTP: "1" }), false);
   assert.equal(cookiesOverHttp({ API_FIXTURES: "1" }), false);
   assert.equal(cookiesOverHttp({ API_FIXTURES: "1", SESSION_COOKIES_OVER_HTTP: "" }), false);
+});
+
+test("what an operator may do arrives with the workspace it was answered for", () => {
+  const access = readAccess({
+    id: "u1",
+    capabilities: ["content:read"],
+    permissions: ["content.*.list:own"],
+    organization: { id: "o1", key: "acme", name: "Acme", isRoot: false },
+  });
+  // Two vocabularies, never folded into one: `can()` reads the first only.
+  assert.deepEqual(access, {
+    workspace: "acme",
+    capabilities: ["content:read"],
+    permissions: ["content.*.list:own"],
+  });
+  assert.equal(readAccess({ error: { code: "FORBIDDEN" } }), null);
+});
+
+test("only workspaces the operator can act in now, the default first", () => {
+  const entry = (key: string, status: string, isRoot = false) => ({
+    id: `o-${key}`,
+    key,
+    name: key.toUpperCase(),
+    isRoot,
+    roleId: null,
+    status,
+  });
+  assert.deepEqual(
+    readWorkspaces({
+      organizations: [
+        entry("acme", "ACTIVE"),
+        entry("closed", "SUSPENDED"),
+        entry("invited", "INVITED"),
+        entry("root", "ACTIVE", true),
+      ],
+    }),
+    [
+      { id: "root", name: "ROOT" },
+      { id: "acme", name: "ACME" },
+    ],
+  );
+  assert.equal(readWorkspaces({ error: {} }), null, "an answer that is not a list is not none");
 });

@@ -1,7 +1,7 @@
 "use client";
 import * as React from "react";
 
-import { currentOf } from "@/lib/workspace/resolve";
+import { actingWorkspace } from "@/lib/workspace/resolve";
 import { useWorkspace } from "@/lib/workspace/WorkspaceProvider";
 
 import type { KeyRoot } from "../query-keys";
@@ -14,6 +14,6 @@ import { useApi } from "./ApiProvider";
  */
 export function useKeyRoot(): KeyRoot {
   const { adapterName } = useApi();
-  const workspace = currentOf(useWorkspace().state)?.id ?? null;
+  const workspace = actingWorkspace(useWorkspace().state);
   return React.useMemo(() => ({ backend: adapterName, workspace }), [adapterName, workspace]);
 }

@@ -28,6 +28,9 @@ export type Leaked = Quarkino.paths["/admin/me"]["get"];
 
 // Naming one backend's adapter directly is the same mistake in a second form.
 import { quarkinoAdapter } from "@/lib/api/adapters/quarkino";
+// The operations table too: a component that names one is one product's.
+import { getCurrentAdmin } from "@/lib/api/generated/quarkino-operations";
+export const namedOperation = getCurrentAdmin;
 export const leaked = quarkinoAdapter.name;
 
 // Namespaces nothing reads. The `messages.json` beside this fixture declares

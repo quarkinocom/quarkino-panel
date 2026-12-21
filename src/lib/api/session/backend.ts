@@ -38,9 +38,17 @@ export interface BackendConfig {
    *
    * `/admin/auth/me` rather than `/admin/me`: it is the one identity route that
    * answers an operator who still has to replace their first password, and it
-   * says so. It does not name the acting organisation; `/admin/me` does.
+   * says so. It does not name the acting organisation; `accessPath` does.
    */
   mePath: string;
+  /** What the operator may do in the workspace the call names, and which that is. */
+  accessPath: string;
+  /** The workspaces the operator can act in. */
+  workspacesPath: string;
+  /** The request header that names the workspace a call acts in. */
+  workspaceHeader: string;
+  /** The public configuration, where the branding is. */
+  configPath: string;
   /**
    * What the backend calls its cookies, from its own spec.
    *
@@ -69,6 +77,10 @@ const BACKENDS: Record<BackendName, Omit<BackendConfig, "baseUrl">> = {
     passwordResetCompletePath: "/admin/auth/password-reset/complete",
     stepUpPath: "/me/security/step-up",
     mePath: "/admin/auth/me",
+    accessPath: "/admin/me",
+    workspacesPath: "/me/organizations",
+    workspaceHeader: "x-organization",
+    configPath: "/config/",
     cookieNames: { access: "access_token", refresh: "refresh_token", stepUp: "step_up" },
   },
 };

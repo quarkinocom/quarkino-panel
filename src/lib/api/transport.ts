@@ -30,6 +30,8 @@ export interface RequestSpec {
   query?: Record<string, string>;
   body?: unknown;
   signal?: AbortSignal;
+  /** Which workspace it is made in. Set by the client, never at a call site. */
+  workspace?: string;
 }
 
 export interface RawResponse {
@@ -81,6 +83,15 @@ export interface ApiClientOptions {
    * session it is in the middle of creating.
    */
   refresh?: RefreshCoordinator;
+  /**
+   * The workspace every request of this client is made in.
+   *
+   * Fixed for the client's life, so a write that is still on its way when the
+   * operator switches finishes in the workspace it was started in.
+   */
+  workspace?: string | null;
+  /** The backend refused something it was expected to allow: what is allowed may have changed. */
+  onForbidden?: () => void;
 }
 
 export class ApiClient {
@@ -143,9 +154,9 @@ export class ApiClient {
   }
 
   private async send(spec: RequestSpec): Promise<RawResponse> {
-    const { baseUrl, transport, fallbackMessage } = this.options;
+    const { baseUrl, transport, fallbackMessage, workspace } = this.options;
     try {
-      return await transport(spec, baseUrl);
+      return await transport(workspace ? { ...spec, workspace } : spec, baseUrl);
     } catch (cause) {
       // An AppError thrown by a transport is already normalised — a fixture
       // simulating a network failure, for instance. Anything else is a real
@@ -160,6 +171,7 @@ export class ApiClient {
 
   private unwrap<T>(response: RawResponse): T {
     if (!response.ok) {
+      if (response.status === 403) this.options.onForbidden?.();
       throw withRetryAfter(
         this.options.adapter.toAppError(
           response.body,
@@ -209,6 +221,12 @@ export class ApiClient {
 export const DATA_ROUTE = "/api/backend";
 
 /**
+ * The panel's own header for the workspace, on its own origin. The data route
+ * gives it the backend's name (`forward.ts`).
+ */
+export const WORKSPACE_HEADER = "x-workspace";
+
+/**
  * A request's URL.
  *
  * A base that is a **path** (`/api/backend`) is a prefix on the current origin,
@@ -216,11 +234,15 @@ export const DATA_ROUTE = "/api/backend";
  * resolution, the request path against the base's origin. `new URL(path, base)`
  * alone cannot do the first — a path is not a valid base, and an absolute
  * request path would discard the prefix anyway.
+ *
+ * Through the panel's own route a trailing slash is dropped. The contract writes
+ * its lists with one, the backend answers both, and Next answers it with a
+ * redirect: every list would be asked for twice.
  */
 export function requestUrl(spec: Pick<RequestSpec, "path" | "query">, baseUrl: string): URL {
   const url = baseUrl.startsWith("/")
     ? new URL(
-        `${baseUrl.replace(/\/+$/, "")}${spec.path.startsWith("/") ? "" : "/"}${spec.path}`,
+        `${baseUrl.replace(/\/+$/, "")}${spec.path.startsWith("/") ? "" : "/"}${spec.path.replace(/\/+$/, "")}`,
         typeof window === "undefined" ? "http://localhost" : window.location.origin,
       )
     : new URL(spec.path, baseUrl);
@@ -233,10 +255,16 @@ export function requestUrl(spec: Pick<RequestSpec, "path" | "query">, baseUrl: s
 export const fetchTransport: Transport = async (spec, baseUrl) => {
   const url = requestUrl(spec, baseUrl);
 
+  const headers: Record<string, string> = {};
+  if (spec.body !== undefined) headers["content-type"] = "application/json";
+  // Encoded, because it can come straight from the address bar and a header
+  // refuses most of what an address may hold.
+  if (spec.workspace) headers[WORKSPACE_HEADER] = encodeURIComponent(spec.workspace);
+
   const response = await fetch(url, {
     method: spec.method,
     signal: spec.signal,
-    headers: spec.body === undefined ? undefined : { "content-type": "application/json" },
+    headers,
     body: spec.body === undefined ? undefined : JSON.stringify(spec.body),
     // The panel's own session cookies, which the data route turns into the
     // backend's credential. `same-origin` rather than `include`: nothing here

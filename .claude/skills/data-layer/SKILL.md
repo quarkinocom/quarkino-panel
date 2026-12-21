@@ -59,8 +59,19 @@ rather than by the backend alone, because a backend is rarely uniform enough to 
 ```ts
 { pagination: "page-limit" | "page-per-page" | "page-size" | "limit-offset" | "cursor" | "capped",
   itemsKey?: string,           // where the records are in the body
-  sortable?: readonly string[] }   // a closed list; absent means no sorting
+  sortable?: readonly string[],   // a closed list; absent means no sorting
+  searchable?: boolean,
+  range?: { from, to },        // what it calls the ends of its date range
+  maxPageSize?: number }
 ```
+
+**Do not write one by hand.** Every operation is in
+`src/lib/api/generated/quarkino-operations.ts`, one export per `operationId`, with its
+descriptor under `.list`: `useList("orders", listOrders.path, listOrders.list, query)`. It also
+carries who may call it and whether its shape is promised, which `useSession().offers(operation)`
+turns into *draw it*, *do not*, or *ask the record*. An experimental operation is not offered
+until its id is in `experimentalOperations` in `src/config/backend.ts`. Only files under
+`src/app/` may import the table; a component takes what it needs as props.
 
 Two measurements forced that shape.
 
@@ -159,8 +170,9 @@ beside them, so generation is reproducible on a clean checkout with no network a
 to the backend. `npm run api:types` regenerates; `npm run lint` runs the same thing in
 `--check` mode, so a spec committed without its output fails the build.
 
-Measured: nothing generated reaches the bundle. The barrel is `export type *`, so a value
-import cannot creep in without the statement itself changing.
+The types never reach the bundle: the barrel is `export type *`, so a value import cannot
+creep in without the statement itself changing. The operations table is values, one export
+each, so a screen carries only the ones it names.
 
 ### How much is actually typed
 

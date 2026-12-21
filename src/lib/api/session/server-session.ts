@@ -4,10 +4,11 @@ import { cache } from "react";
 
 import { callUpstream, parseUpstream } from "./auth-handlers";
 import { backendConfig } from "./backend";
-import { readSession } from "./capabilities";
+import { readAccess, readSession, readWorkspaces, type Access } from "./capabilities";
 import { REFRESH_COOKIE, SESSION_COOKIE } from "./cookies";
-import { credentialHeaders } from "./forward";
+import { credentialHeaders, workspaceHeaders } from "./forward";
 import type { SessionSeed } from "../react/session-seed";
+import { WORKSPACE_COOKIE, type Workspace } from "@/lib/workspace/resolve";
 
 /**
  * Who is signed in, read on the server for the first HTML.
@@ -42,16 +43,56 @@ export const readServerSession = cache(async (): Promise<SessionSeed> => {
   if (!held.access) return { session: null, hasCredential: true };
 
   try {
-    const upstream = await callUpstream(config, config.mePath, {
-      method: "GET",
-      headers: credentialHeaders(config, held, "access"),
-    });
+    const [upstream, access] = await Promise.all([
+      callUpstream(config, config.mePath, {
+        method: "GET",
+        headers: credentialHeaders(config, held, "access"),
+      }),
+      readAccessIn(jar.get(WORKSPACE_COOKIE)?.value),
+    ]);
     if (!upstream.ok) return { session: null, hasCredential: true };
     return {
       session: readSession(await parseUpstream(upstream), config.name),
       hasCredential: true,
+      access,
     };
   } catch {
     return { session: null, hasCredential: true };
   }
 });
+
+/** One authenticated read, or `null` for anything but an answer. */
+async function readAsOperator(path: string, workspace?: string): Promise<unknown> {
+  const config = backendConfig();
+  const access = (await cookies()).get(SESSION_COOKIE)?.value;
+  if (!config || !access) return null;
+  const named = workspaceHeaders(config, workspace);
+  if (!named) return null;
+  try {
+    const upstream = await callUpstream(config, path, {
+      method: "GET",
+      headers: { ...named, ...credentialHeaders(config, { access }, "access") },
+    });
+    return upstream.ok ? await parseUpstream(upstream) : null;
+  } catch {
+    return null;
+  }
+}
+
+/** What they may do in the workspace this browser was last in. The page's own may differ. */
+async function readAccessIn(workspace: string | undefined): Promise<Access | null> {
+  const config = backendConfig();
+  return config ? readAccess(await readAsOperator(config.accessPath, workspace)) : null;
+}
+
+/**
+ * The workspaces the operator can act in, the backend's default one first.
+ *
+ * Only the ones they can act in *now*: the backend lists a suspended membership
+ * too and refuses every call made in it. `null` when the list could not be
+ * read, which is not the same as there being none.
+ */
+export async function readServerWorkspaces(): Promise<readonly Workspace[] | null> {
+  const config = backendConfig();
+  return config ? readWorkspaces(await readAsOperator(config.workspacesPath)) : [];
+}

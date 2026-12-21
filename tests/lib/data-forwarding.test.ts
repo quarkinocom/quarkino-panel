@@ -33,6 +33,10 @@ const QUARKINO: BackendConfig = {
   passwordResetCompletePath: "/admin/auth/password-reset/complete",
   stepUpPath: "/me/security/step-up",
   mePath: "/admin/auth/me",
+  accessPath: "/admin/me",
+  workspacesPath: "/me/organizations",
+  workspaceHeader: "x-organization",
+  configPath: "/config/",
   cookieNames: { access: "access_token", refresh: "refresh_token", stepUp: "step_up" },
 };
 
@@ -290,5 +294,55 @@ test("a same-origin base path is a prefix, and an absolute base keeps its old re
   assert.equal(
     requestUrl({ path: "/admin/users" }, "https://api.quarkino.test/ignored").href,
     "https://api.quarkino.test/admin/users",
+  );
+});
+
+/* ---- The workspace ------------------------------------------------------ */
+
+async function forwardedFrom(headers: Record<string, string>) {
+  const sent: Headers[] = [];
+  const response = await forwardData(
+    {
+      method: "GET",
+      segments: ["admin", "orders"],
+      search: "",
+      headers: new Headers(headers),
+      body: null,
+      ownOrigin: PANEL,
+      held: { access: "token" },
+    },
+    QUARKINO,
+    (async (_url: unknown, init?: RequestInit) => {
+      sent.push(new Headers(init?.headers));
+      return new Response("{}", { status: 200 });
+    }) as typeof fetch,
+  );
+  return { response, sent };
+}
+
+test("the page's workspace reaches the backend under the backend's name for it", async () => {
+  const { sent } = await forwardedFrom({ "x-workspace": "acme-shop" });
+  assert.equal(sent[0]?.get("x-organization"), "acme-shop");
+  assert.equal(sent[0]?.get("x-workspace"), null);
+});
+
+test("the backend's own header is not the browser's to send", async () => {
+  const { sent } = await forwardedFrom({ "x-organization": "acme-shop" });
+  assert.equal(sent[0]?.get("x-organization"), null);
+});
+
+test("a name that cannot be a workspace is refused, never dropped", async () => {
+  // Dropped, the call would be answered from the default workspace.
+  for (const name of ["%D8%B4", "a b", "x".repeat(65)]) {
+    const { response, sent } = await forwardedFrom({ "x-workspace": name });
+    assert.equal(response.status, 403, name);
+    assert.equal(sent.length, 0, name);
+  }
+});
+
+test("a list's trailing slash does not cost a redirect", () => {
+  assert.equal(
+    requestUrl({ path: "/admin/orders/", query: { page: "2" } }, "/api/backend").pathname,
+    "/api/backend/admin/orders",
   );
 });

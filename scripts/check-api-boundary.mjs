@@ -25,6 +25,14 @@ const root = rootFlag === -1 ? "src" : process.argv[rootFlag + 1];
  */
 const COMPOSITION_ROOT = "config/backend.ts";
 
+/**
+ * The generated operations: values in the panel's own `Operation` shape, but
+ * naming one product's endpoints. A **screen** is where a product's endpoints
+ * belong, so `app/` may import them; a component takes them as props.
+ */
+const OPERATIONS = /^@\/lib\/api\/generated\/[a-z-]+-operations$/;
+const SCREENS = "app/";
+
 /** The one place allowed to know a backend's shapes. */
 const ADAPTER_DIR = "lib/api/";
 
@@ -84,6 +92,7 @@ for (const file of sourceFiles(root)) {
 
   for (const match of source.matchAll(IMPORT_SPECIFIER)) {
     if (!BACKEND_SPECIFIC.test(match[1])) continue;
+    if (relative.startsWith(SCREENS) && OPERATIONS.test(match[1])) continue;
     const line = source.slice(0, match.index).split("\n").length;
     offences.push(`${root}/${relative}:${line}  imports ${match[1]}`);
   }

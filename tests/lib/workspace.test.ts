@@ -5,7 +5,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { currentOf, resolveWorkspace } from "../../src/lib/workspace/resolve.ts";
+import { actingWorkspace, currentOf, resolveWorkspace } from "../../src/lib/workspace/resolve.ts";
 
 const NORTH = { id: "north", name: "North" };
 const SOUTH = { id: "south", name: "South" };
@@ -42,4 +42,18 @@ test("an address naming a workspace they are not in is said, not swapped", () =>
 
 test("an empty parameter is no parameter", () => {
   assert.equal(currentOf(resolveWorkspace(BOTH, "", "south"))?.id, "south");
+});
+
+test("a list nobody could read is not an operator with no workspaces", () => {
+  assert.deepEqual(resolveWorkspace(null, "south", "north"), { kind: "unknown", wanted: "south" });
+  assert.deepEqual(resolveWorkspace(null, "", "north"), { kind: "unknown", wanted: "north" });
+  assert.deepEqual(resolveWorkspace(null, null, null), { kind: "unknown", wanted: null });
+});
+
+test("requests name the workspace the address names, proven or not", () => {
+  assert.equal(actingWorkspace(resolveWorkspace(BOTH, "south", null)), "south");
+  // Both would otherwise act in the backend's default workspace.
+  assert.equal(actingWorkspace(resolveWorkspace(BOTH, "gone", null)), "gone");
+  assert.equal(actingWorkspace(resolveWorkspace(null, "south", null)), "south");
+  assert.equal(actingWorkspace(resolveWorkspace([], "south", null)), null);
 });
