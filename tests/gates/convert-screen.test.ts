@@ -215,7 +215,8 @@ test("a field drawn as another kind says why, and loses the options it cannot sh
   const at = "dialogs.edit.fields.tags";
   const page = convert(given, recipe({ kinds: [{ at, kind: "textarea", why: "One a line." }] }));
   assert.deepEqual(page.errors, []);
-  assert.equal(page.config.dialogs.edit.fields?.[0]?.options, undefined);
+  const { edit } = page.config.dialogs as Record<string, { fields: { options?: unknown }[] }>;
+  assert.equal(edit!.fields[0]!.options, undefined);
   const silent = convert(given, recipe({ kinds: [{ at, kind: "textarea" }] }));
   assert.match(silent.errors.join(), /without a reason/);
   const gone = convert(spec(), recipe({ kinds: [{ at, kind: "textarea", why: "One." }] }));
