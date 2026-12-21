@@ -22,6 +22,22 @@ const nextConfig: NextConfig = {
    */
   output: "standalone",
 
+  experimental: {
+    /**
+     * Cut for somebody who stays. The defaults suppose a visitor who loads one
+     * page and leaves, so they copy what pages share into each page's own file
+     * to save a request. An operator opens the panel in the morning and walks
+     * through it all day: what two screens share is worth keeping apart and
+     * loading once. A screen is some 15 KB before compression, which the default
+     * `minChunkSize` of 20 KB always merged with a copy of something shared.
+     */
+    turbopackChunking: {
+      firstPageLoadPriority: 0.1,
+      minChunkSize: 8_000,
+      maxMergeChunkSize: 30_000,
+    },
+  },
+
   /** Advertising the framework tells an attacker which advisories to read. */
   poweredByHeader: false,
 
