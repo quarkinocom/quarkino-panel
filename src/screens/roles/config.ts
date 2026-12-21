@@ -97,6 +97,12 @@ export const config: PageConfig = {
           kind: "text",
         },
       ],
+      card: {
+        title: "name",
+        chips: ["kind"],
+        meta: ["desc"],
+        end: "level",
+      },
       rowActions: [
         {
           id: "open",
@@ -320,6 +326,7 @@ export const config: PageConfig = {
               label: "views.form.sections.name-and-rank.fields.name.label",
               kind: "text",
               required: true,
+              width: "half",
               help: "views.form.sections.name-and-rank.fields.name.help",
             },
             {
@@ -328,6 +335,7 @@ export const config: PageConfig = {
               kind: "text",
               required: true,
               ltr: true,
+              width: "half",
               help: "views.form.sections.name-and-rank.fields.key.help",
             },
             {
@@ -339,12 +347,14 @@ export const config: PageConfig = {
               id: "level",
               label: "views.form.sections.name-and-rank.fields.level.label",
               kind: "number",
+              width: "half",
               help: "views.form.sections.name-and-rank.fields.level.help",
             },
             {
               id: "order",
               label: "views.form.sections.name-and-rank.fields.order.label",
               kind: "number",
+              width: "half",
             },
           ],
         },
@@ -397,12 +407,14 @@ export const config: PageConfig = {
               id: "level",
               label: "views.edit.sections.details.fields.level.label",
               kind: "number",
+              width: "half",
               help: "views.edit.sections.details.fields.level.help",
             },
             {
               id: "order",
               label: "views.edit.sections.details.fields.order.label",
               kind: "number",
+              width: "half",
             },
           ],
         },
@@ -464,6 +476,7 @@ export const config: PageConfig = {
           id: "who",
           label: "dialogs.explain.fields.who.label",
           kind: "select",
+          width: "half",
           help: "dialogs.explain.fields.who.help",
         },
         {
@@ -471,6 +484,7 @@ export const config: PageConfig = {
           label: "dialogs.explain.fields.perm.label",
           kind: "text",
           ltr: true,
+          width: "half",
         },
         {
           id: "org",

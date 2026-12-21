@@ -19,10 +19,11 @@ import type { FieldMetadata } from "@/lib/forms/types";
 import type { FieldBinding, FieldChoice, Reading } from "./binding";
 import { FIELD_TYPES } from "./field-types";
 import type { PageText } from "./PageProvider";
+import { isRows, MoneyField, RowsField, type RowsConfig, type RowValue } from "./rows-field";
 import type { PageField } from "./schema";
 
 /**
- * The five controls a page's form has and a schema form's registry does not,
+ * The controls a page's form has and a schema form's registry does not,
  * and the step from a config's field to the registry's.
  */
 
@@ -178,6 +179,25 @@ export function registerPageFields(): void {
     },
     { replace: true },
   );
+  registerField<number | null>(
+    "PAGE_MONEY",
+    {
+      control: MoneyField,
+      empty: () => null,
+      parse: (raw) => (typeof raw === "number" ? raw : null),
+    },
+    { replace: true },
+  );
+  registerField<RowValue[]>(
+    "PAGE_ROWS",
+    {
+      control: RowsField,
+      empty: () => [],
+      parse: (raw) => (isRows(raw) ? raw : []),
+      isEmpty: (value) => !isRows(value) || value.length === 0,
+    },
+    { replace: true },
+  );
   registerField<string | null>(
     "PAGE_DATETIME",
     {
@@ -199,6 +219,7 @@ export function fieldMetadata(
     choices,
     chosen,
     reading,
+    about,
     describe,
   }: {
     t: PageText;
@@ -208,6 +229,8 @@ export function fieldMetadata(
     /** For a field that searches: what it opens on. */
     chosen?: FieldChoice | null;
     reading: Reading;
+    /** The record the form is about. */
+    about?: unknown;
     /** Puts an option's description beside its label. */
     describe: (label: string, description: string) => string;
   },
@@ -216,13 +239,25 @@ export function fieldMetadata(
     value: binding.values?.[option.id] ?? option.id,
     label: option.description ? describe(t(option.label), t(option.description)) : t(option.label),
   }));
+  const rows: RowsConfig | undefined = field.columns && {
+    columns: field.columns.flatMap(({ id, label }) => {
+      const cell = binding.columns?.[id];
+      if (!cell) return [];
+      const { options, kind = "text", ...rest } = cell;
+      return [{ ...rest, kind, header: t(label), options: options?.(reading) }];
+    }),
+    newRow: binding.newRow ?? {},
+    add: field.add && t(field.add),
+    min: binding.rules?.min,
+    max: binding.rules?.max,
+  };
   if (binding.choices?.search) {
     return {
       key: binding.name,
       type: "REFERENCE",
       label: t(field.label),
       help: field.help ? t(field.help) : undefined,
-      required: field.required ?? false,
+      required: binding.required ?? field.required ?? false,
       width: field.width,
       config: {
         resource: field.id,
@@ -235,7 +270,7 @@ export function fieldMetadata(
     type: field.kind === "text" && field.ltr ? "PAGE_LATIN" : FIELD_TYPES[field.kind],
     label: t(field.label),
     help: field.help ? t(field.help) : undefined,
-    required: field.required ?? false,
+    required: binding.required ?? field.required ?? false,
     width: field.width,
     readOnly: field.kind === "readonly" || (editing && binding.createOnly) || undefined,
     config: {
@@ -246,7 +281,8 @@ export function fieldMetadata(
       placeholder: field.placeholder ? t(field.placeholder) : undefined,
       autocomplete: binding.autocomplete,
       prefix: field.prefix,
-      ...binding.config?.(reading),
+      rows,
+      ...binding.config?.(reading, about as never),
     },
   };
 }

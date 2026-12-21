@@ -37,11 +37,11 @@
     ],
     "views.form.sections.access.fields.scopes.help": [
       "هر دامنه در یک خط. فقط دامنه‌هایی که ماژول‌های این نمونه اعلام کرده‌اند پذیرفته می‌شوند. هر دامنه داده‌ی همه‌ی سازمان‌ها را می‌خواند.",
-      "One scope per line. Only scopes this instance’s modules declare are accepted. A scope reads every organisation’s data."
+      "Type each scope and press Enter. Only scopes this instance’s modules declare are accepted. A scope reads every organisation’s data."
     ],
     "views.form.sections.access.fields.ips.help": [
       "هر محدوده در یک خط. خالی یعنی از هر نشانی. پشت پراکسی، نشانی‌ای که سرور می‌بیند ملاک است.",
-      "One range per line. Empty means from anywhere. Behind a proxy, the address the server sees counts."
+      "Type each range and press Enter. Empty means from anywhere. Behind a proxy, the address the server sees counts."
     ],
     "dialogs.revoke.confirm.label": ["باطل کردن", "Revoke"],
     "dialogs.disable.confirm.label": ["غیرفعال‌سازی", "Disable"]
@@ -64,30 +64,14 @@
   },
   "kinds": [
     {
-      "at": "views.form.sections.identity.fields.key",
-      "kind": "text",
-      "ltr": true,
-      "why": "No field kind draws a slug. The server checks its shape."
-    },
-    {
       "at": "views.form.sections.access.fields.scopes",
-      "kind": "textarea",
-      "why": "The scopes the server knows come beside the list's rows, where a field's options cannot reach. One a line, and the server refuses an unknown one."
-    },
-    {
-      "at": "views.form.sections.access.fields.ips",
-      "kind": "textarea",
-      "why": "Nothing draws a tags field. One range a line, and the server checks each."
+      "kind": "tags",
+      "why": "The scopes the server knows come beside the list's rows, where a field's options cannot reach. They are typed one at a time, and the server refuses an unknown one."
     },
     {
       "at": "dialogs.edit.fields.scopes",
-      "kind": "textarea",
-      "why": "The scopes the server knows come beside the list's rows, where a field's options cannot reach. One a line, and the server refuses an unknown one."
-    },
-    {
-      "at": "dialogs.edit.fields.ips",
-      "kind": "textarea",
-      "why": "Nothing draws a tags field. One range a line, and the server checks each."
+      "kind": "tags",
+      "why": "The scopes the server knows come beside the list's rows, where a field's options cannot reach. They are typed one at a time, and the server refuses an unknown one."
     }
   ]
 }

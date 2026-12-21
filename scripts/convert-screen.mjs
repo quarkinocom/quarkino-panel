@@ -33,7 +33,7 @@ const COLUMN_KINDS = new Set("text title person code chip chips num date bool to
 const FIELD_KINDS = new Set(
   (
     "text email password number textarea select multiselect radio checks toggle date datetime " +
-    "readonly tags range keyvalue slug translations color richtext code"
+    "readonly tags range keyvalue slug translations color richtext code money repeater"
   ).split(" "),
 );
 const CHOICE_KINDS = new Set(["select", "multiselect", "radio", "checks"]);
@@ -235,6 +235,13 @@ export function convertScreen(spec, recipe, { operations, icons }) {
             description: optional(`${place}.description`, option.sub),
           }),
         );
+        // The sample rows beside the columns are left where they are.
+        const cells = each(
+          `${here}.columns`,
+          type === "repeater" ? field.cols : [],
+          (col) => slug(english(col)),
+          (col, place) => ({ label: text(`${place}.label`, col) }),
+        );
         return {
           label: text(`${here}.label`, field.label),
           kind: type,
@@ -245,6 +252,8 @@ export function convertScreen(spec, recipe, { operations, icons }) {
           help: optional(`${here}.help`, field.help),
           placeholder: optional(`${here}.placeholder`, field.ph),
           options: options.length > 0 ? options : undefined,
+          columns: cells.length > 0 ? cells : undefined,
+          add: type === "repeater" ? optional(`${here}.add`, field.add) : undefined,
         };
       },
     );

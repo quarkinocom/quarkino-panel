@@ -109,6 +109,8 @@ export function placeRefusal(
 ): AppError {
   const known = (name: string) =>
     pathOf.get(name) ??
+    // One cell of a repeater: the field that holds the rows says it.
+    pathOf.get(/^[^.[]+(?=[.[])/.exec(name)?.[0] ?? "") ??
     pathOf.get(bindings.find((binding) => binding.errors?.includes(name))?.name ?? "");
 
   const entries = Object.entries(error.fields ?? {});
@@ -165,6 +167,7 @@ export function PageForm({
         choices: byField[field.id],
         chosen: binding.choices?.search?.chosen?.(about as never, reading),
         reading,
+        about,
         describe: (label, description) => tPages("option", { label, description }),
       });
     });

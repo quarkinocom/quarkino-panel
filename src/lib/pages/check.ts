@@ -33,6 +33,7 @@ export function bindingProblems(config: PageConfig, binding: PageBinding): strin
       const choice = ["select", "multiselect", "radio", "checks"].includes(field.kind);
       if (choice && !own.choices && !own.options)
         same(`${where}.${field.id}`, ids(field.options), own.values);
+      if (field.kind === "repeater") same(`${where}.${field.id}`, ids(field.columns), own.columns);
     }
   };
 

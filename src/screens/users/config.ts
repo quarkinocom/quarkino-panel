@@ -122,6 +122,12 @@ export const config: PageConfig = {
           kind: "date",
         },
       ],
+      card: {
+        title: "name",
+        sub: "email",
+        chips: ["status"],
+        meta: ["role", "last"],
+      },
       rowActions: [
         {
           id: "open",
@@ -403,12 +409,14 @@ export const config: PageConfig = {
               label: "views.form.sections.identity.fields.first.label",
               kind: "text",
               required: true,
+              width: "half",
             },
             {
               id: "last",
               label: "views.form.sections.identity.fields.last.label",
               kind: "text",
               required: true,
+              width: "half",
             },
             {
               id: "email",
@@ -423,6 +431,7 @@ export const config: PageConfig = {
               label: "views.form.sections.identity.fields.phone.label",
               kind: "text",
               ltr: true,
+              width: "half",
               help: "views.form.sections.identity.fields.phone.help",
               placeholder: "views.form.sections.identity.fields.phone.placeholder",
             },
@@ -477,11 +486,13 @@ export const config: PageConfig = {
               id: "first",
               label: "views.edit.sections.profile.fields.first.label",
               kind: "text",
+              width: "half",
             },
             {
               id: "last",
               label: "views.edit.sections.profile.fields.last.label",
               kind: "text",
+              width: "half",
             },
             {
               id: "email",
@@ -494,6 +505,7 @@ export const config: PageConfig = {
               label: "views.edit.sections.profile.fields.phone.label",
               kind: "text",
               ltr: true,
+              width: "half",
               help: "views.edit.sections.profile.fields.phone.help",
             },
             {

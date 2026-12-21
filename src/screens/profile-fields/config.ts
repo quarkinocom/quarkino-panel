@@ -76,6 +76,11 @@ export const config: PageConfig = {
           kind: "chip",
         },
       ],
+      card: {
+        title: "label",
+        chips: ["status"],
+        meta: ["type", "req"],
+      },
       rowActions: [
         {
           id: "edit",
@@ -136,6 +141,7 @@ export const config: PageConfig = {
               label: "views.form.sections.the-question.fields.label.label",
               kind: "text",
               required: true,
+              width: "half",
               help: "views.form.sections.the-question.fields.label.help",
             },
             {
@@ -144,6 +150,7 @@ export const config: PageConfig = {
               kind: "text",
               required: true,
               ltr: true,
+              width: "half",
               help: "views.form.sections.the-question.fields.key.help",
             },
             {
@@ -151,6 +158,7 @@ export const config: PageConfig = {
               label: "views.form.sections.the-question.fields.type.label",
               kind: "select",
               required: true,
+              width: "half",
               options: [
                 {
                   id: "text",
@@ -207,6 +215,7 @@ export const config: PageConfig = {
               label: "views.form.sections.the-question.fields.group.label",
               kind: "text",
               ltr: true,
+              width: "half",
               help: "views.form.sections.the-question.fields.group.help",
               placeholder: "views.form.sections.the-question.fields.group.placeholder",
             },
@@ -219,11 +228,13 @@ export const config: PageConfig = {
               id: "ph",
               label: "views.form.sections.the-question.fields.ph.label",
               kind: "text",
+              width: "half",
             },
             {
               id: "order",
               label: "views.form.sections.the-question.fields.order.label",
               kind: "number",
+              width: "half",
             },
           ],
         },
@@ -235,7 +246,7 @@ export const config: PageConfig = {
             {
               id: "config",
               label: "views.form.sections.type-settings.fields.config.label",
-              kind: "textarea",
+              kind: "code",
               help: "views.form.sections.type-settings.fields.config.help",
             },
           ],
@@ -337,11 +348,13 @@ export const config: PageConfig = {
               label: "views.edit.sections.the-question.fields.label.label",
               kind: "text",
               required: true,
+              width: "half",
             },
             {
               id: "type",
               label: "views.edit.sections.the-question.fields.type.label",
               kind: "select",
+              width: "half",
             },
             {
               id: "help",
@@ -353,11 +366,13 @@ export const config: PageConfig = {
               label: "views.edit.sections.the-question.fields.group.label",
               kind: "text",
               ltr: true,
+              width: "half",
             },
             {
               id: "order",
               label: "views.edit.sections.the-question.fields.order.label",
               kind: "number",
+              width: "half",
             },
           ],
         },

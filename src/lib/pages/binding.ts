@@ -101,6 +101,19 @@ export interface FieldChoice {
   label: string;
 }
 
+/** One column of a `repeater`. */
+export interface RowCellBinding {
+  /** The property of each row in the request. */
+  name: string;
+  /** Plain text where it is left out. */
+  kind?: "text" | "number" | "check" | "select";
+  options?(reading: Reading): FieldChoice[];
+  /** Latin text, whatever the page's direction. */
+  ltr?: true;
+  min?: number;
+  max?: number;
+}
+
 export interface FieldBinding {
   /** The request's property. A server's complaint about it lands on this field. */
   name: string;
@@ -135,8 +148,14 @@ export interface FieldBinding {
     equals?: string;
   };
   autocomplete?: string;
+  /** The design asks for it always, and the request only sometimes. */
+  required?: false;
   /** What else its control reads: a range's unit, the languages of a translation. */
-  config?(reading: Reading): Readonly<Record<string, unknown>>;
+  config?(reading: Reading, about: never): Readonly<Record<string, unknown>>;
+  /** For a `repeater`: its columns by id. `rules.min` and `rules.max` count the rows. */
+  columns?: Readonly<Record<string, RowCellBinding>>;
+  /** For a `repeater`: what a new row starts with. */
+  newRow?: Readonly<Record<string, unknown>>;
   /** What else the server calls this field in a refusal: an error key, or another name. */
   errors?: readonly string[];
   /** Shown and not sent when the form edits a record. */

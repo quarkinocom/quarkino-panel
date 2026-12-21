@@ -105,6 +105,13 @@ export const config: PageConfig = {
           kind: "date",
         },
       ],
+      card: {
+        title: "who",
+        sub: "reason",
+        chips: ["by"],
+        meta: ["ends"],
+        end: "n",
+      },
       rowActions: [
         {
           id: "details",
@@ -204,6 +211,12 @@ export const config: PageConfig = {
           kind: "chips",
         },
       ],
+      card: {
+        title: "e",
+        sub: "ip",
+        chips: ["r"],
+        meta: ["at", "m"],
+      },
       rowActions: [
         {
           id: "attempt-details",

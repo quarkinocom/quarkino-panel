@@ -158,6 +158,38 @@ test("a field keeps its width and what stands before its address", () => {
   assert.ok(!Object.hasOwn(second!, "width"));
 });
 
+test("a repeater keeps its columns and its button, and none of its sample rows", () => {
+  const given = spec() as ReturnType<typeof spec> & { dialogs: object };
+  given.dialogs = {
+    edit: {
+      title: ["ویرایش", "Edit"],
+      confirm: { label: ["ذخیره", "Save"] },
+      fields: [
+        {
+          k: "parts",
+          type: "repeater",
+          label: ["اجزا", "Parts"],
+          cols: [["کلید", "Key"]],
+          rows: [["a sample nobody should see"]],
+          add: ["افزودن", "Add"],
+        },
+      ],
+    },
+  };
+  const page = convert(given);
+  assert.deepEqual(page.errors, []);
+  const { edit } = page.config.dialogs as Record<string, { fields: object[] }>;
+  const at = "dialogs.edit.fields.parts";
+  assert.deepEqual(JSON.parse(JSON.stringify(edit!.fields[0])), {
+    id: "parts",
+    label: `${at}.label`,
+    kind: "repeater",
+    columns: [{ id: "key", label: `${at}.columns.key.label` }],
+    add: `${at}.add`,
+  });
+  assert.doesNotMatch(JSON.stringify(page.messages), /sample nobody/);
+});
+
 test("one that is only listed may be left out with a reason", () => {
   const more = { ...spec(), ops: [...spec().ops, "explodeThing"] };
   assert.match(convert(more).errors.join("\n"), /no operation "explodeThing"/);

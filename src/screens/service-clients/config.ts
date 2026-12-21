@@ -70,6 +70,13 @@ export const config: PageConfig = {
           kind: "chip",
         },
       ],
+      card: {
+        title: "name",
+        sub: "key",
+        chips: ["s"],
+        meta: ["scopes"],
+        end: "keys",
+      },
       rowActions: [
         {
           id: "open",
@@ -261,13 +268,14 @@ export const config: PageConfig = {
               label: "views.form.sections.identity.fields.name.label",
               kind: "text",
               required: true,
+              width: "half",
             },
             {
               id: "key",
               label: "views.form.sections.identity.fields.key.label",
-              kind: "text",
+              kind: "slug",
               required: true,
-              ltr: true,
+              width: "half",
               help: "views.form.sections.identity.fields.key.help",
             },
             {
@@ -285,19 +293,20 @@ export const config: PageConfig = {
             {
               id: "scopes",
               label: "views.form.sections.access.fields.scopes.label",
-              kind: "textarea",
+              kind: "tags",
               help: "views.form.sections.access.fields.scopes.help",
             },
             {
               id: "ips",
               label: "views.form.sections.access.fields.ips.label",
-              kind: "textarea",
+              kind: "tags",
               help: "views.form.sections.access.fields.ips.help",
             },
             {
               id: "rate",
               label: "views.form.sections.access.fields.rate.label",
               kind: "number",
+              width: "half",
               help: "views.form.sections.access.fields.rate.help",
             },
           ],
@@ -392,17 +401,18 @@ export const config: PageConfig = {
         {
           id: "scopes",
           label: "dialogs.edit.fields.scopes.label",
-          kind: "textarea",
+          kind: "tags",
         },
         {
           id: "ips",
           label: "dialogs.edit.fields.ips.label",
-          kind: "textarea",
+          kind: "tags",
         },
         {
           id: "rate",
           label: "dialogs.edit.fields.rate.label",
           kind: "number",
+          width: "half",
         },
         {
           id: "status",

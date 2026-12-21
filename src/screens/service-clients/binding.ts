@@ -28,17 +28,10 @@ const state = (client: Pick<Client, "status">, { words }: Reading): Chip =>
     ? { label: words("active"), tone: "success" }
     : { label: words("disabled"), tone: "neutral" };
 
-/** One entry a line, which is how a textarea holds a list. */
-const lines = (text: unknown): string[] =>
-  [
-    ...new Set(
-      String(text ?? "")
-        .split(/[\n,]/)
-        .map((line) => line.trim()),
-    ),
-  ].filter(Boolean);
-
-const joined = (values: readonly string[]) => values.join("\n");
+/** What a list of words holds, each once: the server refuses a repeated one. */
+const listed = (value: unknown): string[] => [
+  ...new Set(Array.isArray(value) ? value.map((one) => String(one).trim()).filter(Boolean) : []),
+];
 
 /** An empty box is "no limit", which the contract says as `null`. */
 const rate = (value: unknown): number | null => (typeof value === "number" ? value : null);
@@ -139,8 +132,8 @@ const form: FormBinding<Client> = {
       key: String(values.key).trim(),
       name: String(values.name).trim(),
       ...(values.description ? { description: String(values.description) } : {}),
-      scopes: lines(values.scopes),
-      allowedIps: lines(values.allowedIps),
+      scopes: listed(values.scopes),
+      allowedIps: listed(values.allowedIps),
       ratePerMinute: rate(values.ratePerMinute),
     } satisfies Created,
   }),
@@ -177,8 +170,8 @@ const edit: FormDialogBinding<Client> = {
   },
   initial: (client: Client) => ({
     name: client.name,
-    scopes: joined(client.scopes),
-    allowedIps: joined(client.allowedIps),
+    scopes: client.scopes,
+    allowedIps: client.allowedIps,
     ratePerMinute: client.ratePerMinute,
     status: client.status,
   }),
@@ -186,8 +179,8 @@ const edit: FormDialogBinding<Client> = {
     params: { id: client.id },
     body: {
       name: String(values.name).trim(),
-      scopes: lines(values.scopes),
-      allowedIps: lines(values.allowedIps),
+      scopes: listed(values.scopes),
+      allowedIps: listed(values.allowedIps),
       ratePerMinute: rate(values.ratePerMinute),
       ...(values.status ? { status: values.status as Changes["status"] } : {}),
     } satisfies Changes,

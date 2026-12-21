@@ -19,7 +19,12 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { formatCurrency, minorUnitsToMajor } from "../../src/lib/format.ts";
+import {
+  formatCurrency,
+  majorToMinorUnits,
+  minorToMajorUnits,
+  minorUnitsToMajor,
+} from "../../src/lib/format.ts";
 
 test("the exponent comes from the currency, not from a constant", () => {
   assert.equal(minorUnitsToMajor(123456, { locale: "en", currency: "USD" }), 1234.56);
@@ -45,4 +50,19 @@ test("a currency this panel has never heard of prints its code, which is not an 
 test("zero and negative amounts survive the conversion", () => {
   assert.equal(minorUnitsToMajor(0, { locale: "en", currency: "USD" }), 0);
   assert.equal(minorUnitsToMajor(-500, { locale: "en", currency: "USD" }), -5);
+});
+
+test("what is typed goes to the smallest unit whole, and comes back the same", () => {
+  for (const [major, currency, minor] of [
+    [12.5, "EUR", 1250],
+    [1.005, "KWD", 1005],
+    [4.35, "USD", 435],
+    [500, "JPY", 500],
+    [50000, "IRT", 50000],
+  ] as const) {
+    assert.equal(majorToMinorUnits(major, currency), minor, currency);
+    assert.equal(minorToMajorUnits(minor, currency), major, currency);
+  }
+  // The backend may keep a currency at another scale than ICU's.
+  assert.equal(majorToMinorUnits(2, "USD", 3), 2000);
 });

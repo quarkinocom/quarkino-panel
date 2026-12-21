@@ -84,12 +84,5 @@
     "edit-submit": ["ذخیره", "Save"],
     "edit-toast": ["تغییرات ذخیره شد", "Changes saved"],
     "back-on": ["فیلد دوباره پرسیده می‌شود", "The field is asked again"]
-  },
-  "kinds": [
-    {
-      "at": "views.form.sections.type-settings.fields.config",
-      "kind": "textarea",
-      "why": "No field kind draws code. The type settings are a JSON text; the server checks them."
-    }
-  ]
+  }
 }

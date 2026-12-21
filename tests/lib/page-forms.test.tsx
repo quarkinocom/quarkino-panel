@@ -30,6 +30,16 @@ test("a refusal goes to the fields it names, by either name", () => {
   assert.deepEqual(placeRefusal(byKey, paths, bindings).fields, { code: "Taken." });
 });
 
+test("one cell of a list of rows is refused on the field that holds the rows", () => {
+  const cell = {
+    code: "X",
+    message: "No.",
+    status: 422,
+    fields: { "name[0].percent": "Over 100." },
+  };
+  assert.deepEqual(placeRefusal(cell, paths, bindings).fields, { "main.name": "Over 100." });
+});
+
 test("and what names none the form draws is left for the form to say", () => {
   const hidden = { code: "X", message: "No.", status: 422, fields: { hidden: "?" } };
   assert.deepEqual(placeRefusal(hidden, paths, bindings).fields, { hidden: "?" });
