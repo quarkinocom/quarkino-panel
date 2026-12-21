@@ -113,9 +113,6 @@ jobs:
             !.next/standalone/**
 
   bundle:
-    # Advisory until the baseline is re-recorded: performance-baseline.json still
-    # lists the demo routes the fork deleted. Run `npm run bundle:update` after a build.
-    continue-on-error: true
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -337,9 +334,9 @@ jobs:
     needs: [coverage, build, bundle, e2e, a11y, engines, docker]
     runs-on: ubuntu-latest
     steps:
-      # bundle and engines are advisory (continue-on-error) for now.
+      # engines is advisory (continue-on-error) for now.
       - name: Every required gate job passed
         run: |
-          for r in "${{ needs.coverage.result }}" "${{ needs.build.result }}" "${{ needs.docker.result }}" "${{ needs.e2e.result }}" "${{ needs.a11y.result }}"; do
+          for r in "${{ needs.coverage.result }}" "${{ needs.build.result }}" "${{ needs.bundle.result }}" "${{ needs.docker.result }}" "${{ needs.e2e.result }}" "${{ needs.a11y.result }}"; do
             [ "$r" = success ] || { echo "a gate job ended $r"; exit 1; }
           done
