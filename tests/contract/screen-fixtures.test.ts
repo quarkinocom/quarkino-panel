@@ -745,17 +745,17 @@ const EXCHANGES: Exchange[] = [
 test("every answer has the shape the contract gives it", () => {
   // One memory through all of them, as a page has.
   const answer = createScreenFixtures();
-  for (const { operation, params = {}, body, query, status = 200 } of EXCHANGES) {
+  // All of them at once: a list with three mistakes in it takes one run to mend.
+  const wrong = EXCHANGES.flatMap(({ operation, params = {}, body, query, status = 200 }) => {
     const path = fillPath(operation.path, params);
     const given = answer({ method: operation.method, path, body, query }, "en");
-    assert.ok(given, `nothing answers ${operation.id}`);
-    assert.equal(given.status, status, operation.id);
-    assert.deepEqual(
-      answerOffences("quarkino", operation.method, operation.path, status, given.body),
-      [],
-      operation.id,
+    if (!given) return [`${operation.id}: nothing answers it`];
+    if (given.status !== status) return [`${operation.id}: ${given.status}, not ${status}`];
+    return answerOffences("quarkino", operation.method, operation.path, status, given.body).map(
+      (offence) => `${operation.id}: ${offence}`,
     );
-  }
+  });
+  assert.deepEqual(wrong, []);
 });
 
 // A 204 has no shape for the test above to hold it to: only that it says nothing.
