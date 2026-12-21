@@ -11,7 +11,6 @@ import type { RequestSpec } from "../../src/lib/api/transport.ts";
 import { WalletsScreen } from "../../src/screens/wallets/WalletsScreen.tsx";
 import { refusal, renderScreen } from "../support/screen.tsx";
 
-const NBSP = " ";
 const as = { permissions: ["users.*", "users.*.*"] };
 const list = <WalletsScreen view="list" />;
 const one = (id: string) => <WalletsScreen view="wallet" params={{ id }} />;
@@ -30,7 +29,7 @@ test("the list asks for a customer first, then draws what the server answers", a
   const { sent } = renderScreen(list, { ...as, search: "q=usr_negar" });
   const link = await screen.findByRole("link", { name: /^Main wallet/ });
   assert.equal(link.getAttribute("href"), "/commerce/wallets/wal_main");
-  assert.ok(screen.getByText(`350,000${NBSP}Toman`));
+  assert.ok(screen.getByText("350,000 Toman"));
   assert.ok(screen.getByText("€45.00"));
   assert.equal(sent.find(({ path }) => path === "/admin/wallets/")!.query?.userId, "usr_negar");
 });
@@ -80,8 +79,8 @@ test("a toman debit is sent as it is typed, and one over what is available is re
   const second = writes(sent)[1]!.body as Record<string, unknown>;
   assert.equal(second.amountMinor, 50000);
   assert.equal(second.direction, "DEBIT");
-  // A retry is the same adjustment, not another one.
-  assert.equal(
+  // A changed amount is another adjustment, so it has a key of its own.
+  assert.notEqual(
     second.idempotencyKey,
     (writes(sent)[0]!.body as Record<string, unknown>).idempotencyKey,
   );

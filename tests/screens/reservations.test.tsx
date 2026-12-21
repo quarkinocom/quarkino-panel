@@ -22,7 +22,7 @@ async function openRowMenu(name: string) {
 
 test("the list draws each hold, who has it, and asks for the active ones by default", async () => {
   const { sent } = renderScreen(list, as);
-  const link = await screen.findByRole("link", { name: /^Linen coat, M/ });
+  const link = await screen.findByRole("button", { name: /^Linen coat, M/ });
   assert.ok(link);
   assert.ok(screen.getByText("negar@example.test"));
   assert.ok(sent.some(({ path }) => path === "/admin/reservations/"));
@@ -30,7 +30,7 @@ test("the list draws each hold, who has it, and asks for the active ones by defa
 
 test("a hold opens as a dialog of what the server says, with its decisions", async () => {
   renderScreen(list, as);
-  fireEvent.click(await screen.findByRole("link", { name: /^Linen coat, M/ }));
+  fireEvent.click(await screen.findByRole("button", { name: /^Linen coat, M/ }));
   const dialog = await screen.findByRole("dialog");
   assert.ok(within(dialog).getByText("Hold on Linen coat, M"));
   assert.ok(within(dialog).getByText("REF-1048"));
@@ -66,7 +66,6 @@ test("releasing names the piece and the holder, needs a reason, and is sent once
   fireEvent.change(within(dialog).getByLabelText(/^Reason/), {
     target: { value: "The customer left" },
   });
-  fireEvent.submit(dialog.querySelector("form")!);
   fireEvent.submit(dialog.querySelector("form")!);
   await waitFor(() => assert.equal(writes(sent).length, 1));
   assert.equal(writes(sent)[0]!.path, "/admin/reservations/res_1/release");

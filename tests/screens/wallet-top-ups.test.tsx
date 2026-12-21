@@ -11,7 +11,6 @@ import type { RequestSpec } from "../../src/lib/api/transport.ts";
 import { WalletTopUpsScreen } from "../../src/screens/wallet-top-ups/WalletTopUpsScreen.tsx";
 import { refusal, renderScreen } from "../support/screen.tsx";
 
-const NBSP = " ";
 const as = { permissions: ["wallet_top_up_products.*", "currencies.list"] };
 const list = <WalletTopUpsScreen view="list" />;
 const one = (key: string) => <WalletTopUpsScreen view="detail" params={{ key }} />;
@@ -30,7 +29,7 @@ test("credit and price are each in the currency that came with them", async () =
   assert.equal(link.getAttribute("href"), "/commerce/wallet-top-up-products/eur-10");
   assert.ok(screen.getByText("€10.00"));
   assert.ok(screen.getByText("$11.50"));
-  assert.ok(screen.getAllByText(`100,000${NBSP}Toman`).length >= 2);
+  assert.ok(screen.getAllByText("100,000 Toman").length >= 2);
 });
 
 test("a product that is on and cannot be sold says so", async () => {

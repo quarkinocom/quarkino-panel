@@ -11,7 +11,6 @@ import type { RequestSpec } from "../../src/lib/api/transport.ts";
 import { TransactionsScreen } from "../../src/screens/transactions/TransactionsScreen.tsx";
 import { refusal, renderScreen } from "../support/screen.tsx";
 
-const NBSP = " ";
 const as = { permissions: ["payments.*", "orders.*"] };
 const list = <TransactionsScreen view="list" />;
 const writes = (sent: readonly RequestSpec[]) => sent.filter(({ method }) => method !== "GET");
@@ -23,7 +22,7 @@ async function openRowMenu(name: string) {
 
 test("each payment's amount is in the currency that came with it", async () => {
   renderScreen(list, as);
-  assert.ok(await screen.findByText(`1,840,000${NBSP}Toman`));
+  assert.ok(await screen.findByText("1,840,000 Toman"));
   assert.ok(screen.getByText("€12.50"));
   assert.ok(screen.getByText("$200.00"));
   assert.ok(screen.getByText("Negar Rezaei"));
@@ -43,7 +42,7 @@ test("confirming names the amount and the payer, asks first, and is sent once", 
   await openRowMenu("PAY-2026-000123");
   fireEvent.click(await screen.findByRole("menuitem", { name: "Confirm the money arrived" }));
   const dialog = await screen.findByRole("alertdialog");
-  assert.ok(within(dialog).getByText(`Confirm 1,840,000${NBSP}Toman from Negar Rezaei arrived?`));
+  assert.ok(within(dialog).getByText("Confirm 1,840,000 Toman from Negar Rezaei arrived?"));
   assert.equal(writes(sent).length, 0);
   const confirm = within(dialog).getByRole("button", { name: "Confirm" });
   fireEvent.click(confirm);

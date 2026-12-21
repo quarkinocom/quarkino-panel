@@ -11,7 +11,6 @@ import type { RequestSpec } from "../../src/lib/api/transport.ts";
 import { RefundAttemptsScreen } from "../../src/screens/refund-attempts/RefundAttemptsScreen.tsx";
 import { refusal, renderScreen } from "../support/screen.tsx";
 
-const NBSP = " ";
 const as = { permissions: ["orders.*", "orders.*.*"] };
 const list = <RefundAttemptsScreen view="list" />;
 const writes = (sent: readonly RequestSpec[]) => sent.filter(({ method }) => method !== "GET");
@@ -29,7 +28,7 @@ async function openOutcome(order: string) {
 
 test("the list is always asked for pending refunds older than an hour, in each currency", async () => {
   const { sent } = renderScreen(list, as);
-  assert.ok(await screen.findByText(`2,190,000${NBSP}Toman`));
+  assert.ok(await screen.findByText("2,190,000 Toman"));
   assert.ok(screen.getByText("€12.50"));
   assert.equal(
     sent.find(({ path }) => path === "/admin/refund-attempts/")!.query?.stalePendingMinutes,

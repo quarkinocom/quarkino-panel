@@ -10,7 +10,6 @@ import { screen, waitFor } from "@testing-library/react";
 import { WalletDepositsScreen } from "../../src/screens/wallet-deposits/WalletDepositsScreen.tsx";
 import { refusal, renderScreen } from "../support/screen.tsx";
 
-const NBSP = " ";
 const as = { permissions: ["wallet_deposits.*"] };
 const list = <WalletDepositsScreen view="list" />;
 const one = (id: string) => <WalletDepositsScreen view="detail" params={{ id }} />;
@@ -19,13 +18,13 @@ test("each amount is drawn in the currency that came with it, from its smallest 
   renderScreen(list, as);
   assert.ok((await screen.findAllByText("€12.50")).length >= 1);
   assert.ok(screen.getByText("$200.00"));
-  assert.equal(screen.getAllByText(`100,000${NBSP}Toman`).length, 2);
-  assert.equal(screen.getByText(`550,000${NBSP}Toman`).tagName, "SPAN");
+  assert.equal(screen.getAllByText("100,000 Toman").length, 2);
+  assert.equal(screen.getByText("550,000 Toman").tagName, "SPAN");
 });
 
 test("a row opens its deposit, and a status filter is sent as the server's own", async () => {
   const { sent } = renderScreen(list, { ...as, search: "f.status=PAID" });
-  const link = await screen.findByRole("link", { name: /^100,000 credit/ });
+  const link = await screen.findByRole("link", { name: /Negar Rezaei/ });
   assert.equal(link.getAttribute("href"), "/commerce/wallet-deposits/dep_1");
   const asked = sent.find(({ path }) => path === "/admin/wallet/deposits/");
   assert.equal(asked!.query?.status, "PAID");
@@ -80,12 +79,12 @@ test("a reversed deposit shows its payment and its ledger entry", async () => {
   assert.ok(
     await screen.findByRole("heading", {
       level: 1,
-      name: `Deposit of 550,000${NBSP}Toman · Zahra Karimi`,
+      name: "Deposit of 550,000 Toman · Zahra Karimi",
     }),
   );
   assert.ok(screen.getByText("TRK-1003"));
   assert.ok(screen.getByText("ent_3"));
-  assert.ok(screen.getByText(`500,000${NBSP}Toman`));
+  assert.ok(screen.getByText("500,000 Toman"));
 });
 
 test("a deposit that is not there says so, and leads back", async () => {
