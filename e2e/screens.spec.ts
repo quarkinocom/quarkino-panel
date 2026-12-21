@@ -770,3 +770,25 @@ test("a membership plan is opened and edited, and the categories are listed", as
   await expect(page.getByText("customer-club")).toBeVisible();
   expect(consoleErrors).toEqual([]);
 });
+
+test("a customer group is opened and edited, and a price list is opened", async ({
+  page,
+  consoleErrors,
+}) => {
+  await page.goto("/commerce/customer-groups");
+  await page.getByRole("link", { name: "Wholesale", exact: true }).click();
+  await expect(page).toHaveURL(/\/commerce\/customer-groups\/grp_wholesale$/);
+  await expect(page.getByRole("heading", { level: 1, name: "Wholesale" })).toBeVisible();
+  await passesAxe(page);
+
+  await page.goto("/commerce/customer-groups/grp_wholesale/edit");
+  await expect(page.getByLabel("Name", { exact: true })).toHaveValue("Wholesale");
+  await passesAxe(page);
+
+  await page.goto("/commerce/customer-groups/price-lists");
+  await page.getByRole("link", { name: /^Wholesale, toman/ }).click();
+  await expect(page).toHaveURL(/\/commerce\/customer-groups\/price-lists\/pl_wholesale$/);
+  await expect(page.getByLabel("Name", { exact: true })).toHaveValue("Wholesale, toman");
+  await passesAxe(page);
+  expect(consoleErrors).toEqual([]);
+});

@@ -19093,6 +19093,456 @@
         "delete-category": "Delete category",
         "categories": "Categories"
       }
+    },
+    "customer-groups": {
+      "title": "Customer groups and price lists",
+      "views": {
+        "list": {
+          "title": "Customer groups",
+          "subtitle": "A group decides which price list a person buys from, whether they pay tax, and whether prices are shown with tax or without.",
+          "actions": {
+            "price-lists": {
+              "label": "Price lists"
+            },
+            "new-group": {
+              "label": "New group"
+            }
+          },
+          "filters": {
+            "created": {
+              "label": "Created"
+            }
+          },
+          "search": "Search key and name",
+          "columns": {
+            "name": {
+              "label": "Group"
+            },
+            "flags": {
+              "label": "Traits"
+            },
+            "show": {
+              "label": "Prices shown"
+            },
+            "order": {
+              "label": "Order"
+            },
+            "members": {
+              "label": "Members"
+            }
+          },
+          "rowActions": {
+            "open": {
+              "label": "Open"
+            },
+            "edit": {
+              "label": "Edit"
+            },
+            "make-default": {
+              "label": "Make default"
+            },
+            "this-group-s-price-lists": {
+              "label": "This group’s price lists"
+            },
+            "delete": {
+              "label": "Delete"
+            }
+          },
+          "empty": {
+            "title": "No groups yet",
+            "body": "Make a group for the trade, staff or members, then give it a price list.",
+            "action": {
+              "label": "New group"
+            }
+          }
+        },
+        "group": {
+          "actions": {
+            "edit": {
+              "label": "Edit"
+            }
+          },
+          "more": {
+            "charge-tax-again": {
+              "label": "Charge tax again"
+            },
+            "make-default": {
+              "label": "Make default"
+            }
+          },
+          "tabs": {
+            "overview": {
+              "side": {
+                "settings": {
+                  "title": "Settings",
+                  "rows": {
+                    "key": {
+                      "label": "Key"
+                    },
+                    "tax-exempt": {
+                      "label": "Tax-exempt"
+                    },
+                    "price-display": {
+                      "label": "Price display"
+                    },
+                    "strength": {
+                      "label": "Order"
+                    },
+                    "default": {
+                      "label": "Default"
+                    }
+                  }
+                }
+              },
+              "label": "Overview",
+              "main": {
+                "stats": {
+                  "items": {
+                    "members": {
+                      "label": "Members"
+                    }
+                  }
+                },
+                "this-group-s-price-lists": {
+                  "title": "This group’s price lists",
+                  "actions": {
+                    "new-list": {
+                      "label": "New list"
+                    }
+                  },
+                  "columns": {
+                    "n": {
+                      "label": "List"
+                    },
+                    "c": {
+                      "label": "Currency"
+                    },
+                    "p": {
+                      "label": "Priority"
+                    },
+                    "s": {
+                      "label": "Status"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "groupForm": {
+          "title": "New customer group",
+          "side": {
+            "next": {
+              "title": "Next",
+              "body": "A new group has nobody in it. Give it a price list, or link a membership plan to it."
+            }
+          },
+          "sections": {
+            "group": {
+              "title": "Group",
+              "fields": {
+                "name": {
+                  "label": "Name"
+                },
+                "key": {
+                  "label": "Key",
+                  "help": "It cannot be changed later."
+                },
+                "order": {
+                  "label": "Order",
+                  "help": "A whole number."
+                }
+              }
+            },
+            "tax-and-price-display": {
+              "title": "Tax and price display",
+              "fields": {
+                "tax": {
+                  "label": "Tax-exempt",
+                  "help": "Everybody in this group is charged no tax."
+                },
+                "mode": {
+                  "options": {
+                    "including-tax": {
+                      "label": "Including tax",
+                      "description": "For consumers"
+                    },
+                    "excluding-tax": {
+                      "label": "Excluding tax",
+                      "description": "For the trade"
+                    }
+                  },
+                  "label": "How prices are shown"
+                }
+              }
+            },
+            "default": {
+              "title": "Default",
+              "fields": {
+                "def": {
+                  "label": "Make it the default group",
+                  "help": "The current default stops being one: an instance has exactly one, and it is where a guest is put."
+                }
+              }
+            }
+          },
+          "submit": {
+            "label": "Create group",
+            "toast": "Group created"
+          }
+        },
+        "groupEdit": {
+          "title": "Edit “Wholesale”",
+          "sections": {
+            "group": {
+              "title": "Group",
+              "fields": {
+                "name": {
+                  "label": "Name"
+                },
+                "key": {
+                  "label": "Key"
+                },
+                "order": {
+                  "label": "Order"
+                },
+                "tax": {
+                  "label": "Tax-exempt",
+                  "help": "Everybody in this group is charged no tax."
+                },
+                "mode": {
+                  "label": "Price display"
+                },
+                "def": {
+                  "label": "Default",
+                  "help": "To take the default away, make another group the default."
+                }
+              }
+            }
+          },
+          "submit": {
+            "label": "Save",
+            "toast": "Saved"
+          }
+        },
+        "priceLists": {
+          "title": "Price lists",
+          "subtitle": "Prices for some people, in one currency, for a while or for good. The prices are typed on each product.",
+          "actions": {
+            "new-price-list": {
+              "label": "New price list"
+            }
+          },
+          "filters": {
+            "group": {
+              "label": "Group"
+            },
+            "currency": {
+              "label": "Currency"
+            },
+            "created": {
+              "label": "Created"
+            }
+          },
+          "search": "Search key and name",
+          "columns": {
+            "name": {
+              "label": "List"
+            },
+            "cur": {
+              "label": "Currency"
+            },
+            "prio": {
+              "label": "Priority"
+            },
+            "when": {
+              "label": "Valid until"
+            },
+            "status": {
+              "label": "Status"
+            },
+            "on": {
+              "label": "On"
+            }
+          },
+          "rowActions": {
+            "edit": {
+              "label": "Edit"
+            },
+            "switch-off": {
+              "label": "Switch off",
+              "toast": "List switched off"
+            },
+            "switch-on": {
+              "label": "Switch on",
+              "toast": "List switched on"
+            },
+            "delete-with-its-prices": {
+              "label": "Delete with its prices"
+            }
+          },
+          "empty": {
+            "title": "No price lists yet",
+            "body": "Everybody pays the product’s own price. Make a list for a group and a currency, then type the prices on each product.",
+            "action": {
+              "label": "New price list"
+            }
+          }
+        },
+        "priceListForm": {
+          "title": "New price list",
+          "side": {
+            "no-group-means-everybody": {
+              "title": "No group means everybody",
+              "body": "A list with no group applies to every buyer, visitors included."
+            }
+          },
+          "sections": {
+            "list": {
+              "title": "List",
+              "fields": {
+                "name": {
+                  "label": "Name"
+                },
+                "key": {
+                  "label": "Key",
+                  "help": "Cannot be changed later."
+                },
+                "cur": {
+                  "label": "Currency",
+                  "help": "It cannot be changed later."
+                },
+                "grp": {
+                  "label": "For group",
+                  "help": "Empty: for every buyer."
+                }
+              }
+            },
+            "priority-and-time": {
+              "title": "Priority and time",
+              "description": "When two lists match the same moment, the higher priority wins; a tie goes to the newest, then to the lowest id.",
+              "fields": {
+                "prio": {
+                  "label": "Priority"
+                },
+                "on": {
+                  "label": "Switched on",
+                  "help": "Create it off, type the prices, then switch it on."
+                },
+                "from": {
+                  "label": "From (included)",
+                  "placeholder": "No start"
+                },
+                "to": {
+                  "label": "Until (not included)",
+                  "placeholder": "No end"
+                }
+              }
+            }
+          },
+          "submit": {
+            "label": "Create list",
+            "toast": "List created"
+          }
+        },
+        "priceListEdit": {
+          "title": "Wholesale, toman",
+          "subtitle": "A list’s key and currency cannot be changed later.",
+          "sections": {
+            "list": {
+              "title": "List",
+              "fields": {
+                "name": {
+                  "label": "Name"
+                },
+                "key": {
+                  "label": "Key"
+                },
+                "cur": {
+                  "label": "Currency"
+                },
+                "grp": {
+                  "label": "For group"
+                },
+                "prio": {
+                  "label": "Priority"
+                },
+                "on": {
+                  "label": "Switched on",
+                  "help": "To end it, switch it off or set “Until”; deleting takes the prices with it."
+                },
+                "from": {
+                  "label": "From (included)",
+                  "placeholder": "No start"
+                },
+                "to": {
+                  "label": "Until (not included)",
+                  "help": "Empty means no end.",
+                  "placeholder": "No end"
+                }
+              }
+            }
+          },
+          "submit": {
+            "label": "Save",
+            "toast": "Saved"
+          }
+        }
+      },
+      "dialogs": {
+        "makeDefault": {
+          "title": "Make “{name}” the default group?",
+          "body": "The default group is where a guest is put. The group that is the default now stops being it.",
+          "confirm": {
+            "label": "Make default"
+          },
+          "toast": "Default group changed"
+        },
+        "taxExempt": {
+          "title": "Change tax for “{name}”?",
+          "body": "Everybody in this group is charged tax from now on.",
+          "confirm": {
+            "label": "Charge tax"
+          },
+          "toast": "Saved"
+        },
+        "deleteGroup": {
+          "title": "Delete the group “{name}”?",
+          "body": "A deleted group does not come back; making it again makes another group. While anybody is in it or a price list is for it, and always for the default group, the server refuses and says why.",
+          "confirm": {
+            "label": "Delete"
+          },
+          "toast": "Group deleted"
+        },
+        "deletePriceList": {
+          "title": "Delete “{name}” and its prices?",
+          "body": "Every price of this list goes with it. This cannot be undone: the prices must be typed again.",
+          "callout": {
+            "body": "To end it, switching it off or setting “Until” is enough."
+          },
+          "confirm": {
+            "label": "Delete list and prices"
+          },
+          "toast": "List and its prices deleted"
+        }
+      },
+      "words": {
+        "default": "Default",
+        "tax-free": "Tax-free",
+        "including-tax": "Including tax",
+        "excluding-tax": "Excluding tax",
+        "group-sub": "{key} · {count, plural, one {# member} other {# members}} · order {order, number}",
+        "edit-title": "Edit “{name}”",
+        "edit-submit": "Save",
+        "edit-toast": "Saved",
+        "price-list-title": "{name}",
+        "everybody": "Everybody (no group)",
+        "list-on": "On",
+        "list-off": "Off",
+        "scheduled": "Scheduled",
+        "ended": "Ended",
+        "no-lists": "No price lists"
+      }
     }
   }
 }
