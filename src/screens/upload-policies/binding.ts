@@ -137,10 +137,12 @@ const detail: RecordBinding<Policy> = {
         },
         files: {
           value: ({ minFiles, maxFiles }: Policy, { words, locale }) =>
-            words("between", {
-              from: formatNumber(minFiles ?? 0, { locale }),
-              to: formatNumber(maxFiles, { locale }),
-            }),
+            maxFiles === undefined
+              ? words("or-more", { from: formatNumber(minFiles ?? 0, { locale }) })
+              : words("between", {
+                  from: formatNumber(minFiles ?? 0, { locale }),
+                  to: formatNumber(maxFiles, { locale }),
+                }),
         },
         storage: {
           value: ({ storageTarget }: Policy, { words }) =>

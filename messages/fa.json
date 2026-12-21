@@ -3381,6 +3381,7 @@
         },
         "any": "هر چیزی",
         "between": "{from} تا {to}",
+        "or-more": "{from} یا بیشتر",
         "up-to": "{kind}: تا {size}",
         "default-storage": "پیش‌فرض",
         "width": "عرض {width}",

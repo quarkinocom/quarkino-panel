@@ -3381,6 +3381,7 @@
         },
         "any": "Anything",
         "between": "{from} to {to}",
+        "or-more": "{from} or more",
         "up-to": "{kind}: up to {size}",
         "default-storage": "Default",
         "width": "{width} wide",
