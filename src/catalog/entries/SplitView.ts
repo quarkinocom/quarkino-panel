@@ -5,7 +5,6 @@ export const splitViewEntry: CatalogMeta = {
   importPath: "@/components/ui/split-view",
   sourcePath: "src/components/ui/split-view.tsx",
   kind: "layout",
-  fullWidth: true,
   summary: "Two panes that share a length, and a divider somebody moves.",
   whenNotToUse:
     "For a panel that floats, moves and stacks over the page, which is WindowProvider: that model has four numbers per window, six windows at once and geometry clamped by the far edge, and this one has a single fraction. For a record's own page, which is DetailShell — header, actions, tabs and a metadata column, with the tab in a search param so the base does not dictate a fork's routes. For a panel that covers rather than shares, which is Sheet. For a pane that only needs to scroll, which is ScrollArea, and for one that only needs to fold away, which is Collapsible. And not where the second pane is the point: a split gives the detail half a column, and a record somebody has to read properly wants a page.",
