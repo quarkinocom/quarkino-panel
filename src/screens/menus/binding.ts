@@ -125,7 +125,8 @@ const create: FormBinding<Menu> = {
       isActive: values.isActive !== false,
     } satisfies Body<"createMenu">,
   }),
-  after: (created: Answer<"createMenu">, tools) => tools.go("detail", { id: created.menu.id }),
+  after: (created: Answer<"createMenu">, tools) =>
+    created.menu?.id ? tools.go("detail", { id: created.menu.id }) : tools.go("list"),
 };
 
 const edit: FormBinding<Menu> = {

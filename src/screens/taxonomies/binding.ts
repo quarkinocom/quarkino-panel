@@ -145,7 +145,7 @@ const create: FormBinding<Taxonomy> = {
     } satisfies Created,
   }),
   after: (created: Answer<"createTaxonomy">, tools) =>
-    tools.go("detail", { id: created.taxonomy.id }),
+    created.taxonomy?.id ? tools.go("detail", { id: created.taxonomy.id }) : tools.go("list"),
 };
 
 const edit: FormBinding<Taxonomy> = {
