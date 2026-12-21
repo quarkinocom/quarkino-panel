@@ -20,10 +20,6 @@
       "why": "Nothing draws a list of steps yet."
     },
     {
-      "at": "views.list.rowActions.open-the-order",
-      "why": "The page cannot link to another screen's record, and the design gives it no address."
-    },
-    {
       "at": "views.list.columns.customer",
       "why": "An attempt names its order and amount, not the customer."
     },

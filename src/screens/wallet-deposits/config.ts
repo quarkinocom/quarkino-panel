@@ -88,6 +88,15 @@ export const config: PageConfig = {
       title: "title",
       path: "/commerce/wallet-deposits/[id]",
       back: "list",
+      actions: [
+        {
+          id: "wallet",
+          label: "views.detail.actions.wallet.label",
+          icon: "wallet",
+          primary: true,
+          toast: "views.detail.actions.wallet.toast",
+        },
+      ],
       tabs: [
         {
           id: "details",

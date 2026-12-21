@@ -55,6 +55,11 @@ export const config: PageConfig = {
           operation: resolveRefundAttempt,
           to: "dialog:resolve",
         },
+        {
+          id: "open-the-order",
+          label: "views.list.rowActions.open-the-order.label",
+          icon: "external",
+        },
       ],
       open: "dialog:resolve",
       empty: {

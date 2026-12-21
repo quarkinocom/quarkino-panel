@@ -21187,6 +21187,12 @@
           }
         },
         "detail": {
+          "actions": {
+            "wallet": {
+              "label": "کیف پول",
+              "toast": "کیف پول در «کیف پول‌ها» باز می‌شود"
+            }
+          },
           "tabs": {
             "details": {
               "side": {
@@ -21907,6 +21913,9 @@
           "rowActions": {
             "record-the-outcome": {
               "label": "ثبت نتیجه"
+            },
+            "open-the-order": {
+              "label": "باز کردن سفارش"
             }
           },
           "empty": {

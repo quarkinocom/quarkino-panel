@@ -21187,6 +21187,12 @@
           }
         },
         "detail": {
+          "actions": {
+            "wallet": {
+              "label": "Wallet",
+              "toast": "Opening the wallet in Wallets"
+            }
+          },
           "tabs": {
             "details": {
               "side": {
@@ -21907,6 +21913,9 @@
           "rowActions": {
             "record-the-outcome": {
               "label": "Record the outcome"
+            },
+            "open-the-order": {
+              "label": "Open the order"
             }
           },
           "empty": {

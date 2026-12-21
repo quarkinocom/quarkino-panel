@@ -23,10 +23,6 @@
     {
       "at": "views.list.filters.paid-by",
       "why": "The contract filters by a payment method's or provider's key and has no list of them to offer."
-    },
-    {
-      "at": "views.detail.actions.wallet",
-      "why": "The design only toasts that the wallet opens. The page cannot link from a record to another screen's record, so the button would say what it does not do."
     }
   ],
   "words": {

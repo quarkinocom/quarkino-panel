@@ -42,6 +42,9 @@ const list: ListBinding<Listed> = {
 export const binding: PageBinding = {
   recordName: ({ orderNumber }: Attempt) => orderNumber,
   views: { list },
-  actions: { "record-the-outcome": { when: open } },
+  actions: {
+    "record-the-outcome": { when: open },
+    "open-the-order": { href: ({ orderId }: Attempt) => `/commerce/orders/${orderId}` },
+  },
   dialogs: { resolve: { kind: "custom", Component: ResolveDialog } },
 };
