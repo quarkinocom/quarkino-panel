@@ -21148,6 +21148,9 @@
           "filters": {
             "status": {
               "label": "Status"
+            },
+            "from-to": {
+              "label": "From / to"
             }
           },
           "columns": {
@@ -21262,7 +21265,9 @@
         "superseded": "Superseded",
         "reversed": "Reversed",
         "title": "Deposit of {amount} · {name}",
-        "detail-sub": "{product} · {by} · {date}"
+        "detail-sub": "{product} · {by} · {date}",
+        "toman": "IRT",
+        "minor-units": "{amount} {code} (smallest unit)"
       }
     }
   }

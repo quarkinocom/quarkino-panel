@@ -18,6 +18,10 @@ export const config: PageConfig = {
           id: "status",
           label: "views.list.filters.status.label",
         },
+        {
+          id: "from-to",
+          label: "views.list.filters.from-to.label",
+        },
       ],
       columns: [
         {

@@ -21148,6 +21148,9 @@
           "filters": {
             "status": {
               "label": "وضعیت"
+            },
+            "from-to": {
+              "label": "از / تا"
             }
           },
           "columns": {
@@ -21262,7 +21265,9 @@
         "superseded": "جایگزین‌شده",
         "reversed": "برگشت‌خورده",
         "title": "واریز {amount} · {name}",
-        "detail-sub": "{product} · {by} · {date}"
+        "detail-sub": "{product} · {by} · {date}",
+        "toman": "تومان",
+        "minor-units": "{amount} {code} (کوچک‌ترین واحد)"
       }
     }
   }

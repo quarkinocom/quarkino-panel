@@ -58,6 +58,7 @@ const list: ListBinding<Listed> = {
     when: { value: ({ createdAt }) => createdAt },
   },
   filters: {
+    "from-to": { key: "created", range: true },
     status: {
       key: "status",
       options: ({ words }) =>
