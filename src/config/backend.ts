@@ -23,6 +23,7 @@
  *   3. Nothing else. The base wires the rest.
  */
 import { quarkinoAdapter } from "@/lib/api/adapters/quarkino";
+import { quarkinoBranding } from "@/lib/api/adapters/quarkino-config";
 import { quarkinoStepUp } from "@/lib/api/adapters/quarkino-step-up";
 import type { ListAdapter } from "@/lib/api/adapter";
 import type { StepUpFactory } from "@/lib/api/react/step-up";
@@ -61,3 +62,16 @@ export const extendFixtures: FixtureExtension | undefined = undefined;
  * `null` where a backend has none; then such a refusal is an action's own error.
  */
 export const stepUp: StepUpFactory | null = quarkinoStepUp;
+
+/**
+ * The backend's public configuration, as the payload `parseBranding` reads.
+ * What an endpoint of its own shape needs translated is translated here.
+ */
+export const readBranding: (body: unknown) => unknown = quarkinoBranding;
+
+/**
+ * The operations this panel builds on although their contract is not promised,
+ * by `operationId`. Anything experimental and not listed here is not offered.
+ * Adding one says: a minor release of the backend may break this screen.
+ */
+export const experimentalOperations: readonly string[] = [];

@@ -1,21 +1,26 @@
 import "server-only";
 
+import { readBranding } from "@/config/backend";
 import { fallbackBrand, type Brand } from "@/config/brand";
+import { usingFixtures } from "@/lib/api/fixtures";
+import { backendConfig } from "@/lib/api/session/backend";
 import { parseBranding, type RemoteBranding } from "@/lib/branding/validate";
 
 /**
  * Where runtime branding comes from.
  *
- * **Injected, never hardcoded.** Quarkino Core serves `GET /config/`. A base that named
- * that path would be a base that knows
- * about a product, which is the one thing this repo is not allowed to be — so
- * the URL is configuration and a fork sets it.
+ * The backend's own public configuration, unless `BRANDING_CONFIG_URL` names
+ * another endpoint. The path belongs to the backend's description
+ * (`session/backend.ts`), so nothing here knows which product answers.
  *
- * `BRANDING_CONFIG_URL` unset is a **supported** configuration, not a degraded
- * one. A fork that brands by editing `globals.css` and `config/brand.ts` never
- * sets it and never pays for it.
+ * With neither — no backend, or fixtures — the bundled brand is used and no
+ * request is made. That is a **supported** configuration, not a degraded one.
  */
-const CONFIG_URL = process.env.BRANDING_CONFIG_URL;
+function configUrl(): string | URL | null {
+  if (process.env.BRANDING_CONFIG_URL) return process.env.BRANDING_CONFIG_URL;
+  const config = usingFixtures() ? null : backendConfig();
+  return config && new URL(config.configPath, config.baseUrl);
+}
 
 /** How long to wait before giving up and using the fallback. */
 const TIMEOUT_MS = 2_000;
@@ -60,10 +65,10 @@ export async function loadBranding(): Promise<ResolvedBranding> {
 }
 
 async function fetchRemote(): Promise<RemoteBranding> {
-  if (!CONFIG_URL) return {};
-
   try {
-    const response = await fetch(CONFIG_URL, {
+    const url = configUrl();
+    if (!url) return {};
+    const response = await fetch(url, {
       signal: AbortSignal.timeout(TIMEOUT_MS),
       // Branding changes rarely and every page render would otherwise pay for
       // a network round trip. A minute is short enough that a rebrand lands
@@ -71,7 +76,7 @@ async function fetchRemote(): Promise<RemoteBranding> {
       next: { revalidate: 60 },
     });
     if (!response.ok) return {};
-    return parseBranding(await response.json());
+    return parseBranding(readBranding(await response.json()));
   } catch {
     // Deliberately silent to the operator and deliberately not logged with the
     // payload: `security-review` forbids logging response bodies, and a
