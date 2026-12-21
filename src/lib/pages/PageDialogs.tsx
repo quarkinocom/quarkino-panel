@@ -1,0 +1,168 @@
+"use client";
+import { useTranslations } from "next-intl";
+import * as React from "react";
+
+import { ConfirmDialog } from "@/components/ui/alert-dialog";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { Modal, ModalBody, ModalHeader, ModalMedallion } from "@/components/ui/modal";
+
+import { usePageActions } from "./actions";
+import type { FormDialogBinding } from "./binding";
+import { PageIcon } from "./icons";
+import { PageForm } from "./PageForm";
+import { usePage, type OpenDialog, type Subject } from "./PageProvider";
+import type { BlockTone, PageDialog } from "./schema";
+
+/** A tinted sentence or two, for what a dialog has to say before it is answered. */
+export function Note({ tone, children }: { tone: BlockTone; children: React.ReactNode }) {
+  return (
+    <Card tone={tone}>
+      <CardContent>
+        <p className="text-theme-sm text-foreground leading-prose">{children}</p>
+      </CardContent>
+    </Card>
+  );
+}
+
+/** The heading every one of the page's dialogs has. */
+export function DialogHeading({
+  dialog,
+  values,
+}: {
+  dialog: PageDialog;
+  values?: Record<string, string>;
+}) {
+  const { t } = usePage();
+  return (
+    <ModalHeader
+      medallion={
+        dialog.icon && (
+          <ModalMedallion tone={dialog.tone === "danger" ? "danger" : "primary"}>
+            <PageIcon name={dialog.icon} className="size-6" />
+          </ModalMedallion>
+        )
+      }
+      title={t(dialog.title, values)}
+      description={dialog.body ? t(dialog.body, values) : undefined}
+    />
+  );
+}
+
+function FormDialog({
+  dialog,
+  binding,
+  subject,
+  values,
+  onClose,
+}: {
+  dialog: PageDialog;
+  binding: FormDialogBinding<unknown>;
+  subject: Subject;
+  values: Record<string, string>;
+  onClose: () => void;
+}) {
+  const { t, params, perform, tools } = usePage();
+  const tPages = useTranslations("pages");
+  const toast = dialog.toast ?? dialog.confirm.label;
+
+  return (
+    <Modal isOpen onClose={onClose} layout="sections">
+      <DialogHeading dialog={dialog} values={values} />
+      <ModalBody scroll className="flex flex-col gap-5">
+        {dialog.callout && <Note tone={dialog.callout.tone}>{t(dialog.callout.body, values)}</Note>}
+        <PageForm
+          groups={[{ id: "dialog", fields: dialog.fields ?? [] }]}
+          bindings={binding.fields}
+          initial={binding.initial?.(subject.record)}
+          about={subject.record}
+          submitLabel={t(dialog.confirm.label)}
+          successMessage={t(toast, values)}
+          cancel={
+            <Button type="button" variant="outline" onClick={onClose}>
+              {tPages("cancel")}
+            </Button>
+          }
+          onSubmit={async (sent) => {
+            const answer = await perform(
+              dialog.confirm.operation!,
+              binding.request(sent, params, subject.record),
+            );
+            onClose();
+            binding.after?.(answer as never, tools);
+          }}
+        />
+      </ModalBody>
+    </Modal>
+  );
+}
+
+function Confirmation({ open, onClose }: { open: OpenDialog; onClose: () => void }) {
+  const { config, t } = usePage();
+  const tPages = useTranslations("pages");
+  const { call, confirm, dialogValues } = usePageActions();
+  const { subject } = open;
+  const shared = {
+    open: true,
+    onOpenChange: (next: boolean) => {
+      if (!next) onClose();
+    },
+    cancelLabel: tPages("cancel"),
+  };
+
+  if (open.dialog === undefined) {
+    const label = t(open.action.label);
+    return (
+      <ConfirmDialog
+        {...shared}
+        tone={open.action.tone}
+        title={tPages("confirm-title", { action: label })}
+        description={tPages("confirm-body", { name: subject.name })}
+        confirmLabel={label}
+        onConfirm={() => call(open.action, subject)}
+      />
+    );
+  }
+  const dialog = config.dialogs[open.dialog]!;
+  const id = open.dialog;
+  const values = dialogValues(id, subject);
+  return (
+    <ConfirmDialog
+      {...shared}
+      tone={dialog.tone}
+      icon={dialog.icon && <PageIcon name={dialog.icon} className="size-6" />}
+      title={t(dialog.title, values)}
+      description={dialog.body ? t(dialog.body, values) : ""}
+      confirmLabel={t(dialog.confirm.label)}
+      onConfirm={() => confirm(id, subject)}
+    />
+  );
+}
+
+/** Whichever dialog the page has open. */
+export function PageDialogs() {
+  const { config, binding, opened, setOpened } = usePage();
+  const { dialogValues } = usePageActions();
+  if (!opened) return null;
+
+  // Only this one: a dialog that opened another on its way out is not closed over it.
+  const close = () => setOpened((current) => (current === opened ? null : current));
+  const own = opened.dialog === undefined ? undefined : binding.dialogs?.[opened.dialog];
+
+  if (own?.kind === "custom") {
+    return <own.Component record={opened.subject.record} onClose={close} />;
+  }
+  if (own?.kind === "form") {
+    return (
+      <FormDialog
+        key={opened.dialog}
+        dialog={config.dialogs[opened.dialog!]!}
+        binding={own}
+        subject={opened.subject}
+        values={dialogValues(opened.dialog!, opened.subject)}
+        onClose={close}
+      />
+    );
+  }
+  return <Confirmation open={opened} onClose={close} />;
+}

@@ -1240,5 +1240,25 @@
     "unavailable-title": "You no longer have access to this workspace",
     "unavailable-description": "The link names a workspace you are not a member of, or your access to it ended while this page was open. Choose one you can work in.",
     "unavailable-choose": "Open {name}"
+  },
+  "pages": {
+    "not-set": "Not set",
+    "yes": "Yes",
+    "no": "No",
+    "cancel": "Cancel",
+    "actions": "Actions",
+    "back": "Back to the list",
+    "clear": "Clear search and filters",
+    "no-results": "Nothing matches",
+    "no-results-body": "Change the search or clear it to see everything.",
+    "confirm-title": "{action}?",
+    "confirm-body": "This is about “{name}”.",
+    "not-saved": "This was not saved",
+    "not-saved-body": "Something went wrong. Nothing was changed; try again.",
+    "choices-failed": "Some options could not be read",
+    "choices-failed-body": "A list on this form is missing its options. Reload the page to try again.",
+    "option": "{label} ({description})",
+    "event": "What happened",
+    "when": "When"
   }
 }

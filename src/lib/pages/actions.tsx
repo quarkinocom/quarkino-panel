@@ -1,0 +1,188 @@
+"use client";
+import { useTranslations } from "next-intl";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import * as React from "react";
+
+import { Button } from "@/components/ui/button";
+import { RecordActions, type RecordAction } from "@/components/ui/record-actions";
+import { useToast } from "@/components/ui/toast";
+
+import { PageIcon } from "./icons";
+import { operationOf, usePage, type Subject } from "./PageProvider";
+import type { PageAction, PageConfig } from "./schema";
+
+/** Reads the page again, rather than changing anything. */
+const isRefresh = (action: PageAction) => !action.to && action.operation?.method === "GET";
+
+/** The confirmation an action leads to, where that is all its dialog is. */
+function confirmationOf(config: PageConfig, action: PageAction) {
+  const id = action.to?.startsWith("dialog:") ? action.to.slice("dialog:".length) : null;
+  const dialog = id === null ? undefined : config.dialogs[id];
+  return id !== null && dialog?.kind === "confirm" ? { id, dialog } : null;
+}
+
+/** Whether an action is drawn for this subject, and what doing it does. */
+export function usePageActions() {
+  const { config, binding, t, params, tools, offered, perform, setOpened, reading } = usePage();
+  const toast = useToast();
+
+  const available = (action: PageAction, subject: Subject): boolean =>
+    offered(operationOf(config, action)) &&
+    (binding.actions?.[action.id]?.when?.(subject.record) ?? true);
+
+  /** Sends an action that calls its operation itself. */
+  const call = async (action: PageAction, subject: Subject): Promise<void> => {
+    const own = binding.actions?.[action.id];
+    if (!action.operation) return;
+    await perform(action.operation, own?.request?.(subject.record, params));
+    if (action.toast) toast({ title: t(action.toast), variant: "success" });
+    own?.after?.(subject.record, tools);
+  };
+
+  /** Sends a dialog that only asks "are you sure". */
+  const confirm = async (id: string, subject: Subject): Promise<void> => {
+    const dialog = config.dialogs[id]!;
+    const own = binding.dialogs?.[id];
+    if (own?.kind !== "confirm" || !dialog.confirm.operation) return;
+    const answer = await perform(dialog.confirm.operation, own.request(subject.record, params));
+    if (dialog.toast) toast({ title: t(dialog.toast), variant: "success" });
+    own.after?.(answer as never, tools);
+  };
+
+  /** The words of a dialog, with the subject's name in them. */
+  const dialogValues = (id: string, subject: Subject): Record<string, string> => {
+    const own = binding.dialogs?.[id];
+    return {
+      name: subject.name,
+      ...(own && own.kind !== "custom" ? own.values?.(subject.record, reading) : undefined),
+    };
+  };
+
+  /** What a button or a menu entry does when it is not a link. */
+  const start = (action: PageAction, subject: Subject): void => {
+    if (action.to) setOpened({ dialog: action.to.slice("dialog:".length), subject });
+    else if (isRefresh(action)) tools.refresh();
+    // Every write from a bare button asks first: nothing else on the page does.
+    else setOpened({ action, subject });
+  };
+
+  return { available, call, confirm, dialogValues, start };
+}
+
+/** One action as a button, or as a link where it goes somewhere. */
+export function ActionButton({
+  action,
+  subject,
+  label,
+  size = "sm",
+}: {
+  action: PageAction;
+  subject: Subject;
+  /** Instead of the action's own words. */
+  label?: string | null;
+  size?: "sm" | "md";
+}) {
+  const { t, hrefOf } = usePage();
+  const { available, start } = usePageActions();
+  if (!available(action, subject)) return null;
+
+  const href = hrefOf(action, subject);
+  const words = label ?? t(action.label);
+  const variant = action.primary ? "primary" : isRefresh(action) ? "ghost" : "outline";
+
+  if (href !== null) {
+    return (
+      <Button asChild size={size} variant={variant}>
+        <Link href={href}>
+          <PageIcon name={action.icon} />
+          {words}
+        </Link>
+      </Button>
+    );
+  }
+  return (
+    <Button
+      type="button"
+      size={size}
+      variant={variant}
+      startIcon={action.icon && <PageIcon name={action.icon} />}
+      onClick={() => start(action, subject)}
+    >
+      {words}
+    </Button>
+  );
+}
+
+export function ActionButtons({
+  actions = [],
+  subject,
+}: {
+  actions?: readonly PageAction[];
+  subject: Subject;
+}) {
+  return actions.map((action) => (
+    <ActionButton key={action.id} action={action} subject={subject} />
+  ));
+}
+
+/** The actions behind the `⋯` of a row or a header. Nothing when none applies. */
+export function ActionMenu({
+  actions = [],
+  subject,
+}: {
+  actions?: readonly PageAction[];
+  subject: Subject;
+}) {
+  const { config, t, hrefOf } = usePage();
+  const tPages = useTranslations("pages");
+  const router = useRouter();
+  const { available, call, confirm, dialogValues, start } = usePageActions();
+
+  const entries = actions
+    .filter((action) => available(action, subject))
+    .map((action): RecordAction => {
+      const label = t(action.label);
+      const base = {
+        id: action.id,
+        label,
+        icon: action.icon && <PageIcon name={action.icon} />,
+      };
+      const href = hrefOf(action, subject);
+      if (href !== null) return { ...base, onSelect: () => router.push(href) };
+
+      const asked = confirmationOf(config, action);
+      if (asked) {
+        const { id, dialog } = asked;
+        const values = dialogValues(id, subject);
+        const danger = action.tone === "danger" || dialog.tone === "danger";
+        return {
+          ...base,
+          tone: danger ? "danger" : "default",
+          confirm: {
+            title: t(dialog.title, values),
+            description: dialog.body ? t(dialog.body, values) : "",
+            confirmLabel: t(dialog.confirm.label),
+            cancelLabel: tPages("cancel"),
+          },
+          onSelect: () => confirm(id, subject),
+        };
+      }
+      if (action.to || isRefresh(action)) {
+        return { ...base, onSelect: () => start(action, subject) };
+      }
+      return {
+        ...base,
+        tone: action.tone === "danger" ? "danger" : "default",
+        confirm: {
+          title: tPages("confirm-title", { action: label }),
+          description: tPages("confirm-body", { name: subject.name }),
+          confirmLabel: label,
+          cancelLabel: tPages("cancel"),
+        },
+        onSelect: () => call(action, subject),
+      };
+    });
+
+  return <RecordActions actions={entries} record={subject.name} />;
+}

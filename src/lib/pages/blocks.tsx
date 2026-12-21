@@ -1,0 +1,444 @@
+"use client";
+import { useTranslations } from "next-intl";
+import * as React from "react";
+
+import { Alert } from "@/components/ui/alert";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { DataTable } from "@/components/ui/data-table";
+import { EmptyState } from "@/components/ui/empty-state";
+import { ErrorState } from "@/components/ui/error-state";
+import { FactList } from "@/components/ui/fact-list";
+import { Heading, HeadingLevelProvider } from "@/components/ui/heading-level";
+import {
+  Item,
+  ItemActions,
+  ItemContent,
+  ItemDescription,
+  ItemGroup,
+  ItemMedia,
+  ItemTitle,
+} from "@/components/ui/item";
+import { RelativeTime } from "@/components/ui/relative-time";
+import { Skeleton, SkeletonText } from "@/components/ui/skeleton";
+import type { AppError } from "@/lib/api/app-error";
+import { emptyListQuery } from "@/lib/api/list-query";
+import type { FormValues } from "@/lib/forms/types";
+
+import { ActionButton, ActionButtons } from "./actions";
+import type {
+  BlockBinding,
+  CalloutBlockBinding,
+  FormBlockBinding,
+  ListBlockBinding,
+  RecordSource,
+  TableBlockBinding,
+  TimelineBlockBinding,
+} from "./binding";
+import { Cell, Chips } from "./cells";
+import { PageIcon } from "./icons";
+import { PageForm } from "./PageForm";
+import { usePage, useRecord, type Subject } from "./PageProvider";
+import { PageTable, useRows } from "./PageTable";
+import type { PageBlock } from "./schema";
+
+type BlockOf<T extends PageBlock["type"]> = Extract<PageBlock, { type: T }>;
+
+const TABLE_ROWS = 10;
+
+/** A read that failed: what it said, and a retry where one could help. */
+export function ReadFailure({ error, onRetry }: { error: AppError; onRetry: () => void }) {
+  if (error.status === 403) return <ErrorState kind="forbidden" message={error.message} />;
+  if (error.status === 404) return <ErrorState kind="not-found" message={error.message} />;
+  return <ErrorState message={error.message} requestId={error.requestId} onRetry={onRetry} />;
+}
+
+/** The title, the buttons and the note every block has, around what it shows. */
+function BlockFrame({
+  block,
+  subject,
+  children,
+}: {
+  block: PageBlock;
+  subject: Subject;
+  children: React.ReactNode;
+}) {
+  const { t } = usePage();
+  const headed = block.title !== undefined || Boolean(block.actions?.length);
+  return (
+    <div className="flex min-w-0 flex-col gap-3">
+      {headed && (
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          {block.title && (
+            <Heading className="text-foreground text-lg font-semibold">{t(block.title)}</Heading>
+          )}
+          <div className="flex flex-wrap items-center gap-2">
+            <ActionButtons actions={block.actions} subject={subject} />
+          </div>
+        </div>
+      )}
+      <HeadingLevelProvider level="nested">{children}</HeadingLevelProvider>
+      {block.note && (
+        <p className="text-theme-sm text-foreground-muted leading-prose">{t(block.note)}</p>
+      )}
+    </div>
+  );
+}
+
+/** Hands a block its record: the page's own, or one it asks for itself. */
+function WithRecord({
+  source,
+  subject,
+  quiet = false,
+  children,
+}: {
+  source: RecordSource<unknown> | undefined;
+  subject: Subject;
+  /** Draws nothing until there is a record: a note nobody is waiting for. */
+  quiet?: boolean;
+  children: (record: unknown) => React.ReactNode;
+}) {
+  const asked = useRecord(source);
+  if (!source) return children(subject.record);
+  if (quiet && asked.data === undefined) return null;
+  if (asked.data === undefined && asked.error) {
+    return <ReadFailure error={asked.error} onRetry={() => void asked.refetch()} />;
+  }
+  if (asked.data === undefined) return <SkeletonText lines={3} />;
+  return children(asked.record);
+}
+
+function TableBlock({
+  block,
+  binding,
+  empty,
+}: {
+  block: BlockOf<"table">;
+  binding: TableBlockBinding<unknown>;
+  empty: React.ReactNode;
+}) {
+  const { t } = usePage();
+  const [query, setQuery] = React.useState(() => emptyListQuery(TABLE_ROWS));
+  const rows = useRows(binding, query);
+  return (
+    <PageTable
+      source={binding}
+      columns={block.columns}
+      bindings={binding.columns}
+      rowActions={block.rowActions}
+      label={t(block.title ?? "title")}
+      rows={rows}
+      query={query}
+      onQueryChange={setQuery}
+      empty={empty}
+    />
+  );
+}
+
+function TimelineBlock({
+  block,
+  binding,
+  empty,
+}: {
+  block: BlockOf<"timeline">;
+  binding: TimelineBlockBinding<unknown>;
+  empty: React.ReactNode;
+}) {
+  const { t, reading } = usePage();
+  const tPages = useTranslations("pages");
+  const [query, setQuery] = React.useState(() => emptyListQuery(TABLE_ROWS));
+  const rows = useRows(binding, query);
+
+  // Drawn as a one-column table, which is what gives it its pages, its
+  // loading and its refusals without a second copy of them.
+  const columns = React.useMemo(
+    () => [
+      {
+        id: "event",
+        header: tPages("event"),
+        rowHeader: true,
+        cell: (row: unknown) => {
+          const entry = binding.entry(row, reading);
+          return <Cell kind="title" value={{ title: entry.title, subtitle: entry.detail }} />;
+        },
+      },
+      {
+        id: "at",
+        header: tPages("when"),
+        cell: (row: unknown) => <RelativeTime value={binding.entry(row, reading).at} />,
+      },
+    ],
+    [binding, reading, tPages],
+  );
+
+  return (
+    <DataTable<unknown>
+      columns={columns}
+      endpoint={rows.endpoint}
+      query={query}
+      onQueryChange={setQuery}
+      result={rows.result}
+      error={rows.result ? null : rows.error}
+      loading={rows.isFetching}
+      rowKey={(row) => binding.rowId(row)}
+      label={t(block.title ?? "title")}
+      empty={empty}
+      onRetry={() => void rows.refetch()}
+    />
+  );
+}
+
+function CalloutBlock({
+  block,
+  binding,
+  record,
+  subject,
+}: {
+  block: BlockOf<"callout">;
+  binding: CalloutBlockBinding<unknown> | undefined;
+  record: unknown;
+  subject: Subject;
+}) {
+  const { t, reading } = usePage();
+  if (binding?.when && !binding.when(record)) return null;
+  const values = binding?.values?.(record, reading);
+  return (
+    <div className="flex flex-col gap-2">
+      <Alert
+        variant={block.tone}
+        title={t(block.title ?? "title", values)}
+        message={
+          <div className="flex flex-col items-start gap-3">
+            {block.body && <p>{t(block.body, values)}</p>}
+            {block.action && <ActionButton action={block.action} subject={subject} />}
+          </div>
+        }
+      />
+    </div>
+  );
+}
+
+function ListBlock({
+  block,
+  binding,
+  record,
+  subject,
+}: {
+  block: BlockOf<"list">;
+  binding: ListBlockBinding<unknown> | undefined;
+  record: unknown;
+  subject: Subject;
+}) {
+  const { t, reading } = usePage();
+  const items = block.items.filter((item) => binding?.items[item.id]?.when?.(record) ?? true);
+  return (
+    <ItemGroup separated>
+      {items.map((item) => {
+        const own = binding?.items[item.id];
+        const chip = own?.chip?.(record, reading);
+        return (
+          <Item key={item.id} className="flex-wrap">
+            {item.icon && (
+              <ItemMedia variant="icon">
+                <PageIcon name={item.icon} />
+              </ItemMedia>
+            )}
+            <ItemContent className="min-w-40">
+              <ItemTitle>{t(item.label)}</ItemTitle>
+              {item.description && <ItemDescription>{t(item.description)}</ItemDescription>}
+            </ItemContent>
+            <ItemActions>
+              {chip && <Chips chips={[chip]} />}
+              {item.action && (
+                <ActionButton
+                  action={item.action}
+                  subject={subject}
+                  label={own?.actionLabel?.(record, reading)}
+                />
+              )}
+            </ItemActions>
+          </Item>
+        );
+      })}
+    </ItemGroup>
+  );
+}
+
+function FormBlock({
+  block,
+  binding,
+  record,
+}: {
+  block: BlockOf<"form">;
+  binding: FormBlockBinding<unknown>;
+  record: unknown;
+}) {
+  const { t, params, perform, tools, offered } = usePage();
+  const { submit } = block;
+  if (!submit?.operation || !offered(submit.operation)) return null;
+  const { operation } = submit;
+  return (
+    <PageForm
+      groups={[{ id: block.id, fields: block.fields }]}
+      bindings={binding.fields}
+      initial={binding.initial(record)}
+      about={record}
+      submitLabel={t(submit.label)}
+      successMessage={t(submit.toast ?? submit.label)}
+      onSubmit={async (values: FormValues) => {
+        await perform(operation, binding.request(values, params, record));
+        binding.after?.(values, tools);
+      }}
+    />
+  );
+}
+
+/** One block of a page, whatever it is made of. */
+export function PageBlockView({
+  block,
+  binding,
+  subject,
+}: {
+  block: PageBlock;
+  binding: BlockBinding | undefined;
+  subject: Subject;
+}) {
+  const { t, reading } = usePage();
+  const tPages = useTranslations("pages");
+
+  if (binding?.kind === "custom") {
+    return (
+      <BlockFrame block={block} subject={subject}>
+        <binding.Component />
+      </BlockFrame>
+    );
+  }
+  if (block.type === "callout") {
+    const own = binding?.kind === "callout" ? binding : undefined;
+    return (
+      <WithRecord source={own?.source} subject={subject} quiet>
+        {(record) => <CalloutBlock block={block} binding={own} record={record} subject={subject} />}
+      </WithRecord>
+    );
+  }
+
+  /** An empty table offers what would fill it, and not a second refresh. */
+  const nothing = (word: string) => (
+    <EmptyState
+      title={reading.words(word)}
+      action={
+        <ActionButtons
+          actions={block.actions?.filter((action) => action.to !== undefined)}
+          subject={subject}
+        />
+      }
+    />
+  );
+
+  const body = (): React.ReactNode => {
+    if (block.type === "table" && binding?.kind === "table") {
+      return <TableBlock block={block} binding={binding} empty={nothing(binding.empty)} />;
+    }
+    if (block.type === "timeline" && binding?.kind === "timeline") {
+      return <TimelineBlock block={block} binding={binding} empty={nothing(binding.empty)} />;
+    }
+    if (block.type === "fields" && binding?.kind === "fields") {
+      return (
+        <WithRecord source={binding.source} subject={subject}>
+          {(record) => (
+            <Card>
+              <CardContent>
+                <FactList
+                  items={block.rows.map((row) => {
+                    const value = binding.rows[row.id]?.value(record, reading);
+                    const missing = value === null || value === undefined || value === "";
+                    return {
+                      id: row.id,
+                      label: t(row.label),
+                      value: missing ? undefined : <Cell kind={row.kind} value={value} />,
+                      missingReason: tPages("not-set"),
+                    };
+                  })}
+                />
+              </CardContent>
+            </Card>
+          )}
+        </WithRecord>
+      );
+    }
+    if (block.type === "stats" && binding?.kind === "stats") {
+      return (
+        <WithRecord source={binding.source} subject={subject}>
+          {(record) => (
+            <div className="grid grid-cols-2 gap-4 lg:grid-cols-3">
+              {block.items.map((item) => (
+                <Card key={item.id}>
+                  <CardHeader>
+                    <CardTitle className="text-foreground-muted font-medium">
+                      {t(item.label)}
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <span className="text-title-sm text-foreground font-semibold">
+                      <Cell
+                        kind={item.kind}
+                        value={binding.items[item.id]?.value(record, reading)}
+                      />
+                    </span>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          )}
+        </WithRecord>
+      );
+    }
+    if (block.type === "list" && (!binding || binding.kind === "list")) {
+      return (
+        <WithRecord source={binding?.source} subject={subject}>
+          {(record) => (
+            <Card>
+              <CardContent>
+                <ListBlock block={block} binding={binding} record={record} subject={subject} />
+              </CardContent>
+            </Card>
+          )}
+        </WithRecord>
+      );
+    }
+    if (block.type === "form" && binding?.kind === "form") {
+      return (
+        <WithRecord source={binding.source} subject={subject}>
+          {(record) => (
+            <Card>
+              <CardContent>
+                <FormBlock block={block} binding={binding} record={record} />
+              </CardContent>
+            </Card>
+          )}
+        </WithRecord>
+      );
+    }
+    // `bindingProblems` fails a test before anybody sees this.
+    return <Skeleton className="h-24 w-full" />;
+  };
+
+  return (
+    <BlockFrame block={block} subject={subject}>
+      {body()}
+    </BlockFrame>
+  );
+}
+
+/**
+ * A page's main column, and the narrower one beside it where there is one. Both
+ * are parts of what the page says, so neither is a landmark of its own.
+ */
+export function PageColumns({ main, side }: { main: React.ReactNode; side?: React.ReactNode }) {
+  if (!side) return <div className="flex min-w-0 flex-col gap-8">{main}</div>;
+  return (
+    <div className="flex flex-col gap-8 xl:flex-row xl:items-start">
+      <div className="flex min-w-0 flex-1 flex-col gap-8">{main}</div>
+      <div className="flex min-w-0 flex-col gap-6 xl:w-80 xl:shrink-0">{side}</div>
+    </div>
+  );
+}

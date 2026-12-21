@@ -1,0 +1,382 @@
+"use client";
+import { useTranslations } from "next-intl";
+import Link from "next/link";
+import * as React from "react";
+
+import { Breadcrumb, type BreadcrumbCrumb } from "@/components/ui/breadcrumb";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { DetailShell } from "@/components/ui/detail-shell";
+import { EmptyState } from "@/components/ui/empty-state";
+import { ErrorState } from "@/components/ui/error-state";
+import { FilterBar } from "@/components/ui/filter-bar";
+import { HeadingLevelProvider } from "@/components/ui/heading-level";
+import { ListShell } from "@/components/ui/list-shell";
+import { SkeletonText } from "@/components/ui/skeleton";
+import { useListQueryUrl } from "@/hooks/useListQueryUrl";
+import { clearedQuery, isFiltered } from "@/lib/api/list-query";
+import { useSession } from "@/lib/api/react/SessionProvider";
+import type { FormValues } from "@/lib/forms/types";
+
+import { ActionButton, ActionButtons, ActionMenu } from "./actions";
+import type { FormBinding, ListBinding, RecordBinding } from "./binding";
+import { Chips } from "./cells";
+import { PageIcon } from "./icons";
+import { PageBlockView, PageColumns, ReadFailure } from "./blocks";
+import { PageForm } from "./PageForm";
+import { NO_SUBJECT, usePage, useRecord, type Subject } from "./PageProvider";
+import { PageTable, useRows } from "./PageTable";
+import type { PageBlock, PageFormView, PageListView, PageRecordView, PageView } from "./schema";
+
+const PAGE = { pageSize: 25 };
+
+/** The way up from a view, in the words of the views above it. */
+function useTrail(view: PageView, here: string): BreadcrumbCrumb[] {
+  const { config, t, viewHref } = usePage();
+  const above = view.back ? config.views[view.back] : undefined;
+  if (!view.back || !above) return [];
+  return [
+    { key: view.back, label: t(above.title), href: viewHref(view.back) },
+    { key: "here", label: here },
+  ];
+}
+
+/** The heading of a page that is neither a list nor a record. */
+function PageFrame({
+  view,
+  title,
+  subject = NO_SUBJECT,
+  children,
+}: {
+  view: PageView;
+  title: string;
+  subject?: Subject;
+  children: React.ReactNode;
+}) {
+  const { t } = usePage();
+  const trail = useTrail(view, title);
+  return (
+    <HeadingLevelProvider level={2}>
+      <div className="flex flex-col gap-6">
+        {trail.length > 0 && <Breadcrumb items={trail} />}
+        <header className="flex flex-wrap items-start justify-between gap-4">
+          <div className="flex min-w-0 flex-col gap-1">
+            <h1 className="text-title-sm text-foreground font-semibold text-balance">{title}</h1>
+            {view.subtitle && (
+              <p className="text-theme-sm text-foreground-muted max-w-prose">{t(view.subtitle)}</p>
+            )}
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <ActionButtons actions={view.actions} subject={subject} />
+          </div>
+        </header>
+        {children}
+      </div>
+    </HeadingLevelProvider>
+  );
+}
+
+export function ListView({ view, binding }: { view: PageListView; binding: ListBinding<unknown> }) {
+  const { t, reading } = usePage();
+  const tPages = useTranslations("pages");
+  const [query, setQuery] = useListQueryUrl(PAGE);
+  const rows = useRows(binding, query);
+  const { result, error, endpoint } = rows;
+
+  const filters = (view.filters ?? []).flatMap((filter) => {
+    const own = binding.filters?.[filter.id];
+    return own
+      ? [
+          {
+            key: own.key,
+            kind: "select" as const,
+            label: t(filter.label),
+            options: own.options(reading),
+          },
+        ]
+      : [];
+  });
+
+  const empty = (
+    <EmptyState
+      icon={view.empty.icon && <PageIcon name={view.empty.icon} className="size-6" />}
+      title={t(view.empty.title)}
+      description={view.empty.body && t(view.empty.body)}
+      action={view.empty.action && <ActionButton action={view.empty.action} subject={NO_SUBJECT} />}
+    />
+  );
+
+  // Refused is not failed: a retry would be refused again.
+  if (!result && error?.status === 403) {
+    return (
+      <PageFrame view={{ ...view, actions: undefined }} title={t(view.title)}>
+        <ErrorState kind="forbidden" message={error.message} />
+      </PageFrame>
+    );
+  }
+
+  const primary = view.actions?.filter((action) => action.primary);
+  const others = view.actions?.filter((action) => !action.primary);
+  return (
+    <ListShell
+      title={t(view.title)}
+      description={view.subtitle && t(view.subtitle)}
+      status={
+        !result
+          ? error
+            ? "error"
+            : "loading"
+          : // A search that matched nothing keeps its box on the page: that is
+            // the thing to change. The table says so instead of the shell.
+            result.total === 0 && !isFiltered(query)
+            ? "empty"
+            : "ready"
+      }
+      actions={others?.length ? <ActionButtons actions={others} subject={NO_SUBJECT} /> : undefined}
+      primaryAction={<ActionButtons actions={primary} subject={NO_SUBJECT} />}
+      empty={empty}
+      errorMessage={error?.message}
+      requestId={error?.requestId}
+      onRetry={() => void rows.refetch()}
+    >
+      <div className="flex flex-col gap-4">
+        {(endpoint.searchable || filters.length > 0) && (
+          <FilterBar
+            filters={filters}
+            endpoint={endpoint}
+            query={query}
+            onQueryChange={setQuery}
+            resultCount={result?.total}
+            searchPlaceholder={view.search && t(view.search)}
+            searching={rows.isFetching}
+          />
+        )}
+        <PageTable
+          source={binding}
+          columns={view.columns}
+          bindings={binding.columns}
+          rowActions={view.rowActions}
+          open={view.open}
+          label={t(view.title)}
+          rows={rows}
+          query={query}
+          onQueryChange={setQuery}
+          empty={empty}
+          emptyFiltered={
+            <EmptyState
+              title={tPages("no-results")}
+              description={tPages("no-results-body")}
+              action={
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  onClick={() => setQuery(clearedQuery(query))}
+                >
+                  {tPages("clear")}
+                </Button>
+              }
+            />
+          }
+        />
+      </div>
+    </ListShell>
+  );
+}
+
+export function RecordView({
+  view,
+  binding,
+}: {
+  view: PageRecordView;
+  binding: RecordBinding<unknown>;
+}) {
+  const { binding: page, params, reading, t, viewHref } = usePage();
+  const tPages = useTranslations("pages");
+  const { record, data, error, refetch } = useRecord(binding.source);
+
+  const ready = record !== undefined && record !== null;
+  const title = ready && binding.title ? binding.title(record, reading) : t(view.title);
+  const trail = useTrail(view, title);
+  const subject: Subject = {
+    record,
+    name: ready ? (page.recordName?.(record as never) ?? title) : title,
+    params,
+  };
+  const status = ready
+    ? "ready"
+    : data !== undefined || error?.status === 404
+      ? "not-found"
+      : error?.status === 403
+        ? "forbidden"
+        : error
+          ? "error"
+          : "loading";
+
+  const [first, ...rest] = ready ? (binding.chips?.(record, reading) ?? []) : [];
+  const words = ready ? binding.subtitle?.(record, reading) : view.subtitle && t(view.subtitle);
+
+  const blocks = (tab: string, list: readonly PageBlock[]) =>
+    list.map((block) => (
+      <PageBlockView
+        key={block.id}
+        block={block}
+        binding={binding.blocks[`${tab}.${block.id}`]}
+        subject={subject}
+      />
+    ));
+
+  const shell = (
+    <DetailShell
+      status={status}
+      title={title}
+      subtitle={
+        (words || rest.length > 0) && (
+          <span className="flex flex-wrap items-center gap-2">
+            {words && <span dir="auto">{words}</span>}
+            <Chips chips={rest} />
+          </span>
+        )
+      }
+      state={first}
+      breadcrumb={trail}
+      error={error}
+      onRetry={() => void refetch()}
+      recovery={
+        view.back && (
+          <Button asChild size="sm" variant="outline">
+            <Link href={viewHref(view.back)}>{tPages("back")}</Link>
+          </Button>
+        )
+      }
+      actions={
+        <>
+          <ActionButtons actions={view.actions} subject={subject} />
+          <ActionMenu actions={view.more} subject={subject} />
+        </>
+      }
+      tabs={
+        ready
+          ? view.tabs.map((tab) => ({
+              id: tab.id,
+              label: t(tab.label),
+              content: (
+                <PageColumns
+                  main={blocks(tab.id, tab.main)}
+                  side={tab.side && blocks(tab.id, tab.side)}
+                />
+              ),
+            }))
+          : []
+      }
+    />
+  );
+  if (status !== "loading") return shell;
+  // The shell draws a bone where the name will be. The page has one already.
+  return (
+    <>
+      <h1 className="sr-only">{title}</h1>
+      {shell}
+    </>
+  );
+}
+
+export function FormView({
+  view,
+  binding,
+  editing,
+}: {
+  view: PageFormView;
+  binding: FormBinding<unknown>;
+  editing: boolean;
+}) {
+  const { params, offered, perform, reading, t, tools, viewHref } = usePage();
+  const { session } = useSession();
+  const tPages = useTranslations("pages");
+  const edit = editing ? binding.edit : undefined;
+  const asked = useRecord(edit?.source);
+  const operation = edit?.operation ?? view.submit.operation;
+
+  const { record } = asked;
+  const loaded = !edit || (record !== undefined && record !== null);
+  const title =
+    edit && loaded ? reading.words(edit.title, { name: edit.name(record) }) : t(view.title);
+
+  const back = view.back;
+  const cancel = back && (
+    <Button asChild variant="outline">
+      <Link href={viewHref(back)}>{tPages("cancel")}</Link>
+    </Button>
+  );
+
+  const send = async (values: FormValues) => {
+    const parts = edit ? edit.request(values, params, record) : binding.request(values, params);
+    const answer = await perform(operation!, parts);
+    if (!edit && binding.after) binding.after(answer as never, tools);
+    else if (back) tools.go(back);
+  };
+
+  const body = () => {
+    // Nobody signed in is not somebody refused: the page guard deals with them.
+    if (session && !offered(operation)) return <ErrorState kind="forbidden" />;
+    if (!loaded) {
+      return asked.error ? (
+        <ReadFailure error={asked.error} onRetry={() => void asked.refetch()} />
+      ) : (
+        <SkeletonText lines={6} />
+      );
+    }
+    return (
+      <PageColumns
+        main={
+          <Card>
+            <CardContent>
+              <PageForm
+                groups={view.sections.map((section) => ({
+                  id: section.id,
+                  title: t(section.title),
+                  description: section.description && t(section.description),
+                  fields: section.fields,
+                }))}
+                bindings={binding.fields}
+                initial={edit ? edit.initial(record) : binding.initial}
+                about={record}
+                editing={edit !== undefined}
+                submitLabel={edit ? reading.words(edit.submit) : t(view.submit.label)}
+                successMessage={
+                  edit ? reading.words(edit.toast) : t(view.submit.toast ?? view.submit.label)
+                }
+                cancel={cancel}
+                onSubmit={send}
+              />
+            </CardContent>
+          </Card>
+        }
+        side={view.side?.map((block) => (
+          <PageBlockView
+            key={block.id}
+            block={block}
+            binding={binding.blocks?.[block.id]}
+            subject={NO_SUBJECT}
+          />
+        ))}
+      />
+    );
+  };
+
+  return (
+    <PageFrame view={edit ? { ...view, subtitle: undefined } : view} title={title}>
+      {body()}
+    </PageFrame>
+  );
+}
+
+/** A view drawn by hand, under the heading its config gives it. */
+export function CustomView({ view, children }: { view: PageView; children: React.ReactNode }) {
+  const { t } = usePage();
+  return (
+    <PageFrame view={view} title={t(view.title)}>
+      {children}
+    </PageFrame>
+  );
+}

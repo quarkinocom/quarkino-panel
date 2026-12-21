@@ -1,0 +1,154 @@
+"use client";
+import { keepPreviousData } from "@tanstack/react-query";
+import { useTranslations } from "next-intl";
+import Link from "next/link";
+import * as React from "react";
+
+import { DataTable, type DataColumn } from "@/components/ui/data-table";
+import type { ListEndpoint, ListQuery, ListResult } from "@/lib/api/list-query";
+import { useList } from "@/lib/api/react/hooks";
+
+import { ActionMenu } from "./actions";
+import type { ColumnBindings, RowSource } from "./binding";
+import { Cell } from "./cells";
+import { resourceOf, usePage, useRecord, type Subject } from "./PageProvider";
+import { fillPath, type PageAction, type PageColumn } from "./schema";
+
+/** How an operation that answers every row at once is read as one page. */
+const WHOLE: ListEndpoint = { pagination: "capped" };
+
+const NO_ROWS: readonly never[] = [];
+const NO_ACTIONS: readonly PageAction[] = [];
+
+/** The rows of a source: a page of them from the server, or all of them. */
+export function useRows(source: RowSource<unknown>, query: ListQuery) {
+  const { config, params } = usePage();
+  const { operation, pick } = source;
+  const paged = operation.list !== undefined && !pick;
+  const path = fillPath(operation.path, source.params?.(params) ?? params);
+
+  const page = useList<unknown>(
+    `${resourceOf(config, operation)}#${path}`,
+    path,
+    operation.list ?? WHOLE,
+    query,
+    { enabled: paged, placeholderData: keepPreviousData },
+  );
+  const all = useRecord<readonly unknown[]>(
+    paged ? undefined : { operation, params: source.params, pick },
+  );
+
+  if (paged) {
+    return { ...page, endpoint: operation.list!, result: page.data };
+  }
+  const rows = all.record ?? NO_ROWS;
+  const result: ListResult<unknown> | undefined =
+    all.data === undefined
+      ? undefined
+      : {
+          items: [...rows],
+          total: rows.length,
+          page: 1,
+          pageSize: rows.length || 1,
+          hasMore: false,
+        };
+  return { ...all, endpoint: WHOLE, result };
+}
+
+/** The columns a config draws and a binding fills, with the row's own menu last. */
+export function PageTable({
+  source,
+  columns,
+  bindings,
+  rowActions = NO_ACTIONS,
+  open,
+  label,
+  rows,
+  query,
+  onQueryChange,
+  empty,
+  emptyFiltered,
+}: {
+  source: RowSource<unknown>;
+  columns: readonly PageColumn[];
+  bindings: ColumnBindings<unknown>;
+  rowActions?: readonly PageAction[];
+  /** The view a row's name leads to. */
+  open?: string;
+  label: string;
+  rows: ReturnType<typeof useRows>;
+  query: ListQuery;
+  onQueryChange: (query: ListQuery) => void;
+  empty: React.ReactNode;
+  emptyFiltered?: React.ReactNode;
+}) {
+  const { t, reading, viewHref } = usePage();
+  const tPages = useTranslations("pages");
+
+  // The column that says which record this is: the first drawn as a title.
+  const naming =
+    columns.find((column) => column.kind === "title" || column.kind === "person") ?? columns[0];
+  const opens = open?.startsWith("view:") ? open.slice("view:".length) : undefined;
+
+  // Kept between renders: the table's rows are memoised on it.
+  const drawn = React.useMemo(() => {
+    const subjectOf = (row: unknown): Subject => ({
+      record: row,
+      name: source.rowName(row, reading),
+      params: source.rowParams?.(row),
+    });
+    const made: DataColumn<unknown>[] = columns.flatMap((column) => {
+      const binding = bindings[column.id];
+      if (!binding) return [];
+      return {
+        id: column.id,
+        header: t(column.label),
+        numeric: column.kind === "num" || undefined,
+        rowHeader: column === naming || undefined,
+        sortable: binding.sort !== undefined,
+        sortField: binding.sort,
+        cell: (row: unknown) => {
+          const cell = <Cell kind={column.kind} value={binding.value(row, reading)} />;
+          if (column !== naming || !opens) return cell;
+          return (
+            <Link
+              href={viewHref(opens, source.rowParams?.(row))}
+              className="focus-visible:outline-ring rounded-mark hover:underline focus-visible:outline-2 focus-visible:outline-offset-2"
+            >
+              {cell}
+            </Link>
+          );
+        },
+      };
+    });
+    if (rowActions.length > 0) {
+      made.push({
+        id: "actions",
+        header: tPages("actions"),
+        headerHidden: true,
+        sortable: false,
+        width: "min",
+        align: "end",
+        cell: (row) => <ActionMenu actions={rowActions} subject={subjectOf(row)} />,
+      });
+    }
+    return made;
+  }, [columns, bindings, source, rowActions, naming, opens, reading, viewHref, t, tPages]);
+
+  return (
+    <DataTable<unknown>
+      columns={drawn}
+      endpoint={rows.endpoint}
+      query={query}
+      onQueryChange={onQueryChange}
+      result={rows.result}
+      error={rows.result ? null : rows.error}
+      loading={rows.isFetching}
+      rowKey={(row) => source.rowId(row)}
+      label={label}
+      empty={empty}
+      emptyFiltered={emptyFiltered}
+      onRetry={() => void rows.refetch()}
+    />
+  );
+}

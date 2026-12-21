@@ -1,0 +1,165 @@
+"use client";
+import { useLocale } from "next-intl";
+import * as React from "react";
+
+import { registerBasicFields, registerComplexFields } from "@/components/fields";
+import { asText, textConfigOf } from "@/components/fields/options";
+import { DatePicker } from "@/components/ui/date-picker";
+import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
+import { TimePicker } from "@/components/ui/time-picker";
+import { defaultTimeZone } from "@/i18n/config";
+import { clockIn, formatDateTime, isoDayIn } from "@/lib/format";
+import { registerField, type FieldControlProps } from "@/lib/forms/registry";
+import type { FieldMetadata } from "@/lib/forms/types";
+
+import type { FieldBinding, FieldChoice } from "./binding";
+import { FIELD_TYPES } from "./field-types";
+import type { PageText } from "./PageProvider";
+import type { PageField } from "./schema";
+
+/**
+ * The three controls a page's form has and a schema form's registry does not,
+ * and the step from a config's field to the registry's.
+ */
+
+function LatinField({ field, value, onChange, onBlur, disabled }: FieldControlProps<string>) {
+  return (
+    <Input
+      type="text"
+      dir="ltr"
+      spellCheck={false}
+      value={asText(value)}
+      disabled={disabled}
+      readOnly={field.readOnly}
+      onChange={(event) => onChange(event.target.value)}
+      onBlur={onBlur}
+      {...textConfigOf(field, "off")}
+    />
+  );
+}
+
+function PasswordField({ field, value, onChange, onBlur, disabled }: FieldControlProps<string>) {
+  return (
+    <PasswordInput
+      value={asText(value)}
+      disabled={disabled}
+      onChange={(event) => onChange(event.target.value)}
+      onBlur={onBlur}
+      {...textConfigOf(field, "current-password")}
+    />
+  );
+}
+
+/** Minutes the clock of `zone` is ahead of UTC at that instant. */
+function offsetMinutes(at: Date, zone: string): number {
+  const { hour, minute } = clockIn(at, zone);
+  const local = Date.parse(`${isoDayIn(at, zone)}T00:00:00Z`) + (hour * 60 + minute) * 60_000;
+  return Math.round((local - at.getTime()) / 60_000);
+}
+
+/** `HH:mm` on the panel's clock, which is what a time picker holds. */
+function clockText(at: Date): string {
+  const { hour, minute } = clockIn(at);
+  return `${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")}`;
+}
+
+/** A day and a time on the panel's clock, as the instant they name. */
+export function instantOf(day: string, time: string, zone = defaultTimeZone): string {
+  const guess = new Date(`${day}T${time}:00Z`);
+  // Twice, because the offset at the guess and at the answer differ across a
+  // change of clocks.
+  const first = new Date(guess.getTime() - offsetMinutes(guess, zone) * 60_000);
+  return new Date(guess.getTime() - offsetMinutes(first, zone) * 60_000).toISOString();
+}
+
+function DateTimeField({ field, value, onChange, disabled }: FieldControlProps<string | null>) {
+  const locale = useLocale();
+  if (field.readOnly) {
+    return <Input readOnly value={value ? formatDateTime(value, { locale }) : ""} />;
+  }
+  const at = value ? new Date(value) : null;
+  const day = at ? isoDayIn(at) : null;
+  const time = at ? clockText(at) : null;
+  const placeholder = asText(field.config?.placeholder) || undefined;
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      <div className="min-w-0 flex-1">
+        <DatePicker
+          value={day}
+          disabled={disabled}
+          placeholder={placeholder}
+          onValueChange={(next) => onChange(next ? instantOf(next, time ?? "00:00") : null)}
+        />
+      </div>
+      {day && (
+        <TimePicker
+          aria-label={field.label}
+          value={time}
+          disabled={disabled}
+          onValueChange={(next) => onChange(instantOf(day, next ?? "00:00"))}
+        />
+      )}
+    </div>
+  );
+}
+
+let registered = false;
+
+/** Every control a page's form can draw. Safe to call on each render. */
+export function registerPageFields(): void {
+  registerBasicFields();
+  registerComplexFields();
+  if (registered) return;
+  registered = true;
+  const text = { empty: () => "", parse: (raw: unknown) => asText(raw) };
+  registerField<string>("PAGE_LATIN", { control: LatinField, ...text }, { replace: true });
+  registerField<string>("PAGE_PASSWORD", { control: PasswordField, ...text }, { replace: true });
+  registerField<string | null>(
+    "PAGE_DATETIME",
+    {
+      control: DateTimeField,
+      empty: () => null,
+      parse: (raw) => (typeof raw === "string" && raw ? raw : null),
+    },
+    { replace: true },
+  );
+}
+
+/** A config's field and its binding, as the schema form reads one. */
+export function fieldMetadata(
+  field: PageField,
+  binding: FieldBinding,
+  {
+    t,
+    editing,
+    choices,
+    describe,
+  }: {
+    t: PageText;
+    editing: boolean;
+    /** Read from the server, for a field that names a source. */
+    choices?: readonly FieldChoice[];
+    /** Puts an option's description beside its label. */
+    describe: (label: string, description: string) => string;
+  },
+): FieldMetadata {
+  const own = field.options?.map((option) => ({
+    value: binding.values?.[option.id] ?? option.id,
+    label: option.description ? describe(t(option.label), t(option.description)) : t(option.label),
+  }));
+  return {
+    key: binding.name,
+    type: field.kind === "text" && field.ltr ? "PAGE_LATIN" : FIELD_TYPES[field.kind],
+    label: t(field.label),
+    help: field.help ? t(field.help) : undefined,
+    required: field.required ?? false,
+    readOnly: field.kind === "readonly" || (editing && binding.createOnly) || undefined,
+    config: {
+      ...binding.rules,
+      options: choices ?? own,
+      placeholder: field.placeholder ? t(field.placeholder) : undefined,
+      autocomplete: binding.autocomplete,
+    },
+  };
+}
