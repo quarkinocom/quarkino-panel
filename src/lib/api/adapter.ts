@@ -147,6 +147,20 @@ export function paginationParams(
       // here produces a table that repeats its first page
       // forever and looks like it is working.
       return { limit: String(pageSize), offset: String((page - 1) * pageSize) };
+    case "cursor":
+      // Forward only: a page number cannot be turned into a cursor, and
+      // leaving the cursor out answers with the first page again.
+      if (page > 1 && !query.cursor) {
+        unsupported(
+          backend,
+          `this endpoint pages by cursor, so page ${page} cannot be requested without ` +
+            `the nextCursor of the page before it`,
+        );
+      }
+      return {
+        limit: String(pageSize),
+        ...(query.cursor ? { cursor: query.cursor } : {}),
+      };
     case "capped":
       // No page parameter exists, so there is nothing to send for one. Asking
       // for a later page is refused rather than answered with the first page
@@ -181,7 +195,7 @@ export function filterParams(query: ListQuery): Record<string, string> {
  * Free text, if this endpoint takes it.
  *
  * Measured, and the reason `search` is not a filter: Quarkino calls the
- * parameter **`q`**, and does not accept it everywhere — 7 of its 79 list
+ * parameter **`q`**, and does not accept it everywhere — 44 of its 131 paged list
  * endpoints. So the endpoint declares whether it searches, and asking one that does not is a
  * refusal rather than a parameter it will ignore.
  *

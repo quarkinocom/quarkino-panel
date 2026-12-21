@@ -49,6 +49,8 @@ export function normaliseQueryKeyPart(query: ListQuery): unknown {
   return {
     page: query.page,
     pageSize: query.pageSize,
+    cursor: query.cursor ?? null,
+    search: query.search?.trim() || null,
     // Flattened to strings so the key holds primitives only: what a key hashes
     // to should not depend on how a nested object happened to be built.
     sort: query.sort?.map((s) => `${s.field}:${s.dir}`) ?? null,

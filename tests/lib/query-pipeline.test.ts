@@ -153,6 +153,15 @@ test("an unset filter is the same request as an absent one", () => {
   );
 });
 
+test("a search and a cursor are part of what a list was asked", () => {
+  // Without them two different searches share one cache entry, and the second
+  // is answered with the rows of the first.
+  const plain = normaliseQueryKeyPart(QUERY);
+  assert.notDeepEqual(normaliseQueryKeyPart({ ...QUERY, search: "ali" }), plain);
+  assert.notDeepEqual(normaliseQueryKeyPart({ ...QUERY, cursor: "abc" }), plain);
+  assert.deepEqual(normaliseQueryKeyPart({ ...QUERY, search: "  " }), plain);
+});
+
 test("keys nest so invalidation can be broad or narrow", () => {
   assert.deepEqual(queryKeys.resource(QUARKINO, "projects"), ["quarkino", null, "projects"]);
   assert.deepEqual(queryKeys.lists(QUARKINO, "projects").slice(0, 4), [
@@ -381,7 +390,7 @@ test("search goes out as `q` for Quarkino", () => {
 });
 
 test("searching an endpoint that does not search is refused, not ignored", () => {
-  // Only 7 of Quarkino's 79 list endpoints take `q`. Thrown in development, like every other query the backend cannot
+  // Only 44 of Quarkino's 131 paged lists take `q`. Thrown in development, like every other query the backend cannot
   // express — a search box that quietly returns everything is
   // indistinguishable from one that is broken.
   assert.throws(

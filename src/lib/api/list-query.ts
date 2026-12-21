@@ -31,7 +31,7 @@ export interface ListQuery {
   /**
    * Free text, and a field of its own rather than a filter.
    *
-   * Measured: Quarkino calls it **`q`** (7 endpoints). Filters go through the
+   * Measured: Quarkino calls it **`q`** (44 lists). Filters go through the
    * adapter untouched — deliberately, because a backend that rejects one says
    * so itself — so a screen sending `q` itself would **silently return
    * everything** against a backend that names it otherwise. No error, no
@@ -44,6 +44,13 @@ export interface ListQuery {
   search?: string;
   filters?: Record<string, unknown>;
   range?: { from?: string; to?: string };
+  /**
+   * Where a `cursor` endpoint resumes: the last answer's `nextCursor`, unread.
+   *
+   * It belongs to one exact question, so every operation below that changes the
+   * question drops it, and it is never written to the URL.
+   */
+  cursor?: string;
 }
 
 /**
@@ -59,6 +66,12 @@ export interface ListResult<T> {
   page: number;
   pageSize: number;
   hasMore: boolean;
+  /**
+   * Only from a `cursor` endpoint: what to send for the next page, `null` on
+   * the last. Such an endpoint counts nothing, so `total` is then only what has
+   * been seen so far and must not be shown as a total.
+   */
+  nextCursor?: string | null;
 }
 
 /**
@@ -67,7 +80,7 @@ export interface ListResult<T> {
  * A descriptor per endpoint, not per backend, because the backend is not
  * uniform enough to describe once — measured, not assumed: Quarkino keeps its
  * page info in the same three keys everywhere, but names the array of records
- * differently on **58 of 81** list endpoints: `entries`, `items`, `products`,
+ * differently almost everywhere, **90 names** across its lists: `entries`, `items`, `products`,
  * `rates`, `addresses`, `orders`, `wallets`…
  *
  * So an adapter cannot find the records, or name the page size, without being
@@ -87,8 +100,12 @@ export interface ListEndpoint {
    * one of them a real dialect to satisfy the type sends a parameter it does
    * not document and gets the first page back again, which is a table that
    * pages forever through the same rows and looks like it is working.
+   *
+   * **`cursor` goes forward only.** The next page is reached with the
+   * `nextCursor` of the one before it, never by its number, so a page beyond
+   * the first without a cursor is refused like a capped one's.
    */
-  pagination: "page-limit" | "page-per-page" | "page-size" | "limit-offset" | "capped";
+  pagination: "page-limit" | "page-per-page" | "page-size" | "limit-offset" | "cursor" | "capped";
   /**
    * Where the records live in the response body.
    *
@@ -108,7 +125,7 @@ export interface ListEndpoint {
   /**
    * Whether this endpoint takes free text at all.
    *
-   * Only 7 of Quarkino's 79 list endpoints accept `q`, so a search box is drawn from this rather than assumed —
+   * Only 44 of Quarkino's 131 paged lists accept `q`, so a search box is drawn from this rather than assumed —
    * the same rule `sortable` follows, and for the same reason: a control that
    * cannot work should not be offered.
    */
@@ -188,9 +205,16 @@ export function nextSortDirection(current?: "asc" | "desc"): "asc" | "desc" | un
   return "asc";
 }
 
+/** The same question from its beginning: page 1, and no cursor left from the old one. */
+function fromStart(query: ListQuery): ListQuery {
+  const next = { ...query, page: 1 };
+  delete next.cursor;
+  return next;
+}
+
 /** Sort by one field, or clear sorting. Returns to page 1. */
 export function withSort(query: ListQuery, field: string, dir?: "asc" | "desc"): ListQuery {
-  const next = { ...query, page: 1 };
+  const next = fromStart(query);
   if (!dir) {
     delete next.sort;
     return next;
@@ -204,7 +228,7 @@ export function withSort(query: ListQuery, field: string, dir?: "asc" | "desc"):
 
 /** Search for something else. Returns to page 1 — page 3 of the old results is nothing. */
 export function withSearch(query: ListQuery, search: string): ListQuery {
-  const next = { ...query, page: 1 };
+  const next = fromStart(query);
   if (!search.trim()) {
     delete next.search;
     return next;
@@ -225,7 +249,7 @@ export function withFilter(query: ListQuery, key: string, value: unknown): ListQ
   } else {
     filters[key] = value;
   }
-  const next: ListQuery = { ...query, page: 1 };
+  const next = fromStart(query);
   if (Object.keys(filters).length) next.filters = filters;
   else delete next.filters;
   return next;
@@ -233,7 +257,7 @@ export function withFilter(query: ListQuery, key: string, value: unknown): ListQ
 
 /** Set or clear the date range. */
 export function withRange(query: ListQuery, range: { from?: string; to?: string }): ListQuery {
-  const next: ListQuery = { ...query, page: 1 };
+  const next = fromStart(query);
   if (range.from || range.to) next.range = range;
   else delete next.range;
   return next;
@@ -251,11 +275,11 @@ export function clearedQuery(query: ListQuery): ListQuery {
 }
 
 export function withPage(query: ListQuery, page: number): ListQuery {
-  return { ...query, page: Math.max(1, page) };
+  return { ...fromStart(query), page: Math.max(1, page) };
 }
 
 export function withPageSize(query: ListQuery, pageSize: number): ListQuery {
-  return { ...query, page: 1, pageSize };
+  return { ...fromStart(query), pageSize };
 }
 
 /**

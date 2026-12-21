@@ -76,7 +76,7 @@ export interface FilterBarProps extends Omit<React.ComponentPropsWithoutRef<"div
   /**
    * Decides whether a search box is drawn at all.
    *
-   * Only 7 of Quarkino's 79 list endpoints take `q`, so this is read rather than assumed — the same rule `sortable`
+   * Only 44 of Quarkino's 131 paged lists take `q`, so this is read rather than assumed — the same rule `sortable`
    * follows, and the same reason: a control that cannot work is not offered.
    */
   endpoint: ListEndpoint;

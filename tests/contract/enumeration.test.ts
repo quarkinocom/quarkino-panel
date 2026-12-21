@@ -17,10 +17,8 @@ import test from "node:test";
 import { classifyPagination, paginatedEndpoints } from "../support/specs.ts";
 
 test("a shape the spec does not use today classifies as unknown", () => {
-  // Cursor pagination is the obvious next thing a backend could adopt,
-  // and it is the one the current adapter genuinely cannot express: there is
-  // no page number to translate, and `ListQuery` carries no cursor.
-  assert.equal(classifyPagination(["cursor", "limit"]), "unknown");
+  // A cursor under another name: the adapter sends `cursor`, so this one would
+  // never leave its first page.
   assert.equal(classifyPagination(["after", "first"]), "unknown");
   // A page with no size beside it: no dialect says what to send for "how
   // many", and guessing a default is how a table asks for 20 rows from an
@@ -37,6 +35,7 @@ test("the classifier still recognises every dialect the adapter speaks", () => {
   assert.equal(classifyPagination(["page", "perPage"]), "page-per-page");
   assert.equal(classifyPagination(["page", "pageSize"]), "page-size");
   assert.equal(classifyPagination(["limit", "offset"]), "limit-offset");
+  assert.equal(classifyPagination(["cursor", "limit"]), "cursor");
   assert.equal(classifyPagination(["limit"]), "capped");
   // Any size parameter with no way of asking for a later page is a cap, not
   // just `limit` — the shape is what matters, not the spelling.

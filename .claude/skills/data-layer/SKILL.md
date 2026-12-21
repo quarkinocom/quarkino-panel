@@ -57,15 +57,15 @@ implementation per backend. An adapter is parameterised by a small **per-endpoin
 rather than by the backend alone, because a backend is rarely uniform enough to describe once:
 
 ```ts
-{ pagination: "page-limit" | "page-per-page" | "page-size" | "limit-offset",
+{ pagination: "page-limit" | "page-per-page" | "page-size" | "limit-offset" | "cursor" | "capped",
   itemsKey?: string,           // where the records are in the body
   sortable?: readonly string[] }   // a closed list; absent means no sorting
 ```
 
 Two measurements forced that shape.
 
-**Quarkino's response side has 58 shapes.** Page info sits in the same three keys everywhere
-(`total`, `page`, `pageSize` on 59 of 81), but the array of records is named per endpoint —
+**Quarkino's response side has 90 shapes.** Page info sits in the same three keys (`total`,
+`page`, `pageSize`) on its 131 paged lists, and six more go by `nextCursor`, but the array of records is named per endpoint —
 `entries`, `items`, `products`, `rates`, `addresses`, `orders`, `wallets`… No adapter can find
 the records without being told, which is what `itemsKey` is for.
 
@@ -168,7 +168,7 @@ Generation prints this every run, and the number matters more than it looks:
 
 | | operations | typed 2xx | typed request body |
 |---|---|---|---|
-| Quarkino Core | 478 | **385 (81%)** | 177 (79%) |
+| Quarkino Core | 898 | **808 (90%)** | 339 (81%) |
 
 "A breaking change fails typecheck" holds **only for the operations whose responses carry a
 shape.** The rest declare a 2xx with no schema at all, so those stay `unknown`
