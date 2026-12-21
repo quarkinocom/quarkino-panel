@@ -48,6 +48,9 @@ const taxonomy = (
   ...more,
 });
 
+/** As the list and the writes answer it: only one taxonomy read by itself has its terms. */
+const bare = ({ terms: _terms, ...rest }: Taxonomy) => rest;
+
 /** Invented: nothing here is anybody's. */
 const seed = (): Taxonomy[] => [
   taxonomy("tax_cat", "categories", "Store categories", {
@@ -109,16 +112,7 @@ export function taxonomyAnswers(): FixtureAnswer[] {
           request,
         ),
     ],
-    [
-      listTaxonomies,
-      // The list leaves the terms out: only one taxonomy read by itself has them.
-      (request) =>
-        paged(
-          "taxonomies",
-          all.map(({ terms: _terms, ...listed }) => listed),
-          request,
-        ),
-    ],
+    [listTaxonomies, (request) => paged("taxonomies", all.map(bare), request)],
     [
       getTaxonomy,
       ({ params }) => {
@@ -137,7 +131,7 @@ export function taxonomyAnswers(): FixtureAnswer[] {
           ...(body as Partial<Taxonomy>),
         });
         all = [...all, created];
-        return ok({ taxonomy: created }, 201);
+        return ok({ taxonomy: bare(created) }, 201);
       },
     ],
     [
@@ -145,7 +139,7 @@ export function taxonomyAnswers(): FixtureAnswer[] {
       ({ params, body }) => {
         const found = find(params.id);
         return found
-          ? ok({ taxonomy: keep({ ...found, ...(body as Partial<Taxonomy>) }) })
+          ? ok({ taxonomy: bare(keep({ ...found, ...(body as Partial<Taxonomy>) })) })
           : missing();
       },
     ],
