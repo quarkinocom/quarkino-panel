@@ -35,6 +35,11 @@ export const schemaFormEntry: CatalogMeta = {
         "On a field's metadata: the key of a sibling this value must equal — confirm password, repeat the email. Reports must-match, naming the other field by its label.",
     },
     {
+      name: "fields[].width",
+      type: '"half"',
+      description: "Two neighbouring halves share a row where the form has room for both.",
+    },
+    {
       name: "fields",
       type: "readonly FieldMetadata[]",
       required: true,
@@ -46,7 +51,7 @@ export const schemaFormEntry: CatalogMeta = {
       type: "(values) => Promise<void>",
       required: true,
       description:
-        "Throw an AppError with `fields` to reject: the adapter has already flattened it to the same dotted paths the client rules use, so both land on the same input.",
+        "Throw an AppError with `fields` to reject: the adapter has already flattened it to the same dotted paths the client rules use, so both land on the same input. Anything else thrown, or a path no input has, is said above the fields.",
     },
     {
       name: "successMessage",

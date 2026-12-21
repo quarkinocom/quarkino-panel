@@ -73,7 +73,7 @@ export function SessionEndedDialog({ open, onResume, onLeave }: SessionEndedDial
             })}
         </p>
       </ModalBody>
-      <ModalFooter className="flex-col items-stretch">
+      <ModalFooter className="flex-col items-stretch max-md:flex">
         {found ? (
           <Button type="button" onClick={onResume}>
             {t("continue")}

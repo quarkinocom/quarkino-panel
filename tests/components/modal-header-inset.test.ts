@@ -37,7 +37,7 @@ test("a media band above takes the button, so the header below is already clear"
 
 test("a start-aligned header reserves the inline-end only", () => {
   const inset = modalHeaderInset({ hasCloseButton: true, hasMedia: false, align: "start" });
-  assert.equal(inset, "pe-16 sm:pe-20");
+  assert.equal(inset, "pe-18 md:pe-18");
 });
 
 test("a centred header reserves both sides, or it is not centred any more", () => {
@@ -45,7 +45,7 @@ test("a centred header reserves both sides, or it is not centred any more", () =
   // become the moment somebody centred a title: padding one side moves the
   // text off the centre by half the button's width.
   const inset = modalHeaderInset({ hasCloseButton: true, hasMedia: false, align: "center" });
-  assert.equal(inset, "px-16 sm:px-20");
+  assert.equal(inset, "px-18 md:px-18");
 });
 
 test("every reservation is on a logical side", () => {

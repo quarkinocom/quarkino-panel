@@ -18,6 +18,11 @@ import assert from "node:assert/strict";
 import {
   formatCountdown,
   dayPeriodName,
+  directionalArrows,
+  displayText,
+  isolateLatin,
+  metaLine,
+  toEnglishDigits,
   formatBytes,
   toLatinDigits,
   toLocaleDigits,
@@ -29,6 +34,7 @@ import {
   formatInUnit,
   formatDateRange,
   formatDateTime,
+  formatMoney,
   formatNumber,
   formatRelativeTime,
   monthNames,
@@ -358,4 +364,82 @@ test("a countdown reads as a clock face, in the locale's digits, and never below
   assert.equal(formatCountdown(-3, { locale: "en" }), "0:00");
   assert.equal(formatCountdown(90, { locale: "fa" }), "۱:۳۰");
   assert.equal(formatCountdown(3600, { locale: "en" }), "60:00", "no grouping in a minute count");
+});
+
+/* ---- Money in the currency it came with --------------------------------- */
+
+test("an ISO amount is Intl's, in the reader's digits, with the Rial word after the figure", () => {
+  const NBSP = "\u00a0";
+  assert.equal(formatMoney(1200, "USD", "en"), "$1,200.00");
+  assert.equal(
+    formatMoney(12_450_000, "irr", "fa"),
+    formatCurrency(12_450_000, { locale: "fa", currency: "IRR" }),
+  );
+  assert.ok(formatMoney(12_450_000, "IRR", "fa").endsWith(`${NBSP}ریال`));
+});
+
+test("toman is not ISO: it is the display unit, with the caller's word or the code", () => {
+  const NBSP = "\u00a0";
+  assert.equal(formatMoney(1_840_000, "IRT", "en"), `1,840,000${NBSP}IRT`);
+  assert.equal(formatMoney(1_840_000, "IRT", "fa", { word: "تومان" }), `۱٬۸۴۰٬۰۰۰${NBSP}تومان`);
+  assert.equal(
+    formatMoney(12_450_000, "IRT", "fa", { word: "تومان", compact: true }),
+    `۱۲٫۵${NBSP}میلیون${NBSP}تومان`,
+  );
+});
+
+test("minor units are divided by the currency's own exponent, never by a hundred", () => {
+  assert.equal(formatMoney(123_456, "USD", "en", { minor: true }), "$1,234.56");
+  assert.equal(formatMoney(123_456, "JPY", "en", { minor: true }), "¥123,456");
+  // The backend can state the exponent, and it wins over ICU's.
+  assert.equal(formatMoney(123_456, "USD", "en", { minor: true, exponent: 3 }), "$123.46");
+  // Toman has no subunit, so its minor unit is itself.
+  assert.equal(formatMoney(5000, "IRT", "en", { minor: true }), `5,000${"\u00a0"}IRT`);
+  assert.throws(() => formatMoney(5, "USDT", "en", { minor: true }), /exponent/);
+});
+
+test("no currency is never a guessed one, and an odd code is written after the figure", () => {
+  assert.equal(formatMoney(1234, "", "en"), "1,234");
+  assert.equal(formatMoney(1234, null, "en"), "1,234");
+  assert.equal(formatMoney(12_345, "USDT", "en"), `12,345${"\u00a0"}USDT`);
+});
+
+/* ---- Display text -------------------------------------------------------- */
+
+test("a Latin run inside Persian text is isolated, and Persian-only text is left alone", () => {
+  const LRI = "\u2066";
+  const PDI = "\u2069";
+  assert.equal(isolateLatin("سفارش QK-10471: ارسال شد"), `سفارش ${LRI}QK-10471${PDI}: ارسال شد`);
+  assert.equal(isolateLatin("/s/spring"), "/s/spring");
+  assert.equal(isolateLatin("آدرس /s/spring ثبت شد"), `آدرس ${LRI}/s/spring${PDI} ثبت شد`);
+  assert.equal(isolateLatin("بدون لاتین"), "بدون لاتین");
+  const once = isolateLatin("کد AB-12");
+  assert.equal(isolateLatin(once), once);
+});
+
+test("an arrow turns round in Persian and nowhere else", () => {
+  assert.equal(directionalArrows("الف → ب", { locale: "fa" }), "الف ← ب");
+  assert.equal(directionalArrows("a → b", { locale: "en" }), "a → b");
+});
+
+test("English never shows Persian digits, even from the API", () => {
+  assert.equal(toEnglishDigits("۱٬۲۰۰٫۵ و ٣"), "1,200.5 و 3");
+  assert.equal(displayText("Order ۱۲۳", { locale: "en" }), "Order 123");
+  assert.equal(displayText("۱۲ تیر", { locale: "fa" }), "۱۲ تیر");
+  // `toLatinDigits` keeps its length promise for a mask.
+  assert.equal(toLatinDigits("۱٬۲").length, 3);
+});
+
+test("a meta line joins with a bullet, drops what is empty and isolates each part", () => {
+  const LRI = "\u2066";
+  const PDI = "\u2069";
+  assert.equal(
+    metaLine(["QK-10471", "", null, "3 items", false], { locale: "en" }),
+    "QK-10471 \u2022 3 items",
+  );
+  assert.equal(
+    metaLine(["سفارش QK-10471", "۳ کالا"], { locale: "fa" }),
+    `سفارش ${LRI}QK-10471${PDI} \u2022 ۳ کالا`,
+  );
+  assert.equal(metaLine([null, undefined, " "], { locale: "fa" }), "");
 });

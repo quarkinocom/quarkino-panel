@@ -133,7 +133,12 @@
       "resize": "Resize {column}",
       "expansion": "Child records",
       "expand-row": "Show this row's child records",
-      "collapse-row": "Hide this row's child records"
+      "collapse-row": "Hide this row's child records",
+      "card-separator": "·",
+      "sort-by": "Sort by",
+      "sort-none": "Default order",
+      "sort-option-asc": "{column}, ascending",
+      "sort-option-desc": "{column}, descending"
     }
   },
   "appheader": {
@@ -227,6 +232,13 @@
       "no-destinations-body": "Add a destination, and each event can be routed to it here.",
       "no-events-title": "No events to route",
       "no-events-body": "The server listed no events this panel can route."
+    },
+    "save-bar": {
+      "cancel": "Cancel",
+      "unsaved": "You have unsaved changes",
+      "conflict-title": "Someone else saved this first",
+      "conflict-body": "Your changes are still here and were not saved. Look at the new version before you save again.",
+      "conflict-reload": "See the new version"
     }
   },
   "combobox": {
@@ -499,6 +511,15 @@
     "input-clear": "Clear",
     "phone-label": "Phone",
     "phone-code-label": "Dialling code",
+    "color-label": "Brand colour",
+    "slug-label": "Page address",
+    "kv-label": "Response headers",
+    "repeater-label": "Price tiers",
+    "repeater-col-name": "Tier",
+    "repeater-col-qty": "From quantity",
+    "translations-label": "Title",
+    "range-label": "Order size",
+    "datetime-label": "Starts at",
     "quantity": "Quantity",
     "password-label": "Password",
     "actions": "Actions",
@@ -651,6 +672,27 @@
     "fact-no-bio": "No introduction recorded",
     "fact-joined": "Joined",
     "fact-no-joined": "No join date recorded",
+    "block-title": "Block",
+    "block-body": "A block takes four, six, eight or twelve of the twelve columns.",
+    "block-long": "ThisIsOneUnbrokenReferenceThatHasNothingToWrapOnAndMustNotPushItsColumnWiderThanTheSpanItWasGiven-0000000000000000",
+    "stat-paid": "Paid",
+    "stat-orders": "Orders",
+    "stat-returns": "Returns",
+    "stat-rate": "Return rate",
+    "stat-open": "Open",
+    "flow-label": "Order states",
+    "flow-draft": "Draft",
+    "flow-paid": "Paid",
+    "flow-shipped": "Shipped",
+    "flow-cancelled": "Cancelled",
+    "flow-pay": "Take payment",
+    "flow-ship": "Ship",
+    "flow-cancel": "Cancel",
+    "mp-sender": "Quarkino",
+    "mp-title": "Your order has shipped",
+    "mp-line-1": "Hello, your order 4821 is on its way.",
+    "mp-line-2": "Track it at https://example.com/track/4821.",
+    "mp-line-long": "A long sentence that keeps going so the preview shows that a message is wrapped and never cut off, however much the template says before it ends.",
     "amount-unit": "Toman",
     "confirm-delete-body": "The record and its history are removed for everyone. This cannot be undone.",
     "confirm-review-title": "Send this record for review?",
@@ -812,6 +854,10 @@
       "invalid-card-number": "Enter a valid card number.",
       "invalid-mobile": "Enter a valid mobile number.",
       "invalid-postal-code": "Enter a ten-digit postal code.",
+      "invalid-color": "Enter a colour as six hex digits, such as #4F46E5.",
+      "invalid-slug": "Use lower-case letters, digits and hyphens only.",
+      "duplicate-keys": "Each key can be used only once.",
+      "range-order": "The start must not be above the end.",
       "must-match": "This must match {other}."
     },
     "has-errors": "{count, number} fields need attention.",
@@ -853,7 +899,9 @@
       "numbers": "Numbered list"
     },
     "open-record": "Open",
-    "summary-title": "{count, plural, one {There is # problem with this form} other {There are # problems with this form}}"
+    "summary-title": "{count, plural, one {There is # problem with this form} other {There are # problems with this form}}",
+    "not-saved": "Not saved",
+    "not-saved-body": "Something went wrong and nothing was saved. What you typed is still here."
   },
   "filters": {
     "search": "Search",
@@ -1078,6 +1126,33 @@
     "below-min": "At least {limit}.",
     "above-max": "At most {limit}."
   },
+  "color-input": {
+    "pick": "Pick a colour",
+    "placeholder": "#RRGGBB"
+  },
+  "repeater": {
+    "empty": "No rows yet.",
+    "actions": "Row actions",
+    "cell": "{column}, row {row, number}",
+    "remove": "Remove row {row, number}",
+    "add": "Add a row"
+  },
+  "key-value": {
+    "key": "Key",
+    "value": "Value"
+  },
+  "translations": {
+    "missing": "Not written yet"
+  },
+  "range-input": {
+    "from": "From",
+    "to": "To",
+    "order": "The start must not be above the end."
+  },
+  "datetime-input": {
+    "date": "Date",
+    "time": "Time"
+  },
   "password": {
     "show": "Show password",
     "hide": "Hide password",
@@ -1115,7 +1190,8 @@
     "switch-label": "{label}: {record}",
     "switch-failed": "Could not change {record}",
     "actions-label": "Actions for {record}",
-    "action-failed": "Could not {action} {record}"
+    "action-failed": "Could not {action} {record}",
+    "cancel": "Cancel"
   },
   "summary": {
     "scope-query": "Reflects the current filters",
@@ -1200,11 +1276,26 @@
   },
   "confirm-dialog": {
     "failed": "That did not go through. Try again, or cancel.",
-    "pending": "Working on it…"
+    "pending": "Working on it…",
+    "typed": "Type <word></word> to confirm",
+    "dry-run-asking": "Checking what this would change…",
+    "dry-run-failed": "The check did not go through, so nothing can be confirmed yet.",
+    "dry-run-retry": "Check again"
   },
   "stat": {
     "delta-unlabelled": "change",
     "no-value": "No figure yet"
+  },
+  "state-flow": {
+    "leads-to": "leads to",
+    "current": "Current",
+    "terminal": "No further moves"
+  },
+  "message-preview": {
+    "mail": "Email preview",
+    "sms": "SMS preview",
+    "push": "Push notification preview",
+    "from": "From {sender}"
   },
   "upload-list": {
     "uploading": "Uploading",

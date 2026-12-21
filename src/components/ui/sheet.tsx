@@ -2,9 +2,11 @@
 
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { cva, type VariantProps } from "class-variance-authority";
+import { X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import * as React from "react";
 
+import { DIALOG_ACTIONS_CLASS, DIALOG_CLOSE_CLASS } from "@/components/ui/dialog-parts";
 import { usePortalContainer } from "@/components/ui/portal-container";
 import {
   SHEET_HANDLE_COARSE_CLASS,
@@ -99,6 +101,10 @@ export interface SheetContentProps
   /** Hide the title visually while keeping it for screen readers. */
   hideTitle?: boolean;
   description?: string;
+  /** A glyph beside the title, usually a `ModalMedallion`. Decoration. */
+  icon?: React.ReactNode;
+  /** Takes the whole screen: for a long form or a table on a phone. */
+  full?: boolean;
   /** Accessible name for the close button. Required — it is icon-only. */
   closeLabel: string;
 }
@@ -189,7 +195,18 @@ export const SheetContent = React.forwardRef<
   React.ComponentRef<typeof DialogPrimitive.Content>,
   SheetContentProps
 >(function SheetContent(
-  { className, side = "bottom", title, hideTitle, description, closeLabel, children, ...props },
+  {
+    className,
+    side = "bottom",
+    title,
+    hideTitle,
+    description,
+    icon,
+    full,
+    closeLabel,
+    children,
+    ...props
+  },
   ref,
 ) {
   /**
@@ -277,31 +294,33 @@ export const SheetContent = React.forwardRef<
              */
             closeRef.current?.click();
           }}
-          className={cn(sheetVariants({ side: edge }), className)}
+          className={cn(
+            sheetVariants({ side: edge }),
+            full && "h-dvh max-h-dvh rounded-none",
+            className,
+          )}
         >
           <SheetHandle side={edge} onStart={handle} />
 
           <div className="flex shrink-0 items-start justify-between gap-3 px-5 pt-4">
-            <DialogPrimitive.Title
-              className={cn(hideTitle && "sr-only", "text-theme-sm text-foreground font-semibold")}
-            >
-              {title}
-            </DialogPrimitive.Title>
+            <div className="flex min-w-0 items-start gap-2.5">
+              {icon}
+              <DialogPrimitive.Title
+                className={cn(
+                  hideTitle && "sr-only",
+                  "text-theme-lg text-foreground min-w-0 font-bold",
+                  icon && "pt-1.5",
+                )}
+              >
+                {title}
+              </DialogPrimitive.Title>
+            </div>
             <DialogPrimitive.Close
               ref={closeRef}
               aria-label={closeLabel}
-              // 44px, because it is the one control a thumb reaches for by
-              // mistake and the one it must not miss.
-              className="text-foreground-subtle hover:text-foreground focus-visible:outline-ring rounded-control -me-2 -mt-2 flex h-11 w-11 shrink-0 items-center justify-center transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
+              className={DIALOG_CLOSE_CLASS}
             >
-              <svg aria-hidden="true" className="h-4 w-4" viewBox="0 0 14 14" fill="none">
-                <path
-                  d="M3.5 3.5l7 7M10.5 3.5l-7 7"
-                  stroke="currentColor"
-                  strokeWidth="1.5"
-                  strokeLinecap="round"
-                />
-              </svg>
+              <X aria-hidden="true" className="size-4.5" />
             </DialogPrimitive.Close>
           </div>
           {description ? (
@@ -551,7 +570,7 @@ export function SheetFooter({
       {hasActions && (
         <div
           className={cn(
-            "gap-3",
+            DIALOG_ACTIONS_CLASS,
             layout === "fill" ? "grid auto-cols-fr grid-flow-col" : "flex items-center justify-end",
           )}
         >

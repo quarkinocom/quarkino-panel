@@ -49,7 +49,25 @@ export const confirmDialogEntry: CatalogMeta = {
       name: "icon",
       type: "React.ReactNode",
       description:
-        "A glyph above the title, in Modal's ModalMedallion so it is the same tile every dialog uses. Its tone follows tone, so a destructive confirmation cannot get a reassuring glyph.",
+        "The glyph beside the title, in Modal's ModalMedallion so it is the same tile every dialog uses. An alert sign unless one is named. Its tone follows tone, so a destructive confirmation cannot get a reassuring glyph.",
+    },
+    {
+      name: "typed",
+      type: "string",
+      description:
+        "A word the operator types before the action is allowed, for a deletion nothing can bring back. Shown in the panel's digits and matched in either.",
+    },
+    {
+      name: "dryRun",
+      type: "{ title: string; run: () => Promise<readonly React.ReactNode[]> }",
+      description:
+        "Asks what the action would do when the dialog opens and lists the answer. The action waits for it, and a check that failed can be run again.",
+    },
+    {
+      name: "children",
+      type: "React.ReactNode",
+      description:
+        "Whatever else the decision needs, such as where to move what is left. Pair with disabled while a field in it is not ready.",
     },
   ],
   example: `<ConfirmDialog open={open} onOpenChange={setOpen} onConfirm={remove}\n  title="Delete this record?" />`,

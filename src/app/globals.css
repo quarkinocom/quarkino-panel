@@ -76,6 +76,10 @@
   --breakpoint-xl: 80rem;
   --breakpoint-2xl: 96rem;
 
+  /* 560px: the least room a row of steps is readable in. Measured on the
+     stepper's own box and not on the window. */
+  --container-stepper: 35rem;
+
   /* ================= Density ===========================================
      One number, `--app-density` in THE OVERRIDE SURFACE below, and every
      size in the panel follows it.
@@ -1064,6 +1068,8 @@
   /* The minimised-windows tray, fixed over the bottom of the page from `lg`
      up. Zero while it holds nothing, which is while it does not exist. */
   --window-tray-height: 0px;
+  /* A form page's save bar, while there is one. */
+  --save-bar-height: 0px;
 
   /* Latin default. Vazirmatn also covers Latin, so a Persian panel needs one
      face rather than a fallback chain that changes shape mid-sentence. */
@@ -1325,7 +1331,9 @@
     /* The bottom bar exists below `lg` and the window tray only from `lg`
        up, so at most one of the two is ever non-zero. Each publishes zero
        while it is not drawn. */
-    scroll-padding-bottom: calc(var(--bottom-nav-height) + var(--window-tray-height));
+    scroll-padding-bottom: calc(
+      var(--bottom-nav-height) + var(--window-tray-height) + var(--save-bar-height)
+    );
   }
 }
 
@@ -1690,7 +1698,98 @@
 /* A sheet never covers the viewport. The strip left showing is what tells a
    person the page is still there and the sheet is dismissible. */
 @utility max-h-sheet {
-  max-height: 85dvh;
+  max-height: 90dvh;
+}
+
+/* Where a dialog stands: on the bottom edge of a phone, as a sheet, and 72px
+   from the top of anything wider, so dialogs of different heights line up at
+   one place. The paddings are fixed lengths and not steps of the spacing
+   scale, because they are measured against the window. */
+@utility dialog-stage {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  @media (width >= 48rem) {
+    align-items: flex-start;
+    padding: 4.5rem 1rem 2.5rem;
+  }
+}
+
+/* The dialog itself, in the same two shapes. Its height is capped against the
+   stage, so on a desktop that is the window less 112px. */
+@utility dialog-panel {
+  max-height: 90%;
+  border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
+  @media (width >= 48rem) {
+    max-height: 100%;
+    border-radius: var(--radius-dialog);
+  }
+}
+
+/* A long form takes the whole of a phone and is an ordinary dialog elsewhere. */
+@utility dialog-panel-full {
+  height: 100%;
+  max-height: 100%;
+  border-radius: 0;
+  @media (width >= 48rem) {
+    height: auto;
+    border-radius: var(--radius-dialog);
+  }
+}
+
+@utility dialog-motion {
+  &[data-state="open"] {
+    animation: var(--animate-sheet-in);
+    @media (width >= 48rem) {
+      animation: var(--animate-dialog-panel-in);
+    }
+  }
+  &[data-state="closed"] {
+    animation: var(--animate-sheet-out);
+    @media (width >= 48rem) {
+      animation: var(--animate-dialog-panel-out);
+    }
+  }
+}
+
+/* Sticks to the bottom of the page, above whatever the shell pins there. */
+@utility save-bar {
+  position: sticky;
+  bottom: calc(var(--bottom-nav-height) + var(--window-tray-height));
+}
+
+/* Toasts rise from above whatever is pinned to the bottom of the window. */
+@utility toast-stage {
+  bottom: calc(var(--bottom-nav-height) + var(--window-tray-height) + var(--save-bar-height));
+}
+
+/* A page's one action. In the page's header, and on a phone floating over the
+   bottom bar at the end the thumb reaches. */
+@utility page-action {
+  @media (width < 48rem) {
+    position: fixed;
+    inset-inline-end: 1rem;
+    bottom: calc(
+      var(--bottom-nav-height) + var(--window-tray-height) + env(safe-area-inset-bottom) + 1rem
+    );
+    & > * {
+      min-height: 3.25rem;
+      border-radius: var(--radius-surface);
+      box-shadow: var(--shadow-theme-lg);
+    }
+  }
+}
+
+/* Labels beside their values: the label column is as wide as its labels and at
+   most 40% of the card, and the value takes the rest. */
+@utility kv-grid {
+  display: grid;
+  grid-template-columns: fit-content(40%) minmax(0, 1fr);
+  & > div {
+    display: contents;
+  }
 }
 
 @utility max-w-sheet {

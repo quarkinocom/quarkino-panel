@@ -54,6 +54,12 @@ export interface FieldMetadata {
   valueSchema?: Record<string, unknown> | null;
   capabilities?: FieldCapabilities;
   /**
+   * Half the form's width, beside the next field that also asks for half. They
+   * stack where the form has no room for two. The base's convention: how wide a
+   * field is drawn is the screen's business and never the server's.
+   */
+  width?: "half";
+  /**
    * Children of a `GROUP`. **This is the base's convention, not the spec's.**
    *
    * The field-metadata response is flat — there is no nested `fields` anywhere

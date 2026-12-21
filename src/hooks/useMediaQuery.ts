@@ -30,3 +30,16 @@ export function useMediaQuery(query: string): boolean {
     () => false,
   );
 }
+
+/**
+ * Below `md`: the width at which a dialog becomes a bottom sheet, a menu an
+ * action sheet and a table a list of cards.
+ *
+ * Where the two are the same elements arranged differently, CSS does it and
+ * this is not needed. This is for the cases that render something else.
+ */
+export function useIsMobile(): boolean {
+  return useMediaQuery(MOBILE_QUERY);
+}
+
+export const MOBILE_QUERY = "(width < 48rem)";

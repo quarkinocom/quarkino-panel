@@ -1,12 +1,28 @@
 "use client";
 
 import * as AlertDialogPrimitive from "@radix-ui/react-alert-dialog";
-import { useTranslations } from "next-intl";
+import { TriangleAlert, X } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
 import * as React from "react";
 
 import { usePortalContainer } from "@/components/ui/portal-container";
 import { Button } from "@/components/ui/button";
+import { DialogHandle } from "@/components/ui/dialog-handle";
+import { DIALOG_ACTIONS_CLASS, DIALOG_CLOSE_CLASS } from "@/components/ui/dialog-parts";
+import { Input } from "@/components/ui/input";
 import { ModalMedallion } from "@/components/ui/modal";
+import { scrollRegion } from "@/components/ui/scroll-region";
+import { Spinner } from "@/components/ui/spinner";
+import { cn } from "@/lib/cn";
+import { toLatinDigits, toLocaleDigits } from "@/lib/format";
+
+/** What an action would do, asked of the server before it is done. */
+export interface ConfirmDryRun {
+  /** Heads the list, e.g. what will change. Already translated. */
+  title: string;
+  /** Asks. Runs when the dialog opens, and again when the operator retries. */
+  run: () => Promise<readonly React.ReactNode[]>;
+}
 
 export interface ConfirmDialogProps {
   /**
@@ -50,17 +66,20 @@ export interface ConfirmDialogProps {
   /** Busy, from the caller's side, for a caller that runs the wait itself. */
   pending?: boolean;
   /**
-   * A glyph above the title, in a `ModalMedallion` this component builds.
-   *
-   * The medallion is `Modal`'s and is imported rather than re-drawn: a
-   * confirmation whose glyph sat in a different-shaped tile from every other
-   * dialog's would be the `menu-parts.tsx` failure again — a surface that
-   * looks different depending on which component assembled it. Its tone comes
-   * from `tone`, so a destructive confirmation cannot end up with a reassuring
-   * glyph by anybody forgetting to pass one.
-   *
-   * Optional. The title already says what the action is, and `ux` is right
-   * that a warning triangle on every confirmation is a warning nobody reads.
+   * A word the operator types before the action is allowed, for a deletion
+   * nothing can bring back. Shown in the panel's digits and matched in either.
+   */
+  typed?: string;
+  /** Shows what would happen first. The action waits for the answer. */
+  dryRun?: ConfirmDryRun;
+  /** Whatever the decision needs besides: where to move things, a warning. */
+  children?: React.ReactNode;
+  /** The action is not ready, because a field in `children` is not. */
+  disabled?: boolean;
+  /**
+   * The glyph beside the title, in a `ModalMedallion` this component builds.
+   * An alert sign unless the caller names one; its tone comes from `tone`, so
+   * a destructive confirmation cannot end up with a reassuring glyph.
    */
   icon?: React.ReactNode;
   /**
@@ -109,15 +128,26 @@ function ConfirmDialogBody({
   reason,
   tone,
   icon,
+  typed,
+  dryRun,
+  children,
+  disabled = false,
   onCloseAutoFocus,
   pending = false,
 }: ConfirmDialogProps) {
   const container = usePortalContainer();
   const t = useTranslations("confirm-dialog");
+  const tModal = useTranslations("ui.modal");
+  const tCommon = useTranslations("common");
+  const locale = useLocale();
   // Keyed on `open` rather than cleared by an effect: remounting resets the
   // field for free, and `senior-frontend` forbids syncing state from an effect.
   const [reasonText, setReasonText] = React.useState("");
   const reasonMissing = !!reason?.required && reasonText.trim() === "";
+  const [typedText, setTypedText] = React.useState("");
+  const typedMissing =
+    typed !== undefined && toLatinDigits(typedText.trim()) !== toLatinDigits(typed);
+  const [dryRunReady, setDryRunReady] = React.useState(!dryRun);
   const [waiting, setWaiting] = React.useState(false);
   const [failure, setFailure] = React.useState<string | null>(null);
   const busy = pending || waiting;
@@ -168,15 +198,6 @@ function ConfirmDialogBody({
       <AlertDialogPrimitive.Portal container={container}>
         <AlertDialogPrimitive.Overlay className="z-modal bg-overlay data-[state=open]:animate-dialog-fade-in data-[state=closed]:animate-dialog-fade-out fixed inset-0" />
         {/*
-          Centred and *not* scrollable, for the reason `modal.tsx` records at
-          length: the scrollable overflow region of a flex container excludes
-          what overflows past its start edge, so a centred dialog taller than
-          the viewport puts its own top permanently out of reach. This one is
-          short by construction, but "short by construction" stops being true
-          the first time a `description` is a paragraph or a `reason` field is
-          asked for on a small screen.
-        */}
-        {/*
           `data-state` by hand, and load-bearing rather than decorative:
           `AlertDialogPortal` wraps each of its children in its own `Presence`,
           and the child here is this positioning div. With no animation on it,
@@ -186,7 +207,7 @@ function ConfirmDialogBody({
         */}
         <div
           data-state={open ? "open" : "closed"}
-          className="z-modal data-[state=open]:animate-dialog-fade-in data-[state=closed]:animate-dialog-fade-out fixed inset-0 flex items-center justify-center p-4"
+          className="z-modal dialog-stage data-[state=open]:animate-dialog-fade-in data-[state=closed]:animate-dialog-fade-out"
         >
           <AlertDialogPrimitive.Content
             ref={content}
@@ -194,68 +215,186 @@ function ConfirmDialogBody({
             tabIndex={-1}
             onCloseAutoFocus={onCloseAutoFocus}
             onEscapeKeyDown={(event) => busy && event.preventDefault()}
-            className="bg-surface data-[state=open]:animate-dialog-panel-in data-[state=closed]:animate-dialog-panel-out rounded-dialog relative flex max-h-full w-full max-w-md flex-col overflow-y-auto p-6"
+            className="bg-surface dialog-panel dialog-motion relative flex w-full flex-col overflow-hidden max-md:max-w-none md:max-w-md"
           >
-            {icon && (
-              <ModalMedallion tone={tone === "danger" ? "danger" : "primary"} className="mb-4">
-                {icon}
+            {!busy && <DialogHandle onDismiss={() => onOpenChange(false)} />}
+            <div className="flex shrink-0 items-start gap-2.5 px-4 pt-6 md:px-6">
+              <ModalMedallion tone={tone === "danger" ? "danger" : "primary"}>
+                {icon ?? <TriangleAlert />}
               </ModalMedallion>
-            )}
-            <AlertDialogPrimitive.Title className="text-foreground mb-2 text-lg font-semibold">
-              {title}
-            </AlertDialogPrimitive.Title>
-            <AlertDialogPrimitive.Description className="text-foreground-muted leading-prose mb-5 text-sm">
-              {description}
-            </AlertDialogPrimitive.Description>
+              <AlertDialogPrimitive.Title className="text-foreground text-theme-lg min-w-0 flex-1 pt-1.5 font-bold">
+                {title}
+              </AlertDialogPrimitive.Title>
+              {/* A plain button and not a second `Cancel`: Radix focuses the
+                  last `Cancel` it met, and that has to be the one in the row
+                  of actions. */}
+              <button
+                type="button"
+                aria-label={tModal("close")}
+                disabled={busy}
+                onClick={() => onOpenChange(false)}
+                className={cn(DIALOG_CLOSE_CLASS, "disabled:opacity-50")}
+              >
+                <X aria-hidden="true" className="size-4.5" />
+              </button>
+            </div>
 
-            {reason && (
-              <label className="mb-5 block">
-                <span className="text-foreground-muted mb-1.5 block text-sm font-medium">
-                  {reason.label}
-                </span>
-                <textarea
-                  value={reasonText}
-                  onChange={(event) => setReasonText(event.target.value)}
-                  placeholder={reason.placeholder}
-                  aria-required={reason.required}
-                  rows={3}
-                  className="border-border-strong bg-surface text-foreground shadow-theme-xs focus:border-ring rounded-control w-full border px-4 py-2.5 text-sm focus:outline-hidden"
-                />
-              </label>
-            )}
+            <div
+              {...scrollRegion(tCommon("scroll-content"))}
+              className="focus-visible:outline-ring flex min-h-0 flex-col gap-4 overflow-y-auto px-4 py-4 *:shrink-0 focus-visible:outline-2 focus-visible:-outline-offset-2 md:px-6"
+            >
+              <AlertDialogPrimitive.Description className="text-foreground-muted leading-prose text-sm">
+                {description}
+              </AlertDialogPrimitive.Description>
+              {children}
+              {dryRun && <DryRun dryRun={dryRun} onReady={setDryRunReady} />}
 
-            {/* Inside the dialog, where the operator is looking, and said
+              {reason && (
+                <label className="block">
+                  <span className="text-foreground-muted mb-1.5 block text-sm font-medium">
+                    {reason.label}
+                  </span>
+                  <textarea
+                    value={reasonText}
+                    onChange={(event) => setReasonText(event.target.value)}
+                    placeholder={reason.placeholder}
+                    aria-required={reason.required}
+                    rows={3}
+                    className="border-border-strong bg-surface text-foreground shadow-theme-xs focus:border-ring rounded-control w-full border px-4 py-2.5 text-sm focus:outline-hidden"
+                  />
+                </label>
+              )}
+
+              {/* Inside the dialog, where the operator is looking, and said
                 aloud as it arrives. */}
-            {failure && (
-              <p role="alert" className="text-danger-strong leading-prose mb-5 text-sm">
-                {failure}
-              </p>
-            )}
+              {failure && (
+                <p role="alert" className="text-danger-strong leading-prose text-sm">
+                  {failure}
+                </p>
+              )}
+            </div>
+
             <span role="status" className="sr-only">
               {busy ? t("pending") : ""}
             </span>
 
-            {/* Cancel first in the tab order, and where Radix puts focus on
-                open: the safe answer is the one a stray Enter gives. */}
-            <div className="flex justify-end gap-3">
-              <AlertDialogPrimitive.Cancel asChild>
-                <Button variant="outline" aria-disabled={busy || undefined}>
-                  {cancelLabel}
+            <div className="border-border-strong max-md:pb-sheet-footer flex shrink-0 flex-col gap-3 border-t px-4 py-3 md:px-6 md:py-4">
+              {typed !== undefined && (
+                <label className="flex flex-col gap-1.5">
+                  <span className="text-foreground text-sm font-medium">
+                    {t.rich("typed", {
+                      word: () => <bdi className="font-semibold">{shownWord(typed, locale)}</bdi>,
+                    })}
+                  </span>
+                  <Input
+                    value={typedText}
+                    onChange={(event) => setTypedText(event.target.value)}
+                    placeholder={shownWord(typed, locale)}
+                    dir="auto"
+                    autoComplete="off"
+                    autoCapitalize="none"
+                    spellCheck={false}
+                    disabled={busy}
+                  />
+                </label>
+              )}
+              {/* Cancel first in the tab order, and where Radix puts focus on
+                  open: the safe answer is the one a stray Enter gives. */}
+              <div className={cn(DIALOG_ACTIONS_CLASS, "flex justify-end")}>
+                <AlertDialogPrimitive.Cancel asChild>
+                  <Button variant="outline" aria-disabled={busy || undefined}>
+                    {cancelLabel}
+                  </Button>
+                </AlertDialogPrimitive.Cancel>
+                <Button
+                  ref={action}
+                  variant={tone === "danger" ? "danger" : "primary"}
+                  loading={busy}
+                  disabled={disabled || reasonMissing || typedMissing || !dryRunReady}
+                  onClick={confirm}
+                >
+                  {confirmLabel}
                 </Button>
-              </AlertDialogPrimitive.Cancel>
-              <Button
-                ref={action}
-                variant={tone === "danger" ? "danger" : "primary"}
-                loading={busy}
-                disabled={reasonMissing}
-                onClick={confirm}
-              >
-                {confirmLabel}
-              </Button>
+              </div>
             </div>
           </AlertDialogPrimitive.Content>
         </div>
       </AlertDialogPrimitive.Portal>
     </AlertDialogPrimitive.Root>
+  );
+}
+
+/**
+ * The word in the panel's own digits, unless it has a Latin letter in it: a
+ * code keeps the digits it is written with everywhere else.
+ */
+function shownWord(word: string, locale: string): string {
+  return /[a-z]/i.test(word) ? word : toLocaleDigits(word, locale);
+}
+
+type DryRunState =
+  | { status: "asking" }
+  | { status: "answered"; items: readonly React.ReactNode[] }
+  | { status: "failed" };
+
+function DryRun({ dryRun, onReady }: { dryRun: ConfirmDryRun; onReady: (ready: boolean) => void }) {
+  const t = useTranslations("confirm-dialog");
+  const [state, setState] = React.useState<DryRunState>({ status: "asking" });
+  const [attempt, setAttempt] = React.useState(0);
+  // Read at call time: a caller writes the object inline, and asking again on
+  // every render of the page behind would be a request per render.
+  const latest = React.useRef(dryRun);
+  React.useEffect(() => {
+    latest.current = dryRun;
+  });
+
+  React.useEffect(() => {
+    let current = true;
+    latest.current.run().then(
+      (items) => {
+        if (!current) return;
+        setState({ status: "answered", items });
+        onReady(true);
+      },
+      () => current && setState({ status: "failed" }),
+    );
+    return () => {
+      current = false;
+    };
+  }, [attempt, onReady]);
+
+  return (
+    <section className="border-border rounded-panel border p-3" aria-live="polite">
+      <p className="text-foreground text-sm font-medium">{dryRun.title}</p>
+      {state.status === "asking" && (
+        <p className="text-foreground-muted mt-2 flex items-center gap-2 text-sm">
+          <Spinner size="sm" />
+          {t("dry-run-asking")}
+        </p>
+      )}
+      {state.status === "failed" && (
+        <div className="mt-2 flex flex-col items-start gap-2">
+          <p className="text-danger-strong text-sm">{t("dry-run-failed")}</p>
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            onClick={() => {
+              setState({ status: "asking" });
+              setAttempt((count) => count + 1);
+            }}
+          >
+            {t("dry-run-retry")}
+          </Button>
+        </div>
+      )}
+      {state.status === "answered" && (
+        <ul className="text-foreground-muted mt-2 flex list-disc flex-col gap-1 ps-5 text-sm">
+          {state.items.map((item, index) => (
+            <li key={index}>{item}</li>
+          ))}
+        </ul>
+      )}
+    </section>
   );
 }

@@ -12,6 +12,14 @@ import { formatCompactNumber, formatNumber, formatNumberWords, parseNumber } fro
 
 import { canStepNumber, stepNumber } from "./number-input-value";
 
+/**
+ * A field groups from five digits: `1234` is typed and read back whole, and
+ * `12,345` has its separator. Figures elsewhere on a screen group from four.
+ */
+function grouped(value: number, locale: string): string {
+  return formatNumber(value, { locale, useGrouping: "min2" });
+}
+
 export interface NumberInputProps extends Omit<
   InputProps,
   "value" | "defaultValue" | "onChange" | "type" | "min" | "max" | "step" | "children"
@@ -133,13 +141,11 @@ export const NumberInput = React.forwardRef<HTMLInputElement, NumberInputProps>(
 
     const shown =
       editing ??
-      (value === null || value === undefined || Number.isNaN(value)
-        ? ""
-        : formatNumber(value, { locale }));
+      (value === null || value === undefined || Number.isNaN(value) ? "" : grouped(value, locale));
 
     function commit(next: number) {
       setEditing(null);
-      setStepped(formatNumber(next, { locale }));
+      setStepped(grouped(next, locale));
       onChange(next);
     }
 
@@ -166,8 +172,8 @@ export const NumberInput = React.forwardRef<HTMLInputElement, NumberInputProps>(
       ? null
       : breach && value !== null
         ? min !== undefined && value < min
-          ? t("below-min", { limit: spell(min) ?? formatNumber(min, { locale }) })
-          : t("above-max", { limit: spell(max!) ?? formatNumber(max!, { locale }) })
+          ? t("below-min", { limit: spell(min) ?? grouped(min, locale) })
+          : t("above-max", { limit: spell(max!) ?? grouped(max!, locale) })
         : value === null
           ? null
           : spell(value);

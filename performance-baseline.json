@@ -1,6 +1,6 @@
 {
-  "totalBytes": 1113635,
-  "chunkCount": 54,
+  "totalBytes": 1087384,
+  "chunkCount": 45,
   "largest": [
     {
       "file": "1f52e4b9m9gda.js",
@@ -13,14 +13,14 @@
       "routes": []
     },
     {
-      "file": "3_a41zux7vzmg.js",
-      "bytes": 98685,
-      "routes": ["/catalog"]
+      "file": "0pickr5b0n3r4.js",
+      "bytes": 114773,
+      "routes": []
     },
     {
-      "file": "21qvxlidsqx59.js",
-      "bytes": 91182,
-      "routes": []
+      "file": "1k3gr_llsoz9q.js",
+      "bytes": 105455,
+      "routes": ["/catalog"]
     },
     {
       "file": "1fifh2j7bliha.js",
@@ -29,32 +29,22 @@
         "/",
         "/_global-error",
         "/_not-found",
-        "/account",
-        "/account/notifications",
-        "/account/password",
         "/catalog",
         "/forgot-password",
         "/reset-password",
-        "/signin",
-        "/system/currencies",
-        "/system/currencies/new"
+        "/signin"
       ]
     }
   ],
   "routes": {
-    "/": 389828,
-    "/_global-error": 190003,
-    "/_not-found": 265166,
-    "/account": 433119,
-    "/account/notifications": 433119,
-    "/account/password": 433119,
-    "/catalog": 483984,
-    "/forgot-password": 280739,
+    "/": 395565,
+    "/_global-error": 190000,
+    "/_not-found": 264895,
+    "/catalog": 496426,
+    "/forgot-password": 280361,
     "/manifest.webmanifest": 0,
-    "/reset-password": 282294,
-    "/signin": 292037,
-    "/system/currencies": 427207,
-    "/system/currencies/new": 427207
+    "/reset-password": 281890,
+    "/signin": 291077
   },
   "overrides": [
     {
@@ -76,9 +66,10 @@
       "spent": "2026-09-27"
     },
     {
-      "kind": "total-growth",
-      "reason": "The first data screens: 44 KB for five routes. Nothing before them put the table, the filters, the form controls and the date picker on a page outside the catalogue, so they reached a route's own chunks for the first time. The next screens share them. Existing routes grew by 4 KB at most, and the heaviest new one loads 423 KB against a ceiling of 500.",
-      "issue": "",
+      "kind": "chunk-ceiling:/catalog",
+      "upToKb": 110,
+      "reason": "The largest chunk only /catalog loads went from 96.4 KB to 103.0 KB as the catalogue grew from 140 entries to 153. The index page searches every entry's declaration in the browser, so it holds all of them. No other route asks for the chunk. Past 110 KB the index has to stop carrying what the search does not read.",
+      "issue": "the shared components",
       "spent": "2026-12-21"
     }
   ]

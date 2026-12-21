@@ -3,8 +3,11 @@ import { useTranslations } from "next-intl";
 
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { cva, type VariantProps } from "class-variance-authority";
+import { X } from "lucide-react";
 import React from "react";
 
+import { DialogHandle } from "@/components/ui/dialog-handle";
+import { DIALOG_ACTIONS_CLASS, DIALOG_CLOSE_CLASS } from "@/components/ui/dialog-parts";
 import { usePortalContainer } from "@/components/ui/portal-container";
 import { ICON_HALO } from "@/components/ui/icon-halo";
 import { modalHeaderInset } from "@/components/ui/modal-header-inset";
@@ -30,7 +33,7 @@ interface ModalPanelContextValue {
 
 const ModalPanelContext = React.createContext<ModalPanelContextValue | null>(null);
 
-const modalContentVariants = cva("relative flex max-h-full w-full flex-col bg-surface", {
+const modalContentVariants = cva("relative flex w-full flex-col bg-surface max-md:max-w-none", {
   variants: {
     /**
      * `bare` is what this component has always been — one box with no padding
@@ -45,8 +48,8 @@ const modalContentVariants = cva("relative flex max-h-full w-full flex-col bg-su
      * corner radius and `ModalBody` has something to scroll inside.
      */
     layout: {
-      bare: "rounded-dialog",
-      sections: "overflow-hidden rounded-dialog",
+      bare: "",
+      sections: "overflow-hidden",
     },
     /**
      * A ceiling, never a width: the dialog is `w-full` under it, so a narrow
@@ -63,8 +66,16 @@ const modalContentVariants = cva("relative flex max-h-full w-full flex-col bg-su
       lg: "max-w-2xl",
       xl: "max-w-3xl",
     },
+    /**
+     * What a phone draws. Every dialog is a bottom sheet there; one with a
+     * long form or a table takes the whole screen.
+     */
+    mobile: {
+      sheet: "dialog-panel",
+      full: "dialog-panel-full",
+    },
   },
-  defaultVariants: { layout: "bare", size: "md" },
+  defaultVariants: { layout: "bare", size: "md", mobile: "sheet" },
 });
 
 interface ModalProps extends VariantProps<typeof modalContentVariants> {
@@ -116,6 +127,7 @@ export const Modal: React.FC<ModalProps> = ({
   isFullscreen = false,
   layout,
   size,
+  mobile,
   ariaLabel,
   dismissible = true,
 }) => {
@@ -158,7 +170,7 @@ export const Modal: React.FC<ModalProps> = ({
    */
   const contentClasses = isFullscreen
     ? "flex h-full w-full flex-col"
-    : modalContentVariants({ layout, size });
+    : modalContentVariants({ layout, size, mobile });
 
   return (
     <DialogPrimitive.Root
@@ -206,9 +218,9 @@ export const Modal: React.FC<ModalProps> = ({
         <div
           data-state={isOpen ? "open" : "closed"}
           className={cn(
-            "z-modal modal fixed inset-0 flex items-center justify-center",
+            "z-modal modal",
+            isFullscreen ? "fixed inset-0 flex items-center justify-center" : "dialog-stage",
             "data-[state=open]:animate-dialog-fade-in data-[state=closed]:animate-dialog-fade-out",
-            !isFullscreen && "p-4",
           )}
         >
           <DialogPrimitive.Content
@@ -226,7 +238,9 @@ export const Modal: React.FC<ModalProps> = ({
             onInteractOutside={dismissible ? undefined : (event) => event.preventDefault()}
             className={cn(
               contentClasses,
-              "data-[state=open]:animate-dialog-panel-in data-[state=closed]:animate-dialog-panel-out",
+              isFullscreen
+                ? "data-[state=open]:animate-dialog-panel-in data-[state=closed]:animate-dialog-panel-out"
+                : "dialog-motion",
               className,
             )}
             onCloseAutoFocus={(event) => {
@@ -237,36 +251,15 @@ export const Modal: React.FC<ModalProps> = ({
               }
             }}
           >
+            {closeButton && !isFullscreen && mobile !== "full" && (
+              <DialogHandle onDismiss={onClose} />
+            )}
             {closeButton && (
               <DialogPrimitive.Close
                 aria-label={t("close")}
-                /*
-                  The focus ring is the design system's, not the browser's.
-                  This was the one close button in the repo carrying no
-                  `focus-visible:outline-*` at all — `Sheet` and `Popover` both
-                  do — so keyboard focus drew Chrome's own `outline: auto 1px
-                  rgb(229,151,0)`: an orange hairline, in a panel whose ring
-                  token is `#465fff`, on the control a keyboard user reaches
-                  first. It would not have re-themed in a fork either, because
-                  it was never a token.
-                */
-                className="z-modal bg-surface-raised text-foreground-subtle hover:text-foreground focus-visible:outline-ring rounded-control absolute end-3 top-3 flex h-9.5 w-9.5 items-center justify-center transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 sm:end-6 sm:top-6 sm:h-11 sm:w-11"
+                className={cn(DIALOG_CLOSE_CLASS, "z-modal absolute end-4 top-5 md:end-5")}
               >
-                <svg
-                  aria-hidden="true"
-                  width="24"
-                  height="24"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  xmlns="http://www.w3.org/2000/svg"
-                >
-                  <path
-                    fillRule="evenodd"
-                    clipRule="evenodd"
-                    d="M6.04289 16.5413C5.65237 16.9318 5.65237 17.565 6.04289 17.9555C6.43342 18.346 7.06658 18.346 7.45711 17.9555L11.9987 13.4139L16.5408 17.956C16.9313 18.3466 17.5645 18.3466 17.955 17.956C18.3455 17.5655 18.3455 16.9323 17.955 16.5418L13.4129 11.9997L17.955 7.4576C18.3455 7.06707 18.3455 6.43391 17.955 6.04338C17.5645 5.65286 16.9313 5.65286 16.5408 6.04338L11.9987 10.5855L7.45711 6.0439C7.06658 5.65338 6.43342 5.65338 6.04289 6.0439C5.65237 6.43442 5.65237 7.06759 6.04289 7.45811L10.5845 11.9997L6.04289 16.5413Z"
-                    fill="currentColor"
-                  />
-                </svg>
+                <X aria-hidden="true" className="size-4.5" />
               </DialogPrimitive.Close>
             )}
             {/*
@@ -342,7 +335,7 @@ export const ModalTitle = React.forwardRef<
 /** Renders the dialog's description, associated via `aria-describedby`. */
 export const ModalDescription = DialogPrimitive.Description;
 
-const medallionVariants = cva(`${ICON_HALO} size-12`, {
+const medallionVariants = cva(`${ICON_HALO} rounded-panel size-9.5 *:size-5`, {
   variants: {
     /**
      * The same six semantic roles `StatusChip`, `ToggleGroupItem` and
@@ -481,25 +474,51 @@ export function ModalHeader({
     align,
   });
 
+  const heading = (
+    <ModalTitle
+      className={cn(
+        "text-foreground text-theme-lg min-w-0 font-bold",
+        // On the medallion's centre line while it is one line, and still at
+        // its top when it wraps.
+        medallion && align === "start" && "pt-1.5",
+      )}
+    >
+      {title}
+    </ModalTitle>
+  );
+  const sentence = description !== undefined && description !== null && (
+    <ModalDescription className="text-foreground-muted text-theme-sm leading-prose">
+      {description}
+    </ModalDescription>
+  );
+
   return (
     <div
       className={cn(
-        "flex shrink-0 flex-col gap-3 px-6 pt-6",
+        "flex shrink-0 flex-col gap-3 px-4 pt-6 md:px-6",
         align === "center" && "items-center text-center",
         inset,
         className,
       )}
       {...props}
     >
-      {medallion}
-      <div className="flex flex-col gap-1.5">
-        <ModalTitle className="text-foreground text-theme-xl font-semibold">{title}</ModalTitle>
-        {description !== undefined && description !== null && (
-          <ModalDescription className="text-foreground-muted text-theme-sm leading-prose">
-            {description}
-          </ModalDescription>
-        )}
-      </div>
+      {align === "center" ? (
+        <>
+          {medallion}
+          <div className="flex flex-col gap-1.5">
+            {heading}
+            {sentence}
+          </div>
+        </>
+      ) : (
+        <>
+          <div className="flex items-start gap-2.5">
+            {medallion}
+            {heading}
+          </div>
+          {sentence}
+        </>
+      )}
       {children}
     </div>
   );
@@ -540,7 +559,7 @@ export function ModalBody({ scroll, className, ...props }: ModalBodyProps) {
       // A stop is a named region, so it says what it scrolls.
       {...scrollRegionWhen(Boolean(scroll), t("scroll-content"))}
       className={cn(
-        "px-6 py-5",
+        "px-4 py-4 md:px-6 md:py-5",
         scroll && [
           "min-h-0 flex-1 overflow-y-auto",
           "focus-visible:outline-ring focus-visible:outline-2 focus-visible:outline-offset-2",
@@ -578,7 +597,8 @@ export function ModalFooter({ layout = "end", className, ...props }: ModalFooter
   return (
     <div
       className={cn(
-        "border-border-strong shrink-0 gap-3 border-t px-6 py-4",
+        "border-border-strong max-md:pb-sheet-footer shrink-0 border-t px-4 py-3 md:px-6 md:py-4",
+        DIALOG_ACTIONS_CLASS,
         layout === "fill" ? "grid auto-cols-fr grid-flow-col" : "flex items-center justify-end",
         className,
       )}

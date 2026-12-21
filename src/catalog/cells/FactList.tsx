@@ -28,10 +28,14 @@ function Day({ iso }: { iso: string }) {
 
 export const factListCell: CatalogRenderer = ({ state, variant, t }) => {
   const columns = variant.columns === "one" ? 1 : 2;
+  // Not a prop of every cell below: `aligned` is the same facts beside their
+  // labels, and spreading it keeps the five states one set of items.
+  const layout = variant.layout === "aligned" ? ("aligned" as const) : ("stacked" as const);
 
   if (is(state, "empty")) {
     return (
       <FactList
+        layout={layout}
         columns={columns}
         items={[
           {
@@ -49,6 +53,7 @@ export const factListCell: CatalogRenderer = ({ state, variant, t }) => {
   if (is(state, "minimal")) {
     return (
       <FactList
+        layout={layout}
         columns={columns}
         items={[
           {
@@ -69,6 +74,7 @@ export const factListCell: CatalogRenderer = ({ state, variant, t }) => {
   if (is(state, "overflow")) {
     return (
       <FactList
+        layout={layout}
         columns={columns}
         items={[
           {
@@ -92,6 +98,7 @@ export const factListCell: CatalogRenderer = ({ state, variant, t }) => {
 
   return (
     <FactList
+      layout={layout}
       columns={columns}
       items={[
         {

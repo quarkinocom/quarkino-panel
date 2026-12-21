@@ -8,7 +8,7 @@ import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { ErrorState } from "@/components/ui/error-state";
 import { Skeleton, SkeletonText } from "@/components/ui/skeleton";
 import { StatusChip, type StatusTone } from "@/components/ui/status-chip";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { TAB_COUNT_CLASS, Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { HeadingLevelProvider } from "@/components/ui/heading-level";
 import { cn } from "@/lib/cn";
 import { formatNumber } from "@/lib/format";
@@ -196,12 +196,12 @@ export function DetailShell({
                 // through the list without loading four tabs on the way past.
                 activationMode="manual"
               >
-                <TabsList>
+                <TabsList variant="page">
                   {tabs.map((tab) => (
                     <TabsTrigger key={tab.id} value={tab.id}>
                       {tab.label}
                       {tab.badge !== undefined && (
-                        <span className="text-foreground-subtle ms-1.5 tabular-nums">
+                        <span className={cn(TAB_COUNT_CLASS, "ms-1.5 tabular-nums")}>
                           {/* A count is the common badge, and a number has to be
                               written in the reader's digits; anything
                               else a caller hands over is drawn as it is. */}

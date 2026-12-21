@@ -11,10 +11,11 @@ import {
   resolveScope,
   type ListScope,
 } from "@/components/ui/list-scope";
+import { ErrorState } from "@/components/ui/error-state";
 import { NumberValue } from "@/components/ui/number-value";
 import { Section } from "@/components/ui/section";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { TAB_COUNT_CLASS, Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { HeadingLevelProvider } from "@/components/ui/heading-level";
 import { cn } from "@/lib/cn";
 
@@ -40,7 +41,7 @@ import { cn } from "@/lib/cn";
  * count contract has closed quietly is how two answers drift apart.
  * `DetailShell` declares no `partial` either, for the same shape of reason.
  */
-export type ListShellStatus = "loading" | "ready" | "empty" | "no-matches" | "error";
+export type ListShellStatus = "loading" | "ready" | "empty" | "no-matches" | "error" | "forbidden";
 
 export interface ListShellProps extends Omit<React.ComponentPropsWithoutRef<"div">, "title"> {
   status: ListShellStatus;
@@ -109,6 +110,8 @@ export interface ListShellProps extends Omit<React.ComponentPropsWithoutRef<"div
   /** The normalised `AppError.message`. Never a raw exception. */
   errorMessage?: React.ReactNode;
   requestId?: string;
+  /** A way on from `forbidden`: another workspace, or back. */
+  recovery?: React.ReactNode;
   onRetry?: () => void;
   /** Whatever narrows and shows the records. See the note on the component. */
   children: React.ReactNode;
@@ -153,6 +156,7 @@ export function ListShell({
   noMatches,
   errorMessage,
   requestId,
+  recovery,
   onRetry,
   children,
   className,
@@ -173,7 +177,10 @@ export function ListShell({
     );
   }
 
-  const body = (
+  const forbidden = status === "forbidden";
+  const body = forbidden ? (
+    <ErrorState kind="forbidden" message={errorMessage} requestId={requestId} action={recovery} />
+  ) : (
     <Section
       // `no-matches` is `empty` to `Section` — one implementation of the five
       // states, as the issue requires — and the split survives in which node
@@ -197,7 +204,15 @@ export function ListShell({
     // Everything under the shell sits beneath its `h1`, so a title inside
     // it — a card, an empty state, an alert — is an `h2`.
     <HeadingLevelProvider level={2}>
-      <div {...props} className={cn("flex flex-col gap-6", className)}>
+      <div
+        {...props}
+        className={cn(
+          "flex flex-col gap-6",
+          // Room under the last row, so the floating action never covers it.
+          primaryAction && !forbidden && "max-md:pb-16",
+          className,
+        )}
+      >
         {breadcrumb && breadcrumb.length > 0 && <Breadcrumb items={breadcrumb} />}
 
         <header className="flex flex-wrap items-start justify-between gap-x-4 gap-y-3">
@@ -238,19 +253,21 @@ export function ListShell({
             )}
           </div>
 
-          {(actions || primaryAction) && (
+          {/* A page that may not be read offers nothing to do on it. */}
+          {!forbidden && (actions || primaryAction) && (
             // Two groups rather than one row: the secondaries sit tight at
             // `gap-2` and the primary is set off by the outer `gap-3`. That gap
             // is the visual half of the structural decision above — the
             // separation is a prop, and this is what the prop looks like.
             <div className="flex flex-wrap items-center gap-3">
               {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
-              {primaryAction}
+              {/* On a phone it floats at the thumb's corner, above the bar. */}
+              {primaryAction && <div className="page-action max-md:z-chrome">{primaryAction}</div>}
             </div>
           )}
         </header>
 
-        {active ? (
+        {active && !forbidden ? (
           <Tabs
             value={active.id}
             onValueChange={onScopeChange}
@@ -259,7 +276,7 @@ export function ListShell({
             // requests.
             activationMode="manual"
           >
-            <TabsList aria-labelledby={headingId}>
+            <TabsList variant="page" aria-labelledby={headingId}>
               {ordered.map((one) => (
                 <TabsTrigger key={one.id} value={one.id}>
                   {isQueryBorne(one) && (
@@ -275,7 +292,7 @@ export function ListShell({
                     // wrong under `fa`. `TabsTrigger` already sets `gap-2`;
                     // `DetailShell`'s extra `ms-1.5` predates that and putting
                     // both would leave 14px between a label and its own count.
-                    <NumberValue value={one.count} className="text-foreground-subtle" />
+                    <NumberValue value={one.count} className={TAB_COUNT_CLASS} />
                   )}
                   {isQueryBorne(one) && <span className="sr-only">{t("scope-from-query")}</span>}
                 </TabsTrigger>

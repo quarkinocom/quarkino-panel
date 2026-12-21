@@ -52,6 +52,17 @@ export interface FactListProps extends Omit<React.ComponentPropsWithoutRef<"dl">
    * and an email does not fit in that.
    */
   columns?: 1 | 2;
+  /**
+   * `stacked` puts each label over its value, in `columns` columns. `aligned`
+   * is the key-value card: one column, labels in a column of their own beside
+   * the values.
+   *
+   * The label column is as wide as the longest label and no wider than 40% of
+   * the list (`kv-grid`), so a short set of labels does not leave a third of
+   * the card empty and a long one does not squeeze the values. A value wraps
+   * and is never cut with an ellipsis. `columns` does not apply to it.
+   */
+  layout?: "stacked" | "aligned";
 }
 
 /**
@@ -106,16 +117,17 @@ export interface FactListProps extends Omit<React.ComponentPropsWithoutRef<"dl">
  * ```
  */
 export const FactList = React.forwardRef<HTMLDListElement, FactListProps>(function FactList(
-  { items, columns = 2, className, ...props },
+  { items, columns = 2, layout = "stacked", className, ...props },
   ref,
 ) {
+  const aligned = layout === "aligned";
   return (
     <dl
       ref={ref}
       {...props}
       className={cn(
-        "grid grid-cols-1 gap-4 lg:gap-7",
-        columns === 2 && "lg:grid-cols-2 2xl:gap-x-32",
+        aligned ? "kv-grid gap-x-6 gap-y-3" : "grid grid-cols-1 gap-4 lg:gap-7",
+        !aligned && columns === 2 && "lg:grid-cols-2 2xl:gap-x-32",
         className,
       )}
     >
@@ -127,7 +139,16 @@ export const FactList = React.forwardRef<HTMLDListElement, FactListProps>(functi
         const missing = fact.value === undefined || fact.value === null || fact.value === "";
         return (
           <div key={fact.id}>
-            <dt className="text-foreground-muted mb-2 text-xs leading-normal">{fact.label}</dt>
+            <dt
+              className={cn(
+                "text-foreground-muted text-xs leading-normal",
+                // The label column is sized by its labels, so a label has to be
+                // allowed to wrap once it reaches the 40% cap.
+                aligned ? "min-w-0 break-words" : "mb-2",
+              )}
+            >
+              {fact.label}
+            </dt>
             <dd
               // `auto` unless the caller overrode it, and never the page's.
               dir={fact.dir ?? "auto"}

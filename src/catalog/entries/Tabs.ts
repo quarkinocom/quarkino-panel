@@ -12,7 +12,7 @@ export const tabsEntry: CatalogMeta = {
   keywords: ["tabs", "views", "switch", "panels", "detail page", "sliding indicator"],
   skills: ["component-standards", "a11y-rtl", "responsive"],
   related: ["Accordion", "Menubar"],
-  variants: { variant: ["line", "segmented"], orientation: ["horizontal", "vertical"] },
+  variants: { variant: ["line", "segmented", "page"], orientation: ["horizontal", "vertical"] },
   states: ["default", "hover", "focus-visible", "disabled", "long"],
   props: [
     {
@@ -24,9 +24,10 @@ export const tabsEntry: CatalogMeta = {
     },
     {
       name: "variant",
-      type: '"line" | "segmented"',
+      type: '"line" | "segmented" | "page"',
       default: '"line"',
-      description: "Chosen on the list and read by the triggers.",
+      description:
+        "Chosen on the list and read by the triggers. `page` is `line` from md and a row of pills below it; ListShell and DetailShell use it.",
     },
   ],
   example: `<Tabs defaultValue="overview" activationMode="manual">\n  <TabsList><TabsTrigger value="overview">Overview</TabsTrigger></TabsList>\n  <TabsContent value="overview">…</TabsContent>\n</Tabs>`,

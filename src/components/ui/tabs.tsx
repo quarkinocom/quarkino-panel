@@ -60,6 +60,11 @@ const tabsListVariants = cva(
         line: "gap-6 border-b border-border-strong",
         /** A pill inside a tray. For switching a view in place, inside a card. */
         segmented: "gap-0.5 rounded-panel bg-surface-raised p-0.5",
+        /**
+         * The tabs of a whole page: `line` from `md`, and below it a row of
+         * pills a thumb can hit, scrolled sideways. The shells use this one.
+         */
+        page: "max-md:gap-2 max-md:py-0.5 md:gap-6 md:border-b md:border-border-strong",
       },
       orientation: {
         horizontal: "",
@@ -119,6 +124,13 @@ const tabsTriggerVariants = cva(
           "hover:text-foreground",
           "data-[state=active]:text-foreground",
         ],
+        page: [
+          "group/tab shrink-0 data-[state=inactive]:hover:text-foreground",
+          "max-md:min-h-10 max-md:rounded-chip max-md:border max-md:border-border-strong max-md:px-4",
+          // The chosen pill is see-through, for the indicator behind it.
+          "max-md:data-[state=inactive]:bg-surface max-md:data-[state=active]:border-transparent max-md:data-[state=active]:text-surface",
+          "md:-mb-px md:border-b-2 md:border-transparent md:px-1 md:py-3 md:data-[state=active]:text-primary-strong",
+        ],
       },
       /**
        * Whether the trigger marks itself as chosen, or the list's sliding
@@ -131,6 +143,11 @@ const tabsTriggerVariants = cva(
     },
     compoundVariants: [
       { variant: "line", sliding: false, class: "data-[state=active]:border-primary" },
+      {
+        variant: "page",
+        sliding: false,
+        class: "max-md:data-[state=active]:bg-foreground md:data-[state=active]:border-primary",
+      },
       {
         variant: "segmented",
         sliding: false,
@@ -157,11 +174,16 @@ const tabsIndicatorVariants = cva(
       variant: {
         line: "border-b-2 border-primary",
         segmented: "rounded-control bg-surface shadow-theme-xs",
+        page: "max-md:rounded-chip max-md:bg-foreground md:border-b-2 md:border-primary",
       },
     },
     defaultVariants: { variant: "line" },
   },
 );
+
+/** A count beside a `page` tab's label, which has to stay readable on the filled pill. */
+export const TAB_COUNT_CLASS =
+  "text-foreground-subtle max-md:group-data-[state=active]/tab:text-inherit";
 
 /** Exported so a consumer can reuse the map rather than re-derive the strings. */
 export { tabsListVariants, tabsTriggerVariants };

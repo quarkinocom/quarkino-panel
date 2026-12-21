@@ -101,3 +101,21 @@ test("every fact gets its own pair, and the list keeps their order", () => {
     ["Phone", "City", "Email"],
   );
 });
+
+test("the aligned layout is the key-value card: one grid, labels beside values", () => {
+  const { container } = renderPanel(<FactList layout="aligned" items={[phone]} />);
+  const list = container.querySelector("dl");
+  assert.ok(list?.classList.contains("kv-grid"));
+  assert.ok(!list?.classList.contains("lg:grid-cols-2"), "columns does not apply");
+  // The pairing is still terms and definitions, and the label may wrap.
+  assert.equal(list?.querySelectorAll("dt").length, 1);
+  assert.ok(container.querySelector("dt")?.classList.contains("break-words"));
+});
+
+test("a value is never cut with an ellipsis in either layout", () => {
+  for (const layout of ["stacked", "aligned"] as const) {
+    const { container, unmount } = renderPanel(<FactList layout={layout} items={[phone]} />);
+    assert.doesNotMatch(container.innerHTML, /truncate|text-ellipsis/);
+    unmount();
+  }
+});

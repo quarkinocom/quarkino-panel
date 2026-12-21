@@ -133,7 +133,12 @@
       "resize": "تغییر عرض «{column}»",
       "expansion": "رکوردهای زیرمجموعه",
       "expand-row": "نمایش رکوردهای زیرمجموعهٔ این ردیف",
-      "collapse-row": "پنهان‌کردن رکوردهای زیرمجموعهٔ این ردیف"
+      "collapse-row": "پنهان‌کردن رکوردهای زیرمجموعهٔ این ردیف",
+      "card-separator": "•",
+      "sort-by": "مرتب‌سازی",
+      "sort-none": "ترتیب پیش‌فرض",
+      "sort-option-asc": "{column}، صعودی",
+      "sort-option-desc": "{column}، نزولی"
     }
   },
   "appheader": {
@@ -227,6 +232,13 @@
       "no-destinations-body": "مقصدی اضافه کنید تا بتوانید هر رویداد را اینجا به آن بفرستید.",
       "no-events-title": "رویدادی برای مسیریابی وجود ندارد",
       "no-events-body": "سرور رویدادی که این پنل بتواند مسیریابی کند فهرست نکرد."
+    },
+    "save-bar": {
+      "cancel": "انصراف",
+      "unsaved": "تغییرات ذخیره‌نشده دارید",
+      "conflict-title": "کس دیگری زودتر ذخیره کرده است",
+      "conflict-body": "تغییرات شما هنوز اینجاست و ذخیره نشده است. پیش از ذخیرهٔ دوباره، نسخهٔ تازه را ببینید.",
+      "conflict-reload": "دیدن نسخهٔ تازه"
     }
   },
   "combobox": {
@@ -499,6 +511,15 @@
     "input-clear": "پاک کردن",
     "phone-label": "تلفن",
     "phone-code-label": "کد کشور",
+    "color-label": "رنگ برند",
+    "slug-label": "نشانی صفحه",
+    "kv-label": "سرصفحه‌های پاسخ",
+    "repeater-label": "پله‌های قیمت",
+    "repeater-col-name": "پله",
+    "repeater-col-qty": "از تعداد",
+    "translations-label": "عنوان",
+    "range-label": "اندازهٔ سفارش",
+    "datetime-label": "زمان شروع",
     "quantity": "تعداد",
     "password-label": "گذرواژه",
     "actions": "کنش‌ها",
@@ -651,6 +672,27 @@
     "fact-no-bio": "معرفی‌ای ثبت نشده",
     "fact-joined": "تاریخ عضویت",
     "fact-no-joined": "تاریخ عضویتی ثبت نشده",
+    "block-title": "بلوک",
+    "block-body": "هر بلوک چهار، شش، هشت یا دوازده ستون از دوازده ستون را می‌گیرد.",
+    "block-long": "ThisIsOneUnbrokenReferenceThatHasNothingToWrapOnAndMustNotPushItsColumnWiderThanTheSpanItWasGiven-0000000000000000",
+    "stat-paid": "پرداخت‌شده",
+    "stat-orders": "سفارش‌ها",
+    "stat-returns": "مرجوعی‌ها",
+    "stat-rate": "نرخ مرجوعی",
+    "stat-open": "باز",
+    "flow-label": "وضعیت‌های سفارش",
+    "flow-draft": "پیش‌نویس",
+    "flow-paid": "پرداخت‌شده",
+    "flow-shipped": "ارسال‌شده",
+    "flow-cancelled": "لغوشده",
+    "flow-pay": "دریافت وجه",
+    "flow-ship": "ارسال",
+    "flow-cancel": "لغو",
+    "mp-sender": "کوارکینو",
+    "mp-title": "سفارش شما ارسال شد",
+    "mp-line-1": "سلام، سفارش ۴۸۲۱ شما در راه است.",
+    "mp-line-2": "پیگیری: https://example.com/track/4821",
+    "mp-line-long": "یک جمله بلند که ادامه پیدا می‌کند تا پیش‌نمایش نشان دهد پیام شکسته می‌شود و هرگز بریده نمی‌شود، هرقدر هم که قالب پیش از پایان بنویسد.",
     "amount-unit": "تومان",
     "confirm-delete-body": "رکورد و سابقهٔ آن برای همه حذف می‌شود. این کار برگشت‌پذیر نیست.",
     "confirm-review-title": "این رکورد برای بازبینی فرستاده شود؟",
@@ -812,6 +854,10 @@
       "invalid-card-number": "یک شمارهٔ کارت معتبر وارد کنید.",
       "invalid-mobile": "یک شمارهٔ موبایل معتبر وارد کنید.",
       "invalid-postal-code": "یک کد پستی ده‌رقمی وارد کنید.",
+      "invalid-color": "رنگ را با شش رقم هگز وارد کنید، مثل #4F46E5.",
+      "invalid-slug": "فقط حروف کوچک لاتین، ارقام و خط تیره مجاز است.",
+      "duplicate-keys": "هر کلید فقط یک بار می‌تواند بیاید.",
+      "range-order": "شروع نباید از پایان بیشتر باشد.",
       "must-match": "باید با «{other}» یکسان باشد."
     },
     "has-errors": "{count, number} فیلد نیاز به بررسی دارد.",
@@ -853,7 +899,9 @@
       "numbers": "فهرست شماره‌دار"
     },
     "open-record": "باز کردن",
-    "summary-title": "{count, plural, one {این فرم # مشکل دارد} other {این فرم # مشکل دارد}}"
+    "summary-title": "{count, plural, one {این فرم # مشکل دارد} other {این فرم # مشکل دارد}}",
+    "not-saved": "ذخیره نشد",
+    "not-saved-body": "مشکلی پیش آمد و چیزی ذخیره نشد. آنچه نوشته‌اید سر جایش است."
   },
   "filters": {
     "search": "جست‌وجو",
@@ -1078,6 +1126,33 @@
     "below-min": "دست‌کم {limit}.",
     "above-max": "حداکثر {limit}."
   },
+  "color-input": {
+    "pick": "انتخاب رنگ",
+    "placeholder": "#RRGGBB"
+  },
+  "repeater": {
+    "empty": "هنوز ردیفی نیست.",
+    "actions": "عملیات ردیف",
+    "cell": "{column}، ردیف {row, number}",
+    "remove": "حذف ردیف {row, number}",
+    "add": "افزودن ردیف"
+  },
+  "key-value": {
+    "key": "کلید",
+    "value": "مقدار"
+  },
+  "translations": {
+    "missing": "هنوز نوشته نشده"
+  },
+  "range-input": {
+    "from": "از",
+    "to": "تا",
+    "order": "شروع نباید از پایان بیشتر باشد."
+  },
+  "datetime-input": {
+    "date": "تاریخ",
+    "time": "ساعت"
+  },
   "password": {
     "show": "نمایش گذرواژه",
     "hide": "پنهان کردن گذرواژه",
@@ -1115,7 +1190,8 @@
     "switch-label": "{label}: {record}",
     "switch-failed": "تغییر «{record}» انجام نشد",
     "actions-label": "کنش‌های «{record}»",
-    "action-failed": "«{action}» روی «{record}» انجام نشد"
+    "action-failed": "«{action}» روی «{record}» انجام نشد",
+    "cancel": "انصراف"
   },
   "summary": {
     "scope-query": "بر پایهٔ صافی‌های اعمال‌شده",
@@ -1200,11 +1276,26 @@
   },
   "confirm-dialog": {
     "failed": "انجام نشد. دوباره تلاش کنید یا انصراف دهید.",
-    "pending": "در حال انجام…"
+    "pending": "در حال انجام…",
+    "typed": "برای تأیید، <word></word> را بنویسید",
+    "dry-run-asking": "در حال بررسی اینکه چه چیزی تغییر می‌کند…",
+    "dry-run-failed": "بررسی انجام نشد، پس هنوز نمی‌شود چیزی را تأیید کرد.",
+    "dry-run-retry": "بررسی دوباره"
   },
   "stat": {
     "delta-unlabelled": "تغییر",
     "no-value": "هنوز عددی نیست"
+  },
+  "state-flow": {
+    "leads-to": "منتهی می‌شود به",
+    "current": "فعلی",
+    "terminal": "حرکت بعدی ندارد"
+  },
+  "message-preview": {
+    "mail": "پیش‌نمایش ایمیل",
+    "sms": "پیش‌نمایش پیامک",
+    "push": "پیش‌نمایش اعلان",
+    "from": "از طرف {sender}"
   },
   "upload-list": {
     "uploading": "در حال بارگذاری",

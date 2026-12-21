@@ -1,5 +1,6 @@
 "use client";
 
+import { SlidersHorizontal } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import * as React from "react";
 
@@ -190,6 +191,8 @@ export function FilterBar({
   const [sheetOpen, setSheetOpen] = React.useState(false);
 
   const chips = activeChips(filters, query, t, locale);
+  /** Beside a search box the button is a glyph and a count; alone it says its name. */
+  const iconOnly = layout === "auto" && endpoint.searchable;
   const controls = (
     <>
       {filters.map((filter) => (
@@ -248,21 +251,37 @@ export function FilterBar({
             loading={searching}
             placeholder={searchPlaceholder ?? t("search")}
             aria-label={searchPlaceholder ?? t("search")}
-            className="h-10 w-full sm:w-64"
+            className="h-10 max-md:h-11 max-md:min-w-0 max-md:flex-1 md:w-64"
           />
         )}
 
-        {/* Below `sm` the controls move into a sheet rather than wrapping into
+        {/* Below `md` the controls move into a sheet rather than wrapping into
             six rows above the table. `responsive`: reshape, never shrink. */}
         {layout === "auto" && (
-          <div className="hidden flex-wrap items-center gap-2 sm:flex">{controls}</div>
+          <div className="hidden flex-wrap items-center gap-2 md:flex">{controls}</div>
         )}
         <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
           <SheetTrigger asChild>
-            <Button size="sm" variant="outline" className={cn(layout === "auto" && "sm:hidden")}>
-              {t("filters")}
+            <Button
+              size="sm"
+              variant="outline"
+              className={cn(
+                layout === "auto" && "md:hidden",
+                iconOnly && "relative size-11 shrink-0 px-0",
+              )}
+            >
+              <SlidersHorizontal aria-hidden="true" className="size-4.5 shrink-0" />
+              <span className={cn(iconOnly && "sr-only")}>{t("filters")}</span>
               {chips.length > 0 && (
-                <span className="tabular-nums">{formatNumber(chips.length, { locale })}</span>
+                <span
+                  className={cn(
+                    "tabular-nums",
+                    iconOnly &&
+                      "bg-primary text-on-primary rounded-chip absolute -end-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center px-1 text-xs",
+                  )}
+                >
+                  {formatNumber(chips.length, { locale })}
+                </span>
               )}
             </Button>
           </SheetTrigger>
@@ -270,7 +289,7 @@ export function FilterBar({
             {/* `SheetBody scroll`, and it is a fix rather than a tidy-up. This
                 was `className="flex flex-col gap-3 p-4"` on the panel itself
                 with nothing scrollable anywhere in it — so a filter set taller
-                than 85dvh was drawn straight past the edge the sheet slid in
+                than 90dvh was drawn straight past the edge the sheet slid in
                 from, off screen and reachable by nothing. Measured at 740x360
                 with a realistic filter count: a 306px panel holding 690px of
                 controls. How many filters a fork declares is not this file's to
@@ -317,7 +336,7 @@ export function FilterBar({
           // not hide it from a screen reader.
           <p
             aria-live={sheetOpen ? "off" : "polite"}
-            className="text-theme-xs text-foreground-subtle ms-auto tabular-nums"
+            className="text-theme-xs text-foreground-subtle tabular-nums max-md:basis-full md:ms-auto"
           >
             {t("result-count", { count: resultCount })}
           </p>

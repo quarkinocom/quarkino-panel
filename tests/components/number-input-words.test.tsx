@@ -85,3 +85,11 @@ test("a preset is a compact figure, pressed when it is the value", () => {
   assert.deepEqual(seen, [1_000_000]);
   view.unmount();
 });
+
+test("a field groups from five digits, where a figure on the page groups from four", () => {
+  const view = renderPanel(<Amount initial={1234} />);
+  assert.equal((view.getByRole("textbox") as HTMLInputElement).value, "1234");
+  view.unmount();
+  const longer = renderPanel(<Amount initial={12_345} />);
+  assert.equal((longer.getByRole("textbox") as HTMLInputElement).value, "12,345");
+});

@@ -411,7 +411,9 @@ export function Stepper({
   };
 
   return (
-    <div className={cn("flex w-full min-w-0 flex-col gap-6", className)} {...props}>
+    // A container, so the rail can ask how wide *this* is. The viewport cannot:
+    // the same stepper sits in a full page and in a 400px side sheet.
+    <div className={cn("@container flex w-full min-w-0 flex-col gap-6", className)} {...props}>
       {treatment === "bar" && (
         /* The track is decoration: every fact it carries is in the list below
            it, in words. `aria-hidden` rather than a `progressbar` role, which
@@ -440,7 +442,13 @@ export function Stepper({
       <ol
         aria-label={label}
         className={cn(
-          treatment === "rail" && "flex flex-wrap items-start",
+          // Turns vertical when the stepper's own box is under 560px: the same
+          // list, laid out as a column. `stepper` is the container size
+          // (`--container-stepper`), and the vertical treatment's classes are
+          // repeated under it rather than switching the markup, which would
+          // remount the markers and lose the travelling indicator.
+          treatment === "rail" &&
+            "@max-stepper:flex-col @max-stepper:flex-nowrap flex flex-wrap items-start",
           treatment === "vertical" && "flex flex-col",
           treatment === "bar" && "flex gap-2",
           treatment === "inline" && "flex flex-wrap items-center gap-x-3 gap-y-4",
@@ -451,7 +459,8 @@ export function Stepper({
             key={cell.step.id}
             className={cn(
               "min-w-0",
-              treatment === "rail" && "min-w-16 flex-1 last:flex-initial",
+              treatment === "rail" &&
+                "@max-stepper:flex @max-stepper:min-w-0 @max-stepper:flex-none @max-stepper:gap-3 @max-stepper:pb-6 @max-stepper:last:pb-0 min-w-16 flex-1 last:flex-initial",
               treatment === "vertical" && "flex gap-3 pb-6 last:pb-0",
               treatment === "bar" && "flex-1",
               treatment === "inline" && "flex min-w-28 flex-1 items-center gap-3 last:flex-initial",
@@ -464,16 +473,19 @@ export function Stepper({
                     percentage of the whole row — `12.5%` is 1/(2×4) and `16.67%`
                     is 1/(2×3) — so each of them worked for exactly the number
                     of steps its demo had. */}
-                <div className="flex items-center">
+                <div className="@max-stepper:flex-col @max-stepper:self-stretch flex items-center">
                   {marker(cell)}
                   {!cell.last && (
                     <span
                       aria-hidden="true"
-                      className={cn("mx-2 h-px flex-1", connectorTone(cell.state))}
+                      className={cn(
+                        "@max-stepper:mx-0 @max-stepper:mt-1 @max-stepper:h-auto @max-stepper:w-px mx-2 h-px flex-1",
+                        connectorTone(cell.state),
+                      )}
                     />
                   )}
                 </div>
-                <div className="mt-2 pe-4">
+                <div className="@max-stepper:mt-0 @max-stepper:min-w-0 @max-stepper:pe-0 @max-stepper:pt-1.5 @max-stepper:pb-1 mt-2 pe-4">
                   {cell.label}
                   {cell.description}
                 </div>

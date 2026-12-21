@@ -248,6 +248,20 @@ export function isoDayIn(value: Date | string | number, timeZone = defaultTimeZo
   return `${read("year")}-${read("month")}-${read("day")}`;
 }
 
+/** The time an instant reads on a zone's clock, as a 24-hour `HH:mm` in Latin digits. A value, not text to show. */
+export function formatIsoTime(value: Date | string | number, timeZone = defaultTimeZone): string {
+  return memo(
+    `isot|${timeZone}`,
+    () =>
+      new Intl.DateTimeFormat("en-GB-u-nu-latn", {
+        hour: "2-digit",
+        minute: "2-digit",
+        hourCycle: "h23",
+        timeZone,
+      }),
+  ).format(toDate(value)) as string;
+}
+
 /** Today in the configured zone, as the UTC-midnight `Date` a day is everywhere else. */
 export function todayIn(timeZone = defaultTimeZone, now: Date = new Date()): Date {
   return dayAsDate(isoDayIn(now, timeZone));
@@ -761,6 +775,81 @@ export function formatInUnit(
   return `${figure}\u00a0${word}`;
 }
 
+/* ---- Money, in the currency it was sent with --------------------------- */
+
+/** The codes that are display units rather than ISO currencies. */
+const UNIT_OF_CODE = { IRT: "toman" } as const satisfies Record<string, DisplayUnit>;
+
+export interface MoneyOptions {
+  /**
+   * `amount` is in the currency's smallest unit, as `totalCents` and
+   * `amountMinor` are. Divided by the unit's own exponent: ICU's for an ISO
+   * code, the display unit's for `IRT`, or `exponent` when the backend states
+   * one.
+   */
+  minor?: boolean;
+  /** Digits the smallest unit sits below the main one. Wins over ICU's answer. */
+  exponent?: number;
+  /**
+   * The unit's word, already translated, for a code that is a display unit
+   * (`IRT`: «تومان», `Toman`). Without it the code itself is written, which is
+   * what an English reader of the design sees: `1,840,000 IRT`.
+   */
+  word?: string;
+  /** Shorten the figure, as `formatCompactCurrency` does. */
+  compact?: boolean;
+  fractionDigits?: number;
+}
+
+/**
+ * An amount with the currency that **came with it**.
+ *
+ * The panel is multi-currency and nothing here has a default: a missing code
+ * prints the bare figure rather than a guessed unit, and a code this module
+ * does not know is written after the figure rather than thrown at `Intl`.
+ *
+ * Routing, in this order: `IRT` is not an ISO code (`Intl` prints `IRT ۱٫۰۰`),
+ * so it goes through the toman display unit before `Intl` is asked anything;
+ * any other three-letter code is `Intl`'s, with the Rial word moved after the
+ * figure; anything else is the figure and the code. `minor` needs an exponent
+ * it can trust, so an unknown code with `minor` and no `exponent` throws,
+ * which is a mistake in the caller and not in the data.
+ */
+export function formatMoney(
+  amount: number,
+  currency: string | null | undefined,
+  locale: string,
+  options: MoneyOptions = {},
+): string {
+  const code = (currency ?? "").trim().toUpperCase();
+  const { minor = false, exponent, word, compact = false, fractionDigits } = options;
+  if (code === "") return formatNumber(amount, { locale });
+
+  const unit = (UNIT_OF_CODE as Record<string, DisplayUnit | undefined>)[code];
+  const iso = /^[A-Z]{3}$/.test(code) && unit === undefined;
+
+  let major = amount;
+  if (minor) {
+    const known = exponent ?? (unit ? DISPLAY_UNITS[unit].fractionDigits : undefined);
+    if (known !== undefined) major = amount / 10 ** known;
+    else if (iso) major = minorUnitsToMajor(amount, { locale, currency: code });
+    else throw new TypeError(`formatMoney: minor units of ${code} need an exponent.`);
+  }
+
+  if (unit) {
+    return formatInUnit(major, { locale, unit, word: word ?? code, compact, fractionDigits });
+  }
+  if (iso) {
+    return compact
+      ? formatCompactCurrency(major, { locale, currency: code, fractionDigits })
+      : formatCurrency(major, { locale, currency: code });
+  }
+  const figure = compact
+    ? formatCompactNumber(major, { locale, fractionDigits })
+    : formatNumber(major, { locale });
+  return `${figure}\u00a0${code}`;
+}
+
 /* ---- Identifiers ------------------------------------------------------ */
 
 /**
@@ -776,6 +865,84 @@ export function formatInUnit(
  */
 export function identifierProps(): { dir: "ltr"; className: string } {
   return { dir: "ltr", className: "font-mono tabular-nums" };
+}
+
+/* ---- Display text: direction, digits and joins ------------------------- */
+
+const LRI = "\u2066";
+const PDI = "\u2069";
+const ARABIC_RANGE = /[\u0600-\u06ff]/;
+const LATIN_LETTER = /[A-Za-z]/;
+/**
+ * A Latin run in Persian text: a path, an id, a handle, a version. It may
+ * carry `- _ @ / # . :` and an ellipsis inside, but never ends on a colon or a
+ * dot, so «QK-10471:» isolates the id and leaves the punctuation to the
+ * sentence. A lone letter is a run of its own.
+ */
+const LATIN_RUN = /[A-Za-z0-9_@/#-][A-Za-z0-9_@/#.:\u2026-]*[A-Za-z0-9_/\u2026]|[A-Za-z]/g;
+
+/** Whether a locale writes right to left. The same lookup `calendarFor` makes. */
+function writesRightToLeft(locale: string): boolean {
+  return locale.startsWith("fa");
+}
+
+/**
+ * Latin runs inside Persian text, isolated so a slash, an `@` or a colon stays
+ * where it was typed.
+ *
+ * A string with no Arabic-script letter and no Latin letter is returned as it
+ * came, and so is one that is already isolated. **For text a person reads,
+ * never for an input's value or an id somebody will copy**: the marks are
+ * invisible characters, and a value carrying them is a different string.
+ */
+export function isolateLatin(text: string): string {
+  if (!ARABIC_RANGE.test(text) || !LATIN_LETTER.test(text) || text.includes(LRI)) return text;
+  return text.replace(LATIN_RUN, (run) => (LATIN_LETTER.test(run) ? `${LRI}${run}${PDI}` : run));
+}
+
+/** «→» is «←» in Persian. Other locales keep the arrow they were given. */
+export function directionalArrows(text: string, { locale }: Pick<FormatOptions, "locale">): string {
+  return writesRightToLeft(locale) ? text.replace(/\u2192/g, "\u2190") : text;
+}
+
+/**
+ * Persian digits and separators as Latin ones, for an English screen.
+ *
+ * `toLatinDigits` is the same table without the separators, and keeps its
+ * one-character-for-one-character promise for `MaskedInput`; this one also
+ * turns `٬` and `٫` back into `,` and `.`, so «۱٬۲۰۰٫۵» reads `1,200.5`.
+ */
+export function toEnglishDigits(text: string): string {
+  return toLatinDigits(text)
+    .replace(/\u066c/g, ",")
+    .replace(/\u066b/g, ".");
+}
+
+/**
+ * A string from the API, made fit to draw: Latin digits only in English,
+ * isolated Latin runs and the right arrow in Persian. Text nodes only.
+ */
+export function displayText(text: string, { locale }: Pick<FormatOptions, "locale">): string {
+  if (writesRightToLeft(locale)) return isolateLatin(directionalArrows(text, { locale }));
+  return locale.startsWith("en") ? toEnglishDigits(text) : text;
+}
+
+/** What separates the items of a meta line: «•», never «·», which reads as a zero beside a digit. */
+export const META_SEPARATOR = " \u2022 ";
+
+/**
+ * The small line under a title — `QK-10471 • ۳ کالا • ۱۲ تیر` — with empty
+ * parts dropped and each part made fit to draw on its own, so an isolated id
+ * cannot swallow the separator beside it.
+ */
+export function metaLine(
+  parts: ReadonlyArray<string | null | undefined | false>,
+  { locale }: Pick<FormatOptions, "locale">,
+): string {
+  return parts
+    .filter((part): part is string => typeof part === "string" && part.trim() !== "")
+    .map((part) => displayText(part.trim(), { locale }))
+    .join(META_SEPARATOR);
 }
 
 /* ---- Internals -------------------------------------------------------- */
