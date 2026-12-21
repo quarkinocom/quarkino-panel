@@ -9,8 +9,10 @@ import {
   detachContentTypeField,
   getContentField,
   getContentType,
+  getContentTypeFieldMetadata,
   getContentTypeSaleRules,
   getFieldSet,
+  getTaxonomy,
   listContentFields,
   listContentTypes,
   listFieldSets,
@@ -158,6 +160,42 @@ const TYPES: Type[] = [
   }),
 ];
 
+/** Fields of the two types entries are written in, which no other screen lists. */
+const ARTICLE = [
+  attached(
+    field("cfd_20", "summary", "Summary", "TEXTAREA", { maxLength: 300, helpText: "For cards." }),
+    0,
+    { required: true, group: "general" },
+  ),
+  attached(field("cfd_21", "cover", "Cover", "IMAGE"), 1, { group: "general" }),
+  attached(field("cfd_22", "body", "Body", "RICHTEXT"), 2, { group: "general" }),
+  attached(
+    field("cfd_23", "tags", "Tags", "TAXONOMY", {
+      config: { taxonomyKey: "tags", multiple: true },
+    }),
+    3,
+  ),
+  attached(
+    field("cfd_24", "related", "Related article", "REFERENCE", {
+      config: { refContentTypeKey: "article" },
+    }),
+    4,
+  ),
+  attached(field("cfd_25", "in_person", "It happens in person", "BOOLEAN"), 5),
+  attached({ ...FIELDS[3]!, id: "cfd_26", label: "Places" }, 6, {
+    visibleWhen: { field: "in_person", equals: true },
+  }),
+  attached(field("cfd_27", "words", "Words", "NUMBER"), 7, {
+    computed: { op: "concat", args: [{ field: "body" }] },
+  }),
+];
+const HERO = [
+  attached(field("cfd_30", "heading", "Heading", "TEXT", { maxLength: 80 }), 0, {
+    required: true,
+  }),
+  attached(field("cfd_31", "text", "Text", "TEXTAREA"), 1),
+];
+
 const SETS: FieldSet[] = [
   {
     id: "fst_1",
@@ -264,6 +302,58 @@ const TAXONOMIES: Row<"listTaxonomies", "taxonomies">[] = [
 ];
 const SPEC_FORMS: Row<"listSpecForms", "forms">[] = [named("spf_1", "clothing", "Clothing")];
 
+/** A term of a taxonomy, with the ones under it. */
+interface Term {
+  id: string;
+  name: string;
+  slug: string;
+  depth: number;
+  isActive: boolean;
+  sortOrder: number;
+  children: Term[];
+}
+const term = (id: string, name: string, depth = 0, children: Term[] = []): Term => ({
+  id,
+  name,
+  slug: name.toLowerCase(),
+  depth,
+  isActive: true,
+  sortOrder: 0,
+  children,
+});
+const TERMS: Record<string, Term[]> = {
+  txn_1: [term("trm_1", "Season", 0, [term("trm_2", "Spring", 1)]), term("trm_3", "Care")],
+};
+
+type Described = Answer<"getContentTypeFieldMetadata">["fields"][number];
+const VALUE_KINDS: Record<string, Described["kind"]> = {
+  NUMBER: "number",
+  BOOLEAN: "boolean",
+  DATE: "date",
+  REFERENCE: "reference",
+  IMAGE: "reference",
+  TAXONOMY: "list",
+  GROUP: "structured",
+};
+/** One field of a type, as a form reads it. */
+const described = (from: Attached): Described => ({
+  key: from.key!,
+  type: from.type!,
+  kind: VALUE_KINDS[from.type!] ?? "string",
+  label: from.labelOverride ?? from.label!,
+  help: from.helpText,
+  required: from.required === true,
+  config: {
+    ...from.config,
+    ...(from.minLength && { minLength: from.minLength }),
+    ...(from.maxLength && { maxLength: from.maxLength }),
+  },
+  capabilities: {},
+  visibleWhen: from.visibleWhen as Described["visibleWhen"],
+  ...(from.group && { group: from.group }),
+  ...(from.computed && { computedFrom: ["body"], readOnly: true }),
+});
+
 /** What was set here is the type's own from then on. */
 const fromType = (values: object): Rules["source"] =>
   Object.fromEntries(Object.keys(values).map((key) => [key, "type" as const]));
@@ -272,7 +362,20 @@ const optionValues = (config: Field["config"]) =>
   ((config?.options ?? []) as { value: string }[]).map(({ value }) => value);
 
 export function contentTypeAnswers(): FixtureAnswer[] {
-  let types = structuredClone(TYPES);
+  let types = structuredClone([
+    ...TYPES,
+    type("cty_5", "article", "Article", {
+      config: {
+        layout: { enabled: true, container: "wide" },
+        hierarchy: { enabled: true, maxDepth: 5, composedUrls: true },
+        engagement: { pinning: true },
+        inheritsFrom: { fieldKey: "related" },
+        specFormKey: "clothing",
+      },
+      fields: ARTICLE,
+    }),
+    type("cty_6", "hero", "Hero", { kind: "BLOCK", isRoutable: false, fields: HERO }),
+  ]);
   let fields = structuredClone(FIELDS);
   let sets = structuredClone(SETS);
   const rules = new Map([["product", structuredClone(RULES)]]);
@@ -323,6 +426,21 @@ export function contentTypeAnswers(): FixtureAnswer[] {
       ({ params }) => {
         const contentType = types.find(({ id }) => id === params.id);
         return contentType ? ok({ contentType }) : missing();
+      },
+    ],
+    [
+      getContentTypeFieldMetadata,
+      ({ params }) => {
+        const found = types.find(({ key }) => key === params.key);
+        if (!found) return missing();
+        const own = (found.fields ?? []).map(described);
+        const groups = [...new Set(own.flatMap(({ group }) => group ?? []))];
+        return ok({
+          surface: "content",
+          resource: found.key,
+          fields: own,
+          groups: groups.map((key, order) => ({ key, messageKey: `content.group.${key}`, order })),
+        } satisfies Answer<"getContentTypeFieldMetadata">);
       },
     ],
     [
@@ -581,6 +699,13 @@ export function contentTypeAnswers(): FixtureAnswer[] {
         }
         sets = sets.filter(({ id }) => id !== params.id);
         return ok(null, 204);
+      },
+    ],
+    [
+      getTaxonomy,
+      ({ params }) => {
+        const found = TAXONOMIES.find(({ id }) => id === params.id);
+        return found ? ok({ taxonomy: { ...found, terms: TERMS[found.id] ?? [] } }) : missing();
       },
     ],
     [listTaxonomies, (request) => paged("taxonomies", TAXONOMIES, request)],

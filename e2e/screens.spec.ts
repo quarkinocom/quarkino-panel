@@ -305,3 +305,43 @@ test("a missing translation is written, and the pages of the machine's text open
   }
   expect(consoleErrors).toEqual([]);
 });
+
+test("an entry is found, read, edited, laid out and compared", async ({ page, consoleErrors }) => {
+  await page.goto("/content/entries");
+  await page.getByRole("link", { name: "Spring collection", exact: true }).click();
+  await expect(page).toHaveURL(/\/content\/entries\/ent_1(\?|$)/);
+  await expect(page.getByRole("heading", { level: 1, name: "Spring collection" })).toBeVisible();
+  await expect(page.getByText("What is new this spring, and how it was made.")).toBeVisible();
+  await passesAxe(page);
+  for (const [tab, seen] of [
+    ["Specs", "180 g/m²"],
+    ["Prices", "Wholesale"],
+    ["Translations", "Persian"],
+    ["References", "Summer plans"],
+  ] as const) {
+    await page.getByRole("tab", { name: tab, exact: true }).click();
+    await expect(page.getByText(seen).first()).toBeVisible();
+    await passesAxe(page);
+  }
+  for (const [address, seen] of [
+    ["ent_1/layout", "Layout of “Spring collection”"],
+    ["ent_1/versions", "Versions of “Spring collection”"],
+    ["trash", "Winter sale"],
+  ] as const) {
+    await page.goto(`/content/entries/${address}`);
+    await expect(page.getByText(seen).first()).toBeVisible();
+    await passesAxe(page);
+  }
+
+  await page.goto("/content/entries/ent_1/edit");
+  const title = page.getByRole("textbox", { name: /^Title/ });
+  await expect(title).toHaveValue("Spring collection");
+  await passesAxe(page);
+  const saved = page.waitForRequest((request) => request.method() === "PATCH");
+  await title.fill("Spring, at last");
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  // Only what was changed.
+  expect((await saved).postDataJSON()).toEqual({ title: "Spring, at last" });
+  await expect(page.getByText("Entry saved", { exact: true })).toBeVisible();
+  expect(consoleErrors).toEqual([]);
+});

@@ -424,7 +424,7 @@ test("a type that was made is opened, to be given its fields", async () => {
     isRoutable: true,
     searchable: true,
   });
-  await waitFor(() => assert.deepEqual(pushed, ["/content/types/cty_5"]));
+  await waitFor(() => assert.deepEqual(pushed, ["/content/types/cty_7"]));
 });
 
 test("settings open on the type's own, and send its other sections back", async () => {

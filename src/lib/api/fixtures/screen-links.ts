@@ -8,7 +8,6 @@ import {
   getRedirect,
   getShortLink,
   getShortLinkQrCode,
-  listEntries,
   listLinkCheckResults,
   listLinkChecks,
   listNotFoundUrls,
@@ -36,7 +35,6 @@ type Missed = Row<"listNotFoundUrls", "notFoundPaths">;
 type Run = NonNullable<Answer<"getLinkCheck">["data"]>;
 type Finding = Row<"listLinkCheckResults", "results">;
 type ShortLink = Answer<"getShortLink">;
-type Entry = Row<"listEntries", "entries">;
 
 const MADE = "2026-06-10T09:00:00.000Z";
 const SARA = { id: "usr_2", displayName: "Sara Mohammadi", avatarUrl: null, deleted: false };
@@ -195,11 +193,6 @@ const LINKS: ShortLink[] = [
   link("shl_4", "fair", { clickCount: 56, enabled: false }),
 ];
 
-const ENTRIES: Entry[] = [
-  { id: "ent_1", title: "Spring collection", status: "PUBLISHED", updatedAt: MADE },
-  { id: "ent_2", title: "Summer plans", status: "DRAFT", updatedAt: MADE },
-];
-
 const missing = () => refuse(404, "NOT_FOUND", "links.not_found", "There is no such record.");
 const flag = (value: string | undefined) => (value === undefined ? undefined : value === "true");
 
@@ -241,7 +234,6 @@ export function linkAnswers(): FixtureAnswer[] {
     };
 
   return [
-    [listEntries, (request) => paged("entries", ENTRIES, request)],
     [
       listRedirects,
       (request) => {

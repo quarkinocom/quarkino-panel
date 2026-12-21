@@ -6891,6 +6891,11 @@
                     "t": {
                       "label": "Checked"
                     }
+                  },
+                  "rowActions": {
+                    "open-the-entry": {
+                      "label": "Open the entry"
+                    }
                   }
                 }
               }
@@ -7361,6 +7366,11 @@
             },
             "approve": {
               "label": "Approve"
+            }
+          },
+          "more": {
+            "correct-in-the-entry-editor": {
+              "label": "Correct in the entry editor"
             }
           },
           "callout": {
@@ -8646,6 +8656,1157 @@
         "not-set": "Not set",
         "on": "On",
         "nothing-changed": "You have not changed anything yet."
+      }
+    },
+    "entries": {
+      "title": "Entries",
+      "views": {
+        "list": {
+          "title": "Entries",
+          "actions": {
+            "trash": {
+              "label": "Trash"
+            },
+            "new-entry": {
+              "label": "New entry"
+            }
+          },
+          "filters": {
+            "content-type": {
+              "label": "Content type"
+            },
+            "status": {
+              "label": "Status"
+            },
+            "template": {
+              "label": "Template"
+            },
+            "created": {
+              "label": "Created"
+            }
+          },
+          "search": "Search titles and text",
+          "columns": {
+            "title": {
+              "label": "Title"
+            },
+            "type": {
+              "label": "Type"
+            },
+            "status": {
+              "label": "Status"
+            },
+            "loc": {
+              "label": "Language"
+            },
+            "author": {
+              "label": "Author"
+            },
+            "updated": {
+              "label": "Updated"
+            }
+          },
+          "rowActions": {
+            "open": {
+              "label": "Open"
+            },
+            "edit": {
+              "label": "Edit"
+            },
+            "preview-link": {
+              "label": "Preview link"
+            },
+            "publish": {
+              "label": "Publish"
+            },
+            "pin-to-the-top": {
+              "label": "Pin to the top"
+            },
+            "duplicate": {
+              "label": "Duplicate"
+            },
+            "move-to-trash": {
+              "label": "Move to trash"
+            }
+          },
+          "bulk": {
+            "publish": {
+              "label": "Publish"
+            },
+            "unpublish": {
+              "label": "Unpublish"
+            },
+            "pin": {
+              "label": "Pin"
+            },
+            "unpin": {
+              "label": "Unpin"
+            },
+            "duplicate": {
+              "label": "Duplicate"
+            },
+            "move-to-trash": {
+              "label": "Move to trash"
+            }
+          },
+          "empty": {
+            "title": "No articles yet",
+            "body": "Write the first article. Until you publish it, it is seen only in the panel.",
+            "action": {
+              "label": "New entry"
+            }
+          }
+        },
+        "trash": {
+          "title": "Entries trash",
+          "subtitle": "A deleted entry is never erased: it comes back as a draft until someone publishes it again.",
+          "filters": {
+            "content-type": {
+              "label": "Content type"
+            }
+          },
+          "search": "Search titles",
+          "columns": {
+            "title": {
+              "label": "Title"
+            },
+            "type": {
+              "label": "Type"
+            },
+            "was": {
+              "label": "Status before"
+            },
+            "when": {
+              "label": "Deleted"
+            }
+          },
+          "rowActions": {
+            "restore-as-a-draft": {
+              "label": "Restore as a draft"
+            }
+          },
+          "empty": {
+            "title": "The trash is empty",
+            "body": "Entries you delete wait here for as long as you like."
+          }
+        },
+        "detail": {
+          "actions": {
+            "preview": {
+              "label": "Preview"
+            },
+            "edit": {
+              "label": "Edit"
+            },
+            "unpublish": {
+              "label": "Unpublish"
+            }
+          },
+          "more": {
+            "publish-drafts": {
+              "label": "Publish"
+            },
+            "schedule": {
+              "label": "Schedule"
+            },
+            "change-pin": {
+              "label": "Pin to the top"
+            },
+            "unpin": {
+              "label": "Unpin",
+              "toast": "Unpinned in every language"
+            },
+            "move-in-the-page-tree": {
+              "label": "Move in the page tree"
+            },
+            "duplicate": {
+              "label": "Duplicate"
+            },
+            "page-layout": {
+              "label": "Page layout"
+            },
+            "version-history": {
+              "label": "Version history"
+            },
+            "revoke-preview-links": {
+              "label": "Revoke preview links"
+            },
+            "move-to-trash": {
+              "label": "Move to trash"
+            }
+          },
+          "callout": {
+            "title": "Every save goes live at once",
+            "body": "This entry is published and has no separate draft. For longer work, duplicate it first.",
+            "action": {
+              "label": "Duplicate"
+            }
+          },
+          "tabs": {
+            "content": {
+              "side": {
+                "publishing": {
+                  "title": "Publishing",
+                  "actions": {
+                    "schedule": {
+                      "label": "Schedule"
+                    }
+                  },
+                  "rows": {
+                    "status": {
+                      "label": "Status"
+                    },
+                    "first-published": {
+                      "label": "First published"
+                    },
+                    "publishes-on": {
+                      "label": "Publishes on"
+                    },
+                    "unpublishes-on": {
+                      "label": "Unpublishes on"
+                    },
+                    "template": {
+                      "label": "Template"
+                    }
+                  }
+                },
+                "seo": {
+                  "title": "SEO",
+                  "rows": {
+                    "seo-title": {
+                      "label": "SEO title"
+                    },
+                    "description": {
+                      "label": "Description"
+                    }
+                  }
+                },
+                "visibility": {
+                  "title": "Visibility",
+                  "items": {
+                    "everyone": {
+                      "label": "Everyone",
+                      "description": "Not limited to any role"
+                    },
+                    "some-roles-only": {
+                      "label": "Some roles only",
+                      "description": "Nobody else sees it"
+                    }
+                  }
+                }
+              },
+              "label": "Content",
+              "main": {
+                "fields": {
+                  "title": "Fields",
+                  "actions": {
+                    "edit": {
+                      "label": "Edit"
+                    }
+                  }
+                },
+                "inherited": {
+                  "title": "Inherited from the parent page",
+                  "actions": {
+                    "own-vs-inherited": {
+                      "label": "Own vs inherited"
+                    }
+                  }
+                }
+              }
+            },
+            "terms-and-specs": {
+              "label": "Specs",
+              "main": {
+                "spec-sheet": {
+                  "title": "Spec sheet",
+                  "note": "The form comes from the first term that has one. Changing the terms can swap the form.",
+                  "actions": {
+                    "fill-values": {
+                      "label": "Fill values"
+                    }
+                  }
+                }
+              }
+            },
+            "prices": {
+              "label": "Prices",
+              "main": {
+                "base-price": {
+                  "title": "The base price fills the gaps",
+                  "body": "A currency without a price of its own shows the base price, converted. A price you enter is shown exactly as entered."
+                },
+                "authored-prices": {
+                  "title": "Authored prices",
+                  "actions": {
+                    "add-a-price": {
+                      "label": "Add a price"
+                    },
+                    "reload": {
+                      "label": "Reload"
+                    }
+                  },
+                  "columns": {
+                    "cur": {
+                      "label": "Currency"
+                    },
+                    "list": {
+                      "label": "Price list"
+                    },
+                    "amount": {
+                      "label": "Amount"
+                    },
+                    "compare": {
+                      "label": "Compare at"
+                    },
+                    "valid": {
+                      "label": "Valid"
+                    },
+                    "s": {
+                      "label": "State"
+                    }
+                  },
+                  "rowActions": {
+                    "edit": {
+                      "label": "Edit"
+                    },
+                    "remove-price": {
+                      "label": "Remove price"
+                    }
+                  }
+                }
+              }
+            },
+            "translations": {
+              "label": "Translations",
+              "main": {
+                "translation-group": {
+                  "title": "Translation group",
+                  "actions": {
+                    "add-a-translation": {
+                      "label": "Add a translation"
+                    },
+                    "reload": {
+                      "label": "Reload"
+                    },
+                    "link-another-entry": {
+                      "label": "Link another entry"
+                    }
+                  },
+                  "columns": {
+                    "loc": {
+                      "label": "Language"
+                    },
+                    "t": {
+                      "label": "Title"
+                    },
+                    "s": {
+                      "label": "Status"
+                    }
+                  },
+                  "rowActions": {
+                    "open": {
+                      "label": "Open"
+                    },
+                    "detach-from-the-group": {
+                      "label": "Detach from the group"
+                    }
+                  }
+                },
+                "stats": {
+                  "items": {
+                    "covered": {
+                      "label": "Covered"
+                    },
+                    "stale": {
+                      "label": "Stale"
+                    },
+                    "missing": {
+                      "label": "Missing"
+                    },
+                    "awaiting-review": {
+                      "label": "Awaiting review"
+                    }
+                  }
+                },
+                "translation-coverage": {
+                  "title": "Translation coverage",
+                  "actions": {
+                    "recount": {
+                      "label": "Recount"
+                    },
+                    "machine-translate": {
+                      "label": "Machine translate"
+                    }
+                  }
+                },
+                "last-translation-job": {
+                  "title": "Last translation job"
+                }
+              }
+            },
+            "references": {
+              "label": "References",
+              "main": {
+                "entries-that-point-to-this-one": {
+                  "title": "Entries that point to this one",
+                  "note": "While these exist the entry cannot be deleted. Unpublishing works, but its card disappears from these pages.",
+                  "actions": {
+                    "reload": {
+                      "label": "Reload"
+                    }
+                  },
+                  "columns": {
+                    "t": {
+                      "label": "Entry"
+                    },
+                    "f": {
+                      "label": "In field"
+                    },
+                    "s": {
+                      "label": "Status"
+                    }
+                  },
+                  "rowActions": {
+                    "open": {
+                      "label": "Open"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "form": {
+          "title": "New entry",
+          "subtitle": "It is created as a draft. Fields come from the content type; required fields are needed even now.",
+          "submit": {
+            "label": "Create draft",
+            "toast": "Draft created"
+          }
+        },
+        "edit": {
+          "title": "Edit entry",
+          "subtitle": "On a published entry a save goes live at once.",
+          "submit": {
+            "label": "Save",
+            "toast": "Entry saved"
+          }
+        },
+        "layout": {
+          "title": "Page layout",
+          "subtitle": "Up to 50 rows and 50 blocks. Changes go live at once on a published page and are not in the version history.",
+          "actions": {
+            "apply-a-template": {
+              "label": "Apply a template"
+            },
+            "copy-a-row-from-another-page": {
+              "label": "Copy a row from another page"
+            },
+            "add-a-block": {
+              "label": "Add a block"
+            },
+            "add-a-row": {
+              "label": "Add a row"
+            }
+          },
+          "more": {
+            "reload": {
+              "label": "Reload"
+            }
+          },
+          "tabs": {
+            "all": {
+              "label": "All",
+              "main": {
+                "rows": {
+                  "title": "Rows",
+                  "columns": {
+                    "r": {
+                      "label": "Row"
+                    },
+                    "n": {
+                      "label": "Blocks"
+                    }
+                  },
+                  "rowActions": {
+                    "change-shape": {
+                      "label": "Change shape"
+                    },
+                    "move-up": {
+                      "label": "Move up",
+                      "toast": "Row order saved"
+                    },
+                    "remove-row": {
+                      "label": "Remove row"
+                    }
+                  }
+                },
+                "blocks": {
+                  "title": "Blocks",
+                  "rowActions": {
+                    "edit-data-and-timing": {
+                      "label": "Edit data and timing"
+                    },
+                    "move-to-another-column": {
+                      "label": "Move to another column"
+                    },
+                    "move-block-up": {
+                      "label": "Move block up",
+                      "toast": "Block order saved"
+                    },
+                    "remove-block": {
+                      "label": "Remove block"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "versions": {
+          "title": "Versions",
+          "subtitle": "The latest 50 are kept. A version holds the title, slug, fields, SEO and order, not the layout, terms, specs or prices.",
+          "tabs": {
+            "all": {
+              "label": "All",
+              "main": {
+                "table": {
+                  "columns": {
+                    "e": {
+                      "label": "Event"
+                    },
+                    "t": {
+                      "label": "Title and slug"
+                    },
+                    "s": {
+                      "label": "Status"
+                    },
+                    "who": {
+                      "label": "By"
+                    },
+                    "when": {
+                      "label": "When"
+                    }
+                  },
+                  "rowActions": {
+                    "view-and-compare": {
+                      "label": "View and compare"
+                    },
+                    "roll-back-to-this": {
+                      "label": "Roll back to this"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "dialogs": {
+        "publish": {
+          "title": "Publish “{name}”?",
+          "body": "It goes live now and joins the sitemap and search. The scheduled publish time is cleared.",
+          "confirm": {
+            "label": "Publish"
+          },
+          "toast": "Published"
+        },
+        "unpublish": {
+          "title": "Unpublish this entry?",
+          "body": "It returns to draft and leaves the site. Its card disappears from the entries that point to it. If a publish time is set, it comes back at that time.",
+          "confirm": {
+            "label": "Unpublish"
+          },
+          "toast": "Back to draft"
+        },
+        "schedule": {
+          "fields": {
+            "pub": {
+              "label": "Publish at",
+              "help": "In your time zone. Runs up to a minute late."
+            },
+            "unpub": {
+              "label": "Unpublish at (optional)",
+              "help": "Must be after the publish time."
+            }
+          },
+          "title": "Schedule",
+          "callout": {
+            "body": "If something blocks it at that moment (a reference to a draft, say), it stays a draft and operators are told. Clear a time to remove it."
+          },
+          "confirm": {
+            "label": "Save schedule"
+          },
+          "toast": "Schedule saved"
+        },
+        "pin": {
+          "fields": {
+            "order": {
+              "label": "Order among pins",
+              "help": "0 comes first."
+            },
+            "until": {
+              "label": "Until (optional)",
+              "help": "Up to 5 years. Without it, it stays until removed."
+            }
+          },
+          "title": "Pin to the top of listings",
+          "body": "Every translation is pinned too. A pinned draft rises once published.",
+          "confirm": {
+            "label": "Pin"
+          },
+          "toast": "Pinned in every language"
+        },
+        "parent": {
+          "fields": {
+            "parent": {
+              "label": "New parent",
+              "help": "Same type and language only. The server does not say the present parent, so this starts empty."
+            },
+            "top": {
+              "label": "The top level, with no parent"
+            }
+          },
+          "title": "Move in the page tree",
+          "confirm": {
+            "label": "Move"
+          },
+          "toast": "Page moved"
+        },
+        "duplicate": {
+          "fields": {
+            "title": {
+              "label": "Title of the copy"
+            },
+            "slug": {
+              "label": "Slug",
+              "help": "Made automatically when you make more than one copy."
+            },
+            "count": {
+              "label": "How many",
+              "help": "1 to 20"
+            },
+            "scope": {
+              "options": {
+                "fields": {
+                  "label": "Fields"
+                },
+                "blocks-and-layout": {
+                  "label": "Blocks and layout"
+                },
+                "terms": {
+                  "label": "Terms"
+                },
+                "specs": {
+                  "label": "Specs"
+                },
+                "attachments": {
+                  "label": "Attachments"
+                },
+                "references": {
+                  "label": "References"
+                },
+                "prices": {
+                  "label": "Prices"
+                },
+                "child-pages-up-to-5-levels": {
+                  "label": "Child pages (up to 5 levels)"
+                }
+              },
+              "label": "What to carry"
+            }
+          },
+          "title": "Duplicate",
+          "body": "Copies are drafts, each in its own translation group. Parent, pin, schedule and versions are not copied; unique codes are left empty.",
+          "confirm": {
+            "label": "Duplicate"
+          },
+          "toast": "Copy created"
+        },
+        "delete": {
+          "title": "Move “{name}” to the trash?",
+          "body": "It leaves the site and can be restored from the trash any time. Child pages move up one level and their addresses change without redirects.",
+          "callout": {
+            "body": "It cannot be deleted while entries point to it. Remove the reference from them first."
+          },
+          "confirm": {
+            "label": "Move to trash"
+          },
+          "toast": "Moved to the trash"
+        },
+        "restore": {
+          "title": "Restore “{name}”?",
+          "body": "It comes back as a draft with no schedule, and someone must publish it again. If its slug or its place among the translations was taken, it returns under a new slug or on its own.",
+          "confirm": {
+            "label": "Restore"
+          },
+          "toast": "Restored as a draft as {slug}"
+        },
+        "preview": {
+          "title": "Preview link",
+          "body": "The link works for 15 minutes and shows the latest save, drafts too. Send it to people without panel access.",
+          "confirm": {
+            "label": "Make a new link"
+          },
+          "toast": "Link copied"
+        },
+        "revoke": {
+          "title": "Revoke every preview link?",
+          "body": "Every link made so far for this entry stops working for good. New links will work.",
+          "confirm": {
+            "label": "Revoke"
+          },
+          "toast": "Earlier links revoked"
+        },
+        "effective": {
+          "title": "Own, inherited, effective",
+          "body": "Values supplied by the parent page. The entry’s own value always wins.",
+          "confirm": {
+            "label": "Close"
+          }
+        },
+        "specs": {
+          "title": "Spec sheet",
+          "body": "Turn off any group or key that does not apply to this entry.",
+          "callout": {
+            "body": "Saving replaces every value; a key left empty is cleared. It goes live at once."
+          },
+          "confirm": {
+            "label": "Save specs"
+          },
+          "toast": "Specs saved"
+        },
+        "price": {
+          "fields": {
+            "cur": {
+              "label": "Currency"
+            },
+            "list": {
+              "label": "Price list (optional)"
+            },
+            "amt": {
+              "label": "Amount",
+              "help": "In that currency, exactly as shown."
+            },
+            "cmp": {
+              "label": "Compare-at price"
+            },
+            "from": {
+              "label": "From (optional)"
+            },
+            "until": {
+              "label": "Until (optional)"
+            }
+          },
+          "title": "Price in a currency",
+          "callout": {
+            "body": "Each currency and list holds one price. Saving a future-dated price replaces the current one, and the base price shows until then."
+          },
+          "confirm": {
+            "label": "Save price"
+          },
+          "toast": "Price saved"
+        },
+        "deletePrice": {
+          "title": "Remove the {currency} price?",
+          "body": "From now on the base price, converted to {currency}, is shown.",
+          "confirm": {
+            "label": "Remove price"
+          },
+          "toast": "Price removed; the base price applies"
+        },
+        "addTranslation": {
+          "fields": {
+            "loc": {
+              "label": "Language"
+            },
+            "mode": {
+              "options": {
+                "a-copy-of-this-entry": {
+                  "label": "A copy of this entry",
+                  "description": "Text, blocks, layout, terms, specs and prices"
+                },
+                "blank": {
+                  "label": "Blank",
+                  "description": "Only the title and shared fields"
+                }
+              },
+              "label": "Start from"
+            },
+            "slug": {
+              "label": "Slug",
+              "help": "Made from the source slug when left empty."
+            }
+          },
+          "title": "Add a translation",
+          "confirm": {
+            "label": "Create translation draft"
+          },
+          "toast": "Translation draft created"
+        },
+        "link": {
+          "fields": {
+            "target": {
+              "label": "Entry"
+            }
+          },
+          "title": "Link another entry as a translation",
+          "body": "Its whole group joins this one. The type must match, and each language may appear once.",
+          "confirm": {
+            "label": "Link"
+          },
+          "toast": "Groups merged"
+        },
+        "unlink": {
+          "title": "Detach {language} from the group?",
+          "body": "The entry gets a group of its own and is no longer a translation of this one. Nothing is deleted.",
+          "confirm": {
+            "label": "Detach"
+          },
+          "toast": "Detached"
+        },
+        "translate": {
+          "fields": {
+            "to": {
+              "label": "Into"
+            },
+            "mode": {
+              "options": {
+                "only-missing-languages": {
+                  "label": "Only missing languages",
+                  "description": "Existing translations are left alone"
+                },
+                "only-stale-fields": {
+                  "label": "Only stale fields",
+                  "description": "Only machine-written fields nobody has edited"
+                },
+                "overwrite": {
+                  "label": "Overwrite",
+                  "description": "Replaces the existing translation"
+                }
+              },
+              "label": "What"
+            },
+            "only": {
+              "label": "Only these fields (optional)"
+            }
+          },
+          "title": "Machine translation",
+          "callout": {
+            "body": "Translations are made as drafts and cannot be published until reviewed or edited. Title and slug are not translated. It uses the translation provider’s quota."
+          },
+          "confirm": {
+            "label": "Start translating"
+          },
+          "toast": "Queued for translation"
+        },
+        "job": {
+          "title": "Translation job",
+          "confirm": {
+            "label": "Close"
+          }
+        },
+        "addRow": {
+          "fields": {
+            "shape": {
+              "label": "Shape"
+            },
+            "in": {
+              "label": "Where",
+              "help": "Or inside a container block (one level only)."
+            }
+          },
+          "title": "Add a row",
+          "confirm": {
+            "label": "Add"
+          },
+          "toast": "Row added"
+        },
+        "reshape": {
+          "fields": {
+            "shape": {
+              "label": "New shape"
+            }
+          },
+          "title": "Change the shape of {name}",
+          "callout": {
+            "body": "A shape that would drop a column with blocks is refused. Move its blocks first."
+          },
+          "confirm": {
+            "label": "Change shape"
+          },
+          "toast": "Row reshaped"
+        },
+        "removeRow": {
+          "title": "Remove {name} and everything in it?",
+          "body": "The row, its blocks and any inner rows are removed. This cannot be undone and is not in the version history.",
+          "confirm": {
+            "label": "Remove row and blocks"
+          },
+          "toast": "Row removed"
+        },
+        "copyRow": {
+          "fields": {
+            "page": {
+              "label": "Page"
+            },
+            "row": {
+              "label": "Row"
+            },
+            "pos": {
+              "label": "Position"
+            }
+          },
+          "title": "Copy a row from another page",
+          "body": "An independent copy with its blocks and data is made; the source page is untouched.",
+          "confirm": {
+            "label": "Copy"
+          },
+          "toast": "Row copied"
+        },
+        "addBlock": {
+          "fields": {
+            "type": {
+              "label": "Block type"
+            },
+            "col": {
+              "label": "Column",
+              "help": "Empty: a new full-width row at the end."
+            },
+            "from": {
+              "label": "Show from"
+            },
+            "until": {
+              "label": "Until"
+            },
+            "ent": {
+              "label": "Only for holders of"
+            }
+          },
+          "title": "Add a block",
+          "confirm": {
+            "label": "Add block"
+          },
+          "toast": "Block added"
+        },
+        "editBlock": {
+          "fields": {
+            "from": {
+              "label": "Show from"
+            },
+            "until": {
+              "label": "Until"
+            },
+            "ent": {
+              "label": "Only for holders of"
+            }
+          },
+          "title": "Edit the “{name}” block",
+          "confirm": {
+            "label": "Save"
+          },
+          "toast": "Block saved"
+        },
+        "removeBlock": {
+          "title": "Remove “{name}” and everything inside it?",
+          "body": "The rows and blocks inside it go too and cannot be brought back. The row it sat in stays.",
+          "confirm": {
+            "label": "Remove all"
+          },
+          "toast": "Block removed"
+        },
+        "applyTemplate": {
+          "fields": {
+            "tpl": {
+              "label": "Template"
+            },
+            "mode": {
+              "options": {
+                "add-below-the-current-layout": {
+                  "label": "Add below the current layout",
+                  "description": "Nothing is removed"
+                },
+                "replace-it": {
+                  "label": "Replace it",
+                  "description": "The present rows and blocks are removed"
+                }
+              },
+              "label": "What becomes of the present layout"
+            }
+          },
+          "title": "Apply a layout template",
+          "callout": {
+            "body": "The template is copied once and cannot be undone. Duplicate the entry before replacing."
+          },
+          "confirm": {
+            "label": "Apply"
+          },
+          "toast": "Template applied"
+        },
+        "version": {
+          "title": "Version {number, number}",
+          "confirm": {
+            "label": "Close"
+          }
+        },
+        "rollback": {
+          "title": "Roll back to version {number, number}?",
+          "body": "The title, slug, fields and SEO return to that version and the entry becomes a draft: it leaves the site until published again. Any schedule is cleared.",
+          "callout": {
+            "body": "The layout, terms, specs and prices do not change."
+          },
+          "confirm": {
+            "label": "Roll back"
+          },
+          "toast": "Rolled back; now a draft"
+        },
+        "moveBlock": {
+          "fields": {
+            "column": {
+              "label": "Column"
+            }
+          },
+          "title": "Move the block to another column",
+          "confirm": {
+            "label": "Move"
+          },
+          "toast": "Block moved"
+        }
+      },
+      "words": {
+        "status-DRAFT": "Draft",
+        "status-PUBLISHED": "Published",
+        "status-ARCHIVED": "Archived",
+        "scheduled": "Scheduled",
+        "template": "Template",
+        "only-templates": "Templates only",
+        "no-templates": "Without templates",
+        "entries": "{count, plural, one {one entry} other {# entries}}",
+        "roles-count": "{count, plural, one {one role} other {# roles}}",
+        "layout-of": "Layout of “{name}”",
+        "versions-of": "Versions of “{name}”",
+        "version": "Version {number, number}",
+        "valid-between": "From {from} to {until}",
+        "valid-from": "From {from}",
+        "valid-until": "Until {until}",
+        "always": "Always",
+        "price-later": "Not yet",
+        "price-over": "Over",
+        "price-sale": "On sale",
+        "price-now": "Active",
+        "event-SAVE": "Saved",
+        "event-PUBLISH": "Published",
+        "event-UNPUBLISH": "Unpublished",
+        "event-ROLLBACK": "Rolled back",
+        "event-SCHEDULED_PUBLISH": "Published on schedule",
+        "event-SCHEDULED_UNPUBLISH": "Unpublished on schedule",
+        "event-RESTORE": "Restored",
+        "coverage-covered": "Up to date",
+        "coverage-stale": "Stale",
+        "coverage-missing": "Missing",
+        "job-QUEUED": "Queued",
+        "job-RUNNING": "Running",
+        "job-COMPLETED": "Finished",
+        "job-PARTIAL": "Partly done",
+        "job-FAILED": "Failed",
+        "yes": "Yes",
+        "no": "No",
+        "rows": "{count, plural, one {one row} other {# rows}}",
+        "files": "{count, plural, one {one file} other {# files}}",
+        "terms": "{count, plural, one {one term} other {# terms}}",
+        "title": "Title",
+        "slug": "Slug",
+        "slug-help": "Small Latin letters, digits and hyphens. One of its kind in each type and language.",
+        "type": "Content type",
+        "language": "Language",
+        "types-failed": "The content types could not be read. Reload the page to try again.",
+        "choose-type": "Choose a content type first",
+        "basics": "Title and address",
+        "type-fields": "Fields of this type",
+        "seo": "SEO",
+        "seo-title": "SEO title",
+        "seo-description": "SEO description",
+        "noindex": "Hide from search engines",
+        "settings": "Visibility and order",
+        "roles": "Only for these roles",
+        "roles-help": "Left empty, everyone sees it.",
+        "is-template": "This entry is a template",
+        "is-template-help": "A template is never published; entries are copied from it.",
+        "sort-order": "Order",
+        "empty": "Empty",
+        "nothing-inherited": "Nothing comes from the parent page",
+        "no-spec-form": "This content type has no spec form",
+        "spec-form": "Spec form: {name}",
+        "turned-off": "Turned off",
+        "group-on": "This group applies to the entry",
+        "key-on": "“{name}” applies",
+        "no-prices": "No price of its own; the base price is shown",
+        "no-sisters": "No translations yet",
+        "no-references": "No entry points to this one",
+        "no-languages": "No other language is active",
+        "not-made": "Not made yet",
+        "behind": "Behind: {fields}",
+        "by-a-person": "Written by a person",
+        "by-a-machine": "Machine translation",
+        "no-job": "No translation was started in this browser",
+        "job-into": "Into {languages}",
+        "job-open": "Details",
+        "job-steps": "Steps of the translation",
+        "ask-again": "Check again",
+        "every-language": "Every language",
+        "every-field": "Every field",
+        "done": "Done",
+        "not-done": "Not done",
+        "started": "Started",
+        "usage": "Usage",
+        "units": "{count, plural, one {one unit} other {# units}}",
+        "field": "Field",
+        "result": "Result",
+        "reason": "Reason",
+        "own": "Own",
+        "inherited": "Inherited",
+        "effective": "In effect",
+        "that-version": "In that version",
+        "now": "Now",
+        "made-at": "Made at",
+        "made-by": "Made by",
+        "status": "Status",
+        "no-difference": "This version is the same as the entry is now",
+        "no-versions": "No versions yet",
+        "pointed-at": "{count, plural, one {One entry points to this one} other {# entries point to this one}}",
+        "open": "Open",
+        "copy": "Copy the link",
+        "copied": "Copied",
+        "valid-for": "Valid for",
+        "minutes": "{count, plural, one {one minute} other {# minutes}}",
+        "token-only": "The site’s address is not in the settings, so only the preview token was made.",
+        "wrong-hands": "If a link reaches the wrong person, revoke them all.",
+        "revoke-all": "Revoke all links",
+        "row": "Row {number, number}",
+        "inner-row": "Row {number, number} inside row {outer, number}",
+        "row-of": "{place}: {shape}",
+        "row-with": "{place}, {shape}, {count, plural, =0 {no blocks} one {one block} other {# blocks}}",
+        "at-start": "At the top of the page",
+        "after-row": "After {place}",
+        "column": "Column {number, number}",
+        "column-of": "{place}, column {number, number}",
+        "empty-column": "No blocks in this column",
+        "no-rows": "This page has no rows yet",
+        "no-blocks": "This page has no blocks yet",
+        "unknown-block": "Unknown block",
+        "block-of": "{type}: {words}",
+        "block-fields": "Content of the block",
+        "timed": "Timed",
+        "members-only": "Members only",
+        "shape-12": "Full width",
+        "shape-6-6": "Two equal columns",
+        "shape-4-4-4": "Three equal columns",
+        "shape-3-3-3-3": "Four equal columns",
+        "shape-8-4": "Wide, then narrow",
+        "shape-4-8": "Narrow, then wide",
+        "shape-9-3": "Very wide, then narrow",
+        "shape-3-9": "Narrow, then very wide"
       }
     }
   }
