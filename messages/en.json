@@ -11395,6 +11395,80 @@
         "shape-9-3": "Very wide, then narrow",
         "shape-3-9": "Narrow, then very wide"
       }
+    },
+    "newsletter": {
+      "title": "Newsletter",
+      "views": {
+        "list": {
+          "subtitle": "Read only. The list belongs to the whole instance, not one organisation.",
+          "filters": {
+            "consent": {
+              "label": "Consent"
+            },
+            "source": {
+              "label": "Source"
+            }
+          },
+          "search": "Search email addresses",
+          "columns": {
+            "email": {
+              "label": "Email"
+            },
+            "status": {
+              "label": "Consent"
+            },
+            "source": {
+              "label": "Source"
+            },
+            "account": {
+              "label": "Account"
+            },
+            "joined": {
+              "label": "Joined"
+            },
+            "proof": {
+              "label": "Confirmed / left"
+            }
+          },
+          "rowActions": {
+            "consent-details": {
+              "label": "Consent details"
+            }
+          },
+          "empty": {
+            "title": "No subscribers yet",
+            "body": "Addresses come from the site footer, checkout, registration and the journal. With the newsletter feature off, this page disappears."
+          }
+        }
+      },
+      "dialogs": {
+        "row": {
+          "title": "{name}",
+          "confirm": {
+            "label": "Close"
+          }
+        }
+      },
+      "words": {
+        "subscribed": "Subscribed",
+        "pending": "Pending",
+        "unsubscribed": "Unsubscribed",
+        "footer": "Footer",
+        "checkout": "Checkout",
+        "registration": "Registration",
+        "admin": "Admin",
+        "journal": "Journal",
+        "consent": "Consent",
+        "source": "Source",
+        "account": "Account",
+        "joined": "Joined",
+        "confirmed": "Confirmed",
+        "left": "Left",
+        "close": "Close",
+        "open-account": "Open the account",
+        "erased-account": "Erased account",
+        "row-note": "No full consent history is available; only the latest times of confirming and leaving are kept."
+      }
     }
   }
 }

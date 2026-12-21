@@ -23,6 +23,7 @@ import { mediaAnswers } from "./screen-media.ts";
 import { settingAnswers } from "./screen-settings.ts";
 import { translationAnswers } from "./screen-translation.ts";
 import { uploadPolicyAnswers } from "./screen-upload-policies.ts";
+import { newsletterAnswers } from "./screen-newsletter.ts";
 import { organizationAnswers } from "./screen-organizations.ts";
 import { profileFieldAnswers } from "./screen-profile-fields.ts";
 import { roleAnswers } from "./screen-roles.ts";
@@ -74,6 +75,7 @@ const everyAnswer = () => [
   ...submissionAnswers(),
   ...formAnswers(),
   ...layoutTemplateAnswers(),
+  ...newsletterAnswers(),
 ];
 
 const OPERATIONS = everyAnswer().map(([operation]) => operation);

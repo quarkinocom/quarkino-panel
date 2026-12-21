@@ -366,6 +366,7 @@ const EXCHANGES: Exchange[] = [
     params: { id: "lt_story" },
     body: { name: "Story" },
   },
+  { operation: operations.listNewsletterSubscribers },
   { operation: operations.listFeatures },
   { operation: operations.updateFeature, params: { key: "sms" }, body: { enabled: true } },
   { operation: operations.updateFeature, params: { key: "auth" }, body: {}, status: 409 },

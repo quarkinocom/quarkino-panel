@@ -1,0 +1,68 @@
+{
+  "paths": { "list": "/engagement/newsletter" },
+  "omit": [
+    {
+      "at": "views.list.views",
+      "why": "The consent filter already holds the three states; the saved views would repeat it."
+    },
+    {
+      "at": "views.list.actions.export-csv",
+      "why": "The export answers with a file, and nothing in the panel downloads one yet."
+    },
+    {
+      "at": "dialogs.export",
+      "why": "The export answers with a file, and nothing in the panel downloads one yet."
+    },
+    {
+      "at": "views.list.filters.joined",
+      "why": "The list takes no date range; only consent, source, a search and a sort."
+    },
+    {
+      "at": "views.list.filters.last-changed",
+      "why": "The list takes no date range; only consent, source, a search and a sort."
+    },
+    {
+      "at": "views.list.rowActions.open-the-person",
+      "why": "A row action opens a view or dialog of this page, not another screen. The consent dialog links to the account."
+    },
+    {
+      "at": "views.list.rowActions.unsubscribe-on-request",
+      "why": "The contract has no operation that unsubscribes or removes an address; the sheet only said so."
+    },
+    {
+      "at": "dialogs.remove",
+      "why": "The contract has no operation that unsubscribes or removes an address; the sheet only said so."
+    }
+  ],
+  "custom": [],
+  "text": {
+    "dialogs.row.title": ["{name}", "{name}"],
+    "views.list.subtitle": [
+      "فقط خواندنی. فهرست برای کل نمونه است، نه یک سازمان.",
+      "Read only. The list belongs to the whole instance, not one organisation."
+    ]
+  },
+  "words": {
+    "subscribed": ["مشترک", "Subscribed"],
+    "pending": ["در انتظار تأیید", "Pending"],
+    "unsubscribed": ["لغو اشتراک", "Unsubscribed"],
+    "footer": ["پانویس", "Footer"],
+    "checkout": ["پرداخت", "Checkout"],
+    "registration": ["ثبت‌نام", "Registration"],
+    "admin": ["مدیر", "Admin"],
+    "journal": ["نشریه", "Journal"],
+    "consent": ["رضایت", "Consent"],
+    "source": ["منبع", "Source"],
+    "account": ["حساب", "Account"],
+    "joined": ["عضویت", "Joined"],
+    "confirmed": ["تأیید", "Confirmed"],
+    "left": ["لغو", "Left"],
+    "close": ["بستن", "Close"],
+    "open-account": ["صفحهٔ حساب", "Open the account"],
+    "erased-account": ["حساب پاک‌شده", "Erased account"],
+    "row-note": [
+      "تاریخچهٔ کامل رضایت در دسترس نیست؛ فقط آخرین زمان‌های تأیید و لغو نگه داشته می‌شود.",
+      "No full consent history is available; only the latest times of confirming and leaving are kept."
+    ]
+  }
+}
