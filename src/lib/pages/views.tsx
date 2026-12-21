@@ -13,12 +13,13 @@ import { HeadingLevelProvider } from "@/components/ui/heading-level";
 import { ListShell } from "@/components/ui/list-shell";
 import { SkeletonText } from "@/components/ui/skeleton";
 import { useListQueryUrl } from "@/hooks/useListQueryUrl";
+import { isAppError } from "@/lib/api/app-error";
 import { clearedQuery, isFiltered } from "@/lib/api/list-query";
 import { useSession } from "@/lib/api/react/SessionProvider";
 import type { FormValues } from "@/lib/forms/types";
 
 import { ActionButton, ActionButtons, ActionMenu } from "./actions";
-import type { FormBinding, ListBinding, RecordBinding } from "./binding";
+import type { AskedAgain, FormBinding, ListBinding, RecordBinding } from "./binding";
 import { Chips } from "./cells";
 import { useChoices } from "./choices";
 import { PageIcon } from "./icons";
@@ -349,7 +350,17 @@ export function FormView({
 
   const send = async (values: FormValues) => {
     const parts = edit ? edit.request(values, params, record) : binding.request?.(values, params);
-    const answer = await perform(operation!, parts);
+    let answer: unknown;
+    try {
+      answer = await perform(operation!, parts);
+    } catch (error) {
+      const dialog = isAppError(error) && error.key ? edit?.asksAgain?.[error.key] : undefined;
+      if (dialog && isAppError(error)) {
+        const again: AskedAgain<unknown> = { record, values, reason: error.message };
+        tools.open(dialog, again, edit!.name(record));
+      }
+      throw error;
+    }
     if (!edit && binding.after) binding.after(answer as never, tools);
     else if (back) tools.go(back);
   };

@@ -59,6 +59,11 @@ The words go to `screens.<id>` in `messages/en.json` and `messages/fa.json`, by 
   `first` is what is offered before that.
 - **A form that starts from another record** takes `from`, and an action's `query` carries the
   record there in the address.
+- **A field that is there only sometimes** takes `when`, which reads the rest of the form. While it
+  says no, the field is neither drawn nor checked nor sent.
+- **A refusal that a second yes gets past** goes in the edit's `asksAgain`, by the error's key. The
+  dialog it names is opened with an `AskedAgain`: the record, what the form sent, and the reason.
+- **A toast that counts what the answer says** takes the dialog's `answered`.
 - **A `toggle` column** names the two row actions that switch it. It asks what those ask, and
   moves once the server has answered.
 - **An experimental operation** is offered to nobody until its id is in `experimentalOperations`

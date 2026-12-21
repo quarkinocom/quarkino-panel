@@ -124,7 +124,7 @@ export interface RowCellBinding {
   name: string;
   /** Plain text where it is left out. */
   kind?: "text" | "number" | "check" | "select";
-  options?(reading: Reading): FieldChoice[];
+  options?(reading: Reading, about: never): FieldChoice[];
   /** Latin text, whatever the page's direction. */
   ltr?: true;
   min?: number;
@@ -169,8 +169,14 @@ export interface FieldBinding {
   columns?: Readonly<Record<string, RowCellBinding>>;
   /** For a `repeater`: what a new row starts with. */
   newRow?: Readonly<Record<string, unknown>>;
-  /** What else the server calls this field in a refusal: an error key, or another name. */
+  /**
+   * What else the server calls this field in a refusal: an error key, or another
+   * name. A name stands for everything inside it too: `config.options` is also
+   * `config.options[2].value`.
+   */
   errors?: readonly string[];
+  /** Drawn, checked and sent only while the rest of the form, by request property, says so. */
+  when?(values: FormValues): boolean;
   /** Shown and not sent when the form edits a record. */
   createOnly?: true;
 }
@@ -213,6 +219,15 @@ export interface RecordBinding<T> {
   blocks: Readonly<Record<string, BlockBinding>>;
 }
 
+/** What a dialog is opened with when the server wants to be told twice. */
+export interface AskedAgain<T> {
+  record: T;
+  /** What the form sent. */
+  values: FormValues;
+  /** Why it was refused, in the operator's language. */
+  reason: string;
+}
+
 export interface FormBinding<T> {
   kind: "form";
   fields: FieldBindings;
@@ -236,6 +251,11 @@ export interface FormBinding<T> {
     title?: string;
     submit?: string;
     toast?: string;
+    /**
+     * Refusals that a second yes gets past, by `error.key`: the dialog that asks
+     * for it, opened with an `AskedAgain`. The form keeps what was typed.
+     */
+    asksAgain?: Readonly<Record<string, string>>;
   };
   /** Blocks beside the form, by id. */
   blocks?: Readonly<Record<string, BlockBinding>>;
@@ -345,6 +365,8 @@ export interface ConfirmDialogBinding<T> extends Named<T> {
   /** What is typed before a dialog the config calls `typed` can be confirmed. */
   typed?(record: T): string;
   after?(answer: never, tools: PageTools, record: T, page: PageParams): void;
+  /** More values for the toast's words, which only the answer has. */
+  answered?(answer: never): Record<string, string | number>;
   /**
    * The `error.key`s that say there is nothing left to do: somebody was faster.
    * The dialog closes, the operator is told, and the page is read again.

@@ -73,12 +73,19 @@ function operationsNamed(node, at = "", found = []) {
   return found;
 }
 
+const EMPTY_LISTS = new Set(["actions", "filters", "more", "rowActions", "side"]);
+
 /** The spec with the recipe's own entries in it. The one given is left as it was. */
 function completed(spec, additions, errors) {
   const whole = structuredClone(spec);
   for (const { to, index, entry, why } of additions) {
     if (!why?.trim()) errors.push(`convert.json: "${to}" is added to without a reason`);
-    const list = to.split(".").reduce((node, key) => node?.[key], whole);
+    const path = to.split(".");
+    const last = path.pop();
+    const above = path.reduce((node, key) => node?.[key], whole);
+    // A view may go without these, so having none is an empty list of them.
+    if (above && above[last] === undefined && EMPTY_LISTS.has(last)) above[last] = [];
+    const list = above?.[last];
     if (Array.isArray(list)) list.splice(index ?? list.length, 0, entry);
     else errors.push(`convert.json: "add" names "${to}", which is not a list there`);
   }
@@ -409,7 +416,8 @@ export function convertScreen(drawing, recipe, { operations, icons }) {
           (filter) => slug(english(filter.k)),
           (filter, here) => ({ label: text(`${here}.label`, filter.k) }),
         );
-        if (entry.open) targets.push({ at, to: entry.open });
+        const open = entry.open && !omitted(`${at}.open`) ? entry.open : undefined;
+        if (open) targets.push({ at, to: open });
         const search = optional(`${at}.search`, entry.search);
         const drawn = columns(`${at}.columns`, entry.cols);
         return {
@@ -419,7 +427,7 @@ export function convertScreen(drawing, recipe, { operations, icons }) {
           columns: drawn,
           card: card(at, entry, drawn),
           rowActions: actions(`${at}.rowActions`, entry.rowActions),
-          open: entry.open,
+          open,
           empty: {
             title: text(`${at}.empty.title`, entry.empty?.title),
             body: optional(`${at}.empty.body`, entry.empty?.body),

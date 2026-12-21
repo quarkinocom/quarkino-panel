@@ -69,11 +69,15 @@ export function placeRefusal(
   pathOf: ReadonlyMap<string, string>,
   bindings: readonly FieldBinding[],
 ): AppError {
+  const inside = (name: string, whole: string) =>
+    name === whole || name.startsWith(`${whole}.`) || name.startsWith(`${whole}[`);
   const known = (name: string) =>
     pathOf.get(name) ??
     // One cell of a repeater: the field that holds the rows says it.
     pathOf.get(/^[^.[]+(?=[.[])/.exec(name)?.[0] ?? "") ??
-    pathOf.get(bindings.find((binding) => binding.errors?.includes(name))?.name ?? "");
+    pathOf.get(
+      bindings.find((binding) => binding.errors?.some((whole) => inside(name, whole)))?.name ?? "",
+    );
 
   const entries = Object.entries(error.fields ?? {});
   if (entries.length > 0) {
@@ -111,6 +115,11 @@ export function PageForm({
   onSubmit: (values: FormValues) => Promise<void>;
 }) {
   const { t, reading } = usePage();
+  const flattened = (values: FormValues): FormValues =>
+    Object.assign(
+      {},
+      ...groups.map((group) => (group.title ? values[group.id] : values)),
+    ) as FormValues;
   const tPages = useTranslations("pages");
   const asked = groups
     .flatMap((group) => group.fields)
@@ -121,12 +130,18 @@ export function PageForm({
   const { byId, failed } = useChoices(asked, about);
   const services = useSearch(groups, bindings, about);
 
+  // The form holds its values itself. They are followed here only where a field
+  // comes and goes with them.
+  const follows = Object.values(bindings).some((binding) => binding.when);
+  const [typed, setTyped] = React.useState<FormValues | null>(null);
+  const now = typed ? flattened(typed) : (initial ?? {});
+
   const pathOf = new Map<string, string>();
   const drawn: FieldBinding[] = [];
   const fields = groups.flatMap((group): FieldMetadata[] => {
     const own = group.fields.flatMap((field) => {
       const binding = bindings[field.id];
-      if (!binding) return [];
+      if (!binding || binding.when?.(now) === false) return [];
       drawn.push(binding);
       pathOf.set(binding.name, group.title ? `${group.id}.${binding.name}` : binding.name);
       return fieldMetadata(field, binding, {
@@ -139,7 +154,7 @@ export function PageForm({
         describe: (label, description) => tPages("option", { label, description }),
       });
     });
-    if (!group.title) return own;
+    if (!group.title || own.length === 0) return own;
     return [
       {
         key: group.id,
@@ -157,12 +172,6 @@ export function PageForm({
     for (const group of groups) if (group.title) out[group.id] = flat;
     return out;
   };
-  const flattened = (values: FormValues): FormValues =>
-    Object.assign(
-      {},
-      ...groups.map((group) => (group.title ? values[group.id] : values)),
-    ) as FormValues;
-
   const submit = async (values: FormValues) => {
     try {
       await onSubmit(flattened(values));
@@ -188,6 +197,8 @@ export function PageForm({
           successMessage={successMessage}
           cancel={cancel}
           saveBar={saveBar}
+          // Later, because the form says it while it is being drawn.
+          onChange={follows ? (values) => queueMicrotask(() => setTyped(values)) : undefined}
           onSubmit={submit}
         />
       </FieldServicesProvider>

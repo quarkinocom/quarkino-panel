@@ -244,7 +244,7 @@ export function fieldMetadata(
       const cell = binding.columns?.[id];
       if (!cell) return [];
       const { options, kind = "text", ...rest } = cell;
-      return [{ ...rest, kind, header: t(label), options: options?.(reading) }];
+      return [{ ...rest, kind, header: t(label), options: options?.(reading, about as never) }];
     }),
     newRow: binding.newRow ?? {},
     add: field.add && t(field.add),

@@ -283,6 +283,14 @@ test("what the spec forgot is put in with a reason, and the spec is left as it w
   assert.match(lost.errors.join(), /not a list/);
 });
 
+test("a list a view may go without is started by the first thing put in it", () => {
+  const entry = { k: ["خاموش‌ها", "Switched off"], v: ["—", "—"] };
+  const add = [{ to: "views.list.filters", entry, why: "The contract has it." }];
+  const page = convert(spec(), recipe({ add }));
+  assert.deepEqual(page.errors, []);
+  assert.match(configSource(page), /"id": "switched-off"/);
+});
+
 test("a dialog's part nothing draws stops it until it is left out", () => {
   const given = spec() as Record<string, unknown>;
   given.dialogs = {
