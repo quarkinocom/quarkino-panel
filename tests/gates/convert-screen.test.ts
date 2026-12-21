@@ -269,6 +269,20 @@ test("a field drawn as another kind says why, and loses the options it cannot sh
   assert.match(gone.errors.join(), /names "dialogs.edit.fields.tags"/);
 });
 
+test("what the spec forgot is put in with a reason, and the spec is left as it was", () => {
+  const given = spec();
+  const entry = { k: "s", label: ["وضعیت", "State"], type: "chip" };
+  const why = "The contract has it.";
+  const page = convert(given, recipe({ add: [{ to: "views.list.cols", index: 0, entry, why }] }));
+  assert.deepEqual(page.errors, []);
+  assert.match(configSource(page), /"id": "s"[^]*"id": "n"/);
+  assert.equal(given.views.list.cols.length, 1);
+  const silent = convert(given, recipe({ add: [{ to: "views.list.cols", entry }] }));
+  assert.match(silent.errors.join(), /without a reason/);
+  const lost = convert(given, recipe({ add: [{ to: "views.gone.cols", entry, why }] }));
+  assert.match(lost.errors.join(), /not a list/);
+});
+
 test("a dialog's part nothing draws stops it until it is left out", () => {
   const given = spec() as Record<string, unknown>;
   given.dialogs = {
