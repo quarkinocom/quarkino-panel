@@ -137,3 +137,11 @@ test("the field is a text input, because a number input takes ASCII digits only"
   assert.equal(field.getAttribute("inputmode"), "decimal");
   assert.equal(field.getAttribute("dir"), "ltr");
 });
+
+test("a field groups from five digits, where a figure on the page groups from four", () => {
+  const view = renderPanel(<Amount initial={1234} />);
+  assert.equal((view.getByRole("textbox") as HTMLInputElement).value, "1234");
+  view.unmount();
+  const longer = renderPanel(<Amount initial={12_345} />);
+  assert.equal((longer.getByRole("textbox") as HTMLInputElement).value, "12,345");
+});

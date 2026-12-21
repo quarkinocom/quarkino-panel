@@ -394,7 +394,7 @@ test("minor units are divided by the currency's own exponent, never by a hundred
   // The backend can state the exponent, and it wins over ICU's.
   assert.equal(formatMoney(123_456, "USD", "en", { minor: true, exponent: 3 }), "$123.46");
   // Toman has no subunit, so its minor unit is itself.
-  assert.equal(formatMoney(5000, "IRT", "en", { minor: true }), `5000${"\u00a0"}IRT`);
+  assert.equal(formatMoney(5000, "IRT", "en", { minor: true }), `5,000${"\u00a0"}IRT`);
   assert.throws(() => formatMoney(5, "USDT", "en", { minor: true }), /exponent/);
 });
 
