@@ -112,7 +112,9 @@ const detail: RecordBinding<Taxonomy> = {
       rows: {
         key: { value: (taxonomy: Taxonomy) => taxonomy.key },
         structure: { value: (taxonomy: Taxonomy, reading) => structure(taxonomy, reading).label },
-        "for-types": { value: (taxonomy: Taxonomy, reading) => types(taxonomy.contentTypeKeys, reading) },
+        "for-types": {
+          value: (taxonomy: Taxonomy, reading) => types(taxonomy.contentTypeKeys, reading),
+        },
         description: { value: (taxonomy: Taxonomy) => taxonomy.description },
         "active-on-the-site": { value: (taxonomy: Taxonomy) => taxonomy.isActive !== false },
       },
@@ -238,7 +240,9 @@ const termEdit: FormBinding<Term> = {
       body: {
         name: text(values.name),
         // An address that did not change is not sent: it would be refused as taken.
-        ...(text(values.slug) && text(values.slug) !== term.slug ? { slug: text(values.slug) } : {}),
+        ...(text(values.slug) && text(values.slug) !== term.slug
+          ? { slug: text(values.slug) }
+          : {}),
         specFormId: optional(values.specFormId),
         isActive: values.isActive !== false,
       } satisfies TermChanges,

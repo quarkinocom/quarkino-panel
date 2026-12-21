@@ -34,7 +34,10 @@ test("a refused list is refused and offers nothing to create", async () => {
 });
 
 test("the edit page sends the settings and never the slug", async () => {
-  const { sent } = renderScreen(<MenusScreen view="edit" editing params={{ id: "menu_main" }} />, as);
+  const { sent } = renderScreen(
+    <MenusScreen view="edit" editing params={{ id: "menu_main" }} />,
+    as,
+  );
   const name = (await screen.findByLabelText(/^Name/)) as HTMLInputElement;
   assert.equal(name.value, "Main menu");
   fireEvent.change(name, { target: { value: "Primary" } });

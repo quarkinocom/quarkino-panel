@@ -29,7 +29,12 @@ const term = (id: string, name: string, slug: string, children: Term[] = [], mor
   ...more,
 });
 
-const taxonomy = (id: string, key: string, name: string, more: Partial<Taxonomy> = {}): Taxonomy => ({
+const taxonomy = (
+  id: string,
+  key: string,
+  name: string,
+  more: Partial<Taxonomy> = {},
+): Taxonomy => ({
   id,
   key,
   name,
@@ -125,7 +130,9 @@ export function taxonomyAnswers(): FixtureAnswer[] {
       updateTaxonomy,
       ({ params, body }) => {
         const found = find(params.id);
-        return found ? ok({ taxonomy: keep({ ...found, ...(body as Partial<Taxonomy>) }) }) : missing();
+        return found
+          ? ok({ taxonomy: keep({ ...found, ...(body as Partial<Taxonomy>) }) })
+          : missing();
       },
     ],
     [
@@ -173,7 +180,10 @@ export function taxonomyAnswers(): FixtureAnswer[] {
           keep({ ...found, terms: body.parentId ? into(without) : [...without, moved] });
           return ok({ term: moved });
         }
-        keep({ ...found, terms: rebuild(found.terms, (one) => (one.id === target.id ? changed : one)) });
+        keep({
+          ...found,
+          terms: rebuild(found.terms, (one) => (one.id === target.id ? changed : one)),
+        });
         return ok({ term: changed });
       },
     ],
@@ -182,7 +192,10 @@ export function taxonomyAnswers(): FixtureAnswer[] {
       ({ params }) => {
         const found = find(params.id);
         if (!found) return missing();
-        keep({ ...found, terms: rebuild(found.terms, (one) => (one.id === params.termId ? null : one)) });
+        keep({
+          ...found,
+          terms: rebuild(found.terms, (one) => (one.id === params.termId ? null : one)),
+        });
         return ok({ deleted: true });
       },
     ],
@@ -194,11 +207,16 @@ export function taxonomyAnswers(): FixtureAnswer[] {
         const order = (body.orderedTermIds as string[]) ?? [];
         const sort = (list: Term[]): Term[] =>
           list
-            .map((one, index) => ({ ...one, sortOrder: order.includes(one.id) ? order.indexOf(one.id) : index }))
+            .map((one, index) => ({
+              ...one,
+              sortOrder: order.includes(one.id) ? order.indexOf(one.id) : index,
+            }))
             .sort((a, b) => a.sortOrder - b.sortOrder);
         const parent = body.parentId as string | null | undefined;
         const arranged = parent
-          ? rebuild(found.terms, (one) => (one.id === parent ? { ...one, children: sort(one.children) } : one))
+          ? rebuild(found.terms, (one) =>
+              one.id === parent ? { ...one, children: sort(one.children) } : one,
+            )
           : sort(found.terms);
         return ok({ taxonomy: keep({ ...found, terms: arranged }) });
       },

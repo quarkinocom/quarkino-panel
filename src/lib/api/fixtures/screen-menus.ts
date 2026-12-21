@@ -160,7 +160,10 @@ export function menuAnswers(): FixtureAnswer[] {
           return ok({ item: target });
         }
         const changed = { ...target, ...(body as Partial<Item>) };
-        keep({ ...found, items: rebuild(found.items, (one) => (one.id === target.id ? changed : one)) });
+        keep({
+          ...found,
+          items: rebuild(found.items, (one) => (one.id === target.id ? changed : one)),
+        });
         return ok({ item: changed });
       },
     ],
@@ -169,7 +172,10 @@ export function menuAnswers(): FixtureAnswer[] {
       ({ params }) => {
         const found = find(params.id);
         if (!found) return missing();
-        keep({ ...found, items: rebuild(found.items, (one) => (one.id === params.itemId ? null : one)) });
+        keep({
+          ...found,
+          items: rebuild(found.items, (one) => (one.id === params.itemId ? null : one)),
+        });
         return ok({ deleted: true });
       },
     ],

@@ -96,7 +96,10 @@ test("the screen is Persian for a Persian reader", async () => {
 });
 
 test("a term is made with its address, under the taxonomy it was opened in", async () => {
-  const { sent } = renderScreen(<TaxonomiesScreen view="termForm" params={{ id: "tax_cat" }} />, as);
+  const { sent } = renderScreen(
+    <TaxonomiesScreen view="termForm" params={{ id: "tax_cat" }} />,
+    as,
+  );
   fireEvent.change(await screen.findByLabelText(/^Name/), { target: { value: "Kettles" } });
   fireEvent.change(screen.getByLabelText(/^Slug/), { target: { value: "kettles" } });
   fireEvent.submit(document.querySelector("form")!);

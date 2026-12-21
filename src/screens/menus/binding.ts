@@ -1,8 +1,4 @@
-import {
-  getMenu,
-  listMenus,
-  updateMenu,
-} from "@/lib/api/generated/quarkino-operations";
+import { getMenu, listMenus, updateMenu } from "@/lib/api/generated/quarkino-operations";
 import type { Answer, Body, Row } from "@/lib/api/shapes";
 import type {
   Chip,
@@ -252,4 +248,3 @@ export const binding: PageBinding = {
     delete: { kind: "custom", Component: DeleteMenuDialog },
   },
 };
-

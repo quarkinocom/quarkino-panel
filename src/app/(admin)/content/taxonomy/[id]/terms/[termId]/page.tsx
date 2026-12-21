@@ -8,7 +8,17 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("views.termEdit.title") };
 }
 
-export default async function Page({ params }: { params: Promise<{ id: string; termId: string }> }) {
+export default async function Page({
+  params,
+}: {
+  params: Promise<{ id: string; termId: string }>;
+}) {
   const { id, termId } = await params;
-  return <TaxonomiesScreen view="termEdit" editing params={{ id: decodeURIComponent(id), termId: decodeURIComponent(termId) }} />;
+  return (
+    <TaxonomiesScreen
+      view="termEdit"
+      editing
+      params={{ id: decodeURIComponent(id), termId: decodeURIComponent(termId) }}
+    />
+  );
 }
