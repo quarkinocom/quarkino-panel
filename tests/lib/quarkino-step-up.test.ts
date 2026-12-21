@@ -23,7 +23,7 @@ function stepUpAgainst(error: AppError | null, session: Session | null = null) {
         : { ok: true, status: 200, body: { ok: true } },
     fallbackMessage: "No answer.",
   });
-  return quarkinoStepUp({ session: () => session, auth });
+  return quarkinoStepUp({ session, auth });
 }
 
 test("only the backend's own demand is one", () => {

@@ -161,16 +161,6 @@ export function AppApiProvider({ children }: { children: React.ReactNode }) {
 /** Step-up where the backend has it, asking for the factor this operator has. */
 function SessionStepUp({ auth, children }: { auth: ApiClient; children: React.ReactNode }) {
   const { session } = useSession();
-  const current = React.useRef(session);
-  React.useEffect(() => {
-    current.current = session;
-  }, [session]);
-
-  // The session is read when the dialog asks, so the adapter is built once and
-  // a session that arrives late does not remount the gate.
-  const adapter = React.useMemo(
-    () => stepUp?.({ session: () => current.current, auth }) ?? null,
-    [auth],
-  );
+  const adapter = React.useMemo(() => stepUp?.({ session, auth }) ?? null, [session, auth]);
   return <StepUpProvider adapter={adapter}>{children}</StepUpProvider>;
 }

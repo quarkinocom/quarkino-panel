@@ -7,7 +7,7 @@ import type { StepUpContext, StepUpAdapter } from "../react/step-up.ts";
  */
 export function quarkinoStepUp({ session, auth }: StepUpContext): StepUpAdapter {
   return {
-    factor: () => (session()?.twoFactor ? "code" : "password"),
+    factor: session?.twoFactor ? "code" : "password",
     required: (error) => isAppError(error) && error.code === "STEP_UP_REQUIRED",
     exchange: async (proof, signal) => {
       try {

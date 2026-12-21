@@ -58,8 +58,7 @@ export interface StepUpAdapter {
 
 /** What an adapter is built from: who is signed in, and the panel's auth route. */
 export interface StepUpContext {
-  /** Read when the dialog asks, so it is whoever is signed in by then. */
-  session: () => Session | null;
+  session: Session | null;
   /** A client on `/api/auth`, sharing the one session refresh. */
   auth: ApiClient;
 }
