@@ -730,7 +730,7 @@ test("a payment method is found, opened and edited", async ({ page, consoleError
 
   await page.getByRole("link", { name: "Edit", exact: true }).click();
   await expect(page).toHaveURL(/\/commerce\/payment-methods\/pm_transfer\/edit(\?.*)?$/);
-  await expect(page.getByLabel("Title", { exact: true })).toHaveValue("Bank transfer");
+  await expect(page.getByLabel(/^Title/)).toHaveValue("Bank transfer");
   await passesAxe(page);
   expect(consoleErrors).toEqual([]);
 });
@@ -747,7 +747,7 @@ test("a collection is opened, its members read and its details edited", async ({
   await passesAxe(page);
 
   await page.goto("/content/collections/col_start/edit");
-  await expect(page.getByLabel("Title", { exact: true })).toHaveValue("Start here");
+  await expect(page.getByLabel(/^Title/)).toHaveValue("Start here");
   await passesAxe(page);
   expect(consoleErrors).toEqual([]);
 });
