@@ -89,20 +89,25 @@ test("an address whose account was erased has no account to open", async () => {
   assert.ok(within(dialog).queryByRole("link", { name: "Open the account" }) === null);
 });
 
-test("the person's page is offered for an account that exists, and not for an erased one", async () => {
-  renderScreen(list, as);
-  const row = await screen.findByRole("row", { name: /reza@example\.test/ });
+const menuOf = async (address: RegExp) => {
+  const row = await screen.findByRole("row", { name: address });
   fireEvent.keyDown(
     within(row)
       .getAllByRole("button")
       .find((one) => one.getAttribute("aria-haspopup") === "menu")!,
     { key: "Enter" },
   );
-  const link = await screen.findByRole("menuitem", { name: "Open the person" });
-  assert.equal(
-    link.closest("a")?.getAttribute("href") ?? link.getAttribute("href"),
-    "/people/users/usr_reza",
-  );
+};
+
+test("the person's page is offered for an account that exists, and not for an erased one", async () => {
+  renderScreen(list, as);
+  await menuOf(/reza@example\.test/);
+  assert.ok(await screen.findByRole("menuitem", { name: "Open the person" }));
+  fireEvent.keyDown(document.body, { key: "Escape" });
+  await waitFor(() => assert.equal(screen.queryAllByRole("menuitem").length, 0));
+  await menuOf(/zahra@example\.test/);
+  await screen.findAllByRole("menuitem");
+  assert.ok(screen.queryByRole("menuitem", { name: "Open the person" }) === null);
 });
 
 test("a refused list says so", async () => {

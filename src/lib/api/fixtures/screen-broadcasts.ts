@@ -215,6 +215,8 @@ export function broadcastAnswers(): FixtureAnswer[] {
             status: "CANCELLED",
             cancelledAt: "2026-12-21T09:00:00.000Z",
           }),
+          cancelled: true,
+          stopped: 120,
         });
       },
     ],
