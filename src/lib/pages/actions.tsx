@@ -88,6 +88,8 @@ export function usePageActions() {
     return config.dialogs[id]?.typed && own?.kind === "confirm"
       ? own.typed?.(subject.record)
       : undefined;
+  };
+
   /** Fetches a file. The control is still there to say it is busy; only a failure is told. */
   const download = async (action: PageAction, subject: Subject): Promise<void> => {
     try {
@@ -106,8 +108,7 @@ export function usePageActions() {
     else setOpened({ action, subject });
   };
 
-  return { available, call, confirm, dialogValues, start, typedFor };
-  return { available, call, confirm, dialogValues, download, start };
+  return { available, call, confirm, dialogValues, download, start, typedFor };
 }
 
 /** One action as a button, or as a link where it goes somewhere. */
@@ -211,8 +212,7 @@ export function ActionMenu({
   const { config, binding, t, hrefOf } = usePage();
   const tPages = useTranslations("pages");
   const router = useRouter();
-  const { available, call, confirm, dialogValues, start, typedFor } = usePageActions();
-  const { available, call, confirm, dialogValues, download, start } = usePageActions();
+  const { available, call, confirm, dialogValues, download, start, typedFor } = usePageActions();
 
   const entries = actions
     .filter((action) => available(action, subject))

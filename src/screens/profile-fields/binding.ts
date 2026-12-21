@@ -66,6 +66,7 @@ const list: ListBinding<Field> = {
       key: "includeInactive",
       options: ({ words }) => [{ value: "true", label: words("show-switched-off") }],
     },
+    created: { key: "created", range: true },
   },
 };
 
@@ -139,7 +140,7 @@ const create: FormBinding<Field> = {
     ...shared,
     key: { name: "key", rules: { pattern: "^[a-z][a-z0-9_]{0,50}$", maxLength: 51 } },
     ph: { name: "placeholder", rules: { maxLength: 200 } },
-    config: { name: "config" },
+    config: { name: "config", config: () => ({ language: "json" }) },
   },
   request: (values: FormValues) => {
     const config = settings(values.config);

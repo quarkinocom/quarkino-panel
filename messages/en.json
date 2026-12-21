@@ -4487,6 +4487,9 @@
           "filters": {
             "switched-off": {
               "label": "Switched off"
+            },
+            "created": {
+              "label": "Created"
             }
           },
           "search": "Find on this page",
@@ -5507,13 +5510,13 @@
               "label": "Email"
             },
             "role": {
-              "label": "Role in this organisation",
-              "help": "Only roles below your own level.",
               "options": {
                 "no-role": {
                   "label": "No role"
                 }
-              }
+              },
+              "label": "Role in this organisation",
+              "help": "Only roles below your own level."
             }
           },
           "title": "Invite to “{name}”",
@@ -5536,13 +5539,13 @@
         "memberRole": {
           "fields": {
             "role": {
-              "label": "Role",
               "options": {
                 "no-role": {
                   "label": "No role",
                   "description": "Stays a member, with no access"
                 }
-              }
+              },
+              "label": "Role"
             }
           },
           "title": "{name}’s role",

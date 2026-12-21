@@ -133,6 +133,9 @@ test("a draft of a document is opened from its versions", async ({ page, console
   await page.goto("/system/documents/terms/versions/5");
   await expect(page.getByRole("heading", { level: 1, name: "Version 5 · draft" })).toBeVisible();
   await passesAxe(page);
+  expect(consoleErrors).toEqual([]);
+});
+
 test("a role is opened, and its capabilities changed", async ({ page, consoleErrors }) => {
   await page.goto("/people/roles");
   await page.getByRole("link", { name: "Content editor", exact: true }).click();

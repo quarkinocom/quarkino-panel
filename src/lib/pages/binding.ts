@@ -334,11 +334,10 @@ interface Named<T> {
 
 export interface ConfirmDialogBinding<T> extends Named<T> {
   kind: "confirm";
-  request(record: T, page: PageParams): RequestParts;
-  /** What is typed before a dialog the config calls `typed` can be confirmed. */
-  typed?(record: T): string;
   /** `asked` is what the list shows now, for an action above one. */
   request(record: T, page: PageParams, asked?: ListQuery): RequestParts;
+  /** What is typed before a dialog the config calls `typed` can be confirmed. */
+  typed?(record: T): string;
   after?(answer: never, tools: PageTools, record: T, page: PageParams): void;
   /**
    * The `error.key`s that say there is nothing left to do: somebody was faster.

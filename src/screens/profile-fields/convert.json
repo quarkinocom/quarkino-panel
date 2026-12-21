@@ -16,10 +16,6 @@
       "why": "The saved views (Active, All with switched off) say what the Switched off filter says, and the filter sends includeInactive, which is what the contract has."
     },
     {
-      "at": "views.list.filters.created",
-      "why": "The page draws select filters only; a date-range filter on createdFrom and createdTo needs a kind the page does not draw yet."
-    },
-    {
       "at": "views.list.columns.created",
       "why": "A profile field in the contract has no creation date, so the column would be empty on every row."
     },

@@ -43,6 +43,10 @@ export const config: PageConfig = {
           id: "switched-off",
           label: "views.list.filters.switched-off.label",
         },
+        {
+          id: "created",
+          label: "views.list.filters.created.label",
+        },
       ],
       columns: [
         {
