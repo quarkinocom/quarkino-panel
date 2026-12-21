@@ -26,6 +26,7 @@ import { menuAnswers } from "./screen-menus.ts";
 import { submissionAnswers } from "./screen-submissions.ts";
 import { taxonomyAnswers } from "./screen-taxonomies.ts";
 import { formAnswers } from "./screen-forms.ts";
+import { layoutTemplateAnswers } from "./screen-layout-templates.ts";
 import { serviceClientAnswers } from "./screen-service-clients.ts";
 
 /** `/a/{id}` against `/a/x`, with the parameters it found, or `null`. */
@@ -61,6 +62,7 @@ const everyAnswer = () => [
   ...menuAnswers(),
   ...submissionAnswers(),
   ...formAnswers(),
+  ...layoutTemplateAnswers(),
 ];
 
 const OPERATIONS = everyAnswer().map(([operation]) => operation);

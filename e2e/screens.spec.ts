@@ -255,3 +255,12 @@ test("a form is opened with its questions and a question's page opens", async ({
   await passesAxe(page);
   expect(consoleErrors).toEqual([]);
 });
+
+test("a layout template is opened and drawn row by row", async ({ page, consoleErrors }) => {
+  await page.goto("/content/layout-templates");
+  await page.getByRole("link", { name: /^Product story/ }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  await expect(page.getByText(/Row 1/)).toBeVisible();
+  await passesAxe(page);
+  expect(consoleErrors).toEqual([]);
+});

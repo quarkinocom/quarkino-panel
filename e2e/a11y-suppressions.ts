@@ -206,6 +206,7 @@ export const ROUTE_EXCLUSIONS: RouteExclusion[] = [
     "content/menus/[id]",
     "content/menus/[id]/edit",
     "engagement/submissions/[id]",
+    "content/layout-templates/[id]",
     "engagement/forms/[id]",
     "engagement/forms/fields/[id]",
   ].map((route) => ({

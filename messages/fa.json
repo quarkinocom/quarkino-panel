@@ -7385,6 +7385,276 @@
         "active-only": "فعال",
         "retired-only": "بازنشسته"
       }
+    },
+    "layout-templates": {
+      "title": "قالب‌های چیدمان",
+      "views": {
+        "list": {
+          "subtitle": "چیدمان‌های آمادهٔ ردیف و ستون برای صفحه‌ها.",
+          "actions": {
+            "capture-from-a-page": {
+              "label": "ساخت از یک صفحه"
+            },
+            "new-template": {
+              "label": "قالب جدید"
+            }
+          },
+          "filters": {
+            "content-type": {
+              "label": "نوع محتوا"
+            },
+            "created": {
+              "label": "ساخته‌شده"
+            }
+          },
+          "search": "جست‌وجو در نام یا کلید",
+          "columns": {
+            "name": {
+              "label": "قالب"
+            },
+            "key": {
+              "label": "کلید"
+            },
+            "rows": {
+              "label": "ردیف"
+            },
+            "blocks": {
+              "label": "بلوک"
+            },
+            "origin": {
+              "label": "منشأ"
+            },
+            "created": {
+              "label": "ساخته‌شده"
+            }
+          },
+          "rowActions": {
+            "open": {
+              "label": "باز کردن"
+            },
+            "rename-or-change-type": {
+              "label": "تغییر نام یا نوع"
+            },
+            "delete": {
+              "label": "حذف"
+            }
+          },
+          "empty": {
+            "title": "هنوز قالبی نیست",
+            "body": "یک چیدمان بسازید یا چیدمان صفحه‌ای را که دوست دارید ذخیره کنید تا نویسنده‌ها با یک کلیک از آن شروع کنند.",
+            "action": {
+              "label": "قالب جدید"
+            }
+          }
+        },
+        "detail": {
+          "actions": {
+            "rename-or-change-type": {
+              "label": "تغییر نام یا نوع"
+            }
+          },
+          "more": {
+            "delete-template": {
+              "label": "حذف قالب"
+            }
+          },
+          "tabs": {
+            "structure": {
+              "side": {
+                "details": {
+                  "title": "مشخصات",
+                  "rows": {
+                    "key": {
+                      "label": "کلید"
+                    },
+                    "content-type": {
+                      "label": "نوع محتوا"
+                    },
+                    "rows": {
+                      "label": "ردیف‌ها"
+                    },
+                    "blocks": {
+                      "label": "بلوک‌ها"
+                    },
+                    "created": {
+                      "label": "ساخته‌شده"
+                    },
+                    "preset": {
+                      "label": "پیش‌ساخته"
+                    }
+                  }
+                }
+              },
+              "label": "ساختار",
+              "main": {
+                "rows-cannot-change-after-saving": {
+                  "title": "ردیف‌ها بعد از ذخیره عوض نمی‌شوند",
+                  "body": "برای چیدمان دیگر، قالب تازه بسازید یا از صفحه‌ای ذخیره کنید. نام، توضیح و نوع قابل تغییرند."
+                },
+                "rows-and-blocks": {
+                  "title": "ردیف‌ها و بلوک‌ها"
+                }
+              }
+            },
+            "description": {
+              "label": "توضیح",
+              "main": {
+                "fields": {
+                  "rows": {
+                    "description": {
+                      "label": "توضیح"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "form": {
+          "title": "قالب جدید",
+          "subtitle": "ردیف‌ها را بچینید و برای هر ستون بلوک‌ها را بگذارید. بعد از ذخیره، ردیف‌ها ثابت می‌مانند.",
+          "side": {
+            "row-shapes": {
+              "title": "شکل‌های ردیف",
+              "items": {
+                "12": {
+                  "label": "12",
+                  "description": "یک ستون تمام‌عرض"
+                },
+                "6-6": {
+                  "label": "6-6",
+                  "description": "دو ستون برابر"
+                },
+                "4-4-4": {
+                  "label": "4-4-4",
+                  "description": "سه ستون"
+                },
+                "3-3-3-3": {
+                  "label": "3-3-3-3",
+                  "description": "چهار ستون"
+                },
+                "8-4-4-8": {
+                  "label": "8-4 · 4-8",
+                  "description": "پهن و باریک"
+                },
+                "9-3-3-9": {
+                  "label": "9-3 · 3-9",
+                  "description": "متن و نوار کناری"
+                }
+              }
+            }
+          },
+          "sections": {
+            "identity": {
+              "title": "شناسه",
+              "fields": {
+                "name": {
+                  "label": "نام",
+                  "help": "حداکثر ۲۰۰ نویسه"
+                },
+                "key": {
+                  "label": "کلید",
+                  "help": "حروف کوچک لاتین، رقم و خط تیره. کلید را بعداً نمی‌شود تغییر داد."
+                },
+                "type": {
+                  "label": "فقط برای نوع محتوا",
+                  "help": "اگر خالی بماند، قالب برای نوع محتوای خاصی نیست."
+                },
+                "desc": {
+                  "label": "توضیح",
+                  "help": "حداکثر ۱۰۰۰ نویسه"
+                }
+              }
+            },
+            "rows": {
+              "title": "ردیف‌ها",
+              "description": "تا ۵۰ ردیف. شکل هر ردیف تعداد و پهنای ستون‌ها را تعیین می‌کند.",
+              "fields": {
+                "rows": {
+                  "columns": {
+                    "shape": {
+                      "label": "شکل"
+                    }
+                  },
+                  "label": "ردیف‌ها",
+                  "add": "افزودن ردیف"
+                }
+              }
+            }
+          },
+          "submit": {
+            "label": "ساخت قالب",
+            "toast": "قالب ساخته شد"
+          }
+        }
+      },
+      "dialogs": {
+        "capture": {
+          "fields": {
+            "entry": {
+              "label": "صفحه"
+            },
+            "name": {
+              "label": "نام قالب"
+            },
+            "key": {
+              "label": "کلید"
+            },
+            "desc": {
+              "label": "توضیح"
+            }
+          },
+          "title": "ساخت قالب از یک صفحه",
+          "body": "ردیف‌ها و بلوک‌های چیدمان ذخیره‌شدهٔ صفحه در قالب می‌آید.",
+          "confirm": {
+            "label": "ساخت قالب از صفحه"
+          },
+          "toast": "قالب از صفحه ساخته شد"
+        },
+        "edit": {
+          "fields": {
+            "name": {
+              "label": "نام"
+            },
+            "type": {
+              "label": "فقط برای نوع محتوا"
+            },
+            "desc": {
+              "label": "توضیح"
+            },
+            "key": {
+              "label": "کلید",
+              "help": "کلید و ردیف‌ها تغییر نمی‌کنند."
+            }
+          },
+          "title": "تغییر نام یا نوع «{name}»",
+          "confirm": {
+            "label": "ذخیره"
+          },
+          "toast": "قالب ذخیره شد"
+        },
+        "delete": {
+          "title": "«{name}» حذف شود؟",
+          "body": "قالب حذف می‌شود و از پنل برنمی‌گردد.",
+          "confirm": {
+            "label": "حذف قالب"
+          },
+          "toast": "قالب حذف شد"
+        }
+      },
+      "words": {
+        "preset": "آماده",
+        "made-here": "ساخته‌شده",
+        "detail-sub": "{key} • {origin}",
+        "every-type": "همهٔ نوع‌ها",
+        "no-name": "بدون نام",
+        "no-rows": "این قالب ردیفی ندارد.",
+        "row-title": "ردیف {n} • {shape}",
+        "column-line": "ستون {n}: {blocks}",
+        "empty-column": "خالی",
+        "with-data": "{name} (با دادهٔ پیش‌فرض)",
+        "rows-label": "ردیف‌های «{name}»"
+      }
     }
   }
 }

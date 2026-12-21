@@ -441,6 +441,8 @@ function fixtureAccess(requested: string | null): Response {
           "menus.*",
           "submissions.*",
           "forms.*",
+          "layout_templates.*",
+          "content_types.*",
           "media.*",
         ]
       : ["content.*.list:own"],

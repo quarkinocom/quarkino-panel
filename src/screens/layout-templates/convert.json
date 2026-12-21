@@ -1,0 +1,81 @@
+{
+  "paths": {
+    "list": "/content/layout-templates",
+    "detail": "/content/layout-templates/[id]",
+    "form": "/content/layout-templates/new"
+  },
+  "omit": [
+    {
+      "at": "views.list.views",
+      "why": "The saved views are filters the list does not offer: presets alone is not a filter of the contract."
+    },
+    {
+      "at": "views.list.columns.type",
+      "why": "A row carries the content type's id, not its name, and a column cannot look one up."
+    },
+    {
+      "at": "views.detail.tabs.structure.side.pages-built-from-it",
+      "why": "What happens to a page when its template changes is not in the contract."
+    },
+    {
+      "at": "views.form.sections.rows.fields.rows.columns.column-1",
+      "why": "Choosing the block of each column needs the block kinds read from another operation, which a repeater's cells cannot do."
+    },
+    {
+      "at": "views.form.sections.rows.fields.rows.columns.column-2",
+      "why": "The same as the first column."
+    },
+    {
+      "at": "views.form.sections.rows.fields.data",
+      "why": "It belongs to a block chosen in a column, which the form does not offer."
+    },
+    {
+      "at": "dialogs.capture.callout",
+      "why": "What a capture leaves out is not in the contract."
+    },
+    {
+      "at": "dialogs.edit.fields.type.help",
+      "why": "What a type without layout does with a template is not in the contract."
+    }
+  ],
+  "text": {
+    "views.list.subtitle": [
+      "چیدمان‌های آماده‌ی ردیف و ستون برای صفحه‌ها.",
+      "Ready row-and-column layouts for pages."
+    ],
+    "views.form.sections.identity.fields.key.help": [
+      "حروف کوچک لاتین، رقم و خط تیره. کلید را بعداً نمی‌شود تغییر داد.",
+      "Lower-case letters, digits and hyphens. The key cannot be changed later."
+    ],
+    "views.form.sections.identity.fields.type.help": [
+      "اگر خالی بماند، قالب برای نوع محتوای خاصی نیست.",
+      "Left empty, the template is for no content type in particular."
+    ],
+    "dialogs.capture.body": [
+      "ردیف‌ها و بلوک‌های چیدمان ذخیره‌شده‌ی صفحه در قالب می‌آید.",
+      "The template takes the rows and blocks of the page's saved layout."
+    ],
+    "dialogs.capture.confirm.label": ["ساخت قالب از صفحه", "Capture"],
+    "dialogs.delete.title": ["«{name}» حذف شود؟", "Delete “{name}”?"],
+    "dialogs.delete.body": [
+      "قالب حذف می‌شود و از پنل برنمی‌گردد.",
+      "The template is deleted and cannot be brought back from the panel."
+    ],
+    "dialogs.delete.confirm.label": ["حذف قالب", "Delete template"],
+    "dialogs.edit.title": ["تغییر نام یا نوع «{name}»", "Rename or change the type of “{name}”"],
+    "dialogs.edit.confirm.label": ["ذخیره", "Save"]
+  },
+  "words": {
+    "preset": ["آماده", "Preset"],
+    "made-here": ["ساخته‌شده", "Made here"],
+    "detail-sub": ["{key} • {origin}", "{key} • {origin}"],
+    "every-type": ["همه‌ی نوع‌ها", "Every type"],
+    "no-name": ["بدون نام", "No name"],
+    "no-rows": ["این قالب ردیفی ندارد.", "This template has no row."],
+    "row-title": ["ردیف {n} • {shape}", "Row {n} • {shape}"],
+    "column-line": ["ستون {n}: {blocks}", "Column {n}: {blocks}"],
+    "empty-column": ["خالی", "empty"],
+    "with-data": ["{name} (با داده‌ی پیش‌فرض)", "{name} (with default data)"],
+    "rows-label": ["ردیف‌های «{name}»", "Rows of “{name}”"]
+  }
+}

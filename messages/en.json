@@ -7385,6 +7385,276 @@
         "active-only": "Active",
         "retired-only": "Retired"
       }
+    },
+    "layout-templates": {
+      "title": "Layout templates",
+      "views": {
+        "list": {
+          "subtitle": "Ready row-and-column layouts for pages.",
+          "actions": {
+            "capture-from-a-page": {
+              "label": "Capture from a page"
+            },
+            "new-template": {
+              "label": "New template"
+            }
+          },
+          "filters": {
+            "content-type": {
+              "label": "Content type"
+            },
+            "created": {
+              "label": "Created"
+            }
+          },
+          "search": "Search name or key",
+          "columns": {
+            "name": {
+              "label": "Template"
+            },
+            "key": {
+              "label": "Key"
+            },
+            "rows": {
+              "label": "Rows"
+            },
+            "blocks": {
+              "label": "Blocks"
+            },
+            "origin": {
+              "label": "Origin"
+            },
+            "created": {
+              "label": "Created"
+            }
+          },
+          "rowActions": {
+            "open": {
+              "label": "Open"
+            },
+            "rename-or-change-type": {
+              "label": "Rename or change type"
+            },
+            "delete": {
+              "label": "Delete"
+            }
+          },
+          "empty": {
+            "title": "No templates yet",
+            "body": "Build a layout, or save the layout of a page you like, so writers can start from it in one click.",
+            "action": {
+              "label": "New template"
+            }
+          }
+        },
+        "detail": {
+          "actions": {
+            "rename-or-change-type": {
+              "label": "Rename or change type"
+            }
+          },
+          "more": {
+            "delete-template": {
+              "label": "Delete template"
+            }
+          },
+          "tabs": {
+            "structure": {
+              "side": {
+                "details": {
+                  "title": "Details",
+                  "rows": {
+                    "key": {
+                      "label": "Key"
+                    },
+                    "content-type": {
+                      "label": "Content type"
+                    },
+                    "rows": {
+                      "label": "Rows"
+                    },
+                    "blocks": {
+                      "label": "Blocks"
+                    },
+                    "created": {
+                      "label": "Created"
+                    },
+                    "preset": {
+                      "label": "Preset"
+                    }
+                  }
+                }
+              },
+              "label": "Structure",
+              "main": {
+                "rows-cannot-change-after-saving": {
+                  "title": "Rows cannot change after saving",
+                  "body": "For another layout, make a new template or capture one from a page. Name, description and type can change."
+                },
+                "rows-and-blocks": {
+                  "title": "Rows and blocks"
+                }
+              }
+            },
+            "description": {
+              "label": "Description",
+              "main": {
+                "fields": {
+                  "rows": {
+                    "description": {
+                      "label": "Description"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "form": {
+          "title": "New template",
+          "subtitle": "Lay out the rows and put blocks in each column. Rows are fixed once saved.",
+          "side": {
+            "row-shapes": {
+              "title": "Row shapes",
+              "items": {
+                "12": {
+                  "label": "12",
+                  "description": "One full-width column"
+                },
+                "6-6": {
+                  "label": "6-6",
+                  "description": "Two equal columns"
+                },
+                "4-4-4": {
+                  "label": "4-4-4",
+                  "description": "Three columns"
+                },
+                "3-3-3-3": {
+                  "label": "3-3-3-3",
+                  "description": "Four columns"
+                },
+                "8-4-4-8": {
+                  "label": "8-4 · 4-8",
+                  "description": "Wide and narrow"
+                },
+                "9-3-3-9": {
+                  "label": "9-3 · 3-9",
+                  "description": "Text and a sidebar"
+                }
+              }
+            }
+          },
+          "sections": {
+            "identity": {
+              "title": "Identity",
+              "fields": {
+                "name": {
+                  "label": "Name",
+                  "help": "Up to 200 characters"
+                },
+                "key": {
+                  "label": "Key",
+                  "help": "Lower-case letters, digits and hyphens. The key cannot be changed later."
+                },
+                "type": {
+                  "label": "Only for content type",
+                  "help": "Left empty, the template is for no content type in particular."
+                },
+                "desc": {
+                  "label": "Description",
+                  "help": "Up to 1000 characters"
+                }
+              }
+            },
+            "rows": {
+              "title": "Rows",
+              "description": "Up to 50 rows. A row’s shape sets its columns and widths.",
+              "fields": {
+                "rows": {
+                  "columns": {
+                    "shape": {
+                      "label": "Shape"
+                    }
+                  },
+                  "label": "Rows",
+                  "add": "Add a row"
+                }
+              }
+            }
+          },
+          "submit": {
+            "label": "Create template",
+            "toast": "Template created"
+          }
+        }
+      },
+      "dialogs": {
+        "capture": {
+          "fields": {
+            "entry": {
+              "label": "Page"
+            },
+            "name": {
+              "label": "Template name"
+            },
+            "key": {
+              "label": "Key"
+            },
+            "desc": {
+              "label": "Description"
+            }
+          },
+          "title": "Capture a page’s layout",
+          "body": "The template takes the rows and blocks of the page’s saved layout.",
+          "confirm": {
+            "label": "Capture"
+          },
+          "toast": "Template captured"
+        },
+        "edit": {
+          "fields": {
+            "name": {
+              "label": "Name"
+            },
+            "type": {
+              "label": "Only for content type"
+            },
+            "desc": {
+              "label": "Description"
+            },
+            "key": {
+              "label": "Key",
+              "help": "Key and rows cannot change."
+            }
+          },
+          "title": "Rename or change the type of “{name}”",
+          "confirm": {
+            "label": "Save"
+          },
+          "toast": "Template saved"
+        },
+        "delete": {
+          "title": "Delete “{name}”?",
+          "body": "The template is deleted and cannot be brought back from the panel.",
+          "confirm": {
+            "label": "Delete template"
+          },
+          "toast": "Template deleted"
+        }
+      },
+      "words": {
+        "preset": "Preset",
+        "made-here": "Made here",
+        "detail-sub": "{key} • {origin}",
+        "every-type": "Every type",
+        "no-name": "No name",
+        "no-rows": "This template has no row.",
+        "row-title": "Row {n} • {shape}",
+        "column-line": "Column {n}: {blocks}",
+        "empty-column": "empty",
+        "with-data": "{name} (with default data)",
+        "rows-label": "Rows of “{name}”"
+      }
     }
   }
 }
