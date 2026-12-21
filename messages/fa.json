@@ -6749,6 +6749,227 @@
         "branch-size": "{count, plural, =0 {زیرمجموعه‌ای ندارد} other {# زیرمجموعه} } هم حذف می‌شود.",
         "menu-items": "{count, plural, =0 {هیچ آیتمی} other {# آیتم}} هم با آن حذف می‌شود."
       }
+    },
+    "submissions": {
+      "title": "پیام‌های دریافتی",
+      "views": {
+        "list": {
+          "filters": {
+            "status": {
+              "label": "وضعیت"
+            },
+            "read": {
+              "label": "خوانده"
+            }
+          },
+          "search": "جست‌وجو با نام، ایمیل یا تلفن فرستنده",
+          "columns": {
+            "who": {
+              "label": "فرستنده"
+            },
+            "form": {
+              "label": "فرم"
+            },
+            "status": {
+              "label": "وضعیت"
+            },
+            "read": {
+              "label": "خوانده"
+            },
+            "replies": {
+              "label": "پاسخ"
+            },
+            "at": {
+              "label": "دریافت"
+            }
+          },
+          "rowActions": {
+            "open": {
+              "label": "باز کردن"
+            },
+            "mark-as-read": {
+              "label": "علامت خوانده",
+              "toast": "خوانده شد"
+            },
+            "mark-as-unread": {
+              "label": "علامت خوانده‌نشده",
+              "toast": "دوباره خوانده‌نشده شد"
+            },
+            "reply-by-email": {
+              "label": "پاسخ با ایمیل"
+            },
+            "change-status": {
+              "label": "تغییر وضعیت"
+            },
+            "archive": {
+              "label": "بایگانی",
+              "toast": "بایگانی شد"
+            }
+          },
+          "empty": {
+            "title": "هنوز پیامی نرسیده",
+            "body": "وقتی کسی یکی از فرم‌های منتشرشده را بفرستد، اینجا دیده می‌شود. اول یک فرم بسازید و منتشر کنید."
+          }
+        },
+        "detail": {
+          "actions": {
+            "change-status": {
+              "label": "تغییر وضعیت"
+            },
+            "reply-by-email": {
+              "label": "پاسخ با ایمیل"
+            }
+          },
+          "more": {
+            "mark-as-unread": {
+              "label": "علامت خوانده‌نشده",
+              "toast": "دوباره خوانده‌نشده شد"
+            },
+            "close": {
+              "label": "بستن",
+              "toast": "بسته شد"
+            },
+            "archive": {
+              "label": "بایگانی",
+              "toast": "بایگانی شد"
+            }
+          },
+          "tabs": {
+            "message": {
+              "side": {
+                "sender": {
+                  "title": "فرستنده",
+                  "rows": {
+                    "account": {
+                      "label": "حساب"
+                    },
+                    "contact-email": {
+                      "label": "ایمیل تماس"
+                    },
+                    "contact-phone": {
+                      "label": "تلفن تماس"
+                    }
+                  }
+                },
+                "the-sender-s-answer-does-not-come-here": {
+                  "title": "پاسخ فرستنده اینجا نمی‌آید",
+                  "body": "این صفحه پاسخ فرستنده به ایمیل را دریافت نمی‌کند."
+                }
+              },
+              "label": "پیام",
+              "main": {
+                "form-answers": {
+                  "title": "پاسخ‌های فرم",
+                  "note": "برچسب‌ها همانی است که فرستنده دید."
+                },
+                "replies-sent": {
+                  "title": "پاسخ‌های فرستاده‌شده",
+                  "actions": {
+                    "new-reply": {
+                      "label": "پاسخ تازه"
+                    }
+                  }
+                }
+              }
+            },
+            "replies": {
+              "label": "پاسخ‌ها",
+              "main": {
+                "replies-and-delivery": {
+                  "title": "پاسخ‌ها و وضعیت رسیدن",
+                  "note": "پاسخ فرستاده‌شده را نمی‌شود ویرایش یا پس گرفت.",
+                  "columns": {
+                    "by": {
+                      "label": "از طرف"
+                    },
+                    "body": {
+                      "label": "متن"
+                    },
+                    "state": {
+                      "label": "رسیدن"
+                    },
+                    "at": {
+                      "label": "زمان"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "dialogs": {
+        "reply": {
+          "fields": {
+            "to": {
+              "label": "به"
+            },
+            "body": {
+              "label": "متن پاسخ",
+              "help": "بین ۱ تا ۵٬۰۰۰ نویسه."
+            }
+          },
+          "title": "پاسخ به «{name}»",
+          "callout": {
+            "body": "پاسخ فرستاده‌شده را نمی‌شود ویرایش یا پس گرفت و ایمیل شما کنار آن برای همکاران دیده می‌شود."
+          },
+          "confirm": {
+            "label": "ارسال پاسخ"
+          },
+          "toast": "پاسخ در صف ارسال قرار گرفت"
+        },
+        "status": {
+          "fields": {
+            "status": {
+              "options": {
+                "new": {
+                  "label": "جدید",
+                  "description": "هنوز کسی برنداشته"
+                },
+                "in-progress": {
+                  "label": "در حال پیگیری",
+                  "description": "کسی روی آن کار می‌کند"
+                },
+                "closed": {
+                  "label": "بسته",
+                  "description": "کار تمام شد"
+                },
+                "archived": {
+                  "label": "بایگانی",
+                  "description": "از جلوی چشم برود"
+                }
+              },
+              "label": "وضعیت"
+            }
+          },
+          "title": "وضعیت این پیام",
+          "body": "وضعیت با «خوانده» فرق دارد و کسی را مسئول نمی‌کند. هر تغییر در گزارش رویدادها ثبت می‌شود.",
+          "confirm": {
+            "label": "ذخیرهٔ وضعیت"
+          },
+          "toast": "وضعیت تغییر کرد"
+        }
+      },
+      "words": {
+        "new": "جدید",
+        "in-progress": "در حال پیگیری",
+        "closed": "بسته",
+        "archived": "بایگانی",
+        "read": "خوانده",
+        "unread": "خوانده‌نشده",
+        "queued": "در صف ارسال",
+        "delivered": "تحویل داده شد",
+        "failed": "ارسال نشد",
+        "no-name": "بدون نام",
+        "erased-account": "حساب حذف‌شده",
+        "no-account": "بدون حساب (مهمان)",
+        "no-replies": "هنوز پاسخی فرستاده نشده.",
+        "no-answers": "فرستنده به هیچ پرسشی پاسخ نداده است.",
+        "no-answer": "بدون پاسخ",
+        "file-answer": "پروندهٔ خصوصی • {id}",
+        "received": "دریافت‌شده در {date}",
+        "file-note": "پرونده‌های پیوست‌شده در پنل باز نمی‌شوند."
+      }
     }
   }
 }

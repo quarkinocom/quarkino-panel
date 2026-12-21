@@ -6749,6 +6749,227 @@
         "branch-size": "{count, plural, =0 {It has nothing below it.} one {# item below it goes too.} other {# items below it go too.}}",
         "menu-items": "{count, plural, =0 {No items go with it.} one {# item goes with it.} other {# items go with it.}}"
       }
+    },
+    "submissions": {
+      "title": "Leads",
+      "views": {
+        "list": {
+          "filters": {
+            "status": {
+              "label": "Status"
+            },
+            "read": {
+              "label": "Read"
+            }
+          },
+          "search": "Search by sender name, email or phone",
+          "columns": {
+            "who": {
+              "label": "Sender"
+            },
+            "form": {
+              "label": "Form"
+            },
+            "status": {
+              "label": "Status"
+            },
+            "read": {
+              "label": "Read"
+            },
+            "replies": {
+              "label": "Replies"
+            },
+            "at": {
+              "label": "Received"
+            }
+          },
+          "rowActions": {
+            "open": {
+              "label": "Open"
+            },
+            "mark-as-read": {
+              "label": "Mark as read",
+              "toast": "Marked as read"
+            },
+            "mark-as-unread": {
+              "label": "Mark as unread",
+              "toast": "Marked as unread"
+            },
+            "reply-by-email": {
+              "label": "Reply by email"
+            },
+            "change-status": {
+              "label": "Change status"
+            },
+            "archive": {
+              "label": "Archive",
+              "toast": "Archived"
+            }
+          },
+          "empty": {
+            "title": "No leads yet",
+            "body": "When someone sends one of your published forms, it shows up here. Build and publish a form first."
+          }
+        },
+        "detail": {
+          "actions": {
+            "change-status": {
+              "label": "Change status"
+            },
+            "reply-by-email": {
+              "label": "Reply by email"
+            }
+          },
+          "more": {
+            "mark-as-unread": {
+              "label": "Mark as unread",
+              "toast": "Marked as unread"
+            },
+            "close": {
+              "label": "Close",
+              "toast": "Closed"
+            },
+            "archive": {
+              "label": "Archive",
+              "toast": "Archived"
+            }
+          },
+          "tabs": {
+            "message": {
+              "side": {
+                "sender": {
+                  "title": "Sender",
+                  "rows": {
+                    "account": {
+                      "label": "Account"
+                    },
+                    "contact-email": {
+                      "label": "Contact email"
+                    },
+                    "contact-phone": {
+                      "label": "Contact phone"
+                    }
+                  }
+                },
+                "the-sender-s-answer-does-not-come-here": {
+                  "title": "The sender’s answer does not come here",
+                  "body": "This page does not receive the sender’s answer to the email."
+                }
+              },
+              "label": "Message",
+              "main": {
+                "form-answers": {
+                  "title": "Form answers",
+                  "note": "Labels are as the sender saw them."
+                },
+                "replies-sent": {
+                  "title": "Replies sent",
+                  "actions": {
+                    "new-reply": {
+                      "label": "New reply"
+                    }
+                  }
+                }
+              }
+            },
+            "replies": {
+              "label": "Replies",
+              "main": {
+                "replies-and-delivery": {
+                  "title": "Replies and delivery",
+                  "note": "A reply cannot be edited or withdrawn.",
+                  "columns": {
+                    "by": {
+                      "label": "By"
+                    },
+                    "body": {
+                      "label": "Text"
+                    },
+                    "state": {
+                      "label": "Delivery"
+                    },
+                    "at": {
+                      "label": "When"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "dialogs": {
+        "reply": {
+          "fields": {
+            "to": {
+              "label": "To"
+            },
+            "body": {
+              "label": "Reply",
+              "help": "Between 1 and 5,000 characters."
+            }
+          },
+          "title": "Reply to {name}",
+          "callout": {
+            "body": "A sent reply cannot be edited or withdrawn, and your email is shown beside it to colleagues."
+          },
+          "confirm": {
+            "label": "Send reply"
+          },
+          "toast": "Reply queued for sending"
+        },
+        "status": {
+          "fields": {
+            "status": {
+              "options": {
+                "new": {
+                  "label": "New",
+                  "description": "Nobody has taken it yet"
+                },
+                "in-progress": {
+                  "label": "In progress",
+                  "description": "Someone is working on it"
+                },
+                "closed": {
+                  "label": "Closed",
+                  "description": "Done"
+                },
+                "archived": {
+                  "label": "Archived",
+                  "description": "Out of the way"
+                }
+              },
+              "label": "Status"
+            }
+          },
+          "title": "Status of this lead",
+          "body": "Status is separate from read, and assigns nobody. Every change is written to the audit log.",
+          "confirm": {
+            "label": "Save status"
+          },
+          "toast": "Status changed"
+        }
+      },
+      "words": {
+        "new": "New",
+        "in-progress": "In progress",
+        "closed": "Closed",
+        "archived": "Archived",
+        "read": "Read",
+        "unread": "Unread",
+        "queued": "Queued",
+        "delivered": "Delivered",
+        "failed": "Failed",
+        "no-name": "No name",
+        "erased-account": "Erased account",
+        "no-account": "No account (guest)",
+        "no-replies": "No reply has been sent yet.",
+        "no-answers": "The sender answered no question.",
+        "no-answer": "No answer",
+        "file-answer": "Private file • {id}",
+        "received": "Received {date}",
+        "file-note": "A file the sender attached cannot be opened in the panel."
+      }
     }
   }
 }

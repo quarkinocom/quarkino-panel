@@ -233,3 +233,11 @@ test("a menu is opened as a tree and its settings page opens", async ({ page, co
   await passesAxe(page);
   expect(consoleErrors).toEqual([]);
 });
+
+test("a lead is opened and its page reads without errors", async ({ page, consoleErrors }) => {
+  await page.goto("/engagement/submissions");
+  await page.getByRole("link", { name: /^Sample Sender/ }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  await passesAxe(page);
+  expect(consoleErrors).toEqual([]);
+});

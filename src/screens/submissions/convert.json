@@ -1,0 +1,133 @@
+{
+  "paths": {
+    "list": "/engagement/submissions",
+    "detail": "/engagement/submissions/[id]"
+  },
+  "omit": [
+    {
+      "at": "views.list.bulk",
+      "why": "The list draws no selection yet, so there is no way to pick rows for a bulk action."
+    },
+    {
+      "at": "views.list.views",
+      "why": "The list has no saved views; the status and read filters ask the same things."
+    },
+    {
+      "at": "views.detail.callout",
+      "why": "A failed delivery is shown on the reply itself, in the replies table, not as a sentence about one date."
+    },
+    {
+      "at": "dialogs.bulkStatus",
+      "why": "It belongs to the bulk actions, which need a selection the list does not draw."
+    },
+    {
+      "at": "dialogs.bulkRead",
+      "why": "It belongs to the bulk actions, which need a selection the list does not draw."
+    },
+    {
+      "at": "dialogs.export",
+      "why": "The export streams a file or answers with a job to wait for, and nothing in the panel fetches a file yet."
+    },
+    {
+      "at": "views.list.actions.export-a-form-s-leads",
+      "why": "The export is left out, see dialogs.export."
+    },
+    {
+      "at": "views.detail.more.export-this-form-s-leads",
+      "why": "The export is left out, see dialogs.export."
+    },
+    {
+      "at": "views.list.filters.form",
+      "why": "The options would be the forms, read from another operation, and a list filter takes fixed choices only."
+    },
+    {
+      "at": "views.list.filters.received",
+      "why": "The server's date range is not drawn by the list yet."
+    },
+    {
+      "at": "views.list.filters.sender-s-account",
+      "why": "The sender's account is picked from every account, and a list filter takes fixed choices only."
+    },
+    {
+      "at": "views.list.empty.action",
+      "why": "An action cannot lead to another screen's page yet."
+    },
+    {
+      "at": "views.detail.tabs.message.side.sender.actions.open-the-person",
+      "why": "An action cannot lead to another screen's page yet."
+    },
+    {
+      "at": "views.detail.tabs.message.side.status",
+      "why": "The status is the chip under the title and its button is in the header, so the list of one item says nothing more."
+    },
+    {
+      "at": "views.detail.tabs.message.main.form-answers.rows.full-name",
+      "why": "A sample answer: the answers are those of the form that was sent, drawn from the lead by a block of the screen's own."
+    },
+    {
+      "at": "views.detail.tabs.message.main.form-answers.rows.email",
+      "why": "A sample answer: the answers are those of the form that was sent, drawn from the lead by a block of the screen's own."
+    },
+    {
+      "at": "views.detail.tabs.message.main.form-answers.rows.mobile",
+      "why": "A sample answer: the answers are those of the form that was sent, drawn from the lead by a block of the screen's own."
+    },
+    {
+      "at": "views.detail.tabs.message.main.form-answers.rows.kind-of-request",
+      "why": "A sample answer: the answers are those of the form that was sent, drawn from the lead by a block of the screen's own."
+    },
+    {
+      "at": "views.detail.tabs.message.main.form-answers.rows.approximate-quantity",
+      "why": "A sample answer: the answers are those of the form that was sent, drawn from the lead by a block of the screen's own."
+    },
+    {
+      "at": "views.detail.tabs.message.main.form-answers.rows.details",
+      "why": "A sample answer: the answers are those of the form that was sent, drawn from the lead by a block of the screen's own."
+    },
+    {
+      "at": "views.detail.tabs.message.main.form-answers.rows.attachment",
+      "why": "A sample answer: the answers are those of the form that was sent, drawn from the lead by a block of the screen's own."
+    }
+  ],
+  "text": {
+    "dialogs.reply.title": ["پاسخ به «{name}»", "Reply to {name}"],
+    "dialogs.reply.fields.body.help": ["بین ۱ تا ۵٬۰۰۰ نویسه.", "Between 1 and 5,000 characters."],
+    "dialogs.reply.callout.body": [
+      "پاسخ فرستاده‌شده را نمی‌شود ویرایش یا پس گرفت و ایمیل شما کنار آن برای همکاران دیده می‌شود.",
+      "A sent reply cannot be edited or withdrawn, and your email is shown beside it to colleagues."
+    ],
+    "dialogs.reply.confirm.label": ["ارسال پاسخ", "Send reply"],
+    "dialogs.status.confirm.label": ["ذخیره‌ی وضعیت", "Save status"],
+    "views.detail.tabs.message.side.the-sender-s-answer-does-not-come-here.body": [
+      "این صفحه پاسخ فرستنده به ایمیل را دریافت نمی‌کند.",
+      "This page does not receive the sender’s answer to the email."
+    ],
+    "views.detail.tabs.replies.main.replies-and-delivery.note": [
+      "پاسخ فرستاده‌شده را نمی‌شود ویرایش یا پس گرفت.",
+      "A reply cannot be edited or withdrawn."
+    ]
+  },
+  "words": {
+    "new": ["جدید", "New"],
+    "in-progress": ["در حال پیگیری", "In progress"],
+    "closed": ["بسته", "Closed"],
+    "archived": ["بایگانی", "Archived"],
+    "read": ["خوانده", "Read"],
+    "unread": ["خوانده‌نشده", "Unread"],
+    "queued": ["در صف ارسال", "Queued"],
+    "delivered": ["تحویل داده شد", "Delivered"],
+    "failed": ["ارسال نشد", "Failed"],
+    "no-name": ["بدون نام", "No name"],
+    "erased-account": ["حساب حذف‌شده", "Erased account"],
+    "no-account": ["بدون حساب (مهمان)", "No account (guest)"],
+    "no-replies": ["هنوز پاسخی فرستاده نشده.", "No reply has been sent yet."],
+    "no-answers": ["فرستنده به هیچ پرسشی پاسخ نداده است.", "The sender answered no question."],
+    "no-answer": ["بدون پاسخ", "No answer"],
+    "file-answer": ["پرونده‌ی خصوصی • {id}", "Private file • {id}"],
+    "received": ["دریافت‌شده در {date}", "Received {date}"],
+    "file-note": [
+      "پرونده‌های پیوست‌شده در پنل باز نمی‌شوند.",
+      "A file the sender attached cannot be opened in the panel."
+    ]
+  }
+}
