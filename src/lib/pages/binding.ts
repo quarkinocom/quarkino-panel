@@ -93,6 +93,8 @@ export interface RowSource<Row> {
   rowName(row: Row, reading: Reading): string;
   /** The parameters of the row's own page. */
   rowParams?(row: Row): PageParams;
+  /** The operation refuses an order beside a search, so a search goes without one. */
+  searchUnsorted?: true;
 }
 
 export interface ColumnBinding<Row> extends Fact<Row> {
@@ -100,6 +102,8 @@ export interface ColumnBinding<Row> extends Fact<Row> {
   sort?: string;
   /** For a `toggle`: the row actions that switch it on and off. */
   toggle?: { on: string; off: string };
+  /** For a value that is an id: the operation that knows what it is called. */
+  names?: ChoiceSource;
 }
 export type ColumnBindings<Row> = Readonly<Record<string, ColumnBinding<Row>>>;
 
@@ -112,6 +116,8 @@ export interface FieldChoice {
 export interface ChoiceSource {
   operation: Operation;
   params?(page: PageParams): PageParams;
+  /** For a search: what the operation is always asked for, by the record the form is about. */
+  query?(page: PageParams, about: never): Pick<ListQuery, "filters" | "sort">;
   /** For an operation that answers every row at once. */
   pick?(answer: never): readonly unknown[];
   /** `null` leaves the row out. `about` is the record the form is about, if any. */
@@ -206,6 +212,23 @@ export interface ListBinding<Row> extends RowSource<Row> {
   searchText?(row: Row, reading: Reading): string;
   /** For an operation that only searches: what to say before it is asked, under `words`. */
   needsSearch?: string;
+  bulk?: BulkBinding;
+}
+
+/** The acts on many rows at once, each row answered for by itself. */
+export interface BulkBinding {
+  /** Takes the act and the ids, and answers for each id. */
+  operation: Operation;
+  /** Answers which of the acts this operator may do. */
+  offered: Operation;
+  /** Fills both operations' `{parameters}`. */
+  params: PageParams;
+  /** The server's own name for each of the config's acts, by id. */
+  acts: Readonly<Record<string, string>>;
+  /** How many rows one request may name. */
+  most: number;
+  /** The word that counts the rows, under `words`: it is given `count`. */
+  subject: string;
 }
 
 export interface RecordBinding<T> {

@@ -64,6 +64,9 @@ The words go to `screens.<id>` in `messages/en.json` and `messages/fa.json`, by 
 - **A refusal that a second yes gets past** goes in the edit's `asksAgain`, by the error's key. The
   dialog it names is opened with an `AskedAgain`: the record, what the form sent, and the reason.
 - **A toast that counts what the answer says** takes the dialog's `answered`.
+- **A column that holds an id** takes `names`, the operation that knows what the id is called.
+- **Rows that can be done together** take `bulk`: the server's name for each act. The bar offers the
+  ones the server says this operator may do, and says what came of each row.
 - **A `toggle` column** names the two row actions that switch it. It asks what those ask, and
   moves once the server has answered.
 - **An experimental operation** is offered to nobody until its id is in `experimentalOperations`

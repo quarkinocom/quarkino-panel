@@ -20,7 +20,8 @@
  *   ids        a shorter id where the spec's own text makes a poor one
  *   kinds      a field drawn as another kind than the spec's, each with the reason
  *   add        what the contract needs and the spec forgot, each with the reason: `entry`
- *              in the spec's own spelling, put at `index` of the list `to` names
+ *              in the spec's own spelling, put at `index` of the list `to` names, or
+ *              under `key` where `to` is `dialogs`
  *
  * It refuses rather than guesses. An operation the contract does not have, a
  * permission the contract does not agree with, a control nothing here draws, a
@@ -78,7 +79,7 @@ const EMPTY_LISTS = new Set(["actions", "filters", "more", "rowActions", "side"]
 /** The spec with the recipe's own entries in it. The one given is left as it was. */
 function completed(spec, additions, errors) {
   const whole = structuredClone(spec);
-  for (const { to, index, entry, why } of additions) {
+  for (const { to, index, key, entry, why } of additions) {
     if (!why?.trim()) errors.push(`convert.json: "${to}" is added to without a reason`);
     const path = to.split(".");
     const last = path.pop();
@@ -86,7 +87,9 @@ function completed(spec, additions, errors) {
     // A view may go without these, so having none is an empty list of them.
     if (above && above[last] === undefined && EMPTY_LISTS.has(last)) above[last] = [];
     const list = above?.[last];
-    if (Array.isArray(list)) list.splice(index ?? list.length, 0, entry);
+    // The dialogs are by name, and not in an order.
+    if (last === "dialogs" && key && !list?.[key]) above[last] = { ...list, [key]: entry };
+    else if (Array.isArray(list)) list.splice(index ?? list.length, 0, entry);
     else errors.push(`convert.json: "add" names "${to}", which is not a list there`);
   }
   return whole;
@@ -402,7 +405,13 @@ export function convertScreen(drawing, recipe, { operations, icons }) {
       };
     }
     const above = entry.kind === "detail" && entry.callout && !omitted(`${at}.callout`);
-    for (const part of [...(above ? [] : ["callout"]), "bulk", "views", "secondary", "nav"]) {
+    for (const part of [
+      ...(above ? [] : ["callout"]),
+      ...(entry.kind === "list" ? [] : ["bulk"]),
+      "views",
+      "secondary",
+      "nav",
+    ]) {
       if (entry[part] && !omitted(`${at}.${part}`))
         errors.push(
           `${at}.${part}: nothing draws this yet. Leave it out with a reason, or add it.`,
@@ -427,6 +436,11 @@ export function convertScreen(drawing, recipe, { operations, icons }) {
           columns: drawn,
           card: card(at, entry, drawn),
           rowActions: actions(`${at}.rowActions`, entry.rowActions),
+          // The bar over the rows asks and reports, so no act leads to a dialog.
+          bulk: actions(
+            `${at}.bulk`,
+            entry.bulk?.map((act) => ({ ...act, to: undefined })),
+          ),
           open,
           empty: {
             title: text(`${at}.empty.title`, entry.empty?.title),
