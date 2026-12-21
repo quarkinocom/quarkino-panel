@@ -23,7 +23,7 @@ test("a reported post can be approved from its row", async () => {
   const row = await screen.findByRole("row", { name: /Lovely and fresh/ });
   const menu = within(row)
     .getAllByRole("button")
-    .find((one) => one.getAttribute("aria-haspopup"))!;
+    .find((one) => one.getAttribute("aria-haspopup") === "menu")!;
   fireEvent.keyDown(menu, { key: "Enter" });
   fireEvent.click(await screen.findByRole("menuitem", { name: "Approve" }));
   fireEvent.click(

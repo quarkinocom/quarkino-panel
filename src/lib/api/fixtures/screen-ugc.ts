@@ -116,6 +116,31 @@ export function ugcAnswers(): FixtureAnswer[] {
         );
       },
     ],
+    // The profiles come before a post: `/profiles` would otherwise be read as a post's id.
+    [
+      listUgcProfiles,
+      (request) => {
+        const { status } = request.query;
+        return paged(
+          "items",
+          profiles.filter((one) => !status || one.profileStatus === status),
+          request,
+        );
+      },
+    ],
+    [
+      moderateUgcProfile,
+      ({ params, body }) => {
+        const found = profiles.find((one) => one.userId === params.userId);
+        if (!found) return refuse(404, "NOT_FOUND", "ugc.not_found", "There is no such profile.");
+        const changed = {
+          ...found,
+          profileStatus: String(body.status),
+        } satisfies Answer<"moderateUgcProfile">;
+        profiles = profiles.map((one) => (one.userId === found.userId ? changed : one));
+        return ok(changed);
+      },
+    ],
     [
       getUgcPost,
       ({ params }) => {
@@ -171,30 +196,6 @@ export function ugcAnswers(): FixtureAnswer[] {
         posts = [...posts, made];
         const { entryTitle: _, ...shown } = made;
         return ok(shown, 201);
-      },
-    ],
-    [
-      listUgcProfiles,
-      (request) => {
-        const { status } = request.query;
-        return paged(
-          "items",
-          profiles.filter((one) => !status || one.profileStatus === status),
-          request,
-        );
-      },
-    ],
-    [
-      moderateUgcProfile,
-      ({ params, body }) => {
-        const found = profiles.find((one) => one.userId === params.userId);
-        if (!found) return refuse(404, "NOT_FOUND", "ugc.not_found", "There is no such profile.");
-        const changed = {
-          ...found,
-          profileStatus: String(body.status),
-        } satisfies Answer<"moderateUgcProfile">;
-        profiles = profiles.map((one) => (one.userId === found.userId ? changed : one));
-        return ok(changed);
       },
     ],
   ];

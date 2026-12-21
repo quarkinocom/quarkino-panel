@@ -365,7 +365,7 @@ test("what the contract only describes may be anything, and what it types may no
 });
 
 test("a keyword the check cannot read stops it", () => {
-  assert.throws(() => offences({ type: "object", minProperties: 1 }, {}), /minProperties/);
+  assert.throws(() => offences({ type: "number", multipleOf: 2 }, 4), /multipleOf/);
 });
 
 test("an operation, a status or a shape the contract lacks is an offence", () => {
