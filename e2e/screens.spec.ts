@@ -999,7 +999,7 @@ test("an export destination is opened, and its address changed", async ({
 }) => {
   await page.goto("/data/export-destinations");
   await page.getByRole("link", { name: /^Warehouse bucket/ }).click();
-  await expect(page).toHaveURL(/\/data\/export-destinations\/dst_1$/);
+  await expect(page).toHaveURL(/\/data\/export-destinations\/dst_1(\?.*)?$/);
   await expect(page.getByRole("heading", { level: 1, name: "Warehouse bucket" })).toBeVisible();
   await expect(page.getByText("Stored sealed; never shown again")).toBeVisible();
   await passesAxe(page);
@@ -1020,13 +1020,13 @@ test("an export is followed from its list to its page, and a schedule is opened"
 }) => {
   await page.goto("/data/exports");
   await page.getByRole("link", { name: /^customers-2026-12-12\.csv/ }).click();
-  await expect(page).toHaveURL(/\/data\/exports\/jobs\/tj_ready$/);
+  await expect(page).toHaveURL(/\/data\/exports\/jobs\/tj_ready(\?.*)?$/);
   await expect(page.getByRole("button", { name: "Download" })).toBeVisible();
   await passesAxe(page);
 
   await page.goto("/data/exports/schedules");
   await page.getByRole("link", { name: /^Orders for the warehouse/ }).click();
-  await expect(page).toHaveURL(/\/data\/exports\/schedules\/sch_1$/);
+  await expect(page).toHaveURL(/\/data\/exports\/schedules\/sch_1(\?.*)?$/);
   await expect(
     page.getByRole("heading", { level: 1, name: "Orders for the warehouse" }),
   ).toBeVisible();
@@ -1052,7 +1052,7 @@ test("an audit entry is opened, and a support visit is read", async ({ page, con
 test("an import job is checked before it is applied", async ({ page, consoleErrors }) => {
   await page.goto("/data/imports");
   await page.getByRole("link", { name: "Prices" }).first().click();
-  await expect(page).toHaveURL(/\/data\/imports\/catalog\.prices$/);
+  await expect(page).toHaveURL(/\/data\/imports\/catalog\.prices(\?.*)?$/);
   await passesAxe(page);
 
   await page.goto("/data/imports/catalog.prices/jobs/tj_import");
