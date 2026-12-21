@@ -1,6 +1,6 @@
 import { listReservations } from "@/lib/api/generated/quarkino-operations";
 import type { Body } from "@/lib/api/shapes";
-import { formatRelativeTime } from "@/lib/format";
+import { formatDate, formatRelativeUnit } from "@/lib/format";
 import type {
   Chip,
   FormDialogBinding,
@@ -14,6 +14,18 @@ import { holderOf, pieceOf, type Hold } from "./hold";
 
 const STATUSES = ["active", "expiring", "released", "consumed", "all"] as const;
 
+const UNITS = [
+  ["day", 86_400],
+  ["hour", 3_600],
+  ["minute", 60],
+  ["second", 1],
+] as const;
+
+const inSeconds = (seconds: number, locale: string) => {
+  const [unit, size] = UNITS.find(([, one]) => Math.abs(seconds) >= one) ?? UNITS[3];
+  return formatRelativeUnit(Math.trunc(seconds / size), unit, { locale });
+};
+
 /** Time left is the server's count of it, never the browser's clock against the end. */
 const left = (hold: Hold, { words, locale }: Reading): Chip | null => {
   if (hold.status !== "active" && hold.status !== "expiring") {
@@ -21,9 +33,7 @@ const left = (hold: Hold, { words, locale }: Reading): Chip | null => {
   }
   const seconds = hold.remainingSeconds;
   const label =
-    seconds === undefined
-      ? hold.expiresAt
-      : formatRelativeTime(Date.now() + seconds * 1000, { locale });
+    seconds === undefined ? formatDate(hold.expiresAt, { locale }) : inSeconds(seconds, locale);
   return { label, tone: hold.status === "expiring" ? "warning" : "success" };
 };
 
