@@ -19,6 +19,8 @@
  *   words      words the binding needs that the spec only shows as sample data
  *   ids        a shorter id where the spec's own text makes a poor one
  *   kinds      a field drawn as another kind than the spec's, each with the reason
+ *   perms      where the spec draws another permission than the contract's, which
+ *              is the one kept, each with the reason
  *   add        what the contract needs and the spec forgot, each with the reason: `entry`
  *              in the spec's own spelling, put at `index` of the list `to` names, or
  *              under `key` where `to` is `dialogs`
@@ -110,6 +112,7 @@ export function convertScreen(drawing, recipe, { operations, icons }) {
   const usedIds = new Set();
   const usedCustom = new Set();
   const usedKinds = new Set();
+  const usedPerms = new Set();
   const usedOperations = new Set();
   const targets = [];
 
@@ -545,7 +548,12 @@ export function convertScreen(drawing, recipe, { operations, icons }) {
     // contract cannot name.
     if (perm && access?.kind !== "target") {
       const held = access?.permission ?? access?.capability ?? access?.kind ?? "nothing";
-      if (held !== perm)
+      const settled = (recipe.perms ?? []).find((entry) => entry.at === at);
+      if (settled) {
+        usedPerms.add(at);
+        if (!settled.why?.trim())
+          errors.push(`convert.json: "${at}" has another permission without a reason`);
+      } else if (held !== perm)
         errors.push(`${at}: the spec wants "${perm}" for ${op}, the contract says "${held}"`);
     }
   }
@@ -601,6 +609,11 @@ export function convertScreen(drawing, recipe, { operations, icons }) {
     "kinds",
     (recipe.kinds ?? []).map((entry) => entry.at),
     usedKinds,
+  );
+  stale(
+    "perms",
+    (recipe.perms ?? []).map((entry) => entry.at),
+    usedPerms,
   );
   stale("text", Object.keys(recipe.text ?? {}), usedText);
   stale("ids", Object.keys(recipe.ids ?? {}), usedIds);
