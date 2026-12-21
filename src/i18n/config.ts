@@ -7,7 +7,8 @@
 export const locales = ["en", "fa"] as const;
 export type Locale = (typeof locales)[number];
 
-export const defaultLocale: Locale = "en";
+/** Quarkino's operators read Persian: what a visitor whose browser asks for neither gets. */
+export const defaultLocale: Locale = "fa";
 
 /** Writing direction per locale. Drives `<html dir>` and Radix's DirectionProvider. */
 export const localeDirection: Record<Locale, "ltr" | "rtl"> = {
