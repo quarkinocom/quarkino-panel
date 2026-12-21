@@ -19,6 +19,8 @@
  *   words      words the binding needs that the spec only shows as sample data
  *   ids        a shorter id where the spec's own text makes a poor one
  *   kinds      a field drawn as another kind than the spec's, each with the reason
+ *   add        what the contract needs and the spec forgot, each with the reason: `entry`
+ *              in the spec's own spelling, put at `index` of the list `to` names
  *
  * It refuses rather than guesses. An operation the contract does not have, a
  * permission the contract does not agree with, a control nothing here draws, a
@@ -71,13 +73,26 @@ function operationsNamed(node, at = "", found = []) {
   return found;
 }
 
+/** The spec with the recipe's own entries in it. The one given is left as it was. */
+function completed(spec, additions, errors) {
+  const whole = structuredClone(spec);
+  for (const { to, index, entry, why } of additions) {
+    if (!why?.trim()) errors.push(`convert.json: "${to}" is added to without a reason`);
+    const list = to.split(".").reduce((node, key) => node?.[key], whole);
+    if (Array.isArray(list)) list.splice(index ?? list.length, 0, entry);
+    else errors.push(`convert.json: "add" names "${to}", which is not a list there`);
+  }
+  return whole;
+}
+
 /**
  * The spec as a config, its words and what is wrong with it.
  *
  * `operations` is the generated table, `icons` the names `PageIcon` draws.
  */
-export function convertScreen(spec, recipe, { operations, icons }) {
+export function convertScreen(drawing, recipe, { operations, icons }) {
   const errors = [];
+  const spec = completed(drawing, recipe.add ?? [], errors);
   const warnings = [];
   const messages = { en: {}, fa: {} };
   const usedOmit = new Set();
@@ -234,7 +249,11 @@ export function convertScreen(spec, recipe, { operations, icons }) {
           (option) => slug(english(option.t ?? option)),
           (option, place) => ({
             label: text(`${place}.label`, option.t ?? option),
-            description: optional(`${place}.description`, option.sub),
+            // A bare word has a `sub` too: the string's own method.
+            description: optional(
+              `${place}.description`,
+              typeof option === "string" ? undefined : option.sub,
+            ),
           }),
         );
         // The sample rows beside the columns are left where they are.
