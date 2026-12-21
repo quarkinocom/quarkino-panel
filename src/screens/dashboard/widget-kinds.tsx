@@ -173,7 +173,7 @@ function SeriesWidget({ widget }: WidgetProps) {
 function TableWidget({ widget }: WidgetProps) {
   const columns = list(widget.data?.columns).map(String);
   return (
-    <TableScroll>
+    <TableScroll label={displayTitle(widget)}>
       <Table aria-label={displayTitle(widget)}>
         <TableHeader>
           <TableRow>

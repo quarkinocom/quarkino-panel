@@ -39,6 +39,8 @@ const KNOWN = new Set([
   "pattern",
   "minimum",
   "maximum",
+  "exclusiveMinimum",
+  "exclusiveMaximum",
   "format",
   "description",
   "title",
@@ -119,7 +121,12 @@ export function offences(
     if (typeof least === "number" && size < least) found.push(`${at}: ${what} under ${least}`);
     if (typeof most === "number" && size > most) found.push(`${at}: ${what} over ${most}`);
   };
-  if (typeof value === "number") within(value, schema.minimum, schema.maximum, "value");
+  if (typeof value === "number") {
+    within(value, schema.minimum, schema.maximum, "value");
+    const { exclusiveMinimum: above, exclusiveMaximum: below } = schema;
+    if (typeof above === "number" && value <= above) found.push(`${at}: value not over ${above}`);
+    if (typeof below === "number" && value >= below) found.push(`${at}: value not under ${below}`);
+  }
   if (typeof value === "string") {
     within(value.length, schema.minLength, schema.maxLength, "length");
     if (typeof schema.pattern === "string" && !new RegExp(schema.pattern, "u").test(value)) {

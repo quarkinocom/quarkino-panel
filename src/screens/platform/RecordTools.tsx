@@ -146,7 +146,7 @@ function FieldHistory() {
   return (
     <Paged source={HISTORY} empty="no-history">
       {(batches) => (
-        <TableScroll>
+        <TableScroll label={words("history")}>
           <Table aria-label={words("history")}>
             <TableHeader>
               <TableRow>

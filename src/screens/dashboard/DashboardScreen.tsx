@@ -33,7 +33,7 @@ import { ReadFailure } from "@/lib/pages/blocks";
 import { fillPath } from "@/lib/pages/schema";
 import { ArrangeTiles } from "./ArrangeTiles";
 import { NeedsAction } from "./NeedsAction";
-import { registerDashboardKinds } from "./WidgetKinds";
+import { registerDashboardKinds } from "./widget-kinds";
 import { layoutBody, toWidget, withFigures, type Board, type Entry } from "./widgets";
 
 registerDashboardKinds();

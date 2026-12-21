@@ -98,7 +98,7 @@ export function HistorySearch() {
         <p className="text-theme-sm text-foreground-muted">
           {words("found", { count: found.total })}
         </p>
-        <TableScroll>
+        <TableScroll label={words("history")}>
           <Table aria-label={words("history")}>
             <TableHeader>
               <TableRow>

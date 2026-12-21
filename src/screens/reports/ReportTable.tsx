@@ -35,7 +35,7 @@ export function ReportTable({
 }) {
   const { reading } = usePage();
   return (
-    <TableScroll>
+    <TableScroll label={label}>
       <Table aria-label={label}>
         <TableHeader>
           <TableRow>
