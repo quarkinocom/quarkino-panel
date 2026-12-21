@@ -13444,6 +13444,814 @@
           "adjustment": "Adjustment"
         }
       }
+    },
+    "shipping": {
+      "title": "Shipping",
+      "views": {
+        "hub": {
+          "title": "Shipping",
+          "subtitle": "Methods, zones, rates and carriers.",
+          "actions": {
+            "new-method": {
+              "label": "New method"
+            }
+          }
+        },
+        "method": {
+          "title": "Shipping method",
+          "actions": {
+            "edit": {
+              "label": "Edit"
+            }
+          },
+          "more": {
+            "switch-off": {
+              "label": "Switch off"
+            },
+            "delete-method": {
+              "label": "Delete method"
+            }
+          },
+          "tabs": {
+            "overview": {
+              "label": "Overview",
+              "main": {
+                "settings": {
+                  "title": "Settings",
+                  "rows": {
+                    "key": {
+                      "label": "Key"
+                    },
+                    "kind": {
+                      "label": "Kind"
+                    },
+                    "needs-an-address": {
+                      "label": "Needs an address"
+                    },
+                    "needs-a-slot": {
+                      "label": "Needs a slot"
+                    },
+                    "makes-a-parcel": {
+                      "label": "Makes a parcel"
+                    },
+                    "charges-a-fee": {
+                      "label": "Charges a fee"
+                    },
+                    "tax-class-of-the-fee": {
+                      "label": "Tax class of the fee"
+                    },
+                    "checkout-form": {
+                      "label": "Checkout form"
+                    },
+                    "most-offers": {
+                      "label": "Most offers"
+                    }
+                  }
+                },
+                "rules": {
+                  "title": "Rules"
+                }
+              }
+            },
+            "rates": {
+              "label": "Rates",
+              "main": {
+                "fee-in-each-zone": {
+                  "title": "Fee in each zone",
+                  "actions": {
+                    "rate-for-another-zone": {
+                      "label": "Rate for another zone"
+                    }
+                  },
+                  "columns": {
+                    "z": {
+                      "label": "Zone"
+                    },
+                    "a": {
+                      "label": "Fee"
+                    },
+                    "q": {
+                      "label": "Quotable"
+                    }
+                  },
+                  "rowActions": {
+                    "change-fee": {
+                      "label": "Change fee"
+                    },
+                    "delete-rate": {
+                      "label": "Delete"
+                    }
+                  }
+                }
+              }
+            },
+            "calendar-and-slots": {
+              "side": {
+                "callout": {
+                  "body": "Slots know no weekday: each slot has the same seats on every bookable day."
+                },
+                "danger-zone": {
+                  "title": "Danger zone",
+                  "items": {
+                    "remove-the-calendar": {
+                      "label": "Remove the calendar",
+                      "description": "Without a calendar the method has no bookable days.",
+                      "action": {
+                        "label": "Remove calendar"
+                      }
+                    }
+                  }
+                }
+              },
+              "label": "Calendar and slots",
+              "main": {
+                "bookable-days": {
+                  "title": "Bookable days",
+                  "note": "A method with no calendar has no bookable days.",
+                  "actions": {
+                    "refresh": {
+                      "label": "Refresh"
+                    },
+                    "edit-days": {
+                      "label": "Edit days"
+                    }
+                  },
+                  "rows": {
+                    "notice": {
+                      "label": "Notice"
+                    },
+                    "up-to": {
+                      "label": "Up to"
+                    },
+                    "closed-on": {
+                      "label": "Closed on"
+                    },
+                    "cut-off": {
+                      "label": "Cut-off"
+                    },
+                    "time-zone": {
+                      "label": "Time zone"
+                    },
+                    "holidays": {
+                      "label": "Holidays"
+                    }
+                  }
+                },
+                "slots": {
+                  "title": "Slots",
+                  "actions": {
+                    "new-slot": {
+                      "label": "New slot"
+                    },
+                    "refresh": {
+                      "label": "Refresh"
+                    }
+                  },
+                  "columns": {
+                    "l": {
+                      "label": "Slot"
+                    },
+                    "h": {
+                      "label": "Hours"
+                    },
+                    "c": {
+                      "label": "Seats a day"
+                    },
+                    "e": {
+                      "label": "On"
+                    }
+                  },
+                  "rowActions": {
+                    "edit-slot": {
+                      "label": "Edit"
+                    },
+                    "slot-off": {
+                      "label": "Switch off",
+                      "toast": "Slot switched off"
+                    },
+                    "delete-slot": {
+                      "label": "Delete"
+                    }
+                  }
+                }
+              }
+            },
+            "next-days": {
+              "label": "Next days",
+              "main": {
+                "seats-left-per-slot": {
+                  "title": "Seats left per slot",
+                  "note": "Bookable days only. A slot that is off is here too.",
+                  "actions": {
+                    "refresh": {
+                      "label": "Refresh"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "methodForm": {
+          "title": "New method",
+          "subtitle": "Create it off, give it a rate, then switch it on.",
+          "sections": {
+            "basics": {
+              "title": "Basics",
+              "fields": {
+                "title": {
+                  "label": "Title"
+                },
+                "key": {
+                  "label": "Key",
+                  "help": "Lower-case Latin, digits, - and _; up to 60."
+                },
+                "courier": {
+                  "label": "Courier name"
+                },
+                "kind": {
+                  "options": {
+                    "home-delivery": {
+                      "label": "Home delivery"
+                    },
+                    "pickup": {
+                      "label": "Pickup"
+                    },
+                    "digital": {
+                      "label": "Digital"
+                    }
+                  },
+                  "label": "Kind"
+                },
+                "desc": {
+                  "label": "Description for the buyer",
+                  "help": "Up to 500 characters."
+                }
+              }
+            },
+            "what-it-needs": {
+              "title": "What it needs",
+              "fields": {
+                "addr": {
+                  "label": "Needs an address"
+                },
+                "pickup": {
+                  "label": "Needs a pickup place"
+                },
+                "slot": {
+                  "label": "Needs a delivery slot",
+                  "help": "Give it days and slots after saving."
+                },
+                "ship": {
+                  "label": "Makes a parcel"
+                },
+                "charge": {
+                  "label": "Charges a fee"
+                }
+              }
+            },
+            "pricing-and-gate-rules": {
+              "title": "Pricing and gate rules",
+              "description": "The rules are kept in the order they have here.",
+              "fields": {
+                "rules": {
+                  "label": "Rules",
+                  "help": "A list in JSON. Each rule has a type, and its own settings in config."
+                }
+              }
+            },
+            "more": {
+              "title": "More",
+              "fields": {
+                "tax": {
+                  "label": "Tax class of the fee",
+                  "help": "Empty: no tax class of its own."
+                },
+                "form": {
+                  "label": "Checkout form"
+                },
+                "pic": {
+                  "label": "Picture"
+                },
+                "max": {
+                  "label": "Most offers",
+                  "help": "From 1 to 50.",
+                  "placeholder": "No limit"
+                },
+                "order": {
+                  "label": "Order"
+                },
+                "on": {
+                  "label": "Switched on",
+                  "help": "Create it off, price it, then switch it on."
+                }
+              }
+            }
+          },
+          "submit": {
+            "label": "Create method",
+            "toast": "Method created"
+          }
+        },
+        "zoneForm": {
+          "title": "Zone {name}",
+          "subtitle": "Each list is replaced whole.",
+          "side": {
+            "this-zone": {
+              "title": "This zone",
+              "rows": {
+                "status": {
+                  "label": "Status"
+                }
+              }
+            }
+          },
+          "sections": {
+            "name-and-order": {
+              "title": "Name and order",
+              "fields": {
+                "name": {
+                  "label": "Name"
+                },
+                "order": {
+                  "label": "Order"
+                }
+              }
+            },
+            "places": {
+              "title": "Places",
+              "description": "The places this zone covers.",
+              "fields": {
+                "countries": {
+                  "label": "Countries (two letters)"
+                },
+                "regions": {
+                  "label": "Regions"
+                },
+                "post": {
+                  "label": "Postcode patterns",
+                  "help": "Such as 79* or 7941?"
+                },
+                "union": {
+                  "label": "All union member countries"
+                }
+              }
+            }
+          },
+          "submit": {
+            "label": "Save zone",
+            "toast": "Zone saved"
+          }
+        },
+        "carrier": {
+          "title": "Carrier",
+          "actions": {
+            "replace-secrets": {
+              "label": "Replace secrets"
+            },
+            "edit": {
+              "label": "Edit"
+            }
+          },
+          "more": {
+            "delete-carrier": {
+              "label": "Delete carrier"
+            }
+          },
+          "tabs": {
+            "overview": {
+              "side": {
+                "callout": {
+                  "title": "Connection test",
+                  "body": "The connection cannot be tested from here."
+                }
+              },
+              "label": "Overview",
+              "main": {
+                "account": {
+                  "title": "Account",
+                  "rows": {
+                    "key": {
+                      "label": "Key"
+                    },
+                    "connection": {
+                      "label": "Connection"
+                    },
+                    "order": {
+                      "label": "Order"
+                    },
+                    "on": {
+                      "label": "On"
+                    }
+                  }
+                },
+                "settings-in-the-clear": {
+                  "title": "Settings (in the clear)",
+                  "note": "Anything that looks like a secret is refused here."
+                },
+                "secrets": {
+                  "title": "Secrets",
+                  "note": "A value is never shown; only the names of the fields that are set."
+                }
+              }
+            }
+          }
+        },
+        "carrierForm": {
+          "title": "New carrier",
+          "sections": {
+            "account": {
+              "title": "Account",
+              "fields": {
+                "name": {
+                  "label": "Name"
+                },
+                "key": {
+                  "label": "Key"
+                },
+                "provider": {
+                  "label": "Connection",
+                  "help": "From the connections this instance knows."
+                },
+                "order": {
+                  "label": "Order"
+                },
+                "on": {
+                  "label": "On"
+                }
+              }
+            },
+            "plain-settings": {
+              "title": "Plain settings",
+              "description": "Things like the account’s region or a test switch. Never a secret.",
+              "fields": {
+                "settings": {
+                  "label": "Settings",
+                  "help": "In JSON. A secret is refused here."
+                }
+              }
+            }
+          },
+          "submit": {
+            "label": "Create carrier",
+            "toast": "Carrier created"
+          }
+        }
+      },
+      "dialogs": {
+        "disableMethod": {
+          "title": "Switch off “{name}”?",
+          "body": "It is no longer offered. The edit form switches it on again.",
+          "confirm": {
+            "label": "Switch off"
+          },
+          "toast": "Method switched off"
+        },
+        "deleteMethod": {
+          "title": "Delete “{name}”?",
+          "body": "This cannot be undone. Switching it off keeps it.",
+          "confirm": {
+            "label": "Delete forever"
+          },
+          "toast": "Method deleted"
+        },
+        "newZone": {
+          "fields": {
+            "name": {
+              "label": "Name",
+              "help": "Names need not be unique."
+            },
+            "countries": {
+              "label": "Countries",
+              "help": "Two letters, such as IR."
+            },
+            "post": {
+              "label": "Postcode patterns",
+              "help": "Such as 79* or 7941?"
+            },
+            "order": {
+              "label": "Order"
+            }
+          },
+          "title": "New zone",
+          "body": "Add regions and the union after creating it.",
+          "confirm": {
+            "label": "Create zone"
+          },
+          "toast": "Zone created"
+        },
+        "deleteZone": {
+          "title": "Delete the “{name}” zone?",
+          "body": "This cannot be undone. The rates of this zone stop being of use.",
+          "confirm": {
+            "label": "Delete zone"
+          },
+          "toast": "Zone deleted"
+        },
+        "newRate": {
+          "fields": {
+            "method": {
+              "label": "Method"
+            },
+            "zone": {
+              "label": "Zone"
+            },
+            "amount": {
+              "label": "Fee",
+              "help": "0 means free."
+            },
+            "cur": {
+              "label": "Currency",
+              "help": "The fee is in this currency."
+            }
+          },
+          "title": "New rate",
+          "confirm": {
+            "label": "Create rate"
+          },
+          "toast": "Rate created"
+        },
+        "rate": {
+          "fields": {
+            "amount": {
+              "label": "Fee"
+            }
+          },
+          "title": "Fee of {name}",
+          "body": "The method, the zone and the currency stay as they are.",
+          "confirm": {
+            "label": "Save"
+          },
+          "toast": "Fee saved"
+        },
+        "deleteRate": {
+          "title": "Delete the rate of {name}?",
+          "body": "The method no longer has a rate in this zone.",
+          "confirm": {
+            "label": "Delete"
+          },
+          "toast": "Rate deleted"
+        },
+        "window": {
+          "fields": {
+            "lead": {
+              "label": "Notice (days)"
+            },
+            "adv": {
+              "label": "Days ahead",
+              "help": "1 to 365, and no less than the notice."
+            },
+            "closed": {
+              "options": {
+                "saturday": {
+                  "label": "Saturday"
+                },
+                "sunday": {
+                  "label": "Sunday"
+                },
+                "monday": {
+                  "label": "Monday"
+                },
+                "tuesday": {
+                  "label": "Tuesday"
+                },
+                "wednesday": {
+                  "label": "Wednesday"
+                },
+                "thursday": {
+                  "label": "Thursday"
+                },
+                "friday": {
+                  "label": "Friday"
+                }
+              },
+              "label": "Closed weekdays"
+            },
+            "hol": {
+              "label": "Holidays",
+              "help": "As 2027-03-21."
+            },
+            "cut": {
+              "label": "Cut-off time",
+              "help": "Such as 14:00"
+            },
+            "tz": {
+              "label": "Courier’s time zone",
+              "help": "Such as Asia/Tehran"
+            }
+          },
+          "title": "Bookable days",
+          "callout": {
+            "body": "The whole form is replaced at once."
+          },
+          "confirm": {
+            "label": "Save days"
+          },
+          "toast": "Days saved"
+        },
+        "deleteWindow": {
+          "title": "Remove the calendar?",
+          "body": "Without a calendar the method has no bookable days. If it needs a slot, switch that off too.",
+          "confirm": {
+            "label": "Remove calendar"
+          },
+          "toast": "Calendar removed"
+        },
+        "newSlot": {
+          "fields": {
+            "label": {
+              "label": "Label"
+            },
+            "cap": {
+              "label": "Seats a day"
+            },
+            "from": {
+              "label": "From",
+              "help": "Such as 09:00"
+            },
+            "to": {
+              "label": "To",
+              "help": "Before midnight."
+            },
+            "on": {
+              "label": "On"
+            }
+          },
+          "title": "New slot",
+          "body": "A slot has no weekday: it has the same seats every day.",
+          "confirm": {
+            "label": "Add slot"
+          },
+          "toast": "Slot added"
+        },
+        "slot": {
+          "fields": {
+            "cap": {
+              "label": "Seats a day"
+            },
+            "label": {
+              "label": "Label"
+            },
+            "from": {
+              "label": "From",
+              "help": "Such as 09:00"
+            },
+            "to": {
+              "label": "To",
+              "help": "Before midnight."
+            },
+            "on": {
+              "label": "On"
+            }
+          },
+          "title": "Slot {name}",
+          "callout": {
+            "body": "Existing bookings are not moved. The days that hold more than the new seats are shown after saving."
+          },
+          "confirm": {
+            "label": "Save"
+          },
+          "toast": "Slot saved"
+        },
+        "deleteSlot": {
+          "title": "Delete the “{name}” slot?",
+          "body": "This cannot be undone, and the slot’s bookings may be lost with it. Switching it off is safer.",
+          "confirm": {
+            "label": "Delete slot"
+          },
+          "toast": "Slot deleted"
+        },
+        "deleteCarrier": {
+          "title": "Delete “{name}”?",
+          "body": "The account and its secrets are deleted, and this cannot be undone. Its shipments are kept.",
+          "confirm": {
+            "label": "Delete"
+          },
+          "toast": "Carrier deleted"
+        },
+        "secrets": {
+          "title": "Replace carrier secrets",
+          "callout": {
+            "body": "Only what you type is sent. The old secret is never shown."
+          },
+          "confirm": {
+            "label": "Save secrets"
+          },
+          "toast": "Secrets saved"
+        }
+      },
+      "words": {
+        "tab-methods": "Methods",
+        "tab-zones": "Zones",
+        "tab-rates": "Rates",
+        "tab-carriers": "Carriers",
+        "methods": "Delivery methods",
+        "zones": "Delivery zones",
+        "rates": "All rates",
+        "carriers": "Carrier accounts",
+        "search-methods": "Search key and title",
+        "search-zones": "Search names",
+        "search-carriers": "Search key and name",
+        "no-methods": "There are no delivery methods yet.",
+        "no-zones": "There are no zones yet.",
+        "no-rates": "There are no rates yet.",
+        "no-carriers": "There are no carriers yet.",
+        "no-slots": "This method has no slots.",
+        "method": "Method",
+        "kind": "Kind",
+        "needs": "Needs",
+        "priced": "Priced by",
+        "warning": "Warning",
+        "on": "On",
+        "zone": "Zone",
+        "places": "Places",
+        "order": "Order",
+        "serves": "Serves",
+        "fee": "Fee",
+        "currency": "Currency",
+        "quotable": "Quotable",
+        "carrier": "Carrier",
+        "connection": "Connection",
+        "secrets": "Secrets",
+        "HOME_DELIVERY": "Home delivery",
+        "PRIVATE_PICKUP": "Pickup",
+        "DIGITAL": "Digital",
+        "address": "Address",
+        "pickup-place": "Pickup place",
+        "slot": "Slot",
+        "no-charge": "No charge",
+        "zone-rates": "Zone rates",
+        "rules": "{count, plural, one {# rule} other {# rules}}",
+        "tax-missing": "Tax class missing",
+        "form-missing": "Form missing",
+        "picture-missing": "Picture missing",
+        "is-on": "On",
+        "is-off": "Off",
+        "needs-slot": "Needs a slot",
+        "countries": "{count, plural, one {# country} other {# countries}}",
+        "regions": "{count, plural, one {# region} other {# regions}}",
+        "divisions": "{count, plural, one {# division} other {# divisions}}",
+        "patterns": "{count, plural, one {# postcode pattern} other {# postcode patterns}}",
+        "union": "Union countries",
+        "no-place": "No place",
+        "serves-yes": "Yes",
+        "serves-no": "Nowhere",
+        "quotable-yes": "Yes",
+        "quotable-no": "Cannot be converted",
+        "rate-of": "{method}, {zone}",
+        "new-zone": "New zone",
+        "new-rate": "New rate",
+        "new-carrier": "New carrier",
+        "edit": "Edit",
+        "switch-off": "Switch off",
+        "delete": "Delete",
+        "change-fee": "Change fee",
+        "edit-method": "Edit {name}",
+        "edit-method-page": "Edit shipping method",
+        "save": "Save",
+        "method-saved": "Method saved",
+        "edit-carrier": "Edit {name}",
+        "edit-carrier-page": "Edit carrier",
+        "carrier-saved": "Carrier saved",
+        "edit-zone-page": "Edit zone",
+        "current-picture": "The current picture",
+        "no-rules": "This method has no rules.",
+        "rule-settings": "Settings of {type}",
+        "no-method-rates": "This method has no rate in any zone.",
+        "rates-cut": "Only the first {count, number} rates were read. This method may have others.",
+        "days": "{count, plural, one {# day} other {# days}}",
+        "days-ahead": "{count, plural, one {# day ahead} other {# days ahead}}",
+        "no-calendar": "This method has no calendar.",
+        "no-days": "There are no bookable days.",
+        "day": "Day",
+        "left-of": "{left, number} of {capacity, number}",
+        "over-by": "Over-subscribed",
+        "full": "Full",
+        "slot-is-off": "{name} (off)",
+        "over-title": "These days hold more than the slot has seats",
+        "over-body": "The slot is saved. The bookings on these days were not moved.",
+        "over-day": "{booked, number} booked, {capacity, number} seats",
+        "close": "Close",
+        "no-settings": "It has no settings.",
+        "no-secrets": "No secret is set.",
+        "secret-set": "Set",
+        "keep-secret": "Leave empty to keep it",
+        "remove-secrets": "Remove these secrets",
+        "new-secret-name": "Name of a new secret",
+        "new-secret-value": "Value of the new secret",
+        "secret-pair": "Give both the name and the value.",
+        "nothing-to-save": "Nothing has changed.",
+        "carrier-connection": "{key} connection",
+        "weekday": {
+          "0": "Sunday",
+          "1": "Monday",
+          "2": "Tuesday",
+          "3": "Wednesday",
+          "4": "Thursday",
+          "5": "Friday",
+          "6": "Saturday"
+        }
+      }
     }
   }
 }

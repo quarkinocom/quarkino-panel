@@ -13444,6 +13444,814 @@
           "adjustment": "اصلاح"
         }
       }
+    },
+    "shipping": {
+      "title": "ارسال",
+      "views": {
+        "hub": {
+          "title": "ارسال",
+          "subtitle": "روش‌ها، منطقه‌ها، نرخ‌ها و حمل‌کننده‌ها.",
+          "actions": {
+            "new-method": {
+              "label": "روش تازه"
+            }
+          }
+        },
+        "method": {
+          "title": "روش ارسال",
+          "actions": {
+            "edit": {
+              "label": "ویرایش"
+            }
+          },
+          "more": {
+            "switch-off": {
+              "label": "خاموش کردن"
+            },
+            "delete-method": {
+              "label": "حذف روش"
+            }
+          },
+          "tabs": {
+            "overview": {
+              "label": "نمای کلی",
+              "main": {
+                "settings": {
+                  "title": "تنظیمات",
+                  "rows": {
+                    "key": {
+                      "label": "کلید"
+                    },
+                    "kind": {
+                      "label": "نوع"
+                    },
+                    "needs-an-address": {
+                      "label": "نشانی لازم است"
+                    },
+                    "needs-a-slot": {
+                      "label": "نوبت لازم است"
+                    },
+                    "makes-a-parcel": {
+                      "label": "مرسوله می‌سازد"
+                    },
+                    "charges-a-fee": {
+                      "label": "هزینه می‌گیرد"
+                    },
+                    "tax-class-of-the-fee": {
+                      "label": "کلاس مالیاتی هزینه"
+                    },
+                    "checkout-form": {
+                      "label": "فرم هنگام پرداخت"
+                    },
+                    "most-offers": {
+                      "label": "حداکثر پیشنهاد"
+                    }
+                  }
+                },
+                "rules": {
+                  "title": "قاعده‌ها"
+                }
+              }
+            },
+            "rates": {
+              "label": "نرخ‌ها",
+              "main": {
+                "fee-in-each-zone": {
+                  "title": "هزینه در هر منطقه",
+                  "actions": {
+                    "rate-for-another-zone": {
+                      "label": "نرخ برای منطقهٔ دیگر"
+                    }
+                  },
+                  "columns": {
+                    "z": {
+                      "label": "منطقه"
+                    },
+                    "a": {
+                      "label": "هزینه"
+                    },
+                    "q": {
+                      "label": "قابل محاسبه"
+                    }
+                  },
+                  "rowActions": {
+                    "change-fee": {
+                      "label": "تغییر هزینه"
+                    },
+                    "delete-rate": {
+                      "label": "حذف"
+                    }
+                  }
+                }
+              }
+            },
+            "calendar-and-slots": {
+              "side": {
+                "callout": {
+                  "body": "نوبت‌ها روز هفته نمی‌شناسند: هر نوبت در هر روز قابل رزرو همین ظرفیت را دارد."
+                },
+                "danger-zone": {
+                  "title": "خطرناک",
+                  "items": {
+                    "remove-the-calendar": {
+                      "label": "حذف تقویم",
+                      "description": "بدون تقویم، این روش روز قابل رزرو ندارد.",
+                      "action": {
+                        "label": "حذف تقویم"
+                      }
+                    }
+                  }
+                }
+              },
+              "label": "تقویم و نوبت‌ها",
+              "main": {
+                "bookable-days": {
+                  "title": "روزهای قابل رزرو",
+                  "note": "روشی که تقویم ندارد روز قابل رزرو هم ندارد.",
+                  "actions": {
+                    "refresh": {
+                      "label": "به‌روزرسانی"
+                    },
+                    "edit-days": {
+                      "label": "ویرایش روزها"
+                    }
+                  },
+                  "rows": {
+                    "notice": {
+                      "label": "اطلاع قبلی"
+                    },
+                    "up-to": {
+                      "label": "تا چند روز جلوتر"
+                    },
+                    "closed-on": {
+                      "label": "تعطیل در"
+                    },
+                    "cut-off": {
+                      "label": "ساعت پایان سفارش"
+                    },
+                    "time-zone": {
+                      "label": "منطقهٔ زمانی"
+                    },
+                    "holidays": {
+                      "label": "تعطیلات"
+                    }
+                  }
+                },
+                "slots": {
+                  "title": "نوبت‌ها",
+                  "actions": {
+                    "new-slot": {
+                      "label": "نوبت تازه"
+                    },
+                    "refresh": {
+                      "label": "به‌روزرسانی"
+                    }
+                  },
+                  "columns": {
+                    "l": {
+                      "label": "نوبت"
+                    },
+                    "h": {
+                      "label": "ساعت"
+                    },
+                    "c": {
+                      "label": "ظرفیت روزانه"
+                    },
+                    "e": {
+                      "label": "فعال"
+                    }
+                  },
+                  "rowActions": {
+                    "edit-slot": {
+                      "label": "ویرایش"
+                    },
+                    "slot-off": {
+                      "label": "خاموش کردن",
+                      "toast": "نوبت خاموش شد"
+                    },
+                    "delete-slot": {
+                      "label": "حذف"
+                    }
+                  }
+                }
+              }
+            },
+            "next-days": {
+              "label": "ظرفیت روزهای آینده",
+              "main": {
+                "seats-left-per-slot": {
+                  "title": "جای خالی هر نوبت",
+                  "note": "فقط روزهای قابل رزرو. نوبت خاموش هم هست.",
+                  "actions": {
+                    "refresh": {
+                      "label": "به‌روزرسانی"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "methodForm": {
+          "title": "روش تازه",
+          "subtitle": "خاموش بسازید، نرخش را بدهید و بعد روشن کنید.",
+          "sections": {
+            "basics": {
+              "title": "پایه",
+              "fields": {
+                "title": {
+                  "label": "عنوان"
+                },
+                "key": {
+                  "label": "کلید",
+                  "help": "حروف کوچک لاتین، رقم، - و _؛ تا ۶۰."
+                },
+                "courier": {
+                  "label": "نام پیک یا شرکت"
+                },
+                "kind": {
+                  "options": {
+                    "home-delivery": {
+                      "label": "ارسال به نشانی"
+                    },
+                    "pickup": {
+                      "label": "تحویل حضوری"
+                    },
+                    "digital": {
+                      "label": "دیجیتال"
+                    }
+                  },
+                  "label": "نوع"
+                },
+                "desc": {
+                  "label": "توضیح برای خریدار",
+                  "help": "تا ۵۰۰ نویسه."
+                }
+              }
+            },
+            "what-it-needs": {
+              "title": "نیازها",
+              "fields": {
+                "addr": {
+                  "label": "نشانی لازم است"
+                },
+                "pickup": {
+                  "label": "محل تحویل لازم است"
+                },
+                "slot": {
+                  "label": "نوبت تحویل لازم است",
+                  "help": "پس از ذخیره، روزها و نوبت‌ها را بدهید."
+                },
+                "ship": {
+                  "label": "مرسوله می‌سازد"
+                },
+                "charge": {
+                  "label": "هزینه می‌گیرد"
+                }
+              }
+            },
+            "pricing-and-gate-rules": {
+              "title": "قاعده‌های قیمت و دروازه",
+              "description": "قاعده‌ها به ترتیبی که اینجا هستند نگه داشته می‌شوند.",
+              "fields": {
+                "rules": {
+                  "label": "قاعده‌ها",
+                  "help": "فهرستی به شکل JSON. هر قاعده یک type و تنظیم‌های خودش را در config دارد."
+                }
+              }
+            },
+            "more": {
+              "title": "بیشتر",
+              "fields": {
+                "tax": {
+                  "label": "کلاس مالیاتی هزینه",
+                  "help": "خالی: بدون کلاس مالیاتی."
+                },
+                "form": {
+                  "label": "فرم هنگام پرداخت"
+                },
+                "pic": {
+                  "label": "تصویر"
+                },
+                "max": {
+                  "label": "حداکثر پیشنهاد",
+                  "help": "از ۱ تا ۵۰.",
+                  "placeholder": "بدون محدودیت"
+                },
+                "order": {
+                  "label": "ترتیب"
+                },
+                "on": {
+                  "label": "روشن",
+                  "help": "خاموش بسازید، قیمت بدهید، بعد روشن کنید."
+                }
+              }
+            }
+          },
+          "submit": {
+            "label": "ساخت روش",
+            "toast": "روش ساخته شد"
+          }
+        },
+        "zoneForm": {
+          "title": "منطقهٔ {name}",
+          "subtitle": "هر فهرست به‌طور کامل جایگزین می‌شود.",
+          "side": {
+            "this-zone": {
+              "title": "این منطقه",
+              "rows": {
+                "status": {
+                  "label": "وضعیت"
+                }
+              }
+            }
+          },
+          "sections": {
+            "name-and-order": {
+              "title": "نام و ترتیب",
+              "fields": {
+                "name": {
+                  "label": "نام"
+                },
+                "order": {
+                  "label": "ترتیب"
+                }
+              }
+            },
+            "places": {
+              "title": "جاها",
+              "description": "جاهایی که این منطقه در بر می‌گیرد.",
+              "fields": {
+                "countries": {
+                  "label": "کشورها (کد دوحرفی)"
+                },
+                "regions": {
+                  "label": "استان‌ها"
+                },
+                "post": {
+                  "label": "الگوی کدپستی",
+                  "help": "مثل 79* یا 7941?"
+                },
+                "union": {
+                  "label": "همهٔ کشورهای عضو اتحادیه"
+                }
+              }
+            }
+          },
+          "submit": {
+            "label": "ذخیرهٔ منطقه",
+            "toast": "منطقه ذخیره شد"
+          }
+        },
+        "carrier": {
+          "title": "حمل‌کننده",
+          "actions": {
+            "replace-secrets": {
+              "label": "جایگزینی رمزها"
+            },
+            "edit": {
+              "label": "ویرایش"
+            }
+          },
+          "more": {
+            "delete-carrier": {
+              "label": "حذف حمل‌کننده"
+            }
+          },
+          "tabs": {
+            "overview": {
+              "side": {
+                "callout": {
+                  "title": "آزمون اتصال",
+                  "body": "از اینجا نمی‌شود اتصال را آزمود."
+                }
+              },
+              "label": "نمای کلی",
+              "main": {
+                "account": {
+                  "title": "حساب",
+                  "rows": {
+                    "key": {
+                      "label": "کلید"
+                    },
+                    "connection": {
+                      "label": "نوع اتصال"
+                    },
+                    "order": {
+                      "label": "ترتیب"
+                    },
+                    "on": {
+                      "label": "فعال"
+                    }
+                  }
+                },
+                "settings-in-the-clear": {
+                  "title": "تنظیمات (آشکار)",
+                  "note": "هر چیزی که شبیه رمز باشد اینجا رد می‌شود."
+                },
+                "secrets": {
+                  "title": "رمزها",
+                  "note": "مقدار هرگز نشان داده نمی‌شود؛ فقط نام فیلدهای ثبت‌شده."
+                }
+              }
+            }
+          }
+        },
+        "carrierForm": {
+          "title": "حمل‌کنندهٔ تازه",
+          "sections": {
+            "account": {
+              "title": "حساب",
+              "fields": {
+                "name": {
+                  "label": "نام"
+                },
+                "key": {
+                  "label": "کلید"
+                },
+                "provider": {
+                  "label": "نوع اتصال",
+                  "help": "از فهرست اتصال‌هایی که این نمونه می‌شناسد."
+                },
+                "order": {
+                  "label": "ترتیب"
+                },
+                "on": {
+                  "label": "فعال"
+                }
+              }
+            },
+            "plain-settings": {
+              "title": "تنظیمات آشکار",
+              "description": "چیزهایی مثل منطقهٔ حساب یا حالت آزمایشی. رمز اینجا نیست.",
+              "fields": {
+                "settings": {
+                  "label": "تنظیمات",
+                  "help": "به شکل JSON. رمز اینجا پذیرفته نمی‌شود."
+                }
+              }
+            }
+          },
+          "submit": {
+            "label": "ساخت حمل‌کننده",
+            "toast": "حمل‌کننده ساخته شد"
+          }
+        }
+      },
+      "dialogs": {
+        "disableMethod": {
+          "title": "خاموش کردن «{name}»؟",
+          "body": "از این پس عرضه نمی‌شود. از فرم ویرایش می‌شود دوباره روشنش کرد.",
+          "confirm": {
+            "label": "خاموش کردن"
+          },
+          "toast": "روش خاموش شد"
+        },
+        "deleteMethod": {
+          "title": "حذف «{name}»؟",
+          "body": "این کار برگشت ندارد. می‌شود به‌جای حذف، روش را خاموش کرد.",
+          "confirm": {
+            "label": "حذف برای همیشه"
+          },
+          "toast": "روش حذف شد"
+        },
+        "newZone": {
+          "fields": {
+            "name": {
+              "label": "نام",
+              "help": "نام لازم نیست یکتا باشد."
+            },
+            "countries": {
+              "label": "کشورها",
+              "help": "کد دوحرفی، مثل IR."
+            },
+            "post": {
+              "label": "الگوی کدپستی",
+              "help": "مثل 79* یا 7941?"
+            },
+            "order": {
+              "label": "ترتیب"
+            }
+          },
+          "title": "منطقهٔ تازه",
+          "body": "استان‌ها و اتحادیه را پس از ساخت اضافه کنید.",
+          "confirm": {
+            "label": "ساخت منطقه"
+          },
+          "toast": "منطقه ساخته شد"
+        },
+        "deleteZone": {
+          "title": "حذف منطقهٔ «{name}»؟",
+          "body": "این کار برگشت ندارد. نرخ‌های این منطقه دیگر به کار نمی‌آیند.",
+          "confirm": {
+            "label": "حذف منطقه"
+          },
+          "toast": "منطقه حذف شد"
+        },
+        "newRate": {
+          "fields": {
+            "method": {
+              "label": "روش"
+            },
+            "zone": {
+              "label": "منطقه"
+            },
+            "amount": {
+              "label": "هزینه",
+              "help": "۰ یعنی رایگان."
+            },
+            "cur": {
+              "label": "ارز",
+              "help": "مبلغ به همین ارز است."
+            }
+          },
+          "title": "نرخ تازه",
+          "confirm": {
+            "label": "ساخت نرخ"
+          },
+          "toast": "نرخ ساخته شد"
+        },
+        "rate": {
+          "fields": {
+            "amount": {
+              "label": "هزینه"
+            }
+          },
+          "title": "هزینهٔ {name}",
+          "body": "روش، منطقه و ارز عوض نمی‌شوند.",
+          "confirm": {
+            "label": "ذخیره"
+          },
+          "toast": "هزینه ذخیره شد"
+        },
+        "deleteRate": {
+          "title": "حذف نرخ {name}؟",
+          "body": "این روش در این منطقه دیگر نرخ ندارد.",
+          "confirm": {
+            "label": "حذف"
+          },
+          "toast": "نرخ حذف شد"
+        },
+        "window": {
+          "fields": {
+            "lead": {
+              "label": "اطلاع قبلی (روز)"
+            },
+            "adv": {
+              "label": "تا چند روز جلوتر",
+              "help": "۱ تا ۳۶۵. باید از اطلاع قبلی کمتر نباشد."
+            },
+            "closed": {
+              "options": {
+                "saturday": {
+                  "label": "شنبه"
+                },
+                "sunday": {
+                  "label": "یکشنبه"
+                },
+                "monday": {
+                  "label": "دوشنبه"
+                },
+                "tuesday": {
+                  "label": "سه‌شنبه"
+                },
+                "wednesday": {
+                  "label": "چهارشنبه"
+                },
+                "thursday": {
+                  "label": "پنجشنبه"
+                },
+                "friday": {
+                  "label": "جمعه"
+                }
+              },
+              "label": "روزهای تعطیل"
+            },
+            "hol": {
+              "label": "تعطیلات",
+              "help": "تاریخ میلادی، مثل 2027-03-21."
+            },
+            "cut": {
+              "label": "ساعت پایان سفارش",
+              "help": "مثل 14:00"
+            },
+            "tz": {
+              "label": "منطقهٔ زمانی پیک",
+              "help": "مثل Asia/Tehran"
+            }
+          },
+          "title": "روزهای قابل رزرو",
+          "callout": {
+            "body": "کل فرم با هم جایگزین می‌شود."
+          },
+          "confirm": {
+            "label": "ذخیرهٔ روزها"
+          },
+          "toast": "روزها ذخیره شد"
+        },
+        "deleteWindow": {
+          "title": "حذف تقویم؟",
+          "body": "بدون تقویم، این روش روز قابل رزرو ندارد. اگر نوبت لازم دارد، آن را هم خاموش کنید.",
+          "confirm": {
+            "label": "حذف تقویم"
+          },
+          "toast": "تقویم حذف شد"
+        },
+        "newSlot": {
+          "fields": {
+            "label": {
+              "label": "نام"
+            },
+            "cap": {
+              "label": "ظرفیت روزانه"
+            },
+            "from": {
+              "label": "از",
+              "help": "مثل 09:00"
+            },
+            "to": {
+              "label": "تا",
+              "help": "پیش از نیمه‌شب."
+            },
+            "on": {
+              "label": "فعال"
+            }
+          },
+          "title": "نوبت تازه",
+          "body": "نوبت‌ها روز هفته ندارند: ظرفیت هر روز یکی است.",
+          "confirm": {
+            "label": "افزودن نوبت"
+          },
+          "toast": "نوبت اضافه شد"
+        },
+        "slot": {
+          "fields": {
+            "cap": {
+              "label": "ظرفیت روزانه"
+            },
+            "label": {
+              "label": "نام"
+            },
+            "from": {
+              "label": "از",
+              "help": "مثل 09:00"
+            },
+            "to": {
+              "label": "تا",
+              "help": "پیش از نیمه‌شب."
+            },
+            "on": {
+              "label": "فعال"
+            }
+          },
+          "title": "نوبت {name}",
+          "callout": {
+            "body": "رزروهای موجود جابه‌جا نمی‌شوند. روزهایی که از ظرفیت تازه بیشتر رزرو دارند، پس از ذخیره نشان داده می‌شوند."
+          },
+          "confirm": {
+            "label": "ذخیره"
+          },
+          "toast": "نوبت ذخیره شد"
+        },
+        "deleteSlot": {
+          "title": "حذف نوبت «{name}»؟",
+          "body": "این کار برگشت ندارد و شاید رزروهای این نوبت هم از دست بروند. خاموش کردن بی‌خطرتر است.",
+          "confirm": {
+            "label": "حذف نوبت"
+          },
+          "toast": "نوبت حذف شد"
+        },
+        "deleteCarrier": {
+          "title": "حذف «{name}»؟",
+          "body": "حساب و رمزهایش حذف می‌شوند و این کار برگشت ندارد. مرسوله‌هایش می‌مانند.",
+          "confirm": {
+            "label": "حذف"
+          },
+          "toast": "حمل‌کننده حذف شد"
+        },
+        "secrets": {
+          "title": "جایگزینی رمزهای حمل‌کننده",
+          "callout": {
+            "body": "فقط آنچه می‌نویسید فرستاده می‌شود. رمز قبلی نشان داده نمی‌شود."
+          },
+          "confirm": {
+            "label": "ذخیرهٔ رمزها"
+          },
+          "toast": "رمزها ذخیره شد"
+        }
+      },
+      "words": {
+        "tab-methods": "روش‌ها",
+        "tab-zones": "منطقه‌ها",
+        "tab-rates": "نرخ‌ها",
+        "tab-carriers": "حمل‌کننده‌ها",
+        "methods": "روش‌های ارسال",
+        "zones": "منطقه‌های ارسال",
+        "rates": "همهٔ نرخ‌ها",
+        "carriers": "حساب‌های حمل‌کننده",
+        "search-methods": "جست‌وجو در کلید و عنوان",
+        "search-zones": "جست‌وجو در نام",
+        "search-carriers": "جست‌وجو در کلید و نام",
+        "no-methods": "هنوز روش ارسالی نیست.",
+        "no-zones": "هنوز منطقه‌ای نیست.",
+        "no-rates": "هنوز نرخی نیست.",
+        "no-carriers": "هنوز حمل‌کننده‌ای نیست.",
+        "no-slots": "این روش نوبتی ندارد.",
+        "method": "روش",
+        "kind": "نوع",
+        "needs": "نیازها",
+        "priced": "قیمت از",
+        "warning": "هشدار",
+        "on": "روشن",
+        "zone": "منطقه",
+        "places": "جاها",
+        "order": "ترتیب",
+        "serves": "پوشش",
+        "fee": "هزینه",
+        "currency": "ارز",
+        "quotable": "قابل محاسبه",
+        "carrier": "حمل‌کننده",
+        "connection": "اتصال",
+        "secrets": "رمزها",
+        "HOME_DELIVERY": "ارسال به نشانی",
+        "PRIVATE_PICKUP": "تحویل حضوری",
+        "DIGITAL": "دیجیتال",
+        "address": "نشانی",
+        "pickup-place": "محل تحویل",
+        "slot": "نوبت",
+        "no-charge": "بدون هزینه",
+        "zone-rates": "نرخ منطقه",
+        "rules": "{count, plural, other {# قاعده}}",
+        "tax-missing": "کلاس مالیاتی پیدا نشد",
+        "form-missing": "فرم پیدا نشد",
+        "picture-missing": "تصویر پیدا نشد",
+        "is-on": "روشن",
+        "is-off": "خاموش",
+        "needs-slot": "نوبت لازم دارد",
+        "countries": "{count, plural, other {# کشور}}",
+        "regions": "{count, plural, other {# استان}}",
+        "divisions": "{count, plural, other {# جای تقسیمات}}",
+        "patterns": "{count, plural, other {# الگوی کدپستی}}",
+        "union": "کشورهای اتحادیه",
+        "no-place": "بدون جا",
+        "serves-yes": "بله",
+        "serves-no": "هیچ‌جا",
+        "quotable-yes": "بله",
+        "quotable-no": "نرخ تبدیل ندارد",
+        "rate-of": "{method}، {zone}",
+        "new-zone": "منطقهٔ تازه",
+        "new-rate": "نرخ تازه",
+        "new-carrier": "حمل‌کنندهٔ تازه",
+        "edit": "ویرایش",
+        "switch-off": "خاموش کردن",
+        "delete": "حذف",
+        "change-fee": "تغییر هزینه",
+        "edit-method": "ویرایش {name}",
+        "edit-method-page": "ویرایش روش ارسال",
+        "save": "ذخیره",
+        "method-saved": "روش ذخیره شد",
+        "edit-carrier": "ویرایش {name}",
+        "edit-carrier-page": "ویرایش حمل‌کننده",
+        "carrier-saved": "حمل‌کننده ذخیره شد",
+        "edit-zone-page": "ویرایش منطقه",
+        "current-picture": "تصویر فعلی",
+        "no-rules": "این روش قاعده‌ای ندارد.",
+        "rule-settings": "تنظیم‌های {type}",
+        "no-method-rates": "این روش در هیچ منطقه‌ای نرخ ندارد.",
+        "rates-cut": "فقط {count, number} نرخ اول خوانده شد. شاید این روش نرخ دیگری هم داشته باشد.",
+        "days": "{count, plural, other {# روز}}",
+        "days-ahead": "{count, plural, other {# روز جلوتر}}",
+        "no-calendar": "این روش تقویم ندارد.",
+        "no-days": "روز قابل رزروی نیست.",
+        "day": "روز",
+        "left-of": "{left, number} از {capacity, number}",
+        "over-by": "بیش از ظرفیت",
+        "full": "پر",
+        "slot-is-off": "{name} (خاموش)",
+        "over-title": "این روزها بیش از ظرفیت رزرو دارند",
+        "over-body": "نوبت ذخیره شد. رزروهای این روزها جابه‌جا نشدند.",
+        "over-day": "{booked, number} رزرو، {capacity, number} جا",
+        "close": "بستن",
+        "no-settings": "تنظیمی ندارد.",
+        "no-secrets": "رمزی ثبت نشده است.",
+        "secret-set": "ثبت‌شده",
+        "keep-secret": "خالی یعنی همان بماند",
+        "remove-secrets": "حذف این رمزها",
+        "new-secret-name": "نام رمز تازه",
+        "new-secret-value": "مقدار رمز تازه",
+        "secret-pair": "نام و مقدار را با هم بنویسید.",
+        "nothing-to-save": "چیزی عوض نشده است.",
+        "carrier-connection": "اتصال {key}",
+        "weekday": {
+          "0": "یکشنبه",
+          "1": "دوشنبه",
+          "2": "سه‌شنبه",
+          "3": "چهارشنبه",
+          "4": "پنجشنبه",
+          "5": "جمعه",
+          "6": "شنبه"
+        }
+      }
     }
   }
 }

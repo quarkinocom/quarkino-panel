@@ -1031,6 +1031,90 @@ const EXCHANGES: Exchange[] = [
   { operation: operations.getInventoryItemBySerial, params: { serial: "SN-4821-7730" } },
   { operation: operations.getInventoryItemBySerial, params: { serial: "nope" }, status: 404 },
   { operation: operations.getInventoryItemWarranty, params: { serial: "SN-4821-7730" } },
+  { operation: operations.listShippingMethods, query: { ids: "mth_post" } },
+  {
+    operation: operations.createShippingMethod,
+    body: { key: "express", title: "Express" },
+    status: 201,
+  },
+  {
+    operation: operations.createShippingMethod,
+    body: { key: "express", title: "Express" },
+    status: 409,
+  },
+  {
+    operation: operations.updateShippingMethod,
+    params: { id: "mth_post" },
+    body: { enabled: false },
+  },
+  { operation: operations.listShippingZones },
+  {
+    operation: operations.createShippingZone,
+    body: { name: "Nowhere" },
+    status: 422,
+  },
+  {
+    operation: operations.createShippingZone,
+    body: { name: "Abroad", countryCodes: ["DE"] },
+    status: 201,
+  },
+  {
+    operation: operations.updateShippingZone,
+    params: { id: "zon_islands" },
+    body: { postcodePatterns: ["79*"] },
+  },
+  { operation: operations.listShippingRates, query: { sort: "-amount" } },
+  {
+    operation: operations.createShippingRate,
+    body: { methodId: "mth_post", zoneId: "zon_tehran", amountMinor: 85000, currencyCode: "IRT" },
+    status: 201,
+  },
+  {
+    operation: operations.createShippingRate,
+    body: { methodId: "mth_post", zoneId: "zon_tehran", amountMinor: 85000, currencyCode: "IRT" },
+    status: 409,
+  },
+  {
+    operation: operations.updateShippingRate,
+    params: { id: "rat_1" },
+    body: { amountMinor: 50000, currencyCode: "IRT" },
+  },
+  { operation: operations.listShippingCarriers },
+  {
+    operation: operations.createShippingCarrier,
+    body: { key: "third", name: "Third carrier" },
+    status: 201,
+  },
+  {
+    operation: operations.createShippingCarrier,
+    body: { key: "fourth", name: "Fourth carrier", settings: { apiKey: "x" } },
+    status: 422,
+  },
+  { operation: operations.getShippingCarrier, params: { id: "car_sample" } },
+  {
+    operation: operations.updateShippingCarrier,
+    params: { id: "car_sample" },
+    body: { credentials: { accountId: "x", apiKey: null } },
+  },
+  { operation: operations.listShippingMethodSlots, params: { methodId: "mth_courier" } },
+  {
+    operation: operations.addShippingMethodSlot,
+    params: { methodId: "mth_courier" },
+    body: { capacity: 6, startTime: "20:00", endTime: "23:00" },
+    status: 201,
+  },
+  {
+    operation: operations.updateShippingSlot,
+    params: { slotId: "slt_afternoon" },
+    body: { capacity: 3 },
+  },
+  { operation: operations.getShippingMethodWindow, params: { methodId: "mth_post" } },
+  {
+    operation: operations.setShippingMethodWindow,
+    params: { methodId: "mth_courier" },
+    body: { leadDays: 1, maxAdvanceDays: 7 },
+  },
+  { operation: operations.getShippingMethodAvailability, params: { methodId: "mth_courier" } },
 ];
 
 test("every answer has the shape the contract gives it", () => {
@@ -1070,6 +1154,12 @@ test("what is deleted is answered with nothing, and is gone", () => {
     [operations.deleteEntryPrice, { id: "ent_1", priceId: "prc_1" }],
     [operations.deleteCampaign, { id: "cmp_old" }],
     [operations.deleteStockReason, { id: "rsn_show_sample" }],
+    [operations.deleteShippingRate, { id: "rat_3" }],
+    [operations.deleteShippingSlot, { slotId: "slt_morning" }],
+    [operations.deleteShippingMethodWindow, { methodId: "mth_courier" }],
+    [operations.deleteShippingMethod, { id: "mth_digital" }],
+    [operations.deleteShippingZone, { id: "zon_islands" }],
+    [operations.deleteShippingCarrier, { id: "car_second" }],
   ] as const) {
     const asked = { method: operation.method, path: fillPath(operation.path, params) };
     const given = answer(asked, "en");

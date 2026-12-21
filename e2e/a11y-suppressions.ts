@@ -238,6 +238,11 @@ export const ROUTE_EXCLUSIONS: RouteExclusion[] = [
     "commerce/inventory/stocktakes/[id]",
     "commerce/inventory/stocktakes/[id]/count",
     "commerce/inventory/items/[serial]",
+    "commerce/shipping/methods/[id]",
+    "commerce/shipping/methods/[id]/edit",
+    "commerce/shipping/zones/[id]/edit",
+    "commerce/shipping/carriers/[id]",
+    "commerce/shipping/carriers/[id]/edit",
   ].map((route) => ({
     file: `src/app/(admin)/${route}/page.tsx`,
     reason:

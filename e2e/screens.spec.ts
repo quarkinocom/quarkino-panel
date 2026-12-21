@@ -431,3 +431,48 @@ test("stock is recorded, and a stocktake opened and counted", async ({ page, con
   await expect(page.getByText("QK-10377")).toBeVisible();
   expect(consoleErrors).toEqual([]);
 });
+
+test("a method, a zone and a carrier are opened, and a fee is changed", async ({
+  page,
+  consoleErrors,
+}) => {
+  await page.goto("/commerce/shipping");
+  await page.getByRole("link", { name: /^Store courier/ }).click();
+  await expect(page).toHaveURL(/\/commerce\/shipping\/methods\/mth_courier/);
+  await expect(page.getByRole("heading", { level: 1, name: "Store courier" })).toBeVisible();
+  for (const [tab, seen] of [
+    ["Rates", "Whole country"],
+    ["Calendar and slots", "Asia/Tehran"],
+    ["Next days", "3 of 8"],
+  ] as const) {
+    await page.getByRole("tab", { name: tab, exact: true }).click();
+    await expect(page.getByText(seen).first()).toBeVisible();
+    await passesAxe(page);
+  }
+
+  await page.goto("/commerce/shipping/methods/mth_courier/edit");
+  await expect(page.getByLabel("Title", { exact: true })).toHaveValue("Store courier");
+  await passesAxe(page);
+  await page.goto("/commerce/shipping/zones/zon_country/edit");
+  await expect(page.getByLabel("Name", { exact: true })).toHaveValue("Whole country");
+  await passesAxe(page);
+  await page.goto("/commerce/shipping/carriers/car_sample");
+  await expect(page.getByRole("heading", { level: 1, name: "Sample carrier" })).toBeVisible();
+  await passesAxe(page);
+  await page.goto("/commerce/shipping/carriers/car_sample/edit");
+  await expect(page.getByLabel("Name", { exact: true })).toHaveValue("Sample carrier");
+  await passesAxe(page);
+
+  await page.goto("/commerce/shipping");
+  await page.getByRole("tab", { name: "Rates", exact: true }).click();
+  const row = page.getByRole("row", { name: /Store courier.*Tehran/ });
+  await expect(row).toBeVisible();
+  await passesAxe(page);
+  await row.getByRole("button").click();
+  await page.getByRole("menuitem", { name: "Change fee" }).click();
+  await page.getByRole("dialog").getByLabel("Fee").fill("50000");
+  const saved = page.waitForRequest((request) => request.method() === "PATCH");
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  expect((await saved).postDataJSON()).toEqual({ amountMinor: 50000, currencyCode: "IRT" });
+  expect(consoleErrors).toEqual([]);
+});
