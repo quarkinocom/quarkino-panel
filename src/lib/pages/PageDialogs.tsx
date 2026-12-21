@@ -89,7 +89,7 @@ function FormDialog({
               binding.request(sent, params, subject.record),
             );
             onClose();
-            binding.after?.(answer as never, tools);
+            binding.after?.(answer as never, tools, sent);
           }}
         />
       </ModalBody>

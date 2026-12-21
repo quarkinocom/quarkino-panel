@@ -416,9 +416,9 @@ export function FormView({
 
 /** A view drawn by hand, under the heading its config gives it. */
 export function CustomView({ view, children }: { view: PageView; children: React.ReactNode }) {
-  const { t } = usePage();
+  const { params, t } = usePage();
   return (
-    <PageFrame view={view} title={t(view.title)}>
+    <PageFrame view={view} title={t(view.title, params)}>
       {children}
     </PageFrame>
   );

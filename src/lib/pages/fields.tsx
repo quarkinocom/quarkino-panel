@@ -261,6 +261,7 @@ export function fieldMetadata(
       width: field.width,
       config: {
         resource: field.id,
+        multiple: field.kind === "multiselect",
         selectedLabels: chosen ? { [chosen.value]: chosen.label } : undefined,
       },
     };
