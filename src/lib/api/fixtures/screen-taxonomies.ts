@@ -109,7 +109,16 @@ export function taxonomyAnswers(): FixtureAnswer[] {
           request,
         ),
     ],
-    [listTaxonomies, (request) => paged("taxonomies", all, request)],
+    [
+      listTaxonomies,
+      // The list leaves the terms out: only one taxonomy read by itself has them.
+      (request) =>
+        paged(
+          "taxonomies",
+          all.map(({ terms: _terms, ...listed }) => listed),
+          request,
+        ),
+    ],
     [
       getTaxonomy,
       ({ params }) => {
