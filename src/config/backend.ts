@@ -103,6 +103,10 @@ export const experimentalOperations: readonly string[] = [
   // support both ask for them, and nothing promised does either.
   "listPrivacyRequests",
   "unlinkUserIdentity",
+  // The words written about a file, and the folders it can be in. Nothing
+  // promised writes an alt text.
+  "listMediaFolders",
+  "updateMediaMetadata",
   // The whole of the service clients screen.
   "listServiceClients",
   "getServiceClient",

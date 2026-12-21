@@ -200,3 +200,29 @@ test("a block is opened from the overview, and lifted", async ({ page, consoleEr
   await expect(page.getByText("Block lifted", { exact: true })).toBeVisible();
   expect(consoleErrors).toEqual([]);
 });
+
+test("a file of the library is opened, described and looked for among the unused", async ({
+  page,
+  consoleErrors,
+}) => {
+  await page.goto("/content/media");
+  await page.getByRole("link", { name: "banner-home.jpg", exact: true }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "banner-home.jpg" })).toBeVisible();
+  await expect(page.getByText("A shop window in autumn")).toBeVisible();
+  await passesAxe(page);
+  for (const [tab, seen] of [
+    ["Sizes", "200×200"],
+    ["Usages", "ent_7Q2K"],
+  ] as const) {
+    await page.getByRole("tab", { name: tab }).click();
+    await expect(page.getByText(seen, { exact: true }).first()).toBeVisible();
+    await passesAxe(page);
+  }
+  await page.goto("/content/media/med_1/edit");
+  await expect(page.getByText("Describe banner-home.jpg").first()).toBeVisible();
+  await passesAxe(page);
+  await page.goto("/content/media/unused");
+  await expect(page.getByText("The text search was not complete")).toBeVisible();
+  await passesAxe(page);
+  expect(consoleErrors).toEqual([]);
+});

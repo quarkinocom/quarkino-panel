@@ -199,6 +199,8 @@ export const ROUTE_EXCLUSIONS: RouteExclusion[] = [
     "people/profile-fields/[id]/edit",
     "people/organizations/[id]",
     "people/organizations/[id]/edit",
+    "content/media/[id]",
+    "content/media/[id]/edit",
   ].map((route) => ({
     file: `src/app/(admin)/${route}/page.tsx`,
     reason:

@@ -1,0 +1,180 @@
+{
+  "paths": {
+    "list": "/content/media",
+    "detail": "/content/media/[id]",
+    "describe": "/content/media/[id]/edit",
+    "orphans": "/content/media/unused"
+  },
+  "omit": [
+    {
+      "at": "views.list.views",
+      "why": "The page has no saved views. Kind and folder are filters, and nothing in the contract finds a file by its missing alt text."
+    },
+    {
+      "at": "views.list.bulk",
+      "why": "The page has no selection of rows yet, and deleting in bulk asks for another capability than this page does."
+    },
+    {
+      "at": "views.list.rowActions.copy-address",
+      "why": "The page has no action that copies. The file's own page has the address with a button beside it."
+    },
+    {
+      "at": "views.video",
+      "why": "A video has the page every file has. Its poster is chosen beside its preview there."
+    },
+    {
+      "at": "views.detail.more.copy-address",
+      "why": "The button that copies is beside the address."
+    },
+    { "at": "views.detail.more.open-the-original", "why": "The link is under the preview." },
+    {
+      "at": "views.detail.more.sample-video-poster",
+      "why": "A way through the design's own samples."
+    },
+    {
+      "at": "views.detail.tabs.overview.side.texts-per-language.items.alt-text-persian",
+      "why": "The block draws a row for every text the file has."
+    },
+    {
+      "at": "views.detail.tabs.overview.side.texts-per-language.items.alt-text-english",
+      "why": "The block draws a row for every text the file has."
+    },
+    {
+      "at": "views.detail.tabs.overview.side.texts-per-language.items.title",
+      "why": "The block draws a row for every text the file has."
+    },
+    {
+      "at": "views.detail.tabs.overview.side.texts-per-language.items.caption",
+      "why": "The block draws a row for every text the file has."
+    },
+    {
+      "at": "views.detail.tabs.sizes.main.sizes-cut-by-the-upload-policy.columns.c",
+      "why": "A size in the contract has a width, a height and an address, and not whether it was cut."
+    },
+    {
+      "at": "views.detail.tabs.sizes.main.sizes-cut-by-the-upload-policy.rowActions.copy-address",
+      "why": "The page has no action that copies. The address stands in the row."
+    },
+    {
+      "at": "views.detail.tabs.usages.main.records-this-file-is-attached-to.rowActions.open-the-record",
+      "why": "The contract names the record's type and id, and not where its page is."
+    },
+    {
+      "at": "views.orphans.tabs.all.main.files.actions.delete-selected",
+      "why": "The page has no selection of rows yet, and deleting in bulk asks for another capability than this page does."
+    },
+    {
+      "at": "dialogs.direct",
+      "why": "The browser would send the file to the storage's own address. The panel's content policy allows no other origin, and the contract does not say beforehand which one it is."
+    },
+    {
+      "at": "dialogs.picker",
+      "why": "A sample of what the text editor opens. It belongs to the editor."
+    },
+    { "at": "dialogs.bulkDelete", "why": "The page has no selection of rows yet." },
+    {
+      "at": "dialogs.upload.fields",
+      "why": "An upload is one form with one field, the file. A folder is given on the file's own page."
+    }
+  ],
+  "kinds": [
+    {
+      "at": "views.describe.sections.folder.fields.folder",
+      "kind": "text",
+      "why": "A folder is a word on the file, and a new one has to be typed."
+    }
+  ],
+  "text": {
+    "views.describe.title": ["توضیح {name}", "Describe {name}"],
+    "views.describe.sections.folder.fields.folder.help": [
+      "حداکثر ۱۲۰ نویسه؛ خالی یعنی بدون پوشه. بزرگی و کوچکی حروف مهم است: «Team» و «team» دو پوشه‌اند.",
+      "Up to 120 characters; empty means no folder. Case counts: “Team” and “team” are two folders."
+    ],
+    "views.orphans.subtitle": [
+      "هیچ رکوردی به این فایل‌ها اشاره نمی‌کند و مهلت پس از بارگذاری‌شان گذشته است.",
+      "No record points at these files, and the grace period after their upload is over."
+    ],
+    "views.orphans.tabs.all.main.the-text-search-was-not-complete.body": [
+      "متن‌ها بیش از آن بود که همه بررسی شود. ممکن است فایلی اینجا باشد که در متنی آمده است؛ هنگام حذف دوباره بررسی و رد می‌شود.",
+      "There were too many texts to look through all of them. A file listed here may still appear in one; its delete checks again and is refused."
+    ],
+    "dialogs.upload.callout.body": [
+      "فایل‌ها یکی‌یکی فرستاده می‌شوند. اگر همان فایل قبلاً در کتابخانه باشد، همان برمی‌گردد. اگر اسکن فعال باشد، فایل تا پاک شدنش نشان داده نمی‌شود.",
+      "Files are sent one at a time. A file that is already in the library comes back as it is. With scanning on, a file is held until it is scanned clean."
+    ],
+    "dialogs.upload.toast": ["فایل‌ها به کتابخانه رفت", "The files are in the library"],
+    "dialogs.delete.title": ["حذف «{name}»؟", "Delete “{name}”?"],
+    "dialogs.delete.callout.body": [
+      "اول آن‌ها را خالی کنید. با «حذف در هر صورت» جای فایل در آن صفحه‌ها خالی می‌ماند.",
+      "Empty them first. With “Delete anyway” those pages show a hole."
+    ],
+    "dialogs.focal.body": [
+      "مهم‌ترین بخش تصویر، مثلاً چهره، را با کلیک یا با دو عدد زیر مشخص کنید. اندازه‌های دارای ارتفاع دوباره از همان‌جا بریده می‌شوند.",
+      "Mark the part that matters most, a face for example, by a click or with the two numbers. Sizes with a height are cut again around it."
+    ]
+  },
+  "words": {
+    "kind.IMAGE": ["تصویر", "Image"],
+    "kind.VIDEO": ["ویدیو", "Video"],
+    "kind.SVG": ["SVG", "SVG"],
+    "kind.RAW": ["فایل", "File"],
+    "family.image": ["تصویر", "Pictures"],
+    "family.video": ["ویدیو", "Videos"],
+    "family.audio": ["صدا", "Sound"],
+    "family.application": ["سند و برنامه", "Documents and applications"],
+    "family.text": ["متن", "Text"],
+    "family.font": ["قلم", "Fonts"],
+    "no-alt": ["ندارد", "Missing"],
+    "seconds": [
+      "{count, plural, one {# ثانیه} other {# ثانیه}}",
+      "{count, plural, one {# second} other {# seconds}}"
+    ],
+    "days": [
+      "{count, plural, one {# روز} other {# روز}}",
+      "{count, plural, one {# day} other {# days}}"
+    ],
+    "field.altText": ["متن جایگزین", "Alt text"],
+    "field.title": ["عنوان", "Title"],
+    "field.caption": ["زیرنویس", "Caption"],
+    "in-language": ["{field} · {language}", "{field} · {language}"],
+    "no-texts": [
+      "هنوز متنی برای این فایل نوشته نشده است.",
+      "No texts have been written for this file yet."
+    ],
+    "no-sizes": ["این فایل اندازهٔ دیگری ندارد", "This file has no other sizes"],
+    "no-usages": ["هیچ رکوردی به این فایل وصل نیست", "No record is attached to this file"],
+    "no-orphans": ["فایل بدون استفاده‌ای نیست", "No unused files"],
+    "no-preview": ["این نوع فایل پیش‌نمایش ندارد.", "This kind of file has no preview."],
+    "open-original": ["باز کردن اصل فایل", "Open the original"],
+    "poster-choose": ["انتخاب کاور", "Choose poster"],
+    "poster-change": ["تغییر کاور", "Change poster"],
+    "no-poster": [
+      "این ویدیو کاور ندارد و پیش از پخش، قاب سیاه دیده می‌شود.",
+      "This video has no poster, so players show a black frame before playing."
+    ],
+    "copy": ["کپی نشانی", "Copy address"],
+    "copied": ["نشانی کپی شد", "Address copied"],
+    "files": ["فایل‌ها", "Files"],
+    "sent": [
+      "{count, plural, one {# فایل در کتابخانه است} other {# فایل در کتابخانه است}}",
+      "{count, plural, one {# file is in the library} other {# files are in the library}}"
+    ],
+    "no-folders": ["هنوز فایلی در پوشه‌ای نیست.", "No file is in a folder yet."],
+    "holds": [
+      "{count, plural, one {# فایل} other {# فایل}}",
+      "{count, plural, one {# file} other {# files}}"
+    ],
+    "used-in": [
+      "{count, plural, one {این فایل در # جا استفاده شده است} other {این فایل در # جا استفاده شده است}}",
+      "{count, plural, one {This file is used in # place} other {This file is used in # places}}"
+    ],
+    "delete-word": ["DELETE", "DELETE"],
+    "clear-focus": ["پاک کردن کانون", "Clear the focus"],
+    "focus-cleared": ["کانون پاک شد", "Focus cleared"],
+    "find-picture": ["جستجوی تصویر", "Search pictures"],
+    "pictures": ["تصویرها", "Pictures"],
+    "no-pictures": ["تصویری پیدا نشد.", "No pictures were found."],
+    "remove-poster": ["برداشتن کاور", "Remove the poster"],
+    "poster-removed": ["کاور برداشته شد", "Poster removed"]
+  }
+}
