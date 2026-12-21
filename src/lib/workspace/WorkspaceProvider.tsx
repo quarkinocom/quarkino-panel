@@ -36,8 +36,8 @@ const WorkspaceContext = React.createContext<WorkspaceContextValue>(NONE);
  *
  * **The address carries the workspace**, as `?workspace=`, so a link names the
  * workspace it was sent from. A page reached without one — the sidebar's links
- * do not know about workspaces — gets it written back with `replace`, so the
- * history holds one entry and the URL is always a link somebody can send.
+ * do not know about workspaces — gets it written back in place, so the history
+ * holds one entry and the URL is always a link somebody can send.
  */
 export function WorkspaceProvider({
   workspaces,
@@ -74,8 +74,19 @@ export function WorkspaceProvider({
     if (requested === currentId) return;
     const next = new URLSearchParams(params.toString());
     next.set(WORKSPACE_PARAM, currentId);
-    router.replace(`${pathname}?${next.toString()}`, { scroll: false });
-  }, [currentId, requested, pathname, params, router]);
+    // The browser's own `replaceState`, not `router.replace`: the page is
+    // already the right one, so there is nothing to ask the server for. A router
+    // navigation while the page hydrates also left every tag in the head twice.
+    // After this commit's effects, because the router starts listening for a
+    // native change in an effect of its own, which runs after this one.
+    let current = true;
+    queueMicrotask(() => {
+      if (current) window.history.replaceState(null, "", `${pathname}?${next.toString()}`);
+    });
+    return () => {
+      current = false;
+    };
+  }, [currentId, requested, pathname, params]);
 
   const select = React.useCallback(
     (id: string) => {

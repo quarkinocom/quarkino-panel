@@ -56,14 +56,12 @@ test("with JavaScript on, the message is not there", async ({ page, consoleError
 
 test("the manifest is linked, served, and carries the brand", async ({ page, request }) => {
   await page.goto("/");
-  // Next writes the tag itself, and may write it twice where the page's own
-  // metadata is streamed after the head. A browser takes the first, so what
-  // matters is that they all name one manifest.
-  const hrefs = await page
-    .locator('link[rel="manifest"]')
-    .evaluateAll((links) => [...new Set(links.map((link) => link.getAttribute("href")))]);
-  expect(hrefs, "the page names more than one manifest").toHaveLength(1);
-  const href = hrefs[0];
+  // Once: the head is written twice when the page navigates while it hydrates.
+  await expect(page).toHaveURL(/[?&]workspace=/);
+  const link = page.locator('link[rel="manifest"]');
+  await expect(link).toHaveCount(1);
+  await expect(page.locator("head title")).toHaveCount(1);
+  const href = await link.getAttribute("href");
   expect(href, "no <link rel=manifest> on the page").toBeTruthy();
 
   const response = await request.get(href!);
