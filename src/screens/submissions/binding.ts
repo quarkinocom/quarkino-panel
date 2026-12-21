@@ -67,7 +67,6 @@ type Form = Row<"listForms", "forms">;
 /** The forms, for the filter that names one and for the export that asks for one. */
 const forms = (value: (form: Form) => string): ChoiceSource => ({
   operation: listForms,
-  pick: (answer: Answer<"listForms">) => answer.forms ?? [],
   choice: (form: Form) =>
     form.id && form.slug && form.title ? { value: value(form), label: form.title } : null,
 });

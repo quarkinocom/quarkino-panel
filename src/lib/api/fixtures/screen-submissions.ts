@@ -99,12 +99,16 @@ export function submissionAnswers(): FixtureAnswer[] {
     ],
     [
       listForms,
-      () =>
-        ok({
-          forms: [
+      (request) =>
+        paged(
+          "forms",
+          [
             { id: "form_quote", slug: "quote", title: "Request a quote", status: "PUBLISHED" },
             { id: "form_contact", slug: "contact", title: "Contact us", status: "PUBLISHED" },
           ],
+          request,
+        ),
+    ],
         }),
     ],
     [
