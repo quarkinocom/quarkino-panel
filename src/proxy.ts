@@ -48,6 +48,7 @@ const PROTECTED = [
   "/commerce",
   "/system",
   "/people",
+  "/data",
   "/account",
   "/data",
   "/commerce",

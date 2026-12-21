@@ -272,6 +272,8 @@ export const ROUTE_EXCLUSIONS: RouteExclusion[] = [
     "data/reports/schedules/[id]",
     "data/reports/schedules/[id]/edit",
     "system/records/[targetType]/[targetId]",
+    "data/export-destinations/[id]",
+    "data/export-destinations/[id]/edit",
   ].map((route) => ({
     file: `src/app/(admin)/${route}/page.tsx`,
     reason:

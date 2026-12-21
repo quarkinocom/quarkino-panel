@@ -992,3 +992,24 @@ test("the holds are listed, and one is opened", async ({ page, consoleErrors }) 
   await passesAxe(page);
   expect(consoleErrors).toEqual([]);
 });
+
+test("an export destination is opened, and its address changed", async ({
+  page,
+  consoleErrors,
+}) => {
+  await page.goto("/data/export-destinations");
+  await page.getByRole("link", { name: /^Warehouse bucket/ }).click();
+  await expect(page).toHaveURL(/\/data\/export-destinations\/dst_1$/);
+  await expect(page.getByRole("heading", { level: 1, name: "Warehouse bucket" })).toBeVisible();
+  await expect(page.getByText("Stored sealed; never shown again")).toBeVisible();
+  await passesAxe(page);
+
+  await page.getByRole("link", { name: "Change address or key", exact: true }).click();
+  await expect(page.getByLabel("Bucket")).toHaveValue("warehouse-feed");
+  await passesAxe(page);
+  const saved = page.waitForRequest((request) => request.method() === "PATCH");
+  await page.getByLabel("Bucket").fill("warehouse-2");
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  expect((await saved).postDataJSON()).toEqual({ bucket: "warehouse-2" });
+  expect(consoleErrors).toEqual([]);
+});

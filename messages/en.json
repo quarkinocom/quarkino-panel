@@ -22072,6 +22072,231 @@
         "release": "Release",
         "extend": "Extend"
       }
+    },
+    "export-destinations": {
+      "title": "Export destinations",
+      "views": {
+        "list": {
+          "subtitle": "Buckets outside the shop where scheduled exports deliver their files. S3-compatible storage only.",
+          "actions": {
+            "new-destination": {
+              "label": "New destination"
+            }
+          },
+          "columns": {
+            "label": {
+              "label": "Label"
+            },
+            "kind": {
+              "label": "Kind"
+            },
+            "bucket": {
+              "label": "Bucket"
+            },
+            "fp": {
+              "label": "Key fingerprint"
+            },
+            "upd": {
+              "label": "Updated"
+            }
+          },
+          "rowActions": {
+            "open": {
+              "label": "Open"
+            },
+            "change-address-or-key": {
+              "label": "Change address or key"
+            },
+            "delete": {
+              "label": "Delete"
+            }
+          },
+          "empty": {
+            "title": "No destinations yet",
+            "body": "A scheduled export needs one: at two in the morning nobody is at the screen to collect the file.",
+            "action": {
+              "label": "New destination"
+            }
+          }
+        },
+        "detail": {
+          "actions": {
+            "change-address-or-key": {
+              "label": "Change address or key"
+            }
+          },
+          "more": {
+            "delete": {
+              "label": "Delete"
+            }
+          },
+          "tabs": {
+            "overview": {
+              "side": {
+                "callout": {
+                  "body": "There is no connection test. A wrong key or bucket shows itself at the first nightly run."
+                }
+              },
+              "label": "Overview",
+              "main": {
+                "address": {
+                  "title": "Address",
+                  "rows": {
+                    "label": {
+                      "label": "Label"
+                    },
+                    "kind": {
+                      "label": "Kind"
+                    },
+                    "endpoint": {
+                      "label": "Endpoint"
+                    },
+                    "bucket": {
+                      "label": "Bucket"
+                    },
+                    "region": {
+                      "label": "Region"
+                    },
+                    "path-prefix": {
+                      "label": "Path prefix"
+                    }
+                  }
+                },
+                "key": {
+                  "title": "Key",
+                  "rows": {
+                    "key-fingerprint": {
+                      "label": "Key fingerprint"
+                    },
+                    "secret-key": {
+                      "label": "Secret key"
+                    },
+                    "created": {
+                      "label": "Created"
+                    },
+                    "updated": {
+                      "label": "Updated"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "form": {
+          "title": "New destination",
+          "subtitle": "The address must be https, public and resolvable. The secret key is never shown again after saving.",
+          "side": {
+            "addresses-refused": {
+              "title": "Addresses refused",
+              "body": "http, private or local addresses (the shop’s own network too), and a name that does not resolve now. A passing DNS error looks the same; try again."
+            }
+          },
+          "sections": {
+            "address": {
+              "title": "Address",
+              "fields": {
+                "label": {
+                  "label": "Label",
+                  "help": "1 to 120 characters, unique in the organisation"
+                },
+                "endpoint": {
+                  "label": "Endpoint"
+                },
+                "bucket": {
+                  "label": "Bucket"
+                },
+                "region": {
+                  "label": "Region",
+                  "placeholder": "auto"
+                },
+                "pathPrefix": {
+                  "label": "Path prefix",
+                  "help": "Files are stored under this prefix in the bucket."
+                }
+              }
+            },
+            "access-key": {
+              "title": "Access key",
+              "description": "A key allowed to write to this bucket.",
+              "fields": {
+                "accessKeyId": {
+                  "label": "Access key id"
+                },
+                "secretAccessKey": {
+                  "label": "Secret key"
+                }
+              }
+            }
+          },
+          "submit": {
+            "label": "Save destination",
+            "toast": "Destination saved"
+          }
+        },
+        "edit": {
+          "title": "Change “Warehouse bucket”",
+          "sections": {
+            "address": {
+              "title": "Address",
+              "fields": {
+                "label": {
+                  "label": "Label"
+                },
+                "endpoint": {
+                  "label": "Endpoint"
+                },
+                "bucket": {
+                  "label": "Bucket"
+                },
+                "pathPrefix": {
+                  "label": "Path prefix"
+                }
+              }
+            },
+            "new-key": {
+              "title": "New key",
+              "description": "Both halves together; one alone is refused. Left empty, the current key stays.",
+              "fields": {
+                "fp": {
+                  "label": "Current fingerprint"
+                },
+                "accessKeyId": {
+                  "label": "New access key id"
+                },
+                "secretAccessKey": {
+                  "label": "New secret key"
+                }
+              }
+            }
+          },
+          "submit": {
+            "label": "Save",
+            "toast": "Saved; the key fingerprint changed"
+          }
+        }
+      },
+      "dialogs": {
+        "delete": {
+          "title": "Delete “{name}”?",
+          "body": "Files already in the bucket stay there. To make it again you need the secret key again.",
+          "confirm": {
+            "label": "Delete"
+          },
+          "toast": "Destination deleted"
+        },
+        "deleteInUse": {
+          "title": "Delete “{name}”?",
+          "body": "Files already in the bucket stay there. While a scheduled export still delivers here the delete is refused; delete those exports first.",
+          "confirm": {
+            "label": "Delete"
+          },
+          "toast": "Destination deleted"
+        }
+      },
+      "words": {
+        "sealed": "Stored sealed; never shown again"
+      }
     }
   }
 }
