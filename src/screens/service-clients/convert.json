@@ -10,10 +10,6 @@
       "why": "The saved views (All, Active, Disabled) filter by status, and listServiceClients takes no status parameter; filtering one page here would hide rows on the others."
     },
     {
-      "at": "views.list.filters.created",
-      "why": "The page draws select filters only; a date-range filter on createdFrom and createdTo needs a kind the page does not draw yet."
-    },
-    {
       "at": "views.detail.callout",
       "why": "Nothing draws a callout above the tabs. Its advice (two live keys at most, rotate with an overlap) is said in the issue dialog instead."
     },

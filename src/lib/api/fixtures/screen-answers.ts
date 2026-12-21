@@ -1,4 +1,5 @@
 /** What every screen's fixtures are written with. */
+import type { FileAnswer } from "../file-answer.ts";
 import type { Operation } from "../operations.ts";
 import type { RawResponse } from "../transport.ts";
 
@@ -16,6 +17,10 @@ export type FixtureAnswer = [
 ];
 
 export const ok = (body: unknown, status = 200): RawResponse => ({ ok: true, status, body });
+
+/** A file, as the transport hands one over. */
+export const file = (name: string, text: string, type = "text/csv"): RawResponse =>
+  ok({ blob: new Blob([text], { type }), name } satisfies FileAnswer);
 
 /** A refusal in the backend's own envelope. */
 export const refuse = (

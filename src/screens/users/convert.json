@@ -15,16 +15,12 @@
   ],
   "omit": [
     {
-      "at": "views.list.actions.export-csv",
-      "why": "exportUsers answers a file, and the data layer cannot save one yet. It is added once, for every export."
-    },
-    {
       "at": "views.list.views",
       "why": "Saved views come with their own control; the role and status filters reach the same rows until then."
     },
     {
       "at": "views.list.filters.joined",
-      "why": "The page's filters are choices. A range of dates is added with the control the design draws for it."
+      "why": "exportUsers takes no dates, and its file would hold people the filtered list does not show."
     },
     {
       "at": "views.list.columns.orders",
@@ -51,8 +47,8 @@
       "why": "The same as its menu entry."
     },
     {
-      "at": "dialogs.export",
-      "why": "The same as its button."
+      "at": "dialogs.export.fields.cols",
+      "why": "exportUsers answers a fixed set of columns."
     },
     {
       "at": "dialogs.delete.typed",
@@ -152,6 +148,11 @@
     }
   ],
   "text": {
+    "dialogs.export.body": [
+      "همه‌ی کسانی که با جست‌وجو و فیلترهای فعلی می‌خوانند در یک فایل CSV می‌آیند، نه فقط این صفحه. ستون‌ها را سرور تعیین می‌کند و رمز یا کلیدی در آن نیست.",
+      "Everyone who matches the current search and filters comes in one CSV file, not only this page. The server decides the columns, and no password or key is among them."
+    ],
+    "dialogs.export.confirm.label": ["دریافت فایل", "Download the file"],
     "views.edit.title": ["ویرایش {name}", "Edit {name}"],
     "views.form.sections.identity.fields.phone.placeholder": ["+989120000000", "+989120000000"],
     "views.form.sections.identity.fields.phone.help": [

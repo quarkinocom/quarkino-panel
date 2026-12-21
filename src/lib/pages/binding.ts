@@ -49,6 +49,7 @@ export interface Fact<T> {
 export interface RequestParts {
   /** Fills the operation's `{parameters}`, over the page's own. */
   params?: PageParams;
+  query?: Record<string, string>;
   body?: unknown;
 }
 
@@ -67,6 +68,8 @@ export interface PageTools {
 export interface RecordSource<T> {
   operation: Operation;
   params?(page: PageParams): PageParams;
+  /** For a record that only a list answers: the ids to ask it for. `pick` takes the one. */
+  query?(page: PageParams): Record<string, string>;
   /** The record inside the answer, where the answer wraps it. */
   pick?(answer: never, page: PageParams): T | undefined;
 }
@@ -101,6 +104,16 @@ export interface FieldChoice {
   label: string;
 }
 
+/** The options another operation answers. */
+export interface ChoiceSource {
+  operation: Operation;
+  params?(page: PageParams): PageParams;
+  /** For an operation that answers every row at once. */
+  pick?(answer: never): readonly unknown[];
+  /** `null` leaves the row out. `about` is the record the form is about, if any. */
+  choice(row: never, page: PageParams, about: never, reading: Reading): FieldChoice | null;
+}
+
 /** One column of a `repeater`. */
 export interface RowCellBinding {
   /** The property of each row in the request. */
@@ -125,8 +138,7 @@ export interface FieldBinding {
   /** Options the binding itself makes, where neither the config nor a read has them. */
   options?(reading: Reading): FieldChoice[];
   /** Options read from another operation. */
-  choices?: {
-    operation: Operation;
+  choices?: ChoiceSource & {
     /** Too many to list: the operator types and the operation searches. */
     search?: {
       /** What is offered before anything is typed. */
@@ -134,9 +146,6 @@ export interface FieldBinding {
       /** What the form opens on, which no search has found yet. */
       chosen?(about: never, reading: Reading): FieldChoice | null;
     };
-    params?(page: PageParams): PageParams;
-    /** `null` leaves the row out. `about` is the record the form is about, if any. */
-    choice(row: never, page: PageParams, about: never, reading: Reading): FieldChoice | null;
   };
   rules?: {
     minLength?: number;
@@ -172,8 +181,12 @@ export interface ListBinding<Row> extends RowSource<Row> {
       string,
       {
         key: string;
+        /** The days between which the list's own date falls, where its operation takes them. */
+        range?: true;
         /** `rows` are all there are, where the operation answers every row at once. */
-        options(reading: Reading, rows: readonly Row[]): FieldChoice[];
+        options?(reading: Reading, rows: readonly Row[]): FieldChoice[];
+        /** Options read from another operation, after those of `options`. */
+        choices?: ChoiceSource;
         /** For rows read all at once: whether this one is what was asked for. */
         holds?(row: Row, value: string): boolean;
       }
@@ -308,7 +321,7 @@ export interface ActionBinding<T> {
   /** Whether this record has the action at all. */
   when?(record: T): boolean;
   /** For an action that calls its operation itself. */
-  request?(record: T, page: PageParams): RequestParts;
+  request?(record: T, page: PageParams, asked?: ListQuery): RequestParts;
   after?(record: T, tools: PageTools): void;
   /** For an action that leads to a page: what its address carries along. */
   query?(record: T, page: PageParams): Record<string, string>;
@@ -324,6 +337,8 @@ export interface ConfirmDialogBinding<T> extends Named<T> {
   request(record: T, page: PageParams): RequestParts;
   /** What is typed before a dialog the config calls `typed` can be confirmed. */
   typed?(record: T): string;
+  /** `asked` is what the list shows now, for an action above one. */
+  request(record: T, page: PageParams, asked?: ListQuery): RequestParts;
   after?(answer: never, tools: PageTools, record: T, page: PageParams): void;
   /**
    * The `error.key`s that say there is nothing left to do: somebody was faster.

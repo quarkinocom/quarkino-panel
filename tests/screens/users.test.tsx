@@ -157,3 +157,18 @@ test("an erased person's request still has a row", async () => {
   const row = await screen.findByRole("row", { name: /Erased person/ });
   assert.ok(within(row).getByText("Overdue"));
 });
+
+test("the export asks for what the list shows, and is saved under the server's name", async (t) => {
+  const saved: string[] = [];
+  t.mock.method(URL, "createObjectURL", () => "blob:test");
+  t.mock.method(window.HTMLAnchorElement.prototype, "click", function (this: HTMLAnchorElement) {
+    saved.push(this.download);
+  });
+  const { sent } = show(<UsersScreen view="list" />, { search: "?f.role=ADMIN&q=neg" });
+  fireEvent.click(await screen.findByRole("button", { name: "Export CSV" }));
+  const dialog = await screen.findByRole("alertdialog");
+  fireEvent.click(within(dialog).getByRole("button", { name: "Download the file" }));
+  await waitFor(() => assert.deepEqual(saved, ["users.csv"]));
+  const asked = sent.find(({ path }) => path === "/admin/users/export");
+  assert.deepEqual(asked?.query, { q: "neg", role: "ADMIN" });
+});

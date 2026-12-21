@@ -38,6 +38,12 @@ export const config: PageConfig = {
         },
       ],
       search: "views.list.search",
+      filters: [
+        {
+          id: "created",
+          label: "views.list.filters.created.label",
+        },
+      ],
       columns: [
         {
           id: "name",

@@ -1,11 +1,14 @@
 "use client";
 import { useQueryClient } from "@tanstack/react-query";
-import { useLocale } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import * as React from "react";
 
+import { useToast } from "@/components/ui/toast";
 import { isLocale } from "@/i18n/config";
 import { useSwitchLocale } from "@/i18n/useSwitchLocale";
+import { isFileAnswer, saveFile } from "@/lib/api/file-answer";
+import type { ListQuery } from "@/lib/api/list-query";
 import type { Operation } from "@/lib/api/operations";
 import { useApi, useApiMutation, useDetail } from "@/lib/api/react/hooks";
 import { useSession } from "@/lib/api/react/SessionProvider";
@@ -30,6 +33,8 @@ export interface Subject {
   name: string;
   /** The parameters of the record's own page. */
   params?: PageParams;
+  /** For an action above a list: what the list is showing. */
+  query?: ListQuery;
 }
 
 export const NO_SUBJECT: Subject = { record: undefined, name: "" };
@@ -54,7 +59,7 @@ interface PageState {
   hrefOf: (action: PageAction, subject?: Subject) => string | null;
   /** The address of one of the page's views. */
   viewHref: (view: string, params?: PageParams) => string;
-  /** Calls a write, then reads the page again. */
+  /** Calls a write, then reads the page again. An answer that is a file is saved. */
   perform: (operation: Operation, parts?: RequestParts) => Promise<unknown>;
 }
 
@@ -85,6 +90,8 @@ export function PageProvider({
   children: React.ReactNode;
 }) {
   const api = useApi();
+  const toast = useToast();
+  const tPages = useTranslations("pages");
   const root = useKeyRoot();
   const locale = useLocale();
   const router = useRouter();
@@ -101,7 +108,9 @@ export function PageProvider({
     api.request({
       method: operation.method,
       path: fillPath(operation.path, { ...params, ...parts?.params }),
+      query: parts?.query,
       body: parts?.body,
+      file: operation.file,
     }),
   );
 
@@ -156,6 +165,17 @@ export function PageProvider({
     },
     perform: async (operation, parts) => {
       const answer = await mutateAsync({ operation, parts });
+      if (isFileAnswer(answer)) {
+        saveFile(answer);
+        return answer;
+      }
+      // Too long to wait for: the server goes on with it as an export of its own.
+      if (operation.file)
+        toast({
+          title: tPages("file-later"),
+          description: tPages("file-later-body"),
+          variant: "info",
+        });
       refresh();
       return answer;
     },
@@ -177,17 +197,19 @@ export function operationOf(config: PageConfig, action: PageAction): Operation |
 export function useRecord<T>(source: RecordSource<T> | undefined) {
   const { config, params } = usePage();
   const path = source ? fillPath(source.operation.path, source.params?.(params) ?? params) : "";
-  const query = useDetail<unknown>(
+  const query = source?.query?.(params);
+  const read = useDetail<unknown>(
     source ? resourceOf(config, source.operation) : config.id,
     path,
-    path,
+    query ? `${path}?${new URLSearchParams(query)}` : path,
     { enabled: source !== undefined },
+    query,
   );
   const record =
-    query.data === undefined || !source
+    read.data === undefined || !source
       ? undefined
       : source.pick
-        ? source.pick(query.data as never, params)
-        : (query.data as T);
-  return { ...query, record };
+        ? source.pick(read.data as never, params)
+        : (read.data as T);
+  return { ...read, record };
 }

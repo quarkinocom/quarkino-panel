@@ -20,6 +20,7 @@ import {
   withRetryAfter,
 } from "./app-error.ts";
 import type { ListAdapter } from "./adapter.ts";
+import { fileNameOf, type FileAnswer } from "./file-answer.ts";
 import type { ListEndpoint, ListQuery, ListResult } from "./list-query.ts";
 import type { RefreshCoordinator } from "./session/refresh.ts";
 
@@ -30,6 +31,8 @@ export interface RequestSpec {
   query?: Record<string, string>;
   body?: unknown;
   signal?: AbortSignal;
+  /** Its answer is a file: the body is a `FileAnswer`. A refusal is still JSON. */
+  file?: true;
   /** Which workspace it is made in. Set by the client, never at a call site. */
   workspace?: string;
 }
@@ -271,6 +274,13 @@ export const fetchTransport: Transport = async (spec, baseUrl) => {
     // should ever send a cookie to another origin.
     credentials: "same-origin",
   });
+
+  // 200 alone: a 202 says in JSON that the file is still being made.
+  if (spec.file && response.status === 200) {
+    const name = fileNameOf(response.headers.get("content-disposition"));
+    const file: FileAnswer = { blob: await response.blob(), name };
+    return { status: 200, body: file, ok: true };
+  }
 
   // 204 and friends have no body to parse, and a proxy's HTML error page is
   // not JSON either. Both arrive here as "no usable body", which the adapter

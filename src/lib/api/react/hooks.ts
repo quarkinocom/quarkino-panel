@@ -58,12 +58,14 @@ export function useDetail<T>(
   path: string,
   id: string,
   options?: Partial<UseQueryOptions<T, AppError>>,
+  /** Part of what is asked, so `id` has to tell one from another. */
+  query?: Record<string, string>,
 ) {
   const api = useApi();
   const root = useKeyRoot();
   return useQuery<T, AppError>({
     queryKey: queryKeys.detail(root, resource, id),
-    queryFn: ({ signal }) => api.request<T>({ method: "GET", path, signal }),
+    queryFn: ({ signal }) => api.request<T>({ method: "GET", path, query, signal }),
     ...options,
   });
 }

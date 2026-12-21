@@ -30,6 +30,11 @@ export function bindingProblems(config: PageConfig, binding: PageBinding): strin
     for (const field of drawn) {
       const own = bound[field.id];
       if (!own) continue;
+      const from = own.choices;
+      if (from && !from.search && !from.operation.list && !from.pick)
+        problems.push(
+          `${where}.${field.id} reads ${from.operation.id}, which is no list: pick the rows`,
+        );
       const choice = ["select", "multiselect", "radio", "checks"].includes(field.kind);
       if (choice && !own.choices && !own.options)
         same(`${where}.${field.id}`, ids(field.options), own.values);

@@ -1360,7 +1360,9 @@
     "event": "What happened",
     "when": "When",
     "unreadable": "This part could not be shown",
-    "unreadable-body": "What the server sent is not what this part expects. The rest of the page still works."
+    "unreadable-body": "What the server sent is not what this part expects. The rest of the page still works.",
+    "file-later": "The file is being prepared",
+    "file-later-body": "It takes longer than a moment. It will be under Exports once it is ready."
   },
   "screens": {
     "currencies": {
@@ -3758,6 +3760,11 @@
               "label": "New client"
             }
           },
+          "filters": {
+            "created": {
+              "label": "Created"
+            }
+          },
           "search": "Search by name or slug",
           "columns": {
             "name": {
@@ -4029,6 +4036,9 @@
       "views": {
         "list": {
           "actions": {
+            "export-csv": {
+              "label": "Export CSV"
+            },
             "privacy-requests": {
               "label": "Privacy requests"
             },
@@ -4391,6 +4401,14 @@
             "label": "End all"
           },
           "toast": "All sessions ended"
+        },
+        "export": {
+          "title": "Export users",
+          "body": "Everyone who matches the current search and filters comes in one CSV file, not only this page. The server decides the columns, and no password or key is among them.",
+          "confirm": {
+            "label": "Download the file"
+          },
+          "toast": "The file is ready; get it from the inbox"
         }
       },
       "words": {

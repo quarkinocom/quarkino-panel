@@ -345,6 +345,21 @@ const delAddress: ConfirmDialogBinding<Address> = {
   request: ({ id }) => ({ params: { addressId: id } }),
 };
 
+/** The whole of what the list shows, under the same words it was asked with. */
+const exportList: ConfirmDialogBinding<undefined> = {
+  kind: "confirm",
+  request: (_none, _page, asked) => {
+    const { role, status } = asked?.filters ?? {};
+    return {
+      query: {
+        ...(asked?.search ? { q: asked.search } : {}),
+        ...(role ? { role: String(role) } : {}),
+        ...(status ? { status: String(status) } : {}),
+      },
+    };
+  },
+};
+
 export const binding: PageBinding = {
   recordName: nameOf,
   views: { list, detail, form, edit, privacy: { kind: "custom", Component: PrivacyRequests } },
@@ -358,6 +373,7 @@ export const binding: PageBinding = {
     "end-this-session": { request: ({ id }: Session) => ({ params: { sessionId: id } }) },
   },
   dialogs: {
+    export: exportList,
     grant,
     roles,
     email,

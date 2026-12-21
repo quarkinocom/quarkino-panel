@@ -55,6 +55,7 @@ const list: ListBinding<Client> = {
     rate: { value: (client) => client.ratePerMinute },
     s: { value: state },
   },
+  filters: { created: { key: "created", range: true } },
 };
 
 const keys: TableBlockBinding<Key> = {

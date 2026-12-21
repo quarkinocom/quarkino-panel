@@ -143,6 +143,7 @@ function operationsOf(specPath) {
         ...(access ? { access } : {}),
         ...(operation["x-stability"] === "experimental" ? { experimental: true } : {}),
         ...(list ? { list } : {}),
+        ...(answersFile(operation, deref) ? { file: true } : {}),
       });
     }
   }
@@ -167,6 +168,19 @@ function accessOf(operation, where) {
     default:
       throw new Error(`${where}: unknown x-authorization "${kind}"`);
   }
+}
+
+/**
+ * Whether it answers a file. A type that is not JSON says so, unless the JSON
+ * beside it is an object with properties: then the file is only another way to
+ * ask. A lone JSON string is a CSV whose route names no type.
+ */
+function answersFile(operation, deref) {
+  const content = deref(operation.responses?.["200"]).content ?? {};
+  const json = content["application/json"];
+  const shape = json && deref(json.schema);
+  if (shape?.properties || Object.keys(content).length === 0) return false;
+  return shape?.type === "string" || Object.keys(content).some((type) => !type.includes("json"));
 }
 
 /** How a paged list is asked for, or `null` for an operation that is not one. */

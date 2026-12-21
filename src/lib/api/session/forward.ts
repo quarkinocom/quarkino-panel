@@ -162,6 +162,14 @@ export function forwardResponseHeaders(upstream: Headers): Headers {
     const value = upstream.get(name);
     if (value !== null) out.set(name, value);
   }
+  // A file here may be one a stranger uploaded. Opened at this address it would
+  // run as a page of the panel, so it is only ever saved.
+  const type = out.get("content-type");
+  if (type !== null && !/^(application\/([\w.-]+\+)?json|text\/event-stream)\b/i.test(type)) {
+    const named = /;.*/s.exec(out.get("content-disposition") ?? "")?.[0] ?? "";
+    out.set("content-disposition", `attachment${named}`);
+    out.set("x-content-type-options", "nosniff");
+  }
   return out;
 }
 

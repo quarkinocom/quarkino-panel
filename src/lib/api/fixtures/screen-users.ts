@@ -6,6 +6,7 @@ import {
   deactivateUser,
   deleteUser,
   deleteUserAddress,
+  exportUsers,
   getRecordHistory,
   getUser,
   listPrivacyRequests,
@@ -22,7 +23,7 @@ import {
   updateUserRoleGrant,
 } from "../generated/quarkino-operations.ts";
 import type { Answer } from "../shapes.ts";
-import { ok, paged, refuse, type FixtureAnswer } from "./screen-answers.ts";
+import { file, ok, paged, refuse, type FixtureAnswer } from "./screen-answers.ts";
 
 type User = Answer<"getUser">["user"];
 type Listed = Answer<"listUsers">["users"][number];
@@ -284,6 +285,19 @@ export function userAnswers(): FixtureAnswer[] {
   });
 
   return [
+    [
+      exportUsers,
+      ({ query: { role, status } }) =>
+        file(
+          "users.csv",
+          [
+            "email,role,status",
+            ...users
+              .filter((one) => (!role || one.role === role) && (!status || one.status === status))
+              .map((one) => [one.email, one.role, one.status].join(",")),
+          ].join("\n"),
+        ),
+    ],
     [
       listUsers,
       (request) => {

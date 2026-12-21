@@ -64,6 +64,13 @@ export const config: PageConfig = {
       path: "/people/users",
       actions: [
         {
+          id: "export-csv",
+          label: "views.list.actions.export-csv.label",
+          icon: "download",
+          operation: exportUsers,
+          to: "dialog:export",
+        },
+        {
           id: "privacy-requests",
           label: "views.list.actions.privacy-requests.label",
           icon: "shield",
@@ -666,6 +673,18 @@ export const config: PageConfig = {
         operation: revokeAllUserSessions,
       },
       toast: "dialogs.revokeAll.toast",
+    },
+    export: {
+      kind: "confirm",
+      icon: "download",
+      title: "dialogs.export.title",
+      body: "dialogs.export.body",
+      confirm: {
+        id: "confirm",
+        label: "dialogs.export.confirm.label",
+        operation: exportUsers,
+      },
+      toast: "dialogs.export.toast",
     },
   },
 };
