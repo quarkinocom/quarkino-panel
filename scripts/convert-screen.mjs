@@ -30,7 +30,7 @@ import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 
 const COLUMN_KINDS = new Set(
-  "text title person code chip chips num money date bool toggle".split(" "),
+  "text title person thumb code chip chips num money date bool toggle".split(" "),
 );
 const FIELD_KINDS = new Set(
   (
@@ -411,7 +411,6 @@ export function convertScreen(spec, recipe, { operations, icons }) {
       }
       case "detail":
       case "blocks":
-        if (!entry.tabs?.length) errors.push(`${at}: a page without tabs is not drawn yet`);
         return {
           ...base,
           more: actions(`${at}.more`, entry.more),
@@ -420,7 +419,8 @@ export function convertScreen(spec, recipe, { operations, icons }) {
             : undefined,
           tabs: each(
             `${at}.tabs`,
-            entry.tabs,
+            // One without tabs is a page of one, and nothing draws the tab.
+            entry.tabs ?? [{ label: ["همه", "All"], main: entry.blocks }],
             (tab) => slug(english(tab.label)),
             (tab, here) => {
               const side = blocks(`${here}.side`, tab.side);

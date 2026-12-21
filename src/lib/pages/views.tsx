@@ -290,6 +290,18 @@ export function RecordView({
       }
     />
   );
+  // A page of blocks is one page: a single tab would lead only to itself.
+  if (ready && view.kind === "blocks" && view.tabs.length === 1) {
+    const [only] = view.tabs;
+    return (
+      <PageFrame view={view} title={title} subject={subject}>
+        <PageColumns
+          main={blocks(only!.id, only!.main)}
+          side={only!.side && blocks(only!.id, only!.side)}
+        />
+      </PageFrame>
+    );
+  }
   if (ready && view.callout) {
     return (
       <div className="flex flex-col gap-5">

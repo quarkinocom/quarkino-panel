@@ -7655,6 +7655,423 @@
         "with-data": "{name} (with default data)",
         "rows-label": "Rows of “{name}”"
       }
+    },
+    "media": {
+      "title": "Media",
+      "views": {
+        "list": {
+          "actions": {
+            "folders": {
+              "label": "Folders"
+            },
+            "not-used": {
+              "label": "Not used"
+            },
+            "upload": {
+              "label": "Upload"
+            }
+          },
+          "filters": {
+            "kind": {
+              "label": "Kind"
+            },
+            "folder": {
+              "label": "Folder"
+            },
+            "format-family": {
+              "label": "Format family"
+            },
+            "uploaded": {
+              "label": "Uploaded"
+            }
+          },
+          "search": "Search names, folders and texts",
+          "columns": {
+            "file": {
+              "label": "File"
+            },
+            "kind": {
+              "label": "Kind"
+            },
+            "folder": {
+              "label": "Folder"
+            },
+            "alt": {
+              "label": "Alt text"
+            },
+            "dims": {
+              "label": "Dimensions"
+            },
+            "size": {
+              "label": "Size"
+            },
+            "created": {
+              "label": "Uploaded"
+            }
+          },
+          "rowActions": {
+            "open": {
+              "label": "Open"
+            },
+            "describe-and-file": {
+              "label": "Describe and file"
+            },
+            "where-is-it-used": {
+              "label": "Where is it used?"
+            },
+            "delete": {
+              "label": "Delete"
+            }
+          },
+          "empty": {
+            "title": "The library is empty",
+            "body": "Drop a file here or use Upload. Pictures, SVG, video and documents are accepted.",
+            "action": {
+              "label": "Upload"
+            }
+          }
+        },
+        "detail": {
+          "actions": {
+            "focal-point": {
+              "label": "Focal point"
+            },
+            "describe-and-file": {
+              "label": "Describe and file"
+            }
+          },
+          "more": {
+            "delete": {
+              "label": "Delete"
+            }
+          },
+          "tabs": {
+            "overview": {
+              "side": {
+                "texts-per-language": {
+                  "title": "Texts per language",
+                  "actions": {
+                    "edit": {
+                      "label": "Edit"
+                    }
+                  }
+                },
+                "old-crop-still-showing": {
+                  "title": "Old crop still showing?",
+                  "body": "Browsers keep each size for up to a year. Visitors may still see the earlier crop."
+                }
+              },
+              "label": "Overview",
+              "main": {
+                "preview": {
+                  "title": "Preview",
+                  "note": "Sizes with a height are cut around the focal point; width-only sizes keep the whole picture."
+                },
+                "file": {
+                  "title": "File",
+                  "rows": {
+                    "address": {
+                      "label": "Address"
+                    },
+                    "original-name": {
+                      "label": "Original name"
+                    },
+                    "mime-type": {
+                      "label": "MIME type"
+                    },
+                    "dimensions": {
+                      "label": "Dimensions"
+                    },
+                    "size": {
+                      "label": "Size"
+                    },
+                    "folder": {
+                      "label": "Folder"
+                    },
+                    "focal-point": {
+                      "label": "Focal point"
+                    },
+                    "uploaded": {
+                      "label": "Uploaded"
+                    }
+                  }
+                }
+              }
+            },
+            "sizes": {
+              "label": "Sizes",
+              "main": {
+                "sizes-cut-by-the-upload-policy": {
+                  "title": "Sizes cut by the upload policy",
+                  "note": "Sizes are always WebP. Policy: default",
+                  "columns": {
+                    "v": {
+                      "label": "Size"
+                    },
+                    "d": {
+                      "label": "Dimensions"
+                    },
+                    "u": {
+                      "label": "Address"
+                    }
+                  }
+                }
+              }
+            },
+            "usages": {
+              "label": "Usages",
+              "main": {
+                "records-this-file-is-attached-to": {
+                  "title": "Records this file is attached to",
+                  "note": "A file that appears only inside a text or block may be missing here and still be refused on delete.",
+                  "actions": {
+                    "refresh": {
+                      "label": "Refresh"
+                    }
+                  },
+                  "columns": {
+                    "t": {
+                      "label": "Record type"
+                    },
+                    "id": {
+                      "label": "Id"
+                    },
+                    "g": {
+                      "label": "Place"
+                    },
+                    "o": {
+                      "label": "Order"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "describe": {
+          "title": "Describe {name}",
+          "subtitle": "Each text is saved for all languages at once. An empty text removes that language.",
+          "side": {
+            "the-last-save-wins": {
+              "title": "The last save wins",
+              "body": "If a colleague saves another language at the same time, one of the two saves is lost without a warning. Reload before editing."
+            }
+          },
+          "sections": {
+            "for-someone-who-cannot-see-it": {
+              "title": "For someone who cannot see it",
+              "description": "Screen readers read the alt text, and so do search engines.",
+              "fields": {
+                "altText": {
+                  "label": "Alt text",
+                  "help": "Up to 500 characters per language."
+                },
+                "title": {
+                  "label": "Title",
+                  "help": "Up to 200 characters."
+                },
+                "caption": {
+                  "label": "Caption",
+                  "help": "Up to 1,000 characters. Shown under the picture on the page."
+                }
+              }
+            },
+            "folder": {
+              "title": "Folder",
+              "description": "A folder is a word on the file; folders cannot be renamed or merged.",
+              "fields": {
+                "folder": {
+                  "label": "Folder",
+                  "help": "Up to 120 characters; empty means no folder. Case counts: “Team” and “team” are two folders."
+                }
+              }
+            }
+          },
+          "submit": {
+            "label": "Save texts",
+            "toast": "Texts saved"
+          }
+        },
+        "orphans": {
+          "title": "Files not used",
+          "subtitle": "No record points at these files, and the grace period after their upload is over.",
+          "actions": {
+            "refresh": {
+              "label": "Refresh"
+            }
+          },
+          "tabs": {
+            "all": {
+              "label": "All",
+              "main": {
+                "stats": {
+                  "items": {
+                    "files": {
+                      "label": "Files"
+                    },
+                    "total-size": {
+                      "label": "Total size"
+                    },
+                    "image-video-file": {
+                      "label": "Image / video / file"
+                    },
+                    "grace": {
+                      "label": "Grace"
+                    }
+                  }
+                },
+                "the-text-search-was-not-complete": {
+                  "title": "The text search was not complete",
+                  "body": "There were too many texts to look through all of them. A file listed here may still appear in one; its delete checks again and is refused."
+                },
+                "files": {
+                  "title": "Files",
+                  "columns": {
+                    "f": {
+                      "label": "File"
+                    },
+                    "k": {
+                      "label": "Kind"
+                    },
+                    "s": {
+                      "label": "Size"
+                    },
+                    "a": {
+                      "label": "Age"
+                    }
+                  },
+                  "rowActions": {
+                    "open": {
+                      "label": "Open"
+                    },
+                    "delete": {
+                      "label": "Delete"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "dialogs": {
+        "upload": {
+          "title": "Upload to the library",
+          "callout": {
+            "body": "Files are sent one at a time. A file that is already in the library comes back as it is. With scanning on, a file is held until it is scanned clean."
+          },
+          "confirm": {
+            "label": "Upload"
+          },
+          "toast": "The files are in the library"
+        },
+        "folders": {
+          "title": "Folders",
+          "confirm": {
+            "label": "Close"
+          }
+        },
+        "focal": {
+          "fields": {
+            "x": {
+              "label": "x",
+              "help": "0 left, 1 right"
+            },
+            "y": {
+              "label": "y",
+              "help": "0 top, 1 bottom"
+            }
+          },
+          "title": "Focal point",
+          "body": "Mark the part that matters most, a face for example, by a click or with the two numbers. Sizes with a height are cut again around it.",
+          "callout": {
+            "body": "The address stays the same and browsers keep the old crop for up to a year. To return to the middle, clear the focus."
+          },
+          "confirm": {
+            "label": "Save and cut again"
+          },
+          "toast": "Focus saved; sizes cut again"
+        },
+        "poster": {
+          "fields": {
+            "posterAssetId": {
+              "label": "Chosen poster"
+            }
+          },
+          "title": "Video poster",
+          "body": "A picture from the library shown before the film plays. Only public pictures are accepted.",
+          "confirm": {
+            "label": "Set poster"
+          },
+          "toast": "Poster set"
+        },
+        "delete": {
+          "fields": {
+            "force": {
+              "label": "Delete anyway",
+              "help": "Only a forced delete over attachments is written to the audit log."
+            }
+          },
+          "title": "Delete “{name}”?",
+          "body": "The file and all its sizes are removed. There is no trash for files; this cannot be undone.",
+          "callout": {
+            "body": "Empty them first. With “Delete anyway” those pages show a hole."
+          },
+          "confirm": {
+            "label": "Delete forever"
+          },
+          "toast": "File deleted"
+        }
+      },
+      "words": {
+        "kind": {
+          "IMAGE": "Image",
+          "VIDEO": "Video",
+          "SVG": "SVG",
+          "RAW": "File"
+        },
+        "family": {
+          "image": "Pictures",
+          "video": "Videos",
+          "audio": "Sound",
+          "application": "Documents and applications",
+          "text": "Text",
+          "font": "Fonts"
+        },
+        "no-alt": "Missing",
+        "seconds": "{count, plural, one {# second} other {# seconds}}",
+        "days": "{count, plural, one {# day} other {# days}}",
+        "field": {
+          "altText": "Alt text",
+          "title": "Title",
+          "caption": "Caption"
+        },
+        "in-language": "{field} · {language}",
+        "no-texts": "No texts have been written for this file yet.",
+        "no-sizes": "This file has no other sizes",
+        "no-usages": "No record is attached to this file",
+        "no-orphans": "No unused files",
+        "no-preview": "This kind of file has no preview.",
+        "open-original": "Open the original",
+        "poster-choose": "Choose poster",
+        "poster-change": "Change poster",
+        "no-poster": "This video has no poster, so players show a black frame before playing.",
+        "copy": "Copy address",
+        "copied": "Address copied",
+        "files": "Files",
+        "sent": "{count, plural, one {# file is in the library} other {# files are in the library}}",
+        "no-folders": "No file is in a folder yet.",
+        "holds": "{count, plural, one {# file} other {# files}}",
+        "used-in": "{count, plural, one {This file is used in # place} other {This file is used in # places}}",
+        "delete-word": "DELETE",
+        "clear-focus": "Clear the focus",
+        "focus-cleared": "Focus cleared",
+        "find-picture": "Search pictures",
+        "pictures": "Pictures",
+        "no-pictures": "No pictures were found.",
+        "remove-poster": "Remove the poster",
+        "poster-removed": "Poster removed"
+      }
     }
   }
 }

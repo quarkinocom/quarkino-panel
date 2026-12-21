@@ -1,0 +1,139 @@
+/**
+ * What the library sends that a mistake in would cost somebody: a file as a
+ * form, only the texts that were changed, a point between nought and one, and
+ * a deletion that is forced only when it is asked to be.
+ */
+import assert from "node:assert/strict";
+import test from "node:test";
+import * as React from "react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
+
+import type { RequestSpec } from "../../src/lib/api/transport.ts";
+import { MediaScreen } from "../../src/screens/media/MediaScreen.tsx";
+import { refusal, renderScreen } from "../support/screen.tsx";
+
+const all = { permissions: ["media.*"] };
+const writes = (sent: readonly RequestSpec[]) => sent.filter(({ method }) => method !== "GET");
+const file = (id: string) => <MediaScreen view="detail" params={{ id }} />;
+const type = (field: HTMLElement, value: string) => {
+  fireEvent.change(field, { target: { value } });
+  fireEvent.blur(field);
+};
+
+test("a picture without an alt text says so, and a document does not", async () => {
+  renderScreen(<MediaScreen view="list" />, all);
+  assert.ok((await screen.findAllByText("product-01.png")).length > 0);
+  const table = within(screen.getByRole("table"));
+  const row = (name: string) => within(table.getByText(name).closest("tr")!);
+  assert.ok(row("product-01.png").getByText("Missing"));
+  assert.ok(row("price-list.pdf").queryByText("Missing") === null);
+  assert.ok(row("banner-home.jpg").getByText("en · fa"));
+});
+
+test("a folder leads to what is in it", async () => {
+  renderScreen(<MediaScreen view="list" />, all);
+  fireEvent.click(await screen.findByRole("button", { name: "Folders" }));
+  const dialog = within(await screen.findByRole("dialog"));
+  const link = await dialog.findByRole("link", { name: "Banners" });
+  assert.match(link.getAttribute("href")!, /^\/content\/media\?.*Banners$/);
+});
+
+test("files are sent one at a time, each as a form, and a refused one says why", async () => {
+  let refused = 0;
+  const { sent } = renderScreen(<MediaScreen view="list" />, {
+    ...all,
+    answer: ({ method, body }) => {
+      if (method !== "POST" || !(body instanceof FormData)) return null;
+      if ((body.get("file") as File).name !== "fake.png") return null;
+      refused += 1;
+      return refusal(422, "VALIDATION_ERROR", "This is not a PNG.");
+    },
+  });
+  fireEvent.click((await screen.findAllByRole("button", { name: "Upload" }))[0]!);
+  const dialog = await screen.findByRole("dialog");
+  const input = dialog.querySelector("input[type=file]")!;
+  fireEvent.change(input, {
+    target: {
+      files: [
+        new File(["x"], "fake.png", { type: "image/png" }),
+        new File(["y"], "team.jpg", { type: "image/jpeg" }),
+      ],
+    },
+  });
+  assert.ok(await within(dialog).findByText("1 file is in the library"));
+  assert.ok(within(dialog).getByText("This is not a PNG."));
+  assert.equal(refused, 1);
+  const names = writes(sent).map(({ body }) => ((body as FormData).get("file") as File).name);
+  assert.deepEqual(names, ["fake.png", "team.jpg"]);
+});
+
+test("only the text that was changed is sent, whole", async () => {
+  const { sent } = renderScreen(<MediaScreen view="describe" params={{ id: "med_1" }} />, all);
+  assert.ok(await screen.findByRole("heading", { level: 1, name: "Describe banner-home.jpg" }));
+  type(await screen.findByDisplayValue("A shop window in autumn"), "A shop window");
+  fireEvent.submit(document.querySelector("form")!);
+  await waitFor(() => assert.equal(writes(sent).length, 1));
+  assert.deepEqual(writes(sent)[0]!.body, {
+    folder: "Banners",
+    altText: { en: "A shop window", fa: "ویترین فروشگاه در پاییز" },
+  });
+});
+
+test("a focal point is typed or cleared, and only a picture has one", async () => {
+  const { sent } = renderScreen(file("med_1"), all);
+  fireEvent.click(await screen.findByRole("button", { name: "Focal point" }));
+  const dialog = within(await screen.findByRole("dialog"));
+  type(dialog.getByLabelText(/^x/), "0.25");
+  fireEvent.click(dialog.getByRole("button", { name: "Save and cut again" }));
+  await waitFor(() => assert.equal(writes(sent).length, 1));
+  assert.deepEqual(writes(sent)[0]!.body, { focalPoint: { x: 0.25, y: 0.35 } });
+  await waitFor(() => assert.ok(screen.queryByRole("dialog") === null));
+
+  fireEvent.click(screen.getByRole("button", { name: "Focal point" }));
+  fireEvent.click(await screen.findByRole("button", { name: "Clear the focus" }));
+  await waitFor(() => assert.equal(writes(sent).length, 2));
+  assert.deepEqual(writes(sent)[1]!.body, { focalPoint: null });
+});
+
+test("a video takes its poster from the pictures of the library", async () => {
+  const { sent } = renderScreen(file("med_2"), all);
+  assert.ok(await screen.findByText(/^This video has no poster/));
+  assert.ok(screen.queryByRole("button", { name: "Focal point" }) === null);
+  fireEvent.click(screen.getByRole("button", { name: "Choose poster" }));
+  const dialog = within(await screen.findByRole("dialog"));
+  fireEvent.click(await dialog.findByRole("radio", { name: "banner-home.jpg" }));
+  fireEvent.click(dialog.getByRole("button", { name: "Set poster" }));
+  await waitFor(() => assert.equal(writes(sent).length, 1));
+  assert.deepEqual(writes(sent)[0]!.body, { posterAssetId: "med_1" });
+});
+
+test("a file in use is not deleted until it is asked for anyway", async () => {
+  const { sent, pushed } = renderScreen(file("med_1"), all);
+  await screen.findByRole("heading", { level: 1, name: "banner-home.jpg" });
+  const menu = screen.getAllByRole("button").find((one) => one.getAttribute("aria-haspopup"))!;
+  fireEvent.keyDown(menu, { key: "Enter" });
+  fireEvent.click(await screen.findByRole("menuitem", { name: "Delete" }));
+  const dialog = within(await screen.findByRole("alertdialog"));
+  assert.ok(await dialog.findByText("This file is used in 2 places"));
+  const forever = dialog.getByRole("button", { name: "Delete forever" }) as HTMLButtonElement;
+  assert.ok(forever.disabled);
+  fireEvent.change(dialog.getByRole("textbox"), { target: { value: "DELETE" } });
+  fireEvent.click(forever);
+  assert.ok(await dialog.findByText("This file is in use, so it was not deleted."));
+  fireEvent.click(dialog.getByRole("switch", { name: "Delete anyway" }));
+  fireEvent.click(dialog.getByRole("button", { name: "Delete forever" }));
+  await waitFor(() => assert.deepEqual(pushed, ["/content/media"]));
+  assert.deepEqual(
+    writes(sent).map(({ query }) => query?.force),
+    [undefined, "true"],
+  );
+});
+
+test("the unused files say how many they are, and that the search was cut short", async () => {
+  renderScreen(<MediaScreen view="orphans" />, all);
+  assert.ok(await screen.findByRole("heading", { level: 1, name: "Files not used" }));
+  assert.ok(await screen.findByText("The text search was not complete"));
+  assert.ok(screen.getByText("7 days"));
+  assert.ok((await screen.findAllByText("product-01.png")).length > 0);
+  assert.ok(screen.queryByRole("tab") === null);
+});

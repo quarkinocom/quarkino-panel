@@ -32,16 +32,16 @@ export interface Chip {
   tone: StatusTone;
 }
 
+export interface Titled {
+  title: string;
+  subtitle?: string | null;
+  /** For a `thumb`: the picture beside the name. Without one, the place for it. */
+  image?: string | null;
+}
+
 /** What a cell shows. The config's `kind` says how; nothing at all is shown as missing. */
 export type CellValue =
-  | string
-  | number
-  | boolean
-  | null
-  | undefined
-  | Chip
-  | readonly Chip[]
-  | { title: string; subtitle?: string | null };
+  string | number | boolean | null | undefined | Chip | readonly Chip[] | Titled;
 
 export interface Fact<T> {
   value(record: T, reading: Reading): CellValue;

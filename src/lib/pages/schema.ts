@@ -20,6 +20,7 @@ export type ColumnKind =
   | "text"
   | "title"
   | "person"
+  | "thumb"
   | "code"
   | "chip"
   | "chips"

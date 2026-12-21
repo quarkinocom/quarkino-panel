@@ -429,6 +429,27 @@ const EXCHANGES: Exchange[] = [
     status: 202,
   },
   { operation: operations.listSystemExtensionPoints },
+  { operation: operations.listMedia },
+  { operation: operations.uploadMedia, status: 201 },
+  { operation: operations.listMediaFolders },
+  { operation: operations.listOrphanMedia },
+  { operation: operations.getMedia, params: { id: "med_2" } },
+  { operation: operations.listMediaUsages, params: { id: "med_1" } },
+  {
+    operation: operations.updateMediaMetadata,
+    params: { id: "med_3" },
+    body: { altText: { en: "A blue mug" }, folder: null },
+  },
+  {
+    operation: operations.setMediaFocalPoint,
+    params: { id: "med_1" },
+    body: { focalPoint: { x: 0.5, y: 0.25 } },
+  },
+  {
+    operation: operations.setMediaPoster,
+    params: { id: "med_2" },
+    body: { posterAssetId: "med_1" },
+  },
   { operation: operations.listUploadPolicies },
   { operation: operations.getUploadPolicy, params: { id: "upl_1" } },
   {
@@ -526,6 +547,7 @@ test("what is deleted is answered with nothing, and is gone", () => {
     [operations.deleteTaxonomy, { id: "tax_old" }],
     [operations.deleteMenuItem, { id: "menu_main", itemId: "mi_sale" }],
     [operations.deleteMenu, { id: "menu_footer" }],
+    [operations.deleteMedia, { id: "med_3" }],
   ] as const) {
     const asked = { method: operation.method, path: fillPath(operation.path, params) };
     const given = answer(asked, "en");
