@@ -49,6 +49,7 @@ const PROTECTED = [
   "/system",
   "/people",
   "/account",
+  "/data",
 ];
 
 /**

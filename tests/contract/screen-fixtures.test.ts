@@ -28,6 +28,15 @@ const gateway = { id: "ntc_sms" };
 const placed = { key: "order.placed" };
 const placedSms = { ...placed, channelKind: "sms" };
 const placedMail = { ...placed, channelKind: "email" };
+const revenue = { key: "commerce.revenue_over_time" };
+const customers = { key: "people.customer_value" };
+const monthly = {
+  name: "Monthly",
+  reportKey: revenue.key,
+  cadence: "MONTHLY",
+  dayOfMonth: 1,
+  recipientIds: ["usr_amir"],
+};
 const EXCHANGES: Exchange[] = [
   { operation: operations.listCurrencies },
   { operation: operations.getCurrency, params: { code: "EUR" } },
@@ -1840,6 +1849,85 @@ const EXCHANGES: Exchange[] = [
     operation: operations.saveDashboardLayout,
     body: { widgets: [{ widgetKey: "nope", size: "S" }] },
   },
+  { operation: operations.listReports },
+  {
+    operation: operations.runReport,
+    params: revenue,
+    query: { compare: "previous_period", refresh: "hard" },
+  },
+  { operation: operations.runReport, params: { key: "commerce.best_sellers" } },
+  { operation: operations.runReport, params: customers, status: 202 },
+  { operation: operations.runReport, params: { key: "nope" }, status: 404 },
+  { operation: operations.getReportRun, params: { id: "run_1" } },
+  { operation: operations.getReportRun, params: { id: "run_1" } },
+  { operation: operations.getReportRun, params: { id: "nope" }, status: 404 },
+  {
+    operation: operations.drillThroughReport,
+    params: { key: "commerce.best_sellers" },
+    query: { "cell.entryId": "ent_desk", "cell.currency": "EUR", measure: "orders", at: "x" },
+  },
+  {
+    operation: operations.drillThroughReport,
+    params: { key: "commerce.best_sellers" },
+    query: { "cell.entryId": "ent_chair", "cell.currency": "EUR", measure: "orders", at: "x" },
+  },
+  {
+    operation: operations.exportReport,
+    params: customers,
+    body: { columns: ["orders"] },
+    status: 202,
+  },
+  {
+    operation: operations.exportReport,
+    params: customers,
+    body: { columns: ["email"] },
+    status: 400,
+  },
+  {
+    operation: operations.createReportAnnotation,
+    params: revenue,
+    body: {
+      body: "A note",
+      granularity: "month",
+      periodStart: "2026-10-01",
+      periodEnd: "2026-10-31",
+      isPinned: false,
+    },
+    status: 201,
+  },
+  {
+    operation: operations.updateReportAnnotation,
+    params: { id: "rem_1" },
+    body: { body: "Another", isPinned: false },
+  },
+  {
+    operation: operations.updateReportAnnotation,
+    params: { id: "nope" },
+    body: { body: "Another" },
+    status: 404,
+  },
+  { operation: operations.listReportSchedules },
+  { operation: operations.getReportSchedule, params: { id: "rsc_weekly" } },
+  { operation: operations.getReportSchedule, params: { id: "nope" }, status: 404 },
+  { operation: operations.listReportScheduleRuns, params: { id: "rsc_weekly" } },
+  { operation: operations.createReportSchedule, body: monthly, status: 201 },
+  { operation: operations.createReportSchedule, body: monthly, status: 409 },
+  {
+    operation: operations.replaceReportSchedule,
+    params: { id: "rsc_weekly" },
+    body: { ...monthly, name: "Weekly revenue" },
+  },
+  {
+    operation: operations.replaceReportSchedule,
+    params: { id: "rsc_weekly" },
+    body: { ...monthly, reportKey: customers.key, granularity: "day" },
+    status: 400,
+  },
+  {
+    operation: operations.setReportScheduleEnabled,
+    params: { id: "rsc_weekly" },
+    body: { enabled: false },
+  },
 ];
 
 test("every answer has the shape the contract gives it", () => {
@@ -1890,6 +1978,8 @@ test("what is deleted is answered with nothing, and is gone", () => {
     [operations.deleteSpecForm, { id: "spf_books" }],
     [operations.deleteNotificationChannel, { id: "ntc_world" }],
     [operations.unbindNotificationChannelPattern, { id: "ntc_sms", patternId: "ncp_otp" }],
+    [operations.deleteReportAnnotation, { id: "rem_1" }],
+    [operations.deleteReportSchedule, { id: "rsc_weekly" }],
   ] as const) {
     const asked = { method: operation.method, path: fillPath(operation.path, params) };
     const given = answer(asked, "en");

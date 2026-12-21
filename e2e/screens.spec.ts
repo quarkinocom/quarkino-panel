@@ -838,3 +838,31 @@ test("the dashboard is arranged, and saved as it was arranged", async ({ page, c
   await expect(page.getByText("Layout saved", { exact: true })).toBeVisible();
   expect(consoleErrors).toEqual([]);
 });
+
+test("a report is run, opened and sent regularly", async ({ page, consoleErrors }) => {
+  await page.goto("/data/reports");
+  await page.getByRole("link", { name: /^Best sellers/ }).click();
+  await expect(page.getByRole("heading", { name: "Best sellers", exact: true })).toBeVisible();
+  await expect(page.getByRole("table", { name: "Best sellers" })).toBeVisible();
+  await passesAxe(page);
+  await page.getByRole("button", { name: "Records behind Orders: 41" }).click();
+  await expect(page.getByRole("dialog").getByText("Q-1000", { exact: true })).toBeVisible();
+  await passesAxe(page);
+  await page.keyboard.press("Escape");
+
+  await page.goto("/data/reports/schedules/rsc_weekly");
+  await expect(page.getByRole("heading", { level: 1, name: "Weekly revenue" })).toBeVisible();
+  await passesAxe(page);
+  await page.goto("/data/reports/schedules/rsc_weekly/edit");
+  await expect(page.getByLabel(/^Name/)).toHaveValue("Weekly revenue");
+  await passesAxe(page);
+  const saved = page.waitForRequest((request) => request.method() === "PUT");
+  await page.getByLabel(/^Name/).fill("Monday revenue");
+  await page.getByRole("button", { name: "Save the whole schedule", exact: true }).click();
+  expect((await saved).postDataJSON()).toMatchObject({
+    name: "Monday revenue",
+    cadence: "WEEKLY",
+    recipientIds: ["usr_amir"],
+  });
+  expect(consoleErrors).toEqual([]);
+});

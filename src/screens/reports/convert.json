@@ -1,0 +1,354 @@
+{
+  "paths": {
+    "list": "/data/reports",
+    "report": "/data/reports/[key]",
+    "schedules": "/data/reports/schedules",
+    "schedule": "/data/reports/schedules/[id]",
+    "schedForm": "/data/reports/schedules/new",
+    "schedEdit": "/data/reports/schedules/[id]/edit"
+  },
+  "custom": [
+    {
+      "at": "views.report",
+      "why": "Its filters, its columns and its chart are the report's own, and only the catalogue and the answer name them. The same page draws a run that is still being computed and one that failed."
+    },
+    {
+      "at": "views.schedEdit",
+      "why": "A save replaces the whole schedule, so the form that edits one has to show all of it. The design's has no day to send on and no filters; this is the form that makes one, filled in."
+    }
+  ],
+  "kinds": [
+    {
+      "at": "dialogs.note.fields.period",
+      "why": "A note belongs to one period, and the answer has several. The form offers those on the chart and the window itself.",
+      "kind": "select"
+    }
+  ],
+  "omit": [
+    {
+      "at": "views.list.views",
+      "why": "Saved views come with their own control; the filters reach the same rows until then."
+    },
+    {
+      "at": "views.report.subtitle",
+      "why": "The page says the window it was answered for."
+    },
+    {
+      "at": "views.report.actions.compute-again",
+      "why": "It needs what was asked, which the page's own part holds."
+    },
+    {
+      "at": "views.report.actions.send-regularly",
+      "why": "It needs what was asked, which the page's own part holds."
+    },
+    {
+      "at": "views.report.actions.export",
+      "why": "It needs what was asked, which the page's own part holds."
+    },
+    {
+      "at": "views.report2",
+      "why": "The design draws one report in several states. One page draws every report in whichever state its answer is."
+    },
+    {
+      "at": "views.heavy",
+      "why": "The design draws one report in several states. One page draws every report in whichever state its answer is."
+    },
+    {
+      "at": "views.heavyFailed",
+      "why": "The design draws one report in several states. One page draws every report in whichever state its answer is."
+    },
+    {
+      "at": "views.schedules.views",
+      "why": "listReportSchedules takes only a page, so a view of those that are on would hide rows on the other pages."
+    },
+    {
+      "at": "views.schedules.filters.report",
+      "why": "listReportSchedules takes no filter."
+    },
+    {
+      "at": "views.schedules.filters.made-by",
+      "why": "listReportSchedules takes no filter."
+    },
+    {
+      "at": "views.schedules.columns.last",
+      "why": "A schedule says when it last ran and not how that went. The runs on its own page do."
+    },
+    {
+      "at": "views.schedule.callout.action",
+      "why": "Nothing a button does brings back a schedule the server switched off; the list's switch does."
+    },
+    {
+      "at": "views.schedule.tabs.overview.side.recipients.items.amir-kazemi",
+      "why": "A sample; the page writes the schedule's own recipients."
+    },
+    {
+      "at": "views.schedule.tabs.overview.side.recipients.items.zahra-karimi",
+      "why": "A sample; the page writes the schedule's own recipients."
+    },
+    {
+      "at": "views.schedForm.sections.report.fields.format.options.csv.description",
+      "why": "A file format has nothing more to say."
+    },
+    {
+      "at": "views.schedForm.sections.report.fields.format.options.xlsx.description",
+      "why": "A file format has nothing more to say."
+    },
+    {
+      "at": "dialogs.export.fields.format.options.csv.description",
+      "why": "A file format has nothing more to say."
+    },
+    {
+      "at": "dialogs.export.fields.format.options.xlsx.description",
+      "why": "A file format has nothing more to say."
+    },
+    {
+      "at": "views.schedForm.side.only-three-reports-can-alert",
+      "why": "Which reports can be watched is the catalogue's to say, and the form offers only their figures."
+    },
+    {
+      "at": "dialogs.export.fields.columns.options.period",
+      "why": "A sample; the dialog offers the report's own columns."
+    },
+    {
+      "at": "dialogs.export.fields.columns.options.orders",
+      "why": "A sample; the dialog offers the report's own columns."
+    },
+    {
+      "at": "dialogs.export.fields.columns.options.revenue",
+      "why": "A sample; the dialog offers the report's own columns."
+    },
+    {
+      "at": "dialogs.export.fields.columns.options.customer-email-personal",
+      "why": "A sample; the dialog offers the report's own columns."
+    },
+    {
+      "at": "dialogs.drill",
+      "why": "It is about one figure of the answer on screen, which only the report's own page holds."
+    },
+    {
+      "at": "dialogs.drillStale",
+      "why": "The records' own panel says it, where the operator is looking."
+    }
+  ],
+  "text": {
+    "views.report.title": ["گزارش", "Report"],
+    "views.schedule.callout.title": ["این ارسال خاموش شده است", "This schedule was switched off"],
+    "views.schedule.callout.body": ["{reason}", "{reason}"],
+    "views.schedEdit.title": ["ویرایش ارسال منظم", "Edit a schedule"],
+    "views.schedForm.submit.toast": ["ارسال منظم ساخته شد", "Schedule created"],
+    "views.schedForm.submit.label": ["ساخت ارسال منظم", "Create schedule"],
+    "views.schedForm.sections.report.fields.name.help": [
+      "بین ۱ تا ۱۲۰ نویسه",
+      "1 to 120 characters"
+    ],
+    "views.schedForm.sections.when.fields.sendAt.help": [
+      "به وقت گزارش‌های فروشگاه، مثل 06:00",
+      "In the shop’s reporting time, like 06:00"
+    ],
+    "views.schedForm.sections.when.fields.dayOfWeek.help": ["فقط برای هفتگی", "Weekly only"],
+    "views.schedForm.sections.alert-optional.fields.below.help": [
+      "درصد افتِ مجاز، تا ۱۰۰",
+      "How far it may fall, up to 100"
+    ],
+    "views.schedForm.sections.alert-optional.fields.above.help": [
+      "درصد رشدِ مجاز، تا ۱۰۰۰۰",
+      "How far it may rise, up to 10000"
+    ],
+    "views.schedule.tabs.runs.main.what-this-schedule-actually-did.note": [
+      "تازه‌ترین اجرا بالاست. دلیل‌ها به زبان سرور است و شاید نشانی ایمیل گیرنده‌ای در آن باشد.",
+      "Newest first. The reasons are in the server’s own words and may hold a recipient’s email address."
+    ],
+    "views.schedules.rowActions.switch-on.toast": [
+      "روشن شد؛ ارسال بعدی از همین حالا حساب می‌شود",
+      "Switched on; the next send is counted from now"
+    ],
+    "dialogs.export.fields.reason.placeholder": [
+      "چرا این اطلاعات افراد لازم است؟",
+      "Why are these people’s details needed?"
+    ],
+    "dialogs.export.title": ["گرفتن فایل «{name}»", "Export “{name}”"],
+    "dialogs.note.title": ["یادداشت تازه", "Add a note"],
+    "dialogs.note.fields.period.help": [
+      "یادداشت به این روزها می‌چسبد و هر گزارشی از همین نوع که این روزها را با همین گروه‌بندی نشان دهد، آن را هم نشان می‌دهد.",
+      "The note belongs to these days. It shows whenever this report covers them with the same grouping."
+    ],
+    "dialogs.note.fields.body.help": [
+      "تا ۴۰۰۰ نویسه. هر کسی که این گزارش را ببیند، آن را می‌بیند.",
+      "Up to 4000 characters. Everyone who can run this report reads it."
+    ],
+    "dialogs.schedOff.title": ["«{name}» خاموش شود؟", "Switch “{name}” off?"],
+    "dialogs.schedOff.confirm.label": ["خاموش کردن", "Switch off"],
+    "dialogs.schedDelete.title": ["«{name}» حذف شود؟", "Delete “{name}”?"],
+    "views.schedules.rowActions.switch-off.label": ["خاموش کردن", "Switch off"],
+    "views.schedule.more.switch-off.label": ["خاموش کردن", "Switch off"],
+    "views.schedules.rowActions.switch-on.label": ["روشن کردن", "Switch on"]
+  },
+  "words": {
+    "category-commerce": ["فروش", "Sales"],
+    "category-catalog": ["کالا و موجودی", "Stock and catalogue"],
+    "category-people": ["مشتریان", "Customers"],
+    "category-tax": ["مالیات", "Tax"],
+    "category-operations": ["عملیات", "Operations"],
+    "can-compare": ["مقایسه", "Compare"],
+    "can-alert": ["هشدار", "Alerts"],
+    "can-open": ["باز کردن رکوردها", "Opens records"],
+    "can-personal": ["ستون شخصی", "Personal columns"],
+    "can-heavy": ["سنگین", "Heavy"],
+    "yes": ["بله", "Yes"],
+    "no": ["خیر", "No"],
+    "question": ["پرسش", "The question"],
+    "window": ["بازه", "Window"],
+    "window-help": [
+      "خالی بماند، {days, plural, one {یک روز} other {# روز}} آخر حساب می‌شود.",
+      "Left empty, the last {days, plural, one {day is} other {# days are}} used."
+    ],
+    "group-by": ["گروه‌بندی", "Group by"],
+    "day": ["روز", "Day"],
+    "month": ["ماه", "Month"],
+    "quarter": ["فصل", "Quarter"],
+    "year": ["سال", "Year"],
+    "compare": ["مقایسه با", "Compare with"],
+    "none": ["هیچ", "None"],
+    "previous_period": ["دورهٔ قبل", "Previous period"],
+    "previous_year": ["سال قبل", "Previous year"],
+    "months-of": ["تقویم دوره‌ها", "Periods of"],
+    "months-of-help": [
+      "ماه خورشیدی جمع دیگری می‌دهد، نه فقط نام دیگری.",
+      "A Persian month gives other sums, not just other names."
+    ],
+    "shop-calendar": ["تقویم فروشگاه", "The shop’s calendar"],
+    "persian": ["خورشیدی", "Persian"],
+    "gregory": ["میلادی", "Gregorian"],
+    "report-default": ["پیش‌فرض گزارش", "The report’s default"],
+    "any": ["فرقی ندارد", "Any"],
+    "run": ["اجرا", "Run"],
+    "again": ["محاسبهٔ دوباره", "Compute again"],
+    "again-done": ["از نو محاسبه شد", "Computed again"],
+    "again-failed": ["محاسبهٔ دوباره نشد", "It was not computed again"],
+    "send": ["ارسال منظم", "Send regularly"],
+    "export": ["گرفتن فایل", "Export"],
+    "order": ["روز اول باید پیش از روز آخر باشد.", "The first day has to come before the last."],
+    "unknown-report": ["گزارشی با این نام برای شما نیست.", "There is no such report for you."],
+    "held": ["نگه‌داشته‌شده", "Held"],
+    "just-computed": ["تازه محاسبه شد", "Just computed"],
+    "computed": ["محاسبه در {when}", "Computed {when}"],
+    "closed": [
+      "بازه تمام شده است و این رقم‌ها خودبه‌خود عوض نمی‌شوند.",
+      "The window is over, so these figures do not change by themselves."
+    ],
+    "still-open": [
+      "بازه هنوز باز است و رقم‌هایش عوض می‌شوند.",
+      "The window is still open and its figures move."
+    ],
+    "zone": ["· منطقهٔ زمانی {zone}", "· time zone {zone}"],
+    "remarks": ["این رقم‌ها چطور شمرده شده‌اند", "How these figures are counted"],
+    "share": ["{value, number}٪", "{value, number}%"],
+    "total-gross": ["درآمد ناخالص", "Gross revenue"],
+    "total-net": ["درآمد خالص", "Net revenue"],
+    "total-orders": ["سفارش‌ها", "Orders"],
+    "total-claims": ["درخواست‌های مرجوعی", "Return claims"],
+    "whole-window": ["کل بازه: {window}", "The whole window: {window}"],
+    "grouped-instead": [
+      "این گزارش گروه‌بندی خواسته‌شده را ندارد؛ با «{group}» حساب شد.",
+      "This report cannot group as you asked; it was grouped by {group}."
+    ],
+    "figures": ["رقم‌های کل بازه", "The whole window"],
+    "against": ["در برابر {window}", "Against {window}"],
+    "was": ["پیش‌تر: {value}", "Before: {value}"],
+    "no-share": ["درصد ندارد", "No percentage"],
+    "chart": ["نمودار", "Chart"],
+    "charted-in": ["به {currency}", "In {currency}"],
+    "top-of": [
+      "{shown, number} ردیف اول از {total, number}. بقیه در جدول است.",
+      "The first {shown, number} of {total, number}. The rest are in the table."
+    ],
+    "table": ["جدول", "Table"],
+    "rows-none": ["در این بازه چیزی نبود", "Nothing in this window"],
+    "rows-none-body": ["بازه یا فیلترها را عوض کنید.", "Change the window or the filters."],
+    "open-hint": [
+      "رقم‌هایی که پیوند دارند، رکوردهای پشتشان را باز می‌کنند.",
+      "A figure that is a link opens the records behind it."
+    ],
+    "open-figure": ["رکوردهای پشت {column}: {value}", "Records behind {column}: {value}"],
+    "records": ["رکوردهای پشت {value}", "Records behind {value}"],
+    "records-exact": [
+      "دقیقاً همان رکوردهایی که این رقم را ساخته‌اند.",
+      "Exactly the records that make this figure."
+    ],
+    "records-moved": ["ارقام عوض شده‌اند", "The figures have moved"],
+    "records-moved-body": [
+      "فهرست امروز زیر رقم دیروز نشان داده نمی‌شود. گزارش را دوباره محاسبه کنید و رقم را دوباره باز کنید.",
+      "Today’s list is not shown under an older number. Compute the report again, then open the figure again."
+    ],
+    "close": ["بستن", "Close"],
+    "computing": ["در حال محاسبه", "Being computed"],
+    "computing-body": [
+      "این پرسش سنگین است و در پس‌زمینه حساب می‌شود. می‌توانید این صفحه را ترک کنید؛ همین پرسش را که دوباره بپرسید، به همین محاسبه می‌رسید.",
+      "This question is heavy, so it is computed in the background. You may leave this page; asking the same again finds this same run."
+    ],
+    "computing-left-out": [
+      "پاسخ پس‌زمینه‌ای مقایسه و یادداشت ندارد. وقتی آماده شد، گزارش را دوباره اجرا کنید تا بیایند.",
+      "A background answer has no comparison and no notes. Run the report again once it is ready to get them."
+    ],
+    "step-asked": ["پرسیده شد", "Asked"],
+    "step-queued": ["در صف", "Queued"],
+    "step-running": ["در حال محاسبه", "Running"],
+    "step-ready": ["آماده", "Ready"],
+    "run-failed": ["محاسبه انجام نشد", "The computation failed"],
+    "run-failed-body": [
+      "اگر دوباره پرسیدن کمک نکرد، بازه را یک روز جابه‌جا کنید.",
+      "If asking again does not help, move the window by a day."
+    ],
+    "run-error": ["متن خطا، همان‌طور که سرور داد", "The error, as the server gave it"],
+    "copy": ["رونوشت", "Copy"],
+    "copied": ["رونوشت شد", "Copied"],
+    "poll-gone": [
+      "دیگر پرسیده نمی‌شود. صفحه را دوباره باز کنید.",
+      "It is no longer being checked. Open the page again."
+    ],
+    "notes": ["یادداشت‌های این بازه", "Notes for this window"],
+    "notes-body": [
+      "یادداشت مال دوره است، نه این اجرا، و فقط با همین گروه‌بندی دیده می‌شود.",
+      "A note belongs to the period, not to this run, and shows only with the same grouping."
+    ],
+    "notes-none": ["هنوز یادداشتی نیست.", "There are no notes yet."],
+    "add-note": ["یادداشت تازه", "Add a note"],
+    "pinned": ["سنجاق‌شده", "Pinned"],
+    "reply": ["پاسخ", "Reply"],
+    "edit-note": ["ویرایش", "Edit"],
+    "remove-note": ["حذف", "Remove"],
+    "someone": ["کاربر حذف‌شده", "A deleted account"],
+    "columns": ["ستون‌ها", "Columns"],
+    "personal": ["{column} (شخصی)", "{column} (personal)"],
+    "weekday-0": ["یکشنبه", "Sunday"],
+    "weekday-1": ["دوشنبه", "Monday"],
+    "weekday-2": ["سه‌شنبه", "Tuesday"],
+    "weekday-3": ["چهارشنبه", "Wednesday"],
+    "weekday-4": ["پنجشنبه", "Thursday"],
+    "weekday-5": ["جمعه", "Friday"],
+    "weekday-6": ["شنبه", "Saturday"],
+    "every-day": ["هر روز، {time}", "Every day, {time}"],
+    "every-week": ["هر {day}، {time}", "Every {day}, {time}"],
+    "every-month": ["روز {day, number} هر ماه، {time}", "Day {day, number} of the month, {time}"],
+    "last-days": [
+      "{days, plural, one {یک روز} other {# روز}}، تا دیروز",
+      "{days, plural, one {# day} other {# days}}, ending yesterday"
+    ],
+    "on": ["روشن", "On"],
+    "off": ["خاموش", "Off"],
+    "no-filters": ["هیچ", "None"],
+    "status-PENDING": ["در انتظار", "Pending"],
+    "status-SENT": ["فرستاده شد", "Sent"],
+    "status-PARTIAL": ["ناقص", "Partial"],
+    "status-SKIPPED": ["رد شد", "Skipped"],
+    "status-FAILED": ["ناموفق", "Failed"],
+    "no-runs": ["هنوز اجرا نشده است", "It has not run yet"],
+    "creator": ["سازنده", "Creator"],
+    "recipients-note": [
+      "فایل هر گیرنده با دسترسی خودش ساخته می‌شود و پیوندش فقط برای خودش باز می‌شود.",
+      "Each file is made with its recipient’s own rights, and its link opens for them alone."
+    ],
+    "once": ["یک بار، تا برگردد", "Once, until it comes back"],
+    "percent-of": ["{value, number}٪", "{value, number}%"]
+  }
+}

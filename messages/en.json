@@ -20314,6 +20314,594 @@
         "count": "Count",
         "percent": "Share"
       }
+    },
+    "reports": {
+      "title": "Reports",
+      "views": {
+        "list": {
+          "subtitle": "Only the reports you may run are listed.",
+          "actions": {
+            "scheduled-reports": {
+              "label": "Scheduled reports"
+            }
+          },
+          "filters": {
+            "category": {
+              "label": "Category"
+            },
+            "opens-records": {
+              "label": "Opens records"
+            }
+          },
+          "search": "Search report names",
+          "columns": {
+            "name": {
+              "label": "Report"
+            },
+            "cat": {
+              "label": "Category"
+            },
+            "key": {
+              "label": "Key"
+            },
+            "perm": {
+              "label": "Needs"
+            },
+            "can": {
+              "label": "Can"
+            }
+          },
+          "rowActions": {
+            "run": {
+              "label": "Run"
+            },
+            "send-regularly": {
+              "label": "Send regularly"
+            },
+            "export": {
+              "label": "Export"
+            }
+          },
+          "empty": {
+            "title": "No reports for you",
+            "body": "Each report has its own permission. Ask an administrator to add the one you need to your role."
+          }
+        },
+        "report": {
+          "title": "Report"
+        },
+        "schedules": {
+          "title": "Scheduled reports",
+          "subtitle": "Each recipient gets their own file, made with their own rights, by email.",
+          "actions": {
+            "new-schedule": {
+              "label": "New schedule"
+            }
+          },
+          "columns": {
+            "name": {
+              "label": "Name"
+            },
+            "cad": {
+              "label": "Repeats"
+            },
+            "to": {
+              "label": "Recipients"
+            },
+            "next": {
+              "label": "Next send"
+            },
+            "by": {
+              "label": "Made by"
+            },
+            "on": {
+              "label": "On"
+            }
+          },
+          "rowActions": {
+            "open": {
+              "label": "Open"
+            },
+            "edit": {
+              "label": "Edit"
+            },
+            "switch-off": {
+              "label": "Switch off"
+            },
+            "switch-on": {
+              "label": "Switch on",
+              "toast": "Switched on; the next send is counted from now"
+            },
+            "delete": {
+              "label": "Delete"
+            }
+          },
+          "empty": {
+            "title": "No scheduled reports yet",
+            "body": "Open a report and choose Send regularly to mail it to colleagues every week or month.",
+            "action": {
+              "label": "New schedule"
+            }
+          }
+        },
+        "schedule": {
+          "actions": {
+            "edit": {
+              "label": "Edit"
+            }
+          },
+          "more": {
+            "switch-off": {
+              "label": "Switch off"
+            },
+            "open-the-report": {
+              "label": "Open the report"
+            },
+            "delete": {
+              "label": "Delete"
+            }
+          },
+          "callout": {
+            "title": "This schedule was switched off",
+            "body": "{reason}"
+          },
+          "tabs": {
+            "overview": {
+              "side": {
+                "recipients": {
+                  "title": "Recipients",
+                  "note": "Recipients are not told they were added.",
+                  "actions": {
+                    "change": {
+                      "label": "Change"
+                    }
+                  }
+                },
+                "callout": {
+                  "body": "The file link opens only in a browser where that recipient is signed in to the panel."
+                }
+              },
+              "label": "Overview",
+              "main": {
+                "what-is-sent": {
+                  "title": "What is sent",
+                  "rows": {
+                    "report": {
+                      "label": "Report"
+                    },
+                    "window": {
+                      "label": "Window"
+                    },
+                    "group-by": {
+                      "label": "Group by"
+                    },
+                    "calendar": {
+                      "label": "Calendar"
+                    },
+                    "file-format": {
+                      "label": "File format"
+                    },
+                    "filters": {
+                      "label": "Filters"
+                    }
+                  }
+                },
+                "when": {
+                  "title": "When",
+                  "rows": {
+                    "repeats": {
+                      "label": "Repeats"
+                    },
+                    "at": {
+                      "label": "At"
+                    },
+                    "next-run": {
+                      "label": "Next run"
+                    },
+                    "last-run": {
+                      "label": "Last run"
+                    }
+                  }
+                },
+                "alert-band": {
+                  "title": "Alert band",
+                  "rows": {
+                    "figure-watched": {
+                      "label": "Figure watched"
+                    },
+                    "compared-with": {
+                      "label": "Compared with"
+                    },
+                    "below": {
+                      "label": "Below"
+                    },
+                    "above": {
+                      "label": "Above"
+                    },
+                    "re-alert": {
+                      "label": "Re-alert"
+                    }
+                  }
+                }
+              }
+            },
+            "runs": {
+              "label": "Runs",
+              "main": {
+                "what-this-schedule-actually-did": {
+                  "title": "What this schedule actually did",
+                  "note": "Newest first. The reasons are in the server’s own words and may hold a recipient’s email address.",
+                  "columns": {
+                    "due": {
+                      "label": "Due"
+                    },
+                    "s": {
+                      "label": "Result"
+                    },
+                    "ok": {
+                      "label": "Delivered"
+                    },
+                    "no": {
+                      "label": "Refused"
+                    },
+                    "why": {
+                      "label": "Why"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "schedForm": {
+          "title": "Send a report regularly",
+          "subtitle": "Each recipient gets their own file, with their own rights. The window is relative: the last few days, ending yesterday.",
+          "side": {
+            "callout": {
+              "body": "It runs with your rights. If you lose them it is switched off and administrators are told."
+            }
+          },
+          "sections": {
+            "report": {
+              "title": "Report",
+              "fields": {
+                "name": {
+                  "label": "Name",
+                  "help": "1 to 120 characters"
+                },
+                "reportKey": {
+                  "label": "Report"
+                },
+                "format": {
+                  "options": {
+                    "csv": {
+                      "label": "CSV"
+                    },
+                    "xlsx": {
+                      "label": "XLSX"
+                    }
+                  },
+                  "label": "File format"
+                },
+                "rangeDays": {
+                  "label": "Window length (days)",
+                  "help": "1 to 3650 days, ending yesterday"
+                },
+                "granularity": {
+                  "label": "Group by"
+                },
+                "calendar": {
+                  "label": "Calendar"
+                },
+                "filters": {
+                  "label": "Report filters",
+                  "help": "Only the filters the report declares are accepted."
+                }
+              }
+            },
+            "when": {
+              "title": "When",
+              "fields": {
+                "cadence": {
+                  "options": {
+                    "daily": {
+                      "label": "Daily"
+                    },
+                    "weekly": {
+                      "label": "Weekly"
+                    },
+                    "monthly": {
+                      "label": "Monthly"
+                    }
+                  },
+                  "label": "Repeats"
+                },
+                "dayOfWeek": {
+                  "label": "Day of the week",
+                  "help": "Weekly only"
+                },
+                "dayOfMonth": {
+                  "label": "Day of the month",
+                  "help": "Monthly only. Days 29 to 31 are not accepted.",
+                  "placeholder": "1 to 28"
+                },
+                "sendAt": {
+                  "label": "Send at",
+                  "help": "In the shop’s reporting time, like 06:00"
+                }
+              }
+            },
+            "recipients": {
+              "title": "Recipients",
+              "description": "Up to 50. Each must be allowed to run this report.",
+              "fields": {
+                "recipientIds": {
+                  "label": "Recipients"
+                }
+              }
+            },
+            "alert-optional": {
+              "title": "Alert (optional)",
+              "description": "When the figure leaves the band, every recipient is told once.",
+              "fields": {
+                "anomaly": {
+                  "label": "Watch a figure"
+                },
+                "metric": {
+                  "label": "Figure"
+                },
+                "comparison": {
+                  "options": {
+                    "previous-period": {
+                      "label": "Previous period"
+                    },
+                    "previous-year": {
+                      "label": "Previous year"
+                    }
+                  },
+                  "label": "Compared with"
+                },
+                "below": {
+                  "label": "Below (%)",
+                  "help": "How far it may fall, up to 100"
+                },
+                "above": {
+                  "label": "Above (%)",
+                  "help": "How far it may rise, up to 10000"
+                }
+              }
+            }
+          },
+          "submit": {
+            "label": "Create schedule",
+            "toast": "Schedule created"
+          }
+        },
+        "schedEdit": {
+          "title": "Edit a schedule",
+          "submit": {
+            "label": "Save the whole schedule",
+            "toast": "Saved"
+          }
+        }
+      },
+      "dialogs": {
+        "export": {
+          "fields": {
+            "format": {
+              "options": {
+                "csv": {
+                  "label": "CSV"
+                },
+                "xlsx": {
+                  "label": "XLSX"
+                }
+              },
+              "label": "Format"
+            },
+            "columns": {
+              "label": "Columns"
+            },
+            "reason": {
+              "label": "Reason (for a personal column)",
+              "help": "Asked only when a personal column is ticked; it stays in the audit log.",
+              "placeholder": "Why are these people’s details needed?"
+            }
+          },
+          "title": "Export “{name}”",
+          "body": "The same window and filters go into the file. It is built as a job under Exports → My jobs.",
+          "callout": {
+            "body": "Headers are always English. Amounts come in minor units beside a currency code."
+          },
+          "confirm": {
+            "label": "Build the file"
+          },
+          "toast": "Queued; follow it in My jobs"
+        },
+        "note": {
+          "fields": {
+            "period": {
+              "label": "Period",
+              "help": "The note belongs to these days. It shows whenever this report covers them with the same grouping."
+            },
+            "body": {
+              "label": "Note",
+              "help": "Up to 4000 characters. Everyone who can run this report reads it."
+            },
+            "isPinned": {
+              "label": "Pin to the top"
+            }
+          },
+          "title": "Add a note",
+          "callout": {
+            "body": "Naming a colleague with @ does not notify them."
+          },
+          "confirm": {
+            "label": "Add note"
+          },
+          "toast": "Note added"
+        },
+        "noteEdit": {
+          "fields": {
+            "body": {
+              "label": "Note"
+            },
+            "isPinned": {
+              "label": "Pinned"
+            }
+          },
+          "title": "Edit note",
+          "body": "Only the author can change a note.",
+          "confirm": {
+            "label": "Save"
+          },
+          "toast": "Note saved"
+        },
+        "noteDelete": {
+          "title": "Remove this note?",
+          "body": "Removal is final and leaves no trace. Replies to it stay where they are.",
+          "confirm": {
+            "label": "Remove"
+          },
+          "toast": "Note removed"
+        },
+        "schedOff": {
+          "title": "Switch “{name}” off?",
+          "body": "Nothing is sent until it is switched on again. Missed sends are not made up.",
+          "confirm": {
+            "label": "Switch off"
+          },
+          "toast": "Switched off"
+        },
+        "schedDelete": {
+          "title": "Delete “{name}”?",
+          "body": "The schedule and its run history are removed. What was mailed stays mailed until the links expire. This cannot be undone.",
+          "confirm": {
+            "label": "Delete"
+          },
+          "toast": "Schedule deleted"
+        }
+      },
+      "words": {
+        "category-commerce": "Sales",
+        "category-catalog": "Stock and catalogue",
+        "category-people": "Customers",
+        "category-tax": "Tax",
+        "category-operations": "Operations",
+        "can-compare": "Compare",
+        "can-alert": "Alerts",
+        "can-open": "Opens records",
+        "can-personal": "Personal columns",
+        "can-heavy": "Heavy",
+        "yes": "Yes",
+        "no": "No",
+        "question": "The question",
+        "window": "Window",
+        "window-help": "Left empty, the last {days, plural, one {day is} other {# days are}} used.",
+        "group-by": "Group by",
+        "day": "Day",
+        "month": "Month",
+        "quarter": "Quarter",
+        "year": "Year",
+        "compare": "Compare with",
+        "none": "None",
+        "previous_period": "Previous period",
+        "previous_year": "Previous year",
+        "months-of": "Periods of",
+        "months-of-help": "A Persian month gives other sums, not just other names.",
+        "shop-calendar": "The shop’s calendar",
+        "persian": "Persian",
+        "gregory": "Gregorian",
+        "report-default": "The report’s default",
+        "any": "Any",
+        "run": "Run",
+        "again": "Compute again",
+        "again-done": "Computed again",
+        "again-failed": "It was not computed again",
+        "send": "Send regularly",
+        "export": "Export",
+        "order": "The first day has to come before the last.",
+        "unknown-report": "There is no such report for you.",
+        "held": "Held",
+        "just-computed": "Just computed",
+        "computed": "Computed {when}",
+        "closed": "The window is over, so these figures do not change by themselves.",
+        "still-open": "The window is still open and its figures move.",
+        "zone": "· time zone {zone}",
+        "remarks": "How these figures are counted",
+        "share": "{value, number}%",
+        "total-gross": "Gross revenue",
+        "total-net": "Net revenue",
+        "total-orders": "Orders",
+        "total-claims": "Return claims",
+        "whole-window": "The whole window: {window}",
+        "grouped-instead": "This report cannot group as you asked; it was grouped by {group}.",
+        "figures": "The whole window",
+        "against": "Against {window}",
+        "was": "Before: {value}",
+        "no-share": "No percentage",
+        "chart": "Chart",
+        "charted-in": "In {currency}",
+        "top-of": "The first {shown, number} of {total, number}. The rest are in the table.",
+        "table": "Table",
+        "rows-none": "Nothing in this window",
+        "rows-none-body": "Change the window or the filters.",
+        "open-hint": "A figure that is a link opens the records behind it.",
+        "open-figure": "Records behind {column}: {value}",
+        "records": "Records behind {value}",
+        "records-exact": "Exactly the records that make this figure.",
+        "records-moved": "The figures have moved",
+        "records-moved-body": "Today’s list is not shown under an older number. Compute the report again, then open the figure again.",
+        "close": "Close",
+        "computing": "Being computed",
+        "computing-body": "This question is heavy, so it is computed in the background. You may leave this page; asking the same again finds this same run.",
+        "computing-left-out": "A background answer has no comparison and no notes. Run the report again once it is ready to get them.",
+        "step-asked": "Asked",
+        "step-queued": "Queued",
+        "step-running": "Running",
+        "step-ready": "Ready",
+        "run-failed": "The computation failed",
+        "run-failed-body": "If asking again does not help, move the window by a day.",
+        "run-error": "The error, as the server gave it",
+        "copy": "Copy",
+        "copied": "Copied",
+        "poll-gone": "It is no longer being checked. Open the page again.",
+        "notes": "Notes for this window",
+        "notes-body": "A note belongs to the period, not to this run, and shows only with the same grouping.",
+        "notes-none": "There are no notes yet.",
+        "add-note": "Add a note",
+        "pinned": "Pinned",
+        "reply": "Reply",
+        "edit-note": "Edit",
+        "remove-note": "Remove",
+        "someone": "A deleted account",
+        "columns": "Columns",
+        "personal": "{column} (personal)",
+        "weekday-0": "Sunday",
+        "weekday-1": "Monday",
+        "weekday-2": "Tuesday",
+        "weekday-3": "Wednesday",
+        "weekday-4": "Thursday",
+        "weekday-5": "Friday",
+        "weekday-6": "Saturday",
+        "every-day": "Every day, {time}",
+        "every-week": "Every {day}, {time}",
+        "every-month": "Day {day, number} of the month, {time}",
+        "last-days": "{days, plural, one {# day} other {# days}}, ending yesterday",
+        "on": "On",
+        "off": "Off",
+        "no-filters": "None",
+        "status-PENDING": "Pending",
+        "status-SENT": "Sent",
+        "status-PARTIAL": "Partial",
+        "status-SKIPPED": "Skipped",
+        "status-FAILED": "Failed",
+        "no-runs": "It has not run yet",
+        "creator": "Creator",
+        "recipients-note": "Each file is made with its recipient’s own rights, and its link opens for them alone.",
+        "once": "Once, until it comes back",
+        "percent-of": "{value, number}%"
+      }
     }
   }
 }
