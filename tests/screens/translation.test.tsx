@@ -264,10 +264,10 @@ async function quoted(options: Parameters<typeof renderScreen>[1] = {}) {
   const view = renderScreen(<TranslationScreen view="coverage" />, { ...all, ...options });
   fireEvent.click(await screen.findByRole("button", { name: "Bulk translate entries" }));
   const form = await screen.findByRole("dialog");
-  // Not a click: the list opens as the pointer goes down.
+  // Not clicks: the list opens, and a choice is made, as the pointer goes down.
   fireEvent.pointerDown(within(form).getByRole("combobox", { name: /^Entries/ }));
-  fireEvent.click(await screen.findByRole("option", { name: /^Spring collection/ }));
-  fireEvent.click(await screen.findByRole("option", { name: /^Summer plans/ }));
+  fireEvent.pointerDown(await screen.findByRole("option", { name: /^Spring collection/ }));
+  fireEvent.pointerDown(await screen.findByRole("option", { name: /^Summer plans/ }));
   fireEvent.submit(form.querySelector("form")!);
   await screen.findByText("Start translating at this price?");
   return { ...view, dialog: screen.getByRole("dialog") };
