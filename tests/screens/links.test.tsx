@@ -7,6 +7,7 @@ import test from "node:test";
 import * as React from "react";
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 
+import "../support/no-charts.ts";
 import type { RequestSpec } from "../../src/lib/api/transport.ts";
 import { answerChip, lastDays, linkState } from "../../src/screens/links/links.ts";
 import { LinksScreen } from "../../src/screens/links/LinksScreen.tsx";
@@ -19,6 +20,10 @@ const type = (field: HTMLElement, value: string) => {
   fireEvent.blur(field);
 };
 const submit = () => fireEvent.submit(document.querySelector("form")!);
+
+/** A write from a bare button asks first, in the button's own word. */
+const agree = async (name: string) =>
+  fireEvent.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name }));
 
 test("a link that is off is paused, and one past its day is expired", () => {
   const now = Date.parse("2026-07-01T00:00:00Z");
@@ -39,6 +44,7 @@ test("a rule is switched off in its row, and asks for no more than that", async 
   const { sent } = renderScreen(<LinksScreen view="redirects" />, all);
   const [on] = await screen.findAllByRole("switch", { name: "/old-page: Enabled" });
   fireEvent.click(on!);
+  await agree("Pause");
   await waitFor(() => assert.equal(writes(sent).length, 1));
   assert.match(writes(sent)[0]!.path, /red_1$/);
   assert.deepEqual(writes(sent)[0]!.body, { enabled: false });
@@ -67,6 +73,7 @@ test("a paused rule says what it stops, and is taken up again", async () => {
   assert.ok(screen.getByText("A paused exact rule also stops patterns"));
   assert.ok(screen.queryByRole("button", { name: "Pause" }) === null);
   fireEvent.click(screen.getByRole("button", { name: "Resume" }));
+  await agree("Resume");
   await waitFor(() => assert.equal(writes(sent).length, 1));
   assert.deepEqual(writes(sent)[0]!.body, { enabled: true });
 });

@@ -90,6 +90,7 @@ test("everything wrong with a file is told, with the row it is on", () => {
 test("each kind has its own answer: one refused and one not there leave the rest", async () => {
   const { sent } = renderScreen(<TranslationScreen view="coverage" />, {
     ...all,
+    search: "?language=en",
     answer: ({ path, query }) => {
       if (!path.endsWith("/coverage")) return null;
       if (query?.entityType === "setting") return refusal(403, "FORBIDDEN");
@@ -100,9 +101,16 @@ test("each kind has its own answer: one refused and one not there leave the rest
   assert.ok(await screen.findByText("1 of 3 · 33%"));
   assert.ok(await screen.findByText("No access"));
   assert.ok(screen.queryByText("Campaigns") === null);
-  // An English reader is offered the other language first.
   const asked = sent.find(({ query }) => query?.entityType === "coupon");
-  assert.equal(asked?.query?.locale, "fa");
+  assert.equal(asked?.query?.locale, "en");
+});
+
+test("an English reader is offered the other language first", async () => {
+  const { sent } = renderScreen(<TranslationScreen view="coverage" />, all);
+  await waitFor(() => {
+    const asked = sent.find(({ query }) => query?.entityType === "coupon");
+    assert.equal(asked?.query?.locale, "fa");
+  });
 });
 
 test("a kind is opened, and its records lead to their forms", async () => {
@@ -256,7 +264,8 @@ async function quoted(options: Parameters<typeof renderScreen>[1] = {}) {
   const view = renderScreen(<TranslationScreen view="coverage" />, { ...all, ...options });
   fireEvent.click(await screen.findByRole("button", { name: "Bulk translate entries" }));
   const form = await screen.findByRole("dialog");
-  fireEvent.click(within(form).getByRole("combobox", { name: /^Entries/ }));
+  // Not a click: the list opens as the pointer goes down.
+  fireEvent.pointerDown(within(form).getByRole("combobox", { name: /^Entries/ }));
   fireEvent.click(await screen.findByRole("option", { name: /^Spring collection/ }));
   fireEvent.click(await screen.findByRole("option", { name: /^Summer plans/ }));
   fireEvent.submit(form.querySelector("form")!);

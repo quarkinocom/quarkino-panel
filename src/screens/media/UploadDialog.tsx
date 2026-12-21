@@ -23,7 +23,7 @@ const nothing = () => {};
 export function UploadDialog({ onClose }: CustomDialogProps) {
   const { config, perform, reading, t } = usePage();
   const { words } = reading;
-  const tCommon = useTranslations("common");
+  const tCommon = useTranslations("common.actions");
   const [arrived, setArrived] = React.useState<readonly Asset[]>([]);
   const dialog = config.dialogs.upload!;
 

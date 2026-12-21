@@ -351,6 +351,8 @@ test("a type shows its fields in order, and a move saves the whole order", async
   assert.ok(await screen.findByRole("menuitem", { name: "Move down" }));
   assert.ok(screen.queryByRole("menuitem", { name: "Move up" }) === null);
   fireEvent.click(screen.getByRole("menuitem", { name: "Move down" }));
+  const sure = within(await screen.findByRole("alertdialog"));
+  fireEvent.click(sure.getByRole("button", { name: "Move down" }));
   await waitFor(() => assert.equal(writes(sent).length, 1));
   assert.deepEqual(writes(sent)[0]!.body, { fieldIds: ["cfd_2", "cfd_1", "cfd_3", "cfd_5"] });
 });
