@@ -1,0 +1,204 @@
+{
+  "paths": {
+    "overview": "/system/security",
+    "blocks": "/system/security/blocks",
+    "block": "/system/security/blocks/[id]",
+    "attempts": "/system/security/attempts",
+    "policies": "/system/security/thresholds"
+  },
+  "ids": {},
+  "custom": [
+    {
+      "at": "views.overview",
+      "why": "A page of figures, a list and a table with no tabs around them. The design's chart is left out: no operation serves a day by day count."
+    },
+    {
+      "at": "views.block",
+      "why": "No operation reads one block. The page asks the list for it by id, among the live ones and among the ended."
+    },
+    {
+      "at": "views.policies",
+      "why": "One answer fills the warning, the figures and the table, and the page has no tabs."
+    }
+  ],
+  "omit": [
+    {
+      "at": "views.blocks.views",
+      "why": "Saved views come with their own control; the filters reach the same rows until then."
+    },
+    {
+      "at": "views.blocks.filters.action",
+      "why": "Only a block on every action is enforced, so there is nothing else to look for."
+    },
+    {
+      "at": "views.blocks.filters.created",
+      "why": "The page's filters are choices. A range of dates is added with the control the design draws for it."
+    },
+    {
+      "at": "views.blocks.columns.act",
+      "why": "Only a block on every action is enforced, and the block's own page says which action it names."
+    },
+    {
+      "at": "views.attempts.views",
+      "why": "Saved views come with their own control; the filters reach the same rows until then."
+    },
+    {
+      "at": "views.attempts.filters.when",
+      "why": "A range of dates is added with the control the design draws for it."
+    },
+    {
+      "at": "views.attempts.rowActions.all-attempts-for-this-email",
+      "why": "The attempt's own dialog links to it."
+    },
+    {
+      "at": "dialogs.block.fields.target",
+      "why": "One field takes either: a range has a slash in it and an address does not."
+    },
+    {
+      "at": "dialogs.block.fields.action",
+      "why": "The backend enforces a block on every action only. One on a single action would be stored, shown as active and refuse nobody."
+    },
+    {
+      "at": "views.block.actions.lift-the-block",
+      "why": "It is offered only while the block is in force, which the page knows once it has read it."
+    }
+  ],
+  "text": {
+    "views.blocks.filters.ends.label": ["وضعیت", "State"],
+    "views.block.title": ["مسدودی نشانی", "Address block"],
+    "views.block.subtitle": [
+      "چه چیزی رد می‌شود، چرا و تا کی.",
+      "What is refused, why, and until when."
+    ],
+    "dialogs.block.body": [
+      "یک نشانی یا یک بازه بدهید. مسدودی بدون پایان ممکن نیست.",
+      "Give an address or a range. A block without an end is not possible."
+    ],
+    "dialogs.block.fields.cidr.label": ["نشانی یا بازه", "Address or range"],
+    "dialogs.block.fields.cidr.help": [
+      "بازه را با / بنویسید، مثل 203.0.113.0/24. نشانی تکی هش‌شده نگه داشته می‌شود و بعداً خوانده نمی‌شود.",
+      "Write a range with a slash, like 203.0.113.0/24. A single address is kept hashed and cannot be read back."
+    ],
+    "dialogs.block.callout.body": [
+      "هر بازدیدکنندهٔ بدون نشست از این نشانی‌ها رد می‌شود، صفحهٔ ورود هم. همکارانی که پشت همین شبکه‌اند نمی‌توانند وارد شوند. 0.0.0.0/0 یعنی همهٔ اینترنت.",
+      "Every visitor without a session from these addresses is refused, the sign-in page included. Colleagues behind the same network cannot sign in. 0.0.0.0/0 means the whole internet."
+    ],
+    "dialogs.lift.title": ["برداشتن مسدودی {name}؟", "Lift the block on {name}?"],
+    "dialogs.attempt.title": ["تلاش ورود {name}", "Sign-in attempt {name}"]
+  },
+  "words": {
+    "hashed": ["نشانی هش‌شده", "Hashed address"],
+    "system": ["سیستم", "System"],
+    "operator": ["مدیر", "Operator"],
+    "active": ["فعال", "Active"],
+    "lifted": ["برداشته", "Lifted"],
+    "ended": ["تمام‌شده", "Ended"],
+    "live-blocks": ["فعال", "Active"],
+    "past-blocks": ["برداشته یا تمام‌شده", "Lifted or ended"],
+    "every-action": ["همهٔ کارها", "All actions"],
+    "surge-title": ["امروز بیشتر از معمول مسدودی ساخته شده", "More blocks than usual today"],
+    "surge-body": [
+      "{today, number} مسدودی امروز، در برابر میانگین روزانهٔ {average, number}. یا حمله‌ای در جریان است، یا آستانه‌ای تازه آدم‌های بی‌گناه را می‌گیرد.",
+      "{today, number} blocks today against a daily average of {average, number}. Either a campaign is under way, or a threshold has started catching innocent people."
+    ],
+    "degraded-title": ["شمارنده‌ها مختل‌اند", "Counters are degraded"],
+    "degraded-body": [
+      "شمارش‌ها کمتر از واقع است و آستانه‌ها عملاً اعمال نمی‌شوند. عددهای این صفحه را با احتیاط بخوانید و وضعیت سرور را بررسی کنید.",
+      "Counts run low and thresholds are not really in force. Read the numbers on this page with care, and check the server."
+    ],
+    "failed-attempts": ["ورودهای ناموفق", "Failed sign-ins"],
+    "figures": ["مسدودی‌ها", "Blocks"],
+    "active-now": ["فعال الان", "Active now"],
+    "today": ["امروز", "Today"],
+    "average": ["میانگین روزانه {count, number}", "Daily average {count, number}"],
+    "week": ["این هفته", "This week"],
+    "automatic": ["خودکار این هفته", "Automatic this week"],
+    "manual": ["دستی این هفته", "Manual this week"],
+    "ending": ["زودتر تمام می‌شوند", "Ending soonest"],
+    "no-blocks": ["هیچ نشانی‌ای مسدود نیست", "No address is blocked"],
+    "all": ["همه", "All"],
+    "all-blocks": ["همهٔ مسدودی‌ها", "All blocks"],
+    "all-attempts": ["همهٔ تلاش‌ها", "All attempts"],
+    "latest": ["آخرین ورودهای ناموفق", "Latest failed sign-ins"],
+    "no-failed": ["ورود ناموفقی نیست", "No failed sign-in"],
+    "refresh": ["تازه کردن", "Refresh"],
+    "email": ["ایمیل واردشده", "Email typed"],
+    "result": ["نتیجه", "Result"],
+    "address": ["نشانی", "Address"],
+    "when": ["زمان", "When"],
+    "where": ["محل ورود", "Where"],
+    "method": ["روش", "Method"],
+    "browser": ["مرورگر", "Browser"],
+    "signals": ["نشانه‌ها", "Signals"],
+    "succeeded": ["موفق", "Signed in"],
+    "failed": ["ناموفق", "Failed"],
+    "admin": ["پنل مدیریت", "Admin panel"],
+    "customer": ["فروشگاه", "Storefront"],
+    "failure.bad_password": ["رمز نادرست", "Wrong password"],
+    "failure.unknown_account": ["حساب ناشناس", "Unknown account"],
+    "failure.inactive": ["حساب غیرفعال", "Disabled account"],
+    "failure.twofa_failed": ["کد دومرحله‌ای نادرست", "Wrong second step"],
+    "failure.locked": ["قفل موقت", "Locked for now"],
+    "failure.rate_limited": ["تلاش بیش از حد", "Too many tries"],
+    "failure.expired": ["منقضی", "Expired"],
+    "failure.twofa_required": ["مرحلهٔ دوم تمام نشد", "Second step not finished"],
+    "failure.risk_challenged": ["تأیید بیشتر خواسته شد", "Asked for more proof"],
+    "failure.risk_challenge_failed": ["تأیید بیشتر ناموفق", "Extra proof failed"],
+    "failure.challenge_reused": ["مرحلهٔ مصرف‌شده", "Step used twice"],
+    "failure.otp_failed": ["کد یک‌بارمصرف نادرست", "Wrong one-time code"],
+    "signal.new_ip": ["نشانی تازه", "New address"],
+    "signal.new_device": ["دستگاه تازه", "New device"],
+    "signal.failure_run": ["چند شکست پشت سر هم", "A run of failures"],
+    "same-email": ["همهٔ تلاش‌های این ایمیل", "All attempts for this email"],
+    "block-address": ["مسدود کردن این نشانی", "Block this address"],
+    "close": ["بستن", "Close"],
+    "attempt-note": [
+      "نشانی‌های مسدود هش‌شده‌اند و نمی‌شود این تلاش را با چشم در فهرست آن‌ها پیدا کرد.",
+      "Blocked addresses are hashed, so this attempt cannot be matched to them by eye."
+    ],
+    "reason": ["دلیل", "Reason"],
+    "note": ["یادداشت", "Note"],
+    "offence": ["بار چندم", "Offence count"],
+    "created": ["ساخته‌شده", "Created"],
+    "made-by": ["سازنده", "Made by"],
+    "ends": ["پایان", "Ends"],
+    "state": ["وضعیت", "Status"],
+    "action": ["کار", "Action"],
+    "lifted-at": ["زمان برداشتن", "Lifted at"],
+    "lifted-by": ["بردارنده", "Lifted by"],
+    "block-gone": ["چنین مسدودی‌ای نیست", "There is no such block"],
+    "back-to-blocks": ["بازگشت به فهرست", "Back to the list"],
+    "lift": ["برداشتن مسدودی", "Lift the block"],
+    "again": ["مسدود کردن دوبارهٔ این بازه", "Block this range again"],
+    "refuses-title": ["چه کسی رد می‌شود", "Who is refused"],
+    "refuses-body": [
+      "بازدیدکننده‌های بدون نشست پاسخ «درخواست زیاد» می‌گیرند. کسی که وارد شده باشد رد نمی‌شود.",
+      "Visitors without a session are told “too many requests”. Anyone already signed in is not refused."
+    ],
+    "kept-title": ["برداشتن، پاک کردن نیست", "Lifting is not deleting"],
+    "kept-body": [
+      "ردیف و شمار تکرار می‌ماند و مسدودی بعدی همین نشانی طولانی‌تر است. اگر مسدودی دیگری همین نشانی را بپوشاند، آن را هم بردارید.",
+      "The row and its offence count stay, so the next block of this address is longer. If another block covers the same address, lift that one too."
+    ],
+    "declared": ["کارهای تعریف‌شده", "Declared actions"],
+    "together": ["آستانهٔ همهٔ کارها با هم", "All actions together"],
+    "within": ["در {minutes, number} دقیقه", "in {minutes, number} minutes"],
+    "thresholds": ["کارها", "Actions"],
+    "threshold": ["آستانه", "Threshold"],
+    "window": ["پنجره", "Window"],
+    "minutes": [
+      "{count, plural, other {# دقیقه}}",
+      "{count, plural, one {# minute} other {# minutes}}"
+    ],
+    "hours": ["{count, plural, other {# ساعت}}", "{count, plural, one {# hour} other {# hours}}"],
+    "days": ["{count, plural, other {# روز}}", "{count, plural, one {# day} other {# days}}"],
+    "lengths": ["مدت مسدودی، بار اول به بعد", "Block length, first offence on"],
+    "store-down": ["اگر شمارنده از کار بیفتد", "If the counter store is down"],
+    "refuses": ["رد می‌کند", "Refuses"],
+    "lets-through": ["می‌پذیرد", "Lets through"],
+    "hourly": [
+      "شمارنده‌ها ساعتی‌اند؛ پنجرهٔ «۶۰ دقیقه» از ابتدای ساعت حساب می‌شود و ممکن است تا دو ساعت را بگیرد.",
+      "Counters are hourly: a “60 minute” window starts at the top of an hour and may span two."
+    ]
+  }
+}
