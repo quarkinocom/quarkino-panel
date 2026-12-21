@@ -48,7 +48,10 @@ export function NavCount({
       >
         {appearance === "dot" ? null : formatNumber(count, { locale })}
       </span>
-      <span className="sr-only"> {t("badge-count", { count })}</span>
+      {/* The space is load-bearing, and has to be its own text: a name joins
+          inline text with nothing between and trims what is inside a span —
+          measured, "Inbox5 items". */}{" "}
+      <span className="sr-only">{t("badge-count", { count })}</span>
     </>
   );
 }

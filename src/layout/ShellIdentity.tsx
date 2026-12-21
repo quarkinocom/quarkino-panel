@@ -34,7 +34,8 @@ export function ShellIdentity({
 
   const content = (
     <>
-      <BrandLogo markOnly size={36} />
+      {/* The space keeps the mark's name and the workspace's two words. */}
+      <BrandLogo markOnly size={36} />{" "}
       <span className={compact ? "sr-only" : "min-w-0 flex-1 text-start"}>
         {/* Said by the mark already. */}
         <span
