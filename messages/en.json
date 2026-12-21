@@ -7649,8 +7649,8 @@
         "every-type": "Every type",
         "no-name": "No name",
         "no-rows": "This template has no row.",
-        "row-title": "Row {n} • {shape}",
-        "column-line": "Column {n}: {blocks}",
+        "row-title": "Row {n, number} • {shape}",
+        "column-line": "Column {n, number}: {blocks}",
         "empty-column": "empty",
         "with-data": "{name} (with default data)",
         "rows-label": "Rows of “{name}”"

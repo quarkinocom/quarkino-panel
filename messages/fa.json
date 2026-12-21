@@ -7649,8 +7649,8 @@
         "every-type": "همهٔ نوع‌ها",
         "no-name": "بدون نام",
         "no-rows": "این قالب ردیفی ندارد.",
-        "row-title": "ردیف {n} • {shape}",
-        "column-line": "ستون {n}: {blocks}",
+        "row-title": "ردیف {n, number} • {shape}",
+        "column-line": "ستون {n, number}: {blocks}",
         "empty-column": "خالی",
         "with-data": "{name} (با دادهٔ پیش‌فرض)",
         "rows-label": "ردیف‌های «{name}»"

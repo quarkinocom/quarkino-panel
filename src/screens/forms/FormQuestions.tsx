@@ -21,6 +21,7 @@ import {
 } from "@/components/ui/select";
 import { SkeletonText } from "@/components/ui/skeleton";
 import { useToast } from "@/components/ui/toast";
+import { isAppError } from "@/lib/api/app-error";
 import { getForm, listFormFields, updateForm } from "@/lib/api/generated/quarkino-operations";
 import type { Answer, Body } from "@/lib/api/shapes";
 import { metaLine } from "@/lib/format";
@@ -37,7 +38,6 @@ const formSource: RecordSource<Form> = {
 
 const bankSource: RecordSource<readonly Bank[]> = {
   operation: listFormFields,
-  query: () => ({ pageSize: "100" }),
   pick: (answer: Answer<"listFormFields">) => answer.fields,
 };
 
@@ -92,6 +92,9 @@ export function FormQuestions() {
       },
     ]);
   };
+  // The save replaces the whole set, so a question that cannot be named in it would be
+  // taken out of the form by a save that never mentioned it.
+  const whole = rows.every(({ fieldId }) => Boolean(fieldId));
   const save = async () => {
     setSaving(true);
     try {
@@ -115,6 +118,9 @@ export function FormQuestions() {
       });
       setEdited(null);
       toast({ title: words("questions-saved"), variant: "success" });
+    } catch (error) {
+      if (!isAppError(error)) throw error;
+      toast({ title: error.message, variant: "error", requestId: error.requestId });
     } finally {
       setSaving(false);
     }
@@ -227,7 +233,7 @@ export function FormQuestions() {
           <Button
             type="button"
             size="sm"
-            disabled={edited === null || saving}
+            disabled={edited === null || saving || !whole}
             onClick={() => void save()}
           >
             {words("save-questions")}
