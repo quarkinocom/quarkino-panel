@@ -3397,6 +3397,355 @@
         "would-not": "“{file}” would not be accepted",
         "not-checked": "Checks that need the file itself"
       }
+    },
+    "documents": {
+      "title": "Legal documents",
+      "views": {
+        "list": {
+          "title": "Legal documents",
+          "subtitle": "Texts people accept: terms, privacy, house rules. Each document has versions; a published one never changes, and who accepted which version, and when, is recorded.",
+          "actions": {
+            "new-document": {
+              "label": "New document"
+            }
+          },
+          "search": "Search key or title",
+          "columns": {
+            "title": {
+              "label": "Document"
+            },
+            "cur": {
+              "label": "In force"
+            },
+            "n": {
+              "label": "Versions"
+            },
+            "req": {
+              "label": "Asked of"
+            },
+            "upd": {
+              "label": "Updated"
+            }
+          },
+          "rowActions": {
+            "open": {
+              "label": "Open"
+            },
+            "new-version": {
+              "label": "New version"
+            },
+            "title-and-requirement": {
+              "label": "Title and requirement"
+            }
+          },
+          "empty": {
+            "title": "No documents yet",
+            "body": "Create a document (say, terms) and write its first version. Nobody is asked anything until a version is published. Modules may also place their own document here for you to write.",
+            "action": {
+              "label": "New document"
+            }
+          }
+        },
+        "detail": {
+          "actions": {
+            "title-and-requirement": {
+              "label": "Title and requirement"
+            },
+            "new-version": {
+              "label": "New version"
+            }
+          },
+          "more": {
+            "stop-requiring-it": {
+              "label": "Stop requiring it"
+            }
+          },
+          "callout": {
+            "title": "Version {n} takes effect on {when}",
+            "body": "From then, everyone who has not accepted version {n}, including those who accepted the one before, must accept again. A scheduled version cannot be changed or withdrawn; only replaced by a new version dated a little later."
+          },
+          "tabs": {
+            "versions": {
+              "side": {
+                "document": {
+                  "title": "Document",
+                  "actions": {
+                    "edit": {
+                      "label": "Edit"
+                    }
+                  },
+                  "rows": {
+                    "key": {
+                      "label": "Key"
+                    },
+                    "title": {
+                      "label": "Title"
+                    },
+                    "required-on-guarded-routes": {
+                      "label": "Required on guarded routes"
+                    },
+                    "required-to-create-an-account": {
+                      "label": "Required to create an account"
+                    },
+                    "in-force": {
+                      "label": "In force"
+                    }
+                  }
+                },
+                "taking-effect": {
+                  "title": "Taking effect",
+                  "items": {
+                    "draft": {
+                      "label": "Draft",
+                      "description": "Text and date editable; asks nobody"
+                    },
+                    "scheduled": {
+                      "label": "Scheduled",
+                      "description": "Published, its date not reached"
+                    },
+                    "in-force": {
+                      "label": "In force",
+                      "description": "The latest one whose date has passed"
+                    }
+                  }
+                }
+              },
+              "label": "Versions",
+              "main": {
+                "versions-newest-first": {
+                  "title": "Versions, newest first",
+                  "columns": {
+                    "v": {
+                      "label": "Version"
+                    },
+                    "s": {
+                      "label": "State"
+                    },
+                    "eff": {
+                      "label": "In force from"
+                    },
+                    "pub": {
+                      "label": "Published"
+                    },
+                    "loc": {
+                      "label": "Languages"
+                    }
+                  },
+                  "rowActions": {
+                    "read-the-text": {
+                      "label": "Read the text"
+                    },
+                    "edit-the-draft": {
+                      "label": "Edit the draft"
+                    },
+                    "publish": {
+                      "label": "Publish"
+                    }
+                  }
+                },
+                "callout": {
+                  "body": "Only a draft can be edited or published. A published version is the text people accepted; to change it, make a new version. Versions and documents are never deleted."
+                }
+              }
+            },
+            "text-in-force": {
+              "label": "Text in force",
+              "main": {
+                "text": {
+                  "title": "The text in force",
+                  "rows": {
+                    "persian": {
+                      "label": "Persian"
+                    },
+                    "english": {
+                      "label": "English"
+                    }
+                  }
+                },
+                "callout": {
+                  "body": "A reader whose language is missing gets the English text. The document title has one language only."
+                }
+              }
+            }
+          }
+        },
+        "newVersion": {
+          "title": "New version of “{key}”",
+          "subtitle": "Saved as a draft with the next number. It asks nobody anything until it is published.",
+          "side": {
+            "a-draft-cannot-be-deleted": {
+              "title": "A draft cannot be deleted",
+              "body": "Pressing “Create” twice makes two drafts, and both stay in the list."
+            },
+            "callout": {
+              "body": "Don’t leave a language out: there is no warning, and its readers get the English text."
+            }
+          },
+          "sections": {
+            "text": {
+              "title": "Text",
+              "description": "One text per language. 1 to 32 languages, each up to 200,000 characters. Plain text; its direction follows the language.",
+              "fields": {
+                "bodies": {
+                  "label": "Version text",
+                  "help": "If a version is in force, its text is here, so you write only the changes."
+                }
+              }
+            },
+            "taking-effect": {
+              "title": "Taking effect",
+              "fields": {
+                "effectiveAt": {
+                  "label": "Date and time",
+                  "help": "Left empty, it takes effect when published. A past date makes a version that may never be in force."
+                }
+              }
+            }
+          },
+          "submit": {
+            "label": "Create draft",
+            "toast": "Draft created"
+          }
+        },
+        "version": {
+          "title": "Version {name} · draft",
+          "subtitle": "The text and date of a draft can be edited until it is published.",
+          "side": {
+            "callout": {
+              "body": "Saving does not check for a newer copy: if a colleague edits at the same time, the last save wins. Read the text again before publishing."
+            }
+          },
+          "sections": {
+            "text": {
+              "title": "Text",
+              "description": "Each language up to 200,000 characters; plain text.",
+              "fields": {
+                "bodies": {
+                  "label": "Version text"
+                }
+              }
+            },
+            "taking-effect": {
+              "title": "Taking effect",
+              "fields": {
+                "effectiveAt": {
+                  "label": "Date and time",
+                  "help": "Left empty, it takes effect when published."
+                }
+              }
+            }
+          },
+          "submit": {
+            "label": "Save draft",
+            "toast": "Draft saved"
+          }
+        }
+      },
+      "dialogs": {
+        "create": {
+          "fields": {
+            "key": {
+              "label": "Key",
+              "help": "2–64 characters: lower-case letters, digits, - or _. It never changes: code and routes name the document by it."
+            },
+            "title": {
+              "label": "Title",
+              "help": "For the panel; up to 200 characters, one language"
+            },
+            "isRequired": {
+              "label": "Required on guarded routes",
+              "help": "A route guarded by this document refuses until the current version is accepted."
+            },
+            "requiredAtRegistration": {
+              "label": "Required to create an account",
+              "help": "A new account is made only with the current version accepted. Existing accounts are never refused at sign-in."
+            }
+          },
+          "title": "New document",
+          "body": "A document starts with no version. Nobody is asked to accept it until one is published and in force.",
+          "confirm": {
+            "label": "Create document"
+          },
+          "toast": "Document created; now write its first version"
+        },
+        "settings": {
+          "fields": {
+            "title": {
+              "label": "Title"
+            },
+            "isRequired": {
+              "label": "Required on guarded routes",
+              "help": "Off opens every guarded route to everybody at once. On closes them at once, with no date, to everyone who has not accepted."
+            },
+            "requiredAtRegistration": {
+              "label": "Required to create an account",
+              "help": "If an old app version does not send the acceptance, new accounts are refused until the app is updated."
+            }
+          },
+          "title": "“{name}”: title and requirement",
+          "body": "The document’s key does not change.",
+          "confirm": {
+            "label": "Save"
+          },
+          "toast": "Document saved"
+        },
+        "notRequired": {
+          "title": "Stop requiring “{name}”?",
+          "body": "Every route guarded by this document opens to everybody now, even people who accepted no version. You can switch it back on.",
+          "confirm": {
+            "label": "Stop requiring"
+          },
+          "toast": "No longer required"
+        },
+        "publish": {
+          "title": "Publish version {n}?",
+          "body": "The text and date of this version ({languages}) are fixed for good. {when} it is the version in force, and everyone who has not accepted it, including those who accepted earlier versions, is refused on guarded routes until they do. This cannot be undone.",
+          "callout": {
+            "body": "Nobody is notified; the first thing people see is the request to accept. If a colleague edited a moment ago, the saved text is what gets published."
+          },
+          "confirm": {
+            "label": "Publish for good"
+          },
+          "toast": "Version {n} published"
+        },
+        "text": {
+          "title": "{name}",
+          "confirm": {
+            "label": "Close"
+          }
+        }
+      },
+      "words": {
+        "version": "Version {n}",
+        "no-version": "None",
+        "guarded": "Guarded routes",
+        "sign-up": "Sign-up",
+        "optional": "Optional",
+        "in-force": "Version {n} in force",
+        "nothing-in-force": "No version in force",
+        "required": "Required",
+        "at-sign-up": "At sign-up",
+        "about": "Key {key} · {count, plural, =0 {no versions} one {# version} other {# versions}}",
+        "languages": "Languages",
+        "published": "Published",
+        "in-force-from": "In force from",
+        "fixed-note": "A published version is not edited. To change it, make a new version.",
+        "state-label": "State",
+        "state": {
+          "draft": "Draft",
+          "scheduled": "Scheduled",
+          "current": "In force",
+          "replaced": "Replaced"
+        },
+        "fixed": "Published · fixed",
+        "editable": "Draft · editable",
+        "when-published": "When published",
+        "from-now": "From that moment",
+        "from-date": "From {date}",
+        "no-versions": "No versions yet",
+        "nothing-to-read": "No version is in force, so there is no text to read.",
+        "new-version": "New version"
+      }
     }
   }
 }

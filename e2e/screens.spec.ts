@@ -122,3 +122,16 @@ test("a file is tried against an upload policy", async ({ page, consoleErrors })
   await passesAxe(page);
   expect(consoleErrors).toEqual([]);
 });
+
+test("a draft of a document is opened from its versions", async ({ page, consoleErrors }) => {
+  await page.goto("/system/documents/terms");
+  await expect(page.getByText(/^Version 4 takes effect on/)).toBeVisible();
+  await passesAxe(page);
+  await page.goto("/system/documents/terms/versions/new");
+  await expect(page.getByText("Version text")).toBeVisible();
+  await passesAxe(page);
+  await page.goto("/system/documents/terms/versions/5");
+  await expect(page.getByRole("heading", { level: 1, name: "Version 5 · draft" })).toBeVisible();
+  await passesAxe(page);
+  expect(consoleErrors).toEqual([]);
+});

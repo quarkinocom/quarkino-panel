@@ -187,6 +187,9 @@ export const ROUTE_EXCLUSIONS: RouteExclusion[] = [
     "divisions/[id]",
     "divisions/[id]/edit",
     "instance/queues/[queue]",
+    "documents/[key]",
+    "documents/[key]/versions/new",
+    "documents/[key]/versions/[version]",
     "upload-policies/[id]",
     "upload-policies/[id]/edit",
   ].map((page) => ({

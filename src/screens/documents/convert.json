@@ -1,0 +1,139 @@
+{
+  "paths": {
+    "list": "/system/documents",
+    "detail": "/system/documents/[key]",
+    "newVersion": "/system/documents/[key]/versions/new",
+    "version": "/system/documents/[key]/versions/[version]"
+  },
+  "ids": {
+    "views.detail.tabs.text-in-force.main.version-3-in-force-from-23-sep-2026": "text"
+  },
+  "omit": [
+    {
+      "at": "views.list.views",
+      "why": "listTermsDocuments has no parameter for what is required, so a view would hide rows on the other pages."
+    },
+    {
+      "at": "views.list.filters.created",
+      "why": "The page draws select filters only; a date-range filter on createdFrom and createdTo needs a kind the page does not draw yet."
+    },
+    {
+      "at": "views.list.filters.updated",
+      "why": "The page draws select filters only; a date-range filter on updatedFrom and updatedTo needs a kind the page does not draw yet."
+    },
+    {
+      "at": "views.detail.tabs.acceptances",
+      "why": "No operation lists or counts who accepted which version. A tab that only says so is left out."
+    },
+    {
+      "at": "views.detail.tabs.history",
+      "why": "No operation answers the history of one document."
+    },
+    {
+      "at": "views.newVersion.sections.text.fields.copy",
+      "why": "The form opens on the text in force whenever there is one; a field cannot fill another one here, and an emptied box does the rest."
+    },
+    {
+      "at": "views.newVersion.sections.taking-effect.fields.when",
+      "why": "An empty date is what the contract has for \"when published\", so the date is asked for alone and says so."
+    },
+    {
+      "at": "views.version.sections.taking-effect.fields.when",
+      "why": "An empty date is what the contract has for \"when published\", so the date is asked for alone and says so."
+    },
+    {
+      "at": "views.version.sections.text.fields.addLang",
+      "why": "Every language of the panel already has its box, and no operation lists the instance's own."
+    },
+    {
+      "at": "views.version.side.this-version-s-path",
+      "why": "The page draws no steps. The document's page says what each state means."
+    },
+    {
+      "at": "views.version.secondary",
+      "why": "Publishing takes the text the server has, not the one on the screen, so it is offered on the document's page and not beside a form that may hold more."
+    },
+    {
+      "at": "dialogs.publish.blocks",
+      "why": "The dialog's sentence says the languages and the date."
+    }
+  ],
+  "text": {
+    "views.detail.callout.title": [
+      "نسخهٔ {n} از {when} جاری می‌شود",
+      "Version {n} takes effect on {when}"
+    ],
+    "views.detail.callout.body": [
+      "از آن لحظه هر کسی که نسخهٔ {n} را نپذیرفته، حتی کسانی که نسخهٔ قبلی را پذیرفته بودند، دوباره باید بپذیرد. نسخهٔ زمان‌بندی‌شده را نمی‌شود تغییر داد یا پس گرفت؛ فقط نسخه‌ای تازه با تاریخی کمی بعدتر.",
+      "From then, everyone who has not accepted version {n}, including those who accepted the one before, must accept again. A scheduled version cannot be changed or withdrawn; only replaced by a new version dated a little later."
+    ],
+    "views.detail.tabs.text-in-force.main.text.title": ["متن نسخهٔ جاری", "The text in force"],
+    "views.newVersion.title": ["نسخهٔ تازهٔ «{key}»", "New version of “{key}”"],
+    "views.newVersion.sections.text.fields.bodies.help": [
+      "اگر نسخه‌ای جاری باشد، متن آن این‌جاست تا فقط تغییرها را بنویسید.",
+      "If a version is in force, its text is here, so you write only the changes."
+    ],
+    "views.newVersion.sections.taking-effect.fields.effectiveAt.help": [
+      "خالی بماند، هنگام انتشار جاری می‌شود. تاریخ گذشته نسخه‌ای می‌سازد که شاید هیچ‌وقت جاری نشود.",
+      "Left empty, it takes effect when published. A past date makes a version that may never be in force."
+    ],
+    "views.newVersion.submit.toast": ["پیش‌نویس ساخته شد", "Draft created"],
+    "views.version.title": ["نسخهٔ {name} · پیش‌نویس", "Version {name} · draft"],
+    "views.version.subtitle": [
+      "متن و تاریخ پیش‌نویس تا وقتی منتشر نشده ویرایش می‌شود.",
+      "The text and date of a draft can be edited until it is published."
+    ],
+    "views.version.sections.taking-effect.fields.effectiveAt.help": [
+      "خالی بماند، هنگام انتشار جاری می‌شود.",
+      "Left empty, it takes effect when published."
+    ],
+    "dialogs.settings.title": ["عنوان و الزام «{name}»", "“{name}”: title and requirement"],
+    "dialogs.settings.body": ["کلید سند تغییر نمی‌کند.", "The document’s key does not change."],
+    "dialogs.notRequired.title": ["«{name}» دیگر الزامی نباشد؟", "Stop requiring “{name}”?"],
+    "dialogs.publish.title": ["انتشار نسخهٔ {n}؟", "Publish version {n}?"],
+    "dialogs.publish.body": [
+      "متن و تاریخ این نسخه ({languages}) برای همیشه ثابت می‌شوند. {when} نسخهٔ جاری است و هر کسی که آن را نپذیرفته، حتی پذیرندگان نسخه‌های قبلی، در مسیرهای محافظت‌شده رد می‌شود تا بپذیرد. این کار برگشت ندارد.",
+      "The text and date of this version ({languages}) are fixed for good. {when} it is the version in force, and everyone who has not accepted it, including those who accepted earlier versions, is refused on guarded routes until they do. This cannot be undone."
+    ],
+    "dialogs.publish.toast": ["نسخهٔ {n} منتشر شد", "Version {n} published"],
+    "dialogs.text.title": ["{name}", "{name}"]
+  },
+  "words": {
+    "version": ["نسخهٔ {n}", "Version {n}"],
+    "no-version": ["هیچ", "None"],
+    "guarded": ["مسیرهای محافظت‌شده", "Guarded routes"],
+    "sign-up": ["ثبت‌نام", "Sign-up"],
+    "optional": ["اختیاری", "Optional"],
+    "in-force": ["نسخهٔ {n} جاری است", "Version {n} in force"],
+    "nothing-in-force": ["نسخه‌ای جاری نیست", "No version in force"],
+    "required": ["الزامی", "Required"],
+    "at-sign-up": ["هنگام ثبت‌نام", "At sign-up"],
+    "about": [
+      "کلید {key} · {count, plural, =0 {بدون نسخه} other {{count, number} نسخه}}",
+      "Key {key} · {count, plural, =0 {no versions} one {# version} other {# versions}}"
+    ],
+    "languages": ["زبان‌ها", "Languages"],
+    "published": ["انتشار", "Published"],
+    "in-force-from": ["جاری از", "In force from"],
+    "fixed-note": [
+      "نسخهٔ منتشرشده ویرایش نمی‌شود. برای تغییر، نسخهٔ تازه بسازید.",
+      "A published version is not edited. To change it, make a new version."
+    ],
+    "state-label": ["وضعیت", "State"],
+    "state.draft": ["پیش‌نویس", "Draft"],
+    "state.scheduled": ["زمان‌بندی‌شده", "Scheduled"],
+    "state.current": ["جاری", "In force"],
+    "state.replaced": ["جایگزین‌شده", "Replaced"],
+    "fixed": ["منتشرشده · ثابت", "Published · fixed"],
+    "editable": ["پیش‌نویس · قابل ویرایش", "Draft · editable"],
+    "when-published": ["هنگام انتشار", "When published"],
+    "from-now": ["از همان لحظه", "From that moment"],
+    "from-date": ["از {date}", "From {date}"],
+    "no-versions": ["هنوز نسخه‌ای نیست", "No versions yet"],
+    "nothing-to-read": [
+      "نسخه‌ای جاری نیست، پس متنی هم برای خواندن نیست.",
+      "No version is in force, so there is no text to read."
+    ],
+    "new-version": ["نسخهٔ تازه", "New version"]
+  }
+}

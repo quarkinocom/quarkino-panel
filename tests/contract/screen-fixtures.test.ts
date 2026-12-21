@@ -170,6 +170,45 @@ const EXCHANGES: Exchange[] = [
     status: 202,
   },
   { operation: operations.deleteUploadPolicy, params: { id: "upl_1" }, status: 409 },
+  { operation: operations.listTermsDocuments },
+  { operation: operations.getTermsDocument, params: { key: "terms" } },
+  { operation: operations.getTermsDocument, params: { key: "nope" }, status: 404 },
+  {
+    operation: operations.createTermsDocument,
+    body: { key: "returns", title: "Returns" },
+    status: 201,
+  },
+  {
+    operation: operations.createTermsDocument,
+    body: { key: "terms", title: "Again" },
+    status: 409,
+  },
+  {
+    operation: operations.updateTermsDocument,
+    params: { key: "terms" },
+    body: { isRequired: false },
+  },
+  {
+    operation: operations.createTermsDocumentVersion,
+    params: { key: "returns" },
+    body: { bodies: { en: "Thirty days." } },
+    status: 201,
+  },
+  {
+    operation: operations.updateTermsDocumentVersion,
+    params: { key: "returns", version: "1" },
+    body: { bodies: { en: "Fourteen days." } },
+  },
+  {
+    operation: operations.publishTermsDocumentVersion,
+    params: { key: "returns", version: "1" },
+  },
+  {
+    operation: operations.updateTermsDocumentVersion,
+    params: { key: "returns", version: "1" },
+    body: { bodies: { en: "Seven days." } },
+    status: 409,
+  },
   { operation: operations.setFeatures, body: { features: { reviews: false, shipping: false } } },
 ];
 
