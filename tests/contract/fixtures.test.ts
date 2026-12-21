@@ -343,6 +343,18 @@ test("a reference is followed, and a choice has to match", () => {
   assert.deepEqual(offences(choice, 1), ["body: matches 0 branches of its anyOf"]);
 });
 
+test("a map's keys are held to their own rule", () => {
+  const texts = {
+    type: "object",
+    propertyNames: { pattern: "^[a-z]{2}$" },
+    additionalProperties: { type: "string" },
+  };
+  assert.deepEqual(offences(texts, { fa: "a", en: "b" }), []);
+  assert.deepEqual(offences(texts, { Persian: "a" }), [
+    "body, its key Persian: does not match ^[a-z]{2}$",
+  ]);
+});
+
 test("what the contract only describes may be anything, and what it types may not", () => {
   const open = { description: "A string or a map, by the kind beside it." };
   assert.deepEqual(offences(open, { any: { thing: 1 } }), []);

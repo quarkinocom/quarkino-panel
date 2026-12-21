@@ -310,6 +310,10 @@
     "views.settings.sections.tree-and-layout.fields.depth.help": ["۱ تا ۲۰", "1 to 20"],
     "views.settings.sections.reviews.fields.reply.help": ["۱ تا ۵", "1 to 5"],
     "views.saleRules.title": ["قواعد فروش", "Sale rules"],
+    "dialogs.attach.confirm.label": ["وصل کردن", "Attach"],
+    "dialogs.detach.confirm.label": ["جدا کردن", "Detach"],
+    "dialogs.deactivateType.confirm.label": ["غیرفعال کردن", "Deactivate"],
+    "dialogs.deactivateField.confirm.label": ["غیرفعال کردن", "Deactivate"],
     "dialogs.attach.title": ["وصل کردن فیلد به «{name}»", "Attach a field to {name}"],
     "dialogs.attach.fields.when.label": ["نمایش وقتی فیلدِ", "Show when the field"],
     "dialogs.attach.fields.when.help": [
