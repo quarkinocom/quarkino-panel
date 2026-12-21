@@ -295,7 +295,7 @@
     "empty": "Nothing in this workspace is open to you yet.",
     "create": "Create",
     "create-hint": "Only what you are allowed to create is listed.",
-    "back": "Back to {page}"
+    "back": "Back to {entry}"
   },
   "page-title": {
     "dashboard": "Dashboard",

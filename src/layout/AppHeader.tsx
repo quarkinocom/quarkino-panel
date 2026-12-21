@@ -126,7 +126,7 @@ function BackLink({ place }: { place: NavPlace }) {
   return (
     <Link
       href={place.entry.path!}
-      aria-label={t("back", { page })}
+      aria-label={t("back", { entry: page })}
       className="text-foreground hover:bg-surface-raised focus-visible:outline-ring rounded-control -ms-2 flex min-h-11 min-w-0 items-center gap-2 px-2 font-semibold transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2"
     >
       <ArrowLeft aria-hidden="true" className="size-5 shrink-0 rtl:rotate-180" />
