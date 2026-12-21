@@ -1844,10 +1844,12 @@ const EXCHANGES: Exchange[] = [
   {
     operation: operations.saveDashboardLayout,
     body: { widgets: [{ widgetKey: "leads.unread", size: "XL" }] },
+    status: 400,
   },
   {
     operation: operations.saveDashboardLayout,
     body: { widgets: [{ widgetKey: "nope", size: "S" }] },
+    status: 422,
   },
   { operation: operations.listReports },
   {

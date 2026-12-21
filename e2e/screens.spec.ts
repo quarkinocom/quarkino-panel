@@ -763,7 +763,7 @@ test("a membership plan is opened and edited, and the categories are listed", as
   await passesAxe(page);
 
   await page.goto("/commerce/membership-plans/plan_gold/edit");
-  await expect(page.getByLabel("Name", { exact: true })).toHaveValue("Gold, monthly");
+  await expect(page.getByRole("textbox", { name: /^Name/ })).toHaveValue("Gold, monthly");
   await passesAxe(page);
 
   await page.goto("/commerce/membership-plans/categories");
@@ -785,13 +785,13 @@ test("a customer group is opened and edited, and a price list is opened", async 
   await passesAxe(page);
 
   await page.goto("/commerce/customer-groups/grp_wholesale/edit");
-  await expect(page.getByLabel("Name", { exact: true })).toHaveValue("Wholesale");
+  await expect(page.getByRole("textbox", { name: /^Name/ })).toHaveValue("Wholesale");
   await passesAxe(page);
 
   await page.goto("/commerce/customer-groups/price-lists");
   await page.getByRole("link", { name: /^Wholesale, toman/ }).click();
   await expect(page).toHaveURL(/\/commerce\/customer-groups\/price-lists\/pl_wholesale(\?.*)?$/);
-  await expect(page.getByLabel("Name", { exact: true })).toHaveValue("Wholesale, toman");
+  await expect(page.getByRole("textbox", { name: /^Name/ })).toHaveValue("Wholesale, toman");
   await passesAxe(page);
   expect(consoleErrors).toEqual([]);
 });
@@ -822,14 +822,22 @@ test("the tax hub opens a rate and a zone to edit", async ({ page, consoleErrors
   await page.goto("/commerce/tax/zones/zon_home");
   await expect(page.getByRole("textbox", { name: "Name", exact: true })).toHaveValue("Home");
   await passesAxe(page);
+  expect(consoleErrors).toEqual([]);
+});
+
 test("the dashboard is arranged, and saved as it was arranged", async ({ page, consoleErrors }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "Revenue", exact: true })).toBeVisible();
   await expect(page.getByRole("region", { name: "Needs action" })).toBeVisible();
+  await passesAxe(page);
+
   await page.getByRole("button", { name: "Customize", exact: true }).click();
   await page.getByRole("button", { name: "Add New signups", exact: true }).click();
   await expect(page.getByRole("heading", { name: "New signups", exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Take Orders by status off", exact: true }).click();
+  await passesAxe(page);
+
+  const saved = page.waitForRequest((request) => request.method() === "PUT");
   await page.getByRole("button", { name: "Save layout", exact: true }).click();
   const { widgets } = (await saved).postDataJSON() as { widgets: { widgetKey: string }[] };
   const keys = widgets.map(({ widgetKey }) => widgetKey);
