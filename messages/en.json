@@ -8876,6 +8876,502 @@
         "clicks": "Clicks",
         "clicks-total": "{count, number} clicks in this window · {lifetime, number} lifetime"
       }
+    },
+    "translation": {
+      "title": "Translation",
+      "views": {
+        "coverage": {
+          "title": "Translation — coverage",
+          "subtitle": "Open a kind to see its records that are missing something. Entries are not here: each language has an entry of its own.",
+          "actions": {
+            "review-queue": {
+              "label": "Review queue"
+            },
+            "glossary": {
+              "label": "Glossary"
+            },
+            "memory": {
+              "label": "Memory"
+            },
+            "bulk-translate-entries": {
+              "label": "Bulk translate entries"
+            }
+          }
+        },
+        "record": {
+          "title": "Translate {id}",
+          "subtitle": "All fields are saved together, or none.",
+          "submit": {
+            "label": "Save translation",
+            "toast": "Translation saved"
+          }
+        },
+        "review": {
+          "title": "Review queue",
+          "columns": {
+            "t": {
+              "label": "Entry"
+            },
+            "l": {
+              "label": "Language"
+            },
+            "n": {
+              "label": "Machine fields"
+            },
+            "p": {
+              "label": "Written by"
+            },
+            "u": {
+              "label": "Changed"
+            }
+          },
+          "rowActions": {
+            "review": {
+              "label": "Review"
+            },
+            "approve": {
+              "label": "Approve"
+            },
+            "reject": {
+              "label": "Reject"
+            }
+          },
+          "empty": {
+            "title": "All reviewed",
+            "body": "No draft with machine text is waiting."
+          }
+        },
+        "sheet": {
+          "actions": {
+            "reject": {
+              "label": "Reject"
+            },
+            "approve": {
+              "label": "Approve"
+            }
+          },
+          "callout": {
+            "body": "Correcting a field in the editor clears its machine mark and teaches the memory. Approving releases the rest so the entry can be published."
+          },
+          "tabs": {
+            "fields": {
+              "label": "Fields",
+              "main": {
+                "source-next-to-machine-text": {
+                  "title": "Source next to machine text",
+                  "columns": {
+                    "f": {
+                      "label": "Field"
+                    },
+                    "s": {
+                      "label": "Source (now)"
+                    },
+                    "m": {
+                      "label": "Machine text"
+                    },
+                    "c": {
+                      "label": "State"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "glossary": {
+          "title": "Glossary",
+          "actions": {
+            "import": {
+              "label": "Import"
+            },
+            "new-term": {
+              "label": "New term"
+            }
+          },
+          "columns": {
+            "t": {
+              "label": "Term"
+            },
+            "g": {
+              "label": "Fixed targets"
+            },
+            "u": {
+              "label": "Changed"
+            }
+          },
+          "rowActions": {
+            "edit": {
+              "label": "Edit"
+            },
+            "delete": {
+              "label": "Delete"
+            }
+          },
+          "empty": {
+            "title": "The glossary is empty",
+            "body": "A brand, material or model name that must not be translated, or has one right translation.",
+            "action": {
+              "label": "New term"
+            }
+          }
+        },
+        "memory": {
+          "title": "Translation memory",
+          "subtitle": "Translations a person approved; served again for free. Read only.",
+          "tabs": {
+            "all": {
+              "label": "All",
+              "main": {
+                "stats": {
+                  "items": {
+                    "versions-served-from-memory": {
+                      "label": "Versions served from memory"
+                    },
+                    "characters-served": {
+                      "label": "Characters served"
+                    },
+                    "saved": {
+                      "label": "Saved"
+                    }
+                  }
+                },
+                "callout": {
+                  "body": "Any glossary change stops every earlier unit from being served until approved again. This list does not tell those units apart."
+                },
+                "units-newest-first": {
+                  "title": "Units · newest first",
+                  "columns": {
+                    "l": {
+                      "label": "Languages"
+                    },
+                    "c": {
+                      "label": "Context"
+                    },
+                    "s": {
+                      "label": "Source"
+                    },
+                    "t": {
+                      "label": "Target"
+                    },
+                    "v": {
+                      "label": "Approved via"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "run": {
+          "title": "Bulk translation run",
+          "actions": {
+            "refresh": {
+              "label": "Refresh"
+            },
+            "go-to-review": {
+              "label": "Go to review"
+            }
+          },
+          "tabs": {
+            "all": {
+              "label": "All",
+              "main": {
+                "stats": {
+                  "items": {
+                    "done": {
+                      "label": "Done"
+                    },
+                    "partly": {
+                      "label": "Partly"
+                    },
+                    "failed": {
+                      "label": "Failed"
+                    },
+                    "pending": {
+                      "label": "Pending"
+                    }
+                  }
+                },
+                "cost": {
+                  "title": "Cost",
+                  "rows": {
+                    "estimate": {
+                      "label": "Estimate"
+                    },
+                    "quoted-at-start": {
+                      "label": "Quoted at start"
+                    },
+                    "actually-bought": {
+                      "label": "Actually bought"
+                    },
+                    "from-memory": {
+                      "label": "From memory"
+                    }
+                  }
+                },
+                "jobs": {
+                  "title": "Jobs",
+                  "columns": {
+                    "e": {
+                      "label": "Entry"
+                    },
+                    "s": {
+                      "label": "Status"
+                    }
+                  }
+                },
+                "callout": {
+                  "body": "A run cannot be stopped or retried. A job that stays running too long will never finish; why an entry failed is on that entry’s own page."
+                }
+              }
+            }
+          }
+        }
+      },
+      "dialogs": {
+        "bulk": {
+          "fields": {
+            "entryIds": {
+              "label": "Entries",
+              "help": "How many fit in one run is a setting of the instance."
+            },
+            "targetLocales": {
+              "options": {
+                "english-en": {
+                  "label": "English (en)"
+                }
+              },
+              "label": "Target languages",
+              "help": "None: every enabled language without a version yet."
+            },
+            "force": {
+              "label": "Overwrite existing versions",
+              "help": "Replaces text people wrote, even on a published page, without going to review."
+            }
+          },
+          "title": "Bulk translate entries",
+          "body": "You see the price first; nothing is bought until you confirm.",
+          "callout": {
+            "body": "The estimate costs nothing and records nothing."
+          },
+          "confirm": {
+            "label": "See the price"
+          },
+          "toast": "Estimate ready"
+        },
+        "quote": {
+          "title": "Start translating at this price?",
+          "body": "Press once: two clicks are two runs and two bills. A run cannot be stopped; drafts go to the review queue.",
+          "callout": {
+            "body": "Since the estimate the text or the price moved. The figures above are the new ones: confirm again."
+          },
+          "confirm": {
+            "label": "Start and pay"
+          },
+          "toast": "Run started"
+        },
+        "approve": {
+          "title": "Approve the translation of {name}?",
+          "body": "{count, plural, one {{count, number} field is} other {{count, number} fields are}} released and the entry can be published. Fields whose source changed are approved but not taught to the memory. This cannot be undone.",
+          "confirm": {
+            "label": "Approve"
+          },
+          "toast": "Translation approved"
+        },
+        "reject": {
+          "title": "Reject the machine text?",
+          "body": "It only records that the text was seen and refused. The draft, its marks and its place in the queue stay; no reason can be given. Then rewrite it by hand, translate again, or delete the draft.",
+          "confirm": {
+            "label": "Reject"
+          },
+          "toast": "Rejection recorded"
+        },
+        "term": {
+          "fields": {
+            "term": {
+              "label": "Term",
+              "help": "Exact, case-sensitive, whole word. Plurals are separate terms."
+            },
+            "targets": {
+              "label": "Fixed translation (optional)",
+              "help": "Empty: unchanged in every language."
+            }
+          },
+          "title": "New term",
+          "callout": {
+            "body": "Every glossary change stops the whole translation memory from being served until approved again."
+          },
+          "confirm": {
+            "label": "Add"
+          },
+          "toast": "Term added"
+        },
+        "termEdit": {
+          "fields": {
+            "term": {
+              "label": "Term"
+            },
+            "targets": {
+              "label": "Fixed targets",
+              "help": "They are replaced whole."
+            }
+          },
+          "title": "Edit {name}",
+          "confirm": {
+            "label": "Save"
+          },
+          "toast": "Saved"
+        },
+        "deleteTerm": {
+          "title": "Delete {name}?",
+          "body": "It is no longer protected in later translations. The memory is invalidated again and does not come back if you re-add it.",
+          "confirm": {
+            "label": "Delete"
+          },
+          "toast": "Term deleted"
+        },
+        "import": {
+          "title": "Import a glossary",
+          "callout": {
+            "body": "A row without targets for a term that has some empties them. Import never deletes, and there is no export: keep the file."
+          },
+          "confirm": {
+            "label": "Import"
+          },
+          "toast": "Glossary imported"
+        }
+      },
+      "words": {
+        "kind": {
+          "form": "Forms",
+          "formField": "Form fields",
+          "coupon": "Coupons",
+          "campaign": "Campaigns",
+          "orderState": "Order states",
+          "shippingMethod": "Shipping methods",
+          "currency": "Currencies",
+          "walletTopUpProduct": "Wallet top-ups",
+          "contentType": "Content types",
+          "contentField": "Content fields",
+          "taxonomy": "Taxonomies",
+          "term": "Terms",
+          "specForm": "Spec forms",
+          "specGroup": "Spec groups",
+          "specKey": "Spec keys",
+          "profileField": "Profile fields",
+          "setting": "Setting labels"
+        },
+        "field": {
+          "name": "Name",
+          "title": "Title",
+          "label": "Label",
+          "description": "Description",
+          "helpText": "Help text",
+          "options": "Option labels",
+          "itemLabels": "Item labels",
+          "symbol": "Symbol",
+          "unit": "Unit",
+          "badgeLabel": "Badge text",
+          "ackSubject": "Subject of the reply",
+          "ackHeadline": "Headline of the reply",
+          "ackBody": "Text of the reply"
+        },
+        "awaiting": "Awaiting review",
+        "covered": "{language} coverage",
+        "last-run": "Latest bulk run",
+        "last-run-of": "{done, number} of {total, number}",
+        "last-run-open": "Open the run",
+        "saved-30": "Memory savings, 30 days",
+        "nothing-saved": "Nothing yet",
+        "language": "Language",
+        "default-language": "The instance’s default language always reads zero: its words are in the records themselves.",
+        "kinds": "Coverage by kind",
+        "kind-column": "Kind",
+        "covered-column": "Translated",
+        "part": "{done, number} of {total, number} · {share}",
+        "no-records": "No records",
+        "no-access": "No access",
+        "unread": "Could not be read",
+        "not-enabled": "This language is not enabled on the instance",
+        "not-enabled-body": "The enabled languages come from the instance’s settings.",
+        "nothing-readable": "No kind is open to you",
+        "nothing-readable-body": "Translating a kind takes the same permission as editing it.",
+        "without": "{kind} without {language}",
+        "record": "Id",
+        "empty-fields": "Empty fields",
+        "translate": "Translate",
+        "complete": "All complete",
+        "first-of": "The first {shown, number} of {total, number} that miss something. The rest follow once these are done.",
+        "source": "Source: {text}",
+        "no-source": "The source is empty",
+        "in-language": "{field} in {language}",
+        "empty-means": "An empty field means “not translated”, and the site shows the source. Leave keys and placeholders as they are.",
+        "labels-whole": "The labels are replaced whole: one left empty is gone.",
+        "record-default": "This is the default language",
+        "record-default-body": "Its words are written in the record itself, not here.",
+        "no-fields": "This record has nothing to translate",
+        "sheet-title": "{title} · {language}",
+        "sheet-subtitle": "{count, plural, one {{count, number} machine field} other {{count, number} machine fields}} · {providers} · source: {source}",
+        "draft": "Draft",
+        "changed-fields": "{count, plural, one {{count, number} field} other {{count, number} fields}}: source changed",
+        "matches": "Matches",
+        "source-changed": "Source changed",
+        "approval-only": "Cleared by approval only",
+        "provider": {
+          "memory": "Memory",
+          "assist": "Assist"
+        },
+        "no-machine-fields": "No machine text is left",
+        "unchanged": "Always unchanged",
+        "target": "{language}: {text}",
+        "target-unknown": "{code}: unknown language",
+        "via": {
+          "review": "Review",
+          "human_edit": "Human edit"
+        },
+        "from-to": "{from} → {to}",
+        "no-units": "The memory is empty",
+        "file": "CSV file",
+        "file-help": "Columns: term, and one for each language, such as fa and en. Up to {max, number} rows.",
+        "file-choose": "Choose a file",
+        "file-drop": "Drop the file here",
+        "file-rows": "{count, plural, one {{count, number} term} other {{count, number} terms}} in {name}",
+        "file-bare": "{count, plural, one {{count, number} has} other {{count, number} have}} no translation: unchanged in every language",
+        "file-bad": "This file cannot be imported",
+        "file-unreadable": "The file could not be read",
+        "file-no-term": "The first row has no term column.",
+        "file-no-rows": "There are no rows in the file.",
+        "file-too-many": "It has {count, number} rows, and at most {max, number} are taken.",
+        "file-row-empty": "Row {row, number}: the term is empty.",
+        "file-row-long": "Row {row, number}: a text is longer than allowed.",
+        "file-row-column": "The heading “{name}” is not a language code.",
+        "imported": "{created, number} created · {updated, number} updated",
+        "estimate": "Estimate",
+        "quote-entries": "{count, plural, one {{count, number} entry} other {{count, number} entries}} will be translated",
+        "quote-into": "Into {languages}",
+        "quote-done": "{count, number} left out: already translated",
+        "quote-empty": "{count, number} left out: nothing to translate",
+        "quote-units": "{count, number} characters bought, {free, number} free from memory",
+        "quote-cost": "About {cost}, with {saved} saved by the memory",
+        "quote-force": "Text people wrote is overwritten too, even on a published page, without going to review.",
+        "unpriced": "Not priced: machine translation is not set up",
+        "unpriced-body": "A run cannot start until a provider is configured.",
+        "nothing-to-do": "There is nothing to translate",
+        "run-subtitle": "{count, plural, one {{count, number} entry} other {{count, number} entries}} · {languages} · started {when}",
+        "job": {
+          "QUEUED": "Queued",
+          "RUNNING": "Running",
+          "COMPLETED": "Completed",
+          "PARTIAL": "Partial",
+          "FAILED": "Failed"
+        },
+        "progress": "Progress",
+        "no-jobs": "This run has no jobs",
+        "characters": "{count, number} characters",
+        "source-shows": "The source fills what is empty",
+        "nothing-to-do-body": "Each entry chosen is translated already, or has nothing to translate.",
+        "file-more": "{count, plural, one {{count, number} more problem} other {{count, number} more problems}}"
+      }
     }
   }
 }

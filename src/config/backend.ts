@@ -107,6 +107,18 @@ export const experimentalOperations: readonly string[] = [
   // promised writes an alt text.
   "listMediaFolders",
   "updateMediaMetadata",
+  // Machine translation: the queue of what it wrote, what it costs before it is
+  // bought, and what the memory saved. The words people write by hand and the
+  // glossary are promised, and stand without these.
+  "listTranslationReviews",
+  "getTranslationReview",
+  "approveTranslationReview",
+  "rejectTranslationReview",
+  "listTranslationMemory",
+  "getTranslationMemorySavings",
+  "estimateBulkTranslation",
+  "startBulkTranslation",
+  "getBulkTranslation",
   // The whole of the service clients screen.
   "listServiceClients",
   "getServiceClient",

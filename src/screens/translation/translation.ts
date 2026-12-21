@@ -1,0 +1,234 @@
+import {
+  getBulkTranslation,
+  getTranslatableFields,
+  getTranslationMemorySavings,
+} from "@/lib/api/generated/quarkino-operations";
+import type { Answer, Body, Row } from "@/lib/api/shapes";
+import { formatNumber } from "@/lib/format";
+import type { FieldMetadata, FormValues } from "@/lib/forms/types";
+import type { Chip, Reading, RecordSource } from "@/lib/pages/binding";
+
+export type Coverage = Answer<"getTranslationCoverage">;
+export type Gap = Coverage["missing"][number];
+export type Translatable = Answer<"getTranslatableFields">;
+export type Waiting = Row<"listTranslationReviews", "entries">;
+export type Sheet = Answer<"getTranslationReview">;
+export type MachineField = Sheet["fields"][number];
+export type Term = Row<"listGlossaryTerms", "terms">;
+export type Unit = Row<"listTranslationMemory", "units">;
+export type Savings = Answer<"getTranslationMemorySavings">;
+export type Run = Answer<"getBulkTranslation">;
+export type Asked = Body<"estimateBulkTranslation">;
+export type Estimate = Answer<"estimateBulkTranslation">;
+
+/**
+ * What can be translated field by field. The contract takes any word here and
+ * lists none, so the names are the backend's own. A kind this instance does not
+ * have answers 404, and is left out where it is drawn.
+ */
+export const KINDS = [
+  "contentType",
+  "contentField",
+  "taxonomy",
+  "term",
+  "specForm",
+  "specGroup",
+  "specKey",
+  "form",
+  "formField",
+  "coupon",
+  "campaign",
+  "orderState",
+  "shippingMethod",
+  "currency",
+  "walletTopUpProduct",
+  "profileField",
+  "setting",
+] as const;
+export type Kind = (typeof KINDS)[number];
+export const isKind = (value: string | null): value is Kind =>
+  (KINDS as readonly (string | null)[]).includes(value);
+
+/** The fields there are words for. Another is called what the server calls it. */
+const NAMED_FIELDS = [
+  "name",
+  "title",
+  "label",
+  "description",
+  "helpText",
+  "options",
+  "itemLabels",
+  "symbol",
+  "unit",
+  "badgeLabel",
+  "ackSubject",
+  "ackHeadline",
+  "ackBody",
+];
+export const fieldName = (field: string, { words }: Reading): string =>
+  NAMED_FIELDS.includes(field) ? words(`field.${field}`) : field;
+
+/** A language's name in the reader's own, or `null` for a code that is none. */
+export function knownLanguage(code: string, locale: string): string | null {
+  try {
+    return new Intl.DisplayNames([locale], { type: "language", fallback: "none" }).of(code) ?? null;
+  } catch {
+    // Not even the shape of a code.
+    return null;
+  }
+}
+export const languageName = (code: string, { locale }: Pick<Reading, "locale">): string =>
+  knownLanguage(code, locale) ?? code;
+
+export const characters = (count: number, { words }: Reading) => words("characters", { count });
+
+/** What was saved, each currency by itself: they do not add up. */
+export const savedWords = ({ avoidedByCurrency }: Savings, reading: Reading): string =>
+  avoidedByCurrency
+    .map(({ avoidedCostMinor, currencyCode }) => reading.money(avoidedCostMinor, currencyCode))
+    .join(" · ") || reading.words("nothing-saved");
+
+export const number = (value: number, { locale }: Pick<Reading, "locale">) =>
+  formatNumber(value, { locale });
+
+export const savings: RecordSource<Savings> = {
+  operation: getTranslationMemorySavings,
+  query: () => ({ days: "30" }),
+};
+
+export const thisRun: RecordSource<Run> = { operation: getBulkTranslation };
+/** How many jobs are over, however they ended. */
+export const over = ({ counts }: Run) => counts.total - counts.pending;
+/** Where the browser keeps the id of a run: nothing lists them. */
+export const LAST_RUN = "translation-run";
+
+export const thisRecord: RecordSource<Translatable> = { operation: getTranslatableFields };
+
+/* ---- The form of one record --------------------------------------------- */
+
+type FieldView = Translatable["fields"][number];
+
+const isLabels = ({ kind }: FieldView) => kind === "json-labels";
+const labelsOf = (value: unknown): Record<string, string> =>
+  value && typeof value === "object" && !Array.isArray(value)
+    ? Object.fromEntries(
+        Object.entries(value).filter((entry): entry is [string, string] =>
+          entry.every((part) => typeof part === "string"),
+        ),
+      )
+    : {};
+const textOf = (value: unknown) => (typeof value === "string" ? value : "");
+/** An option's own key may hold a dot, which a form reads as a step down. */
+const optionKey = (index: number) => `o${index}`;
+const PARAGRAPH = 80;
+const PARAGRAPHS = ["description", "helpText", "ackBody"];
+
+/** The controls of a record in one language: a box for each field, and one for each option. */
+export function formOf(
+  { fields }: Translatable,
+  language: string,
+  reading: Reading,
+): FieldMetadata[] {
+  const { words } = reading;
+  const from = (text: string) => (text ? words("source", { text }) : words("no-source"));
+  return fields.map((field): FieldMetadata => {
+    const name = fieldName(field.field, reading);
+    const label = words("in-language", { field: name, language: languageName(language, reading) });
+    if (isLabels(field)) {
+      return {
+        key: field.field,
+        type: "GROUP",
+        label,
+        help: words("labels-whole"),
+        required: false,
+        fields: Object.entries(labelsOf(field.source)).map(([, text], index) => ({
+          key: optionKey(index),
+          type: "TEXT",
+          label: text,
+          required: false,
+        })),
+      };
+    }
+    const source = textOf(field.source);
+    const long = PARAGRAPHS.includes(field.field) || source.length > PARAGRAPH;
+    return {
+      key: field.field,
+      type: long ? "TEXTAREA" : "TEXT",
+      label,
+      help: from(source),
+      required: false,
+    };
+  });
+}
+
+/** What the record has in that language now, as `formOf`'s controls hold it. */
+export const heldIn = ({ fields }: Translatable, language: string): FormValues =>
+  Object.fromEntries(
+    fields.map((field) => {
+      const now = field.values?.[language];
+      if (!isLabels(field)) return [field.field, textOf(now)];
+      const labels = labelsOf(now);
+      return [
+        field.field,
+        Object.fromEntries(
+          Object.keys(labelsOf(field.source)).map((option, index) => [
+            optionKey(index),
+            labels[option] ?? "",
+          ]),
+        ),
+      ];
+    }),
+  );
+
+/**
+ * Only the fields that are another than they were: the request says nothing of
+ * the version it was made from, so an untouched one would undo a colleague's.
+ */
+export function changedIn(
+  record: Translatable,
+  language: string,
+  values: FormValues,
+): Body<"saveTranslations">["values"] {
+  const held = heldIn(record, language);
+  const changed: Record<string, string | Record<string, string>> = {};
+  for (const field of record.fields) {
+    const key = field.field;
+    if (!isLabels(field)) {
+      const next = textOf(values[key]);
+      if (next !== held[key]) changed[key] = next;
+      continue;
+    }
+    const next = labelsOf(values[key]);
+    const before = labelsOf(held[key]);
+    const options = Object.keys(labelsOf(field.source));
+    if (options.every((_, index) => (next[optionKey(index)] ?? "") === before[optionKey(index)])) {
+      continue;
+    }
+    // The server replaces the labels whole. One it is not told of is gone.
+    changed[key] = Object.fromEntries(
+      options.flatMap((option, index) => {
+        const text = (next[optionKey(index)] ?? "").trim();
+        return text ? [[option, text]] : [];
+      }),
+    );
+  }
+  return changed;
+}
+
+/* ---- Review ------------------------------------------------------------- */
+
+const PROVIDERS = ["memory", "assist"];
+/** Who wrote it: a service by its own name, and the backend's two by ours. */
+export const providerChip = (key: string, { words }: Reading): Chip =>
+  PROVIDERS.includes(key)
+    ? { label: words(`provider.${key}`), tone: key === "memory" ? "success" : "neutral" }
+    : { label: key, tone: "info" };
+
+/** An editor's correction takes the mark off a field, and off these it cannot. */
+const approvalOnly = ({ fieldPath }: MachineField) => /^(seo|terms)\b/.test(fieldPath);
+
+export function fieldState(field: MachineField, { words }: Reading): Chip {
+  if (field.sourceChanged) return { label: words("source-changed"), tone: "warning" };
+  if (approvalOnly(field)) return { label: words("approval-only"), tone: "info" };
+  return { label: words("matches"), tone: "success" };
+}

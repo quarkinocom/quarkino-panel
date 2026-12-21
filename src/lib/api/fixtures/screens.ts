@@ -19,6 +19,7 @@ import { instanceAnswers } from "./screen-instance.ts";
 import { linkAnswers } from "./screen-links.ts";
 import { mediaAnswers } from "./screen-media.ts";
 import { settingAnswers } from "./screen-settings.ts";
+import { translationAnswers } from "./screen-translation.ts";
 import { uploadPolicyAnswers } from "./screen-upload-policies.ts";
 import { organizationAnswers } from "./screen-organizations.ts";
 import { profileFieldAnswers } from "./screen-profile-fields.ts";
@@ -57,6 +58,7 @@ const everyAnswer = () => [
   ...documentAnswers(),
   ...linkAnswers(),
   ...mediaAnswers(),
+  ...translationAnswers(),
   ...roleAnswers(),
   ...userAnswers(),
   ...securityAnswers(),
