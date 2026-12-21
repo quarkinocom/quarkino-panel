@@ -12,6 +12,15 @@ import { refusal, renderScreen } from "../support/screen.tsx";
 const as = { permissions: ["newsletter.*"] };
 const list = <NewsletterScreen view="list" />;
 
+async function openConsent(address: RegExp) {
+  const row = await screen.findByRole("row", { name: address });
+  const menu = within(row)
+    .getAllByRole("button")
+    .find((one) => one.getAttribute("aria-haspopup"))!;
+  fireEvent.keyDown(menu, { key: "Enter" });
+  fireEvent.click(await screen.findByRole("menuitem", { name: "Consent details" }));
+}
+
 test("the list draws each address with its consent and where it came from", async () => {
   const { sent } = renderScreen(list, as);
   const row = await screen.findByRole("row", { name: /negar@example\.test/ });
@@ -63,7 +72,7 @@ test("an email typed in the search is sent as the backend's own search", async (
 
 test("an address opens its consent, with a way to its account", async () => {
   renderScreen(list, as);
-  fireEvent.click(await screen.findByRole("button", { name: "reza@example.test" }));
+  await openConsent(/reza@example\.test/);
   const dialog = await screen.findByRole("dialog");
   assert.ok(within(dialog).getByText("Left"));
   assert.ok(within(dialog).getByText("Reza Akbari"));
@@ -73,10 +82,26 @@ test("an address opens its consent, with a way to its account", async () => {
 
 test("an address whose account was erased has no account to open", async () => {
   renderScreen(list, as);
-  fireEvent.click(await screen.findByRole("button", { name: "zahra@example.test" }));
+  await openConsent(/zahra@example\.test/);
   const dialog = await screen.findByRole("dialog");
   assert.ok(within(dialog).getByText("Erased account"));
   assert.ok(within(dialog).queryByRole("link", { name: "Open the account" }) === null);
+});
+
+test("the person's page is offered for an account that exists, and not for an erased one", async () => {
+  renderScreen(list, as);
+  const row = await screen.findByRole("row", { name: /reza@example\.test/ });
+  fireEvent.keyDown(
+    within(row)
+      .getAllByRole("button")
+      .find((one) => one.getAttribute("aria-haspopup"))!,
+    { key: "Enter" },
+  );
+  const link = await screen.findByRole("menuitem", { name: "Open the person" });
+  assert.equal(
+    link.closest("a")?.getAttribute("href") ?? link.getAttribute("href"),
+    "/people/users/usr_reza",
+  );
 });
 
 test("a refused list says so", async () => {

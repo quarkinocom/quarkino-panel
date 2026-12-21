@@ -51,6 +51,17 @@ const shared: FieldBindings = {
   name: { name: "name", rules: { maxLength: 200 } },
   badge: { name: "badgeLabel", rules: { maxLength: 60 } },
   value: { name: "value", rules: { min: 0 } },
+  targets: { name: "targets" },
+  start: { name: "startsAt" },
+  end: { name: "endsAt" },
+  prio: { name: "priority" },
+  stack: { name: "stackable" },
+  on: { name: "isActive" },
+};
+
+/** The edit page does not draw the currency: a campaign keeps the one it has. */
+const withCurrency: FieldBindings = {
+  ...shared,
   currency: {
     name: "currencyCode",
     choices: {
@@ -61,18 +72,12 @@ const shared: FieldBindings = {
       }),
     },
   },
-  targets: { name: "targets" },
-  start: { name: "startsAt" },
-  end: { name: "endsAt" },
-  prio: { name: "priority" },
-  stack: { name: "stackable" },
-  on: { name: "isActive" },
 };
 
 const create: FormBinding<Campaign> = {
   kind: "form",
   fields: {
-    ...shared,
+    ...withCurrency,
     key: { name: "key", rules: { maxLength: 64 } },
     kind: {
       name: "discountKind",
@@ -124,7 +129,10 @@ const edit: FormBinding<Campaign> = {
     initial: formValues,
     request: (values, params, campaign) => ({
       params: { id: params.id ?? campaign.id },
-      body: changes(values) satisfies Body<"updateCampaign">,
+      body: changes({
+        ...values,
+        currencyCode: campaign.currencyCode ?? "",
+      }) satisfies Body<"updateCampaign">,
     }),
     title: "edit-title",
     submit: "edit-submit",

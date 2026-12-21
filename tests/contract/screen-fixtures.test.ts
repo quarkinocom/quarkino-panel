@@ -370,7 +370,7 @@ const EXCHANGES: Exchange[] = [
   { operation: operations.listCampaigns },
   {
     operation: operations.createCampaign,
-    body: { key: "spring", name: "Spring", discountKind: "PERCENT", value: 1000 },
+    body: { key: "summer", name: "Summer", discountKind: "PERCENT", value: 1000 },
     status: 201,
   },
   {

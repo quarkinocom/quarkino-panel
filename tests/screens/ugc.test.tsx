@@ -46,6 +46,9 @@ test("approving sends the decision for that post and is not offered for an appro
   const { sent } = renderScreen(list, as);
   await openRowMenu("Lovely and fresh");
   fireEvent.click(await screen.findByRole("menuitem", { name: "Approve" }));
+  const dialog = await screen.findByRole("alertdialog");
+  assert.deepEqual(writes(sent), []);
+  fireEvent.click(within(dialog).getByRole("button", { name: "Approve" }));
   await waitFor(() => assert.equal(writes(sent).length, 1));
   assert.equal(call(writes(sent)[0]!), "PATCH /admin/ugc/ugc_1/moderate");
   assert.deepEqual(writes(sent)[0]!.body, { status: "APPROVED" });
@@ -76,7 +79,7 @@ test("a post's page has its text, its thread and each report", async () => {
   assert.ok(await screen.findByText("Lovely and fresh."));
   await tab("Reports");
   assert.ok(await screen.findByText("Contains a phone number"));
-  assert.ok(screen.getByText("No reason given"));
+  assert.ok(screen.getAllByText("No reason given").length > 0);
 });
 
 test("an official reply is sent as plain text unless another format is chosen", async () => {
@@ -92,8 +95,11 @@ test("an official reply is sent as plain text unless another format is chosen", 
 
 test("profiles are approved from their own list", async () => {
   const { sent } = renderScreen(<UgcScreen view="profiles" />, as);
-  await openRowMenu("reza.a");
+  await openRowMenu("Reza Akbari");
   fireEvent.click(await screen.findByRole("menuitem", { name: "Approve" }));
+  fireEvent.click(
+    within(await screen.findByRole("alertdialog")).getByRole("button", { name: "Approve" }),
+  );
   await waitFor(() => assert.equal(writes(sent).length, 1));
   assert.equal(call(writes(sent)[0]!), "PATCH /admin/ugc/profiles/usr_reza/moderate");
   assert.deepEqual(writes(sent)[0]!.body, { status: "APPROVED" });

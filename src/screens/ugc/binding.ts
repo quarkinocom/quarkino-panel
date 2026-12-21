@@ -13,7 +13,9 @@ import type {
   FormDialogBinding,
   ListBinding,
   PageBinding,
+  Reading,
   RecordBinding,
+  RequestParts,
   TableBlockBinding,
   TimelineBlockBinding,
 } from "@/lib/pages/binding";
@@ -39,6 +41,20 @@ type Reply = NonNullable<Detail["thread"]>[number];
 
 const text = (value: unknown) => (typeof value === "string" ? value.trim() : "");
 
+const statusFilter = {
+  key: "status",
+  options: ({ words }: Reading) =>
+    STATUSES.map((value) => ({ value, label: words(value.toLowerCase()) })),
+};
+const kindFilter = {
+  key: "kind",
+  options: ({ words }: Reading) =>
+    KINDS.map((value) => ({ value, label: words(value.toLowerCase()) })),
+};
+
+/** The filters of both screens: reported-only is the other one's whole point. */
+export const queueFilters = { status: statusFilter, kind: kindFilter };
+
 export const list: ListBinding<Post> = {
   kind: "list",
   operation: listUgcPosts,
@@ -54,15 +70,7 @@ export const list: ListBinding<Post> = {
     at: { value: ({ createdAt }) => createdAt },
   },
   filters: {
-    status: {
-      key: "status",
-      options: ({ words }) =>
-        STATUSES.map((value) => ({ value, label: words(value.toLowerCase()) })),
-    },
-    kind: {
-      key: "kind",
-      options: ({ words }) => KINDS.map((value) => ({ value, label: words(value.toLowerCase()) })),
-    },
+    ...queueFilters,
     "reported-only": {
       key: "reportedOnly",
       options: ({ words }) => [{ value: "true", label: words("reported-only") }],
@@ -106,7 +114,7 @@ const thread: TimelineBlockBinding<Reply> = {
     ]
       .filter(Boolean)
       .join(" · "),
-    at: reply.createdAt,
+    at: reply.createdAt ?? "",
   }),
 };
 
@@ -230,16 +238,10 @@ export const binding: PageBinding = {
         isProfile(record)
           ? Boolean(record.userId) && record.profileStatus !== "APPROVED"
           : hasId(record) && record.status !== "APPROVED",
-      request: (record: Post | Profile) =>
-        isProfile(record)
-          ? {
-              params: { userId: record.userId ?? "" },
-              body: { status: "APPROVED" } satisfies Body<"moderateUgcProfile">,
-            }
-          : {
-              params: { id: idOf(record) },
-              body: { status: "APPROVED" } satisfies Body<"moderateUgcPost">,
-            },
+      request: (record: Post | Profile): RequestParts => ({
+        params: isProfile(record) ? { userId: record.userId ?? "" } : { id: idOf(record) },
+        body: { status: "APPROVED" } as const,
+      }),
     },
     "reject-with-a-note": { when: (post: Post) => hasId(post) && post.status !== "REJECTED" },
     spam: { when: (post: Post) => hasId(post) && post.status !== "SPAM" },

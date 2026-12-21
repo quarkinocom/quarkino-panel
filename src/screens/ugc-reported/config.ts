@@ -29,7 +29,7 @@ export const config: PageConfig = {
     list: {
       kind: "list",
       title: "views.list.title",
-      path: "/engagement/ugc?reportedOnly=true",
+      path: "/engagement/ugc/reported",
       filters: [
         {
           id: "status",

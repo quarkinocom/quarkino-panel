@@ -26,6 +26,9 @@ test("a reported post can be approved from its row", async () => {
     .find((one) => one.getAttribute("aria-haspopup"))!;
   fireEvent.keyDown(menu, { key: "Enter" });
   fireEvent.click(await screen.findByRole("menuitem", { name: "Approve" }));
+  fireEvent.click(
+    within(await screen.findByRole("alertdialog")).getByRole("button", { name: "Approve" }),
+  );
   await waitFor(() => assert.ok(sent.some(({ method }) => method === "PATCH")));
   const write = sent.find(({ method }) => method === "PATCH")!;
   assert.equal(write.path, "/admin/ugc/ugc_1/moderate");

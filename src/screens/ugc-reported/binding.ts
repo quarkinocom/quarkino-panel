@@ -1,6 +1,6 @@
 import type { PageBinding } from "@/lib/pages/binding";
 
-import { binding as ugc, detail, list } from "../ugc/binding";
+import { binding as ugc, detail, list, queueFilters } from "../ugc/binding";
 
 /**
  * The same queue as reviews and comments, asked only for the posts readers have
@@ -10,7 +10,12 @@ import { binding as ugc, detail, list } from "../ugc/binding";
 export const binding: PageBinding = {
   recordName: ugc.recordName,
   views: {
-    list: { ...list, query: () => ({ filters: { reportedOnly: "true" } }) },
+    list: {
+      ...list,
+      // The list is always the reported posts, so there is no filter for it.
+      filters: queueFilters,
+      query: () => ({ filters: { reportedOnly: "true" } }),
+    },
     detail,
   },
   actions: ugc.actions,

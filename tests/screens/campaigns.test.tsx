@@ -119,6 +119,9 @@ test("a campaign that is off is switched on from its menu, and cannot be stopped
   await openRowMenu("Old promotion");
   assert.ok(screen.queryByRole("menuitem", { name: "Stop now" }) === null);
   fireEvent.click(await screen.findByRole("menuitem", { name: "Switch on" }));
+  const dialog = await screen.findByRole("alertdialog");
+  assert.deepEqual(writes(sent), []);
+  fireEvent.click(within(dialog).getByRole("button", { name: "Switch on" }));
   await waitFor(() => assert.equal(writes(sent).length, 1));
   assert.deepEqual(writes(sent)[0]!.body, { isActive: true });
 });

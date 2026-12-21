@@ -1,6 +1,6 @@
 {
   "paths": {
-    "list": "/engagement/ugc?reportedOnly=true",
+    "list": "/engagement/ugc/reported",
     "detail": "/engagement/ugc/[id]"
   },
   "omit": [
