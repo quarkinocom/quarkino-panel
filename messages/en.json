@@ -17173,6 +17173,70 @@
         "moves-in": "Moves in",
         "moves-out": "Moves out"
       }
+    },
+    "realtime": {
+      "title": "Live connections",
+      "views": {
+        "overview": {
+          "title": "Live connections",
+          "subtitle": "What each process holds and did in the last hour. Counts only: no topic, person or address. Experimental.",
+          "actions": {
+            "reload": {
+              "label": "Reload"
+            }
+          }
+        }
+      },
+      "words": {
+        "enabled": "Enabled",
+        "off": "Off",
+        "experimental": "Experimental",
+        "off-title": "Live connections are switched off",
+        "off-body": "No event is published until the feature is switched on.",
+        "partial-title": "Only one process reported",
+        "partial-body": "The store of the counts could not be read, so only the process that answered is listed.",
+        "connections": "Connections",
+        "sse": "SSE",
+        "websocket": "WebSocket",
+        "published": "Published last hour",
+        "dropped": "Dropped last hour",
+        "slow-readers": "Slow readers: {count, number}",
+        "processes": "Processes",
+        "processes-note": "A process is listed once it held a connection or published, and for 30 s after its last report.",
+        "process": "Process",
+        "role": "Role",
+        "topics": "Topics",
+        "queue": "Waiting queue",
+        "refused": "Refused",
+        "reported": "Reported",
+        "this-process": "This process",
+        "role-api": "api",
+        "role-worker": "worker",
+        "queue-empty": "Empty",
+        "queue-held": "{events, plural, one {# event} other {# events}} · {size} (peak {peak})",
+        "no-processes": "No process has reported",
+        "by-kind": "Subscriptions by kind",
+        "no-kinds": "No subscriptions",
+        "last-hour": "Last hour",
+        "dropped-feature-off": "Dropped: feature off",
+        "dropped-slow-reader": "Dropped: slow reader",
+        "dropped-store": "Dropped: store unreachable",
+        "lagging": "Lagging disconnects",
+        "refused-person": "Refused: per person",
+        "refused-process": "Refused: per process",
+        "rules": "Rules for a new connection",
+        "rules-note": "These are the settings of the realtime group.",
+        "max-person": "Max per person",
+        "max-process": "Max per process",
+        "max-topics": "Max topics per connection",
+        "heartbeat": "Heartbeat",
+        "max-life": "Max connection life",
+        "recheck": "Recheck",
+        "seconds": "{count, number} s",
+        "minutes": "{count, number} min",
+        "not-reported": "Not reported",
+        "callout": "A person has at most {count, number} connections over all tabs and devices. An operator cannot end one person’s connections here; access is rechecked every {seconds, number} s."
+      }
     }
   }
 }

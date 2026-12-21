@@ -153,4 +153,7 @@ export const experimentalOperations: readonly string[] = [
   "getFiscalDocument",
   "downloadFiscalDocumentPdf",
   "renderFiscalDocument",
+  // The live connections page: counts of what each process holds. It is all the
+  // page is, and nothing promised reads it.
+  "getRealtimeOverview",
 ];

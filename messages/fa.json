@@ -17173,6 +17173,70 @@
         "moves-in": "حرکت‌های ورودی",
         "moves-out": "حرکت‌های خروجی"
       }
+    },
+    "realtime": {
+      "title": "اتصال‌های زنده",
+      "views": {
+        "overview": {
+          "title": "اتصال‌های زنده",
+          "subtitle": "هر فرایند چه اتصال‌هایی دارد و در ساعت گذشته چه کرد. فقط شمار: نه موضوع، نه شخص، نه نشانی. آزمایشی.",
+          "actions": {
+            "reload": {
+              "label": "بازخوانی"
+            }
+          }
+        }
+      },
+      "words": {
+        "enabled": "روشن",
+        "off": "خاموش",
+        "experimental": "آزمایشی",
+        "off-title": "اتصال زنده خاموش است",
+        "off-body": "تا روشن شدن قابلیت، رویدادی منتشر نمی‌شود.",
+        "partial-title": "فقط یک فرایند گزارش داد",
+        "partial-body": "ذخیره‌گاه شمارش‌ها خوانده نشد، پس فقط فرایندی که پاسخ داد فهرست شده است.",
+        "connections": "اتصال",
+        "sse": "SSE",
+        "websocket": "WebSocket",
+        "published": "منتشرشده در ساعت",
+        "dropped": "رهاشده در ساعت",
+        "slow-readers": "خوانندهٔ کند: {count, number}",
+        "processes": "فرایندها",
+        "processes-note": "فرایندی فهرست می‌شود که اتصالی داشته یا رویدادی منتشر کرده، و تا ۳۰ ثانیه پس از آخرین گزارش.",
+        "process": "فرایند",
+        "role": "نقش",
+        "topics": "موضوع",
+        "queue": "صف انتظار",
+        "refused": "ردشده",
+        "reported": "گزارش",
+        "this-process": "همین فرایند",
+        "role-api": "api",
+        "role-worker": "worker",
+        "queue-empty": "خالی",
+        "queue-held": "{events, number} رویداد · {size} (بیشینه {peak})",
+        "no-processes": "هیچ فرایندی گزارش نداده است",
+        "by-kind": "اشتراک‌ها بر اساس نوع",
+        "no-kinds": "اشتراکی نیست",
+        "last-hour": "ساعت گذشته",
+        "dropped-feature-off": "رها: قابلیت خاموش",
+        "dropped-slow-reader": "رها: خوانندهٔ کند",
+        "dropped-store": "رها: ذخیره‌گاه در دسترس نبود",
+        "lagging": "قطع به‌خاطر عقب‌ماندن",
+        "refused-person": "رد: سقف هر شخص",
+        "refused-process": "رد: سقف هر فرایند",
+        "rules": "قواعد اتصال تازه",
+        "rules-note": "این‌ها تنظیمات گروه realtime هستند.",
+        "max-person": "حداکثر برای هر شخص",
+        "max-process": "حداکثر برای هر فرایند",
+        "max-topics": "حداکثر موضوع هر اتصال",
+        "heartbeat": "ضربان",
+        "max-life": "بیشینهٔ عمر اتصال",
+        "recheck": "بازبینی دسترسی",
+        "seconds": "{count, number} ثانیه",
+        "minutes": "{count, number} دقیقه",
+        "not-reported": "گزارش نشده",
+        "callout": "هر شخص حداکثر {count, number} اتصال در همهٔ زبانه‌ها و دستگاه‌ها دارد. بستن اتصال یک شخص از اینجا ممکن نیست؛ دسترسی هر {seconds, number} ثانیه بازبینی می‌شود."
+      }
     }
   }
 }
