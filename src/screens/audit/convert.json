@@ -1,0 +1,142 @@
+{
+  "paths": {
+    "list": "/system/audit",
+    "visits": "/system/audit/visits",
+    "visit": "/system/audit/visits/[visitId]"
+  },
+  "text": {
+    "dialogs.entry.title": ["رویداد", "Entry"],
+    "dialogs.export.body": [
+      "فایل به‌صورت یک کار خروجی ساخته می‌شود و در «خروجی‌ها» دنبال می‌شود.",
+      "The file is built as an export job, and followed under Exports."
+    ],
+    "dialogs.export.confirm.label": ["ساخت فایل", "Build the file"],
+    "dialogs.export.toast": ["در صف قرار گرفت", "Queued"],
+    "views.visit.tabs.acts.main.recorded-acts-oldest-first.note": [
+      "جزئیات هر کار همان‌طور که سرور می‌فرستد نشان داده می‌شود؛ ممکن است خالی باشد.",
+      "Each act’s details are shown as the server sends them, and may be empty."
+    ],
+    "views.visit.callout.title": [
+      "کارهای ثبت‌شده: {acts}؛ خواندن‌ها ثبت نمی‌شوند",
+      "Acts recorded: {acts}; reads are not recorded"
+    ],
+    "views.visit.callout.body": [
+      "در این بازدید {reads} رکورد خوانده شد که {personal} تای آن‌ها اطلاعات شخصی بود. فهرست پایین فقط کارهای ثبت‌شده است، به ترتیب زمان، بدون شروع و پایان بازدید.",
+      "This visit read {reads} records, {personal} of them personal. The list below is recorded acts only, oldest first, without the visit’s own start and end."
+    ]
+  },
+  "words": {
+    "system": ["سامانه", "System"],
+    "erased": ["حساب پاک‌شده", "Erased account"],
+    "write": ["انجام کار", "Act as"],
+    "readonly": ["فقط دیدن", "Look only"],
+    "running": ["در جریان", "Running"],
+    "ended": ["پایان‌یافته", "Ended"],
+    "unknown-count": ["تعداد نامعلومی", "an unknown number of"],
+    "not-counted": ["شمرده نشد", "Not counted"],
+    "read-detail": ["{personal} شخصی · {models} مدل", "{personal} personal · {models} models"],
+    "not-asked": ["پرسیده نمی‌شود", "Not asked for"],
+    "recorded": ["ثبت می‌شود", "Recorded"],
+    "not-recorded": ["ثبت نمی‌شود", "Not recorded"],
+    "boundary": ["مرز بازدید", "Boundary"],
+    "minutes": ["{n} دقیقه", "{n} min"],
+    "under-a-minute": ["کمتر از یک دقیقه", "Under a minute"],
+    "f-id": ["شناسه‌ی رویداد", "Entry id"],
+    "f-when": ["زمان", "When"],
+    "f-actor": ["انجام‌دهنده", "Actor"],
+    "f-action": ["کار", "Action"],
+    "f-type": ["نوع هدف", "Target type"],
+    "f-target": ["شناسه‌ی هدف", "Target id"],
+    "f-metadata": ["جزئیات", "Details"],
+    "no-details": ["چیزی ثبت نشده", "Nothing recorded"],
+    "entry-note": [
+      "این ردیف می‌گوید چیزی تغییر کرد. «از چه به چه» در این ردیف نیست.",
+      "This row says that something changed. It does not say from what to what."
+    ],
+    "close": ["بستن", "Close"],
+    "export-note": [
+      "فایل به‌صورت یک کار خروجی ساخته می‌شود.",
+      "The file is built as an export job."
+    ],
+    "no-acts": ["کاری ثبت نشده", "No act was recorded"]
+  },
+  "ids": {},
+  "omit": [
+    {
+      "at": "views.list.views",
+      "why": "Saved views come with their own control, and the contract has no catalogue of action codes to build them from."
+    },
+    {
+      "at": "views.list.filters.actor",
+      "why": "It needs a person's id, and no picker is drawn for the people list."
+    },
+    {
+      "at": "views.list.filters.action",
+      "why": "The contract has no catalogue of action codes to offer."
+    },
+    {
+      "at": "views.list.filters.target-type",
+      "why": "The contract has no catalogue of target types to offer."
+    },
+    {
+      "at": "views.list.rowActions.entry-details",
+      "why": "The row already opens the entry, and the by-id read is experimental."
+    },
+    {
+      "at": "views.list.rowActions.everything-by-this-actor",
+      "why": "It needs the actor filter, which no picker draws."
+    },
+    {
+      "at": "views.list.rowActions.target-s-change-history",
+      "why": "It names no operation, and the log cannot be asked for one record."
+    },
+    {
+      "at": "views.visits.callout",
+      "why": "Nothing draws a callout above a list. The visit's own page says what is recorded."
+    },
+    {
+      "at": "views.visits.views",
+      "why": "Saved views come with their own control; the kind is a column."
+    },
+    {
+      "at": "views.visits.filters.operator",
+      "why": "It needs a person's id, and no picker is drawn for the people list."
+    },
+    {
+      "at": "views.visits.filters.person",
+      "why": "It needs a person's id, and no picker is drawn for the people list."
+    },
+    {
+      "at": "views.visits.rowActions.visits-by-this-operator",
+      "why": "It needs the operator filter, which no picker draws."
+    },
+    {
+      "at": "views.visits.rowActions.visits-to-this-person",
+      "why": "It needs the person filter, which no picker draws."
+    },
+    {
+      "at": "views.visit.actions.all-visits-to-this-person",
+      "why": "It needs the person filter, which no picker draws."
+    },
+    {
+      "at": "views.visit.tabs.acts.main.recorded-acts-oldest-first.rowActions.entry-details",
+      "why": "The by-id read of an entry is experimental, and an act here has no more to show than its row."
+    },
+    {
+      "at": "views.visit.tabs.what-is-recorded.main.server-note-english",
+      "why": "Nothing draws a block of code, and the note is English in every language."
+    },
+    {
+      "at": "dialogs.export.fields.personal",
+      "why": "The export asks for every column the operator may take; naming them needs the exporter's own list."
+    },
+    {
+      "at": "dialogs.export.fields.fmt",
+      "why": "The server's own format is used."
+    },
+    {
+      "at": "dialogs.export.callout",
+      "why": "It claims what the operator does not hold; the server refuses what is not allowed."
+    }
+  ]
+}

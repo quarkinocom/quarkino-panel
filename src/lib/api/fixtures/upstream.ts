@@ -496,6 +496,7 @@ function fixtureAccess(requested: string | null): Response {
           "wallet_top_up_products.*",
           "wallet_deposits.*",
           "export_destinations.*",
+          "audit.*",
         ]
       : ["content.*.list:own"],
     organization: { id: acting.id, isRoot: acting.isRoot, key: acting.key, name: acting.name },

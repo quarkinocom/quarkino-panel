@@ -1033,3 +1033,18 @@ test("an export is followed from its list to its page, and a schedule is opened"
   await passesAxe(page);
   expect(consoleErrors).toEqual([]);
 });
+
+test("an audit entry is opened, and a support visit is read", async ({ page, consoleErrors }) => {
+  await page.goto("/system/audit");
+  await page.getByRole("button", { name: "Negar Rezaei" }).click();
+  await expect(page.getByRole("dialog").getByText("aud_1")).toBeVisible();
+  await passesAxe(page);
+  await page.keyboard.press("Escape");
+
+  await page.goto("/system/audit/visits");
+  await page.getByRole("link", { name: "Maryam Hosseini" }).first().click();
+  await expect(page).toHaveURL(/\/system\/audit\/visits\/vis_/);
+  await expect(page.getByText("reads are not recorded").first()).toBeVisible();
+  await passesAxe(page);
+  expect(consoleErrors).toEqual([]);
+});

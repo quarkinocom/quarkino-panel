@@ -22832,6 +22832,240 @@
         "live-title": "Live data",
         "personal-column": "{name} · personal"
       }
+    },
+    "audit": {
+      "title": "Audit log",
+      "views": {
+        "list": {
+          "title": "Audit log",
+          "subtitle": "Who did what, to what, and when. Read only: nothing here can be edited or deleted through the API. A missing row is weak evidence: not every act is recorded.",
+          "actions": {
+            "support-visits": {
+              "label": "Support visits"
+            },
+            "export-file": {
+              "label": "Export file"
+            }
+          },
+          "filters": {
+            "when": {
+              "label": "When"
+            }
+          },
+          "columns": {
+            "when": {
+              "label": "When"
+            },
+            "actor": {
+              "label": "Actor"
+            },
+            "action": {
+              "label": "Action"
+            },
+            "type": {
+              "label": "Target type"
+            },
+            "target": {
+              "label": "Target id"
+            },
+            "tag": {
+              "label": "Mark"
+            }
+          },
+          "empty": {
+            "title": "Nothing recorded yet",
+            "body": "Operators’ acts, such as a role or setting change, are recorded here. Reads are not."
+          }
+        },
+        "visits": {
+          "title": "Support visits",
+          "subtitle": "Each row is one time an operator went into somebody’s account. The action count is recorded acts only; reads are not in it.",
+          "filters": {
+            "started": {
+              "label": "Started"
+            }
+          },
+          "columns": {
+            "op": {
+              "label": "Operator"
+            },
+            "who": {
+              "label": "Person"
+            },
+            "kind": {
+              "label": "Kind"
+            },
+            "at": {
+              "label": "Started"
+            },
+            "state": {
+              "label": "Status"
+            },
+            "acts": {
+              "label": "Acts recorded"
+            },
+            "read": {
+              "label": "Records read"
+            }
+          },
+          "rowActions": {
+            "acts-of-this-visit": {
+              "label": "Acts of this visit"
+            }
+          },
+          "empty": {
+            "title": "No support visits yet",
+            "body": "When an operator uses “Look as” or “Act as” on a person’s page, a row appears here."
+          }
+        },
+        "visit": {
+          "callout": {
+            "title": "Acts recorded: {acts}; reads are not recorded",
+            "body": "This visit read {reads} records, {personal} of them personal. The list below is recorded acts only, oldest first, without the visit’s own start and end."
+          },
+          "tabs": {
+            "acts": {
+              "side": {
+                "stats": {
+                  "items": {
+                    "requests": {
+                      "label": "Requests"
+                    },
+                    "records-read": {
+                      "label": "Records read"
+                    },
+                    "personal-records": {
+                      "label": "Personal records"
+                    },
+                    "distinct-models": {
+                      "label": "Distinct models"
+                    }
+                  }
+                },
+                "visit": {
+                  "title": "Visit",
+                  "rows": {
+                    "operator": {
+                      "label": "Operator"
+                    },
+                    "person": {
+                      "label": "Person"
+                    },
+                    "kind": {
+                      "label": "Kind"
+                    },
+                    "duration": {
+                      "label": "Duration"
+                    },
+                    "visit-id": {
+                      "label": "Visit id"
+                    },
+                    "reason": {
+                      "label": "Reason"
+                    }
+                  }
+                },
+                "callout": {
+                  "body": "The same operator’s acts outside this visit never appear here; find them in the audit log by actor.",
+                  "action": {
+                    "label": "Audit log"
+                  }
+                }
+              },
+              "label": "Acts",
+              "main": {
+                "recorded-acts-oldest-first": {
+                  "title": "Recorded acts, oldest first",
+                  "note": "Each act’s details are shown as the server sends them, and may be empty.",
+                  "columns": {
+                    "at": {
+                      "label": "At"
+                    },
+                    "a": {
+                      "label": "Action"
+                    },
+                    "ty": {
+                      "label": "Target type"
+                    },
+                    "id": {
+                      "label": "Target id"
+                    },
+                    "m": {
+                      "label": "Details"
+                    }
+                  }
+                }
+              }
+            },
+            "what-is-recorded": {
+              "label": "What is recorded",
+              "main": {
+                "recording-in-this-visit": {
+                  "title": "Recording in this visit",
+                  "items": {
+                    "acts": {
+                      "label": "Acts",
+                      "description": "Every change the code declares"
+                    },
+                    "reads": {
+                      "label": "Reads",
+                      "description": "Only how many records, not which"
+                    },
+                    "start-and-end": {
+                      "label": "Start and end",
+                      "description": "They bound the visit; not counted as acts"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "dialogs": {
+        "entry": {
+          "title": "Entry",
+          "confirm": {
+            "label": "Close"
+          }
+        },
+        "export": {
+          "title": "Export the audit log",
+          "body": "The file is built as an export job, and followed under Exports.",
+          "confirm": {
+            "label": "Build the file"
+          },
+          "toast": "Queued"
+        }
+      },
+      "words": {
+        "system": "System",
+        "erased": "Erased account",
+        "write": "Act as",
+        "readonly": "Look only",
+        "running": "Running",
+        "ended": "Ended",
+        "unknown-count": "an unknown number of",
+        "not-counted": "Not counted",
+        "read-detail": "{personal} personal · {models} models",
+        "not-asked": "Not asked for",
+        "recorded": "Recorded",
+        "not-recorded": "Not recorded",
+        "boundary": "Boundary",
+        "minutes": "{n} min",
+        "under-a-minute": "Under a minute",
+        "f-id": "Entry id",
+        "f-when": "When",
+        "f-actor": "Actor",
+        "f-action": "Action",
+        "f-type": "Target type",
+        "f-target": "Target id",
+        "f-metadata": "Details",
+        "no-details": "Nothing recorded",
+        "entry-note": "This row says that something changed. It does not say from what to what.",
+        "close": "Close",
+        "export-note": "The file is built as an export job."
+      }
     }
   }
 }
