@@ -694,7 +694,7 @@ test("the order workflow is read state by state, and a move is edited", async ({
 test("a case is opened from the list", async ({ page, consoleErrors }) => {
   await page.goto("/engagement/cases");
   await passesAxe(page);
-  await page.getByRole("link", { name: /^CASE-9HB4ZQ2N/ }).click();
+  await page.getByRole("link", { name: /Scholarship programme/ }).click();
   await expect(page.getByRole("heading", { level: 1, name: "CASE-9HB4ZQ2N" })).toBeVisible();
   await expect(page.getByText("The second page is missing")).toBeVisible();
   await passesAxe(page);

@@ -14,6 +14,7 @@ export function CaseDocumentsNote() {
   return (
     <EmptyState
       title={t("title")}
+      level={1}
       description={t("body")}
       action={
         <Button asChild>
