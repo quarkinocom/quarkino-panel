@@ -1005,10 +1005,10 @@ test("an export destination is opened, and its address changed", async ({
   await passesAxe(page);
 
   await page.getByRole("link", { name: "Change address or key", exact: true }).click();
-  await expect(page.getByLabel("Bucket")).toHaveValue("warehouse-feed");
+  await expect(page.getByRole("textbox", { name: "Bucket" })).toHaveValue("warehouse-feed");
   await passesAxe(page);
   const saved = page.waitForRequest((request) => request.method() === "PATCH");
-  await page.getByLabel("Bucket").fill("warehouse-2");
+  await page.getByRole("textbox", { name: "Bucket" }).fill("warehouse-2");
   await page.getByRole("button", { name: "Save", exact: true }).click();
   expect((await saved).postDataJSON()).toEqual({ bucket: "warehouse-2" });
   expect(consoleErrors).toEqual([]);
