@@ -1,6 +1,6 @@
 {
   "formatVersion": 1,
-  "generatedAt": "2026-12-21T14:26:25.878Z",
+  "generatedAt": "2026-12-21T16:23:55.045Z",
   "entries": [
     {
       "name": "Button",
@@ -1533,6 +1533,405 @@
         }
       ],
       "example": "const [phone, setPhone] = React.useState(\"\");\n\n<FormField label={t(\"phone\")}>\n  <PhoneInput value={phone} onChange={setPhone} label={t(\"dialling-code\")} />\n</FormField>"
+    },
+    {
+      "name": "ColorInput",
+      "importPath": "@/components/ui/color-input",
+      "sourcePath": "src/components/ui/color-input.tsx",
+      "kind": "primitive",
+      "summary": "A colour as a swatch that opens the platform's picker, and its hex beside it.",
+      "whenNotToUse": "A choice among a fixed palette is a RadioGroup in its swatch appearance, not a free colour. Not for a theme: the brand tokens are set once, in the branding settings, and every screen reads them. Inside a SchemaForm the COLOR type already renders this through ColorField; import it directly only in a hand-written form. It does not decide whether a colour is allowed (contrast, brand rules): that is the form's report.",
+      "keywords": [
+        "color",
+        "colour",
+        "swatch",
+        "picker",
+        "hex",
+        "palette",
+        "brand",
+        "theme"
+      ],
+      "skills": [
+        "schema-forms",
+        "component-standards",
+        "a11y-rtl"
+      ],
+      "related": [
+        "Input",
+        "RadioGroup",
+        "FormField"
+      ],
+      "variants": {},
+      "states": [
+        "default",
+        "focus-visible",
+        "filled",
+        "invalid",
+        "required",
+        "disabled",
+        "read-only",
+        "overflow"
+      ],
+      "formControl": {},
+      "props": [
+        {
+          "name": "value",
+          "type": "string",
+          "required": true,
+          "description": "`#RRGGBB`, or whatever is being typed. The empty string is no colour. Three-digit shorthand is accepted and settles into six digits on blur."
+        },
+        {
+          "name": "onChange",
+          "type": "(value: string) => void",
+          "required": true,
+          "description": "Called with the text as typed, and with `#RRGGBB` when the picker is used or a finished colour settles. Persian digits are folded to Latin as they are typed."
+        }
+      ],
+      "example": "<FormField label={t(\"brand\")}>\n  <ColorInput value={colour} onChange={setColour} />\n</FormField>"
+    },
+    {
+      "name": "DateTimeInput",
+      "importPath": "@/components/ui/datetime-input",
+      "sourcePath": "src/components/ui/datetime-input.tsx",
+      "kind": "composed",
+      "summary": "A day and a time of day, chosen together and held as one wall-clock value.",
+      "whenNotToUse": "A day alone is DatePicker and a time alone is TimePicker. A span between two moments is two of these, or a DatePicker in range mode when only days matter. The value is `YYYY-MM-DDTHH:mm` with no zone and no offset: it is the day and the clock reading a person chose, and which zone that clock is in is the product's decision, applied once in the adapter. Do not send it to a server as an instant without that step.",
+      "keywords": [
+        "datetime",
+        "date",
+        "time",
+        "schedule",
+        "moment",
+        "timestamp",
+        "calendar",
+        "clock"
+      ],
+      "skills": [
+        "schema-forms",
+        "component-standards",
+        "a11y-rtl",
+        "i18n"
+      ],
+      "related": [
+        "DatePicker",
+        "TimePicker",
+        "DateField",
+        "FormField"
+      ],
+      "variants": {},
+      "states": [
+        "default",
+        "focus-visible",
+        "filled",
+        "invalid",
+        "required",
+        "disabled",
+        "read-only"
+      ],
+      "formControl": {
+        "notApplicable": {
+          "overflow": "Both halves are fixed-width readings (a day and a clock time) that the two triggers size for, so there is no value that can be longer than the box."
+        }
+      },
+      "props": [
+        {
+          "name": "value / onChange",
+          "type": "string | null",
+          "required": true,
+          "description": "Reported only once both halves are chosen. While one half is missing the control keeps what was chosen on screen and reports `null`, so a required field stays unsatisfied."
+        },
+        {
+          "name": "min / max / minuteStep",
+          "type": "string / string / number",
+          "description": "Bounds as ISO days, and the minute grid of the time column."
+        }
+      ],
+      "example": "<FormField label={t(\"starts-at\")}>\n  <DateTimeInput value={startsAt} onChange={setStartsAt} />\n</FormField>"
+    },
+    {
+      "name": "KeyValueInput",
+      "importPath": "@/components/ui/key-value-input",
+      "sourcePath": "src/components/ui/key-value-input.tsx",
+      "kind": "composed",
+      "summary": "Pairs of text: a key and its value, one row each, with optional column headings.",
+      "whenNotToUse": "Values with their own types (numbers, dates, a choice) are columns of a RepeaterInput. A fixed set of settings is a form section. Keys are free Latin identifiers: a key chosen from a list is a Select. It does not refuse a repeated key while somebody is typing; `hasDuplicateKeys` is what a submit asks, and the KEYVALUE type's own rule reports it.",
+      "keywords": [
+        "pairs",
+        "keys",
+        "values",
+        "headers",
+        "metadata",
+        "attributes",
+        "map",
+        "dictionary"
+      ],
+      "skills": [
+        "schema-forms",
+        "component-standards",
+        "a11y-rtl"
+      ],
+      "related": [
+        "RepeaterInput",
+        "TagsInput",
+        "FormField"
+      ],
+      "variants": {},
+      "states": [
+        "default",
+        "focus-visible",
+        "filled",
+        "empty",
+        "invalid",
+        "required",
+        "disabled",
+        "read-only",
+        "overflow"
+      ],
+      "formControl": {},
+      "props": [
+        {
+          "name": "value / onChange",
+          "type": "{ key: string; value: string }[]",
+          "required": true,
+          "description": "An ordered list rather than an object, because two rows with one key must be able to exist for the moment between typing the first and fixing it. `toPairs` and `fromPairs` convert from and to a server's map."
+        },
+        {
+          "name": "keyHeader / valueHeader / headers",
+          "type": "string / string / boolean",
+          "default": "panel words, headers on",
+          "description": "Column headings. When hidden they are still read to a screen reader."
+        }
+      ],
+      "example": "<FormField label={t(\"headers\")}>\n  <KeyValueInput value={pairs} onChange={setPairs} />\n</FormField>"
+    },
+    {
+      "name": "RangeInput",
+      "importPath": "@/components/ui/range-input",
+      "sourcePath": "src/components/ui/range-input.tsx",
+      "kind": "composed",
+      "summary": "A from/to pair of numbers: two boxes, either of which may stay open.",
+      "whenNotToUse": "Not a slider: a Slider picks one value or a rough span by dragging, and a range someone has to type exactly is two boxes. A span of days is DatePicker in range mode. A single bound is a NumberInput. It marks a start past the end and says so, but whether that blocks a save is the form's decision, through `isRangeReversed` and the RANGE type's own rule.",
+      "keywords": [
+        "range",
+        "from",
+        "between",
+        "minimum",
+        "maximum",
+        "bounds",
+        "interval",
+        "limits"
+      ],
+      "skills": [
+        "schema-forms",
+        "component-standards",
+        "a11y-rtl"
+      ],
+      "related": [
+        "NumberInput",
+        "Slider",
+        "DatePicker",
+        "FormField"
+      ],
+      "variants": {},
+      "states": [
+        "default",
+        "focus-visible",
+        "filled",
+        "invalid",
+        "required",
+        "disabled",
+        "read-only",
+        "overflow"
+      ],
+      "formControl": {},
+      "props": [
+        {
+          "name": "value / onChange",
+          "type": "{ from: number | null; to: number | null }",
+          "required": true,
+          "description": "`null` is an open end and not zero. Both boxes are NumberInputs without step buttons."
+        },
+        {
+          "name": "unit / min / max / step",
+          "type": "string / number",
+          "description": "Passed to both boxes. The unit is a caller string drawn inside each box."
+        }
+      ],
+      "example": "<FormField label={t(\"order-size\")}>\n  <RangeInput value={range} onChange={setRange} min={0} />\n</FormField>"
+    },
+    {
+      "name": "RepeaterInput",
+      "importPath": "@/components/ui/repeater-input",
+      "sourcePath": "src/components/ui/repeater-input.tsx",
+      "kind": "composed",
+      "summary": "Rows of cells edited in place, as a table that grows.",
+      "whenNotToUse": "One value, or a handful of fixed ones, is a form section and not a table. Pairs of text are KeyValueInput, which is this with two columns. A list the operator reorders or that holds rich records is a SortableList of cards. A repeatable group inside a SchemaForm renders through the schema's own group today; this is its table presentation for a hand-built form. It carries no validation: whether a row is complete is the form's report.",
+      "keywords": [
+        "repeater",
+        "rows",
+        "table",
+        "list",
+        "tiers",
+        "lines",
+        "grid",
+        "multiple"
+      ],
+      "skills": [
+        "schema-forms",
+        "component-standards",
+        "a11y-rtl",
+        "responsive"
+      ],
+      "related": [
+        "KeyValueInput",
+        "Table",
+        "SortableList",
+        "FormField"
+      ],
+      "variants": {},
+      "states": [
+        "default",
+        "focus-visible",
+        "filled",
+        "empty",
+        "invalid",
+        "required",
+        "disabled",
+        "read-only",
+        "overflow"
+      ],
+      "formControl": {},
+      "props": [
+        {
+          "name": "columns",
+          "type": "{ key, header, render(cell) }[]",
+          "required": true,
+          "description": "One per column. `render` gets the row, its index, the cell's accessible name, `update(row)`, and the disabled, read-only and invalid facts, which cross the field boundary as props."
+        },
+        {
+          "name": "createRow",
+          "type": "() => Row",
+          "required": true,
+          "description": "A new, empty row. Never a copy of the last: a duplicate nobody edited is a bug. The new row takes the focus."
+        },
+        {
+          "name": "min / max",
+          "type": "number",
+          "description": "Rows that cannot be removed, and rows that cannot be added past. Read-only draws neither button."
+        }
+      ],
+      "example": "<RepeaterInput\n  value={tiers}\n  onChange={setTiers}\n  createRow={() => ({ from: null, price: null })}\n  columns={[{ key: \"from\", header: t(\"from\"), render: ({ row, label, update }) => <NumberInput aria-label={label} controls={false} value={row.from} onChange={(from) => update({ ...row, from })} /> }]}\n/>"
+    },
+    {
+      "name": "SlugInput",
+      "importPath": "@/components/ui/slug-input",
+      "sourcePath": "src/components/ui/slug-input.tsx",
+      "kind": "primitive",
+      "summary": "The last segment of an address, after a prefix that cannot be edited.",
+      "whenNotToUse": "A whole URL is a URL field, which accepts any scheme and path. A value that is not an address segment (a code, a key) is an Input or a MaskedInput. The slug is Latin by design: letters of another script are dropped as they are typed, so a product that wants Persian slugs registers its own control. It only shapes what is typed; whether the slug is free is the server's answer.",
+      "keywords": [
+        "slug",
+        "url",
+        "address",
+        "permalink",
+        "path",
+        "prefix",
+        "segment",
+        "handle"
+      ],
+      "skills": [
+        "schema-forms",
+        "component-standards",
+        "a11y-rtl"
+      ],
+      "related": [
+        "Input",
+        "MaskedInput",
+        "UrlField",
+        "FormField"
+      ],
+      "variants": {},
+      "states": [
+        "default",
+        "focus-visible",
+        "filled",
+        "invalid",
+        "required",
+        "disabled",
+        "read-only",
+        "overflow"
+      ],
+      "formControl": {},
+      "props": [
+        {
+          "name": "prefix",
+          "type": "string",
+          "required": true,
+          "description": "The fixed part of the address, such as `/blog/`. Drawn inside the box and read as part of the field's description. The group is left to right in both languages."
+        },
+        {
+          "name": "value / onChange",
+          "type": "string / (value: string) => void",
+          "required": true,
+          "description": "The slug without the prefix. Typing is made into the nearest slug: lower case, spaces to hyphens, Latin letters and digits only. A trailing hyphen is trimmed on blur."
+        }
+      ],
+      "example": "<FormField label={t(\"address\")}>\n  <SlugInput prefix=\"/blog/\" value={slug} onChange={setSlug} />\n</FormField>"
+    },
+    {
+      "name": "TranslationsInput",
+      "importPath": "@/components/ui/translations-input",
+      "sourcePath": "src/components/ui/translations-input.tsx",
+      "kind": "composed",
+      "summary": "One value written once per language: a box for each, all on screen at once.",
+      "whenNotToUse": "A value in one language is an Input or a Textarea. A long document per language belongs in the editor per locale, on its own tab. It does not translate anything and does not say which languages a record needs: the locales are the caller's, and a value for a code that is not offered is kept untouched rather than dropped. Whether every language is required is a rule the server owns.",
+      "keywords": [
+        "translations",
+        "locale",
+        "language",
+        "multilingual",
+        "localisable",
+        "i18n",
+        "persian"
+      ],
+      "skills": [
+        "schema-forms",
+        "component-standards",
+        "a11y-rtl",
+        "i18n"
+      ],
+      "related": [
+        "Input",
+        "Textarea",
+        "FormField"
+      ],
+      "variants": {},
+      "states": [
+        "default",
+        "focus-visible",
+        "filled",
+        "invalid",
+        "required",
+        "disabled",
+        "read-only",
+        "overflow"
+      ],
+      "formControl": {},
+      "props": [
+        {
+          "name": "locales",
+          "type": "{ code, label, dir? }[]",
+          "required": true,
+          "description": "The languages offered, each named in its own words and laid out in its own direction. The field's label names the group; each box is named by its language."
+        },
+        {
+          "name": "multiline / flagMissing",
+          "type": "boolean",
+          "default": "false",
+          "description": "A paragraph per language rather than a line, and a word beside each language that has nothing in it yet."
+        }
+      ],
+      "example": "<FormField label={t(\"title\")}>\n  <TranslationsInput locales={locales} value={title} onChange={setTitle} flagMissing />\n</FormField>"
     },
     {
       "name": "Textarea",
@@ -3478,10 +3877,16 @@
           "description": "A ceiling, not a width: the dialog is full-width under it, so a narrow viewport shrinks it rather than pushing the page sideways."
         },
         {
+          "name": "mobile",
+          "type": "\"sheet\" | \"full\"",
+          "default": "\"sheet\"",
+          "description": "What a phone draws. Every dialog is a bottom sheet below md; full takes the whole screen, for more than five fields or a table."
+        },
+        {
           "name": "showCloseButton",
           "type": "boolean",
           "default": "true",
-          "description": "The floating close button. Turn it off where the footer already carries a dismissive action — and ModalHeader stops reserving room for it."
+          "description": "The close button in the header's corner. Turn it off where the footer already carries a dismissive action — and ModalHeader stops reserving room for it."
         },
         {
           "name": "ariaLabel",
@@ -3502,7 +3907,7 @@
         {
           "name": "medallion",
           "type": "React.ReactNode",
-          "description": "On ModalHeader. A ModalMedallion above the title. Decoration — it is aria-hidden, so the title has to stand without it."
+          "description": "On ModalHeader. A ModalMedallion beside the title, or above it when centred. Decoration — it is aria-hidden, so the title has to stand without it."
         },
         {
           "name": "align",
@@ -3754,7 +4159,22 @@
         {
           "name": "icon",
           "type": "React.ReactNode",
-          "description": "A glyph above the title, in Modal's ModalMedallion so it is the same tile every dialog uses. Its tone follows tone, so a destructive confirmation cannot get a reassuring glyph."
+          "description": "The glyph beside the title, in Modal's ModalMedallion so it is the same tile every dialog uses. An alert sign unless one is named. Its tone follows tone, so a destructive confirmation cannot get a reassuring glyph."
+        },
+        {
+          "name": "typed",
+          "type": "string",
+          "description": "A word the operator types before the action is allowed, for a deletion nothing can bring back. Shown in the panel's digits and matched in either."
+        },
+        {
+          "name": "dryRun",
+          "type": "{ title: string; run: () => Promise<readonly React.ReactNode[]> }",
+          "description": "Asks what the action would do when the dialog opens and lists the answer. The action waits for it, and a check that failed can be run again."
+        },
+        {
+          "name": "children",
+          "type": "React.ReactNode",
+          "description": "Whatever else the decision needs, such as where to move what is left. Pair with disabled while a field in it is not ready."
         }
       ],
       "example": "<ConfirmDialog open={open} onOpenChange={setOpen} onConfirm={remove}\n  title=\"Delete this record?\" />"
@@ -3765,7 +4185,7 @@
       "sourcePath": "src/components/ui/sheet.tsx",
       "kind": "primitive",
       "summary": "A panel that slides in from an edge.",
-      "whenNotToUse": "A short question is a Modal. A sheet earns its edge by carrying a lot — filters, a full navigation tree, a detail form. Content longer than the panel belongs in a SheetBody with `scroll`, never straight in the panel: it caps at 85dvh and has no overflow of its own, so anything taller is drawn past the edge it slid in from. And the drag handle is an enhancement, not the way out — a keyboard cannot perform a gesture, so Escape and the close button are what actually dismiss it. SheetFooter is for actions and the figures they are about; anything a reader has to scroll through is the body's, because a footer does not scroll. The panel has no width prop: it is 320px on an inline side, capped at 85dvw, and a fork that needs another number passes a className rather than the base growing a size axis with no caller.",
+      "whenNotToUse": "A short question is a Modal. A sheet earns its edge by carrying a lot — filters, a full navigation tree, a detail form. Content longer than the panel belongs in a SheetBody with `scroll`, never straight in the panel: it caps at 90dvh and has no overflow of its own, so anything taller is drawn past the edge it slid in from. And the drag handle is an enhancement, not the way out — a keyboard cannot perform a gesture, so Escape and the close button are what actually dismiss it. SheetFooter is for actions and the figures they are about; anything a reader has to scroll through is the body's, because a footer does not scroll. The panel has no width prop: it is 320px on an inline side, capped at 85dvw, and a fork that needs another number passes a className rather than the base growing a size axis with no caller.",
       "keywords": [
         "drawer",
         "panel",
@@ -5278,7 +5698,8 @@
       "variants": {
         "variant": [
           "line",
-          "segmented"
+          "segmented",
+          "page"
         ],
         "orientation": [
           "horizontal",
@@ -5301,9 +5722,9 @@
         },
         {
           "name": "variant",
-          "type": "\"line\" | \"segmented\"",
+          "type": "\"line\" | \"segmented\" | \"page\"",
           "default": "\"line\"",
-          "description": "Chosen on the list and read by the triggers."
+          "description": "Chosen on the list and read by the triggers. `page` is `line` from md and a row of pills below it; ListShell and DetailShell use it."
         }
       ],
       "example": "<Tabs defaultValue=\"overview\" activationMode=\"manual\">\n  <TabsList><TabsTrigger value=\"overview\">Overview</TabsTrigger></TabsList>\n  <TabsContent value=\"overview\">…</TabsContent>\n</Tabs>"
@@ -6236,6 +6657,130 @@
       "example": "<ItemGroup separated aria-label={t(\"members\")}>\n  {people.map((person) => (\n    <Item key={person.id}>\n      <ItemMedia>\n        <Avatar name={person.name} src={person.avatar} size=\"small\" />\n      </ItemMedia>\n      <ItemContent>\n        <ItemTitle>{person.name}</ItemTitle>\n        <ItemDescription>{person.email}</ItemDescription>\n      </ItemContent>\n      <ItemActions>\n        <Badge tone=\"success\">{t(\"active\")}</Badge>\n        <Button size=\"sm\" variant=\"ghost\" aria-label={t(\"actions\")}>…</Button>\n      </ItemActions>\n    </Item>\n  ))}\n</ItemGroup>"
     },
     {
+      "name": "ActionSheet",
+      "importPath": "@/components/ui/action-sheet",
+      "sourcePath": "src/components/ui/action-sheet.tsx",
+      "kind": "composed",
+      "summary": "A menu drawn for a thumb: the actions on one thing, in a sheet from the bottom.",
+      "whenNotToUse": "For a row in a table, RecordActions already opens this on a phone and a menu elsewhere, and carries the confirmation as well. On a desktop a menu beside its trigger is closer than the foot of the window, so use DropdownMenu. For anything with a field in it, use a Sheet.",
+      "keywords": [
+        "actions",
+        "options",
+        "commands",
+        "action sheet",
+        "bottom menu",
+        "mobile menu",
+        "phone menu",
+        "thumb"
+      ],
+      "skills": [
+        "responsive",
+        "a11y-rtl",
+        "ux"
+      ],
+      "related": [
+        "RecordActions",
+        "Sheet",
+        "DropdownMenu"
+      ],
+      "variants": {},
+      "states": [
+        "default",
+        "long"
+      ],
+      "overlay": {
+        "open": "click",
+        "states": [
+          "long"
+        ]
+      },
+      "props": [
+        {
+          "name": "title",
+          "type": "string",
+          "required": true,
+          "description": "What the actions act on, in its own words. It names the dialog."
+        },
+        {
+          "name": "items",
+          "type": "readonly ActionSheetItem[]",
+          "required": true,
+          "description": "An id, a translated verb, an optional glyph and a tone each. The first danger item gets a rule above it, so red is not the only sign of it."
+        },
+        {
+          "name": "onSelect",
+          "type": "(id: string) => void",
+          "required": true,
+          "description": "Called with the chosen id, after the sheet has been told to close."
+        }
+      ],
+      "example": "<ActionSheet open={open} onOpenChange={setOpen} title={row.name}\n  items={[{ id: \"edit\", label: t(\"edit\") }]} onSelect={run} />"
+    },
+    {
+      "name": "SaveBar",
+      "importPath": "@/components/ui/save-bar",
+      "sourcePath": "src/components/ui/save-bar.tsx",
+      "kind": "composed",
+      "summary": "The foot of a form page: Cancel and one main action, always in view.",
+      "whenNotToUse": "A form in a dialog or a sheet uses that surface's own footer. A page has one of these, so anything else it can do to the record belongs in its overflow menu and not beside Save.",
+      "keywords": [
+        "save",
+        "sticky footer",
+        "form actions",
+        "submit",
+        "unsaved changes",
+        "conflict"
+      ],
+      "skills": [
+        "schema-forms",
+        "responsive",
+        "ux"
+      ],
+      "related": [
+        "SchemaForm",
+        "FormField",
+        "Modal"
+      ],
+      "variants": {},
+      "states": [
+        "default",
+        "loading",
+        "disabled",
+        "error"
+      ],
+      "props": [
+        {
+          "name": "submitLabel",
+          "type": "string",
+          "required": true,
+          "description": "The one main action. It submits the form around it, or the one named by form."
+        },
+        {
+          "name": "onCancel",
+          "type": "() => void",
+          "description": "Draws Cancel before the main action. Without it there is one button."
+        },
+        {
+          "name": "saving",
+          "type": "boolean",
+          "default": "false",
+          "description": "The save is in flight: the main action is busy and Cancel waits."
+        },
+        {
+          "name": "dirty",
+          "type": "boolean",
+          "default": "false",
+          "description": "Says there are unsaved changes, unless status has something else to say."
+        },
+        {
+          "name": "conflict",
+          "type": "{ onReload: () => void }",
+          "description": "Somebody else saved first and the server refused. The bar says the changes are still here and offers the newer version."
+        }
+      ],
+      "example": "<SaveBar submitLabel={t(\"save\")} onCancel={leave} saving={pending} dirty={dirty} />"
+    },
+    {
       "name": "RecordActions",
       "importPath": "@/components/ui/record-actions",
       "sourcePath": "src/components/ui/record-actions.tsx",
@@ -6297,6 +6842,11 @@
           "name": "actions[].confirm",
           "type": "RecordActionConfirm",
           "description": "Raised as a ConfirmDialog the component owns, so no caller wires open state per row. title, description, confirmLabel and cancelLabel are all required by ConfirmDialog — ux asks a confirmation to name what will be affected and how many. reason adds the attributable note both products' audit trails want, and it reaches onSelect rather than being collected and dropped."
+        },
+        {
+          "name": "actions[].confirm.typed",
+          "type": "string",
+          "description": "The word ConfirmDialog asks for before an action nothing can undo."
         },
         {
           "name": "record",
@@ -6819,6 +7369,10 @@
         "columns": [
           "two",
           "one"
+        ],
+        "layout": [
+          "stacked",
+          "aligned"
         ]
       },
       "states": [
@@ -6841,9 +7395,275 @@
           "required": false,
           "default": "2",
           "description": "How many columns on a wide viewport. One column below lg either way: a two-column grid at 375px leaves each value about 150px, and an email address does not fit in that."
+        },
+        {
+          "name": "layout",
+          "type": "\"stacked\" | \"aligned\"",
+          "required": false,
+          "default": "\"stacked\"",
+          "description": "aligned is the key-value card: labels in their own column beside the values, the column as wide as the longest label and at most 40% of the list. Values wrap and are never cut. One column; columns does not apply."
         }
       ],
       "example": "<FactList\n  columns={2}\n  items={[\n    { id: \"phone\", label: t(\"phone\"), value: user.phone, missingReason: t(\"no-phone\") },\n    { id: \"city\", label: t(\"city\"), value: user.city, missingReason: t(\"no-city\") },\n  ]}\n/>"
+    },
+    {
+      "name": "BlockGrid",
+      "importPath": "@/components/ui/block-grid",
+      "sourcePath": "src/components/ui/block-grid.tsx",
+      "kind": "layout",
+      "summary": "A twelve-column grid whose blocks take a span of 4, 6, 8 or 12, and stack at full width below lg.",
+      "whenNotToUse": "Not for a screen the operator arranges: DashboardGrid reorders, resizes and persists a layout, and the spans here are fixed by whoever wrote the screen. Not for a row of equal figures either — StatRow keeps its cards two to a row on a phone and never narrower than 150px, which a span cannot promise. And not for a page with one main column and one side column that is really a record: DetailShell owns that anatomy.",
+      "keywords": [
+        "grid",
+        "layout",
+        "columns",
+        "blocks",
+        "span",
+        "twelve columns",
+        "page body",
+        "dashboard layout",
+        "two column",
+        "sidebar column"
+      ],
+      "skills": [
+        "responsive",
+        "component-standards",
+        "ui"
+      ],
+      "related": [
+        "DashboardGrid",
+        "DetailShell",
+        "StatRow",
+        "SplitView",
+        "Card"
+      ],
+      "variants": {
+        "arrangement": [
+          "eight-four",
+          "six-six",
+          "four-four-four"
+        ]
+      },
+      "states": [
+        "default",
+        "minimal",
+        "long"
+      ],
+      "props": [
+        {
+          "name": "children",
+          "type": "React.ReactNode",
+          "required": true,
+          "description": "BlockGridItem children, one per block. The grid is one column below lg whatever the spans say."
+        },
+        {
+          "name": "span (BlockGridItem)",
+          "type": "4 | 6 | 8 | 12",
+          "required": false,
+          "default": "12",
+          "description": "Twelfths of the row from lg up. Anything else is a type error rather than a guess."
+        }
+      ],
+      "example": "<BlockGrid>\n  <BlockGridItem span={8}>{/* the main block */}</BlockGridItem>\n  <BlockGridItem span={4}>{/* the aside */}</BlockGridItem>\n</BlockGrid>"
+    },
+    {
+      "name": "StatRow",
+      "importPath": "@/components/ui/stat-row",
+      "sourcePath": "src/components/ui/stat-row.tsx",
+      "kind": "composed",
+      "summary": "A row of stat cards: two to a row on a phone, the last one full width when the count is odd, never narrower than 150px, one figure size for the whole row.",
+      "whenNotToUse": "Not for the band of figures above a list: SummaryStrip carries the scope, the partial state and the server's own resolution of each figure. Not for a screen somebody arranges either; DashboardGrid reorders and persists. And one card on its own is a StatCard — a row of one is a card that has been given a wrapper for nothing.",
+      "keywords": [
+        "stats",
+        "stat cards",
+        "kpi",
+        "figures",
+        "metrics",
+        "two per row",
+        "numbers",
+        "row of cards",
+        "totals"
+      ],
+      "skills": [
+        "analytics",
+        "responsive",
+        "component-standards",
+        "a11y-rtl"
+      ],
+      "related": [
+        "StatCard",
+        "SummaryStrip",
+        "DashboardGrid",
+        "BlockGrid"
+      ],
+      "variants": {
+        "count": [
+          "four",
+          "five"
+        ]
+      },
+      "states": [
+        "default",
+        "loading",
+        "minimal",
+        "long",
+        "zero"
+      ],
+      "props": [
+        {
+          "name": "items",
+          "type": "readonly StatRowItem[]",
+          "required": true,
+          "description": "One per card: { id, label, value, currency, percent, delta, deltaLabel, caption }. Money is in the currency's smallest unit, as it is for StatCard."
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Every card draws its loading shape, so the row holds its height."
+        }
+      ],
+      "example": "<StatRow\n  items={[\n    { id: \"paid\", label: t(\"paid\"), value: 120_000, currency: \"USD\" },\n    { id: \"open\", label: t(\"open\"), value: 9 },\n    { id: \"late\", label: t(\"late\"), value: 2 },\n  ]}\n/>"
+    },
+    {
+      "name": "StateFlow",
+      "importPath": "@/components/ui/state-flow",
+      "sourcePath": "src/components/ui/state-flow.tsx",
+      "kind": "composed",
+      "summary": "The states a record can be in and the moves between them: each state with its tone, each move a labelled arrow written under it.",
+      "whenNotToUse": "Not for the progress of one record through a sequence — StatusSteps reports where a server-driven sequence is, and Stepper is the one the operator moves through. A state machine with no branches is a StatusSteps. And it is not a diagram editor: the states and moves are read, never dragged, and a graph too large to read as a list belongs in documentation rather than in a panel.",
+      "keywords": [
+        "state machine",
+        "workflow",
+        "flow",
+        "transitions",
+        "states",
+        "graph",
+        "order workflow",
+        "moves",
+        "nodes and edges"
+      ],
+      "skills": [
+        "a11y-rtl",
+        "component-standards",
+        "i18n",
+        "ux"
+      ],
+      "related": [
+        "StatusSteps",
+        "Stepper",
+        "StatusChip"
+      ],
+      "variants": {
+        "tones": [
+          "mixed",
+          "neutral"
+        ]
+      },
+      "states": [
+        "default",
+        "minimal",
+        "long"
+      ],
+      "props": [
+        {
+          "name": "nodes",
+          "type": "readonly StateFlowNode[]",
+          "required": true,
+          "description": "{ id, label, tone? }. The tone is the StatusChip's, so it always comes with a word."
+        },
+        {
+          "name": "edges",
+          "type": "readonly StateFlowEdge[]",
+          "required": true,
+          "description": "{ from, to, label? }. An edge naming an id that is not in nodes throws outside production."
+        },
+        {
+          "name": "current",
+          "type": "string",
+          "required": false,
+          "description": "The id of the state the record is in now. Marked in words, not only by border."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "Names the diagram for anyone who reaches it by landmark. Already translated."
+        }
+      ],
+      "example": "<StateFlow\n  label={t(\"order-states\")}\n  current=\"paid\"\n  nodes={[\n    { id: \"paid\", label: t(\"paid\"), tone: \"info\" },\n    { id: \"shipped\", label: t(\"shipped\"), tone: \"success\" },\n  ]}\n  edges={[{ from: \"paid\", to: \"shipped\", label: t(\"ship\") }]}\n/>"
+    },
+    {
+      "name": "MessagePreview",
+      "importPath": "@/components/ui/message-preview",
+      "sourcePath": "src/components/ui/message-preview.tsx",
+      "kind": "composed",
+      "summary": "What a template will look like where it is read: an email, an SMS or a push notification, drawn from plain text lines.",
+      "whenNotToUse": "Not for rendering rich or HTML content: lines are text, and a template's markup is never interpreted here. Not for the editor the template is written in — Editor owns that, and this sits beside it. And it is not a faithful pixel copy of any one client: it shows the channel's shape and where the words wrap, which is what a person checking a template needs.",
+      "keywords": [
+        "preview",
+        "template",
+        "email",
+        "sms",
+        "push notification",
+        "message",
+        "notification preview",
+        "mail",
+        "broadcast"
+      ],
+      "skills": [
+        "a11y-rtl",
+        "i18n",
+        "component-standards",
+        "ux"
+      ],
+      "related": [
+        "Editor",
+        "NotificationCentre",
+        "CodeBlock",
+        "Card"
+      ],
+      "variants": {
+        "device": [
+          "mail",
+          "sms",
+          "push"
+        ]
+      },
+      "states": [
+        "default",
+        "minimal",
+        "long",
+        "empty"
+      ],
+      "props": [
+        {
+          "name": "device",
+          "type": "\"mail\" | \"sms\" | \"push\"",
+          "required": true,
+          "description": "The channel's frame. The figure is named by it, in the panel's language."
+        },
+        {
+          "name": "lines",
+          "type": "readonly string[]",
+          "required": true,
+          "description": "The body, one paragraph per line, plain text. Each takes its own direction from its first strong letter."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": false,
+          "description": "The subject of a mail, the title of a push. An SMS has none."
+        },
+        {
+          "name": "sender",
+          "type": "string",
+          "required": false,
+          "description": "Who it is from, where the channel shows one."
+        }
+      ],
+      "example": "<MessagePreview\n  device=\"push\"\n  sender={t(\"brand\")}\n  title={t(\"shipped-title\")}\n  lines={[t(\"shipped-body\")]}\n/>"
     },
     {
       "name": "MissingValue",
@@ -7321,7 +8141,7 @@
           "name": "treatment",
           "type": "\"rail\" | \"inline\" | \"bar\" | \"vertical\"",
           "default": "\"rail\"",
-          "description": "rail puts the markers in a row on a connector with the label beneath. inline puts the marker beside its label with a chevron between steps, and becomes a column below sm. bar is one segmented track with the labels beneath and no markers, for more steps than a row of markers holds. vertical turns the rail down the block axis, which is what a wizard in a narrow column needs and what every source block breaks at."
+          "description": "rail puts the markers in a row on a connector with the label beneath, and turns vertical by itself when the stepper's own box is narrower than 560px (a container query, so a side sheet gets the column on a wide screen). inline puts the marker beside its label with a chevron between steps, and becomes a column below sm. bar is one segmented track with the labels beneath and no markers, for more steps than a row of markers holds. vertical turns the rail down the block axis, which is what a wizard in a narrow column needs and what every source block breaks at."
         },
         {
           "name": "reach",
@@ -7426,6 +8246,11 @@
           "name": "columns[].defaultHidden",
           "type": "boolean",
           "description": "The column arrives switched off and an operator turns it on once, through the visibility menu. The answer to a support code that was in every row of every screen: a value of a record is a column, and the defect was never that there was nowhere to put it — it was that everybody saw it always. It requires columnPreferences and throws in development without it, because a column nothing can turn back on is worse than one shown too often. Undecided and decided-to-show are different: hidden: undefined lets this apply, hidden: [] overrides it, and the menu writes the complete list on its first toggle."
+        },
+        {
+          "name": "card",
+          "type": "DataTableCard",
+          "description": "Which columns a phone's card is made of, by id: title, sub, chips, meta and the one figure at the end. Below md the table is a list of cards; without this, each card carries every shown column under its own heading."
         },
         {
           "name": "viewportRows",
@@ -7608,6 +8433,11 @@
           "description": "On a field's metadata: the key of a sibling this value must equal — confirm password, repeat the email. Reports must-match, naming the other field by its label."
         },
         {
+          "name": "fields[].width",
+          "type": "\"half\"",
+          "description": "Two neighbouring halves share a row where the form has room for both."
+        },
+        {
           "name": "fields",
           "type": "readonly FieldMetadata[]",
           "required": true,
@@ -7617,7 +8447,7 @@
           "name": "onSubmit",
           "type": "(values) => Promise<void>",
           "required": true,
-          "description": "Throw an AppError with `fields` to reject: the adapter has already flattened it to the same dotted paths the client rules use, so both land on the same input."
+          "description": "Throw an AppError with `fields` to reject: the adapter has already flattened it to the same dotted paths the client rules use, so both land on the same input. Anything else thrown, or a path no input has, is said above the fields."
         },
         {
           "name": "successMessage",

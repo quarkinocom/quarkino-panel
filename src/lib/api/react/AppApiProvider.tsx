@@ -23,6 +23,7 @@ import { adapter, experimentalOperations, extendFixtures, stepUp } from "@/confi
 import { actingWorkspace } from "@/lib/workspace/resolve";
 import { useWorkspace } from "@/lib/workspace/WorkspaceProvider";
 import { registerBasicFields, registerComplexFields } from "@/components/fields";
+import { registerExtendedFields } from "@/components/fields/extended";
 
 /**
  * The composition root: the client, built once, from `src/config/backend`.
@@ -53,6 +54,7 @@ export function AppApiProvider({ children }: { children: React.ReactNode }) {
 
   registerBasicFields();
   registerComplexFields();
+  registerExtendedFields();
 
   // `NEXT_PUBLIC_` because this is a client component and the value is
   // inlined at build time. One spike lost ten minutes to building without it and

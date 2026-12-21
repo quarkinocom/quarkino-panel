@@ -62,7 +62,7 @@ export const stepperEntry: CatalogMeta = {
       type: '"rail" | "inline" | "bar" | "vertical"',
       default: '"rail"',
       description:
-        "rail puts the markers in a row on a connector with the label beneath. inline puts the marker beside its label with a chevron between steps, and becomes a column below sm. bar is one segmented track with the labels beneath and no markers, for more steps than a row of markers holds. vertical turns the rail down the block axis, which is what a wizard in a narrow column needs and what every source block breaks at.",
+        "rail puts the markers in a row on a connector with the label beneath, and turns vertical by itself when the stepper's own box is narrower than 560px (a container query, so a side sheet gets the column on a wide screen). inline puts the marker beside its label with a chevron between steps, and becomes a column below sm. bar is one segmented track with the labels beneath and no markers, for more steps than a row of markers holds. vertical turns the rail down the block axis, which is what a wizard in a narrow column needs and what every source block breaks at.",
     },
     {
       name: "reach",

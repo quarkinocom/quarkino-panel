@@ -4,7 +4,8 @@ import { Ellipsis } from "lucide-react";
 import { useTranslations } from "next-intl";
 import * as React from "react";
 
-import { ConfirmDialog } from "@/components/ui/alert-dialog";
+import { ActionSheet } from "@/components/ui/action-sheet";
+import { ConfirmDialog, type ConfirmDryRun } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -14,6 +15,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useToast } from "@/components/ui/toast";
+import { useIsMobile } from "@/hooks/useMediaQuery";
 import { cn } from "@/lib/cn";
 import type { AppError } from "@/lib/api/app-error";
 
@@ -32,6 +34,10 @@ export interface RecordActionConfirm {
   cancelLabel: string;
   /** Where the backend records one, `ux` wants it in the form and not bolted on. */
   reason?: { label: string; placeholder?: string; required?: boolean };
+  /** The word to type first, where nothing can undo the action. */
+  typed?: string;
+  /** What it would do, asked before it is done. */
+  dryRun?: ConfirmDryRun;
 }
 
 interface RecordActionBase {
@@ -169,6 +175,8 @@ export const RecordActions = React.forwardRef<HTMLDivElement, RecordActionsProps
   function RecordActions({ actions, record, className, ...props }, ref) {
     const t = useTranslations("cells");
     const toast = useToast();
+    const mobile = useIsMobile();
+    const [sheetOpen, setSheetOpen] = React.useState(false);
     const [confirming, setConfirming] = React.useState<string | null>(null);
     /**
      * So the confirmation can hand focus back to something still on screen.
@@ -210,56 +218,90 @@ export const RecordActions = React.forwardRef<HTMLDivElement, RecordActionsProps
       }
     }
 
+    const choose = (action: RecordAction) => {
+      if (action.confirm) setConfirming(action.id);
+      else void run(action);
+    };
+
     const destructiveIndex = actions.findIndex((action) => action.tone === "danger");
 
     return (
       <div ref={ref} {...props} className={cn("flex items-center justify-end", className)}>
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
+        {mobile ? (
+          // The same trigger under the same name; only what it opens differs.
+          <>
             <Button
               ref={triggerRef}
               size="icon"
               variant="ghost"
+              aria-haspopup="dialog"
+              aria-expanded={sheetOpen}
               aria-label={t("actions-label", { record })}
+              onClick={() => setSheetOpen(true)}
             >
               <Ellipsis aria-hidden="true" className="size-4" />
             </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">
-            {actions.map((action, index) => (
-              <React.Fragment key={action.id}>
-                {/* The destructive one is fenced off rather than merely
+            <ActionSheet
+              open={sheetOpen}
+              onOpenChange={setSheetOpen}
+              title={record}
+              items={actions}
+              onSelect={(id) => {
+                const action = actions.find((one) => one.id === id);
+                if (action) choose(action);
+              }}
+              onCloseAutoFocus={(event) => {
+                event.preventDefault();
+                // A confirmation that has just opened keeps the focus it took.
+                if (confirming === null) triggerRef.current?.focus();
+              }}
+            />
+          </>
+        ) : (
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button
+                ref={triggerRef}
+                size="icon"
+                variant="ghost"
+                aria-label={t("actions-label", { record })}
+              >
+                <Ellipsis aria-hidden="true" className="size-4" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              {actions.map((action, index) => (
+                <React.Fragment key={action.id}>
+                  {/* The destructive one is fenced off rather than merely
                     coloured. `a11y-rtl` forbids signalling by colour alone,
                     and a separator is the part of that signal a reader who
                     cannot see the red still gets. */}
-                {index === destructiveIndex && index > 0 && <DropdownMenuSeparator />}
-                <DropdownMenuItem
-                  onSelect={() => {
-                    if (action.confirm) setConfirming(action.id);
-                    else void run(action);
-                  }}
-                  // The item's own variant now, where this was a fifth
-                  // hand-rolled copy — and the one that measured worst: it kept
-                  // `text-danger` on the highlight fill, which is 4.44:1 in
-                  // light and 3.68:1 in dark.
-                  variant={action.tone === "danger" ? "destructive" : "default"}
-                >
-                  {action.icon && (
-                    <span aria-hidden="true" className="flex shrink-0 items-center">
-                      {action.icon}
-                    </span>
-                  )}
-                  {/* `min-w-0` so a long label can wrap inside the menu's width cap
+                  {index === destructiveIndex && index > 0 && <DropdownMenuSeparator />}
+                  <DropdownMenuItem
+                    onSelect={() => choose(action)}
+                    // The item's own variant now, where this was a fifth
+                    // hand-rolled copy — and the one that measured worst: it kept
+                    // `text-danger` on the highlight fill, which is 4.44:1 in
+                    // light and 3.68:1 in dark.
+                    variant={action.tone === "danger" ? "destructive" : "default"}
+                  >
+                    {action.icon && (
+                      <span aria-hidden="true" className="flex shrink-0 items-center">
+                        {action.icon}
+                      </span>
+                    )}
+                    {/* `min-w-0` so a long label can wrap inside the menu's width cap
                       rather than pushing the surface wider than the viewport —
                       the defect this found on a 375px screen in English. It
                       wraps and does not truncate: a command nobody can read is
                       not a command. */}
-                  <span className="min-w-0 flex-1">{action.label}</span>
-                </DropdownMenuItem>
-              </React.Fragment>
-            ))}
-          </DropdownMenuContent>
-        </DropdownMenu>
+                    <span className="min-w-0 flex-1">{action.label}</span>
+                  </DropdownMenuItem>
+                </React.Fragment>
+              ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
+        )}
 
         {active?.confirm && (
           <ConfirmDialog
@@ -275,6 +317,8 @@ export const RecordActions = React.forwardRef<HTMLDivElement, RecordActionsProps
             confirmLabel={active.confirm.confirmLabel}
             cancelLabel={active.confirm.cancelLabel}
             reason={active.confirm.reason}
+            typed={active.confirm.typed}
+            dryRun={active.confirm.dryRun}
             onCloseAutoFocus={(event) => {
               event.preventDefault();
               triggerRef.current?.focus();

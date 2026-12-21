@@ -4,11 +4,14 @@ import { useTranslations } from "next-intl";
 import * as React from "react";
 import { flushSync } from "react-dom";
 
+import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { FieldSet } from "@/components/ui/field-set";
+import { SaveBar, type SaveBarProps } from "@/components/ui/save-bar";
+import { FieldRow, FieldSet } from "@/components/ui/field-set";
 import { FormField } from "@/components/ui/form-field";
 import { useToast } from "@/components/ui/toast";
 import { useUnsavedWork } from "@/lib/api/react/unsaved-work";
+import { isAppError } from "@/lib/api/app-error";
 import { cn } from "@/lib/cn";
 import { joinPath, setAtPath } from "@/lib/forms/paths";
 import { emptyValueFor, getField } from "@/lib/forms/registry";
@@ -26,8 +29,8 @@ export interface SchemaFormProps extends Omit<
   defaultValues?: FormValues;
   /**
    * Throws to signal failure. An `AppError` with `fields` is mapped back onto
-   * the inputs by dotted path; anything else is left to the caller's own
-   * error handling.
+   * the inputs by dotted path. Anything else, a path no input has included, is
+   * said above the fields, and what was typed stays.
    */
   onSubmit: (values: FormValues) => Promise<void> | void;
   /** Every keystroke, for a caller that needs to warn before navigation. */
@@ -52,6 +55,11 @@ export interface SchemaFormProps extends Omit<
    * default: a form of four fields has its errors in view already.
    */
   errorSummary?: boolean;
+  /**
+   * Ends the form in a `SaveBar`, for a form that is the page. `cancel` is not
+   * drawn then: the bar has its own. A form in a dialog leaves this out.
+   */
+  saveBar?: Pick<SaveBarProps, "onCancel" | "cancelLabel" | "conflict">;
 }
 
 /**
@@ -77,6 +85,7 @@ export function SchemaForm({
   cancel,
   disabled,
   errorSummary = false,
+  saveBar,
   className,
   ...props
 }: SchemaFormProps) {
@@ -101,6 +110,9 @@ export function SchemaForm({
   useUnsavedWork(dirty);
   /** Already-worded messages from the server, keyed by the same dotted paths. */
   const [serverIssues, setServerIssues] = React.useState<Record<string, string>>({});
+
+  /** Why the last submit was refused, where no one field is to blame. */
+  const [failure, setFailure] = React.useState<{ message?: string } | null>(null);
 
   const clientIssues = React.useMemo(() => validateForm(fields, values), [fields, values]);
 
@@ -154,6 +166,7 @@ export function SchemaForm({
     }
 
     setPending(true);
+    setFailure(null);
     try {
       await onSubmit(serialise(fields, values));
       setDirty(false);
@@ -163,15 +176,25 @@ export function SchemaForm({
       // which is the whole reason client issues use the same shape: one place
       // renders both.
       const issues = serverFieldIssues(error);
-      if (issues) {
-        setServerIssues(issues.fields);
-        form.current
-          ?.querySelector<HTMLElement>(
-            `[data-path="${CSS.escape(issues.first)}"] :is(input,select,textarea,[tabindex])`,
-          )
+      const wrapper = (path: string) =>
+        form.current?.querySelector<HTMLElement>(`[data-path="${CSS.escape(path)}"]`);
+      const placed = Object.entries(issues?.fields ?? {}).filter(([path]) => wrapper(path));
+      setServerIssues(Object.fromEntries(placed));
+      const first = placed[0]?.[0];
+      if (first !== undefined) {
+        wrapper(first)
+          ?.querySelector<HTMLElement>(":is(input,select,textarea,[tabindex])")
           ?.focus();
-      } else {
-        throw error;
+      }
+      // Whatever no field can carry is said for the form as a whole. Only an
+      // `AppError` has words meant for a reader; a thrown `TypeError` has not.
+      const unplaced = Object.entries(issues?.fields ?? {}).filter(([path]) => !wrapper(path));
+      if (!issues || unplaced.length > 0) {
+        setFailure({
+          message:
+            unplaced.map(([, message]) => message).join(" ") ||
+            (isAppError(error) ? error.message : undefined),
+        });
       }
     } finally {
       setPending(false);
@@ -202,6 +225,17 @@ export function SchemaForm({
         />
       )}
 
+      {/* Not with a conflict, which the bar at the foot already explains. */}
+      {failure && !saveBar?.conflict && (
+        <div role="alert">
+          <Alert
+            variant="danger"
+            title={t("not-saved")}
+            message={failure.message || t("not-saved-body")}
+          />
+        </div>
+      )}
+
       <SchemaFields
         formId={formId}
         fields={fields}
@@ -216,20 +250,35 @@ export function SchemaForm({
         onFieldBlur={markTouched}
       />
 
-      <div className="flex flex-wrap items-center gap-3">
-        <Button type="submit" loading={pending} disabled={disabled}>
-          {submitLabel}
-        </Button>
-        {cancel}
-        {/* The count, not the messages: each message is already beside its own
+      {saveBar ? (
+        <SaveBar
+          {...saveBar}
+          submitLabel={submitLabel}
+          saving={pending}
+          disabled={disabled}
+          dirty={dirty}
+          status={
+            !errorSummary && submitted && Object.keys(clientIssues).length > 0
+              ? t("has-errors", { count: Object.keys(clientIssues).length })
+              : undefined
+          }
+        />
+      ) : (
+        <div className="flex flex-wrap items-center gap-3">
+          {cancel}
+          <Button type="submit" loading={pending} disabled={disabled}>
+            {submitLabel}
+          </Button>
+          {/* The count, not the messages: each message is already beside its own
             field, and repeating them here would be the same error twice. Not
             with a summary, which says it already and takes focus to say it. */}
-        {!errorSummary && submitted && Object.keys(clientIssues).length > 0 && (
-          <p role="alert" className="text-theme-sm text-danger-strong">
-            {t("has-errors", { count: Object.keys(clientIssues).length })}
-          </p>
-        )}
-      </div>
+          {!errorSummary && submitted && Object.keys(clientIssues).length > 0 && (
+            <p role="alert" className="text-theme-sm text-danger-strong">
+              {t("has-errors", { count: Object.keys(clientIssues).length })}
+            </p>
+          )}
+        </div>
+      )}
     </form>
   );
 }
@@ -272,7 +321,7 @@ function SchemaFields({
 
   return (
     <>
-      {fields.map((field) => {
+      {pairHalves(fields, (field) => {
         const path = joinPath(parents, field.key);
         const entry = getField(field.type);
         const value = values?.[field.key];
@@ -412,6 +461,33 @@ function SchemaFields({
       })}
     </>
   );
+}
+
+/**
+ * Draws the fields in order, two neighbouring halves to a row. A half with no
+ * half after it takes the line, rather than leaving a hole beside it.
+ */
+function pairHalves(
+  fields: readonly FieldMetadata[],
+  draw: (field: FieldMetadata) => React.ReactNode,
+): React.ReactNode[] {
+  const drawn: React.ReactNode[] = [];
+  for (let at = 0; at < fields.length; at += 1) {
+    const field = fields[at]!;
+    const next = fields[at + 1];
+    if (field.width === "half" && next?.width === "half") {
+      drawn.push(
+        <FieldRow key={`${field.key}+${next.key}`}>
+          {draw(field)}
+          {draw(next)}
+        </FieldRow>,
+      );
+      at += 1;
+    } else {
+      drawn.push(draw(field));
+    }
+  }
+  return drawn;
 }
 
 /**

@@ -59,14 +59,11 @@ export function modalHeaderInset({
   if (!hasCloseButton || hasMedia) return undefined;
 
   /*
-   * The button is `h-9.5 w-9.5` at `end-3` — so it ends 50px in — and
-   * `h-11 w-11` at `end-6` from `sm` up, ending 68px in. These reserve 64px
-   * and 80px, which leaves a 14px and a 12px gap.
+   * The button is 40px, 44 under a finger, and ends 16px in: 60px at most.
+   * These reserve 72, because a heading 4px from the button reads as a mistake.
    *
-   * The first pass reserved exactly what the button occupies plus rounding,
-   * and a browser put the Persian title 4px from the button's edge: correct,
-   * and cramped enough to read as a mistake. A reservation is for the button
-   * *and* the space a heading needs not to look wedged against it.
+   * On the inner row only the end side matters; a centred header reserves both
+   * or it is not centred.
    */
-  return align === "center" ? "px-16 sm:px-20" : "pe-16 sm:pe-20";
+  return align === "center" ? "px-18 md:px-18" : "pe-18 md:pe-18";
 }

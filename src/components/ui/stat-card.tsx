@@ -9,6 +9,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/cn";
 import { minorUnitsToMajor } from "@/lib/format";
 
+const figureSize = { base: "text-title-sm", compact: "text-theme-xl" } as const;
+
 export interface StatFigureProps extends Omit<React.ComponentPropsWithoutRef<"div">, "children"> {
   /**
    * The figure. **Money is in the currency's smallest unit** — `totalCents`,
@@ -35,6 +37,12 @@ export interface StatFigureProps extends Omit<React.ComponentPropsWithoutRef<"di
   deltaLabel?: string;
   /** A line under the figure, in the server's words. */
   caption?: string;
+  /**
+   * The figure's type size. `compact` is for a row whose longest figure would
+   * not fit at the base size; `StatRow` picks one for the whole row, so no card
+   * is set in a different size from its neighbour.
+   */
+  size?: "base" | "compact";
 }
 
 /**
@@ -54,7 +62,17 @@ export interface StatFigureProps extends Omit<React.ComponentPropsWithoutRef<"di
  * colour, its server has to send which way is good.
  */
 export const StatFigure = React.forwardRef<HTMLDivElement, StatFigureProps>(function StatFigure(
-  { value, currency, percent = false, delta, deltaLabel, caption, className, ...props },
+  {
+    value,
+    currency,
+    percent = false,
+    delta,
+    deltaLabel,
+    caption,
+    size = "base",
+    className,
+    ...props
+  },
   ref,
 ) {
   const t = useTranslations("stat");
@@ -78,7 +96,7 @@ export const StatFigure = React.forwardRef<HTMLDivElement, StatFigureProps>(func
             a number that spends 800ms arriving is a number nobody can read for
             800ms — the one thing on the card the operator came for. */}
         {shown === null ? (
-          <span className="text-title-sm text-foreground-subtle font-semibold">
+          <span className={cn(figureSize[size], "text-foreground-subtle font-semibold")}>
             {/* A dash that says so: an empty figure read aloud as "—" is
                 nothing at all. */}
             <span aria-hidden="true">—</span>
@@ -89,7 +107,7 @@ export const StatFigure = React.forwardRef<HTMLDivElement, StatFigureProps>(func
             value={shown}
             currency={currency}
             percent={percent}
-            className="text-title-sm text-foreground font-semibold tabular-nums"
+            className={cn(figureSize[size], "text-foreground font-semibold tabular-nums")}
           />
         )}
         {change !== undefined && shown !== null && (

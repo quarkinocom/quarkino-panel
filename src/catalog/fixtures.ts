@@ -648,7 +648,7 @@ export const sampleFilters = [
  *
  * Twelve rather than a round ten because the number has to beat the panel
  * rather than look generous. Measured at 375x812 on `/catalog/FilterBar`: the
- * panel caps at 85dvh and comes out 690px, of which the header and the footer
+ * panel caps at 90dvh and comes out 690px, of which the header and the footer
  * take 249 — so the body is 441px and twelve controls are 650. The four in
  * `sampleFilters` are 236, which fits, and a cell named `long` that has not
  * overflowed is that defect exactly.

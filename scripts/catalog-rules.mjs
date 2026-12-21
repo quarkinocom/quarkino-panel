@@ -144,6 +144,11 @@ export const NOT_A_PRIMITIVE = new Set([
   // it exists to prevent was measured in a browser as a 500px drag that came
   // back to zero.
   "data-table-window",
+  // The table's phone rendering. `DataTable` draws it and nothing else does, so
+  // its own page would be a second entry for one component.
+  "data-table-cards",
+  // The grab bar `Modal` and `ConfirmDialog` share while they are sheets.
+  "dialog-handle",
   // `Combobox`'s arrow ring, once the listbox holds a row that acts instead of
   // choosing. Split out because the wrap-around across that boundary is silent
   // when it is wrong — the wrong row highlights, Enter takes it, nothing

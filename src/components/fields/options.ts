@@ -112,3 +112,15 @@ export function diallingCodesOf(field: FieldMetadata): DiallingCode[] {
     ];
   });
 }
+
+/** A string `config` value, or nothing. Read defensively, as everything in `config` is. */
+export function configText(field: FieldMetadata, key: string): string | undefined {
+  const raw = field.config?.[key];
+  return typeof raw === "string" && raw !== "" ? raw : undefined;
+}
+
+/** A finite number `config` value, or nothing. */
+export function configNumber(field: FieldMetadata, key: string): number | undefined {
+  const raw = field.config?.[key];
+  return typeof raw === "number" && Number.isFinite(raw) ? raw : undefined;
+}

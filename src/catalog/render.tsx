@@ -60,6 +60,10 @@ import { cardNumberInputCell } from "./cells/CardNumberInput";
 import { mediaFieldCell } from "./cells/MediaField";
 import { menubarCell } from "./cells/Menubar";
 import { factListCell } from "./cells/FactList";
+import { blockGridCell } from "./cells/BlockGrid";
+import { statRowCell } from "./cells/StatRow";
+import { stateFlowCell } from "./cells/StateFlow";
+import { messagePreviewCell } from "./cells/MessagePreview";
 import { missingValueCell } from "./cells/MissingValue";
 import { modalCell } from "./cells/Modal";
 import { widgetPickerCell } from "./cells/WidgetPicker";
@@ -77,6 +81,13 @@ import { passwordInputCell } from "./cells/PasswordInput";
 import { permissionMatrixCell } from "./cells/PermissionMatrix";
 import { phoneFieldCell } from "./cells/PhoneField";
 import { phoneInputCell } from "./cells/PhoneInput";
+import { colorInputCell } from "./cells/ColorInput";
+import { dateTimeInputCell } from "./cells/DateTimeInput";
+import { keyValueInputCell } from "./cells/KeyValueInput";
+import { rangeInputCell } from "./cells/RangeInput";
+import { repeaterInputCell } from "./cells/RepeaterInput";
+import { slugInputCell } from "./cells/SlugInput";
+import { translationsInputCell } from "./cells/TranslationsInput";
 import { popoverCell } from "./cells/Popover";
 import { progressCell } from "./cells/Progress";
 import { radioFieldCell } from "./cells/RadioField";
@@ -88,6 +99,8 @@ import { sectionNavCell } from "./cells/SectionNav";
 import { statCardCell } from "./cells/StatCard";
 import { tagsInputCell } from "./cells/TagsInput";
 import { uploadListCell } from "./cells/UploadList";
+import { actionSheetCell } from "./cells/ActionSheet";
+import { saveBarCell } from "./cells/SaveBar";
 import { recordActionsCell } from "./cells/RecordActions";
 import { recordIdentityCell } from "./cells/RecordIdentity";
 import { recordSwitchCell } from "./cells/RecordSwitch";
@@ -175,6 +188,13 @@ export const catalogRender: Record<string, CatalogRenderer> = {
   OneTimeCodeInput: oneTimeCodeInputCell,
   PasswordInput: passwordInputCell,
   PhoneInput: phoneInputCell,
+  ColorInput: colorInputCell,
+  DateTimeInput: dateTimeInputCell,
+  KeyValueInput: keyValueInputCell,
+  RangeInput: rangeInputCell,
+  RepeaterInput: repeaterInputCell,
+  SlugInput: slugInputCell,
+  TranslationsInput: translationsInputCell,
   Textarea: textareaCell,
   Checkbox: checkboxCell,
   RadioGroup: radioGroupCell,
@@ -239,6 +259,8 @@ export const catalogRender: Record<string, CatalogRenderer> = {
   Avatar: avatarCell,
   Table: tableCell,
   Item: itemCell,
+  ActionSheet: actionSheetCell,
+  SaveBar: saveBarCell,
   RecordActions: recordActionsCell,
   RecordIdentity: recordIdentityCell,
   RecordSwitch: recordSwitchCell,
@@ -248,6 +270,10 @@ export const catalogRender: Record<string, CatalogRenderer> = {
   OverflowGroup: overflowGroupCell,
   Sparkline: sparklineCell,
   FactList: factListCell,
+  BlockGrid: blockGridCell,
+  StatRow: statRowCell,
+  StateFlow: stateFlowCell,
+  MessagePreview: messagePreviewCell,
   MissingValue: missingValueCell,
   Card: cardCell,
   AspectRatio: aspectRatioCell,

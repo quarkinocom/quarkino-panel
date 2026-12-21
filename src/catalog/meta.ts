@@ -42,6 +42,10 @@ import { filterBarEntry } from "./entries/FilterBar.ts";
 import { fieldSetEntry } from "./entries/FieldSet.ts";
 import { figureStackEntry } from "./entries/FigureStack.ts";
 import { factListEntry } from "./entries/FactList.ts";
+import { blockGridEntry } from "./entries/BlockGrid.ts";
+import { statRowEntry } from "./entries/StatRow.ts";
+import { stateFlowEntry } from "./entries/StateFlow.ts";
+import { messagePreviewEntry } from "./entries/MessagePreview.ts";
 import { formFieldEntry } from "./entries/FormField.ts";
 import { gaugeEntry } from "./entries/Gauge.ts";
 import { helpPanelEntry } from "./entries/HelpPanel.ts";
@@ -77,6 +81,13 @@ import { passwordInputEntry } from "./entries/PasswordInput.ts";
 import { permissionMatrixEntry } from "./entries/PermissionMatrix.ts";
 import { phoneFieldEntry } from "./entries/PhoneField.ts";
 import { phoneInputEntry } from "./entries/PhoneInput.ts";
+import { colorInputEntry } from "./entries/ColorInput.ts";
+import { dateTimeInputEntry } from "./entries/DateTimeInput.ts";
+import { keyValueInputEntry } from "./entries/KeyValueInput.ts";
+import { rangeInputEntry } from "./entries/RangeInput.ts";
+import { repeaterInputEntry } from "./entries/RepeaterInput.ts";
+import { slugInputEntry } from "./entries/SlugInput.ts";
+import { translationsInputEntry } from "./entries/TranslationsInput.ts";
 import { popoverEntry } from "./entries/Popover.ts";
 import { progressEntry } from "./entries/Progress.ts";
 import { radioFieldEntry } from "./entries/RadioField.ts";
@@ -88,6 +99,8 @@ import { sectionNavEntry } from "./entries/SectionNav.ts";
 import { statCardEntry } from "./entries/StatCard.ts";
 import { tagsInputEntry } from "./entries/TagsInput.ts";
 import { uploadListEntry } from "./entries/UploadList.ts";
+import { actionSheetEntry } from "./entries/ActionSheet.ts";
+import { saveBarEntry } from "./entries/SaveBar.ts";
 import { recordActionsEntry } from "./entries/RecordActions.ts";
 import { recordIdentityEntry } from "./entries/RecordIdentity.ts";
 import { recordSwitchEntry } from "./entries/RecordSwitch.ts";
@@ -181,6 +194,13 @@ export const catalogMeta: CatalogMeta[] = [
   secretFieldEntry,
   secretRevealEntry,
   phoneInputEntry,
+  colorInputEntry,
+  dateTimeInputEntry,
+  keyValueInputEntry,
+  rangeInputEntry,
+  repeaterInputEntry,
+  slugInputEntry,
+  translationsInputEntry,
   textareaEntry,
   checkboxEntry,
   radioGroupEntry,
@@ -249,6 +269,8 @@ export const catalogMeta: CatalogMeta[] = [
   tableEntry,
   itemEntry,
   /* ---- Cells: the presentations a page of records repeats ------- */
+  actionSheetEntry,
+  saveBarEntry,
   recordActionsEntry,
   recordIdentityEntry,
   recordSwitchEntry,
@@ -258,6 +280,10 @@ export const catalogMeta: CatalogMeta[] = [
   overflowGroupEntry,
   sparklineEntry,
   factListEntry,
+  blockGridEntry,
+  statRowEntry,
+  stateFlowEntry,
+  messagePreviewEntry,
   missingValueEntry,
   cardEntry,
   emptyStateEntry,
