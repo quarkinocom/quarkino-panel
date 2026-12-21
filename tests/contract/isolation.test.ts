@@ -93,6 +93,7 @@ test("the adapter exposes exactly the ListAdapter surface, so another can replac
   // backend and throws against a fork's own adapter, found at runtime.
   assert.deepEqual(Object.keys(quarkinoAdapter).sort(), [
     "fromResponse",
+    "isSessionExpired",
     "name",
     "toAppError",
     "toQuery",

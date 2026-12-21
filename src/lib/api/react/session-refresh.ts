@@ -1,6 +1,6 @@
 import type { QueryClient } from "@tanstack/react-query";
 
-import { isAppError, type AppError } from "../app-error.ts";
+import { TRANSPORT_ERROR, isAppError, type AppError } from "../app-error.ts";
 import { RefreshCoordinator } from "../session/refresh.ts";
 import type { Session } from "../session/capabilities.ts";
 import { hasUnsavedWork } from "./unsaved-work.ts";
@@ -16,7 +16,31 @@ export interface SessionRefreshOptions {
    * whether the page is thrown away. Without it, the page always is.
    */
   onHold?: () => void;
+  /** Runs one refresh at a time across the tabs. Injectable for tests. */
+  lock?: RefreshLock;
 }
+
+export type RefreshLock = (run: () => Promise<void>) => Promise<void>;
+
+/**
+ * One refresh at a time in this browser, not only in this tab.
+ *
+ * The tabs share the panel's cookies and nothing else, so two of them that
+ * wake up together both present the same refresh token. The backend rotates it
+ * for the first and reads the second as a stolen token being replayed — and
+ * answers that by revoking **every** session the operator has, on every device.
+ *
+ * Waiting is the whole fix. By the time the second tab gets the lock the
+ * browser holds the new cookie, so its refresh presents the current token and
+ * is an ordinary one.
+ *
+ * Where the browser has no Web Locks (a page served over plain http) it runs
+ * unlocked, which is what the panel did everywhere before.
+ */
+const acrossTabs: RefreshLock = async (run) => {
+  if (typeof navigator === "undefined" || !navigator.locks) return run();
+  await navigator.locks.request("panel-session-refresh", run);
+};
 
 /**
  * The client's half of an expired session.
@@ -37,14 +61,22 @@ export function createSessionRefresh(
   options: SessionRefreshOptions = {},
 ): RefreshCoordinator {
   const navigate = options.navigate ?? leave;
+  const lock = options.lock ?? acrossTabs;
   return new RefreshCoordinator({
-    refresh: async () => {
-      const response = await fetch("/api/auth/refresh", {
-        method: "POST",
-        credentials: "same-origin",
-      });
-      if (!response.ok) throw await readError(response);
-    },
+    refresh: () =>
+      lock(async () => {
+        const response = await fetch("/api/auth/refresh", {
+          method: "POST",
+          credentials: "same-origin",
+          // Finished even if the page goes away: a rotation whose answer is
+          // lost leaves the browser holding the token that was just retired,
+          // and presenting that one again is what looks like theft.
+          keepalive: true,
+        }).catch((): never => {
+          throw { code: TRANSPORT_ERROR.NETWORK, message: "", status: 0 } satisfies AppError;
+        });
+        if (!response.ok) throw await readError(response);
+      }),
     onSessionEnded: () => {
       if (options.onHold && hasUnsavedWork()) {
         // Signed out on the server now rather than when the operator decides:

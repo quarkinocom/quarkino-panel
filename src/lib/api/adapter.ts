@@ -31,6 +31,16 @@ export interface ListAdapter {
    * thing that is always there, because HTTP carried it.
    */
   toAppError(body: unknown, status: number, fallbackMessage: string): AppError;
+  /**
+   * Whether a refusal means *the session needs refreshing*, rather than that
+   * this one request was refused.
+   *
+   * Not every 401 is about the session: a wrong current password on the
+   * account form is one too, and refreshing on it rotates a good credential,
+   * sends the wrong password again and then signs the operator out. Which refusals mean what is the backend's
+   * vocabulary, so the adapter answers.
+   */
+  isSessionExpired(error: AppError): boolean;
 }
 
 /**

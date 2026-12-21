@@ -167,6 +167,24 @@ test("field values are rebuilt as strings, never passed through", () => {
   }
 });
 
+test("the refusal's key survives, and details' other members are not field errors", () => {
+  const error = quarkinoAdapter.toAppError(
+    {
+      error: {
+        code: "RATE_LIMITED",
+        key: "error.rate_limited",
+        message: "Slow down.",
+        details: { retryAfterSeconds: 12, fieldKeys: { email: "validation.format" } },
+      },
+    },
+    429,
+    FALLBACK,
+  );
+  assert.equal(error.key, "error.rate_limited");
+  assert.equal(error.retryAfterSeconds, 12);
+  assert.equal("fields" in error, false);
+});
+
 test("details that carry no field errors leave fields absent", () => {
   const error = quarkinoAdapter.toAppError(
     { error: { code: "X", message: "x", details: {} } },

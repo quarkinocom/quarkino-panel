@@ -16,7 +16,9 @@ const FALLBACK = "Something went wrong.";
 const UNAUTHORISED: RawResponse = {
   ok: false,
   status: 401,
-  body: { error: { code: "UNAUTHORIZED", message: "Token expired." } },
+  body: {
+    error: { code: "UNAUTHORIZED", key: "auth.access_expired", message: "Token expired." },
+  },
 };
 const OK: RawResponse = { ok: true, status: 200, body: {} };
 
@@ -154,6 +156,101 @@ test("a second 401 after a successful refresh ends the session rather than loopi
   assert.equal(attempts, 2, `${attempts} attempts — one refresh means two requests, never more`);
   assert.equal(coordinator.sessionEnded, true);
   assert.equal((ended as AppError | null)?.status, 401);
+});
+
+test("a 401 that is not about the session neither refreshes nor ends it", async () => {
+  // A wrong current password on the account form. Refreshing on it would rotate
+  // a good credential, send the wrong password twice and then sign the operator out.
+  for (const key of ["auth.current_password_incorrect", undefined]) {
+    let sent = 0;
+    let refreshes = 0;
+    const coordinator = new RefreshCoordinator({
+      refresh: async () => {
+        refreshes++;
+      },
+      onSessionEnded: () => {},
+    });
+    const api = new ApiClient({
+      baseUrl: "https://api.example.test",
+      adapter: quarkinoAdapter,
+      transport: async () => {
+        sent++;
+        return { ok: false, status: 401, body: { error: { code: "UNAUTHORIZED", key } } };
+      },
+      fallbackMessage: FALLBACK,
+      refresh: coordinator,
+    });
+
+    await assert.rejects(
+      api.request({ method: "POST", path: "/x" }),
+      (error: AppError) => error.status === 401 && error.key === key,
+    );
+    assert.deepEqual([sent, refreshes, coordinator.sessionEnded], [1, 0, false]);
+  }
+});
+
+test("a retry refused for its own reason is that failure, not the end of the session", async () => {
+  const answers: RawResponse[] = [
+    UNAUTHORISED,
+    {
+      ok: false,
+      status: 401,
+      body: {
+        error: {
+          code: "UNAUTHORIZED",
+          key: "auth.current_password_incorrect",
+          message: "No.",
+        },
+      },
+    },
+  ];
+  const coordinator = new RefreshCoordinator({ refresh: async () => {}, onSessionEnded: () => {} });
+  const api = new ApiClient({
+    baseUrl: "https://api.example.test",
+    adapter: quarkinoAdapter,
+    transport: async () => answers.shift()!,
+    fallbackMessage: FALLBACK,
+    refresh: coordinator,
+  });
+
+  await assert.rejects(api.request({ method: "POST", path: "/x" }));
+  assert.equal(coordinator.sessionEnded, false);
+});
+
+test("a refresh with no verdict keeps the session, and the request says what stopped it", async () => {
+  // The backend restarting, or a laptop waking before its network does.
+  for (const [code, status] of [
+    ["NETWORK_ERROR", 0],
+    ["INTERNAL", 503],
+  ] as const) {
+    let up = false;
+    let ended = 0;
+    const coordinator = new RefreshCoordinator({
+      refresh: async () => {
+        if (!up) throw { code, message: "", status } as AppError;
+      },
+      onSessionEnded: () => {
+        ended++;
+      },
+    });
+    const api = new ApiClient({
+      baseUrl: "https://api.example.test",
+      adapter: quarkinoAdapter,
+      transport: async () => (up ? OK : UNAUTHORISED),
+      fallbackMessage: FALLBACK,
+      refresh: coordinator,
+    });
+
+    await assert.rejects(api.request({ method: "GET", path: "/x" }), {
+      code,
+      status,
+      message: FALLBACK,
+    });
+    assert.equal(ended, 0, `a ${status} signed the operator out`);
+
+    up = true;
+    await api.request({ method: "GET", path: "/x" });
+  }
 });
 
 test("a client with no coordinator never retries — the sign-in request itself", async () => {

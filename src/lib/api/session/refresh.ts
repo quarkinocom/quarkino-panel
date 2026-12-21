@@ -20,7 +20,7 @@ export type RefreshFn = () => Promise<void>;
 
 export interface RefreshCoordinatorOptions {
   refresh: RefreshFn;
-  /** Called when a refresh fails, or when a retried request 401s again. */
+  /** Called when a refresh is refused, or when a retried request 401s again. */
   onSessionEnded: (error: AppError) => void;
   /** Injectable for tests, the way `RealtimeConnection` takes its scheduler. */
   now?: () => number;
@@ -40,6 +40,8 @@ export class RefreshCoordinator {
    * next 401 send another request the server has already refused in advance.
    */
   private held: { error: AppError; until: number } | null = null;
+  /** Why the last refresh got no verdict on the session, if it did not. */
+  private interrupted: AppError | null = null;
   private readonly now: () => number;
 
   constructor(options: RefreshCoordinatorOptions) {
@@ -83,16 +85,19 @@ export class RefreshCoordinator {
   }
 
   private async run(): Promise<void> {
+    this.interrupted = null;
     try {
       await this.refresh();
       this.held = null;
     } catch (cause) {
       const error = cause as AppError;
-      if (error?.status === 429) {
-        // Held, not ended. Without a stated wait there is nothing to count
-        // down from, so the next 401 may ask again — which is the behaviour
-        // Quarkino's header-less 429s get, and no worse than before.
-        if (typeof error.retryAfterSeconds === "number") {
+      if (!isFinalRefusal(error?.status)) {
+        // No verdict on the session: throttled, a backend restarting, a train
+        // in a tunnel. The credential may be perfectly good, so the operator
+        // is not signed out over it and the next 401 may ask again — unless
+        // the server said when, and then not before.
+        this.interrupted = error;
+        if (error?.status === 429 && typeof error.retryAfterSeconds === "number") {
           this.held = { error, until: this.now() + error.retryAfterSeconds * 1000 };
         }
         throw cause;
@@ -121,6 +126,15 @@ export class RefreshCoordinator {
   }
 
   /**
+   * What a request should answer with when the refresh got no verdict: the
+   * wait if there is one, else whatever stopped it. Nothing when the session
+   * is over, because then the request's own 401 is the truth.
+   */
+  refusal(): AppError | null {
+    return this.ended ? null : (this.backoff() ?? this.interrupted);
+  }
+
+  /**
    * A retried request came back 401 again.
    *
    * `security-review`: *"One refresh attempt per 401; a second 401 routes to
@@ -139,5 +153,16 @@ export class RefreshCoordinator {
     this.ended = false;
     this.inFlight = null;
     this.held = null;
+    this.interrupted = null;
   }
+}
+
+/**
+ * Whether a refused refresh is a verdict on the credential. A 401 or a 403 is;
+ * a 429, a 5xx and an answer that never came are not. Asked on both sides of
+ * the wire: the browser ends the session on it, and the panel's server clears
+ * the cookies on it, and the two must not disagree.
+ */
+export function isFinalRefusal(status: number | undefined): boolean {
+  return status === 401 || status === 403;
 }

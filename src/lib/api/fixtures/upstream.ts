@@ -69,6 +69,11 @@ function throttled(wait: boolean): Response {
   );
 }
 
+/** A 401 about the session, with the key the backend names it by. */
+function refused(key: string): Response {
+  return json({ error: { code: "UNAUTHORIZED", key, message: "No session." } }, 401);
+}
+
 function json(body: unknown, status = 200, extra: [string, string][] = []): Response {
   // A list of pairs rather than a record, because the backend sets two
   // cookies and a record cannot hold two `set-cookie` keys.
@@ -140,7 +145,13 @@ export async function fixtureUpstream(
         // backend sends — so the panel fell through to its generic failure
         // message and the E2E caught it. A fixture that sends a shape the
         // server does not produce tests nothing.
-        { error: { code: "UNAUTHORIZED", message: "Wrong email or password." } },
+        {
+          error: {
+            code: "UNAUTHORIZED",
+            key: "auth.invalid_credentials",
+            message: "Wrong email or password.",
+          },
+        },
         401,
       );
     }
@@ -153,7 +164,7 @@ export async function fixtureUpstream(
     if (presents(init, FIXTURE_THROTTLED.refreshToken, names.refresh)) return throttled(true);
     // The backend's own contract: Quarkino reads its `refresh_token` cookie.
     if (!presents(init, FIXTURE_REFRESH_TOKEN, names.refresh)) {
-      return json({ error: { code: "unauthorized", message: "No session." } }, 401);
+      return refused("auth.refresh_invalid");
     }
 
     return json(SESSION_BODY, 200, credentialHeaders(config));
@@ -165,7 +176,7 @@ export async function fixtureUpstream(
 
   if (path === config.mePath) {
     if (!presents(init, FIXTURE_ACCESS_TOKEN, config.cookieNames.access)) {
-      return json({ error: { code: "unauthorized", message: "No session." } }, 401);
+      return refused("auth.missing_or_invalid_access_token");
     }
     return json(SESSION_BODY, 200);
   }

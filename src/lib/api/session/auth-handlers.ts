@@ -16,9 +16,11 @@ import {
 } from "./cookies";
 
 import { backendConfig, type BackendConfig } from "./backend";
+import { isFinalRefusal } from "./refresh";
 import {
   credentialHeaders,
   refreshRequestInit,
+  routeError,
   upstreamCookieValues,
   type HeldCredentials,
 } from "./forward";
@@ -112,14 +114,14 @@ async function refresh(request: NextRequest, config: BackendConfig) {
   const upstream = await callUpstream(config, config.refreshPath, refreshRequestInit(config, held));
 
   if (!upstream.ok) {
-    // A refresh that fails is a session that is over. Clearing here rather than
-    // waiting for the client to ask again means the next navigation goes to
+    // A refresh that is refused is a session that is over. Clearing here rather
+    // than waiting for the client to ask again means the next navigation goes to
     // sign-in instead of retrying with a credential that is known dead.
     const response = await failure(upstream);
-    // **Except a 429**. A refusal to answer *yet* says nothing about whether the credential is
-    // good. Clearing on it turned "slow down" into a sign-out; the client holds
-    // off for the stated time instead (`RefreshCoordinator.backoff`).
-    if (upstream.status !== 429) clearSession(response.cookies);
+    // **Only a refusal.** A 429 or a 5xx says nothing about whether the
+    // credential is good. Clearing on those turned "slow down", and every
+    // restart of the backend, into a sign-out.
+    if (isFinalRefusal(upstream.status)) clearSession(response.cookies);
     return response;
   }
 
@@ -171,7 +173,14 @@ export async function callUpstream(
     // invent an answer, so a routing mistake stays a routing mistake.
     if (fixture) return fixture;
   }
-  return fetch(new URL(path, config.baseUrl), { ...init, cache: "no-store" });
+  try {
+    return await fetch(new URL(path, config.baseUrl), { ...init, cache: "no-store" });
+  } catch {
+    // A backend that did not answer is a failure like any other, in the shape
+    // every caller already reads. Thrown, it was a 500 with an HTML body, and
+    // the sign-in form could only say "something went wrong".
+    return routeError(TRANSPORT_ERROR.NETWORK, 502);
+  }
 }
 
 /**

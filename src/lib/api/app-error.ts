@@ -14,6 +14,12 @@
 export interface AppError {
   /** Branch on this. Never on `message`. */
   code: string;
+  /**
+   * Which refusal this is, where the backend names one more precisely than
+   * `code`: Quarkino's `auth.access_expired` and `auth.invalid_credentials` are
+   * both `UNAUTHORIZED`. The same in every language, so safe to branch on.
+   */
+  key?: string;
   /** Show this. Never parse it. */
   message: string;
   /**
