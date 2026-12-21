@@ -2322,6 +2322,329 @@
         "partial": "Not every change was made",
         "partial-body": "These were refused. Try each alone to see why."
       }
+    },
+    "divisions": {
+      "title": "Countries and provinces",
+      "views": {
+        "tree": {
+          "title": "Countries and provinces",
+          "subtitle": "One tree for the whole instance, from continent to neighbourhood. Addresses, shipping zones and tax use it.",
+          "actions": {
+            "search": {
+              "label": "Search"
+            },
+            "reorder": {
+              "label": "Reorder"
+            },
+            "new-place": {
+              "label": "New place"
+            }
+          }
+        },
+        "search": {
+          "title": "Find a place",
+          "subtitle": "A name in any language; each result with its ancestors.",
+          "filters": {
+            "level": {
+              "label": "Level"
+            }
+          },
+          "search": "Place name, in any language",
+          "columns": {
+            "name": {
+              "label": "Place"
+            },
+            "lv": {
+              "label": "Level"
+            },
+            "iso": {
+              "label": "Code"
+            },
+            "cc": {
+              "label": "Country"
+            }
+          },
+          "rowActions": {
+            "open": {
+              "label": "Open"
+            },
+            "move": {
+              "label": "Move"
+            }
+          },
+          "empty": {
+            "title": "The tree is empty",
+            "body": "Countries and provinces usually come from the installation seed.",
+            "action": {
+              "label": "New place"
+            }
+          }
+        },
+        "detail": {
+          "actions": {
+            "move": {
+              "label": "Move"
+            },
+            "edit": {
+              "label": "Edit"
+            }
+          },
+          "more": {
+            "name-in-another-language": {
+              "label": "Name in another language"
+            },
+            "delete": {
+              "label": "Delete"
+            }
+          },
+          "tabs": {
+            "overview": {
+              "side": {
+                "ancestors": {
+                  "title": "Ancestors"
+                },
+                "callout": {
+                  "body": "The tree is shared by every organisation; a rename is seen by all."
+                }
+              },
+              "label": "Overview",
+              "main": {
+                "details": {
+                  "title": "Details",
+                  "rows": {
+                    "name": {
+                      "label": "Name"
+                    },
+                    "level": {
+                      "label": "Level"
+                    },
+                    "country-code": {
+                      "label": "Country code"
+                    },
+                    "iso-code": {
+                      "label": "ISO code"
+                    },
+                    "latitude": {
+                      "label": "Latitude"
+                    },
+                    "longitude": {
+                      "label": "Longitude"
+                    }
+                  }
+                },
+                "inside": {
+                  "title": "Inside this place",
+                  "actions": {
+                    "reorder": {
+                      "label": "Reorder"
+                    },
+                    "add-inside": {
+                      "label": "Add a child"
+                    }
+                  },
+                  "columns": {
+                    "o": {
+                      "label": "Order"
+                    },
+                    "n": {
+                      "label": "Name"
+                    },
+                    "lv": {
+                      "label": "Level"
+                    }
+                  },
+                  "rowActions": {
+                    "open": {
+                      "label": "Open"
+                    },
+                    "move": {
+                      "label": "Move"
+                    },
+                    "delete": {
+                      "label": "Delete"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "form": {
+          "title": "New place",
+          "subtitle": "Under a parent, at any level deeper than the parent’s.",
+          "sections": {
+            "place": {
+              "title": "Place",
+              "fields": {
+                "parent": {
+                  "label": "Parent",
+                  "help": "Empty makes a root."
+                },
+                "level": {
+                  "options": {
+                    "continent": {
+                      "label": "Continent"
+                    },
+                    "country": {
+                      "label": "Country"
+                    },
+                    "province": {
+                      "label": "Province"
+                    },
+                    "city": {
+                      "label": "City"
+                    },
+                    "town": {
+                      "label": "Town"
+                    },
+                    "neighbourhood": {
+                      "label": "Neighbourhood"
+                    }
+                  },
+                  "label": "Level"
+                },
+                "name": {
+                  "label": "Name"
+                },
+                "cc": {
+                  "label": "Country code",
+                  "help": "Two letters. A country needs one, and nothing else has one."
+                },
+                "iso": {
+                  "label": "ISO code",
+                  "help": "Up to 12 characters",
+                  "placeholder": "IR-23"
+                },
+                "lat": {
+                  "label": "Latitude",
+                  "help": "Between -90 and 90"
+                },
+                "lng": {
+                  "label": "Longitude"
+                }
+              }
+            }
+          },
+          "submit": {
+            "label": "Create place",
+            "toast": "Place created"
+          }
+        },
+        "edit": {
+          "title": "Edit {name}",
+          "sections": {
+            "place": {
+              "title": "Place",
+              "fields": {
+                "name": {
+                  "label": "Base name",
+                  "help": "Set the name in other languages from the menu of the place’s page."
+                },
+                "level": {
+                  "label": "Level"
+                },
+                "cc": {
+                  "label": "Country code"
+                },
+                "iso": {
+                  "label": "ISO code"
+                },
+                "lat": {
+                  "label": "Latitude"
+                },
+                "lng": {
+                  "label": "Longitude"
+                }
+              }
+            }
+          },
+          "submit": {
+            "label": "Save",
+            "toast": "Place saved"
+          }
+        }
+      },
+      "dialogs": {
+        "move": {
+          "fields": {
+            "parent": {
+              "label": "New parent"
+            }
+          },
+          "title": "Move “{name}”",
+          "body": "“{name}” and everything inside it move together under the new parent.",
+          "callout": {
+            "body": "Refused if the new parent already has a place with this name at this level."
+          },
+          "confirm": {
+            "label": "Move"
+          },
+          "toast": "Moved"
+        },
+        "reorder": {
+          "title": "Order of the places",
+          "body": "Every place at this level is sent together.",
+          "confirm": {
+            "label": "Save order"
+          },
+          "toast": "Order saved"
+        },
+        "delete": {
+          "title": "Delete “{name}”?",
+          "body": "Only a place with nothing inside can be deleted. Refused while a promotion names it. This cannot be undone.",
+          "callout": {
+            "body": "Shipping zones that include this place are not checked; review them before deleting."
+          },
+          "confirm": {
+            "label": "Delete"
+          },
+          "toast": "Place deleted"
+        },
+        "translation": {
+          "fields": {
+            "loc": {
+              "label": "Language"
+            },
+            "name": {
+              "label": "Name"
+            }
+          },
+          "title": "Name “{name}” in another language",
+          "confirm": {
+            "label": "Save"
+          },
+          "toast": "Name saved"
+        }
+      },
+      "words": {
+        "level": {
+          "CONTINENT": "Continent",
+          "COUNTRY": "Country",
+          "PROVINCE": "Province",
+          "CITY": "City",
+          "TOWN": "Town",
+          "NEIGHBOURHOOD": "Neighbourhood"
+        },
+        "node": "{name} ({level})",
+        "places": "Places",
+        "empty-tree": "The tree is empty",
+        "empty-tree-body": "Countries and provinces usually come from the installation seed.",
+        "pick": "Choose a place",
+        "pick-body": "Its details appear here.",
+        "level-label": "Level",
+        "path": "Path",
+        "iso": "ISO code",
+        "root": "Root",
+        "open": "Open",
+        "add": "Add a child",
+        "order-inside": "Reorder what is inside",
+        "tree-note": "Moving a place takes everything inside it along. A place with children cannot be deleted.",
+        "search-first": "Type the name of a place",
+        "nothing-inside": "Nothing is inside this place",
+        "top": "This is the top level",
+        "too-many": "There are more than {max, number} places here, and the server cannot take the order of so many.",
+        "nothing-to-order": "There are fewer than two places here"
+      }
     }
   }
 }
