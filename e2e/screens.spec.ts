@@ -622,7 +622,7 @@ test("a draft is started, and written on from the version it was read with", asy
   await page.getByRole("tab", { name: "Delivery and codes" }).click();
   await passesAxe(page);
   await page.getByRole("button", { name: "Choose" }).click();
-  await page.getByLabel(/^Method/).selectOption({ label: "Registered post" });
+  await page.getByLabel(/^Method/).selectOption({ label: "Standard post" });
   await passesAxe(page);
   const sent = page.waitForRequest((request) => request.method() === "PUT");
   await page.getByRole("dialog").getByRole("button", { name: "Save" }).click();

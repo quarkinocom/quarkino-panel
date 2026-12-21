@@ -1493,15 +1493,15 @@ const EXCHANGES: Exchange[] = [
     status: 422,
   },
   { operation: operations.listShippingMethods },
-  { operation: operations.getShippingMethodAvailability, params: { methodId: "ship_courier" } },
+  { operation: operations.getShippingMethodAvailability, params: { methodId: "mth_courier" } },
   { operation: operations.listTaxClasses },
   {
     operation: operations.setOrderDraftShipping,
     params: { id: "ord_draft" },
     body: {
-      shippingMethodId: "ship_courier",
+      shippingMethodId: "mth_courier",
       deliveryDate: "2026-12-23",
-      deliverySlotId: "slot_morning",
+      deliverySlotId: "slt_morning",
     },
   },
   {

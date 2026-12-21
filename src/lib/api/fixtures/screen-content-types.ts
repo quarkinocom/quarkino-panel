@@ -15,7 +15,6 @@ import {
   listContentFields,
   listContentTypes,
   listFieldSets,
-  listSpecForms,
   previewContentTypeSaleRules,
   reorderContentTypeFields,
   setContentTypeSaleRules,
@@ -284,17 +283,6 @@ const RULES: Rules = {
   },
   updatedAt: "2026-08-18T12:00:00.000Z",
 };
-
-const named = (id: string, key: string, name: string) => ({
-  id,
-  key,
-  name,
-  description: null,
-  isActive: true,
-  createdAt: "2026-02-10T09:00:00.000Z",
-  updatedAt: "2026-02-10T09:00:00.000Z",
-});
-const SPEC_FORMS: Row<"listSpecForms", "forms">[] = [named("spf_1", "clothing", "Clothing")];
 
 type Described = Answer<"getContentTypeFieldMetadata">["fields"][number];
 const VALUE_KINDS: Record<string, Described["kind"]> = {
@@ -672,6 +660,5 @@ export function contentTypeAnswers(): FixtureAnswer[] {
         return ok(null, 204);
       },
     ],
-    [listSpecForms, (request) => paged("forms", SPEC_FORMS, request)],
   ];
 }

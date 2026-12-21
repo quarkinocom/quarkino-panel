@@ -166,18 +166,18 @@ test("a method with slots asks for one, and offers only those with room", async 
   await press("Choose");
   let dialog = await screen.findByRole("dialog");
   await within(dialog).findByRole("option", { name: "Store courier" });
-  type(dialog, /^Method/, "ship_courier");
+  type(dialog, /^Method/, "mth_courier");
   submit(dialog);
   await screen.findByLabelText(/^Delivery slot/);
   dialog = screen.getByRole("dialog");
-  assert.equal(within(dialog).getAllByRole("option", { name: /Morning/ }).length, 1);
-  type(dialog, /^Delivery slot/, "2026-12-23|slot_morning");
+  assert.equal(within(dialog).getAllByRole("option", { name: /Morning/ }).length, 2);
+  type(dialog, /^Delivery slot/, "2026-12-23|slt_morning");
   submit(dialog);
   await waitFor(() => assert.equal(writes(sent).length, 1));
   assert.deepEqual(writes(sent)[0]!.body, {
-    shippingMethodId: "ship_courier",
+    shippingMethodId: "mth_courier",
     deliveryDate: "2026-12-23",
-    deliverySlotId: "slot_morning",
+    deliverySlotId: "slt_morning",
   });
 });
 

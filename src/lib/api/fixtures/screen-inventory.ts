@@ -4,11 +4,9 @@ import {
   createProductVariant,
   createStockReason,
   deleteStockReason,
-  getEntry,
   getInventoryItemBySerial,
   getInventoryItemWarranty,
   getStocktake,
-  listMedia,
   listMovementKinds,
   listProductOptionImages,
   listProductUnits,
@@ -36,7 +34,8 @@ type Line = Answer<"listStocktakeLines">["lines"][number];
 type Pictured = Answer<"listProductOptionImages">["optionImages"][number];
 type Asset = Pictured["images"][number];
 
-const PRODUCTS: Record<string, string> = {
+/** Read by the entries too, which answer for a product by its id. */
+export const PRODUCTS: Record<string, string> = {
   ent_shirt: "Cotton T-shirt",
   ent_mug: "Ceramic mug",
   ent_headphones: "Wireless headphones",
@@ -414,7 +413,9 @@ export function inventoryAnswers(): FixtureAnswer[] {
         const rest = (pictures[params.entryId!] ?? []).filter(
           (one) => one.option !== option || one.value !== value,
         );
-        const images = assetIds.flatMap((id) => LIBRARY.find((one) => one.id === id) ?? []);
+        const images = assetIds.map(
+          (id) => LIBRARY.find((one) => one.id === id) ?? picture(id, id),
+        );
         pictures[params.entryId!] = images.length > 0 ? [...rest, { option, value, images }] : rest;
         return ok({ optionImages: pictures[params.entryId!] });
       },
@@ -638,13 +639,5 @@ export function inventoryAnswers(): FixtureAnswer[] {
       },
     ],
     // What the page asks of the entries and of the library, and no more of either.
-    [
-      getEntry,
-      ({ params }) => {
-        const title = PRODUCTS[params.id!];
-        return title ? ok({ entry: { id: params.id, title } }) : missing("entry");
-      },
-    ],
-    [listMedia, (request) => paged("assets", LIBRARY, request)],
   ];
 }

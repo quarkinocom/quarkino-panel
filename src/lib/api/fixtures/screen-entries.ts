@@ -49,6 +49,7 @@ import {
 } from "../generated/quarkino-operations.ts";
 import type { Answer, Body, Row } from "../shapes.ts";
 import { ok, paged, refuse, type FixtureAnswer, type FixtureRequest } from "./screen-answers.ts";
+import { PRODUCTS } from "./screen-inventory.ts";
 
 type Entry = NonNullable<Answer<"getEntry">["entry"]>;
 type Block = NonNullable<Entry["blocks"]>[number];
@@ -445,7 +446,16 @@ export function entryAnswers(): FixtureAnswer[] {
         return ok({ entry: next }, 201);
       },
     ],
-    [getEntry, withEntry((found) => ok({ entry: found }))],
+    [
+      getEntry,
+      (request) => {
+        const { id = "" } = request.params;
+        const product = PRODUCTS[id];
+        return product
+          ? ok({ entry: entry(id, "cty_1", product, {}) })
+          : withEntry((found) => ok({ entry: found }))(request);
+      },
+    ],
     [
       updateEntry,
       withEntry((found, { body }) => {

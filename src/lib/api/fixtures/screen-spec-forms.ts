@@ -6,7 +6,6 @@ import {
   deleteSpecFormGroup,
   deleteSpecFormKey,
   getSpecForm,
-  listFieldSets,
   listSpecForms,
   reorderSpecFormGroups,
   reorderSpecFormKeys,
@@ -23,7 +22,6 @@ import { ok, paged, refuse, type FixtureAnswer } from "./screen-answers.ts";
 type SpecForm = NonNullable<Answer<"getSpecForm">["form"]>;
 type Group = SpecForm["groups"][number];
 type Key = Group["keys"][number];
-type FieldSet = Row<"listFieldSets", "fieldSets">;
 
 const key = (
   id: string,
@@ -100,16 +98,6 @@ const seed = (): SpecForm[] => [
   form("spf_old", "electronics-v1", "Electronics (old)", [], { isActive: false }),
 ];
 
-const FIELD_SETS: FieldSet[] = [
-  {
-    id: "fst_parcel",
-    key: "parcel_size",
-    description: null,
-    isActive: true,
-    members: [{ key: "length", type: "number", label: "Length" }],
-  },
-];
-
 /** A form as every answer but its own has it: without what is in it. */
 const without = ({ id, key, name, description, isActive, createdAt, updatedAt }: SpecForm) => ({
   id,
@@ -152,7 +140,6 @@ export function specFormAnswers(): FixtureAnswer[] {
     refuse(400, "VALIDATION_FAILED", "spec.reorder_incomplete", "Send every id once.");
 
   return [
-    [listFieldSets, (request) => paged("fieldSets", FIELD_SETS, request)],
     [listSpecForms, (request) => paged("forms", forms.map(without), request)],
     [
       getSpecForm,

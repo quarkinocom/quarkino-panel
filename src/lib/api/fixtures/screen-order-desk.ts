@@ -10,9 +10,7 @@ import {
   detachOrderDraftCoupon,
   finaliseOrderDraft,
   getOrderDraft,
-  getShippingMethodAvailability,
   listDeskCustomerAddresses,
-  listShippingMethods,
   listTaxClasses,
   lookupDeskCustomers,
   lookupDeskPieces,
@@ -130,8 +128,8 @@ const method = (id: string, title: string, sortOrder: number, requiresSlot: bool
   deliveryType: "HOME_DELIVERY",
 });
 const METHODS: readonly Method[] = [
-  method("ship_courier", "Store courier", 10, true),
-  method("ship_post", "Registered post", 20, false),
+  method("mth_courier", "Store courier", 10, true),
+  method("mth_post", "Standard post", 20, false),
 ];
 const FEE = 140_000;
 
@@ -448,32 +446,6 @@ export function deskAnswers({ find, keep, listed, add, missing }: OrderBook): Fi
         ? { lines: order.lines.filter(({ id }) => id !== params.lineId) }
         : missing(),
     ),
-    [listShippingMethods, (request) => paged("methods", METHODS, request)],
-    [
-      getShippingMethodAvailability,
-      ({ params }) =>
-        METHODS.some(({ id }) => id === params.methodId)
-          ? ok({
-              timezone: "Asia/Tehran",
-              windowConfigured: true,
-              days: ["2026-12-22", "2026-12-23"].map((date, index) => ({
-                date,
-                slots: [
-                  {
-                    slotId: "slot_morning",
-                    label: "Morning",
-                    startTime: "09:00",
-                    endTime: "12:00",
-                    capacity: 4,
-                    booked: index === 0 ? 4 : 1,
-                    remaining: index === 0 ? 0 : 3,
-                    enabled: true,
-                  },
-                ],
-              })),
-            } satisfies Answer<"getShippingMethodAvailability">)
-          : missing(),
-    ],
     [listTaxClasses, (request) => paged("classes", TAX_CLASSES, request)],
   ];
 }

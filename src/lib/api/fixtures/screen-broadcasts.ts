@@ -4,7 +4,6 @@ import {
   getBroadcast,
   listBroadcastDeliveries,
   listBroadcasts,
-  listNotificationChannels,
   previewBroadcast,
   sendBroadcast,
   updateBroadcast,
@@ -14,7 +13,6 @@ import { ok, paged, refuse, type FixtureAnswer } from "./screen-answers.ts";
 
 type Broadcast = Row<"listBroadcasts", "broadcasts">;
 type Audience = Row<"listBroadcasts", "availableAudiences">;
-type Channel = Row<"listNotificationChannels", "channels">;
 type Delivery = Row<"listBroadcastDeliveries", "items">;
 
 const AUDIENCES: Audience[] = [
@@ -32,27 +30,6 @@ const AUDIENCES: Audience[] = [
   },
 ];
 
-const CHANNELS: Channel[] = [
-  {
-    id: "ch_mail",
-    name: "Main email",
-    type: "smtp",
-    kind: "email",
-    isActive: true,
-    isDefault: true,
-    config: {},
-  },
-  {
-    id: "ch_sms",
-    name: "Old SMS",
-    type: "sms",
-    kind: "sms",
-    isActive: false,
-    isDefault: false,
-    config: {},
-  },
-];
-
 const counts = (sent: number, pending: number, skipped: number, failed: number, final = false) => ({
   total: sent + pending + skipped + failed,
   sent,
@@ -67,7 +44,7 @@ const broadcast = (id: string, title: string, more: Partial<Broadcast> = {}): Br
   title,
   status: "DRAFT",
   class: "service",
-  channelId: "ch_mail",
+  channelId: "ntc_mail",
   channelKind: "email",
   audience: { key: "all_users", params: {}, available: true, label: "All users" },
   content: { en: { subject: "Hello", text: "A message." } },
@@ -249,6 +226,5 @@ export function broadcastAnswers(): FixtureAnswer[] {
       ({ params }) =>
         find(params.id) ? ok({ items: deliveries(), nextCursor: null, limit: 20 }) : missing(),
     ],
-    [listNotificationChannels, () => ok({ channels: CHANNELS })],
   ];
 }

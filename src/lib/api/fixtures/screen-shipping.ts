@@ -13,13 +13,11 @@ import {
   getShippingCarrier,
   getShippingMethodAvailability,
   getShippingMethodWindow,
-  listForms,
   listShippingCarriers,
   listShippingMethods,
   listShippingMethodSlots,
   listShippingRates,
   listShippingZones,
-  listTaxClasses,
   setShippingMethodWindow,
   updateShippingCarrier,
   updateShippingMethod,
@@ -533,19 +531,5 @@ export function shippingAnswers(): FixtureAnswer[] {
       },
     ],
     // What the method's form offers of the taxes and of the forms, and no more of either.
-    [
-      listTaxClasses,
-      (request) =>
-        paged(
-          "classes",
-          [{ id: "tax_1", key: "standard", name: "Standard", kind: "STANDARD", isDefault: true }],
-          request,
-        ),
-    ],
-    [
-      listForms,
-      (request) =>
-        paged("forms", [{ id: "frm_1", slug: "delivery-note", title: "Delivery note" }], request),
-    ],
   ];
 }
