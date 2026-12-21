@@ -251,7 +251,7 @@ test("a form is opened with its questions and a question's page opens", async ({
   await expect(page.getByLabel(/^Title/)).toHaveValue("Request a quote");
   await passesAxe(page);
   await page.goto("/engagement/forms/fields/ff_kind");
-  await expect(page.getByLabel(/^Label/)).toHaveValue("Kind of request");
+  await expect(page.getByLabel(/^Label/).first()).toHaveValue("Kind of request");
   await passesAxe(page);
   expect(consoleErrors).toEqual([]);
 });
