@@ -1224,6 +1224,9 @@
     /* Not an inversion. Dark needs its own relationships: surfaces separate by
      lightness rather than by border, and text steps back from pure white so
      it does not glare on a near-black ground. */
+    /* The browser's own parts too: a scrollbar and a native picker. */
+    color-scheme: dark;
+
     --app-background: var(--color-gray-950);
     --app-sidebar: #0f1524;
     --app-surface: var(--color-gray-dark);
