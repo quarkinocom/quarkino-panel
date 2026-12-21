@@ -422,6 +422,8 @@ test("stock is recorded, and a stocktake opened and counted", async ({ page, con
   await page.getByLabel("Code or scan").fill("HP-WHT");
   await page.getByLabel("On the shelf").fill("5");
   await page.getByRole("button", { name: "Add to the queue" }).click();
+  await expect(page.getByRole("button", { name: "Send 1 count" })).toBeVisible();
+  await page.reload();
   const counted = page.waitForRequest((request) => request.method() === "PUT");
   await page.getByRole("button", { name: "Send 1 count" }).click();
   expect((await counted).postDataJSON()).toEqual({
@@ -451,16 +453,16 @@ test("a method, a zone and a carrier are opened, and a fee is changed", async ({
   }
 
   await page.goto("/commerce/shipping/methods/mth_courier/edit");
-  await expect(page.getByLabel("Title", { exact: true })).toHaveValue("Store courier");
+  await expect(page.getByRole("textbox", { name: /^Title/ })).toHaveValue("Store courier");
   await passesAxe(page);
   await page.goto("/commerce/shipping/zones/zon_country/edit");
-  await expect(page.getByLabel("Name", { exact: true })).toHaveValue("Whole country");
+  await expect(page.getByRole("textbox", { name: /^Name/ })).toHaveValue("Whole country");
   await passesAxe(page);
   await page.goto("/commerce/shipping/carriers/car_sample");
   await expect(page.getByRole("heading", { level: 1, name: "Sample carrier" })).toBeVisible();
   await passesAxe(page);
   await page.goto("/commerce/shipping/carriers/car_sample/edit");
-  await expect(page.getByLabel("Name", { exact: true })).toHaveValue("Sample carrier");
+  await expect(page.getByRole("textbox", { name: /^Name/ })).toHaveValue("Sample carrier");
   await passesAxe(page);
 
   await page.goto("/commerce/shipping");
@@ -470,7 +472,7 @@ test("a method, a zone and a carrier are opened, and a fee is changed", async ({
   await passesAxe(page);
   await row.getByRole("button").click();
   await page.getByRole("menuitem", { name: "Change fee" }).click();
-  await page.getByRole("dialog").getByLabel("Fee").fill("50000");
+  await page.getByRole("dialog").getByRole("textbox", { name: /^Fee/ }).fill("50000");
   const saved = page.waitForRequest((request) => request.method() === "PATCH");
   await page.getByRole("button", { name: "Save", exact: true }).click();
   expect((await saved).postDataJSON()).toEqual({ amountMinor: 50000, currencyCode: "IRT" });
