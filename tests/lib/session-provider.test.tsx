@@ -12,6 +12,10 @@ import test from "node:test";
  */
 import * as React from "react";
 import { act } from "@testing-library/react";
+import {
+  AppRouterContext,
+  type AppRouterInstance,
+} from "next/dist/shared/lib/app-router-context.shared-runtime";
 
 import { renderPanel } from "../support/render.tsx";
 import { SessionProvider, useSession } from "../../src/lib/api/react/SessionProvider.tsx";
@@ -39,6 +43,19 @@ function Probe({ onSession }: { onSession: (value: ReturnType<typeof useSession>
   onSession(useSession());
   return null;
 }
+
+const noop = () => {};
+
+/** The menu switches the language, which refreshes the route it is on. */
+const ROUTER: AppRouterInstance = {
+  refresh: noop,
+  push: noop,
+  replace: noop,
+  back: noop,
+  forward: noop,
+  prefetch: noop,
+  bfcacheId: "test",
+};
 
 async function settle() {
   for (let hop = 0; hop < 3; hop++) {
@@ -130,7 +147,9 @@ test("the account menu names the signed-in operator, not the demo user", async (
   const { container } = renderPanel(
     <SessionSeedProvider seed={{ session: OPERATOR, hasCredential: true }}>
       <SessionProvider>
-        <UserDropdown />
+        <AppRouterContext.Provider value={ROUTER}>
+          <UserDropdown />
+        </AppRouterContext.Provider>
       </SessionProvider>
     </SessionSeedProvider>,
   );
@@ -148,7 +167,9 @@ test("with no session, the account menu shows the demo user rather than an empty
   const { container } = renderPanel(
     <SessionSeedProvider seed={{ session: null, hasCredential: false }}>
       <SessionProvider>
-        <UserDropdown />
+        <AppRouterContext.Provider value={ROUTER}>
+          <UserDropdown />
+        </AppRouterContext.Provider>
       </SessionProvider>
     </SessionSeedProvider>,
   );
