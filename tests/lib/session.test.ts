@@ -388,6 +388,8 @@ test("what the sign-in route returns to the browser carries no token", () => {
     "displayName",
     "email",
     "id",
+    "passwordChangeRequired",
+    "twoFactor",
   ]);
 });
 

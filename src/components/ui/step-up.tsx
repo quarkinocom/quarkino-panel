@@ -48,6 +48,9 @@ export function StepUpDialog({ open, reason, factor, exchange, onDone }: StepUpD
   const [missing, setMissing] = React.useState(false);
   const [retryAt, setRetryAt] = React.useState<number | null>(null);
   const [now, setNow] = React.useState(() => Date.now());
+  // Starts as what the adapter expects, and changes when the server asks for
+  // the other one.
+  const [asked, setAsked] = React.useState(factor);
   const inFlight = React.useRef<AbortController | null>(null);
 
   // One tick a second while the server's wait runs, and none otherwise.
@@ -97,6 +100,12 @@ export function StepUpDialog({ open, reason, factor, exchange, onDone }: StepUpD
     // A refused factor is cleared: it was wrong, and leaving it invites the
     // same wrong answer again.
     setValue("");
+    if (outcome.factor && outcome.factor !== asked) {
+      // Not a wrong answer but the wrong question: ask the right one, plainly.
+      setAsked(outcome.factor);
+      setProblem(null);
+      return;
+    }
     setProblem({
       kind: "refused",
       message: outcome.error.message,
@@ -120,14 +129,14 @@ export function StepUpDialog({ open, reason, factor, exchange, onDone }: StepUpD
       return;
     }
     if (pending || wait > 0) return;
-    void attempt(factor === "password" ? { password: value } : { code: value });
+    void attempt(asked === "password" ? { password: value } : { code: value });
   };
 
   return (
     <StepUpDialogView
       open={open}
       reason={reason}
-      factor={factor}
+      factor={asked}
       value={value}
       onValueChange={setValue}
       pending={pending}

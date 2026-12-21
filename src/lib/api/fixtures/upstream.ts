@@ -24,7 +24,7 @@ import { provesWork, type ProofChallenge } from "../session/proof-of-work.ts";
  * The operator a fixture session signs in as.
  *
  * Named the way the backend names a person — `firstName` and `lastName`, as
- * Quarkino's `/admin/me` declares them — and **not** `displayName`, which it
+ * Quarkino's `/admin/auth/me` declares them — and **not** `displayName`, which it
  * does not send. The fixture had one, `readSession` rightly ignored it, and
  * the session's name came out empty; nothing read the name until the account
  * menu did. A fixture that sends a shape the server does not produce
@@ -36,6 +36,8 @@ export const FIXTURE_OPERATOR = {
   firstName: "Fixture",
   lastName: "Operator",
   capabilities: ["content:read", "content:manage", "media:read", "users:read"],
+  twoFactor: { enabled: false, policy: "optional" },
+  passwordChangeRequired: false,
 };
 
 /**
@@ -59,6 +61,7 @@ const FIXTURE_PROOF: ProofChallenge = { prefix: "fixture-proof", difficulty: 8 }
 /** Anything at all, as long as it is not a real credential. */
 const FIXTURE_ACCESS_TOKEN = "fixture-access-token";
 const FIXTURE_REFRESH_TOKEN = "fixture-refresh-token";
+const FIXTURE_STEP_UP_TOKEN = "fixture-step-up-token";
 
 /**
  * Addresses and a token the fixture backend rate-limits, so the panel's answer
@@ -93,6 +96,11 @@ function refused(key: string): Response {
   return json({ error: { code: "UNAUTHORIZED", key, message: "Refused." } }, 401);
 }
 
+/** A 400, with the key the backend names it by. */
+function invalid(key: string, message: string): Response {
+  return json({ error: { code: "BAD_REQUEST", key, message } }, 400);
+}
+
 function json(body: unknown, status = 200, extra: [string, string][] = []): Response {
   // A list of pairs rather than a record, because the backend sets two
   // cookies and a record cannot hold two `set-cookie` keys.
@@ -106,12 +114,20 @@ function json(body: unknown, status = 200, extra: [string, string][] = []): Resp
  * what `storeCredentials` reads.
  */
 function credentialHeaders(config: BackendConfig): [string, string][] {
-  // The backend sets both of its cookies upstream — Quarkino's login *"sets the
+  // The backend sets its session cookies upstream — Quarkino's login *"sets the
   // session cookies"*, plural, and its refresh reads the second one.
   const names = config.cookieNames;
   return [
     ["set-cookie", `${names.access}=${FIXTURE_ACCESS_TOKEN}; Path=/; HttpOnly; SameSite=Lax`],
     ["set-cookie", `${names.refresh}=${FIXTURE_REFRESH_TOKEN}; Path=/auth; HttpOnly; SameSite=Lax`],
+  ];
+}
+
+/** What a sign-in and a step-up set, and a refresh does not. */
+function stepUpHeader(config: BackendConfig): [string, string] {
+  return [
+    "set-cookie",
+    `${config.cookieNames.stepUp}=${FIXTURE_STEP_UP_TOKEN}; Path=/; HttpOnly; SameSite=Strict`,
   ];
 }
 
@@ -190,7 +206,10 @@ export async function fixtureUpstream(
     if (body.email === twoFactor) {
       return json({ twoFactorRequired: true, challengeToken: FIXTURE_CHALLENGE_TOKEN });
     }
-    return json({ admin: FIXTURE_OPERATOR }, 200, credentialHeaders(config));
+    return json({ admin: FIXTURE_OPERATOR }, 200, [
+      ...credentialHeaders(config),
+      stepUpHeader(config),
+    ]);
   }
 
   if (path === config.twoFactorPath) {
@@ -201,7 +220,7 @@ export async function fixtureUpstream(
     ) {
       return refused("security.invalid_two_factor_challenge");
     }
-    return json({ authenticated: true }, 200, credentialHeaders(config));
+    return json({ authenticated: true }, 200, [...credentialHeaders(config), stepUpHeader(config)]);
   }
 
   if (path === config.refreshPath) {
@@ -223,7 +242,18 @@ export async function fixtureUpstream(
     if (!presents(init, FIXTURE_ACCESS_TOKEN, config.cookieNames.access)) {
       return refused("auth.missing_or_invalid_access_token");
     }
-    return json(FIXTURE_OPERATOR, 200);
+    return json({ admin: FIXTURE_OPERATOR }, 200);
+  }
+
+  if (path === config.stepUpPath) {
+    if (!presents(init, FIXTURE_ACCESS_TOKEN, config.cookieNames.access)) {
+      return refused("auth.missing_or_invalid_access_token");
+    }
+    const body = typeof init.body === "string" ? safeParse(init.body) : null;
+    if (body?.password !== ACCEPTED.password) {
+      return invalid("security.password_incorrect", "That password is not right.");
+    }
+    return json({ steppedUp: true, stepUpExpiresInSeconds: 600 }, 200, [stepUpHeader(config)]);
   }
 
   return null;

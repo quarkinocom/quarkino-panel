@@ -85,14 +85,6 @@ export interface MutationScope {
    * written the server's response into the cache.
    */
   invalidate?: "lists" | "resource" | "none";
-  /**
-   * This action needs a fresh factor. Declared here, on the action,
-   * because a screen that has to remember to ask is a screen that will forget:
-   * the mutation runs, and if it fails with what the fork's `StepUpAdapter`
-   * recognises, the dialog asks and the same mutation runs again with the same
-   * variables. Where the shell mounts no `StepUpProvider` it does nothing.
-   */
-  stepUp?: boolean;
 }
 
 /**
@@ -113,9 +105,10 @@ export function useApiMutation<TData, TVariables>(
   const gate = useStepUpGate();
 
   return useMutation<TData, AppError, TVariables>({
-    mutationFn: scope.stepUp
-      ? (variables) => runWithStepUp(() => mutationFn(variables), gate)
-      : mutationFn,
+    // Every mutation, with nothing to declare: which writes ask for a fresh
+    // factor is the backend's policy and changes with a setting. Where the
+    // shell has no adapter this only runs the mutation.
+    mutationFn: (variables) => runWithStepUp(() => mutationFn(variables), gate),
     ...options,
     onSettled: async (data, error, variables, context) => {
       if (mode !== "none") {

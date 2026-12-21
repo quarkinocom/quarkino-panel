@@ -80,6 +80,14 @@ export const RETURN_TO_COOKIE = secureContext ? "__Host-panel_return_to" : "pane
 export const TWO_FACTOR_COOKIE = secureContext ? "__Host-panel_two_factor" : "panel_two_factor";
 export const TWO_FACTOR_SECONDS = 300;
 
+/**
+ * The backend's proof that the operator re-authenticated a moment ago.
+ *
+ * Kept for as long as the browser session, not for as long as the proof lasts:
+ * the backend decides when it is stale and says so, and the panel asks again.
+ */
+export const STEP_UP_COOKIE = secureContext ? "__Host-panel_step_up" : "panel_step_up";
+
 export interface CookieOptions {
   httpOnly: true;
   secure: boolean;
@@ -109,7 +117,7 @@ export function sessionCookieOptions(maxAge?: number): CookieOptions {
 
 /** Clears every session cookie. Used by sign-out and by a failed refresh. */
 export function clearSession(cookies: MutableCookies): void {
-  for (const name of [SESSION_COOKIE, REFRESH_COOKIE, RETURN_TO_COOKIE]) {
+  for (const name of [SESSION_COOKIE, REFRESH_COOKIE, STEP_UP_COOKIE, RETURN_TO_COOKIE]) {
     // Set to empty with maxAge 0 rather than `.delete()`: the flags have to
     // match the ones the cookie was set with or some browsers keep the
     // original, and a sign-out that leaves the session cookie in place is the

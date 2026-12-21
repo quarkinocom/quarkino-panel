@@ -276,8 +276,8 @@ moment later, and only on a slow connection.
 
 ### An action that needs a fresh factor
 
-`MutationScope.stepUp` is declared on the action, beside `invalidate`, for the same reason: a
-decision a screen has to remember is a decision a screen forgets. The mutation function is
+Nothing is declared: any write may be asked for one, by a policy that changes with a setting, and
+a decision a screen has to remember is a decision a screen forgets. Every mutation function is
 wrapped in `runWithStepUp`, so the retry after a grant is **the same `mutationFn` with the same
 variables** — nothing is rebuilt from the form, and `onSettled` invalidates once, for the run
 that counted. Where no `StepUpProvider` has an adapter it is a no-op. The rest is in

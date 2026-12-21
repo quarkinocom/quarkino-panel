@@ -15,6 +15,7 @@ import {
   REFRESH_COOKIE,
   RETURN_TO_COOKIE,
   SESSION_COOKIE,
+  STEP_UP_COOKIE,
   TWO_FACTOR_COOKIE,
 } from "../../src/lib/api/session/cookies.ts";
 import { solveProof } from "../../src/lib/api/session/proof-of-work.ts";
@@ -60,6 +61,8 @@ function route(action: string, body: unknown, cookie = "-"): RouteAnswer {
 }
 
 const password = "fixture";
+/** Everything a finished sign-in keeps; it counts as a recent proof too. */
+const SIGNED_IN = [REFRESH_COOKIE, SESSION_COOKIE, STEP_UP_COOKIE].sort();
 /** The cookies an answer sets to something, by name. */
 const kept = (answer: RouteAnswer) =>
   Object.fromEntries(
@@ -77,7 +80,7 @@ test("a complete sign-in keeps the session and says only where to go", () => {
   );
   assert.equal(answer.status, 200);
   assert.deepEqual(answer.body, { step: "done", returnTo: "/users" });
-  assert.deepEqual(Object.keys(kept(answer)).sort(), [REFRESH_COOKIE, SESSION_COOKIE].sort());
+  assert.deepEqual(Object.keys(kept(answer)).sort(), SIGNED_IN);
 });
 
 test("a second factor owed is not a session, and the challenge never reaches the page", () => {
@@ -100,7 +103,7 @@ test("a second factor owed is not a session, and the challenge never reaches the
 
   const second = route("two-factor", { code: FIXTURE_SECOND_STEP.code }, challenge);
   assert.deepEqual(second.body, { step: "done", returnTo: "/" });
-  assert.deepEqual(Object.keys(kept(second)).sort(), [REFRESH_COOKIE, SESSION_COOKIE].sort());
+  assert.deepEqual(Object.keys(kept(second)).sort(), SIGNED_IN);
   assert.ok(
     second.setCookie.some((entry) => entry.startsWith(`${TWO_FACTOR_COOKIE}=;`)),
     "the spent challenge was kept",
@@ -142,4 +145,22 @@ test("a 200 that is none of the answers signs nobody in", () => {
   ]) {
     assert.equal(readUpstreamSignIn(body), null, JSON.stringify(body));
   }
+});
+
+test("a step-up keeps the proof in a cookie and says nothing else", () => {
+  const cookies = kept(route("login", { email: FIXTURE_OPERATOR.email, password }));
+  const session = `${SESSION_COOKIE}=${cookies[SESSION_COOKIE]}`;
+
+  const wrong = route("step-up", { password: "nope" }, session);
+  assert.equal(wrong.status, 400);
+  assert.equal(wrong.body.error?.key, "security.password_incorrect");
+  assert.deepEqual(wrong.setCookie, []);
+
+  const right = route("step-up", { password }, session);
+  assert.deepEqual(right.body, { ok: true });
+  assert.deepEqual(Object.keys(kept(right)), [STEP_UP_COOKIE]);
+  assert.match(right.setCookie[0]!, /HttpOnly/i);
+
+  assert.equal(route("step-up", {}, session).status, 400, "an empty proof was sent on");
+  assert.equal(route("step-up", { password }).status, 401, "nobody was signed in");
 });

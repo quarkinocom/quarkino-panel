@@ -5,11 +5,13 @@ import { usingFixtures } from "../fixtures";
 import { fixtureUpstream } from "../fixtures/upstream";
 import { quarkinoAdapter } from "../adapters/quarkino";
 import { TRANSPORT_ERROR, withRetryAfter, type AppError } from "../app-error";
+import { LOCALE_COOKIE } from "@/i18n/config";
 import { readSession } from "./capabilities";
 import {
   REFRESH_COOKIE,
   RETURN_TO_COOKIE,
   SESSION_COOKIE,
+  STEP_UP_COOKIE,
   TWO_FACTOR_COOKIE,
   TWO_FACTOR_SECONDS,
   clearSession,
@@ -43,7 +45,7 @@ import {
  * through `/api/backend/…` (`data-proxy.ts`), for the same reason.
  */
 
-const ACTIONS = new Set(["login", "two-factor", "logout", "refresh", "me"]);
+const ACTIONS = new Set(["login", "two-factor", "logout", "refresh", "me", "step-up"]);
 
 export async function handleAuthAction(
   request: NextRequest,
@@ -59,6 +61,8 @@ export async function handleAuthAction(
       return request.method === "POST" ? login(request, config) : notFound();
     case "two-factor":
       return request.method === "POST" ? twoFactor(request, config) : notFound();
+    case "step-up":
+      return request.method === "POST" ? stepUp(request, config) : notFound();
     case "refresh":
       return request.method === "POST" ? refresh(request, config) : notFound();
     case "logout":
@@ -182,6 +186,36 @@ async function refresh(request: NextRequest, config: BackendConfig) {
   return response;
 }
 
+/**
+ * The operator proving again that it is them, before a write that asks.
+ *
+ * Its own action rather than a data call because the answer is a cookie, and
+ * the data route drops those on purpose. The body names the proof as well;
+ * that part stops here.
+ */
+async function stepUp(request: NextRequest, config: BackendConfig) {
+  const proof = pickStrings(await readJson(request), ["password", "code"]);
+  if (!proof.password && !proof.code) return badRequest();
+
+  const upstream = await callUpstream(
+    config,
+    config.stepUpPath,
+    asOperator(request, config, proof),
+  );
+  if (!upstream.ok) return await failure(upstream);
+
+  const { stepUp: granted } = upstreamCookieValues(
+    upstream.headers.getSetCookie?.() ?? [],
+    config.cookieNames,
+  );
+  // Said to be granted with nothing to show for it: the write would only ask
+  // again, and the operator would answer the same question for ever.
+  if (!granted) return appErrorResponse(TRANSPORT_ERROR.MALFORMED, 502);
+  const response = NextResponse.json({ ok: true }, { status: 200 });
+  response.cookies.set(STEP_UP_COOKIE, granted, sessionCookieOptions());
+  return response;
+}
+
 async function logout(request: NextRequest, config: BackendConfig) {
   // Told to the backend first, so a network failure does not leave the operator
   // looking signed out while the session is still live on the server.
@@ -238,7 +272,7 @@ export async function callUpstream(
 /**
  * The credentials the panel holds for this operator, read from its own cookies.
  *
- * The two values live in two cookies of ours, from which `credentialHeaders`
+ * The values live in cookies of ours, from which `credentialHeaders`
  * in `forward.ts` builds the outbound credential. Until the session proxy the cookie scheme kept only
  * a marker — `"1"` — in the session cookie and forwarded the backend's own
  * cookies to the browser, so every server-side call to Quarkino presented
@@ -249,6 +283,7 @@ export function heldCredentials(request: NextRequest): HeldCredentials {
   return {
     access: request.cookies.get(SESSION_COOKIE)?.value || undefined,
     refresh: request.cookies.get(REFRESH_COOKIE)?.value || undefined,
+    stepUp: request.cookies.get(STEP_UP_COOKIE)?.value || undefined,
   };
 }
 
@@ -275,6 +310,8 @@ function storeCredentials(
   if (values.refresh) {
     response.cookies.set(REFRESH_COOKIE, values.refresh, sessionCookieOptions());
   }
+  // A sign-in counts as a recent proof, so the first write does not ask.
+  if (values.stepUp) response.cookies.set(STEP_UP_COOKIE, values.stepUp, sessionCookieOptions());
   return values.access !== undefined;
 }
 
@@ -294,6 +331,34 @@ function jsonPost(body: Record<string, string>): RequestInit {
     body: JSON.stringify(body),
     headers: { "content-type": "application/json" },
   };
+}
+
+/**
+ * A write by the signed-in operator, answered in the language of the panel.
+ *
+ * The language matters here and not at sign-in, whose refusals the panel words
+ * itself: what a password must have is the backend's own sentence.
+ */
+function asOperator(
+  request: NextRequest,
+  config: BackendConfig,
+  body: Record<string, string>,
+): RequestInit {
+  const init = jsonPost(body);
+  return {
+    ...init,
+    headers: {
+      ...(init.headers as Record<string, string>),
+      ...languageOf(request),
+      ...credentialHeaders(config, heldCredentials(request), "access"),
+    },
+  };
+}
+
+function languageOf(request: NextRequest): Record<string, string> {
+  const language =
+    request.cookies.get(LOCALE_COOKIE)?.value ?? request.headers.get("accept-language");
+  return language ? { "accept-language": language } : {};
 }
 
 /** The named members of `body` that are non-empty strings. */

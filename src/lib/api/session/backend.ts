@@ -25,10 +25,18 @@ export interface BackendConfig {
   refreshPath: string;
   /** Where a session is ended. */
   logoutPath: string;
-  /** Identity plus capabilities. */
+  /** Where an operator proves again that it is them. */
+  stepUpPath: string;
+  /**
+   * Identity plus capabilities.
+   *
+   * `/admin/auth/me` rather than `/admin/me`: it is the one identity route that
+   * answers an operator who still has to replace their first password, and it
+   * says so. It does not name the acting organisation; `/admin/me` does.
+   */
   mePath: string;
   /**
-   * What the backend calls its two cookies, from its own spec.
+   * What the backend calls its cookies, from its own spec.
    *
    * The backend sets its own HttpOnly cookies; the panel never forwards them to
    * the browser. Quarkino declares `cookieAuth` as `in: cookie, name:
@@ -36,8 +44,11 @@ export interface BackendConfig {
    * token pair from the `refresh_token` cookie"*. The panel reads these two out
    * of the backend's `Set-Cookie` and replays them on its own server-side
    * calls; the browser never holds the backend's cookies at all.
+   *
+   * `stepUp` is the short-lived proof of a recent re-authentication, set by a
+   * sign-in and by `stepUpPath`.
    */
-  cookieNames: { access: string; refresh: string };
+  cookieNames: { access: string; refresh: string; stepUp: string };
 }
 
 const BACKENDS: Record<BackendName, Omit<BackendConfig, "baseUrl">> = {
@@ -47,8 +58,9 @@ const BACKENDS: Record<BackendName, Omit<BackendConfig, "baseUrl">> = {
     twoFactorPath: "/auth/2fa",
     refreshPath: "/auth/refresh",
     logoutPath: "/admin/auth/logout",
-    mePath: "/admin/me",
-    cookieNames: { access: "access_token", refresh: "refresh_token" },
+    stepUpPath: "/me/security/step-up",
+    mePath: "/admin/auth/me",
+    cookieNames: { access: "access_token", refresh: "refresh_token", stepUp: "step_up" },
   },
 };
 

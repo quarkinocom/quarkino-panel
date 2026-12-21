@@ -22,9 +22,9 @@ const StepUpDialog = React.lazy(() =>
 );
 
 /**
- * Mounted once in the shell with the fork's adapter, so every mutation that
- * declares `stepUp` can ask. With `null` it is only its children and `stepUp`
- * does nothing, which is the base's answer: it has no backend.
+ * Mounted once in the shell with the fork's adapter, so any
+ * mutation the backend asks a fresh factor of can ask. With `null` it is only
+ * its children, for a backend that has no step-up.
  */
 export function StepUpProvider({
   adapter,

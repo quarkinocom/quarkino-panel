@@ -141,16 +141,19 @@ export function forwardResponseHeaders(upstream: Headers): Headers {
   return out;
 }
 
-/** The two credentials the panel holds for the operator, from its own cookies. */
+/** The credentials the panel holds for the operator, from its own cookies. */
 export interface HeldCredentials {
   access?: string;
   refresh?: string;
+  /** Proof of a recent re-authentication. Never a session on its own. */
+  stepUp?: string;
 }
 
 /**
  * What an outbound call presents to the backend.
  *
- * - `access`: every data call, and `/me`.
+ * - `access`: every data call, and `/me`. The step-up proof goes with it: any
+ *   write may ask for one.
  * - `refresh`: the refresh call — the refresh token and nothing else.
  * - `logout`: both, so a backend that revokes the refresh token on sign-out
  *   can find it.
@@ -164,6 +167,7 @@ export function credentialHeaders(
   const pairs: string[] = [];
   if (purpose !== "refresh" && held.access) pairs.push(`${names.access}=${held.access}`);
   if (purpose !== "access" && held.refresh) pairs.push(`${names.refresh}=${held.refresh}`);
+  if (purpose === "access" && held.stepUp) pairs.push(`${names.stepUp}=${held.stepUp}`);
   return pairs.length ? { cookie: pairs.join("; ") } : {};
 }
 
@@ -179,7 +183,7 @@ export function refreshRequestInit(
 }
 
 /**
- * The values of the backend's two cookies, out of its `Set-Cookie` lines.
+ * The values of the backend's cookies, out of its `Set-Cookie` lines.
  *
  * Only the `name=value` pair is read; the attributes (`Domain`, `Path`,
  * `Max-Age`) describe the backend's origin and mean nothing for a value the
@@ -187,7 +191,7 @@ export function refreshRequestInit(
  */
 export function upstreamCookieValues(
   setCookies: readonly string[],
-  names: { access: string; refresh: string },
+  names: BackendConfig["cookieNames"],
 ): HeldCredentials {
   const out: HeldCredentials = {};
   for (const line of setCookies) {
@@ -199,6 +203,7 @@ export function upstreamCookieValues(
     if (!value) continue;
     if (name === names.access) out.access = value;
     else if (name === names.refresh) out.refresh = value;
+    else if (name === names.stepUp) out.stepUp = value;
   }
   return out;
 }
