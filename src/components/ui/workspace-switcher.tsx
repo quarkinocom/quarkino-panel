@@ -22,6 +22,11 @@ export interface WorkspaceSwitcherProps {
   current: Workspace | null;
   onSelect: (id: string) => void;
   className?: string;
+  /**
+   * The button to open it from, where the caller has a place of its own to say
+   * the workspace's name. It must still say it: `useWorkspace` knows which.
+   */
+  trigger?: React.ReactElement;
 }
 
 /**
@@ -45,6 +50,7 @@ export function WorkspaceSwitcher({
   current,
   onSelect,
   className,
+  trigger,
 }: WorkspaceSwitcherProps) {
   const t = useTranslations("workspace");
   if (workspaces.length < 2 || current === null) return null;
@@ -57,19 +63,21 @@ export function WorkspaceSwitcher({
             long workspace name ran 10px off a 320px screen. The classes are
             `Button`'s outline ones, so the header's controls still read as one
             set. */}
-        <button
-          type="button"
-          className={cn(
-            "bg-surface text-foreground-muted ring-border-strong hover:bg-surface-raised rounded-control focus-visible:outline-ring flex h-11 max-w-56 min-w-0 items-center gap-2 px-3 text-sm font-medium ring-1 transition-colors ring-inset focus-visible:outline-2 focus-visible:outline-offset-2 pointer-coarse:min-h-(--tap-target)",
-            className,
-          )}
-        >
-          <span className="sr-only">{t("label")}: </span>
-          <span dir="auto" className="text-foreground min-w-0 truncate">
-            {current.name}
-          </span>
-          <ChevronsUpDown aria-hidden="true" className="text-foreground-subtle size-4 shrink-0" />
-        </button>
+        {trigger ?? (
+          <button
+            type="button"
+            className={cn(
+              "bg-surface text-foreground-muted ring-border-strong hover:bg-surface-raised rounded-control focus-visible:outline-ring flex h-11 max-w-56 min-w-0 items-center gap-2 px-3 text-sm font-medium ring-1 transition-colors ring-inset focus-visible:outline-2 focus-visible:outline-offset-2 pointer-coarse:min-h-(--tap-target)",
+              className,
+            )}
+          >
+            <span className="sr-only">{t("label")}: </span>
+            <span dir="auto" className="text-foreground min-w-0 truncate">
+              {current.name}
+            </span>
+            <ChevronsUpDown aria-hidden="true" className="text-foreground-subtle size-4 shrink-0" />
+          </button>
+        )}
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start" className="w-64">
         <DropdownMenuLabel>{t("label")}</DropdownMenuLabel>

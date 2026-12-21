@@ -35,13 +35,7 @@ export default function LocaleSwitcher() {
           type="button"
           aria-label={localeNames[active]}
           disabled={pending}
-          /* A control, so a control's corner. This carried a written reason
-             for the capsule until the census was pointed at the pills it had
-             exempted: the argument was "it sits in the header's row of `h-11`
-             circles", and the circles were themselves the defect — every
-             button `AppHeader` draws itself was already `rounded-control`, so
-             one row was speaking two languages. */
-          className="border-border bg-surface text-foreground-muted hover:text-foreground rounded-control flex h-11 items-center justify-center border px-3 text-sm transition-colors disabled:opacity-50"
+          className="text-foreground-muted hover:bg-surface-raised focus-visible:outline-ring rounded-control flex h-11 items-center justify-center px-3 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-50"
         >
           {localeNames[active]}
         </button>

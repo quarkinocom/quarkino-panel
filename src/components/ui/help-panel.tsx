@@ -40,7 +40,7 @@ export function HelpPanel({ className }: { className?: string }) {
       <SheetTrigger
         aria-label={t("open-panel")}
         className={cn(
-          "border-border bg-surface text-foreground-subtle hover:bg-surface-raised hover:border-border-strong focus-visible:outline-ring rounded-control flex h-11 w-11 items-center justify-center border transition-colors focus-visible:outline-2 focus-visible:outline-offset-2",
+          "text-foreground-muted hover:bg-surface-raised focus-visible:outline-ring rounded-control flex h-11 w-11 items-center justify-center transition-colors focus-visible:outline-2 focus-visible:outline-offset-2",
           className,
         )}
       >

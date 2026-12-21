@@ -24,11 +24,7 @@ export const ThemeToggleButton: React.FC = () => {
       // hydration, so what is announced is what is on screen — including a
       // dark that came from the system rather than from this button.
       aria-pressed={theme === "dark"}
-      // The semantic tier, and the corner role its neighbours take. This
-      // button was the only one in the header row still on raw palette steps
-      // (`border-gray-200 bg-white`), which do not re-theme, *and* the only
-      // shape argument for the circles around it.
-      className="border-border bg-surface text-foreground-subtle hover:bg-surface-raised hover:border-border-strong focus-visible:outline-ring rounded-control relative flex h-11 w-11 items-center justify-center border transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
+      className="text-foreground-muted hover:bg-surface-raised focus-visible:outline-ring rounded-control relative flex h-11 w-11 items-center justify-center transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
     >
       <Sun aria-hidden="true" className="hidden size-5 dark:block" />
       <Moon aria-hidden="true" className="size-5 dark:hidden" />

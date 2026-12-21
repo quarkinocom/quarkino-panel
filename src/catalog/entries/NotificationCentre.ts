@@ -47,6 +47,12 @@ export const notificationCentreEntry: CatalogMeta = {
       description:
         "A fork with a full notifications screen links to it. Absent, and the footer is not rendered rather than being a link to nowhere.",
     },
+    {
+      name: "caption",
+      type: "string",
+      description:
+        "A word under the bell, where the trigger is one tab of a bottom bar. The accessible name already says more, so it is drawn and not announced twice.",
+    },
   ],
   example: `<NotificationCentre source={notifications} allHref="/notifications" />`,
 };

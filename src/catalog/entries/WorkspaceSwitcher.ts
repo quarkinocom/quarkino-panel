@@ -49,6 +49,12 @@ export const workspaceSwitcherEntry: CatalogMeta = {
       description:
         "Called with the chosen id. In the shell this is `useWorkspace().select`, which writes `?workspace=` and remembers the choice.",
     },
+    {
+      name: "trigger",
+      type: "ReactElement",
+      description:
+        "The button to open it from, where the caller draws the workspace's name itself, as the sidebar's head does. Absent, the switcher draws its own.",
+    },
   ],
   example: `const { workspaces, state, select } = useWorkspace();\n<WorkspaceSwitcher workspaces={workspaces} current={currentOf(state)} onSelect={select} />`,
 };

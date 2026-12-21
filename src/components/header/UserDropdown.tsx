@@ -1,8 +1,7 @@
 "use client";
-import { ChevronDown, CircleUser, Info, LogOut, Settings } from "lucide-react";
+import { LogOut } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
-import { useTranslations } from "next-intl";
-import Link from "next/link";
+import { useLocale, useTranslations } from "next-intl";
 import React from "react";
 
 import {
@@ -10,27 +9,32 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuLabel,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Avatar } from "@/components/ui/avatar";
 import { demoUser } from "@/config/demo-user";
+import { useTheme } from "@/context/ThemeProvider";
+import { localeNames, locales, showLocaleSwitcher, type Locale } from "@/i18n/config";
+import { useSwitchLocale } from "@/i18n/useSwitchLocale";
 import { useSession } from "@/lib/api/react/SessionProvider";
 import { signOut } from "@/lib/api/react/session-refresh";
 
 /**
- * The account menu.
+ * The account menu: who is signed in, how the panel looks and reads to them,
+ * and the way out.
  *
- * Three things changed when this moved onto the menu primitive. The `ul`/`li`
- * wrapper is gone — a `role="menu"` whose children are list items announces a
- * list inside a menu. The icons now inherit `currentColor` instead of carrying
- * their own `group-hover:fill-*`, so they follow the highlight when it arrives
- * by arrow key and not only by pointer. And sign-out is a menu item rather than
- * a bare link sitting inside the surface, which arrow keys skipped entirely.
+ * The language and the theme are here as well as in the desktop header, because
+ * on a phone this is the only place that has room for them. Each is a radio
+ * group, so which one is on is announced and not only coloured.
  */
 export default function UserDropdown() {
   const t = useTranslations("header.userdropdown");
-  const [open, setOpen] = React.useState(false);
+  const locale = useLocale() as Locale;
+  const { switchLocale } = useSwitchLocale();
+  const { theme, toggleTheme } = useTheme();
   const queryClient = useQueryClient();
   const { session } = useSession();
 
@@ -58,25 +62,17 @@ export default function UserDropdown() {
         avatar: demoUser.avatar,
       };
 
-  const itemIcon = "size-6 shrink-0";
-
   return (
-    <DropdownMenu open={open} onOpenChange={setOpen}>
+    <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <button
           type="button"
-          className="text-foreground-muted hover:text-foreground flex items-center transition-colors"
+          className="focus-visible:outline-ring flex size-11 shrink-0 items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2"
         >
-          <Avatar name={who.name} src={who.avatar} size="medium" decorative className="me-3" />
-          <span className="sr-only">{t("user")} </span>
-          <span dir="auto" className="text-theme-sm me-1 block font-medium">
-            {who.short}
+          <Avatar name={who.name} src={who.avatar} size="medium" decorative />
+          <span className="sr-only">
+            {t("user")} <bdi>{who.short}</bdi>
           </span>
-
-          <ChevronDown
-            aria-hidden="true"
-            className={`size-5 transition-transform duration-200 ${open ? "rotate-180" : ""}`}
-          />
         </button>
       </DropdownMenuTrigger>
 
@@ -95,26 +91,30 @@ export default function UserDropdown() {
 
         <DropdownMenuSeparator className="mt-4" />
 
-        <DropdownMenuItem asChild>
-          <Link href="/profile">
-            <CircleUser className={itemIcon} aria-hidden="true" />
-            {t("edit-profile")}
-          </Link>
-        </DropdownMenuItem>
+        {showLocaleSwitcher && locales.length > 1 && (
+          <>
+            <DropdownMenuLabel>{t("language")}</DropdownMenuLabel>
+            <DropdownMenuRadioGroup
+              value={locale}
+              onValueChange={(next) => switchLocale(next as Locale)}
+            >
+              {locales.map((each) => (
+                <DropdownMenuRadioItem key={each} value={each}>
+                  {localeNames[each]}
+                </DropdownMenuRadioItem>
+              ))}
+            </DropdownMenuRadioGroup>
+          </>
+        )}
 
-        <DropdownMenuItem asChild>
-          <Link href="/profile">
-            <Settings className={itemIcon} aria-hidden="true" />
-            {t("account-settings")}
-          </Link>
-        </DropdownMenuItem>
-
-        <DropdownMenuItem asChild>
-          <Link href="/profile">
-            <Info className={itemIcon} aria-hidden="true" />
-            {t("support")}
-          </Link>
-        </DropdownMenuItem>
+        <DropdownMenuLabel>{t("theme")}</DropdownMenuLabel>
+        <DropdownMenuRadioGroup
+          value={theme}
+          onValueChange={(next) => next !== theme && toggleTheme()}
+        >
+          <DropdownMenuRadioItem value="light">{t("light")}</DropdownMenuRadioItem>
+          <DropdownMenuRadioItem value="dark">{t("dark")}</DropdownMenuRadioItem>
+        </DropdownMenuRadioGroup>
 
         <DropdownMenuSeparator />
 
@@ -122,7 +122,7 @@ export default function UserDropdown() {
             `proxy.ts` sends a signed-in visitor away from `/signin` — so it
             landed back on the dashboard with the session intact. */}
         <DropdownMenuItem onSelect={() => void signOut(queryClient)}>
-          <LogOut className={itemIcon} aria-hidden="true" />
+          <LogOut className="size-5 shrink-0" aria-hidden="true" />
           {t("sign-out")}
         </DropdownMenuItem>
       </DropdownMenuContent>

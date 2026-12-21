@@ -67,6 +67,11 @@ export interface NotificationCentreProps {
    * showing two different inboxes does not.
    */
   scope?: string;
+  /**
+   * A word under the bell, for a trigger that is one tab of a bar. The count
+   * then sits on the bell rather than on the tab's corner.
+   */
+  caption?: string;
   className?: string;
 }
 
@@ -91,6 +96,7 @@ export function NotificationCentre({
   source,
   allHref,
   scope = "me",
+  caption,
   className,
 }: NotificationCentreProps) {
   const t = useTranslations("notifications");
@@ -187,31 +193,34 @@ export function NotificationCentre({
         // circle it cannot see.
         aria-label={inbox.unread > 0 ? t("label-unread", { count: inbox.unread }) : t("label")}
         className={cn(
-          "border-border bg-surface text-foreground-subtle hover:bg-surface-raised hover:border-border-strong focus-visible:outline-ring rounded-control relative flex h-11 w-11 items-center justify-center border transition-colors focus-visible:outline-2 focus-visible:outline-offset-2",
+          "text-foreground-muted hover:bg-surface-raised focus-visible:outline-ring rounded-control relative flex h-11 w-11 items-center justify-center transition-colors focus-visible:outline-2 focus-visible:outline-offset-2",
           className,
         )}
       >
-        {inbox.unread > 0 && (
-          <span
-            aria-hidden="true"
-            /* A capsule, not a `control`. The role table puts "a dot,
-               whose whole content is its roundness" in the column where round
-               is the identity, and this is that dot with a number in it: at
-               one digit it is a circle and at two it is a capsule, and it is
-               a marker on an icon rather than a chip beside a button. It read
-               as a 20x18 rounded square at `rounded-control`. */
-            key={pops}
-            className={cn(
-              "bg-danger text-theme-xs text-on-danger absolute -end-1 -top-1 flex min-w-5 items-center justify-center rounded-full px-1 tabular-nums",
-              pops > 0 && "animate-badge-pop",
-            )}
-          >
-            {/* Capped in display, never in meaning: the accessible name above
-                still carries the real number. */}
-            {inbox.unread > 99 ? t("many") : formatNumber(inbox.unread, { locale })}
-          </span>
-        )}
-        <Bell aria-hidden="true" className="size-5" />
+        <span className={cn("relative flex", caption && "my-1")}>
+          {inbox.unread > 0 && (
+            <span
+              aria-hidden="true"
+              /* A capsule, not a `control`. The role table puts "a dot,
+                 whose whole content is its roundness" in the column where round
+                 is the identity, and this is that dot with a number in it: at
+                 one digit it is a circle and at two it is a capsule, and it is
+                 a marker on an icon rather than a chip beside a button. It read
+                 as a 20x18 rounded square at `rounded-control`. */
+              key={pops}
+              className={cn(
+                "bg-danger text-theme-xs text-on-danger absolute -end-2.5 -top-2.5 flex min-w-5 items-center justify-center rounded-full px-1 tabular-nums",
+                pops > 0 && "animate-badge-pop",
+              )}
+            >
+              {/* Capped in display, never in meaning: the accessible name above
+                  still carries the real number. */}
+              {inbox.unread > 99 ? t("many") : formatNumber(inbox.unread, { locale })}
+            </span>
+          )}
+          <Bell aria-hidden="true" className="size-5" />
+        </span>
+        {caption && <span aria-hidden="true">{caption}</span>}
       </PopoverTrigger>
 
       {/* Announced politely and without moving focus: something happening
