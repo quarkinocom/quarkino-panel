@@ -110,6 +110,7 @@ test("the edit page shows the key and never sends it, and keeps what the form di
   const label = (await screen.findByLabelText(/^Label/)) as HTMLInputElement;
   assert.equal(label.value, "Company name");
   assert.equal((screen.getByLabelText(/^Key/) as HTMLInputElement).value, "company_name");
+  assert.ok(screen.getByRole("option", { name: "Long text" }));
   fireEvent.change(label, { target: { value: "Employer" } });
   fireEvent.submit(document.querySelector("form")!);
   await waitFor(() => assert.deepEqual(pushed, ["/people/profile-fields"]));

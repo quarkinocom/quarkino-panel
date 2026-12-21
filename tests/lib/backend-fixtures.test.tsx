@@ -24,8 +24,8 @@ test("the browser's fixtures answer the menu in the page's language, and pass th
     assert.match(groups[0]!.label, /\p{Script=Arabic}/u);
     assert.deepEqual(passed, []);
 
-    await transport({ method: "GET", path: "/admin/users" }, "");
-    assert.deepEqual(passed, ["/admin/users"]);
+    await transport({ method: "GET", path: "/admin/no-such-page" }, "");
+    assert.deepEqual(passed, ["/admin/no-such-page"]);
   } finally {
     document.documentElement.lang = before;
   }

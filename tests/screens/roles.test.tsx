@@ -25,7 +25,7 @@ test("a capability is read into its key and its reach, and written back the same
 
 test("the list names every role, and leads to each", async () => {
   show(<RolesScreen view="list" />);
-  const link = await screen.findByRole("link", { name: "Content editor" });
+  const link = await screen.findByRole("link", { name: /^Content editor/ });
   assert.equal(link.getAttribute("href"), "/people/roles/role_content_editor");
   assert.equal(screen.getAllByText("Custom").length, 2);
 });
@@ -68,7 +68,7 @@ test("the server's complaint about a field is said on it", async () => {
               error: {
                 code: "VALIDATION_ERROR",
                 message: "Invalid.",
-                fields: { level: ["Must be below your own."] },
+                details: { fields: { level: "Must be below your own." } },
               },
             },
           }

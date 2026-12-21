@@ -27,7 +27,7 @@ const SECRET = /example-key-not-a-secret/;
 
 test("the list draws the clients, and each leads to its own page", async () => {
   renderScreen(list, as);
-  const link = await screen.findByRole("link", { name: "Partner warehouse" });
+  const link = await screen.findByRole("link", { name: /^Partner warehouse/ });
   assert.equal(link.getAttribute("href"), "/system/service-clients/sc_1");
   assert.ok(screen.getByText("Disabled"));
   const create = screen.getByRole("link", { name: "New client" });
@@ -67,9 +67,11 @@ test("a slug the server refuses is said beside the slug", async () => {
   });
   fireEvent.change(await screen.findByLabelText(/^Name/), { target: { value: "Billing" } });
   fireEvent.change(screen.getByLabelText(/^Slug/), { target: { value: "accounting" } });
-  fireEvent.change(screen.getByLabelText(/^Scopes/), {
-    target: { value: "orders:read\norders:read" },
-  });
+  const scopes = screen.getByLabelText(/^Scopes/);
+  for (const value of ["orders:read", "orders:read"]) {
+    fireEvent.change(scopes, { target: { value } });
+    fireEvent.keyDown(scopes, { key: "Enter" });
+  }
   fireEvent.submit(document.querySelector("form")!);
   assert.ok(await screen.findByText("Another client has this slug."));
   assert.deepEqual(pushed, []);

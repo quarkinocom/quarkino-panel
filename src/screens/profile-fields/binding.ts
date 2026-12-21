@@ -169,6 +169,12 @@ const edit: FormBinding<Field> = {
   kind: "form",
   fields: {
     ...shared,
+    // The design lists the types on the form that makes a field and not here.
+    type: {
+      name: "type",
+      options: ({ words }) =>
+        Object.values(TYPES).map((value) => ({ value, label: words(`type-${value}`) })),
+    },
     key: { name: "key" },
     active: { name: "isActive" },
   },

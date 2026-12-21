@@ -130,9 +130,12 @@ export function PageTable({
   const { config, offered, t, reading, viewHref, tools } = usePage();
   const tPages = useTranslations("pages");
 
-  // The column that says which record this is: the first drawn as a title.
+  // The column that says which record this is: the first drawn as a title, or
+  // what heads the record's card on a phone.
   const naming =
-    columns.find((column) => column.kind === "title" || column.kind === "person") ?? columns[0];
+    columns.find((column) => column.kind === "title" || column.kind === "person") ??
+    columns.find((column) => column.id === card?.title) ??
+    columns[0];
   const opens = open?.startsWith("view:") ? open.slice("view:".length) : undefined;
 
   const dialog = open?.startsWith("dialog:") ? open.slice("dialog:".length) : undefined;
