@@ -17,6 +17,7 @@ import {
   FIXTURE_SECOND_STEP,
 } from "../../src/lib/api/fixtures/upstream.ts";
 import {
+  PASSKEY_COOKIE,
   PASSWORD_RESET_COOKIE,
   REFRESH_COOKIE,
   RETURN_TO_COOKIE,
@@ -25,7 +26,7 @@ import {
   TWO_FACTOR_COOKIE,
 } from "../../src/lib/api/session/cookies.ts";
 import { solveProof } from "../../src/lib/api/session/proof-of-work.ts";
-import { readUpstreamSignIn } from "../../src/lib/api/session/sign-in.ts";
+import { readPasskeyOptions, readUpstreamSignIn } from "../../src/lib/api/session/sign-in.ts";
 import { repoRoot } from "../support/files.ts";
 
 interface RouteAnswer {
@@ -33,6 +34,7 @@ interface RouteAnswer {
   body: {
     step?: string;
     returnTo?: string;
+    options?: { challenge: string };
     challenge?: { prefix: string; difficulty: number };
     error?: { code: string; key?: string; fields?: Record<string, string> };
   };
@@ -232,4 +234,38 @@ test("asking for a link answers the same for any address", () => {
   assert.deepEqual(known, unknown);
   assert.deepEqual(known.body, { ok: true });
   assert.equal(route("password-reset", {}).status, 400);
+});
+
+test("a passkey answers the second step, and its token never reaches the page", () => {
+  const first = kept(route("login", { email: FIXTURE_SECOND_STEP.twoFactor, password }));
+  const challenge = `${TWO_FACTOR_COOKIE}=${first[TWO_FACTOR_COOKIE]}`;
+
+  const asked = route("passkey-options", {}, challenge);
+  assert.deepEqual(Object.keys(asked.body), ["options"], "the token was sent to the page");
+  const token = kept(asked)[PASSKEY_COOKIE];
+  assert.ok(token);
+  const held = `${challenge}; ${PASSKEY_COOKIE}=${token}`;
+
+  const wrong = route("two-factor", { passkey: { id: "another" } }, held);
+  assert.equal(wrong.status, 401);
+  const right = route("two-factor", { passkey: { id: FIXTURE_SECOND_STEP.passkey } }, held);
+  assert.equal(right.body.step, "done");
+  assert.deepEqual(Object.keys(kept(right)).sort(), SIGNED_IN);
+});
+
+test("a passkey with no sign-in behind it says the time ran out", () => {
+  for (const answer of [
+    route("passkey-options", {}),
+    route("passkey-options", {}, `${TWO_FACTOR_COOKIE}=stale`),
+    route("two-factor", { passkey: { id: "any" } }, `${TWO_FACTOR_COOKIE}=any`),
+  ]) {
+    assert.equal(answer.status, 401);
+    assert.equal(answer.body.error?.code, "TWO_FACTOR_EXPIRED");
+  }
+});
+
+test("a passkey prompt with a half missing is not one", () => {
+  for (const body of [null, {}, { options: {} }, { token: "t" }, { options: [], token: "t" }]) {
+    assert.equal(readPasskeyOptions(body), null, JSON.stringify(body));
+  }
 });

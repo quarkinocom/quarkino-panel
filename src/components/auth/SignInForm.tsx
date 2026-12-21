@@ -9,6 +9,7 @@ import Button from "@/components/ui/button";
 import { FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
 import { PasswordInput } from "@/components/ui/password-input";
+import { supportsPasskeys } from "@/lib/api/react/passkey";
 import { signInFailureMessage, signInWaitLabel, useSignIn } from "@/lib/api/react/useSignIn";
 
 /**
@@ -25,8 +26,18 @@ export default function SignInForm() {
   const [password, setPassword] = React.useState("");
   const [localErrors, setLocalErrors] = React.useState<Record<string, string>>({});
   const signIn = useSignIn();
-  const { step, pending, checking, error, fields, waitSeconds, submit, submitCode, restart } =
-    signIn;
+  const {
+    step,
+    pending,
+    checking,
+    error,
+    fields,
+    waitSeconds,
+    submit,
+    submitCode,
+    submitPasskey,
+    restart,
+  } = signIn;
 
   /** Server-side errors win: the server is the authority on what it rejected. */
   const fieldError = (name: string) => fields[name] ?? localErrors[name];
@@ -71,6 +82,11 @@ export default function SignInForm() {
         pending={pending}
         waitSeconds={waitSeconds}
         onSubmit={async (code) => leaveFor(await submitCode(code, t("generic-failure")))}
+        onPasskey={
+          supportsPasskeys()
+            ? async () => leaveFor(await submitPasskey(t("generic-failure")))
+            : undefined
+        }
         onBack={() => {
           setPassword("");
           restart();

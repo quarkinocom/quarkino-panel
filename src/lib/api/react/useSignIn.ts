@@ -3,6 +3,7 @@ import * as React from "react";
 
 import { RETRY_AFTER_CAP_SECONDS, TRANSPORT_ERROR, isAppError, type AppError } from "../app-error";
 import { postAuth, unusable } from "./auth-request";
+import { askForPasskey } from "./passkey";
 import { solveProof } from "../session/proof-of-work";
 import { TWO_FACTOR_EXPIRED, readSignInAnswer, type SignInAnswer } from "../session/sign-in";
 
@@ -46,6 +47,10 @@ const IDLE: SignInState = {
 
 /** The backend asks for a CAPTCHA the panel cannot draw. */
 const CAPTCHA_REQUIRED = "CAPTCHA_REQUIRED";
+/** The passkey was offered and not accepted, by the browser or by the backend. */
+const PASSKEY_FAILED = "PASSKEY_FAILED";
+/** What the backend calls any refused second factor. */
+const REFUSED_FACTOR = "security.invalid_two_factor_challenge";
 
 /**
  * A wait read off a payload, which is data: a number, positive, finite and no
@@ -117,7 +122,7 @@ export function useSignIn() {
   const send = React.useCallback(
     async (
       action: "login" | "two-factor",
-      body: Record<string, string>,
+      body: Record<string, unknown>,
       fallbackMessage: string,
     ): Promise<string | null> => {
       setState((previous) => ({ ...IDLE, step: previous.step, pending: true }));
@@ -152,7 +157,14 @@ export function useSignIn() {
         return answer.returnTo;
       } catch (cause) {
         if (leaving.current?.signal.aborted) return null;
-        fail(isAppError(cause) ? cause : unusable(fallbackMessage));
+        const failure = isAppError(cause) ? cause : unusable(fallbackMessage);
+        // The backend refuses a code and a passkey with one key, and "that
+        // code is wrong" is no answer to somebody who typed none.
+        fail(
+          "passkey" in body && failure.key === REFUSED_FACTOR
+            ? { ...failure, key: undefined, code: PASSKEY_FAILED }
+            : failure,
+        );
         return null;
       }
     },
@@ -168,6 +180,30 @@ export function useSignIn() {
     (code: string, fallbackMessage: string) => send("two-factor", { code }, fallbackMessage),
     [send],
   );
+  /** The second step, with a passkey in place of a code. */
+  const submitPasskey = React.useCallback(
+    async (fallbackMessage: string): Promise<string | null> => {
+      setState((previous) => ({ ...IDLE, step: previous.step, pending: true }));
+      let passkey: Record<string, unknown> | null;
+      try {
+        const asked = (await postAuth("passkey-options", {}, fallbackMessage)) as {
+          options?: unknown;
+        } | null;
+        passkey = await askForPasskey(asked?.options, leaving.current?.signal);
+      } catch (cause) {
+        if (leaving.current?.signal.aborted) return null;
+        fail(isAppError(cause) ? cause : { ...unusable(fallbackMessage), code: PASSKEY_FAILED });
+        return null;
+      }
+      if (!passkey) {
+        // Closed by the operator, which is not a failure to report.
+        setState((previous) => ({ ...previous, pending: false }));
+        return null;
+      }
+      return send("two-factor", { passkey }, fallbackMessage);
+    },
+    [fail, send],
+  );
   /** Back from the second step to the password. */
   const restart = React.useCallback(() => setState(IDLE), []);
 
@@ -177,6 +213,7 @@ export function useSignIn() {
     waitSeconds: secondsUntil(state.retryAt, now),
     submit,
     submitCode,
+    submitPasskey,
     restart,
   };
 }
@@ -215,6 +252,7 @@ export const SIGN_IN_MESSAGE_KEY: Record<string, string> = {
   BACKEND_NOT_CONFIGURED: "backend-not-configured",
   [TWO_FACTOR_EXPIRED]: "two-factor-expired",
   [CAPTCHA_REQUIRED]: "captcha-required",
+  [PASSKEY_FAILED]: "passkey-failed",
   [TRANSPORT_ERROR.NETWORK]: "network",
   [TRANSPORT_ERROR.TIMEOUT]: "network",
 };
@@ -225,7 +263,8 @@ export const SIGN_IN_MESSAGE_KEY: Record<string, string> = {
  * mistyped code sends the operator to fix the wrong thing.
  */
 const MESSAGE_KEY_BY_REFUSAL: Record<string, string> = {
-  "security.invalid_two_factor_challenge": "wrong-code",
+  [REFUSED_FACTOR]: "wrong-code",
+  "security.webauthn_no_passkeys": "no-passkeys",
   "auth.password_has_expired": "password-expired",
 };
 

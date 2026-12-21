@@ -42,7 +42,10 @@
       "captcha-required": "There were several failed sign-ins, and the server asks for a check this panel cannot show. Wait a while and try again, or contact an administrator.",
       "password-expired": "This password has expired. It has to be replaced before you can sign in.",
       "checking": "Quick security check…",
-      "forgot-password": "Forgot your password?"
+      "forgot-password": "Forgot your password?",
+      "use-passkey": "Use a passkey",
+      "no-passkeys": "This account has no passkey. Use a code.",
+      "passkey-failed": "The passkey was not accepted. Try again, or use a code."
     },
     "password": {
       "must-title": "Change your password",

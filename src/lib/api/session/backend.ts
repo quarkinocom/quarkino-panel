@@ -21,6 +21,8 @@ export interface BackendConfig {
   loginPath: string;
   /** Where the second factor of a sign-in goes. */
   twoFactorPath: string;
+  /** Where a passkey is asked for, in place of the code. */
+  passkeyOptionsPath: string;
   /** Where a session is rotated. */
   refreshPath: string;
   /** Where a session is ended. */
@@ -60,6 +62,7 @@ const BACKENDS: Record<BackendName, Omit<BackendConfig, "baseUrl">> = {
     name: "quarkino",
     loginPath: "/admin/auth/login",
     twoFactorPath: "/auth/2fa",
+    passkeyOptionsPath: "/auth/2fa/webauthn/options",
     refreshPath: "/auth/refresh",
     logoutPath: "/admin/auth/logout",
     passwordResetPath: "/admin/auth/password-reset",

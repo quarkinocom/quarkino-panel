@@ -8,6 +8,7 @@ import { TRANSPORT_ERROR, withRetryAfter, type AppError } from "../app-error";
 import { LOCALE_COOKIE } from "@/i18n/config";
 import { readSession } from "./capabilities";
 import {
+  PASSKEY_COOKIE,
   PASSWORD_RESET_COOKIE,
   PASSWORD_RESET_SECONDS,
   REFRESH_COOKIE,
@@ -23,7 +24,13 @@ import {
 
 import { backendConfig, type BackendConfig } from "./backend";
 import { isFinalRefusal } from "./refresh";
-import { TWO_FACTOR_EXPIRED, readUpstreamSignIn, type SignInAnswer } from "./sign-in";
+import {
+  TWO_FACTOR_EXPIRED,
+  isRecord,
+  readPasskeyOptions,
+  readUpstreamSignIn,
+  type SignInAnswer,
+} from "./sign-in";
 import {
   credentialHeaders,
   refreshRequestInit,
@@ -60,6 +67,7 @@ const ACTIONS = new Set([
   "password",
   "password-reset",
   "password-reset-complete",
+  "passkey-options",
 ]);
 
 export async function handleAuthAction(
@@ -78,6 +86,8 @@ export async function handleAuthAction(
       return request.method === "POST" ? twoFactor(request, config) : notFound();
     case "step-up":
       return request.method === "POST" ? stepUp(request, config) : notFound();
+    case "passkey-options":
+      return request.method === "POST" ? passkeyOptions(request, config) : notFound();
     case "password":
       return request.method === "POST" ? changePassword(request, config) : notFound();
     case "password-reset":
@@ -140,19 +150,49 @@ async function login(request: NextRequest, config: BackendConfig) {
  * rather than the password again.
  */
 async function twoFactor(request: NextRequest, config: BackendConfig) {
-  const { code } = pickStrings(await readJson(request), ["code"]);
-  if (!code) return badRequest();
+  const body = await readJson(request);
+  const { code } = pickStrings(body, ["code"]);
+  const passkey = isRecord(body) && isRecord(body.passkey) ? body.passkey : null;
+  if (!code && !passkey) return badRequest();
 
+  const challengeToken = request.cookies.get(TWO_FACTOR_COOKIE)?.value;
+  const authToken = request.cookies.get(PASSKEY_COOKIE)?.value;
+  if (!challengeToken || (passkey && !authToken)) return appErrorResponse(TWO_FACTOR_EXPIRED, 401);
+
+  const upstream = await callUpstream(
+    config,
+    config.twoFactorPath,
+    // The browser's answer is passed on as it is: what is in it is between the
+    // passkey and the backend, which checks every part.
+    jsonPost(
+      passkey
+        ? { challengeToken, webauthn: { authToken, response: passkey } }
+        : { challengeToken, code },
+    ),
+  );
+  if (!upstream.ok) return await failure(upstream);
+  return signedIn(request, config, upstream);
+}
+
+/** Asks the backend what to prompt a passkey with, for the sign-in underway. */
+async function passkeyOptions(request: NextRequest, config: BackendConfig) {
   const challengeToken = request.cookies.get(TWO_FACTOR_COOKIE)?.value;
   if (!challengeToken) return appErrorResponse(TWO_FACTOR_EXPIRED, 401);
 
   const upstream = await callUpstream(
     config,
-    config.twoFactorPath,
-    jsonPost({ challengeToken, code }),
+    config.passkeyOptionsPath,
+    jsonPost({ challengeToken }),
   );
+  // Nothing but the challenge was sent, so a 401 can only be about that.
+  if (upstream.status === 401) return appErrorResponse(TWO_FACTOR_EXPIRED, 401);
   if (!upstream.ok) return await failure(upstream);
-  return signedIn(request, config, upstream);
+
+  const asked = readPasskeyOptions(await parseUpstream(upstream));
+  if (!asked) return appErrorResponse(TRANSPORT_ERROR.MALFORMED, 502);
+  const response = NextResponse.json({ options: asked.options }, { status: 200 });
+  response.cookies.set(PASSKEY_COOKIE, asked.token, sessionCookieOptions(TWO_FACTOR_SECONDS));
+  return response;
 }
 
 /**
@@ -173,6 +213,7 @@ function signedIn(request: NextRequest, config: BackendConfig, upstream: Respons
   }
   response.cookies.set(RETURN_TO_COOKIE, "", sessionCookieOptions(0));
   response.cookies.set(TWO_FACTOR_COOKIE, "", sessionCookieOptions(0));
+  response.cookies.set(PASSKEY_COOKIE, "", sessionCookieOptions(0));
   return response;
 }
 
@@ -431,7 +472,10 @@ export async function parseUpstream(response: Response): Promise<unknown> {
   }
 }
 
-function jsonPost(body: Record<string, string>, headers: Record<string, string> = {}): RequestInit {
+function jsonPost(
+  body: Record<string, unknown>,
+  headers: Record<string, string> = {},
+): RequestInit {
   return {
     method: "POST",
     body: JSON.stringify(body),

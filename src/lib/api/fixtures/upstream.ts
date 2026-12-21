@@ -48,6 +48,8 @@ export const FIXTURE_SECOND_STEP = {
   /** Owes a second factor. */
   twoFactor: "two-factor@example.test",
   code: "123456",
+  /** The id of the passkey that operator also has. */
+  passkey: "fixture-passkey",
   /** Has failed too often, and must solve a puzzle first. */
   proof: "proof@example.test",
   /** The same, on an instance that asks for a CAPTCHA instead. */
@@ -65,6 +67,7 @@ export const FIXTURE_FIRST_PASSWORD = {
 /** The one reset link the fixture backend honours, as often as it is used. */
 export const FIXTURE_RESET_TOKEN = "fixture-reset-token";
 
+const FIXTURE_PASSKEY_TOKEN = "fixture-passkey-token";
 const FIXTURE_CHALLENGE_TOKEN = "fixture-two-factor-challenge";
 /** Easy on purpose: what is being shown is the exchange, not the wait. */
 const FIXTURE_PROOF: ProofChallenge = { prefix: "fixture-proof", difficulty: 8 };
@@ -236,13 +239,32 @@ export async function fixtureUpstream(
 
   if (path === config.twoFactorPath) {
     const body = typeof init.body === "string" ? safeParse(init.body) : null;
-    if (
-      body?.challengeToken !== FIXTURE_CHALLENGE_TOKEN ||
-      body.code !== FIXTURE_SECOND_STEP.code
-    ) {
+    const webauthn = body?.webauthn as
+      { authToken?: unknown; response?: { id?: unknown } } | undefined;
+    const proven = webauthn
+      ? webauthn.authToken === FIXTURE_PASSKEY_TOKEN &&
+        webauthn.response?.id === FIXTURE_SECOND_STEP.passkey
+      : body?.code === FIXTURE_SECOND_STEP.code;
+    if (body?.challengeToken !== FIXTURE_CHALLENGE_TOKEN || !proven) {
       return refused("security.invalid_two_factor_challenge");
     }
     return json({ authenticated: true }, 200, [...credentialHeaders(config), stepUpHeader(config)]);
+  }
+
+  if (path === config.passkeyOptionsPath) {
+    const body = typeof init.body === "string" ? safeParse(init.body) : null;
+    if (body?.challengeToken !== FIXTURE_CHALLENGE_TOKEN) {
+      return refused("security.invalid_two_factor_challenge");
+    }
+    return json({
+      options: {
+        challenge: "Zml4dHVyZS1jaGFsbGVuZ2U",
+        rpId: "localhost",
+        allowCredentials: [],
+        userVerification: "preferred",
+      },
+      token: FIXTURE_PASSKEY_TOKEN,
+    });
   }
 
   if (path === config.refreshPath) {

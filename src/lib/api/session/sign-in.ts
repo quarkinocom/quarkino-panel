@@ -26,6 +26,16 @@ export type SignInAnswer =
 /** The panel's own code for a second step whose challenge is gone. */
 export const TWO_FACTOR_EXPIRED = "TWO_FACTOR_EXPIRED";
 
+/** What a passkey prompt needs: the options for the browser, the token for us. */
+export function readPasskeyOptions(
+  body: unknown,
+): { options: Record<string, unknown>; token: string } | null {
+  if (!isRecord(body) || !isRecord(body.options)) return null;
+  return typeof body.token === "string" && body.token
+    ? { options: body.options, token: body.token }
+    : null;
+}
+
 export function readUpstreamSignIn(body: unknown): UpstreamSignIn | null {
   if (!isRecord(body)) return null;
 
@@ -68,6 +78,6 @@ function readChallenge(value: unknown): ProofChallenge | null {
     : null;
 }
 
-function isRecord(value: unknown): value is Record<string, unknown> {
+export function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }

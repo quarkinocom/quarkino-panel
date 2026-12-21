@@ -16,7 +16,7 @@ type Answer = [status: number, body: unknown];
 
 /** Answers each call in turn, and records what was sent where. */
 function server(...answers: Answer[]) {
-  const calls: { url: string; body: Record<string, string> }[] = [];
+  const calls: { url: string; body: Record<string, unknown> }[] = [];
   const original = globalThis.fetch;
   globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
     calls.push({ url: String(input), body: JSON.parse(String(init?.body)) });
@@ -127,7 +127,7 @@ test("a puzzle is solved without the operator, once, and sent with the same cred
       assert.equal(alertOf(container), "That email and password do not match an account."),
     );
     assert.equal(net.calls.length, 2);
-    const { powPrefix, powSolution, ...credentials } = net.calls[1]!.body;
+    const { powPrefix, powSolution, ...credentials } = net.calls[1]!.body as Record<string, string>;
     assert.deepEqual(credentials, { email: "op@example.test", password: "right" });
     assert.equal(powPrefix, challenge.prefix);
     assert.ok(provesWork(challenge, powSolution!));
@@ -163,5 +163,69 @@ test("a CAPTCHA and an expired password are each said for what they are", async 
       unmount();
       net.restore();
     }
+  }
+});
+
+/** A browser with passkeys, whose prompt does as told. */
+function browserWithPasskeys(prompt: () => Promise<unknown>) {
+  const had = Object.getOwnPropertyDescriptor(globalThis, "PublicKeyCredential");
+  const credentials = Object.getOwnPropertyDescriptor(navigator, "credentials");
+  Object.defineProperty(globalThis, "PublicKeyCredential", {
+    configurable: true,
+    value: { parseRequestOptionsFromJSON: (options: unknown) => options },
+  });
+  Object.defineProperty(navigator, "credentials", { configurable: true, value: { get: prompt } });
+  return () => {
+    if (had) Object.defineProperty(globalThis, "PublicKeyCredential", had);
+    else Reflect.deleteProperty(globalThis, "PublicKeyCredential");
+    if (credentials) Object.defineProperty(navigator, "credentials", credentials);
+    else Reflect.deleteProperty(navigator, "credentials");
+  };
+}
+
+test("a passkey is offered only by a browser that has them", async () => {
+  const net = server([200, { step: "two-factor" }]);
+  try {
+    const { container, queryByRole } = renderPanel(<SignInForm />);
+    signIn(container);
+    await waitFor(() => assert.ok(field(container, CODE)));
+    assert.equal(queryByRole("button", { name: "Use a passkey" }), null);
+  } finally {
+    net.restore();
+  }
+});
+
+test("closing the passkey prompt is not a failure, and a refused passkey is not a wrong code", async () => {
+  const answers: (() => Promise<unknown>)[] = [
+    () => Promise.reject(Object.assign(new Error("closed"), { name: "NotAllowedError" })),
+    () => Promise.resolve({ toJSON: () => ({ id: "key-1" }) }),
+  ];
+  const restoreBrowser = browserWithPasskeys(() => answers.shift()!());
+  const options: Answer = [200, { options: { challenge: "x" } }];
+  const net = server(
+    [200, { step: "two-factor" }],
+    options,
+    options,
+    refusal("UNAUTHORIZED", "security.invalid_two_factor_challenge"),
+  );
+  try {
+    const { container, findByRole } = renderPanel(<SignInForm />);
+    signIn(container);
+    const offer = (await findByRole("button", { name: "Use a passkey" })) as HTMLButtonElement;
+
+    fireEvent.click(offer);
+    await waitFor(() => assert.equal(net.calls.length, 2));
+    await waitFor(() => assert.equal(offer.disabled, false));
+    assert.equal(alertOf(container), "");
+
+    fireEvent.click(offer);
+    await waitFor(() => assert.match(alertOf(container), /passkey was not accepted/));
+    assert.deepEqual(net.calls[3], {
+      url: "/api/auth/two-factor",
+      body: { passkey: { id: "key-1" } },
+    });
+  } finally {
+    net.restore();
+    restoreBrowser();
   }
 });

@@ -80,6 +80,9 @@ export const RETURN_TO_COOKIE = secureContext ? "__Host-panel_return_to" : "pane
 export const TWO_FACTOR_COOKIE = secureContext ? "__Host-panel_two_factor" : "panel_two_factor";
 export const TWO_FACTOR_SECONDS = 300;
 
+/** The backend's own half of a passkey prompt, kept as the challenge above is. */
+export const PASSKEY_COOKIE = secureContext ? "__Host-panel_passkey" : "panel_passkey";
+
 /**
  * The backend's proof that the operator re-authenticated a moment ago.
  *

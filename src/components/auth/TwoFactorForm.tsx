@@ -1,5 +1,5 @@
 "use client";
-import { ChevronLeft } from "lucide-react";
+import { ChevronLeft, KeyRound } from "lucide-react";
 import { useTranslations } from "next-intl";
 import * as React from "react";
 
@@ -20,6 +20,8 @@ export interface TwoFactorFormProps {
   waitSeconds: number;
   /** Resolves once the code was answered; navigating away on success is the caller's. */
   onSubmit: (code: string) => Promise<void>;
+  /** Offers a passkey in place of the code. Absent where the browser has none. */
+  onPasskey?: () => Promise<void>;
   onBack: () => void;
 }
 
@@ -35,6 +37,7 @@ export function TwoFactorForm({
   pending,
   waitSeconds,
   onSubmit,
+  onPasskey,
   onBack,
 }: TwoFactorFormProps) {
   const t = useTranslations("auth.signinform");
@@ -111,6 +114,18 @@ export function TwoFactorForm({
                 ? t("signing-in")
                 : (signInWaitLabel(waitSeconds, t) ?? t("verify-and-sign-in"))}
             </Button>
+            {onPasskey && (
+              <Button
+                className="w-full"
+                variant="outline"
+                size="sm"
+                disabled={pending || waitSeconds > 0}
+                onClick={() => void onPasskey()}
+              >
+                <KeyRound aria-hidden="true" />
+                {t("use-passkey")}
+              </Button>
+            )}
             <Button
               className="w-full"
               variant="ghost"
