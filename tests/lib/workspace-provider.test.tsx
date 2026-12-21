@@ -66,12 +66,13 @@ function mount(path: string, query: string) {
   const router: AppRouterInstance = {
     refresh: noop,
     push: (href) => void pushed.push(href),
-    replace: (href) => void replaced.push(href),
+    replace: () => assert.fail("a page that is already right was asked for again"),
     back: noop,
     forward: noop,
     prefetch: noop,
     bfcacheId: "test",
   };
+  window.history.replaceState = (_data, _unused, url) => void replaced.push(String(url));
   let context: ReturnType<typeof useWorkspace> | null = null;
   function Reader() {
     context = useWorkspace();
@@ -91,18 +92,20 @@ function mount(path: string, query: string) {
   return { view, replaced, pushed, context: () => context! };
 }
 
-test("a page reached without a workspace gets one written into its address, with replace", () => {
+test("a page reached without a workspace gets one written into its address, in place", async () => {
   forget();
   const { replaced, context } = mount("/profile", "tab=security");
+  await act(async () => {});
   assert.deepEqual(replaced, ["/profile?tab=security&workspace=north"]);
   assert.equal(context().state.kind, "many");
   assert.equal(readRememberedWorkspace(), "north", "the one reached is the one to come back to");
   forget();
 });
 
-test("a workspace already in the address is kept, and remembered", () => {
+test("a workspace already in the address is kept, and remembered", async () => {
   forget();
   const { replaced } = mount("/profile", "workspace=south");
+  await act(async () => {});
   assert.deepEqual(replaced, []);
   assert.equal(readRememberedWorkspace(), "south");
   forget();
@@ -117,9 +120,10 @@ test("switching carries the workspace and nothing else, and is remembered", () =
   forget();
 });
 
-test("a workspace the operator is not in is said so, and not quietly swapped", () => {
+test("a workspace the operator is not in is said so, and not quietly swapped", async () => {
   forget();
   const { replaced, context } = mount("/profile", "workspace=somebody-elses");
+  await act(async () => {});
   assert.equal(context().state.kind, "not-a-member");
   assert.deepEqual(replaced, [], "the address keeps what was asked");
   assert.equal(readRememberedWorkspace(), null);

@@ -18,7 +18,7 @@ import {
 } from "@/lib/api/session/capabilities";
 import { panelRouteAdapter } from "@/lib/api/session/route-adapter";
 import { ApiClient, DATA_ROUTE, fetchTransport } from "@/lib/api/transport";
-import { fixtureTransport } from "@/lib/api/fixtures/transport";
+import { transportFor } from "@/lib/api/fixtures";
 import { adapter, experimentalOperations, extendFixtures, stepUp } from "@/config/backend";
 import { actingWorkspace } from "@/lib/workspace/resolve";
 import { useWorkspace } from "@/lib/workspace/WorkspaceProvider";
@@ -76,15 +76,15 @@ export function AppApiProvider({ children }: { children: React.ReactNode }) {
 
   const client = React.useMemo(() => {
     if (fixtures) {
+      // With the scenario and the latency the environment asks for.
+      const base = transportFor(adapter);
       return new ApiClient({
         baseUrl: DATA_ROUTE,
         adapter,
         // A fork's own paths sit in front of the base's, and only under
         // fixtures: wrapping the real network would be a fork mocking
         // production, which is the thing `API_FIXTURES` exists to keep separate.
-        transport: extendFixtures
-          ? extendFixtures(fixtureTransport({ adapter, scenario: "populated" }))
-          : fixtureTransport({ adapter, scenario: "populated" }),
+        transport: extendFixtures ? extendFixtures(base) : base,
         fallbackMessage: t("backend-unavailable"),
       });
     }

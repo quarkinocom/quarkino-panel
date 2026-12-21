@@ -60,8 +60,8 @@ for (const locale of ["en", "fa"] as const) {
     const anonymous = await signedOut(browser);
     try {
       for (const [target, address] of [
-        [page, "/"],
-        [page, "/form-elements"],
+        [page, "/catalog"],
+        [page, "/catalog/SchemaForm"],
         [anonymous, "/signin"],
       ] as const) {
         await useLocale(target, locale);
@@ -102,13 +102,15 @@ for (const locale of ["en", "fa"] as const) {
 async function tabOnto(page: Page, edge: "top" | "bottom", inset: number) {
   await page.evaluate(() => {
     document.querySelectorAll("[data-probe]").forEach((el) => el.removeAttribute("data-probe"));
-    const height = document.documentElement.scrollHeight;
+    const middle = document.documentElement.scrollHeight / 2;
+    const fromMiddle = (el: HTMLElement) =>
+      Math.abs(el.getBoundingClientRect().top + window.scrollY - middle);
+    // The one nearest the middle, so the page can scroll either way from it.
     const target = [
-      ...document.querySelectorAll<HTMLElement>("main input[type=text], main textarea"),
-    ].find((el) => {
-      const top = el.getBoundingClientRect().top + window.scrollY;
-      return top > height / 3 && top < (2 * height) / 3;
-    })!;
+      ...document.querySelectorAll<HTMLElement>(
+        "main input[type=text]:enabled, main textarea:enabled",
+      ),
+    ].sort((a, b) => fromMiddle(a) - fromMiddle(b))[0]!;
     target.setAttribute("data-probe", "target");
     target.focus({ preventScroll: true });
   });
@@ -157,7 +159,7 @@ for (const [width, height] of [
     await page.setViewportSize({ width, height });
     for (const locale of ["en", "fa"] as const) {
       await useLocale(page, locale);
-      await page.goto("/form-elements");
+      await page.goto("/catalog/SchemaForm");
       // Inside the viewport and under the chrome: the case the browser's own
       // scroll-on-focus does not treat as out of view.
       for (const inset of [20, 45]) {

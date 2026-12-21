@@ -1,0 +1,285 @@
+/**
+ * What the fixture backend answers, held against the contract it stands in for.
+ *
+ * The fixtures were written by hand, and more than one has sent something the
+ * server never does: a `displayName`, an error code, capabilities the contract
+ * does not list. Each made a test pass over a shape that does not exist.
+ */
+import assert from "node:assert/strict";
+import test from "node:test";
+
+import {
+  FIXTURE_FIRST_PASSWORD,
+  FIXTURE_OPERATOR,
+  FIXTURE_RESET_TOKEN,
+  FIXTURE_SECOND_STEP,
+  FIXTURE_THROTTLED,
+  fixtureUpstream,
+} from "../../src/lib/api/fixtures/upstream.ts";
+import type { BackendConfig } from "../../src/lib/api/session/backend.ts";
+import { QUARKINO_ENDPOINTS } from "../../src/lib/api/session/quarkino-endpoints.ts";
+import { answerOffences, offences, type Schema } from "../support/contract.ts";
+
+const CONFIG: BackendConfig = { ...QUARKINO_ENDPOINTS, baseUrl: "http://fixtures.invalid" };
+const { access, refresh } = CONFIG.cookieNames;
+
+const password = "fixture";
+const { email } = FIXTURE_OPERATOR;
+
+interface Exchange {
+  what: string;
+  path: string;
+  method?: "GET" | "PATCH";
+  body?: Record<string, unknown>;
+  cookie?: string;
+  workspace?: string;
+  status: number;
+}
+
+const { loginPath, twoFactorPath, passkeyOptionsPath, refreshPath, logoutPath } = CONFIG;
+const { passwordResetPath, passwordResetCompletePath, stepUpPath } = CONFIG;
+const { mePath, accessPath, workspacesPath } = CONFIG;
+
+const signedIn = `${access}=fixture-access-token`;
+const firstPassword = `${access}=${FIXTURE_FIRST_PASSWORD.accessToken}`;
+const challengeToken = "fixture-two-factor-challenge";
+
+const EXCHANGES: Exchange[] = [
+  { what: "a sign-in", path: loginPath, body: { email, password }, status: 200 },
+  { what: "a wrong password", path: loginPath, body: { email, password: "x" }, status: 401 },
+  {
+    what: "a sign-in that owes a code",
+    path: loginPath,
+    body: { email: FIXTURE_SECOND_STEP.twoFactor, password },
+    status: 200,
+  },
+  {
+    what: "a sign-in that owes a puzzle",
+    path: loginPath,
+    body: { email: FIXTURE_SECOND_STEP.proof, password },
+    status: 200,
+  },
+  {
+    what: "a sign-in that owes a CAPTCHA",
+    path: loginPath,
+    body: { email: FIXTURE_SECOND_STEP.captcha, password },
+    status: 200,
+  },
+  {
+    what: "a first password",
+    path: loginPath,
+    body: { email: FIXTURE_FIRST_PASSWORD.email, password },
+    status: 200,
+  },
+  {
+    what: "a throttled sign-in",
+    path: loginPath,
+    body: { email: FIXTURE_THROTTLED.withWait, password },
+    status: 429,
+  },
+  {
+    what: "a second factor",
+    path: twoFactorPath,
+    body: { challengeToken, code: FIXTURE_SECOND_STEP.code },
+    status: 200,
+  },
+  {
+    what: "a wrong code",
+    path: twoFactorPath,
+    body: { challengeToken, code: "000000" },
+    status: 401,
+  },
+  { what: "passkey options", path: passkeyOptionsPath, body: { challengeToken }, status: 200 },
+  {
+    what: "passkey options with no challenge",
+    path: passkeyOptionsPath,
+    body: { challengeToken: "x" },
+    status: 401,
+  },
+  { what: "a refresh", path: refreshPath, cookie: `${refresh}=fixture-refresh-token`, status: 200 },
+  { what: "a refresh with no token", path: refreshPath, status: 401 },
+  { what: "a sign-out", path: logoutPath, status: 200 },
+  { what: "who I am", path: mePath, method: "GET", cookie: signedIn, status: 200 },
+  { what: "who I am, signed out", path: mePath, method: "GET", status: 401 },
+  {
+    what: "a password too short",
+    path: mePath,
+    method: "PATCH",
+    cookie: firstPassword,
+    body: { currentPassword: password, newPassword: "short" },
+    status: 422,
+  },
+  {
+    what: "a wrong current password",
+    path: mePath,
+    method: "PATCH",
+    cookie: firstPassword,
+    body: { currentPassword: "x", newPassword: "long enough" },
+    status: 401,
+  },
+  {
+    what: "a replaced password",
+    path: mePath,
+    method: "PATCH",
+    cookie: firstPassword,
+    body: { currentPassword: password, newPassword: "long enough" },
+    status: 200,
+  },
+  { what: "what I may do", path: accessPath, method: "GET", cookie: signedIn, status: 200 },
+  {
+    what: "what I may do elsewhere",
+    path: accessPath,
+    method: "GET",
+    cookie: signedIn,
+    workspace: "ws-south",
+    status: 200,
+  },
+  {
+    what: "what I may do where I am not a member",
+    path: accessPath,
+    method: "GET",
+    cookie: signedIn,
+    workspace: "ws-closed",
+    status: 403,
+  },
+  { what: "my workspaces", path: workspacesPath, method: "GET", cookie: signedIn, status: 200 },
+  { what: "my workspaces, signed out", path: workspacesPath, method: "GET", status: 401 },
+  { what: "a reset link", path: passwordResetPath, body: { email }, status: 200 },
+  {
+    what: "a throttled reset link",
+    path: passwordResetPath,
+    body: { email: FIXTURE_THROTTLED.withWait },
+    status: 429,
+  },
+  {
+    what: "a new password",
+    path: passwordResetCompletePath,
+    body: { token: FIXTURE_RESET_TOKEN, password: "long enough" },
+    status: 200,
+  },
+  {
+    what: "a spent link",
+    path: passwordResetCompletePath,
+    body: { token: "x", password: "long enough" },
+    status: 400,
+  },
+  {
+    what: "a new password too short",
+    path: passwordResetCompletePath,
+    body: { token: FIXTURE_RESET_TOKEN, password: "short" },
+    status: 422,
+  },
+  { what: "a step-up", path: stepUpPath, cookie: signedIn, body: { password }, status: 200 },
+  {
+    what: "a step-up with a wrong password",
+    path: stepUpPath,
+    cookie: signedIn,
+    body: { password: "x" },
+    status: 400,
+  },
+  { what: "a step-up, signed out", path: stepUpPath, body: { password }, status: 401 },
+];
+
+async function answer({ path, method, body, cookie, workspace }: Exchange) {
+  const headers = new Headers();
+  if (cookie) headers.set("cookie", cookie);
+  if (workspace) headers.set(CONFIG.workspaceHeader, workspace);
+  const response = await fixtureUpstream(CONFIG, path, {
+    method: method ?? "POST",
+    headers,
+    ...(body ? { body: JSON.stringify(body) } : {}),
+  });
+  assert.ok(response, `the fixture backend does not answer ${path}`);
+  return { status: response.status, body: (await response.json()) as unknown };
+}
+
+for (const exchange of EXCHANGES) {
+  test(`the contract describes the fixture's answer to ${exchange.what}`, async () => {
+    const { status, body } = await answer(exchange);
+    assert.equal(status, exchange.status);
+    assert.deepEqual(
+      answerOffences("quarkino", exchange.method ?? "POST", exchange.path, status, body),
+      [],
+    );
+  });
+}
+
+test("the one answer the contract does not document is still the one", async () => {
+  // Quarkino rate-limits every route and documents a 429 on some. The panel has
+  // to survive one on a refresh, so the fixture sends it. Once it is
+  // documented, this fails: move it into the list above.
+  const cookie = `${refresh}=${FIXTURE_THROTTLED.refreshToken}`;
+  const { status, body } = await answer({ what: "", path: refreshPath, cookie, status: 429 });
+  assert.equal(status, 429);
+  assert.deepEqual(answerOffences("quarkino", "POST", refreshPath, status, body), [
+    `POST ${refreshPath} does not document a 429`,
+  ]);
+  // Its shape is the one every other 429 has.
+  assert.deepEqual(answerOffences("quarkino", "POST", loginPath, status, body), []);
+});
+
+test("every endpoint the session uses is asked something here", () => {
+  // The configuration is left out: under fixtures the branding is the base's
+  // own, and nothing asks the backend for it.
+  const paths = Object.entries(QUARKINO_ENDPOINTS)
+    .filter(([name]) => name.endsWith("Path") && name !== "configPath")
+    .map(([, path]) => path);
+  const asked = new Set(EXCHANGES.map(({ path }) => path));
+  assert.ok(paths.length >= 11, "the endpoints are not being read");
+  assert.deepEqual(
+    paths.filter((path) => !asked.has(String(path))),
+    [],
+  );
+});
+
+/* ---- The check itself, on shapes that are wrong -------------------------- */
+
+const PERSON: Schema = {
+  type: "object",
+  required: ["id"],
+  properties: {
+    id: { type: "string" },
+    age: { type: ["integer", "null"] },
+    role: { type: "string", enum: ["a", "b"] },
+    tags: { type: "array", maxItems: 1, items: { type: "string" } },
+    at: { type: "string", format: "date-time" },
+    open: { type: "object", additionalProperties: true },
+  },
+};
+
+test("a body the schema describes has no offences", () => {
+  const body = { id: "1", age: null, role: "a", tags: ["x"], at: "2026-01-01T00:00:00Z" };
+  assert.deepEqual(offences(PERSON, { ...body, open: { anything: 1 } }), []);
+});
+
+test("each way a fixture can be wrong is reported where it is", () => {
+  const wrong = { displayName: "x", age: 1.5, role: "c", tags: ["x", 2], at: "yesterday" };
+  assert.deepEqual(offences(PERSON, wrong), [
+    "body.id: missing",
+    "body.displayName: not in the contract",
+    "body.age: number, not integer or null",
+    'body.role: "c" is not one of its values',
+    "body.tags: items over 1",
+    "body.tags[1]: integer, not string",
+    "body.at: not a date and time",
+  ]);
+});
+
+test("a reference is followed, and a choice has to match", () => {
+  const schemas = { Person: PERSON };
+  assert.deepEqual(offences({ $ref: "#/components/schemas/Person" }, {}, schemas), [
+    "body.id: missing",
+  ]);
+  const choice: Schema = { anyOf: [{ type: "string" }, { type: "null" }] };
+  assert.deepEqual(offences(choice, null), []);
+  assert.deepEqual(offences(choice, 1), ["body: matches 0 branches of its anyOf"]);
+});
+
+test("a keyword the check cannot read stops it", () => {
+  assert.throws(() => offences({ type: "object", minProperties: 1 }, {}), /minProperties/);
+});
+
+test("an operation, a status or a shape the contract lacks is an offence", () => {
+  assert.match(answerOffences("quarkino", "GET", "/nowhere", 200, {})[0]!, /not in the contract/);
+  assert.match(answerOffences("quarkino", "GET", mePath, 418, {})[0]!, /does not document a 418/);
+});

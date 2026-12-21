@@ -1,36 +1,34 @@
 {
-  "totalBytes": 1276151,
-  "chunkCount": 69,
+  "totalBytes": 1057557,
+  "chunkCount": 44,
   "largest": [
-    { "file": "0voalytjdp0q0.js", "bytes": 160029, "routes": [] },
-    { "file": "21yigk5yhdyrf.js", "bytes": 153789, "routes": [] },
-    { "file": "1cnevqa2dlne5.js", "bytes": 98856, "routes": ["/catalog"] },
-    { "file": "31i-_hbdyl_l5.js", "bytes": 91820, "routes": [] },
-    { "file": "038255yey509z.js", "bytes": 75742, "routes": ["/calendar"] }
+    { "file": "1f52e4b9m9gda.js", "bytes": 160815, "routes": [] },
+    { "file": "3htugfcqsu8po.js", "bytes": 153950, "routes": [] },
+    { "file": "362nwj9_7s_xe.js", "bytes": 113691, "routes": [] },
+    { "file": "3e0tliuqf26_-.js", "bytes": 98567, "routes": ["/catalog"] },
+    {
+      "file": "1fifh2j7bliha.js",
+      "bytes": 73821,
+      "routes": [
+        "/",
+        "/_global-error",
+        "/_not-found",
+        "/catalog",
+        "/forgot-password",
+        "/reset-password",
+        "/signin"
+      ]
+    }
   ],
   "routes": {
-    "/": 427713,
-    "/_global-error": 186991,
-    "/_not-found": 263787,
-    "/bar-chart": 381765,
-    "/basic-tables": 382221,
-    "/blank": 379845,
-    "/board": 381188,
-    "/calendar": 454604,
-    "/catalog": 477614,
-    "/create-flow": 386234,
-    "/form-elements": 388333,
-    "/inbox": 387925,
-    "/line-chart": 381878,
+    "/": 376575,
+    "/_global-error": 189997,
+    "/_not-found": 264802,
+    "/catalog": 470599,
+    "/forgot-password": 280307,
     "/manifest.webmanifest": 0,
-    "/one-time-code": 385754,
-    "/orders": 396058,
-    "/products": 396032,
-    "/profile": 382165,
-    "/settings": 384453,
-    "/signin": 283619,
-    "/statement": 381592,
-    "/users": 402329
+    "/reset-password": 281836,
+    "/signin": 290994
   },
   "overrides": [
     {

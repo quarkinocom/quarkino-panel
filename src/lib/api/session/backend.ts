@@ -1,5 +1,7 @@
 import "server-only";
 
+import { QUARKINO_ENDPOINTS } from "./quarkino-endpoints.ts";
+
 /**
  * Which backend this fork talks to, and where its auth endpoints are.
  *
@@ -66,23 +68,7 @@ export interface BackendConfig {
 }
 
 const BACKENDS: Record<BackendName, Omit<BackendConfig, "baseUrl">> = {
-  quarkino: {
-    name: "quarkino",
-    loginPath: "/admin/auth/login",
-    twoFactorPath: "/auth/2fa",
-    passkeyOptionsPath: "/auth/2fa/webauthn/options",
-    refreshPath: "/auth/refresh",
-    logoutPath: "/admin/auth/logout",
-    passwordResetPath: "/admin/auth/password-reset",
-    passwordResetCompletePath: "/admin/auth/password-reset/complete",
-    stepUpPath: "/me/security/step-up",
-    mePath: "/admin/auth/me",
-    accessPath: "/admin/me",
-    workspacesPath: "/me/organizations",
-    workspaceHeader: "x-organization",
-    configPath: "/config/",
-    cookieNames: { access: "access_token", refresh: "refresh_token", stepUp: "step_up" },
-  },
+  quarkino: QUARKINO_ENDPOINTS,
 };
 
 /** Null when the fork has not configured one. A supported state. */

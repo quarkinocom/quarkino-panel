@@ -113,9 +113,6 @@ jobs:
             !.next/standalone/**
 
   bundle:
-    # Advisory until the baseline is re-recorded: performance-baseline.json still
-    # lists the demo routes the fork deleted. Run `npm run bundle:update` after a build.
-    continue-on-error: true
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -128,15 +125,22 @@ jobs:
           path: .
       - name: Bundle budget (performance-baseline.json)
         run: npm run bundle:check
+      # The file a stale baseline should become, measured here so that nobody
+      # has to build to get it. Committing it is still somebody's decision.
+      - name: Record the baseline this build would have
+        if: failure()
+        run: npm run bundle:update
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: performance-baseline
+          retention-days: 7
+          path: performance-baseline.json
 
   # Browser lanes run inside the Playwright image so browsers are preinstalled.
   # The image tag must match @playwright/test in package-lock.json (1.62.1).
   # GitHub-hosted runners have 2 cores / ~7 GB, so two workers is the ceiling.
   e2e:
-    # Advisory until phase 3: many browser specs still drive the demo routes the
-    # fork deleted (/profile, /users, /form-elements …). They move onto real
-    # Quarkino screens as those are built; then drop this line.
-    continue-on-error: true
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 45
@@ -164,10 +168,6 @@ jobs:
             playwright-report/
 
   a11y:
-    # Advisory until phase 3: many browser specs still drive the demo routes the
-    # fork deleted (/profile, /users, /form-elements …). They move onto real
-    # Quarkino screens as those are built; then drop this line.
-    continue-on-error: true
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 45
@@ -334,10 +334,9 @@ jobs:
     needs: [coverage, build, bundle, e2e, a11y, engines, docker]
     runs-on: ubuntu-latest
     steps:
-      # bundle, e2e, a11y and engines are advisory (continue-on-error) for now;
-      # coverage, build and docker must pass.
+      # engines is advisory (continue-on-error) for now.
       - name: Every required gate job passed
         run: |
-          for r in "${{ needs.coverage.result }}" "${{ needs.build.result }}" "${{ needs.docker.result }}"; do
+          for r in "${{ needs.coverage.result }}" "${{ needs.build.result }}" "${{ needs.bundle.result }}" "${{ needs.docker.result }}" "${{ needs.e2e.result }}" "${{ needs.a11y.result }}"; do
             [ "$r" = success ] || { echo "a gate job ended $r"; exit 1; }
           done

@@ -1,6 +1,6 @@
 {
   "formatVersion": 1,
-  "generatedAt": "2026-12-21T12:17:02.573Z",
+  "generatedAt": "2026-12-21T13:49:40.725Z",
   "entries": [
     {
       "name": "Button",
@@ -8469,6 +8469,7 @@
       "importPath": "@/components/ui/detail-shell",
       "sourcePath": "src/components/ui/detail-shell.tsx",
       "kind": "layout",
+      "fullWidth": true,
       "summary": "The anatomy every record page shares: header, actions, tabs, metadata.",
       "whenNotToUse": "For a page that is one thing — a settings form, a report. Tabs over a single aspect ask the operator to look for a second one that is not there.",
       "keywords": [
@@ -8546,6 +8547,7 @@
       "importPath": "@/components/ui/list-shell",
       "sourcePath": "src/components/ui/list-shell.tsx",
       "kind": "layout",
+      "fullWidth": true,
       "summary": "The anatomy every page of records shares: trail, heading, actions, scope strip, and the five states.",
       "whenNotToUse": "For anything that is not a page of records — a form, a report, a single record, which is DetailShell. And never as a wrapper that hides DataTable: the table's paging, sorting, selection and column preferences stay the table's, and a shell reaching into them is how a fork ends up with two tables. It also owns no query. FilterBar edits one, useListQueryUrl puts it in the URL and SavedViews stores it; a shell that took query and onQueryChange would be the fourth writer of a value three components already share.",
       "keywords": [

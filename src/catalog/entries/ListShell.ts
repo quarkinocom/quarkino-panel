@@ -5,6 +5,7 @@ export const listShellEntry: CatalogMeta = {
   importPath: "@/components/ui/list-shell",
   sourcePath: "src/components/ui/list-shell.tsx",
   kind: "layout",
+  fullWidth: true,
   summary:
     "The anatomy every page of records shares: trail, heading, actions, scope strip, and the five states.",
   whenNotToUse:

@@ -11,6 +11,7 @@ import type { CatalogMeta, CatalogState } from "@/catalog/types";
 import { CodeBlock } from "@/components/ui/code-block";
 import { Separator } from "@/components/ui/separator";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
+import { cn } from "@/lib/cn";
 
 /**
  * One entry, with its matrix rendered from its declaration.
@@ -72,7 +73,12 @@ export function CatalogEntryView({ entry }: { entry: CatalogMeta }) {
                         .join(" · ")
                 }
               >
-                <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
+                <div
+                  className={cn(
+                    "grid grid-cols-1 gap-5",
+                    !entry.fullWidth && "sm:grid-cols-2 xl:grid-cols-3",
+                  )}
+                >
                   {entry.states.map((state) => (
                     <PreviewFrame
                       key={state}

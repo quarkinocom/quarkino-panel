@@ -35,7 +35,7 @@ for (const [locale, words] of [
     const context = await withoutScripts(browser, locale);
     try {
       const page = await context.newPage();
-      for (const route of ["/", "/users", "/signin"]) {
+      for (const route of ["/", "/catalog", "/signin"]) {
         await page.goto(route);
         await expect(
           page.getByText(words.common.noscript, { exact: true }),
@@ -56,7 +56,12 @@ test("with JavaScript on, the message is not there", async ({ page, consoleError
 
 test("the manifest is linked, served, and carries the brand", async ({ page, request }) => {
   await page.goto("/");
-  const href = await page.locator('link[rel="manifest"]').getAttribute("href");
+  // Once: the head is written twice when the page navigates while it hydrates.
+  await expect(page).toHaveURL(/[?&]workspace=/);
+  const link = page.locator('link[rel="manifest"]');
+  await expect(link).toHaveCount(1);
+  await expect(page.locator("head title")).toHaveCount(1);
+  const href = await link.getAttribute("href");
   expect(href, "no <link rel=manifest> on the page").toBeTruthy();
 
   const response = await request.get(href!);

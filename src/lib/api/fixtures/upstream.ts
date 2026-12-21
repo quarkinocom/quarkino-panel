@@ -36,7 +36,7 @@ export const FIXTURE_OPERATOR = {
   email: "operator@example.test",
   firstName: "Fixture",
   lastName: "Operator",
-  capabilities: ["content:read", "content:manage", "media:read", "users:read"],
+  capabilities: ["content:manage", "media:manage", "users:manage"],
   twoFactor: { enabled: false, policy: "optional" },
   passwordChangeRequired: false,
 };
@@ -97,10 +97,10 @@ export const FIXTURE_THROTTLED = {
   refreshToken: "fixture-throttled-refresh-token",
 } as const;
 
-/** A 429 in the backend's own envelope. The spec names no code for it. */
+/** A 429 in the backend's own envelope. */
 function throttled(wait: boolean): Response {
   return json(
-    { error: { code: "RATE_LIMITED", message: "Too many attempts." } },
+    { error: { code: "RATE_LIMITED", key: "error.rate_limited", message: "Too many attempts." } },
     429,
     wait ? [["retry-after", String(FIXTURE_THROTTLED.seconds)]] : [],
   );
@@ -280,7 +280,7 @@ export async function fixtureUpstream(
   }
 
   if (path === config.logoutPath) {
-    return json({ status: "success" }, 200);
+    return json({ message: "Signed out." });
   }
 
   if (path === config.mePath) {
@@ -311,7 +311,7 @@ export async function fixtureUpstream(
   if (path === config.passwordResetPath) {
     const body = typeof init.body === "string" ? safeParse(init.body) : null;
     if (body?.email === FIXTURE_THROTTLED.withWait) return throttled(true);
-    return json({ accepted: true });
+    return json({ message: "If that address has an account, a link is on its way." });
   }
 
   if (path === config.passwordResetCompletePath) {
@@ -320,7 +320,7 @@ export async function fixtureUpstream(
       return invalid("auth.password_reset_invalid", "This link is no longer valid.");
     }
     if (`${body.password}`.length < 8) return tooShort();
-    return json({ status: "success" });
+    return json({ message: "Password changed." });
   }
 
   if (path === config.stepUpPath) {
@@ -372,7 +372,7 @@ function fixtureAccess(requested: string | null): Response {
     email,
     firstName,
     lastName,
-    capabilities: acting.isRoot ? capabilities : ["content:read"],
+    capabilities: acting.isRoot ? capabilities : ["content:manage"],
     permissions: acting.isRoot ? ["content.*.*", "users.list"] : ["content.*.list:own"],
     organization: { id: acting.id, isRoot: acting.isRoot, key: acting.key, name: acting.name },
   });

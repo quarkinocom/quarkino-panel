@@ -101,8 +101,8 @@ for (const locale of ["en", "fa"] as const) {
     // And following a link from it shuts it, rather than leaving it over the
     // page it just opened.
     await toggle.click();
-    await drawer.locator('a[href="/calendar"]').click();
-    await expect(page).toHaveURL(/\/calendar$/);
+    await drawer.locator('nav a[href="/"]').click();
+    await expect(page).toHaveURL(/:\d+\/(\?.*)?$/);
     await expect(toggle).toHaveAttribute("aria-expanded", "false");
     await expect(drawer).toBeHidden();
     expect(consoleErrors).toEqual([]);
@@ -155,9 +155,8 @@ test("the sidebar marks the page it is on, and only that one", async ({ page, co
   await expect(current).toHaveCount(1);
   await expect(current).toHaveAttribute("href", "/catalog");
 
-  // And a sub-item, which lives inside a group the route opens.
-  await page.goto("/basic-tables");
+  await page.goto("/");
   await expect(sidebar.locator('a[aria-current="page"]')).toHaveCount(1);
-  await expect(sidebar.locator('a[aria-current="page"]')).toHaveAttribute("href", "/basic-tables");
+  await expect(sidebar.locator('a[aria-current="page"]')).toHaveAttribute("href", "/");
   expect(consoleErrors).toEqual([]);
 });

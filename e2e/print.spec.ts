@@ -21,7 +21,7 @@ for (const [width, height] of [
     await page.setViewportSize({ width, height });
     // The operator has chosen dark for the screen.
     await page.addInitScript(() => localStorage.setItem("theme", "dark"));
-    await page.goto("/users");
+    await page.goto("/catalog/DataTable");
     await expect(page.getByRole("table").first()).toBeVisible();
     await page.emulateMedia({ media: "print" });
 
@@ -69,7 +69,7 @@ for (const [width, height] of [
 
 test("the screen is unchanged by any of it", async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem("theme", "dark"));
-  await page.goto("/users");
+  await page.goto("/catalog/DataTable");
   await expect(page.getByRole("table").first()).toBeVisible();
   const surface = await page.evaluate(() =>
     getComputedStyle(document.documentElement).getPropertyValue("--app-surface").trim(),
@@ -77,52 +77,4 @@ test("the screen is unchanged by any of it", async ({ page }) => {
   // Dark on screen still resolves to the dark surface.
   expect(surface).not.toBe("#fff");
   await expect(page.locator("aside[id]")).toBeVisible();
-});
-
-/**
- * A record meant for paper. The print button is the only control on it
- * and it is not printed; the card stops being a card; the ground is the
- * surface; and a sum is the whole figure, never the compact one a screen card
- * uses — "IRR 74.3M" on a statement is a different claim from the total.
- */
-test("a record prints as the document alone, on a white ground, with full figures", async ({
-  page,
-  consoleErrors,
-}) => {
-  await page.addInitScript(() => localStorage.setItem("theme", "dark"));
-  await page.goto("/statement");
-  const print = page.getByRole("button", { name: "Print" });
-  await expect(print).toBeVisible();
-
-  // The button prints — the dialog itself cannot be driven, so it is counted.
-  await page.evaluate(() => {
-    (window as unknown as { printed: number }).printed = 0;
-    window.print = () => {
-      (window as unknown as { printed: number }).printed += 1;
-    };
-  });
-  await print.click();
-  expect(await page.evaluate(() => (window as unknown as { printed: number }).printed)).toBe(1);
-
-  await page.emulateMedia({ media: "print" });
-  const paper = await page.evaluate(() => {
-    const article = document.querySelector("article")!;
-    const style = getComputedStyle(article);
-    return {
-      // Hidden by the toolbar around it, so the button's own `display` is
-      // still its screen one: what is asked is whether it is drawn at all.
-      button: [...document.querySelectorAll("button")]
-        .find((b) => b.textContent?.includes("Print"))!
-        .checkVisibility(),
-      border: style.borderTopWidth,
-      ground: getComputedStyle(document.body).backgroundColor,
-      text: article.textContent ?? "",
-    };
-  });
-  expect(paper.button).toBe(false);
-  expect(paper.border).toBe("0px");
-  expect(paper.ground).toBe("rgb(255, 255, 255)");
-  expect(paper.text).toContain("74,250,000");
-  expect(paper.text).toContain("seventy-four million two hundred fifty thousand rials");
-  expect(consoleErrors).toEqual([]);
 });

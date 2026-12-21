@@ -5,6 +5,7 @@ export const detailShellEntry: CatalogMeta = {
   importPath: "@/components/ui/detail-shell",
   sourcePath: "src/components/ui/detail-shell.tsx",
   kind: "layout",
+  fullWidth: true,
   summary: "The anatomy every record page shares: header, actions, tabs, metadata.",
   whenNotToUse:
     "For a page that is one thing — a settings form, a report. Tabs over a single aspect ask the operator to look for a second one that is not there.",
