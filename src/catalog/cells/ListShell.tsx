@@ -55,69 +55,73 @@ function ListShellCell({ state, t }: RenderArgs) {
           : "ready";
 
   return (
-    <ListShell
-      status={status}
-      title={is(state, "long") ? sampleList.longTitle : sampleList.title}
-      icon={is(state, "minimal") ? undefined : <Inbox />}
-      description={
-        is(state, "minimal")
-          ? undefined
-          : is(state, "long")
-            ? sampleList.longDescription
-            : sampleList.description
-      }
-      breadcrumb={is(state, "minimal") ? undefined : sampleList.breadcrumb}
-      actions={
-        is(state, "minimal") ? undefined : (
-          <>
-            <Button size="sm" variant="outline">
-              {t("import")}
-            </Button>
-            {is(state, "long") && (
+    // A containing block of its own, so on a phone the floating action floats in
+    // its cell and not over every other one.
+    <div className="transform-gpu">
+      <ListShell
+        status={status}
+        title={is(state, "long") ? sampleList.longTitle : sampleList.title}
+        icon={is(state, "minimal") ? undefined : <Inbox />}
+        description={
+          is(state, "minimal")
+            ? undefined
+            : is(state, "long")
+              ? sampleList.longDescription
+              : sampleList.description
+        }
+        breadcrumb={is(state, "minimal") ? undefined : sampleList.breadcrumb}
+        actions={
+          is(state, "minimal") ? undefined : (
+            <>
               <Button size="sm" variant="outline">
-                {t("more")}
+                {t("import")}
               </Button>
-            )}
-          </>
-        )
-      }
-      primaryAction={is(state, "minimal") ? undefined : <Button size="sm">{t("create")}</Button>}
-      scopes={scopes}
-      scope={active}
-      onScopeChange={setScope}
-      empty={
-        <EmptyState
-          title={t("empty-title")}
-          description={t("empty-body")}
-          action={<Button size="sm">{t("empty-action")}</Button>}
-        />
-      }
-      noMatches={
-        // A different node from `empty`, and that is the whole distinction:
-        // this one widens the query, that one creates the first record.
-        <EmptyState
-          title={t("no-matches-title")}
-          description={t("zero-body")}
-          action={
-            <Button size="sm" variant="outline">
-              {t("no-matches-action")}
-            </Button>
-          }
-        />
-      }
-      errorMessage={t("error-body")}
-      requestId={sampleRequestId}
-      onRetry={() => {}}
-      className="w-full"
-    >
-      <ul className="border-border divide-border rounded-surface divide-y border">
-        {[t("long-record"), t("name"), t("status")].map((row) => (
-          <li key={row} className="text-theme-sm text-foreground-muted min-w-0 truncate p-3">
-            {row}
-          </li>
-        ))}
-      </ul>
-    </ListShell>
+              {is(state, "long") && (
+                <Button size="sm" variant="outline">
+                  {t("more")}
+                </Button>
+              )}
+            </>
+          )
+        }
+        primaryAction={is(state, "minimal") ? undefined : <Button size="sm">{t("create")}</Button>}
+        scopes={scopes}
+        scope={active}
+        onScopeChange={setScope}
+        empty={
+          <EmptyState
+            title={t("empty-title")}
+            description={t("empty-body")}
+            action={<Button size="sm">{t("empty-action")}</Button>}
+          />
+        }
+        noMatches={
+          // A different node from `empty`, and that is the whole distinction:
+          // this one widens the query, that one creates the first record.
+          <EmptyState
+            title={t("no-matches-title")}
+            description={t("zero-body")}
+            action={
+              <Button size="sm" variant="outline">
+                {t("no-matches-action")}
+              </Button>
+            }
+          />
+        }
+        errorMessage={t("error-body")}
+        requestId={sampleRequestId}
+        onRetry={() => {}}
+        className="w-full"
+      >
+        <ul className="border-border divide-border rounded-surface divide-y border">
+          {[t("long-record"), t("name"), t("status")].map((row) => (
+            <li key={row} className="text-theme-sm text-foreground-muted min-w-0 truncate p-3">
+              {row}
+            </li>
+          ))}
+        </ul>
+      </ListShell>
+    </div>
   );
 }
 

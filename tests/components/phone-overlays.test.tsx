@@ -14,6 +14,7 @@ import { setMediaQuery } from "../support/dom.ts";
 import { MOBILE_QUERY } from "../../src/hooks/useMediaQuery.ts";
 import { DataTable, type DataColumn } from "../../src/components/ui/data-table.tsx";
 import { RecordActions } from "../../src/components/ui/record-actions.tsx";
+import { ListShell } from "../../src/components/ui/list-shell.tsx";
 import type { ListQuery } from "../../src/lib/api/list-query.ts";
 
 beforeEach(() => setMediaQuery(MOBILE_QUERY, true));
@@ -154,4 +155,17 @@ test("a card selects its record, and the page's box selects them all", () => {
   assert.deepEqual([...selected], ["a"]);
   fireEvent.click(boxes[0]!);
   assert.deepEqual([...selected].sort(), ["a", "b"]);
+});
+
+test("a list page's one action floats on a phone, and a refused page has none", () => {
+  const shell = (status: "ready" | "forbidden") => (
+    <ListShell status={status} title="Roles" primaryAction={<button type="button">New</button>}>
+      <p>rows</p>
+    </ListShell>
+  );
+  const view = renderPanel(shell("ready"));
+  assert.ok(button(view.container, "New").parentElement!.classList.contains("page-action"));
+  view.unmount();
+  const refused = renderPanel(shell("forbidden"));
+  assert.equal(button(refused.container, "New"), undefined);
 });

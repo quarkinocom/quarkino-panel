@@ -86,7 +86,7 @@ declaration, so no entry can quietly skip an axis — and four browser gates mea
 cells, which is how a declared state that cannot demonstrate itself becomes a build failure
 rather than a screenshot nobody compared.
 
-The entries declare 784 states<!--#catalog-states--> across 604 variant combinations<!--#catalog-combinations-->.
+The entries declare 784 states<!--#catalog-states--> across 606 variant combinations<!--#catalog-combinations-->.
 
 `src/components/ui/` holds the primitives and 53 modules<!--#ui-modules--> beside them.
 **A `.tsx` in there owes the catalogue an entry** — `npm run lint` fails without one — and a

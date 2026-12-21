@@ -195,13 +195,13 @@ test("clear all works from inside the sheet, and leaves it open", async () => {
 test("layout sheet draws the panel only, at any width", async () => {
   const auto = renderPanel(<Harness />);
   const autoTrigger = auto.getByRole("button", { name: /Filters/ });
-  assert.match(autoTrigger.className, /sm:hidden/);
+  assert.match(autoTrigger.className, /md:hidden/);
   assert.equal(auto.getAllByLabelText("Status").length, 1, "the inline row is in the DOM");
   auto.unmount();
 
   const sheet = renderPanel(<Harness layout="sheet" />);
   const trigger = sheet.getByRole("button", { name: /Filters/ });
-  assert.doesNotMatch(trigger.className, /sm:hidden/);
+  assert.doesNotMatch(trigger.className, /md:hidden/);
   assert.equal(sheet.queryByLabelText("Status"), null, "and here it is not");
 });
 

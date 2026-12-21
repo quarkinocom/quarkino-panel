@@ -188,7 +188,7 @@ export function ToastProvider({
       // the screen — which on a phone is the bottom bar's More, and a tap
       // there landed on nothing anybody could see. Radix makes its own empty
       // region pointer-transparent; this wrapper has to say the same.
-      className="z-toast pointer-events-none fixed end-0 bottom-0 flex w-full max-w-100 flex-col-reverse has-[li]:pointer-events-auto print:hidden"
+      className="z-toast toast-stage pointer-events-none fixed end-0 flex w-full max-w-100 flex-col-reverse has-[li]:pointer-events-auto print:hidden"
     >
       <ToastPrimitive.Viewport
         // Radix's own default is English, and it is the landmark name a

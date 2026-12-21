@@ -15,7 +15,7 @@ import { ErrorState } from "@/components/ui/error-state";
 import { NumberValue } from "@/components/ui/number-value";
 import { Section } from "@/components/ui/section";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { TAB_COUNT_CLASS, Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { HeadingLevelProvider } from "@/components/ui/heading-level";
 import { cn } from "@/lib/cn";
 
@@ -204,7 +204,15 @@ export function ListShell({
     // Everything under the shell sits beneath its `h1`, so a title inside
     // it — a card, an empty state, an alert — is an `h2`.
     <HeadingLevelProvider level={2}>
-      <div {...props} className={cn("flex flex-col gap-6", className)}>
+      <div
+        {...props}
+        className={cn(
+          "flex flex-col gap-6",
+          // Room under the last row, so the floating action never covers it.
+          primaryAction && !forbidden && "max-md:pb-16",
+          className,
+        )}
+      >
         {breadcrumb && breadcrumb.length > 0 && <Breadcrumb items={breadcrumb} />}
 
         <header className="flex flex-wrap items-start justify-between gap-x-4 gap-y-3">
@@ -253,7 +261,8 @@ export function ListShell({
             // separation is a prop, and this is what the prop looks like.
             <div className="flex flex-wrap items-center gap-3">
               {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
-              {primaryAction}
+              {/* On a phone it floats at the thumb's corner, above the bar. */}
+              {primaryAction && <div className="page-action max-md:z-chrome">{primaryAction}</div>}
             </div>
           )}
         </header>
@@ -267,7 +276,7 @@ export function ListShell({
             // requests.
             activationMode="manual"
           >
-            <TabsList aria-labelledby={headingId}>
+            <TabsList variant="page" aria-labelledby={headingId}>
               {ordered.map((one) => (
                 <TabsTrigger key={one.id} value={one.id}>
                   {isQueryBorne(one) && (
@@ -283,7 +292,7 @@ export function ListShell({
                     // wrong under `fa`. `TabsTrigger` already sets `gap-2`;
                     // `DetailShell`'s extra `ms-1.5` predates that and putting
                     // both would leave 14px between a label and its own count.
-                    <NumberValue value={one.count} className="text-foreground-subtle" />
+                    <NumberValue value={one.count} className={TAB_COUNT_CLASS} />
                   )}
                   {isQueryBorne(one) && <span className="sr-only">{t("scope-from-query")}</span>}
                 </TabsTrigger>

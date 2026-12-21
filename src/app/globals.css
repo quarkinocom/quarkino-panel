@@ -1760,6 +1760,28 @@
   bottom: calc(var(--bottom-nav-height) + var(--window-tray-height));
 }
 
+/* Toasts rise from above whatever is pinned to the bottom of the window. */
+@utility toast-stage {
+  bottom: calc(var(--bottom-nav-height) + var(--window-tray-height) + var(--save-bar-height));
+}
+
+/* A page's one action. In the page's header, and on a phone floating over the
+   bottom bar at the end the thumb reaches. */
+@utility page-action {
+  @media (width < 48rem) {
+    position: fixed;
+    inset-inline-end: 1rem;
+    bottom: calc(
+      var(--bottom-nav-height) + var(--window-tray-height) + env(safe-area-inset-bottom) + 1rem
+    );
+    & > * {
+      min-height: 3.25rem;
+      border-radius: var(--radius-surface);
+      box-shadow: var(--shadow-theme-lg);
+    }
+  }
+}
+
 /* Labels beside their values: the label column is as wide as its labels and at
    most 40% of the card, and the value takes the rest. */
 @utility kv-grid {
