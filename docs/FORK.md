@@ -15,7 +15,7 @@ onto.
 | `src/config/brand.ts` | name, tagline, logo, colours — the static fallback under runtime branding |
 | `src/config/navigation.tsx` | the nav tree, carrying **keys** and never labels |
 | `src/config/backend.ts` | the backend adapter and the fixture extensions — the one file the api-boundary gate allows to name them |
-| `src/config/auth.ts`, `src/config/security.ts`, `src/config/error-reporting.ts` | sign-in options, the content-security-policy lists and the error-reporting seam |
+| `src/config/security.ts`, `src/config/error-reporting.ts` | the content-security-policy lists and the error-reporting seam |
 | `src/app/(admin)/` | the screens and the dashboard |
 | `.claude/skills/` | the standards, plus domain knowledge |
 

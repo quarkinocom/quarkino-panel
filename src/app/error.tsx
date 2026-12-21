@@ -8,7 +8,7 @@ import { RouteError } from "@/components/common/RouteError";
 /**
  * Anything under the root layout that no closer boundary caught.
  *
- * `/signin`, `/signup` and `not-found.tsx` have no shell to preserve, so this
+ * `/signin` and `not-found.tsx` have no shell to preserve, so this
  * is where their failures land — with the providers, the tokens, the fonts and
  * the direction all still in place, because the root layout is *above* this
  * boundary rather than inside it. Only a root layout that throws goes past it,

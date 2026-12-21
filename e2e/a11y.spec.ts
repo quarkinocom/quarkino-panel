@@ -17,7 +17,7 @@ import {
   watchPage,
 } from "./fixtures";
 import { ROUTE_EXCLUSIONS, ROUTE_SUPPRESSIONS, SUPPRESSIONS } from "./a11y-suppressions";
-import { absentRoutes, appRoutes } from "./app-routes";
+import { appRoutes } from "./app-routes";
 import {
   LAYER_ROOT,
   type SurfaceGesture,
@@ -746,29 +746,14 @@ test("a portalled surface does not follow the catalogue's direction switch", asy
  * exclusion that has stopped applying fails the build.
  *
  * Getting the session backwards is the failure mode worth naming: `proxy.ts`
- * redirects a signed-in visitor away from `/signin` and `/signup`, so a sweep
- * that held the operator's session on those two would report a clean page it had
+ * redirects a signed-in visitor away from `/signin`, so a sweep
+ * that held the operator's session there would report a clean page it had
  * never loaded. That is not a hypothetical — this project's `a11y` project
- * carries `storageState`, and it is why those two routes could not have been
+ * carries `storageState`, and it is why that route could not have been
  * added to the sweep above without this.
  */
 const ROUTES = appRoutes(process.cwd());
 const EXCLUDED = new Set(ROUTE_EXCLUSIONS.map((exclusion) => exclusion.file));
-
-/**
- * A route the application has and a switch has turned off answers 404 rather
- * than being swept as the page it would have been. `/signup` is the one
- * today, off until `src/config/auth.ts` switches registration on;
- * `e2e/auth.spec.ts` holds the rest of what "off" means.
- */
-for (const route of absentRoutes(process.cwd())) {
-  const path = route.path as string;
-  test(`${path} is switched off, and answers 404`, async ({ page }) => {
-    await page.context().clearCookies();
-    const response = await page.goto(path, { waitUntil: "domcontentloaded" });
-    expect(response?.status()).toBe(404);
-  });
-}
 
 /**
  * Every route with an address, real or standing in for one.
@@ -849,11 +834,11 @@ for (const route of SWEPT) {
       expect(new URL(page.url()).pathname, `${path} redirected — the session is wrong`).toBe(path);
       // A route that answers 404 renders `not-found.tsx` under its own name,
       // and axe would pass that page off as this one. Only the probe is
-      // meant to; a switched-off route belongs in `absentRoutes`.
+      // meant to.
       expect(
         response?.status(),
-        `${path} answered ${response?.status()}. If a switch in src/config/ turned it off, ` +
-          `e2e/app-routes.ts should know that switch`,
+        `${path} answered ${response?.status()}. If it is gone on purpose, its ` +
+          `page.tsx should be gone too`,
       ).toBe(route.probe ? 404 : 200);
       await addTestStyle(page, STILL_CSS);
       await settle(page);

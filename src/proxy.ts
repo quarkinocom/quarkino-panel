@@ -56,7 +56,7 @@ const PROTECTED = [
  * lists stay live, and being in neither becomes impossible rather than
  * defaulting somewhere.
  */
-const PUBLIC = ["/signin", "/signup"];
+const PUBLIC = ["/signin"];
 
 /**
  * Whether there is anything to sign in *to*.
@@ -180,7 +180,7 @@ export function proxy(request: NextRequest) {
 
   // Already signed in and looking at the sign-in page: send them in rather than
   // showing a form that would sign them in as the person they already are.
-  if (signedIn && (pathname === "/signin" || pathname === "/signup")) {
+  if (signedIn && pathname === "/signin") {
     const url = request.nextUrl.clone();
     url.pathname = safeReturnPath(request.cookies.get(RETURN_TO_COOKIE)?.value);
     url.search = "";

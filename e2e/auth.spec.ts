@@ -1,6 +1,5 @@
 import { FIXTURE_THROTTLED } from "../src/lib/api/fixtures/upstream";
 import { OPERATOR, expect, test } from "./fixtures";
-import { absentRoutes } from "./app-routes";
 
 /**
  * The one flow this base assembles end to end.
@@ -153,42 +152,5 @@ test("signing out ends the session and forgets the operator, and keeps the devic
   expect(session.map((c) => c.name)).toEqual([]);
   const kept = await page.evaluate(() => Object.keys(localStorage).sort());
   expect(kept).toEqual(["theme"]);
-  expect(consoleErrors).toEqual([]);
-});
-
-/**
- * Self-registration is off in the base, and off means absent rather than
- * inert — no route, no link on `/signin`, no entry in the navigation. The form
- * itself is held in `tests/components/sign-up-form.test.tsx`, which is the only
- * place it can render while the switch is off. The test follows the switch
- * through `absentRoutes`, so a fork that turns registration on is not failed
- * by it.
- */
-test("with self-registration off, nothing offers a way to sign up", async ({
-  page,
-  consoleErrors,
-}) => {
-  test.skip(
-    !absentRoutes(".").some((route) => route.path === "/signup"),
-    "self-registration is switched on in src/config/auth.ts",
-  );
-  await page.context().clearCookies();
-  const response = await page.goto("/signup");
-  expect(response?.status()).toBe(404);
-
-  await page.goto("/signin");
-  await expect(page.getByRole("button", { name: "Sign in", exact: true })).toBeVisible();
-  await expect(page.locator('a[href="/signup"]')).toHaveCount(0);
-
-  // Signed in, the navigation has no entry for it either.
-  await page.getByLabel("Email").fill(OPERATOR.email);
-  await page.getByLabel(/^Password/).fill(OPERATOR.password);
-  await page.getByRole("button", { name: "Sign in", exact: true }).click();
-  await expect(page).not.toHaveURL(/\/signin/);
-  // The premise first: the group is opened and draws its links, sign-in among
-  // them, so a missing sign-up is the switch and not a collapsed menu.
-  await page.getByRole("button", { name: "Authentication" }).first().click();
-  await expect(page.locator('a[href="/signin"]').first()).toBeVisible();
-  await expect(page.locator('a[href="/signup"]')).toHaveCount(0);
   expect(consoleErrors).toEqual([]);
 });
