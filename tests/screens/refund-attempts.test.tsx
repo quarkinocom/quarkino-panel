@@ -23,7 +23,7 @@ async function openRowMenu(name: string) {
 async function openOutcome(order: string) {
   await openRowMenu(order);
   fireEvent.click(await screen.findByRole("menuitem", { name: "Record the outcome" }));
-  return screen.findByRole("alertdialog");
+  return screen.findByRole("dialog");
 }
 
 test("each refund is drawn in the currency that came with it", async () => {
@@ -33,36 +33,34 @@ test("each refund is drawn in the currency that came with it", async () => {
   assert.ok(sent.some(({ path }) => path === "/admin/refund-attempts/"));
 });
 
-test("nothing can be sent until the statement's outcome is chosen and a note written", async () => {
-  renderScreen(list, as);
+test("nothing is sent until the statement's outcome is chosen and a note written", async () => {
+  const { sent } = renderScreen(list, as);
   const dialog = await openOutcome("QK-10377");
-  assert.ok(within(dialog).getByText("Outcome of the refund of order QK-10377"));
-  const record = within(dialog).getByRole("button", {
-    name: "Record the outcome",
-  }) as HTMLButtonElement;
-  assert.equal(record.disabled, true);
+  fireEvent.submit(dialog.querySelector("form")!);
   fireEvent.click(within(dialog).getByRole("radio", { name: /did not go back/ }));
+  fireEvent.submit(dialog.querySelector("form")!);
+  assert.equal(writes(sent).length, 0);
   fireEvent.change(within(dialog).getByLabelText(/^Note/), { target: { value: "Checked." } });
-  assert.equal(record.disabled, false);
+  fireEvent.submit(dialog.querySelector("form")!);
+  await waitFor(() => assert.equal(writes(sent).length, 1));
 });
 
 test("the outcome names the amount and the order, and is sent once with its note", async () => {
   const { sent } = renderScreen(list, as);
   const dialog = await openOutcome("QK-10401");
+  assert.ok(within(dialog).getByText("Record the outcome of the €12.50 refund of order QK-10401"));
+  assert.ok(within(dialog).getByText(/This is final\./));
   fireEvent.click(within(dialog).getByRole("radio", { name: /did not go back/ }));
-  assert.ok(
-    within(dialog).getByText(/Record that the €12\.50 refund of order QK-10401 did not go back\?/),
-  );
   fireEvent.change(within(dialog).getByLabelText(/^Note/), {
     target: { value: "Not in the statement." },
   });
   fireEvent.change(within(dialog).getByLabelText(/^Gateway refund reference/), {
     target: { value: "RF-9" },
   });
-  const record = within(dialog).getByRole("button", { name: "Record the outcome" });
-  fireEvent.click(record);
-  fireEvent.click(record);
+  fireEvent.submit(dialog.querySelector("form")!);
   await waitFor(() => assert.equal(writes(sent).length, 1));
+  await waitFor(() => assert.ok(screen.queryByRole("dialog") === null));
+  assert.equal(writes(sent).length, 1);
   assert.equal(writes(sent)[0]!.path, "/admin/refund-attempts/ra_2/resolve");
   assert.deepEqual(writes(sent)[0]!.body, {
     outcome: "FAILED",
@@ -80,9 +78,9 @@ test("a refund already settled is refused in the dialog, which stays open", asyn
   const dialog = await openOutcome("QK-10377");
   fireEvent.click(within(dialog).getByRole("radio", { name: /went back/ }));
   fireEvent.change(within(dialog).getByLabelText(/^Note/), { target: { value: "Checked." } });
-  fireEvent.click(within(dialog).getByRole("button", { name: "Record the outcome" }));
+  fireEvent.submit(dialog.querySelector("form")!);
   assert.ok(await screen.findByText("Already settled."));
-  assert.ok(screen.getByRole("alertdialog"));
+  assert.ok(screen.getByRole("dialog"));
 });
 
 test("an attempt that is settled offers no outcome", async () => {

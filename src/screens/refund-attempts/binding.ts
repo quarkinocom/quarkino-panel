@@ -1,8 +1,13 @@
 import { listRefundAttempts } from "@/lib/api/generated/quarkino-operations";
-import type { Answer, Row } from "@/lib/api/shapes";
-import type { Chip, ListBinding, PageBinding, Reading } from "@/lib/pages/binding";
+import type { Answer, Body, Row } from "@/lib/api/shapes";
+import type {
+  Chip,
+  FormDialogBinding,
+  ListBinding,
+  PageBinding,
+  Reading,
+} from "@/lib/pages/binding";
 
-import { ResolveDialog } from "./ResolveDialog";
 import type { Attempt } from "./attempt";
 
 type Listed = Row<"listRefundAttempts", "attempts">;
@@ -36,6 +41,37 @@ const list: ListBinding<Listed> = {
   },
 };
 
+/** What the gateway's own statement showed. Final, so the title names the amount and the order. */
+const resolve: FormDialogBinding<Attempt> = {
+  kind: "form",
+  values: (attempt, reading) => ({
+    amount: reading.money(attempt.amountMinor, attempt.currency),
+    order: attempt.orderNumber,
+  }),
+  fields: {
+    outcome: {
+      name: "outcome",
+      values: {
+        "the-money-went-back-succeeded": "SUCCEEDED",
+        "it-did-not-go-back-failed": "FAILED",
+      },
+    },
+    note: { name: "note", rules: { maxLength: 2000 } },
+    ref: { name: "refundRef", rules: { maxLength: 200 } },
+  },
+  request: ({ outcome, note, ref }, _page, attempt) => {
+    const refundRef = typeof ref === "string" ? ref.trim() : "";
+    return {
+      params: { id: attempt.id },
+      body: {
+        outcome: outcome === "FAILED" ? "FAILED" : "SUCCEEDED",
+        note: typeof note === "string" ? note.trim() : "",
+        ...(refundRef ? { refundRef } : {}),
+      } satisfies Body<"resolveRefundAttempt">,
+    };
+  },
+};
+
 export const binding: PageBinding = {
   recordName: ({ orderNumber }: Attempt) => orderNumber,
   views: { list },
@@ -43,5 +79,5 @@ export const binding: PageBinding = {
     "record-the-outcome": { when: open },
     "open-the-order": { href: ({ orderId }: Attempt) => `/commerce/orders/${orderId}` },
   },
-  dialogs: { resolve: { kind: "custom", Component: ResolveDialog } },
+  dialogs: { resolve },
 };

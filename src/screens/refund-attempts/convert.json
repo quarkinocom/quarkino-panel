@@ -24,26 +24,22 @@
       "why": "An attempt names its order and amount, not the customer."
     },
     {
-      "at": "dialogs.resolve.blocks",
-      "why": "The dialog is the screen's own and states the amount and the order in its question."
-    },
-    {
-      "at": "dialogs.resolve.callout",
-      "why": "The dialog is the screen's own and says it is final in its question."
-    },
-    {
       "at": "dialogs.resolve.fields.ref.placeholder",
       "why": "The design's placeholder is a bracketed stand-in, not words."
     },
     {
       "at": "views.list.filters.pending-older-than",
-      "why": "The list is always asked for the pending refunds older than an hour, as the operation advises; the page cannot let a filter replace what a list is always asked for."
+      "why": "The operation is read whole here, and the page cannot send it an age; the list shows what the server answers without one."
+    },
+    {
+      "at": "dialogs.resolve.blocks",
+      "why": "Its one warning, not to press Refund again before the outcome is recorded, is in the dialog's own warning."
     }
   ],
   "text": {
     "dialogs.resolve.title": [
-      "نتیجهٔ بازپرداخت سفارش {name}",
-      "Outcome of the refund of order {name}"
+      "ثبت نتیجهٔ بازپرداخت {amount} سفارش {order}",
+      "Record the outcome of the {amount} refund of order {order}"
     ],
     "dialogs.resolve.fields.outcome.options.the-money-went-back-succeeded.description": [
       "ادعای بازپرداخت به همان حال می‌ماند.",
@@ -52,23 +48,14 @@
     "dialogs.resolve.fields.outcome.options.it-did-not-go-back-failed.description": [
       "مبلغ دوباره قابل بازپرداخت می‌شود.",
       "The amount is refundable again."
+    ],
+    "dialogs.resolve.callout.body": [
+      "این تصمیم نهایی است و برگشت ندارد. اگر «ناموفق» را برگزینید و پول در واقع رفته باشد، ممکن است به مشتری دو بار پرداخت شود. تا نتیجه ثبت نشده، روی سفارش دوباره «بازپرداخت» نزنید.",
+      "This is final. If you choose failed and the money had in fact left, the customer may be paid twice. Do not press Refund on the order again until the outcome is recorded."
     ]
   },
   "words": {
     "error": ["بدون پاسخ درگاه", "No answer from the gateway"],
-    "pending": ["معلق", "Pending"],
-    "resolve-succeeded": [
-      "ثبت می‌شود که بازپرداخت {amount} سفارش {order} برگشته است؟ این تصمیم نهایی است.",
-      "Record that the {amount} refund of order {order} went back? This is final."
-    ],
-    "resolve-failed": [
-      "ثبت می‌شود که بازپرداخت {amount} سفارش {order} برنگشته است؟ این تصمیم نهایی است و مبلغ دوباره قابل بازپرداخت می‌شود. اگر پول در واقع رفته باشد، ممکن است به مشتری دو بار پرداخت شود.",
-      "Record that the {amount} refund of order {order} did not go back? This is final, and the amount becomes refundable again. If the money had in fact left, the customer may be paid twice."
-    ],
-    "resolve-warning": [
-      "تا نتیجه ثبت نشده، روی سفارش دوباره «بازپرداخت» نزنید.",
-      "Do not press Refund on the order again until the outcome is recorded."
-    ],
-    "pick-outcome": ["نتیجه را انتخاب کنید.", "Choose what the statement showed."]
+    "pending": ["معلق", "Pending"]
   }
 }

@@ -21948,7 +21948,10 @@
               "label": "Gateway refund reference (optional)"
             }
           },
-          "title": "Outcome of the refund of order {name}",
+          "title": "Record the outcome of the {amount} refund of order {order}",
+          "callout": {
+            "body": "This is final. If you choose failed and the money had in fact left, the customer may be paid twice. Do not press Refund on the order again until the outcome is recorded."
+          },
           "confirm": {
             "label": "Record the outcome"
           },
@@ -21957,11 +21960,7 @@
       },
       "words": {
         "error": "No answer from the gateway",
-        "pending": "Pending",
-        "resolve-succeeded": "Record that the {amount} refund of order {order} went back? This is final.",
-        "resolve-failed": "Record that the {amount} refund of order {order} did not go back? This is final, and the amount becomes refundable again. If the money had in fact left, the customer may be paid twice.",
-        "resolve-warning": "Do not press Refund on the order again until the outcome is recorded.",
-        "pick-outcome": "Choose what the statement showed."
+        "pending": "Pending"
       }
     },
     "reservations": {

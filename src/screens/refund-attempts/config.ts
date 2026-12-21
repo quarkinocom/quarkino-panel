@@ -74,6 +74,10 @@ export const config: PageConfig = {
       kind: "form",
       icon: "check",
       title: "dialogs.resolve.title",
+      callout: {
+        tone: "danger",
+        body: "dialogs.resolve.callout.body",
+      },
       fields: [
         {
           id: "outcome",

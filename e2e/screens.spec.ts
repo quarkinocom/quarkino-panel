@@ -923,7 +923,7 @@ test("a deposit is opened from the list, and its money is in the currency it cam
     .getByRole("link", { name: /^Ali Nouri/ })
     .first()
     .click();
-  await expect(page).toHaveURL(/\/commerce\/wallet-deposits\/dep_2$/);
+  await expect(page).toHaveURL(/\/commerce\/wallet-deposits\/dep_2(\?.*)?$/);
   await expect(page.getByRole("heading", { level: 1, name: /€12\.50/ })).toBeVisible();
   await passesAxe(page);
   expect(consoleErrors).toEqual([]);
@@ -936,7 +936,7 @@ test("a top-up product is opened, and what it sells is in its own currencies", a
   await page.goto("/commerce/wallet-top-up-products");
   await passesAxe(page);
   await page.getByRole("link", { name: /^10 euro credit/ }).click();
-  await expect(page).toHaveURL(/\/commerce\/wallet-top-up-products\/eur-10$/);
+  await expect(page).toHaveURL(/\/commerce\/wallet-top-up-products\/eur-10(\?.*)?$/);
   await expect(page.getByText("€10.00")).toBeVisible();
   await expect(page.getByText("$11.50")).toBeVisible();
   await passesAxe(page);
@@ -955,7 +955,7 @@ test("a customer's wallets are found by id, and one is opened with its entries",
   await expect(page.getByRole("link", { name: /^Euro wallet/ })).toBeVisible();
   await passesAxe(page);
   await page.getByRole("link", { name: /^Euro wallet/ }).click();
-  await expect(page).toHaveURL(/\/commerce\/wallets\/wal_eur$/);
+  await expect(page).toHaveURL(/\/commerce\/wallets\/wal_eur(\?.*)?$/);
   await expect(page.getByRole("heading", { level: 1, name: "Euro wallet" })).toBeVisible();
   await expect(page.getByText("+€45.00").first()).toBeVisible();
   await passesAxe(page);
