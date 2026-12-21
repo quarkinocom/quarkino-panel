@@ -17,6 +17,7 @@ import {
   updateOrderStatus,
 } from "../generated/quarkino-operations.ts";
 import type { Answer, Row } from "../shapes.ts";
+import { deskAnswers } from "./screen-order-desk.ts";
 import { seedWorkflow } from "./screen-order-workflow.ts";
 import { ok, paged, refuse, type FixtureAnswer } from "./screen-answers.ts";
 
@@ -159,6 +160,30 @@ const seedOrders = (): Order[] => [
     createdAt: "2026-12-19T05:45:00.000Z",
     notificationsSuppressed: true,
     suppressionReason: "The customer asked not to",
+  }),
+  order("ord_draft", "DRAFT-2041", "draft", {
+    paymentStatus: "PENDING",
+    email: "reza@example.test",
+    shipTo: address("Reza", "Akbari"),
+    lines: [
+      line("line_10", "Walnut side table", 1_250_000, { reference: "REF-1048" }),
+      line("line_11", "Engraving", 90_000, {
+        kind: "SERVICE",
+        origin: "free",
+        productEntryId: null,
+        reason: "Asked for on the phone",
+      }),
+    ],
+    subtotalCents: 1_340_000,
+    discountCents: 40_000,
+    manualDiscountCents: 40_000,
+    manualDiscountReason: "Agreed on the phone",
+    vatCents: 118_182,
+    netCents: 1_181_818,
+    totalCents: 1_300_000,
+    createdAt: "2026-12-18T08:00:00.000Z",
+    expiresAt: "2026-12-22T08:00:00.000Z",
+    version: 5,
   }),
   order("ord_7", "QK-10470", "at_workshop", {
     email: "sara@example.test",
@@ -348,6 +373,16 @@ export function orderAnswers(): FixtureAnswer[] {
   };
 
   return [
+    ...deskAnswers({
+      find,
+      keep,
+      missing,
+      add: (more) => {
+        const next = order("", "", "draft", { ...more, createdAt: NOW });
+        orders = [next, ...orders];
+        return next;
+      },
+    }),
     [
       listOrders,
       (request) => {

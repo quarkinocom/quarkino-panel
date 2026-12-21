@@ -1,18 +1,43 @@
 /** Written by scripts/convert-screen.mjs. Change convert.json and run it again. */
 import {
+  abandonOrderDraft,
+  addOrderDraftFreeLine,
+  addOrderDraftLine,
+  addOrderLine,
+  attachOrderDraftCoupon,
   closeOrder,
+  correctOrderAddress,
+  createDeskCustomer,
+  createOrderDraft,
+  detachOrderDraftCoupon,
+  finaliseOrderDraft,
   getOrder,
+  getOrderDraft,
+  getOrderEditPolicy,
   handoverOrder,
+  listDeskCustomerAddresses,
   listFiscalDocuments,
   listOrderPaymentLinks,
   listOrderReopens,
   listOrders,
+  lookupDeskCustomers,
+  lookupDeskPieces,
   mintOrderPaymentLink,
+  overrideOrderDraftLinePrice,
   recordOrderPayment,
   refundOrder,
   releaseOrderCoupon,
+  removeOrderDraftAdjustment,
+  removeOrderDraftLine,
+  removeOrderLine,
   reopenOrder,
   revokeOrderPaymentLink,
+  setOrderDraftAddress,
+  setOrderDraftAdjustment,
+  setOrderDraftPriceLock,
+  setOrderDraftProvenance,
+  setOrderDraftShipping,
+  setOrderDraftSuppression,
   updateOrderStatus,
 } from "@/lib/api/generated/quarkino-operations";
 import type { PageConfig } from "@/lib/pages/schema";
@@ -22,19 +47,44 @@ export const config: PageConfig = {
   nav: "commerce.orders",
   title: "title",
   operations: [
+    abandonOrderDraft,
+    addOrderDraftFreeLine,
+    addOrderDraftLine,
+    addOrderLine,
+    attachOrderDraftCoupon,
     closeOrder,
+    correctOrderAddress,
+    createDeskCustomer,
+    createOrderDraft,
+    detachOrderDraftCoupon,
+    finaliseOrderDraft,
     getOrder,
+    getOrderDraft,
+    getOrderEditPolicy,
     handoverOrder,
+    listDeskCustomerAddresses,
     listFiscalDocuments,
     listOrderPaymentLinks,
     listOrderReopens,
     listOrders,
+    lookupDeskCustomers,
+    lookupDeskPieces,
     mintOrderPaymentLink,
+    overrideOrderDraftLinePrice,
     recordOrderPayment,
     refundOrder,
     releaseOrderCoupon,
+    removeOrderDraftAdjustment,
+    removeOrderDraftLine,
+    removeOrderLine,
     reopenOrder,
     revokeOrderPaymentLink,
+    setOrderDraftAddress,
+    setOrderDraftAdjustment,
+    setOrderDraftPriceLock,
+    setOrderDraftProvenance,
+    setOrderDraftShipping,
+    setOrderDraftSuppression,
     updateOrderStatus,
   ],
   views: {
@@ -42,6 +92,16 @@ export const config: PageConfig = {
       kind: "list",
       title: "title",
       path: "/commerce/orders",
+      actions: [
+        {
+          id: "new-order",
+          label: "views.list.actions.new-order.label",
+          icon: "plus",
+          primary: true,
+          operation: createOrderDraft,
+          to: "view:newDraft",
+        },
+      ],
       search: "views.list.search",
       filters: [
         {
@@ -126,12 +186,25 @@ export const config: PageConfig = {
           operation: recordOrderPayment,
           to: "dialog:recordPayment",
         },
+        {
+          id: "continue-the-draft",
+          label: "views.list.rowActions.continue-the-draft.label",
+          icon: "edit",
+          operation: getOrderDraft,
+          to: "view:draft",
+        },
       ],
       open: "view:detail",
       empty: {
         title: "views.list.empty.title",
         body: "views.list.empty.body",
         icon: "receipt",
+        action: {
+          id: "new-order",
+          label: "views.list.empty.action.label",
+          icon: "plus",
+          to: "view:newDraft",
+        },
       },
     },
     detail: {
@@ -158,6 +231,13 @@ export const config: PageConfig = {
         },
       ],
       more: [
+        {
+          id: "edit-the-order",
+          label: "views.detail.more.edit-the-order.label",
+          icon: "edit",
+          operation: getOrderEditPolicy,
+          to: "view:edit",
+        },
         {
           id: "record-a-handover",
           label: "views.detail.more.record-a-handover.label",
@@ -537,6 +617,346 @@ export const config: PageConfig = {
         },
       ],
     },
+    edit: {
+      kind: "custom",
+      title: "views.edit.title",
+      subtitle: "views.edit.subtitle",
+      path: "/commerce/orders/[id]/edit",
+      back: "detail",
+      submit: {
+        id: "submit",
+        label: "views.edit.submit.label",
+        operation: correctOrderAddress,
+        toast: "views.edit.submit.toast",
+      },
+    },
+    newDraft: {
+      kind: "custom",
+      title: "views.newDraft.title",
+      subtitle: "views.newDraft.subtitle",
+      path: "/commerce/orders/new",
+      back: "list",
+      submit: {
+        id: "submit",
+        label: "views.newDraft.submit.label",
+        operation: createOrderDraft,
+        toast: "views.newDraft.submit.toast",
+      },
+    },
+    draft: {
+      kind: "blocks",
+      title: "views.draft.title",
+      path: "/commerce/orders/drafts/[id]",
+      back: "list",
+      actions: [
+        {
+          id: "read-again",
+          label: "views.draft.actions.read-again.label",
+          icon: "refresh",
+          operation: getOrderDraft,
+        },
+        {
+          id: "give-up",
+          label: "views.draft.actions.give-up.label",
+          icon: "trash",
+          tone: "danger",
+          operation: abandonOrderDraft,
+          to: "dialog:abandon",
+        },
+        {
+          id: "finalise",
+          label: "views.draft.actions.finalise.label",
+          icon: "check",
+          primary: true,
+          operation: finaliseOrderDraft,
+          to: "dialog:finalise",
+        },
+      ],
+      more: [
+        {
+          id: "sale-date-referrer-language",
+          label: "views.draft.more.sale-date-referrer-language.label",
+          icon: "calendar",
+          operation: setOrderDraftProvenance,
+          to: "dialog:provenance",
+        },
+        {
+          id: "silence-the-customer-s-emails",
+          label: "views.draft.more.silence-the-customer-s-emails.label",
+          icon: "bell",
+          operation: setOrderDraftSuppression,
+          to: "dialog:suppression",
+        },
+      ],
+      tabs: [
+        {
+          id: "lines-and-prices",
+          label: "views.draft.tabs.lines-and-prices.label",
+          main: [
+            {
+              id: "lines",
+              type: "table",
+              title: "views.draft.tabs.lines-and-prices.main.lines.title",
+              actions: [
+                {
+                  id: "add-a-piece",
+                  label: "views.draft.tabs.lines-and-prices.main.lines.actions.add-a-piece.label",
+                  icon: "plus",
+                  operation: addOrderDraftLine,
+                  to: "dialog:addPiece",
+                },
+                {
+                  id: "free-line",
+                  label: "views.draft.tabs.lines-and-prices.main.lines.actions.free-line.label",
+                  icon: "edit",
+                  operation: addOrderDraftFreeLine,
+                  to: "dialog:freeLine",
+                },
+              ],
+              columns: [
+                {
+                  id: "item",
+                  label: "views.draft.tabs.lines-and-prices.main.lines.columns.item.label",
+                  kind: "title",
+                },
+                {
+                  id: "qty",
+                  label: "views.draft.tabs.lines-and-prices.main.lines.columns.qty.label",
+                  kind: "num",
+                },
+                {
+                  id: "cat",
+                  label: "views.draft.tabs.lines-and-prices.main.lines.columns.cat.label",
+                  kind: "money",
+                },
+                {
+                  id: "agreed",
+                  label: "views.draft.tabs.lines-and-prices.main.lines.columns.agreed.label",
+                  kind: "money",
+                },
+                {
+                  id: "flag",
+                  label: "views.draft.tabs.lines-and-prices.main.lines.columns.flag.label",
+                  kind: "chip",
+                },
+              ],
+            },
+          ],
+          side: [
+            {
+              id: "totals",
+              type: "fields",
+              title: "views.draft.tabs.lines-and-prices.side.totals.title",
+              actions: [
+                {
+                  id: "discount",
+                  label: "views.draft.tabs.lines-and-prices.side.totals.actions.discount.label",
+                  icon: "percent",
+                  operation: setOrderDraftAdjustment,
+                  to: "dialog:adjustment",
+                },
+                {
+                  id: "remove-discount",
+                  label:
+                    "views.draft.tabs.lines-and-prices.side.totals.actions.remove-discount.label",
+                  icon: "x",
+                  operation: removeOrderDraftAdjustment,
+                  to: "dialog:removeAdjustment",
+                },
+              ],
+              rows: [
+                {
+                  id: "subtotal",
+                  label: "views.draft.tabs.lines-and-prices.side.totals.rows.subtotal.label",
+                  kind: "money",
+                },
+                {
+                  id: "discount",
+                  label: "views.draft.tabs.lines-and-prices.side.totals.rows.discount.label",
+                  kind: "text",
+                },
+                {
+                  id: "shipping",
+                  label: "views.draft.tabs.lines-and-prices.side.totals.rows.shipping.label",
+                  kind: "money",
+                },
+                {
+                  id: "tax",
+                  label: "views.draft.tabs.lines-and-prices.side.totals.rows.tax.label",
+                  kind: "text",
+                },
+                {
+                  id: "total",
+                  label: "views.draft.tabs.lines-and-prices.side.totals.rows.total.label",
+                  kind: "money",
+                },
+              ],
+            },
+            {
+              id: "price-lock",
+              type: "list",
+              title: "views.draft.tabs.lines-and-prices.side.price-lock.title",
+              items: [
+                {
+                  id: "prices-are-locked",
+                  label:
+                    "views.draft.tabs.lines-and-prices.side.price-lock.items.prices-are-locked.label",
+                  description:
+                    "views.draft.tabs.lines-and-prices.side.price-lock.items.prices-are-locked.description",
+                  icon: "lock",
+                  action: {
+                    id: "unlock",
+                    label:
+                      "views.draft.tabs.lines-and-prices.side.price-lock.items.prices-are-locked.action.label",
+                    operation: setOrderDraftPriceLock,
+                    to: "dialog:priceLock",
+                  },
+                },
+              ],
+            },
+          ],
+        },
+        {
+          id: "delivery-and-codes",
+          label: "views.draft.tabs.delivery-and-codes.label",
+          main: [
+            {
+              id: "address",
+              type: "fields",
+              title: "views.draft.tabs.delivery-and-codes.main.address.title",
+              actions: [
+                {
+                  id: "change",
+                  label: "views.draft.tabs.delivery-and-codes.main.address.actions.change.label",
+                  icon: "map",
+                  operation: setOrderDraftAddress,
+                  to: "dialog:draftAddress",
+                },
+              ],
+              rows: [
+                {
+                  id: "recipient",
+                  label: "views.draft.tabs.delivery-and-codes.main.address.rows.recipient.label",
+                  kind: "text",
+                },
+                {
+                  id: "address",
+                  label: "views.draft.tabs.delivery-and-codes.main.address.rows.address.label",
+                  kind: "text",
+                },
+                {
+                  id: "postcode",
+                  label: "views.draft.tabs.delivery-and-codes.main.address.rows.postcode.label",
+                  kind: "code",
+                },
+              ],
+            },
+            {
+              id: "courier-and-slot",
+              type: "fields",
+              title: "views.draft.tabs.delivery-and-codes.main.courier-and-slot.title",
+              note: "views.draft.tabs.delivery-and-codes.main.courier-and-slot.note",
+              actions: [
+                {
+                  id: "choose",
+                  label:
+                    "views.draft.tabs.delivery-and-codes.main.courier-and-slot.actions.choose.label",
+                  icon: "truck",
+                  operation: setOrderDraftShipping,
+                  to: "dialog:shipping",
+                },
+              ],
+              rows: [
+                {
+                  id: "method",
+                  label:
+                    "views.draft.tabs.delivery-and-codes.main.courier-and-slot.rows.method.label",
+                  kind: "text",
+                },
+                {
+                  id: "fee",
+                  label: "views.draft.tabs.delivery-and-codes.main.courier-and-slot.rows.fee.label",
+                  kind: "money",
+                },
+              ],
+            },
+            {
+              id: "codes",
+              type: "list",
+              title: "views.draft.tabs.delivery-and-codes.main.codes.title",
+              actions: [
+                {
+                  id: "add-a-code",
+                  label: "views.draft.tabs.delivery-and-codes.main.codes.actions.add-a-code.label",
+                  icon: "ticket",
+                  operation: attachOrderDraftCoupon,
+                  to: "dialog:coupon",
+                },
+              ],
+              items: [],
+            },
+          ],
+        },
+        {
+          id: "origin-and-emails",
+          label: "views.draft.tabs.origin-and-emails.label",
+          main: [
+            {
+              id: "where-the-sale-came-from",
+              type: "fields",
+              title: "views.draft.tabs.origin-and-emails.main.where-the-sale-came-from.title",
+              actions: [
+                {
+                  id: "edit",
+                  label:
+                    "views.draft.tabs.origin-and-emails.main.where-the-sale-came-from.actions.edit.label",
+                  icon: "edit",
+                  operation: setOrderDraftProvenance,
+                  to: "dialog:provenance",
+                },
+              ],
+              rows: [
+                {
+                  id: "sale-date",
+                  label:
+                    "views.draft.tabs.origin-and-emails.main.where-the-sale-came-from.rows.sale-date.label",
+                  kind: "text",
+                },
+                {
+                  id: "email-language",
+                  label:
+                    "views.draft.tabs.origin-and-emails.main.where-the-sale-came-from.rows.email-language.label",
+                  kind: "text",
+                },
+              ],
+            },
+            {
+              id: "customer-emails",
+              type: "fields",
+              title: "views.draft.tabs.origin-and-emails.main.customer-emails.title",
+              actions: [
+                {
+                  id: "silence",
+                  label:
+                    "views.draft.tabs.origin-and-emails.main.customer-emails.actions.silence.label",
+                  icon: "bell",
+                  operation: setOrderDraftSuppression,
+                  to: "dialog:suppression",
+                },
+              ],
+              rows: [
+                {
+                  id: "silenced",
+                  label:
+                    "views.draft.tabs.origin-and-emails.main.customer-emails.rows.silenced.label",
+                  kind: "bool",
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    },
   },
   dialogs: {
     status: {
@@ -657,6 +1077,89 @@ export const config: PageConfig = {
       },
       toast: "dialogs.reopen.toast",
     },
+    address: {
+      kind: "confirm",
+      icon: "map",
+      title: "dialogs.address.title",
+      callout: {
+        tone: "warning",
+        body: "dialogs.address.callout.body",
+      },
+      confirm: {
+        id: "confirm",
+        label: "dialogs.address.confirm.label",
+        operation: correctOrderAddress,
+      },
+      toast: "dialogs.address.toast",
+    },
+    addLine: {
+      kind: "form",
+      icon: "plus",
+      title: "dialogs.addLine.title",
+      callout: {
+        tone: "warning",
+        body: "dialogs.addLine.callout.body",
+      },
+      fields: [
+        {
+          id: "title",
+          label: "dialogs.addLine.fields.title.label",
+          kind: "text",
+          required: true,
+        },
+        {
+          id: "price",
+          label: "dialogs.addLine.fields.price.label",
+          kind: "money",
+          required: true,
+          width: "half",
+        },
+        {
+          id: "qty",
+          label: "dialogs.addLine.fields.qty.label",
+          kind: "number",
+          ltr: true,
+          width: "half",
+        },
+        {
+          id: "kind",
+          label: "dialogs.addLine.fields.kind.label",
+          kind: "select",
+          options: [
+            {
+              id: "physical",
+              label: "dialogs.addLine.fields.kind.options.physical.label",
+            },
+            {
+              id: "digital",
+              label: "dialogs.addLine.fields.kind.options.digital.label",
+            },
+            {
+              id: "service",
+              label: "dialogs.addLine.fields.kind.options.service.label",
+            },
+          ],
+        },
+      ],
+      confirm: {
+        id: "confirm",
+        label: "dialogs.addLine.confirm.label",
+        operation: addOrderLine,
+      },
+      toast: "dialogs.addLine.toast",
+    },
+    removeLine: {
+      kind: "confirm",
+      tone: "danger",
+      title: "dialogs.removeLine.title",
+      body: "dialogs.removeLine.body",
+      confirm: {
+        id: "confirm",
+        label: "dialogs.removeLine.confirm.label",
+        operation: removeOrderLine,
+      },
+      toast: "dialogs.removeLine.toast",
+    },
     releaseCoupon: {
       kind: "confirm",
       icon: "ticket",
@@ -769,6 +1272,367 @@ export const config: PageConfig = {
         operation: recordOrderPayment,
       },
       toast: "dialogs.recordPayment.toast",
+    },
+    newCustomer: {
+      kind: "form",
+      icon: "user",
+      title: "dialogs.newCustomer.title",
+      callout: {
+        tone: "info",
+        body: "dialogs.newCustomer.callout.body",
+      },
+      fields: [
+        {
+          id: "first",
+          label: "dialogs.newCustomer.fields.first.label",
+          kind: "text",
+          required: true,
+          width: "half",
+        },
+        {
+          id: "last",
+          label: "dialogs.newCustomer.fields.last.label",
+          kind: "text",
+          required: true,
+          width: "half",
+        },
+        {
+          id: "email",
+          label: "dialogs.newCustomer.fields.email.label",
+          kind: "email",
+          required: true,
+          ltr: true,
+        },
+        {
+          id: "phone",
+          label: "dialogs.newCustomer.fields.phone.label",
+          kind: "text",
+          ltr: true,
+          width: "half",
+        },
+        {
+          id: "locale",
+          label: "dialogs.newCustomer.fields.locale.label",
+          kind: "select",
+          width: "half",
+        },
+      ],
+      confirm: {
+        id: "confirm",
+        label: "dialogs.newCustomer.confirm.label",
+        operation: createDeskCustomer,
+      },
+      toast: "dialogs.newCustomer.toast",
+    },
+    addPiece: {
+      kind: "form",
+      icon: "boxes",
+      title: "dialogs.addPiece.title",
+      fields: [
+        {
+          id: "qty",
+          label: "dialogs.addPiece.fields.qty.label",
+          kind: "number",
+          ltr: true,
+          width: "half",
+        },
+      ],
+      confirm: {
+        id: "confirm",
+        label: "dialogs.addPiece.confirm.label",
+        operation: addOrderDraftLine,
+      },
+      toast: "dialogs.addPiece.toast",
+    },
+    freeLine: {
+      kind: "form",
+      icon: "edit",
+      title: "dialogs.freeLine.title",
+      body: "dialogs.freeLine.body",
+      fields: [
+        {
+          id: "title",
+          label: "dialogs.freeLine.fields.title.label",
+          kind: "text",
+          required: true,
+        },
+        {
+          id: "desc",
+          label: "dialogs.freeLine.fields.desc.label",
+          kind: "text",
+        },
+        {
+          id: "price",
+          label: "dialogs.freeLine.fields.price.label",
+          kind: "money",
+          required: true,
+          width: "half",
+        },
+        {
+          id: "qty",
+          label: "dialogs.freeLine.fields.qty.label",
+          kind: "number",
+          ltr: true,
+          width: "half",
+        },
+        {
+          id: "kind",
+          label: "dialogs.freeLine.fields.kind.label",
+          kind: "select",
+          required: true,
+          width: "half",
+          options: [
+            {
+              id: "physical",
+              label: "dialogs.freeLine.fields.kind.options.physical.label",
+            },
+            {
+              id: "digital",
+              label: "dialogs.freeLine.fields.kind.options.digital.label",
+            },
+            {
+              id: "service",
+              label: "dialogs.freeLine.fields.kind.options.service.label",
+            },
+          ],
+        },
+        {
+          id: "tax",
+          label: "dialogs.freeLine.fields.tax.label",
+          kind: "select",
+          required: true,
+          width: "half",
+        },
+        {
+          id: "reason",
+          label: "dialogs.freeLine.fields.reason.label",
+          kind: "text",
+          required: true,
+        },
+      ],
+      confirm: {
+        id: "confirm",
+        label: "dialogs.freeLine.confirm.label",
+        operation: addOrderDraftFreeLine,
+      },
+      toast: "dialogs.freeLine.toast",
+    },
+    linePrice: {
+      kind: "form",
+      icon: "coins",
+      title: "dialogs.linePrice.title",
+      body: "dialogs.linePrice.body",
+      fields: [
+        {
+          id: "price",
+          label: "dialogs.linePrice.fields.price.label",
+          kind: "money",
+          required: true,
+          help: "dialogs.linePrice.fields.price.help",
+        },
+        {
+          id: "reason",
+          label: "dialogs.linePrice.fields.reason.label",
+          kind: "text",
+          required: true,
+        },
+      ],
+      confirm: {
+        id: "confirm",
+        label: "dialogs.linePrice.confirm.label",
+        operation: overrideOrderDraftLinePrice,
+      },
+      toast: "dialogs.linePrice.toast",
+    },
+    priceLock: {
+      kind: "confirm",
+      icon: "lock",
+      title: "dialogs.priceLock.title",
+      body: "dialogs.priceLock.body",
+      confirm: {
+        id: "confirm",
+        label: "dialogs.priceLock.confirm.label",
+        operation: setOrderDraftPriceLock,
+      },
+      toast: "dialogs.priceLock.toast",
+    },
+    adjustment: {
+      kind: "confirm",
+      icon: "percent",
+      title: "dialogs.adjustment.title",
+      confirm: {
+        id: "confirm",
+        label: "dialogs.adjustment.confirm.label",
+        operation: setOrderDraftAdjustment,
+      },
+      toast: "dialogs.adjustment.toast",
+    },
+    removeAdjustment: {
+      kind: "confirm",
+      title: "dialogs.removeAdjustment.title",
+      body: "dialogs.removeAdjustment.body",
+      confirm: {
+        id: "confirm",
+        label: "dialogs.removeAdjustment.confirm.label",
+        operation: removeOrderDraftAdjustment,
+      },
+      toast: "dialogs.removeAdjustment.toast",
+    },
+    draftAddress: {
+      kind: "confirm",
+      icon: "map",
+      title: "dialogs.draftAddress.title",
+      callout: {
+        tone: "info",
+        body: "dialogs.draftAddress.callout.body",
+      },
+      confirm: {
+        id: "confirm",
+        label: "dialogs.draftAddress.confirm.label",
+        operation: setOrderDraftAddress,
+      },
+      toast: "dialogs.draftAddress.toast",
+    },
+    shipping: {
+      kind: "confirm",
+      icon: "truck",
+      title: "dialogs.shipping.title",
+      confirm: {
+        id: "confirm",
+        label: "dialogs.shipping.confirm.label",
+        operation: setOrderDraftShipping,
+      },
+      toast: "dialogs.shipping.toast",
+    },
+    coupon: {
+      kind: "form",
+      icon: "ticket",
+      title: "dialogs.coupon.title",
+      body: "dialogs.coupon.body",
+      fields: [
+        {
+          id: "code",
+          label: "dialogs.coupon.fields.code.label",
+          kind: "text",
+          required: true,
+          ltr: true,
+        },
+      ],
+      confirm: {
+        id: "confirm",
+        label: "dialogs.coupon.confirm.label",
+        operation: attachOrderDraftCoupon,
+      },
+      toast: "dialogs.coupon.toast",
+    },
+    provenance: {
+      kind: "form",
+      icon: "calendar",
+      title: "dialogs.provenance.title",
+      fields: [
+        {
+          id: "at",
+          label: "dialogs.provenance.fields.at.label",
+          kind: "date",
+          help: "dialogs.provenance.fields.at.help",
+        },
+        {
+          id: "locale",
+          label: "dialogs.provenance.fields.locale.label",
+          kind: "select",
+        },
+      ],
+      confirm: {
+        id: "confirm",
+        label: "dialogs.provenance.confirm.label",
+        operation: setOrderDraftProvenance,
+      },
+      toast: "dialogs.provenance.toast",
+    },
+    suppression: {
+      kind: "form",
+      icon: "bell",
+      title: "dialogs.suppression.title",
+      callout: {
+        tone: "warning",
+        body: "dialogs.suppression.callout.body",
+      },
+      fields: [
+        {
+          id: "on",
+          label: "dialogs.suppression.fields.on.label",
+          kind: "toggle",
+        },
+        {
+          id: "reason",
+          label: "dialogs.suppression.fields.reason.label",
+          kind: "text",
+          required: true,
+        },
+      ],
+      confirm: {
+        id: "confirm",
+        label: "dialogs.suppression.confirm.label",
+        operation: setOrderDraftSuppression,
+      },
+      toast: "dialogs.suppression.toast",
+    },
+    abandon: {
+      kind: "confirm",
+      tone: "danger",
+      title: "dialogs.abandon.title",
+      body: "dialogs.abandon.body",
+      confirm: {
+        id: "confirm",
+        label: "dialogs.abandon.confirm.label",
+        operation: abandonOrderDraft,
+      },
+      toast: "dialogs.abandon.toast",
+    },
+    finalise: {
+      kind: "form",
+      icon: "check",
+      title: "dialogs.finalise.title",
+      body: "dialogs.finalise.body",
+      callout: {
+        tone: "warning",
+        body: "dialogs.finalise.callout.body",
+      },
+      fields: [
+        {
+          id: "channel",
+          label: "dialogs.finalise.fields.channel.label",
+          kind: "select",
+          required: true,
+          options: [
+            {
+              id: "phone",
+              label: "dialogs.finalise.fields.channel.options.phone.label",
+            },
+            {
+              id: "in-person",
+              label: "dialogs.finalise.fields.channel.options.in-person.label",
+            },
+            {
+              id: "message",
+              label: "dialogs.finalise.fields.channel.options.message.label",
+            },
+          ],
+        },
+        {
+          id: "doc",
+          label: "dialogs.finalise.fields.doc.label",
+          kind: "text",
+          required: true,
+          ltr: true,
+        },
+      ],
+      confirm: {
+        id: "confirm",
+        label: "dialogs.finalise.confirm.label",
+        operation: finaliseOrderDraft,
+      },
+      toast: "dialogs.finalise.toast",
     },
   },
 };

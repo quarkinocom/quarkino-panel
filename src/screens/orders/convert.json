@@ -1,7 +1,10 @@
 {
   "paths": {
     "list": "/commerce/orders",
-    "detail": "/commerce/orders/[id]"
+    "detail": "/commerce/orders/[id]",
+    "edit": "/commerce/orders/[id]/edit",
+    "newDraft": "/commerce/orders/new",
+    "draft": "/commerce/orders/drafts/[id]"
   },
   "omit": [
     {
@@ -29,22 +32,6 @@
       "why": "Comes with a later part of this screen."
     },
     {
-      "at": "views.list.actions.new-order",
-      "why": "Comes with a later part of this screen."
-    },
-    {
-      "at": "views.list.empty.action",
-      "why": "Comes with a later part of this screen."
-    },
-    {
-      "at": "views.list.rowActions.continue-the-draft",
-      "why": "Comes with a later part of this screen."
-    },
-    {
-      "at": "views.detail.more.edit-the-order",
-      "why": "Comes with a later part of this screen."
-    },
-    {
       "at": "views.detail.more.cancel-the-order",
       "why": "A cancellation is one of the moves the workflow allows, and is offered among them when it does."
     },
@@ -54,11 +41,11 @@
     },
     {
       "at": "views.detail.tabs.overview.main.items.actions.add-a-line",
-      "why": "Comes with a later part of this screen."
+      "why": "The edit page has it, beside what the server says may still change."
     },
     {
       "at": "views.detail.tabs.overview.main.items.rowActions.remove-line",
-      "why": "Comes with a later part of this screen."
+      "why": "The edit page has it, beside what the server says may still change."
     },
     {
       "at": "views.detail.tabs.overview.main.items.columns.sum",
@@ -74,7 +61,7 @@
     },
     {
       "at": "views.detail.tabs.overview.side.delivery.actions.correct-address",
-      "why": "Comes with a later part of this screen."
+      "why": "The edit page has it, beside what the server says may still change."
     },
     {
       "at": "views.detail.tabs.overview.side.handover.rows.given-by",
@@ -113,18 +100,6 @@
       "why": "The list is read again after every change, and when it fails it offers to try again."
     },
     {
-      "at": "views.edit",
-      "why": "Comes with a later part of this screen."
-    },
-    {
-      "at": "views.newDraft",
-      "why": "Comes with a later part of this screen."
-    },
-    {
-      "at": "views.draft",
-      "why": "Comes with a later part of this screen."
-    },
-    {
       "at": "views.invoices",
       "why": "Comes with a later part of this screen."
     },
@@ -143,174 +118,6 @@
     {
       "at": "dialogs.bulkMove",
       "why": "The operations of this screen move one order at a time."
-    },
-    {
-      "at": "dialogs.address",
-      "why": "Comes with a later part of this screen."
-    },
-    {
-      "at": "dialogs.addLine",
-      "why": "Comes with a later part of this screen."
-    },
-    {
-      "at": "dialogs.removeLine",
-      "why": "Comes with a later part of this screen."
-    },
-    {
-      "at": "dialogs.newCustomer",
-      "why": "Comes with a later part of this screen."
-    },
-    {
-      "at": "dialogs.addPiece",
-      "why": "Comes with a later part of this screen."
-    },
-    {
-      "at": "dialogs.freeLine",
-      "why": "Comes with a later part of this screen."
-    },
-    {
-      "at": "dialogs.linePrice",
-      "why": "Comes with a later part of this screen."
-    },
-    {
-      "at": "dialogs.priceLock",
-      "why": "Comes with a later part of this screen."
-    },
-    {
-      "at": "dialogs.adjustment",
-      "why": "Comes with a later part of this screen."
-    },
-    {
-      "at": "dialogs.removeAdjustment",
-      "why": "Comes with a later part of this screen."
-    },
-    {
-      "at": "dialogs.draftAddress",
-      "why": "Comes with a later part of this screen."
-    },
-    {
-      "at": "dialogs.shipping",
-      "why": "Comes with a later part of this screen."
-    },
-    {
-      "at": "dialogs.coupon",
-      "why": "Comes with a later part of this screen."
-    },
-    {
-      "at": "dialogs.provenance",
-      "why": "Comes with a later part of this screen."
-    },
-    {
-      "at": "dialogs.suppression",
-      "why": "Comes with a later part of this screen."
-    },
-    {
-      "at": "dialogs.abandon",
-      "why": "Comes with a later part of this screen."
-    },
-    {
-      "at": "dialogs.finalise",
-      "why": "Comes with a later part of this screen."
-    },
-    {
-      "at": "ops.getOrderEditPolicy",
-      "why": "Comes with a later part of this screen."
-    },
-    {
-      "at": "ops.correctOrderAddress",
-      "why": "Comes with a later part of this screen."
-    },
-    {
-      "at": "ops.addOrderLine",
-      "why": "Comes with a later part of this screen."
-    },
-    {
-      "at": "ops.removeOrderLine",
-      "why": "Comes with a later part of this screen."
-    },
-    {
-      "at": "ops.lookupDeskCustomers",
-      "why": "Comes with a later part of this screen."
-    },
-    {
-      "at": "ops.createDeskCustomer",
-      "why": "Comes with a later part of this screen."
-    },
-    {
-      "at": "ops.listDeskCustomerAddresses",
-      "why": "Comes with a later part of this screen."
-    },
-    {
-      "at": "ops.lookupDeskPieces",
-      "why": "Comes with a later part of this screen."
-    },
-    {
-      "at": "ops.createOrderDraft",
-      "why": "Comes with a later part of this screen."
-    },
-    {
-      "at": "ops.getOrderDraft",
-      "why": "Comes with a later part of this screen."
-    },
-    {
-      "at": "ops.abandonOrderDraft",
-      "why": "Comes with a later part of this screen."
-    },
-    {
-      "at": "ops.addOrderDraftLine",
-      "why": "Comes with a later part of this screen."
-    },
-    {
-      "at": "ops.removeOrderDraftLine",
-      "why": "Comes with a later part of this screen."
-    },
-    {
-      "at": "ops.addOrderDraftFreeLine",
-      "why": "Comes with a later part of this screen."
-    },
-    {
-      "at": "ops.overrideOrderDraftLinePrice",
-      "why": "Comes with a later part of this screen."
-    },
-    {
-      "at": "ops.setOrderDraftPriceLock",
-      "why": "Comes with a later part of this screen."
-    },
-    {
-      "at": "ops.setOrderDraftAdjustment",
-      "why": "Comes with a later part of this screen."
-    },
-    {
-      "at": "ops.removeOrderDraftAdjustment",
-      "why": "Comes with a later part of this screen."
-    },
-    {
-      "at": "ops.setOrderDraftAddress",
-      "why": "Comes with a later part of this screen."
-    },
-    {
-      "at": "ops.setOrderDraftShipping",
-      "why": "Comes with a later part of this screen."
-    },
-    {
-      "at": "ops.attachOrderDraftCoupon",
-      "why": "Comes with a later part of this screen."
-    },
-    {
-      "at": "ops.detachOrderDraftCoupon",
-      "why": "Comes with a later part of this screen."
-    },
-    {
-      "at": "ops.setOrderDraftProvenance",
-      "why": "Comes with a later part of this screen."
-    },
-    {
-      "at": "ops.setOrderDraftSuppression",
-      "why": "Comes with a later part of this screen."
-    },
-    {
-      "at": "ops.finaliseOrderDraft",
-      "why": "Comes with a later part of this screen."
     },
     {
       "at": "ops.getFiscalDocument",
@@ -355,13 +162,113 @@
     {
       "at": "dialogs.recordPayment.fields.receipt",
       "why": "A receipt is an asset of the media library, and nothing uploads one from a dialog yet."
+    },
+    {
+      "at": "views.draft.callout",
+      "why": "The server answers the draft as it is now, not what changed in it since somebody last looked."
+    },
+    {
+      "at": "views.draft.tabs.lines-and-prices.main.steps",
+      "why": "A draft carries no step it is at."
+    },
+    {
+      "at": "views.draft.tabs.lines-and-prices.main.lines.rowActions.remove-line",
+      "why": "It needs the version the draft was read with, so the table is the screen's own and asks for itself."
+    },
+    {
+      "at": "views.draft.tabs.lines-and-prices.main.lines.rowActions.agreed-price",
+      "why": "The dialog needs the draft beside the line, so the table is the screen's own and opens it."
+    },
+    {
+      "at": "views.draft.tabs.lines-and-prices.side.callout",
+      "why": "Who may set a price is the server's to say, and its refusal says it."
+    },
+    {
+      "at": "views.draft.tabs.delivery-and-codes.main.courier-and-slot.rows.day-and-hour",
+      "why": "An order's read has no delivery slot."
+    },
+    {
+      "at": "views.draft.tabs.delivery-and-codes.main.codes.items.welcome",
+      "why": "A sample. The code is the draft's own."
+    },
+    {
+      "at": "dialogs.address.fields",
+      "why": "The contract's address has a name, a phone, a company and a country besides. The screen's own fields are the same for both dialogs."
+    },
+    {
+      "at": "dialogs.draftAddress.fields",
+      "why": "The contract's address has a name, a phone, a company and a country besides. The screen's own fields are the same for both dialogs."
+    },
+    {
+      "at": "dialogs.addLine.fields.piece",
+      "why": "The piece is found by a search above the form, and fills it."
+    },
+    {
+      "at": "dialogs.newCustomer.fields.tax",
+      "why": "The contract takes a business and its VAT id together, and a customer's own page has both."
+    },
+    {
+      "at": "dialogs.addPiece.fields.q",
+      "why": "The piece is found by a search above the form."
+    },
+    {
+      "at": "dialogs.addPiece.fields.variant",
+      "why": "Each variant is a result of the search."
+    },
+    {
+      "at": "dialogs.addPiece.blocks",
+      "why": "The results are in the search itself."
+    },
+    {
+      "at": "dialogs.freeLine.fields.price.help",
+      "why": "The design's bounds are a sample, and the contract has one large bound for every currency."
+    },
+    {
+      "at": "dialogs.linePrice.fields.cat",
+      "why": "The dialog's own words say it."
+    },
+    {
+      "at": "dialogs.linePrice.callout",
+      "why": "The contract does not say who is told."
+    },
+    {
+      "at": "dialogs.adjustment.fields",
+      "why": "A discount is a percentage or an amount and never both, so the screen shows the one that was chosen."
+    },
+    {
+      "at": "dialogs.shipping.fields",
+      "why": "The days and slots are those of the method that was chosen, so the screen asks for them once it is."
+    },
+    {
+      "at": "dialogs.shipping.callout",
+      "why": "Whether a method can be used is checked when it is saved, and the refusal says why."
+    },
+    {
+      "at": "dialogs.provenance.fields.ref",
+      "why": "An order carries a referrer's id and no name, so the page could not show who was chosen."
+    },
+    {
+      "at": "views.draft.tabs.origin-and-emails.main.where-the-sale-came-from.rows.referrer",
+      "why": "An order carries a referrer's id and no name."
+    },
+    {
+      "at": "views.draft.tabs.origin-and-emails.main.customer-emails.note",
+      "why": "The contract does not say what may change after the order is finalised."
+    },
+    {
+      "at": "dialogs.abandon.fields",
+      "why": "A reason that may be left out belongs to the confirmation itself."
+    },
+    {
+      "at": "dialogs.finalise.blocks",
+      "why": "The server checks again whatever it checks, and its refusal says what failed."
+    },
+    {
+      "at": "views.draft.subtitle",
+      "why": "The page says its own number and the day it ends."
     }
   ],
   "text": {
-    "views.list.empty.body": [
-      "سفارش‌های فروشگاه اینجا می‌آیند.",
-      "Orders from the shop arrive here."
-    ],
     "views.detail.tabs.overview.main.money.rows.discount.label": ["تخفیف", "Discount"],
     "views.detail.tabs.overview.side.callout.title": [
       "ایمیل‌های مشتری بی‌صداست",
@@ -461,7 +368,117 @@
       "If the whole amount is paid, the order becomes paid. The record cannot be undone from the panel."
     ],
     "dialogs.recordPayment.toast": ["پرداخت ثبت شد", "Payment recorded"],
-    "dialogs.recordPayment.confirm.label": ["ادامه", "Continue"]
+    "dialogs.recordPayment.confirm.label": ["ادامه", "Continue"],
+    "views.edit.title": ["ویرایش سفارش", "Edit the order"],
+    "views.edit.subtitle": [
+      "نشانی و اقلام سفارشی که ثبت شده است. پولی خودبه‌خود جابه‌جا نمی‌شود.",
+      "The address and the lines of an order that was placed. No money moves by itself."
+    ],
+    "views.edit.submit.toast": ["نشانی اصلاح شد", "Address corrected"],
+    "views.newDraft.subtitle": [
+      "پیش‌نویسی که فقط کارکنان می‌بینند. قطعه‌ها از همان لحظه رزرو می‌شوند و پیش‌نویسی که نهایی نشود خودبه‌خود منقضی می‌شود.",
+      "A draft only staff can see. Its pieces are held from the first second, and one that nobody finalises expires by itself."
+    ],
+    "views.list.empty.body": [
+      "سفارش‌های فروشگاه اینجا می‌آیند. برای مشتری پشت تلفن یا پیشخوان، خودتان یکی بنویسید.",
+      "Orders from the shop arrive here. For a customer on the phone or at the counter, write one yourself."
+    ],
+    "views.draft.tabs.lines-and-prices.main.lines.columns.flag.label": ["نوع", "Kind"],
+    "views.draft.tabs.lines-and-prices.side.totals.rows.discount.label": ["تخفیف", "Discount"],
+    "views.draft.tabs.lines-and-prices.side.price-lock.items.prices-are-locked.label": [
+      "قیمت‌های گفته‌شده",
+      "The prices that were quoted"
+    ],
+    "views.draft.tabs.lines-and-prices.side.price-lock.items.prices-are-locked.description": [
+      "با قفل، تغییر کاتالوگ قیمت اقلام را عوض نمی‌کند. مالیات، ارسال و کد هنوز حساب می‌شوند.",
+      "Locked, the lines keep their prices when the catalogue changes. Tax, shipping and codes are still worked out."
+    ],
+    "views.draft.tabs.lines-and-prices.side.price-lock.items.prices-are-locked.action.label": [
+      "باز کردن قفل",
+      "Unlock"
+    ],
+    "dialogs.address.callout.body": [
+      "کل نشانی فرستاده می‌شود. مبلغی عوض نمی‌شود.",
+      "The whole address is sent. No amount changes."
+    ],
+    "dialogs.draftAddress.callout.body": [
+      "مالیات برای این نشانی دوباره حساب می‌شود.",
+      "Tax is worked out again for this address."
+    ],
+    "dialogs.addLine.title": ["افزودن قلم به سفارش", "Add a line to the order"],
+    "dialogs.addLine.callout.body": [
+      "قلم با قیمتی که می‌نویسید ثبت می‌شود. مابه‌التفاوت بدهی مشتری می‌شود و خودبه‌خود گرفته نمی‌شود.",
+      "The line takes the price you type. The difference is owed, and is not collected by itself."
+    ],
+    "dialogs.addLine.toast": ["قلم اضافه شد", "Line added"],
+    "dialogs.removeLine.title": ["«{name}» از سفارش حذف شود؟", "Remove “{name}” from the order?"],
+    "dialogs.removeLine.body": [
+      "مبلغ سفارش دوباره حساب می‌شود. پولی خودبه‌خود برنمی‌گردد.",
+      "The order’s amounts are worked out again. No money goes back by itself."
+    ],
+    "dialogs.newCustomer.callout.body": [
+      "رمزی ساخته نمی‌شود. اگر حسابی با این ایمیل باشد، همان انتخاب می‌شود.",
+      "No password is set. When an account has this email already, that one is chosen."
+    ],
+    "dialogs.newCustomer.toast": ["مشتری انتخاب شد", "The customer is chosen"],
+    "dialogs.freeLine.body": [
+      "قلمی که در کاتالوگ نیست و به انبار دست نمی‌زند. مالیاتش مانند هر قلم دیگر حساب می‌شود.",
+      "A line that is in no catalogue and touches no stock. Its tax is worked out like any other’s."
+    ],
+    "dialogs.linePrice.title": ["قیمت توافقی «{name}»", "The agreed price of “{name}”"],
+    "dialogs.linePrice.body": [
+      "قیمت کاتالوگ: {catalogue}. همچنان روی قلم می‌ماند.",
+      "The catalogue says {catalogue}, and that stays on the line."
+    ],
+    "dialogs.linePrice.fields.price.help": [
+      "خالی یعنی بازگشت به قیمت کاتالوگ. صفر هم پذیرفته است.",
+      "Empty goes back to the catalogue’s price. Zero is accepted too."
+    ],
+    "dialogs.priceLock.title": ["{action}", "{action}"],
+    "dialogs.priceLock.body": ["{what}", "{what}"],
+    "dialogs.priceLock.confirm.label": ["تأیید", "Confirm"],
+    "dialogs.priceLock.toast": ["قفل قیمت عوض شد", "The price lock was changed"],
+    "dialogs.adjustment.toast": ["تخفیف اعمال شد", "Discount applied"],
+    "dialogs.removeAdjustment.body": [
+      "تخفیف و دلیلش از پیش‌نویس برداشته می‌شود.",
+      "The discount and its reason come off the draft."
+    ],
+    "dialogs.coupon.body": ["همان شرط‌های سبد خرید.", "The cart’s own rules."],
+    "dialogs.provenance.title": ["تاریخ فروش و زبان", "Sale date and language"],
+    "dialogs.provenance.fields.at.help": [
+      "زمان آینده پذیرفته نیست و گذشته تا جایی که تنظیمات بگذارد.",
+      "Not in the future, and in the past only as far as the settings allow."
+    ],
+    "views.draft.more.sale-date-referrer-language.label": [
+      "تاریخ فروش و زبان",
+      "Sale date and language"
+    ],
+    "dialogs.suppression.callout.body": [
+      "پیام‌های کارکنان ادامه دارد.",
+      "What staff are told goes on."
+    ],
+    "dialogs.abandon.body": [
+      "پیش‌نویس لغو می‌شود و قطعه‌هایش آزاد. برگشت ندارد.",
+      "The draft is cancelled and its pieces are free again. It cannot be undone."
+    ],
+    "dialogs.finalise.body": [
+      "بنویسید مشتری چگونه و کدام نسخه‌ی شرایط را پذیرفت.",
+      "Record how the customer agreed, and to which version of the terms."
+    ],
+    "dialogs.suppression.toast": ["ذخیره شد", "Saved"],
+    "dialogs.finalise.title": ["نهایی کردن: {amount}", "Finalise: {amount}"],
+    "dialogs.finalise.callout.body": [
+      "سفارش شماره‌ی خود را می‌گیرد و وارد گردش‌کار می‌شود. این کار برگشت ندارد.",
+      "The order gets its own number and enters the workflow. This cannot be undone."
+    ],
+    "dialogs.finalise.toast": ["سفارش {number} ساخته شد", "Order {number} was made"],
+    "views.draft.title": ["پیش‌نویس سفارش", "Draft order"],
+    "views.draft.actions.read-again.label": ["خواندن دوباره", "Read again"],
+    "dialogs.removeAdjustment.title": ["تخفیف برداشته شود؟", "Remove the discount?"],
+    "dialogs.removeAdjustment.confirm.label": ["برداشتن", "Remove"],
+    "dialogs.abandon.title": ["این پیش‌نویس رها شود؟", "Give up this draft?"],
+    "dialogs.abandon.confirm.label": ["رها کردن", "Give up"],
+    "dialogs.finalise.confirm.label": ["نهایی کردن", "Finalise"]
   },
   "words": {
     "state.draft": ["پیش‌نویس", "Draft"],
@@ -527,7 +544,151 @@
     ],
     "coupon-reason": ["دلیل", "Reason"],
     "token-title": ["توکن پیوند پرداخت سفارش {number}", "The payment link token of order {number}"],
-    "toman": ["تومان", "IRT"]
+    "toman": ["تومان", "IRT"],
+    "locked": ["قیمت‌ها قفل", "Prices locked"],
+    "unlocked": ["قیمت‌ها باز", "Prices follow the catalogue"],
+    "lock": ["قفل کردن", "Lock"],
+    "unlock": ["باز کردن قفل", "Unlock"],
+    "lock-title": ["قیمت‌ها قفل شود؟", "Lock the prices?"],
+    "unlock-title": ["قفل قیمت‌ها باز شود؟", "Unlock the prices?"],
+    "lock-body": [
+      "اقلامی که حالا هستند با همین قیمت می‌مانند.",
+      "The lines that are here now keep these prices."
+    ],
+    "unlock-body": [
+      "قیمت‌های امروز کاتالوگ جای قیمت‌های گفته‌شده را می‌گیرد؛ قیمت‌های توافقی می‌مانند.",
+      "Today’s catalogue prices take the place of the quoted ones; agreed prices stay."
+    ],
+    "stale": [
+      "کس دیگری این پیش‌نویس را عوض کرده و چیزی از شما ذخیره نشد. پیش‌نویس دوباره خوانده شد؛ آن را ببینید و اگر هنوز لازم است دوباره شروع کنید.",
+      "Somebody else changed this draft, and nothing of yours was saved. It has been read again: look at it, and start over if you still need to."
+    ],
+    "free-line": ["قلم آزاد", "Free line"],
+    "agreed": ["توافقی", "Agreed"],
+    "catalogue": ["کاتالوگ", "Catalogue"],
+    "unavailable": ["دیگر موجود نیست", "No longer available"],
+    "agreed-price": ["قیمت توافقی", "Agreed price"],
+    "remove-line": ["حذف قلم", "Remove line"],
+    "draft-expires": ["تا {date} نهایی نشود، لغو می‌شود", "Cancelled unless finalised by {date}"],
+    "remove-line-title": ["«{name}» از پیش‌نویس حذف شود؟", "Remove “{name}” from the draft?"],
+    "remove-line-body": [
+      "رزرو آن آزاد می‌شود و مبلغ‌ها دوباره حساب می‌شوند.",
+      "Its hold is released and the amounts are worked out again."
+    ],
+    "remove": ["حذف", "Remove"],
+    "line-removed": ["قلم حذف شد", "Line removed"],
+    "no-code": ["کدی روی این پیش‌نویس نیست", "There is no code on this draft"],
+    "remove-code": ["برداشتن کد", "Remove the code"],
+    "remove-code-title": ["کد {code} برداشته شود؟", "Remove code {code}?"],
+    "remove-code-body": [
+      "مبلغ‌ها بدون آن دوباره حساب می‌شوند.",
+      "The amounts are worked out again without it."
+    ],
+    "code-removed": ["کد برداشته شد", "Code removed"],
+    "find-customer": ["جستجوی مشتری", "Find a customer"],
+    "find-customer-help": [
+      "دست‌کم دو حرف از ایمیل، نام یا تلفن. جستجو ثبت می‌شود.",
+      "At least two letters of the email, name or phone. The search is recorded."
+    ],
+    "find-piece": ["جستجوی قطعه", "Find a piece"],
+    "find-piece-help": [
+      "دست‌کم دو حرف از مرجع یا عنوان.",
+      "At least two letters of the reference or title."
+    ],
+    "not-sellable": ["فروختنی نیست", "Cannot be sold"],
+    "held-until": ["رزرو تا {date}", "Held until {date}"],
+    "orders-count": ["{count, number} سفارش", "{count, plural, one {# order} other {# orders}}"],
+    "no-email": ["بدون ایمیل", "No email"],
+    "customer-section": ["مشتری", "Customer"],
+    "pieces-section": ["قطعه‌ها", "Pieces"],
+    "guest-email": ["یا ایمیل مهمان", "Or a guest’s email"],
+    "guest-help": ["برای کسی که حساب ندارد.", "For somebody with no account."],
+    "new-customer": ["مشتری جدید", "New customer"],
+    "book": ["نشانی از دفترچه", "Address from the book"],
+    "no-book": ["فعلاً بدون نشانی", "No address yet"],
+    "no-pieces": ["هنوز قطعه‌ای انتخاب نشده", "No piece has been chosen yet"],
+    "quantity-of": ["تعداد {name}", "Quantity of {name}"],
+    "drop": ["حذف {name}", "Remove {name}"],
+    "customer-missing": [
+      "یک مشتری انتخاب کنید یا ایمیل مهمان را بنویسید.",
+      "Choose a customer, or write the guest’s email."
+    ],
+    "pieces-missing": ["دست‌کم یک قطعه انتخاب کنید.", "Choose at least one piece."],
+    "not-opened": ["پیش‌نویس باز نشد", "The draft was not opened"],
+    "address-not-kept": [
+      "نشانی روی پیش‌نویس نرفت. آن را در صفحه‌ی پیش‌نویس بنویسید.",
+      "The address did not go on the draft. Write it on the draft’s page."
+    ],
+    "may-title": ["چه چیزی هنوز عوض می‌شود", "What can still change"],
+    "lines-title": ["اقلام سفارش", "The lines of the order"],
+    "quantity-price": ["{count, number} × {price}", "{count, number} × {price}"],
+    "piece-missing": ["یک قطعه انتخاب کنید.", "Choose a piece."],
+    "may-address": ["نشانی", "The address"],
+    "may-lines": ["اقلام", "The lines"],
+    "allowed": ["ممکن", "Allowed"],
+    "not-allowed": ["قفل", "Frozen"],
+    "settlement": ["تسویه", "Settlement"],
+    "owed": ["مانده", "Owed"],
+    "refundable": ["قابل بازگشت", "Refundable"],
+    "correct-address": ["اصلاح نشانی", "Correct the address"],
+    "add-line": ["افزودن قلم", "Add a line"],
+    "no-address": ["این سفارش نشانی ندارد", "This order has no address"],
+    "frozen.edit_closed": [
+      "سفارش بسته است. برای ویرایش اول باید بازگشایی شود.",
+      "The order is closed. It has to be reopened before it can be edited."
+    ],
+    "frozen.edit_draft": [
+      "این هنوز پیش‌نویس است و در صفحه‌ی خودش ویرایش می‌شود.",
+      "This is still a draft, and is edited on its own page."
+    ],
+    "frozen.edit_terminal": [
+      "سفارش به پایان رسیده و دیگر ویرایش نمی‌شود.",
+      "The order has ended and can no longer be edited."
+    ],
+    "frozen.edit_invoiced": [
+      "فاکتور صادر شده و اقلام دیگر عوض نمی‌شوند.",
+      "The invoice has been issued, and the lines can no longer change."
+    ],
+    "frozen.edit_state_unknown": [
+      "گردش‌کار دیگر وضعیت این سفارش را نمی‌شناسد.",
+      "The workflow no longer knows the state this order is in."
+    ],
+    "frozen.gone": [
+      "کالا فرستاده شده و دیگر عوض نمی‌شود.",
+      "The goods have left, and it can no longer change."
+    ],
+    "frozen.other": [
+      "سرور در وضعیت فعلی اجازه‌ی این تغییر را نمی‌دهد.",
+      "The server does not allow it in the order’s present state."
+    ],
+    "address.first": ["نام", "First name"],
+    "address.last": ["نام خانوادگی", "Last name"],
+    "address.company": ["شرکت", "Company"],
+    "address.phone": ["تلفن", "Phone"],
+    "address.street": ["نشانی", "Street address"],
+    "address.more": ["ادامه‌ی نشانی", "More of the address"],
+    "address.city": ["شهر", "City"],
+    "address.province": ["استان", "Province"],
+    "address.zip": ["کد پستی", "Postcode"],
+    "address.country": ["کد کشور", "Country code"],
+    "address.country-help": ["دو حرف، مانند IR", "Two letters, such as IR"],
+    "adjust.mode": ["تخفیف به صورت", "Discount as"],
+    "adjust.percent": ["درصد", "Percent"],
+    "adjust.amount": ["مبلغ", "Amount"],
+    "adjust.percent-help": [
+      "همین حالا به مبلغ تبدیل می‌شود و با افزودن قلم عوض نمی‌شود.",
+      "It is turned into an amount now, and does not follow the lines you add later."
+    ],
+    "adjust.reason": ["دلیل", "Reason"],
+    "ship.method": ["روش ارسال", "Method"],
+    "ship.none": ["بدون روش ارسال", "No method"],
+    "ship.slot": ["زمان تحویل", "Delivery slot"],
+    "ship.no-slot": ["بدون زمان", "No slot"],
+    "ship.left": [
+      "{count, number} جای خالی",
+      "{count, plural, one {# place left} other {# places left}}"
+    ],
+    "abandon-reason": ["دلیل (اختیاری)", "Reason (optional)"]
   },
   "ids": {
     "views.detail.tabs.overview.main.money.rows.code-welcome": "discount",
@@ -535,6 +696,17 @@
     "views.detail.tabs.overview.side.handover.actions.record": "record-a-handover",
     "views.detail.tabs.closing.main.closure.actions.close": "close-the-order",
     "views.detail.tabs.overview.main.money.actions.give-back-code-welcome": "release-coupon",
-    "views.detail.tabs.payments.main.payment-links.actions.new-link": "payment-link"
-  }
+    "views.detail.tabs.payments.main.payment-links.actions.new-link": "payment-link",
+    "views.draft.tabs.lines-and-prices.side.totals.rows.operator-discount-10": "discount"
+  },
+  "custom": [
+    {
+      "at": "views.edit",
+      "why": "What may be changed is the server's answer, and the contract's address has more parts than the design's form."
+    },
+    {
+      "at": "views.newDraft",
+      "why": "The customer and the pieces are found by searches that answer more than an option holds."
+    }
+  ]
 }

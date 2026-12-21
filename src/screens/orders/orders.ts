@@ -6,7 +6,7 @@ import {
   minorToMajorUnits,
   minorUnitDigits,
 } from "@/lib/format";
-import type { Chip, Reading } from "@/lib/pages/binding";
+import type { CellValue, Chip, Reading } from "@/lib/pages/binding";
 
 export type Order = Answer<"getOrder">["order"];
 export type ListedOrder = Row<"listOrders", "orders">;
@@ -84,6 +84,19 @@ export const amount = (
   currency: string | undefined,
   reading: Reading,
 ) => (minor === null || minor === undefined ? null : reading.money(minor, currency ?? ""));
+
+/** What came off the whole order, and what it came from. */
+export const discountOf = (order: Order, reading: Reading): CellValue => {
+  const title = amount(order.discountCents, order.currency, reading);
+  return title === null
+    ? null
+    : {
+        title,
+        subtitle:
+          (order.couponCode && reading.words("code", { code: order.couponCode })) ||
+          order.manualDiscountReason,
+      };
+};
 
 /** Zero for a currency of the instance's own: what is typed is then what is sent. */
 const digitsOf = (currency: string) => {

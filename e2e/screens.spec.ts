@@ -558,3 +558,35 @@ test("a channel is tried once, and an event’s route and text are opened", asyn
   await expect(page.getByText("The order was moved")).toBeVisible();
   expect(consoleErrors).toEqual([]);
 });
+
+test("a draft is written from the first piece to an order", async ({ page, consoleErrors }) => {
+  await page.goto("/commerce/orders/new");
+  await page.getByRole("combobox", { name: /^Find a customer/ }).fill("negar");
+  await page.getByRole("option", { name: /Negar Rezaei/ }).click();
+  await page.getByRole("combobox", { name: /^Find a piece/ }).fill("lamp");
+  await page.getByRole("option", { name: /Brass desk lamp/ }).click();
+  await expect(page.getByLabel("Quantity of Brass desk lamp")).toBeVisible();
+  await passesAxe(page);
+  await page.getByRole("button", { name: "Open the draft" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: /^Draft DRAFT-/ })).toBeVisible();
+
+  await page.goto("/commerce/orders/drafts/ord_draft");
+  await expect(page.getByText("Engraving")).toBeVisible();
+  await passesAxe(page);
+  await page.getByRole("tab", { name: "Delivery and codes" }).click();
+  await passesAxe(page);
+  await page.getByRole("button", { name: "Choose" }).click();
+  await page.getByLabel(/^Method/).selectOption({ label: "Registered post" });
+  await passesAxe(page);
+  const sent = page.waitForRequest((request) => request.method() === "PUT");
+  await page.getByRole("dialog").getByRole("button", { name: "Save" }).click();
+  expect((await sent).headers()["if-match"]).toMatch(/^\d+$/);
+  await expect(page.getByText("Registered post")).toBeVisible();
+  await page.getByRole("tab", { name: "Origin and emails" }).click();
+  await passesAxe(page);
+
+  await page.goto("/commerce/orders/ord_2/edit");
+  await expect(page.getByRole("button", { name: "Remove Assembly at home" })).toBeVisible();
+  await passesAxe(page);
+  expect(consoleErrors).toEqual([]);
+});

@@ -1354,6 +1354,152 @@ const EXCHANGES: Exchange[] = [
   { operation: operations.closeOrder, params: { id: "ord_3" } },
   { operation: operations.closeOrder, params: { id: "ord_2" }, status: 409 },
   { operation: operations.reopenOrder, params: { id: "ord_3" }, body: { reason: "A mistake" } },
+  { operation: operations.lookupDeskCustomers, query: { q: "negar" } },
+  { operation: operations.lookupDeskPieces, query: { q: "ring" } },
+  { operation: operations.listDeskCustomerAddresses, params: { userId: "usr_negar" } },
+  {
+    operation: operations.createDeskCustomer,
+    body: { email: "sahar@example.test", firstName: "Sahar" },
+    status: 201,
+  },
+  {
+    operation: operations.createOrderDraft,
+    body: { userId: "usr_negar", lines: [{ productEntryId: "prd_lamp" }] },
+    status: 201,
+  },
+  {
+    operation: operations.createOrderDraft,
+    body: { email: "guest@example.test", lines: [{ productEntryId: "prd_clock" }] },
+    status: 409,
+  },
+  { operation: operations.getOrderDraft, params: { id: "ord_draft" } },
+  { operation: operations.getOrderDraft, params: { id: "ord_1" }, status: 404 },
+  {
+    operation: operations.addOrderDraftLine,
+    params: { id: "ord_draft" },
+    body: { productEntryId: "prd_ring", productUnitId: "unit_ring_54", quantity: 1 },
+    status: 201,
+  },
+  {
+    operation: operations.addOrderDraftFreeLine,
+    params: { id: "ord_draft" },
+    body: {
+      title: "Gift box",
+      kind: "PHYSICAL",
+      reason: "Asked for",
+      taxClassKey: "standard",
+      unitPriceCents: 50_000,
+    },
+    status: 201,
+  },
+  {
+    operation: operations.overrideOrderDraftLinePrice,
+    params: { id: "ord_draft", lineId: "line_10" },
+    body: { unitPriceCents: 1_100_000, reason: "Agreed" },
+  },
+  { operation: operations.removeOrderDraftLine, params: { id: "ord_draft", lineId: "line_11" } },
+  {
+    operation: operations.setOrderDraftPriceLock,
+    params: { id: "ord_draft" },
+    body: { priceLocked: true },
+  },
+  {
+    operation: operations.setOrderDraftAdjustment,
+    params: { id: "ord_draft" },
+    body: { percent: 5, reason: "Agreed" },
+  },
+  { operation: operations.removeOrderDraftAdjustment, params: { id: "ord_draft" } },
+  {
+    operation: operations.attachOrderDraftCoupon,
+    params: { id: "ord_draft" },
+    body: { code: "NONE" },
+    status: 422,
+  },
+  {
+    operation: operations.attachOrderDraftCoupon,
+    params: { id: "ord_draft" },
+    body: { code: "WELCOME" },
+  },
+  { operation: operations.detachOrderDraftCoupon, params: { id: "ord_draft", code: "WELCOME" } },
+  {
+    operation: operations.setOrderDraftAddress,
+    params: { id: "ord_draft" },
+    body: {
+      address: {
+        firstName: "Reza",
+        lastName: "Akbari",
+        address1: "1 Example Lane",
+        city: "Tehran",
+        zip: "1234567890",
+        countryCode: "IR",
+      },
+    },
+  },
+  {
+    operation: operations.setOrderDraftProvenance,
+    params: { id: "ord_draft" },
+    body: { locale: "fa", effectiveAt: "2026-12-17T20:30:00.000Z" },
+  },
+  {
+    operation: operations.setOrderDraftSuppression,
+    params: { id: "ord_draft" },
+    body: { suppressed: true, reason: "Told in person" },
+  },
+  {
+    operation: operations.finaliseOrderDraft,
+    params: { id: "ord_draft" },
+    body: { consent: { channel: "phone", docVersion: "3" } },
+    status: 422,
+  },
+  { operation: operations.listShippingMethods },
+  { operation: operations.getShippingMethodAvailability, params: { methodId: "ship_courier" } },
+  { operation: operations.listTaxClasses },
+  {
+    operation: operations.setOrderDraftShipping,
+    params: { id: "ord_draft" },
+    body: {
+      shippingMethodId: "ship_courier",
+      deliveryDate: "2026-12-23",
+      deliverySlotId: "slot_morning",
+    },
+  },
+  {
+    operation: operations.finaliseOrderDraft,
+    params: { id: "ord_draft" },
+    body: { consent: { channel: "phone", docVersion: "3" } },
+  },
+  {
+    operation: operations.abandonOrderDraft,
+    params: { id: "ord_draft" },
+    body: { reason: null },
+    status: 404,
+  },
+  {
+    operation: operations.correctOrderAddress,
+    params: { id: "ord_2" },
+    body: {
+      address: {
+        firstName: "Reza",
+        lastName: "Akbari",
+        address1: "1 Example Lane",
+        city: "Tehran",
+        zip: "1234567890",
+        countryCode: "IR",
+      },
+    },
+  },
+  {
+    operation: operations.addOrderLine,
+    params: { id: "ord_2" },
+    body: {
+      productEntryId: "prd_lamp",
+      kind: "PHYSICAL",
+      title: "Brass desk lamp",
+      unitPriceCents: 890_000,
+    },
+    status: 201,
+  },
+  { operation: operations.removeOrderLine, params: { id: "ord_2", lineId: "line_4" } },
 ];
 
 test("every answer has the shape the contract gives it", () => {

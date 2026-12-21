@@ -18,12 +18,17 @@ import type {
 import { perAnswer } from "@/lib/pages/per-answer";
 
 import { CouponDialog } from "./CouponDialog";
+import { draft, draftDialogs } from "./draft-binding";
+import { EditOrder } from "./EditOrder";
 import { LinkDialog } from "./LinkDialog";
+import { NewDraft } from "./NewDraft";
+import { AddressDialog, CustomerDialog, LineDialog } from "./OrderDialogs";
 import {
   addressLine,
   amount,
   customerName,
   day,
+  discountOf,
   isDraft,
   KNOWN_STATES,
   kindWord,
@@ -223,19 +228,7 @@ const detail: RecordBinding<Order> = {
       rows: {
         subtotal: { value: (o: Order, r) => amount(o.subtotalCents, o.currency, r) },
         shipping: { value: (o: Order, r) => amount(o.shippingCents, o.currency, r) },
-        discount: {
-          value: (o: Order, r) => {
-            const title = amount(o.discountCents, o.currency, r);
-            return title === null
-              ? null
-              : {
-                  title,
-                  subtitle:
-                    (o.couponCode && r.words("code", { code: o.couponCode })) ||
-                    o.manualDiscountReason,
-                };
-          },
-        },
+        discount: { value: discountOf },
         tax: { value: (o: Order, r) => amount(o.vatCents, o.currency, r) },
         total: { value: (o: Order, r) => amount(o.totalCents, o.currency, r) },
         paid: { value: (o: Order, r) => amount(o.paidCents, o.currency, r) },
@@ -320,8 +313,17 @@ const reopen: FormDialogBinding<ListedOrder> = {
 
 export const binding: PageBinding = {
   recordName: ({ orderNumber }: Order) => orderNumber,
-  views: { list, detail },
+  views: {
+    list,
+    detail,
+    draft,
+    edit: { kind: "custom", Component: EditOrder },
+    newDraft: { kind: "custom", Component: NewDraft },
+  },
   actions: {
+    "continue-the-draft": { when: isDraft },
+    "edit-the-order": { when: placed },
+    "remove-discount": { when: ({ manualDiscountCents }: Order) => Boolean(manualDiscountCents) },
     "move-to": { when: placed },
     "record-a-handover": { when: placed },
     "record-a-payment": { when: payable },
@@ -333,6 +335,14 @@ export const binding: PageBinding = {
     "revoke-link": { when: ({ status }: PaymentLink) => status !== "revoked" },
   },
   dialogs: {
+    ...draftDialogs,
+    address: { kind: "custom", Component: AddressDialog },
+    addLine: { kind: "custom", Component: LineDialog },
+    removeLine: {
+      kind: "confirm",
+      request: ({ id }: OrderLine, page) => ({ params: { id: page.id ?? "", lineId: id } }),
+    },
+    newCustomer: { kind: "custom", Component: CustomerDialog },
     status: { kind: "custom", Component: StatusDialog },
     refund: { kind: "custom", Component: RefundDialog },
     releaseCoupon: { kind: "custom", Component: CouponDialog },

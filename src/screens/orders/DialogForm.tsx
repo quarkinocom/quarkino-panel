@@ -4,21 +4,25 @@ import * as React from "react";
 
 import { Button } from "@/components/ui/button";
 import { Modal, ModalBody } from "@/components/ui/modal";
+import type { AppError } from "@/lib/api/app-error";
 import type { FormValues } from "@/lib/forms/types";
 import type { FieldBindings } from "@/lib/pages/binding";
 import { DialogHeading, Note } from "@/lib/pages/PageDialogs";
 import { PageForm } from "@/lib/pages/PageForm";
 import { usePage } from "@/lib/pages/PageProvider";
+import type { PageField } from "@/lib/pages/schema";
 
 /** One of the config's dialogs, drawn by a component that has more to say than a form. */
 export function DialogForm({
   id,
   values,
+  fields,
   bindings,
   initial,
   about,
   onSubmit,
   onClose,
+  formKey,
   children,
   instead,
 }: {
@@ -26,11 +30,15 @@ export function DialogForm({
   id: string;
   /** For the `{…}` in its words. */
   values?: Record<string, string>;
+  /** Instead of the config's own, where the design's do not fit the contract. */
+  fields?: readonly PageField[];
   bindings: FieldBindings;
   initial?: FormValues;
   about?: unknown;
   onSubmit: (values: FormValues) => Promise<void>;
   onClose: () => void;
+  /** Another one starts the form over, inside the same dialog. */
+  formKey?: string;
   /** Above the form. */
   children?: React.ReactNode;
   /** Instead of the form: what it needs is still being read, or cannot be. */
@@ -60,7 +68,8 @@ export function DialogForm({
             )}
             {children}
             <PageForm
-              groups={[{ id: "dialog", fields: dialog.fields ?? [] }]}
+              key={formKey}
+              groups={[{ id: "dialog", fields: fields ?? dialog.fields ?? [] }]}
               bindings={bindings}
               initial={initial}
               about={about}
@@ -81,3 +90,10 @@ export function DialogForm({
  * form is gone from the page, and must not say that anything was saved.
  */
 export const takenOver = () => new Promise<never>(() => {});
+
+/** A form that is not ready, said where a refusal of the server's would be. */
+export const unsent = (message: string): AppError => ({
+  code: "VALIDATION_FAILED",
+  message,
+  status: 422,
+});

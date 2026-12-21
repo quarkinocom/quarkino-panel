@@ -15656,6 +15656,11 @@
       "title": "Orders",
       "views": {
         "list": {
+          "actions": {
+            "new-order": {
+              "label": "New order"
+            }
+          },
           "filters": {
             "state": {
               "label": "State"
@@ -15700,11 +15705,17 @@
             },
             "record-a-payment": {
               "label": "Record a payment"
+            },
+            "continue-the-draft": {
+              "label": "Continue the draft"
             }
           },
           "empty": {
             "title": "No orders yet",
-            "body": "Orders from the shop arrive here."
+            "body": "Orders from the shop arrive here. For a customer on the phone or at the counter, write one yourself.",
+            "action": {
+              "label": "New order"
+            }
           }
         },
         "detail": {
@@ -15717,6 +15728,9 @@
             }
           },
           "more": {
+            "edit-the-order": {
+              "label": "Edit the order"
+            },
             "record-a-handover": {
               "label": "Record a handover"
             },
@@ -15945,6 +15959,204 @@
               }
             }
           }
+        },
+        "edit": {
+          "title": "Edit the order",
+          "subtitle": "The address and the lines of an order that was placed. No money moves by itself.",
+          "submit": {
+            "label": "Save address",
+            "toast": "Address corrected"
+          }
+        },
+        "newDraft": {
+          "title": "New order",
+          "subtitle": "A draft only staff can see. Its pieces are held from the first second, and one that nobody finalises expires by itself.",
+          "submit": {
+            "label": "Open the draft",
+            "toast": "Draft opened; the pieces are held"
+          }
+        },
+        "draft": {
+          "title": "Draft order",
+          "actions": {
+            "read-again": {
+              "label": "Read again"
+            },
+            "give-up": {
+              "label": "Give up"
+            },
+            "finalise": {
+              "label": "Finalise"
+            }
+          },
+          "more": {
+            "sale-date-referrer-language": {
+              "label": "Sale date and language"
+            },
+            "silence-the-customer-s-emails": {
+              "label": "Silence the customer’s emails"
+            }
+          },
+          "tabs": {
+            "lines-and-prices": {
+              "side": {
+                "totals": {
+                  "title": "Totals",
+                  "actions": {
+                    "discount": {
+                      "label": "Discount"
+                    },
+                    "remove-discount": {
+                      "label": "Remove discount"
+                    }
+                  },
+                  "rows": {
+                    "subtotal": {
+                      "label": "Subtotal"
+                    },
+                    "discount": {
+                      "label": "Discount"
+                    },
+                    "shipping": {
+                      "label": "Shipping"
+                    },
+                    "tax": {
+                      "label": "Tax"
+                    },
+                    "total": {
+                      "label": "Total"
+                    }
+                  }
+                },
+                "price-lock": {
+                  "title": "Price lock",
+                  "items": {
+                    "prices-are-locked": {
+                      "label": "The prices that were quoted",
+                      "description": "Locked, the lines keep their prices when the catalogue changes. Tax, shipping and codes are still worked out.",
+                      "action": {
+                        "label": "Unlock"
+                      }
+                    }
+                  }
+                }
+              },
+              "label": "Lines and prices",
+              "main": {
+                "lines": {
+                  "title": "Lines",
+                  "actions": {
+                    "add-a-piece": {
+                      "label": "Add a piece"
+                    },
+                    "free-line": {
+                      "label": "Free line"
+                    }
+                  },
+                  "columns": {
+                    "item": {
+                      "label": "Line"
+                    },
+                    "qty": {
+                      "label": "Qty"
+                    },
+                    "cat": {
+                      "label": "Catalogue"
+                    },
+                    "agreed": {
+                      "label": "Agreed"
+                    },
+                    "flag": {
+                      "label": "Kind"
+                    }
+                  }
+                }
+              }
+            },
+            "delivery-and-codes": {
+              "label": "Delivery and codes",
+              "main": {
+                "address": {
+                  "title": "Address",
+                  "actions": {
+                    "change": {
+                      "label": "Change"
+                    }
+                  },
+                  "rows": {
+                    "recipient": {
+                      "label": "Recipient"
+                    },
+                    "address": {
+                      "label": "Address"
+                    },
+                    "postcode": {
+                      "label": "Postcode"
+                    }
+                  }
+                },
+                "courier-and-slot": {
+                  "title": "Courier and slot",
+                  "note": "The slot is not booked until you finalise.",
+                  "actions": {
+                    "choose": {
+                      "label": "Choose"
+                    }
+                  },
+                  "rows": {
+                    "method": {
+                      "label": "Method"
+                    },
+                    "fee": {
+                      "label": "Fee"
+                    }
+                  }
+                },
+                "codes": {
+                  "title": "Codes",
+                  "actions": {
+                    "add-a-code": {
+                      "label": "Add a code"
+                    }
+                  }
+                }
+              }
+            },
+            "origin-and-emails": {
+              "label": "Origin and emails",
+              "main": {
+                "where-the-sale-came-from": {
+                  "title": "Where the sale came from",
+                  "actions": {
+                    "edit": {
+                      "label": "Edit"
+                    }
+                  },
+                  "rows": {
+                    "sale-date": {
+                      "label": "Sale date"
+                    },
+                    "email-language": {
+                      "label": "Email language"
+                    }
+                  }
+                },
+                "customer-emails": {
+                  "title": "Customer emails",
+                  "actions": {
+                    "silence": {
+                      "label": "Silence"
+                    }
+                  },
+                  "rows": {
+                    "silenced": {
+                      "label": "Silenced"
+                    }
+                  }
+                }
+              }
+            }
+          }
         }
       },
       "dialogs": {
@@ -16024,6 +16236,59 @@
           },
           "toast": "Order reopened"
         },
+        "address": {
+          "title": "Correct the address",
+          "callout": {
+            "body": "The whole address is sent. No amount changes."
+          },
+          "confirm": {
+            "label": "Save"
+          },
+          "toast": "Address corrected"
+        },
+        "addLine": {
+          "fields": {
+            "title": {
+              "label": "Title on the order"
+            },
+            "price": {
+              "label": "Unit price"
+            },
+            "qty": {
+              "label": "Quantity"
+            },
+            "kind": {
+              "options": {
+                "physical": {
+                  "label": "Physical"
+                },
+                "digital": {
+                  "label": "Digital"
+                },
+                "service": {
+                  "label": "Service"
+                }
+              },
+              "label": "Kind"
+            }
+          },
+          "title": "Add a line to the order",
+          "callout": {
+            "body": "The line takes the price you type. The difference is owed, and is not collected by itself."
+          },
+          "confirm": {
+            "label": "Add"
+          },
+          "toast": "Line added"
+        },
+        "removeLine": {
+          "title": "Remove “{name}” from the order?",
+          "body": "The order’s amounts are worked out again. No money goes back by itself.",
+          "confirm": {
+            "label": "Remove"
+          },
+          "toast": "Line removed"
+        },
         "releaseCoupon": {
           "title": "Give back code {code} from order {name}?",
           "body": "The code comes off the order and can be used again. The total rises by what it was worth and the difference is owed; no money moves by itself.",
@@ -16094,6 +16359,229 @@
             "label": "Continue"
           },
           "toast": "Payment recorded"
+        },
+        "newCustomer": {
+          "fields": {
+            "first": {
+              "label": "First name"
+            },
+            "last": {
+              "label": "Last name"
+            },
+            "email": {
+              "label": "Email"
+            },
+            "phone": {
+              "label": "Phone"
+            },
+            "locale": {
+              "label": "Language"
+            }
+          },
+          "title": "New customer",
+          "callout": {
+            "body": "No password is set. When an account has this email already, that one is chosen."
+          },
+          "confirm": {
+            "label": "Create and use"
+          },
+          "toast": "The customer is chosen"
+        },
+        "addPiece": {
+          "fields": {
+            "qty": {
+              "label": "Quantity"
+            }
+          },
+          "title": "Add a piece",
+          "confirm": {
+            "label": "Add"
+          },
+          "toast": "Piece added and held"
+        },
+        "freeLine": {
+          "fields": {
+            "title": {
+              "label": "Title"
+            },
+            "desc": {
+              "label": "Description"
+            },
+            "price": {
+              "label": "Unit price"
+            },
+            "qty": {
+              "label": "Quantity"
+            },
+            "kind": {
+              "options": {
+                "physical": {
+                  "label": "Physical"
+                },
+                "digital": {
+                  "label": "Digital"
+                },
+                "service": {
+                  "label": "Service"
+                }
+              },
+              "label": "Kind"
+            },
+            "tax": {
+              "label": "Tax class"
+            },
+            "reason": {
+              "label": "Reason"
+            }
+          },
+          "title": "Free line",
+          "body": "A line that is in no catalogue and touches no stock. Its tax is worked out like any other’s.",
+          "confirm": {
+            "label": "Add"
+          },
+          "toast": "Free line added"
+        },
+        "linePrice": {
+          "fields": {
+            "price": {
+              "label": "Agreed unit price",
+              "help": "Empty goes back to the catalogue’s price. Zero is accepted too."
+            },
+            "reason": {
+              "label": "Reason"
+            }
+          },
+          "title": "The agreed price of “{name}”",
+          "body": "The catalogue says {catalogue}, and that stays on the line.",
+          "confirm": {
+            "label": "Save"
+          },
+          "toast": "Agreed price saved"
+        },
+        "priceLock": {
+          "title": "{action}",
+          "body": "{what}",
+          "confirm": {
+            "label": "Confirm"
+          },
+          "toast": "The price lock was changed"
+        },
+        "adjustment": {
+          "title": "Discount on the whole order",
+          "confirm": {
+            "label": "Apply"
+          },
+          "toast": "Discount applied"
+        },
+        "removeAdjustment": {
+          "title": "Remove the discount?",
+          "body": "The discount and its reason come off the draft.",
+          "confirm": {
+            "label": "Remove"
+          },
+          "toast": "Discount removed"
+        },
+        "draftAddress": {
+          "title": "Draft address",
+          "callout": {
+            "body": "Tax is worked out again for this address."
+          },
+          "confirm": {
+            "label": "Save"
+          },
+          "toast": "Address saved"
+        },
+        "shipping": {
+          "title": "Courier and slot",
+          "confirm": {
+            "label": "Save"
+          },
+          "toast": "Courier saved"
+        },
+        "coupon": {
+          "fields": {
+            "code": {
+              "label": "Code"
+            }
+          },
+          "title": "Add a code",
+          "body": "The cart’s own rules.",
+          "confirm": {
+            "label": "Add"
+          },
+          "toast": "Code applied"
+        },
+        "provenance": {
+          "fields": {
+            "at": {
+              "label": "Sale date",
+              "help": "Not in the future, and in the past only as far as the settings allow."
+            },
+            "locale": {
+              "label": "Email language"
+            }
+          },
+          "title": "Sale date and language",
+          "confirm": {
+            "label": "Save"
+          },
+          "toast": "Saved"
+        },
+        "suppression": {
+          "fields": {
+            "on": {
+              "label": "Send the customer no email about this order"
+            },
+            "reason": {
+              "label": "Reason"
+            }
+          },
+          "title": "Silence the customer’s emails",
+          "callout": {
+            "body": "What staff are told goes on."
+          },
+          "confirm": {
+            "label": "Save"
+          },
+          "toast": "Saved"
+        },
+        "abandon": {
+          "title": "Give up this draft?",
+          "body": "The draft is cancelled and its pieces are free again. It cannot be undone.",
+          "confirm": {
+            "label": "Give up"
+          },
+          "toast": "Draft given up"
+        },
+        "finalise": {
+          "fields": {
+            "channel": {
+              "options": {
+                "phone": {
+                  "label": "Phone"
+                },
+                "in-person": {
+                  "label": "In person"
+                },
+                "message": {
+                  "label": "Message"
+                }
+              },
+              "label": "How they agreed"
+            },
+            "doc": {
+              "label": "Terms version"
+            }
+          },
+          "title": "Finalise: {amount}",
+          "body": "Record how the customer agreed, and to which version of the terms.",
+          "callout": {
+            "body": "The order gets its own number and enters the workflow. This cannot be undone."
+          },
+          "confirm": {
+            "label": "Finalise"
+          },
+          "toast": "Order {number} was made"
         }
       },
       "words": {
@@ -16157,7 +16645,105 @@
         "payment-unanswered": "No answer came. Sending again asks about this same payment and does not make a second one.",
         "coupon-reason": "Reason",
         "token-title": "The payment link token of order {number}",
-        "toman": "IRT"
+        "toman": "IRT",
+        "locked": "Prices locked",
+        "unlocked": "Prices follow the catalogue",
+        "lock": "Lock",
+        "unlock": "Unlock",
+        "lock-title": "Lock the prices?",
+        "unlock-title": "Unlock the prices?",
+        "lock-body": "The lines that are here now keep these prices.",
+        "unlock-body": "Today’s catalogue prices take the place of the quoted ones; agreed prices stay.",
+        "stale": "Somebody else changed this draft, and nothing of yours was saved. It has been read again: look at it, and start over if you still need to.",
+        "free-line": "Free line",
+        "agreed": "Agreed",
+        "catalogue": "Catalogue",
+        "unavailable": "No longer available",
+        "agreed-price": "Agreed price",
+        "remove-line": "Remove line",
+        "draft-expires": "Cancelled unless finalised by {date}",
+        "remove-line-title": "Remove “{name}” from the draft?",
+        "remove-line-body": "Its hold is released and the amounts are worked out again.",
+        "remove": "Remove",
+        "line-removed": "Line removed",
+        "no-code": "There is no code on this draft",
+        "remove-code": "Remove the code",
+        "remove-code-title": "Remove code {code}?",
+        "remove-code-body": "The amounts are worked out again without it.",
+        "code-removed": "Code removed",
+        "find-customer": "Find a customer",
+        "find-customer-help": "At least two letters of the email, name or phone. The search is recorded.",
+        "find-piece": "Find a piece",
+        "find-piece-help": "At least two letters of the reference or title.",
+        "not-sellable": "Cannot be sold",
+        "held-until": "Held until {date}",
+        "orders-count": "{count, plural, one {# order} other {# orders}}",
+        "no-email": "No email",
+        "customer-section": "Customer",
+        "pieces-section": "Pieces",
+        "guest-email": "Or a guest’s email",
+        "guest-help": "For somebody with no account.",
+        "new-customer": "New customer",
+        "book": "Address from the book",
+        "no-book": "No address yet",
+        "no-pieces": "No piece has been chosen yet",
+        "quantity-of": "Quantity of {name}",
+        "drop": "Remove {name}",
+        "customer-missing": "Choose a customer, or write the guest’s email.",
+        "pieces-missing": "Choose at least one piece.",
+        "not-opened": "The draft was not opened",
+        "address-not-kept": "The address did not go on the draft. Write it on the draft’s page.",
+        "may-title": "What can still change",
+        "lines-title": "The lines of the order",
+        "quantity-price": "{count, number} × {price}",
+        "piece-missing": "Choose a piece.",
+        "may-address": "The address",
+        "may-lines": "The lines",
+        "allowed": "Allowed",
+        "not-allowed": "Frozen",
+        "settlement": "Settlement",
+        "owed": "Owed",
+        "refundable": "Refundable",
+        "correct-address": "Correct the address",
+        "add-line": "Add a line",
+        "no-address": "This order has no address",
+        "frozen": {
+          "edit_closed": "The order is closed. It has to be reopened before it can be edited.",
+          "edit_draft": "This is still a draft, and is edited on its own page.",
+          "edit_terminal": "The order has ended and can no longer be edited.",
+          "edit_invoiced": "The invoice has been issued, and the lines can no longer change.",
+          "edit_state_unknown": "The workflow no longer knows the state this order is in.",
+          "gone": "The goods have left, and it can no longer change.",
+          "other": "The server does not allow it in the order’s present state."
+        },
+        "address": {
+          "first": "First name",
+          "last": "Last name",
+          "company": "Company",
+          "phone": "Phone",
+          "street": "Street address",
+          "more": "More of the address",
+          "city": "City",
+          "province": "Province",
+          "zip": "Postcode",
+          "country": "Country code",
+          "country-help": "Two letters, such as IR"
+        },
+        "adjust": {
+          "mode": "Discount as",
+          "percent": "Percent",
+          "amount": "Amount",
+          "percent-help": "It is turned into an amount now, and does not follow the lines you add later.",
+          "reason": "Reason"
+        },
+        "ship": {
+          "method": "Method",
+          "none": "No method",
+          "slot": "Delivery slot",
+          "no-slot": "No slot",
+          "left": "{count, plural, one {# place left} other {# places left}}"
+        },
+        "abandon-reason": "Reason (optional)"
       }
     }
   }
