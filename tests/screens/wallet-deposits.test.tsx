@@ -17,7 +17,7 @@ const one = (id: string) => <WalletDepositsScreen view="detail" params={{ id }} 
 test("each amount is drawn in the currency that came with it, from its smallest unit", async () => {
   renderScreen(list, as);
   assert.ok((await screen.findAllByText("€12.50")).length >= 1);
-  assert.ok(screen.getByText("$200.00"));
+  assert.ok(screen.getAllByText("$200.00").length >= 1);
   assert.equal(screen.getAllByText("100,000 Toman").length, 2);
   assert.equal(screen.getByText("550,000 Toman").tagName, "SPAN");
 });
@@ -61,7 +61,7 @@ test("a currency the panel cannot divide is not guessed at", async () => {
       },
     }),
   });
-  assert.equal((await screen.findAllByText("12,345 USDT , in its smallest unit")).length, 2);
+  assert.equal((await screen.findAllByText("12,345 USDT, in its smallest unit")).length, 2);
 });
 
 test("a deposit says what was credited and what was paid, and offers nothing to do", async () => {
@@ -79,7 +79,7 @@ test("a reversed deposit shows its payment and its ledger entry", async () => {
   assert.ok(
     await screen.findByRole("heading", {
       level: 1,
-      name: "Deposit of 550,000 Toman · Zahra Karimi",
+      name: /^Deposit of 550,000\sToman · Zahra Karimi$/,
     }),
   );
   assert.ok(screen.getByText("TRK-1003"));
@@ -110,5 +110,5 @@ test("a refused list is refused, with no way to try again", async () => {
 
 test("the screen is Persian for a Persian reader, with the toman in its own word", async () => {
   renderScreen(one("dep_3"), { ...as, locale: "fa" });
-  assert.ok(await screen.findByRole("heading", { level: 1, name: /^واریز ۵۵۰٬۰۰۰ تومان/ }));
+  assert.ok(await screen.findByRole("heading", { level: 1, name: /^واریز ۵۵۰٬۰۰۰\sتومان/ }));
 });

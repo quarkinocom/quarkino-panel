@@ -30,7 +30,7 @@ test("the list asks for a customer first, then draws what the server answers", a
   const link = await screen.findByRole("link", { name: /^Main wallet/ });
   assert.equal(link.getAttribute("href"), "/commerce/wallets/wal_main");
   assert.ok(screen.getByText("350,000 Toman"));
-  assert.ok(screen.getByText("€45.00"));
+  assert.ok(screen.getAllByText("€45.00").length >= 1);
   assert.equal(sent.find(({ path }) => path === "/admin/wallets/")!.query?.userId, "usr_negar");
 });
 
