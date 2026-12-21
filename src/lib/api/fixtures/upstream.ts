@@ -414,7 +414,15 @@ function fixtureAccess(requested: string | null): Response {
     lastName,
     capabilities: acting.isRoot ? capabilities : ["content:manage"],
     permissions: acting.isRoot
-      ? ["content.*.*", "users.list", "currencies.*", "features.*", "divisions.*", "settings.*"]
+      ? [
+          "content.*.*",
+          "users.list",
+          "currencies.*",
+          "features.*",
+          "divisions.*",
+          "settings.*",
+          "media.*",
+        ]
       : ["content.*.list:own"],
     organization: { id: acting.id, isRoot: acting.isRoot, key: acting.key, name: acting.name },
   });

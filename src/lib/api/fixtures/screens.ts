@@ -15,6 +15,7 @@ import { divisionAnswers } from "./screen-divisions.ts";
 import { featureAnswers } from "./screen-features.ts";
 import { instanceAnswers } from "./screen-instance.ts";
 import { settingAnswers } from "./screen-settings.ts";
+import { uploadPolicyAnswers } from "./screen-upload-policies.ts";
 
 /** `/a/{id}` against `/a/x`, with the parameters it found, or `null`. */
 function matched(pattern: string, path: string): Record<string, string> | null {
@@ -37,6 +38,7 @@ const everyAnswer = () => [
   ...divisionAnswers(),
   ...settingAnswers(),
   ...instanceAnswers(),
+  ...uploadPolicyAnswers(),
 ];
 
 const OPERATIONS = everyAnswer().map(([operation]) => operation);

@@ -3131,6 +3131,272 @@
         "point-empty": "Nothing is composed into it",
         "point-replacement": "Use instead"
       }
+    },
+    "upload-policies": {
+      "title": "Upload policies",
+      "views": {
+        "list": {
+          "subtitle": "Which files, of what size, where and with which renditions, are accepted for each use.",
+          "actions": {
+            "new-policy": {
+              "label": "New policy"
+            }
+          },
+          "columns": {
+            "n": {
+              "label": "Policy"
+            },
+            "k": {
+              "label": "Key"
+            },
+            "kinds": {
+              "label": "Kinds"
+            },
+            "max": {
+              "label": "Max size"
+            },
+            "priv": {
+              "label": "Private"
+            },
+            "used": {
+              "label": "Assets"
+            }
+          },
+          "rowActions": {
+            "open": {
+              "label": "Open"
+            },
+            "try-a-file": {
+              "label": "Try a file"
+            },
+            "delete": {
+              "label": "Delete"
+            }
+          },
+          "empty": {
+            "title": "No policies",
+            "body": "System policies come with the installation; make your own for your own uses.",
+            "action": {
+              "label": "New policy"
+            }
+          }
+        },
+        "detail": {
+          "actions": {
+            "try-a-file": {
+              "label": "Try a file"
+            },
+            "edit": {
+              "label": "Edit"
+            }
+          },
+          "more": {
+            "rebuild-renditions": {
+              "label": "Rebuild renditions"
+            },
+            "delete": {
+              "label": "Delete"
+            }
+          },
+          "tabs": {
+            "rules": {
+              "side": {
+                "callout": {
+                  "body": "A change applies to later uploads only. Accepted assets keep the policy they passed. Every change is audited with before and after."
+                }
+              },
+              "label": "Rules",
+              "main": {
+                "acceptance": {
+                  "title": "Acceptance",
+                  "rows": {
+                    "kinds": {
+                      "label": "Kinds"
+                    },
+                    "extensions": {
+                      "label": "Extensions"
+                    },
+                    "mime-types": {
+                      "label": "MIME types"
+                    },
+                    "size": {
+                      "label": "Size"
+                    },
+                    "files": {
+                      "label": "Files"
+                    },
+                    "storage": {
+                      "label": "Storage"
+                    }
+                  }
+                },
+                "renditions": {
+                  "title": "Renditions",
+                  "columns": {
+                    "n": {
+                      "label": "Name"
+                    },
+                    "s": {
+                      "label": "Size"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "form": {
+          "title": "New policy",
+          "subtitle": "Sizes are stored in bytes; type megabytes here and the panel converts.",
+          "side": {
+            "callout": {
+              "body": "Loosening a policy is as sensitive as granting a permission, and is audited."
+            }
+          },
+          "sections": {
+            "identity": {
+              "title": "Identity",
+              "fields": {
+                "name": {
+                  "label": "Name"
+                },
+                "key": {
+                  "label": "Key",
+                  "help": "Cannot change later; fields point at the policy by it."
+                },
+                "desc": {
+                  "label": "Description"
+                }
+              }
+            },
+            "what-is-accepted": {
+              "title": "What is accepted",
+              "fields": {
+                "kinds": {
+                  "options": {
+                    "image": {
+                      "label": "Image · IMAGE"
+                    },
+                    "video": {
+                      "label": "Video · VIDEO"
+                    },
+                    "raw": {
+                      "label": "Raw file · RAW"
+                    },
+                    "svg": {
+                      "label": "SVG"
+                    }
+                  },
+                  "label": "Kinds"
+                },
+                "ext": {
+                  "label": "Extensions"
+                },
+                "mime": {
+                  "label": "MIME types"
+                },
+                "size": {
+                  "label": "Size (MB)",
+                  "help": "At most 10,240 MB (10 GB)."
+                },
+                "kmax": {
+                  "label": "Per-kind ceiling",
+                  "help": "Write the kind as IMAGE, VIDEO, RAW or SVG, and the ceiling in megabytes."
+                },
+                "files": {
+                  "label": "Files"
+                }
+              }
+            },
+            "storage-and-renditions": {
+              "title": "Storage and renditions",
+              "fields": {
+                "priv": {
+                  "label": "Private",
+                  "help": "A private file is reached only by a signed link."
+                },
+                "store": {
+                  "label": "Storage target",
+                  "placeholder": "Default"
+                },
+                "rend": {
+                  "label": "Renditions",
+                  "help": "As JSON: each rendition’s name, with width and height in pixels, and fromVideoAtSec in seconds for a video."
+                }
+              }
+            }
+          },
+          "submit": {
+            "label": "Create policy",
+            "toast": "Policy created"
+          }
+        }
+      },
+      "dialogs": {
+        "simulate": {
+          "fields": {
+            "name": {
+              "label": "File name"
+            },
+            "mime": {
+              "label": "Declared type"
+            },
+            "size": {
+              "label": "Size (bytes)"
+            }
+          },
+          "title": "Would this file be accepted?",
+          "body": "Only a description of the file is sent, not the file.",
+          "confirm": {
+            "label": "Try"
+          },
+          "toast": "Checked"
+        },
+        "regenerate": {
+          "title": "Rebuild the renditions of “{name}”?",
+          "body": "{count, plural, one {# file was} other {# files were}} accepted under this policy. This is a long background job: files that already have the renditions are skipped and originals are never changed. You are notified at the end, and it is safe to run again.",
+          "confirm": {
+            "label": "Start"
+          },
+          "toast": "Queued; you’ll be notified when done"
+        },
+        "delete": {
+          "title": "Delete “{name}”?",
+          "body": "A system policy, or one still in use, cannot be deleted. This cannot be undone.",
+          "confirm": {
+            "label": "Delete"
+          },
+          "toast": "Policy deleted"
+        }
+      },
+      "words": {
+        "system": "System",
+        "public": "Public",
+        "private": "Private",
+        "kind": {
+          "IMAGE": "Image",
+          "VIDEO": "Video",
+          "RAW": "Raw file",
+          "SVG": "SVG"
+        },
+        "any": "Anything",
+        "between": "{from} to {to}",
+        "up-to": "{kind}: up to {size}",
+        "default-storage": "Default",
+        "width": "{width} wide",
+        "height": "{height} high",
+        "from-second": "from second {second, number} of the video",
+        "no-renditions": "No renditions are defined",
+        "kind-column": "Kind",
+        "ceiling-column": "Ceiling (MB)",
+        "edit-title": "Edit {name}",
+        "edit-submit": "Save",
+        "edit-toast": "Policy saved",
+        "would": "“{file}” would be accepted",
+        "would-body": "No rule that can be checked without the file refuses it.",
+        "would-not": "“{file}” would not be accepted",
+        "not-checked": "Checks that need the file itself"
+      }
     }
   }
 }

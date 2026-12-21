@@ -142,6 +142,34 @@ const EXCHANGES: Exchange[] = [
     status: 202,
   },
   { operation: operations.listSystemExtensionPoints },
+  { operation: operations.listUploadPolicies },
+  { operation: operations.getUploadPolicy, params: { id: "upl_1" } },
+  {
+    operation: operations.createUploadPolicy,
+    body: { key: "press_kit", name: "Press kit", maxBytes: 1024 },
+    status: 201,
+  },
+  {
+    operation: operations.createUploadPolicy,
+    body: { key: "launch_film", name: "Again", maxBytes: 1024 },
+    status: 409,
+  },
+  {
+    operation: operations.updateUploadPolicy,
+    params: { id: "upl_3" },
+    body: { name: "Launch films" },
+  },
+  {
+    operation: operations.simulateUploadPolicy,
+    params: { id: "upl_3" },
+    body: { originalName: "a.mov", declaredMime: "video/quicktime", sizeBytes: 10 },
+  },
+  {
+    operation: operations.regenerateUploadPolicyRenditions,
+    params: { id: "upl_1" },
+    status: 202,
+  },
+  { operation: operations.deleteUploadPolicy, params: { id: "upl_1" }, status: 409 },
   { operation: operations.setFeatures, body: { features: { reviews: false, shipping: false } } },
 ];
 
@@ -167,6 +195,7 @@ test("what is deleted is answered with nothing, and is gone", () => {
   for (const [operation, params] of [
     [operations.deleteDivision, { id: "div_4" }],
     [operations.deleteSetting, { key: "loyalty_season" }],
+    [operations.deleteUploadPolicy, { id: "upl_3" }],
   ] as const) {
     const asked = { method: operation.method, path: fillPath(operation.path, params) };
     const given = answer(asked, "en");

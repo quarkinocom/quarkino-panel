@@ -1,0 +1,88 @@
+{
+  "paths": {
+    "list": "/system/upload-policies",
+    "detail": "/system/upload-policies/[id]",
+    "form": "/system/upload-policies/new"
+  },
+  "editPaths": {
+    "form": "/system/upload-policies/[id]/edit"
+  },
+  "ids": {
+    "views.form.sections.what-is-accepted.fields.kinds.options.image-image": "image",
+    "views.form.sections.what-is-accepted.fields.kinds.options.video-video": "video",
+    "views.form.sections.what-is-accepted.fields.kinds.options.raw-file-raw": "raw"
+  },
+  "omit": [
+    {
+      "at": "views.list.filters.created",
+      "why": "The page draws select filters only; a date-range filter on createdFrom and createdTo needs a kind the page does not draw yet."
+    },
+    {
+      "at": "views.detail.tabs.rules.main.renditions.columns.f",
+      "why": "A rendition in the contract has a width, a height and a second of the video, and no format."
+    },
+    {
+      "at": "views.detail.tabs.history",
+      "why": "No operation answers the history of one policy."
+    },
+    {
+      "at": "dialogs.simulate.blocks",
+      "why": "Samples of the answer. The dialog writes the server's own."
+    }
+  ],
+  "text": {
+    "dialogs.regenerate.title": [
+      "ساخت دوبارهٔ نسخه‌های «{name}»؟",
+      "Rebuild the renditions of “{name}”?"
+    ],
+    "dialogs.regenerate.body": [
+      "{count, plural, one {# فایل} other {# فایل}} با این سیاست پذیرفته شده است. کاری طولانی در پس‌زمینه است: فایل‌هایی که نسخه‌ها را دارند رد می‌شوند و اصل‌ها هرگز تغییر نمی‌کنند. پایان کار به شما اعلام می‌شود و تکرارش امن است.",
+      "{count, plural, one {# file was} other {# files were}} accepted under this policy. This is a long background job: files that already have the renditions are skipped and originals are never changed. You are notified at the end, and it is safe to run again."
+    ],
+    "dialogs.delete.title": ["حذف «{name}»؟", "Delete “{name}”?"],
+    "views.form.sections.what-is-accepted.fields.kmax.help": [
+      "نوع را IMAGE، VIDEO، RAW یا SVG بنویسید و سقف را به مگابایت.",
+      "Write the kind as IMAGE, VIDEO, RAW or SVG, and the ceiling in megabytes."
+    ],
+    "views.form.sections.what-is-accepted.fields.size.help": [
+      "حداکثر ۱۰٬۲۴۰ مگابایت (۱۰ گیگابایت).",
+      "At most 10,240 MB (10 GB)."
+    ],
+    "views.form.sections.storage-and-renditions.fields.rend.help": [
+      "به شکل JSON: نام هر نسخه، با width و height به پیکسل و برای ویدیو fromVideoAtSec به ثانیه.",
+      "As JSON: each rendition’s name, with width and height in pixels, and fromVideoAtSec in seconds for a video."
+    ]
+  },
+  "words": {
+    "system": ["سیستمی", "System"],
+    "public": ["عمومی", "Public"],
+    "private": ["خصوصی", "Private"],
+    "kind.IMAGE": ["تصویر", "Image"],
+    "kind.VIDEO": ["ویدیو", "Video"],
+    "kind.RAW": ["فایل خام", "Raw file"],
+    "kind.SVG": ["SVG", "SVG"],
+    "any": ["هر چیزی", "Anything"],
+    "between": ["{from} تا {to}", "{from} to {to}"],
+    "up-to": ["{kind}: تا {size}", "{kind}: up to {size}"],
+    "default-storage": ["پیش‌فرض", "Default"],
+    "width": ["عرض {width}", "{width} wide"],
+    "height": ["ارتفاع {height}", "{height} high"],
+    "from-second": [
+      "از ثانیهٔ {second, number} ویدیو",
+      "from second {second, number} of the video"
+    ],
+    "no-renditions": ["نسخه‌ای تعریف نشده", "No renditions are defined"],
+    "kind-column": ["نوع", "Kind"],
+    "ceiling-column": ["سقف (مگابایت)", "Ceiling (MB)"],
+    "edit-title": ["ویرایش {name}", "Edit {name}"],
+    "edit-submit": ["ذخیره", "Save"],
+    "edit-toast": ["سیاست ذخیره شد", "Policy saved"],
+    "would": ["«{file}» پذیرفته می‌شود", "“{file}” would be accepted"],
+    "would-body": [
+      "هیچ قاعده‌ای که بدون خود فایل سنجیده می‌شود آن را رد نمی‌کند.",
+      "No rule that can be checked without the file refuses it."
+    ],
+    "would-not": ["«{file}» پذیرفته نمی‌شود", "“{file}” would not be accepted"],
+    "not-checked": ["بررسی‌هایی که بدون خود فایل ممکن نیست", "Checks that need the file itself"]
+  }
+}

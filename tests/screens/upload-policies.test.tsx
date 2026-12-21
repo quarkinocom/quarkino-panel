@@ -1,0 +1,142 @@
+/**
+ * Sizes that are typed in megabytes and sent in bytes, and a trial that answers
+ * in the dialog it was asked in.
+ */
+import assert from "node:assert/strict";
+import test from "node:test";
+import * as React from "react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
+
+import type { RequestSpec } from "../../src/lib/api/transport.ts";
+import { UploadPoliciesScreen } from "../../src/screens/upload-policies/UploadPoliciesScreen.tsx";
+import { renderScreen } from "../support/screen.tsx";
+
+const all = { permissions: ["media.*"] };
+const MEGABYTE = 1024 * 1024;
+const writes = (sent: readonly RequestSpec[]) => sent.filter(({ method }) => method !== "GET");
+const type = (field: HTMLElement, value: string) => {
+  fireEvent.change(field, { target: { value } });
+  fireEvent.blur(field);
+};
+
+test("a system policy cannot be deleted from the list, and another can", async () => {
+  renderScreen(<UploadPoliciesScreen view="list" />, all);
+  const [system] = await screen.findAllByRole("button", { name: "Actions for Product gallery" });
+  fireEvent.keyDown(system!, { key: "Enter" });
+  assert.ok(await screen.findByRole("menuitem", { name: "Try a file" }));
+  assert.ok(screen.queryByRole("menuitem", { name: "Delete" }) === null);
+  fireEvent.keyDown(screen.getByRole("menu"), { key: "Escape" });
+  await waitFor(() => assert.ok(screen.queryByRole("menu") === null));
+  const [own] = screen.getAllByRole("button", { name: "Actions for Launch film" });
+  fireEvent.keyDown(own!, { key: "Enter" });
+  assert.ok(await screen.findByRole("menuitem", { name: "Delete" }));
+});
+
+test("a policy says what it accepts, and how its renditions are made", async () => {
+  renderScreen(<UploadPoliciesScreen view="detail" params={{ id: "upl_1" }} />, all);
+  assert.ok(await screen.findByRole("heading", { level: 1, name: "Product gallery" }));
+  assert.ok(await screen.findByText("Image, Video"));
+  assert.ok(screen.getByText(/Image: up to 5 MB/));
+  assert.ok((await screen.findAllByText("640 × 640")).length > 0);
+  assert.ok(screen.getAllByText(/from second 2 of the video/).length > 0);
+});
+
+test("a policy with no rules accepts anything", async () => {
+  const bare = { id: "upl_9", key: "open", name: "Open", maxBytes: 1024, maxFiles: 1 };
+  renderScreen(<UploadPoliciesScreen view="detail" params={{ id: "upl_9" }} />, {
+    ...all,
+    answer: () => ({ ok: true, status: 200, body: { policy: bare } }),
+  });
+  assert.equal((await screen.findAllByText("Anything")).length, 3);
+  assert.ok(screen.getAllByText("No renditions are defined").length > 0);
+});
+
+test("a new policy is typed in megabytes and sent in bytes", async () => {
+  const { sent, pushed } = renderScreen(<UploadPoliciesScreen view="form" />, all);
+  type(await screen.findByLabelText(/^Name/), "Press kit");
+  type(screen.getByLabelText(/^Key/), "press_kit");
+  const size = screen.getByRole("group", { name: /^Size/ });
+  type(within(size).getByLabelText("To"), "20");
+  const extensions = screen.getByLabelText(/^Extensions/);
+  fireEvent.change(extensions, { target: { value: ".pdf" } });
+  fireEvent.keyDown(extensions, { key: "Enter" });
+  fireEvent.submit(document.querySelector("form")!);
+  await waitFor(() => assert.equal(writes(sent).length, 1));
+  const body = writes(sent)[0]!.body as Record<string, unknown>;
+  assert.equal(body.key, "press_kit");
+  assert.equal(body.maxBytes, 20 * MEGABYTE);
+  assert.deepEqual([body.minFiles, body.maxFiles], [1, 1]);
+  assert.deepEqual(body.allowedExtensions, ["pdf"]);
+  assert.deepEqual(body.renditionSet, {});
+  await waitFor(() => assert.equal(pushed.length, 1));
+  assert.match(pushed[0]!, /^\/system\/upload-policies\/upl_/);
+});
+
+test("an edit opens on megabytes, keeps the key and sends the rest back as it was", async () => {
+  const { sent } = renderScreen(
+    <UploadPoliciesScreen view="form" editing params={{ id: "upl_1" }} />,
+    all,
+  );
+  type(await screen.findByDisplayValue("Product gallery"), "Gallery");
+  assert.ok(screen.getByDisplayValue("product_gallery").hasAttribute("readonly"));
+  fireEvent.submit(document.querySelector("form")!);
+  await waitFor(() => assert.equal(writes(sent).length, 1));
+  const body = writes(sent)[0]!.body as Record<string, unknown>;
+  assert.ok(!Object.hasOwn(body, "key"));
+  assert.equal(body.name, "Gallery");
+  assert.equal(body.maxBytes, 200 * MEGABYTE);
+  assert.deepEqual(body.kindMaxBytes, { IMAGE: 5 * MEGABYTE, VIDEO: 200 * MEGABYTE });
+  assert.deepEqual(body.renditionSet, {
+    card: { width: 640, height: 640 },
+    poster: { width: 1280, fromVideoAtSec: 2 },
+  });
+});
+
+test("renditions that are not JSON are said to be wrong, and nothing is sent", async () => {
+  const { sent } = renderScreen(
+    <UploadPoliciesScreen view="form" editing params={{ id: "upl_1" }} />,
+    all,
+  );
+  await screen.findByDisplayValue("Product gallery");
+  type(screen.getByLabelText(/^Renditions/), "{ poster }");
+  fireEvent.submit(document.querySelector("form")!);
+  assert.ok((await screen.findAllByText("This does not match the expected format.")).length > 0);
+  assert.equal(writes(sent).length, 0);
+});
+
+test("a trial answers in its own dialog, with what it could not check", async () => {
+  const { sent } = renderScreen(
+    <UploadPoliciesScreen view="detail" params={{ id: "upl_3" }} />,
+    all,
+  );
+  fireEvent.click(await screen.findByRole("button", { name: "Try a file" }));
+  const dialog = within(await screen.findByRole("dialog"));
+  type(dialog.getByLabelText(/^File name/), "film.mov");
+  type(dialog.getByLabelText(/^Declared type/), "video/quicktime");
+  type(dialog.getByLabelText(/^Size/), "900");
+  fireEvent.click(dialog.getByRole("button", { name: "Try" }));
+  assert.ok(await dialog.findByText("“film.mov” would not be accepted"));
+  assert.ok(dialog.getByText("Files that end in .mov are not accepted."));
+  assert.ok(dialog.getByText("Whether the content is what the name says."));
+  assert.deepEqual(writes(sent)[0]!.body, {
+    originalName: "film.mov",
+    declaredMime: "video/quicktime",
+    sizeBytes: 900,
+  });
+});
+
+test("rebuilding says how many files it goes over, and is queued", async () => {
+  const { sent } = renderScreen(
+    <UploadPoliciesScreen view="detail" params={{ id: "upl_1" }} />,
+    all,
+  );
+  await screen.findByRole("heading", { level: 1, name: "Product gallery" });
+  const menu = screen.getAllByRole("button").find((one) => one.getAttribute("aria-haspopup"))!;
+  fireEvent.keyDown(menu, { key: "Enter" });
+  assert.ok(screen.queryByRole("menuitem", { name: "Delete" }) === null);
+  fireEvent.click(await screen.findByRole("menuitem", { name: "Rebuild renditions" }));
+  assert.ok(await screen.findByText(/2,480 files were accepted/));
+  fireEvent.click(screen.getByRole("button", { name: "Start" }));
+  await waitFor(() => assert.equal(writes(sent).length, 1));
+  assert.match(writes(sent)[0]!.path, /upl_1\/regenerate$/);
+});

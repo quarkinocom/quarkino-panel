@@ -187,6 +187,8 @@ export const ROUTE_EXCLUSIONS: RouteExclusion[] = [
     "divisions/[id]",
     "divisions/[id]/edit",
     "instance/queues/[queue]",
+    "upload-policies/[id]",
+    "upload-policies/[id]/edit",
   ].map((page) => ({
     file: `src/app/(admin)/system/${page}/page.tsx`,
     reason:

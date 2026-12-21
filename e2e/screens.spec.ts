@@ -103,3 +103,22 @@ test("the account page opens every tab", async ({ page, consoleErrors }) => {
   }
   expect(consoleErrors).toEqual([]);
 });
+
+test("a file is tried against an upload policy", async ({ page, consoleErrors }) => {
+  await page.goto("/system/upload-policies/upl_1");
+  await expect(page.getByRole("heading", { level: 1, name: "Product gallery" })).toBeVisible();
+  await passesAxe(page);
+  await page.getByRole("button", { name: "Try a file" }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByRole("textbox").nth(0).fill("logo.svg");
+  await dialog.getByRole("textbox").nth(1).fill("image/svg+xml");
+  await dialog.locator("input").nth(2).fill("900");
+  await dialog.locator("form button[type=submit]").click();
+  await expect(dialog.getByText("“logo.svg” would not be accepted")).toBeVisible();
+  await passesAxe(page);
+
+  await page.goto("/system/upload-policies/upl_1/edit");
+  await expect(page.getByLabel("Name", { exact: true })).toHaveValue("Product gallery");
+  await passesAxe(page);
+  expect(consoleErrors).toEqual([]);
+});
