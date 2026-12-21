@@ -57,7 +57,6 @@ export function Categories() {
                     type="button"
                     size="sm"
                     variant="outline"
-                    aria-haspopup="dialog"
                     onClick={() => tools.open("deleteCategory", category, category.name)}
                   >
                     {reading.words("delete-category")}
