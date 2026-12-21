@@ -165,6 +165,7 @@ test("the price lists switch off with one request", async () => {
   const { sent } = renderScreen(lists, as);
   await openRowMenu("Wholesale, toman");
   fireEvent.click(await screen.findByRole("menuitem", { name: "Switch off" }));
+  fireEvent.click(await screen.findByRole("button", { name: "Switch off" }));
   await waitFor(() => assert.equal(writes(sent).length, 1));
   assert.equal(writes(sent)[0]!.path, "/admin/commerce/price-lists/pl_wholesale");
   assert.deepEqual(writes(sent)[0]!.body, { isActive: false });

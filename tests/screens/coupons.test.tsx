@@ -82,7 +82,9 @@ test("rules that are not JSON are refused by the form, and nothing is sent", asy
   fireEvent.change(await screen.findByLabelText(/^Code/), { target: { value: "NOWRUZ15" } });
   fireEvent.change(screen.getByLabelText("Rules (JSON)"), { target: { value: "ten percent" } });
   fireEvent.submit(document.querySelector("form")!);
-  await waitFor(() => assert.ok(screen.getAllByRole("alert").length > 0));
+  await waitFor(() =>
+    assert.equal(screen.getByLabelText("Rules (JSON)").getAttribute("aria-invalid"), "true"),
+  );
   assert.equal(writes(sent).length, 0);
 });
 
@@ -128,6 +130,7 @@ test("a code that is off is switched on at once, and cannot be switched off", as
   await openRowMenu("OLDONE");
   assert.ok(screen.queryByRole("menuitem", { name: "Switch off" }) === null);
   fireEvent.click(await screen.findByRole("menuitem", { name: "Switch on" }));
+  fireEvent.click(await screen.findByRole("button", { name: "Switch on" }));
   await waitFor(() => assert.equal(writes(sent).length, 1));
   assert.deepEqual(writes(sent)[0]!.body, { isActive: true });
 });
@@ -148,7 +151,7 @@ test("deleting asks for the code before it sends anything", async () => {
 test("a code's page says its rules as the server keeps them", async () => {
   renderScreen(detail("cpn_yalda"), as);
   assert.ok(await screen.findByRole("heading", { level: 1, name: "YALDA20" }));
-  fireEvent.click(await screen.findByRole("tab", { name: "Rules" }));
+  fireEvent.mouseDown(await screen.findByRole("tab", { name: "Rules" }), { button: 0 });
   assert.ok(await screen.findByText(/PERCENTAGE \{\}/));
 });
 

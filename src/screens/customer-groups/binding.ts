@@ -337,6 +337,14 @@ const turned = (isActive: boolean): ActionBinding<PriceList> => ({
   request: ({ id }) => ({ params: { id }, body: { isActive } satisfies ListChanges }),
 });
 
+const deleteGroup: ConfirmDialogBinding<Group> = {
+  ...only(({ id }) => ({ params: { id } })),
+  after: (_answer, tools, group, page) => {
+    // On its own page there is nothing left to read.
+    if (page.id === group.id) tools.go("list");
+  },
+};
+
 export const binding: PageBinding = {
   recordName: (record: Group | PriceList) => record.name,
   views: {
@@ -367,13 +375,7 @@ export const binding: PageBinding = {
       params: { id },
       body: { taxExempt: false } satisfies GroupChanges,
     })),
-    deleteGroup: {
-      ...only(({ id }) => ({ params: { id } })),
-      after: (_answer, tools, group, page) => {
-        // On its own page there is nothing left to read.
-        if (page.id === group.id) tools.go("list");
-      },
-    },
+    deleteGroup,
     deletePriceList: { kind: "custom", Component: DeletePriceListDialog },
   },
 };

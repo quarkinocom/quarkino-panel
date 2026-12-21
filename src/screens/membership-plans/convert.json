@@ -140,7 +140,11 @@
     "edit-submit": ["ذخیره", "Save"],
     "edit-toast": ["طرح ذخیره شد", "Plan saved"],
     "delete-category": ["حذف دسته", "Delete category"],
-    "categories": ["دسته‌ها", "Categories"]
+    "categories": ["دسته‌ها", "Categories"],
+    "unit-DAY": ["روز", "Day"],
+    "unit-WEEK": ["هفته", "Week"],
+    "unit-MONTH": ["ماه", "Month"],
+    "unit-YEAR": ["سال", "Year"]
   },
   "custom": [
     {

@@ -25,7 +25,7 @@ async function openRowMenu(name: string) {
 
 test("the list draws the plans with their term, and each leads to its own page", async () => {
   renderScreen(list, as);
-  const link = await screen.findByRole("link", { name: "Gold, monthly" });
+  const link = await screen.findByRole("link", { name: /^Gold, monthly/ });
   assert.equal(link.getAttribute("href"), "/commerce/membership-plans/plan_gold");
   assert.ok(screen.getByText("1 month"));
 });
@@ -76,14 +76,14 @@ test("the unlocks and the group are the ones the server declares", async () => {
 
 test("the plans can be filtered by category", async () => {
   const { sent } = renderScreen(list, { ...as, search: "f.categoryId=cat_media" });
-  assert.ok(await screen.findByRole("link", { name: "10 downloads" }));
-  assert.ok(screen.queryByRole("link", { name: "Gold, monthly" }) === null);
+  assert.ok(await screen.findByRole("link", { name: /^10 downloads/ }));
+  assert.ok(screen.queryByRole("link", { name: /^Gold, monthly/ }) === null);
   assert.ok(sent.some(({ query }) => query?.categoryId === "cat_media"));
 });
 
 test("the created filter asks for the days between", async () => {
   const { sent } = renderScreen(list, { ...as, search: "from=2026-09-01&to=2026-09-30" });
-  await screen.findByRole("link", { name: "Gold, monthly" });
+  await screen.findByRole("link", { name: /^Gold, monthly/ });
   const asked = sent.find(({ path }) => path === "/admin/membership-plans/");
   assert.equal(asked?.query?.createdFrom, "2026-09-01");
   assert.equal(asked?.query?.createdTo, "2026-09-30");

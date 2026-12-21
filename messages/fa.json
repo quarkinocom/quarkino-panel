@@ -19091,7 +19091,11 @@
         "edit-submit": "ذخیره",
         "edit-toast": "طرح ذخیره شد",
         "delete-category": "حذف دسته",
-        "categories": "دسته‌ها"
+        "categories": "دسته‌ها",
+        "unit-DAY": "روز",
+        "unit-WEEK": "هفته",
+        "unit-MONTH": "ماه",
+        "unit-YEAR": "سال"
       }
     },
     "customer-groups": {

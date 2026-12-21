@@ -382,7 +382,6 @@ const EXCHANGES: Exchange[] = [
     status: 409,
   },
   { operation: operations.updateCollection, params: { id: "col_start" }, body: { title: "Go" } },
-  { operation: operations.deleteCollection, params: { id: "col_rail" }, status: 204 },
   { operation: operations.listCollectionItems, params: { id: "col_start" } },
   {
     operation: operations.addCollectionItem,

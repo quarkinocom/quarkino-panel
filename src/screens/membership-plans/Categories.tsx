@@ -35,7 +35,8 @@ export function Categories() {
       <SkeletonText lines={4} />
     );
   }
-  if (record.length === 0) return <EmptyState title={reading.words("no-categories")} />;
+  if (record.length === 0)
+    return <EmptyState title={reading.words("no-categories")} action={null} />;
   return (
     <Card>
       <CardContent>

@@ -124,7 +124,8 @@ export function taxAnswers(): FixtureAnswer[] {
     [listTaxClasses, (request) => paged("classes", classes, request)],
     [
       createTaxClass,
-      ({ body }) => {
+      (request) => {
+        const body = request.body as Partial<TaxClass>;
         if (classes.some((one) => one.key === body.key)) return exists();
         made += 1;
         const one: TaxClass = {
@@ -157,7 +158,8 @@ export function taxAnswers(): FixtureAnswer[] {
     [listTaxZones, (request) => paged("zones", zones, request)],
     [
       createTaxZone,
-      ({ body }) => {
+      (request) => {
+        const body = request.body as Partial<Zone>;
         if (zones.some((one) => one.key === body.key)) return exists();
         made += 1;
         const zone: Zone = {
@@ -196,7 +198,8 @@ export function taxAnswers(): FixtureAnswer[] {
     ],
     [
       createTaxRate,
-      ({ body }) => {
+      (request) => {
+        const body = request.body as Partial<Rate>;
         const from = body.validFrom ?? NEAR;
         const to = body.validTo ?? FAR;
         const overlaps = rates.some(
@@ -215,8 +218,8 @@ export function taxAnswers(): FixtureAnswer[] {
           name: String(body.name),
           taxClassKey: String(body.taxClassKey),
           taxZoneKey: String(body.taxZoneKey),
-          components: body.components,
-          effectivePercent: sum(body.components),
+          components: body.components ?? [],
+          effectivePercent: sum(body.components ?? []),
           isActive: body.isActive !== false,
           priority: body.priority ?? 0,
           validFrom: body.validFrom ?? "2026-12-21T00:00:00.000Z",

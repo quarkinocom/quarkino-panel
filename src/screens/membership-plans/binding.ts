@@ -210,7 +210,11 @@ const edit: FormBinding<Plan> = {
     name: shared.name!,
     key: shared.key!,
     count: shared.count!,
-    unit: shared.unit!,
+    unit: {
+      name: "termUnit",
+      options: ({ words }) =>
+        Object.values(UNITS).map((unit) => ({ value: unit, label: words(`unit-${unit}`) })),
+    },
     product: shared.product!,
     ents: shared.ents!,
     active: shared.active!,

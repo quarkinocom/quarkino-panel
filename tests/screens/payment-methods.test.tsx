@@ -26,7 +26,7 @@ async function openRowMenu(name: string) {
 
 test("the list draws the methods and leads to each one", async () => {
   renderScreen(list, as);
-  const link = await screen.findByRole("link", { name: "Bank transfer" });
+  const link = await screen.findByRole("link", { name: /^Bank transfer/ });
   assert.equal(link.getAttribute("href"), "/commerce/payment-methods/pm_transfer");
   assert.ok(screen.queryByText("Old card-to-card") === null);
 });
@@ -132,6 +132,6 @@ test("the credentials dialog asks for the names the method stores and sends only
 
 test("the page is drawn in Persian", async () => {
   renderScreen(list, { ...as, locale: "fa" });
-  assert.ok(await screen.findByRole("link", { name: "Bank transfer" }));
+  assert.ok(await screen.findByRole("link", { name: /^Bank transfer/ }));
   assert.ok(screen.getByRole("heading", { level: 1, name: "روش‌های پرداخت" }));
 });

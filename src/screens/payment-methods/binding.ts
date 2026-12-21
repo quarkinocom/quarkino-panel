@@ -254,6 +254,14 @@ const only = (request: ConfirmDialogBinding<Method>["request"]): ConfirmDialogBi
   request,
 });
 
+const trash: ConfirmDialogBinding<Method> = {
+  ...only(({ id }) => ({ params: { id } })),
+  after: (_answer, tools, method, page) => {
+    // On its own page there is nothing left to read.
+    if (page.id === method.id) tools.go("list");
+  },
+};
+
 export const binding: PageBinding = {
   recordName: (method: Method) => method.title,
   views: { list, detail, form: create },
@@ -266,13 +274,7 @@ export const binding: PageBinding = {
   },
   dialogs: {
     disable: only(({ id }) => ({ params: { id }, body: { enabled: false } satisfies Changes })),
-    trash: {
-      ...only(({ id }) => ({ params: { id } })),
-      after: (_answer, tools, method, page) => {
-        // On its own page there is nothing left to read.
-        if (page.id === method.id) tools.go("list");
-      },
-    },
+    trash,
     restore: only(({ id }) => ({ params: { id } })),
     credentials: { kind: "custom", Component: CredentialsDialog },
   },

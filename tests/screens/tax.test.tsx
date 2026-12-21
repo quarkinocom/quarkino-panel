@@ -35,15 +35,15 @@ test("the hub draws the rates with where each stands, and a rate opens", async (
 
 test("the classes and the zones have their own tabs", async () => {
   renderScreen(hub, as);
-  fireEvent.click(await screen.findByRole("tab", { name: /Classes/ }));
+  fireEvent.mouseDown(await screen.findByRole("tab", { name: /Classes/ }), { button: 0 });
   assert.ok(await screen.findByText("Reduced"));
-  fireEvent.click(screen.getByRole("tab", { name: /Zones/ }));
+  fireEvent.mouseDown(screen.getByRole("tab", { name: /Zones/ }), { button: 0 });
   assert.ok(await screen.findByText("Rest of the world"));
 });
 
 test("two default zones are said, and nothing is said of one", async () => {
   renderScreen(hub, as);
-  fireEvent.click(await screen.findByRole("tab", { name: /Zones/ }));
+  fireEvent.mouseDown(await screen.findByRole("tab", { name: /Zones/ }), { button: 0 });
   assert.ok(await screen.findByText(/Rest of the world · Special zone are all default/));
 });
 
@@ -106,7 +106,7 @@ test("editing a zone sends each list whole, with the countries in capitals", asy
 
 test("a new class is made from its key and its name", async () => {
   const { sent } = renderScreen(hub, as);
-  fireEvent.click(await screen.findByRole("tab", { name: /Classes/ }));
+  fireEvent.mouseDown(await screen.findByRole("tab", { name: /Classes/ }), { button: 0 });
   fireEvent.click(await screen.findByRole("button", { name: "New class" }));
   fireEvent.change(await screen.findByLabelText(/^Name/), { target: { value: "Zero" } });
   fireEvent.change(screen.getByLabelText(/^Key/), { target: { value: "zero" } });

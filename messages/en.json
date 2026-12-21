@@ -19091,7 +19091,11 @@
         "edit-submit": "Save",
         "edit-toast": "Plan saved",
         "delete-category": "Delete category",
-        "categories": "Categories"
+        "categories": "Categories",
+        "unit-DAY": "Day",
+        "unit-WEEK": "Week",
+        "unit-MONTH": "Month",
+        "unit-YEAR": "Year"
       }
     },
     "customer-groups": {

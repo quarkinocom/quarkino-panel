@@ -58,7 +58,7 @@ const seedPlans = (): Plan[] => [
     categoryKey: "media",
     volumeType: "QUOTA",
     termCount: null,
-    termUnit: "",
+    termUnit: null,
     quotaAmount: 10,
     quotaUnit: "downloads",
     visibility: "INVITE_ONLY",
@@ -96,6 +96,19 @@ export function membershipPlanAnswers(): FixtureAnswer[] {
           .filter((one) => categoryId === undefined || one.categoryId === categoryId);
         return paged("plans", found, request);
       },
+    ],
+    // These come first: `/categories` and `/entitlements` would also read as a plan's id.
+    [listMembershipPlanCategories, () => ok({ categories })],
+    [
+      listMembershipPlanEntitlements,
+      () =>
+        ok({
+          entitlements: [
+            { key: "free_shipping", surface: "catalog", description: "Free delivery" },
+            { key: "early_access", surface: "catalog", description: "Early access" },
+            { key: "members_content", surface: "content", description: "Members’ content" },
+          ],
+        }),
     ],
     [
       getMembershipPlan,
@@ -135,16 +148,6 @@ export function membershipPlanAnswers(): FixtureAnswer[] {
         return ok({ plan: found });
       },
     ],
-    [listMembershipPlanCategories, () => ok({ categories })],
-    [
-      listMembershipPlanEntitlements,
-      () =>
-        ok({
-          entitlements: [
-            { key: "free_shipping", surface: "catalog", description: "Free delivery" },
-            { key: "early_access", surface: "catalog", description: "Early access" },
-            { key: "members_content", surface: "content", description: "Members’ content" },
-          ],
         }),
     ],
     // The groups a plan can put its members in. The customer groups screen has its own answer, read first.
