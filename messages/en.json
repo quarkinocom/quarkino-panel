@@ -8072,6 +8072,810 @@
         "remove-poster": "Remove the poster",
         "poster-removed": "Poster removed"
       }
+    },
+    "links": {
+      "title": "Links and redirects",
+      "views": {
+        "redirects": {
+          "title": "Redirects",
+          "actions": {
+            "broken-addresses": {
+              "label": "Broken addresses"
+            },
+            "link-checks": {
+              "label": "Link checks"
+            },
+            "short-links": {
+              "label": "Short links"
+            },
+            "new-redirect": {
+              "label": "New redirect"
+            }
+          },
+          "filters": {
+            "status": {
+              "label": "Status"
+            },
+            "provenance": {
+              "label": "Provenance"
+            },
+            "match": {
+              "label": "Match"
+            },
+            "created": {
+              "label": "Created"
+            }
+          },
+          "search": "Search the source path",
+          "columns": {
+            "src": {
+              "label": "From"
+            },
+            "tgt": {
+              "label": "To"
+            },
+            "code": {
+              "label": "Code"
+            },
+            "kind": {
+              "label": "Kind"
+            },
+            "hits": {
+              "label": "Hits"
+            },
+            "on": {
+              "label": "Enabled"
+            },
+            "by": {
+              "label": "Made by"
+            }
+          },
+          "rowActions": {
+            "open": {
+              "label": "Open"
+            },
+            "edit": {
+              "label": "Edit"
+            },
+            "pause": {
+              "label": "Pause",
+              "toast": "Redirect paused"
+            },
+            "resume": {
+              "label": "Resume",
+              "toast": "Redirect enabled"
+            },
+            "delete": {
+              "label": "Delete"
+            }
+          },
+          "empty": {
+            "title": "No redirects yet",
+            "body": "When a published page changes its address, a rule appears here by itself. You can also send an old address to a new one by hand.",
+            "action": {
+              "label": "New redirect"
+            }
+          }
+        },
+        "redirect": {
+          "title": "Redirect",
+          "actions": {
+            "pause": {
+              "label": "Pause",
+              "toast": "Redirect paused"
+            },
+            "resume": {
+              "label": "Resume",
+              "toast": "Redirect enabled"
+            },
+            "edit": {
+              "label": "Edit"
+            }
+          },
+          "more": {
+            "delete": {
+              "label": "Delete"
+            }
+          },
+          "callout": {
+            "title": "A paused exact rule also stops patterns",
+            "body": "While this rule exists, {path} answers “not found” even if a pattern would cover it."
+          },
+          "tabs": {
+            "rule": {
+              "side": {
+                "hit-counts-run-low": {
+                  "title": "Hit counts run low",
+                  "body": "Answers from the cache are not counted. Do not delete by this number."
+                }
+              },
+              "label": "Rule",
+              "main": {
+                "fields": {
+                  "rows": {
+                    "from": {
+                      "label": "From"
+                    },
+                    "to": {
+                      "label": "To"
+                    },
+                    "code": {
+                      "label": "Code"
+                    },
+                    "match": {
+                      "label": "Match"
+                    },
+                    "target-kind": {
+                      "label": "Target kind"
+                    },
+                    "provenance": {
+                      "label": "Provenance"
+                    },
+                    "hits": {
+                      "label": "Hits"
+                    },
+                    "note": {
+                      "label": "Note"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "redirectForm": {
+          "title": "New redirect",
+          "subtitle": "From the next request the old address leads to the new one. The query string is not carried.",
+          "side": {
+            "outside-sites": {
+              "title": "Outside sites",
+              "body": "Only the site’s own host is allowed, and the hosts the setting redirect_allowed_hosts names."
+            },
+            "callout": {
+              "body": "At most 100 patterns, paused ones included. A chain of more than 3 steps answers “not found”."
+            }
+          },
+          "sections": {
+            "from": {
+              "title": "From",
+              "fields": {
+                "matchKind": {
+                  "options": {
+                    "one-address": {
+                      "label": "One address",
+                      "description": "An exact path"
+                    },
+                    "pattern": {
+                      "label": "Pattern",
+                      "description": "One * for a whole section, like /blog/*"
+                    }
+                  },
+                  "label": "Match"
+                },
+                "sourcePath": {
+                  "label": "Source path",
+                  "help": "Path only, up to 512. Query, trailing slash and capitals are dropped: /Old-Page/?x=1 → /old-page"
+                },
+                "sortOrder": {
+                  "label": "Order",
+                  "help": "Lowest is tried first (0 to 10,000)."
+                }
+              }
+            },
+            "to": {
+              "title": "To",
+              "fields": {
+                "target": {
+                  "label": "Target",
+                  "help": "A path of this site, or a full address of an allowed site."
+                },
+                "statusCode": {
+                  "options": {
+                    "301-permanent": {
+                      "label": "301 · permanent",
+                      "description": "Browsers may remember it for ever"
+                    },
+                    "302-temporary": {
+                      "label": "302 · temporary",
+                      "description": "For things that will change"
+                    }
+                  },
+                  "label": "Code"
+                },
+                "enabled": {
+                  "label": "Enabled"
+                },
+                "note": {
+                  "label": "Note",
+                  "placeholder": "Why does this rule exist?"
+                }
+              }
+            }
+          },
+          "submit": {
+            "label": "Create rule",
+            "toast": "Rule created"
+          }
+        },
+        "redirectEdit": {
+          "title": "Edit {name}",
+          "side": {
+            "callout": {
+              "body": "Every check runs again over the whole rule, even if you change only the note. The last save wins."
+            }
+          },
+          "sections": {
+            "rule": {
+              "title": "Rule",
+              "fields": {
+                "sourcePath": {
+                  "label": "Source path"
+                },
+                "target": {
+                  "label": "Target"
+                },
+                "sortOrder": {
+                  "label": "Order",
+                  "help": "For patterns only. Lowest is tried first (0 to 10,000)."
+                },
+                "statusCode": {
+                  "options": {
+                    "301-permanent": {
+                      "label": "301 · permanent"
+                    },
+                    "302-temporary": {
+                      "label": "302 · temporary"
+                    }
+                  },
+                  "label": "Code"
+                },
+                "enabled": {
+                  "label": "Enabled"
+                },
+                "note": {
+                  "label": "Note"
+                }
+              }
+            }
+          },
+          "submit": {
+            "label": "Save",
+            "toast": "Saved"
+          }
+        },
+        "notFound": {
+          "title": "Broken addresses",
+          "filters": {
+            "status": {
+              "label": "Status"
+            },
+            "first-seen": {
+              "label": "First seen"
+            }
+          },
+          "search": "Search the path",
+          "columns": {
+            "path": {
+              "label": "Path"
+            },
+            "hits": {
+              "label": "Hits"
+            },
+            "ref": {
+              "label": "Came from"
+            },
+            "first": {
+              "label": "First seen"
+            },
+            "last": {
+              "label": "Last seen"
+            }
+          },
+          "rowActions": {
+            "redirect-to": {
+              "label": "Redirect to…"
+            },
+            "not-ours": {
+              "label": "Not ours",
+              "toast": "Dismissed"
+            },
+            "put-back-in-the-queue": {
+              "label": "Put back in the queue",
+              "toast": "Back in the queue"
+            }
+          },
+          "empty": {
+            "title": "No broken addresses",
+            "body": "Either all is well, or the storefront does not ask the API before drawing its 404. Try a wrong address on the site and look again."
+          }
+        },
+        "checks": {
+          "title": "Link checks",
+          "actions": {
+            "check-now": {
+              "label": "Check now"
+            }
+          },
+          "columns": {
+            "when": {
+              "label": "Started"
+            },
+            "s": {
+              "label": "Status"
+            },
+            "n": {
+              "label": "Checked"
+            },
+            "b": {
+              "label": "Broken"
+            },
+            "r": {
+              "label": "Refused"
+            },
+            "i": {
+              "label": "Internal"
+            }
+          },
+          "rowActions": {
+            "open": {
+              "label": "Open"
+            }
+          },
+          "empty": {
+            "title": "No checks yet",
+            "body": "The server asks every outbound link in your texts, slowly, and shows those that do not answer.",
+            "action": {
+              "label": "Check now"
+            }
+          }
+        },
+        "check": {
+          "title": "Link check",
+          "actions": {
+            "new-check": {
+              "label": "New check"
+            }
+          },
+          "tabs": {
+            "broken": {
+              "side": {
+                "what-was-read": {
+                  "title": "What was read",
+                  "body": "The 500 latest entries, drafts included. Blocks, menus, terms and products are not read. A site that refuses robots (403) shows as broken."
+                }
+              },
+              "label": "Broken",
+              "main": {
+                "stats": {
+                  "items": {
+                    "reachable": {
+                      "label": "Reachable"
+                    },
+                    "broken": {
+                      "label": "Broken"
+                    },
+                    "refused": {
+                      "label": "Refused"
+                    },
+                    "internal": {
+                      "label": "Internal"
+                    }
+                  }
+                },
+                "broken-links": {
+                  "title": "Broken links",
+                  "note": "A check is a snapshot; after fixing the text, run a new check.",
+                  "columns": {
+                    "u": {
+                      "label": "Address"
+                    },
+                    "c": {
+                      "label": "Answer"
+                    },
+                    "e": {
+                      "label": "In entry"
+                    },
+                    "t": {
+                      "label": "Checked"
+                    }
+                  }
+                }
+              }
+            },
+            "all": {
+              "label": "All",
+              "main": {
+                "table": {
+                  "columns": {
+                    "u": {
+                      "label": "Address"
+                    },
+                    "o": {
+                      "label": "Outcome"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "shortLinks": {
+          "title": "Short links",
+          "actions": {
+            "new-short-link": {
+              "label": "New short link"
+            }
+          },
+          "filters": {
+            "status": {
+              "label": "Status"
+            }
+          },
+          "search": "Search the key",
+          "columns": {
+            "key": {
+              "label": "Key"
+            },
+            "tgt": {
+              "label": "Target"
+            },
+            "s": {
+              "label": "Status"
+            },
+            "c": {
+              "label": "Clicks"
+            },
+            "x": {
+              "label": "Expires"
+            },
+            "on": {
+              "label": "Enabled"
+            }
+          },
+          "rowActions": {
+            "open": {
+              "label": "Open"
+            },
+            "qr-code": {
+              "label": "QR code"
+            },
+            "pause": {
+              "label": "Pause",
+              "toast": "Link paused"
+            },
+            "resume": {
+              "label": "Resume",
+              "toast": "Link enabled"
+            },
+            "delete": {
+              "label": "Delete"
+            }
+          },
+          "empty": {
+            "title": "No short links yet",
+            "body": "A short address for a poster, a message or a QR code that counts the visits.",
+            "action": {
+              "label": "New short link"
+            }
+          }
+        },
+        "shortLink": {
+          "title": "Short link",
+          "actions": {
+            "qr-code": {
+              "label": "QR code"
+            },
+            "edit": {
+              "label": "Edit"
+            }
+          },
+          "more": {
+            "pause": {
+              "label": "Pause",
+              "toast": "Link paused"
+            },
+            "resume": {
+              "label": "Resume",
+              "toast": "Link enabled"
+            },
+            "delete": {
+              "label": "Delete"
+            }
+          },
+          "tabs": {
+            "clicks": {
+              "side": {
+                "link": {
+                  "title": "Link",
+                  "rows": {
+                    "address": {
+                      "label": "Address"
+                    },
+                    "target": {
+                      "label": "Target"
+                    },
+                    "expires": {
+                      "label": "Expires"
+                    },
+                    "note": {
+                      "label": "Note"
+                    }
+                  }
+                },
+                "callout": {
+                  "body": "This code is on paper; change the target instead of deleting."
+                }
+              },
+              "label": "Clicks",
+              "main": {
+                "clicks-per-day-last-30-days": {
+                  "title": "Clicks per day · last 30 days",
+                  "note": "Days are UTC; a click after midnight in Tehran falls on the day before. Messenger preview robots are counted too."
+                }
+              }
+            }
+          }
+        },
+        "shortLinkForm": {
+          "title": "New short link",
+          "side": {
+            "callout": {
+              "body": "admin, cart and other site words are reserved. A deleted key is never given to another organisation."
+            }
+          },
+          "sections": {
+            "target": {
+              "title": "Target",
+              "fields": {
+                "targetType": {
+                  "options": {
+                    "an-entry-of-the-site": {
+                      "label": "An entry of the site",
+                      "description": "Keeps working if the page’s address changes"
+                    },
+                    "an-address": {
+                      "label": "An address",
+                      "description": "A path or another allowed site"
+                    }
+                  },
+                  "label": "Where to"
+                },
+                "targetEntryId": {
+                  "label": "Entry",
+                  "help": "Trashed entries are not offered."
+                },
+                "targetUrl": {
+                  "label": "Target address",
+                  "help": "For “An address”: a path of this site, or a full address of an allowed site."
+                }
+              }
+            },
+            "key": {
+              "title": "Key",
+              "fields": {
+                "key": {
+                  "label": "Key (optional)",
+                  "help": "Empty: 7 characters for a published page, 26 for an unpublished one. 3 to 64, a-z, 0-9 and hyphens. Never changes."
+                }
+              }
+            },
+            "time-and-note": {
+              "title": "Time and note",
+              "fields": {
+                "expiresAt": {
+                  "label": "Expires (optional)"
+                },
+                "enabled": {
+                  "label": "Enabled"
+                },
+                "note": {
+                  "label": "Note"
+                }
+              }
+            }
+          },
+          "submit": {
+            "label": "Create link",
+            "toast": "Link created"
+          }
+        },
+        "shortLinkEdit": {
+          "title": "Edit {name}",
+          "sections": {
+            "link": {
+              "title": "Link",
+              "fields": {
+                "key": {
+                  "label": "Key",
+                  "help": "A printed key never changes; make another link for a new key."
+                },
+                "targetType": {
+                  "options": {
+                    "an-entry-of-the-site": {
+                      "label": "An entry of the site",
+                      "description": "Keeps working if the page’s address changes"
+                    },
+                    "an-address": {
+                      "label": "An address",
+                      "description": "A path or another allowed site"
+                    }
+                  },
+                  "label": "Where to"
+                },
+                "targetEntryId": {
+                  "label": "Target entry"
+                },
+                "targetUrl": {
+                  "label": "Target address",
+                  "help": "For “An address”: a path of this site, or a full address of an allowed site."
+                },
+                "expiresAt": {
+                  "label": "Expires",
+                  "help": "Empty: never expires."
+                },
+                "enabled": {
+                  "label": "Enabled"
+                },
+                "note": {
+                  "label": "Note"
+                }
+              }
+            }
+          },
+          "submit": {
+            "label": "Save",
+            "toast": "Saved"
+          }
+        }
+      },
+      "dialogs": {
+        "deleteRedirect": {
+          "title": "Delete the redirect from {name}?",
+          "body": "From the next request this address answers “not found” and its hit count ({count, number}) is lost. To stop it for now, pause it.",
+          "confirm": {
+            "label": "Delete"
+          },
+          "toast": "Rule deleted"
+        },
+        "nfRedirect": {
+          "fields": {
+            "target": {
+              "label": "To"
+            },
+            "statusCode": {
+              "options": {
+                "301-permanent": {
+                  "label": "301 · permanent"
+                },
+                "302-temporary": {
+                  "label": "302 · temporary"
+                }
+              },
+              "label": "Code"
+            },
+            "note": {
+              "label": "Note"
+            }
+          },
+          "title": "Redirect {name}",
+          "body": "An exact rule is made from this path and the row leaves the queue.",
+          "callout": {
+            "body": "A whole section broken? Make a pattern under Redirects, then dismiss the rest one by one."
+          },
+          "confirm": {
+            "label": "Create redirect"
+          },
+          "toast": "Redirect created"
+        },
+        "startCheck": {
+          "title": "Check outbound links?",
+          "body": "The server asks each address half a second apart; 2,000 addresses take at least 17 minutes. One check runs at a time on the instance and cannot be stopped or deleted. No message when it ends.",
+          "confirm": {
+            "label": "Start the check"
+          },
+          "toast": "The check is queued"
+        },
+        "qr": {
+          "fields": {
+            "size": {
+              "label": "Module size",
+              "help": "1 to 64"
+            },
+            "margin": {
+              "label": "Margin",
+              "help": "0 to 16"
+            },
+            "ecc": {
+              "options": {
+                "l": {
+                  "label": "L"
+                },
+                "m": {
+                  "label": "M"
+                },
+                "q": {
+                  "label": "Q"
+                },
+                "h": {
+                  "label": "H"
+                }
+              },
+              "label": "Error correction"
+            },
+            "includeInactive": {
+              "label": "Even if inactive",
+              "help": "A code is made for a paused or expired link, but nobody would arrive."
+            }
+          },
+          "title": "QR code for {name}",
+          "callout": {
+            "body": "The browser keeps the code a day. If the store’s address changed, reload without the cache before printing. Publish the page before the poster goes up."
+          },
+          "confirm": {
+            "label": "Download SVG"
+          },
+          "toast": "SVG ready"
+        },
+        "deleteShort": {
+          "title": "Delete {name}?",
+          "body": "Every printed code answers “not found” and the click count ({count, number}) is lost. The key is retired; only this organisation can mint it again. Better: pause it or change the target.",
+          "callout": {
+            "body": "Keep the link, change the target"
+          },
+          "confirm": {
+            "label": "Delete forever"
+          },
+          "toast": "Link deleted"
+        }
+      },
+      "words": {
+        "exact": "Exact",
+        "pattern": "Pattern",
+        "pattern-order": "Pattern · order {order, number}",
+        "manual": "Manual",
+        "automatic": "Automatic",
+        "internal": "Internal",
+        "external": "External",
+        "system": "System",
+        "permanent": "301 · permanent",
+        "temporary": "302 · temporary",
+        "in-force": "Enabled",
+        "paused": "Paused",
+        "live": "Live",
+        "expired": "Expired",
+        "made-by": "made by {who}",
+        "waiting": "Waiting",
+        "dismissed": "Dismissed",
+        "run": {
+          "PENDING": "Pending",
+          "RUNNING": "Running",
+          "COMPLETED": "Completed",
+          "FAILED": "Failed"
+        },
+        "check-of": "Check of {when}",
+        "finished": "finished {when}",
+        "addresses": "{count, plural, one {# address} other {# addresses}}",
+        "broken-count": "{count, plural, other {# broken}}",
+        "no-answer": "No answer",
+        "outcome": {
+          "REACHABLE": "Reachable",
+          "BROKEN": "Broken",
+          "REFUSED": "Refused",
+          "INTERNAL": "Internal"
+        },
+        "no-broken": "No broken link was found",
+        "no-results": "No address has been checked yet",
+        "entry": "Entry {id}",
+        "entry-status": {
+          "DRAFT": "draft",
+          "PUBLISHED": "published",
+          "ARCHIVED": "archived"
+        },
+        "hand-picked": "hand-picked key",
+        "expires": "Expires {when}",
+        "clicks": "Clicks",
+        "clicks-total": "{count, number} clicks in this window · {lifetime, number} lifetime"
+      }
     }
   }
 }

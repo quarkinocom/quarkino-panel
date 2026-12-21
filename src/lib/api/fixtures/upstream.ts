@@ -429,6 +429,7 @@ function fixtureAccess(requested: string | null): Response {
           "divisions.*",
           "settings.*",
           "media.*",
+          "links.*",
           "terms_documents.*",
           "users.*",
           "roles.*",
