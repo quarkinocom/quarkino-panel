@@ -30,13 +30,10 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 import { repoRoot } from "../support/files.ts";
-import { absentRoutes, appRoutes, readGuard, sessionFor } from "../../e2e/app-routes.ts";
-import { authConfig } from "../../src/config/auth.ts";
+import { appRoutes, readGuard, sessionFor } from "../../e2e/app-routes.ts";
 import { ROUTE_EXCLUSIONS } from "../../e2e/a11y-suppressions.ts";
 
 const ROUTES = appRoutes(repoRoot);
-/** What the guard is held against: every route there is, switched on or not. */
-const EVERY = [...ROUTES, ...absentRoutes(repoRoot)];
 
 test("the derivation finds the routes that exist", () => {
   const paths = ROUTES.map((route) => route.path).filter((path) => path !== null);
@@ -84,13 +81,12 @@ test("public beats protected, and unlisted is public", () => {
   assert.equal(sessionFor("/anything-nobody-listed", guard), "out");
 });
 
-test("the guard this repo actually ships puts the two auth routes signed out", () => {
+test("the guard this repo actually ships puts sign-in signed out", () => {
   // The defect that made this issue possible, stated as a test: the `a11y`
   // project carries `storageState`, and a signed-in visitor to `/signin` is
   // redirected. Sweeping it with a session measures the dashboard.
-  const byPath = new Map(EVERY.map((route) => [route.path, route.session]));
+  const byPath = new Map(ROUTES.map((route) => [route.path, route.session]));
   assert.equal(byPath.get("/signin"), "out");
-  assert.equal(byPath.get("/signup"), "out");
   assert.equal(byPath.get("/"), "in");
   assert.equal(byPath.get("/catalog"), "in");
 });
@@ -124,7 +120,7 @@ test("every route with an address is named by the guard", () => {
       prefix === "/" ? path === "/" : path === prefix || path.startsWith(`${prefix}/`),
     );
 
-  const unnamed = EVERY.filter((route) => route.path !== null && !named(route.path));
+  const unnamed = ROUTES.filter((route) => route.path !== null && !named(route.path));
 
   assert.deepEqual(
     unnamed.map((route) => `${route.path}  (${route.file})`),
@@ -138,7 +134,7 @@ test("every route with an address is named by the guard", () => {
   // repository: a guard entry naming a route that no longer exists is a hole
   // somebody will widen. Prefixes are allowed to cover several routes, so what
   // is checked is that each entry covers *something*.
-  const addressed = EVERY.map((route) => route.path).filter((path) => path !== null);
+  const addressed = ROUTES.map((route) => route.path).filter((path) => path !== null);
   const covers = (prefix: string) =>
     addressed.some((path) =>
       prefix === "/" ? path === "/" : path === prefix || path.startsWith(`${prefix}/`),
@@ -181,58 +177,4 @@ test("every route is swept or excluded by name, and no exclusion outlives its ro
   for (const exclusion of ROUTE_EXCLUSIONS) {
     assert.ok(exclusion.reason.length > 40, `${exclusion.file} needs a real reason`);
   }
-});
-
-test("a route the config switches off is not swept, and the derivation agrees with the config", () => {
-  /**
-   * `/signup` is a `page.tsx` that answers 404 unless `src/config/auth.ts`
-   * switches registration on. The sweeps request what `appRoutes` returns, so
-   * if the two disagreed the accessibility sweep would audit `not-found.tsx`
-   * under the sign-up form's name. The derivation reads the switch as source
-   * text; this reads it as a value, and the two must say the same thing.
-   */
-  const off = absentRoutes(repoRoot).map((route) => route.path);
-  const swept = ROUTES.map((route) => route.path);
-  if (authConfig.selfRegistration === false) {
-    assert.deepEqual(off, ["/signup"]);
-    assert.ok(!swept.includes("/signup"));
-  } else {
-    assert.deepEqual(off, []);
-    assert.ok(swept.includes("/signup"));
-  }
-});
-
-test("a switch whose shape moved throws rather than sweeping a 404", () => {
-  const root = mkdtempSync(join(tmpdir(), "switch-"));
-  mkdirSync(join(root, "src/app/signup"), { recursive: true });
-  mkdirSync(join(root, "src/config"), { recursive: true });
-  writeFileSync(join(root, "src/app/signup/page.tsx"), "export default function Page() {}");
-  writeFileSync(
-    join(root, "src/proxy.ts"),
-    'const PROTECTED = ["/"];\nconst PUBLIC = ["/signup"];',
-  );
-
-  writeFileSync(join(root, "src/config/auth.ts"), "export const authConfig = {};");
-  assert.throws(() => appRoutes(root), /selfRegistration: false/);
-
-  // A comment quoting the switch is not the switch.
-  writeFileSync(
-    join(root, "src/config/auth.ts"),
-    "// selfRegistration: false\nexport const authConfig = { selfRegistration: { termsUrl: '' } };",
-  );
-  assert.deepEqual(
-    appRoutes(root).map((route) => route.path),
-    ["/signup"],
-  );
-  assert.deepEqual(absentRoutes(root), []);
-
-  writeFileSync(
-    join(root, "src/config/auth.ts"),
-    "export const authConfig = { selfRegistration: false };",
-  );
-  assert.deepEqual(appRoutes(root), []);
-  assert.deepEqual(
-    absentRoutes(root).map((route) => route.path),
-    ["/signup"],
-  );
 });

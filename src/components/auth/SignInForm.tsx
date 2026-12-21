@@ -11,18 +11,11 @@ import {
   AuthHeading,
   AuthProviders,
 } from "@/components/auth/auth-chrome";
-import Link from "next/link";
 import React, { useState } from "react";
 
 import { signInFailureMessage, useSignIn } from "@/lib/api/react/useSignIn";
 
-/**
- * `signUp` draws the *Sign up* link, and only the page can say whether there is
- * a sign-up to link to: the fork's switch and the backend's endpoint are both
- * read on the server. Off by default, so a caller that does not ask gets
- * no link to a route that answers 404.
- */
-export default function SignInForm({ signUp = false }: { signUp?: boolean }) {
+export default function SignInForm() {
   const t = useTranslations("auth.signinform");
 
   const [isChecked, setIsChecked] = useState(false);
@@ -161,26 +154,6 @@ export default function SignInForm({ signUp = false }: { signUp?: boolean }) {
                 </div>
               </div>
             </form>
-
-            {signUp && (
-              <div className="mt-5">
-                <p className="text-foreground-muted text-center text-sm font-normal sm:text-start">
-                  {t("dont-have-an-account")}{" "}
-                  <Link
-                    href="/signup"
-                    /* Underlined **at rest**, not on hover. axe measured this
-                       link at 1.26:1 against the sentence around it in light and
-                       1.11:1 in dark, where the bar for colour alone is 3:1 — so
-                       colour was the only thing marking it and it was not marking
-                       it. A hover underline reaches neither a reader who is not
-                       hovering nor one who cannot see the hue. */
-                    className="text-primary-strong hover:text-primary-hover underline underline-offset-2"
-                  >
-                    {t("sign-up")}
-                  </Link>
-                </p>
-              </div>
-            )}
           </div>
         </div>
       </div>

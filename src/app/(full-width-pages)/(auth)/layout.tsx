@@ -47,9 +47,7 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
 
             `ThemeTogglerTwo` was a 56px primary-filled circle holding two
             hand-copied sun/moon paths and **no accessible name at all** — axe
-            reported `button-name`, critical, on every combination of `/signin`
-            and `/signup`, the two routes both forks inherit and neither
-            deletes. `ThemeToggleButton` is the same control, already named
+            reported `button-name`, critical, on every combination of `/signin`. `ThemeToggleButton` is the same control, already named
             from `messages/*.json` and already drawing lucide's `Sun` and
             `Moon`, so the fix and the de-duplication are the same edit.
 

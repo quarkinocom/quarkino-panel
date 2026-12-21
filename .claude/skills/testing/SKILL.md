@@ -319,7 +319,7 @@ Verified by five consecutive runs of an unchanged build: 80 passed, five times.
 
 | suite | Chromium | Firefox | WebKit | Pixel 7 (touch) |
 |---|---|---|---|---|
-| sign-in, the guard, sign-up, Persian sign-in | ✓ | ✓ | ✓ | ✓ |
+| sign-in, the guard, Persian sign-in | ✓ | ✓ | ✓ | ✓ |
 | the catalogue's standalone flows (list, form, palette, editor, mask, stepper…) | ✓ | ✓ | ✓ | ✓ |
 | landmarks, focus clearance, drawer, sheet, headers, reflow, targets | ✓ | ✓ | ✓ | ✓ |
 | every state × every combination, and every entry's sideways check | ✓ | — | — | — |

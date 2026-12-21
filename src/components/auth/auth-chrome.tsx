@@ -8,9 +8,9 @@ import { ChevronLeft } from "lucide-react";
 import Image from "next/image";
 
 /**
- * The chrome both auth screens draw, written once.
+ * The chrome the auth screens draw, written once.
  *
- * `SignInForm` and `SignUpForm` carried it **byte for byte twice**: the back
+ * Two auth forms once carried it **byte for byte twice**: the back
  * link, the heading pair, the two provider buttons and the rule with a word on
  * it. Twenty-six raw colour utilities in each file, and the provider button —
  * eight of them, plus its own `rounded-control` and padding — written out

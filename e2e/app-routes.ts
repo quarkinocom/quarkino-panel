@@ -164,37 +164,8 @@ function walk(root: string, here: string[], into: AppRoute[], guard: Guard): voi
   }
 }
 
-/**
- * A route the application has, and a switch in `src/config/` that can take it
- * away.
- *
- * `/signup` is a `page.tsx` in every fork and a 404 in most of them: the page
- * answers `notFound()` unless `src/config/auth.ts` switches registration on.
- * A sweep that walked the file system and requested it would audit the 404
- * page under the sign-up form's name and report it clean — a lie of exactly
- * the shape an earlier issue was about, arriving by a switch rather than by an omission.
- * So the switch is read here, as source text like the guard, and a route it
- * turns off leaves the sweeps and is held to answering 404 instead.
- */
-const SWITCHES: readonly { path: string; file: string; key: string }[] = [
-  { path: "/signup", file: "src/config/auth.ts", key: "selfRegistration" },
-];
-
-/** Whether a switch is off, read as source text: `key: false` or `key: {`. */
-function switchedOff(root: string, file: string, key: string): boolean {
-  const source = readFileSync(join(root, file), "utf8").replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, "");
-  const match = new RegExp(`\\b${key}:\\s*(false\\b|\\{)`).exec(source);
-  if (!match) {
-    throw new Error(
-      `\`${key}: false\` or \`${key}: {\` is gone from ${file}. The switch's shape moved, and ` +
-        `this derivation can no longer say whether its route is there to be swept.`,
-    );
-  }
-  return match[1] === "false";
-}
-
-/** Every route under `src/app`, switched on or not, sorted by file. */
-function everyRoute(root: string): AppRoute[] {
+/** Every route under `src/app`, sorted by file: what the sweeps request. */
+export function appRoutes(root: string): AppRoute[] {
   const guard = readGuard(root);
   const found: AppRoute[] = [];
   walk(root, [], found, guard);
@@ -207,27 +178,4 @@ function everyRoute(root: string): AppRoute[] {
   }
   // Sorted so the sweep's order is stable across machines — `readdirSync` is not.
   return found.sort((a, b) => a.file.localeCompare(b.file));
-}
-
-function offPaths(root: string): Set<string> {
-  return new Set(
-    SWITCHES.filter(({ file, key }) => switchedOff(root, file, key)).map(({ path }) => path),
-  );
-}
-
-/** Every route the application serves: what the sweeps request. */
-export function appRoutes(root: string): AppRoute[] {
-  const routes = everyRoute(root);
-  const off = offPaths(root);
-  return routes.filter((route) => route.path === null || !off.has(route.path));
-}
-
-/**
- * Every route the application has and a switch has turned off. Each must
- * answer 404, and `e2e/a11y.spec.ts` holds it to that.
- */
-export function absentRoutes(root: string): AppRoute[] {
-  const routes = everyRoute(root);
-  const off = offPaths(root);
-  return routes.filter((route) => route.path !== null && off.has(route.path));
 }

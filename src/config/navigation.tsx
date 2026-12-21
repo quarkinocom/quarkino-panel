@@ -1,6 +1,5 @@
 import React from "react";
 
-import { authConfig } from "@/config/auth";
 import type { NavEntry, NavSection } from "@/lib/navigation/registry";
 
 import { Box, LayoutGrid, Plug } from "lucide-react";
@@ -47,15 +46,7 @@ const othersItems: NavItem[] = [
     icon: <Plug />,
     key: "authentication",
     labelKey: "authentication",
-    items: [
-      { key: "sign-in", labelKey: "sign-in", path: "/signin" },
-      // Absent where the fork has not switched registration on. The
-      // backend's half of that question is asked on the server, by the page;
-      // this tree is drawn in the browser and can only read the switch.
-      ...(authConfig.selfRegistration
-        ? [{ key: "sign-up", labelKey: "sign-up", path: "/signup" }]
-        : []),
-    ],
+    items: [{ key: "sign-in", labelKey: "sign-in", path: "/signin" }],
   },
 ];
 
