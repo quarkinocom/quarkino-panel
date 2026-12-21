@@ -357,7 +357,8 @@ export interface FormDialogBinding<T> extends Named<T> {
   fields: FieldBindings;
   initial?(record: T): FormValues;
   request(values: FormValues, page: PageParams, record: T): RequestParts;
-  after?(answer: never, tools: PageTools): void;
+  /** `values` are what was sent, for a dialog that leads to another about the same thing. */
+  after?(answer: never, tools: PageTools, values: FormValues): void;
 }
 
 export interface CustomDialogProps {
@@ -376,7 +377,7 @@ export type DialogBinding =
 
 export interface PageBinding {
   /** What the page's own record is called in its dialogs and menus, where not its title. */
-  recordName?(record: never): string;
+  recordName?(record: never): string | undefined;
   views: Readonly<Record<string, ViewBinding>>;
   /** By the action's id, wherever on the page it is. */
   actions?: Readonly<Record<string, ActionBinding<unknown>>>;
