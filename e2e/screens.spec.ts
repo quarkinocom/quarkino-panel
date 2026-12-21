@@ -614,3 +614,32 @@ test("an invoice is read and saved as a file", async ({ page, consoleErrors }) =
   await passesAxe(page);
   expect(consoleErrors).toEqual([]);
 });
+
+test("the order workflow is read state by state, and a move is edited", async ({
+  page,
+  consoleErrors,
+}) => {
+  await page.goto("/commerce/order-workflow");
+  await expect(page.getByText("No move leads out of it").first()).toBeVisible();
+  await passesAxe(page);
+  for (const tab of ["States", "Moves", "Effects"]) {
+    await page.getByRole("tab", { name: tab }).click();
+    await passesAxe(page);
+  }
+  await page.goto("/commerce/order-workflow/move?key=hand_to_courier");
+  await expect(page.getByLabel(/^Button label/)).toHaveValue("Hand to the courier");
+  await passesAxe(page);
+  const saved = page.waitForRequest((request) => request.method() === "PUT");
+  await page.getByLabel(/^Button label/).fill("Give to the courier");
+  await page.getByRole("button", { name: "Save move" }).click();
+  expect((await saved).postDataJSON()).toMatchObject({
+    key: "hand_to_courier",
+    label: "Give to the courier",
+    effectKeys: ["effect.snapshot_tracking"],
+  });
+  await expect(page.getByText("Move saved")).toBeVisible();
+  await page.goto("/commerce/order-workflow/state?key=at_workshop");
+  await expect(page.getByLabel(/^Name/)).toHaveValue("At the workshop");
+  await passesAxe(page);
+  expect(consoleErrors).toEqual([]);
+});

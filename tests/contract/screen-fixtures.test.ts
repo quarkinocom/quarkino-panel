@@ -1308,6 +1308,32 @@ const EXCHANGES: Exchange[] = [
   { operation: operations.listFiscalDocuments, query: { orderId: "ord_4" } },
   { operation: operations.listRemarks, params: { targetType: "order", targetId: "ord_1" } },
   { operation: operations.getOrderWorkflow },
+  {
+    operation: operations.saveOrderWorkflowState,
+    body: { key: "gift_wrap", name: "Gift wrapping", category: "PROCESSING", paid: true },
+  },
+  {
+    operation: operations.saveOrderWorkflowTransition,
+    body: { key: "wrap", label: "Wrap it", fromKey: "paid", toKey: "gift_wrap" },
+  },
+  {
+    operation: operations.saveOrderWorkflowTransition,
+    body: {
+      key: "wrap",
+      label: "Wrap it",
+      fromKey: "paid",
+      toKey: "gift_wrap",
+      effectKeys: ["effect.no_such"],
+    },
+    status: 422,
+  },
+  { operation: operations.deleteOrderWorkflowTransition, params: { key: "wrap" } },
+  { operation: operations.retireOrderWorkflowState, params: { key: "gift_wrap" } },
+  {
+    operation: operations.retireOrderWorkflowState,
+    params: { key: "pending_payment" },
+    status: 409,
+  },
   { operation: operations.getOrderEditPolicy, params: { id: "ord_2" } },
   {
     operation: operations.updateOrderStatus,

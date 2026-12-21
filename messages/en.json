@@ -16912,6 +16912,262 @@
         "vat": "VAT {number}",
         "no-buyer": "No buyer named"
       }
+    },
+    "order-workflow": {
+      "title": "Order workflow",
+      "views": {
+        "graph": {
+          "title": "Order workflow",
+          "subtitle": "The states of an order and the moves between them. There is one workflow for the whole instance.",
+          "actions": {
+            "reload": {
+              "label": "Reload"
+            },
+            "new-move": {
+              "label": "New move"
+            },
+            "new-state": {
+              "label": "New state"
+            }
+          },
+          "tabs": {
+            "graph": {
+              "label": "Path",
+              "main": {
+                "stats": {
+                  "items": {
+                    "states": {
+                      "label": "States"
+                    },
+                    "moves": {
+                      "label": "Moves"
+                    },
+                    "timed-moves": {
+                      "label": "Timed moves"
+                    },
+                    "problems": {
+                      "label": "Problems"
+                    }
+                  }
+                },
+                "the-order-s-path": {
+                  "title": "The states, and the moves out of each"
+                },
+                "callout": {
+                  "title": "The flags decide",
+                  "body": "An order behaves by the flags of the state it is in, not by its name."
+                }
+              }
+            },
+            "states": {
+              "label": "States",
+              "main": {
+                "states": {
+                  "title": "States",
+                  "actions": {
+                    "new-state": {
+                      "label": "New state"
+                    }
+                  },
+                  "columns": {
+                    "name": {
+                      "label": "Name"
+                    },
+                    "cat": {
+                      "label": "Category"
+                    },
+                    "flags": {
+                      "label": "Flags"
+                    },
+                    "vis": {
+                      "label": "Customer sees"
+                    },
+                    "n": {
+                      "label": "In / out"
+                    }
+                  },
+                  "rowActions": {
+                    "edit": {
+                      "label": "Edit"
+                    },
+                    "retire": {
+                      "label": "Retire"
+                    }
+                  }
+                }
+              }
+            },
+            "moves": {
+              "label": "Moves",
+              "main": {
+                "moves": {
+                  "title": "Moves",
+                  "actions": {
+                    "new-move": {
+                      "label": "New move"
+                    }
+                  },
+                  "columns": {
+                    "label": {
+                      "label": "Move"
+                    },
+                    "path": {
+                      "label": "From / to"
+                    },
+                    "who": {
+                      "label": "Who"
+                    },
+                    "fx": {
+                      "label": "Effects"
+                    },
+                    "timer": {
+                      "label": "Timer"
+                    }
+                  },
+                  "rowActions": {
+                    "edit": {
+                      "label": "Edit"
+                    },
+                    "remove-move": {
+                      "label": "Remove move"
+                    }
+                  }
+                }
+              }
+            },
+            "effects": {
+              "label": "Effects",
+              "main": {
+                "effect-registry-from-the-code": {
+                  "title": "What a move can do",
+                  "note": "The instance’s code sets this list. A move only names things on it."
+                }
+              }
+            }
+          }
+        },
+        "state": {
+          "title": "Workflow state",
+          "subtitle": "Saving replaces the whole state.",
+          "submit": {
+            "label": "Save state",
+            "toast": "State saved"
+          }
+        },
+        "transition": {
+          "title": "Workflow move",
+          "subtitle": "Saving replaces the whole move, with everything it does.",
+          "submit": {
+            "label": "Save move",
+            "toast": "Move saved"
+          }
+        }
+      },
+      "dialogs": {
+        "retire": {
+          "title": "Retire “{name}”?",
+          "body": "The state leaves the workflow. While an order sits in it the server refuses: move those orders first.",
+          "callout": {
+            "body": "It is refused too if the workflow would not hold together without it."
+          },
+          "confirm": {
+            "label": "Retire"
+          },
+          "toast": "State retired"
+        },
+        "removeMove": {
+          "title": "Remove the move “{name}”?",
+          "body": "Orders can no longer go this way. The server refuses if the workflow would not hold together without it.",
+          "confirm": {
+            "label": "Remove move"
+          },
+          "toast": "Move removed"
+        }
+      },
+      "words": {
+        "category": {
+          "PENDING": "Pending",
+          "PROCESSING": "Processing",
+          "COMPLETED": "Completed",
+          "CANCELLED": "Cancelled",
+          "REFUNDED": "Refunded"
+        },
+        "flag": {
+          "isInitial": "Initial",
+          "isEntry": "Entry",
+          "paid": "Paid",
+          "fulfilled": "Fulfilled",
+          "stockCommitted": "Stock committed",
+          "isTerminal": "Terminal"
+        },
+        "phase": {
+          "guard": "Guard",
+          "pre": "Before",
+          "effect": "During",
+          "post": "After"
+        },
+        "no-moves-out": "No move leads out of it",
+        "in-out": "{in, number} / {out, number}",
+        "path": "{from} → {to}",
+        "goes-to": "to {to}",
+        "by-operator": "Operator",
+        "by-customer": "Customer",
+        "by-system": "System only",
+        "after-hours": "{count, plural, one {By itself after # hour} other {By itself after # hours}}",
+        "after-minutes": "{count, plural, one {By itself after # minute} other {By itself after # minutes}}",
+        "problems": "{count, plural, one {The workflow has # problem} other {The workflow has # problems}}",
+        "no-states": "There are no states",
+        "no-moves": "There are no moves",
+        "no-effects": "There is nothing on the list",
+        "not-there": "That is not in the workflow. Somebody else may have removed it.",
+        "key-taken": "This key is there already. Edit that one.",
+        "group": {
+          "name": "Identity",
+          "flags": "Flags",
+          "flags-help": "These decide how an order behaves in this state.",
+          "path": "Path",
+          "who": "Who",
+          "does": "What it does",
+          "does-help": "The names are the server’s, and one it does not know is refused."
+        },
+        "field": {
+          "key": "Key",
+          "key-help": "Lower-case letters, digits and _. It cannot change later.",
+          "name": "Name",
+          "category": "Category",
+          "paid": "Paid",
+          "paid-help": "The money has arrived.",
+          "fulfilled": "Fulfilled",
+          "fulfilled-help": "The goods have left the shop.",
+          "stock": "Stock committed",
+          "terminal": "Terminal",
+          "terminal-help": "An order ends here, and can be closed.",
+          "initial": "Initial",
+          "initial-help": "A placed order starts here.",
+          "entry": "Entry",
+          "entry-help": "An order enters the workflow here, before it is placed.",
+          "visible": "The customer sees it",
+          "label": "Button label",
+          "from": "From",
+          "to": "To",
+          "admin": "An operator may do it",
+          "customer": "The customer may do it",
+          "capability": "Required capability",
+          "capability-help": "Such as orders:manage. Empty asks for none of its own.",
+          "auto": "By itself after (minutes)",
+          "auto-help": "Empty means never.",
+          "guards": "Guards",
+          "pre": "Before",
+          "effects": "During",
+          "post": "After",
+          "post-help": "A message is named after the colon, such as post.notify:order.shipped"
+        },
+        "state-note-title": "The state first, then a move",
+        "state-note": "An order reaches a new state only by a move. Until one leads to it, it stands among the problems.",
+        "used-title": "Where it is used",
+        "moves-in": "Moves in",
+        "moves-out": "Moves out"
+      }
     }
   }
 }

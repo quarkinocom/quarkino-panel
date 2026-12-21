@@ -1,6 +1,12 @@
-import { getOrderWorkflow } from "../generated/quarkino-operations.ts";
+import {
+  deleteOrderWorkflowTransition,
+  getOrderWorkflow,
+  retireOrderWorkflowState,
+  saveOrderWorkflowState,
+  saveOrderWorkflowTransition,
+} from "../generated/quarkino-operations.ts";
 import type { Answer } from "../shapes.ts";
-import { ok, type FixtureAnswer } from "./screen-answers.ts";
+import { ok, refuse, type FixtureAnswer } from "./screen-answers.ts";
 
 export type OrderWorkflow = Answer<"getOrderWorkflow">;
 type State = OrderWorkflow["states"][number];
@@ -135,7 +141,86 @@ export const seedWorkflow = (): OrderWorkflow => ({
   problems: [],
 });
 
+/** What the server says of the graph as it is now. */
+const problemsOf = ({ states, transitions }: OrderWorkflow): OrderWorkflow["problems"] =>
+  states
+    .filter(
+      ({ key, isEntry, isInitial }) =>
+        !isEntry && !isInitial && !transitions.some(({ toKey }) => toKey === key),
+    )
+    .map(({ name }) => ({
+      code: "unreachable_state",
+      detail: `No move leads to “${name}”.`,
+    }));
+
 export function orderWorkflowAnswers(): FixtureAnswer[] {
-  const workflow = seedWorkflow();
-  return [[getOrderWorkflow, () => ok(workflow)]];
+  let workflow = seedWorkflow();
+  const missing = () =>
+    refuse(404, "NOT_FOUND", "order_workflow.not_found", "That is not in the workflow.");
+  const change = (next: Partial<OrderWorkflow>) => {
+    const whole = { ...workflow, ...next, version: workflow.version + 1 };
+    workflow = { ...whole, problems: problemsOf(whole) };
+    return ok(workflow);
+  };
+  /** The same place for one that is there, and the end for one that is not. */
+  const put = <One extends { key?: string }>(every: readonly One[], one: One): One[] =>
+    every.some(({ key }) => key === one.key)
+      ? every.map((old) => (old.key === one.key ? one : old))
+      : [...every, one];
+
+  return [
+    [getOrderWorkflow, () => ok(workflow)],
+    [
+      saveOrderWorkflowState,
+      ({ body }) => {
+        const { key, name, category, sortOrder = 0, ...more } = body as State;
+        const next = state(key!, name!, category!, sortOrder, { nameKey: null, ...more });
+        return change({ states: put(workflow.states, next) });
+      },
+    ],
+    [
+      retireOrderWorkflowState,
+      ({ params: { key } }) => {
+        if (!workflow.states.some((one) => one.key === key)) return missing();
+        if (key === "pending_payment")
+          return refuse(
+            409,
+            "CONFLICT",
+            "order_workflow.state_in_use",
+            "There are orders in this state.",
+          );
+        return change({
+          states: workflow.states.filter((one) => one.key !== key),
+          transitions: workflow.transitions.filter(
+            ({ fromKey, toKey }) => fromKey !== key && toKey !== key,
+          ),
+        });
+      },
+    ],
+    [
+      saveOrderWorkflowTransition,
+      ({ body }) => {
+        const { key, label, fromKey, toKey, sortOrder = 0, ...more } = body as Transition;
+        const named = [more.guardKeys, more.preEffectKeys, more.effectKeys, more.postEffectKeys]
+          .flatMap((keys) => keys ?? [])
+          .find((one) => !workflow.effects.some((known) => known.key === one.split(":")[0]));
+        if (named)
+          return refuse(
+            422,
+            "VALIDATION_FAILED",
+            "order_workflow.unknown_effect",
+            `There is nothing called ${named}.`,
+          );
+        const next = move(key!, label!, fromKey!, toKey!, sortOrder, more);
+        return change({ transitions: put(workflow.transitions, next) });
+      },
+    ],
+    [
+      deleteOrderWorkflowTransition,
+      ({ params: { key } }) =>
+        workflow.transitions.some((one) => one.key === key)
+          ? change({ transitions: workflow.transitions.filter((one) => one.key !== key) })
+          : missing(),
+    ],
+  ];
 }
