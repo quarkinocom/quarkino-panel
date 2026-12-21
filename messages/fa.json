@@ -109,7 +109,8 @@
       "language": "زبان پنل",
       "theme": "پوسته",
       "light": "روشن",
-      "dark": "تیره"
+      "dark": "تیره",
+      "account": "حساب من"
     }
   },
   "tables": {
@@ -510,6 +511,15 @@
     "input-clear": "پاک کردن",
     "phone-label": "تلفن",
     "phone-code-label": "کد کشور",
+    "color-label": "رنگ برند",
+    "slug-label": "نشانی صفحه",
+    "kv-label": "سرصفحه‌های پاسخ",
+    "repeater-label": "پله‌های قیمت",
+    "repeater-col-name": "پله",
+    "repeater-col-qty": "از تعداد",
+    "translations-label": "عنوان",
+    "range-label": "اندازهٔ سفارش",
+    "datetime-label": "زمان شروع",
     "quantity": "تعداد",
     "password-label": "گذرواژه",
     "actions": "کنش‌ها",
@@ -844,6 +854,10 @@
       "invalid-card-number": "یک شمارهٔ کارت معتبر وارد کنید.",
       "invalid-mobile": "یک شمارهٔ موبایل معتبر وارد کنید.",
       "invalid-postal-code": "یک کد پستی ده‌رقمی وارد کنید.",
+      "invalid-color": "رنگ را با شش رقم هگز وارد کنید، مثل #4F46E5.",
+      "invalid-slug": "فقط حروف کوچک لاتین، ارقام و خط تیره مجاز است.",
+      "duplicate-keys": "هر کلید فقط یک بار می‌تواند بیاید.",
+      "range-order": "شروع نباید از پایان بیشتر باشد.",
       "must-match": "باید با «{other}» یکسان باشد."
     },
     "has-errors": "{count, number} فیلد نیاز به بررسی دارد.",
@@ -885,7 +899,9 @@
       "numbers": "فهرست شماره‌دار"
     },
     "open-record": "باز کردن",
-    "summary-title": "{count, plural, one {این فرم # مشکل دارد} other {این فرم # مشکل دارد}}"
+    "summary-title": "{count, plural, one {این فرم # مشکل دارد} other {این فرم # مشکل دارد}}",
+    "not-saved": "ذخیره نشد",
+    "not-saved-body": "مشکلی پیش آمد و چیزی ذخیره نشد. آنچه نوشته‌اید سر جایش است."
   },
   "filters": {
     "search": "جست‌وجو",
@@ -1109,6 +1125,33 @@
     "with-unit": "{words} {unit}",
     "below-min": "دست‌کم {limit}.",
     "above-max": "حداکثر {limit}."
+  },
+  "color-input": {
+    "pick": "انتخاب رنگ",
+    "placeholder": "#RRGGBB"
+  },
+  "repeater": {
+    "empty": "هنوز ردیفی نیست.",
+    "actions": "عملیات ردیف",
+    "cell": "{column}، ردیف {row, number}",
+    "remove": "حذف ردیف {row, number}",
+    "add": "افزودن ردیف"
+  },
+  "key-value": {
+    "key": "کلید",
+    "value": "مقدار"
+  },
+  "translations": {
+    "missing": "هنوز نوشته نشده"
+  },
+  "range-input": {
+    "from": "از",
+    "to": "تا",
+    "order": "شروع نباید از پایان بیشتر باشد."
+  },
+  "datetime-input": {
+    "date": "تاریخ",
+    "time": "ساعت"
   },
   "password": {
     "show": "نمایش گذرواژه",

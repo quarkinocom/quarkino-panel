@@ -3,6 +3,7 @@
 import * as React from "react";
 
 import { registerBasicFields, registerComplexFields } from "@/components/fields";
+import { registerExtendedFields } from "@/components/fields/extended";
 import { FieldServicesProvider, type FieldServices } from "@/components/fields/services";
 import { FormField } from "@/components/ui/form-field";
 import { getField } from "@/lib/forms/registry";
@@ -30,6 +31,7 @@ import type { RenderArgs } from "@/catalog/render";
 export function FieldCell({ type, state, t }: RenderArgs & { type: string }) {
   registerBasicFields();
   registerComplexFields();
+  registerExtendedFields();
 
   const entry = getField(type);
   const meta = sampleTypeMetadata[type] ?? sampleComplexMetadata[type] ?? {};

@@ -14,6 +14,10 @@
  * happy to be called with more arguments than it names.
  */
 import { phoneIssue } from "@/components/ui/phone-input-value";
+import { isSlug } from "@/components/ui/slug-input-value";
+import { normaliseColor } from "@/lib/forms/color";
+import { hasDuplicateKeys, type KeyValuePair } from "@/lib/forms/key-value";
+import { isRangeReversed, type NumberRange } from "@/lib/forms/range";
 import type { FieldIssue, FieldMetadata } from "@/lib/forms/types";
 
 import { diallingCodesOf } from "./options";
@@ -80,4 +84,24 @@ export function validatePhone(value: string, field?: FieldMetadata): FieldIssue 
   if (!value) return { key: "invalid-phone" };
   const codes = field ? diallingCodesOf(field) : [];
   return phoneIssue(value, codes.length ? codes : undefined);
+}
+
+/** A hex colour, in either spelling. The control writes `#RRGGBB`; a server may have sent less. */
+export function validateColor(value: string): FieldIssue | null {
+  return normaliseColor(value) ? null : { key: "invalid-color" };
+}
+
+/** A finished slug: lower-case Latin letters and digits, hyphen-joined. */
+export function validateSlug(value: string): FieldIssue | null {
+  return isSlug(value) ? null : { key: "invalid-slug" };
+}
+
+/** Two rows under one key would silently drop one on the way to a server's map. */
+export function validateKeyValue(value: readonly KeyValuePair[]): FieldIssue | null {
+  return hasDuplicateKeys(value) ? { key: "duplicate-keys" } : null;
+}
+
+/** A start past the end. Either end may be open. */
+export function validateRange(value: NumberRange): FieldIssue | null {
+  return isRangeReversed(value) ? { key: "range-order" } : null;
 }

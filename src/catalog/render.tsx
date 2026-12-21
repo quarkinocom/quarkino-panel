@@ -81,6 +81,13 @@ import { passwordInputCell } from "./cells/PasswordInput";
 import { permissionMatrixCell } from "./cells/PermissionMatrix";
 import { phoneFieldCell } from "./cells/PhoneField";
 import { phoneInputCell } from "./cells/PhoneInput";
+import { colorInputCell } from "./cells/ColorInput";
+import { dateTimeInputCell } from "./cells/DateTimeInput";
+import { keyValueInputCell } from "./cells/KeyValueInput";
+import { rangeInputCell } from "./cells/RangeInput";
+import { repeaterInputCell } from "./cells/RepeaterInput";
+import { slugInputCell } from "./cells/SlugInput";
+import { translationsInputCell } from "./cells/TranslationsInput";
 import { popoverCell } from "./cells/Popover";
 import { progressCell } from "./cells/Progress";
 import { radioFieldCell } from "./cells/RadioField";
@@ -181,6 +188,13 @@ export const catalogRender: Record<string, CatalogRenderer> = {
   OneTimeCodeInput: oneTimeCodeInputCell,
   PasswordInput: passwordInputCell,
   PhoneInput: phoneInputCell,
+  ColorInput: colorInputCell,
+  DateTimeInput: dateTimeInputCell,
+  KeyValueInput: keyValueInputCell,
+  RangeInput: rangeInputCell,
+  RepeaterInput: repeaterInputCell,
+  SlugInput: slugInputCell,
+  TranslationsInput: translationsInputCell,
   Textarea: textareaCell,
   Checkbox: checkboxCell,
   RadioGroup: radioGroupCell,

@@ -109,7 +109,8 @@
       "language": "Panel language",
       "theme": "Theme",
       "light": "Light",
-      "dark": "Dark"
+      "dark": "Dark",
+      "account": "My account"
     }
   },
   "tables": {
@@ -510,6 +511,15 @@
     "input-clear": "Clear",
     "phone-label": "Phone",
     "phone-code-label": "Dialling code",
+    "color-label": "Brand colour",
+    "slug-label": "Page address",
+    "kv-label": "Response headers",
+    "repeater-label": "Price tiers",
+    "repeater-col-name": "Tier",
+    "repeater-col-qty": "From quantity",
+    "translations-label": "Title",
+    "range-label": "Order size",
+    "datetime-label": "Starts at",
     "quantity": "Quantity",
     "password-label": "Password",
     "actions": "Actions",
@@ -844,6 +854,10 @@
       "invalid-card-number": "Enter a valid card number.",
       "invalid-mobile": "Enter a valid mobile number.",
       "invalid-postal-code": "Enter a ten-digit postal code.",
+      "invalid-color": "Enter a colour as six hex digits, such as #4F46E5.",
+      "invalid-slug": "Use lower-case letters, digits and hyphens only.",
+      "duplicate-keys": "Each key can be used only once.",
+      "range-order": "The start must not be above the end.",
       "must-match": "This must match {other}."
     },
     "has-errors": "{count, number} fields need attention.",
@@ -885,7 +899,9 @@
       "numbers": "Numbered list"
     },
     "open-record": "Open",
-    "summary-title": "{count, plural, one {There is # problem with this form} other {There are # problems with this form}}"
+    "summary-title": "{count, plural, one {There is # problem with this form} other {There are # problems with this form}}",
+    "not-saved": "Not saved",
+    "not-saved-body": "Something went wrong and nothing was saved. What you typed is still here."
   },
   "filters": {
     "search": "Search",
@@ -1109,6 +1125,33 @@
     "with-unit": "{words} {unit}",
     "below-min": "At least {limit}.",
     "above-max": "At most {limit}."
+  },
+  "color-input": {
+    "pick": "Pick a colour",
+    "placeholder": "#RRGGBB"
+  },
+  "repeater": {
+    "empty": "No rows yet.",
+    "actions": "Row actions",
+    "cell": "{column}, row {row, number}",
+    "remove": "Remove row {row, number}",
+    "add": "Add a row"
+  },
+  "key-value": {
+    "key": "Key",
+    "value": "Value"
+  },
+  "translations": {
+    "missing": "Not written yet"
+  },
+  "range-input": {
+    "from": "From",
+    "to": "To",
+    "order": "The start must not be above the end."
+  },
+  "datetime-input": {
+    "date": "Date",
+    "time": "Time"
   },
   "password": {
     "show": "Show password",

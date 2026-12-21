@@ -1,6 +1,6 @@
 {
   "formatVersion": 1,
-  "generatedAt": "2026-12-21T15:50:12.934Z",
+  "generatedAt": "2026-12-21T16:15:06.975Z",
   "entries": [
     {
       "name": "Button",
@@ -1533,6 +1533,405 @@
         }
       ],
       "example": "const [phone, setPhone] = React.useState(\"\");\n\n<FormField label={t(\"phone\")}>\n  <PhoneInput value={phone} onChange={setPhone} label={t(\"dialling-code\")} />\n</FormField>"
+    },
+    {
+      "name": "ColorInput",
+      "importPath": "@/components/ui/color-input",
+      "sourcePath": "src/components/ui/color-input.tsx",
+      "kind": "primitive",
+      "summary": "A colour as a swatch that opens the platform's picker, and its hex beside it.",
+      "whenNotToUse": "A choice among a fixed palette is a RadioGroup in its swatch appearance, not a free colour. Not for a theme: the brand tokens are set once, in the branding settings, and every screen reads them. Inside a SchemaForm the COLOR type already renders this through ColorField; import it directly only in a hand-written form. It does not decide whether a colour is allowed (contrast, brand rules): that is the form's report.",
+      "keywords": [
+        "color",
+        "colour",
+        "swatch",
+        "picker",
+        "hex",
+        "palette",
+        "brand",
+        "theme"
+      ],
+      "skills": [
+        "schema-forms",
+        "component-standards",
+        "a11y-rtl"
+      ],
+      "related": [
+        "Input",
+        "RadioGroup",
+        "FormField"
+      ],
+      "variants": {},
+      "states": [
+        "default",
+        "focus-visible",
+        "filled",
+        "invalid",
+        "required",
+        "disabled",
+        "read-only",
+        "overflow"
+      ],
+      "formControl": {},
+      "props": [
+        {
+          "name": "value",
+          "type": "string",
+          "required": true,
+          "description": "`#RRGGBB`, or whatever is being typed. The empty string is no colour. Three-digit shorthand is accepted and settles into six digits on blur."
+        },
+        {
+          "name": "onChange",
+          "type": "(value: string) => void",
+          "required": true,
+          "description": "Called with the text as typed, and with `#RRGGBB` when the picker is used or a finished colour settles. Persian digits are folded to Latin as they are typed."
+        }
+      ],
+      "example": "<FormField label={t(\"brand\")}>\n  <ColorInput value={colour} onChange={setColour} />\n</FormField>"
+    },
+    {
+      "name": "DateTimeInput",
+      "importPath": "@/components/ui/datetime-input",
+      "sourcePath": "src/components/ui/datetime-input.tsx",
+      "kind": "composed",
+      "summary": "A day and a time of day, chosen together and held as one wall-clock value.",
+      "whenNotToUse": "A day alone is DatePicker and a time alone is TimePicker. A span between two moments is two of these, or a DatePicker in range mode when only days matter. The value is `YYYY-MM-DDTHH:mm` with no zone and no offset: it is the day and the clock reading a person chose, and which zone that clock is in is the product's decision, applied once in the adapter. Do not send it to a server as an instant without that step.",
+      "keywords": [
+        "datetime",
+        "date",
+        "time",
+        "schedule",
+        "moment",
+        "timestamp",
+        "calendar",
+        "clock"
+      ],
+      "skills": [
+        "schema-forms",
+        "component-standards",
+        "a11y-rtl",
+        "i18n"
+      ],
+      "related": [
+        "DatePicker",
+        "TimePicker",
+        "DateField",
+        "FormField"
+      ],
+      "variants": {},
+      "states": [
+        "default",
+        "focus-visible",
+        "filled",
+        "invalid",
+        "required",
+        "disabled",
+        "read-only"
+      ],
+      "formControl": {
+        "notApplicable": {
+          "overflow": "Both halves are fixed-width readings (a day and a clock time) that the two triggers size for, so there is no value that can be longer than the box."
+        }
+      },
+      "props": [
+        {
+          "name": "value / onChange",
+          "type": "string | null",
+          "required": true,
+          "description": "Reported only once both halves are chosen. While one half is missing the control keeps what was chosen on screen and reports `null`, so a required field stays unsatisfied."
+        },
+        {
+          "name": "min / max / minuteStep",
+          "type": "string / string / number",
+          "description": "Bounds as ISO days, and the minute grid of the time column."
+        }
+      ],
+      "example": "<FormField label={t(\"starts-at\")}>\n  <DateTimeInput value={startsAt} onChange={setStartsAt} />\n</FormField>"
+    },
+    {
+      "name": "KeyValueInput",
+      "importPath": "@/components/ui/key-value-input",
+      "sourcePath": "src/components/ui/key-value-input.tsx",
+      "kind": "composed",
+      "summary": "Pairs of text: a key and its value, one row each, with optional column headings.",
+      "whenNotToUse": "Values with their own types (numbers, dates, a choice) are columns of a RepeaterInput. A fixed set of settings is a form section. Keys are free Latin identifiers: a key chosen from a list is a Select. It does not refuse a repeated key while somebody is typing; `hasDuplicateKeys` is what a submit asks, and the KEYVALUE type's own rule reports it.",
+      "keywords": [
+        "pairs",
+        "keys",
+        "values",
+        "headers",
+        "metadata",
+        "attributes",
+        "map",
+        "dictionary"
+      ],
+      "skills": [
+        "schema-forms",
+        "component-standards",
+        "a11y-rtl"
+      ],
+      "related": [
+        "RepeaterInput",
+        "TagsInput",
+        "FormField"
+      ],
+      "variants": {},
+      "states": [
+        "default",
+        "focus-visible",
+        "filled",
+        "empty",
+        "invalid",
+        "required",
+        "disabled",
+        "read-only",
+        "overflow"
+      ],
+      "formControl": {},
+      "props": [
+        {
+          "name": "value / onChange",
+          "type": "{ key: string; value: string }[]",
+          "required": true,
+          "description": "An ordered list rather than an object, because two rows with one key must be able to exist for the moment between typing the first and fixing it. `toPairs` and `fromPairs` convert from and to a server's map."
+        },
+        {
+          "name": "keyHeader / valueHeader / headers",
+          "type": "string / string / boolean",
+          "default": "panel words, headers on",
+          "description": "Column headings. When hidden they are still read to a screen reader."
+        }
+      ],
+      "example": "<FormField label={t(\"headers\")}>\n  <KeyValueInput value={pairs} onChange={setPairs} />\n</FormField>"
+    },
+    {
+      "name": "RangeInput",
+      "importPath": "@/components/ui/range-input",
+      "sourcePath": "src/components/ui/range-input.tsx",
+      "kind": "composed",
+      "summary": "A from/to pair of numbers: two boxes, either of which may stay open.",
+      "whenNotToUse": "Not a slider: a Slider picks one value or a rough span by dragging, and a range someone has to type exactly is two boxes. A span of days is DatePicker in range mode. A single bound is a NumberInput. It marks a start past the end and says so, but whether that blocks a save is the form's decision, through `isRangeReversed` and the RANGE type's own rule.",
+      "keywords": [
+        "range",
+        "from",
+        "between",
+        "minimum",
+        "maximum",
+        "bounds",
+        "interval",
+        "limits"
+      ],
+      "skills": [
+        "schema-forms",
+        "component-standards",
+        "a11y-rtl"
+      ],
+      "related": [
+        "NumberInput",
+        "Slider",
+        "DatePicker",
+        "FormField"
+      ],
+      "variants": {},
+      "states": [
+        "default",
+        "focus-visible",
+        "filled",
+        "invalid",
+        "required",
+        "disabled",
+        "read-only",
+        "overflow"
+      ],
+      "formControl": {},
+      "props": [
+        {
+          "name": "value / onChange",
+          "type": "{ from: number | null; to: number | null }",
+          "required": true,
+          "description": "`null` is an open end and not zero. Both boxes are NumberInputs without step buttons."
+        },
+        {
+          "name": "unit / min / max / step",
+          "type": "string / number",
+          "description": "Passed to both boxes. The unit is a caller string drawn inside each box."
+        }
+      ],
+      "example": "<FormField label={t(\"order-size\")}>\n  <RangeInput value={range} onChange={setRange} min={0} />\n</FormField>"
+    },
+    {
+      "name": "RepeaterInput",
+      "importPath": "@/components/ui/repeater-input",
+      "sourcePath": "src/components/ui/repeater-input.tsx",
+      "kind": "composed",
+      "summary": "Rows of cells edited in place, as a table that grows.",
+      "whenNotToUse": "One value, or a handful of fixed ones, is a form section and not a table. Pairs of text are KeyValueInput, which is this with two columns. A list the operator reorders or that holds rich records is a SortableList of cards. A repeatable group inside a SchemaForm renders through the schema's own group today; this is its table presentation for a hand-built form. It carries no validation: whether a row is complete is the form's report.",
+      "keywords": [
+        "repeater",
+        "rows",
+        "table",
+        "list",
+        "tiers",
+        "lines",
+        "grid",
+        "multiple"
+      ],
+      "skills": [
+        "schema-forms",
+        "component-standards",
+        "a11y-rtl",
+        "responsive"
+      ],
+      "related": [
+        "KeyValueInput",
+        "Table",
+        "SortableList",
+        "FormField"
+      ],
+      "variants": {},
+      "states": [
+        "default",
+        "focus-visible",
+        "filled",
+        "empty",
+        "invalid",
+        "required",
+        "disabled",
+        "read-only",
+        "overflow"
+      ],
+      "formControl": {},
+      "props": [
+        {
+          "name": "columns",
+          "type": "{ key, header, render(cell) }[]",
+          "required": true,
+          "description": "One per column. `render` gets the row, its index, the cell's accessible name, `update(row)`, and the disabled, read-only and invalid facts, which cross the field boundary as props."
+        },
+        {
+          "name": "createRow",
+          "type": "() => Row",
+          "required": true,
+          "description": "A new, empty row. Never a copy of the last: a duplicate nobody edited is a bug. The new row takes the focus."
+        },
+        {
+          "name": "min / max",
+          "type": "number",
+          "description": "Rows that cannot be removed, and rows that cannot be added past. Read-only draws neither button."
+        }
+      ],
+      "example": "<RepeaterInput\n  value={tiers}\n  onChange={setTiers}\n  createRow={() => ({ from: null, price: null })}\n  columns={[{ key: \"from\", header: t(\"from\"), render: ({ row, label, update }) => <NumberInput aria-label={label} controls={false} value={row.from} onChange={(from) => update({ ...row, from })} /> }]}\n/>"
+    },
+    {
+      "name": "SlugInput",
+      "importPath": "@/components/ui/slug-input",
+      "sourcePath": "src/components/ui/slug-input.tsx",
+      "kind": "primitive",
+      "summary": "The last segment of an address, after a prefix that cannot be edited.",
+      "whenNotToUse": "A whole URL is a URL field, which accepts any scheme and path. A value that is not an address segment (a code, a key) is an Input or a MaskedInput. The slug is Latin by design: letters of another script are dropped as they are typed, so a product that wants Persian slugs registers its own control. It only shapes what is typed; whether the slug is free is the server's answer.",
+      "keywords": [
+        "slug",
+        "url",
+        "address",
+        "permalink",
+        "path",
+        "prefix",
+        "segment",
+        "handle"
+      ],
+      "skills": [
+        "schema-forms",
+        "component-standards",
+        "a11y-rtl"
+      ],
+      "related": [
+        "Input",
+        "MaskedInput",
+        "UrlField",
+        "FormField"
+      ],
+      "variants": {},
+      "states": [
+        "default",
+        "focus-visible",
+        "filled",
+        "invalid",
+        "required",
+        "disabled",
+        "read-only",
+        "overflow"
+      ],
+      "formControl": {},
+      "props": [
+        {
+          "name": "prefix",
+          "type": "string",
+          "required": true,
+          "description": "The fixed part of the address, such as `/blog/`. Drawn inside the box and read as part of the field's description. The group is left to right in both languages."
+        },
+        {
+          "name": "value / onChange",
+          "type": "string / (value: string) => void",
+          "required": true,
+          "description": "The slug without the prefix. Typing is made into the nearest slug: lower case, spaces to hyphens, Latin letters and digits only. A trailing hyphen is trimmed on blur."
+        }
+      ],
+      "example": "<FormField label={t(\"address\")}>\n  <SlugInput prefix=\"/blog/\" value={slug} onChange={setSlug} />\n</FormField>"
+    },
+    {
+      "name": "TranslationsInput",
+      "importPath": "@/components/ui/translations-input",
+      "sourcePath": "src/components/ui/translations-input.tsx",
+      "kind": "composed",
+      "summary": "One value written once per language: a box for each, all on screen at once.",
+      "whenNotToUse": "A value in one language is an Input or a Textarea. A long document per language belongs in the editor per locale, on its own tab. It does not translate anything and does not say which languages a record needs: the locales are the caller's, and a value for a code that is not offered is kept untouched rather than dropped. Whether every language is required is a rule the server owns.",
+      "keywords": [
+        "translations",
+        "locale",
+        "language",
+        "multilingual",
+        "localisable",
+        "i18n",
+        "persian"
+      ],
+      "skills": [
+        "schema-forms",
+        "component-standards",
+        "a11y-rtl",
+        "i18n"
+      ],
+      "related": [
+        "Input",
+        "Textarea",
+        "FormField"
+      ],
+      "variants": {},
+      "states": [
+        "default",
+        "focus-visible",
+        "filled",
+        "invalid",
+        "required",
+        "disabled",
+        "read-only",
+        "overflow"
+      ],
+      "formControl": {},
+      "props": [
+        {
+          "name": "locales",
+          "type": "{ code, label, dir? }[]",
+          "required": true,
+          "description": "The languages offered, each named in its own words and laid out in its own direction. The field's label names the group; each box is named by its language."
+        },
+        {
+          "name": "multiline / flagMissing",
+          "type": "boolean",
+          "default": "false",
+          "description": "A paragraph per language rather than a line, and a word beside each language that has nothing in it yet."
+        }
+      ],
+      "example": "<FormField label={t(\"title\")}>\n  <TranslationsInput locales={locales} value={title} onChange={setTitle} flagMissing />\n</FormField>"
     },
     {
       "name": "Textarea",
@@ -8033,6 +8432,11 @@
           "description": "On a field's metadata: the key of a sibling this value must equal — confirm password, repeat the email. Reports must-match, naming the other field by its label."
         },
         {
+          "name": "fields[].width",
+          "type": "\"half\"",
+          "description": "Two neighbouring halves share a row where the form has room for both."
+        },
+        {
           "name": "fields",
           "type": "readonly FieldMetadata[]",
           "required": true,
@@ -8042,7 +8446,7 @@
           "name": "onSubmit",
           "type": "(values) => Promise<void>",
           "required": true,
-          "description": "Throw an AppError with `fields` to reject: the adapter has already flattened it to the same dotted paths the client rules use, so both land on the same input."
+          "description": "Throw an AppError with `fields` to reject: the adapter has already flattened it to the same dotted paths the client rules use, so both land on the same input. Anything else thrown, or a path no input has, is said above the fields."
         },
         {
           "name": "successMessage",

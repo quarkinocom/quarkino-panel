@@ -81,6 +81,13 @@ import { passwordInputEntry } from "./entries/PasswordInput.ts";
 import { permissionMatrixEntry } from "./entries/PermissionMatrix.ts";
 import { phoneFieldEntry } from "./entries/PhoneField.ts";
 import { phoneInputEntry } from "./entries/PhoneInput.ts";
+import { colorInputEntry } from "./entries/ColorInput.ts";
+import { dateTimeInputEntry } from "./entries/DateTimeInput.ts";
+import { keyValueInputEntry } from "./entries/KeyValueInput.ts";
+import { rangeInputEntry } from "./entries/RangeInput.ts";
+import { repeaterInputEntry } from "./entries/RepeaterInput.ts";
+import { slugInputEntry } from "./entries/SlugInput.ts";
+import { translationsInputEntry } from "./entries/TranslationsInput.ts";
 import { popoverEntry } from "./entries/Popover.ts";
 import { progressEntry } from "./entries/Progress.ts";
 import { radioFieldEntry } from "./entries/RadioField.ts";
@@ -187,6 +194,13 @@ export const catalogMeta: CatalogMeta[] = [
   secretFieldEntry,
   secretRevealEntry,
   phoneInputEntry,
+  colorInputEntry,
+  dateTimeInputEntry,
+  keyValueInputEntry,
+  rangeInputEntry,
+  repeaterInputEntry,
+  slugInputEntry,
+  translationsInputEntry,
   textareaEntry,
   checkboxEntry,
   radioGroupEntry,
