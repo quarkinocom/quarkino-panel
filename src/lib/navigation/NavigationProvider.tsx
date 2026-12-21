@@ -1,18 +1,34 @@
 "use client";
 
+import { usePathname, useSearchParams } from "next/navigation";
 import * as React from "react";
 
+import { findPlace, type NavPlace } from "./place";
 import {
   resolveNavigation,
   unnamedIcons,
   type NavigationIcons,
+  type NavEntry,
   type NavigationPreferences,
   type NavSection,
 } from "./registry";
 
+/**
+ * Where the tree has got to. `empty` is an answer and not a failure: the
+ * server was asked and this operator may reach nothing.
+ */
+export type NavigationStatus = "ready" | "loading" | "error" | "empty";
+
 interface NavigationValue {
   sections: NavSection[];
+  /** What the operator may create from anywhere. */
+  quickCreate: NavEntry[];
+  status: NavigationStatus;
+  /** Ask again, where asking is what failed. */
+  retry?: () => void;
 }
+
+const NOTHING_TO_CREATE: NavEntry[] = [];
 
 const NavigationContext = React.createContext<NavigationValue | null>(null);
 
@@ -41,17 +57,32 @@ export function NavigationProvider({
   can,
   preferences,
   icons,
+  quickCreate = NOTHING_TO_CREATE,
+  status = "ready",
+  retry,
   children,
 }: {
   sections: NavSection[];
   can?: (capability: string) => boolean;
   preferences?: NavigationPreferences;
   icons?: NavigationIcons;
+  quickCreate?: NavEntry[];
+  status?: NavigationStatus;
+  retry?: () => void;
   children: React.ReactNode;
 }) {
   const value = React.useMemo<NavigationValue>(
-    () => ({ sections: resolveNavigation(sections, { can, preferences, icons }) }),
-    [sections, can, preferences, icons],
+    () => ({
+      sections: resolveNavigation(sections, { can, preferences, icons }),
+      // Through the same resolver, so a *Create* menu names its icons the way
+      // the tree does.
+      quickCreate:
+        resolveNavigation([{ key: "create", items: quickCreate }], { can, icons })[0]?.items ??
+        NOTHING_TO_CREATE,
+      status,
+      retry,
+    }),
+    [sections, can, preferences, icons, quickCreate, status, retry],
   );
 
   // Said out loud, once, in development only — the same shape and the same
@@ -88,4 +119,21 @@ export function NavigationProvider({
 export function useNavigation(fallback: NavSection[]): NavSection[] {
   const context = React.useContext(NavigationContext);
   return context?.sections ?? fallback;
+}
+
+/** What the shell draws beside the tree: what can be created, and how the tree is doing. */
+export function useNavigationState(): Omit<NavigationValue, "sections"> {
+  const context = React.useContext(NavigationContext);
+  return context ?? { quickCreate: NOTHING_TO_CREATE, status: "ready" };
+}
+
+/** The entry this page belongs to, or nothing for a page the tree does not cover. */
+export function useNavPlace(sections: readonly NavSection[]): NavPlace | null {
+  // Both are `null` outside a router, which is every component test.
+  const pathname = usePathname() as string | null;
+  const query = useSearchParams() as URLSearchParams | null;
+  return React.useMemo(
+    () => findPlace(sections, pathname ?? "", query ?? new URLSearchParams()),
+    [sections, pathname, query],
+  );
 }

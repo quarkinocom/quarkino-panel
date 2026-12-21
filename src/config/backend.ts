@@ -54,8 +54,14 @@ export const adapter: ListAdapter = quarkinoAdapter;
  */
 export type FixtureExtension = (base: Transport) => Transport;
 
-/** Unset in the base: the generic records are enough until a fork has screens. */
-export const extendFixtures: FixtureExtension | undefined = undefined;
+/**
+ * The shell's own answers: the menu and the inbox. Imported when first asked
+ * for, so a build that talks to a backend does not ship them.
+ */
+export const extendFixtures: FixtureExtension | undefined = (base) => async (spec, baseUrl) => {
+  const { answerShell } = await import("@/lib/api/fixtures/shell");
+  return answerShell(spec, document.documentElement.lang) ?? base(spec, baseUrl);
+};
 
 /**
  * Step-up re-authentication: how this backend asks for it and what answers it.
