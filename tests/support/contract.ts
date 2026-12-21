@@ -45,6 +45,16 @@ const KNOWN = new Set([
   "deprecated",
 ]);
 
+/** Of those, the ones that hold a value to nothing. */
+const SAYS_NOTHING = new Set([
+  "description",
+  "title",
+  "examples",
+  "example",
+  "default",
+  "deprecated",
+]);
+
 function typeOf(value: unknown): string {
   if (value === null) return "null";
   if (Array.isArray(value)) return "array";
@@ -71,6 +81,9 @@ export function offences(
   for (const keyword of Object.keys(schema)) {
     if (!KNOWN.has(keyword)) throw new Error(`${at}: this check does not read \`${keyword}\`.`);
   }
+
+  // No type and no rule, only words about it: the contract leaves it open by design.
+  if (Object.keys(schema).every((keyword) => SAYS_NOTHING.has(keyword))) return [];
 
   for (const keyword of ["anyOf", "oneOf"] as const) {
     const branches = schema[keyword];
