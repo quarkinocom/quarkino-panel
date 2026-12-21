@@ -6754,12 +6754,23 @@
       "title": "Leads",
       "views": {
         "list": {
+          "actions": {
+            "export-a-form-s-leads": {
+              "label": "Export a form’s leads"
+            }
+          },
           "filters": {
+            "form": {
+              "label": "Form"
+            },
             "status": {
               "label": "Status"
             },
             "read": {
               "label": "Read"
+            },
+            "received": {
+              "label": "Received"
             }
           },
           "search": "Search by sender name, email or phone",
@@ -6832,6 +6843,9 @@
             "archive": {
               "label": "Archive",
               "toast": "Archived"
+            },
+            "export-this-form-s-leads": {
+              "label": "Export this form’s leads"
             }
           },
           "tabs": {
@@ -6948,6 +6962,19 @@
             "label": "Save status"
           },
           "toast": "Status changed"
+        },
+        "export": {
+          "fields": {
+            "form": {
+              "label": "Form"
+            }
+          },
+          "title": "Export a form’s leads",
+          "body": "Every lead of this form comes in one CSV file, with the contact columns and one column for each question. The status and date filters do not apply. If the file takes a while, it is prepared in Exports.",
+          "confirm": {
+            "label": "Build the file"
+          },
+          "toast": "The file is ready and downloading"
         }
       },
       "words": {

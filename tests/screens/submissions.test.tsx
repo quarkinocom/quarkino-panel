@@ -4,7 +4,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import * as React from "react";
-import { fireEvent, screen, waitFor } from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 
 import type { RequestSpec } from "../../src/lib/api/transport.ts";
 import { SubmissionsScreen } from "../../src/screens/submissions/SubmissionsScreen.tsx";
@@ -76,4 +76,30 @@ test("who may only view is offered no reply and no status change", async () => {
 test("the screen is Persian for a Persian reader", async () => {
   renderScreen(<SubmissionsScreen view="list" />, { ...as, locale: "fa" });
   assert.ok(await screen.findByRole("heading", { level: 1, name: "پیام‌های دریافتی" }));
+});
+
+test("the export asks for the form picked and is saved under the server's name", async (t) => {
+  const saved: string[] = [];
+  t.mock.method(URL, "createObjectURL", () => "blob:test");
+  t.mock.method(window.HTMLAnchorElement.prototype, "click", function (this: HTMLAnchorElement) {
+    saved.push(this.download);
+  });
+  const { sent } = renderScreen(<SubmissionsScreen view="list" />, as);
+  fireEvent.click(await screen.findByRole("button", { name: "Export a form’s leads" }));
+  const dialog = await screen.findByRole("dialog");
+  await within(dialog).findByRole("option", { name: "Request a quote" });
+  fireEvent.change(within(dialog).getByRole("combobox"), { target: { value: "form_quote" } });
+  fireEvent.click(within(dialog).getByRole("button", { name: "Build the file" }));
+  await waitFor(() => assert.deepEqual(saved, ["leads.csv"]));
+  assert.ok(sent.some(({ path }) => path === "/admin/forms/form_quote/submissions/export"));
+});
+
+test("the list is asked for a form by its slug", async () => {
+  const { sent } = renderScreen(<SubmissionsScreen view="list" />, {
+    ...as,
+    search: "?f.form=contact",
+  });
+  await screen.findByRole("link", { name: /^Old Sender/ });
+  const asked = sent.find(({ path }) => path === "/admin/submissions/");
+  assert.equal(asked?.query?.formSlug, "contact");
 });

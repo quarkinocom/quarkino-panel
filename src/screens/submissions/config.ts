@@ -28,8 +28,21 @@ export const config: PageConfig = {
       kind: "list",
       title: "title",
       path: "/engagement/submissions",
+      actions: [
+        {
+          id: "export-a-form-s-leads",
+          label: "views.list.actions.export-a-form-s-leads.label",
+          icon: "download",
+          operation: exportFormSubmissions,
+          to: "dialog:export",
+        },
+      ],
       search: "views.list.search",
       filters: [
+        {
+          id: "form",
+          label: "views.list.filters.form.label",
+        },
         {
           id: "status",
           label: "views.list.filters.status.label",
@@ -37,6 +50,10 @@ export const config: PageConfig = {
         {
           id: "read",
           label: "views.list.filters.read.label",
+        },
+        {
+          id: "received",
+          label: "views.list.filters.received.label",
         },
       ],
       columns: [
@@ -172,6 +189,13 @@ export const config: PageConfig = {
           icon: "archive",
           operation: updateSubmissionStatus,
           toast: "views.detail.more.archive.toast",
+        },
+        {
+          id: "export-this-form-s-leads",
+          label: "views.detail.more.export-this-form-s-leads.label",
+          icon: "download",
+          operation: exportFormSubmissions,
+          to: "dialog:export",
         },
       ],
       tabs: [
@@ -340,6 +364,26 @@ export const config: PageConfig = {
         operation: updateSubmissionStatus,
       },
       toast: "dialogs.status.toast",
+    },
+    export: {
+      kind: "form",
+      icon: "download",
+      title: "dialogs.export.title",
+      body: "dialogs.export.body",
+      fields: [
+        {
+          id: "form",
+          label: "dialogs.export.fields.form.label",
+          kind: "select",
+          required: true,
+        },
+      ],
+      confirm: {
+        id: "confirm",
+        label: "dialogs.export.confirm.label",
+        operation: exportFormSubmissions,
+      },
+      toast: "dialogs.export.toast",
     },
   },
 };

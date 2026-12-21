@@ -25,26 +25,6 @@
       "why": "It belongs to the bulk actions, which need a selection the list does not draw."
     },
     {
-      "at": "dialogs.export",
-      "why": "The export streams a file or answers with a job to wait for, and nothing in the panel fetches a file yet."
-    },
-    {
-      "at": "views.list.actions.export-a-form-s-leads",
-      "why": "The export is left out, see dialogs.export."
-    },
-    {
-      "at": "views.detail.more.export-this-form-s-leads",
-      "why": "The export is left out, see dialogs.export."
-    },
-    {
-      "at": "views.list.filters.form",
-      "why": "The options would be the forms, read from another operation, and a list filter takes fixed choices only."
-    },
-    {
-      "at": "views.list.filters.received",
-      "why": "The server's date range is not drawn by the list yet."
-    },
-    {
       "at": "views.list.filters.sender-s-account",
       "why": "The sender's account is picked from every account, and a list filter takes fixed choices only."
     },
@@ -87,6 +67,10 @@
     {
       "at": "views.detail.tabs.message.main.form-answers.rows.attachment",
       "why": "A sample answer: the answers are those of the form that was sent, drawn from the lead by a block of the screen's own."
+    },
+    {
+      "at": "dialogs.export.callout",
+      "why": "What an export leaves out for someone without the personal-data right is not in the contract."
     }
   ],
   "text": {
@@ -105,7 +89,12 @@
     "views.detail.tabs.replies.main.replies-and-delivery.note": [
       "پاسخ فرستاده‌شده را نمی‌شود ویرایش یا پس گرفت.",
       "A reply cannot be edited or withdrawn."
-    ]
+    ],
+    "dialogs.export.body": [
+      "همه‌ی پیام‌های این فرم، با ستون‌های تماس و یک ستون برای هر پرسش، در یک فایل CSV می‌آیند. فیلترهای وضعیت و تاریخ اثر ندارند. اگر ساخت فایل کمی طول بکشد، در بخش خروجی‌ها آماده می‌شود.",
+      "Every lead of this form comes in one CSV file, with the contact columns and one column for each question. The status and date filters do not apply. If the file takes a while, it is prepared in Exports."
+    ],
+    "dialogs.export.confirm.label": ["ساخت فایل", "Build the file"]
   },
   "words": {
     "new": ["جدید", "New"],

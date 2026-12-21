@@ -1,12 +1,14 @@
 import {
+  exportFormSubmissions,
   getSubmission,
+  listForms,
   listSubmissions,
   markSubmissionRead,
   replyToSubmission,
   updateSubmissionStatus,
 } from "../generated/quarkino-operations.ts";
 import type { Answer } from "../shapes.ts";
-import { ok, paged, refuse, type FixtureAnswer } from "./screen-answers.ts";
+import { file, ok, paged, refuse, type FixtureAnswer } from "./screen-answers.ts";
 
 type Submission = NonNullable<Answer<"getSubmission">["submission"]>;
 type Reply = NonNullable<Submission["replies"]>[number];
@@ -85,12 +87,35 @@ export function submissionAnswers(): FixtureAnswer[] {
     [
       listSubmissions,
       (request) => {
-        const { status, isRead } = request.query;
+        const { status, isRead, formSlug } = request.query;
         const rows = listed(all).filter(
-          (row) => (!status || row.status === status) && (!isRead || String(row.isRead) === isRead),
+          (row) =>
+            (!status || row.status === status) &&
+            (!formSlug || row.formSlug === formSlug) &&
+            (!isRead || String(row.isRead) === isRead),
         );
         return paged("submissions", rows, request);
       },
+    ],
+    [
+      listForms,
+      () =>
+        ok({
+          forms: [
+            { id: "form_quote", slug: "quote", title: "Request a quote", status: "PUBLISHED" },
+            { id: "form_contact", slug: "contact", title: "Contact us", status: "PUBLISHED" },
+          ],
+        }),
+    ],
+    [
+      exportFormSubmissions,
+      ({ params }) =>
+        params.id === "form_quote" || params.id === "form_contact"
+          ? file(
+              "leads.csv",
+              ["email,status", ...all.map((one) => `${one.contactEmail},${one.status}`)].join("\n"),
+            )
+          : missing(),
     ],
     [
       getSubmission,

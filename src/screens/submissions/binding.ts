@@ -1,9 +1,10 @@
-import { getSubmission, listSubmissions } from "@/lib/api/generated/quarkino-operations";
-import type { Answer, Body } from "@/lib/api/shapes";
+import { getSubmission, listForms, listSubmissions } from "@/lib/api/generated/quarkino-operations";
+import type { Answer, Body, Row } from "@/lib/api/shapes";
 import { formatDateTime, metaLine } from "@/lib/format";
 import type {
   ActionBinding,
   Chip,
+  ChoiceSource,
   FormDialogBinding,
   ListBinding,
   PageBinding,
@@ -61,6 +62,16 @@ const delivery = ({ deliveryState }: Reply, { words }: Reading): Chip | null => 
   }
 };
 
+type Form = Row<"listForms", "forms">;
+
+/** The forms, for the filter that names one and for the export that asks for one. */
+const forms = (value: (form: Form) => string): ChoiceSource => ({
+  operation: listForms,
+  pick: (answer: Answer<"listForms">) => answer.forms ?? [],
+  choice: (form: Form) =>
+    form.id && form.slug && form.title ? { value: value(form), label: form.title } : null,
+});
+
 const list: ListBinding<Listed> = {
   kind: "list",
   operation: listSubmissions,
@@ -90,6 +101,8 @@ const list: ListBinding<Listed> = {
         { value: "ARCHIVED", label: words("archived") },
       ],
     },
+    form: { key: "formSlug", choices: forms(({ slug }) => slug ?? "") },
+    received: { key: "created", range: true },
     read: {
       key: "isRead",
       options: ({ words }) => [
@@ -219,6 +232,12 @@ const change: FormDialogBinding<Lead> = {
   }),
 };
 
+const exportLeads: FormDialogBinding<Lead> = {
+  kind: "form",
+  fields: { form: { name: "form", choices: forms(({ id }) => id ?? "") } },
+  request: ({ form }) => ({ params: { id: String(form ?? "") } }),
+};
+
 export const binding: PageBinding = {
   recordName: nameOf,
   views: { list, detail },
@@ -228,5 +247,5 @@ export const binding: PageBinding = {
     close: { when: ({ status }: Lead) => status !== "CLOSED", ...setting("CLOSED") },
     archive: { when: ({ status }: Lead) => status !== "ARCHIVED", ...setting("ARCHIVED") },
   },
-  dialogs: { reply, status: change },
+  dialogs: { reply, status: change, export: exportLeads },
 };
