@@ -198,15 +198,6 @@ function ConfirmDialogBody({
       <AlertDialogPrimitive.Portal container={container}>
         <AlertDialogPrimitive.Overlay className="z-modal bg-overlay data-[state=open]:animate-dialog-fade-in data-[state=closed]:animate-dialog-fade-out fixed inset-0" />
         {/*
-          Centred and *not* scrollable, for the reason `modal.tsx` records at
-          length: the scrollable overflow region of a flex container excludes
-          what overflows past its start edge, so a centred dialog taller than
-          the viewport puts its own top permanently out of reach. This one is
-          short by construction, but "short by construction" stops being true
-          the first time a `description` is a paragraph or a `reason` field is
-          asked for on a small screen.
-        */}
-        {/*
           `data-state` by hand, and load-bearing rather than decorative:
           `AlertDialogPortal` wraps each of its children in its own `Presence`,
           and the child here is this positioning div. With no animation on it,
