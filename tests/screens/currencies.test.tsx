@@ -175,6 +175,26 @@ test("a confirmed action is sent once, and the page reads again", async () => {
   );
 });
 
+test("a currency becomes the default, and how it is written is on a tab of its own", async () => {
+  const { sent } = renderScreen(euro);
+  await screen.findByRole("heading", { level: 1, name: "Euro" });
+  const format = screen.getByRole("tab", { name: "Format" });
+  fireEvent.mouseDown(format, { button: 0 });
+  assert.ok(await screen.findByText("Before the number"));
+  assert.ok(screen.getByText("HALF_UP"));
+
+  const menu = screen.getAllByRole("button").find((one) => one.getAttribute("aria-haspopup"))!;
+  fireEvent.keyDown(menu, { key: "Enter" });
+  fireEvent.click(await screen.findByRole("menuitem", { name: "Make default" }));
+  const dialog = await screen.findByRole("alertdialog");
+  fireEvent.click(within(dialog).getByRole("button", { name: "Make default" }));
+  assert.ok(await screen.findByText("Default"));
+  assert.deepEqual(
+    writes(sent).map(({ body }) => body),
+    [{ isDefault: true }],
+  );
+});
+
 test("the default currency offers neither", async () => {
   renderScreen(<CurrenciesScreen view="detail" params={{ code: "IRT" }} />);
   await screen.findByRole("heading", { level: 1, name: "Iranian toman" });

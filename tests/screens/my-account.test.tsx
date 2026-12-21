@@ -38,6 +38,7 @@ test("an email change without a password is sent without one", async () => {
   });
   fireEvent.submit(dialog.querySelector("form")!);
   assert.ok(await screen.findByText("Email change waiting for confirmation"));
+  assert.ok(screen.getByText(/^A link went to new@example\.test/));
   assert.deepEqual(writes(sent)[0]!.body, { email: "new@example.test" });
 });
 
@@ -111,6 +112,102 @@ test("a failed save keeps what was changed", async () => {
   fireEvent.click(screen.getByRole("button", { name: "Save notifications" }));
   assert.ok(await screen.findByText("Not this time."));
   assert.equal(sms.getAttribute("aria-checked"), "true");
+});
+
+test("the cadence, the tracking and the other preferences each go where they are kept", async () => {
+  const { sent } = renderScreen(<MyAccountScreen view="notifications" />);
+  // The first is the mandatory group's; the second is "My cases".
+  const cadence = (await screen.findAllByLabelText("Email cadence"))[1]!;
+  fireEvent.change(cadence, { target: { value: "hourly" } });
+  fireEvent.click(screen.getByRole("switch", { name: "Track opens and clicks" }));
+  fireEvent.click(screen.getByRole("switch", { name: "News about new features" }));
+  fireEvent.click(screen.getByRole("button", { name: "Save notifications" }));
+  assert.ok(await screen.findByText("Notifications saved"));
+  assert.deepEqual(
+    writes(sent).map(({ path, body }) => [path, body]),
+    [
+      [
+        "/me/notification-preferences",
+        {
+          preferences: [{ groupKey: "case_progress", channelKind: "email", cadence: "hourly" }],
+          tracking: { enabled: false },
+        },
+      ],
+      ["/me/preferences", { "notifications.product_news": true }],
+    ],
+  );
+});
+
+test("a new password goes with the current one, and without its repeat", async () => {
+  const { sent, pushed } = renderScreen(<MyAccountScreen view="password" />);
+  const fill = (label: RegExp, value: string) =>
+    fireEvent.change(screen.getByLabelText(label), { target: { value } });
+  await screen.findByLabelText(/^Current password/);
+  fill(/^Current password/, "fixture");
+  fill(/^New password/, "a longer one");
+  fill(/^Repeat/, "a longer one");
+  fireEvent.submit(document.querySelector("form")!);
+  await waitFor(() => assert.equal(pushed.length, 1));
+  assert.deepEqual(
+    writes(sent).map(({ body }) => body),
+    [{ currentPassword: "fixture", newPassword: "a longer one" }],
+  );
+});
+
+/** Picks one entry of a row's menu, and says yes to what it asks. */
+const choose = async (row: HTMLElement, entry: string, yes: string) => {
+  fireEvent.keyDown(within(row).getByRole("button", { name: /^Actions for/ }), { key: "Enter" });
+  fireEvent.click(await screen.findByRole("menuitem", { name: entry }));
+  const dialog = await screen.findByRole("alertdialog");
+  fireEvent.click(within(dialog).getByRole("button", { name: yes }));
+};
+const rowOf = async (text: string) =>
+  (await screen.findAllByText(text)).map((one) => one.closest("tr")).find(Boolean)!;
+
+test("another device is signed out from its row, and a support visit cannot be", async () => {
+  const { sent } = renderScreen(account);
+  await tab("Sessions");
+  assert.ok(await screen.findByText("This device"));
+  assert.ok(await screen.findByText("A support visit cannot be ended here"));
+  const support = await rowOf("Support team");
+  assert.ok(within(support).queryByRole("button", { name: /^Actions for/ }) === null);
+
+  await choose(await rowOf("Safari on iOS"), "End this session", "End this session");
+  assert.ok(await screen.findByText("Session ended"));
+  await waitFor(() => assert.ok(screen.queryByText("Safari on iOS") === null));
+  assert.deepEqual(
+    writes(sent).map(({ method, path }) => [method, path]),
+    [["DELETE", "/me/security/sessions/ses_2"]],
+  );
+});
+
+test("what happened is told with where from, and a failed sign-in with why", async () => {
+  renderScreen(account);
+  await tab("Activity");
+  assert.ok(await screen.findByText("Passkey added"));
+  const failed = await rowOf("bad_password");
+  assert.ok(within(failed).getByText("Failed"));
+  assert.ok(within(failed).getByText("198.51.100.7"));
+});
+
+test("a passkey is removed, and every remembered browser is forgotten", async () => {
+  const { sent } = renderScreen(account);
+  await tab("Security");
+  await choose(await rowOf("Work laptop"), "Remove", "Remove");
+  assert.ok(await screen.findByText("You have no passkeys yet"));
+
+  assert.ok(await rowOf("Chrome on Linux"));
+  fireEvent.click(await screen.findByRole("button", { name: "Forget all" }));
+  const dialog = await screen.findByRole("alertdialog");
+  fireEvent.click(within(dialog).getByRole("button", { name: "Forget all" }));
+  assert.ok(await screen.findByText("No browser is remembered"));
+  assert.deepEqual(
+    writes(sent).map(({ method, path }) => [method, path]),
+    [
+      ["DELETE", "/me/security/webauthn/pk_1"],
+      ["POST", "/me/security/trusted-devices/revoke-all"],
+    ],
+  );
 });
 
 test("a browser without passkeys is told so rather than given a form", async () => {

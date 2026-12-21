@@ -1,0 +1,53 @@
+/**
+ * The screens' own answers, for a panel with no backend behind it.
+ *
+ * Each screen adds a file beside this one and a line to the list below. Every
+ * body is typed by the contract, and `tests/contract/screen-fixtures.test.ts`
+ * holds what is really sent against it. In the browser a write is remembered until
+ * the page reloads, so a form can be filled in and its result seen. The panel's
+ * server answers through `fixtureFetch`, and remembers nothing: it is one process
+ * for every page, and two runs against it must read the same.
+ */
+import type { RawResponse, RequestSpec } from "../transport.ts";
+import { accountAnswers } from "./screen-account.ts";
+import { currencyAnswers } from "./screen-currencies.ts";
+
+/** `/a/{id}` against `/a/x`, with the parameters it found, or `null`. */
+function matched(pattern: string, path: string): Record<string, string> | null {
+  const wanted = pattern.replace(/\/$/, "").split("/");
+  const asked = path.replace(/\/$/, "").split("/");
+  if (wanted.length !== asked.length) return null;
+  const params: Record<string, string> = {};
+  for (const [index, part] of wanted.entries()) {
+    const name = /^\{(.+)\}$/.exec(part)?.[1];
+    if (name) params[name] = decodeURIComponent(asked[index]!);
+    else if (part !== asked[index]) return null;
+  }
+  return params;
+}
+
+const everyAnswer = () => [...currencyAnswers(), ...accountAnswers()];
+
+const OPERATIONS = everyAnswer().map(([operation]) => operation);
+
+/** Whether a call is one of the screens', before anything is done about it. */
+export const isScreenCall = ({ method, path }: Pick<RequestSpec, "method" | "path">): boolean =>
+  OPERATIONS.some((one) => one.method === method && matched(one.path, path) !== null);
+
+/** A panel's worth of answers with a memory of their own. */
+export function createScreenFixtures(): (spec: RequestSpec, locale: string) => RawResponse | null {
+  const answers = everyAnswer();
+  return (spec, locale) => {
+    for (const [operation, answer] of answers) {
+      if (operation.method !== spec.method) continue;
+      const params = matched(operation.path, spec.path);
+      if (!params) continue;
+      const body = (spec.body ?? {}) as Record<string, unknown>;
+      return answer({ params, query: spec.query ?? {}, body, locale });
+    }
+    return null;
+  };
+}
+
+/** The browser's own, for as long as the page is open. */
+export const answerScreens = createScreenFixtures();

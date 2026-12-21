@@ -1,11 +1,27 @@
 {
-  "totalBytes": 1068544,
-  "chunkCount": 45,
+  "totalBytes": 1113635,
+  "chunkCount": 54,
   "largest": [
-    { "file": "1f52e4b9m9gda.js", "bytes": 160815, "routes": [] },
-    { "file": "3htugfcqsu8po.js", "bytes": 153950, "routes": [] },
-    { "file": "3lmoxfyd-b_4s.js", "bytes": 112538, "routes": [] },
-    { "file": "3_a41zux7vzmg.js", "bytes": 98714, "routes": ["/catalog"] },
+    {
+      "file": "1f52e4b9m9gda.js",
+      "bytes": 160815,
+      "routes": []
+    },
+    {
+      "file": "3htugfcqsu8po.js",
+      "bytes": 153950,
+      "routes": []
+    },
+    {
+      "file": "3_a41zux7vzmg.js",
+      "bytes": 98685,
+      "routes": ["/catalog"]
+    },
+    {
+      "file": "21qvxlidsqx59.js",
+      "bytes": 91182,
+      "routes": []
+    },
     {
       "file": "1fifh2j7bliha.js",
       "bytes": 73821,
@@ -13,22 +29,32 @@
         "/",
         "/_global-error",
         "/_not-found",
+        "/account",
+        "/account/notifications",
+        "/account/password",
         "/catalog",
         "/forgot-password",
         "/reset-password",
-        "/signin"
+        "/signin",
+        "/system/currencies",
+        "/system/currencies/new"
       ]
     }
   ],
   "routes": {
-    "/": 385843,
-    "/_global-error": 189952,
-    "/_not-found": 264909,
-    "/catalog": 479949,
-    "/forgot-password": 280371,
+    "/": 389828,
+    "/_global-error": 190003,
+    "/_not-found": 265166,
+    "/account": 433119,
+    "/account/notifications": 433119,
+    "/account/password": 433119,
+    "/catalog": 483984,
+    "/forgot-password": 280739,
     "/manifest.webmanifest": 0,
-    "/reset-password": 281907,
-    "/signin": 291021
+    "/reset-password": 282294,
+    "/signin": 292037,
+    "/system/currencies": 427207,
+    "/system/currencies/new": 427207
   },
   "overrides": [
     {
@@ -48,6 +74,12 @@
       "reason": "Phase 11 grew the catalogue from 121 entries to 132, and the index page carries every entry's declaration (description, keywords, props, whenNotToUse) so it can search them in the browser. That is about 9.6 KB of the 22.1 KB. The rest is the admin shell, which every signed-in route gained alike (+12.5 KB on /blank, which draws nothing of its own): the connection banner, Toast's capped stack and Close all, the sidebar's current-page and count labels, and the palette's row icons and shortcuts. The two signed-out routes fell 3.7 KB, which is what says it is the shell and not the root layout.",
       "issue": "Phase 11",
       "spent": "2026-09-27"
+    },
+    {
+      "kind": "total-growth",
+      "reason": "The first data screens: 44 KB for five routes. Nothing before them put the table, the filters, the form controls and the date picker on a page outside the catalogue, so they reached a route's own chunks for the first time. The next screens share them. Existing routes grew by 4 KB at most, and the heaviest new one loads 423 KB against a ceiling of 500.",
+      "issue": "",
+      "spent": "2026-12-21"
     }
   ]
 }

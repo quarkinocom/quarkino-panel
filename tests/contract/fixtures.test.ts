@@ -17,6 +17,7 @@ import {
   fixtureFetch,
   fixtureUpstream,
 } from "../../src/lib/api/fixtures/upstream.ts";
+import { listCurrencies, updateCurrency } from "../../src/lib/api/generated/quarkino-operations.ts";
 import type { BackendConfig } from "../../src/lib/api/session/backend.ts";
 import { QUARKINO_ENDPOINTS } from "../../src/lib/api/session/quarkino-endpoints.ts";
 import { answerOffences, offences, type Schema } from "../support/contract.ts";
@@ -216,6 +217,19 @@ const DATA = [
     path: "/me/notifications/read",
     body: { ids: ["n1"] },
   },
+  {
+    what: "a screen's list",
+    method: "GET",
+    asked: "/admin/currencies?page=1&pageSize=25",
+    path: listCurrencies.path,
+  },
+  {
+    what: "a screen's write",
+    method: "PATCH",
+    asked: "/admin/currencies/EUR",
+    path: updateCurrency.path,
+    body: { name: "The euro" },
+  },
 ] as const;
 
 for (const { what, method, asked, path, ...rest } of DATA) {
@@ -234,6 +248,16 @@ for (const { what, method, asked, path, ...rest } of DATA) {
     assert.equal((await ask("")).status, 401);
   });
 }
+
+test("the panel's server remembers no write, and says when there is nothing to say", async () => {
+  const ask = (path: string, init: RequestInit = {}) =>
+    fixtureFetch(CONFIG)(new URL(path, CONFIG.baseUrl), { headers: { cookie: signedIn }, ...init });
+  await ask("/admin/currencies/EUR", { method: "PATCH", body: JSON.stringify({ name: "Other" }) });
+  const { name } = (await (await ask("/admin/currencies/EUR")).json()) as { name: string };
+  assert.equal(name, "Euro");
+  const removed = await ask("/me/security/webauthn/pk_1", { method: "DELETE" });
+  assert.ok(removed.ok, `it answered ${removed.status}`);
+});
 
 test("a data call the fixtures do not know goes where it was going", async () => {
   const gone: string[] = [];

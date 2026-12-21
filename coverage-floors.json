@@ -144,6 +144,11 @@
       "functions": 97,
       "branches": 94
     },
+    "src/lib/pages": {
+      "loaded": 90,
+      "functions": 75,
+      "branches": 65
+    },
     "src/lib/palette": {
       "loaded": 61,
       "functions": 93,
@@ -198,6 +203,11 @@
       "loaded": 95,
       "functions": 94,
       "branches": 85
+    },
+    "src/screens": {
+      "loaded": 90,
+      "functions": 75,
+      "branches": 60
     }
   }
 }
