@@ -138,10 +138,10 @@ test("a draft of a document is opened from its versions", async ({ page, console
 
 test("a role is opened, and its capabilities changed", async ({ page, consoleErrors }) => {
   await page.goto("/people/roles");
-  await page.getByRole("link", { name: "Content editor", exact: true }).click();
+  await page.getByRole("link", { name: /^Content editor/ }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Content editor" })).toBeVisible();
   await page.goto("/people/roles/role_content_editor/edit");
-  await expect(page.getByLabel("Name", { exact: true })).toHaveValue("Content editor");
+  await expect(page.getByRole("textbox", { name: /^Name/ })).toHaveValue("Content editor");
   await page.goto("/people/roles/role_content_editor/capabilities");
   const media = page.getByRole("radiogroup", { name: /Manage media/ });
   await media.getByRole("radio", { name: "This organisation" }).click();
@@ -197,6 +197,6 @@ test("a block is opened from the overview, and lifted", async ({ page, consoleEr
   const lifted = page.waitForRequest((request) => request.method() === "POST");
   await page.getByRole("dialog").getByRole("button", { name: "Lift", exact: true }).click();
   expect((await lifted).url()).toContain("/admin/security/ip-blocks/blk_1/lift");
-  await expect(page.getByText("Block lifted")).toBeVisible();
+  await expect(page.getByText("Block lifted", { exact: true })).toBeVisible();
   expect(consoleErrors).toEqual([]);
 });

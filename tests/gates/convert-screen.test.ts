@@ -252,10 +252,12 @@ test("a field drawn as another kind says why, and loses the options it cannot sh
     edit: {
       title: ["ویرایش", "Edit"],
       confirm: { label: ["ذخیره", "Save"] },
-      fields: [{ k: "tags", type: "tags", label: ["برچسب", "Tags"], options: [["یک", "One"]] }],
+      fields: [
+        { k: "tags", type: "signature", label: ["برچسب", "Tags"], options: [["یک", "One"]] },
+      ],
     },
   };
-  assert.match(convert(given).errors.join(), /nothing draws a "tags" field/);
+  assert.match(convert(given).errors.join(), /nothing draws a "signature" field/);
   const at = "dialogs.edit.fields.tags";
   const page = convert(given, recipe({ kinds: [{ at, kind: "textarea", why: "One a line." }] }));
   assert.deepEqual(page.errors, []);
