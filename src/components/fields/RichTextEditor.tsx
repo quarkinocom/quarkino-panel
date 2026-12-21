@@ -90,7 +90,7 @@ export default function RichTextEditor({
               document.execCommand(command);
               publish();
             }}
-            className="text-theme-xs text-foreground-muted hover:bg-surface-raised hover:text-foreground focus-visible:outline-ring rounded-control tap-area min-h-(--target-min) min-w-(--target-min) px-2 py-1 font-medium focus-visible:outline-2 disabled:opacity-50"
+            className="text-theme-xs text-foreground-muted hover:bg-surface-raised hover:text-foreground focus-visible:outline-ring rounded-item tap-area min-h-(--target-min) min-w-(--target-min) px-2 py-1 font-medium focus-visible:outline-2 disabled:opacity-50"
           >
             {t(key)}
           </button>

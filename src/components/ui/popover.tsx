@@ -275,7 +275,7 @@ export function PopoverHeader({
             {closeLabel && (
               <PopoverClose
                 aria-label={closeLabel}
-                className="text-foreground-subtle hover:text-foreground hover:bg-surface-raised focus-visible:outline-ring rounded-control flex h-8 w-8 items-center justify-center transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
+                className="text-foreground-subtle hover:text-foreground hover:bg-surface-raised focus-visible:outline-ring rounded-item flex h-8 w-8 items-center justify-center transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
               >
                 <svg aria-hidden="true" className="h-4 w-4" viewBox="0 0 14 14" fill="none">
                   <path

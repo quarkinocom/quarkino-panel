@@ -96,10 +96,10 @@ for (const density of [undefined, "1", "0.85", "0.6", "0.4"]) {
   });
 }
 
-test("at the shipped density the floor is what lifts xs, and nothing above it moves", () => {
+test("at 0.85 the floor is what lifts xs, and nothing above it moves", () => {
   // The two steps that were under 12px land on it; the rest are their scaled
   // selves, so the floor changed two sizes and no others.
-  const at = (name: string) => rem(declared.get(name)!, {});
+  const at = (name: string) => rem(declared.get(name)!, { "--app-type-density": "0.85" });
   assert.equal(at("--text-theme-xs"), 0.75);
   assert.equal(at("--text-xs"), 0.75);
   assert.ok(Math.abs(at("--text-theme-lg") - 1.125 * 0.85) < 1e-9);

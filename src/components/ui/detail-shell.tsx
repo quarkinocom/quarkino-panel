@@ -178,7 +178,7 @@ export function DetailShell({
 
         {status === "loading" && (
           <div className="flex flex-col gap-4">
-            <Skeleton className="h-9 w-72" />
+            <Skeleton className="h-9 w-72 max-w-full" />
             <SkeletonText lines={4} />
           </div>
         )}

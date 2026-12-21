@@ -211,7 +211,7 @@ export function TreeView({
               onSelect?.(row.node.id);
             }}
             className={cn(
-              "text-theme-sm rounded-control flex min-h-11 cursor-default items-center gap-1 py-1 pe-2",
+              "text-theme-sm rounded-item flex min-h-11 cursor-default items-center gap-1 py-1 pe-2",
               row.node.id === activeId && "bg-surface-raised",
               selectedId === row.node.id && "bg-primary-subtle text-primary-strong font-medium",
             )}

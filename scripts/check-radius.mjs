@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * One corner language, and only four words in it.
+ * One corner language, and only eight words in it.
  *
  * The override surface promises that changing `--radius-*` changes every corner
  * in the panel. Measured, that promise was false in three places at
@@ -9,8 +9,8 @@
  * `globals.css` took a radius from the *spacing* scale; and nothing anywhere
  * said which of seven sizes a new component should reach for.
  *
- * The scale is four roles now — `mark`, `control`, `panel`, `surface` — and
- * `--radius-*: initial` removes Tailwind's own. That last part is what makes
+ * The scale is roles now — `mark`, `item`, `chip`, `control`, `panel`,
+ * `surface`, `dialog`, `sheet` — and `--radius-*: initial` removes Tailwind's own. That last part is what makes
  * this rule load-bearing rather than tidy: a leftover `rounded-lg` is no longer
  * a wrong corner, it is a class that emits **nothing**, and an element with no
  * radius at all looks like a design decision. It is `py-1.125` again, which
@@ -19,7 +19,7 @@
  *
  * So the rule is an allow-list rather than a deny-list. A deny-list has to
  * predict the next name somebody invents; an allow-list only has to know the
- * four that exist.
+ * ones that exist.
  *
  * Three things are deliberately allowed:
  *
@@ -45,8 +45,8 @@ import { join, resolve } from "node:path";
 const rootFlag = process.argv.indexOf("--root");
 const root = rootFlag === -1 ? "src" : process.argv[rootFlag + 1];
 
-/** The four roles, plus the two shapes that are not corners. */
-const ROLES = ["mark", "control", "panel", "surface"];
+/** The roles, plus the two shapes that are not corners. */
+const ROLES = ["mark", "item", "chip", "control", "panel", "surface", "dialog", "sheet"];
 const OFF_SCALE = ["full", "none"];
 
 /**
@@ -72,7 +72,7 @@ const OFF_SCALE = ["full", "none"];
  */
 const PILLS = {
   "src/components/ui/avatar.tsx":
-    "the presence dot on it, which is a dot — the portrait itself is a `control`",
+    "a person's portrait, which the design draws as a circle, and the presence dot on it",
   "src/components/ui/radio-group.tsx": "a radio that is not round is a checkbox",
   "src/components/ui/switch.tsx": "the capsule track and its thumb are the switch",
   "src/components/ui/slider.tsx": "the track's ends and the thumb",
@@ -89,7 +89,7 @@ const PILLS = {
   "src/components/ui/breadcrumb.tsx": "the separator dot",
   "src/components/ui/notification-centre.tsx":
     "the unread dot, and the count bubble on the bell — a marker on an icon\n     rather than a chip beside a button, so it is a circle at one digit and a\n     capsule at two",
-  "src/components/ui/audit-timeline.tsx": "the timeline dot",
+  "src/components/ui/audit-timeline.tsx": "the timeline dot, and the skeleton of an avatar",
   "src/components/ui/carousel.tsx": "the position dots",
   "src/components/ui/pagination.tsx": "the underline marking the current page",
   "src/components/ui/one-time-code-input.tsx": "the blinking caret",
@@ -298,24 +298,28 @@ for (const [path, reason] of Object.entries(PILLS)) {
 }
 
 if (offences.length > 0) {
-  console.error(`${offences.length} corner(s) outside the four roles\n`);
+  console.error(`${offences.length} corner(s) outside the roles\n`);
   for (const { file, line, found, bare, css, pill, stale } of offences) {
     const why = bare
       ? "  (the bare utility is a literal .25rem, not a token)"
       : css
-        ? "  (a radius must resolve through --radius-mark/control/panel/surface)"
+        ? "  (a radius must resolve through a --radius-* role)"
         : pill
           ? "  (a circle needs a reason in PILLS in this script)"
           : "";
     console.error(stale ? `  ${file}  ${found}` : `  ${file}:${line}  ${found}${why}`);
   }
   console.error(
-    `\nThe panel has four corner roles and Tailwind's own scale is removed, so a\n` +
+    `\nThe panel has eight corner roles and Tailwind's own scale is removed, so a\n` +
       `retired name is not a wrong corner — it is a class that emits nothing.\n\n` +
-      `  rounded-mark     an inline mark inside text\n` +
-      `  rounded-control  anything a person operates\n` +
+      `  rounded-mark     an inline mark inside text, a checkbox\n` +
+      `  rounded-item     a row or a small control inside something\n` +
+      `  rounded-chip     a badge, a status chip, a tag\n` +
+      `  rounded-control  a control that stands on its own\n` +
       `  rounded-panel    a box that holds controls\n` +
-      `  rounded-surface  a card, a dialog, a portalled panel\n\n` +
+      `  rounded-surface  a card, a popover, a page-level box\n` +
+      `  rounded-dialog   a modal, a confirmation, the palette\n` +
+      `  rounded-sheet    the open edge of a sheet\n\n` +
       `rounded-none is off the scale unconditionally — it is the absence of a\n` +
       `corner. rounded-full is off it only where the file says why, because the\n` +
       `blanket version covered 6,071 corners and 1,568 of them were buttons.\n\n` +

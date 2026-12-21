@@ -39,16 +39,16 @@ export const statusTones: readonly StatusTone[] = [
  * the component failing.
  */
 export const statusChipVariants = cva(
-  "rounded-control inline-flex items-center gap-1.5 border font-medium whitespace-nowrap",
+  "rounded-chip inline-flex max-w-full items-center gap-1.5 font-medium whitespace-nowrap",
   {
     variants: {
       tone: {
-        neutral: "border-border bg-surface-sunken text-foreground-muted",
-        info: "border-info/30 bg-info-subtle text-info-strong",
-        progress: "border-primary/30 bg-primary-subtle text-primary-strong",
-        success: "border-success/30 bg-success-subtle text-success-strong",
-        warning: "border-warning/30 bg-warning-subtle text-warning-strong",
-        danger: "border-danger/30 bg-danger-subtle text-danger-strong",
+        neutral: "bg-surface-raised text-foreground-muted",
+        info: "bg-info-subtle text-info-strong",
+        progress: "bg-primary-subtle text-primary-strong",
+        success: "bg-success-subtle text-success-strong",
+        warning: "bg-warning-subtle text-warning-strong",
+        danger: "bg-danger-subtle text-danger-strong",
       },
       size: {
         sm: "px-2 py-0.5 text-theme-xs",
@@ -126,7 +126,7 @@ export const StatusChip = React.forwardRef<HTMLSpanElement, StatusChipProps>(fun
     return (
       <span ref={ref} {...props} className={cn(statusChipVariants({ tone, size }), className)}>
         <StatusToneGlyph tone={tone} />
-        {children}
+        <span className="min-w-0 truncate">{children}</span>
       </span>
     );
   }
@@ -142,18 +142,18 @@ export const StatusChip = React.forwardRef<HTMLSpanElement, StatusChipProps>(fun
         className,
       )}
     >
-      <span className="inline-grid">
+      <span className="inline-grid min-w-0">
         <span
           // A fresh element per change, so the fade runs again on the next
           // one; none on the first render, which is not a change.
           key={last.generation}
           className={cn(
-            "col-start-1 row-start-1 inline-flex items-center gap-1.5",
+            "col-start-1 row-start-1 inline-flex min-w-0 items-center gap-1.5",
             leaving && "animate-chip-in",
           )}
         >
           <StatusToneGlyph tone={tone} />
-          {children}
+          <span className="min-w-0 truncate">{children}</span>
         </span>
         {leaving && (
           <span
@@ -161,14 +161,14 @@ export const StatusChip = React.forwardRef<HTMLSpanElement, StatusChipProps>(fun
             // the status, and the old one is only on its way out.
             aria-hidden="true"
             className={cn(
-              "animate-chip-out col-start-1 row-start-1 inline-flex items-center gap-1.5",
+              "animate-chip-out col-start-1 row-start-1 inline-flex min-w-0 items-center gap-1.5",
               // Its own ink, so the old word does not borrow the new tone.
               TONE_INK[leaving.tone],
             )}
             onAnimationEnd={() => setLeaving(null)}
           >
             <StatusToneGlyph tone={leaving.tone} />
-            {leaving.children}
+            <span className="min-w-0 truncate">{leaving.children}</span>
           </span>
         )}
       </span>

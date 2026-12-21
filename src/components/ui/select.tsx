@@ -276,7 +276,7 @@ export const SelectItem = React.forwardRef<
       ref={ref}
       {...props}
       className={cn(
-        "rounded-control relative flex w-full items-center gap-2 py-2 ps-9 pe-3 text-start select-none",
+        "rounded-item relative flex w-full items-center gap-2 py-2 ps-9 pe-3 text-start select-none",
         // `responsive`'s 44px floor under a finger, which every other option
         // row here has and this one did not. `pointer-coarse:` rather
         // than an unconditional `min-h-11`, on the coarse-pointer floor's terms: `CommandPalette`

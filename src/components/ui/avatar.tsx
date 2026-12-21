@@ -152,7 +152,7 @@ export function Avatar({
     // truncation `<span>`, a badge and a button, and every one of those takes
     // phrasing content only — a `<div>` there is an invalid content model, 72
     // times across four routes before this changed.
-    <span className={cn("rounded-control relative block shrink-0", sizeClasses[size], className)}>
+    <span className={cn("relative block shrink-0 rounded-full", sizeClasses[size], className)}>
       {image ? (
         <Image
           width={sizePixels[size]}
@@ -160,7 +160,7 @@ export function Avatar({
           src={image}
           alt={hidden ? "" : name}
           onError={() => setBroken(true)}
-          className="rounded-control h-full w-full object-cover"
+          className="h-full w-full rounded-full object-cover"
         />
       ) : (
         <span
@@ -168,7 +168,7 @@ export function Avatar({
           // announcing "AL" after "Ada Lovelace" is noise. And when the name is
           // written beside the avatar, the name is too.
           {...(hidden ? { "aria-hidden": true } : { role: "img", "aria-label": name })}
-          className="bg-surface-sunken text-foreground-muted rounded-control flex h-full w-full items-center justify-center font-medium select-none"
+          className="bg-surface-sunken text-foreground-muted flex h-full w-full items-center justify-center rounded-full font-medium select-none"
         >
           <span aria-hidden="true">{initialsOf(name)}</span>
         </span>

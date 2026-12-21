@@ -329,7 +329,7 @@ function Dot({ label, active, onClick }: { label: string; active: boolean; onCli
       // control, and 44 on a finger is that box growing further. A `Button`
       // would bring a ground, a radius and a hover fill to something whose
       // whole design is that it has none.
-      className="focus-visible:outline-ring rounded-control group flex size-(--target-min) shrink-0 items-center justify-center focus-visible:outline-2 focus-visible:outline-offset-2 pointer-coarse:size-(--tap-target)"
+      className="focus-visible:outline-ring rounded-item group flex size-(--target-min) shrink-0 items-center justify-center focus-visible:outline-2 focus-visible:outline-offset-2 pointer-coarse:size-(--tap-target)"
     >
       <span
         aria-hidden="true"

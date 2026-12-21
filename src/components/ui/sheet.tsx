@@ -80,8 +80,8 @@ const sheetVariants = cva(
     variants: {
       side: {
         bottom:
-          "inset-x-0 bottom-0 max-h-sheet rounded-t-surface border-t border-border-strong sheet-from-bottom",
-        top: "inset-x-0 top-0 max-h-sheet rounded-b-surface border-b border-border-strong sheet-from-top",
+          "inset-x-0 bottom-0 max-h-sheet rounded-t-sheet border-t border-border-strong sheet-from-bottom",
+        top: "inset-x-0 top-0 max-h-sheet rounded-b-sheet border-b border-border-strong sheet-from-top",
         start: "inset-y-0 start-0 w-80 max-w-sheet border-e border-border-strong sheet-from-start",
         end: "inset-y-0 end-0 w-80 max-w-sheet border-s border-border-strong sheet-from-end",
       },

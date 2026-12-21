@@ -70,7 +70,7 @@ export type BadgeTone = StatusTone;
  * existing badge two pixels in each axis and is a line in the baseline diff.
  */
 export const badgeVariants = cva(
-  "rounded-control inline-flex max-w-full min-w-0 items-center justify-center gap-1 border font-medium whitespace-nowrap",
+  "rounded-chip inline-flex max-w-full min-w-0 items-center justify-center gap-1 border font-medium whitespace-nowrap",
   {
     variants: {
       variant: {
@@ -106,7 +106,7 @@ export const badgeVariants = cva(
       removable: { true: "", false: "" },
     },
     compoundVariants: [
-      { variant: "subtle", tone: "neutral", class: "bg-surface-sunken text-foreground-muted" },
+      { variant: "subtle", tone: "neutral", class: "bg-surface-raised text-foreground-muted" },
       { variant: "subtle", tone: "info", class: "bg-info-subtle text-info-strong" },
       { variant: "subtle", tone: "progress", class: "bg-primary-subtle text-primary-strong" },
       { variant: "subtle", tone: "success", class: "bg-success-subtle text-success-strong" },
@@ -352,7 +352,7 @@ const BadgeRemove = React.forwardRef<
       disabled={disabled}
       aria-label={label}
       className={cn(
-        "rounded-control relative flex size-4 shrink-0 items-center justify-center",
+        "rounded-chip relative flex size-4 shrink-0 items-center justify-center",
         "hover:bg-foreground/10 transition-colors",
         "focus-visible:outline-ring focus-visible:outline-2 focus-visible:outline-offset-1",
         "disabled:pointer-events-none disabled:opacity-50",

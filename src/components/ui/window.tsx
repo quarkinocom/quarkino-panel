@@ -482,7 +482,7 @@ function ChromeButton({
       type="button"
       aria-label={label}
       onClick={onClick}
-      className="text-foreground-subtle hover:text-foreground focus-visible:outline-ring rounded-control flex h-6 w-6 items-center justify-center transition-colors focus-visible:outline-2"
+      className="text-foreground-subtle hover:text-foreground focus-visible:outline-ring rounded-item flex h-6 w-6 items-center justify-center transition-colors focus-visible:outline-2"
     >
       {children}
     </button>
@@ -567,7 +567,7 @@ function MobileWindows({
             aria-current={window.id === shown.id ? "true" : undefined}
             onClick={() => setState((current) => focusWindow(current, window.id))}
             className={cn(
-              "text-theme-xs rounded-control shrink-0 px-3 py-1.5 transition-colors",
+              "text-theme-xs rounded-item shrink-0 px-3 py-1.5 transition-colors",
               window.id === shown.id
                 ? "bg-primary-subtle text-primary-strong font-medium"
                 : "text-foreground-muted hover:bg-surface-raised",
@@ -580,7 +580,7 @@ function MobileWindows({
           type="button"
           aria-label={t("close", { window: shown.title })}
           onClick={() => setState((current) => closeWindow(current, shown.id))}
-          className="text-foreground-subtle hover:text-foreground rounded-control ms-auto flex h-8 w-8 shrink-0 items-center justify-center"
+          className="text-foreground-subtle hover:text-foreground rounded-item ms-auto flex h-8 w-8 shrink-0 items-center justify-center"
         >
           ×
         </button>

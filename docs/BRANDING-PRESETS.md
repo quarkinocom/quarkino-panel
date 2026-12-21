@@ -13,7 +13,7 @@ changes, this page fails the build rather than going quietly out of date.
 
 ## What a preset can say, and what the panel says back
 
-A payload sets **one colour** and, optionally, **the four corner roles**. It does not set
+A payload sets **one colour** and, optionally, **the corner roles**. It does not set
 the hover, the ink on the brand, the subtle fill or the strong accent. The panel derives
 those, and that is the point of starting from here:
 
@@ -43,9 +43,10 @@ A deep blue, and a harder corner language: every role one step tighter than the 
 
 measured: ink `#ffffff`, on primary 6.42:1, on hover `#4779ab` 4.57:1
 
-The corners keep the concentric rule the base's four roles were chosen by: a tray's 2px of
-padding around a `control` is a `panel` (2 + 4 = 6), and a `surface`'s 6px of padding around a
-flush row is a `control` (10 − 6 = 4).
+The corners keep the concentric rule the base's roles were chosen by: a tray's 2px of padding
+around a `control` is a `panel` (2 + 4 = 6), and a `surface`'s 6px of padding around a flush row
+is an `item` (10 − 6 = 4). `item` is not named here, so it follows `control`, and `dialog`
+follows `surface`.
 
 ## Pomegranate
 

@@ -260,7 +260,7 @@ export function DatePicker(props: DatePickerProps) {
                 trigger.current?.focus();
               }}
               // 24px at a mouse and a finger's reach at a touch.
-              className="text-foreground-subtle hover:text-foreground focus-visible:outline-ring rounded-control tap-area me-2.5 flex size-(--target-min) shrink-0 items-center justify-center transition-colors focus-visible:outline-2 focus-visible:outline-offset-1"
+              className="text-foreground-subtle hover:text-foreground focus-visible:outline-ring rounded-item tap-area me-2.5 flex size-(--target-min) shrink-0 items-center justify-center transition-colors focus-visible:outline-2 focus-visible:outline-offset-1"
             >
               <svg aria-hidden="true" className="h-3 w-3" viewBox="0 0 12 12" fill="none">
                 <path
@@ -336,7 +336,7 @@ function PresetRow({
             className={cn(
               // 24px at any density, and a finger's width under a coarse pointer
               //: the type alone drew these at 21.
-              "text-theme-xs rounded-control inline-flex min-h-(--target-min) items-center px-2.5 font-medium ring-1 transition-colors ring-inset pointer-coarse:min-h-(--tap-target)",
+              "text-theme-xs rounded-item inline-flex min-h-(--target-min) items-center px-2.5 font-medium ring-1 transition-colors ring-inset pointer-coarse:min-h-(--tap-target)",
               "focus-visible:outline-ring focus-visible:outline-2 focus-visible:outline-offset-2",
               "disabled:cursor-not-allowed disabled:opacity-50",
               current

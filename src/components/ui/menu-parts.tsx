@@ -48,7 +48,7 @@ export const menuContentClass = [
 
 /** One command. */
 export const menuItemClass = [
-  "relative flex w-full select-none items-center gap-3 rounded-control px-3 py-2 text-start",
+  "relative flex w-full select-none items-center gap-3 rounded-item px-3 py-2 text-start",
   /*
    * 36px with a mouse and 44 under a finger — `responsive`'s floor, which this
    * class did not carry either.
@@ -148,7 +148,7 @@ export const menuShortcutClass = "ms-auto text-theme-xs tracking-widest text-for
 
 /** A Menubar top-level trigger — a button in a bar, not an item on a surface. */
 export const menubarTriggerClass = [
-  "flex select-none items-center rounded-control px-3 py-1.5 text-theme-sm font-medium",
+  "flex select-none items-center rounded-item px-3 py-1.5 text-theme-sm font-medium",
   "text-foreground-muted outline-none transition-colors",
   "data-[highlighted]:bg-surface-raised data-[highlighted]:text-foreground",
   "data-[state=open]:bg-surface-raised data-[state=open]:text-foreground",

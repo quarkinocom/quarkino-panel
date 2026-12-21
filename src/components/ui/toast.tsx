@@ -393,7 +393,7 @@ function ToastItem({
         // `Button` here would be `asChild` around a primitive whose whole
         // contract is the dismissal, to inherit a 36px square this control
         // deliberately is not.
-        className="text-foreground-subtle hover:text-foreground focus-visible:outline-ring rounded-control inline-flex shrink-0 items-center justify-center p-1 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 pointer-coarse:size-(--tap-target)"
+        className="text-foreground-subtle hover:text-foreground focus-visible:outline-ring rounded-item inline-flex shrink-0 items-center justify-center p-1 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 pointer-coarse:size-(--tap-target)"
       >
         <svg aria-hidden="true" className="h-3.5 w-3.5" viewBox="0 0 12 12" fill="none">
           <path

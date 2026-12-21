@@ -9,7 +9,7 @@ import {
   toHex,
   type Rgba,
 } from "@/lib/branding/contrast";
-import type { RemoteBranding } from "@/lib/branding/validate";
+import { RADIUS_ROLES, type RemoteBranding } from "@/lib/branding/validate";
 
 /**
  * Turns validated branding into the override block.
@@ -51,8 +51,18 @@ export function brandingToCss(branding: RemoteBranding): string {
   // sets a custom property nothing reads, and the fork's corners quietly stay
   // the base's. `tests/lib/branding.test.ts` holds every emitted `--radius-*`
   // against the stylesheet so that cannot happen silently again.
-  for (const role of ["mark", "control", "panel", "surface"] as const) {
-    const value = branding.radius?.[role];
+  //
+  // `item` and `dialog` follow the role beside them when a config does not name
+  // them. A brand that sets a 4px control and keeps the base's 8px menu row
+  // would have rows rounder than its buttons.
+  const radius = branding.radius ?? {};
+  const corners = {
+    ...radius,
+    item: radius.item ?? radius.control,
+    dialog: radius.dialog ?? radius.surface,
+  };
+  for (const role of RADIUS_ROLES) {
+    const value = corners[role];
     if (value) shared.push(`--radius-${role}:${value}`);
   }
 
@@ -61,7 +71,7 @@ export function brandingToCss(branding: RemoteBranding): string {
   // the display face does not carry.
   if (branding.fontStack) {
     shared.push(
-      `--app-font:${branding.fontStack},var(--font-latin),ui-sans-serif,system-ui,sans-serif`,
+      `--app-font:${branding.fontStack},var(--font-latin),var(--font-latin-ext),var(--font-persian),ui-sans-serif,system-ui,sans-serif`,
     );
   }
 
@@ -104,7 +114,7 @@ export function brandingToCss(branding: RemoteBranding): string {
 const GROUNDS = {
   light: {
     selector: ":root",
-    background: "#f9fafb",
+    background: "#f5f6f8",
     surface: "#ffffff",
     /** A darkened accent is what stays readable on a light panel. */
     towards: "#000000",
@@ -113,8 +123,8 @@ const GROUNDS = {
   },
   dark: {
     selector: ".dark",
-    background: "#101828",
-    surface: "#1a2231",
+    background: "#0c111d",
+    surface: "#141b2b",
     towards: "#ffffff",
     // Translucent, so it takes whichever surface it lands on. Measured against
     // both below, because "readable on the fill" has to mean on either.
@@ -139,15 +149,15 @@ const INKS = ["#ffffff", "#0c111d"] as const;
 /**
  * The step between a resting fill and its hover, as a contrast ratio.
  *
- * **The base's own, measured rather than picked.** `--app-primary` is
- * `brand-500` and `--app-primary-hover` is `brand-600` in both themes after
- * the stylesheet fix, and those two measure **1.3434:1** against each other. A derived hover
+ * **The base's own, measured rather than picked.** In light `--app-primary`
+ * is `brand-500` and `--app-primary-hover` is `brand-700`, and those two
+ * measure **1.35:1** against each other. A derived hover
  * that reproduces the relationship the panel already ships is a defensible
  * default in a way that a round number is not.
  *
  * Rounded **down**, and the first draft did not: at 1.35 the rule derived from
  * the base's own pair rejected the base's own pair, so a config that sent
- * exactly `brand-500` and `brand-600` had its correct hover replaced by a
+ * exactly the base's own pair had its correct hover replaced by a
  * derived one. A threshold taken from a measurement has to admit the thing it
  * was measured on.
  */

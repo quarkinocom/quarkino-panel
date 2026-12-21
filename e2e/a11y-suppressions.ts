@@ -107,6 +107,13 @@ export const SUPPRESSIONS: KnownFinding[] = [
       "built page — scrollTop 0 to 780 of 780. Giving the content a tab stop of its own would " +
       "put a second stop inside a surface whose whole keyboard contract is that Tab leaves it.",
   },
+  {
+    entry: "WorkspaceSwitcher",
+    rule: "scrollable-region-focusable",
+    reason:
+      "The same menu as `DropdownMenu`'s, with more workspaces than it shows at once: a " +
+      "roving-focus composite that scrolls to whatever the arrow keys reach.",
+  },
   /**
    * An earlier issue switched `focus-order-semantics` on, an `experimental` rule, and three
    * of its findings are the rule's rather than the panel's. Every scroller it

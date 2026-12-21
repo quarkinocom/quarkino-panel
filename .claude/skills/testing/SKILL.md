@@ -313,7 +313,7 @@ Verified by five consecutive runs of an unchanged build: 80 passed, five times.
   whatever a browser puts in a refused frame — and whether that landed before or after paint
   varied by run: **18% of the image differed** between two runs of the same build. Hidden rather
   than skipped, so the frame's box and position are still checked.
-- Fonts need nothing: Vazirmatn is vendored and Outfit comes through `next/font`.
+- Fonts need nothing: Vazirmatn and Inter are both vendored.
 
 ## Which engine runs what
 

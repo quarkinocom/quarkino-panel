@@ -59,7 +59,7 @@ export const Skeleton = React.forwardRef<HTMLSpanElement, SkeletonProps>(functio
       aria-hidden="true"
       {...props}
       className={cn(
-        "bg-surface-raised rounded-control block",
+        "bg-skeleton rounded-control block",
         animation === "shimmer" ? "skeleton-shimmer" : "animate-pulse",
         className,
       )}

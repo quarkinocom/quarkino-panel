@@ -30,6 +30,21 @@ export function parseColor(value: unknown): string | null {
 
 const LENGTH = /^(\d+(?:\.\d+)?)(rem|px)$/;
 
+/**
+ * The corner roles a config may set. `chip` is not one: a capsule is a shape
+ * rather than a size, and 99px is past what `parseRadius` accepts.
+ */
+export const RADIUS_ROLES = [
+  "mark",
+  "item",
+  "control",
+  "panel",
+  "surface",
+  "dialog",
+  "sheet",
+] as const;
+export type RadiusRole = (typeof RADIUS_ROLES)[number];
+
 /** A corner radius, bounded. A 900rem radius is not a brand, it is a mistake. */
 export function parseRadius(value: unknown): string | null {
   if (typeof value !== "string") return null;
@@ -111,7 +126,7 @@ export interface RemoteBranding {
     primary?: string;
     primaryHover?: string;
   };
-  radius?: { mark?: string; control?: string; panel?: string; surface?: string };
+  radius?: Partial<Record<RadiusRole, string>>;
   fontStack?: string;
 }
 
@@ -152,12 +167,11 @@ export function parseBranding(raw: unknown): RemoteBranding {
   if (Object.keys(colors).length) result.palette = colors;
 
   const radii: NonNullable<RemoteBranding["radius"]> = {};
-  // The four corner **roles**, not the old t-shirt sizes. They replaced
-  // `--radius-sm/md/lg/xl/2xl/3xl` with `mark`, `control`, `panel` and
-  // `surface` and set `--radius-*: initial`, so the three keys this loop used
+  // The corner **roles**, not the old t-shirt sizes. They replaced
+  // `--radius-sm/md/lg/xl/2xl/3xl` and set `--radius-*: initial`, so the three keys this loop used
   // to read had been writing custom properties no utility resolves. There is
   // no deployed contract to keep: no fork repository exists yet.
-  for (const key of ["mark", "control", "panel", "surface"] as const) {
+  for (const key of RADIUS_ROLES) {
     const parsed = parseRadius(radius[key]);
     if (parsed) radii[key] = parsed;
   }

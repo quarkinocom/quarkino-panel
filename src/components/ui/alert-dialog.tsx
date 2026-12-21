@@ -166,7 +166,7 @@ function ConfirmDialogBody({
       onOpenChange={(next) => !busy && onOpenChange(next)}
     >
       <AlertDialogPrimitive.Portal container={container}>
-        <AlertDialogPrimitive.Overlay className="z-modal bg-overlay backdrop-blur-scrim data-[state=open]:animate-dialog-fade-in data-[state=closed]:animate-dialog-fade-out fixed inset-0" />
+        <AlertDialogPrimitive.Overlay className="z-modal bg-overlay data-[state=open]:animate-dialog-fade-in data-[state=closed]:animate-dialog-fade-out fixed inset-0" />
         {/*
           Centred and *not* scrollable, for the reason `modal.tsx` records at
           length: the scrollable overflow region of a flex container excludes
@@ -194,7 +194,7 @@ function ConfirmDialogBody({
             tabIndex={-1}
             onCloseAutoFocus={onCloseAutoFocus}
             onEscapeKeyDown={(event) => busy && event.preventDefault()}
-            className="bg-surface data-[state=open]:animate-dialog-panel-in data-[state=closed]:animate-dialog-panel-out rounded-surface relative flex max-h-full w-full max-w-md flex-col overflow-y-auto p-6"
+            className="bg-surface data-[state=open]:animate-dialog-panel-in data-[state=closed]:animate-dialog-panel-out rounded-dialog relative flex max-h-full w-full max-w-md flex-col overflow-y-auto p-6"
           >
             {icon && (
               <ModalMedallion tone={tone === "danger" ? "danger" : "primary"} className="mb-4">

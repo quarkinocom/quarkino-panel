@@ -15,11 +15,11 @@
  */
 export const CHROME_COLORS = {
   light: "#ffffff",
-  dark: "#1a2231",
+  dark: "#141b2b",
 } as const;
 
 /**
  * The manifest's `theme_color` when the brand sends no primary: the base's own,
  * `--color-brand-500`, held to `globals.css` by the same test.
  */
-export const BASE_PRIMARY = "#465fff";
+export const BASE_PRIMARY = "#4f46e5";

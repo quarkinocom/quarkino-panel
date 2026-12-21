@@ -454,7 +454,7 @@ export function DecisionQueue<
                       setProblem(null);
                     }}
                     className={cn(
-                      "text-theme-sm text-foreground-muted hover:bg-surface-raised rounded-control focus-visible:outline-ring flex w-full min-w-0 items-center gap-2 px-2 py-1.5 text-start focus-visible:outline-2 focus-visible:outline-offset-2 pointer-coarse:min-h-(--tap-target)",
+                      "text-theme-sm text-foreground-muted hover:bg-surface-raised rounded-item focus-visible:outline-ring flex w-full min-w-0 items-center gap-2 px-2 py-1.5 text-start focus-visible:outline-2 focus-visible:outline-offset-2 pointer-coarse:min-h-(--tap-target)",
                       here && "bg-primary-subtle text-foreground font-medium",
                     )}
                   >

@@ -148,7 +148,7 @@ export const OverflowGroup = React.forwardRef<HTMLDivElement, OverflowGroupProps
               // A `<button>` and not a styled span. The whole point of the
               // count is that the rest is reachable, and `Badge` is a `<span>`
               // — so the badge is what the button *contains*.
-              className="focus-visible:outline-ring bg-surface-sunken text-foreground-muted text-theme-xs hover:bg-surface-raised rounded-control relative inline-flex h-6 shrink-0 items-center px-2 font-medium whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2"
+              className="focus-visible:outline-ring bg-surface-sunken text-foreground-muted text-theme-xs hover:bg-surface-raised rounded-chip relative inline-flex h-6 shrink-0 items-center px-2 font-medium whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2"
               aria-label={t("more", { count: hidden.length })}
             >
               {/* Isolated, and it is not decoration — measured on the page.

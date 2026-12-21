@@ -43,7 +43,7 @@ export const Switch = React.forwardRef<
       {...props}
       className={cn(
         "relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition",
-        "bg-surface-raised data-[state=checked]:bg-primary",
+        "bg-border-strong data-[state=checked]:bg-primary",
         "focus-visible:outline-ring focus-visible:outline-2 focus-visible:outline-offset-2",
         "disabled:cursor-not-allowed disabled:opacity-50",
         // A read-only switch is not a faded one — a fade is what `disabled`

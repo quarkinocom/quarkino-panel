@@ -58,5 +58,7 @@ test("without animateChanges the chip swaps in one render, as it always has", ()
   const { container, rerender } = renderPanel(<StatusChip tone="progress">Building</StatusChip>);
   rerender(<StatusChip tone="success">Running</StatusChip>);
   assert.equal(container.textContent, "Running");
-  assert.equal(container.querySelectorAll("span > span").length, 0);
+  // Neither the leaving word nor the grid the two would have shared.
+  assert.equal(container.querySelector(".animate-chip-in, .animate-chip-out") === null, true);
+  assert.equal(container.querySelector(".inline-grid") === null, true);
 });

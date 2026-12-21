@@ -11,19 +11,19 @@ import React from "react";
 export default async function AuthLayout({ children }: { children: React.ReactNode }) {
   const { brand } = await loadBranding();
   return (
-    <div className="z-raised relative bg-white p-6 sm:p-0 dark:bg-gray-900">
+    <div className="bg-surface z-raised relative p-6 sm:p-0">
       <ThemeProvider>
-        <div className="relative flex h-screen w-full flex-col justify-center sm:p-0 lg:flex-row dark:bg-gray-900">
+        <div className="relative flex h-screen w-full flex-col justify-center sm:p-0 lg:flex-row">
           {/* The form is the page's one `<main>`; the brand half beside
               it and the theme toggle are an `<aside>`, so nothing on these two
               routes sits outside a landmark. */}
           <MainContent className="flex w-full flex-1 flex-col lg:w-1/2">{children}</MainContent>
           <aside className="lg:h-full lg:w-1/2">
-            <div className="bg-primary-strong relative isolate hidden h-full w-full items-center lg:grid dark:bg-white/5">
+            <div className="bg-primary-strong dark:bg-surface-raised relative isolate hidden h-full w-full items-center lg:grid">
               {/* The grid in the brand panel's own ink. `isolate` above
                   makes the panel a stacking context, or `z-below` would put
                   the grid under the panel's own background. */}
-              <GridBackdrop className="text-on-primary" />
+              <GridBackdrop className="text-on-primary dark:text-foreground" />
               <div className="z-raised relative flex items-center justify-center">
                 <div className="flex max-w-xs flex-col items-center">
                   {/* Its ring is the panel's ink on the brand, not the
@@ -32,13 +32,15 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
                      . */}
                   <Link
                     href="/"
-                    className="rounded-control focus-visible:outline-on-primary mb-4 block focus-visible:outline-2 focus-visible:outline-offset-4"
+                    className="rounded-control focus-visible:outline-on-primary dark:focus-visible:outline-ring mb-4 block focus-visible:outline-2 focus-visible:outline-offset-4"
                   >
                     {/* Not preloaded: this half is `hidden` below `lg`, and a
                         phone should not download a mark it never draws. */}
                     <BrandLogo size={56} priority={false} wordmarkClassName="text-2xl text-white" />
                   </Link>
-                  <p className="text-center text-gray-400 dark:text-white/60">{brand.tagline}</p>
+                  <p className="dark:text-foreground-subtle text-center text-white/80">
+                    {brand.tagline}
+                  </p>
                 </div>
               </div>
             </div>

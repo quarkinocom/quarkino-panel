@@ -178,7 +178,7 @@ export function Breadcrumb({
                 <DropdownMenu>
                   <DropdownMenuTrigger
                     aria-label={t("hidden", { count: hidden.length })}
-                    className="text-foreground-subtle hover:text-foreground hover:bg-surface-raised focus-visible:outline-ring rounded-control flex size-8 items-center justify-center transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
+                    className="text-foreground-subtle hover:text-foreground hover:bg-surface-raised focus-visible:outline-ring rounded-item flex size-8 items-center justify-center transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
                   >
                     <MoreHorizontal className="size-4" aria-hidden="true" />
                   </DropdownMenuTrigger>
@@ -234,7 +234,7 @@ function Crumb({
   // left an icon-only crumb as a bare 16px glyph, which `responsive` puts
   // below the floor for an inline target even before a finger is involved.
   const box = cn(
-    "flex min-h-8 items-center gap-1.5 rounded-control px-1.5",
+    "flex min-h-8 items-center gap-1.5 rounded-item px-1.5",
     crumb.iconOnly && "justify-center px-0",
     variant === "chips" && "border-border rounded-control border px-2.5",
   );
@@ -273,7 +273,7 @@ function Crumb({
         <DropdownMenu>
           <DropdownMenuTrigger
             aria-label={siblingsLabel}
-            className="text-foreground-subtle hover:text-foreground hover:bg-surface-raised focus-visible:outline-ring rounded-control flex size-8 shrink-0 items-center justify-center transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
+            className="text-foreground-subtle hover:text-foreground hover:bg-surface-raised focus-visible:outline-ring rounded-item flex size-8 shrink-0 items-center justify-center transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
           >
             <ChevronDown className="size-3.5" aria-hidden="true" />
           </DropdownMenuTrigger>

@@ -6,123 +6,125 @@ Update with:  UPDATE_SNAPSHOTS=1 npm test
 
 ## light
 
---color-background         #f9fafb
+--color-background         #f5f6f8
 --color-surface            #ffffff
 --color-surface-raised     #f2f4f7
---color-surface-sunken     #f9fafb
---color-foreground         #1d2939
---color-foreground-muted   #475467
---color-foreground-subtle  #667085
+--color-surface-sunken     #f5f6f8
+--color-sidebar            #fbfbfc
+--color-skeleton           #eaecf0
+--color-foreground         #101828
+--color-foreground-muted   #344054
+--color-foreground-subtle  #5d6b82
 --color-on-primary         #ffffff
 --color-border             #e4e7ec
 --color-border-strong      #d0d5dd
---color-ring               #465fff
---color-overlay            rgb(152 162 179 / 0.5)
---color-primary            #465fff
---color-primary-hover      #3641f5
---color-primary-subtle     #ecf3ff
---color-primary-strong     #2a31d8
---color-success            #039855
+--color-ring               #4f46e5
+--color-overlay            rgb(16 24 40 / 0.32)
+--color-primary            #4f46e5
+--color-primary-hover      #3f35c0
+--color-primary-subtle     #eef0fe
+--color-primary-strong     #4338ca
+--color-success            #067647
 --color-success-subtle     #ecfdf3
---color-success-strong     #027a48
---color-warning            #dc6803
+--color-success-strong     #067647
+--color-warning            #b54708
 --color-warning-subtle     #fffaeb
 --color-warning-strong     #b54708
---color-danger             #d92d20
+--color-danger             #b42318
 --color-danger-subtle      #fef3f2
 --color-danger-strong      #b42318
---color-info               #0086c9
+--color-info               #026aa2
 --color-info-subtle        #f0f9ff
 --color-info-strong        #026aa2
---color-on-success         #0c111d
---color-on-warning         #0c111d
+--color-on-success         #ffffff
+--color-on-warning         #ffffff
 --color-on-danger          #ffffff
---color-on-info            #0c111d
+--color-on-info            #ffffff
 
 ### contrast (light)
 
---color-foreground on --color-background                14.1:1
---color-foreground on --color-surface                   14.7:1
---color-foreground on --color-surface-raised            13.3:1
---color-foreground on --color-surface-sunken            14.1:1
---color-foreground-muted on --color-background          7.4:1
---color-foreground-muted on --color-surface             7.7:1
---color-foreground-muted on --color-surface-raised      7.0:1
---color-foreground-muted on --color-surface-sunken      7.4:1
---color-foreground-subtle on --color-background         4.8:1
---color-foreground-subtle on --color-surface            5.0:1
---color-foreground-subtle on --color-surface-raised     4.5:1
---color-foreground-subtle on --color-surface-sunken     4.8:1
---color-primary-strong on --color-background            7.9:1
---color-primary-strong on --color-surface               8.3:1
---color-primary-strong on --color-surface-raised        7.5:1
---color-primary-strong on --color-surface-sunken        7.9:1
---color-success-strong on --color-background            5.2:1
---color-success-strong on --color-surface               5.4:1
---color-success-strong on --color-surface-raised        4.9:1
---color-success-strong on --color-surface-sunken        5.2:1
---color-warning-strong on --color-background            5.2:1
+--color-foreground on --color-background                16.4:1
+--color-foreground on --color-surface                   17.7:1
+--color-foreground on --color-surface-raised            16.1:1
+--color-foreground on --color-surface-sunken            16.4:1
+--color-foreground-muted on --color-background          9.7:1
+--color-foreground-muted on --color-surface             10.5:1
+--color-foreground-muted on --color-surface-raised      9.5:1
+--color-foreground-muted on --color-surface-sunken      9.7:1
+--color-foreground-subtle on --color-background         5.0:1
+--color-foreground-subtle on --color-surface            5.4:1
+--color-foreground-subtle on --color-surface-raised     4.9:1
+--color-foreground-subtle on --color-surface-sunken     5.0:1
+--color-primary-strong on --color-background            7.3:1
+--color-primary-strong on --color-surface               7.9:1
+--color-primary-strong on --color-surface-raised        7.2:1
+--color-primary-strong on --color-surface-sunken        7.3:1
+--color-success-strong on --color-background            5.3:1
+--color-success-strong on --color-surface               5.7:1
+--color-success-strong on --color-surface-raised        5.2:1
+--color-success-strong on --color-surface-sunken        5.3:1
+--color-warning-strong on --color-background            5.0:1
 --color-warning-strong on --color-surface               5.4:1
 --color-warning-strong on --color-surface-raised        4.9:1
---color-warning-strong on --color-surface-sunken        5.2:1
---color-danger-strong on --color-background             6.3:1
+--color-warning-strong on --color-surface-sunken        5.0:1
+--color-danger-strong on --color-background             6.1:1
 --color-danger-strong on --color-surface                6.6:1
 --color-danger-strong on --color-surface-raised         6.0:1
---color-danger-strong on --color-surface-sunken         6.3:1
---color-info-strong on --color-background               5.6:1
+--color-danger-strong on --color-surface-sunken         6.1:1
+--color-info-strong on --color-background               5.4:1
 --color-info-strong on --color-surface                  5.9:1
 --color-info-strong on --color-surface-raised           5.3:1
---color-info-strong on --color-surface-sunken           5.6:1
---color-primary-strong on --color-primary-subtle        7.4:1
---color-success-strong on --color-success-subtle        5.1:1
+--color-info-strong on --color-surface-sunken           5.4:1
+--color-primary-strong on --color-primary-subtle        7.0:1
+--color-success-strong on --color-success-subtle        5.4:1
 --color-warning-strong on --color-warning-subtle        5.2:1
 --color-danger-strong on --color-danger-subtle          6.0:1
 --color-info-strong on --color-info-subtle              5.5:1
---color-on-primary on --color-primary                   4.8:1
---color-on-primary on --color-primary-hover             6.5:1
---color-on-success on --color-success                   5.1:1
+--color-on-primary on --color-primary                   6.3:1
+--color-on-primary on --color-primary-hover             8.5:1
+--color-on-success on --color-success                   5.7:1
 --color-on-warning on --color-warning                   5.4:1
---color-on-danger on --color-danger                     4.8:1
---color-on-info on --color-info                         4.7:1
+--color-on-danger on --color-danger                     6.6:1
+--color-on-info on --color-info                         5.9:1
 
 ### glyphs (light) — WCAG 1.4.11, 3:1
 
---color-primary on --color-background                   4.6:1
---color-primary on --color-surface                      4.8:1
---color-primary on --color-surface-raised               4.4:1
---color-primary on --color-surface-sunken               4.6:1
---color-success on --color-background                   3.6:1
---color-success on --color-surface                      3.7:1
---color-success on --color-surface-raised               3.4:1
---color-success on --color-surface-sunken               3.6:1
---color-warning on --color-background                   3.3:1
---color-warning on --color-surface                      3.5:1
---color-warning on --color-surface-raised               3.2:1
---color-warning on --color-surface-sunken               3.3:1
---color-danger on --color-background                    4.6:1
---color-danger on --color-surface                       4.8:1
---color-danger on --color-surface-raised                4.4:1
---color-danger on --color-surface-sunken                4.6:1
---color-info on --color-background                      3.8:1
---color-info on --color-surface                         4.0:1
---color-info on --color-surface-raised                  3.6:1
---color-info on --color-surface-sunken                  3.8:1
---color-primary on --color-primary-subtle               4.3:1
---color-success on --color-success-subtle               3.5:1
---color-warning on --color-warning-subtle               3.3:1
---color-danger on --color-danger-subtle                 4.4:1
---color-info on --color-info-subtle                     3.7:1
---color-ring on --color-background                      4.6:1
---color-ring on --color-surface                         4.8:1
---color-ring on --color-surface-raised                  4.4:1
---color-ring on --color-surface-sunken                  4.6:1
+--color-primary on --color-background                   5.8:1
+--color-primary on --color-surface                      6.3:1
+--color-primary on --color-surface-raised               5.7:1
+--color-primary on --color-surface-sunken               5.8:1
+--color-success on --color-background                   5.3:1
+--color-success on --color-surface                      5.7:1
+--color-success on --color-surface-raised               5.2:1
+--color-success on --color-surface-sunken               5.3:1
+--color-warning on --color-background                   5.0:1
+--color-warning on --color-surface                      5.4:1
+--color-warning on --color-surface-raised               4.9:1
+--color-warning on --color-surface-sunken               5.0:1
+--color-danger on --color-background                    6.1:1
+--color-danger on --color-surface                       6.6:1
+--color-danger on --color-surface-raised                6.0:1
+--color-danger on --color-surface-sunken                6.1:1
+--color-info on --color-background                      5.4:1
+--color-info on --color-surface                         5.9:1
+--color-info on --color-surface-raised                  5.3:1
+--color-info on --color-surface-sunken                  5.4:1
+--color-primary on --color-primary-subtle               5.5:1
+--color-success on --color-success-subtle               5.4:1
+--color-warning on --color-warning-subtle               5.2:1
+--color-danger on --color-danger-subtle                 6.0:1
+--color-info on --color-info-subtle                     5.5:1
+--color-ring on --color-background                      5.8:1
+--color-ring on --color-surface                         6.3:1
+--color-ring on --color-surface-raised                  5.7:1
+--color-ring on --color-surface-sunken                  5.8:1
 
 ### edges (light)
 
---color-border on --color-background                    1.2:1
+--color-border on --color-background                    1.1:1
 --color-border on --color-surface                       1.2:1
 --color-border on --color-surface-raised                1.1:1
---color-border on --color-surface-sunken                1.2:1
+--color-border on --color-surface-sunken                1.1:1
 --color-border-strong on --color-background             1.4:1
 --color-border-strong on --color-surface                1.5:1
 --color-border-strong on --color-surface-raised         1.3:1
@@ -130,33 +132,35 @@ Update with:  UPDATE_SNAPSHOTS=1 npm test
 
 ## dark
 
---color-background         #101828
---color-surface            #1a2231
---color-surface-raised     #1d2939
---color-surface-sunken     #101828
---color-foreground         rgb(255 255 255 / 0.9)
---color-foreground-muted   #d0d5dd
+--color-background         #0c111d
+--color-surface            #141b2b
+--color-surface-raised     #1b2336
+--color-surface-sunken     #0c111d
+--color-sidebar            #0f1524
+--color-skeleton           #1f2840
+--color-foreground         #f2f4f7
+--color-foreground-muted   #cdd5df
 --color-foreground-subtle  #98a2b3
---color-on-primary         #ffffff
---color-border             #1d2939
+--color-on-primary         #0c111d
+--color-border             #263044
 --color-border-strong      #344054
---color-ring               #7592ff
---color-overlay            rgb(16 24 40 / 0.6)
---color-primary            #465fff
---color-primary-hover      #3641f5
---color-primary-subtle     rgb(70 95 255 / 0.15)
---color-primary-strong     #7592ff
---color-success            #12b76a
---color-success-subtle     rgb(18 183 106 / 0.15)
---color-success-strong     #32d583
---color-warning            #f79009
---color-warning-subtle     rgb(247 144 9 / 0.15)
+--color-ring               #8b8cfa
+--color-overlay            rgb(0 0 0 / 0.55)
+--color-primary            #8b8cfa
+--color-primary-hover      #abacfb
+--color-primary-subtle     #232a4d
+--color-primary-strong     #a5a6fb
+--color-success            #47cd89
+--color-success-subtle     #0e2a1e
+--color-success-strong     #47cd89
+--color-warning            #fdb022
+--color-warning-subtle     #2e2210
 --color-warning-strong     #fdb022
---color-danger             #f04438
---color-danger-subtle      rgb(240 68 56 / 0.15)
+--color-danger             #f97066
+--color-danger-subtle      #2d1517
 --color-danger-strong      #f97066
---color-info               #0ba5ec
---color-info-subtle        rgb(11 165 236 / 0.15)
+--color-info               #36bffa
+--color-info-subtle        #0b2534
 --color-info-strong        #36bffa
 --color-on-success         #0c111d
 --color-on-warning         #0c111d
@@ -165,89 +169,89 @@ Update with:  UPDATE_SNAPSHOTS=1 npm test
 
 ### contrast (dark)
 
---color-foreground on --color-background                14.5:1
---color-foreground on --color-surface                   13.1:1
---color-foreground on --color-surface-raised            12.2:1
---color-foreground on --color-surface-sunken            14.5:1
---color-foreground-muted on --color-background          12.0:1
---color-foreground-muted on --color-surface             10.8:1
---color-foreground-muted on --color-surface-raised      10.0:1
---color-foreground-muted on --color-surface-sunken      12.0:1
---color-foreground-subtle on --color-background         6.9:1
---color-foreground-subtle on --color-surface            6.2:1
---color-foreground-subtle on --color-surface-raised     5.7:1
---color-foreground-subtle on --color-surface-sunken     6.9:1
---color-primary-strong on --color-background            6.2:1
---color-primary-strong on --color-surface               5.6:1
---color-primary-strong on --color-surface-raised        5.1:1
---color-primary-strong on --color-surface-sunken        6.2:1
+--color-foreground on --color-background                17.1:1
+--color-foreground on --color-surface                   15.6:1
+--color-foreground on --color-surface-raised            14.2:1
+--color-foreground on --color-surface-sunken            17.1:1
+--color-foreground-muted on --color-background          12.7:1
+--color-foreground-muted on --color-surface             11.6:1
+--color-foreground-muted on --color-surface-raised      10.6:1
+--color-foreground-muted on --color-surface-sunken      12.7:1
+--color-foreground-subtle on --color-background         7.3:1
+--color-foreground-subtle on --color-surface            6.7:1
+--color-foreground-subtle on --color-surface-raised     6.1:1
+--color-foreground-subtle on --color-surface-sunken     7.3:1
+--color-primary-strong on --color-background            8.5:1
+--color-primary-strong on --color-surface               7.7:1
+--color-primary-strong on --color-surface-raised        7.0:1
+--color-primary-strong on --color-surface-sunken        8.5:1
 --color-success-strong on --color-background            9.3:1
---color-success-strong on --color-surface               8.3:1
+--color-success-strong on --color-surface               8.5:1
 --color-success-strong on --color-surface-raised        7.7:1
 --color-success-strong on --color-surface-sunken        9.3:1
---color-warning-strong on --color-background            9.6:1
---color-warning-strong on --color-surface               8.7:1
---color-warning-strong on --color-surface-raised        8.0:1
---color-warning-strong on --color-surface-sunken        9.6:1
---color-danger-strong on --color-background             6.4:1
---color-danger-strong on --color-surface                5.7:1
---color-danger-strong on --color-surface-raised         5.3:1
---color-danger-strong on --color-surface-sunken         6.4:1
---color-info-strong on --color-background               8.4:1
---color-info-strong on --color-surface                  7.6:1
---color-info-strong on --color-surface-raised           7.0:1
---color-info-strong on --color-surface-sunken           8.4:1
---color-primary-strong on --color-primary-subtle        5.3:1
---color-success-strong on --color-success-subtle        7.4:1
---color-warning-strong on --color-warning-subtle        7.6:1
---color-danger-strong on --color-danger-subtle          5.5:1
---color-info-strong on --color-info-subtle              6.7:1
---color-on-primary on --color-primary                   4.8:1
---color-on-primary on --color-primary-hover             6.5:1
---color-on-success on --color-success                   7.2:1
---color-on-warning on --color-warning                   8.0:1
---color-on-danger on --color-danger                     5.0:1
---color-on-info on --color-info                         6.8:1
+--color-warning-strong on --color-background            10.2:1
+--color-warning-strong on --color-surface               9.3:1
+--color-warning-strong on --color-surface-raised        8.5:1
+--color-warning-strong on --color-surface-sunken        10.2:1
+--color-danger-strong on --color-background             6.8:1
+--color-danger-strong on --color-surface                6.2:1
+--color-danger-strong on --color-surface-raised         5.6:1
+--color-danger-strong on --color-surface-sunken         6.8:1
+--color-info-strong on --color-background               9.0:1
+--color-info-strong on --color-surface                  8.2:1
+--color-info-strong on --color-surface-raised           7.5:1
+--color-info-strong on --color-surface-sunken           9.0:1
+--color-primary-strong on --color-primary-subtle        6.3:1
+--color-success-strong on --color-success-subtle        7.6:1
+--color-warning-strong on --color-warning-subtle        8.4:1
+--color-danger-strong on --color-danger-subtle          6.1:1
+--color-info-strong on --color-info-subtle              7.5:1
+--color-on-primary on --color-primary                   6.5:1
+--color-on-primary on --color-primary-hover             9.0:1
+--color-on-success on --color-success                   9.3:1
+--color-on-warning on --color-warning                   10.2:1
+--color-on-danger on --color-danger                     6.8:1
+--color-on-info on --color-info                         9.0:1
 
 ### glyphs (dark) — WCAG 1.4.11, 3:1
 
---color-primary on --color-background                   3.7:1
---color-primary on --color-surface                      3.3:1
---color-primary on --color-surface-raised               3.0:1
---color-primary on --color-surface-sunken               3.7:1
---color-success on --color-background                   6.8:1
---color-success on --color-surface                      6.1:1
---color-success on --color-surface-raised               5.6:1
---color-success on --color-surface-sunken               6.8:1
---color-warning on --color-background                   7.6:1
---color-warning on --color-surface                      6.8:1
---color-warning on --color-surface-raised               6.3:1
---color-warning on --color-surface-sunken               7.6:1
---color-danger on --color-background                    4.7:1
---color-danger on --color-surface                       4.2:1
---color-danger on --color-surface-raised                3.9:1
---color-danger on --color-surface-sunken                4.7:1
---color-info on --color-background                      6.4:1
---color-info on --color-surface                         5.8:1
---color-info on --color-surface-raised                  5.3:1
---color-info on --color-surface-sunken                  6.4:1
---color-primary on --color-primary-subtle               3.2:1
---color-success on --color-success-subtle               5.4:1
---color-warning on --color-warning-subtle               6.0:1
---color-danger on --color-danger-subtle                 4.1:1
---color-info on --color-info-subtle                     5.1:1
---color-ring on --color-background                      6.2:1
---color-ring on --color-surface                         5.6:1
---color-ring on --color-surface-raised                  5.1:1
---color-ring on --color-surface-sunken                  6.2:1
+--color-primary on --color-background                   6.5:1
+--color-primary on --color-surface                      5.9:1
+--color-primary on --color-surface-raised               5.4:1
+--color-primary on --color-surface-sunken               6.5:1
+--color-success on --color-background                   9.3:1
+--color-success on --color-surface                      8.5:1
+--color-success on --color-surface-raised               7.7:1
+--color-success on --color-surface-sunken               9.3:1
+--color-warning on --color-background                   10.2:1
+--color-warning on --color-surface                      9.3:1
+--color-warning on --color-surface-raised               8.5:1
+--color-warning on --color-surface-sunken               10.2:1
+--color-danger on --color-background                    6.8:1
+--color-danger on --color-surface                       6.2:1
+--color-danger on --color-surface-raised                5.6:1
+--color-danger on --color-surface-sunken                6.8:1
+--color-info on --color-background                      9.0:1
+--color-info on --color-surface                         8.2:1
+--color-info on --color-surface-raised                  7.5:1
+--color-info on --color-surface-sunken                  9.0:1
+--color-primary on --color-primary-subtle               4.8:1
+--color-success on --color-success-subtle               7.6:1
+--color-warning on --color-warning-subtle               8.4:1
+--color-danger on --color-danger-subtle                 6.1:1
+--color-info on --color-info-subtle                     7.5:1
+--color-ring on --color-background                      6.5:1
+--color-ring on --color-surface                         5.9:1
+--color-ring on --color-surface-raised                  5.4:1
+--color-ring on --color-surface-sunken                  6.5:1
 
 ### edges (dark)
 
---color-border on --color-background                    1.2:1
---color-border on --color-surface                       1.1:1
---color-border on --color-surface-raised                1.0:1  IDENTICAL
---color-border on --color-surface-sunken                1.2:1
---color-border-strong on --color-background             1.7:1
---color-border-strong on --color-surface                1.5:1
---color-border-strong on --color-surface-raised         1.4:1
---color-border-strong on --color-surface-sunken         1.7:1
+--color-border on --color-background                    1.4:1
+--color-border on --color-surface                       1.3:1
+--color-border on --color-surface-raised                1.2:1
+--color-border on --color-surface-sunken                1.4:1
+--color-border-strong on --color-background             1.8:1
+--color-border-strong on --color-surface                1.6:1
+--color-border-strong on --color-surface-raised         1.5:1
+--color-border-strong on --color-surface-sunken         1.8:1

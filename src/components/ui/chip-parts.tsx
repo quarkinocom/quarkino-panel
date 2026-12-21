@@ -11,7 +11,7 @@ import { cn } from "@/lib/cn";
  * question, which is `menu-parts`' reason, one component over.
  */
 export const CHIP =
-  "bg-surface-raised text-theme-xs text-foreground rounded-control flex items-center gap-1 py-0.5 ps-2 pe-1 font-medium";
+  "bg-surface-raised text-theme-xs text-foreground rounded-chip flex items-center gap-1 py-0.5 ps-2 pe-1 font-medium";
 
 export interface ChipRemoveProps extends Omit<
   React.ComponentPropsWithoutRef<"button">,
@@ -37,7 +37,7 @@ export function ChipRemove({ label, className, ...props }: ChipRemoveProps) {
       aria-label={label}
       {...props}
       className={cn(
-        "text-foreground-subtle hover:text-foreground focus-visible:outline-ring rounded-control tap-area -my-1 flex size-(--target-min) shrink-0 items-center justify-center transition-colors focus-visible:outline-2 focus-visible:outline-offset-1",
+        "text-foreground-subtle hover:text-foreground focus-visible:outline-ring rounded-chip tap-area -my-1 flex size-(--target-min) shrink-0 items-center justify-center transition-colors focus-visible:outline-2 focus-visible:outline-offset-1",
         className,
       )}
     >
