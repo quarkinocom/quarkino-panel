@@ -12,7 +12,7 @@ import test from "node:test";
  * - **after the one thing it exports** — `PascalCase` for a component
  *   (`ComponentCard.tsx` exports `ComponentCard`), `useX` for a hook;
  * - **after its subject, in kebab-case** — a module, or a family of
- *   components that belong together (`auth-chrome.tsx` exports four);
+ *   components that belong together (`auth-chrome.tsx` exports three);
  * - **inside `src/components/ui/`, kebab-case always**, the shadcn convention
  *   every primitive there already follows.
  *

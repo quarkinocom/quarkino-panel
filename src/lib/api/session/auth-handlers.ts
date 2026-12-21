@@ -10,6 +10,8 @@ import {
   REFRESH_COOKIE,
   RETURN_TO_COOKIE,
   SESSION_COOKIE,
+  TWO_FACTOR_COOKIE,
+  TWO_FACTOR_SECONDS,
   clearSession,
   safeReturnPath,
   sessionCookieOptions,
@@ -17,6 +19,7 @@ import {
 
 import { backendConfig, type BackendConfig } from "./backend";
 import { isFinalRefusal } from "./refresh";
+import { TWO_FACTOR_EXPIRED, readUpstreamSignIn, type SignInAnswer } from "./sign-in";
 import {
   credentialHeaders,
   refreshRequestInit,
@@ -40,7 +43,7 @@ import {
  * through `/api/backend/…` (`data-proxy.ts`), for the same reason.
  */
 
-const ACTIONS = new Set(["login", "logout", "refresh", "me"]);
+const ACTIONS = new Set(["login", "two-factor", "logout", "refresh", "me"]);
 
 export async function handleAuthAction(
   request: NextRequest,
@@ -54,6 +57,8 @@ export async function handleAuthAction(
   switch (action) {
     case "login":
       return request.method === "POST" ? login(request, config) : notFound();
+    case "two-factor":
+      return request.method === "POST" ? twoFactor(request, config) : notFound();
     case "refresh":
       return request.method === "POST" ? refresh(request, config) : notFound();
     case "logout":
@@ -67,39 +72,86 @@ export async function handleAuthAction(
 
 /* ---- Actions ------------------------------------------------------------ */
 
+/** What a sign-in may carry, and nothing else the page happened to post. */
+const CREDENTIALS = ["email", "password", "powPrefix", "powSolution"];
+
 async function login(request: NextRequest, config: BackendConfig) {
-  const credentials = await readJson(request);
-  if (!credentials) return badRequest();
+  const credentials = pickStrings(await readJson(request), CREDENTIALS);
+  if (!credentials.email || !credentials.password) return badRequest();
 
-  const upstream = await callUpstream(config, config.loginPath, {
-    method: "POST",
-    body: JSON.stringify(credentials),
-    headers: { "content-type": "application/json" },
-  });
-
+  const upstream = await callUpstream(config, config.loginPath, jsonPost(credentials));
   if (!upstream.ok) return await failure(upstream);
-  return await signedIn(request, config, upstream);
+
+  // The upstream body is *not* forwarded: `readUpstreamSignIn` reads which of
+  // the three answers it is, and each is answered in the panel's own words.
+  const said = readUpstreamSignIn(await parseUpstream(upstream));
+  switch (said?.kind) {
+    case "signed-in":
+      return signedIn(request, config, upstream);
+    case "two-factor": {
+      const response = answer({ step: "two-factor" });
+      response.cookies.set(
+        TWO_FACTOR_COOKIE,
+        said.challengeToken,
+        sessionCookieOptions(TWO_FACTOR_SECONDS),
+      );
+      return response;
+    }
+    case "proof":
+      return answer({ step: "proof", challenge: said.challenge });
+    case "captcha":
+      return answer({ step: "captcha" });
+    default:
+      return appErrorResponse(TRANSPORT_ERROR.MALFORMED, 502);
+  }
 }
 
-/** A sign-in that succeeded: the session out, the credentials kept. */
-async function signedIn(request: NextRequest, config: BackendConfig, upstream: Response) {
-  const body = await parseUpstream(upstream);
+/**
+ * The second half of a sign-in: the code, with the challenge the first half
+ * left in our cookie.
+ *
+ * A refused code leaves the challenge alone, because the backend does: it is
+ * spent by a success and by nothing else, so the operator types the next code
+ * rather than the password again.
+ */
+async function twoFactor(request: NextRequest, config: BackendConfig) {
+  const { code } = pickStrings(await readJson(request), ["code"]);
+  if (!code) return badRequest();
 
-  // The upstream body is *not* forwarded. Only the session is returned,
-  // rebuilt field by field by `readSession`, so whatever else a backend puts in
-  // its sign-in body never reaches the browser.
-  const response = NextResponse.json(
-    {
-      session: readSession(body, config.name),
-      returnTo: safeReturnPath(request.cookies.get(RETURN_TO_COOKIE)?.value),
-    },
-    { status: 200 },
+  const challengeToken = request.cookies.get(TWO_FACTOR_COOKIE)?.value;
+  if (!challengeToken) return appErrorResponse(TWO_FACTOR_EXPIRED, 401);
+
+  const upstream = await callUpstream(
+    config,
+    config.twoFactorPath,
+    jsonPost({ challengeToken, code }),
   );
+  if (!upstream.ok) return await failure(upstream);
+  return signedIn(request, config, upstream);
+}
 
-  storeCredentials(config, upstream, response);
+/**
+ * A sign-in that succeeded: the credentials kept, and where to go next.
+ *
+ * Who signed in is not in the answer. The page that follows is a full
+ * navigation, and the server reads the session for it (`readServerSession`).
+ */
+function signedIn(request: NextRequest, config: BackendConfig, upstream: Response) {
+  const response = answer({
+    step: "done",
+    returnTo: safeReturnPath(request.cookies.get(RETURN_TO_COOKIE)?.value),
+  });
+  if (!storeCredentials(config, upstream, response)) {
+    // A 200 with no session in it. Sent on, the operator would land on a page
+    // that sends them straight back here with nothing said.
+    return appErrorResponse(TRANSPORT_ERROR.MALFORMED, 502);
+  }
   response.cookies.set(RETURN_TO_COOKIE, "", sessionCookieOptions(0));
+  response.cookies.set(TWO_FACTOR_COOKIE, "", sessionCookieOptions(0));
   return response;
 }
+
+const answer = (body: SignInAnswer) => NextResponse.json(body, { status: 200 });
 
 async function refresh(request: NextRequest, config: BackendConfig) {
   const held = heldCredentials(request);
@@ -205,8 +257,13 @@ export function heldCredentials(request: NextRequest): HeldCredentials {
  *
  * The one place in the codebase that touches a raw token. Everything else —
  * every hook, every screen, every adapter — deals in sessions and capabilities.
+ * Answers whether there was a session to keep.
  */
-function storeCredentials(config: BackendConfig, upstream: Response, response: NextResponse): void {
+function storeCredentials(
+  config: BackendConfig,
+  upstream: Response,
+  response: NextResponse,
+): boolean {
   // The backend's cookies are read and **not** forwarded. Forwarded, they land
   // on the panel's origin under the backend's names and attributes — a
   // `Domain` for another host is dropped by the browser, a `Path` scoped to
@@ -218,6 +275,7 @@ function storeCredentials(config: BackendConfig, upstream: Response, response: N
   if (values.refresh) {
     response.cookies.set(REFRESH_COOKIE, values.refresh, sessionCookieOptions());
   }
+  return values.access !== undefined;
 }
 
 export async function parseUpstream(response: Response): Promise<unknown> {
@@ -228,6 +286,25 @@ export async function parseUpstream(response: Response): Promise<unknown> {
   } catch {
     return null;
   }
+}
+
+function jsonPost(body: Record<string, string>): RequestInit {
+  return {
+    method: "POST",
+    body: JSON.stringify(body),
+    headers: { "content-type": "application/json" },
+  };
+}
+
+/** The named members of `body` that are non-empty strings. */
+function pickStrings(body: unknown, names: readonly string[]): Record<string, string> {
+  const from = (typeof body === "object" && body !== null ? body : {}) as Record<string, unknown>;
+  return Object.fromEntries(
+    names.flatMap((name) => {
+      const value = from[name];
+      return typeof value === "string" && value !== "" ? [[name, value]] : [];
+    }),
+  );
 }
 
 async function readJson(request: NextRequest): Promise<unknown> {

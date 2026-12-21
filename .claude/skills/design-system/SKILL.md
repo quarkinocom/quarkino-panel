@@ -466,9 +466,9 @@ failure the gate exists to make visible.
 
 There is **one** escape in the repo today.
 
-A third-party brand mark is the other legitimate answer, and it is not an escape: Google's
-four colours live in `public/images/brand/google.svg`, because a mark that is not ours to re-theme is an
-asset, not a component.
+A third-party brand mark is the other legitimate answer, and it is not an escape: it lives as
+a file under `public/images/`, because a mark that is not ours to re-theme is an asset,
+not a component.
 
 ## Related
 

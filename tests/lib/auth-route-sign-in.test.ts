@@ -1,0 +1,145 @@
+/**
+ * The sign-in route's three answers, driven through the route itself.
+ *
+ * The backend sends every one of them as a 200, so the panel has to read the
+ * body to know whether anybody is signed in. What is held here is that it does,
+ * and that whatever the browser is told carries no credential, half or whole.
+ */
+import test from "node:test";
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { resolve } from "node:path";
+
+import { FIXTURE_OPERATOR, FIXTURE_SECOND_STEP } from "../../src/lib/api/fixtures/upstream.ts";
+import {
+  REFRESH_COOKIE,
+  RETURN_TO_COOKIE,
+  SESSION_COOKIE,
+  TWO_FACTOR_COOKIE,
+} from "../../src/lib/api/session/cookies.ts";
+import { solveProof } from "../../src/lib/api/session/proof-of-work.ts";
+import { readUpstreamSignIn } from "../../src/lib/api/session/sign-in.ts";
+import { repoRoot } from "../support/files.ts";
+
+interface RouteAnswer {
+  status: number;
+  body: {
+    step?: string;
+    returnTo?: string;
+    challenge?: { prefix: string; difficulty: number };
+    error?: { code: string; key?: string };
+  };
+  setCookie: string[];
+}
+
+function route(action: string, body: unknown, cookie = "-"): RouteAnswer {
+  const output = execFileSync(
+    process.execPath,
+    [
+      "--conditions=react-server",
+      "--import",
+      "tsx",
+      "--disable-warning=ExperimentalWarning",
+      resolve(repoRoot, "tests/support/auth-route.mts"),
+      action,
+      JSON.stringify(body),
+      cookie,
+    ],
+    {
+      cwd: repoRoot,
+      encoding: "utf8",
+      env: {
+        ...process.env,
+        API_FIXTURES: "1",
+        API_BACKEND: "quarkino",
+        API_BASE_URL: "http://fixtures.invalid",
+      },
+    },
+  );
+  return JSON.parse(output) as RouteAnswer;
+}
+
+const password = "fixture";
+/** The cookies an answer sets to something, by name. */
+const kept = (answer: RouteAnswer) =>
+  Object.fromEntries(
+    answer.setCookie
+      .map((line) => line.split(";", 1)[0]!.split("="))
+      .filter(([, value]) => value)
+      .map(([name, value]) => [name!, value!]),
+  );
+
+test("a complete sign-in keeps the session and says only where to go", () => {
+  const answer = route(
+    "login",
+    { email: FIXTURE_OPERATOR.email, password },
+    `${RETURN_TO_COOKIE}=/users`,
+  );
+  assert.equal(answer.status, 200);
+  assert.deepEqual(answer.body, { step: "done", returnTo: "/users" });
+  assert.deepEqual(Object.keys(kept(answer)).sort(), [REFRESH_COOKIE, SESSION_COOKIE].sort());
+});
+
+test("a second factor owed is not a session, and the challenge never reaches the page", () => {
+  const first = route("login", { email: FIXTURE_SECOND_STEP.twoFactor, password });
+  assert.deepEqual(first.body, { step: "two-factor" });
+
+  const cookies = kept(first);
+  assert.deepEqual(Object.keys(cookies), [TWO_FACTOR_COOKIE], "somebody was signed in early");
+  const line = first.setCookie.find((entry) => entry.startsWith(TWO_FACTOR_COOKIE))!;
+  assert.match(line, /HttpOnly/i);
+  assert.match(line, /Max-Age=300/i);
+
+  const challenge = `${TWO_FACTOR_COOKIE}=${cookies[TWO_FACTOR_COOKIE]}`;
+
+  // A wrong code says so by its own key, and leaves the challenge for the next.
+  const wrong = route("two-factor", { code: "000000" }, challenge);
+  assert.equal(wrong.status, 401);
+  assert.equal(wrong.body.error?.key, "security.invalid_two_factor_challenge");
+  assert.deepEqual(wrong.setCookie, []);
+
+  const second = route("two-factor", { code: FIXTURE_SECOND_STEP.code }, challenge);
+  assert.deepEqual(second.body, { step: "done", returnTo: "/" });
+  assert.deepEqual(Object.keys(kept(second)).sort(), [REFRESH_COOKIE, SESSION_COOKIE].sort());
+  assert.ok(
+    second.setCookie.some((entry) => entry.startsWith(`${TWO_FACTOR_COOKIE}=;`)),
+    "the spent challenge was kept",
+  );
+});
+
+test("a code with no challenge behind it says the time ran out", () => {
+  const answer = route("two-factor", { code: FIXTURE_SECOND_STEP.code });
+  assert.equal(answer.status, 401);
+  assert.equal(answer.body.error?.code, "TWO_FACTOR_EXPIRED");
+});
+
+test("a puzzle is passed to the browser, and its solution back", async () => {
+  const credentials = { email: FIXTURE_SECOND_STEP.proof, password };
+  const asked = route("login", credentials);
+  assert.equal(asked.body.step, "proof");
+  assert.deepEqual(asked.setCookie, []);
+
+  const { challenge } = asked.body;
+  const powSolution = await solveProof(challenge!);
+  const solved = route("login", { ...credentials, powPrefix: challenge!.prefix, powSolution });
+  assert.equal(solved.body.step, "done");
+});
+
+test("a CAPTCHA is reported as one rather than as a session", () => {
+  const answer = route("login", { email: FIXTURE_SECOND_STEP.captcha, password });
+  assert.deepEqual(answer.body, { step: "captcha" });
+  assert.deepEqual(answer.setCookie, []);
+});
+
+test("a 200 that is none of the answers signs nobody in", () => {
+  for (const body of [
+    null,
+    [],
+    {},
+    { twoFactorRequired: true },
+    { challengeRequired: true },
+    { challengeRequired: true, powChallenge: { prefix: "", difficulty: 4 } },
+  ]) {
+    assert.equal(readUpstreamSignIn(body), null, JSON.stringify(body));
+  }
+});

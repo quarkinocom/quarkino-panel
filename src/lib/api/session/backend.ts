@@ -19,6 +19,8 @@ export interface BackendConfig {
   baseUrl: string;
   /** Where a password sign-in goes. */
   loginPath: string;
+  /** Where the second factor of a sign-in goes. */
+  twoFactorPath: string;
   /** Where a session is rotated. */
   refreshPath: string;
   /** Where a session is ended. */
@@ -42,6 +44,7 @@ const BACKENDS: Record<BackendName, Omit<BackendConfig, "baseUrl">> = {
   quarkino: {
     name: "quarkino",
     loginPath: "/admin/auth/login",
+    twoFactorPath: "/auth/2fa",
     refreshPath: "/auth/refresh",
     logoutPath: "/admin/auth/logout",
     mePath: "/admin/me",

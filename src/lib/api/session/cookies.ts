@@ -69,6 +69,17 @@ export const REFRESH_COOKIE = secureContext ? "__Host-panel_refresh" : "panel_re
  */
 export const RETURN_TO_COOKIE = secureContext ? "__Host-panel_return_to" : "panel_return_to";
 
+/**
+ * The challenge a sign-in is halfway through: the password was right and the
+ * second factor is still owed.
+ *
+ * Kept here rather than handed to the page for the reason the session is: it
+ * is half a credential, and nothing the page does needs to read it. It lives
+ * as long as the backend honours it, five minutes.
+ */
+export const TWO_FACTOR_COOKIE = secureContext ? "__Host-panel_two_factor" : "panel_two_factor";
+export const TWO_FACTOR_SECONDS = 300;
+
 export interface CookieOptions {
   httpOnly: true;
   secure: boolean;

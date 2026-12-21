@@ -25,6 +25,7 @@ const QUARKINO: BackendConfig = {
   name: "quarkino",
   baseUrl: "https://api.quarkino.test",
   loginPath: "/admin/auth/login",
+  twoFactorPath: "/auth/2fa",
   refreshPath: "/auth/refresh",
   logoutPath: "/admin/auth/logout",
   mePath: "/admin/me",

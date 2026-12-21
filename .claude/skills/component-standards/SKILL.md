@@ -153,7 +153,7 @@ A file under `src/` is named one of three ways, and the way says what it holds. 
 | a primitive in `src/components/ui/` | **kebab-case, always** — `time-picker.tsx`, `icon-halo.ts` | 169 |
 | one component, anywhere else | **after it, in `PascalCase`**: `ComponentCard.tsx` exports `ComponentCard` | 86 |
 | one hook | **after it**: `useListQueryUrl.ts` exports `useListQueryUrl` | 18 |
-| a module, or a family of components that belong together | **after its subject, in kebab-case** — `options.ts`, and `auth-chrome.tsx`, which exports four | 133 |
+| a module, or a family of components that belong together | **after its subject, in kebab-case** — `options.ts`, and `auth-chrome.tsx`, which exports three | 133 |
 | a catalogue cell or entry | after the entry, exporting `<entry>Cell` / `<entry>Entry` | 264 |
 
 A provider and its hook are one component with a companion, so `SessionProvider.tsx` exports

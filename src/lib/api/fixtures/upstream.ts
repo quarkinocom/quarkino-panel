@@ -1,5 +1,5 @@
 /**
- * The backend's own answers to the four auth calls, without a backend.
+ * The backend's own answers to the auth calls, without a backend.
  *
  * CLAUDE.md says of the fixture layer: *"Fixtures are a `Transport`, so
  * development, tests and E2E drive the same ones."* That was true of lists and
@@ -18,6 +18,7 @@
  * around `storeCredentials` would be a path where that rule is untested.
  */
 import type { BackendConfig } from "../session/backend.ts";
+import { provesWork, type ProofChallenge } from "../session/proof-of-work.ts";
 
 /**
  * The operator a fixture session signs in as.
@@ -36,6 +37,24 @@ export const FIXTURE_OPERATOR = {
   lastName: "Operator",
   capabilities: ["content:read", "content:manage", "media:read", "users:read"],
 };
+
+/**
+ * Addresses whose sign-in is not over with the password, all with the
+ * operator's own password.
+ */
+export const FIXTURE_SECOND_STEP = {
+  /** Owes a second factor. */
+  twoFactor: "two-factor@example.test",
+  code: "123456",
+  /** Has failed too often, and must solve a puzzle first. */
+  proof: "proof@example.test",
+  /** The same, on an instance that asks for a CAPTCHA instead. */
+  captcha: "captcha@example.test",
+} as const;
+
+const FIXTURE_CHALLENGE_TOKEN = "fixture-two-factor-challenge";
+/** Easy on purpose: what is being shown is the exchange, not the wait. */
+const FIXTURE_PROOF: ProofChallenge = { prefix: "fixture-proof", difficulty: 8 };
 
 /** Anything at all, as long as it is not a real credential. */
 const FIXTURE_ACCESS_TOKEN = "fixture-access-token";
@@ -69,9 +88,9 @@ function throttled(wait: boolean): Response {
   );
 }
 
-/** A 401 about the session, with the key the backend names it by. */
+/** A 401, with the key the backend names it by. */
 function refused(key: string): Response {
-  return json({ error: { code: "UNAUTHORIZED", key, message: "No session." } }, 401);
+  return json({ error: { code: "UNAUTHORIZED", key, message: "Refused." } }, 401);
 }
 
 function json(body: unknown, status = 200, extra: [string, string][] = []): Response {
@@ -83,11 +102,9 @@ function json(body: unknown, status = 200, extra: [string, string][] = []): Resp
 }
 
 /**
- * Quarkino answers flat and carries its credential in cookies, never in the
- * body — which is what `storeCredentials` reads.
+ * Quarkino carries its credential in cookies, never in the body — which is
+ * what `storeCredentials` reads.
  */
-const SESSION_BODY = FIXTURE_OPERATOR;
-
 function credentialHeaders(config: BackendConfig): [string, string][] {
   // The backend sets both of its cookies upstream — Quarkino's login *"sets the
   // session cookies"*, plural, and its refresh reads the second one.
@@ -137,7 +154,21 @@ export async function fixtureUpstream(
     // A wrong password must fail, and fail the way the backend fails. A
     // fixture that signed everybody in would leave the failure path — the one
     // an operator actually meets — untested.
-    if (!body || body.email !== ACCEPTED.email || body.password !== ACCEPTED.password) {
+    const { twoFactor, proof, captcha } = FIXTURE_SECOND_STEP;
+    // Before the password, as the backend does: the puzzle says nothing about
+    // whether the password was right.
+    if (body?.email === captcha) {
+      return json({ challengeRequired: true, captcha: { provider: "turnstile" } });
+    }
+    if (
+      body?.email === proof &&
+      !(body.powPrefix === FIXTURE_PROOF.prefix && provesWork(FIXTURE_PROOF, `${body.powSolution}`))
+    ) {
+      return json({ challengeRequired: true, powChallenge: FIXTURE_PROOF });
+    }
+
+    const known: unknown[] = [ACCEPTED.email, twoFactor, proof];
+    if (!body || !known.includes(body.email) || body.password !== ACCEPTED.password) {
       return json(
         // `UNAUTHORIZED`, because that is the example Quarkino's own
         // `ErrorResponse` schema gives for `error.code`. The first version of
@@ -156,7 +187,21 @@ export async function fixtureUpstream(
       );
     }
 
-    return json(SESSION_BODY, 200, credentialHeaders(config));
+    if (body.email === twoFactor) {
+      return json({ twoFactorRequired: true, challengeToken: FIXTURE_CHALLENGE_TOKEN });
+    }
+    return json({ admin: FIXTURE_OPERATOR }, 200, credentialHeaders(config));
+  }
+
+  if (path === config.twoFactorPath) {
+    const body = typeof init.body === "string" ? safeParse(init.body) : null;
+    if (
+      body?.challengeToken !== FIXTURE_CHALLENGE_TOKEN ||
+      body.code !== FIXTURE_SECOND_STEP.code
+    ) {
+      return refused("security.invalid_two_factor_challenge");
+    }
+    return json({ authenticated: true }, 200, credentialHeaders(config));
   }
 
   if (path === config.refreshPath) {
@@ -167,7 +212,7 @@ export async function fixtureUpstream(
       return refused("auth.refresh_invalid");
     }
 
-    return json(SESSION_BODY, 200, credentialHeaders(config));
+    return json({ message: "Session refreshed." }, 200, credentialHeaders(config));
   }
 
   if (path === config.logoutPath) {
@@ -178,7 +223,7 @@ export async function fixtureUpstream(
     if (!presents(init, FIXTURE_ACCESS_TOKEN, config.cookieNames.access)) {
       return refused("auth.missing_or_invalid_access_token");
     }
-    return json(SESSION_BODY, 200);
+    return json(FIXTURE_OPERATOR, 200);
   }
 
   return null;
