@@ -22,7 +22,7 @@ import type {
 import { perAnswer } from "@/lib/pages/per-answer";
 
 import { BindPatternDialog } from "./BindPatternDialog";
-import { EditChannel, NewChannel } from "./ChannelForm";
+import { EditChannel, NewChannel } from "./channel-pages";
 import { Configuration } from "./Configuration";
 import { deliveries } from "./deliveries";
 import { DeliveryDialog } from "./DeliveryDialog";
@@ -51,8 +51,8 @@ import { OrderDialog } from "./OrderDialog";
 import { PreviewDialog } from "./PreviewDialog";
 import { Routes } from "./Routes";
 import { Template } from "./Template";
-import { EventTestDialog, TestDialog, TestSendDialog, VerifyDialog } from "./TrialDialogs";
-import { DeleteChannelDialog, ResetDialog } from "./TypedDialogs";
+import { EventTestDialog, TestDialog, TestSendDialog, VerifyDialog } from "./trial-dialogs";
+import { DeleteChannelDialog, ResetDialog } from "./typed-dialogs";
 import { Variables } from "./Variables";
 
 type Pattern = Row<"listNotificationChannelPatterns", "patterns">;

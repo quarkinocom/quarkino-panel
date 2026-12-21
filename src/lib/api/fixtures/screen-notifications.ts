@@ -737,6 +737,7 @@ export function notificationAnswers(): FixtureAnswer[] {
             body: {
               error: {
                 code: "VALIDATION_ERROR",
+                key: "notification.template_unknown_variable",
                 message: "The text names a variable this event does not have.",
                 details: { fields: { body: `${strange[0]} is not declared.` } },
               },

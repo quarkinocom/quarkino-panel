@@ -193,7 +193,8 @@ const keyForm: FormBinding<Opened> = {
       name: "fieldSetKey",
       choices: {
         operation: listFieldSets,
-        choice: (set: Row<"listFieldSets", "fieldSets">) => ({ value: set.key, label: set.key }),
+        choice: (set: Row<"listFieldSets", "fieldSets">) =>
+          set.key ? { value: set.key, label: set.key } : null,
       },
       createOnly: true,
     },

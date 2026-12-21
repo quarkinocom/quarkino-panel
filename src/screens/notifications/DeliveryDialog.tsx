@@ -1,4 +1,5 @@
 "use client";
+import { useTranslations } from "next-intl";
 import * as React from "react";
 
 import { Button } from "@/components/ui/button";
@@ -28,6 +29,7 @@ import {
 function Facts({ delivery }: { delivery: DeliveryDetail }) {
   const { reading } = usePage();
   const { words } = reading;
+  const tPages = useTranslations("pages");
   const { originType, originId, failureClass, error } = delivery;
   const facts: [id: string, kind: ColumnKind, value: CellValue][] = [
     ["status", "chips", statusChips(delivery, reading)],
@@ -40,12 +42,12 @@ function Facts({ delivery }: { delivery: DeliveryDetail }) {
   ];
   return (
     <FactList
-      // What it came from and why it failed are not said of one that has neither.
-      items={facts.flatMap(([id, kind, value]) =>
-        value
-          ? [{ id, label: words(`delivery.${id}`), value: <Cell kind={kind} value={value} /> }]
-          : [],
-      )}
+      items={facts.map(([id, kind, value]) => ({
+        id,
+        label: words(`delivery.${id}`),
+        value: value ? <Cell kind={kind} value={value} /> : undefined,
+        missingReason: tPages("not-set"),
+      }))}
     />
   );
 }
