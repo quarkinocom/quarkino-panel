@@ -5,6 +5,7 @@ import * as React from "react";
 import { flushSync } from "react-dom";
 
 import { Button } from "@/components/ui/button";
+import { SaveBar, type SaveBarProps } from "@/components/ui/save-bar";
 import { FieldSet } from "@/components/ui/field-set";
 import { FormField } from "@/components/ui/form-field";
 import { useToast } from "@/components/ui/toast";
@@ -52,6 +53,11 @@ export interface SchemaFormProps extends Omit<
    * default: a form of four fields has its errors in view already.
    */
   errorSummary?: boolean;
+  /**
+   * Ends the form in a `SaveBar`, for a form that is the page. `cancel` is not
+   * drawn then: the bar has its own. A form in a dialog leaves this out.
+   */
+  saveBar?: Pick<SaveBarProps, "onCancel" | "cancelLabel" | "conflict">;
 }
 
 /**
@@ -77,6 +83,7 @@ export function SchemaForm({
   cancel,
   disabled,
   errorSummary = false,
+  saveBar,
   className,
   ...props
 }: SchemaFormProps) {
@@ -216,20 +223,35 @@ export function SchemaForm({
         onFieldBlur={markTouched}
       />
 
-      <div className="flex flex-wrap items-center gap-3">
-        <Button type="submit" loading={pending} disabled={disabled}>
-          {submitLabel}
-        </Button>
-        {cancel}
-        {/* The count, not the messages: each message is already beside its own
+      {saveBar ? (
+        <SaveBar
+          {...saveBar}
+          submitLabel={submitLabel}
+          saving={pending}
+          disabled={disabled}
+          dirty={dirty}
+          status={
+            !errorSummary && submitted && Object.keys(clientIssues).length > 0
+              ? t("has-errors", { count: Object.keys(clientIssues).length })
+              : undefined
+          }
+        />
+      ) : (
+        <div className="flex flex-wrap items-center gap-3">
+          {cancel}
+          <Button type="submit" loading={pending} disabled={disabled}>
+            {submitLabel}
+          </Button>
+          {/* The count, not the messages: each message is already beside its own
             field, and repeating them here would be the same error twice. Not
             with a summary, which says it already and takes focus to say it. */}
-        {!errorSummary && submitted && Object.keys(clientIssues).length > 0 && (
-          <p role="alert" className="text-theme-sm text-danger-strong">
-            {t("has-errors", { count: Object.keys(clientIssues).length })}
-          </p>
-        )}
-      </div>
+          {!errorSummary && submitted && Object.keys(clientIssues).length > 0 && (
+            <p role="alert" className="text-theme-sm text-danger-strong">
+              {t("has-errors", { count: Object.keys(clientIssues).length })}
+            </p>
+          )}
+        </div>
+      )}
     </form>
   );
 }
