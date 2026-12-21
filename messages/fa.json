@@ -7289,6 +7289,502 @@
         "clicks": "کلیک",
         "clicks-total": "{count, number} کلیک در این بازه · {lifetime, number} در کل عمر"
       }
+    },
+    "translation": {
+      "title": "ترجمه",
+      "views": {
+        "coverage": {
+          "title": "ترجمه — پوشش",
+          "subtitle": "هر نوع را باز کنید تا رکوردهای ناقص آن را ببینید. مطلب‌ها این‌جا نیستند: هر زبان مطلب جدای خود را دارد.",
+          "actions": {
+            "review-queue": {
+              "label": "صف بازبینی"
+            },
+            "glossary": {
+              "label": "واژه‌نامه"
+            },
+            "memory": {
+              "label": "حافظه"
+            },
+            "bulk-translate-entries": {
+              "label": "ترجمهٔ گروهی مطلب‌ها"
+            }
+          }
+        },
+        "record": {
+          "title": "ترجمهٔ {id}",
+          "subtitle": "همهٔ فیلدها با هم ذخیره می‌شوند، یا هیچ‌کدام.",
+          "submit": {
+            "label": "ذخیرهٔ ترجمه",
+            "toast": "ترجمه ذخیره شد"
+          }
+        },
+        "review": {
+          "title": "صف بازبینی",
+          "columns": {
+            "t": {
+              "label": "مطلب"
+            },
+            "l": {
+              "label": "زبان"
+            },
+            "n": {
+              "label": "فیلد ماشینی"
+            },
+            "p": {
+              "label": "نوشتهٔ"
+            },
+            "u": {
+              "label": "تغییر"
+            }
+          },
+          "rowActions": {
+            "review": {
+              "label": "بازبینی"
+            },
+            "approve": {
+              "label": "تأیید"
+            },
+            "reject": {
+              "label": "رد"
+            }
+          },
+          "empty": {
+            "title": "همه بازبینی شده",
+            "body": "پیش‌نویسی با متن ماشینی منتظر نیست."
+          }
+        },
+        "sheet": {
+          "actions": {
+            "reject": {
+              "label": "رد"
+            },
+            "approve": {
+              "label": "تأیید"
+            }
+          },
+          "callout": {
+            "body": "اصلاح یک فیلد در ویرایشگر، علامت ماشینی آن را برمی‌دارد و جفت را به حافظه می‌دهد. تأیید، فیلدهای باقی‌مانده را آزاد می‌کند تا انتشار ممکن شود."
+          },
+          "tabs": {
+            "fields": {
+              "label": "فیلدها",
+              "main": {
+                "source-next-to-machine-text": {
+                  "title": "مبدأ در برابر متن ماشینی",
+                  "columns": {
+                    "f": {
+                      "label": "فیلد"
+                    },
+                    "s": {
+                      "label": "مبدأ (اکنون)"
+                    },
+                    "m": {
+                      "label": "متن ماشینی"
+                    },
+                    "c": {
+                      "label": "وضعیت"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "glossary": {
+          "title": "واژه‌نامه",
+          "actions": {
+            "import": {
+              "label": "درون‌ریزی"
+            },
+            "new-term": {
+              "label": "واژهٔ جدید"
+            }
+          },
+          "columns": {
+            "t": {
+              "label": "واژه"
+            },
+            "g": {
+              "label": "ترجمه‌های ثابت"
+            },
+            "u": {
+              "label": "تغییر"
+            }
+          },
+          "rowActions": {
+            "edit": {
+              "label": "ویرایش"
+            },
+            "delete": {
+              "label": "حذف"
+            }
+          },
+          "empty": {
+            "title": "واژه‌نامه خالی است",
+            "body": "نام برند، جنس یا مدلی که نباید ترجمه شود، یا فقط یک ترجمهٔ درست دارد.",
+            "action": {
+              "label": "واژهٔ جدید"
+            }
+          }
+        },
+        "memory": {
+          "title": "حافظهٔ ترجمه",
+          "subtitle": "ترجمه‌هایی که انسان تأیید کرده؛ دوباره رایگان استفاده می‌شوند. فقط خواندنی.",
+          "tabs": {
+            "all": {
+              "label": "همه",
+              "main": {
+                "stats": {
+                  "items": {
+                    "versions-served-from-memory": {
+                      "label": "نسخه‌هایی که از حافظه گرفتند"
+                    },
+                    "characters-served": {
+                      "label": "نویسهٔ رایگان"
+                    },
+                    "saved": {
+                      "label": "صرفه‌جویی"
+                    }
+                  }
+                },
+                "callout": {
+                  "body": "هر تغییر در واژه‌نامه همهٔ واحدهای قبلی را از کار می‌اندازد تا دوباره تأیید شوند. این فهرست واحدهای از کار افتاده را جدا نشان نمی‌دهد."
+                },
+                "units-newest-first": {
+                  "title": "واحدها · جدیدترین",
+                  "columns": {
+                    "l": {
+                      "label": "زبان‌ها"
+                    },
+                    "c": {
+                      "label": "زمینه"
+                    },
+                    "s": {
+                      "label": "مبدأ"
+                    },
+                    "t": {
+                      "label": "مقصد"
+                    },
+                    "v": {
+                      "label": "تأیید با"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "run": {
+          "title": "اجرای ترجمهٔ گروهی",
+          "actions": {
+            "refresh": {
+              "label": "تازه کردن"
+            },
+            "go-to-review": {
+              "label": "رفتن به بازبینی"
+            }
+          },
+          "tabs": {
+            "all": {
+              "label": "همه",
+              "main": {
+                "stats": {
+                  "items": {
+                    "done": {
+                      "label": "انجام شد"
+                    },
+                    "partly": {
+                      "label": "بخشی"
+                    },
+                    "failed": {
+                      "label": "ناموفق"
+                    },
+                    "pending": {
+                      "label": "در انتظار"
+                    }
+                  }
+                },
+                "cost": {
+                  "title": "هزینه",
+                  "rows": {
+                    "estimate": {
+                      "label": "برآورد"
+                    },
+                    "quoted-at-start": {
+                      "label": "تأییدشده هنگام شروع"
+                    },
+                    "actually-bought": {
+                      "label": "واقعاً خریده شد"
+                    },
+                    "from-memory": {
+                      "label": "از حافظه"
+                    }
+                  }
+                },
+                "jobs": {
+                  "title": "کارها",
+                  "columns": {
+                    "e": {
+                      "label": "مطلب"
+                    },
+                    "s": {
+                      "label": "وضعیت"
+                    }
+                  }
+                },
+                "callout": {
+                  "body": "اجرا قابل توقف یا تکرار نیست. کاری که بیش از حد در «در حال اجرا» بماند دیگر تمام نمی‌شود؛ دلیل خطای هر مطلب در صفحهٔ همان مطلب است."
+                }
+              }
+            }
+          }
+        }
+      },
+      "dialogs": {
+        "bulk": {
+          "fields": {
+            "entryIds": {
+              "label": "مطلب‌ها",
+              "help": "چند مطلب در یک اجرا می‌گنجد، تنظیم همین نمونه است."
+            },
+            "targetLocales": {
+              "options": {
+                "english-en": {
+                  "label": "انگلیسی (en)"
+                }
+              },
+              "label": "زبان‌های مقصد",
+              "help": "هیچ‌کدام: همهٔ زبان‌های فعالی که هنوز نسخه ندارند."
+            },
+            "force": {
+              "label": "بازنویسی نسخه‌های موجود",
+              "help": "متن انسان را جایگزین می‌کند، حتی روی صفحهٔ منتشرشده، بی‌آنکه به بازبینی برود."
+            }
+          },
+          "title": "ترجمهٔ گروهی مطلب‌ها",
+          "body": "اول قیمت را می‌بینید؛ تا تأیید نکنید چیزی خریده نمی‌شود.",
+          "callout": {
+            "body": "برآورد هیچ هزینه‌ای ندارد و چیزی ثبت نمی‌کند."
+          },
+          "confirm": {
+            "label": "دیدن قیمت"
+          },
+          "toast": "برآورد آماده است"
+        },
+        "quote": {
+          "title": "شروع ترجمه با این قیمت؟",
+          "body": "یک بار بزنید: دو کلیک یعنی دو اجرا و دو صورت‌حساب. اجرا قابل توقف نیست و پیش‌نویس‌ها به صف بازبینی می‌روند.",
+          "callout": {
+            "body": "از زمان برآورد، متن یا قیمت تغییر کرده است. رقم‌های بالا تازه‌اند؛ دوباره تأیید کنید."
+          },
+          "confirm": {
+            "label": "شروع و پرداخت"
+          },
+          "toast": "اجرا شروع شد"
+        },
+        "approve": {
+          "title": "ترجمهٔ «{name}» تأیید شود؟",
+          "body": "{count, plural, one {{count, number} فیلد} other {{count, number} فیلد}} آزاد می‌شود و مطلب قابل انتشار است. فیلدهایی که متن مبدأشان تغییر کرده تأیید می‌شوند اما به حافظه آموخته نمی‌شوند. این کار برگشت ندارد.",
+          "confirm": {
+            "label": "تأیید"
+          },
+          "toast": "ترجمه تأیید شد"
+        },
+        "reject": {
+          "title": "رد متن ماشینی؟",
+          "body": "فقط ثبت می‌شود که متن دیده و رد شد. پیش‌نویس، علامت‌ها و جایش در صف می‌ماند؛ دلیل نمی‌توان نوشت. بعد دستی بازنویسی کنید، دوباره ترجمه کنید یا پیش‌نویس را حذف کنید.",
+          "confirm": {
+            "label": "رد"
+          },
+          "toast": "رد ثبت شد"
+        },
+        "term": {
+          "fields": {
+            "term": {
+              "label": "واژه",
+              "help": "دقیق و با حروف بزرگ و کوچک، کلمهٔ کامل. شکل جمع جدا است."
+            },
+            "targets": {
+              "label": "ترجمهٔ ثابت (اختیاری)",
+              "help": "خالی: در همهٔ زبان‌ها بدون تغییر."
+            }
+          },
+          "title": "واژهٔ جدید",
+          "callout": {
+            "body": "هر تغییر واژه‌نامه همهٔ حافظهٔ ترجمه را از کار می‌اندازد تا دوباره تأیید شود."
+          },
+          "confirm": {
+            "label": "افزودن"
+          },
+          "toast": "واژه اضافه شد"
+        },
+        "termEdit": {
+          "fields": {
+            "term": {
+              "label": "واژه"
+            },
+            "targets": {
+              "label": "ترجمه‌های ثابت",
+              "help": "همه با هم جایگزین می‌شوند."
+            }
+          },
+          "title": "ویرایش {name}",
+          "confirm": {
+            "label": "ذخیره"
+          },
+          "toast": "ذخیره شد"
+        },
+        "deleteTerm": {
+          "title": "{name} حذف شود؟",
+          "body": "از ترجمه‌های بعدی محافظت نمی‌شود. حافظهٔ ترجمه هم دوباره از کار می‌افتد و با برگرداندن واژه برنمی‌گردد.",
+          "confirm": {
+            "label": "حذف"
+          },
+          "toast": "واژه حذف شد"
+        },
+        "import": {
+          "title": "درون‌ریزی واژه‌نامه",
+          "callout": {
+            "body": "ردیفی بی‌ترجمه برای واژه‌ای که ترجمه دارد، ترجمه‌اش را پاک می‌کند. درون‌ریزی چیزی را حذف نمی‌کند و خروجی گرفتن ممکن نیست؛ فایل را نگه دارید."
+          },
+          "confirm": {
+            "label": "درون‌ریزی"
+          },
+          "toast": "واژه‌نامه وارد شد"
+        }
+      },
+      "words": {
+        "kind": {
+          "form": "فرم‌ها",
+          "formField": "فیلدهای فرم",
+          "coupon": "کوپن‌ها",
+          "campaign": "کمپین‌ها",
+          "orderState": "وضعیت‌های سفارش",
+          "shippingMethod": "روش‌های ارسال",
+          "currency": "ارزها",
+          "walletTopUpProduct": "بسته‌های شارژ کیف پول",
+          "contentType": "انواع محتوا",
+          "contentField": "فیلدهای محتوا",
+          "taxonomy": "طبقه‌بندی‌ها",
+          "term": "اصطلاح‌ها",
+          "specForm": "فرم‌های مشخصات",
+          "specGroup": "گروه‌های مشخصات",
+          "specKey": "کلیدهای مشخصات",
+          "profileField": "فیلدهای پروفایل",
+          "setting": "برچسب تنظیمات"
+        },
+        "field": {
+          "name": "نام",
+          "title": "عنوان",
+          "label": "برچسب",
+          "description": "شرح",
+          "helpText": "متن راهنما",
+          "options": "برچسب گزینه‌ها",
+          "itemLabels": "برچسب بخش‌ها",
+          "symbol": "نماد",
+          "unit": "یکا",
+          "badgeLabel": "متن نشان",
+          "ackSubject": "موضوع نامهٔ تأیید",
+          "ackHeadline": "سرخط نامهٔ تأیید",
+          "ackBody": "متن نامهٔ تأیید"
+        },
+        "awaiting": "در انتظار بازبینی",
+        "covered": "پوشش {language}",
+        "last-run": "آخرین اجرای گروهی",
+        "last-run-of": "{done, number} از {total, number}",
+        "last-run-open": "باز کردن اجرا",
+        "saved-30": "صرفه‌جویی حافظه، ۳۰ روز",
+        "nothing-saved": "هنوز هیچ",
+        "language": "زبان",
+        "default-language": "زبان پیش‌فرض نمونه همیشه صفر است: متنش در خود رکوردهاست.",
+        "kinds": "پوشش بر اساس نوع",
+        "kind-column": "نوع",
+        "covered-column": "ترجمه‌شده",
+        "part": "{done, number} از {total, number} · {share}",
+        "no-records": "رکوردی نیست",
+        "no-access": "بی‌دسترسی",
+        "unread": "خوانده نشد",
+        "not-enabled": "این زبان در نمونه فعال نیست",
+        "not-enabled-body": "زبان‌های فعال از تنظیمات نمونه می‌آیند.",
+        "nothing-readable": "نوعی برای ترجمه در دسترس نیست",
+        "nothing-readable-body": "ترجمهٔ هر نوع همان دسترسی‌ای را می‌خواهد که ویرایش آن.",
+        "without": "{kind}: بدون {language}",
+        "record": "شناسه",
+        "empty-fields": "فیلدهای خالی",
+        "translate": "ترجمه",
+        "complete": "همه کامل‌اند",
+        "first-of": "{shown, number} رکورد اول از {total, number} رکورد ناقص. بقیه پس از تکمیل این‌ها می‌آیند.",
+        "source": "مبدأ: {text}",
+        "no-source": "مبدأ خالی است",
+        "in-language": "{field} به {language}",
+        "empty-means": "فیلد خالی یعنی «ترجمه نشده» و سایت متن مبدأ را نشان می‌دهد. کلیدها و جای‌نگهدارها همان‌طور که هستند بمانند.",
+        "labels-whole": "برچسب‌ها با هم جایگزین می‌شوند: آن‌که خالی بماند پاک می‌شود.",
+        "record-default": "این زبان پیش‌فرض است",
+        "record-default-body": "متن آن در خود رکورد نوشته می‌شود، نه این‌جا.",
+        "no-fields": "این رکورد چیزی برای ترجمه ندارد",
+        "sheet-title": "{title} · {language}",
+        "sheet-subtitle": "{count, plural, one {{count, number} فیلد ماشینی} other {{count, number} فیلد ماشینی}} · {providers} · مبدأ: {source}",
+        "draft": "پیش‌نویس",
+        "changed-fields": "{count, plural, one {{count, number} فیلد} other {{count, number} فیلد}}: مبدأ تغییر کرده",
+        "matches": "منطبق",
+        "source-changed": "مبدأ تغییر کرده",
+        "approval-only": "فقط با تأیید آزاد می‌شود",
+        "provider": {
+          "memory": "حافظه",
+          "assist": "دستیار"
+        },
+        "no-machine-fields": "متن ماشینی نمانده است",
+        "unchanged": "همیشه بدون تغییر",
+        "target": "{language}: {text}",
+        "target-unknown": "{code}: زبان ناشناخته",
+        "via": {
+          "review": "بازبینی",
+          "human_edit": "ویرایش انسانی"
+        },
+        "from-to": "{from} ← {to}",
+        "no-units": "حافظه خالی است",
+        "file": "فایل CSV",
+        "file-help": "ستون‌ها: term و یک ستون برای هر زبان، مانند fa و en. حداکثر {max, number} ردیف.",
+        "file-choose": "انتخاب فایل",
+        "file-drop": "فایل را این‌جا رها کنید",
+        "file-rows": "{count, plural, one {{count, number} واژه} other {{count, number} واژه}} در {name}",
+        "file-bare": "{count, plural, one {{count, number} واژه} other {{count, number} واژه}} بی‌ترجمه: در همهٔ زبان‌ها بدون تغییر می‌ماند",
+        "file-bad": "این فایل پذیرفتنی نیست",
+        "file-unreadable": "فایل خوانده نشد",
+        "file-no-term": "ستون term در ردیف اول نیست.",
+        "file-no-rows": "ردیفی در فایل نیست.",
+        "file-too-many": "{count, number} ردیف دارد و حداکثر {max, number} ردیف پذیرفته می‌شود.",
+        "file-row-empty": "ردیف {row, number}: واژه خالی است.",
+        "file-row-long": "ردیف {row, number}: متنی بلندتر از حد مجاز است.",
+        "file-row-column": "سرستون «{name}» کد زبان نیست.",
+        "imported": "{created, number} واژهٔ تازه · {updated, number} به‌روزشده",
+        "estimate": "برآورد",
+        "quote-entries": "{count, plural, one {{count, number} مطلب} other {{count, number} مطلب}} ترجمه می‌شود",
+        "quote-into": "به {languages}",
+        "quote-done": "{count, plural, one {{count, number} مورد} other {{count, number} مورد}} کنار گذاشته شد: قبلاً ترجمه شده",
+        "quote-empty": "{count, plural, one {{count, number} مورد} other {{count, number} مورد}} کنار گذاشته شد: متنی برای ترجمه ندارد",
+        "quote-units": "{count, number} نویسه خریده می‌شود، {free, number} نویسه از حافظه رایگان است",
+        "quote-cost": "حدود {cost}، با {saved} صرفه‌جویی از حافظه",
+        "quote-force": "متن‌های نوشته‌شدهٔ انسان هم بازنویسی می‌شود، حتی در مطلب منتشرشده و بدون بازبینی.",
+        "unpriced": "قیمت ندارد: ترجمهٔ ماشینی راه‌اندازی نشده",
+        "unpriced-body": "تا سرویس‌دهنده‌ای تنظیم نشود، اجرا شروع نمی‌شود.",
+        "nothing-to-do": "چیزی برای ترجمه نیست",
+        "run-subtitle": "{count, plural, one {{count, number} مطلب} other {{count, number} مطلب}} · {languages} · شروع: {when}",
+        "job": {
+          "QUEUED": "در صف",
+          "RUNNING": "در حال اجرا",
+          "COMPLETED": "کامل شد",
+          "PARTIAL": "ناتمام",
+          "FAILED": "ناموفق"
+        },
+        "progress": "پیشرفت",
+        "no-jobs": "کاری در این اجرا نیست",
+        "characters": "{count, number} نویسه",
+        "source-shows": "متن مبدأ جای خالی را پر می‌کند",
+        "nothing-to-do-body": "هر مطلب انتخاب‌شده یا ترجمه دارد یا متنی برای ترجمه ندارد.",
+        "file-more": "{count, plural, one {{count, number} مشکل دیگر} other {{count, number} مشکل دیگر}}"
+      }
     }
   }
 }

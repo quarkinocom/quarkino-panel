@@ -1,0 +1,296 @@
+{
+  "paths": {
+    "coverage": "/content/translation",
+    "record": "/content/translation/records/[entityType]/[id]",
+    "review": "/content/translation/review",
+    "sheet": "/content/translation/review/[id]",
+    "glossary": "/content/translation/glossary",
+    "memory": "/content/translation/memory",
+    "run": "/content/translation/runs/[id]"
+  },
+  "custom": [
+    {
+      "at": "views.coverage",
+      "why": "One request answers one kind in one language, so the table is made of many answers, each with its own refusal."
+    },
+    {
+      "at": "views.record",
+      "why": "Which fields there are is in the answer, not in the design."
+    }
+  ],
+  "omit": [
+    {
+      "at": "views.run.subtitle",
+      "why": "A sample. The languages and the start are read from the run."
+    },
+    {
+      "at": "views.sheet.tabs.after-approval",
+      "why": "Nothing of it is in an answer. The dialog that approves says what follows."
+    },
+    {
+      "at": "views.memory.actions.30-days",
+      "why": "Thirty days is what the figures cover, and their title says it."
+    },
+    {
+      "at": "dialogs.quote.dry",
+      "why": "Drawn by the dialog itself, from the estimate."
+    },
+    {
+      "at": "dialogs.approve.dry",
+      "why": "Nothing answers what an approval will do before it is given. How many are waiting is in the words."
+    },
+    {
+      "at": "dialogs.import.dry",
+      "why": "Drawn by the dialog itself, from the file."
+    },
+    {
+      "at": "dialogs.import.fields.file",
+      "why": "The file is read in the browser: only its rows are sent."
+    },
+    {
+      "at": "views.sheet.more.correct-in-the-entry-editor",
+      "why": "The entry editor is a screen that does not exist yet."
+    },
+    {
+      "at": "views.sheet.more.next-in-the-queue",
+      "why": "The answer names no next one. The queue is one step back, and an approved page has left it."
+    }
+  ],
+  "text": {
+    "views.coverage.subtitle": [
+      "هر نوع را باز کنید تا رکوردهای ناقص آن را ببینید. مطلب‌ها این‌جا نیستند: هر زبان مطلب جدای خود را دارد.",
+      "Open a kind to see its records that are missing something. Entries are not here: each language has an entry of its own."
+    ],
+    "views.record.title": ["ترجمهٔ {id}", "Translate {id}"],
+    "views.record.subtitle": [
+      "همهٔ فیلدها با هم ذخیره می‌شوند، یا هیچ‌کدام.",
+      "All fields are saved together, or none."
+    ],
+    "views.record.submit.label": ["ذخیرهٔ ترجمه", "Save translation"],
+    "dialogs.bulk.fields.entryIds.help": [
+      "چند مطلب در یک اجرا می‌گنجد، تنظیم همین نمونه است.",
+      "How many fit in one run is a setting of the instance."
+    ],
+    "dialogs.quote.callout.body": [
+      "از زمان برآورد، متن یا قیمت تغییر کرده است. رقم‌های بالا تازه‌اند؛ دوباره تأیید کنید.",
+      "Since the estimate the text or the price moved. The figures above are the new ones: confirm again."
+    ],
+    "dialogs.approve.title": ["ترجمهٔ «{name}» تأیید شود؟", "Approve the translation of {name}?"],
+    "dialogs.approve.body": [
+      "{count, plural, one {{count, number} فیلد} other {{count, number} فیلد}} آزاد می‌شود و مطلب قابل انتشار است. فیلدهایی که متن مبدأشان تغییر کرده تأیید می‌شوند اما به حافظه آموخته نمی‌شوند. این کار برگشت ندارد.",
+      "{count, plural, one {{count, number} field is} other {{count, number} fields are}} released and the entry can be published. Fields whose source changed are approved but not taught to the memory. This cannot be undone."
+    ],
+    "dialogs.approve.toast": ["ترجمه تأیید شد", "Translation approved"],
+    "dialogs.import.toast": ["واژه‌نامه وارد شد", "Glossary imported"],
+    "dialogs.termEdit.title": ["ویرایش {name}", "Edit {name}"],
+    "dialogs.deleteTerm.title": ["{name} حذف شود؟", "Delete {name}?"]
+  },
+  "words": {
+    "kind.form": ["فرم‌ها", "Forms"],
+    "kind.formField": ["فیلدهای فرم", "Form fields"],
+    "kind.coupon": ["کوپن‌ها", "Coupons"],
+    "kind.campaign": ["کمپین‌ها", "Campaigns"],
+    "kind.orderState": ["وضعیت‌های سفارش", "Order states"],
+    "kind.shippingMethod": ["روش‌های ارسال", "Shipping methods"],
+    "kind.currency": ["ارزها", "Currencies"],
+    "kind.walletTopUpProduct": ["بسته‌های شارژ کیف پول", "Wallet top-ups"],
+    "kind.contentType": ["انواع محتوا", "Content types"],
+    "kind.contentField": ["فیلدهای محتوا", "Content fields"],
+    "kind.taxonomy": ["طبقه‌بندی‌ها", "Taxonomies"],
+    "kind.term": ["اصطلاح‌ها", "Terms"],
+    "kind.specForm": ["فرم‌های مشخصات", "Spec forms"],
+    "kind.specGroup": ["گروه‌های مشخصات", "Spec groups"],
+    "kind.specKey": ["کلیدهای مشخصات", "Spec keys"],
+    "kind.profileField": ["فیلدهای پروفایل", "Profile fields"],
+    "kind.setting": ["برچسب تنظیمات", "Setting labels"],
+    "field.name": ["نام", "Name"],
+    "field.title": ["عنوان", "Title"],
+    "field.label": ["برچسب", "Label"],
+    "field.description": ["شرح", "Description"],
+    "field.helpText": ["متن راهنما", "Help text"],
+    "field.options": ["برچسب گزینه‌ها", "Option labels"],
+    "field.itemLabels": ["برچسب بخش‌ها", "Item labels"],
+    "field.symbol": ["نماد", "Symbol"],
+    "field.unit": ["یکا", "Unit"],
+    "field.badgeLabel": ["متن نشان", "Badge text"],
+    "field.ackSubject": ["موضوع نامهٔ تأیید", "Subject of the reply"],
+    "field.ackHeadline": ["سرخط نامهٔ تأیید", "Headline of the reply"],
+    "field.ackBody": ["متن نامهٔ تأیید", "Text of the reply"],
+    "awaiting": ["در انتظار بازبینی", "Awaiting review"],
+    "covered": ["پوشش {language}", "{language} coverage"],
+    "last-run": ["آخرین اجرای گروهی", "Latest bulk run"],
+    "last-run-of": ["{done, number} از {total, number}", "{done, number} of {total, number}"],
+    "last-run-open": ["باز کردن اجرا", "Open the run"],
+    "saved-30": ["صرفه‌جویی حافظه، ۳۰ روز", "Memory savings, 30 days"],
+    "nothing-saved": ["هنوز هیچ", "Nothing yet"],
+    "language": ["زبان", "Language"],
+    "default-language": [
+      "زبان پیش‌فرض نمونه همیشه صفر است: متنش در خود رکوردهاست.",
+      "The instance's default language always reads zero: its words are in the records themselves."
+    ],
+    "kinds": ["پوشش بر اساس نوع", "Coverage by kind"],
+    "kind-column": ["نوع", "Kind"],
+    "covered-column": ["ترجمه‌شده", "Translated"],
+    "part": [
+      "{done, number} از {total, number} · {share}",
+      "{done, number} of {total, number} · {share}"
+    ],
+    "no-records": ["رکوردی نیست", "No records"],
+    "no-access": ["بی‌دسترسی", "No access"],
+    "unread": ["خوانده نشد", "Could not be read"],
+    "not-enabled": ["این زبان در نمونه فعال نیست", "This language is not enabled on the instance"],
+    "not-enabled-body": [
+      "زبان‌های فعال از تنظیمات نمونه می‌آیند.",
+      "The enabled languages come from the instance's settings."
+    ],
+    "nothing-readable": ["نوعی برای ترجمه در دسترس نیست", "No kind is open to you"],
+    "nothing-readable-body": [
+      "ترجمهٔ هر نوع همان دسترسی‌ای را می‌خواهد که ویرایش آن.",
+      "Translating a kind takes the same permission as editing it."
+    ],
+    "without": ["{kind}: بدون {language}", "{kind} without {language}"],
+    "record": ["شناسه", "Id"],
+    "empty-fields": ["فیلدهای خالی", "Empty fields"],
+    "translate": ["ترجمه", "Translate"],
+    "complete": ["همه کامل‌اند", "All complete"],
+    "first-of": [
+      "{shown, number} رکورد اول از {total, number} رکورد ناقص. بقیه پس از تکمیل این‌ها می‌آیند.",
+      "The first {shown, number} of {total, number} that miss something. The rest follow once these are done."
+    ],
+    "source": ["مبدأ: {text}", "Source: {text}"],
+    "no-source": ["مبدأ خالی است", "The source is empty"],
+    "in-language": ["{field} به {language}", "{field} in {language}"],
+    "empty-means": [
+      "فیلد خالی یعنی «ترجمه نشده» و سایت متن مبدأ را نشان می‌دهد. کلیدها و جای‌نگهدارها همان‌طور که هستند بمانند.",
+      "An empty field means “not translated”, and the site shows the source. Leave keys and placeholders as they are."
+    ],
+    "labels-whole": [
+      "برچسب‌ها با هم جایگزین می‌شوند: آن‌که خالی بماند پاک می‌شود.",
+      "The labels are replaced whole: one left empty is gone."
+    ],
+    "record-default": ["این زبان پیش‌فرض است", "This is the default language"],
+    "record-default-body": [
+      "متن آن در خود رکورد نوشته می‌شود، نه این‌جا.",
+      "Its words are written in the record itself, not here."
+    ],
+    "no-fields": ["این رکورد چیزی برای ترجمه ندارد", "This record has nothing to translate"],
+    "sheet-title": ["{title} · {language}", "{title} · {language}"],
+    "sheet-subtitle": [
+      "{count, plural, one {{count, number} فیلد ماشینی} other {{count, number} فیلد ماشینی}} · {providers} · مبدأ: {source}",
+      "{count, plural, one {{count, number} machine field} other {{count, number} machine fields}} · {providers} · source: {source}"
+    ],
+    "draft": ["پیش‌نویس", "Draft"],
+    "changed-fields": [
+      "{count, plural, one {{count, number} فیلد} other {{count, number} فیلد}}: مبدأ تغییر کرده",
+      "{count, plural, one {{count, number} field} other {{count, number} fields}}: source changed"
+    ],
+    "matches": ["منطبق", "Matches"],
+    "source-changed": ["مبدأ تغییر کرده", "Source changed"],
+    "approval-only": ["فقط با تأیید آزاد می‌شود", "Cleared by approval only"],
+    "provider.memory": ["حافظه", "Memory"],
+    "provider.assist": ["دستیار", "Assist"],
+    "no-machine-fields": ["متن ماشینی نمانده است", "No machine text is left"],
+    "unchanged": ["همیشه بدون تغییر", "Always unchanged"],
+    "target": ["{language}: {text}", "{language}: {text}"],
+    "target-unknown": ["{code}: زبان ناشناخته", "{code}: unknown language"],
+    "via.review": ["بازبینی", "Review"],
+    "via.human_edit": ["ویرایش انسانی", "Human edit"],
+    "from-to": ["{from} ← {to}", "{from} → {to}"],
+    "no-units": ["حافظه خالی است", "The memory is empty"],
+    "file": ["فایل CSV", "CSV file"],
+    "file-help": [
+      "ستون‌ها: term و یک ستون برای هر زبان، مانند fa و en. حداکثر {max, number} ردیف.",
+      "Columns: term, and one for each language, such as fa and en. Up to {max, number} rows."
+    ],
+    "file-choose": ["انتخاب فایل", "Choose a file"],
+    "file-drop": ["فایل را این‌جا رها کنید", "Drop the file here"],
+    "file-rows": [
+      "{count, plural, one {{count, number} واژه} other {{count, number} واژه}} در {name}",
+      "{count, plural, one {{count, number} term} other {{count, number} terms}} in {name}"
+    ],
+    "file-bare": [
+      "{count, plural, one {{count, number} واژه} other {{count, number} واژه}} بی‌ترجمه: در همهٔ زبان‌ها بدون تغییر می‌ماند",
+      "{count, plural, one {{count, number} has} other {{count, number} have}} no translation: unchanged in every language"
+    ],
+    "file-bad": ["این فایل پذیرفتنی نیست", "This file cannot be imported"],
+    "file-unreadable": ["فایل خوانده نشد", "The file could not be read"],
+    "file-no-term": ["ستون term در ردیف اول نیست.", "The first row has no term column."],
+    "file-no-rows": ["ردیفی در فایل نیست.", "There are no rows in the file."],
+    "file-too-many": [
+      "{count, number} ردیف دارد و حداکثر {max, number} ردیف پذیرفته می‌شود.",
+      "It has {count, number} rows, and at most {max, number} are taken."
+    ],
+    "file-row-empty": [
+      "ردیف {row, number}: واژه خالی است.",
+      "Row {row, number}: the term is empty."
+    ],
+    "file-row-long": [
+      "ردیف {row, number}: متنی بلندتر از حد مجاز است.",
+      "Row {row, number}: a text is longer than allowed."
+    ],
+    "file-row-column": [
+      "سرستون «{name}» کد زبان نیست.",
+      "The heading “{name}” is not a language code."
+    ],
+    "imported": [
+      "{created, number} واژهٔ تازه · {updated, number} به‌روزشده",
+      "{created, number} created · {updated, number} updated"
+    ],
+    "estimate": ["برآورد", "Estimate"],
+    "quote-entries": [
+      "{count, plural, one {{count, number} مطلب} other {{count, number} مطلب}} ترجمه می‌شود",
+      "{count, plural, one {{count, number} entry} other {{count, number} entries}} will be translated"
+    ],
+    "quote-into": ["به {languages}", "Into {languages}"],
+    "quote-done": [
+      "{count, plural, one {{count, number} مورد} other {{count, number} مورد}} کنار گذاشته شد: قبلاً ترجمه شده",
+      "{count, number} left out: already translated"
+    ],
+    "quote-empty": [
+      "{count, plural, one {{count, number} مورد} other {{count, number} مورد}} کنار گذاشته شد: متنی برای ترجمه ندارد",
+      "{count, number} left out: nothing to translate"
+    ],
+    "quote-units": [
+      "{count, number} نویسه خریده می‌شود، {free, number} نویسه از حافظه رایگان است",
+      "{count, number} characters bought, {free, number} free from memory"
+    ],
+    "quote-cost": [
+      "حدود {cost}، با {saved} صرفه‌جویی از حافظه",
+      "About {cost}, with {saved} saved by the memory"
+    ],
+    "quote-force": [
+      "متن‌های نوشته‌شدهٔ انسان هم بازنویسی می‌شود، حتی در مطلب منتشرشده و بدون بازبینی.",
+      "Text people wrote is overwritten too, even on a published page, without going to review."
+    ],
+    "unpriced": [
+      "قیمت ندارد: ترجمهٔ ماشینی راه‌اندازی نشده",
+      "Not priced: machine translation is not set up"
+    ],
+    "unpriced-body": [
+      "تا سرویس‌دهنده‌ای تنظیم نشود، اجرا شروع نمی‌شود.",
+      "A run cannot start until a provider is configured."
+    ],
+    "nothing-to-do": ["چیزی برای ترجمه نیست", "There is nothing to translate"],
+    "run-subtitle": [
+      "{count, plural, one {{count, number} مطلب} other {{count, number} مطلب}} · {languages} · شروع: {when}",
+      "{count, plural, one {{count, number} entry} other {{count, number} entries}} · {languages} · started {when}"
+    ],
+    "job.QUEUED": ["در صف", "Queued"],
+    "job.RUNNING": ["در حال اجرا", "Running"],
+    "job.COMPLETED": ["کامل شد", "Completed"],
+    "job.PARTIAL": ["ناتمام", "Partial"],
+    "job.FAILED": ["ناموفق", "Failed"],
+    "progress": ["پیشرفت", "Progress"],
+    "no-jobs": ["کاری در این اجرا نیست", "This run has no jobs"],
+    "characters": ["{count, number} نویسه", "{count, number} characters"],
+    "source-shows": ["متن مبدأ جای خالی را پر می‌کند", "The source fills what is empty"],
+    "nothing-to-do-body": [
+      "هر مطلب انتخاب‌شده یا ترجمه دارد یا متنی برای ترجمه ندارد.",
+      "Each entry chosen is translated already, or has nothing to translate."
+    ],
+    "file-more": [
+      "{count, plural, one {{count, number} مشکل دیگر} other {{count, number} مشکل دیگر}}",
+      "{count, plural, one {{count, number} more problem} other {{count, number} more problems}}"
+    ]
+  }
+}

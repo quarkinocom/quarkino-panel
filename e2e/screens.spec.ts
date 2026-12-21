@@ -251,3 +251,34 @@ test("the pages of redirects, broken addresses, checks and short links open", as
   await passesAxe(page);
   expect(consoleErrors).toEqual([]);
 });
+
+test("a missing translation is written, and the pages of the machine's text open", async ({
+  page,
+  consoleErrors,
+}) => {
+  await page.goto("/content/translation?language=en&kind=coupon");
+  await expect(page.getByRole("cell", { name: "1 of 3 · 33%" })).toBeVisible();
+  await passesAxe(page);
+  await page.getByRole("link", { name: "Translate: cpn_81A" }).click();
+  await expect(page).toHaveURL(/records\/coupon\/cpn_81A\?language=en/);
+  await passesAxe(page);
+  const saved = page.waitForRequest((request) => request.method() === "PUT");
+  await page.getByLabel("Description in English").fill("Ten per cent off");
+  await page.getByRole("button", { name: "Save translation" }).click();
+  expect((await saved).postDataJSON()).toEqual({
+    locale: "en",
+    values: { description: "Ten per cent off" },
+  });
+  for (const [address, seen] of [
+    ["records/specKey/spk_1?language=en", "Option labels in English"],
+    ["review/ent_21", "Source next to machine text"],
+    ["glossary", "Always unchanged"],
+    ["memory", "Free delivery"],
+    ["runs/blk_1", "Quoted at start"],
+  ] as const) {
+    await page.goto(`/content/translation/${address}`);
+    await expect(page.getByText(seen).first()).toBeVisible();
+    await passesAxe(page);
+  }
+  expect(consoleErrors).toEqual([]);
+});
