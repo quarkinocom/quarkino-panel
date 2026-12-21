@@ -131,11 +131,13 @@ export function PageTable({
   const tPages = useTranslations("pages");
 
   // The column that says which record this is: the first drawn as a title, or
-  // what heads the record's card on a phone.
+  // what heads the record's card on a phone. Only one that is drawn: a column
+  // with nothing to fill it cannot carry the way in.
+  const drawable = columns.filter(({ id }) => bindings[id] !== undefined);
   const naming =
-    columns.find(({ kind }) => kind === "title" || kind === "person" || kind === "thumb") ??
-    columns.find((column) => column.id === card?.title) ??
-    columns[0];
+    drawable.find(({ kind }) => kind === "title" || kind === "person" || kind === "thumb") ??
+    drawable.find((column) => column.id === card?.title) ??
+    drawable[0];
   const opens = open?.startsWith("view:") ? open.slice("view:".length) : undefined;
 
   const dialog = open?.startsWith("dialog:") ? open.slice("dialog:".length) : undefined;

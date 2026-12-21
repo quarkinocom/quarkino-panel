@@ -257,7 +257,8 @@ test("the pages of a content type, its fields and its sale rules open", async ({
   consoleErrors,
 }) => {
   await page.goto("/content/types");
-  await page.getByRole("link", { name: "Product", exact: true }).click();
+  await // The name's link carries the type's description too.
+  await page.getByRole("link", { name: /^Product What the shop sells/ }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Product" })).toBeVisible();
   await expect(page.getByRole("cell", { name: /^Shipping weight/ })).toBeVisible();
   await passesAxe(page);
