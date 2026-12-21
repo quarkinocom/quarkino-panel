@@ -54,6 +54,14 @@ export const FIXTURE_SECOND_STEP = {
   captcha: "captcha@example.test",
 } as const;
 
+/** An operator still on the password they were given. */
+export const FIXTURE_FIRST_PASSWORD = {
+  email: "first-password@example.test",
+  accessToken: "fixture-first-password-access-token",
+  /** What the backend says of a password that is too short. */
+  tooShort: "Use at least 8 characters.",
+} as const;
+
 const FIXTURE_CHALLENGE_TOKEN = "fixture-two-factor-challenge";
 /** Easy on purpose: what is being shown is the exchange, not the wait. */
 const FIXTURE_PROOF: ProofChallenge = { prefix: "fixture-proof", difficulty: 8 };
@@ -113,12 +121,15 @@ function json(body: unknown, status = 200, extra: [string, string][] = []): Resp
  * Quarkino carries its credential in cookies, never in the body — which is
  * what `storeCredentials` reads.
  */
-function credentialHeaders(config: BackendConfig): [string, string][] {
+function credentialHeaders(
+  config: BackendConfig,
+  accessToken: string = FIXTURE_ACCESS_TOKEN,
+): [string, string][] {
   // The backend sets its session cookies upstream — Quarkino's login *"sets the
   // session cookies"*, plural, and its refresh reads the second one.
   const names = config.cookieNames;
   return [
-    ["set-cookie", `${names.access}=${FIXTURE_ACCESS_TOKEN}; Path=/; HttpOnly; SameSite=Lax`],
+    ["set-cookie", `${names.access}=${accessToken}; Path=/; HttpOnly; SameSite=Lax`],
     ["set-cookie", `${names.refresh}=${FIXTURE_REFRESH_TOKEN}; Path=/auth; HttpOnly; SameSite=Lax`],
   ];
 }
@@ -183,7 +194,7 @@ export async function fixtureUpstream(
       return json({ challengeRequired: true, powChallenge: FIXTURE_PROOF });
     }
 
-    const known: unknown[] = [ACCEPTED.email, twoFactor, proof];
+    const known: unknown[] = [ACCEPTED.email, twoFactor, proof, FIXTURE_FIRST_PASSWORD.email];
     if (!body || !known.includes(body.email) || body.password !== ACCEPTED.password) {
       return json(
         // `UNAUTHORIZED`, because that is the example Quarkino's own
@@ -205,6 +216,14 @@ export async function fixtureUpstream(
 
     if (body.email === twoFactor) {
       return json({ twoFactorRequired: true, challengeToken: FIXTURE_CHALLENGE_TOKEN });
+    }
+    if (body.email === FIXTURE_FIRST_PASSWORD.email) {
+      firstPassword.replaced = false;
+      return json(
+        { admin: firstPasswordOperator() },
+        200,
+        credentialHeaders(config, FIXTURE_FIRST_PASSWORD.accessToken),
+      );
     }
     return json({ admin: FIXTURE_OPERATOR }, 200, [
       ...credentialHeaders(config),
@@ -239,6 +258,16 @@ export async function fixtureUpstream(
   }
 
   if (path === config.mePath) {
+    const first = presents(init, FIXTURE_FIRST_PASSWORD.accessToken, config.cookieNames.access);
+    if (first && init.method === "PATCH") {
+      const body = typeof init.body === "string" ? safeParse(init.body) : null;
+      if (body?.currentPassword !== ACCEPTED.password) {
+        return refused("auth.current_password_incorrect");
+      }
+      if (`${body.newPassword}`.length < 8) return tooShort();
+      firstPassword.replaced = true;
+    }
+    if (first) return json({ admin: firstPasswordOperator() }, 200);
     if (!presents(init, FIXTURE_ACCESS_TOKEN, config.cookieNames.access)) {
       return refused("auth.missing_or_invalid_access_token");
     }
@@ -257,6 +286,37 @@ export async function fixtureUpstream(
   }
 
   return null;
+}
+
+/**
+ * Whether that operator has replaced it. On `globalThis`, because the route
+ * and the page are separate bundles of the same server and each would
+ * otherwise hold its own copy.
+ */
+const firstPassword = ((
+  globalThis as { __fixtureFirstPassword?: { replaced: boolean } }
+).__fixtureFirstPassword ??= { replaced: false });
+
+const firstPasswordOperator = () => ({
+  ...FIXTURE_OPERATOR,
+  email: FIXTURE_FIRST_PASSWORD.email,
+  passwordChangeRequired: !firstPassword.replaced,
+});
+
+/** The password policy's refusal: always about `password`, whatever was sent. */
+function tooShort(): Response {
+  const message = FIXTURE_FIRST_PASSWORD.tooShort;
+  return json(
+    {
+      error: {
+        code: "VALIDATION_FAILED",
+        key: "auth.password_too_short",
+        message,
+        details: { fields: { password: message } },
+      },
+    },
+    422,
+  );
 }
 
 function safeParse(input: string): Record<string, unknown> | null {

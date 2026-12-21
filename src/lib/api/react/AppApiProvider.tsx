@@ -4,6 +4,7 @@ import * as React from "react";
 import { useTranslations } from "next-intl";
 import { useQueryClient } from "@tanstack/react-query";
 
+import { PasswordChangeGate } from "@/components/session/PasswordChangeGate";
 import { SessionEndedDialog } from "@/components/session/SessionEndedDialog";
 import { StepUpProvider } from "@/components/common/StepUpProvider";
 import { ApiProvider } from "@/lib/api/react/ApiProvider";
@@ -130,7 +131,13 @@ export function AppApiProvider({ children }: { children: React.ReactNode }) {
   return (
     <ApiProvider client={client}>
       <SessionProvider load={loadSession}>
-        <SessionStepUp auth={auth}>{children}</SessionStepUp>
+        <PasswordChangeGate
+          onChangePassword={async (change) => {
+            await auth.request({ method: "POST", path: "/password", body: change });
+          }}
+        >
+          <SessionStepUp auth={auth}>{children}</SessionStepUp>
+        </PasswordChangeGate>
       </SessionProvider>
       {refresh && (
         <SessionEndedDialog

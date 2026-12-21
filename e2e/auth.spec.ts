@@ -1,4 +1,8 @@
-import { FIXTURE_SECOND_STEP, FIXTURE_THROTTLED } from "../src/lib/api/fixtures/upstream";
+import {
+  FIXTURE_FIRST_PASSWORD,
+  FIXTURE_SECOND_STEP,
+  FIXTURE_THROTTLED,
+} from "../src/lib/api/fixtures/upstream";
 import { OPERATOR, expect, test } from "./fixtures";
 
 /**
@@ -181,5 +185,24 @@ test("a puzzle is solved without asking the operator for anything", async ({
   await page.getByLabel(/^Password/).fill(OPERATOR.password);
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
   await expect(page).not.toHaveURL(/\/signin/);
+  expect(consoleErrors).toEqual([]);
+});
+
+test("a first password is replaced before the panel opens", async ({ page, consoleErrors }) => {
+  await page.goto("/signin");
+  await page.getByLabel("Email").fill(FIXTURE_FIRST_PASSWORD.email);
+  await page.getByLabel(/^Password/).fill(OPERATOR.password);
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
+
+  await expect(page.getByRole("heading", { name: "Change your password" })).toBeVisible();
+  await expect(page.getByRole("navigation")).toHaveCount(0);
+
+  await page.locator("input[name=current-password]").fill(OPERATOR.password);
+  await page.locator("input[name=new-password]").fill("a longer password");
+  await page.locator("input[name=repeat-password]").fill("a longer password");
+  await page.getByRole("button", { name: "Save password" }).click();
+
+  await expect(page.getByRole("heading", { name: "Change your password" })).toHaveCount(0);
+  await expect(page.getByRole("navigation").first()).toBeVisible();
   expect(consoleErrors).toEqual([]);
 });

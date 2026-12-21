@@ -45,7 +45,7 @@ import {
  * through `/api/backend/…` (`data-proxy.ts`), for the same reason.
  */
 
-const ACTIONS = new Set(["login", "two-factor", "logout", "refresh", "me", "step-up"]);
+const ACTIONS = new Set(["login", "two-factor", "logout", "refresh", "me", "step-up", "password"]);
 
 export async function handleAuthAction(
   request: NextRequest,
@@ -63,6 +63,8 @@ export async function handleAuthAction(
       return request.method === "POST" ? twoFactor(request, config) : notFound();
     case "step-up":
       return request.method === "POST" ? stepUp(request, config) : notFound();
+    case "password":
+      return request.method === "POST" ? changePassword(request, config) : notFound();
     case "refresh":
       return request.method === "POST" ? refresh(request, config) : notFound();
     case "logout":
@@ -214,6 +216,24 @@ async function stepUp(request: NextRequest, config: BackendConfig) {
   const response = NextResponse.json({ ok: true }, { status: 200 });
   response.cookies.set(STEP_UP_COOKIE, granted, sessionCookieOptions());
   return response;
+}
+
+/**
+ * The operator replacing their own password.
+ *
+ * The backend keeps the session that asks and ends every other one, so there
+ * are no new credentials to keep.
+ */
+async function changePassword(request: NextRequest, config: BackendConfig) {
+  const change = pickStrings(await readJson(request), ["currentPassword", "newPassword"]);
+  if (!change.currentPassword || !change.newPassword) return badRequest();
+
+  const upstream = await callUpstream(config, config.mePath, {
+    ...asOperator(request, config, change),
+    method: "PATCH",
+  });
+  if (!upstream.ok) return await failure(upstream);
+  return NextResponse.json({ ok: true }, { status: 200 });
 }
 
 async function logout(request: NextRequest, config: BackendConfig) {

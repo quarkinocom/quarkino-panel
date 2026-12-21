@@ -42,6 +42,18 @@
       "captcha-required": "There were several failed sign-ins, and the server asks for a check this panel cannot show. Wait a while and try again, or contact an administrator.",
       "password-expired": "This password has expired. It has to be replaced before you can sign in.",
       "checking": "Quick security check…"
+    },
+    "password": {
+      "must-title": "Change your password",
+      "must-description": "You have to replace the password you were given. The rest of the panel stays closed until you do.",
+      "current-password": "Current password",
+      "current-password-wrong": "That is not your current password.",
+      "new-password": "New password",
+      "repeat-password": "Repeat the new password",
+      "new-password-required": "Enter a new password.",
+      "passwords-differ": "The two passwords are not the same.",
+      "save": "Save password",
+      "sign-out": "Sign out"
     }
   },
   "common": {

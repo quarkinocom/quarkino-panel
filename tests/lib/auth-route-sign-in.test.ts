@@ -10,7 +10,11 @@ import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { resolve } from "node:path";
 
-import { FIXTURE_OPERATOR, FIXTURE_SECOND_STEP } from "../../src/lib/api/fixtures/upstream.ts";
+import {
+  FIXTURE_FIRST_PASSWORD,
+  FIXTURE_OPERATOR,
+  FIXTURE_SECOND_STEP,
+} from "../../src/lib/api/fixtures/upstream.ts";
 import {
   REFRESH_COOKIE,
   RETURN_TO_COOKIE,
@@ -28,7 +32,7 @@ interface RouteAnswer {
     step?: string;
     returnTo?: string;
     challenge?: { prefix: string; difficulty: number };
-    error?: { code: string; key?: string };
+    error?: { code: string; key?: string; fields?: Record<string, string> };
   };
   setCookie: string[];
 }
@@ -163,4 +167,20 @@ test("a step-up keeps the proof in a cookie and says nothing else", () => {
 
   assert.equal(route("step-up", {}, session).status, 400, "an empty proof was sent on");
   assert.equal(route("step-up", { password }).status, 401, "nobody was signed in");
+});
+
+test("a password change says which half was refused, and leaves the session alone", () => {
+  const cookies = kept(route("login", { email: FIXTURE_FIRST_PASSWORD.email, password }));
+  const session = `${SESSION_COOKIE}=${cookies[SESSION_COOKIE]}`;
+  const change = (currentPassword: string, newPassword: string) =>
+    route("password", { currentPassword, newPassword }, session);
+
+  assert.equal(change("nope", "long enough").body.error?.key, "auth.current_password_incorrect");
+  const short = change(password, "short");
+  assert.equal(short.status, 422);
+  assert.deepEqual(short.body.error?.fields, { password: FIXTURE_FIRST_PASSWORD.tooShort });
+
+  const done = change(password, "long enough");
+  assert.deepEqual(done.body, { ok: true });
+  assert.deepEqual(done.setCookie, []);
 });
