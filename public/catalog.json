@@ -1,6 +1,6 @@
 {
   "formatVersion": 1,
-  "generatedAt": "2026-12-21T12:17:02.573Z",
+  "generatedAt": "2026-12-21T13:31:19.607Z",
   "entries": [
     {
       "name": "Button",
@@ -8469,6 +8469,7 @@
       "importPath": "@/components/ui/detail-shell",
       "sourcePath": "src/components/ui/detail-shell.tsx",
       "kind": "layout",
+      "fullWidth": true,
       "summary": "The anatomy every record page shares: header, actions, tabs, metadata.",
       "whenNotToUse": "For a page that is one thing — a settings form, a report. Tabs over a single aspect ask the operator to look for a second one that is not there.",
       "keywords": [
@@ -8546,6 +8547,7 @@
       "importPath": "@/components/ui/list-shell",
       "sourcePath": "src/components/ui/list-shell.tsx",
       "kind": "layout",
+      "fullWidth": true,
       "summary": "The anatomy every page of records shares: trail, heading, actions, scope strip, and the five states.",
       "whenNotToUse": "For anything that is not a page of records — a form, a report, a single record, which is DetailShell. And never as a wrapper that hides DataTable: the table's paging, sorting, selection and column preferences stay the table's, and a shell reaching into them is how a fork ends up with two tables. It also owns no query. FilterBar edits one, useListQueryUrl puts it in the URL and SavedViews stores it; a shell that took query and onQueryChange would be the fourth writer of a value three components already share.",
       "keywords": [
@@ -9751,6 +9753,7 @@
       "importPath": "@/components/ui/split-view",
       "sourcePath": "src/components/ui/split-view.tsx",
       "kind": "layout",
+      "fullWidth": true,
       "summary": "Two panes that share a length, and a divider somebody moves.",
       "whenNotToUse": "For a panel that floats, moves and stacks over the page, which is WindowProvider: that model has four numbers per window, six windows at once and geometry clamped by the far edge, and this one has a single fraction. For a record's own page, which is DetailShell — header, actions, tabs and a metadata column, with the tab in a search param so the base does not dictate a fork's routes. For a panel that covers rather than shares, which is Sheet. For a pane that only needs to scroll, which is ScrollArea, and for one that only needs to fold away, which is Collapsible. And not where the second pane is the point: a split gives the detail half a column, and a record somebody has to read properly wants a page.",
       "keywords": [

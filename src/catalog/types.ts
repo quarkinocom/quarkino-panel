@@ -285,6 +285,12 @@ export interface CatalogProp {
 }
 
 export interface CatalogMeta {
+  /**
+   * Its states are drawn one to a row. For what fills a page and lays itself out
+   * by the window's width: in a third of the row it has the wide layout and no
+   * room for it.
+   */
+  fullWidth?: true;
   /** The exported name a consumer writes. */
   name: string;
   /** The import a consumer copies. */
