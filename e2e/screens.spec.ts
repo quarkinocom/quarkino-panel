@@ -877,8 +877,11 @@ test("a label is made, and a record's notes and changes are read", async ({
   await dialog.getByLabel(/^Name/).fill("Disputed");
   await dialog.getByLabel(/^Key/).fill("disputed");
   await passesAxe(page);
+  // What is sent, not what comes back: the panel's server remembers no write.
+  const made = page.waitForRequest((request) => request.method() === "POST");
   await dialog.getByRole("button", { name: "Create label", exact: true }).click();
-  await expect(page.getByText("disputed", { exact: true }).first()).toBeVisible();
+  expect((await made).postDataJSON()).toMatchObject({ name: "Disputed", key: "disputed" });
+  await expect(page.getByText("Label created", { exact: true })).toBeVisible();
 
   await page.goto("/system/records/order/ord_1");
   await expect(page.getByText("Handed to the courier", { exact: true })).toBeVisible();

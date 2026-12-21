@@ -9,7 +9,7 @@ import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { DashboardGrid } from "@/components/ui/dashboard-grid";
 import { SaveBar } from "@/components/ui/save-bar";
-import { SkeletonText } from "@/components/ui/skeleton";
+import { Skeleton, SkeletonText } from "@/components/ui/skeleton";
 import { useToast } from "@/components/ui/toast";
 import {
   getDashboard,
@@ -31,6 +31,7 @@ import {
   type DashboardRange,
   type DashboardWidget,
 } from "@/lib/dashboard/types";
+import { useNavigationState } from "@/lib/navigation/NavigationProvider";
 import { ReadFailure } from "@/lib/pages/blocks";
 import { fillPath } from "@/lib/pages/schema";
 import { NeedsAction } from "./NeedsAction";
@@ -73,6 +74,7 @@ export function DashboardScreen() {
   const api = useApi();
   const root = useKeyRoot();
   const queryClient = useQueryClient();
+  const { status: menu } = useNavigationState();
   const toast = useToast();
   const [range, setRange] = React.useState<DashboardRange>(DEFAULT_DASHBOARD_RANGE);
   const [draft, setDraft] = React.useState<readonly DashboardWidget[] | null>(null);
@@ -186,12 +188,23 @@ export function DashboardScreen() {
     return <ReadFailure error={board.error} onRetry={() => void board.refetch()} />;
   }
 
-  const unavailable = board.data?.unavailable ?? [];
+  // Both or neither: what waits is above the tiles, and one arriving after the
+  // other would push the rest of the page down. The key makes it a new page.
+  if (!board.data || menu === "loading") {
+    return (
+      <div key="places" className="flex flex-col gap-6">
+        <Skeleton className="h-24 w-full" />
+        <DashboardGrid widgets={PLACES} loading range={range} />
+      </div>
+    );
+  }
+
+  const unavailable = board.data.unavailable ?? [];
   // Figures of the window before are never shown under the one just chosen.
-  const waiting = !board.data || board.isPlaceholderData;
+  const waiting = board.isPlaceholderData;
 
   return (
-    <div className="flex flex-col gap-6">
+    <div key="board" className="flex flex-col gap-6">
       <NeedsAction />
 
       <div className="flex flex-wrap items-center justify-end gap-2">
@@ -241,7 +254,7 @@ export function DashboardScreen() {
       )}
 
       <DashboardGrid
-        widgets={waiting && !draft ? (board.data ? shown : PLACES) : shown}
+        widgets={shown}
         loading={waiting && !draft}
         range={range}
         onRangeChange={

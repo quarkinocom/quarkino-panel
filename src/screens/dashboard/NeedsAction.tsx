@@ -6,9 +6,8 @@ import * as React from "react";
 import { Heading } from "@/components/ui/heading-level";
 import { Item, ItemContent, ItemMedia, ItemTitle } from "@/components/ui/item";
 import { NumberValue } from "@/components/ui/number-value";
-import { Skeleton } from "@/components/ui/skeleton";
 import { navSections } from "@/config/navigation";
-import { useNavigation, useNavigationState } from "@/lib/navigation/NavigationProvider";
+import { useNavigation } from "@/lib/navigation/NavigationProvider";
 import { navLabel, type NavEntry } from "@/lib/navigation/registry";
 
 /**
@@ -21,9 +20,6 @@ export function NeedsAction() {
   const t = useTranslations("screens.dashboard");
   const tNav = useTranslations("nav");
   const sections = useNavigation(navSections);
-  const { status } = useNavigationState();
-
-  if (status === "loading") return <Skeleton className="h-24 w-full" />;
 
   // A pinned page is in the menu twice, and here once.
   const waiting = new Map<string, NavEntry & { path: string; badge: number }>();
