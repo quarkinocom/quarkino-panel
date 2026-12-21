@@ -1,0 +1,150 @@
+import {
+  Activity,
+  Archive,
+  BadgeCheck,
+  Bell,
+  Boxes,
+  Building2,
+  ChartColumn,
+  ClipboardList,
+  Clock,
+  Cloud,
+  Coins,
+  CreditCard,
+  Database,
+  Download,
+  FileCheck,
+  FileText,
+  Flag,
+  Folder,
+  Gauge,
+  History,
+  House,
+  IdCard,
+  Image,
+  Inbox,
+  Key,
+  Languages,
+  Layers,
+  LayoutGrid,
+  Link,
+  Mail,
+  Map,
+  Megaphone,
+  Menu,
+  MessageSquare,
+  PanelsTopLeft,
+  Percent,
+  Receipt,
+  RefreshCw,
+  Send,
+  Server,
+  Settings,
+  Shield,
+  ShieldCheck,
+  ShoppingBag,
+  Star,
+  Table,
+  Tags,
+  Ticket,
+  ToggleLeft,
+  Truck,
+  Undo2,
+  Upload,
+  Users,
+  Wallet,
+  WalletCards,
+  Webhook,
+  Workflow,
+  type LucideIcon,
+} from "lucide-react";
+
+import type { NavigationIcons } from "@/lib/navigation/registry";
+
+/**
+ * The icon each name in `GET /admin/navigation/` draws.
+ *
+ * The names are the design's, in the spelling Quarkino Core sends them in. A
+ * static map and not a dynamic import: a sidebar whose icons arrive one
+ * request each is a sidebar that flickers, and importing the library by name
+ * would put all of it in the bundle.
+ */
+const ICONS: Record<string, LucideIcon> = {
+  gauge: Gauge,
+  home: House,
+  "file-text": FileText,
+  layers: Layers,
+  tags: Tags,
+  table: Table,
+  image: Image,
+  menu: Menu,
+  grid: LayoutGrid,
+  layout: PanelsTopLeft,
+  languages: Languages,
+  link: Link,
+  bag: ShoppingBag,
+  receipt: Receipt,
+  card: CreditCard,
+  clock: Clock,
+  undo: Undo2,
+  refresh: RefreshCw,
+  boxes: Boxes,
+  truck: Truck,
+  ticket: Ticket,
+  megaphone: Megaphone,
+  wallet: Wallet,
+  badge: BadgeCheck,
+  users: Users,
+  percent: Percent,
+  "wallet-cards": WalletCards,
+  workflow: Workflow,
+  inbox: Inbox,
+  clipboard: ClipboardList,
+  mail: Mail,
+  folder: Folder,
+  "file-check": FileCheck,
+  message: MessageSquare,
+  flag: Flag,
+  send: Send,
+  "shield-check": ShieldCheck,
+  shield: Shield,
+  building: Building2,
+  "id-card": IdCard,
+  database: Database,
+  "bar-chart": ChartColumn,
+  download: Download,
+  upload: Upload,
+  cloud: Cloud,
+  settings: Settings,
+  bell: Bell,
+  history: History,
+  toggle: ToggleLeft,
+  coins: Coins,
+  map: Map,
+  key: Key,
+  webhook: Webhook,
+  archive: Archive,
+  activity: Activity,
+  server: Server,
+  star: Star,
+
+  // Where core names the glyph and the design names the thing.
+  "layout-dashboard": Gauge,
+  "shopping-bag": ShoppingBag,
+  "credit-card": CreditCard,
+  "clipboard-list": ClipboardList,
+  "message-square": MessageSquare,
+  "folder-open": Folder,
+};
+
+/** Every name this resolves, for the test that holds it to core's list. */
+export const NAVIGATION_ICON_NAMES = Object.keys(ICONS);
+
+/**
+ * `null` for a name nothing here knows. A destination with no icon still has
+ * its word; a stand-in glyph would say something about it that is not true.
+ */
+export const navigationIcons: NavigationIcons = (name) => {
+  const Icon = Object.hasOwn(ICONS, name) ? ICONS[name] : undefined;
+  return Icon ? <Icon /> : null;
+};
