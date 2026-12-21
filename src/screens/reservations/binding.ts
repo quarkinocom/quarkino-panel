@@ -1,0 +1,92 @@
+import { listReservations } from "@/lib/api/generated/quarkino-operations";
+import type { Body } from "@/lib/api/shapes";
+import { formatRelativeTime } from "@/lib/format";
+import type {
+  Chip,
+  FormDialogBinding,
+  ListBinding,
+  PageBinding,
+  Reading,
+} from "@/lib/pages/binding";
+
+import { HoldDialog } from "./HoldDialog";
+import { holderOf, pieceOf, type Hold } from "./hold";
+
+const STATUSES = ["active", "expiring", "released", "consumed", "all"] as const;
+
+/** Time left is the server's count of it, never the browser's clock against the end. */
+const left = (hold: Hold, { words, locale }: Reading): Chip | null => {
+  if (hold.status !== "active" && hold.status !== "expiring") {
+    return { label: words(hold.status === "released" ? "released" : "consumed"), tone: "neutral" };
+  }
+  const seconds = hold.remainingSeconds;
+  const label =
+    seconds === undefined
+      ? hold.expiresAt
+      : formatRelativeTime(Date.now() + seconds * 1000, { locale });
+  return { label, tone: hold.status === "expiring" ? "warning" : "success" };
+};
+
+const list: ListBinding<Hold> = {
+  kind: "list",
+  operation: listReservations,
+  rowId: ({ id }) => id,
+  rowName: pieceOf,
+  columns: {
+    piece: {
+      value: (hold) => ({ title: pieceOf(hold), subtitle: hold.title ? hold.reference : null }),
+    },
+    holder: { value: (hold, reading) => ({ title: holderOf(hold, reading) }) },
+    kind: {
+      value: ({ holder }, { words }): Chip => ({ label: words(holder.kind), tone: "neutral" }),
+    },
+    left: { value: left },
+  },
+  filters: {
+    status: {
+      key: "status",
+      options: ({ words }) => STATUSES.map((value) => ({ value, label: words(value) })),
+    },
+  },
+};
+
+/** Only a hold that is still on can be extended or released. */
+const running = ({ status }: Pick<Hold, "status">) => status === "active" || status === "expiring";
+
+const values = (hold: Hold, reading: Reading) => ({
+  holder: holderOf(hold, reading),
+});
+
+const extend: FormDialogBinding<Hold> = {
+  kind: "form",
+  fields: {
+    hours: { name: "hours", rules: { min: 1, max: 8760 } },
+    reason: { name: "reason", rules: { maxLength: 500 } },
+  },
+  request: ({ hours, reason }, _page, hold) => ({
+    params: { id: hold.id },
+    body: {
+      hours: typeof hours === "number" ? hours : Number(hours),
+      reason: typeof reason === "string" ? reason.trim() : "",
+    } satisfies Body<"extendReservation">,
+  }),
+};
+
+const release: FormDialogBinding<Hold> = {
+  kind: "form",
+  values,
+  fields: { reason: { name: "reason", rules: { maxLength: 500 } } },
+  request: ({ reason }, _page, hold) => ({
+    params: { id: hold.id },
+    body: {
+      reason: typeof reason === "string" ? reason.trim() : "",
+    } satisfies Body<"releaseReservation">,
+  }),
+};
+
+export const binding: PageBinding = {
+  recordName: pieceOf,
+  views: { list },
+  actions: { extend: { when: running }, release: { when: running } },
+  dialogs: { hold: { kind: "custom", Component: HoldDialog }, extend, release },
+};

@@ -60,6 +60,7 @@ import { claimAnswers } from "./screen-claims.ts";
 import { webhookAnswers } from "./screen-webhooks.ts";
 import { walletDepositAnswers } from "./screen-wallet-deposits.ts";
 import { walletTopUpAnswers } from "./screen-wallet-top-ups.ts";
+import { reservationAnswers } from "./screen-reservations.ts";
 import { refundAttemptAnswers } from "./screen-refund-attempts.ts";
 import { transactionAnswers } from "./screen-transactions.ts";
 import { walletAnswers } from "./screen-wallets.ts";
@@ -134,6 +135,7 @@ const everyAnswer = () => [
   ...walletAnswers(),
   ...transactionAnswers(),
   ...refundAttemptAnswers(),
+  ...reservationAnswers(),
 ];
 
 const OPERATIONS = everyAnswer().map(([operation]) => operation);

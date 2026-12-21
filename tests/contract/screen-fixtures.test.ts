@@ -2048,6 +2048,30 @@ const EXCHANGES: Exchange[] = [
     body: { outcome: "FAILED", note: "x" },
     status: 404,
   },
+  { operation: operations.listReservations },
+  { operation: operations.listReservations, query: { status: "all" } },
+  {
+    operation: operations.extendReservation,
+    params: { id: "res_2" },
+    body: { hours: 24, reason: "Pays tomorrow" },
+  },
+  {
+    operation: operations.extendReservation,
+    params: { id: "res_2" },
+    body: { hours: 500, reason: "Too long" },
+    status: 422,
+  },
+  {
+    operation: operations.releaseReservation,
+    params: { id: "res_1" },
+    body: { reason: "The customer left" },
+  },
+  {
+    operation: operations.releaseReservation,
+    params: { id: "nope" },
+    body: { reason: "x" },
+    status: 404,
+  },
 ];
 
 test("every answer has the shape the contract gives it", () => {

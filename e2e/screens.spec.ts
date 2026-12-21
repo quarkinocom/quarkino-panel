@@ -979,3 +979,13 @@ test("the refunds the gateway never answered are listed with each amount in its 
   await passesAxe(page);
   expect(consoleErrors).toEqual([]);
 });
+
+test("the holds are listed, and one is opened", async ({ page, consoleErrors }) => {
+  await page.goto("/commerce/reservations");
+  await expect(page.getByRole("link", { name: /^Linen coat, M/ })).toBeVisible();
+  await passesAxe(page);
+  await page.getByRole("link", { name: /^Linen coat, M/ }).click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await passesAxe(page);
+  expect(consoleErrors).toEqual([]);
+});

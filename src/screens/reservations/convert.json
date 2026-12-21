@@ -1,0 +1,78 @@
+{
+  "paths": {
+    "list": "/commerce/reservations"
+  },
+  "omit": [
+    {
+      "at": "views.list.views",
+      "why": "A saved view needs a name the server does not keep; the status filter asks the same questions."
+    },
+    {
+      "at": "views.list.filters.holder-kind",
+      "why": "The operation has no parameter for the holder's kind."
+    },
+    {
+      "at": "views.list.columns.since",
+      "why": "A hold answers when it ends, not when it began."
+    },
+    {
+      "at": "views.list.columns.ext",
+      "why": "A hold does not answer how many times it has been extended."
+    },
+    {
+      "at": "views.list.rowActions.move-onto-a-draft-order",
+      "why": "Moving a hold needs the id of an open draft order, and nothing this screen reads can offer one; the operation takes only that id."
+    },
+    {
+      "at": "dialogs.convert",
+      "why": "See the row action that opens it."
+    }
+  ],
+  "text": {
+    "dialogs.hold.title": ["رزرو {name}", "Hold on {name}"],
+    "dialogs.extend.title": ["تمدید رزرو {name}", "Extend the hold on {name}"],
+    "dialogs.extend.body": [
+      "ساعت‌ها به پایان فعلی اضافه می‌شود. تمدید کوتاه نمی‌شود و دو بار فرستادنش دو بار تمدید می‌کند.",
+      "The hours are added to the current end. An extension cannot be shortened, and sending it twice extends twice."
+    ],
+    "dialogs.extend.fields.hours.help": [
+      "برای هر تمدید و برای کل عمر رزرو سقفی هست؛ فراتر از آن توان قیمت‌گذاری لازم است و ثبت می‌شود.",
+      "There is a bound for each extension and for the hold’s whole life; past either, the pricing power is needed and the override is recorded."
+    ],
+    "dialogs.extend.callout.body": ["به نگه‌دارنده خبر داده نمی‌شود.", "The holder is not told."],
+    "dialogs.extend.toast": ["رزرو تمدید شد", "Hold extended"],
+    "dialogs.release.title": [
+      "آزاد کردن رزرو {name} از {holder}؟",
+      "Release the hold on {name} by {holder}?"
+    ],
+    "dialogs.release.body": [
+      "قطعه همین حالا آزاد می‌شود و این کار برگشت ندارد.",
+      "The piece is free at once. This cannot be undone."
+    ],
+    "dialogs.release.confirm.label": ["آزاد کردن", "Release"],
+    "dialogs.release.fields.reason.placeholder": ["برای گزارش رویدادها", "For the audit log"]
+  },
+  "words": {
+    "customer": ["مشتری", "Customer"],
+    "guest": ["مهمان", "Guest"],
+    "draft": ["پیش‌نویس سفارش", "Draft order"],
+    "orphaned": ["بی‌صاحب", "Orphaned"],
+    "active": ["فعال", "Active"],
+    "expiring": ["در حال پایان", "Expiring"],
+    "released": ["آزادشده", "Released"],
+    "consumed": ["مصرف‌شده", "Consumed"],
+    "all": ["همه", "All"],
+    "piece": ["قطعه", "Piece"],
+    "reference": ["مرجع", "Reference"],
+    "held-by": ["نگه‌دارنده", "Held by"],
+    "email": ["ایمیل", "Email"],
+    "status": ["وضعیت", "Status"],
+    "until": ["تا", "Until"],
+    "quantity": ["تعداد", "Quantity"],
+    "close": ["بستن", "Close"],
+    "no-holder": ["نامشخص", "Unknown"],
+    "hours-left": ["مانده", "Time left"],
+    "release": ["آزاد کردن", "Release"],
+    "extend": ["تمدید", "Extend"]
+  }
+}

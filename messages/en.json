@@ -21954,6 +21954,116 @@
         "resolve-warning": "Do not press Refund on the order again until the outcome is recorded.",
         "pick-outcome": "Choose what the statement showed."
       }
+    },
+    "reservations": {
+      "title": "Reservations",
+      "views": {
+        "list": {
+          "subtitle": "Pieces held in somebody’s cart, checkout or draft order.",
+          "filters": {
+            "status": {
+              "label": "Status"
+            }
+          },
+          "columns": {
+            "piece": {
+              "label": "Piece"
+            },
+            "holder": {
+              "label": "Held by"
+            },
+            "kind": {
+              "label": "Kind"
+            },
+            "left": {
+              "label": "Time left"
+            }
+          },
+          "rowActions": {
+            "details": {
+              "label": "Details"
+            },
+            "extend": {
+              "label": "Extend"
+            },
+            "release": {
+              "label": "Release"
+            }
+          },
+          "empty": {
+            "title": "Nothing is held",
+            "body": "A piece appears here when someone puts it in a cart or a draft order holds it."
+          }
+        }
+      },
+      "dialogs": {
+        "hold": {
+          "title": "Hold on {name}",
+          "confirm": {
+            "label": "Close"
+          }
+        },
+        "extend": {
+          "fields": {
+            "hours": {
+              "label": "Hours",
+              "help": "There is a bound for each extension and for the hold’s whole life; past either, the pricing power is needed and the override is recorded."
+            },
+            "reason": {
+              "label": "Reason"
+            }
+          },
+          "title": "Extend the hold on {name}",
+          "body": "The hours are added to the current end. An extension cannot be shortened, and sending it twice extends twice.",
+          "callout": {
+            "body": "The holder is not told."
+          },
+          "confirm": {
+            "label": "Extend"
+          },
+          "toast": "Hold extended"
+        },
+        "release": {
+          "fields": {
+            "reason": {
+              "label": "Reason",
+              "placeholder": "For the audit log"
+            }
+          },
+          "title": "Release the hold on {name} by {holder}?",
+          "body": "The piece is free at once. This cannot be undone.",
+          "callout": {
+            "body": "For a product without variants, every active hold of that product is released together."
+          },
+          "confirm": {
+            "label": "Release"
+          },
+          "toast": "Piece released"
+        }
+      },
+      "words": {
+        "customer": "Customer",
+        "guest": "Guest",
+        "draft": "Draft order",
+        "orphaned": "Orphaned",
+        "active": "Active",
+        "expiring": "Expiring",
+        "released": "Released",
+        "consumed": "Consumed",
+        "all": "All",
+        "piece": "Piece",
+        "reference": "Reference",
+        "held-by": "Held by",
+        "email": "Email",
+        "status": "Status",
+        "until": "Until",
+        "quantity": "Quantity",
+        "close": "Close",
+        "no-holder": "Unknown",
+        "hours-left": "Time left",
+        "release": "Release",
+        "extend": "Extend"
+      }
     }
   }
 }

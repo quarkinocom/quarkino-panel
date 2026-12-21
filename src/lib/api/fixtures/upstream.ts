@@ -471,6 +471,8 @@ function fixtureAccess(requested: string | null): Response {
           "forms.list",
           "specs.*",
           "content_types.list",
+          "order_desk.*",
+          "payments.*",
           "orders.*",
           "orders.reopen.create",
           "order_desk.*",
