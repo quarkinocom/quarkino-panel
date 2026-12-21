@@ -11,6 +11,10 @@
 import type { RawResponse, RequestSpec } from "../transport.ts";
 import { accountAnswers } from "./screen-account.ts";
 import { currencyAnswers } from "./screen-currencies.ts";
+import { divisionAnswers } from "./screen-divisions.ts";
+import { featureAnswers } from "./screen-features.ts";
+import { instanceAnswers } from "./screen-instance.ts";
+import { settingAnswers } from "./screen-settings.ts";
 
 /** `/a/{id}` against `/a/x`, with the parameters it found, or `null`. */
 function matched(pattern: string, path: string): Record<string, string> | null {
@@ -26,7 +30,14 @@ function matched(pattern: string, path: string): Record<string, string> | null {
   return params;
 }
 
-const everyAnswer = () => [...currencyAnswers(), ...accountAnswers()];
+const everyAnswer = () => [
+  ...currencyAnswers(),
+  ...accountAnswers(),
+  ...featureAnswers(),
+  ...divisionAnswers(),
+  ...settingAnswers(),
+  ...instanceAnswers(),
+];
 
 const OPERATIONS = everyAnswer().map(([operation]) => operation);
 

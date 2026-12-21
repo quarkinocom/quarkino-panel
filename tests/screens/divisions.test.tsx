@@ -1,0 +1,146 @@
+/**
+ * A tree read one level at a time, a search that waits to be asked, and a form
+ * that starts from the place it adds to.
+ */
+import assert from "node:assert/strict";
+import test from "node:test";
+import * as React from "react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
+
+import type { RequestSpec } from "../../src/lib/api/transport.ts";
+import { DivisionsScreen } from "../../src/screens/divisions/DivisionsScreen.tsx";
+import { refusal, renderScreen } from "../support/screen.tsx";
+
+const all = { permissions: ["divisions.*"] };
+const writes = (sent: readonly RequestSpec[]) => sent.filter(({ method }) => method !== "GET");
+const node = (name: string) => screen.findByRole("treeitem", { name });
+/** Opens it the way a mouse does, by the arrow beside its name. */
+const open = async (name: string) =>
+  fireEvent.click((await node(name)).querySelector("button") as HTMLButtonElement);
+
+// div_1 is Asia, div_2 Iran, div_3 the province of Tehran and div_4 its city.
+const province = { id: "div_3" };
+
+test("the tree reads a level when it is opened, and shows what is chosen", async () => {
+  const { sent } = renderScreen(<DivisionsScreen view="tree" />, all);
+  assert.ok(await node("Asia (Continent)"));
+  assert.ok(screen.queryByText("Iran (Country)") === null);
+  assert.deepEqual(
+    sent.map(({ query }) => query?.parentId),
+    [""],
+  );
+
+  await open("Asia (Continent)");
+  fireEvent.click(await node("Iran (Country)"));
+  assert.deepEqual(
+    sent.map(({ query }) => query?.parentId),
+    ["", "div_1"],
+  );
+  const link = await screen.findByRole("link", { name: "Open" });
+  assert.equal(link.getAttribute("href"), "/system/divisions/div_2");
+  const add = screen.getByRole("link", { name: "Add a child" });
+  assert.equal(add.getAttribute("href"), "/system/divisions/new?parent=div_2");
+});
+
+test("a branch that cannot be read says so, and the rest of the tree stays", async () => {
+  let fail = true;
+  renderScreen(<DivisionsScreen view="tree" />, {
+    ...all,
+    answer: ({ query }) =>
+      fail && query?.parentId === "div_1" ? refusal(500, "INTERNAL", "Not now.") : null,
+  });
+  await open("Asia (Continent)");
+  const again = await screen.findByRole("treeitem", { name: "Not now. Try again" });
+  assert.ok(await node("Asia (Continent)"));
+  fail = false;
+  fireEvent.click(again);
+  assert.ok(await node("Iran (Country)"));
+});
+
+test("a search asks nothing until there is something to look for", async () => {
+  const { sent } = renderScreen(<DivisionsScreen view="search" />, all);
+  assert.ok(await screen.findByText("Type the name of a place"));
+  assert.equal(sent.length, 0);
+  fireEvent.change(screen.getByRole("searchbox"), { target: { value: "rey" } });
+  assert.ok(await screen.findByText("Asia › Iran › Tehran"));
+  assert.equal(sent.at(-1)!.query?.q, "rey");
+});
+
+test("a place shows its ancestors and what is inside it", async () => {
+  renderScreen(<DivisionsScreen view="detail" params={province} />, all);
+  assert.ok(await screen.findByRole("heading", { level: 1, name: "Tehran" }));
+  const above = screen.getByRole("link", { name: "Iran" });
+  assert.equal(above.getAttribute("href"), "/system/divisions/div_2");
+  assert.ok(await screen.findByText("Shemiranat"));
+  const add = screen.getByRole("link", { name: "Add a child" });
+  assert.equal(add.getAttribute("href"), "/system/divisions/new?parent=div_3");
+});
+
+test("a new place starts inside the one the address names", async () => {
+  const { sent, pushed } = renderScreen(
+    <DivisionsScreen view="form" params={{ parent: "div_3" }} />,
+    all,
+  );
+  // A closed combobox holds its choice as the value of its box, not as text.
+  assert.ok(await screen.findByDisplayValue(/^Tehran \(Province\)/));
+  fireEvent.change(await screen.findByLabelText(/^Name/), { target: { value: "Rey" } });
+  fireEvent.change(screen.getByLabelText(/^Level/), { target: { value: "CITY" } });
+  fireEvent.submit(document.querySelector("form")!);
+  // There is a Rey in Tehran already, and the field that is wrong says it.
+  assert.ok((await screen.findAllByText("This name is already taken here.")).length > 0);
+  fireEvent.change(screen.getByLabelText(/^Name/), { target: { value: "Pakdasht" } });
+  fireEvent.submit(document.querySelector("form")!);
+  await waitFor(() => assert.equal(pushed.length, 1));
+  assert.deepEqual(writes(sent).at(-1)!.body, {
+    parentId: "div_3",
+    name: "Pakdasht",
+    level: "CITY",
+    countryCode: null,
+    isoCode: null,
+    latitude: null,
+    longitude: null,
+  });
+});
+
+test("editing a place keeps what was not touched", async () => {
+  const { sent, pushed } = renderScreen(<DivisionsScreen view="edit" params={province} />, all);
+  assert.ok(await screen.findByRole("heading", { level: 1, name: "Edit Tehran" }));
+  fireEvent.change(screen.getByLabelText(/^Base name/), { target: { value: "Greater Tehran" } });
+  fireEvent.submit(document.querySelector("form")!);
+  await waitFor(() => assert.deepEqual(pushed, ["/system/divisions/div_3"]));
+  assert.deepEqual(writes(sent)[0]!.body, {
+    name: "Greater Tehran",
+    level: "PROVINCE",
+    countryCode: null,
+    isoCode: "IR-23",
+    latitude: 35.69,
+    longitude: 51.39,
+  });
+});
+
+test("a new order is sent whole", async () => {
+  const { sent } = renderScreen(<DivisionsScreen view="detail" params={province} />, all);
+  fireEvent.click(await screen.findByRole("button", { name: "Reorder" }));
+  const dialog = await screen.findByRole("dialog");
+  const save = within(dialog).getByRole("button", { name: "Save order" }) as HTMLButtonElement;
+  await within(dialog).findByText("Rey");
+  assert.equal(save.disabled, true);
+  fireEvent.click(within(dialog).getByRole("button", { name: "Move Shemiranat later" }));
+  fireEvent.click(save);
+  await waitFor(() => assert.equal(writes(sent).length, 1));
+  assert.deepEqual(writes(sent)[0]!.body, {
+    parentId: "div_3",
+    orderedIds: ["div_4", "div_6", "div_5", "div_7"],
+  });
+});
+
+test("a place with something inside is not deleted, and the dialog says why", async () => {
+  const { pushed } = renderScreen(<DivisionsScreen view="detail" params={{ id: "div_2" }} />, all);
+  await screen.findByRole("heading", { level: 1, name: "Iran" });
+  fireEvent.keyDown(screen.getByRole("button", { name: "Actions for Iran" }), { key: "Enter" });
+  fireEvent.click(await screen.findByRole("menuitem", { name: "Delete" }));
+  const dialog = await screen.findByRole("alertdialog");
+  fireEvent.click(within(dialog).getByRole("button", { name: "Delete" }));
+  assert.ok(await within(dialog).findByText("Something is still inside this place."));
+  assert.deepEqual(pushed, []);
+});

@@ -99,3 +99,17 @@ test("a binding that fell behind its config is named, column by column", async (
   assert.ok(problems.includes("dialogs.rate is not bound"));
   assert.ok(problems.includes("actions.nothing is not drawn"));
 });
+
+test("a form that changes something says what it sends, with a record to read or without", async () => {
+  const { config } = await import("../../src/screens/my-account/config.ts");
+  const { binding } = await import("../../src/screens/my-account/binding.ts");
+  const { request, ...rest } = binding.views.password as { request?: unknown };
+  const problems = (password: object) =>
+    bindingProblems(config, {
+      ...binding,
+      views: { ...binding.views, password: password as never },
+    });
+  assert.deepEqual(problems({ ...rest, request }), []);
+  assert.deepEqual(problems({ ...rest, edit: {} }), []);
+  assert.deepEqual(problems(rest), ["views.password has nothing to send"]);
+});

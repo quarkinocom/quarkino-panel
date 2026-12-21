@@ -39,7 +39,7 @@ export const FIXTURE_OPERATOR = {
   email: "operator@example.test",
   firstName: "Fixture",
   lastName: "Operator",
-  capabilities: ["content:manage", "media:manage", "users:manage"],
+  capabilities: ["content:manage", "media:manage", "users:manage", "instance:manage"],
   twoFactor: { enabled: false, policy: "optional" },
   passwordChangeRequired: false,
 };
@@ -414,7 +414,7 @@ function fixtureAccess(requested: string | null): Response {
     lastName,
     capabilities: acting.isRoot ? capabilities : ["content:manage"],
     permissions: acting.isRoot
-      ? ["content.*.*", "users.list", "currencies.*"]
+      ? ["content.*.*", "users.list", "currencies.*", "features.*", "divisions.*", "settings.*"]
       : ["content.*.list:own"],
     organization: { id: acting.id, isRoot: acting.isRoot, key: acting.key, name: acting.name },
   });

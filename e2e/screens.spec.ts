@@ -43,6 +43,52 @@ test("a currency is found, opened and edited", async ({ page, consoleErrors }) =
   expect(consoleErrors).toEqual([]);
 });
 
+test("a place is found in the tree, opened and edited", async ({ page, consoleErrors }) => {
+  await page.goto("/system/divisions");
+  await page.getByRole("treeitem", { name: "Asia (Continent)" }).click();
+  await page.getByRole("link", { name: "Open", exact: true }).click();
+  await expect(page).toHaveURL(/\/system\/divisions\/div_1$/);
+  await expect(page.getByRole("heading", { level: 1, name: "Asia" })).toBeVisible();
+  await expect(page.getByText("Iran")).toBeVisible();
+  await passesAxe(page);
+
+  await page.getByRole("link", { name: "Edit", exact: true }).click();
+  await expect(page.getByLabel("Base name")).toHaveValue("Asia");
+  await passesAxe(page);
+  expect(consoleErrors).toEqual([]);
+});
+
+test("a setting is saved, and its group stays open", async ({ page, consoleErrors }) => {
+  await page.goto("/system/settings");
+  await page.getByRole("link", { name: "Contact", exact: true }).click();
+  await expect(page).toHaveURL(/group=contact/);
+  await page.getByLabel("Contact email").fill("shop@example.test");
+  await page.getByRole("button", { name: "Save the changes" }).click();
+  await expect(page.getByText("Settings saved")).toBeVisible();
+  await expect(page.getByLabel("Contact email")).toHaveValue("shop@example.test");
+  expect(consoleErrors).toEqual([]);
+});
+
+test("a queue's failed job is opened and tried again", async ({ page, consoleErrors }) => {
+  await page.goto("/system/instance");
+  for (const [tab, seen] of [
+    ["Extension points", "kernel.navItems"],
+    ["Queues", "media-renditions"],
+  ] as const) {
+    await page.getByRole("tab", { name: tab }).click();
+    await expect(page.getByText(seen).first()).toBeVisible();
+    await passesAxe(page);
+  }
+  await page.goto("/system/instance/queues/exports");
+  await page.getByRole("button", { name: /export\.orders/ }).click();
+  await expect(page.getByRole("dialog")).toContainText("ENOSPC");
+  await page.getByRole("dialog").getByRole("button", { name: "Retry once" }).click();
+  await page.getByRole("alertdialog").getByRole("button", { name: "Retry" }).click();
+  await expect(page.getByText("Job back on its queue")).toBeVisible();
+  await passesAxe(page);
+  expect(consoleErrors).toEqual([]);
+});
+
 test("the account page opens every tab", async ({ page, consoleErrors }) => {
   await page.goto("/account");
   for (const [tab, seen] of [

@@ -78,6 +78,71 @@ const EXCHANGES: Exchange[] = [
   },
   { operation: operations.listMyPreferences },
   { operation: operations.updateMyPreferences, body: { "notifications.product_news": true } },
+  { operation: operations.listFeatures },
+  { operation: operations.updateFeature, params: { key: "sms" }, body: { enabled: true } },
+  { operation: operations.updateFeature, params: { key: "auth" }, body: {}, status: 409 },
+  { operation: operations.updateFeature, params: { key: "nope" }, body: {}, status: 404 },
+  { operation: operations.listDivisions, query: { parentId: "" } },
+  { operation: operations.searchDivisions, query: { q: "teh" } },
+  { operation: operations.searchDivisions, status: 400 },
+  { operation: operations.getDivision, params: { id: "div_3" } },
+  { operation: operations.getDivision, params: { id: "nope" }, status: 404 },
+  {
+    operation: operations.createDivision,
+    body: { name: "Pakdasht", level: "CITY", parentId: "div_3" },
+    status: 201,
+  },
+  { operation: operations.createDivision, body: { name: "Iraq", level: "COUNTRY" }, status: 400 },
+  {
+    operation: operations.createDivision,
+    body: { name: "Rey", level: "CITY", parentId: "div_3" },
+    status: 409,
+  },
+  { operation: operations.updateDivision, params: { id: "div_3" }, body: { name: "Teheran" } },
+  { operation: operations.moveDivision, params: { id: "div_3" }, body: { parentId: "div_1" } },
+  {
+    operation: operations.moveDivision,
+    params: { id: "div_2" },
+    body: { parentId: "div_2" },
+    status: 400,
+  },
+  {
+    operation: operations.reorderDivisions,
+    body: { parentId: "div_3", orderedIds: ["div_5", "div_4"] },
+  },
+  {
+    operation: operations.setDivisionTranslation,
+    params: { id: "div_3", locale: "fa" },
+    body: { name: "تهران" },
+  },
+  { operation: operations.deleteDivision, params: { id: "div_3" }, status: 400 },
+  { operation: operations.listSettings, query: { group: "general" } },
+  { operation: operations.getSetting, params: { key: "site_name" } },
+  {
+    operation: operations.createSetting,
+    body: { key: "season", label: "Season", group: "loyalty", type: "TEXT", value: "spring" },
+    status: 201,
+  },
+  { operation: operations.createSetting, body: { key: "site_name" }, status: 409 },
+  { operation: operations.updateSetting, params: { key: "site_name" }, body: { value: "Shop" } },
+  {
+    operation: operations.updateSetting,
+    params: { key: "commerce_low_stock_threshold" },
+    body: { value: 500 },
+    status: 422,
+  },
+  { operation: operations.deleteSettingOverride, params: { key: "site_name" } },
+  { operation: operations.getSystemInfo },
+  { operation: operations.listSystemQueues },
+  { operation: operations.listSystemQueueFailedJobs, params: { queue: "exports" } },
+  { operation: operations.listSystemQueueFailedJobs, params: { queue: "nope" }, status: 404 },
+  {
+    operation: operations.retrySystemQueueFailedJob,
+    params: { queue: "exports", jobId: "4182" },
+    status: 202,
+  },
+  { operation: operations.listSystemExtensionPoints },
+  { operation: operations.setFeatures, body: { features: { reviews: false, shipping: false } } },
 ];
 
 test("every answer has the shape the contract gives it", () => {
@@ -93,6 +158,20 @@ test("every answer has the shape the contract gives it", () => {
       [],
       operation.id,
     );
+  }
+});
+
+// A 204 has no shape for the test above to hold it to: only that it says nothing.
+test("what is deleted is answered with nothing, and is gone", () => {
+  const answer = createScreenFixtures();
+  for (const [operation, params] of [
+    [operations.deleteDivision, { id: "div_4" }],
+    [operations.deleteSetting, { key: "loyalty_season" }],
+  ] as const) {
+    const asked = { method: operation.method, path: fillPath(operation.path, params) };
+    const given = answer(asked, "en");
+    assert.deepEqual([given?.status, given?.body], [204, null], operation.id);
+    assert.equal(answer(asked, "en")?.status, 404, operation.id);
   }
 });
 
