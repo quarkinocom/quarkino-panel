@@ -1,6 +1,6 @@
 {
-  "totalBytes": 1087384,
-  "chunkCount": 45,
+  "totalBytes": 1132308,
+  "chunkCount": 54,
   "largest": [
     {
       "file": "1f52e4b9m9gda.js",
@@ -13,14 +13,14 @@
       "routes": []
     },
     {
-      "file": "0pickr5b0n3r4.js",
-      "bytes": 114773,
-      "routes": []
-    },
-    {
       "file": "1k3gr_llsoz9q.js",
       "bytes": 105455,
       "routes": ["/catalog"]
+    },
+    {
+      "file": "1hf8a9eb4pp_a.js",
+      "bytes": 94439,
+      "routes": []
     },
     {
       "file": "1fifh2j7bliha.js",
@@ -29,22 +29,32 @@
         "/",
         "/_global-error",
         "/_not-found",
+        "/account",
+        "/account/notifications",
+        "/account/password",
         "/catalog",
         "/forgot-password",
         "/reset-password",
-        "/signin"
+        "/signin",
+        "/system/currencies",
+        "/system/currencies/new"
       ]
     }
   ],
   "routes": {
-    "/": 395565,
-    "/_global-error": 190000,
-    "/_not-found": 264895,
-    "/catalog": 496426,
-    "/forgot-password": 280361,
+    "/": 399562,
+    "/_global-error": 190003,
+    "/_not-found": 265166,
+    "/account": 441762,
+    "/account/notifications": 441762,
+    "/account/password": 441762,
+    "/catalog": 500447,
+    "/forgot-password": 280683,
     "/manifest.webmanifest": 0,
-    "/reset-password": 281890,
-    "/signin": 291077
+    "/reset-password": 282220,
+    "/signin": 291990,
+    "/system/currencies": 435888,
+    "/system/currencies/new": 435888
   },
   "overrides": [
     {
@@ -70,6 +80,12 @@
       "upToKb": 110,
       "reason": "The largest chunk only /catalog loads went from 96.4 KB to 103.0 KB as the catalogue grew from 140 entries to 153. The index page searches every entry's declaration in the browser, so it holds all of them. No other route asks for the chunk. Past 110 KB the index has to stop carrying what the search does not read.",
       "issue": "the shared components",
+      "spent": "2026-12-21"
+    },
+    {
+      "kind": "total-growth",
+      "reason": "The page engine and the first two screens drawn with it, currencies and my account: 43.9 KB gzipped in nine more chunks. The engine brings the table, the detail page, the schema form and its fields to a route for the first time, so /system/currencies starts at 425.7 KB and /account at 431.4 KB, under the 500 KB ceiling. The routes that were there before grew by 3.9 KB at most. A screen after these adds its config, its binding and its words, and not the engine again.",
+      "issue": "the page pipeline",
       "spent": "2026-12-21"
     }
   ]
