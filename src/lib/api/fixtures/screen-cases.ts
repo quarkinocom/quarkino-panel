@@ -132,6 +132,20 @@ const row = (one: Case): Item => ({
   updatedAt: one.updatedAt,
 });
 
+/** What a write answers: the case without what only a read carries. */
+const written = (one: Case) => ({
+  id: one.id,
+  trackingCode: one.trackingCode,
+  contentTypeId: one.contentTypeId,
+  entryId: one.entryId,
+  status: one.status,
+  assignedToId: one.assignedToId,
+  assignee: one.assignee,
+  submittedAt: one.submittedAt,
+  createdAt: one.createdAt,
+  updatedAt: one.updatedAt,
+});
+
 export function caseAnswers(): FixtureAnswer[] {
   let cases = seed();
   const missing = () => refuse(404, "NOT_FOUND", "cases.not_found", "There is no such case.");
@@ -172,7 +186,7 @@ export function caseAnswers(): FixtureAnswer[] {
           assignedToId: id,
           assignee: id ? { ...AMIR, id, displayName: "Sara Mohammadi" } : null,
         });
-        return ok(row(next));
+        return ok(written(next));
       },
     ],
     [
@@ -189,7 +203,7 @@ export function caseAnswers(): FixtureAnswer[] {
             "The case cannot move to that status from here.",
           );
         }
-        return ok(row(keep({ ...found, status })));
+        return ok(written(keep({ ...found, status })));
       },
     ],
     [
