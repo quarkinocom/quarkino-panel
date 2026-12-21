@@ -160,6 +160,11 @@ export const config: PageConfig = {
       ],
       more: [
         {
+          id: "open-the-order",
+          label: "views.detail.more.open-the-order.label",
+          icon: "external",
+        },
+        {
           id: "reject-the-whole-return",
           label: "views.detail.more.reject-the-whole-return.label",
           icon: "x",

@@ -10,9 +10,10 @@ import {
 import type { Answer } from "../shapes.ts";
 import { file, ok, paged, refuse, type FixtureAnswer } from "./screen-answers.ts";
 
-type Case = Answer<"getCase">;
+type Document = NonNullable<Answer<"getCase">["documents"]>[number];
+/** What the fixtures keep: the case, with the lists the contract allows to be missing always there. */
+type Case = Answer<"getCase"> & { documents: Document[]; statuses: string[] };
 type Item = Answer<"listCases">["items"][number];
-type Document = Case["documents"][number];
 
 const STATUSES = [
   "draft",

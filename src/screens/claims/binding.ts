@@ -15,6 +15,7 @@ import type {
   TableBlockBinding,
 } from "@/lib/pages/binding";
 
+import { FinaliseDialog } from "./FinaliseDialog";
 import { ReasonsView } from "./ReasonsView";
 import { StepsBlock } from "./StepsBlock";
 import {
@@ -136,7 +137,7 @@ const move = (
 ): FormDialogBinding<Moved> => ({
   kind: "form",
   fields: { notify: { name: "notifyUser", required: false } },
-  initial: { notify: true },
+  initial: () => ({ notify: true }),
   request: ({ notify }, _page, one) => ({
     params: { id: one.id },
     body: {
@@ -193,7 +194,7 @@ const decide: FormDialogBinding<ClaimItem> = {
 };
 
 const reasonFields: FieldBindings = {
-  key: { name: "key", rules: { minLength: 1, maxLength: 60, pattern: /^[a-z][a-z0-9_]*$/ } },
+  key: { name: "key", rules: { minLength: 1, maxLength: 60, pattern: "^[a-z][a-z0-9_]*$" } },
   name: { name: "name", rules: { minLength: 1, maxLength: 120 } },
   days: { name: "deadlineDays", required: false, rules: { min: 0, max: 3650 } },
   sort: { name: "sortOrder", required: false, rules: { min: 0, max: 10000 } },
@@ -208,7 +209,7 @@ const days = (value: unknown): number | null => whole(value);
 const reason: FormDialogBinding<Reason> = {
   kind: "form",
   fields: reasonFields,
-  initial: { ev: false, rs: true, on: true },
+  initial: () => ({ ev: false, rs: true, on: true }),
   request: (values) => ({
     body: {
       key: text(values.key),
@@ -268,6 +269,11 @@ export const binding: PageBinding = {
       when: (one: Claim) =>
         isOpen(one) && (one.stateKey === "raised" || one.stateKey === "inspected"),
     },
+    // The order has its own screen; a return with no order has nothing to open.
+    "open-the-order": {
+      href: (one: Claim) =>
+        one.orderId ? `/commerce/orders/${encodeURIComponent(one.orderId)}` : null,
+    },
     "record-inspection": { when: () => true },
     decide: { when: (one: ClaimItem) => one.outcome === "PENDING" },
   },
@@ -282,7 +288,7 @@ export const binding: PageBinding = {
         body: { toStateKey: MOVES.inspected } satisfies Body<"transitionClaim">,
       }),
     },
-    finalise: move(MOVES.finalised),
+    finalise: { kind: "custom", Component: FinaliseDialog },
     reject: move(MOVES.rejected),
     cancel: {
       kind: "confirm",

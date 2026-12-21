@@ -17910,6 +17910,9 @@
             }
           },
           "more": {
+            "open-the-order": {
+              "label": "Open the order"
+            },
             "reject-the-whole-return": {
               "label": "Reject the whole return"
             }
@@ -18189,8 +18192,14 @@
         "order-number": "order {number}",
         "raised-on": "raised {when}",
         "yes": "Yes",
-        "no": "No"
+        "no": "No",
+        "finalise-lost": "No answer came. The return was read again; check its state before trying again."
       }
+    },
+    "caseDocuments": {
+      "title": "Documents are reviewed inside each case",
+      "body": "The server lists documents only within one case, so there is no queue across cases. Open a case to approve or reject its documents.",
+      "action": "Open the cases"
     }
   }
 }

@@ -23,8 +23,12 @@ import { nameOf } from "../users/users";
 
 type Item = Row<"listCases", "items">;
 type Case = Answer<"getCase">;
-type Document = Case["documents"][number];
-type Event = Case["timeline"][number];
+type Document = NonNullable<Case["documents"]>[number];
+type Event = NonNullable<Case["timeline"]>[number];
+
+// The contract lets every field of a case be missing. A row with no id has no page of its own,
+// so it carries no id here and no action that needs one is offered for it.
+const idOf = ({ id }: { id?: string }): string => id ?? "";
 
 /** The statuses are the words of each case type, so the tone is guessed from the few every type shares. */
 const TONES: Record<string, Chip["tone"]> = {
@@ -52,9 +56,9 @@ const text = (value: unknown): string => (typeof value === "string" ? value.trim
 const list: ListBinding<Item> = {
   kind: "list",
   operation: listCases,
-  rowId: (one) => one.id,
-  rowName: (one) => one.trackingCode,
-  rowParams: ({ id }) => ({ id }),
+  rowId: idOf,
+  rowName: (one) => one.trackingCode ?? "",
+  rowParams: (one) => ({ id: idOf(one) }),
   filters: {
     type: {
       key: "contentTypeId",
@@ -71,10 +75,10 @@ const list: ListBinding<Item> = {
   columns: {
     code: { value: (one) => one.trackingCode },
     entry: {
-      value: (one) => ({ title: one.entryTitle ?? one.trackingCode, subtitle: one.typeKey }),
+      value: (one) => ({ title: one.entryTitle ?? one.trackingCode ?? "", subtitle: one.typeKey }),
     },
     owner: { value: (one) => one.ownerEmail },
-    status: { value: (one) => statusChip(one.status), sort: "status" },
+    status: { value: (one) => (one.status ? statusChip(one.status) : null), sort: "status" },
     who: {
       value: (one) =>
         one.assignee ? { title: one.assignee.displayName, subtitle: one.assigneeEmail } : null,
@@ -87,7 +91,7 @@ const list: ListBinding<Item> = {
 const documents: TableBlockBinding<Document> = {
   kind: "table",
   operation: getCase,
-  pick: (answer: Case) => answer.documents,
+  pick: (answer: Case) => answer.documents ?? [],
   rowId: (one) => one.id,
   rowName: (one) => one.type,
   empty: "no-documents",
@@ -102,9 +106,9 @@ const documents: TableBlockBinding<Document> = {
 const timeline: TimelineBlockBinding<Event> = {
   kind: "timeline",
   operation: getCase,
-  pick: (answer: Case) => answer.timeline,
-  rowId: (one) => `${one.at}/${one.type}/${one.actorId ?? ""}`,
-  rowName: (one) => one.type,
+  pick: (answer: Case) => answer.timeline ?? [],
+  rowId: (one) => `${one.at ?? ""}/${one.type ?? ""}/${one.actorId ?? ""}`,
+  rowName: (one) => one.type ?? "",
   empty: "no-timeline",
   entry: (one, reading) => ({
     title:
@@ -122,10 +126,10 @@ const timeline: TimelineBlockBinding<Event> = {
 const detail: RecordBinding<Case> = {
   kind: "record",
   source: { operation: getCase },
-  title: (one) => one.trackingCode,
+  title: (one) => one.trackingCode ?? "",
   subtitle: (one, reading) => metaLine([one.entryTitle, one.typeKey, one.ownerEmail], reading),
   chips: (one, { words }) => [
-    statusChip(one.status),
+    ...(one.status ? [statusChip(one.status)] : []),
     ...(one.editableByCustomer ? [{ label: words("editable"), tone: "info" as const }] : []),
     {
       label: one.assignee ? words("assignee", { name: one.assignee.displayName }) : words("nobody"),
@@ -168,7 +172,7 @@ const assign: FormDialogBinding<Item | Case> = {
   fields: { assignee },
   initial: (one) => ({ assigneeId: one.assignedToId ?? "" }),
   request: ({ assigneeId }, _page, one) => ({
-    params: { id: one.id },
+    params: { id: idOf(one) },
     // Empty clears it, which the contract says as `null`.
     body: { assigneeId: text(assigneeId) || null } satisfies Body<"assignCase">,
   }),
@@ -182,7 +186,7 @@ const status: FormDialogBinding<Case> = {
       // The ones of this case's own type, but where it already is.
       choices: {
         operation: getCase,
-        pick: (answer: Case) => answer.statuses,
+        pick: (answer: Case) => answer.statuses ?? [],
         choice: (one: string, _page, about: Case | undefined): FieldChoice | null =>
           about && one === about.status ? null : { value: one, label: one },
       },
@@ -190,7 +194,7 @@ const status: FormDialogBinding<Case> = {
     note: { name: "note", rules: { maxLength: 2000 }, required: false },
   },
   request: ({ status: next, note }, _page, one) => ({
-    params: { id: one.id },
+    params: { id: idOf(one) },
     body: {
       status: text(next),
       ...(text(note) ? { note: text(note) } : {}),
@@ -215,11 +219,11 @@ const review: FormDialogBinding<Document> = {
 };
 
 export const binding: PageBinding = {
-  recordName: (one: Item | Case) => one.trackingCode,
+  recordName: (one: Item | Case) => one.trackingCode ?? "",
   views: { list, detail },
   actions: {
     unassign: {
-      when: (one: Case) => Boolean(one.assignedToId),
+      when: (one: Case) => Boolean(one.id && one.assignedToId),
       request: () => ({ body: { assigneeId: null } satisfies Body<"assignCase"> }),
     },
     "open-the-file": {},

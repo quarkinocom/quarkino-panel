@@ -56,10 +56,6 @@
       "why": "A list takes one date range, and the page's is the day it was raised."
     },
     {
-      "at": "views.detail.more.open-the-order",
-      "why": "It is a link to the order, which another screen owns."
-    },
-    {
       "at": "views.detail.tabs.items.side.the-return.rows.reason-s-window",
       "why": "The claim carries the deadline it was raised under; the reason's own window is on the reasons page."
     },
@@ -189,6 +185,10 @@
     "order-number": ["سفارش {number}", "order {number}"],
     "raised-on": ["ثبت‌شده در {when}", "raised {when}"],
     "yes": ["بله", "Yes"],
-    "no": ["خیر", "No"]
+    "no": ["خیر", "No"],
+    "finalise-lost": [
+      "پاسخی نرسید. مرجوعی دوباره خوانده شد؛ پیش از تلاش دوباره وضعیت آن را ببینید.",
+      "No answer came. The return was read again; check its state before trying again."
+    ]
   }
 }
