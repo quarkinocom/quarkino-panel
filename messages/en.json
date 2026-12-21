@@ -2645,6 +2645,209 @@
         "too-many": "There are more than {max, number} places here, and the server cannot take the order of so many.",
         "nothing-to-order": "There are fewer than two places here"
       }
+    },
+    "settings": {
+      "title": "Settings",
+      "views": {
+        "page": {
+          "title": "Settings",
+          "subtitle": "Each value is saved on its own. Inside an organisation, overridable values change for that organisation only.",
+          "actions": {
+            "all-keys": {
+              "label": "All keys"
+            },
+            "define-a-setting": {
+              "label": "Define a setting"
+            }
+          },
+          "submit": {
+            "label": "Save the changes",
+            "toast": "Settings saved"
+          }
+        },
+        "keys": {
+          "title": "All setting keys",
+          "subtitle": "Developer view: key, type, group, and whether public or overridable. Some groups appear only with developer access.",
+          "actions": {
+            "define-a-setting": {
+              "label": "Define a setting"
+            }
+          },
+          "filters": {
+            "group": {
+              "label": "Group"
+            }
+          },
+          "search": "Search key and label",
+          "columns": {
+            "key": {
+              "label": "Key"
+            },
+            "label": {
+              "label": "Label"
+            },
+            "type": {
+              "label": "Type"
+            },
+            "val": {
+              "label": "Value"
+            },
+            "pub": {
+              "label": "Public"
+            },
+            "ov": {
+              "label": "Override"
+            }
+          },
+          "rowActions": {
+            "details-and-properties": {
+              "label": "Details and properties"
+            },
+            "back-to-the-instance-value": {
+              "label": "Back to the instance value"
+            },
+            "delete": {
+              "label": "Delete"
+            }
+          },
+          "empty": {
+            "title": "No settings",
+            "body": "A key that never got a value is not listed; you can define it."
+          }
+        }
+      },
+      "dialogs": {
+        "setting": {
+          "fields": {
+            "label": {
+              "label": "Label",
+              "help": "Up to 120 characters"
+            },
+            "group": {
+              "label": "Group",
+              "help": "A key the core declares keeps its group."
+            },
+            "order": {
+              "label": "Sort order"
+            },
+            "public": {
+              "label": "Public (in the store’s config)",
+              "help": "Only keys the code allows can be public; never a secret."
+            }
+          },
+          "title": "{name}",
+          "confirm": {
+            "label": "Save properties"
+          },
+          "toast": "Setting saved"
+        },
+        "define": {
+          "fields": {
+            "key": {
+              "label": "Key",
+              "help": "Lowercase Latin, digits and _; starts with a letter. Unique."
+            },
+            "label": {
+              "label": "Label"
+            },
+            "group": {
+              "label": "Group"
+            },
+            "type": {
+              "label": "Type"
+            },
+            "value": {
+              "label": "Value",
+              "help": "Write “true” or “false” for a yes/no, and digits alone for a number."
+            },
+            "public": {
+              "label": "Public",
+              "help": "A public value reaches anonymous visitors at once."
+            }
+          },
+          "title": "Define a new setting",
+          "confirm": {
+            "label": "Define"
+          },
+          "toast": "Setting defined"
+        },
+        "override": {
+          "title": "Return “{name}” to the instance value?",
+          "body": "This organisation’s override is dropped and the instance value ({value}) is followed from now on. Overrides have no history; the current value is lost.",
+          "confirm": {
+            "label": "Return"
+          },
+          "toast": "Now following the instance value"
+        },
+        "delete": {
+          "title": "Delete “{key}”?",
+          "body": "The row is removed: a core key falls back to its shipped default, and a self-made secret is made anew, so links made with the old one stop working. History cannot bring a deleted row back.",
+          "confirm": {
+            "label": "Delete"
+          },
+          "toast": "Setting deleted"
+        }
+      },
+      "words": {
+        "groups": "Setting groups",
+        "group": {
+          "automation": "Automation",
+          "branding": "Branding",
+          "cases": "Cases",
+          "clients": "Clients",
+          "commerce": "Commerce",
+          "commerce_warranty": "Warranty",
+          "contact": "Contact",
+          "frontend": "Storefront",
+          "general": "General",
+          "instance": "Instance",
+          "legal": "Legal",
+          "locales": "Languages",
+          "media": "Media",
+          "notifications": "Notifications",
+          "payments": "Payments",
+          "realtime": "Live connections",
+          "search": "Search",
+          "security": "Accounts and security",
+          "seo": "Search engines",
+          "social": "Social networks",
+          "ugc": "User content",
+          "wallet": "Wallet"
+        },
+        "type": {
+          "TEXT": "Text",
+          "TEXTAREA": "Long text",
+          "NUMBER": "Number",
+          "BOOLEAN": "Yes or no",
+          "URL": "Address",
+          "EMAIL": "Email",
+          "PHONE": "Phone",
+          "IMAGE": "Image",
+          "SELECT": "Choice"
+        },
+        "yes": "Yes",
+        "no": "No",
+        "set": "Set",
+        "not-set": "Not set",
+        "public": "public",
+        "overridable": "overridable",
+        "overridden": "overridden for this organisation",
+        "overridden-chip": "Overridden",
+        "instance-value": "Instance value: {value}",
+        "secret-help": "A secret’s value is never shown. Write a new one to change it.",
+        "own-secret-help": "The instance made this secret itself. Deleting the key makes a new one.",
+        "image-help": "The id of an image in Media. It cannot be changed here yet.",
+        "no-settings": "No settings",
+        "overrides": "This organisation’s overrides",
+        "return": "Back to the instance value",
+        "separate": "Each change is a request of its own",
+        "separate-body": "If one is refused, the others are saved and only that one stays open. If someone saves the same value meanwhile, the last save wins.",
+        "partial": "Not every change was saved",
+        "partial-body": "{saved, number} of {total, number} saved. The rest were refused and stay open.",
+        "leave": "Leave without saving?",
+        "leave-body": "The changes in this group are not saved yet and would be lost.",
+        "leave-anyway": "Leave"
+      }
     }
   }
 }
