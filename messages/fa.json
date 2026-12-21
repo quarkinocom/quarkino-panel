@@ -7785,6 +7785,868 @@
         "nothing-to-do-body": "هر مطلب انتخاب‌شده یا ترجمه دارد یا متنی برای ترجمه ندارد.",
         "file-more": "{count, plural, one {{count, number} مشکل دیگر} other {{count, number} مشکل دیگر}}"
       }
+    },
+    "content-types": {
+      "title": "انواع محتوا",
+      "views": {
+        "list": {
+          "subtitle": "شکل هر نوع محتوا: فیلدها، ترتیب، قواعد فروش. هر فرم نوشته از همین‌جا ساخته می‌شود.",
+          "actions": {
+            "field-library": {
+              "label": "کتابخانهٔ فیلدها"
+            },
+            "field-sets": {
+              "label": "مجموعه‌فیلدها"
+            },
+            "new-type": {
+              "label": "نوع جدید"
+            }
+          },
+          "filters": {
+            "kind": {
+              "label": "گونه"
+            },
+            "created": {
+              "label": "ساخته‌شده"
+            }
+          },
+          "columns": {
+            "name": {
+              "label": "نام"
+            },
+            "key": {
+              "label": "کلید"
+            },
+            "kind": {
+              "label": "گونه"
+            },
+            "route": {
+              "label": "صفحهٔ عمومی"
+            },
+            "active": {
+              "label": "فعال"
+            }
+          },
+          "rowActions": {
+            "open": {
+              "label": "باز کردن"
+            },
+            "settings": {
+              "label": "تنظیمات"
+            },
+            "sale-rules": {
+              "label": "قواعد فروش"
+            }
+          },
+          "empty": {
+            "title": "هنوز نوع محتوایی نیست",
+            "body": "اول نوع را بسازید، بعد فیلدها را به آن وصل کنید. نوشته‌ها از روی همین شکل ساخته می‌شوند.",
+            "action": {
+              "label": "نوع جدید"
+            }
+          }
+        },
+        "detail": {
+          "actions": {
+            "sale-rules": {
+              "label": "قواعد فروش"
+            },
+            "attach-a-field": {
+              "label": "وصل کردن فیلد"
+            }
+          },
+          "more": {
+            "type-settings": {
+              "label": "تنظیمات نوع"
+            },
+            "deactivate-type": {
+              "label": "غیرفعال کردن نوع"
+            }
+          },
+          "tabs": {
+            "fields": {
+              "side": {
+                "changing-required-or-a-condition": {
+                  "title": "تغییر الزامی‌بودن یا شرط",
+                  "body": "تنظیم وصل‌شدن جداگانه ویرایش نمی‌شود: فیلد را جدا و دوباره وصل کنید. مقادیر نوشته‌ها می‌مانند."
+                },
+                "type-shape": {
+                  "title": "شکل نوع",
+                  "rows": {
+                    "key": {
+                      "label": "کلید"
+                    },
+                    "kind": {
+                      "label": "گونه"
+                    },
+                    "public-pages": {
+                      "label": "صفحهٔ عمومی"
+                    },
+                    "in-site-search": {
+                      "label": "در جست‌وجوی سایت"
+                    }
+                  }
+                }
+              },
+              "label": "فیلدها",
+              "main": {
+                "fields-in-form-order": {
+                  "title": "فیلدها به ترتیب فرم",
+                  "actions": {
+                    "attach-a-field": {
+                      "label": "وصل کردن فیلد"
+                    }
+                  },
+                  "columns": {
+                    "l": {
+                      "label": "برچسب"
+                    },
+                    "ty": {
+                      "label": "گونه"
+                    },
+                    "g": {
+                      "label": "بخش"
+                    },
+                    "r": {
+                      "label": "الزامی"
+                    },
+                    "x": {
+                      "label": "قاعده"
+                    }
+                  },
+                  "rowActions": {
+                    "edit-the-field-definition": {
+                      "label": "ویرایش تعریف فیلد"
+                    },
+                    "move-up": {
+                      "label": "بالا بردن",
+                      "toast": "ترتیب ذخیره شد"
+                    },
+                    "move-down": {
+                      "label": "پایین بردن",
+                      "toast": "ترتیب ذخیره شد"
+                    },
+                    "detach-from-this-type": {
+                      "label": "جدا کردن از این نوع"
+                    }
+                  }
+                }
+              }
+            },
+            "configuration": {
+              "label": "پیکربندی",
+              "main": {
+                "behaviour": {
+                  "title": "رفتار نوع",
+                  "actions": {
+                    "edit": {
+                      "label": "ویرایش"
+                    }
+                  },
+                  "rows": {
+                    "inherits-from": {
+                      "label": "ارث‌بری از"
+                    },
+                    "page-tree": {
+                      "label": "درخت صفحه‌ها"
+                    },
+                    "row-and-column-layout": {
+                      "label": "چیدمان ردیف و ستون"
+                    },
+                    "pinning": {
+                      "label": "سنجاق کردن"
+                    },
+                    "default-spec-form": {
+                      "label": "فرم مشخصات پیش‌فرض"
+                    },
+                    "reviews-and-ratings": {
+                      "label": "دیدگاه و امتیاز"
+                    }
+                  }
+                },
+                "reverse-relations": {
+                  "title": "رابطه‌های معکوس",
+                  "columns": {
+                    "k": {
+                      "label": "کلید"
+                    },
+                    "f": {
+                      "label": "از"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "form": {
+          "title": "نوع محتوای جدید",
+          "subtitle": "کلید و گونه بعد از ساخت تغییر نمی‌کنند. فیلدها را بعد از ساخت وصل کنید.",
+          "sections": {
+            "identity": {
+              "title": "شناسه",
+              "fields": {
+                "name": {
+                  "label": "نام"
+                },
+                "key": {
+                  "label": "کلید",
+                  "help": "حرف کوچک لاتین، عدد، _ یا -. ثابت می‌ماند."
+                },
+                "kind": {
+                  "options": {
+                    "collection": {
+                      "label": "مجموعه",
+                      "description": "چند نوشته، مثل مقاله یا محصول"
+                    },
+                    "singleton": {
+                      "label": "تک‌صفحه",
+                      "description": "دقیقاً یک نوشته، مثل تنظیمات صفحهٔ اصلی"
+                    },
+                    "block": {
+                      "label": "بلوک",
+                      "description": "تکه‌ای که داخل صفحه‌های دیگر گذاشته می‌شود"
+                    }
+                  },
+                  "label": "گونه"
+                },
+                "desc": {
+                  "label": "توضیح"
+                }
+              }
+            },
+            "visibility": {
+              "title": "دیده‌شدن",
+              "fields": {
+                "route": {
+                  "label": "صفحهٔ عمومی دارد",
+                  "help": "در نقشهٔ سایت و نشانی‌های اصلی می‌آید."
+                },
+                "search": {
+                  "label": "در جست‌وجوی سایت"
+                }
+              }
+            }
+          },
+          "submit": {
+            "label": "ساخت نوع",
+            "toast": "نوع ساخته شد؛ حالا فیلد وصل کنید"
+          }
+        },
+        "settings": {
+          "title": "تنظیمات «{name}»",
+          "side": {
+            "configuration-saves-as-a-whole": {
+              "title": "پیکربندی یکجا ذخیره می‌شود",
+              "body": "بخش‌هایی که این صفحه نشان نمی‌دهد همان‌طور که خوانده شده‌اند برمی‌گردند. اگر همکارتان همین حالا چیزی را در آن‌ها عوض کرده باشد، تغییرش از بین می‌رود. قواعد فروش جدا ذخیره می‌شوند."
+            }
+          },
+          "sections": {
+            "general": {
+              "title": "عمومی",
+              "fields": {
+                "name": {
+                  "label": "نام"
+                },
+                "key": {
+                  "label": "کلید"
+                },
+                "desc": {
+                  "label": "توضیح"
+                },
+                "route": {
+                  "label": "صفحهٔ عمومی دارد"
+                },
+                "search": {
+                  "label": "در جست‌وجوی سایت"
+                },
+                "active": {
+                  "label": "فعال",
+                  "help": "نوع حذف نمی‌شود؛ غیرفعال کنید."
+                }
+              }
+            },
+            "inheritance-and-relations": {
+              "title": "ارث‌بری و رابطه‌ها",
+              "fields": {
+                "inh": {
+                  "label": "ارث‌بری از فیلد",
+                  "help": "باید فیلد ارجاع همین نوع باشد."
+                },
+                "crumb": {
+                  "label": "والد مسیر راهنما"
+                },
+                "rev": {
+                  "columns": {
+                    "key": {
+                      "label": "کلید"
+                    },
+                    "from-type": {
+                      "label": "از نوع"
+                    },
+                    "from-field": {
+                      "label": "از فیلد"
+                    }
+                  },
+                  "label": "رابطه‌های معکوس",
+                  "add": "افزودن رابطه"
+                },
+                "spec": {
+                  "label": "فرم مشخصات پیش‌فرض"
+                }
+              }
+            },
+            "tree-and-layout": {
+              "title": "درخت و چیدمان",
+              "fields": {
+                "tree": {
+                  "label": "درخت صفحه‌ها"
+                },
+                "depth": {
+                  "label": "بیشترین عمق",
+                  "help": "۱ تا ۲۰"
+                },
+                "layout": {
+                  "label": "چیدمان ردیف و ستون"
+                },
+                "pin": {
+                  "label": "سنجاق کردن"
+                }
+              }
+            },
+            "reviews": {
+              "title": "دیدگاه‌ها",
+              "fields": {
+                "ugc": {
+                  "label": "دیدگاه و امتیاز"
+                },
+                "scale": {
+                  "label": "مقیاس امتیاز"
+                },
+                "reply": {
+                  "label": "عمق پاسخ",
+                  "help": "۱ تا ۵"
+                }
+              }
+            }
+          },
+          "submit": {
+            "label": "ذخیره",
+            "toast": "تنظیمات نوع ذخیره شد"
+          }
+        },
+        "fields": {
+          "title": "کتابخانهٔ فیلدها",
+          "subtitle": "هر فیلد یک بار تعریف می‌شود و به چند نوع وصل می‌شود.",
+          "actions": {
+            "new-field": {
+              "label": "فیلد جدید"
+            }
+          },
+          "filters": {
+            "created": {
+              "label": "ساخته‌شده"
+            },
+            "inactive-ones": {
+              "label": "خاموش‌ها"
+            }
+          },
+          "columns": {
+            "l": {
+              "label": "برچسب"
+            },
+            "ty": {
+              "label": "گونه"
+            },
+            "set": {
+              "label": "از مجموعه‌فیلد"
+            },
+            "a": {
+              "label": "وضعیت"
+            }
+          },
+          "rowActions": {
+            "edit-field": {
+              "label": "ویرایش فیلد"
+            },
+            "deactivate": {
+              "label": "غیرفعال کردن"
+            },
+            "delete": {
+              "label": "حذف"
+            }
+          },
+          "empty": {
+            "title": "هنوز فیلدی نیست",
+            "body": "فیلد بسازید و به نوع‌ها وصل کنید.",
+            "action": {
+              "label": "فیلد جدید"
+            }
+          }
+        },
+        "fieldForm": {
+          "title": "فیلد جدید",
+          "subtitle": "گونه تعیین می‌کند چه تنظیماتی لازم است.",
+          "side": {
+            "settings-by-type": {
+              "title": "تنظیمات هر گونه",
+              "items": {
+                "reference": {
+                  "label": "REFERENCE",
+                  "description": "نوع مقصد لازم است"
+                },
+                "taxonomy": {
+                  "label": "TAXONOMY",
+                  "description": "کلید طبقه‌بندی لازم است"
+                },
+                "group": {
+                  "label": "GROUP",
+                  "description": "زیرفیلد لازم است · تا ۲ سطح"
+                },
+                "number": {
+                  "label": "NUMBER",
+                  "description": "کمینه و بیشینه"
+                },
+                "image-video-gallery-album": {
+                  "label": "IMAGE · VIDEO · GALLERY · ALBUM",
+                  "description": "سیاست بارگذاری؛ دسترسی آلبوم"
+                }
+              }
+            }
+          },
+          "sections": {
+            "basics": {
+              "title": "پایه",
+              "fields": {
+                "label": {
+                  "label": "برچسب"
+                },
+                "key": {
+                  "label": "کلید",
+                  "help": "حرف کوچک لاتین، عدد و _"
+                },
+                "type": {
+                  "label": "گونه",
+                  "help": "TEXT · TEXTAREA · RICHTEXT · NUMBER · BOOLEAN · DATE · SELECT · MULTISELECT · IMAGE · GALLERY · ALBUM · VIDEO · URL · REFERENCE · GROUP · TAXONOMY"
+                },
+                "ref": {
+                  "label": "نوع مقصد"
+                },
+                "taxonomy": {
+                  "label": "طبقه‌بندی"
+                },
+                "multiple": {
+                  "label": "چند انتخاب"
+                },
+                "kind": {
+                  "label": "نوع فایل"
+                },
+                "access": {
+                  "label": "چه کسی می‌بیند"
+                },
+                "policy": {
+                  "label": "سیاست بارگذاری"
+                },
+                "ph": {
+                  "label": "متن راهنمای داخل کادر"
+                },
+                "help": {
+                  "label": "توضیح زیر فیلد"
+                }
+              }
+            },
+            "options": {
+              "title": "گزینه‌ها",
+              "description": "برای SELECT و MULTISELECT: گزینه‌های خود فیلد، یا یک فهرست آماده از ماژول‌ها؛ نه هر دو.",
+              "fields": {
+                "opts": {
+                  "columns": {
+                    "value": {
+                      "label": "مقدار"
+                    },
+                    "label": {
+                      "label": "برچسب"
+                    }
+                  },
+                  "label": "گزینه‌ها",
+                  "add": "افزودن گزینه"
+                },
+                "from": {
+                  "label": "یا از فهرست آماده"
+                },
+                "facet": {
+                  "label": "فیلتر فروشگاه",
+                  "help": "فقط برای SELECT تک‌انتخابی با گزینه‌های خودش."
+                },
+                "variant": {
+                  "label": "محور تنوع محصول"
+                }
+              }
+            },
+            "rules": {
+              "title": "قواعد",
+              "fields": {
+                "shared": {
+                  "label": "مشترک بین ترجمه‌ها",
+                  "help": "یک مقدار برای همهٔ زبان‌ها."
+                },
+                "unique": {
+                  "label": "یکتا",
+                  "help": "فقط وقتی مشترک است."
+                },
+                "min": {
+                  "label": "کمترین طول"
+                },
+                "max": {
+                  "label": "بیشترین طول"
+                },
+                "least": {
+                  "label": "کمترین مقدار"
+                },
+                "most": {
+                  "label": "بیشترین مقدار"
+                },
+                "set": {
+                  "label": "اعضا از مجموعه‌فیلد",
+                  "help": "فقط برای GROUP، GALLERY و ALBUM."
+                },
+                "active": {
+                  "label": "فعال"
+                }
+              }
+            }
+          },
+          "submit": {
+            "label": "ساخت فیلد",
+            "toast": "فیلد ساخته شد"
+          }
+        },
+        "fieldSets": {
+          "title": "مجموعه‌فیلدها",
+          "subtitle": "گروهی از فیلدهای کوچک که در چند جا تکرار می‌شوند، مثل نشانی. تغییر مجموعه همه‌جا اعمال می‌شود.",
+          "actions": {
+            "new-set": {
+              "label": "مجموعهٔ جدید"
+            }
+          },
+          "filters": {
+            "inactive-ones": {
+              "label": "خاموش‌ها"
+            }
+          },
+          "search": "جست‌وجو در کلید یا نام",
+          "columns": {
+            "n": {
+              "label": "نام"
+            },
+            "m": {
+              "label": "عضو"
+            },
+            "u": {
+              "label": "استفاده"
+            },
+            "a": {
+              "label": "وضعیت"
+            }
+          },
+          "rowActions": {
+            "open": {
+              "label": "باز کردن"
+            },
+            "edit-set": {
+              "label": "ویرایش مجموعه"
+            },
+            "delete": {
+              "label": "حذف"
+            }
+          },
+          "empty": {
+            "title": "هنوز مجموعه‌فیلدی نیست",
+            "body": "برای چیزهایی مثل نشانی که در چند نوع تکرار می‌شوند یک مجموعه بسازید.",
+            "action": {
+              "label": "مجموعهٔ جدید"
+            }
+          }
+        },
+        "fieldSet": {
+          "actions": {
+            "edit-set": {
+              "label": "ویرایش مجموعه"
+            }
+          },
+          "more": {
+            "delete": {
+              "label": "حذف"
+            }
+          },
+          "tabs": {
+            "members": {
+              "side": {
+                "everywhere": {
+                  "title": "یک تغییر، همه‌جا",
+                  "body": "فیلدهای محتوا، کلیدهای مشخصات و گروه‌های پیوست. هر تغییر اعضا در همهٔ آن‌ها اعمال می‌شود و ویرایش دستی آن‌ها را بازنویسی می‌کند."
+                }
+              },
+              "label": "اعضا",
+              "main": {
+                "table": {
+                  "columns": {
+                    "l": {
+                      "label": "برچسب"
+                    },
+                    "t": {
+                      "label": "گونه"
+                    },
+                    "r": {
+                      "label": "الزامی"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "fieldSetForm": {
+          "title": "مجموعه‌فیلد جدید",
+          "sections": {
+            "basics": {
+              "title": "پایه",
+              "fields": {
+                "name": {
+                  "label": "نام"
+                },
+                "key": {
+                  "label": "کلید"
+                },
+                "desc": {
+                  "label": "توضیح"
+                },
+                "active": {
+                  "label": "فعال"
+                }
+              }
+            },
+            "members": {
+              "title": "اعضا",
+              "description": "تا ۵۰ عضو. گونهٔ عضو بعداً تغییر نمی‌کند.",
+              "fields": {
+                "m": {
+                  "columns": {
+                    "key": {
+                      "label": "کلید"
+                    },
+                    "label": {
+                      "label": "برچسب"
+                    },
+                    "type": {
+                      "label": "گونه"
+                    },
+                    "choices": {
+                      "label": "گزینه‌ها"
+                    },
+                    "required": {
+                      "label": "الزامی"
+                    }
+                  },
+                  "label": "اعضا",
+                  "add": "افزودن عضو"
+                }
+              }
+            }
+          },
+          "submit": {
+            "label": "ساخت مجموعه",
+            "toast": "مجموعه ساخته شد"
+          }
+        },
+        "saleRules": {
+          "title": "قواعد فروش",
+          "subtitle": "فقط بخش‌هایی که اجازهٔ تغییرشان را دارید نشان داده می‌شود. کنار هر مقدار منبعش آمده است.",
+          "submit": {
+            "label": "ذخیرهٔ قواعد",
+            "toast": "قواعد فروش ذخیره شد"
+          }
+        }
+      },
+      "dialogs": {
+        "attach": {
+          "fields": {
+            "field": {
+              "label": "فیلد"
+            },
+            "label": {
+              "label": "برچسب در این نوع (اختیاری)"
+            },
+            "group": {
+              "label": "بخش فرم"
+            },
+            "req": {
+              "label": "الزامی",
+              "help": "نوشته‌های موجود در ذخیرهٔ بعدی باید پرش کنند."
+            },
+            "when": {
+              "label": "نمایش وقتی فیلدِ",
+              "help": "اختیاری. از فیلدهایی که همین حالا وصل‌اند."
+            },
+            "equals": {
+              "label": "برابر با",
+              "help": "برای بله/خیر true یا false، و برای چندانتخابی مقدارها با ویرگول."
+            },
+            "perm": {
+              "label": "مجوز خواندن (اختیاری)"
+            },
+            "write": {
+              "label": "مجوز نوشتن (اختیاری)"
+            }
+          },
+          "title": "وصل کردن فیلد به «{name}»",
+          "confirm": {
+            "label": "وصل کن"
+          },
+          "toast": "فیلد وصل شد"
+        },
+        "detach": {
+          "title": "«{name}» از این نوع جدا شود؟",
+          "body": "فیلد از فرم این نوع برداشته می‌شود. مقادیر ذخیره‌شده پاک نمی‌شوند و با وصل دوباره برمی‌گردند. تعداد نوشته‌هایی که مقدار داشتند بعد از جدا کردن گفته می‌شود.",
+          "callout": {
+            "body": "اگر فیلدی محاسبه‌ای یا ارث‌بری از این فیلد استفاده کند، بی‌صدا از کار می‌افتد."
+          },
+          "confirm": {
+            "label": "جدا کن"
+          },
+          "toast": "{count, plural, =0 {فیلد جدا شد} other {فیلد جدا شد؛ {count, number} نوشته هنوز مقدار ذخیره‌شده دارد}}"
+        },
+        "deactivateType": {
+          "title": "«{name}» غیرفعال شود؟",
+          "body": "نوع حذف نمی‌شود. صفحه‌های منتشرشده می‌مانند و نویسنده‌ها هنوز می‌توانند بنویسند، ولی دیدگاه‌ها و پرونده‌های این نوع در دسترس نیستند و اگر بلوک باشد دیگر در صفحه‌ها گذاشته نمی‌شود.",
+          "confirm": {
+            "label": "غیرفعال کن"
+          },
+          "toast": "نوع غیرفعال شد"
+        },
+        "deactivateField": {
+          "title": "«{name}» غیرفعال شود؟",
+          "body": "فیلد از فهرست انتخاب برداشته می‌شود ولی در فرم‌ها و صفحه‌هایی که وصل است می‌ماند. با «فعال» دوباره برمی‌گردد.",
+          "confirm": {
+            "label": "غیرفعال کن"
+          },
+          "toast": "فیلد غیرفعال شد"
+        },
+        "deleteField": {
+          "title": "فیلد «{name}» حذف شود؟",
+          "body": "فقط فیلدی که به هیچ نوعی وصل نیست حذف می‌شود.",
+          "callout": {
+            "body": "اول آن را از همهٔ نوع‌ها جدا کنید، یا به‌جای حذف غیرفعالش کنید."
+          },
+          "confirm": {
+            "label": "حذف"
+          },
+          "toast": "فیلد حذف شد"
+        },
+        "renameForce": {
+          "title": "«{name}» با وجود مقدارها ذخیره شود؟",
+          "body": "{reason}",
+          "callout": {
+            "body": "با تغییر کلید، مقدارها در نوشته‌ها و نسخه‌ها به کلید تازه می‌روند. مقدارِ گزینه یا عضوی که برداشته شده می‌ماند، ولی دیگر قابل انتخاب یا خواندن نیست."
+          },
+          "confirm": {
+            "label": "ذخیره با وجود مقدارها"
+          },
+          "toast": "فیلد ذخیره شد"
+        },
+        "deleteFieldSet": {
+          "title": "«{name}» حذف شود؟",
+          "body": "فقط مجموعه‌ای که هیچ جا استفاده نشده حذف می‌شود. برای مجموعهٔ در حال استفاده، بازنشسته‌اش کنید.",
+          "confirm": {
+            "label": "حذف"
+          },
+          "toast": "مجموعه حذف شد"
+        },
+        "fieldSetForce": {
+          "title": "«{name}» با وجود مقدارها ذخیره شود؟",
+          "body": "{reason} مقدارها می‌مانند ولی دیگر خوانده نمی‌شوند.",
+          "confirm": {
+            "label": "ذخیره با حذف"
+          },
+          "toast": "مجموعه به‌روز شد"
+        },
+        "salePreview": {
+          "title": "پیش‌نمایش تغییر قواعد",
+          "body": "چیزی ذخیره نشده است. همان بررسی‌های ذخیره اینجا هم انجام شده.",
+          "confirm": {
+            "label": "ذخیرهٔ همین تغییرها"
+          },
+          "toast": "قواعد فروش ذخیره شد"
+        }
+      },
+      "words": {
+        "active": "فعال",
+        "inactive": "غیرفعال",
+        "sold": "فروخته می‌شود",
+        "show-inactive": "غیرفعال‌ها هم نشان داده شوند",
+        "kind-COLLECTION": "مجموعه",
+        "kind-SINGLETON": "تکی",
+        "kind-BLOCK": "بلوک",
+        "public-pages": "صفحهٔ عمومی دارد",
+        "searched": "در جست‌وجوی سایت",
+        "fixed": "{kind} · ثابت",
+        "group-general": "عمومی",
+        "group-contact": "تماس",
+        "group-address": "نشانی",
+        "group-billing": "صورتحساب",
+        "group-preferences": "ترجیح‌ها",
+        "group-internal": "داخلی",
+        "rule-target": "به {target}",
+        "rule-several": "چند انتخابی",
+        "rule-computed": "محاسبه‌ای",
+        "rule-between": "{min, number} تا {max, number}",
+        "rule-least": "از {min, number}",
+        "rule-most": "تا {max, number}",
+        "rule-when": "وقتی {field} = {value}",
+        "no-fields": "هنوز فیلدی وصل نشده است.",
+        "no-relations": "رابطهٔ وارونه‌ای تعریف نشده است.",
+        "no-members": "این مجموعه عضوی ندارد.",
+        "by-field": "فیلد {field}",
+        "levels": "روشن · تا {count, number} سطح",
+        "stars": "روشن · مقیاس {count, number}",
+        "off": "خاموش",
+        "members": "{count, number} عضو",
+        "used-in": "در {count, number} جا استفاده شده",
+        "edit-field": "ویرایش فیلد «{name}»",
+        "edit-set": "ویرایش مجموعهٔ «{name}»",
+        "save": "ذخیره",
+        "field-saved": "فیلد ذخیره شد",
+        "set-saved": "مجموعه ذخیره شد",
+        "asset-IMAGE": "تصویر",
+        "asset-VIDEO": "ویدیو",
+        "asset-RAW": "فایل",
+        "access-public": "همه",
+        "access-members": "کاربران واردشده",
+        "access-lead": "کسی که ایمیلش را می‌دهد",
+        "selling": "فروش",
+        "is-sold": "این نوع فروخته می‌شود",
+        "is-sold-help": "خاموش: سبد و سفارش این نوع را نمی‌پذیرند.",
+        "source-type": "منبع: همین نوع",
+        "source-setting": "منبع: تنظیم عمومی",
+        "source-default": "منبع: پیش‌فرض",
+        "minor": "به کوچک‌ترین واحد ارز",
+        "hours": "به ساعت",
+        "percent": "درصد",
+        "no-panels": "قاعده‌ای برای نشان دادن نیست.",
+        "no-panels-body": "بخش‌ها به قابلیت‌های روشن و دسترسی شما بستگی دارند.",
+        "preview-first": "اول ببینید چه تغییر می‌کند",
+        "preview-body": "پیش‌نمایش قواعد را قبل و بعد نشان می‌دهد، نه قیمت‌ها را.",
+        "preview": "پیش‌نمایش تغییرها",
+        "rule": "قاعده",
+        "panel": "بخش",
+        "before": "قبل",
+        "after": "بعد",
+        "yes": "بله",
+        "no": "خیر",
+        "not-set": "بدون مقدار",
+        "on": "روشن",
+        "nothing-changed": "هنوز چیزی را تغییر نداده‌اید."
+      }
     }
   }
 }

@@ -10,6 +10,7 @@
  */
 import type { RawResponse, RequestSpec } from "../transport.ts";
 import { accountAnswers } from "./screen-account.ts";
+import { contentTypeAnswers } from "./screen-content-types.ts";
 import { currencyAnswers } from "./screen-currencies.ts";
 import { divisionAnswers } from "./screen-divisions.ts";
 import { documentAnswers } from "./screen-documents.ts";
@@ -51,6 +52,7 @@ const everyAnswer = () => [
   ...uploadPolicyAnswers(),
   ...documentAnswers(),
   ...linkAnswers(),
+  ...contentTypeAnswers(),
   ...mediaAnswers(),
   ...translationAnswers(),
   ...roleAnswers(),

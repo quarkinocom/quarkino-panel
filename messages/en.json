@@ -7785,6 +7785,868 @@
         "nothing-to-do-body": "Each entry chosen is translated already, or has nothing to translate.",
         "file-more": "{count, plural, one {{count, number} more problem} other {{count, number} more problems}}"
       }
+    },
+    "content-types": {
+      "title": "Content types",
+      "views": {
+        "list": {
+          "subtitle": "The shape of each kind of content: fields, order, sale rules. Every entry form is built from here.",
+          "actions": {
+            "field-library": {
+              "label": "Field library"
+            },
+            "field-sets": {
+              "label": "Field sets"
+            },
+            "new-type": {
+              "label": "New type"
+            }
+          },
+          "filters": {
+            "kind": {
+              "label": "Kind"
+            },
+            "created": {
+              "label": "Created"
+            }
+          },
+          "columns": {
+            "name": {
+              "label": "Name"
+            },
+            "key": {
+              "label": "Key"
+            },
+            "kind": {
+              "label": "Kind"
+            },
+            "route": {
+              "label": "Public page"
+            },
+            "active": {
+              "label": "Active"
+            }
+          },
+          "rowActions": {
+            "open": {
+              "label": "Open"
+            },
+            "settings": {
+              "label": "Settings"
+            },
+            "sale-rules": {
+              "label": "Sale rules"
+            }
+          },
+          "empty": {
+            "title": "No content types yet",
+            "body": "Create a type, then attach fields. Entries are built on that shape.",
+            "action": {
+              "label": "New type"
+            }
+          }
+        },
+        "detail": {
+          "actions": {
+            "sale-rules": {
+              "label": "Sale rules"
+            },
+            "attach-a-field": {
+              "label": "Attach a field"
+            }
+          },
+          "more": {
+            "type-settings": {
+              "label": "Type settings"
+            },
+            "deactivate-type": {
+              "label": "Deactivate type"
+            }
+          },
+          "tabs": {
+            "fields": {
+              "side": {
+                "changing-required-or-a-condition": {
+                  "title": "Changing required or a condition",
+                  "body": "An attachment is not edited in place: detach and attach again. Entry values stay."
+                },
+                "type-shape": {
+                  "title": "Type shape",
+                  "rows": {
+                    "key": {
+                      "label": "Key"
+                    },
+                    "kind": {
+                      "label": "Kind"
+                    },
+                    "public-pages": {
+                      "label": "Public pages"
+                    },
+                    "in-site-search": {
+                      "label": "In site search"
+                    }
+                  }
+                }
+              },
+              "label": "Fields",
+              "main": {
+                "fields-in-form-order": {
+                  "title": "Fields in form order",
+                  "actions": {
+                    "attach-a-field": {
+                      "label": "Attach a field"
+                    }
+                  },
+                  "columns": {
+                    "l": {
+                      "label": "Label"
+                    },
+                    "ty": {
+                      "label": "Type"
+                    },
+                    "g": {
+                      "label": "Section"
+                    },
+                    "r": {
+                      "label": "Required"
+                    },
+                    "x": {
+                      "label": "Rule"
+                    }
+                  },
+                  "rowActions": {
+                    "edit-the-field-definition": {
+                      "label": "Edit the field definition"
+                    },
+                    "move-up": {
+                      "label": "Move up",
+                      "toast": "Order saved"
+                    },
+                    "move-down": {
+                      "label": "Move down",
+                      "toast": "Order saved"
+                    },
+                    "detach-from-this-type": {
+                      "label": "Detach from this type"
+                    }
+                  }
+                }
+              }
+            },
+            "configuration": {
+              "label": "Configuration",
+              "main": {
+                "behaviour": {
+                  "title": "Behaviour",
+                  "actions": {
+                    "edit": {
+                      "label": "Edit"
+                    }
+                  },
+                  "rows": {
+                    "inherits-from": {
+                      "label": "Inherits from"
+                    },
+                    "page-tree": {
+                      "label": "Page tree"
+                    },
+                    "row-and-column-layout": {
+                      "label": "Row-and-column layout"
+                    },
+                    "pinning": {
+                      "label": "Pinning"
+                    },
+                    "default-spec-form": {
+                      "label": "Default spec form"
+                    },
+                    "reviews-and-ratings": {
+                      "label": "Reviews and ratings"
+                    }
+                  }
+                },
+                "reverse-relations": {
+                  "title": "Reverse relations",
+                  "columns": {
+                    "k": {
+                      "label": "Key"
+                    },
+                    "f": {
+                      "label": "From"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "form": {
+          "title": "New content type",
+          "subtitle": "Key and kind cannot change after creation. Attach fields afterwards.",
+          "sections": {
+            "identity": {
+              "title": "Identity",
+              "fields": {
+                "name": {
+                  "label": "Name"
+                },
+                "key": {
+                  "label": "Key",
+                  "help": "Lowercase Latin, digits, _ or -. Permanent."
+                },
+                "kind": {
+                  "options": {
+                    "collection": {
+                      "label": "Collection",
+                      "description": "Many entries, like articles or products"
+                    },
+                    "singleton": {
+                      "label": "Singleton",
+                      "description": "Exactly one entry, like home-page settings"
+                    },
+                    "block": {
+                      "label": "Block",
+                      "description": "A piece placed inside other pages"
+                    }
+                  },
+                  "label": "Kind"
+                },
+                "desc": {
+                  "label": "Description"
+                }
+              }
+            },
+            "visibility": {
+              "title": "Visibility",
+              "fields": {
+                "route": {
+                  "label": "Has public pages",
+                  "help": "Appears in the sitemap and canonical URLs."
+                },
+                "search": {
+                  "label": "In site search"
+                }
+              }
+            }
+          },
+          "submit": {
+            "label": "Create type",
+            "toast": "Type created; now attach fields"
+          }
+        },
+        "settings": {
+          "title": "{name} settings",
+          "side": {
+            "configuration-saves-as-a-whole": {
+              "title": "Configuration saves as a whole",
+              "body": "Sections this page does not show go back as they were read. If a colleague changed one just now, that change is lost. Sale rules are saved apart."
+            }
+          },
+          "sections": {
+            "general": {
+              "title": "General",
+              "fields": {
+                "name": {
+                  "label": "Name"
+                },
+                "key": {
+                  "label": "Key"
+                },
+                "desc": {
+                  "label": "Description"
+                },
+                "route": {
+                  "label": "Has public pages"
+                },
+                "search": {
+                  "label": "In site search"
+                },
+                "active": {
+                  "label": "Active",
+                  "help": "Types are never deleted; deactivate instead."
+                }
+              }
+            },
+            "inheritance-and-relations": {
+              "title": "Inheritance and relations",
+              "fields": {
+                "inh": {
+                  "label": "Inherit through field",
+                  "help": "Must be a reference field of this type."
+                },
+                "crumb": {
+                  "label": "Breadcrumb parent field"
+                },
+                "rev": {
+                  "columns": {
+                    "key": {
+                      "label": "Key"
+                    },
+                    "from-type": {
+                      "label": "From type"
+                    },
+                    "from-field": {
+                      "label": "From field"
+                    }
+                  },
+                  "label": "Reverse relations",
+                  "add": "Add a relation"
+                },
+                "spec": {
+                  "label": "Default spec form"
+                }
+              }
+            },
+            "tree-and-layout": {
+              "title": "Tree and layout",
+              "fields": {
+                "tree": {
+                  "label": "Page tree"
+                },
+                "depth": {
+                  "label": "Max depth",
+                  "help": "1 to 20"
+                },
+                "layout": {
+                  "label": "Row-and-column layout"
+                },
+                "pin": {
+                  "label": "Pinning"
+                }
+              }
+            },
+            "reviews": {
+              "title": "Reviews",
+              "fields": {
+                "ugc": {
+                  "label": "Reviews and ratings"
+                },
+                "scale": {
+                  "label": "Rating scale"
+                },
+                "reply": {
+                  "label": "Reply depth",
+                  "help": "1 to 5"
+                }
+              }
+            }
+          },
+          "submit": {
+            "label": "Save",
+            "toast": "Type settings saved"
+          }
+        },
+        "fields": {
+          "title": "Field library",
+          "subtitle": "A field is defined once and attached to many types.",
+          "actions": {
+            "new-field": {
+              "label": "New field"
+            }
+          },
+          "filters": {
+            "created": {
+              "label": "Created"
+            },
+            "inactive-ones": {
+              "label": "Inactive ones"
+            }
+          },
+          "columns": {
+            "l": {
+              "label": "Label"
+            },
+            "ty": {
+              "label": "Type"
+            },
+            "set": {
+              "label": "From set"
+            },
+            "a": {
+              "label": "State"
+            }
+          },
+          "rowActions": {
+            "edit-field": {
+              "label": "Edit field"
+            },
+            "deactivate": {
+              "label": "Deactivate"
+            },
+            "delete": {
+              "label": "Delete"
+            }
+          },
+          "empty": {
+            "title": "No fields yet",
+            "body": "Create fields, then attach them to types.",
+            "action": {
+              "label": "New field"
+            }
+          }
+        },
+        "fieldForm": {
+          "title": "New field",
+          "subtitle": "The type decides which settings it needs.",
+          "side": {
+            "settings-by-type": {
+              "title": "Settings by type",
+              "items": {
+                "reference": {
+                  "label": "REFERENCE",
+                  "description": "Needs a target type"
+                },
+                "taxonomy": {
+                  "label": "TAXONOMY",
+                  "description": "Needs a taxonomy key"
+                },
+                "group": {
+                  "label": "GROUP",
+                  "description": "Needs sub-fields · up to 2 levels"
+                },
+                "number": {
+                  "label": "NUMBER",
+                  "description": "Min and max"
+                },
+                "image-video-gallery-album": {
+                  "label": "IMAGE · VIDEO · GALLERY · ALBUM",
+                  "description": "Upload policy; album access"
+                }
+              }
+            }
+          },
+          "sections": {
+            "basics": {
+              "title": "Basics",
+              "fields": {
+                "label": {
+                  "label": "Label"
+                },
+                "key": {
+                  "label": "Key",
+                  "help": "Lowercase Latin, digits and _"
+                },
+                "type": {
+                  "label": "Type",
+                  "help": "TEXT · TEXTAREA · RICHTEXT · NUMBER · BOOLEAN · DATE · SELECT · MULTISELECT · IMAGE · GALLERY · ALBUM · VIDEO · URL · REFERENCE · GROUP · TAXONOMY"
+                },
+                "ref": {
+                  "label": "Target type"
+                },
+                "taxonomy": {
+                  "label": "Taxonomy"
+                },
+                "multiple": {
+                  "label": "More than one"
+                },
+                "kind": {
+                  "label": "Kind of file"
+                },
+                "access": {
+                  "label": "Who sees it"
+                },
+                "policy": {
+                  "label": "Upload policy"
+                },
+                "ph": {
+                  "label": "Placeholder"
+                },
+                "help": {
+                  "label": "Help text"
+                }
+              }
+            },
+            "options": {
+              "title": "Options",
+              "description": "For SELECT and MULTISELECT: the field’s own options, or a ready list from a module; never both.",
+              "fields": {
+                "opts": {
+                  "columns": {
+                    "value": {
+                      "label": "Value"
+                    },
+                    "label": {
+                      "label": "Label"
+                    }
+                  },
+                  "label": "Options",
+                  "add": "Add an option"
+                },
+                "from": {
+                  "label": "Or from a ready list"
+                },
+                "facet": {
+                  "label": "Storefront filter",
+                  "help": "Only for a single-choice SELECT with its own options."
+                },
+                "variant": {
+                  "label": "Product variant axis"
+                }
+              }
+            },
+            "rules": {
+              "title": "Rules",
+              "fields": {
+                "shared": {
+                  "label": "Shared across translations",
+                  "help": "One value for every language."
+                },
+                "unique": {
+                  "label": "Unique",
+                  "help": "Only when shared."
+                },
+                "min": {
+                  "label": "Min length"
+                },
+                "max": {
+                  "label": "Max length"
+                },
+                "least": {
+                  "label": "Smallest value"
+                },
+                "most": {
+                  "label": "Largest value"
+                },
+                "set": {
+                  "label": "Members from a field set",
+                  "help": "Only for GROUP, GALLERY and ALBUM."
+                },
+                "active": {
+                  "label": "Active"
+                }
+              }
+            }
+          },
+          "submit": {
+            "label": "Create field",
+            "toast": "Field created"
+          }
+        },
+        "fieldSets": {
+          "title": "Field sets",
+          "subtitle": "Small groups of fields reused in many places, like an address. Changing a set applies everywhere.",
+          "actions": {
+            "new-set": {
+              "label": "New set"
+            }
+          },
+          "filters": {
+            "inactive-ones": {
+              "label": "Inactive ones"
+            }
+          },
+          "search": "Search key or name",
+          "columns": {
+            "n": {
+              "label": "Name"
+            },
+            "m": {
+              "label": "Members"
+            },
+            "u": {
+              "label": "Used by"
+            },
+            "a": {
+              "label": "State"
+            }
+          },
+          "rowActions": {
+            "open": {
+              "label": "Open"
+            },
+            "edit-set": {
+              "label": "Edit set"
+            },
+            "delete": {
+              "label": "Delete"
+            }
+          },
+          "empty": {
+            "title": "No field sets yet",
+            "body": "Make a set for things like an address that repeat across types.",
+            "action": {
+              "label": "New set"
+            }
+          }
+        },
+        "fieldSet": {
+          "actions": {
+            "edit-set": {
+              "label": "Edit set"
+            }
+          },
+          "more": {
+            "delete": {
+              "label": "Delete"
+            }
+          },
+          "tabs": {
+            "members": {
+              "side": {
+                "everywhere": {
+                  "title": "One change, everywhere",
+                  "body": "Content fields, spec keys and attachment groups. Every member change applies to all of them and overwrites hand edits there."
+                }
+              },
+              "label": "Members",
+              "main": {
+                "table": {
+                  "columns": {
+                    "l": {
+                      "label": "Label"
+                    },
+                    "t": {
+                      "label": "Type"
+                    },
+                    "r": {
+                      "label": "Required"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "fieldSetForm": {
+          "title": "New field set",
+          "sections": {
+            "basics": {
+              "title": "Basics",
+              "fields": {
+                "name": {
+                  "label": "Name"
+                },
+                "key": {
+                  "label": "Key"
+                },
+                "desc": {
+                  "label": "Description"
+                },
+                "active": {
+                  "label": "Active"
+                }
+              }
+            },
+            "members": {
+              "title": "Members",
+              "description": "Up to 50 members. A member’s type cannot change later.",
+              "fields": {
+                "m": {
+                  "columns": {
+                    "key": {
+                      "label": "Key"
+                    },
+                    "label": {
+                      "label": "Label"
+                    },
+                    "type": {
+                      "label": "Type"
+                    },
+                    "choices": {
+                      "label": "Choices"
+                    },
+                    "required": {
+                      "label": "Required"
+                    }
+                  },
+                  "label": "Members",
+                  "add": "Add a member"
+                }
+              }
+            }
+          },
+          "submit": {
+            "label": "Create set",
+            "toast": "Set created"
+          }
+        },
+        "saleRules": {
+          "title": "Sale rules",
+          "subtitle": "Only the panels you may change are shown. Each value says where it comes from.",
+          "submit": {
+            "label": "Save rules",
+            "toast": "Sale rules saved"
+          }
+        }
+      },
+      "dialogs": {
+        "attach": {
+          "fields": {
+            "field": {
+              "label": "Field"
+            },
+            "label": {
+              "label": "Label in this type (optional)"
+            },
+            "group": {
+              "label": "Form section"
+            },
+            "req": {
+              "label": "Required",
+              "help": "Existing entries must fill it on their next save."
+            },
+            "when": {
+              "label": "Show when the field",
+              "help": "Optional. One of the fields attached now."
+            },
+            "equals": {
+              "label": "Equals",
+              "help": "For yes/no write true or false, and for several choices their values with commas."
+            },
+            "perm": {
+              "label": "Read permission (optional)"
+            },
+            "write": {
+              "label": "Write permission (optional)"
+            }
+          },
+          "title": "Attach a field to {name}",
+          "confirm": {
+            "label": "Attach"
+          },
+          "toast": "Field attached"
+        },
+        "detach": {
+          "title": "Detach “{name}” from this type?",
+          "body": "It leaves this type’s form. Stored values are not erased and come back if you attach it again. How many entries held a value is shown afterwards.",
+          "callout": {
+            "body": "A computed field or inheritance that uses it stops working silently."
+          },
+          "confirm": {
+            "label": "Detach"
+          },
+          "toast": "{count, plural, =0 {Field detached} one {Detached; {count, number} entry keeps a stored value} other {Detached; {count, number} entries keep a stored value}}"
+        },
+        "deactivateType": {
+          "title": "Deactivate “{name}”?",
+          "body": "The type is not deleted. Published pages stay and writers can still write, but its reviews and cases close, and a block type can no longer be placed.",
+          "confirm": {
+            "label": "Deactivate"
+          },
+          "toast": "Type deactivated"
+        },
+        "deactivateField": {
+          "title": "Deactivate “{name}”?",
+          "body": "It leaves the picker but stays on forms and pages where attached. Turn it active again any time.",
+          "confirm": {
+            "label": "Deactivate"
+          },
+          "toast": "Field deactivated"
+        },
+        "deleteField": {
+          "title": "Delete the “{name}” field?",
+          "body": "Only a field attached to no type can be deleted.",
+          "callout": {
+            "body": "Detach it from every type first, or deactivate it instead."
+          },
+          "confirm": {
+            "label": "Delete"
+          },
+          "toast": "Field deleted"
+        },
+        "renameForce": {
+          "title": "Save “{name}” although values are stored?",
+          "body": "{reason}",
+          "callout": {
+            "body": "When the key changes, the values move to the new key in entries and versions. Values of a removed option or member are kept, but can no longer be chosen or read."
+          },
+          "confirm": {
+            "label": "Save anyway"
+          },
+          "toast": "Field saved"
+        },
+        "deleteFieldSet": {
+          "title": "Delete “{name}”?",
+          "body": "Only a set used nowhere can be deleted. Retire a set that is in use.",
+          "confirm": {
+            "label": "Delete"
+          },
+          "toast": "Set deleted"
+        },
+        "fieldSetForce": {
+          "title": "Save “{name}” although values are stored?",
+          "body": "{reason} The values are kept but can no longer be read.",
+          "confirm": {
+            "label": "Save and remove"
+          },
+          "toast": "Set updated"
+        },
+        "salePreview": {
+          "title": "Preview of rule changes",
+          "body": "Nothing is saved yet. The same checks as saving were run.",
+          "confirm": {
+            "label": "Save these changes"
+          },
+          "toast": "Sale rules saved"
+        }
+      },
+      "words": {
+        "active": "Active",
+        "inactive": "Inactive",
+        "sold": "Sold",
+        "show-inactive": "Show inactive ones too",
+        "kind-COLLECTION": "Collection",
+        "kind-SINGLETON": "Singleton",
+        "kind-BLOCK": "Block",
+        "public-pages": "has public pages",
+        "searched": "in site search",
+        "fixed": "{kind} · fixed",
+        "group-general": "General",
+        "group-contact": "Contact",
+        "group-address": "Address",
+        "group-billing": "Billing",
+        "group-preferences": "Preferences",
+        "group-internal": "Internal",
+        "rule-target": "to {target}",
+        "rule-several": "Several",
+        "rule-computed": "Computed",
+        "rule-between": "{min, number} to {max, number}",
+        "rule-least": "from {min, number}",
+        "rule-most": "up to {max, number}",
+        "rule-when": "When {field} = {value}",
+        "no-fields": "No field is attached yet.",
+        "no-relations": "No reverse relation is defined.",
+        "no-members": "This set has no members.",
+        "by-field": "Field {field}",
+        "levels": "On · up to {count, plural, one {{count, number} level} other {{count, number} levels}}",
+        "stars": "On · scale of {count, number}",
+        "off": "Off",
+        "members": "{count, plural, one {{count, number} member} other {{count, number} members}}",
+        "used-in": "used in {count, plural, one {{count, number} place} other {{count, number} places}}",
+        "edit-field": "Edit field “{name}”",
+        "edit-set": "Edit set “{name}”",
+        "save": "Save",
+        "field-saved": "Field saved",
+        "set-saved": "Set saved",
+        "asset-IMAGE": "Images",
+        "asset-VIDEO": "Videos",
+        "asset-RAW": "Files",
+        "access-public": "Everyone",
+        "access-members": "Signed-in people",
+        "access-lead": "Whoever leaves an email",
+        "selling": "Selling",
+        "is-sold": "This type is sold",
+        "is-sold-help": "Off: the cart and orders refuse this type.",
+        "source-type": "Source: this type",
+        "source-setting": "Source: general setting",
+        "source-default": "Source: default",
+        "minor": "In the currency’s smallest unit",
+        "hours": "In hours",
+        "percent": "Percent",
+        "no-panels": "There are no rules to show.",
+        "no-panels-body": "The panels depend on the features that are on and on what you may change.",
+        "preview-first": "See what changes first",
+        "preview-body": "The preview shows the rules before and after, not prices.",
+        "preview": "Preview changes",
+        "rule": "Rule",
+        "panel": "Panel",
+        "before": "Before",
+        "after": "After",
+        "yes": "Yes",
+        "no": "No",
+        "not-set": "Not set",
+        "on": "On",
+        "nothing-changed": "You have not changed anything yet."
+      }
     }
   }
 }
