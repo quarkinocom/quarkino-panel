@@ -19,6 +19,8 @@
  */
 import type { BackendConfig } from "../session/backend.ts";
 import { provesWork, type ProofChallenge } from "../session/proof-of-work.ts";
+import type { RequestSpec } from "../transport.ts";
+import { answerShell } from "./shell.ts";
 import { FIXTURE_WORKSPACES } from "./workspaces.ts";
 
 /**
@@ -335,6 +337,30 @@ export async function fixtureUpstream(
   }
 
   return null;
+}
+
+/**
+ * One data call on its last hop, as `fetch` would make it: the shell's menu and
+ * inbox from the fixtures, and anything else from wherever it was going.
+ *
+ * What it reads is what the panel's server really sent, so the credential, the
+ * language and the workspace reach it the way they reach a backend.
+ */
+export function fixtureFetch(config: BackendConfig, next: typeof fetch = fetch): typeof fetch {
+  return async (input, init = {}) => {
+    const headers = new Headers(init.headers);
+    const spec = {
+      method: init.method ?? "GET",
+      path: new URL(`${input instanceof Request ? input.url : input}`).pathname,
+      body: init.body ? safeParse(await new Response(init.body).text()) : undefined,
+    } as RequestSpec;
+    const answer = answerShell(spec, headers.get("accept-language") ?? "en");
+    if (!answer) return next(input, init);
+    if (!presents(init, FIXTURE_ACCESS_TOKEN, config.cookieNames.access)) {
+      return refused("auth.missing_or_invalid_access_token");
+    }
+    return json(answer.body, answer.status);
+  };
 }
 
 /** The fixture workspaces as the backend lists them, and one that is suspended. */

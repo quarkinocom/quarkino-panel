@@ -1,6 +1,10 @@
 import "server-only";
 import type { NextRequest } from "next/server";
 
+import { LOCALE_COOKIE, isLocale } from "@/i18n/config";
+
+import { usingFixtures } from "../fixtures";
+import { fixtureFetch } from "../fixtures/upstream";
 import { backendConfig } from "./backend";
 import { forwardData } from "./forward";
 import { heldCredentials } from "./auth-handlers";
@@ -19,6 +23,8 @@ export async function handleDataRequest(
   request: NextRequest,
   segments: readonly string[],
 ): Promise<Response> {
+  const config = backendConfig();
+  const chosen = request.cookies.get(LOCALE_COOKIE)?.value;
   return forwardData(
     {
       method: request.method,
@@ -27,8 +33,11 @@ export async function handleDataRequest(
       headers: request.headers,
       body: request.body,
       ownOrigin: request.nextUrl.origin,
+      language: isLocale(chosen) ? chosen : undefined,
       held: heldCredentials(request),
     },
-    backendConfig(),
+    config,
+    // The last hop only, as the auth calls do it.
+    usingFixtures() && config ? fixtureFetch(config) : undefined,
   );
 }

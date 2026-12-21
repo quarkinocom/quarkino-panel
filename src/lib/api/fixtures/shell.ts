@@ -5,8 +5,9 @@
  * languages' words — so a fixture run draws the sidebar an operator with every
  * module on would see. Only the counts are invented.
  *
- * Loaded on demand by `src/config/backend.ts`, so a build that talks to a
- * backend does not carry it.
+ * The browser loads it on demand, by `src/config/backend.ts`, so a build that
+ * talks to a backend does not carry it. The panel's server answers from it
+ * through `fixtureFetch`.
  */
 import type { operations } from "../generated/quarkino.ts";
 import {
@@ -382,14 +383,16 @@ const ok = (body: unknown): RawResponse => ({ ok: true, status: 200, body });
 
 /** The answer, or `null` for a path that is not the shell's. */
 export function answerShell(spec: RequestSpec, locale: string): RawResponse | null {
-  const asked = `${spec.method} ${spec.path}`;
-  if (asked === `${getNavigation.method} ${getNavigation.path}`) {
+  // Next drops a trailing slash on the way in, and the contract's paths have one.
+  const bare = (method: string, path: string) => `${method} ${path.replace(/\/$/, "")}`;
+  const asked = bare(spec.method ?? "GET", spec.path);
+  if (asked === bare(getNavigation.method, getNavigation.path)) {
     return ok(fixtureNavigation(locale));
   }
-  if (asked === `${listMyNotifications.method} ${listMyNotifications.path}`) {
+  if (asked === bare(listMyNotifications.method, listMyNotifications.path)) {
     return ok(fixtureInbox(locale));
   }
-  if (asked === `${markMyNotificationsRead.method} ${markMyNotificationsRead.path}`) {
+  if (asked === bare(markMyNotificationsRead.method, markMyNotificationsRead.path)) {
     const ids = (spec.body as { ids?: string[] } | undefined)?.ids ?? NOTICES.map(([id]) => id);
     ids.forEach((id) => read.add(id));
     return ok({ ok: true });
