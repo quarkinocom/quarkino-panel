@@ -455,6 +455,8 @@ function fixtureAccess(requested: string | null): Response {
           "media.*",
           "newsletter.*",
           "coupons.*",
+          "broadcasts.*",
+          "notifications.*",
         ]
       : ["content.*.list:own"],
     organization: { id: acting.id, isRoot: acting.isRoot, key: acting.key, name: acting.name },

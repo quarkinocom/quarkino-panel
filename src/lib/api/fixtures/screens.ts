@@ -12,6 +12,7 @@ import type { RawResponse, RequestSpec } from "../transport.ts";
 import type { FixtureAnswer } from "./screen-answers.ts";
 import { accountAnswers } from "./screen-account.ts";
 import { contentTypeAnswers } from "./screen-content-types.ts";
+import { broadcastAnswers } from "./screen-broadcasts.ts";
 import { campaignAnswers } from "./screen-campaigns.ts";
 import { currencyAnswers } from "./screen-currencies.ts";
 import { divisionAnswers } from "./screen-divisions.ts";
@@ -78,6 +79,7 @@ const everyAnswer = () => [
   ...layoutTemplateAnswers(),
   ...newsletterAnswers(),
   ...campaignAnswers(),
+  ...broadcastAnswers(),
 ];
 
 const OPERATIONS = everyAnswer().map(([operation]) => operation);

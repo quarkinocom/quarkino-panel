@@ -11781,6 +11781,297 @@
         "kind-fixed": "Fixed amount off",
         "kind-override": "Price override"
       }
+    },
+    "broadcasts": {
+      "title": "Broadcasts",
+      "views": {
+        "list": {
+          "actions": {
+            "new-broadcast": {
+              "label": "New broadcast"
+            }
+          },
+          "filters": {
+            "status": {
+              "label": "Status"
+            },
+            "created": {
+              "label": "Created"
+            }
+          },
+          "search": "Search titles",
+          "columns": {
+            "title": {
+              "label": "Title"
+            },
+            "status": {
+              "label": "Status"
+            },
+            "cls": {
+              "label": "Class"
+            },
+            "aud": {
+              "label": "Audience"
+            },
+            "when": {
+              "label": "When"
+            }
+          },
+          "rowActions": {
+            "open": {
+              "label": "Open"
+            },
+            "edit-draft": {
+              "label": "Edit draft"
+            },
+            "test-and-estimate": {
+              "label": "Test and estimate"
+            },
+            "send": {
+              "label": "Send"
+            },
+            "stop": {
+              "label": "Stop"
+            }
+          },
+          "empty": {
+            "title": "No broadcasts yet",
+            "body": "Write one message, choose a channel and an audience, test it on your own phone and send it. You need an active notification channel first.",
+            "action": {
+              "label": "New broadcast"
+            }
+          }
+        },
+        "detail": {
+          "actions": {
+            "stop-sending": {
+              "label": "Stop sending"
+            }
+          },
+          "more": {
+            "refresh-counts": {
+              "label": "Refresh counts"
+            }
+          },
+          "tabs": {
+            "overview": {
+              "side": {
+                "details": {
+                  "title": "Details",
+                  "rows": {
+                    "channel": {
+                      "label": "Channel"
+                    },
+                    "audience": {
+                      "label": "Audience"
+                    },
+                    "class": {
+                      "label": "Class"
+                    },
+                    "locales": {
+                      "label": "Locales"
+                    },
+                    "scheduled": {
+                      "label": "Scheduled"
+                    },
+                    "queued": {
+                      "label": "Queued"
+                    },
+                    "started": {
+                      "label": "Started"
+                    },
+                    "created-by": {
+                      "label": "Created by"
+                    }
+                  }
+                }
+              },
+              "label": "Overview",
+              "main": {
+                "stats": {
+                  "items": {
+                    "sent": {
+                      "label": "Sent"
+                    },
+                    "pending": {
+                      "label": "Pending"
+                    },
+                    "skipped": {
+                      "label": "Skipped"
+                    },
+                    "failed": {
+                      "label": "Failed"
+                    }
+                  }
+                }
+              }
+            },
+            "not-delivered": {
+              "label": "Not delivered",
+              "main": {
+                "failed": {
+                  "title": "Failed",
+                  "columns": {
+                    "user": {
+                      "label": "Account"
+                    },
+                    "reason": {
+                      "label": "Reason"
+                    },
+                    "cls": {
+                      "label": "Failure class"
+                    },
+                    "n": {
+                      "label": "Attempts"
+                    },
+                    "loc": {
+                      "label": "Locale"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "form": {
+          "title": "New broadcast",
+          "subtitle": "A draft reaches nobody. Save, then test and send.",
+          "side": {
+            "before-sending": {
+              "title": "Before sending",
+              "body": "“Test and estimate” sends one real, possibly billed, message to you and shows the audience size and the cost."
+            }
+          },
+          "sections": {
+            "basics": {
+              "title": "Basics",
+              "fields": {
+                "title": {
+                  "label": "Title (operators only)",
+                  "help": "Never sent to anyone. Up to 200 characters."
+                },
+                "class": {
+                  "options": {
+                    "service": {
+                      "label": "Service",
+                      "description": "About a service the person already uses; no consent is asked"
+                    },
+                    "marketing": {
+                      "label": "Marketing",
+                      "description": "Reaches only people whose marketing consent is recorded, with the link that withdraws it"
+                    }
+                  },
+                  "label": "Does this message sell something?"
+                },
+                "channel": {
+                  "label": "Channel"
+                },
+                "audience": {
+                  "label": "Audience"
+                },
+                "scheduledAt": {
+                  "label": "Start at",
+                  "help": "Empty: as soon as it is sent. A time already past also means at once.",
+                  "placeholder": "At once when sent"
+                }
+              }
+            },
+            "content": {
+              "title": "Content",
+              "description": "Per locale. The default locale is required. Plain text: it is never read as markup.",
+              "fields": {
+                "subject": {
+                  "label": "Subject",
+                  "help": "Required for email, push and inbox; refused for SMS and chat."
+                },
+                "text": {
+                  "label": "Message",
+                  "help": "Up to 4,000 characters per locale."
+                }
+              }
+            }
+          },
+          "submit": {
+            "label": "Save draft",
+            "toast": "Draft saved"
+          }
+        }
+      },
+      "dialogs": {
+        "preview": {
+          "fields": {
+            "locale": {
+              "label": "Locale to test"
+            }
+          },
+          "title": "Test and estimate",
+          "callout": {
+            "body": "One real message goes through this channel to your own address or account on it, and is billed where the channel bills. It is not counted among the broadcast’s deliveries."
+          },
+          "confirm": {
+            "label": "Send the test to me"
+          },
+          "toast": "Test done"
+        },
+        "send": {
+          "title": "Send “{name}”?",
+          "body": "The message is queued and goes to everyone in the audience at the channel’s pace: now, or at the start time it was given. The audience’s size is not known before sending and is told after. Once sent it cannot be edited. Stopping only skips what has not gone yet; a message that has gone cannot be called back. Sending asks you to confirm your identity again.",
+          "callout": {
+            "body": "If the connection drops after you press Send, reload the page and look at the broadcast’s status before doing anything else."
+          },
+          "confirm": {
+            "label": "Send"
+          },
+          "toast": "The broadcast is queued"
+        },
+        "cancel": {
+          "title": "Stop “{name}”?",
+          "body": "No further message is written or sent: every one still waiting is skipped. A message in a provider’s hands at that moment still goes, and cannot be called back.",
+          "confirm": {
+            "label": "Stop sending"
+          },
+          "toast": "Sending stopped"
+        }
+      },
+      "words": {
+        "draft": "Draft",
+        "queued": "Queued",
+        "sending": "Sending",
+        "sent": "Sent",
+        "cancelled": "Stopped",
+        "failed": "Failed",
+        "service": "Service",
+        "marketing": "Marketing",
+        "no-audience": "No audience",
+        "unavailable": "{label} (no longer available)",
+        "no-failures": "Nothing has failed",
+        "terminal": "Final",
+        "retry_elsewhere": "Retry elsewhere",
+        "retry": "Retry",
+        "skipped": "Skipped",
+        "detail-sub": "{channel} · {audience} · {class}",
+        "edit-title": "Edit “{name}”",
+        "edit-submit": "Save",
+        "edit-toast": "Draft saved",
+        "locale-default": "{locale} (default)",
+        "estimate": "Estimate",
+        "audience-today": "Accounts in the audience now",
+        "audience-note": "These are accounts, not who will certainly be sent to; people without an address or consent are skipped.",
+        "parts": "Parts per message",
+        "cost": "Total cost",
+        "cost-unknown": "Unknown",
+        "test-queued": "Test queued to {destination}",
+        "test-skipped": "Test skipped: {reason}",
+        "close": "Close",
+        "typed-send": "send",
+        "typed-note": "To confirm, type “{word}”.",
+        "audience-params": "This audience takes parameters; this form cannot take them yet.",
+        "queued-count": "Queued for {count, number} people",
+        "send-summary": "{channel} · {audience} · {class} · {when}",
+        "at-once": "as soon as it is sent",
+        "not-ready": "This audience is no longer available, so it cannot be sent.",
+        "test-failed": "The test could not be sent"
+      }
     }
   }
 }

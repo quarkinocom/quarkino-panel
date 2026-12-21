@@ -126,4 +126,13 @@ export const experimentalOperations: readonly string[] = [
   "updateServiceClient",
   "issueServiceClientKey",
   "revokeServiceClientKey",
+  // Broadcasts: a page that sends nothing and reads nothing is not one.
+  "listBroadcasts",
+  "getBroadcast",
+  "createBroadcast",
+  "updateBroadcast",
+  "previewBroadcast",
+  "sendBroadcast",
+  "cancelBroadcast",
+  "listBroadcastDeliveries",
 ];

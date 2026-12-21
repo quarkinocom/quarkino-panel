@@ -1,0 +1,226 @@
+import {
+  createBroadcast,
+  getBroadcast,
+  listBroadcastDeliveries,
+  listBroadcasts,
+  listNotificationChannels,
+  updateBroadcast,
+} from "@/lib/api/generated/quarkino-operations";
+import type { Answer, Body, Row } from "@/lib/api/shapes";
+import type {
+  ConfirmDialogBinding,
+  FieldBindings,
+  FormBinding,
+  ListBinding,
+  PageBinding,
+  RecordBinding,
+  TableBlockBinding,
+} from "@/lib/pages/binding";
+
+import {
+  audienceText,
+  classChip,
+  contentOf,
+  contentValues,
+  isDraft,
+  isUnderway,
+  localesOf,
+  scheduleOf,
+  statusChip,
+  type Audience,
+  type Broadcast,
+  type Listed,
+} from "./broadcasts";
+import { PreviewDialog } from "./PreviewDialog";
+import { SendDialog } from "./SendDialog";
+
+const FAILURE_CLASSES = ["terminal", "retry_elsewhere", "retry"];
+type Delivery = Row<"listBroadcastDeliveries", "items">;
+type Channel = Row<"listNotificationChannels", "channels">;
+
+const list: ListBinding<Listed> = {
+  kind: "list",
+  operation: listBroadcasts,
+  rowId: ({ id }) => id,
+  rowName: ({ title }) => title,
+  rowParams: ({ id }) => ({ id }),
+  columns: {
+    title: { value: ({ title }) => title, sort: "title" },
+    status: { value: (broadcast, reading) => statusChip(broadcast, reading), sort: "status" },
+    cls: { value: (broadcast, reading) => classChip(broadcast, reading) },
+    aud: { value: (broadcast, reading) => audienceText(broadcast, reading) },
+    when: { value: ({ scheduledAt, createdAt }) => scheduledAt ?? createdAt, sort: "createdAt" },
+  },
+  filters: {
+    created: { key: "created", range: true },
+    status: {
+      key: "status",
+      options: ({ words }) =>
+        (["DRAFT", "QUEUED", "SENDING", "SENT", "CANCELLED", "FAILED"] as const).map((value) => ({
+          value,
+          label: words(value.toLowerCase()),
+        })),
+    },
+  },
+};
+
+const failures: TableBlockBinding<Delivery> = {
+  kind: "table",
+  operation: listBroadcastDeliveries,
+  rowId: ({ id }) => id,
+  rowName: ({ userId, id }) => userId ?? id,
+  empty: "no-failures",
+  columns: {
+    user: { value: ({ userId }) => userId },
+    reason: { value: ({ reason }) => reason },
+    cls: {
+      value: ({ failureClass }, { words }) =>
+        failureClass
+          ? {
+              label: FAILURE_CLASSES.includes(failureClass) ? words(failureClass) : failureClass,
+              tone: "neutral" as const,
+            }
+          : null,
+    },
+    n: { value: ({ attempts }) => attempts },
+    loc: { value: ({ locale }) => locale },
+  },
+};
+
+const detail: RecordBinding<Broadcast> = {
+  kind: "record",
+  source: {
+    operation: getBroadcast,
+    pick: (answer: Answer<"getBroadcast">) => answer.broadcast,
+  },
+  title: ({ title }) => title,
+  subtitle: (broadcast, reading) =>
+    reading.words("detail-sub", {
+      channel: broadcast.channelKind,
+      audience: audienceText(broadcast, reading),
+      class: classChip(broadcast, reading).label,
+    }),
+  chips: (broadcast, reading) => [statusChip(broadcast, reading), classChip(broadcast, reading)],
+  blocks: {
+    "overview.stats": {
+      kind: "stats",
+      items: {
+        sent: { value: ({ counts }: Broadcast) => counts.sent },
+        pending: { value: ({ counts }: Broadcast) => counts.pending },
+        skipped: { value: ({ counts }: Broadcast) => counts.skipped },
+        failed: { value: ({ counts }: Broadcast) => counts.failed },
+      },
+    },
+    "overview.details": {
+      kind: "fields",
+      rows: {
+        channel: { value: ({ channelKind }: Broadcast) => channelKind },
+        audience: { value: (broadcast: Broadcast, reading) => audienceText(broadcast, reading) },
+        class: { value: (broadcast: Broadcast, reading) => classChip(broadcast, reading) },
+        locales: { value: (broadcast: Broadcast) => localesOf(broadcast).join(", ") },
+        scheduled: { value: ({ scheduledAt }: Broadcast) => scheduledAt },
+        queued: { value: ({ queuedAt }: Broadcast) => queuedAt },
+        started: { value: ({ startedAt }: Broadcast) => startedAt },
+        "created-by": { value: ({ createdBy }: Broadcast) => createdBy?.displayName },
+      },
+    },
+    "not-delivered.failed": failures,
+  },
+};
+
+const fields: FieldBindings = {
+  title: { name: "title", rules: { maxLength: 200 } },
+  class: { name: "class", values: { service: "service", marketing: "marketing" } },
+  channel: {
+    name: "channelId",
+    choices: {
+      operation: listNotificationChannels,
+      pick: (answer: Answer<"listNotificationChannels">) => answer.channels,
+      choice: (channel: Channel) =>
+        channel.isActive ? { value: channel.id, label: `${channel.name} (${channel.kind})` } : null,
+    },
+  },
+  audience: {
+    name: "audience",
+    choices: {
+      operation: listBroadcasts,
+      pick: (answer: Answer<"listBroadcasts">) => answer.availableAudiences,
+      choice: (audience: Audience) => ({ value: audience.key, label: audience.label }),
+    },
+  },
+  scheduledAt: { name: "scheduledAt" },
+  subject: { name: "subject" },
+  text: { name: "text" },
+};
+
+const create: FormBinding<Broadcast> = {
+  kind: "form",
+  fields,
+  request: (values) => ({
+    body: {
+      title: String(values.title ?? "").trim(),
+      class: values.class as Body<"createBroadcast">["class"],
+      channelId: String(values.channelId ?? ""),
+      audience: { key: String(values.audience ?? "") },
+      content: contentOf(values),
+      scheduledAt: scheduleOf(values.scheduledAt),
+    } satisfies Body<"createBroadcast">,
+  }),
+  after: ({ broadcast }: Answer<"createBroadcast">, tools) =>
+    tools.go("detail", { id: broadcast.id }),
+  edit: {
+    source: { operation: getBroadcast, pick: (answer: Answer<"getBroadcast">) => answer.broadcast },
+    operation: updateBroadcast,
+    name: ({ title }) => title,
+    initial: (broadcast) => ({
+      title: broadcast.title,
+      class: broadcast.class,
+      channelId: broadcast.channelId,
+      audience: broadcast.audience.key,
+      scheduledAt: broadcast.scheduledAt ?? null,
+      ...contentValues(broadcast.content),
+    }),
+    request: (values, page, broadcast) => ({
+      params: { id: page.id ?? broadcast.id },
+      body: {
+        title: String(values.title ?? "").trim(),
+        class: values.class as Body<"updateBroadcast">["class"],
+        channelId: String(values.channelId ?? ""),
+        // The parameters an audience was saved with stay while it is the same audience.
+        audience: {
+          key: String(values.audience ?? ""),
+          ...(values.audience === broadcast.audience.key
+            ? { params: broadcast.audience.params }
+            : {}),
+        },
+        content: contentOf(values),
+        scheduledAt: scheduleOf(values.scheduledAt),
+      } satisfies Body<"updateBroadcast">,
+    }),
+    title: "edit-title",
+    submit: "edit-submit",
+    toast: "edit-toast",
+  },
+};
+
+const cancel: ConfirmDialogBinding<Listed> = {
+  kind: "confirm",
+  request: ({ id }) => ({ params: { id } }),
+};
+
+export const binding: PageBinding = {
+  recordName: ({ title }: Broadcast) => title,
+  views: { list, detail, form: create },
+  actions: {
+    "edit-draft": { when: isDraft },
+    "test-and-estimate": { when: isDraft },
+    send: { when: (broadcast: Listed) => isDraft(broadcast) && broadcast.audience.available },
+    stop: { when: isUnderway },
+    "stop-sending": { when: isUnderway },
+  },
+  dialogs: {
+    preview: { kind: "custom", Component: PreviewDialog },
+    send: { kind: "custom", Component: SendDialog },
+    cancel,
+  },
+};

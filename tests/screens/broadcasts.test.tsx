@@ -1,0 +1,162 @@
+/**
+ * Broadcasts: the two things that reach real people, said as the contract says them,
+ * and what a draft, a sending one and a finished one each offer.
+ */
+import assert from "node:assert/strict";
+import test from "node:test";
+import * as React from "react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
+
+import type { RequestSpec } from "../../src/lib/api/transport.ts";
+import { BroadcastsScreen } from "../../src/screens/broadcasts/BroadcastsScreen.tsx";
+import { refusal, renderScreen } from "../support/screen.tsx";
+
+const as = { permissions: ["broadcasts.*", "notifications.list"] };
+const list = <BroadcastsScreen view="list" />;
+const writes = (sent: readonly RequestSpec[]) => sent.filter(({ method }) => method !== "GET");
+const call = ({ method, path }: RequestSpec) => `${method} ${path}`;
+
+async function openRowMenu(name: string) {
+  const row = await screen.findByRole("row", { name: new RegExp(name) });
+  const menu = within(row)
+    .getAllByRole("button")
+    .find((one) => one.getAttribute("aria-haspopup"))!;
+  fireEvent.keyDown(menu, { key: "Enter" });
+}
+
+const tab = async (name: string) => {
+  const target = await screen.findByRole("tab", { name });
+  fireEvent.mouseDown(target, { button: 0 });
+  fireEvent.focus(target);
+};
+
+test("the list says where each broadcast stands and what it is", async () => {
+  renderScreen(list, as);
+  const draft = await screen.findByRole("row", { name: /Holiday notice/ });
+  assert.ok(within(draft).getByText("Draft"));
+  assert.ok(within(draft).getByText("Marketing"));
+  assert.ok(within(draft).getByText("All users"));
+  const sending = await screen.findByRole("row", { name: /New opening hours/ });
+  assert.ok(within(sending).getByText("Sending"));
+});
+
+test("only a draft is offered a send, and only one under way a stop", async () => {
+  renderScreen(list, as);
+  await openRowMenu("Holiday notice");
+  assert.ok(await screen.findByRole("menuitem", { name: "Send" }));
+  assert.ok(screen.getByRole("menuitem", { name: "Edit draft" }));
+  assert.ok(screen.queryByRole("menuitem", { name: "Stop" }) === null);
+});
+
+test("a sending broadcast cannot be sent again or edited, only stopped", async () => {
+  renderScreen(list, as);
+  await openRowMenu("New opening hours");
+  assert.ok(await screen.findByRole("menuitem", { name: "Stop" }));
+  assert.ok(screen.queryByRole("menuitem", { name: "Send" }) === null);
+  assert.ok(screen.queryByRole("menuitem", { name: "Edit draft" }) === null);
+});
+
+test("sending says what the contract says, asks for a word, and sends once with a key", async () => {
+  const { sent } = renderScreen(list, as);
+  await openRowMenu("Holiday notice");
+  fireEvent.click(await screen.findByRole("menuitem", { name: "Send" }));
+  const dialog = await screen.findByRole("alertdialog");
+  assert.ok(within(dialog).getByText("Send “Holiday notice”?"));
+  assert.ok(within(dialog).getByText(/cannot be edited/));
+  assert.ok(within(dialog).getByText(/cannot be called back/));
+  assert.ok(within(dialog).getByText(/not known before sending/));
+  assert.ok(within(dialog).getByText(/Email|email/));
+  const send = within(dialog).getByRole("button", { name: "Send" }) as HTMLButtonElement;
+  assert.equal(send.disabled, true);
+  fireEvent.change(within(dialog).getByRole("textbox"), { target: { value: "send" } });
+  fireEvent.click(send);
+  await waitFor(() => assert.equal(writes(sent).length, 1));
+  const [made] = writes(sent);
+  assert.equal(call(made!), "POST /admin/broadcasts/bc_holiday/send");
+  assert.ok(made!.idempotencyKey);
+  assert.ok(await screen.findByText("Queued for 4,218 people"));
+});
+
+test("a send that is refused says why and sends nothing more", async () => {
+  const { sent } = renderScreen(list, {
+    ...as,
+    answer: ({ method, path }) =>
+      method === "POST" && path.endsWith("/send")
+        ? refusal(409, "CONFLICT", "Only a draft can be changed or sent.")
+        : null,
+  });
+  await openRowMenu("Holiday notice");
+  fireEvent.click(await screen.findByRole("menuitem", { name: "Send" }));
+  const dialog = await screen.findByRole("alertdialog");
+  fireEvent.change(within(dialog).getByRole("textbox"), { target: { value: "send" } });
+  fireEvent.click(within(dialog).getByRole("button", { name: "Send" }));
+  assert.ok(await screen.findByText("Only a draft can be changed or sent."));
+  assert.equal(writes(sent).length, 1);
+});
+
+test("stopping says what has gone cannot be called back", async () => {
+  const { sent } = renderScreen(list, as);
+  await openRowMenu("New opening hours");
+  fireEvent.click(await screen.findByRole("menuitem", { name: "Stop" }));
+  const dialog = await screen.findByRole("alertdialog");
+  assert.ok(within(dialog).getByText(/cannot be called back/));
+  fireEvent.click(within(dialog).getByRole("button", { name: "Stop sending" }));
+  await waitFor(() => assert.equal(writes(sent).length, 1));
+  assert.equal(call(writes(sent)[0]!), "POST /admin/broadcasts/bc_hours/cancel");
+});
+
+test("the test says it is one real message to the operator, and shows the estimate", async () => {
+  const { sent } = renderScreen(list, as);
+  await openRowMenu("Holiday notice");
+  fireEvent.click(await screen.findByRole("menuitem", { name: "Test and estimate" }));
+  const dialog = await screen.findByRole("dialog");
+  assert.ok(within(dialog).getByText(/One real message goes through this channel to your own/));
+  fireEvent.click(within(dialog).getAllByRole("button", { name: /Send the test to me/ })[0]!);
+  assert.ok(await within(dialog).findByText("4,218"));
+  assert.ok(within(dialog).getByText("Unknown"));
+  const [test] = writes(sent);
+  assert.equal(call(test!), "POST /admin/broadcasts/bc_holiday/preview");
+});
+
+test("editing a draft keeps the audience's parameters and the locale's subject", async () => {
+  const { sent } = renderScreen(
+    <BroadcastsScreen view="form" editing params={{ id: "bc_holiday" }} />,
+    as,
+  );
+  const title = (await screen.findByLabelText(/^Title/)) as HTMLInputElement;
+  await waitFor(() => assert.equal(title.value, "Holiday notice"));
+  fireEvent.change(title, { target: { value: "Holiday news" } });
+  fireEvent.submit(document.querySelector("form")!);
+  await waitFor(() => assert.equal(writes(sent).length, 1));
+  const [saved] = writes(sent);
+  assert.equal(call(saved!), "PATCH /admin/broadcasts/bc_holiday");
+  const body = saved!.body as Record<string, unknown>;
+  assert.equal(body.title, "Holiday news");
+  assert.deepEqual(body.audience, { key: "all_users", params: {} });
+  assert.deepEqual(body.content, { en: { text: "A message.", subject: "Hello" } });
+});
+
+test("a broadcast's page counts what went and lists who it did not reach", async () => {
+  renderScreen(<BroadcastsScreen view="detail" params={{ id: "bc_hours" }} />, as);
+  assert.ok(await screen.findByRole("heading", { level: 1, name: "New opening hours" }));
+  assert.ok(await screen.findByText("2,610"));
+  await tab("Not delivered");
+  assert.ok(await screen.findByText("usr_amir"));
+  assert.ok(screen.getByText("Mailbox full"));
+});
+
+test("whoever may only read is offered nothing that changes or sends", async () => {
+  renderScreen(list, { permissions: ["broadcasts.list"] });
+  await screen.findByRole("row", { name: /Holiday notice/ });
+  assert.ok(screen.queryByRole("link", { name: "New broadcast" }) === null);
+});
+
+test("a refused list says so", async () => {
+  renderScreen(list, { ...as, answer: () => refusal(403, "FORBIDDEN", "Not yours.") });
+  assert.ok(await screen.findByText("Not yours."));
+});
+
+test("the screen is Persian for a Persian reader", async () => {
+  renderScreen(list, { ...as, locale: "fa" });
+  assert.ok(await screen.findByRole("heading", { level: 1, name: "پیام‌های انبوه" }));
+});
