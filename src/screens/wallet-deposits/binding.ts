@@ -26,8 +26,8 @@ const who = (deposit: Pick<Listed, "user" | "userId">) =>
 
 /** The product by the title it had then, and its key under it. */
 const product = ({ product }: Pick<Listed, "product">) => ({
-  title: product.title || product.key,
-  subtitle: product.title ? product.key : null,
+  title: product?.title || product?.key || "",
+  subtitle: product?.title ? product.key : null,
 });
 
 /** The store or the payment method, named the way the server names it. */
@@ -113,4 +113,5 @@ const detail: RecordBinding<Deposit> = {
 export const binding: PageBinding = {
   recordName: (deposit: Deposit) => deposit.depositId,
   views: { list, detail },
+  actions: { wallet: { href: ({ walletId }: Deposit) => `/commerce/wallets/${walletId}` } },
 };

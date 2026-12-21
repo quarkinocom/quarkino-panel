@@ -28,11 +28,16 @@ const optional = (value: unknown) => text(value) || undefined;
 const amount = (value: unknown) => (typeof value === "number" ? value : null);
 
 /** What a price is in: its own currency, and the credit's where the server says nothing. */
-const priceCode = (product: Pick<Listed, "priceCurrencyCode" | "currencyCode">) =>
+const priceCode = (product: { priceCurrencyCode?: string; currencyCode: string }) =>
   product.priceCurrencyCode ?? product.currencyCode;
 
+/** A row of the list may lack any of these: then there is nothing to show, not a guess. */
+const shown = (minor: number | undefined, currency: string | undefined, { money }: Reading) =>
+  minor === undefined || currency === undefined ? null : money(minor, currency);
+
 const NO_STORE = "none";
-const stored = (product: Pick<Listed, "providerKey">) => product.providerKey !== NO_STORE;
+const stored = (product: Pick<Listed, "providerKey">) =>
+  Boolean(product.providerKey) && product.providerKey !== NO_STORE;
 
 /** Whether it is on and something can sell it, as the server says each way works. */
 const sellable = (product: Listed | Product) =>
@@ -54,19 +59,20 @@ const visibility = (product: Pick<Listed, "visibility">, { words }: Reading) =>
 const list: ListBinding<Listed> = {
   kind: "list",
   operation: listWalletTopUpProducts,
-  rowId: ({ key }) => key,
-  rowName: ({ key, title }) => title || key,
-  rowParams: ({ key }) => ({ key }),
+  rowId: ({ key }) => key ?? "",
+  rowName: ({ key, title }) => title || key || "",
+  rowParams: ({ key }) => (key ? { key } : {}),
   columns: {
     name: {
-      value: ({ key, title }) => ({ title: title || key, subtitle: title ? key : null }),
+      value: ({ key, title }) => ({ title: title || key || "", subtitle: title ? key : null }),
       sort: "key",
     },
     credit: {
-      value: (product, reading) => reading.money(product.creditMinor, product.currencyCode),
+      value: (product, reading) => shown(product.creditMinor, product.currencyCode, reading),
     },
     price: {
-      value: (product, reading) => reading.money(product.priceMinor, priceCode(product)),
+      value: (product, reading) =>
+        shown(product.priceMinor, product.priceCurrencyCode ?? product.currencyCode, reading),
       sort: "priceMinor",
     },
     ways: { value: ways },
