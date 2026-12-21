@@ -18,6 +18,7 @@ import type {
 import { DeleteMenuDialog } from "./DeleteMenuDialog";
 import { DeleteMenuItemDialog } from "./DeleteMenuItemDialog";
 import { MenuTree } from "./MenuTree";
+import { fromPairs, toPairs } from "@/lib/forms/key-value";
 import { count, isItem, type Menu, type MenuItem } from "./menus";
 
 type Listed = Row<"listMenus", "menus">;
@@ -25,6 +26,8 @@ type Layout = NonNullable<Listed["layout"]>;
 type Changes = Body<"updateMenu">;
 
 const text = (value: unknown) => (typeof value === "string" ? value.trim() : "");
+const pairs = (value: unknown) => (Array.isArray(value) ? toPairs(value) : []);
+const SLUG = { pattern: "^[a-z0-9]+(?:-[a-z0-9]+)*$", maxLength: 120 };
 const optional = (value: unknown) => text(value) || null;
 
 /** Picked, not left empty: a picker needs a value for it, and the server is sent `null`. */
@@ -110,17 +113,21 @@ const settings: FieldBindings = {
 
 const create: FormBinding<Menu> = {
   kind: "form",
-  fields: { ...settings, layout: { name: "layout", values: LAYOUTS } },
+  fields: {
+    ...settings,
+    slug: { name: "slug", rules: SLUG },
+    layout: { name: "layout", values: LAYOUTS },
+  },
   initial: { layout: "STANDARD", locale: NO_LANGUAGE, isActive: true },
   request: (values) => ({
-    // PENDING slug: a menu cannot be created until its slug can be typed.
     body: {
       name: text(values.name),
+      slug: text(values.slug),
       location: optional(values.location),
       locale: language(values.locale),
       layout: (text(values.layout) || "STANDARD") as Layout,
       isActive: values.isActive !== false,
-    } satisfies Omit<Body<"createMenu">, "slug">,
+    } satisfies Body<"createMenu">,
   }),
   after: (created: Answer<"createMenu">, tools) => tools.go("detail", { id: created.menu.id }),
 };
@@ -166,7 +173,8 @@ const edit: FormBinding<Menu> = {
 const itemFields: FieldBindings = {
   label: { name: "label", rules: { maxLength: 160 } },
   linkType: { name: "linkType", values: LINKS },
-  href: { name: "href", rules: { maxLength: 2048 }, autocomplete: "off" },
+  // A heading has no address.
+  href: { name: "href", rules: { maxLength: 2048 }, autocomplete: "off", required: false },
   target: { name: "target", options: targets },
   isActive: { name: "isActive" },
 };
@@ -178,7 +186,11 @@ const addressOf = (values: Record<string, unknown>) =>
 /** The page's own menu means the top level; an item means under it. */
 const addItem: FormDialogBinding<Menu | MenuItem> = {
   kind: "form",
-  fields: { ...itemFields, rel: { name: "rel", rules: { maxLength: 120 } } },
+  fields: {
+    ...itemFields,
+    rel: { name: "rel", rules: { maxLength: 120 } },
+    config: { name: "config" },
+  },
   initial: () => ({ linkType: "INTERNAL", target: SAME_TAB, isActive: true }),
   request: (values, params, under) => ({
     params: { id: params.id ?? "" },
@@ -188,6 +200,7 @@ const addItem: FormDialogBinding<Menu | MenuItem> = {
       href: addressOf(values),
       target: target(values.target),
       rel: optional(values.rel),
+      ...(pairs(values.config).length > 0 ? { config: fromPairs(pairs(values.config)) } : {}),
       isActive: values.isActive !== false,
       ...(isItem(under) ? { parentId: under.id } : {}),
     } satisfies Body<"addMenuItem">,

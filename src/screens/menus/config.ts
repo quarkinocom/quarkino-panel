@@ -74,6 +74,12 @@ export const config: PageConfig = {
           kind: "date",
         },
       ],
+      card: {
+        title: "name",
+        sub: "slug",
+        chips: ["layout"],
+        meta: ["loc", "updated"],
+      },
       rowActions: [
         {
           id: "open-and-edit-items",
@@ -109,7 +115,7 @@ export const config: PageConfig = {
       empty: {
         title: "views.list.empty.title",
         body: "views.list.empty.body",
-        icon: "list",
+        icon: "menu",
         action: {
           id: "new-menu",
           label: "views.list.empty.action.label",
@@ -201,6 +207,15 @@ export const config: PageConfig = {
               required: true,
               help: "views.form.sections.identity.fields.name.help",
             },
+            {
+              id: "slug",
+              label: "views.form.sections.identity.fields.slug.label",
+              kind: "slug",
+              required: true,
+              ltr: true,
+              prefix: "/menus/",
+              help: "views.form.sections.identity.fields.slug.help",
+            },
           ],
         },
         {
@@ -212,12 +227,14 @@ export const config: PageConfig = {
               label: "views.form.sections.place-and-look.fields.location.label",
               kind: "text",
               ltr: true,
+              width: "half",
               help: "views.form.sections.place-and-look.fields.location.help",
             },
             {
               id: "locale",
               label: "views.form.sections.place-and-look.fields.locale.label",
               kind: "select",
+              width: "half",
               help: "views.form.sections.place-and-look.fields.locale.help",
               options: [
                 {
@@ -307,11 +324,13 @@ export const config: PageConfig = {
               label: "views.edit.sections.menu.fields.location.label",
               kind: "text",
               ltr: true,
+              width: "half",
             },
             {
               id: "locale",
               label: "views.edit.sections.menu.fields.locale.label",
               kind: "select",
+              width: "half",
             },
             {
               id: "layout",
@@ -388,6 +407,7 @@ export const config: PageConfig = {
           id: "href",
           label: "dialogs.item.fields.href.label",
           kind: "text",
+          required: true,
           ltr: true,
           help: "dialogs.item.fields.href.help",
         },
@@ -395,6 +415,7 @@ export const config: PageConfig = {
           id: "target",
           label: "dialogs.item.fields.target.label",
           kind: "select",
+          width: "half",
           options: [
             {
               id: "same-tab",
@@ -411,7 +432,13 @@ export const config: PageConfig = {
           label: "dialogs.item.fields.rel.label",
           kind: "text",
           ltr: true,
+          width: "half",
           placeholder: "dialogs.item.fields.rel.placeholder",
+        },
+        {
+          id: "config",
+          label: "dialogs.item.fields.config.label",
+          kind: "keyvalue",
         },
         {
           id: "isActive",
@@ -467,12 +494,14 @@ export const config: PageConfig = {
           id: "target",
           label: "dialogs.editItem.fields.target.label",
           kind: "select",
+          width: "half",
         },
         {
           id: "iconSlug",
           label: "dialogs.editItem.fields.iconSlug.label",
           kind: "text",
           ltr: true,
+          width: "half",
         },
         {
           id: "isActive",

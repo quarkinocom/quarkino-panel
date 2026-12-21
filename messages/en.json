@@ -6482,6 +6482,10 @@
                 "name": {
                   "label": "Name",
                   "help": "Seen in the panel only. Up to 160 characters."
+                },
+                "slug": {
+                  "label": "Slug",
+                  "help": "The storefront reads the menu by this slug and it never changes. Only a-z, 0-9 and hyphens."
                 }
               }
             },
@@ -6624,6 +6628,9 @@
             "rel": {
               "label": "rel",
               "placeholder": "noopener"
+            },
+            "config": {
+              "label": "Layout settings (optional)"
             },
             "isActive": {
               "label": "Active"

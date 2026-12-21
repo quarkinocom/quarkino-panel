@@ -60,3 +60,22 @@ test("the screen is Persian for a Persian reader", async () => {
   renderScreen(<MenusScreen view="list" />, { ...as, locale: "fa" });
   assert.ok(await screen.findByRole("heading", { level: 1, name: "منوها" }));
 });
+
+test("a menu is made with its slug and its settings", async () => {
+  const { sent, pushed } = renderScreen(<MenusScreen view="form" />, as);
+  fireEvent.change(await screen.findByLabelText(/^Name/), { target: { value: "Side" } });
+  fireEvent.change(screen.getByLabelText(/^Slug/), { target: { value: "side" } });
+  fireEvent.submit(document.querySelector("form")!);
+  await waitFor(() => assert.equal(writes(sent).length, 1));
+  const [made] = writes(sent);
+  assert.equal(call(made!), "POST /admin/menus/");
+  assert.deepEqual(made!.body, {
+    name: "Side",
+    slug: "side",
+    location: null,
+    locale: null,
+    layout: "STANDARD",
+    isActive: true,
+  });
+  await waitFor(() => assert.deepEqual(pushed, ["/content/menus/menu_new_1"]));
+});

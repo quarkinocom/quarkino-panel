@@ -46,10 +46,6 @@
       "why": "What happens to a link when a page moves is not in the contract."
     },
     {
-      "at": "views.form.sections.identity.fields.slug",
-      "why": "PENDING slug: a menu's slug is chosen once, at creation."
-    },
-    {
       "at": "views.form.side.menus-are-shared-by-organisations",
       "why": "The claim that every organisation shares a menu is not in the contract."
     },
@@ -72,10 +68,6 @@
     {
       "at": "dialogs.item.fields.icon",
       "why": "Nothing draws a media chooser yet."
-    },
-    {
-      "at": "dialogs.item.fields.config",
-      "why": "PENDING keyvalue: an item's presentation options wait for the field kind."
     },
     {
       "at": "dialogs.delete.typed",
