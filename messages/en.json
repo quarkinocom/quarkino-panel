@@ -21265,9 +21265,7 @@
         "superseded": "Superseded",
         "reversed": "Reversed",
         "title": "Deposit of {amount} · {name}",
-        "detail-sub": "{product} · {by} · {date}",
-        "toman": "IRT",
-        "minor-units": "{amount} {code} (smallest unit)"
+        "detail-sub": "{product} · {by} · {date}"
       }
     },
     "wallet-top-ups": {
@@ -21521,8 +21519,6 @@
         "off": "Off",
         "not-sellable": "Not sellable",
         "detail-sub": "{key} · credit in {currency} · created {date}",
-        "toman": "IRT",
-        "minor-units": "{amount} {code} (smallest unit)",
         "no-store": "No store"
       }
     }

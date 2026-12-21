@@ -37,8 +37,6 @@
     "superseded": ["جایگزین‌شده", "Superseded"],
     "reversed": ["برگشت‌خورده", "Reversed"],
     "title": ["واریز {amount} · {name}", "Deposit of {amount} · {name}"],
-    "detail-sub": ["{product} · {by} · {date}", "{product} · {by} · {date}"],
-    "toman": ["تومان", "IRT"],
-    "minor-units": ["{amount} {code} (کوچک‌ترین واحد)", "{amount} {code} (smallest unit)"]
+    "detail-sub": ["{product} · {by} · {date}", "{product} · {by} · {date}"]
   }
 }

@@ -21265,9 +21265,7 @@
         "superseded": "جایگزین‌شده",
         "reversed": "برگشت‌خورده",
         "title": "واریز {amount} · {name}",
-        "detail-sub": "{product} · {by} · {date}",
-        "toman": "تومان",
-        "minor-units": "{amount} {code} (کوچک‌ترین واحد)"
+        "detail-sub": "{product} · {by} · {date}"
       }
     },
     "wallet-top-ups": {
@@ -21521,8 +21519,6 @@
         "off": "خاموش",
         "not-sellable": "فروختنی نیست",
         "detail-sub": "{key} · اعتبار به {currency} · ساخته‌شده {date}",
-        "toman": "تومان",
-        "minor-units": "{amount} {code} (کوچک‌ترین واحد)",
         "no-store": "بدون فروشگاه"
       }
     }

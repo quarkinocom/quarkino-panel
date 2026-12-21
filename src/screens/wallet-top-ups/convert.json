@@ -89,8 +89,6 @@
       "{key} · اعتبار به {currency} · ساخته‌شده {date}",
       "{key} · credit in {currency} · created {date}"
     ],
-    "toman": ["تومان", "IRT"],
-    "minor-units": ["{amount} {code} (کوچک‌ترین واحد)", "{amount} {code} (smallest unit)"],
     "no-store": ["بدون فروشگاه", "No store"]
   }
 }

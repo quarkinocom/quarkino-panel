@@ -3,8 +3,6 @@ import type { Answer, Row } from "@/lib/api/shapes";
 import { formatDateTime } from "@/lib/format";
 import type { Chip, ListBinding, PageBinding, Reading, RecordBinding } from "@/lib/pages/binding";
 
-import { money } from "./money";
-
 type Listed = Row<"listWalletDeposits", "items">;
 type Deposit = Answer<"getWalletDeposit">["deposit"];
 
@@ -38,9 +36,9 @@ const paidBy = ({ paidBy }: Pick<Listed, "paidBy">) =>
 
 /** What is credited is in the wallet's currency, what is paid in the product's own. */
 const credit = (deposit: Pick<Listed, "amountMinor" | "currencyCode">, reading: Reading) =>
-  money(deposit.amountMinor, deposit.currencyCode, reading);
+  reading.money(deposit.amountMinor, deposit.currencyCode);
 const price = (deposit: Pick<Listed, "priceMinor" | "priceCurrencyCode">, reading: Reading) =>
-  money(deposit.priceMinor, deposit.priceCurrencyCode, reading);
+  reading.money(deposit.priceMinor, deposit.priceCurrencyCode);
 
 const list: ListBinding<Listed> = {
   kind: "list",

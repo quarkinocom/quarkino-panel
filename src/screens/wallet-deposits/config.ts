@@ -37,12 +37,12 @@ export const config: PageConfig = {
         {
           id: "credit",
           label: "views.list.columns.credit.label",
-          kind: "num",
+          kind: "money",
         },
         {
           id: "price",
           label: "views.list.columns.price.label",
-          kind: "num",
+          kind: "money",
         },
         {
           id: "by",
@@ -105,12 +105,12 @@ export const config: PageConfig = {
                 {
                   id: "credit",
                   label: "views.detail.tabs.details.main.fields.rows.credit.label",
-                  kind: "num",
+                  kind: "money",
                 },
                 {
                   id: "price-paid",
                   label: "views.detail.tabs.details.main.fields.rows.price-paid.label",
-                  kind: "num",
+                  kind: "money",
                 },
                 {
                   id: "product",

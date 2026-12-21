@@ -17,8 +17,6 @@ import type {
   RecordBinding,
 } from "@/lib/pages/binding";
 
-import { money } from "./money";
-
 type Listed = Row<"listWalletTopUpProducts", "products">;
 type Product = Answer<"getWalletTopUpProduct">;
 type Created = Body<"createWalletTopUpProduct">;
@@ -65,10 +63,10 @@ const list: ListBinding<Listed> = {
       sort: "key",
     },
     credit: {
-      value: (product, reading) => money(product.creditMinor, product.currencyCode, reading),
+      value: (product, reading) => reading.money(product.creditMinor, product.currencyCode),
     },
     price: {
-      value: (product, reading) => money(product.priceMinor, priceCode(product), reading),
+      value: (product, reading) => reading.money(product.priceMinor, priceCode(product)),
       sort: "priceMinor",
     },
     ways: { value: ways },
@@ -100,11 +98,11 @@ const detail: RecordBinding<Product> = {
       rows: {
         credit: {
           value: (product: Product, reading) =>
-            money(product.creditMinor, product.currencyCode, reading),
+            reading.money(product.creditMinor, product.currencyCode),
         },
         price: {
           value: (product: Product, reading) =>
-            money(product.priceMinor, priceCode(product), reading),
+            reading.money(product.priceMinor, priceCode(product)),
         },
         "price-currency": { value: (product: Product) => priceCode(product) },
         "sold-by-payment": { value: ({ soldByPayment }: Product) => soldByPayment },
