@@ -90,6 +90,16 @@ const JOBS: Job[] = [
     expiresAt: null,
     createdAt: "2026-12-17T09:00:00.000Z",
   }),
+  job("tj_applied", {
+    definitionKey: "catalog.redirects",
+    direction: "IMPORT",
+    status: "READY",
+    fileName: "redirects.csv",
+    rowCount: 210,
+    failedCount: 3,
+    expiresAt: null,
+    createdAt: "2026-11-29T09:00:00.000Z",
+  }),
 ];
 
 const EXPORTERS: Exporter[] = [

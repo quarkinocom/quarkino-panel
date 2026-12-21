@@ -1048,3 +1048,16 @@ test("an audit entry is opened, and a support visit is read", async ({ page, con
   await passesAxe(page);
   expect(consoleErrors).toEqual([]);
 });
+
+test("an import job is checked before it is applied", async ({ page, consoleErrors }) => {
+  await page.goto("/data/imports");
+  await page.getByRole("link", { name: "Prices" }).first().click();
+  await expect(page).toHaveURL(/\/data\/imports\/catalog\.prices$/);
+  await passesAxe(page);
+
+  await page.goto("/data/imports/jobs/tj_import");
+  await page.getByRole("button", { name: "Check the file" }).click();
+  await expect(page.getByRole("button", { name: "Apply" })).toBeVisible();
+  await passesAxe(page);
+  expect(consoleErrors).toEqual([]);
+});

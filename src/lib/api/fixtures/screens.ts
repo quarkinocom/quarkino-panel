@@ -67,6 +67,7 @@ import { walletAnswers } from "./screen-wallets.ts";
 import { exportDestinationAnswers } from "./screen-export-destinations.ts";
 import { exportAnswers } from "./screen-exports.ts";
 import { auditAnswers } from "./screen-audit.ts";
+import { importAnswers } from "./screen-imports.ts";
 
 /** `/a/{id}` against `/a/x`, with the parameters it found, or `null`. */
 function matched(pattern: string, path: string): Record<string, string> | null {
@@ -142,6 +143,7 @@ const everyAnswer = () => [
   ...exportDestinationAnswers(),
   ...exportAnswers(),
   ...auditAnswers(),
+  ...importAnswers(),
 ];
 
 const OPERATIONS = everyAnswer().map(([operation]) => operation);

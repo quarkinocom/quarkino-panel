@@ -1,0 +1,145 @@
+/** Written by scripts/convert-screen.mjs. Change convert.json and run it again. */
+import {
+  applyImportJob,
+  downloadImportFailures,
+  downloadImportTemplate,
+  listImportJobRecords,
+  listImporters,
+  previewImportJob,
+  uploadImport,
+} from "@/lib/api/generated/quarkino-operations";
+import type { PageConfig } from "@/lib/pages/schema";
+
+export const config: PageConfig = {
+  id: "imports",
+  nav: "data.imports",
+  title: "title",
+  operations: [
+    applyImportJob,
+    downloadImportFailures,
+    downloadImportTemplate,
+    listImportJobRecords,
+    listImporters,
+    previewImportJob,
+    uploadImport,
+  ],
+  views: {
+    list: {
+      kind: "list",
+      title: "title",
+      subtitle: "views.list.subtitle",
+      path: "/data/imports",
+      columns: [
+        {
+          id: "name",
+          label: "views.list.columns.name.label",
+          kind: "title",
+        },
+        {
+          id: "key",
+          label: "views.list.columns.key.label",
+          kind: "code",
+        },
+        {
+          id: "match",
+          label: "views.list.columns.match.label",
+          kind: "text",
+        },
+        {
+          id: "cols",
+          label: "views.list.columns.cols.label",
+          kind: "num",
+        },
+      ],
+      card: {
+        title: "name",
+        sub: "key",
+        meta: ["match"],
+        end: "cols",
+      },
+      rowActions: [
+        {
+          id: "download-template",
+          label: "views.list.rowActions.download-template.label",
+          icon: "download",
+          operation: downloadImportTemplate,
+          to: "dialog:template",
+        },
+      ],
+      open: "view:upload",
+      empty: {
+        title: "views.list.empty.title",
+        body: "views.list.empty.body",
+        icon: "upload",
+      },
+    },
+    upload: {
+      kind: "custom",
+      title: "views.upload.title",
+      subtitle: "views.upload.subtitle",
+      path: "/data/imports/[key]",
+      back: "list",
+    },
+    preview: {
+      kind: "custom",
+      title: "views.preview.title",
+      subtitle: "views.preview.subtitle",
+      path: "/data/imports/jobs/[id]",
+      back: "upload",
+    },
+  },
+  dialogs: {
+    template: {
+      kind: "form",
+      icon: "download",
+      title: "dialogs.template.title",
+      body: "dialogs.template.body",
+      callout: {
+        tone: "info",
+        body: "dialogs.template.callout.body",
+      },
+      fields: [
+        {
+          id: "format",
+          label: "dialogs.template.fields.format.label",
+          kind: "radio",
+          options: [
+            {
+              id: "csv",
+              label: "dialogs.template.fields.format.options.csv.label",
+            },
+            {
+              id: "xlsx",
+              label: "dialogs.template.fields.format.options.xlsx.label",
+            },
+            {
+              id: "jsonl",
+              label: "dialogs.template.fields.format.options.jsonl.label",
+            },
+          ],
+        },
+      ],
+      confirm: {
+        id: "confirm",
+        label: "dialogs.template.confirm.label",
+        operation: downloadImportTemplate,
+      },
+      toast: "dialogs.template.toast",
+    },
+    apply: {
+      kind: "confirm",
+      tone: "danger",
+      title: "dialogs.apply.title",
+      callout: {
+        tone: "warning",
+        body: "dialogs.apply.callout.body",
+      },
+      confirm: {
+        id: "confirm",
+        label: "dialogs.apply.confirm.label",
+        operation: applyImportJob,
+      },
+      toast: "dialogs.apply.toast",
+    },
+  },
+};

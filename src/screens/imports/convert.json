@@ -1,0 +1,243 @@
+{
+  "paths": {
+    "list": "/data/imports",
+    "upload": "/data/imports/[key]",
+    "preview": "/data/imports/jobs/[id]"
+  },
+  "custom": [
+    {
+      "at": "views.upload",
+      "why": "The upload cannot be sent, so the page says what a file for this import must hold and offers its template. The panel's transport sends JSON only (RequestSpec.body is stringified under content-type application/json), so a multipart file cannot be sent, and the contract gives uploadImport no request body to type one against."
+    },
+    {
+      "at": "views.preview",
+      "why": "A job is read, previewed and applied from one page that draws what the job's state says: not yet previewed, previewed, applied, or refused. The preview answer and its one-time token live on the page, since nothing stores them."
+    }
+  ],
+  "text": {
+    "views.upload.subtitle": [
+      "پیش از بارگذاری بدانید فایل چه می‌خواهد",
+      "What a file for this import must hold"
+    ],
+    "views.preview.title": ["بررسی فایل", "Check the file"],
+    "views.preview.subtitle": ["هنوز چیزی نوشته نشده", "Nothing is written until you apply"],
+    "dialogs.apply.title": ["این فایل اعمال شود؟", "Apply this file?"],
+    "dialogs.apply.toast": ["فایل اعمال شد", "The file was applied"],
+    "dialogs.template.title": ["قالب {name}", "Template for {name}"]
+  },
+  "words": {
+    "step-upload": ["بارگذاری", "Upload"],
+    "step-preview": ["پیش‌نمایش", "Preview"],
+    "step-apply": ["اعمال", "Apply"],
+    "preview-now": ["بررسی فایل", "Check the file"],
+    "preview-again": ["بررسی دوباره", "Check again"],
+    "apply": ["اعمال", "Apply"],
+    "apply-failures": ["دریافت ردیف‌های ردشده", "Download refused rows"],
+    "not-previewed": ["هنوز بررسی نشده", "Not checked yet"],
+    "not-previewed-body": [
+      "فایل بارگذاری شده است و چیزی نوشته نشده. بررسی، فایل را واقعاً اجرا می‌کند و سپس همه‌چیز را برمی‌گرداند.",
+      "The file is uploaded and nothing is written. Checking runs it for real, then rolls everything back."
+    ],
+    "running-title": ["در حال کار", "Working"],
+    "running-body": ["این صفحه خودش دوباره می‌خواند.", "This page asks again by itself."],
+    "c-created": ["ساخته‌شده", "Created"],
+    "c-updated": ["به‌روزشده", "Updated"],
+    "c-skipped": ["بدون تغییر", "Unchanged"],
+    "c-errors": ["خطا", "Errors"],
+    "c-failed": ["ردشده", "Refused"],
+    "c-written": ["نوشته‌شده", "Written"],
+    "errors-title": [
+      "{count, plural, one {یک ردیف خطا دارد} other {# ردیف خطا دارند}}",
+      "{count, plural, one {# row has errors} other {# rows have errors}}"
+    ],
+    "errors-body": [
+      "با «همه یا هیچ»، یک ردیف بد یعنی هیچ‌چیز نوشته نمی‌شود. فایل را درست کنید و دوباره بارگذاری کنید، یا «بهترین تلاش» را برگزینید.",
+      "With all-or-nothing, one bad row means nothing is written. Fix the file and upload it again, or choose best effort to leave the bad rows out."
+    ],
+    "t-errors": ["ردیف‌های دارای خطا (نمونه)", "Rows with errors (samples)"],
+    "t-effect": ["اثر بر قیمت‌ها", "Effect on prices"],
+    "col-line": ["ردیف", "Line"],
+    "col-record": ["رکورد", "Record"],
+    "col-problem": ["مشکل", "Problem"],
+    "col-column": ["ستون", "Column"],
+    "col-product": ["نمونه", "Row"],
+    "col-before": ["پیش از", "Before"],
+    "col-after": ["پس از", "After"],
+    "t-columns": ["ستون‌ها", "Columns"],
+    "extra": ["اضافه", "Extra"],
+    "optional": ["اختیاری", "Optional"],
+    "extra-sub": [
+      "این ورودی آن را نمی‌شناسد و نوشته نمی‌شود.",
+      "This import does not know it; it is not written."
+    ],
+    "missing-sub": ["اختیاری است و همان‌طور که هست می‌ماند.", "Optional; left as it is."],
+    "mode": ["شیوه‌ی اعمال", "How to apply"],
+    "all-or-nothing": ["همه یا هیچ", "All or nothing"],
+    "all-or-nothing-sub": [
+      "با یک ردیف بد هیچ‌چیز نوشته نمی‌شود.",
+      "One bad row and nothing is written."
+    ],
+    "best-effort": ["بهترین تلاش", "Best effort"],
+    "best-effort-sub": [
+      "هر ردیف جدا؛ ردیف‌های بد کنار گذاشته می‌شوند.",
+      "Each row on its own; bad rows are left out."
+    ],
+    "apply-dry-title": ["آنچه نوشته می‌شود", "What will be written"],
+    "apply-created": ["{n, number} رکورد تازه", "{n, number} new records"],
+    "apply-updated": ["{n, number} رکورد تغییر می‌کند", "{n, number} records change"],
+    "apply-skipped": ["{n, number} ردیف بدون تغییر", "{n, number} rows unchanged"],
+    "apply-errors": [
+      "{n, number} ردیف خطادار کنار گذاشته می‌شود",
+      "{n, number} rows with errors left out"
+    ],
+    "apply-nothing": [
+      "با این خطاها در حالت «همه یا هیچ» هیچ‌چیز نوشته نمی‌شود.",
+      "With these errors, all-or-nothing would write nothing."
+    ],
+    "apply-warn": [
+      "بازگشتی در کار نیست. مقدارهای قدیمی در تاریخچه‌ی هر رکورد می‌مانند.",
+      "There is no undo. Old values stay in each record’s history."
+    ],
+    "applied": ["اعمال شد", "Applied"],
+    "applied-title": [
+      "{count, plural, one {یک ردیف نوشته نشد} other {# ردیف نوشته نشد}}",
+      "{count, plural, one {# row was not written} other {# rows were not written}}"
+    ],
+    "applied-body": [
+      "فایل ردیف‌های ردشده سرستون‌های خودتان را دارد، با ستونی برای دلیل. درستش کنید و دوباره بارگذاری کنید؛ ردیف‌های درست رد می‌شوند.",
+      "The refused-rows file has your own headers plus a reason column. Fix it and upload it again; rows that are already right are skipped."
+    ],
+    "aborted-title": ["چیزی نوشته نشد", "Nothing was changed"],
+    "aborted-body": [
+      "به یک ردیف بد رسید و همه‌چیز را برگرداند. «یک ردیف ردشده» یعنی همان‌جا ایستاد، نه اینکه فقط یک ردیف بد است. فایل را درست کنید، یا دوباره بررسی کنید و با بهترین تلاش اعمال کنید.",
+      "It reached a bad row and rolled everything back. “1 refused” means it stopped there, not that only one row is bad. Fix the file, or check again and apply with best effort."
+    ],
+    "expired-title": ["اعتبار پیش‌نمایش تمام شد", "The preview has expired"],
+    "expired-body": [
+      "پیش‌نمایش سی دقیقه معتبر است. دوباره بررسی کنید و سپس اعمال کنید.",
+      "A preview lasts thirty minutes. Check again, then apply."
+    ],
+    "failed-title": ["کار ناموفق بود", "The job failed"],
+    "records": [
+      "رکوردهایی که این ورودی ساخت یا تغییر داد",
+      "Records this import created or changed"
+    ],
+    "records-note": [
+      "ردیف‌های بدون تغییر نمی‌آیند. بازگشتی در کار نیست؛ مقدارهای قدیمی در تاریخچه‌ی هر رکورد هستند.",
+      "Unchanged rows are not listed. There is no undo; old values are in each record’s history."
+    ],
+    "col-type": ["نوع رکورد", "Record type"],
+    "col-id": ["شناسه", "Record id"],
+    "col-action": ["کار", "Action"],
+    "a-create": ["ساخته شد", "Created"],
+    "a-update": ["تغییر کرد", "Updated"],
+    "more": ["بیشتر", "More"],
+    "none-written": ["رکوردی نوشته نشد", "No record was written"],
+    "f-file": ["فایل", "File"],
+    "f-import": ["ورودی", "Import"],
+    "f-rows": ["ردیف‌ها", "Rows"],
+    "f-id": ["شناسه", "Id"],
+    "f-key": ["کلید", "Key"],
+    "f-match": ["تطبیق با", "Matched by"],
+    "f-about": ["درباره", "About"],
+    "up-cannot-title": ["بارگذاری از اینجا ممکن نیست", "Uploading is not possible from here"],
+    "up-cannot-body": [
+      "این پنل هنوز نمی‌تواند فایل بفرستد. فایل را با قالب بسازید و از راه دیگری بارگذاری کنید؛ سپس شناسه‌ی کار را در این بخش باز کنید.",
+      "The panel cannot send a file yet. Build the file from the template and upload it another way; then open the job here."
+    ],
+    "up-columns": ["ستون‌های فایل", "Columns of the file"],
+    "col-name": ["نام", "Name"],
+    "col-type2": ["نوع", "Type"],
+    "read-only": ["فقط‌خواندنی", "Read only"],
+    "writable": ["قابل نوشتن", "Writable"],
+    "template": ["دریافت قالب", "Download the template"],
+    "tips-1": ["سرستون‌ها را انگلیسی نگه دارید", "Keep the headers in English"],
+    "tips-1b": [
+      "سرستونِ ترجمه‌شده، ستونِ گم‌شده حساب می‌شود.",
+      "A translated header counts as a missing column."
+    ],
+    "tips-2": ["همه‌ی ستون‌های قابل نوشتن باید باشند", "Every writable column must be there"],
+    "tips-2b": [
+      "حتی برای تغییر یکی از آن‌ها. از قالب یا یک خروجی شروع کنید.",
+      "Even to change one of them. Start from the template or an export."
+    ],
+    "tips-3": ["خروجیِ دست‌نخورده چیزی را تغییر نمی‌دهد", "An unedited export changes nothing"],
+    "tips-3b": [
+      "سرستون‌های خروجی همان سرستون‌های ورودی‌اند.",
+      "Export headers are the import headers."
+    ],
+    "tips": ["پیش از بارگذاری", "Before you upload"],
+    "not-found": ["چنین ورودی‌ای نیست", "There is no such import"],
+    "none": ["هیچ", "None"],
+    "previous": ["قبلی", "Previous"],
+    "steps": ["گام‌ها", "Steps"]
+  },
+  "ids": {},
+  "kinds": [],
+  "omit": [
+    {
+      "at": "views.result",
+      "why": "The same page as preview, drawn once the job is applied."
+    },
+    {
+      "at": "views.aborted",
+      "why": "The same page as preview, drawn once the job is applied."
+    },
+    {
+      "at": "views.list.actions.upload-a-file",
+      "why": "The panel's transport sends JSON only (RequestSpec.body is stringified under content-type application/json), so a multipart file cannot be sent, and the contract gives uploadImport no request body to type one against."
+    },
+    {
+      "at": "views.list.rowActions.upload-a-file",
+      "why": "The panel's transport sends JSON only (RequestSpec.body is stringified under content-type application/json), so a multipart file cannot be sent, and the contract gives uploadImport no request body to type one against."
+    },
+    {
+      "at": "views.list.columns.perm",
+      "why": "The importer does not say which permission it needs."
+    },
+    {
+      "at": "views.preview.actions.preview-again",
+      "why": "The page draws it itself, where the job is known."
+    },
+    {
+      "at": "views.preview.actions.another-file",
+      "why": "The panel's transport sends JSON only (RequestSpec.body is stringified under content-type application/json), so a multipart file cannot be sent, and the contract gives uploadImport no request body to type one against."
+    },
+    {
+      "at": "views.preview.actions.apply",
+      "why": "The page draws it itself, once there is a preview to confirm."
+    },
+    {
+      "at": "dialogs.template.fields.format.options.csv.description",
+      "why": "The design has no description for it."
+    },
+    {
+      "at": "dialogs.template.fields.format.options.xlsx.description",
+      "why": "The design has no description for it."
+    },
+    {
+      "at": "dialogs.template.fields.format.options.jsonl.description",
+      "why": "The design has no description for it."
+    },
+    {
+      "at": "dialogs.apply.dry",
+      "why": "The counts come from the preview the page holds; the dialog states them itself."
+    },
+    {
+      "at": "dialogs.apply.fields.mode",
+      "why": "The page offers the two modes as two buttons, so the dialog already knows which."
+    },
+    {
+      "at": "views.upload.actions.template",
+      "why": "The page draws it itself, for the importer it is about."
+    },
+    {
+      "at": "views.upload.actions.upload-and-preview",
+      "why": "The panel's transport sends JSON only (RequestSpec.body is stringified under content-type application/json), so a multipart file cannot be sent, and the contract gives uploadImport no request body to type one against."
+    },
+    {
+      "at": "dialogs.template.fields.typeKey",
+      "why": "The content types an entries template is for are listed by another operation this page does not read, and a field that is only drawn for one importer cannot be drawn."
+    }
+  ]
+}

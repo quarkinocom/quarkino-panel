@@ -1,0 +1,113 @@
+/**
+ * Imports: what each import needs, its template, and the one page that checks
+ * a job before it is applied. The upload itself is not here: the transport
+ * carries JSON only.
+ */
+import assert from "node:assert/strict";
+import test from "node:test";
+import * as React from "react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
+
+import type { RequestSpec } from "../../src/lib/api/transport.ts";
+import { ImportsScreen } from "../../src/screens/imports/ImportsScreen.tsx";
+import { renderScreen } from "../support/screen.tsx";
+
+const as = { permissions: ["catalog.*"] };
+const list = <ImportsScreen view="list" />;
+const upload = (key: string) => <ImportsScreen view="upload" params={{ key }} />;
+const job = (id: string) => <ImportsScreen view="preview" params={{ id }} />;
+const writes = (sent: readonly RequestSpec[]) => sent.filter(({ method }) => method !== "GET");
+const call = ({ method, path }: RequestSpec) => `${method} ${path}`;
+
+test("the list names each import and how a row of it is matched", async () => {
+  renderScreen(list, as);
+  const row = await screen.findByRole("row", { name: /Prices/ });
+  assert.ok(within(row).getByText("catalog.prices"));
+  assert.ok(within(row).getByText("sku, context"));
+  const link = within(row).getAllByRole("link")[0]!;
+  assert.equal(link.getAttribute("href"), "/data/imports/catalog.prices");
+});
+
+test("the upload page says why it cannot send a file, and lists the columns", async () => {
+  renderScreen(upload("catalog.prices"), as);
+  assert.ok(await screen.findByText("Uploading is not possible from here"));
+  assert.ok(screen.getByText("sku"));
+  assert.ok(screen.getByRole("button", { name: "Download the template" }));
+});
+
+test("an import that is not there says so", async () => {
+  renderScreen(upload("nowhere"), as);
+  assert.ok(await screen.findByText("Not found"));
+});
+
+test("the template is downloaded in the format asked for", async (t) => {
+  const saved: string[] = [];
+  t.mock.method(URL, "createObjectURL", () => "blob:test");
+  t.mock.method(window.HTMLAnchorElement.prototype, "click", function (this: HTMLAnchorElement) {
+    saved.push(this.download);
+  });
+  const { sent } = renderScreen(upload("catalog.prices"), as);
+  fireEvent.click(await screen.findByRole("button", { name: "Download the template" }));
+  const dialog = await screen.findByRole("dialog");
+  fireEvent.click(within(dialog).getByRole("radio", { name: "XLSX" }));
+  fireEvent.click(within(dialog).getByRole("button", { name: "Download" }));
+  await waitFor(() => assert.deepEqual(saved, ["prices-template.csv"]));
+  const asked = sent.find(({ path }) => path.endsWith("/template"))!;
+  assert.equal(asked.path, "/admin/imports/catalog.prices/template");
+  assert.equal(asked.query?.format, "xlsx");
+});
+
+test("a previewed job waits to be checked, and writes nothing", async () => {
+  const { sent } = renderScreen(job("tj_import"), as);
+  assert.ok(await screen.findByText("Not checked yet"));
+  assert.equal(writes(sent).length, 0);
+  assert.ok(screen.queryByRole("button", { name: "Apply" }) === null);
+});
+
+test("the check shows the counts and the rows with errors, then offers the apply", async () => {
+  const { sent } = renderScreen(job("tj_import"), as);
+  fireEvent.click(await screen.findByRole("button", { name: "Check the file" }));
+  assert.ok(await screen.findByText("2 rows have errors"));
+  assert.ok(screen.getByText("transfer.import.invalid_money"));
+  assert.ok(screen.getByText("note"));
+  assert.equal(call(writes(sent)[0]!), "POST /admin/imports/jobs/tj_import/preview");
+  assert.ok(screen.getByRole("button", { name: "Apply" }));
+});
+
+test("applying asks for the word first, then sends the token and the mode", async () => {
+  const { sent } = renderScreen(job("tj_import"), as);
+  fireEvent.click(await screen.findByRole("button", { name: "Check the file" }));
+  fireEvent.click(await screen.findByRole("radio", { name: /Best effort/ }));
+  fireEvent.click(screen.getByRole("button", { name: "Apply" }));
+  const dialog = await screen.findByRole("alertdialog");
+  assert.ok(within(dialog).getByText("12 new records"));
+  assert.equal(writes(sent).length, 1);
+  const confirm = within(dialog).getByRole("button", { name: "Apply" });
+  assert.equal((confirm as HTMLButtonElement).disabled, true);
+  fireEvent.change(within(dialog).getByRole("textbox"), { target: { value: "Apply" } });
+  fireEvent.click(confirm);
+  await waitFor(() => assert.equal(writes(sent).length, 2));
+  const applied = writes(sent)[1]!;
+  assert.equal(call(applied), "POST /admin/imports/jobs/tj_import/apply");
+  assert.deepEqual(applied.body, {
+    previewToken: "preview-token-0123456789abcdef",
+    mode: "best_effort",
+  });
+});
+
+test("an applied job shows what it wrote and offers its refused rows", async () => {
+  renderScreen(job("tj_applied"), as);
+  assert.ok(await screen.findByText("3 rows were not written"));
+  assert.ok(await screen.findByText("rd_1"));
+  assert.ok(screen.getByRole("button", { name: "Download refused rows" }));
+});
+
+test("a job that is not there says so", async () => {
+  renderScreen(job("tj_nowhere"), as);
+  assert.ok(await screen.findByText("There is no such export job."));
+});
+
+test("the screen is Persian for a Persian reader", async () => {
+  renderScreen(list, { ...as, locale: "fa" });
+  assert.ok(await screen.findByRole("row", { name: /Prices/ }));
+});

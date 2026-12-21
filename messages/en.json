@@ -23066,6 +23066,174 @@
         "close": "Close",
         "export-note": "The file is built as an export job."
       }
+    },
+    "imports": {
+      "title": "Imports",
+      "views": {
+        "list": {
+          "subtitle": "Every import is three steps: upload, preview, apply. The preview is never skipped.",
+          "columns": {
+            "name": {
+              "label": "Import"
+            },
+            "key": {
+              "label": "Key"
+            },
+            "match": {
+              "label": "A row is matched by"
+            },
+            "cols": {
+              "label": "Columns"
+            }
+          },
+          "rowActions": {
+            "download-template": {
+              "label": "Download template"
+            }
+          },
+          "empty": {
+            "title": "No imports for you",
+            "body": "Each import needs the write permission of its list. Ask an administrator."
+          }
+        },
+        "upload": {
+          "title": "Upload a file",
+          "subtitle": "What a file for this import must hold"
+        },
+        "preview": {
+          "title": "Check the file",
+          "subtitle": "Nothing is written until you apply"
+        }
+      },
+      "dialogs": {
+        "template": {
+          "fields": {
+            "format": {
+              "options": {
+                "csv": {
+                  "label": "CSV"
+                },
+                "xlsx": {
+                  "label": "XLSX"
+                },
+                "jsonl": {
+                  "label": "JSONL"
+                }
+              },
+              "label": "Format"
+            }
+          },
+          "title": "Template for {name}",
+          "body": "A file with the right headers and one example row.",
+          "callout": {
+            "body": "Cost columns appear only for someone with the cost permission."
+          },
+          "confirm": {
+            "label": "Download"
+          },
+          "toast": "Template downloaded"
+        },
+        "apply": {
+          "title": "Apply this file?",
+          "callout": {
+            "body": "There is no undo. Old values stay in each record’s history. Mails and steps the panel’s own screens run are not run here."
+          },
+          "confirm": {
+            "label": "Apply"
+          },
+          "toast": "The file was applied"
+        }
+      },
+      "words": {
+        "step-upload": "Upload",
+        "step-preview": "Preview",
+        "step-apply": "Apply",
+        "preview-now": "Check the file",
+        "preview-again": "Check again",
+        "apply": "Apply",
+        "apply-failures": "Download refused rows",
+        "not-previewed": "Not checked yet",
+        "not-previewed-body": "The file is uploaded and nothing is written. Checking runs it for real, then rolls everything back.",
+        "running-title": "Working",
+        "running-body": "This page asks again by itself.",
+        "c-created": "Created",
+        "c-updated": "Updated",
+        "c-skipped": "Unchanged",
+        "c-errors": "Errors",
+        "c-failed": "Refused",
+        "c-written": "Written",
+        "errors-title": "{count, plural, one {# row has errors} other {# rows have errors}}",
+        "errors-body": "With all-or-nothing, one bad row means nothing is written. Fix the file and upload it again, or choose best effort to leave the bad rows out.",
+        "t-errors": "Rows with errors (samples)",
+        "t-effect": "Effect on prices",
+        "col-line": "Line",
+        "col-record": "Record",
+        "col-problem": "Problem",
+        "col-column": "Column",
+        "col-product": "Row",
+        "col-before": "Before",
+        "col-after": "After",
+        "t-columns": "Columns",
+        "extra": "Extra",
+        "optional": "Optional",
+        "extra-sub": "This import does not know it; it is not written.",
+        "missing-sub": "Optional; left as it is.",
+        "mode": "How to apply",
+        "all-or-nothing": "All or nothing",
+        "all-or-nothing-sub": "One bad row and nothing is written.",
+        "best-effort": "Best effort",
+        "best-effort-sub": "Each row on its own; bad rows are left out.",
+        "apply-dry-title": "What will be written",
+        "apply-created": "{n, number} new records",
+        "apply-updated": "{n, number} records change",
+        "apply-skipped": "{n, number} rows unchanged",
+        "apply-errors": "{n, number} rows with errors left out",
+        "apply-nothing": "With these errors, all-or-nothing would write nothing.",
+        "apply-warn": "There is no undo. Old values stay in each record’s history.",
+        "applied": "Applied",
+        "applied-title": "{count, plural, one {# row was not written} other {# rows were not written}}",
+        "applied-body": "The refused-rows file has your own headers plus a reason column. Fix it and upload it again; rows that are already right are skipped.",
+        "aborted-title": "Nothing was changed",
+        "aborted-body": "It reached a bad row and rolled everything back. “1 refused” means it stopped there, not that only one row is bad. Fix the file, or check again and apply with best effort.",
+        "expired-title": "The preview has expired",
+        "expired-body": "A preview lasts thirty minutes. Check again, then apply.",
+        "failed-title": "The job failed",
+        "records": "Records this import created or changed",
+        "records-note": "Unchanged rows are not listed. There is no undo; old values are in each record’s history.",
+        "col-type": "Record type",
+        "col-id": "Record id",
+        "col-action": "Action",
+        "a-create": "Created",
+        "a-update": "Updated",
+        "more": "More",
+        "none-written": "No record was written",
+        "f-file": "File",
+        "f-import": "Import",
+        "f-rows": "Rows",
+        "f-id": "Id",
+        "f-key": "Key",
+        "f-match": "Matched by",
+        "f-about": "About",
+        "up-cannot-title": "Uploading is not possible from here",
+        "up-cannot-body": "The panel cannot send a file yet. Build the file from the template and upload it another way; then open the job here.",
+        "up-columns": "Columns of the file",
+        "col-name": "Name",
+        "col-type2": "Type",
+        "read-only": "Read only",
+        "writable": "Writable",
+        "template": "Download the template",
+        "tips-1": "Keep the headers in English",
+        "tips-1b": "A translated header counts as a missing column.",
+        "tips-2": "Every writable column must be there",
+        "tips-2b": "Even to change one of them. Start from the template or an export.",
+        "tips-3": "An unedited export changes nothing",
+        "tips-3b": "Export headers are the import headers.",
+        "tips": "Before you upload",
+        "not-found": "There is no such import",
+        "none": "None",
+        "previous": "Previous",
+        "steps": "Steps"
+      }
     }
   }
 }
