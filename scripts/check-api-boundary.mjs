@@ -27,11 +27,12 @@ const COMPOSITION_ROOT = "config/backend.ts";
 
 /**
  * The generated operations: values in the panel's own `Operation` shape, but
- * naming one product's endpoints. A **screen** is where a product's endpoints
- * belong, so `app/` may import them; a component takes them as props.
+ * naming one product's endpoints, and `shapes`, the types of what those answer
+ * and are sent. A **screen** is where a product's endpoints belong, so `app/`
+ * and `screens/` may import them; a component takes them as props.
  */
-const OPERATIONS = /^@\/lib\/api\/generated\/[a-z-]+-operations$/;
-const SCREENS = "app/";
+const SCREEN_ONLY = /^@\/lib\/api\/(?:generated\/[a-z-]+-operations|shapes)$/;
+const SCREENS = ["app/", "screens/"];
 
 /** The one place allowed to know a backend's shapes. */
 const ADAPTER_DIR = "lib/api/";
@@ -44,12 +45,13 @@ const IMPORT_SPECIFIER = /from\s+["']([^"']+)["']/g;
  * Not the whole of `@/lib/api`. The normalised layer that lives there —
  * `AppError`, `ListQuery`, the hooks, the cache provider — is exactly what a
  * component is supposed to use; forbidding it would forbid the thing the
- * adapter exists to offer. Three targets carry a backend's identity:
+ * adapter exists to offer. Four targets carry a backend's identity:
  *
  *   @/lib/api            the barrel, which exports the Quarkino namespace
  *                        and nothing else
  *   @/lib/api/generated  the generated types themselves
  *   @/lib/api/adapters   one module per backend
+ *   @/lib/api/shapes     the generated types again, by operation
  *
  * The first version of this rule matched the whole namespace and reported the
  * root layout for mounting the query cache. That is the false-positive shape
@@ -60,7 +62,7 @@ const IMPORT_SPECIFIER = /from\s+["']([^"']+)["']/g;
  * `@/lib/api-contract` are different modules.
  */
 const BACKEND_SPECIFIC =
-  /^(?:@\/lib\/api$|@\/lib\/api\/(?:generated|adapters)(?:\/|$)|(?:\.{1,2}\/)*(?:src\/)?lib\/api\/(?:generated|adapters)(?:\/|$))/;
+  /^(?:@\/lib\/api$|@\/lib\/api\/(?:generated|adapters|shapes)(?:\/|$)|(?:\.{1,2}\/)*(?:src\/)?lib\/api\/(?:generated|adapters|shapes)(?:\/|$))/;
 
 function sourceFiles(directory) {
   const files = [];
@@ -92,7 +94,8 @@ for (const file of sourceFiles(root)) {
 
   for (const match of source.matchAll(IMPORT_SPECIFIER)) {
     if (!BACKEND_SPECIFIC.test(match[1])) continue;
-    if (relative.startsWith(SCREENS) && OPERATIONS.test(match[1])) continue;
+    if (SCREENS.some((directory) => relative.startsWith(directory)) && SCREEN_ONLY.test(match[1]))
+      continue;
     const line = source.slice(0, match.index).split("\n").length;
     offences.push(`${root}/${relative}:${line}  imports ${match[1]}`);
   }

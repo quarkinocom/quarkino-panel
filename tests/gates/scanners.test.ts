@@ -111,6 +111,7 @@ const SCANNERS = [
       "@/lib/api",
       "@/lib/api/adapters/quarkino",
       "@/lib/api/generated/quarkino-operations",
+      "@/lib/api/shapes",
     ],
   },
 ];
