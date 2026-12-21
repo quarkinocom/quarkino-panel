@@ -4,14 +4,6 @@
     "detail": "/system/service-clients/[id]",
     "form": "/system/service-clients/new"
   },
-  "specPatches": {
-    "icons": {},
-    "fieldKinds": {
-      "key:slug": ["text", "ltr"],
-      "ips:tags": ["textarea"],
-      "scopes:checks": ["textarea"]
-    }
-  },
   "omit": [
     {
       "at": "views.list.views",
@@ -67,5 +59,33 @@
       "اگر گم شد، کلید تازه‌ای صادر کنید و این را باطل کنید.",
       "If it is lost, issue a new key and revoke this one."
     ]
-  }
+  },
+  "kinds": [
+    {
+      "at": "views.form.sections.identity.fields.key",
+      "kind": "text",
+      "ltr": true,
+      "why": "No field kind draws a slug. The server checks its shape."
+    },
+    {
+      "at": "views.form.sections.access.fields.scopes",
+      "kind": "textarea",
+      "why": "The scopes the server knows come beside the list's rows, where a field's options cannot reach. One a line, and the server refuses an unknown one."
+    },
+    {
+      "at": "views.form.sections.access.fields.ips",
+      "kind": "textarea",
+      "why": "Nothing draws a tags field. One range a line, and the server checks each."
+    },
+    {
+      "at": "dialogs.edit.fields.scopes",
+      "kind": "textarea",
+      "why": "The scopes the server knows come beside the list's rows, where a field's options cannot reach. One a line, and the server refuses an unknown one."
+    },
+    {
+      "at": "dialogs.edit.fields.ips",
+      "kind": "textarea",
+      "why": "Nothing draws a tags field. One range a line, and the server checks each."
+    }
+  ]
 }

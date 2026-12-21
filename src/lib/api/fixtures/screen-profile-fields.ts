@@ -123,7 +123,12 @@ export function profileFieldAnswers(): FixtureAnswer[] {
     [
       deleteProfileField,
       ({ params }) => {
-        if (!find(params.id)) return missing();
+        const found = find(params.id);
+        if (!found) return missing();
+        // The one question of these that has been answered.
+        if (found.key === "company_name") {
+          return refuse(409, "CONFLICT", "profile_fields.has_answers", "People have answered it.");
+        }
         fields = fields.filter((one) => one.id !== params.id);
         return ok(undefined, 204);
       },

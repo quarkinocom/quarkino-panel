@@ -202,6 +202,26 @@ test("a word that is also a group of words would lose the group, and is said", (
   assert.match(convert(spec(), recipe({ words })).errors.join("\n"), /words\.level: is a word and/);
 });
 
+test("a field drawn as another kind says why, and loses the options it cannot show", () => {
+  const given = spec() as ReturnType<typeof spec> & { dialogs: object };
+  given.dialogs = {
+    edit: {
+      title: ["ویرایش", "Edit"],
+      confirm: { label: ["ذخیره", "Save"] },
+      fields: [{ k: "tags", type: "tags", label: ["برچسب", "Tags"], options: [["یک", "One"]] }],
+    },
+  };
+  assert.match(convert(given).errors.join(), /nothing draws a "tags" field/);
+  const at = "dialogs.edit.fields.tags";
+  const page = convert(given, recipe({ kinds: [{ at, kind: "textarea", why: "One a line." }] }));
+  assert.deepEqual(page.errors, []);
+  assert.equal(page.config.dialogs.edit.fields?.[0]?.options, undefined);
+  const silent = convert(given, recipe({ kinds: [{ at, kind: "textarea" }] }));
+  assert.match(silent.errors.join(), /without a reason/);
+  const gone = convert(spec(), recipe({ kinds: [{ at, kind: "textarea", why: "One." }] }));
+  assert.match(gone.errors.join(), /names "dialogs.edit.fields.tags"/);
+});
+
 test("a dialog's part nothing draws stops it until it is left out", () => {
   const given = spec() as Record<string, unknown>;
   given.dialogs = {

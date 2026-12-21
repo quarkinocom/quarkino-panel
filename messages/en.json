@@ -4731,12 +4731,12 @@
           "toast": "Field switched off; answers kept"
         },
         "delete": {
-          "title": "Switch off “{name}” instead of deleting it?",
-          "body": "A field somebody has answered can only be switched off, and the answers stay. This page cannot see whether anyone has, so switching off is the safe choice, and you can bring the field back at any time.",
+          "title": "Delete “{name}” for good?",
+          "body": "Only a field nobody has answered is deleted, and it cannot be undone. If it has answers the server refuses and nothing changes; switch it off instead, and the answers stay.",
           "confirm": {
-            "label": "Switch off instead"
+            "label": "Delete for good"
           },
-          "toast": "Field switched off; answers kept"
+          "toast": "Field deleted"
         }
       },
       "words": {
@@ -5490,7 +5490,12 @@
             },
             "role": {
               "label": "Role in this organisation",
-              "help": "Only roles below your own level."
+              "help": "Only roles below your own level.",
+              "options": {
+                "no-role": {
+                  "label": "No role"
+                }
+              }
             }
           },
           "title": "Invite to “{name}”",
@@ -5513,7 +5518,13 @@
         "memberRole": {
           "fields": {
             "role": {
-              "label": "Role"
+              "label": "Role",
+              "options": {
+                "no-role": {
+                  "label": "No role",
+                  "description": "Stays a member, with no access"
+                }
+              }
             }
           },
           "title": "{name}’s role",
@@ -5594,7 +5605,445 @@
         "no-keys": "No keys have been issued yet",
         "edit-title": "Edit “{name}”",
         "edit-submit": "Save",
-        "edit-toast": "Changes saved"
+        "edit-toast": "Changes saved",
+        "erased": "{count, plural, =0 {No memberships} one {# membership} other {# memberships}} will be erased, with its orders, entries, carts, cases, coupons, invitations and storefront keys."
+      }
+    },
+    "roles": {
+      "title": "Roles and permissions",
+      "views": {
+        "list": {
+          "subtitle": "You act only on roles below your own level, and give only what you hold yourself.",
+          "actions": {
+            "why-can-t-they": {
+              "label": "Why can’t they?"
+            },
+            "compare-roles": {
+              "label": "Compare roles"
+            },
+            "permission-catalogue": {
+              "label": "Permission catalogue"
+            },
+            "new-role": {
+              "label": "New role"
+            }
+          },
+          "search": "Search by name or key",
+          "columns": {
+            "name": {
+              "label": "Role"
+            },
+            "level": {
+              "label": "Level"
+            },
+            "kind": {
+              "label": "Kind"
+            },
+            "caps": {
+              "label": "Capabilities"
+            },
+            "holders": {
+              "label": "Direct holders"
+            },
+            "desc": {
+              "label": "Description"
+            }
+          },
+          "rowActions": {
+            "open": {
+              "label": "Open"
+            },
+            "change-capabilities": {
+              "label": "Change capabilities"
+            },
+            "name-and-level": {
+              "label": "Name and level"
+            },
+            "delete": {
+              "label": "Delete"
+            }
+          },
+          "empty": {
+            "title": "No custom role yet",
+            "body": "The five system roles are always here. For a new kind of work, make a role with just what it needs.",
+            "action": {
+              "label": "New role"
+            }
+          }
+        },
+        "detail": {
+          "actions": {
+            "name-and-level": {
+              "label": "Name and level"
+            },
+            "change-capabilities": {
+              "label": "Change capabilities"
+            }
+          },
+          "more": {
+            "why-can-t-they": {
+              "label": "Why can’t they?"
+            },
+            "delete-role": {
+              "label": "Delete role"
+            }
+          },
+          "tabs": {
+            "capabilities": {
+              "side": {
+                "stats": {
+                  "items": {
+                    "direct-holders": {
+                      "label": "Direct holders"
+                    },
+                    "level": {
+                      "label": "Level"
+                    }
+                  }
+                },
+                "this-number-is-not-everyone": {
+                  "title": "This number is not everyone",
+                  "body": "It counts direct assignments only, expired ones too; organisation memberships and open invitations are not counted. Check the organisations’ member lists before deleting or changing it."
+                }
+              },
+              "label": "Capabilities",
+              "main": {
+                "what-and-how-far": {
+                  "title": "What, and how far",
+                  "note": "Scope: the acting organisation · only their own rows (@own) · every organisation (@all_orgs). One scope per capability.",
+                  "actions": {
+                    "change": {
+                      "label": "Change"
+                    }
+                  }
+                },
+                "holders-feel-a-change-on-their-next-request": {
+                  "title": "Holders feel a change on their next request",
+                  "body": "Nobody is signed out; buttons on pages they already have open start to answer 403."
+                }
+              }
+            },
+            "details": {
+              "label": "Details",
+              "main": {
+                "details": {
+                  "title": "Details",
+                  "actions": {
+                    "edit": {
+                      "label": "Edit"
+                    }
+                  },
+                  "rows": {
+                    "key": {
+                      "label": "Key"
+                    },
+                    "name": {
+                      "label": "Name"
+                    },
+                    "description": {
+                      "label": "Description"
+                    },
+                    "level": {
+                      "label": "Level"
+                    },
+                    "display-order": {
+                      "label": "Display order"
+                    },
+                    "system-role": {
+                      "label": "System role"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "grants": {
+          "title": "Change capabilities",
+          "subtitle": "The whole set is saved at once; whatever is not chosen is taken away.",
+          "submit": {
+            "label": "Save capabilities",
+            "toast": "Saved; holders get it on their next request"
+          }
+        },
+        "form": {
+          "title": "New role",
+          "subtitle": "A new role is held by nobody and changes nothing until it is given.",
+          "side": {
+            "after-creating-it": {
+              "title": "After creating it",
+              "body": "Give it from a person’s page, or choose it when inviting to an organisation."
+            }
+          },
+          "sections": {
+            "name-and-rank": {
+              "title": "Name and rank",
+              "fields": {
+                "name": {
+                  "label": "Name",
+                  "help": "One language; up to 120 characters."
+                },
+                "key": {
+                  "label": "Key",
+                  "help": "Lower-case letters, digits and _; starts with a letter. It never changes."
+                },
+                "desc": {
+                  "label": "Description"
+                },
+                "level": {
+                  "label": "Level",
+                  "help": "0 to 1000; below your own level."
+                },
+                "order": {
+                  "label": "Display order"
+                }
+              }
+            }
+          },
+          "submit": {
+            "label": "Create role",
+            "toast": "Role created"
+          }
+        },
+        "edit": {
+          "title": "Name and level of {name}",
+          "sections": {
+            "details": {
+              "title": "Details",
+              "fields": {
+                "key": {
+                  "label": "Key",
+                  "help": "Code and seeds find a role by key; it never changes."
+                },
+                "name": {
+                  "label": "Name"
+                },
+                "desc": {
+                  "label": "Description",
+                  "help": "Up to 500 characters."
+                },
+                "level": {
+                  "label": "Level",
+                  "help": "Raising the level lets its holders act on roles they could not touch before."
+                },
+                "order": {
+                  "label": "Display order"
+                }
+              }
+            }
+          },
+          "submit": {
+            "label": "Save",
+            "toast": "Role saved"
+          }
+        },
+        "matrix": {
+          "title": "Compare roles",
+          "subtitle": "Each capability in each role, with its scope",
+          "actions": {
+            "why-can-t-they": {
+              "label": "Why can’t they?"
+            },
+            "new-role": {
+              "label": "New role"
+            }
+          }
+        },
+        "catalog": {
+          "title": "Permission catalogue",
+          "subtitle": "Each capability delivers a set of these fine permissions. New content types appear here at once.",
+          "actions": {
+            "refresh": {
+              "label": "Refresh"
+            }
+          }
+        }
+      },
+      "dialogs": {
+        "explain": {
+          "fields": {
+            "who": {
+              "label": "Person",
+              "help": "Empty means you. Asking about someone else also needs users.view."
+            },
+            "perm": {
+              "label": "Permission"
+            },
+            "org": {
+              "label": "In organisation"
+            }
+          },
+          "title": "Why can’t they?",
+          "confirm": {
+            "label": "Explain"
+          },
+          "toast": "Answered"
+        },
+        "delete": {
+          "title": "Delete “{name}”?",
+          "body": "Nobody holds this role directly. Organisation members or open invitations with this role lose it without warning. Deleting cannot be undone.",
+          "confirm": {
+            "label": "Delete role"
+          },
+          "toast": "Role deleted"
+        },
+        "reassign": {
+          "fields": {
+            "to": {
+              "options": {
+                "editor": {
+                  "label": "Editor"
+                },
+                "support": {
+                  "label": "Support"
+                },
+                "stock-trainee": {
+                  "label": "Stock trainee"
+                }
+              },
+              "label": "Move them to",
+              "help": "Only roles below your level whose capabilities you hold."
+            }
+          },
+          "title": "People hold “{name}”",
+          "body": "A role is not deleted while anybody holds it. Choose where its holders go.",
+          "callout": {
+            "body": "End dates are kept and lapsed grants are not moved. Entries restricted to this role become restricted to the new one. If the delete is then refused, holders may end up with both roles."
+          },
+          "confirm": {
+            "label": "Move and delete"
+          },
+          "toast": "Holders moved and role deleted"
+        }
+      },
+      "words": {
+        "system": "System",
+        "custom": "Custom",
+        "about": "{key} · level {level, number} · order {order, number}",
+        "holders": "{count, plural, =0 {no direct holders} one {# direct holder} other {# direct holders}}",
+        "capability": "Capability",
+        "scope": {
+          "none": "None",
+          "own": "Own rows only",
+          "org": "This organisation",
+          "all": "All organisations"
+        },
+        "no-capabilities": "This role has no capability yet",
+        "system-title": "Changes last until the next deploy",
+        "system-body": "The capabilities, level and order of a system role are put back at every deploy; only its name and description stay. It cannot be deleted.",
+        "find": "Find a capability",
+        "nothing-found": "No capability by that name",
+        "clear": "Clear the search",
+        "from-core": "Core",
+        "from-module": "{owner} module",
+        "unlisted": "Not on this instance’s list",
+        "install-only": "Install tier only",
+        "not-held": "You do not hold this: you cannot grant it, and leaving it chosen is refused.",
+        "gives-roles": "This also gives every Roles action, including granting rights.",
+        "last-save-title": "The last save wins",
+        "last-save-body": "Capabilities have no version. If a colleague saves meanwhile, their change is lost without a word. Reload before saving.",
+        "for-role": "Capabilities of “{name}”",
+        "whom": "{count, plural, =0 {Nobody holds this role directly} one {# direct holder} other {# direct holders}}, plus organisation members with this role",
+        "changed": "{count, plural, one {# change} other {# changes}}",
+        "not-saved": "Not saved",
+        "compare-title": "Capability × role",
+        "offered-title": "Grantable on this instance",
+        "from": "From",
+        "default-in": "Default in",
+        "nowhere": "No role",
+        "more-roles": "Showing {shown, number} of {total, number} roles.",
+        "tree": "Group › resource › action",
+        "permission-node": "{label} ({permission})",
+        "vocabularies-title": "Two vocabularies",
+        "vocabularies-body": "Roles hold capabilities (users:manage). Each action asks for a fine permission (users.list). This page is read only.",
+        "no-permissions": "No permission is declared",
+        "read-again": "Read again",
+        "answer": "Answer",
+        "result": "Result",
+        "allowed": "Allowed",
+        "refused": "Refused",
+        "reason": "Reason",
+        "covered-by": "Covered by",
+        "missing": "Missing capability",
+        "none-missing": "Nothing is missing",
+        "not-covered": "No capability covers it",
+        "in-organisation": "In organisation",
+        "who": "Person",
+        "weighed": "Roles weighed",
+        "weighed-role": "Role",
+        "weighed-level": "Level",
+        "weighed-via": "Covers via",
+        "none-weighed": "There was no role to weigh",
+        "momentary": "Asking is not logged, and answers only for right now.",
+        "person-choice": "{name} · {email}",
+        "choose-role": "Choose a role",
+        "cap": {
+          "content-manage": "Manage content",
+          "media-manage": "Manage media",
+          "forms-manage": "Forms",
+          "submissions-manage": "Form submissions",
+          "orders-manage": "Orders",
+          "order_reopen-manage": "Reopen orders",
+          "order_refund_resolve-manage": "Resolve refunds",
+          "tax_confirm-manage": "Confirm tax",
+          "wallet_adjust-manage": "Adjust wallets",
+          "payments-review": "Review payments",
+          "coupon_release-manage": "Release coupons",
+          "translation_review-manage": "Review translations",
+          "coupon_publish-manage": "Publish coupons",
+          "order_desk-manage": "Order desk",
+          "inventory_cost-manage": "Cost prices",
+          "costing_policy-manage": "Costing policy",
+          "stocktake-manage": "Stocktakes",
+          "stocktake_review-manage": "Review stocktakes",
+          "claims-manage": "Claims",
+          "subscriptions-manage": "Subscriptions",
+          "order_discounts-manage": "Order discounts",
+          "order_payments-manage": "Order payments",
+          "order_unpublished-manage": "Order unpublished items",
+          "shipping-manage": "Shipping",
+          "coupons-manage": "Coupons",
+          "newsletter-manage": "Newsletter",
+          "menus-manage": "Menus",
+          "taxonomy-manage": "Taxonomy",
+          "specs-manage": "Product specifications",
+          "users-manage": "Users and roles",
+          "organizations-manage": "Organisations",
+          "memberships-manage": "Memberships",
+          "settings-manage": "Settings",
+          "notifications-manage": "Notifications",
+          "cases-manage": "Cases",
+          "ugc-manage": "User content",
+          "impersonation-manage": "Impersonation",
+          "impersonation_readonly-manage": "Read-only impersonation",
+          "features-manage": "Features",
+          "audit-read": "Read the audit log",
+          "personal_data-export": "Export personal data",
+          "supervision-read": "Read supervision",
+          "history-search": "Search history",
+          "users-read": "Read users",
+          "wallet_deposits-view": "See wallet deposits",
+          "newsletter-view": "See the newsletter",
+          "service_clients-manage": "Service clients",
+          "realtime-view": "See live connections",
+          "broadcasts-manage": "Broadcasts",
+          "webhooks-manage": "Webhooks",
+          "users-merge": "Merge users",
+          "content-read": "Read content",
+          "content-author": "Author content",
+          "media-read": "Read media",
+          "media-author": "Add media",
+          "notifications-author": "Write notifications",
+          "order_desk-author": "Take orders at the desk",
+          "inventory_config-manage": "Inventory configuration",
+          "orders-author": "Create orders",
+          "cases-author": "Open cases",
+          "orders-report": "Order reports",
+          "content-report": "Content reports",
+          "subscriptions-report": "Subscription reports",
+          "instance-manage": "Manage the instance",
+          "locales-manage": "Languages"
+        }
       }
     }
   }

@@ -121,7 +121,7 @@ export const config: PageConfig = {
       empty: {
         title: "views.list.empty.title",
         body: "views.list.empty.body",
-        icon: "users",
+        icon: "building",
         action: {
           id: "new-organisation",
           label: "views.list.empty.action.label",
@@ -794,6 +794,12 @@ export const config: PageConfig = {
           label: "dialogs.invite.fields.role.label",
           kind: "select",
           help: "dialogs.invite.fields.role.help",
+          options: [
+            {
+              id: "no-role",
+              label: "dialogs.invite.fields.role.options.no-role.label",
+            },
+          ],
         },
       ],
       confirm: {
@@ -825,6 +831,13 @@ export const config: PageConfig = {
           id: "role",
           label: "dialogs.memberRole.fields.role.label",
           kind: "radio",
+          options: [
+            {
+              id: "no-role",
+              label: "dialogs.memberRole.fields.role.options.no-role.label",
+              description: "dialogs.memberRole.fields.role.options.no-role.description",
+            },
+          ],
         },
       ],
       confirm: {

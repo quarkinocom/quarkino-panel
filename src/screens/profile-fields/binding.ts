@@ -15,6 +15,8 @@ import type {
   Reading,
 } from "@/lib/pages/binding";
 
+import { DeleteFieldDialog } from "./DeleteFieldDialog";
+
 type Field = Row<"listProfileFields", "fields">;
 type Role = Row<"listRoles", "roles">;
 type Created = Body<"createProfileField">;
@@ -238,9 +240,6 @@ export const binding: PageBinding = {
       kind: "confirm",
       request: (field: Field) => ({ params: { id: idOf(field) } }),
     },
-    delete: {
-      kind: "confirm",
-      request: (field: Field) => ({ params: { id: idOf(field) } }),
-    },
+    delete: { kind: "custom", Component: DeleteFieldDialog },
   },
 };

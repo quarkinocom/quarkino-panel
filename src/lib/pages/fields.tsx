@@ -240,7 +240,9 @@ export function fieldMetadata(
     readOnly: field.kind === "readonly" || (editing && binding.createOnly) || undefined,
     config: {
       ...binding.rules,
-      options: choices ?? binding.options?.(reading) ?? own,
+      options: choices
+        ? [...(binding.values ? (own ?? []) : []), ...choices]
+        : (binding.options?.(reading) ?? own),
       placeholder: field.placeholder ? t(field.placeholder) : undefined,
       autocomplete: binding.autocomplete,
       prefix: field.prefix,

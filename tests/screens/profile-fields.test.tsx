@@ -143,17 +143,28 @@ test("switching a question off asks first, then sends the one call", async () =>
   );
 });
 
-test("delete offers to switch off instead, and never deletes", async () => {
+test("a question is deleted for good, after it is asked", async () => {
   const { sent } = renderScreen(list, as);
   await openMenu("National ID");
   fireEvent.click(await screen.findByRole("menuitem", { name: "Delete" }));
   const dialog = await screen.findByRole("alertdialog");
-  fireEvent.click(within(dialog).getByRole("button", { name: "Switch off instead" }));
-  await waitFor(() => assert.equal(writes(sent).length, 1));
-  assert.deepEqual(
-    writes(sent).map(({ method }) => method),
-    ["POST"],
+  assert.equal(writes(sent).length, 0);
+  fireEvent.click(within(dialog).getByRole("button", { name: "Delete for good" }));
+  await waitFor(() =>
+    assert.deepEqual(
+      writes(sent).map(({ method, path }) => `${method} ${path}`),
+      ["DELETE /admin/profile-fields/pf_national_id"],
+    ),
   );
+});
+
+test("one that has answers is refused, and the dialog says so", async () => {
+  renderScreen(list, as);
+  await openMenu("Company name");
+  fireEvent.click(await screen.findByRole("menuitem", { name: "Delete" }));
+  const dialog = await screen.findByRole("alertdialog");
+  fireEvent.click(within(dialog).getByRole("button", { name: "Delete for good" }));
+  assert.ok(await within(dialog).findByText("People have answered it."));
 });
 
 test("a switched-off question can be switched back on, and nothing else of it is touched", async () => {

@@ -8,12 +8,6 @@
   "editPaths": {
     "edit": "/people/organizations/[id]/edit"
   },
-  "specPatches": {
-    "icons": {
-      "building": "users"
-    },
-    "dropOptions": ["role:select", "role:radio"]
-  },
   "omit": [
     {
       "at": "views.list.views",
@@ -50,6 +44,42 @@
     {
       "at": "dialogs.revokeKey.callout",
       "why": "It warns when this is the organisation's only active key. The dialog does not know the other keys."
+    },
+    {
+      "at": "dialogs.deleteActive.dry",
+      "why": "The counts of orders and entries are nowhere in the contract. The body says that all its data goes."
+    },
+    {
+      "at": "dialogs.delete.dry",
+      "why": "Only the number of members is in the contract. The dialog says that one and names the rest."
+    },
+    {
+      "at": "dialogs.delete.typed",
+      "why": "The dialog is the screen's own and asks for the organisation's real key."
+    },
+    {
+      "at": "dialogs.invite.fields.role.options.editor",
+      "why": "A sample. The roles are read from listRoles."
+    },
+    {
+      "at": "dialogs.invite.fields.role.options.support",
+      "why": "A sample. The roles are read from listRoles."
+    },
+    {
+      "at": "dialogs.invite.fields.role.options.fulfilment",
+      "why": "A sample. The roles are read from listRoles."
+    },
+    {
+      "at": "dialogs.memberRole.fields.role.options.editor",
+      "why": "A sample. The roles are read from listRoles."
+    },
+    {
+      "at": "dialogs.memberRole.fields.role.options.support",
+      "why": "A sample. The roles are read from listRoles."
+    },
+    {
+      "at": "dialogs.memberRole.fields.role.options.organisation-admin",
+      "why": "A sample. The roles are read from listRoles."
     }
   ],
   "text": {
@@ -126,6 +156,10 @@
     "no-keys": ["هنوز کلیدی صادر نشده", "No keys have been issued yet"],
     "edit-title": ["ویرایش «{name}»", "Edit “{name}”"],
     "edit-submit": ["ذخیره", "Save"],
-    "edit-toast": ["تغییرات ذخیره شد", "Changes saved"]
+    "edit-toast": ["تغییرات ذخیره شد", "Changes saved"],
+    "erased": [
+      "{count, plural, =0 {عضویتی ندارد} other {# عضویت}} پاک می‌شود، همراه سفارش‌ها، نوشته‌ها، سبدها، پرونده‌ها، کدهای تخفیف، دعوت‌ها و کلیدهای فروشگاه.",
+      "{count, plural, =0 {No memberships} one {# membership} other {# memberships}} will be erased, with its orders, entries, carts, cases, coupons, invitations and storefront keys."
+    ]
   }
 }

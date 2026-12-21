@@ -21,6 +21,8 @@ import type {
   TableBlockBinding,
 } from "@/lib/pages/binding";
 
+import { DeleteOrganizationDialog } from "./DeleteOrganizationDialog";
+
 type Listed = Row<"listOrganizations", "organizations">;
 type Org = NonNullable<Answer<"getOrganization">["organization"]>;
 type Member = Row<"listOrganizationMembers", "members">;
@@ -51,6 +53,10 @@ const standing = (org: Standing, reading: Reading): Chip[] => [
 ];
 
 const text = (value: unknown) => (typeof value === "string" ? value.trim() : "");
+
+/** Chosen, not left empty: a picker needs a value for it, and the server is sent `null`. */
+const NO_ROLE = "NONE";
+const roleId = (value: unknown) => (text(value) === NO_ROLE ? null : text(value) || null);
 
 /** A role is its id to the server, and its name to a person. */
 const roles = {
@@ -295,24 +301,24 @@ const invite: FormDialogBinding<Org> = {
   kind: "form",
   fields: {
     email: { name: "email", rules: { maxLength: 254 } },
-    role: { name: "roleId", choices: roles },
+    role: { name: "roleId", values: { "no-role": NO_ROLE }, choices: roles },
   },
-  request: ({ email, roleId }, _page, org) => ({
+  request: ({ email, roleId: role }, _page, org) => ({
     params: { id: org.id },
     body: {
       email: text(email),
-      ...(text(roleId) && { roleId: text(roleId) }),
+      ...(roleId(role) && { roleId: roleId(role) }),
     } satisfies Body<"createOrganizationInvitation">,
   }),
 };
 
 const memberRole: FormDialogBinding<Member> = {
   kind: "form",
-  fields: { role: { name: "roleId", choices: roles } },
-  initial: (member) => ({ roleId: member.roleId }),
-  request: ({ roleId }, _page, member) => ({
+  fields: { role: { name: "roleId", values: { "no-role": NO_ROLE }, choices: roles } },
+  initial: (member) => ({ roleId: member.roleId ?? NO_ROLE }),
+  request: ({ roleId: role }, _page, member) => ({
     params: { userId: member.userId },
-    body: { roleId: text(roleId) || null } satisfies MemberChanges,
+    body: { roleId: roleId(role) } satisfies MemberChanges,
   }),
 };
 
@@ -364,11 +370,7 @@ export const binding: PageBinding = {
     suspend: setStatus("SUSPENDED"),
     archive: setStatus("ARCHIVED"),
     deleteActive: setStatus("SUSPENDED"),
-    delete: {
-      kind: "confirm",
-      request: ({ id }: Listed) => ({ params: { id } }),
-      after: (_answer, tools) => tools.go("list"),
-    },
+    delete: { kind: "custom", Component: DeleteOrganizationDialog },
     invite,
     revokeInvite: {
       kind: "confirm",

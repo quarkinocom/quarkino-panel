@@ -26,6 +26,7 @@ The words go to `screens.<id>` in `messages/en.json` and `messages/fa.json`, by 
    It fails on an operation the contract does not have, a permission that disagrees with it, a
    sample left in the text, and anything nothing draws yet. Settle each in `convert.json`:
    - `omit`: `{ "at", "why" }` leaves a part out. The reason is required.
+   - `kinds`: `{ "at", "kind", "why" }` draws a field as another kind than the spec's.
    - `text`: `{ "<at>": ["fa", "en"] }` replaces words, with `{name}` for a value.
    - `words`: words the binding needs and the spec does not have.
    - `ids`: a better id than the one read off the English label.

@@ -77,6 +77,8 @@ export interface RowSource<Row> {
   params?(page: PageParams): PageParams;
   /** For an operation that answers every row at once. */
   pick?(answer: never): readonly Row[];
+  /** The filter a search is sent as, where the operation has no `q` of its own. */
+  searchAs?: string;
   /** What the operation is always asked for, under what the operator asks. */
   query?(page: PageParams): Pick<ListQuery, "filters" | "sort">;
   rowId(row: Row): string;
@@ -102,7 +104,10 @@ export interface FieldChoice {
 export interface FieldBinding {
   /** The request's property. A server's complaint about it lands on this field. */
   name: string;
-  /** What each of the config's options sends, by the option's id. */
+  /**
+   * What each of the config's options sends, by the option's id. With `choices`,
+   * the ones named here stand before those the server gives.
+   */
   values?: Readonly<Record<string, string>>;
   /** Options the binding itself makes, where neither the config nor a read has them. */
   options?(reading: Reading): FieldChoice[];

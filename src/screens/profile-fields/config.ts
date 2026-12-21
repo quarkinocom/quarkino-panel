@@ -111,7 +111,7 @@ export const config: PageConfig = {
       empty: {
         title: "views.list.empty.title",
         body: "views.list.empty.body",
-        icon: "user",
+        icon: "idCard",
         action: {
           id: "new-field",
           label: "views.list.empty.action.label",

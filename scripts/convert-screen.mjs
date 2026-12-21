@@ -18,6 +18,7 @@
  *   text       words to use instead of the spec's, as `[fa, en]`
  *   words      words the binding needs that the spec only shows as sample data
  *   ids        a shorter id where the spec's own text makes a poor one
+ *   kinds      a field drawn as another kind than the spec's, each with the reason
  *
  * It refuses rather than guesses. An operation the contract does not have, a
  * permission the contract does not agree with, a control nothing here draws, a
@@ -35,6 +36,7 @@ const FIELD_KINDS = new Set(
     "readonly tags range keyvalue slug translations color richtext code"
   ).split(" "),
 );
+const CHOICE_KINDS = new Set(["select", "multiselect", "radio", "checks"]);
 const DRAWN_BLOCKS = new Set("fields table timeline stats callout list form".split(" "));
 const TONES = { info: "info", ok: "success", warn: "warning", bad: "danger" };
 
@@ -80,6 +82,7 @@ export function convertScreen(spec, recipe, { operations, icons }) {
   const usedText = new Set();
   const usedIds = new Set();
   const usedCustom = new Set();
+  const usedKinds = new Set();
   const usedOperations = new Set();
   const targets = [];
 
@@ -215,11 +218,17 @@ export function convertScreen(spec, recipe, { operations, icons }) {
       entries,
       (field) => field.k,
       (field, here) => {
-        const type = field.type ?? "text";
+        const other = (recipe.kinds ?? []).find((one) => one.at === here);
+        if (other) {
+          usedKinds.add(here);
+          if (!other.why?.trim())
+            errors.push(`convert.json: "${here}" is another kind without a reason`);
+        }
+        const type = other?.kind ?? field.type ?? "text";
         if (!FIELD_KINDS.has(type)) errors.push(`${here}: nothing draws a "${type}" field yet`);
         const options = each(
           `${here}.options`,
-          field.options,
+          !other || CHOICE_KINDS.has(type) ? field.options : [],
           (option) => slug(english(option.t ?? option)),
           (option, place) => ({
             label: text(`${place}.label`, option.t ?? option),
@@ -230,7 +239,7 @@ export function convertScreen(spec, recipe, { operations, icons }) {
           label: text(`${here}.label`, field.label),
           kind: type,
           required: field.req ? true : undefined,
-          ltr: field.ltr ? true : undefined,
+          ltr: (other?.ltr ?? field.ltr) ? true : undefined,
           width: field.w === "half" ? "half" : undefined,
           prefix: field.prefix,
           help: optional(`${here}.help`, field.help),
@@ -331,11 +340,13 @@ export function convertScreen(spec, recipe, { operations, icons }) {
     const path = recipe.paths?.[id];
     if (!path) errors.push(`${at}: say where it lives in "paths"`);
     // A record is called by its own name, and the spec's title is a sample of one.
-    const named = entry.kind !== "detail" && entry.title;
+    // Drawn by hand it has no record to be called by, so "text" may name it.
+    const spoken = (part) => entry.kind !== "detail" || recipe.text?.[`${at}.${part}`];
+    const named = entry.title && spoken("title");
     const base = {
       kind: entry.kind,
       title: named ? text(`${at}.title`, entry.title) : "title",
-      subtitle: entry.kind === "detail" ? undefined : optional(`${at}.subtitle`, entry.sub),
+      subtitle: spoken("subtitle") ? optional(`${at}.subtitle`, entry.sub) : undefined,
       path,
       back: entry.back?.replace(/^view:/, ""),
       actions: actions(`${at}.actions`, entry.actions),
@@ -531,6 +542,11 @@ export function convertScreen(spec, recipe, { operations, icons }) {
     "custom",
     (recipe.custom ?? []).map((entry) => entry.at),
     usedCustom,
+  );
+  stale(
+    "kinds",
+    (recipe.kinds ?? []).map((entry) => entry.at),
+    usedKinds,
   );
   stale("text", Object.keys(recipe.text ?? {}), usedText);
   stale("ids", Object.keys(recipe.ids ?? {}), usedIds);

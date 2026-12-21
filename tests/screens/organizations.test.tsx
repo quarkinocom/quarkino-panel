@@ -250,8 +250,12 @@ test("deleting a suspended organisation asks first, sends one call, and goes bac
   fireEvent.click(await screen.findByRole("menuitem", { name: "Delete (suspended only)" }));
   const dialog = await screen.findByRole("alertdialog");
   assert.ok(within(dialog).getByText("Delete “South branch” for good?"));
-  assert.equal(writes(sent).length, 0);
-  fireEvent.click(within(dialog).getByRole("button", { name: "Delete for good" }));
+  const erase = within(dialog).getByRole("button", {
+    name: "Delete for good",
+  }) as HTMLButtonElement;
+  assert.equal(erase.disabled, true);
+  fireEvent.change(within(dialog).getByRole("textbox"), { target: { value: "south" } });
+  fireEvent.click(erase);
   await waitFor(() => assert.equal(writes(sent).length, 1));
   assert.equal(call(writes(sent)[0]!), "DELETE /admin/organizations/org_south");
   await waitFor(() => assert.deepEqual(pushed, ["/people/organizations"]));

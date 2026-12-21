@@ -7,18 +7,6 @@
   "editPaths": {
     "edit": "/people/profile-fields/[id]/edit"
   },
-  "specPatches": {
-    "icons": {
-      "idCard": "user"
-    },
-    "fieldKinds": {
-      "config:code": ["textarea"]
-    },
-    "why": {
-      "icons": "icons.tsx has no idCard yet; the list's empty state is drawn with user until it does.",
-      "fieldKinds": "No field kind draws code. The type settings are a JSON text in a textarea; the server checks them."
-    }
-  },
   "ids": {
     "views.list.rowActions.switch-off-answers-are-kept": "switch-off"
   },
@@ -53,7 +41,7 @@
     },
     {
       "at": "dialogs.delete.callout",
-      "why": "It says a field without answers is deleted by this button. The dialog's button switches off, and the page cannot tell whether a field has answers."
+      "why": "The dialog's own text says it: the server deletes only a field nobody answered."
     }
   ],
   "text": {
@@ -63,14 +51,13 @@
       "از همه‌ی فرم‌ها برداشته می‌شود و در درصد تکمیل پروفایل حساب نمی‌شود. پاسخ‌های موجود می‌ماند و با روشن کردن دوباره برمی‌گردد.",
       "It leaves every form and no longer counts toward profile completion. The answers stay and return when you switch it back on."
     ],
-    "dialogs.delete.title": [
-      "به‌جای حذف «{name}» خاموشش کنید؟",
-      "Switch off “{name}” instead of deleting it?"
-    ],
+    "dialogs.delete.title": ["«{name}» برای همیشه حذف شود؟", "Delete “{name}” for good?"],
     "dialogs.delete.body": [
-      "فیلدی که کسی به آن پاسخ داده فقط خاموش می‌شود و پاسخ‌ها می‌مانند. از اینجا نمی‌شود دید کسی پاسخ داده یا نه، پس خاموش کردن امن‌ترین کار است و هر وقت خواستید برش می‌گردانید.",
-      "A field somebody has answered can only be switched off, and the answers stay. This page cannot see whether anyone has, so switching off is the safe choice, and you can bring the field back at any time."
-    ]
+      "فقط فیلدی حذف می‌شود که کسی به آن پاسخ نداده باشد، و برگشت ندارد. اگر پاسخی داشته باشد سرور قبول نمی‌کند و چیزی عوض نمی‌شود؛ آن‌وقت خاموشش کنید تا پاسخ‌ها بماند.",
+      "Only a field nobody has answered is deleted, and it cannot be undone. If it has answers the server refuses and nothing changes; switch it off instead, and the answers stay."
+    ],
+    "dialogs.delete.confirm.label": ["حذف برای همیشه", "Delete for good"],
+    "dialogs.delete.toast": ["فیلد حذف شد", "Field deleted"]
   },
   "words": {
     "active": ["فعال", "Active"],
@@ -96,5 +83,12 @@
     "edit-submit": ["ذخیره", "Save"],
     "edit-toast": ["تغییرات ذخیره شد", "Changes saved"],
     "back-on": ["فیلد دوباره پرسیده می‌شود", "The field is asked again"]
-  }
+  },
+  "kinds": [
+    {
+      "at": "views.form.sections.type-settings.fields.config",
+      "kind": "textarea",
+      "why": "No field kind draws code. The type settings are a JSON text; the server checks them."
+    }
+  ]
 }

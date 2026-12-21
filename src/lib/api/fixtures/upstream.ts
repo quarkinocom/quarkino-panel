@@ -423,6 +423,13 @@ function fixtureAccess(requested: string | null): Response {
           "settings.*",
           "media.*",
           "terms_documents.*",
+          "users.*",
+          "roles.*",
+          "security.*",
+          "service_clients.*",
+          "profile_fields.*",
+          "organizations.*",
+          "memberships.*",
         ]
       : ["content.*.list:own"],
     organization: { id: acting.id, isRoot: acting.isRoot, key: acting.key, name: acting.name },

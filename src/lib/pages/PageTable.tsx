@@ -61,11 +61,16 @@ export function useRows(
   const path = fillPath(operation.path, source.params?.(params) ?? params);
 
   const always = source.query?.(params);
+  const { search, ...rest } = query;
+  const asked =
+    source.searchAs && search
+      ? { ...rest, filters: { ...query.filters, [source.searchAs]: search } }
+      : query;
   const page = useList<unknown>(
     `${resourceOf(config, operation)}#${path}`,
     path,
     operation.list ?? WHOLE,
-    always ? { ...always, ...query, filters: { ...query.filters, ...always.filters } } : query,
+    always ? { ...always, ...asked, filters: { ...asked.filters, ...always.filters } } : asked,
     { enabled: paged && !unasked(source, query), placeholderData: keepPreviousData },
   );
   const all = useRecord<readonly unknown[]>(
@@ -73,7 +78,10 @@ export function useRows(
   );
 
   if (paged) {
-    return { ...page, endpoint: operation.list!, result: page.data, every: NO_ROWS };
+    const endpoint: ListEndpoint = source.searchAs
+      ? { ...operation.list!, searchable: true }
+      : operation.list!;
+    return { ...page, endpoint, result: page.data, every: NO_ROWS };
   }
   const every = all.record ?? NO_ROWS;
   const rows = narrowed(every, source, query, reading);

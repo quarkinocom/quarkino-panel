@@ -1,7 +1,6 @@
 /**
  * Service clients: what the screen does with the answers it gets, and the one
- * key that is shown once. Every operation here is experimental, so each test says
- * which of them the panel accepted.
+ * key that is shown once.
  */
 import assert from "node:assert/strict";
 import test from "node:test";
@@ -12,15 +11,7 @@ import type { RequestSpec } from "../../src/lib/api/transport.ts";
 import { ServiceClientsScreen } from "../../src/screens/service-clients/ServiceClientsScreen.tsx";
 import { refusal, renderScreen } from "../support/screen.tsx";
 
-const ACCEPTED = [
-  "listServiceClients",
-  "createServiceClient",
-  "getServiceClient",
-  "updateServiceClient",
-  "issueServiceClientKey",
-  "revokeServiceClientKey",
-];
-const as = { permissions: ["service_clients.*"], experimental: ACCEPTED };
+const as = { permissions: ["service_clients.*"] };
 
 const list = <ServiceClientsScreen view="list" />;
 const detail = (id: string) => <ServiceClientsScreen view="detail" params={{ id }} />;
@@ -41,12 +32,6 @@ test("the list draws the clients, and each leads to its own page", async () => {
   assert.ok(screen.getByText("Disabled"));
   const create = screen.getByRole("link", { name: "New client" });
   assert.equal(create.getAttribute("href"), "/system/service-clients/new");
-});
-
-test("until the panel accepts the experimental operations nothing is offered to write", async () => {
-  renderScreen(list, { permissions: ["service_clients.*"] });
-  await screen.findByRole("link", { name: "Partner warehouse" });
-  assert.ok(screen.queryByRole("link", { name: "New client" }) === null);
 });
 
 test("a list with nothing in it offers the first client", async () => {
