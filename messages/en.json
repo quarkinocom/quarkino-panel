@@ -21880,6 +21880,80 @@
         "reject": "Reject",
         "unknown-payer": "Unknown payer"
       }
+    },
+    "refund-attempts": {
+      "title": "Refund attempts",
+      "views": {
+        "list": {
+          "subtitle": "Refunds the gateway never answered. Check the gateway’s own statement before you decide.",
+          "search": "Search by the gateway’s refund reference",
+          "columns": {
+            "order": {
+              "label": "Order"
+            },
+            "amount": {
+              "label": "Amount"
+            },
+            "status": {
+              "label": "Status"
+            },
+            "ref": {
+              "label": "Gateway ref"
+            },
+            "age": {
+              "label": "Waiting since"
+            }
+          },
+          "rowActions": {
+            "record-the-outcome": {
+              "label": "Record the outcome"
+            }
+          },
+          "empty": {
+            "title": "No refund is waiting",
+            "body": "That is a good day. A refund the gateway never answers comes here."
+          }
+        }
+      },
+      "dialogs": {
+        "resolve": {
+          "fields": {
+            "outcome": {
+              "options": {
+                "the-money-went-back-succeeded": {
+                  "label": "The money went back (succeeded)",
+                  "description": "The claim stays as it is."
+                },
+                "it-did-not-go-back-failed": {
+                  "label": "It did not go back (failed)",
+                  "description": "The amount is refundable again."
+                }
+              },
+              "label": "What did the gateway’s statement show?"
+            },
+            "note": {
+              "label": "Note",
+              "help": "Where you looked and what you found."
+            },
+            "ref": {
+              "label": "Gateway refund reference (optional)"
+            }
+          },
+          "title": "Outcome of the refund of order {name}",
+          "confirm": {
+            "label": "Record the outcome"
+          },
+          "toast": "Outcome recorded"
+        }
+      },
+      "words": {
+        "error": "No answer from the gateway",
+        "pending": "Pending",
+        "resolve-succeeded": "Record that the {amount} refund of order {order} went back? This is final.",
+        "resolve-failed": "Record that the {amount} refund of order {order} did not go back? This is final, and the amount becomes refundable again. If the money had in fact left, the customer may be paid twice.",
+        "resolve-warning": "Do not press Refund on the order again until the outcome is recorded.",
+        "pick-outcome": "Choose what the statement showed."
+      }
     }
   }
 }

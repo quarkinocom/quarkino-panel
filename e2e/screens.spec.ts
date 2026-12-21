@@ -968,3 +968,14 @@ test("the payments to review are listed with each amount in its own currency", a
   await passesAxe(page);
   expect(consoleErrors).toEqual([]);
 });
+
+test("the refunds the gateway never answered are listed with each amount in its own currency", async ({
+  page,
+  consoleErrors,
+}) => {
+  await page.goto("/commerce/refund-attempts");
+  await expect(page.getByText("QK-10401")).toBeVisible();
+  await expect(page.getByText("€12.50")).toBeVisible();
+  await passesAxe(page);
+  expect(consoleErrors).toEqual([]);
+});

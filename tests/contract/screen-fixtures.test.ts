@@ -2030,6 +2030,24 @@ const EXCHANGES: Exchange[] = [
     body: { reason: "No" },
   },
   { operation: operations.rejectPaymentTransaction, params: { id: "nope" }, status: 404 },
+  { operation: operations.listRefundAttempts, query: { stalePendingMinutes: "60" } },
+  {
+    operation: operations.resolveRefundAttempt,
+    params: { id: "ra_1" },
+    body: { outcome: "SUCCEEDED", note: "The statement shows it.", refundRef: "RF-1" },
+  },
+  {
+    operation: operations.resolveRefundAttempt,
+    params: { id: "ra_1" },
+    body: { outcome: "FAILED", note: "Again" },
+    status: 409,
+  },
+  {
+    operation: operations.resolveRefundAttempt,
+    params: { id: "nope" },
+    body: { outcome: "FAILED", note: "x" },
+    status: 404,
+  },
 ];
 
 test("every answer has the shape the contract gives it", () => {
