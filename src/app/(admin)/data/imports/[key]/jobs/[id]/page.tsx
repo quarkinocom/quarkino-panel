@@ -10,5 +10,10 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function Page({ params }: { params: Promise<{ key: string; id: string }> }) {
   const { key, id } = await params;
-  return <ImportsScreen view="preview" params={{ key: decodeURIComponent(key), id: decodeURIComponent(id) }} />;
+  return (
+    <ImportsScreen
+      view="preview"
+      params={{ key: decodeURIComponent(key), id: decodeURIComponent(id) }}
+    />
+  );
 }
