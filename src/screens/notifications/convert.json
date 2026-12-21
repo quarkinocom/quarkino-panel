@@ -1,0 +1,569 @@
+{
+  "paths": {
+    "channels": "/system/notifications",
+    "channelNew": "/system/notifications/channels/new",
+    "channel": "/system/notifications/channels/[id]",
+    "channelEdit": "/system/notifications/channels/[id]/edit",
+    "events": "/system/notifications/events",
+    "event": "/system/notifications/events/[key]",
+    "template": "/system/notifications/events/[key]/templates/[channelKind]",
+    "reminders": "/system/notifications/reminders",
+    "reminder": "/system/notifications/reminders/[key]"
+  },
+  "ids": {
+    "views.channels.rowActions.check-the-connection-no-send": "check",
+    "views.channel.tabs.approved-patterns.main.patterns-bound-to-events": "patterns",
+    "views.event.tabs.routes.main.sms-customer": "routes",
+    "views.event.tabs.texts.main.text-per-channel-and-language": "texts"
+  },
+  "custom": [
+    {
+      "at": "views.channelNew",
+      "why": "Its fields are the provider’s own, and no config can hold them."
+    },
+    {
+      "at": "views.channelEdit",
+      "why": "Its fields are the provider’s own, and no config can hold them."
+    },
+    {
+      "at": "views.events",
+      "why": "The server answers groups that hold events, and a list draws one row for each thing answered."
+    },
+    {
+      "at": "views.template",
+      "why": "The language, the audience and the kind choose which text is read, and the form has three actions besides its save."
+    }
+  ],
+  "omit": [
+    {
+      "at": "views.deliveries",
+      "why": "listNotificationDeliveries and getNotificationDelivery are experimental in the contract. The other pages work without the log."
+    },
+    {
+      "at": "dialogs.delivery",
+      "why": "listNotificationDeliveries and getNotificationDelivery are experimental in the contract. The other pages work without the log."
+    },
+    {
+      "at": "ops.listNotificationDeliveries",
+      "why": "listNotificationDeliveries and getNotificationDelivery are experimental in the contract. The other pages work without the log."
+    },
+    {
+      "at": "ops.getNotificationDelivery",
+      "why": "listNotificationDeliveries and getNotificationDelivery are experimental in the contract. The other pages work without the log."
+    },
+    {
+      "at": "views.channels.actions.delivery-log",
+      "why": "listNotificationDeliveries and getNotificationDelivery are experimental in the contract. The other pages work without the log."
+    },
+    {
+      "at": "views.channel.callout.action",
+      "why": "listNotificationDeliveries and getNotificationDelivery are experimental in the contract. The other pages work without the log."
+    },
+    {
+      "at": "views.bots",
+      "why": "registerChatBotWebhook and listChatBotUpdates are experimental in the contract. The other pages work without them."
+    },
+    {
+      "at": "dialogs.botWebhook",
+      "why": "registerChatBotWebhook and listChatBotUpdates are experimental in the contract. The other pages work without them."
+    },
+    {
+      "at": "dialogs.botUpdate",
+      "why": "registerChatBotWebhook and listChatBotUpdates are experimental in the contract. The other pages work without them."
+    },
+    {
+      "at": "ops.registerChatBotWebhook",
+      "why": "registerChatBotWebhook and listChatBotUpdates are experimental in the contract. The other pages work without them."
+    },
+    {
+      "at": "ops.listChatBotUpdates",
+      "why": "registerChatBotWebhook and listChatBotUpdates are experimental in the contract. The other pages work without them."
+    },
+    {
+      "at": "views.channels.views",
+      "why": "Tabs over the list repeat the State filter, which has the same choices."
+    },
+    {
+      "at": "views.channels.columns.rate",
+      "why": "Nothing draws a bar in a cell. The rate is on the channel’s own page."
+    },
+    {
+      "at": "views.channel.tabs.overview.main.configuration.rows.api-key",
+      "why": "A provider’s own fields differ, so the block reads them from the channel. These two are the drawing’s samples."
+    },
+    {
+      "at": "views.channel.tabs.overview.main.configuration.rows.sender-number",
+      "why": "A provider’s own fields differ, so the block reads them from the channel. These two are the drawing’s samples."
+    },
+    {
+      "at": "views.channel.tabs.approved-patterns.main.callout",
+      "why": "It names one event and one language of the drawing. Which languages an event must have, no operation says."
+    },
+    {
+      "at": "views.channel.tabs.overview.main.configuration.actions.edit",
+      "why": "The heading of the page has this button already."
+    },
+    {
+      "at": "views.channel.tabs.history",
+      "why": "No operation answers the history of a channel or an event."
+    },
+    {
+      "at": "views.event.tabs.history",
+      "why": "No operation answers the history of a channel or an event."
+    },
+    {
+      "at": "views.event.tabs.routes.main.every-kind",
+      "why": "The block above draws every kind and audience the event has, each with its steps, so this would say the same again."
+    },
+    {
+      "at": "views.event.tabs.routes.main.routes.actions.order",
+      "why": "The block draws one table for each kind and audience, and each has this beside its own title."
+    },
+    {
+      "at": "views.event.tabs.routes.main.routes.actions.add-a-fallback",
+      "why": "The block draws one table for each kind and audience, and each has this beside its own title."
+    },
+    {
+      "at": "views.event.tabs.routes.side.variables.items.customername",
+      "why": "A sample. The block lists the variables the event declares."
+    },
+    {
+      "at": "views.event.tabs.routes.side.variables.items.ordernumber",
+      "why": "A sample. The block lists the variables the event declares."
+    },
+    {
+      "at": "views.event.tabs.routes.side.variables.items.ordertotal",
+      "why": "A sample. The block lists the variables the event declares."
+    },
+    {
+      "at": "views.event.tabs.routes.side.variables.items.orderurl",
+      "why": "A sample. The block lists the variables the event declares."
+    },
+    {
+      "at": "views.event.tabs.routes.side.about.rows.mandatory",
+      "why": "Only the list of events says this of a group. One event does not carry it."
+    },
+    {
+      "at": "views.event.tabs.routes.side.about.rows.marketing",
+      "why": "Only the list of events says this of a group. One event does not carry it."
+    },
+    {
+      "at": "views.event.tabs.texts.main.texts.columns.s",
+      "why": "Only reading each text says whether it was changed, which would be one request for every row. The text’s own page says it."
+    },
+    {
+      "at": "views.reminders.columns.kind",
+      "why": "A reminder does not say whether it is a service or a marketing one."
+    },
+    {
+      "at": "views.reminder.tabs.occurrences.main.what-became-of-them.actions.filter-by-status",
+      "why": "The operation filters by status, and a table inside a page has no filters yet."
+    },
+    {
+      "at": "dialogs.deleteChannel.callout",
+      "why": "It names one event of the drawing. The refusal of the server says what is in the way."
+    },
+    {
+      "at": "dialogs.eventOff.callout",
+      "why": "Whether the group is mandatory is known only to the list, and what stops without it is the drawing’s own story."
+    },
+    {
+      "at": "dialogs.route.fields.aud",
+      "why": "The audience and the position say which step is changed, so they are sent as they are and not asked for."
+    },
+    {
+      "at": "dialogs.route.fields.pos",
+      "why": "The audience and the position say which step is changed, so they are sent as they are and not asked for."
+    },
+    {
+      "at": "dialogs.addStep.fields.aud",
+      "why": "A step is added to the route whose button was pressed, which has its audience."
+    },
+    {
+      "at": "dialogs.testSend.fields",
+      "why": "It sends the text that is open, in its own language. The server alone decides the address."
+    }
+  ],
+  "text": {
+    "title": ["اعلان‌ها", "Notifications"],
+    "views.channels.filters.state.label": ["وضعیت", "State"],
+    "views.channels.empty.body": [
+      "تا کانالی فعال نباشد، ایمیل یا پیامکی فرستاده نمی‌شود.",
+      "Until a channel is active, no email or text message is sent."
+    ],
+    "views.channels.rowActions.check.label": [
+      "بررسی اتصال (بدون ارسال)",
+      "Check the connection (no send)"
+    ],
+    "views.channel.callout.title": ["نرخ تحویل پایین آمده", "The delivery rate dropped"],
+    "views.channel.callout.body": [
+      "از {accepted} پیام پذیرفته‌شده، تحویل {delivered} پیام تأیید شده است. آخرین خطا: {error}",
+      "Of the {accepted} accepted messages, {delivered} were confirmed delivered. Last error: {error}"
+    ],
+    "views.channel.tabs.overview.side.connection-health.rows.success-rate.label": [
+      "تلاش‌ها",
+      "Attempts"
+    ],
+    "views.channel.tabs.overview.main.configuration.note": [
+      "فیلدها را ارائه‌دهنده اعلام می‌کند. رازها هرگز نشان داده نمی‌شوند.",
+      "The provider declares the fields. Secrets are never shown."
+    ],
+    "views.channel.tabs.overview.side.check-or-test.body": [
+      "«بررسی اتصال» پیامی نمی‌فرستد. «ارسال آزمایشی» واقعاً پیام می‌فرستد و ممکن است ارائه‌دهنده هزینه‌اش را بگیرد.",
+      "“Check connection” sends nothing. “Send a test” really sends, and the provider may charge for it."
+    ],
+    "views.channel.tabs.approved-patterns.main.patterns.note": [
+      "متن الگو در پنل خود درگاه نوشته و تأیید می‌شود؛ اینجا فقط کد آن و پارامترهایش وصل می‌شوند.",
+      "A pattern is written and approved in the gateway’s own panel. Here you bind its code and its parameters."
+    ],
+    "views.channelNew.subtitle": [
+      "فیلدهای اتصال را خود ارائه‌دهنده اعلام می‌کند.",
+      "The provider itself declares the fields of its connection."
+    ],
+    "views.channelEdit.title": ["ویرایش کانال", "Edit channel"],
+    "views.events.subtitle": [
+      "رویدادها را کد اعلام می‌کند. شما تعیین می‌کنید کدام پیام بفرستد، از چه کانالی و به چه ترتیبی.",
+      "The code announces events. You decide which of them send, through which channels and in what order."
+    ],
+    "views.template.title": ["متن پیام", "Message text"],
+    "views.template.subtitle": [
+      "فقط متغیرهایی که رویداد اعلام کرده پذیرفته می‌شوند.",
+      "Only the variables the event declares are accepted."
+    ],
+    "views.reminders.empty.body": [
+      "یادآورها را ماژول‌ها تعریف می‌کنند و هیچ ماژول روشنی یادآور ندارد.",
+      "Modules define reminders, and none that runs here has one."
+    ],
+    "views.reminders.columns.off.label": ["زمان‌ها", "Timing"],
+    "views.reminders.columns.batch.label": ["حداکثر در هر اسکن", "Most per scan"],
+    "views.reminder.tabs.settings.main.fields.rows.per-scan.label": [
+      "حداکثر در هر اسکن",
+      "Most per scan"
+    ],
+    "dialogs.verify.title": ["بررسی اتصال «{name}»", "Check “{name}”"],
+    "dialogs.verify.body": [
+      "با ارائه‌دهنده تماس گرفته می‌شود و پیامی فرستاده نمی‌شود.",
+      "The provider is contacted and no message is sent."
+    ],
+    "dialogs.verify.confirm.label": ["بررسی اتصال", "Check connection"],
+    "dialogs.test.body": [
+      "یک پیام واقعی از «{name}» به نشانی تأییدشدهٔ خودتان فرستاده می‌شود: حساب {who}.",
+      "A real message goes through “{name}” to your own verified address: the account {who}."
+    ],
+    "dialogs.test.callout.body": [
+      "ارسال آزمایشی واقعی است و ممکن است ارائه‌دهنده هزینه‌اش را بگیرد.",
+      "A test send is real, and the provider may charge for it."
+    ],
+    "dialogs.test.confirm.label": ["ارسال به من", "Send to me"],
+    "dialogs.deleteChannel.title": ["حذف «{name}»؟", "Delete “{name}”?"],
+    "dialogs.deleteChannel.body": [
+      "کانال پیش‌فرض حذف نمی‌شود؛ اول کانال دیگری را پیش‌فرض کنید. این کار برگشت ندارد.",
+      "A default channel cannot be deleted: make another one the default first. This cannot be undone."
+    ],
+    "dialogs.deactivate.title": ["غیرفعال کردن «{name}»؟", "Deactivate “{name}”?"],
+    "dialogs.deactivate.body": [
+      "از این پس پیامی از این کانال فرستاده نمی‌شود. پیکربندی آن می‌ماند و می‌توانید دوباره فعالش کنید.",
+      "From now on nothing is sent through it. Its configuration stays, and you can activate it again."
+    ],
+    "dialogs.deactivate.confirm.label": ["غیرفعال کردن", "Deactivate"],
+    "dialogs.unbindPattern.title": ["برداشتن الگوی «{name}»؟", "Unbind “{name}”?"],
+    "dialogs.unbindPattern.body": [
+      "اگر شکل پیامک این رویداد «فقط الگو» باشد، بدون الگو پیامکی به این زبان و مخاطب فرستاده نمی‌شود.",
+      "If this event sends text messages by pattern only, none is sent in this language and to this audience without it."
+    ],
+    "dialogs.eventSettings.title": ["تنظیمات «{name}»", "“{name}” settings"],
+    "dialogs.eventSettings.fields.on.help": [
+      "رویداد خاموش هیچ پیامی نمی‌فرستد.",
+      "An event that is off sends nothing."
+    ],
+    "dialogs.eventOff.title": ["خاموش کردن «{name}»؟", "Switch “{name}” off?"],
+    "dialogs.eventOff.body": [
+      "تا دوباره روشن نشود، این رویداد هیچ پیامی نمی‌فرستد.",
+      "Until it is on again, this event sends nothing."
+    ],
+    "dialogs.eventOff.confirm.label": ["خاموش کردن", "Switch off"],
+    "dialogs.eventTest.title": ["آزمون «{name}» برای خودتان", "Test “{name}” on yourself"],
+    "dialogs.eventTest.body": [
+      "با همین مسیرها، پیام‌هایی واقعی به نشانی‌های تأییدشدهٔ خودتان فرستاده می‌شود: حساب {who}.",
+      "Real messages go through the current routes to your own verified addresses: the account {who}."
+    ],
+    "dialogs.eventTest.confirm.label": ["ارسال به من", "Send to me"],
+    "dialogs.route.title": ["تنظیم «{name}»", "“{name}” settings"],
+    "dialogs.route.fields.ch.help": [
+      "«هر کانال فعال» یعنی هر کانال فعال این نوع که مقصد را بپذیرد.",
+      "“Any active channel” is any active one of this kind that takes the destination."
+    ],
+    "dialogs.order.title": ["ترتیب گام‌های «{name}»", "Order of the steps of “{name}”"],
+    "dialogs.order.body": [
+      "با دکمه‌های کنار هر گام جابه‌جا کنید، بعد ذخیره کنید. گام اول گام اصلی است.",
+      "Move the steps with the buttons beside them, then save. The first is the primary."
+    ],
+    "dialogs.addStep.title": ["افزودن جایگزین به «{name}»", "Add a fallback to “{name}”"],
+    "dialogs.removeStep.title": ["برداشتن «{name}» از مسیر؟", "Remove “{name}” from the route?"],
+    "dialogs.removeStep.body": [
+      "دیگر این کانال جایگزین گام‌های قبلی نخواهد بود.",
+      "It no longer stands in when the steps before it cannot send."
+    ],
+    "dialogs.preview.title": ["پیش‌نمایش با دادهٔ نمونه", "Preview with sample data"],
+    "dialogs.testSend.body": [
+      "متن ذخیره‌شده به نشانی تأییدشدهٔ خودتان فرستاده می‌شود: حساب {who}. نشانی دیگری نمی‌توان داد. واقعی است و در مصرف شمرده می‌شود.",
+      "The saved text goes to your own verified address: the account {who}. No other address can be given. It is real and counted in usage."
+    ],
+    "dialogs.testSend.toast": ["در صف ارسال", "Queued"],
+    "dialogs.testSend.confirm.label": ["ارسال به من", "Send to me"],
+    "dialogs.testSend.callout.body": [
+      "این آزمون، الگوها و شکل پیامک رویداد را در نظر نمی‌گیرد. برای آن، «ارسال آزمایشی» خود رویداد را بزنید.",
+      "This test ignores patterns and the event’s SMS form. For those, use the event’s own test."
+    ],
+    "dialogs.reset.body": [
+      "متن سفارشی «{name}» پاک می‌شود و متن اولیه برمی‌گردد. متن قبلی قابل بازگرداندن نیست.",
+      "The customised text of “{name}” is replaced by the first one. The old text cannot be brought back."
+    ],
+    "dialogs.reminder.title": ["تنظیم «{name}»", "Set up “{name}”"],
+    "dialogs.reminder.fields.off.label": ["زمان‌ها (دقیقه)", "Offsets (minutes)"],
+    "dialogs.reminder.fields.off.help": [
+      "از ۱ تا ۵۲۵٬۶۰۰ دقیقه، حداکثر ۶ زمان. توضیح یادآور می‌گوید قبل یا بعد از چه چیزی. یادآوری که زمان‌بندی خودش را دارد زمانی نمی‌گیرد.",
+      "1 to 525,600 minutes, 6 at most. The reminder’s description says before or after what. One that keeps its own timing takes none."
+    ],
+    "dialogs.reminder.callout.body": [
+      "زمان‌بندی تازه از اسکن بعدی خوانده می‌شود.",
+      "The next scan reads the change."
+    ],
+    "dialogs.reminderOff.title": ["خاموش کردن «{name}»؟", "Switch “{name}” off?"],
+    "dialogs.reminderOff.body": [
+      "از اسکن بعدی مورد تازه‌ای برداشته نمی‌شود.",
+      "From the next scan nothing new is claimed."
+    ],
+    "dialogs.reminderOff.confirm.label": ["خاموش کردن", "Switch off"]
+  },
+  "words": {
+    "kind.email": ["ایمیل", "Email"],
+    "kind.sms": ["پیامک", "SMS"],
+    "kind.inbox": ["صندوق", "Inbox"],
+    "kind.push": ["پوش", "Push"],
+    "kind.chat": ["گفتگو", "Chat"],
+    "audience.USER": ["مشتری", "User"],
+    "audience.ADMIN": ["مدیر", "Admin"],
+    "audience.BOTH": ["هر دو", "Both"],
+    "state.active": ["فعال", "Active"],
+    "state.inactive": ["غیرفعال", "Inactive"],
+    "state.trouble": ["با مشکل", "Having trouble"],
+    "health.unavailable": ["ناموجود", "Unavailable"],
+    "health.open": ["قطع", "Failing"],
+    "health.probing": ["در حال آزمایش", "Probing"],
+    "health.degraded": ["کند", "Degraded"],
+    "health.healthy": ["سالم", "Healthy"],
+    "health.unreported": ["بدون گزارش", "Unreported"],
+    "health.closed": ["عادی", "Normal"],
+    "destinations": ["مقصدها: {list}", "Destinations: {list}"],
+    "every-destination": ["همه", "all"],
+    "default-for": ["پیش‌فرض {kind}", "Default for {kind}"],
+    "no-error": ["ثبت نشده", "not recorded"],
+    "stored": ["ذخیره شده", "Stored"],
+    "not-stored": ["ثبت نشده", "Not set"],
+    "no-patterns": ["هنوز الگویی وصل نشده", "No patterns bound yet"],
+    "parameter": ["{param} ← {variable}", "{param} ← {variable}"],
+    "field.host": ["میزبان", "Host"],
+    "field.port": ["درگاه", "Port"],
+    "field.user": ["نام کاربری", "Username"],
+    "field.pass": ["گذرواژه", "Password"],
+    "field.from": ["فرستنده", "From address"],
+    "field.apiKey": ["کلید API", "API key"],
+    "field.sender": ["شمارهٔ فرستنده", "Sender number"],
+    "field.token": ["توکن", "Token"],
+    "provider": ["ارائه‌دهنده", "Provider"],
+    "provider-other": ["ارائه‌دهندهٔ دیگر", "Another provider"],
+    "provider-help": [
+      "ارائه‌دهنده‌هایی که همین حالا کانالی دارند. برای بقیه «ارائه‌دهندهٔ دیگر» را انتخاب کنید.",
+      "The providers that already have a channel here. For the rest, choose “Another provider”."
+    ],
+    "provider-fixed": [
+      "ارائه‌دهنده عوض نمی‌شود؛ برای آن کانال تازه بسازید.",
+      "The provider cannot change. Make a new channel for that."
+    ],
+    "provider-code": ["کد ارائه‌دهنده", "Provider code"],
+    "provider-code-help": [
+      "همان که افزونهٔ ارائه‌دهنده اعلام کرده، مثل EMAIL_SMTP.",
+      "As the provider’s plugin declares it, such as EMAIL_SMTP."
+    ],
+    "config": ["پیکربندی (JSON)", "Configuration (JSON)"],
+    "config-help": [
+      "نام و نوع فیلدها در مستندات ارائه‌دهنده است. رازی که اینجا بنویسید تا وقت ساخت کانال دیده می‌شود.",
+      "The provider’s documentation has the names and types of its fields. A secret you type here is visible until the channel is made."
+    ],
+    "name": ["نام", "Name"],
+    "connection": ["اتصال", "Connection"],
+    "attempts": [
+      "{succeeded, number} موفق، {failed, number} ناموفق",
+      "{succeeded, number} succeeded, {failed, number} failed"
+    ],
+    "keep-secret": ["ذخیره شده · خالی بگذارید تا بماند", "Stored · leave empty to keep"],
+    "secret-help": ["بعد از ذخیره دیگر نشان داده نمی‌شود.", "Never shown again once saved."],
+    "dest": ["مقصدها", "Destinations"],
+    "dest-help": [
+      "برای پیامک: پیش‌شمارهٔ کشور مثل +98، یا * برای همه.",
+      "For SMS: a country prefix such as +98, or * for all."
+    ],
+    "active": ["فعال", "Active"],
+    "active-help": [
+      "اگر رویدادی فقط همین راه را داشته باشد، ممکن است سرور غیرفعال کردن را رد کند.",
+      "The server may refuse to deactivate the only way an event has."
+    ],
+    "default": ["پیش‌فرض این نوع", "Default for its kind"],
+    "why-again": ["چرا گذرواژه دوباره؟", "Why the password again?"],
+    "why-again-body": [
+      "رازِ ذخیره‌شده به نشانی قبلی تعلق دارد. اگر اتصال را به جای دیگری ببرید، ممکن است سرور آن را دوباره بخواهد.",
+      "The stored secret belongs to the old address. When you point the channel elsewhere, the server may ask for it again."
+    ],
+    "after-saving": ["بعد از ذخیره", "After saving"],
+    "after-saving-body": [
+      "اتصال را بررسی کنید (بدون ارسال). بعد یک پیام آزمایشی به خودتان بفرستید.",
+      "Check the connection (no message sent), then send yourself a test."
+    ],
+    "no-config": ["پیکربندی باید یک شیء JSON باشد.", "The configuration has to be a JSON object."],
+    "events-search": ["جستجو با کلید یا نام رویداد", "Search by event key or name"],
+    "col.event": ["رویداد", "Event"],
+    "col.group": ["گروه", "Group"],
+    "col.audience": ["مخاطب", "Audience"],
+    "col.routes": ["کانال‌ها", "Channels"],
+    "col.sms": ["شکل پیامک", "SMS form"],
+    "col.on": ["روشن", "On"],
+    "mandatory": ["اجباری", "Mandatory"],
+    "marketing": ["بازاریابی", "Marketing"],
+    "no-events": ["رویدادی اعلام نشده", "No events declared"],
+    "no-events-body": [
+      "رویدادها را ماژول‌های روشن اعلام می‌کنند.",
+      "The modules that run declare the events."
+    ],
+    "no-event-found": ["رویدادی پیدا نشد", "No event found"],
+    "no-event-found-body": [
+      "جستجو با کلید یا نام رویداد انجام می‌شود.",
+      "Search matches the key or the name of an event."
+    ],
+    "clear-search": ["پاک کردن جستجو", "Clear the search"],
+    "open": ["باز کردن", "Open"],
+    "event-settings": ["تنظیمات رویداد", "Event settings"],
+    "send-test": ["ارسال آزمایشی به من", "Send me a test"],
+    "switch-off": ["خاموش کردن رویداد", "Switch the event off"],
+    "sms.pattern": ["فقط الگو", "Pattern only"],
+    "sms.text": ["فقط متن", "Text only"],
+    "sms.either": ["هر دو", "Either"],
+    "sms-form": ["پیامک: {form}", "SMS: {form}"],
+    "on": ["روشن", "On"],
+    "off": ["خاموش", "Off"],
+    "route-of": ["{kind} · {audience}", "{kind} · {audience}"],
+    "step-name": ["گام {step, number}: {channel}", "Step {step, number}: {channel}"],
+    "any-channel": ["هر کانال فعال", "Any active channel"],
+    "unknown-channel": ["کانال نامشخص", "Unknown channel"],
+    "primary": ["اصلی", "Primary"],
+    "fallback": ["جایگزین", "Fallback"],
+    "no-routes": ["این رویداد مسیری ندارد", "This event has no routes"],
+    "no-routes-body": [
+      "سرور هیچ نوع کانالی برای آن اعلام نکرده است.",
+      "The server names no kind of channel for it."
+    ],
+    "order-steps": ["ترتیب", "Order"],
+    "add-step": ["افزودن جایگزین", "Add a fallback"],
+    "no-variables": ["این رویداد متغیری ندارد", "This event has no variables"],
+    "no-texts": ["این رویداد متنی ندارد", "This event has no texts"],
+    "text-of": ["{kind} · {language} · {audience}", "{kind} · {language} · {audience}"],
+    "customised": ["سفارشی", "Customised"],
+    "seeded": ["پیش‌فرض", "Default"],
+    "falls-back": ["از زبان دیگری گرفته می‌شود", "Taken from another language"],
+    "texts-here": ["متن‌های این رویداد", "Texts of this event"],
+    "subject": ["موضوع", "Subject"],
+    "subject-help": ["حداکثر ۳۰۰ نویسه", "Up to 300 characters"],
+    "body": ["متن پیام", "Body"],
+    "buttons": ["دکمه‌ها", "Buttons"],
+    "button-text": ["متن", "Text"],
+    "button-link": ["پیوند", "Link"],
+    "button-data": ["داده", "Data"],
+    "add-button": ["افزودن دکمه", "Add a button"],
+    "allowed-variables": ["متغیرهای مجاز", "Allowed variables"],
+    "preview": ["پیش‌نمایش", "Preview"],
+    "send-text": ["ارسال متن ذخیره‌شده به من", "Send me the saved text"],
+    "reset-text": ["بازگشت به پیش‌فرض", "Reset to default"],
+    "unresolved": [
+      "{count, number} متغیر پر نشد",
+      "{count, plural, one {# variable unresolved} other {# variables unresolved}}"
+    ],
+    "truncated": [
+      "متن برای این نوع بلند است و بریده شد.",
+      "The text is too long for this kind and was cut."
+    ],
+    "by-pattern": [
+      "این پیام با الگوی «{ref}» فرستاده می‌شود و متن آن نزد درگاه است.",
+      "This message is sent by the pattern “{ref}”, whose text the gateway holds."
+    ],
+    "message": ["متن پیام", "The message"],
+    "check-ok": ["اتصال برقرار است", "The connection works"],
+    "check-ok-body": ["ارائه‌دهنده پاسخ داد.", "The provider answered."],
+    "check-bad": ["اتصال برقرار نشد", "The connection failed"],
+    "test-ok": ["پیام آزمایشی فرستاده شد", "Test sent"],
+    "test-ok-body": ["پیام‌های خودتان را ببینید.", "Look in your own messages."],
+    "test-bad": ["فرستاده نشد", "Not sent"],
+    "queued": ["در صف ارسال به {to}", "Queued to {to}"],
+    "skipped": ["فرستاده نشد", "Not sent"],
+    "skipped-body": ["سرور از فرستادن آن گذشت.", "The server skipped it."],
+    "unsure": ["معلوم نیست فرستاده شد یا نه", "It may have been sent"],
+    "unsure-body": [
+      "پاسخی از سرور نرسید. پیش از دوباره فرستادن، پیام‌های خودتان را ببینید.",
+      "The server did not answer. Look in your own messages before sending again."
+    ],
+    "correlation": ["شناسهٔ پیگیری: {id}", "Correlation id: {id}"],
+    "reason.auth": [
+      "ارائه‌دهنده کلید یا گذرواژه را نپذیرفت.",
+      "The provider refused the key or the password."
+    ],
+    "reason.connection": [
+      "ارتباط با ارائه‌دهنده برقرار نشد.",
+      "The provider could not be reached."
+    ],
+    "reason.timeout": ["ارائه‌دهنده به‌موقع پاسخ نداد.", "The provider did not answer in time."],
+    "reason.refused": ["ارائه‌دهنده درخواست را رد کرد.", "The provider refused the request."],
+    "reason.unknown": ["سرور دلیل آن را نمی‌داند.", "The server does not know why."],
+    "blocked.event_disabled": ["این رویداد خاموش است.", "The event is off."],
+    "blocked.route_disabled": ["این مسیر خاموش است.", "The route is off."],
+    "blocked.no_route": ["این رویداد مسیر روشنی ندارد.", "The event has no route that is on."],
+    "blocked.channel_inactive": ["این کانال غیرفعال است.", "The channel is inactive."],
+    "blocked.no_template": ["این پیام متنی ندارد.", "The message has no text."],
+    "blocked.no_provider": ["کانالی برای این نوع نیست.", "No channel serves this kind."],
+    "blocked.feature_off": ["قابلیت این نوع پیام خاموش است.", "The feature of this kind is off."],
+    "blocked.kill_switch": [
+      "ارسال پیام در این نمونه متوقف شده است.",
+      "Sending is stopped on this instance."
+    ],
+    "close": ["بستن", "Close"],
+    "pattern-usable": [
+      "درگاه الگو را قابل استفاده می‌داند",
+      "The gateway says the pattern is usable"
+    ],
+    "pattern-unusable": [
+      "الگو وصل شد، ولی درگاه آن را قابل استفاده نمی‌داند",
+      "Bound, but the gateway says the pattern is not usable"
+    ],
+    "pattern-status": ["وضعیت نزد درگاه: {status}", "Its state at the gateway: {status}"],
+    "pattern-unasked": [
+      "الگو وصل شد. از این درگاه نمی‌توان پرسید که الگو تأیید شده است یا نه.",
+      "Bound. This gateway could not be asked whether the pattern is approved."
+    ],
+    "named-parameters": [
+      "این درگاه پارامترها را با نام می‌گیرد.",
+      "This gateway takes the parameters by name."
+    ],
+    "positional-parameters": [
+      "این درگاه پارامترها را به ترتیب می‌گیرد.",
+      "This gateway takes the parameters in order."
+    ],
+    "events-cut": ["همهٔ رویدادها در این فهرست جا نشدند.", "Not every event fits in this list."],
+    "minutes": ["{n, number} دقیقه", "{n, plural, one {# minute} other {# minutes}}"],
+    "hours": ["{n, number} ساعت", "{n, plural, one {# hour} other {# hours}}"],
+    "days": ["{n, number} روز", "{n, plural, one {# day} other {# days}}"],
+    "own-timing": ["زمان‌بندی خودش", "Its own timing"],
+    "no-occurrences": ["هنوز موردی نیست", "No occurrences yet"],
+    "status.PENDING": ["در انتظار", "Pending"],
+    "status.SENT": ["فرستاده شد", "Sent"],
+    "status.SKIPPED": ["رد شد", "Skipped"],
+    "status.CANCELLED": ["لغو شد", "Cancelled"]
+  }
+}

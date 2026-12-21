@@ -249,6 +249,18 @@ export const ROUTE_EXCLUSIONS: RouteExclusion[] = [
       "A dynamic segment has no address until a record is chosen. e2e/screens.spec.ts opens " +
       "it on a fixture record and runs the same axe rules there.",
   })),
+  ...[
+    "channels/[id]",
+    "channels/[id]/edit",
+    "events/[key]",
+    "events/[key]/templates/[channelKind]",
+    "reminders/[key]",
+  ].map((page) => ({
+    file: `src/app/(admin)/system/notifications/${page}/page.tsx`,
+    reason:
+      "A dynamic segment has no address until a record is chosen. e2e/screens.spec.ts opens " +
+      "it on a fixture record and runs the same axe rules there.",
+  })),
   ...["", "/keys/new", "/groups/[groupId]/keys/[keyId]"].map((page) => ({
     file: `src/app/(admin)/content/spec-forms/[id]${page}/page.tsx`,
     reason:

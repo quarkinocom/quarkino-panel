@@ -14705,6 +14705,840 @@
         "edit-toast": "Key saved",
         "unit": "Unit"
       }
+    },
+    "notifications": {
+      "title": "Notifications",
+      "views": {
+        "channels": {
+          "title": "Notifications · Channels",
+          "subtitle": "The accounts messages leave through: mail relay, SMS gateway, push keys, chat bot and the in-app inbox.",
+          "actions": {
+            "events": {
+              "label": "Events"
+            },
+            "new-channel": {
+              "label": "New channel"
+            }
+          },
+          "filters": {
+            "kind": {
+              "label": "Kind"
+            },
+            "state": {
+              "label": "State"
+            }
+          },
+          "search": "Search by channel name",
+          "columns": {
+            "name": {
+              "label": "Channel"
+            },
+            "kind": {
+              "label": "Kind"
+            },
+            "type": {
+              "label": "Provider"
+            },
+            "health": {
+              "label": "Health"
+            },
+            "def": {
+              "label": "Default"
+            },
+            "on": {
+              "label": "Active"
+            }
+          },
+          "rowActions": {
+            "open": {
+              "label": "Open"
+            },
+            "check": {
+              "label": "Check the connection (no send)"
+            },
+            "send-me-a-test": {
+              "label": "Send me a test"
+            },
+            "edit": {
+              "label": "Edit"
+            },
+            "delete": {
+              "label": "Delete"
+            }
+          },
+          "empty": {
+            "title": "No channels yet",
+            "body": "Until a channel is active, no email or text message is sent.",
+            "action": {
+              "label": "New channel"
+            }
+          }
+        },
+        "channel": {
+          "actions": {
+            "check-connection": {
+              "label": "Check connection"
+            },
+            "send-a-test": {
+              "label": "Send a test"
+            },
+            "edit": {
+              "label": "Edit"
+            }
+          },
+          "more": {
+            "deactivate": {
+              "label": "Deactivate"
+            },
+            "delete-channel": {
+              "label": "Delete channel"
+            }
+          },
+          "callout": {
+            "title": "The delivery rate dropped",
+            "body": "Of the {accepted} accepted messages, {delivered} were confirmed delivered. Last error: {error}"
+          },
+          "tabs": {
+            "overview": {
+              "side": {
+                "connection-health": {
+                  "title": "Connection health",
+                  "rows": {
+                    "state": {
+                      "label": "State"
+                    },
+                    "success-rate": {
+                      "label": "Attempts"
+                    },
+                    "last-success": {
+                      "label": "Last success"
+                    },
+                    "last-failure": {
+                      "label": "Last failure"
+                    }
+                  }
+                },
+                "check-or-test": {
+                  "title": "Check or test?",
+                  "body": "“Check connection” sends nothing. “Send a test” really sends, and the provider may charge for it."
+                }
+              },
+              "label": "Overview",
+              "main": {
+                "stats": {
+                  "items": {
+                    "accepted": {
+                      "label": "Accepted"
+                    },
+                    "delivered": {
+                      "label": "Delivered"
+                    },
+                    "awaiting-receipt": {
+                      "label": "Awaiting receipt"
+                    },
+                    "undelivered": {
+                      "label": "Undelivered"
+                    }
+                  }
+                },
+                "configuration": {
+                  "title": "Configuration",
+                  "note": "The provider declares the fields. Secrets are never shown.",
+                  "rows": {
+                    "name": {
+                      "label": "Name"
+                    },
+                    "provider": {
+                      "label": "Provider"
+                    },
+                    "destinations": {
+                      "label": "Destinations"
+                    },
+                    "default-for-its-kind": {
+                      "label": "Default for its kind"
+                    }
+                  }
+                }
+              }
+            },
+            "approved-patterns": {
+              "label": "Approved patterns",
+              "main": {
+                "patterns": {
+                  "title": "Patterns bound to events",
+                  "note": "A pattern is written and approved in the gateway’s own panel. Here you bind its code and its parameters.",
+                  "actions": {
+                    "reload": {
+                      "label": "Reload"
+                    },
+                    "bind-a-pattern": {
+                      "label": "Bind a pattern"
+                    }
+                  },
+                  "columns": {
+                    "ev": {
+                      "label": "Event"
+                    },
+                    "aud": {
+                      "label": "Audience"
+                    },
+                    "loc": {
+                      "label": "Language"
+                    },
+                    "ref": {
+                      "label": "Pattern code"
+                    },
+                    "p": {
+                      "label": "Parameters"
+                    }
+                  },
+                  "rowActions": {
+                    "change": {
+                      "label": "Change"
+                    },
+                    "unbind": {
+                      "label": "Unbind"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "channelNew": {
+          "title": "New channel",
+          "subtitle": "The provider itself declares the fields of its connection.",
+          "submit": {
+            "label": "Create channel",
+            "toast": "Channel created; check its connection"
+          }
+        },
+        "channelEdit": {
+          "title": "Edit channel",
+          "submit": {
+            "label": "Save",
+            "toast": "Channel saved"
+          }
+        },
+        "events": {
+          "title": "Notifications · Events",
+          "subtitle": "The code announces events. You decide which of them send, through which channels and in what order.",
+          "actions": {
+            "channels": {
+              "label": "Channels"
+            },
+            "reminders": {
+              "label": "Reminders"
+            }
+          }
+        },
+        "event": {
+          "actions": {
+            "send-me-a-test": {
+              "label": "Send me a test"
+            },
+            "event-settings": {
+              "label": "Event settings"
+            }
+          },
+          "more": {
+            "switch-the-event-off": {
+              "label": "Switch the event off"
+            }
+          },
+          "tabs": {
+            "routes": {
+              "side": {
+                "variables": {
+                  "title": "Variables"
+                },
+                "about": {
+                  "title": "About",
+                  "rows": {
+                    "group": {
+                      "label": "Group"
+                    }
+                  }
+                }
+              },
+              "label": "Routes",
+              "main": {
+                "callout": {
+                  "body": "Kinds add up (email and SMS both go). Steps within a kind replace each other: if the first cannot, the next is tried."
+                },
+                "routes": {
+                  "title": "SMS · customer",
+                  "columns": {
+                    "pos": {
+                      "label": "Step"
+                    },
+                    "ch": {
+                      "label": "Channel"
+                    },
+                    "role": {
+                      "label": "Role"
+                    },
+                    "on": {
+                      "label": "On"
+                    }
+                  },
+                  "rowActions": {
+                    "route-settings": {
+                      "label": "Route settings"
+                    },
+                    "remove-step": {
+                      "label": "Remove step"
+                    }
+                  }
+                }
+              }
+            },
+            "texts": {
+              "label": "Texts",
+              "main": {
+                "texts": {
+                  "title": "Text per channel and language",
+                  "columns": {
+                    "k": {
+                      "label": "Kind"
+                    },
+                    "l": {
+                      "label": "Language"
+                    },
+                    "a": {
+                      "label": "Audience"
+                    }
+                  },
+                  "rowActions": {
+                    "edit-text": {
+                      "label": "Edit text"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "template": {
+          "title": "Message text",
+          "subtitle": "Only the variables the event declares are accepted.",
+          "submit": {
+            "label": "Save text",
+            "toast": "Text saved"
+          }
+        },
+        "reminders": {
+          "title": "Notifications · Reminders",
+          "subtitle": "Modules define reminders and ship them off. You switch them on and set their timing.",
+          "actions": {
+            "events": {
+              "label": "Events"
+            }
+          },
+          "columns": {
+            "r": {
+              "label": "Reminder"
+            },
+            "ev": {
+              "label": "Event"
+            },
+            "off": {
+              "label": "Timing"
+            },
+            "batch": {
+              "label": "Most per scan"
+            },
+            "on": {
+              "label": "On"
+            }
+          },
+          "rowActions": {
+            "open": {
+              "label": "Open"
+            },
+            "set-up": {
+              "label": "Set up"
+            }
+          },
+          "empty": {
+            "title": "No reminders defined",
+            "body": "Modules define reminders, and none that runs here has one."
+          }
+        },
+        "reminder": {
+          "actions": {
+            "set-up": {
+              "label": "Set up"
+            }
+          },
+          "more": {
+            "switch-off": {
+              "label": "Switch off"
+            }
+          },
+          "tabs": {
+            "settings": {
+              "label": "Settings",
+              "main": {
+                "fields": {
+                  "rows": {
+                    "offsets": {
+                      "label": "Offsets"
+                    },
+                    "per-scan": {
+                      "label": "Most per scan"
+                    },
+                    "last-changed": {
+                      "label": "Last changed"
+                    }
+                  }
+                },
+                "callout": {
+                  "body": "The change is read by the next scan. Occurrences already claimed keep their old offset."
+                }
+              }
+            },
+            "occurrences": {
+              "label": "Occurrences",
+              "main": {
+                "what-became-of-them": {
+                  "title": "What became of them",
+                  "note": "Platform administrators only; subjects are every organisation’s.",
+                  "columns": {
+                    "sub": {
+                      "label": "Subject"
+                    },
+                    "off": {
+                      "label": "Offset"
+                    },
+                    "due": {
+                      "label": "Due"
+                    },
+                    "s": {
+                      "label": "Status"
+                    },
+                    "why": {
+                      "label": "Reason"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "dialogs": {
+        "verify": {
+          "title": "Check “{name}”",
+          "body": "The provider is contacted and no message is sent.",
+          "confirm": {
+            "label": "Check connection"
+          },
+          "toast": "Connection is fine"
+        },
+        "test": {
+          "title": "Send yourself a test",
+          "body": "A real message goes through “{name}” to your own verified address: the account {who}.",
+          "callout": {
+            "body": "A test send is real, and the provider may charge for it."
+          },
+          "confirm": {
+            "label": "Send to me"
+          },
+          "toast": "Test sent"
+        },
+        "deleteChannel": {
+          "title": "Delete “{name}”?",
+          "body": "A default channel cannot be deleted: make another one the default first. This cannot be undone.",
+          "confirm": {
+            "label": "Delete"
+          },
+          "toast": "Channel deleted"
+        },
+        "deactivate": {
+          "title": "Deactivate “{name}”?",
+          "body": "From now on nothing is sent through it. Its configuration stays, and you can activate it again.",
+          "confirm": {
+            "label": "Deactivate"
+          },
+          "toast": "Channel deactivated"
+        },
+        "bindPattern": {
+          "fields": {
+            "ev": {
+              "label": "Event"
+            },
+            "aud": {
+              "options": {
+                "user": {
+                  "label": "User"
+                },
+                "admin": {
+                  "label": "Admin"
+                }
+              },
+              "label": "Audience"
+            },
+            "loc": {
+              "label": "Language"
+            },
+            "ref": {
+              "label": "Pattern code"
+            },
+            "params": {
+              "columns": {
+                "pattern-parameter": {
+                  "label": "Pattern parameter"
+                },
+                "event-variable": {
+                  "label": "Event variable"
+                }
+              },
+              "label": "Parameters",
+              "add": "Add"
+            }
+          },
+          "title": "Bind an approved pattern",
+          "body": "The pattern is approved in the gateway’s panel. Bind its code to one event, audience and language. Binding the same three again replaces it.",
+          "confirm": {
+            "label": "Bind"
+          },
+          "toast": "Pattern bound"
+        },
+        "unbindPattern": {
+          "title": "Unbind “{name}”?",
+          "body": "If this event sends text messages by pattern only, none is sent in this language and to this audience without it.",
+          "confirm": {
+            "label": "Unbind"
+          },
+          "toast": "Pattern unbound"
+        },
+        "eventSettings": {
+          "fields": {
+            "on": {
+              "label": "Event is on",
+              "help": "An event that is off sends nothing."
+            },
+            "sms": {
+              "options": {
+                "pattern-only": {
+                  "label": "Pattern only",
+                  "description": "Through the gateway’s approved pattern"
+                },
+                "text-only": {
+                  "label": "Text only",
+                  "description": "Free text"
+                },
+                "either": {
+                  "label": "Either",
+                  "description": "A pattern if bound, else text"
+                }
+              },
+              "label": "SMS form"
+            }
+          },
+          "title": "“{name}” settings",
+          "confirm": {
+            "label": "Save"
+          },
+          "toast": "Event saved"
+        },
+        "eventOff": {
+          "title": "Switch “{name}” off?",
+          "body": "Until it is on again, this event sends nothing.",
+          "confirm": {
+            "label": "Switch off"
+          },
+          "toast": "Event switched off"
+        },
+        "eventTest": {
+          "title": "Test “{name}” on yourself",
+          "body": "Real messages go through the current routes to your own verified addresses: the account {who}.",
+          "confirm": {
+            "label": "Send to me"
+          },
+          "toast": "Test sent"
+        },
+        "route": {
+          "fields": {
+            "on": {
+              "label": "On"
+            },
+            "ch": {
+              "label": "Channel",
+              "help": "“Any active channel” is any active one of this kind that takes the destination."
+            }
+          },
+          "title": "“{name}” settings",
+          "confirm": {
+            "label": "Save"
+          },
+          "toast": "Route saved"
+        },
+        "order": {
+          "title": "Order of the steps of “{name}”",
+          "body": "Move the steps with the buttons beside them, then save. The first is the primary.",
+          "confirm": {
+            "label": "Save order"
+          },
+          "toast": "Order saved"
+        },
+        "addStep": {
+          "fields": {
+            "ch": {
+              "label": "Channel"
+            }
+          },
+          "title": "Add a fallback to “{name}”",
+          "confirm": {
+            "label": "Add"
+          },
+          "toast": "Step added"
+        },
+        "removeStep": {
+          "title": "Remove “{name}” from the route?",
+          "body": "It no longer stands in when the steps before it cannot send.",
+          "confirm": {
+            "label": "Remove"
+          },
+          "toast": "Step removed"
+        },
+        "preview": {
+          "title": "Preview with sample data",
+          "confirm": {
+            "label": "Close"
+          }
+        },
+        "testSend": {
+          "title": "Send this text to yourself",
+          "body": "The saved text goes to your own verified address: the account {who}. No other address can be given. It is real and counted in usage.",
+          "callout": {
+            "body": "This test ignores patterns and the event’s SMS form. For those, use the event’s own test."
+          },
+          "confirm": {
+            "label": "Send to me"
+          },
+          "toast": "Queued"
+        },
+        "reset": {
+          "title": "Reset to the default text?",
+          "body": "The customised text of “{name}” is replaced by the first one. The old text cannot be brought back.",
+          "confirm": {
+            "label": "Reset"
+          },
+          "toast": "Default text restored"
+        },
+        "reminder": {
+          "fields": {
+            "on": {
+              "label": "On",
+              "help": "When on, it needs at least one offset."
+            },
+            "off": {
+              "label": "Offsets (minutes)",
+              "help": "1 to 525,600 minutes, 6 at most. The reminder’s description says before or after what. One that keeps its own timing takes none."
+            },
+            "batch": {
+              "label": "Most per scan",
+              "help": "1 to 1000"
+            }
+          },
+          "title": "Set up “{name}”",
+          "callout": {
+            "body": "The next scan reads the change."
+          },
+          "confirm": {
+            "label": "Save"
+          },
+          "toast": "Reminder saved"
+        },
+        "reminderOff": {
+          "title": "Switch “{name}” off?",
+          "body": "From the next scan nothing new is claimed.",
+          "confirm": {
+            "label": "Switch off"
+          },
+          "toast": "Reminder switched off"
+        }
+      },
+      "words": {
+        "kind": {
+          "email": "Email",
+          "sms": "SMS",
+          "inbox": "Inbox",
+          "push": "Push",
+          "chat": "Chat"
+        },
+        "audience": {
+          "USER": "User",
+          "ADMIN": "Admin",
+          "BOTH": "Both"
+        },
+        "state": {
+          "active": "Active",
+          "inactive": "Inactive",
+          "trouble": "Having trouble"
+        },
+        "health": {
+          "unavailable": "Unavailable",
+          "open": "Failing",
+          "probing": "Probing",
+          "degraded": "Degraded",
+          "healthy": "Healthy",
+          "unreported": "Unreported",
+          "closed": "Normal"
+        },
+        "destinations": "Destinations: {list}",
+        "every-destination": "all",
+        "default-for": "Default for {kind}",
+        "no-error": "not recorded",
+        "stored": "Stored",
+        "not-stored": "Not set",
+        "no-patterns": "No patterns bound yet",
+        "parameter": "{param} ← {variable}",
+        "field": {
+          "host": "Host",
+          "port": "Port",
+          "user": "Username",
+          "pass": "Password",
+          "from": "From address",
+          "apiKey": "API key",
+          "sender": "Sender number",
+          "token": "Token"
+        },
+        "provider": "Provider",
+        "provider-other": "Another provider",
+        "provider-help": "The providers that already have a channel here. For the rest, choose “Another provider”.",
+        "provider-fixed": "The provider cannot change. Make a new channel for that.",
+        "provider-code": "Provider code",
+        "provider-code-help": "As the provider’s plugin declares it, such as EMAIL_SMTP.",
+        "config": "Configuration (JSON)",
+        "config-help": "The provider’s documentation has the names and types of its fields. A secret you type here is visible until the channel is made.",
+        "name": "Name",
+        "connection": "Connection",
+        "attempts": "{succeeded, number} succeeded, {failed, number} failed",
+        "keep-secret": "Stored · leave empty to keep",
+        "secret-help": "Never shown again once saved.",
+        "dest": "Destinations",
+        "dest-help": "For SMS: a country prefix such as +98, or * for all.",
+        "active": "Active",
+        "active-help": "The server may refuse to deactivate the only way an event has.",
+        "default": "Default for its kind",
+        "why-again": "Why the password again?",
+        "why-again-body": "The stored secret belongs to the old address. When you point the channel elsewhere, the server may ask for it again.",
+        "after-saving": "After saving",
+        "after-saving-body": "Check the connection (no message sent), then send yourself a test.",
+        "no-config": "The configuration has to be a JSON object.",
+        "events-search": "Search by event key or name",
+        "col": {
+          "event": "Event",
+          "group": "Group",
+          "audience": "Audience",
+          "routes": "Channels",
+          "sms": "SMS form",
+          "on": "On"
+        },
+        "mandatory": "Mandatory",
+        "marketing": "Marketing",
+        "no-events": "No events declared",
+        "no-events-body": "The modules that run declare the events.",
+        "no-event-found": "No event found",
+        "no-event-found-body": "Search matches the key or the name of an event.",
+        "clear-search": "Clear the search",
+        "open": "Open",
+        "event-settings": "Event settings",
+        "send-test": "Send me a test",
+        "switch-off": "Switch the event off",
+        "sms": {
+          "pattern": "Pattern only",
+          "text": "Text only",
+          "either": "Either"
+        },
+        "sms-form": "SMS: {form}",
+        "on": "On",
+        "off": "Off",
+        "route-of": "{kind} · {audience}",
+        "step-name": "Step {step, number}: {channel}",
+        "any-channel": "Any active channel",
+        "unknown-channel": "Unknown channel",
+        "primary": "Primary",
+        "fallback": "Fallback",
+        "no-routes": "This event has no routes",
+        "no-routes-body": "The server names no kind of channel for it.",
+        "order-steps": "Order",
+        "add-step": "Add a fallback",
+        "no-variables": "This event has no variables",
+        "no-texts": "This event has no texts",
+        "text-of": "{kind} · {language} · {audience}",
+        "customised": "Customised",
+        "seeded": "Default",
+        "falls-back": "Taken from another language",
+        "texts-here": "Texts of this event",
+        "subject": "Subject",
+        "subject-help": "Up to 300 characters",
+        "body": "Body",
+        "buttons": "Buttons",
+        "button-text": "Text",
+        "button-link": "Link",
+        "button-data": "Data",
+        "add-button": "Add a button",
+        "allowed-variables": "Allowed variables",
+        "preview": "Preview",
+        "send-text": "Send me the saved text",
+        "reset-text": "Reset to default",
+        "unresolved": "{count, plural, one {# variable unresolved} other {# variables unresolved}}",
+        "truncated": "The text is too long for this kind and was cut.",
+        "by-pattern": "This message is sent by the pattern “{ref}”, whose text the gateway holds.",
+        "message": "The message",
+        "check-ok": "The connection works",
+        "check-ok-body": "The provider answered.",
+        "check-bad": "The connection failed",
+        "test-ok": "Test sent",
+        "test-ok-body": "Look in your own messages.",
+        "test-bad": "Not sent",
+        "queued": "Queued to {to}",
+        "skipped": "Not sent",
+        "skipped-body": "The server skipped it.",
+        "unsure": "It may have been sent",
+        "unsure-body": "The server did not answer. Look in your own messages before sending again.",
+        "correlation": "Correlation id: {id}",
+        "reason": {
+          "auth": "The provider refused the key or the password.",
+          "connection": "The provider could not be reached.",
+          "timeout": "The provider did not answer in time.",
+          "refused": "The provider refused the request.",
+          "unknown": "The server does not know why."
+        },
+        "blocked": {
+          "event_disabled": "The event is off.",
+          "route_disabled": "The route is off.",
+          "no_route": "The event has no route that is on.",
+          "channel_inactive": "The channel is inactive.",
+          "no_template": "The message has no text.",
+          "no_provider": "No channel serves this kind.",
+          "feature_off": "The feature of this kind is off.",
+          "kill_switch": "Sending is stopped on this instance."
+        },
+        "close": "Close",
+        "pattern-usable": "The gateway says the pattern is usable",
+        "pattern-unusable": "Bound, but the gateway says the pattern is not usable",
+        "pattern-status": "Its state at the gateway: {status}",
+        "pattern-unasked": "Bound. This gateway could not be asked whether the pattern is approved.",
+        "named-parameters": "This gateway takes the parameters by name.",
+        "positional-parameters": "This gateway takes the parameters in order.",
+        "events-cut": "Not every event fits in this list.",
+        "minutes": "{n, plural, one {# minute} other {# minutes}}",
+        "hours": "{n, plural, one {# hour} other {# hours}}",
+        "days": "{n, plural, one {# day} other {# days}}",
+        "own-timing": "Its own timing",
+        "no-occurrences": "No occurrences yet",
+        "status": {
+          "PENDING": "Pending",
+          "SENT": "Sent",
+          "SKIPPED": "Skipped",
+          "CANCELLED": "Cancelled"
+        }
+      }
     }
   }
 }

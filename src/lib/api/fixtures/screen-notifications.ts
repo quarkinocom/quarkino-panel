@@ -1,0 +1,701 @@
+import {
+  addNotificationRouteStep,
+  bindNotificationChannelPattern,
+  createNotificationChannel,
+  deleteNotificationChannel,
+  getNotificationChannel,
+  getNotificationEvent,
+  getNotificationReminder,
+  getNotificationTemplate,
+  listNotificationChannelPatterns,
+  listNotificationChannels,
+  listNotificationEvents,
+  listNotificationReminderOccurrences,
+  listNotificationReminders,
+  previewNotificationTemplate,
+  removeNotificationRouteStep,
+  resetNotificationTemplate,
+  saveNotificationTemplate,
+  setNotificationRouteOrder,
+  testNotificationChannel,
+  testNotificationEvent,
+  testSendNotificationTemplate,
+  unbindNotificationChannelPattern,
+  updateNotificationChannel,
+  updateNotificationEvent,
+  updateNotificationEventChannel,
+  updateNotificationReminder,
+  verifyNotificationChannel,
+} from "../generated/quarkino-operations.ts";
+import type { Answer, Body, Row } from "../shapes.ts";
+import { ok, paged, refuse, type FixtureAnswer, type FixtureRequest } from "./screen-answers.ts";
+
+type Channel = Answer<"getNotificationChannel">;
+type Pattern = Row<"listNotificationChannelPatterns", "patterns">;
+type NotificationEvent = Answer<"getNotificationEvent">;
+type Group = Row<"listNotificationEvents", "groups">;
+type Template = Answer<"getNotificationTemplate">;
+type Reminder = Answer<"getNotificationReminder">["reminder"];
+type Occurrence = Row<"listNotificationReminderOccurrences", "occurrences">;
+type Trial = Answer<"testNotificationChannel">;
+
+const ago = (hours: number) => new Date(Date.now() - hours * 3_600_000).toISOString();
+
+const SMTP: NonNullable<Channel["configFields"]> = [
+  { name: "host", type: "string", required: true, identity: true },
+  { name: "port", type: "number", required: true },
+  { name: "user", type: "string" },
+  { name: "pass", type: "string", required: true, secret: true },
+  { name: "from", type: "string" },
+];
+const GATEWAY: NonNullable<Channel["configFields"]> = [
+  { name: "apiKey", type: "string", required: true, secret: true },
+  { name: "sender", type: "string" },
+];
+
+const CHANNELS: readonly Channel[] = [
+  {
+    id: "ntc_mail",
+    name: "Main email",
+    type: "EMAIL_SMTP",
+    kind: "email",
+    isActive: true,
+    isDefault: true,
+    available: true,
+    config: {
+      host: "smtp.example.test",
+      port: 587,
+      user: "mailer",
+      from: "shop@example.test",
+      hasPass: true,
+    },
+    configFields: SMTP,
+    destinationMatch: [],
+    health: { status: "closed", successCount: 240, failureCount: 2, lastSuccessAt: ago(0.1) },
+    deliveryHealth: { state: "unreported", reports: false },
+    createdAt: ago(2400),
+  },
+  {
+    id: "ntc_sms",
+    name: "Pattern SMS",
+    type: "SMS_PATTERNS",
+    kind: "sms",
+    isActive: true,
+    isDefault: true,
+    available: true,
+    config: { sender: "3000505", hasApiKey: true },
+    configFields: GATEWAY,
+    destinationMatch: ["+98"],
+    health: {
+      status: "closed",
+      successCount: 1240,
+      failureCount: 51,
+      lastSuccessAt: ago(0.2),
+      lastFailureAt: ago(9),
+      lastError: "The operator did not answer.",
+    },
+    deliveryHealth: {
+      state: "degraded",
+      reports: true,
+      accepted: 1240,
+      delivered: 1004,
+      pending: 98,
+      undelivered: 138,
+    },
+    createdAt: ago(2100),
+  },
+  {
+    id: "ntc_world",
+    name: "International SMS",
+    type: "SMS_TEXT",
+    kind: "sms",
+    isActive: true,
+    isDefault: false,
+    available: true,
+    config: { hasApiKey: false },
+    configFields: GATEWAY,
+    destinationMatch: ["*"],
+    health: { status: "open", successCount: 0, failureCount: 12, lastFailureAt: ago(1) },
+    createdAt: ago(900),
+  },
+  {
+    id: "ntc_bot",
+    name: "Support bot",
+    type: "CHAT_BOT",
+    kind: "chat",
+    isActive: false,
+    isDefault: false,
+    available: false,
+    config: {},
+    createdAt: ago(700),
+  },
+];
+
+const event = (
+  key: string,
+  label: string,
+  group: NonNullable<NotificationEvent["group"]>,
+  channels: NotificationEvent["channels"],
+  more: Partial<NotificationEvent> = {},
+): NotificationEvent => ({
+  key,
+  label,
+  group,
+  channels,
+  description: null,
+  isEnabled: true,
+  audienceUser: true,
+  audienceAdmin: false,
+  variables: [],
+  ...more,
+});
+
+const EVENTS: readonly NotificationEvent[] = [
+  event(
+    "auth.otp",
+    "Sign-in code",
+    "account_security",
+    [
+      {
+        id: "nrs_otp",
+        channelKind: "sms",
+        audience: "USER",
+        channelId: "ntc_sms",
+        isEnabled: true,
+        position: 0,
+      },
+    ],
+    { smsForm: "pattern", variables: ["code"] },
+  ),
+  event(
+    "order.placed",
+    "Order placed",
+    "order_lifecycle",
+    [
+      {
+        id: "nrs_mail",
+        channelKind: "email",
+        audience: "USER",
+        channelId: null,
+        isEnabled: true,
+        position: 0,
+      },
+      {
+        id: "nrs_first",
+        channelKind: "sms",
+        audience: "USER",
+        channelId: "ntc_sms",
+        isEnabled: true,
+        position: 0,
+      },
+      {
+        id: "nrs_second",
+        channelKind: "sms",
+        audience: "USER",
+        channelId: "ntc_world",
+        isEnabled: true,
+        position: 1,
+      },
+      {
+        id: "nrs_inbox",
+        channelKind: "inbox",
+        audience: "ADMIN",
+        channelId: null,
+        isEnabled: false,
+        position: 0,
+      },
+    ],
+    {
+      smsForm: "either",
+      audienceAdmin: true,
+      variables: ["customerName", "orderNumber", "orderTotal"],
+    },
+  ),
+  event("cart.abandoned", "Abandoned cart", "marketing", [], { isEnabled: false }),
+];
+
+const GROUPS: readonly Omit<Group, "events">[] = [
+  {
+    key: "account_security",
+    label: "Account security",
+    description: "Signing in and keeping the account.",
+    mandatory: true,
+    marketing: false,
+  },
+  {
+    key: "order_lifecycle",
+    label: "Order lifecycle",
+    description: "From the order to the door.",
+    mandatory: false,
+    marketing: false,
+  },
+  {
+    key: "marketing",
+    label: "Offers",
+    description: "What a customer may refuse.",
+    mandatory: false,
+    marketing: true,
+  },
+];
+
+const REMINDERS: readonly Reminder[] = [
+  {
+    key: "order.unpaid",
+    label: "Unpaid order",
+    description: "After an order is placed and not paid.",
+    eventKey: "order.unpaid_reminder",
+    isEnabled: true,
+    usesOffsets: true,
+    offsetsMinutes: [60, 1440],
+    batchLimit: 200,
+    updatedAt: ago(340),
+  },
+  {
+    key: "reservation.expiring",
+    label: "Hold expiring",
+    description: "Before a hold ends.",
+    eventKey: "reservation.expiring",
+    isEnabled: false,
+    usesOffsets: false,
+    offsetsMinutes: [],
+    batchLimit: 100,
+    updatedAt: ago(1200),
+  },
+];
+
+const occurrence = (
+  id: string,
+  subjectId: string,
+  status: Occurrence["status"],
+  reason: string | null,
+): Occurrence => ({
+  id,
+  subjectType: "order",
+  subjectId,
+  offsetMinutes: 60,
+  dueAt: ago(status === "PENDING" ? -1 : 6),
+  status,
+  reason,
+  sentAt: status === "SENT" ? ago(6) : null,
+  createdAt: ago(7),
+});
+
+const OCCURRENCES: readonly Occurrence[] = [
+  occurrence("nro_1", "QK-10482", "PENDING", null),
+  occurrence("nro_2", "QK-10470", "SENT", null),
+  occurrence("nro_3", "QK-10451", "CANCELLED", "It was paid."),
+];
+
+/** A configuration as the server answers it: of a secret, only that there is one. */
+const answered = (config: Channel["config"], fields: Channel["configFields"]): Channel["config"] =>
+  Object.fromEntries(
+    Object.entries(config).map(([key, value]) =>
+      fields?.some(({ name, secret }) => secret && name === key)
+        ? [`has${key.charAt(0).toUpperCase()}${key.slice(1)}`, true]
+        : [key, value],
+    ),
+  );
+
+const missing = () => refuse(404, "NOT_FOUND", "notification.not_found", "There is no such thing.");
+
+/** Notifications: the channels, what each event sends through them, and the reminders. */
+export function notificationAnswers(): FixtureAnswer[] {
+  let channels = [...CHANNELS];
+  let events = [...EVENTS];
+  let reminders = [...REMINDERS];
+  let patterns: Pattern[] = [
+    {
+      id: "ncp_otp",
+      channelId: "ntc_sms",
+      eventKey: "auth.otp",
+      audience: "USER",
+      locale: "fa",
+      patternRef: "otp-fa-1",
+      params: [{ param: "verification-code", variable: "code" }],
+    },
+  ];
+  const written = new Map<string, Template>();
+  let made = 0;
+
+  const channelOf = (id: string | undefined) => channels.find((one) => one.id === id);
+  const eventOf = (key: string | undefined) => events.find((one) => one.key === key);
+
+  const changeEvent = (key: string, change: (one: NotificationEvent) => NotificationEvent) => {
+    events = events.map((one) => (one.key === key ? change(one) : one));
+    return ok(eventOf(key));
+  };
+
+  const place = ({ params }: FixtureRequest, { audience, locale }: Record<string, unknown>) =>
+    `${params.key}:${params.channelKind}:${String(audience ?? "USER")}:${String(locale ?? "en")}`;
+
+  const seeded = (
+    { params, locale: asked }: FixtureRequest,
+    { audience, locale }: Record<string, unknown>,
+  ): Template => ({
+    eventKey: params.key!,
+    channelKind: params.channelKind as Template["channelKind"],
+    audience: (audience ?? "USER") as Template["audience"],
+    locale: String(locale ?? asked),
+    subject: "Order {{orderNumber}}",
+    body:
+      params.channelKind === "email"
+        ? "<p>Hello {{customerName}}, your order is placed.</p>"
+        : "Hello {{customerName}}, your order is placed.",
+    isCustomized: false,
+    fallsBack: false,
+    variables: eventOf(params.key)?.variables ?? [],
+    supportsButtons: params.channelKind === "chat" || params.channelKind === "push",
+    supportsPattern: params.channelKind === "sms",
+  });
+
+  const trial = (channel: Channel | undefined): Trial => {
+    if (!channel?.isActive) return { ok: false, blockedBy: "channel_inactive" };
+    return channel.health?.status === "open"
+      ? { ok: false, reason: "auth", error: "401 from the gateway", correlationId: "cor_77" }
+      : { ok: true, correlationId: "cor_12" };
+  };
+
+  return [
+    [listNotificationChannels, () => ok({ channels })],
+    [
+      getNotificationChannel,
+      ({ params }) => {
+        const found = channelOf(params.id);
+        return found ? ok(found) : missing();
+      },
+    ],
+    [
+      createNotificationChannel,
+      ({ body }) => {
+        const { type, name, config, ...rest } = body as Body<"createNotificationChannel">;
+        const like = channels.find((one) => one.type === type);
+        if (!like) {
+          return refuse(
+            422,
+            "VALIDATION_ERROR",
+            "notification.unknown_provider",
+            "Nothing here provides this type.",
+          );
+        }
+        const created: Channel = {
+          id: `ntc_new_${++made}`,
+          name,
+          type,
+          kind: like.kind,
+          config: answered(config, like.configFields),
+          configFields: like.configFields,
+          isActive: true,
+          isDefault: false,
+          ...rest,
+        };
+        channels = [...channels, created];
+        return ok(created, 201);
+      },
+    ],
+    [
+      updateNotificationChannel,
+      ({ params, body }) => {
+        const found = channelOf(params.id);
+        if (!found) return missing();
+        const { config, ...rest } = body as Body<"updateNotificationChannel">;
+        if (
+          config &&
+          config.host !== undefined &&
+          config.host !== found.config.host &&
+          !config.pass
+        )
+          return refuse(
+            422,
+            "VALIDATION_ERROR",
+            "notification.secret_required",
+            "Enter the password again for the new host.",
+          );
+        const changed: Channel = {
+          ...found,
+          ...rest,
+          config: { ...found.config, ...answered(config ?? {}, found.configFields) },
+        };
+        channels = channels.map((one) => (one.id === found.id ? changed : one));
+        return ok(changed);
+      },
+    ],
+    [
+      deleteNotificationChannel,
+      ({ params }) => {
+        const found = channelOf(params.id);
+        if (!found) return missing();
+        if (found.isDefault)
+          return refuse(
+            409,
+            "CONFLICT",
+            "notification.channel_is_default",
+            "Make another channel the default first.",
+          );
+        channels = channels.filter((one) => one !== found);
+        return ok(null, 204);
+      },
+    ],
+    [verifyNotificationChannel, ({ params }) => ok(trial(channelOf(params.id)))],
+    [testNotificationChannel, ({ params }) => ok(trial(channelOf(params.id)))],
+    [
+      listNotificationChannelPatterns,
+      ({ params }) =>
+        params.id === "ntc_sms"
+          ? ok({ params: "named", patterns })
+          : refuse(
+              409,
+              "CONFLICT",
+              "notification.channel_sends_no_patterns",
+              "This channel sends no patterns.",
+            ),
+    ],
+    [
+      bindNotificationChannelPattern,
+      ({ params, body }) => {
+        const sent = body as Body<"bindNotificationChannelPattern">;
+        if (sent.patternRef === "unknown")
+          return refuse(
+            422,
+            "VALIDATION_ERROR",
+            "notification.pattern_unknown",
+            "The gateway does not know this code.",
+          );
+        const pattern: Pattern = {
+          ...sent,
+          params: sent.params ?? [],
+          id: `ncp_new_${++made}`,
+          channelId: params.id!,
+        };
+        patterns = [
+          ...patterns.filter(
+            (one) =>
+              one.eventKey !== sent.eventKey ||
+              one.audience !== sent.audience ||
+              one.locale !== sent.locale,
+          ),
+          pattern,
+        ];
+        return ok({ check: { status: "waiting", usable: false }, pattern });
+      },
+    ],
+    [
+      unbindNotificationChannelPattern,
+      ({ params }) => {
+        if (!patterns.some((one) => one.id === params.patternId)) return missing();
+        patterns = patterns.filter((one) => one.id !== params.patternId);
+        return ok(null, 204);
+      },
+    ],
+    [
+      listNotificationEvents,
+      (request) =>
+        paged(
+          "groups",
+          GROUPS.map((group) => ({
+            ...group,
+            events: events.filter((one) => one.group === group.key),
+          })),
+          request,
+        ),
+    ],
+    [
+      getNotificationEvent,
+      ({ params }) => {
+        const found = eventOf(params.key);
+        return found ? ok(found) : missing();
+      },
+    ],
+    [
+      updateNotificationEvent,
+      ({ params, body }) =>
+        changeEvent(params.key!, (one) => ({
+          ...one,
+          ...(body as Body<"updateNotificationEvent">),
+        })),
+    ],
+    [
+      updateNotificationEventChannel,
+      ({ params, body }) => {
+        const {
+          audience,
+          position = 0,
+          ...change
+        } = body as Body<"updateNotificationEventChannel">;
+        return changeEvent(params.key!, (one) => ({
+          ...one,
+          channels: one.channels.map((step) =>
+            step.channelKind === params.channelKind &&
+            step.audience === audience &&
+            step.position === position
+              ? { ...step, ...change }
+              : step,
+          ),
+        }));
+      },
+    ],
+    [
+      setNotificationRouteOrder,
+      ({ params, body }) => {
+        const { stepIds } = body as Body<"setNotificationRouteOrder">;
+        return changeEvent(params.key!, (one) => ({
+          ...one,
+          channels: one.channels.map((step) =>
+            step.id && stepIds.includes(step.id)
+              ? { ...step, position: stepIds.indexOf(step.id) }
+              : step,
+          ),
+        }));
+      },
+    ],
+    [
+      addNotificationRouteStep,
+      ({ params, body }) => {
+        const { audience, channelId } = body as Body<"addNotificationRouteStep">;
+        const channelKind = params.channelKind as Channel["kind"];
+        return changeEvent(params.key!, (one) => ({
+          ...one,
+          channels: [
+            ...one.channels,
+            {
+              id: `nrs_new_${++made}`,
+              channelKind,
+              audience,
+              channelId,
+              isEnabled: true,
+              position: one.channels.filter(
+                (step) => step.channelKind === channelKind && step.audience === audience,
+              ).length,
+            },
+          ],
+        }));
+      },
+    ],
+    [
+      removeNotificationRouteStep,
+      ({ params }) =>
+        changeEvent(params.key!, (one) => ({
+          ...one,
+          channels: one.channels.filter(({ id }) => id !== params.stepId),
+        })),
+    ],
+    [
+      testNotificationEvent,
+      ({ params }) => {
+        const found = eventOf(params.key);
+        if (!found) return missing();
+        const answer: Trial = found.isEnabled
+          ? { ok: true, correlationId: "cor_31" }
+          : { ok: false, blockedBy: "event_disabled" };
+        return ok(answer);
+      },
+    ],
+    [
+      getNotificationTemplate,
+      (request) => {
+        const { params, query } = request;
+        if (!eventOf(params.key)) return missing();
+        return ok(written.get(place(request, query)) ?? seeded(request, query));
+      },
+    ],
+    [
+      saveNotificationTemplate,
+      (request) => {
+        const { body } = request;
+        const sent = body as Body<"saveNotificationTemplate">;
+        const { variables } = seeded(request, body);
+        const strange = [...sent.body.matchAll(/\{\{(\w+)\}\}/g)].find(
+          ([, name]) => !variables.includes(name!),
+        );
+        if (strange) {
+          return {
+            ok: false,
+            status: 422,
+            body: {
+              error: {
+                code: "VALIDATION_ERROR",
+                message: "The text names a variable this event does not have.",
+                details: { fields: { body: `${strange[0]} is not declared.` } },
+              },
+            },
+          };
+        }
+        const saved: Template = { ...seeded(request, body), ...sent, isCustomized: true };
+        written.set(place(request, body), saved);
+        return ok(saved);
+      },
+    ],
+    [
+      previewNotificationTemplate,
+      (request) => {
+        const { params, body } = request;
+        const { subject, body: text } = { ...seeded(request, body), ...body } as Template;
+        const filled = (source: string) =>
+          source.replace("{{customerName}}", "Negar").replace("{{orderNumber}}", "QK-10482");
+        const shared = { to: "someone@example.test", unresolved: [] };
+        const answer: Answer<"previewNotificationTemplate"> =
+          params.channelKind === "email"
+            ? { ...shared, shape: "email", subject: filled(subject), html: filled(text) }
+            : { ...shared, shape: "text", text: filled(text) };
+        return ok(answer);
+      },
+    ],
+    [
+      resetNotificationTemplate,
+      (request) => {
+        written.delete(place(request, request.body));
+        return ok(seeded(request, request.body));
+      },
+    ],
+    [
+      testSendNotificationTemplate,
+      ({ params, body }) => {
+        const answer: Answer<"testSendNotificationTemplate"> =
+          params.channelKind === "sms"
+            ? {
+                status: "SKIPPED",
+                destination: "",
+                channelKind: "sms",
+                locale: String(body.locale ?? "en"),
+                error: "Your account has no verified phone number.",
+              }
+            : {
+                status: "QUEUED",
+                destination: "op@example.test",
+                channelKind: params.channelKind!,
+                locale: String(body.locale ?? "en"),
+              };
+        return ok(answer);
+      },
+    ],
+    [listNotificationReminders, () => ok({ reminders })],
+    [
+      getNotificationReminder,
+      ({ params }) => {
+        const reminder = reminders.find((one) => one.key === params.key);
+        return reminder ? ok({ reminder }) : missing();
+      },
+    ],
+    [
+      updateNotificationReminder,
+      ({ params, body }) => {
+        const found = reminders.find((one) => one.key === params.key);
+        if (!found) return missing();
+        const reminder: Reminder = { ...found, ...(body as Body<"updateNotificationReminder">) };
+        if (reminder.isEnabled && reminder.usesOffsets && reminder.offsetsMinutes.length === 0)
+          return refuse(
+            422,
+            "VALIDATION_ERROR",
+            "notification.reminder_needs_offsets",
+            "A reminder that is on needs at least one offset.",
+          );
+        reminders = reminders.map((one) => (one === found ? reminder : one));
+        return ok({ reminder });
+      },
+    ],
+    [
+      listNotificationReminderOccurrences,
+      (request) =>
+        paged("occurrences", request.params.key === "order.unpaid" ? OCCURRENCES : [], request),
+    ],
+  ];
+}

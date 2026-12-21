@@ -32,6 +32,7 @@ import { roleAnswers } from "./screen-roles.ts";
 import { securityAnswers } from "./screen-security.ts";
 import { ugcAnswers } from "./screen-ugc.ts";
 import { specFormAnswers } from "./screen-spec-forms.ts";
+import { notificationAnswers } from "./screen-notifications.ts";
 import { userAnswers } from "./screen-users.ts";
 import { menuAnswers } from "./screen-menus.ts";
 import { submissionAnswers } from "./screen-submissions.ts";
@@ -88,6 +89,7 @@ const everyAnswer = () => [
   ...inventoryAnswers(),
   ...shippingAnswers(),
   ...specFormAnswers(),
+  ...notificationAnswers(),
 ];
 
 const OPERATIONS = everyAnswer().map(([operation]) => operation);

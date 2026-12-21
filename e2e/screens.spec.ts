@@ -490,3 +490,39 @@ test("a spec form is opened, and a key of it changed", async ({ page, consoleErr
   expect((await saved).postDataJSON()).toEqual({ label: "Diameter", isActive: true, unit: "mm" });
   expect(consoleErrors).toEqual([]);
 });
+
+test("a channel is tried once, and an event’s route and text are opened", async ({
+  page,
+  consoleErrors,
+}) => {
+  await page.goto("/system/notifications");
+  await page.getByRole("link", { name: /^Pattern SMS/ }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Pattern SMS" })).toBeVisible();
+  await passesAxe(page);
+  await page.getByRole("button", { name: "Send a test" }).click();
+  const dialog = page.getByRole("dialog");
+  // Who gets it is said before anything goes out.
+  await expect(dialog.getByText(/to your own verified address: the account \S+@/)).toBeVisible();
+  await dialog.getByRole("button", { name: "Send to me" }).click();
+  await expect(dialog.getByText("Test sent")).toBeVisible();
+  await expect(dialog.getByRole("button", { name: "Send to me" })).toHaveCount(0);
+
+  await page.goto("/system/notifications/channels/ntc_mail/edit");
+  await expect(page.getByLabel("Password", { exact: true })).toHaveValue("");
+  await passesAxe(page);
+
+  await page.goto("/system/notifications/events/order.placed");
+  await expect(page.getByRole("heading", { name: "SMS · User" })).toBeVisible();
+  await passesAxe(page);
+
+  await page.goto(
+    "/system/notifications/events/order.placed/templates/email?audience=USER&locale=en",
+  );
+  await expect(page.getByLabel("Subject", { exact: true })).toHaveValue("Order {{orderNumber}}");
+  await passesAxe(page);
+
+  await page.goto("/system/notifications/reminders/order.unpaid");
+  await expect(page.getByRole("heading", { level: 1, name: "Unpaid order" })).toBeVisible();
+  await passesAxe(page);
+  expect(consoleErrors).toEqual([]);
+});

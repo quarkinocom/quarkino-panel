@@ -24,6 +24,10 @@ const negar = { id: "usr_negar" };
 const spring = { id: "ent_1" };
 const kitchen = { id: "spf_kitchen" };
 const material = { ...kitchen, groupId: "spg_material" };
+const gateway = { id: "ntc_sms" };
+const placed = { key: "order.placed" };
+const placedSms = { ...placed, channelKind: "sms" };
+const placedMail = { ...placed, channelKind: "email" };
 const EXCHANGES: Exchange[] = [
   { operation: operations.listCurrencies },
   { operation: operations.getCurrency, params: { code: "EUR" } },
@@ -1174,6 +1178,124 @@ const EXCHANGES: Exchange[] = [
     params: { ...material, keyId: "spk_body", locale: "fa" },
     body: { label: "جنس بدنه" },
   },
+  { operation: operations.listNotificationChannels },
+  { operation: operations.getNotificationChannel, params: gateway },
+  { operation: operations.getNotificationChannel, params: { id: "nope" }, status: 404 },
+  {
+    operation: operations.createNotificationChannel,
+    body: { type: "EMAIL_SMTP", name: "Second email", config: { host: "a.test", pass: "x" } },
+    status: 201,
+  },
+  {
+    operation: operations.createNotificationChannel,
+    body: { type: "NOT_HERE", name: "Nowhere", config: {} },
+    status: 422,
+  },
+  {
+    operation: operations.updateNotificationChannel,
+    params: gateway,
+    body: { name: "Pattern SMS" },
+  },
+  {
+    operation: operations.updateNotificationChannel,
+    params: { id: "ntc_mail" },
+    body: { config: { host: "other.test" } },
+    status: 422,
+  },
+  { operation: operations.deleteNotificationChannel, params: gateway, status: 409 },
+  { operation: operations.verifyNotificationChannel, params: gateway },
+  { operation: operations.testNotificationChannel, params: { id: "ntc_world" } },
+  { operation: operations.testNotificationChannel, params: { id: "ntc_bot" } },
+  { operation: operations.listNotificationChannelPatterns, params: gateway },
+  {
+    operation: operations.listNotificationChannelPatterns,
+    params: { id: "ntc_mail" },
+    status: 409,
+  },
+  {
+    operation: operations.bindNotificationChannelPattern,
+    params: gateway,
+    body: { eventKey: "order.placed", audience: "USER", locale: "fa", patternRef: "placed-1" },
+  },
+  {
+    operation: operations.bindNotificationChannelPattern,
+    params: gateway,
+    body: { eventKey: "order.placed", audience: "USER", locale: "fa", patternRef: "unknown" },
+    status: 422,
+  },
+  { operation: operations.listNotificationEvents, query: { q: "order", sort: "key" } },
+  { operation: operations.getNotificationEvent, params: placed },
+  {
+    operation: operations.updateNotificationEvent,
+    params: placed,
+    body: { smsForm: "text" },
+  },
+  {
+    operation: operations.updateNotificationEventChannel,
+    params: placedSms,
+    body: { audience: "USER", position: 1, isEnabled: false, channelId: null },
+  },
+  {
+    operation: operations.setNotificationRouteOrder,
+    params: placedSms,
+    body: { audience: "USER", stepIds: ["nrs_second", "nrs_first"] },
+  },
+  {
+    operation: operations.addNotificationRouteStep,
+    params: placedMail,
+    body: { audience: "USER", channelId: "ntc_mail" },
+  },
+  {
+    operation: operations.removeNotificationRouteStep,
+    params: { ...placed, stepId: "nrs_first" },
+  },
+  { operation: operations.testNotificationEvent, params: placed },
+  { operation: operations.testNotificationEvent, params: { key: "cart.abandoned" } },
+  { operation: operations.getNotificationTemplate, params: placedMail },
+  {
+    operation: operations.saveNotificationTemplate,
+    params: placedMail,
+    body: { audience: "USER", locale: "en", subject: "Placed", body: "{{orderNumber}}" },
+  },
+  {
+    operation: operations.saveNotificationTemplate,
+    params: placedMail,
+    body: { audience: "USER", locale: "en", subject: "Placed", body: "{{discountCode}}" },
+    status: 422,
+  },
+  {
+    operation: operations.previewNotificationTemplate,
+    params: placedMail,
+    body: { audience: "USER", locale: "en" },
+  },
+  {
+    operation: operations.testSendNotificationTemplate,
+    params: placedSms,
+    body: { audience: "USER", locale: "en" },
+  },
+  {
+    operation: operations.resetNotificationTemplate,
+    params: placedMail,
+    body: { audience: "USER", locale: "en" },
+  },
+  { operation: operations.listNotificationReminders },
+  { operation: operations.getNotificationReminder, params: { key: "order.unpaid" } },
+  {
+    operation: operations.updateNotificationReminder,
+    params: { key: "order.unpaid" },
+    body: { offsetsMinutes: [] },
+    status: 422,
+  },
+  {
+    operation: operations.updateNotificationReminder,
+    params: { key: "order.unpaid" },
+    body: { isEnabled: false },
+  },
+  {
+    operation: operations.listNotificationReminderOccurrences,
+    params: { key: "order.unpaid" },
+    query: { sort: "dueAt" },
+  },
 ];
 
 test("every answer has the shape the contract gives it", () => {
@@ -1222,6 +1344,8 @@ test("what is deleted is answered with nothing, and is gone", () => {
     [operations.deleteSpecFormKey, { id: "spf_books", groupId: "spg_print", keyId: "spk_pages" }],
     [operations.deleteSpecFormGroup, { id: "spf_books", groupId: "spg_print" }],
     [operations.deleteSpecForm, { id: "spf_books" }],
+    [operations.deleteNotificationChannel, { id: "ntc_world" }],
+    [operations.unbindNotificationChannelPattern, { id: "ntc_sms", patternId: "ncp_otp" }],
   ] as const) {
     const asked = { method: operation.method, path: fillPath(operation.path, params) };
     const given = answer(asked, "en");
