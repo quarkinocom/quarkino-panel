@@ -42,6 +42,10 @@ import { filterBarEntry } from "./entries/FilterBar.ts";
 import { fieldSetEntry } from "./entries/FieldSet.ts";
 import { figureStackEntry } from "./entries/FigureStack.ts";
 import { factListEntry } from "./entries/FactList.ts";
+import { blockGridEntry } from "./entries/BlockGrid.ts";
+import { statRowEntry } from "./entries/StatRow.ts";
+import { stateFlowEntry } from "./entries/StateFlow.ts";
+import { messagePreviewEntry } from "./entries/MessagePreview.ts";
 import { formFieldEntry } from "./entries/FormField.ts";
 import { gaugeEntry } from "./entries/Gauge.ts";
 import { helpPanelEntry } from "./entries/HelpPanel.ts";
@@ -88,6 +92,8 @@ import { sectionNavEntry } from "./entries/SectionNav.ts";
 import { statCardEntry } from "./entries/StatCard.ts";
 import { tagsInputEntry } from "./entries/TagsInput.ts";
 import { uploadListEntry } from "./entries/UploadList.ts";
+import { actionSheetEntry } from "./entries/ActionSheet.ts";
+import { saveBarEntry } from "./entries/SaveBar.ts";
 import { recordActionsEntry } from "./entries/RecordActions.ts";
 import { recordIdentityEntry } from "./entries/RecordIdentity.ts";
 import { recordSwitchEntry } from "./entries/RecordSwitch.ts";
@@ -249,6 +255,8 @@ export const catalogMeta: CatalogMeta[] = [
   tableEntry,
   itemEntry,
   /* ---- Cells: the presentations a page of records repeats ------- */
+  actionSheetEntry,
+  saveBarEntry,
   recordActionsEntry,
   recordIdentityEntry,
   recordSwitchEntry,
@@ -258,6 +266,10 @@ export const catalogMeta: CatalogMeta[] = [
   overflowGroupEntry,
   sparklineEntry,
   factListEntry,
+  blockGridEntry,
+  statRowEntry,
+  stateFlowEntry,
+  messagePreviewEntry,
   missingValueEntry,
   cardEntry,
   emptyStateEntry,

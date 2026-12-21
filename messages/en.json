@@ -662,6 +662,27 @@
     "fact-no-bio": "No introduction recorded",
     "fact-joined": "Joined",
     "fact-no-joined": "No join date recorded",
+    "block-title": "Block",
+    "block-body": "A block takes four, six, eight or twelve of the twelve columns.",
+    "block-long": "ThisIsOneUnbrokenReferenceThatHasNothingToWrapOnAndMustNotPushItsColumnWiderThanTheSpanItWasGiven-0000000000000000",
+    "stat-paid": "Paid",
+    "stat-orders": "Orders",
+    "stat-returns": "Returns",
+    "stat-rate": "Return rate",
+    "stat-open": "Open",
+    "flow-label": "Order states",
+    "flow-draft": "Draft",
+    "flow-paid": "Paid",
+    "flow-shipped": "Shipped",
+    "flow-cancelled": "Cancelled",
+    "flow-pay": "Take payment",
+    "flow-ship": "Ship",
+    "flow-cancel": "Cancel",
+    "mp-sender": "Quarkino",
+    "mp-title": "Your order has shipped",
+    "mp-line-1": "Hello, your order 4821 is on its way.",
+    "mp-line-2": "Track it at https://example.com/track/4821.",
+    "mp-line-long": "A long sentence that keeps going so the preview shows that a message is wrapped and never cut off, however much the template says before it ends.",
     "amount-unit": "Toman",
     "confirm-delete-body": "The record and its history are removed for everyone. This cannot be undone.",
     "confirm-review-title": "Send this record for review?",
@@ -1221,6 +1242,17 @@
   "stat": {
     "delta-unlabelled": "change",
     "no-value": "No figure yet"
+  },
+  "state-flow": {
+    "leads-to": "leads to",
+    "current": "Current",
+    "terminal": "No further moves"
+  },
+  "message-preview": {
+    "mail": "Email preview",
+    "sms": "SMS preview",
+    "push": "Push notification preview",
+    "from": "From {sender}"
   },
   "upload-list": {
     "uploading": "Uploading",

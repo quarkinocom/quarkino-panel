@@ -12,7 +12,7 @@ both first-class.
 
 | | |
 |---|---|
-| **140 catalogued components**<!--#catalog-entries--> | 130 primitives<!--#ui-components--> in `src/components/ui/`, one file each, plus the composed and layout entries above them |
+| **146 catalogued components**<!--#catalog-entries--> | 138 primitives<!--#ui-components--> in `src/components/ui/`, one file each, plus the composed and layout entries above them |
 | **Five subsystems** | `DataTable` (server-driven, virtualised, preference-aware) · `SchemaForm` (21 field types from a registry) · `DetailShell` · the navigation registry · the window manager |
 | **A data layer** | the vendored Quarkino OpenAPI spec, generated types, one adapter, one error type, TanStack Query, and a session that keeps no token in the browser |
 | **A panel layer** | lists and saved views, dashboard widgets, charts, a command palette, notifications, an audit timeline, permissions, trees, tours and help |
@@ -86,9 +86,9 @@ declaration, so no entry can quietly skip an axis — and four browser gates mea
 cells, which is how a declared state that cannot demonstrate itself becomes a build failure
 rather than a screenshot nobody compared.
 
-The entries declare 706 states<!--#catalog-states--> across 583 variant combinations<!--#catalog-combinations-->.
+The entries declare 727 states<!--#catalog-states--> across 597 variant combinations<!--#catalog-combinations-->.
 
-`src/components/ui/` holds the primitives and 49 modules<!--#ui-modules--> beside them.
+`src/components/ui/` holds the primitives and 51 modules<!--#ui-modules--> beside them.
 **A `.tsx` in there owes the catalogue an entry** — `npm run lint` fails without one — and a
 `.ts` beside it is the half a test can hold and owes nothing.
 

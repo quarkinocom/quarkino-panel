@@ -1,6 +1,6 @@
 {
   "formatVersion": 1,
-  "generatedAt": "2026-12-21T14:26:25.878Z",
+  "generatedAt": "2026-12-21T15:50:12.934Z",
   "entries": [
     {
       "name": "Button",
@@ -3478,10 +3478,16 @@
           "description": "A ceiling, not a width: the dialog is full-width under it, so a narrow viewport shrinks it rather than pushing the page sideways."
         },
         {
+          "name": "mobile",
+          "type": "\"sheet\" | \"full\"",
+          "default": "\"sheet\"",
+          "description": "What a phone draws. Every dialog is a bottom sheet below md; full takes the whole screen, for more than five fields or a table."
+        },
+        {
           "name": "showCloseButton",
           "type": "boolean",
           "default": "true",
-          "description": "The floating close button. Turn it off where the footer already carries a dismissive action — and ModalHeader stops reserving room for it."
+          "description": "The close button in the header's corner. Turn it off where the footer already carries a dismissive action — and ModalHeader stops reserving room for it."
         },
         {
           "name": "ariaLabel",
@@ -3502,7 +3508,7 @@
         {
           "name": "medallion",
           "type": "React.ReactNode",
-          "description": "On ModalHeader. A ModalMedallion above the title. Decoration — it is aria-hidden, so the title has to stand without it."
+          "description": "On ModalHeader. A ModalMedallion beside the title, or above it when centred. Decoration — it is aria-hidden, so the title has to stand without it."
         },
         {
           "name": "align",
@@ -3754,7 +3760,22 @@
         {
           "name": "icon",
           "type": "React.ReactNode",
-          "description": "A glyph above the title, in Modal's ModalMedallion so it is the same tile every dialog uses. Its tone follows tone, so a destructive confirmation cannot get a reassuring glyph."
+          "description": "The glyph beside the title, in Modal's ModalMedallion so it is the same tile every dialog uses. An alert sign unless one is named. Its tone follows tone, so a destructive confirmation cannot get a reassuring glyph."
+        },
+        {
+          "name": "typed",
+          "type": "string",
+          "description": "A word the operator types before the action is allowed, for a deletion nothing can bring back. Shown in the panel's digits and matched in either."
+        },
+        {
+          "name": "dryRun",
+          "type": "{ title: string; run: () => Promise<readonly React.ReactNode[]> }",
+          "description": "Asks what the action would do when the dialog opens and lists the answer. The action waits for it, and a check that failed can be run again."
+        },
+        {
+          "name": "children",
+          "type": "React.ReactNode",
+          "description": "Whatever else the decision needs, such as where to move what is left. Pair with disabled while a field in it is not ready."
         }
       ],
       "example": "<ConfirmDialog open={open} onOpenChange={setOpen} onConfirm={remove}\n  title=\"Delete this record?\" />"
@@ -3765,7 +3786,7 @@
       "sourcePath": "src/components/ui/sheet.tsx",
       "kind": "primitive",
       "summary": "A panel that slides in from an edge.",
-      "whenNotToUse": "A short question is a Modal. A sheet earns its edge by carrying a lot — filters, a full navigation tree, a detail form. Content longer than the panel belongs in a SheetBody with `scroll`, never straight in the panel: it caps at 85dvh and has no overflow of its own, so anything taller is drawn past the edge it slid in from. And the drag handle is an enhancement, not the way out — a keyboard cannot perform a gesture, so Escape and the close button are what actually dismiss it. SheetFooter is for actions and the figures they are about; anything a reader has to scroll through is the body's, because a footer does not scroll. The panel has no width prop: it is 320px on an inline side, capped at 85dvw, and a fork that needs another number passes a className rather than the base growing a size axis with no caller.",
+      "whenNotToUse": "A short question is a Modal. A sheet earns its edge by carrying a lot — filters, a full navigation tree, a detail form. Content longer than the panel belongs in a SheetBody with `scroll`, never straight in the panel: it caps at 90dvh and has no overflow of its own, so anything taller is drawn past the edge it slid in from. And the drag handle is an enhancement, not the way out — a keyboard cannot perform a gesture, so Escape and the close button are what actually dismiss it. SheetFooter is for actions and the figures they are about; anything a reader has to scroll through is the body's, because a footer does not scroll. The panel has no width prop: it is 320px on an inline side, capped at 85dvw, and a fork that needs another number passes a className rather than the base growing a size axis with no caller.",
       "keywords": [
         "drawer",
         "panel",
@@ -6236,6 +6257,130 @@
       "example": "<ItemGroup separated aria-label={t(\"members\")}>\n  {people.map((person) => (\n    <Item key={person.id}>\n      <ItemMedia>\n        <Avatar name={person.name} src={person.avatar} size=\"small\" />\n      </ItemMedia>\n      <ItemContent>\n        <ItemTitle>{person.name}</ItemTitle>\n        <ItemDescription>{person.email}</ItemDescription>\n      </ItemContent>\n      <ItemActions>\n        <Badge tone=\"success\">{t(\"active\")}</Badge>\n        <Button size=\"sm\" variant=\"ghost\" aria-label={t(\"actions\")}>…</Button>\n      </ItemActions>\n    </Item>\n  ))}\n</ItemGroup>"
     },
     {
+      "name": "ActionSheet",
+      "importPath": "@/components/ui/action-sheet",
+      "sourcePath": "src/components/ui/action-sheet.tsx",
+      "kind": "composed",
+      "summary": "A menu drawn for a thumb: the actions on one thing, in a sheet from the bottom.",
+      "whenNotToUse": "For a row in a table, RecordActions already opens this on a phone and a menu elsewhere, and carries the confirmation as well. On a desktop a menu beside its trigger is closer than the foot of the window, so use DropdownMenu. For anything with a field in it, use a Sheet.",
+      "keywords": [
+        "actions",
+        "options",
+        "commands",
+        "action sheet",
+        "bottom menu",
+        "mobile menu",
+        "phone menu",
+        "thumb"
+      ],
+      "skills": [
+        "responsive",
+        "a11y-rtl",
+        "ux"
+      ],
+      "related": [
+        "RecordActions",
+        "Sheet",
+        "DropdownMenu"
+      ],
+      "variants": {},
+      "states": [
+        "default",
+        "long"
+      ],
+      "overlay": {
+        "open": "click",
+        "states": [
+          "long"
+        ]
+      },
+      "props": [
+        {
+          "name": "title",
+          "type": "string",
+          "required": true,
+          "description": "What the actions act on, in its own words. It names the dialog."
+        },
+        {
+          "name": "items",
+          "type": "readonly ActionSheetItem[]",
+          "required": true,
+          "description": "An id, a translated verb, an optional glyph and a tone each. The first danger item gets a rule above it, so red is not the only sign of it."
+        },
+        {
+          "name": "onSelect",
+          "type": "(id: string) => void",
+          "required": true,
+          "description": "Called with the chosen id, after the sheet has been told to close."
+        }
+      ],
+      "example": "<ActionSheet open={open} onOpenChange={setOpen} title={row.name}\n  items={[{ id: \"edit\", label: t(\"edit\") }]} onSelect={run} />"
+    },
+    {
+      "name": "SaveBar",
+      "importPath": "@/components/ui/save-bar",
+      "sourcePath": "src/components/ui/save-bar.tsx",
+      "kind": "composed",
+      "summary": "The foot of a form page: Cancel and one main action, always in view.",
+      "whenNotToUse": "A form in a dialog or a sheet uses that surface's own footer. A page has one of these, so anything else it can do to the record belongs in its overflow menu and not beside Save.",
+      "keywords": [
+        "save",
+        "sticky footer",
+        "form actions",
+        "submit",
+        "unsaved changes",
+        "conflict"
+      ],
+      "skills": [
+        "schema-forms",
+        "responsive",
+        "ux"
+      ],
+      "related": [
+        "SchemaForm",
+        "FormField",
+        "Modal"
+      ],
+      "variants": {},
+      "states": [
+        "default",
+        "loading",
+        "disabled",
+        "error"
+      ],
+      "props": [
+        {
+          "name": "submitLabel",
+          "type": "string",
+          "required": true,
+          "description": "The one main action. It submits the form around it, or the one named by form."
+        },
+        {
+          "name": "onCancel",
+          "type": "() => void",
+          "description": "Draws Cancel before the main action. Without it there is one button."
+        },
+        {
+          "name": "saving",
+          "type": "boolean",
+          "default": "false",
+          "description": "The save is in flight: the main action is busy and Cancel waits."
+        },
+        {
+          "name": "dirty",
+          "type": "boolean",
+          "default": "false",
+          "description": "Says there are unsaved changes, unless status has something else to say."
+        },
+        {
+          "name": "conflict",
+          "type": "{ onReload: () => void }",
+          "description": "Somebody else saved first and the server refused. The bar says the changes are still here and offers the newer version."
+        }
+      ],
+      "example": "<SaveBar submitLabel={t(\"save\")} onCancel={leave} saving={pending} dirty={dirty} />"
+    },
+    {
       "name": "RecordActions",
       "importPath": "@/components/ui/record-actions",
       "sourcePath": "src/components/ui/record-actions.tsx",
@@ -6297,6 +6442,11 @@
           "name": "actions[].confirm",
           "type": "RecordActionConfirm",
           "description": "Raised as a ConfirmDialog the component owns, so no caller wires open state per row. title, description, confirmLabel and cancelLabel are all required by ConfirmDialog — ux asks a confirmation to name what will be affected and how many. reason adds the attributable note both products' audit trails want, and it reaches onSelect rather than being collected and dropped."
+        },
+        {
+          "name": "actions[].confirm.typed",
+          "type": "string",
+          "description": "The word ConfirmDialog asks for before an action nothing can undo."
         },
         {
           "name": "record",
@@ -6819,6 +6969,10 @@
         "columns": [
           "two",
           "one"
+        ],
+        "layout": [
+          "stacked",
+          "aligned"
         ]
       },
       "states": [
@@ -6841,9 +6995,275 @@
           "required": false,
           "default": "2",
           "description": "How many columns on a wide viewport. One column below lg either way: a two-column grid at 375px leaves each value about 150px, and an email address does not fit in that."
+        },
+        {
+          "name": "layout",
+          "type": "\"stacked\" | \"aligned\"",
+          "required": false,
+          "default": "\"stacked\"",
+          "description": "aligned is the key-value card: labels in their own column beside the values, the column as wide as the longest label and at most 40% of the list. Values wrap and are never cut. One column; columns does not apply."
         }
       ],
       "example": "<FactList\n  columns={2}\n  items={[\n    { id: \"phone\", label: t(\"phone\"), value: user.phone, missingReason: t(\"no-phone\") },\n    { id: \"city\", label: t(\"city\"), value: user.city, missingReason: t(\"no-city\") },\n  ]}\n/>"
+    },
+    {
+      "name": "BlockGrid",
+      "importPath": "@/components/ui/block-grid",
+      "sourcePath": "src/components/ui/block-grid.tsx",
+      "kind": "layout",
+      "summary": "A twelve-column grid whose blocks take a span of 4, 6, 8 or 12, and stack at full width below lg.",
+      "whenNotToUse": "Not for a screen the operator arranges: DashboardGrid reorders, resizes and persists a layout, and the spans here are fixed by whoever wrote the screen. Not for a row of equal figures either — StatRow keeps its cards two to a row on a phone and never narrower than 150px, which a span cannot promise. And not for a page with one main column and one side column that is really a record: DetailShell owns that anatomy.",
+      "keywords": [
+        "grid",
+        "layout",
+        "columns",
+        "blocks",
+        "span",
+        "twelve columns",
+        "page body",
+        "dashboard layout",
+        "two column",
+        "sidebar column"
+      ],
+      "skills": [
+        "responsive",
+        "component-standards",
+        "ui"
+      ],
+      "related": [
+        "DashboardGrid",
+        "DetailShell",
+        "StatRow",
+        "SplitView",
+        "Card"
+      ],
+      "variants": {
+        "arrangement": [
+          "eight-four",
+          "six-six",
+          "four-four-four"
+        ]
+      },
+      "states": [
+        "default",
+        "minimal",
+        "long"
+      ],
+      "props": [
+        {
+          "name": "children",
+          "type": "React.ReactNode",
+          "required": true,
+          "description": "BlockGridItem children, one per block. The grid is one column below lg whatever the spans say."
+        },
+        {
+          "name": "span (BlockGridItem)",
+          "type": "4 | 6 | 8 | 12",
+          "required": false,
+          "default": "12",
+          "description": "Twelfths of the row from lg up. Anything else is a type error rather than a guess."
+        }
+      ],
+      "example": "<BlockGrid>\n  <BlockGridItem span={8}>{/* the main block */}</BlockGridItem>\n  <BlockGridItem span={4}>{/* the aside */}</BlockGridItem>\n</BlockGrid>"
+    },
+    {
+      "name": "StatRow",
+      "importPath": "@/components/ui/stat-row",
+      "sourcePath": "src/components/ui/stat-row.tsx",
+      "kind": "composed",
+      "summary": "A row of stat cards: two to a row on a phone, the last one full width when the count is odd, never narrower than 150px, one figure size for the whole row.",
+      "whenNotToUse": "Not for the band of figures above a list: SummaryStrip carries the scope, the partial state and the server's own resolution of each figure. Not for a screen somebody arranges either; DashboardGrid reorders and persists. And one card on its own is a StatCard — a row of one is a card that has been given a wrapper for nothing.",
+      "keywords": [
+        "stats",
+        "stat cards",
+        "kpi",
+        "figures",
+        "metrics",
+        "two per row",
+        "numbers",
+        "row of cards",
+        "totals"
+      ],
+      "skills": [
+        "analytics",
+        "responsive",
+        "component-standards",
+        "a11y-rtl"
+      ],
+      "related": [
+        "StatCard",
+        "SummaryStrip",
+        "DashboardGrid",
+        "BlockGrid"
+      ],
+      "variants": {
+        "count": [
+          "four",
+          "five"
+        ]
+      },
+      "states": [
+        "default",
+        "loading",
+        "minimal",
+        "long",
+        "zero"
+      ],
+      "props": [
+        {
+          "name": "items",
+          "type": "readonly StatRowItem[]",
+          "required": true,
+          "description": "One per card: { id, label, value, currency, percent, delta, deltaLabel, caption }. Money is in the currency's smallest unit, as it is for StatCard."
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Every card draws its loading shape, so the row holds its height."
+        }
+      ],
+      "example": "<StatRow\n  items={[\n    { id: \"paid\", label: t(\"paid\"), value: 120_000, currency: \"USD\" },\n    { id: \"open\", label: t(\"open\"), value: 9 },\n    { id: \"late\", label: t(\"late\"), value: 2 },\n  ]}\n/>"
+    },
+    {
+      "name": "StateFlow",
+      "importPath": "@/components/ui/state-flow",
+      "sourcePath": "src/components/ui/state-flow.tsx",
+      "kind": "composed",
+      "summary": "The states a record can be in and the moves between them: each state with its tone, each move a labelled arrow written under it.",
+      "whenNotToUse": "Not for the progress of one record through a sequence — StatusSteps reports where a server-driven sequence is, and Stepper is the one the operator moves through. A state machine with no branches is a StatusSteps. And it is not a diagram editor: the states and moves are read, never dragged, and a graph too large to read as a list belongs in documentation rather than in a panel.",
+      "keywords": [
+        "state machine",
+        "workflow",
+        "flow",
+        "transitions",
+        "states",
+        "graph",
+        "order workflow",
+        "moves",
+        "nodes and edges"
+      ],
+      "skills": [
+        "a11y-rtl",
+        "component-standards",
+        "i18n",
+        "ux"
+      ],
+      "related": [
+        "StatusSteps",
+        "Stepper",
+        "StatusChip"
+      ],
+      "variants": {
+        "tones": [
+          "mixed",
+          "neutral"
+        ]
+      },
+      "states": [
+        "default",
+        "minimal",
+        "long"
+      ],
+      "props": [
+        {
+          "name": "nodes",
+          "type": "readonly StateFlowNode[]",
+          "required": true,
+          "description": "{ id, label, tone? }. The tone is the StatusChip's, so it always comes with a word."
+        },
+        {
+          "name": "edges",
+          "type": "readonly StateFlowEdge[]",
+          "required": true,
+          "description": "{ from, to, label? }. An edge naming an id that is not in nodes throws outside production."
+        },
+        {
+          "name": "current",
+          "type": "string",
+          "required": false,
+          "description": "The id of the state the record is in now. Marked in words, not only by border."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "Names the diagram for anyone who reaches it by landmark. Already translated."
+        }
+      ],
+      "example": "<StateFlow\n  label={t(\"order-states\")}\n  current=\"paid\"\n  nodes={[\n    { id: \"paid\", label: t(\"paid\"), tone: \"info\" },\n    { id: \"shipped\", label: t(\"shipped\"), tone: \"success\" },\n  ]}\n  edges={[{ from: \"paid\", to: \"shipped\", label: t(\"ship\") }]}\n/>"
+    },
+    {
+      "name": "MessagePreview",
+      "importPath": "@/components/ui/message-preview",
+      "sourcePath": "src/components/ui/message-preview.tsx",
+      "kind": "composed",
+      "summary": "What a template will look like where it is read: an email, an SMS or a push notification, drawn from plain text lines.",
+      "whenNotToUse": "Not for rendering rich or HTML content: lines are text, and a template's markup is never interpreted here. Not for the editor the template is written in — Editor owns that, and this sits beside it. And it is not a faithful pixel copy of any one client: it shows the channel's shape and where the words wrap, which is what a person checking a template needs.",
+      "keywords": [
+        "preview",
+        "template",
+        "email",
+        "sms",
+        "push notification",
+        "message",
+        "notification preview",
+        "mail",
+        "broadcast"
+      ],
+      "skills": [
+        "a11y-rtl",
+        "i18n",
+        "component-standards",
+        "ux"
+      ],
+      "related": [
+        "Editor",
+        "NotificationCentre",
+        "CodeBlock",
+        "Card"
+      ],
+      "variants": {
+        "device": [
+          "mail",
+          "sms",
+          "push"
+        ]
+      },
+      "states": [
+        "default",
+        "minimal",
+        "long",
+        "empty"
+      ],
+      "props": [
+        {
+          "name": "device",
+          "type": "\"mail\" | \"sms\" | \"push\"",
+          "required": true,
+          "description": "The channel's frame. The figure is named by it, in the panel's language."
+        },
+        {
+          "name": "lines",
+          "type": "readonly string[]",
+          "required": true,
+          "description": "The body, one paragraph per line, plain text. Each takes its own direction from its first strong letter."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": false,
+          "description": "The subject of a mail, the title of a push. An SMS has none."
+        },
+        {
+          "name": "sender",
+          "type": "string",
+          "required": false,
+          "description": "Who it is from, where the channel shows one."
+        }
+      ],
+      "example": "<MessagePreview\n  device=\"push\"\n  sender={t(\"brand\")}\n  title={t(\"shipped-title\")}\n  lines={[t(\"shipped-body\")]}\n/>"
     },
     {
       "name": "MissingValue",
@@ -7321,7 +7741,7 @@
           "name": "treatment",
           "type": "\"rail\" | \"inline\" | \"bar\" | \"vertical\"",
           "default": "\"rail\"",
-          "description": "rail puts the markers in a row on a connector with the label beneath. inline puts the marker beside its label with a chevron between steps, and becomes a column below sm. bar is one segmented track with the labels beneath and no markers, for more steps than a row of markers holds. vertical turns the rail down the block axis, which is what a wizard in a narrow column needs and what every source block breaks at."
+          "description": "rail puts the markers in a row on a connector with the label beneath, and turns vertical by itself when the stepper's own box is narrower than 560px (a container query, so a side sheet gets the column on a wide screen). inline puts the marker beside its label with a chevron between steps, and becomes a column below sm. bar is one segmented track with the labels beneath and no markers, for more steps than a row of markers holds. vertical turns the rail down the block axis, which is what a wizard in a narrow column needs and what every source block breaks at."
         },
         {
           "name": "reach",
@@ -7426,6 +7846,11 @@
           "name": "columns[].defaultHidden",
           "type": "boolean",
           "description": "The column arrives switched off and an operator turns it on once, through the visibility menu. The answer to a support code that was in every row of every screen: a value of a record is a column, and the defect was never that there was nowhere to put it — it was that everybody saw it always. It requires columnPreferences and throws in development without it, because a column nothing can turn back on is worse than one shown too often. Undecided and decided-to-show are different: hidden: undefined lets this apply, hidden: [] overrides it, and the menu writes the complete list on its first toggle."
+        },
+        {
+          "name": "card",
+          "type": "DataTableCard",
+          "description": "Which columns a phone's card is made of, by id: title, sub, chips, meta and the one figure at the end. Below md the table is a list of cards; without this, each card carries every shown column under its own heading."
         },
         {
           "name": "viewportRows",

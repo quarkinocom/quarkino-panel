@@ -76,6 +76,10 @@
   --breakpoint-xl: 80rem;
   --breakpoint-2xl: 96rem;
 
+  /* 560px: the least room a row of steps is readable in. Measured on the
+     stepper's own box and not on the window. */
+  --container-stepper: 35rem;
+
   /* ================= Density ===========================================
      One number, `--app-density` in THE OVERRIDE SURFACE below, and every
      size in the panel follows it.
@@ -1754,6 +1758,16 @@
 @utility save-bar {
   position: sticky;
   bottom: calc(var(--bottom-nav-height) + var(--window-tray-height));
+}
+
+/* Labels beside their values: the label column is as wide as its labels and at
+   most 40% of the card, and the value takes the rest. */
+@utility kv-grid {
+  display: grid;
+  grid-template-columns: fit-content(40%) minmax(0, 1fr);
+  & > div {
+    display: contents;
+  }
 }
 
 @utility max-w-sheet {

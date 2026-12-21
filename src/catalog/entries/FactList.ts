@@ -23,7 +23,7 @@ export const factListEntry: CatalogMeta = {
   ],
   skills: ["component-standards", "a11y-rtl", "i18n", "ux"],
   related: ["DetailShell", "MissingValue", "FormField", "FigureStack", "CopyableValue"],
-  variants: { columns: ["two", "one"] },
+  variants: { columns: ["two", "one"], layout: ["stacked", "aligned"] },
   states: ["default", "long", "overflow", "minimal", "empty"],
   props: [
     {
@@ -40,6 +40,14 @@ export const factListEntry: CatalogMeta = {
       default: "2",
       description:
         "How many columns on a wide viewport. One column below lg either way: a two-column grid at 375px leaves each value about 150px, and an email address does not fit in that.",
+    },
+    {
+      name: "layout",
+      type: '"stacked" | "aligned"',
+      required: false,
+      default: '"stacked"',
+      description:
+        "aligned is the key-value card: labels in their own column beside the values, the column as wide as the longest label and at most 40% of the list. Values wrap and are never cut. One column; columns does not apply.",
     },
   ],
   example: `<FactList

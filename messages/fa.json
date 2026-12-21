@@ -662,6 +662,27 @@
     "fact-no-bio": "معرفی‌ای ثبت نشده",
     "fact-joined": "تاریخ عضویت",
     "fact-no-joined": "تاریخ عضویتی ثبت نشده",
+    "block-title": "بلوک",
+    "block-body": "هر بلوک چهار، شش، هشت یا دوازده ستون از دوازده ستون را می‌گیرد.",
+    "block-long": "ThisIsOneUnbrokenReferenceThatHasNothingToWrapOnAndMustNotPushItsColumnWiderThanTheSpanItWasGiven-0000000000000000",
+    "stat-paid": "پرداخت‌شده",
+    "stat-orders": "سفارش‌ها",
+    "stat-returns": "مرجوعی‌ها",
+    "stat-rate": "نرخ مرجوعی",
+    "stat-open": "باز",
+    "flow-label": "وضعیت‌های سفارش",
+    "flow-draft": "پیش‌نویس",
+    "flow-paid": "پرداخت‌شده",
+    "flow-shipped": "ارسال‌شده",
+    "flow-cancelled": "لغوشده",
+    "flow-pay": "دریافت وجه",
+    "flow-ship": "ارسال",
+    "flow-cancel": "لغو",
+    "mp-sender": "کوارکینو",
+    "mp-title": "سفارش شما ارسال شد",
+    "mp-line-1": "سلام، سفارش ۴۸۲۱ شما در راه است.",
+    "mp-line-2": "پیگیری: https://example.com/track/4821",
+    "mp-line-long": "یک جمله بلند که ادامه پیدا می‌کند تا پیش‌نمایش نشان دهد پیام شکسته می‌شود و هرگز بریده نمی‌شود، هرقدر هم که قالب پیش از پایان بنویسد.",
     "amount-unit": "تومان",
     "confirm-delete-body": "رکورد و سابقهٔ آن برای همه حذف می‌شود. این کار برگشت‌پذیر نیست.",
     "confirm-review-title": "این رکورد برای بازبینی فرستاده شود؟",
@@ -1221,6 +1242,17 @@
   "stat": {
     "delta-unlabelled": "تغییر",
     "no-value": "هنوز عددی نیست"
+  },
+  "state-flow": {
+    "leads-to": "منتهی می‌شود به",
+    "current": "فعلی",
+    "terminal": "حرکت بعدی ندارد"
+  },
+  "message-preview": {
+    "mail": "پیش‌نمایش ایمیل",
+    "sms": "پیش‌نمایش پیامک",
+    "push": "پیش‌نمایش اعلان",
+    "from": "از طرف {sender}"
   },
   "upload-list": {
     "uploading": "در حال بارگذاری",
