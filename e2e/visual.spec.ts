@@ -1603,11 +1603,11 @@ test("a printed route is its content alone, light, whatever the screen shows", a
   await page.clock.setFixedTime(FIXED_TIME);
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.addInitScript(() => localStorage.setItem("theme", "dark"));
-  await page.goto("/users");
+  await page.goto("/catalog/DataTable");
   await expect(page.getByRole("table").first()).toBeVisible();
   await page.emulateMedia({ media: "print" });
   await settle(page);
-  await expect(page).toHaveScreenshot("print-users.png", {
+  await expect(page).toHaveScreenshot("print-table.png", {
     fullPage: true,
     maxDiffPixelRatio: process.env.VISUAL_EXACT ? 0 : 0.01,
     maxDiffPixels: process.env.VISUAL_EXACT ? 0 : 3_000,

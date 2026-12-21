@@ -29,12 +29,12 @@ test("the switcher names the workspace, and a switch is in the address", async (
   await expect(trigger(page)).toHaveAccessibleName("Workspace: South");
 
   // A link that knows nothing about workspaces does not move the operator.
-  await page.goto("/profile");
-  await expect(page).toHaveURL(/\/profile\?workspace=ws-south\b/);
+  await page.goto("/catalog");
+  await expect(page).toHaveURL(/\/catalog\?workspace=ws-south\b/);
   await expect(trigger(page)).toHaveAccessibleName("Workspace: South");
 
   // Nor does a reload of an address without one: the choice is remembered.
-  await page.goto("/basic-tables");
+  await page.goto("/catalog/Badge");
   await page.reload();
   await expect(page).toHaveURL(/[?&]workspace=ws-south\b/);
   expect(consoleErrors).toEqual([]);
@@ -43,17 +43,17 @@ test("the switcher names the workspace, and a switch is in the address", async (
 test("a switch leaves the list's own query behind rather than carrying it into another workspace", async ({
   page,
 }) => {
-  await page.goto("/users?workspace=ws-north&page=2&search=a");
+  await page.goto("/catalog?workspace=ws-north&page=2&search=a");
   await trigger(page).click();
   await page.getByRole("menuitemradio", { name: "East" }).click();
-  await expect(page).toHaveURL(/\/users\?workspace=ws-east$/);
+  await expect(page).toHaveURL(/\/catalog\?workspace=ws-east$/);
 });
 
 test("a link to a workspace the operator is not in says so, with the way out", async ({
   page,
   consoleErrors,
 }) => {
-  await page.goto("/profile?workspace=somebody-elses");
+  await page.goto("/catalog?workspace=somebody-elses");
   await expect(
     page.getByRole("heading", { level: 1, name: "You no longer have access to this workspace" }),
   ).toBeVisible();
@@ -62,7 +62,7 @@ test("a link to a workspace the operator is not in says so, with the way out", a
   await expect(trigger(page)).toBeHidden();
 
   await page.getByRole("button", { name: "Open North" }).click();
-  await expect(page).toHaveURL(/\/profile\?workspace=ws-north$/);
+  await expect(page).toHaveURL(/\/catalog\?workspace=ws-north$/);
   await expect(trigger(page)).toHaveAccessibleName("Workspace: North");
   expect(consoleErrors).toEqual([]);
 });

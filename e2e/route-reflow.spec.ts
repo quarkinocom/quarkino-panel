@@ -104,7 +104,7 @@ test.describe("routes reflow", () => {
 test("at 375, a tap on any control in main reaches that control", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   const covered: string[] = [];
-  for (const address of ["/", "/users", "/orders", "/products", "/form-elements"]) {
+  for (const address of ["/", "/catalog", "/catalog/SchemaForm"]) {
     for (const locale of LOCALES) {
       await useLocale(page, locale);
       await page.goto(address);
@@ -159,6 +159,9 @@ test("at 375, a tap on any control in main reaches that control", async ({ page 
  * 104px tall until ApexCharts arrives and 368px after, pushing everything
  * below it down. `ChartCanvas` has always reserved a skeleton; the demo charts
  * did not.
+ *
+ * The dashboard has no widgets yet. When it has a chart, wait for it here: a
+ * page measured before its charts arrive is still for the wrong reason.
  */
 for (const [label, width, height] of [
   ["a desktop", 1280, 900],
@@ -178,7 +181,7 @@ for (const [label, width, height] of [
       }).observe({ type: "layout-shift", buffered: true });
     });
     await page.goto("/");
-    await expect(page.locator(".apexcharts-canvas").first()).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     await settle(page, { quietMs: 500, capMs: 5_000 });
     const cls = await page.evaluate(() => (window as unknown as { __cls: number }).__cls);
     console.log(`dashboard CLS on ${label}: ${cls.toFixed(3)}`);

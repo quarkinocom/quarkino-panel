@@ -112,7 +112,7 @@ test("on a touch screen every text control is 16px, so iOS does not zoom on focu
     });
     const page = await context.newPage();
     try {
-      for (const route of ["/form-elements", "/catalog/Combobox", "/catalog/Editor"]) {
+      for (const route of ["/catalog/SchemaForm", "/catalog/Combobox", "/catalog/Editor"]) {
         await page.goto(route);
         // The editor's surface is a dynamic import; wait for it to be there.
         if (route.endsWith("Editor"))

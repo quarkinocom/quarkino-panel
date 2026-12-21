@@ -204,19 +204,4 @@ export interface KnownRouteFinding {
  * An earlier issue opened the list with eleven records against earlier issues, the day the
  * route sweep first ran `best-practice`, and both issues closed theirs.
  */
-export const ROUTE_SUPPRESSIONS: KnownRouteFinding[] = [
-  {
-    route: "/calendar",
-    rule: "label-content-name-mismatch",
-    reason:
-      "FullCalendar's own markup: each day is a gridcell labelled by its day number, and its " +
-      "content is that number plus every event drawn in the day. The base does not render " +
-      "FullCalendar — the route is src/demo's, which a fork deletes — and the only fix is " +
-      "rewriting the library's month grid. Every control the base draws passes.",
-  },
-  {
-    route: "/inbox",
-    rule: "focus-order-semantics",
-    reason: "SplitView's divider between the list and the thread. " + FOCUSABLE_SEPARATOR,
-  },
-];
+export const ROUTE_SUPPRESSIONS: KnownRouteFinding[] = [];

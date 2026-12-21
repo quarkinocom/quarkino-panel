@@ -98,7 +98,7 @@ test("signing in reaches the panel, and the browser never holds a token", async 
 test("a protected route sends an anonymous visitor to sign in, and back again", async ({
   page,
 }) => {
-  await page.goto("/calendar");
+  await page.goto("/catalog/Badge");
 
   // The proxy's job, and a **UX** boundary rather than an access decision —
   // the server refuses regardless. What it must not do is drop the operator on
@@ -109,7 +109,7 @@ test("a protected route sends an anonymous visitor to sign in, and back again", 
   await page.getByLabel(/^Password/).fill(OPERATOR.password);
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
 
-  await expect(page).toHaveURL(/\/calendar/);
+  await expect(page).toHaveURL(/\/catalog\/Badge/);
 });
 
 /**

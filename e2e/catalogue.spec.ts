@@ -173,17 +173,17 @@ test("clicking a Combobox's padding opens the list with focus still in the input
 });
 
 test("the command palette opens from anywhere and reaches a screen", async ({ page }) => {
-  await page.goto("/blank");
+  await page.goto("/");
 
   await page.keyboard.press("Control+k");
 
   const palette = page.getByRole("combobox");
   await expect(palette).toBeFocused();
 
-  await palette.fill("calendar");
+  await palette.fill("Catalogue");
   await page.keyboard.press("Enter");
 
-  await expect(page).toHaveURL(/\/calendar/);
+  await expect(page).toHaveURL(/\/catalog(\?|$)/);
 });
 
 /**

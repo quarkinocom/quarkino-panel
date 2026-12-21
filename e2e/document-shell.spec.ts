@@ -35,7 +35,7 @@ for (const [locale, words] of [
     const context = await withoutScripts(browser, locale);
     try {
       const page = await context.newPage();
-      for (const route of ["/", "/users", "/signin"]) {
+      for (const route of ["/", "/catalog", "/signin"]) {
         await page.goto(route);
         await expect(
           page.getByText(words.common.noscript, { exact: true }),
@@ -56,7 +56,14 @@ test("with JavaScript on, the message is not there", async ({ page, consoleError
 
 test("the manifest is linked, served, and carries the brand", async ({ page, request }) => {
   await page.goto("/");
-  const href = await page.locator('link[rel="manifest"]').getAttribute("href");
+  // Next writes the tag itself, and may write it twice where the page's own
+  // metadata is streamed after the head. A browser takes the first, so what
+  // matters is that they all name one manifest.
+  const hrefs = await page
+    .locator('link[rel="manifest"]')
+    .evaluateAll((links) => [...new Set(links.map((link) => link.getAttribute("href")))]);
+  expect(hrefs, "the page names more than one manifest").toHaveLength(1);
+  const href = hrefs[0];
   expect(href, "no <link rel=manifest> on the page").toBeTruthy();
 
   const response = await request.get(href!);
