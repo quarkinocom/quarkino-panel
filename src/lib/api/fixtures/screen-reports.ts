@@ -19,9 +19,9 @@ import type { Answer, Body, Row } from "../shapes.ts";
 import { ok, paged, refuse, type FixtureAnswer, type FixtureRequest } from "./screen-answers.ts";
 
 type Report = Row<"listReports", "reports">;
-type Result = Answer<"runReport">;
+type Result = Extract<Answer<"runReport">, { columns: unknown }>;
 type Column = Result["columns"][number];
-type Note = Row<"runReport", "annotations">;
+type Note = NonNullable<Result["annotations"]>[number];
 type Schedule = Row<"listReportSchedules", "schedules">;
 type Run = Row<"listReportScheduleRuns", "runs">;
 type Actor = NonNullable<Note["author"]>;

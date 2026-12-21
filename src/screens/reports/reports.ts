@@ -11,10 +11,10 @@ import { formatDay, minorUnitsToMajor, monthName, toLocaleDigits } from "@/lib/f
 import type { CellValue, Chip, Reading } from "@/lib/pages/binding";
 
 export type Report = Row<"listReports", "reports">;
-export type Result = Answer<"runReport">;
+export type Result = Extract<Answer<"runReport">, { columns: unknown }>;
 export type Column = Result["columns"][number];
 export type Series = Result["series"][number];
-export type Annotation = Row<"runReport", "annotations">;
+export type Annotation = NonNullable<Result["annotations"]>[number];
 export type Schedule = Row<"listReportSchedules", "schedules">;
 /** A question too heavy to answer at once: the run it is being answered by. */
 export type Handle = Pick<Answer<"getReportRun">, "id" | "status" | "reason">;

@@ -17,6 +17,7 @@ import {
 } from "../generated/quarkino-operations.ts";
 import type { Answer, Row } from "../shapes.ts";
 import { ok, paged, refuse, type FixtureAnswer } from "./screen-answers.ts";
+import { orderRemarks } from "./screen-orders.ts";
 
 type Label = Row<"listLabels", "labels">;
 type Remark = Row<"listRemarks", "remarks">;
@@ -220,7 +221,10 @@ export function platformAnswers(): FixtureAnswer[] {
       (request) =>
         paged(
           "remarks",
-          remarks.filter(({ targetId }) => targetId === request.params.targetId),
+          // The order's own remark is the orders' screen's, read here too.
+          [...remarks, ...orderRemarks].filter(
+            ({ targetId }) => targetId === request.params.targetId,
+          ),
           request,
         ),
     ],
