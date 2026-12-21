@@ -196,7 +196,7 @@ const EXCHANGES: Exchange[] = [
   { operation: operations.deleteClaimReason, params: { key: "withdrawal" }, status: 409 },
   { operation: operations.listContentTypes },
   { operation: operations.listCases },
-  { operation: operations.listCases, query: { contentTypeId: "ct_complaint" } },
+  { operation: operations.listCases, query: { contentTypeId: "cty_2" } },
   { operation: operations.getCase, params: { id: "case_1" } },
   { operation: operations.getCase, params: { id: "nope" }, status: 404 },
   { operation: operations.assignCase, params: { id: "case_2" }, body: { assigneeId: "usr_sara" } },

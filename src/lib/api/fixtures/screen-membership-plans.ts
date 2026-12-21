@@ -4,7 +4,6 @@ import {
   deleteMembershipPlan,
   deleteMembershipPlanCategory,
   getMembershipPlan,
-  listCustomerGroups,
   listMembershipPlanCategories,
   listMembershipPlanEntitlements,
   listMembershipPlans,
@@ -149,24 +148,6 @@ export function membershipPlanAnswers(): FixtureAnswer[] {
       },
     ],
     // The groups a plan can put its members in. The customer groups screen has its own answer, read first.
-    [
-      listCustomerGroups,
-      (request) =>
-        paged(
-          "groups",
-          [
-            {
-              id: "grp_gold",
-              key: "gold",
-              name: "Gold members",
-              isDefault: false,
-              taxExempt: false,
-              priceDisplayMode: "INCLUSIVE" as const,
-            },
-          ],
-          request,
-        ),
-    ],
     [
       createMembershipPlanCategory,
       ({ body }) => {

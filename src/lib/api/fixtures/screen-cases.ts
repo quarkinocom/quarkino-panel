@@ -3,7 +3,6 @@ import {
   downloadCaseDocument,
   getCase,
   listCases,
-  listContentTypes,
   reviewCaseDocument,
   updateCaseStatus,
 } from "../generated/quarkino-operations.ts";
@@ -25,17 +24,6 @@ const STATUSES = [
   "closed",
 ];
 
-const TYPES = [
-  { id: "ct_application", key: "application", name: "Application" },
-  { id: "ct_complaint", key: "complaint", name: "Complaint" },
-].map((type) => ({
-  ...type,
-  description: null,
-  isActive: true,
-  isRoutable: true,
-  kind: "COLLECTION" as const,
-}));
-
 const AMIR = { id: "usr_amir", displayName: "Amir Kazemi", avatarUrl: null, deleted: false };
 
 const doc = (id: string, type: string, status: string, reviewerNote: string | null): Document => ({
@@ -52,7 +40,7 @@ const seed = (): Case[] => [
   {
     id: "case_1",
     trackingCode: "CASE-9HB4ZQ2N",
-    contentTypeId: "ct_application",
+    contentTypeId: "cty_5",
     typeKey: "application",
     entryId: "entry_1",
     entryTitle: "Scholarship programme",
@@ -95,7 +83,7 @@ const seed = (): Case[] => [
   {
     id: "case_2",
     trackingCode: "CASE-7KQ2MXRA",
-    contentTypeId: "ct_complaint",
+    contentTypeId: "cty_2",
     typeKey: "complaint",
     entryId: null,
     entryTitle: null,
@@ -156,7 +144,6 @@ export function caseAnswers(): FixtureAnswer[] {
   };
 
   return [
-    [listContentTypes, (request) => paged("contentTypes", TYPES, request)],
     [
       listCases,
       (request) => {

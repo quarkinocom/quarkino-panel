@@ -380,7 +380,7 @@ test("an entry is found, read, edited, laid out and compared", async ({ page, co
   await passesAxe(page);
   for (const [tab, seen] of [
     ["Specs", "180 g/m²"],
-    ["Prices", "Wholesale"],
+    ["Prices", "Wholesale, toman"],
     ["Translations", "Persian"],
     ["References", "Summer plans"],
   ] as const) {
