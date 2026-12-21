@@ -486,6 +486,11 @@ test("a spec form is opened, and a key of it changed", async ({ page, consoleErr
   await page.goto("/content/spec-forms/spf_kitchen/groups/spg_size/keys/spk_diameter");
   await expect(page.getByLabel("Label", { exact: true })).toHaveValue("Diameter");
   await page.getByLabel("Unit").fill("mm");
+  await expect(page.getByRole("textbox", { name: /^Label/ })).toHaveValue("Diameter");
+  await passesAxe(page);
+  const saved = page.waitForRequest((request) => request.method() === "PATCH");
+  await page.getByRole("textbox", { name: /^Unit/ }).fill("mm");
+  await page.getByRole("button", { name: "Save", exact: true }).click();
   // Only what changed goes with the name and the switch.
   expect((await saved).postDataJSON()).toEqual({ label: "Diameter", isActive: true, unit: "mm" });
   expect(consoleErrors).toEqual([]);
@@ -527,7 +532,9 @@ test("a channel is tried once, and an event’s route and text are opened", asyn
   await page.goto(
     "/system/notifications/events/order.placed/templates/email?audience=USER&locale=en",
   );
-  await expect(page.getByLabel("Subject", { exact: true })).toHaveValue("Order {{orderNumber}}");
+  await expect(page.getByRole("textbox", { name: /^Subject/ })).toHaveValue(
+    "Order {{orderNumber}}",
+  );
   await passesAxe(page);
 
   await page.goto("/system/notifications/reminders/order.unpaid");
