@@ -132,7 +132,12 @@
       "resize": "Resize {column}",
       "expansion": "Child records",
       "expand-row": "Show this row's child records",
-      "collapse-row": "Hide this row's child records"
+      "collapse-row": "Hide this row's child records",
+      "card-separator": "·",
+      "sort-by": "Sort by",
+      "sort-none": "Default order",
+      "sort-option-asc": "{column}, ascending",
+      "sort-option-desc": "{column}, descending"
     }
   },
   "appheader": {
@@ -226,6 +231,13 @@
       "no-destinations-body": "Add a destination, and each event can be routed to it here.",
       "no-events-title": "No events to route",
       "no-events-body": "The server listed no events this panel can route."
+    },
+    "save-bar": {
+      "cancel": "Cancel",
+      "unsaved": "You have unsaved changes",
+      "conflict-title": "Someone else saved this first",
+      "conflict-body": "Your changes are still here and were not saved. Look at the new version before you save again.",
+      "conflict-reload": "See the new version"
     }
   },
   "combobox": {
@@ -1114,7 +1126,8 @@
     "switch-label": "{label}: {record}",
     "switch-failed": "Could not change {record}",
     "actions-label": "Actions for {record}",
-    "action-failed": "Could not {action} {record}"
+    "action-failed": "Could not {action} {record}",
+    "cancel": "Cancel"
   },
   "summary": {
     "scope-query": "Reflects the current filters",
@@ -1199,7 +1212,11 @@
   },
   "confirm-dialog": {
     "failed": "That did not go through. Try again, or cancel.",
-    "pending": "Working on it…"
+    "pending": "Working on it…",
+    "typed": "Type <word></word> to confirm",
+    "dry-run-asking": "Checking what this would change…",
+    "dry-run-failed": "The check did not go through, so nothing can be confirmed yet.",
+    "dry-run-retry": "Check again"
   },
   "stat": {
     "delta-unlabelled": "change",

@@ -132,7 +132,12 @@
       "resize": "تغییر عرض «{column}»",
       "expansion": "رکوردهای زیرمجموعه",
       "expand-row": "نمایش رکوردهای زیرمجموعهٔ این ردیف",
-      "collapse-row": "پنهان‌کردن رکوردهای زیرمجموعهٔ این ردیف"
+      "collapse-row": "پنهان‌کردن رکوردهای زیرمجموعهٔ این ردیف",
+      "card-separator": "•",
+      "sort-by": "مرتب‌سازی",
+      "sort-none": "ترتیب پیش‌فرض",
+      "sort-option-asc": "{column}، صعودی",
+      "sort-option-desc": "{column}، نزولی"
     }
   },
   "appheader": {
@@ -226,6 +231,13 @@
       "no-destinations-body": "مقصدی اضافه کنید تا بتوانید هر رویداد را اینجا به آن بفرستید.",
       "no-events-title": "رویدادی برای مسیریابی وجود ندارد",
       "no-events-body": "سرور رویدادی که این پنل بتواند مسیریابی کند فهرست نکرد."
+    },
+    "save-bar": {
+      "cancel": "انصراف",
+      "unsaved": "تغییرات ذخیره‌نشده دارید",
+      "conflict-title": "کس دیگری زودتر ذخیره کرده است",
+      "conflict-body": "تغییرات شما هنوز اینجاست و ذخیره نشده است. پیش از ذخیرهٔ دوباره، نسخهٔ تازه را ببینید.",
+      "conflict-reload": "دیدن نسخهٔ تازه"
     }
   },
   "combobox": {
@@ -1114,7 +1126,8 @@
     "switch-label": "{label}: {record}",
     "switch-failed": "تغییر «{record}» انجام نشد",
     "actions-label": "کنش‌های «{record}»",
-    "action-failed": "«{action}» روی «{record}» انجام نشد"
+    "action-failed": "«{action}» روی «{record}» انجام نشد",
+    "cancel": "انصراف"
   },
   "summary": {
     "scope-query": "بر پایهٔ صافی‌های اعمال‌شده",
@@ -1199,7 +1212,11 @@
   },
   "confirm-dialog": {
     "failed": "انجام نشد. دوباره تلاش کنید یا انصراف دهید.",
-    "pending": "در حال انجام…"
+    "pending": "در حال انجام…",
+    "typed": "برای تأیید، <word></word> را بنویسید",
+    "dry-run-asking": "در حال بررسی اینکه چه چیزی تغییر می‌کند…",
+    "dry-run-failed": "بررسی انجام نشد، پس هنوز نمی‌شود چیزی را تأیید کرد.",
+    "dry-run-retry": "بررسی دوباره"
   },
   "stat": {
     "delta-unlabelled": "تغییر",

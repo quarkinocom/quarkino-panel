@@ -142,3 +142,53 @@ test("a refusal with nothing to say gets the dialog's own sentence", async () =>
     "انجام نشد. دوباره تلاش کنید یا انصراف دهید.",
   );
 });
+
+function Guarded(props: Partial<React.ComponentProps<typeof ConfirmDialog>>) {
+  return (
+    <ConfirmDialog
+      open
+      onOpenChange={() => {}}
+      title="Delete 47 records?"
+      description="Nothing brings them back."
+      confirmLabel="Delete"
+      cancelLabel="Cancel"
+      onConfirm={() => {}}
+      {...props}
+    />
+  );
+}
+
+test("a typed word holds the action until it matches, in either digits", async () => {
+  const view = renderPanel(<Guarded typed="47" />, { locale: "fa" });
+  await settle();
+  const input = view.layerRoot.querySelector("input")!;
+  assert.equal(input.placeholder, "۴۷");
+  assert.equal(button(view.layerRoot, "Delete").disabled, true);
+  fireEvent.change(input, { target: { value: "46" } });
+  assert.equal(button(view.layerRoot, "Delete").disabled, true);
+  for (const value of ["47", " ۴۷ "]) {
+    fireEvent.change(input, { target: { value } });
+    assert.equal(button(view.layerRoot, "Delete").disabled, false, value);
+  }
+});
+
+test("a code keeps its Latin digits where a Persian panel shows it", async () => {
+  const view = renderPanel(<Guarded typed="QK-10" />, { locale: "fa" });
+  await settle();
+  assert.equal(view.layerRoot.querySelector("input")!.placeholder, "QK-10");
+});
+
+test("a dry run is shown before the action is allowed, and can be asked again", async () => {
+  let asked = 0;
+  const run = () => {
+    asked += 1;
+    return asked === 1 ? Promise.reject(new Error("down")) : Promise.resolve(["3 prices change"]);
+  };
+  const view = renderPanel(<Guarded dryRun={{ title: "What changes", run }} />);
+  await settle();
+  assert.equal(button(view.layerRoot, "Delete").disabled, true);
+  fireEvent.click(button(view.layerRoot, "Check again"));
+  await settle();
+  assert.match(view.layerRoot.textContent!, /3 prices change/);
+  assert.equal(button(view.layerRoot, "Delete").disabled, false);
+});

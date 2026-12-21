@@ -208,7 +208,7 @@ test("a header reserves for the close button only while there is one", async () 
     </Modal>,
   );
   const reserved = (await withButton.findByText("Heading")).closest("div")?.parentElement;
-  assert.ok(reserved?.className.includes("pe-16"));
+  assert.ok(reserved?.className.includes("pe-18"));
 
   withButton.unmount();
 
@@ -218,7 +218,7 @@ test("a header reserves for the close button only while there is one", async () 
     </Modal>,
   );
   const bare = (await withoutButton.findByText("Heading")).closest("div")?.parentElement;
-  assert.equal(bare?.className.includes("pe-16"), false);
+  assert.equal(bare?.className.includes("pe-18"), false);
 });
 
 test("a media band above the header takes the reservation with it", async () => {
@@ -232,7 +232,7 @@ test("a media band above the header takes the reservation with it", async () => 
   const header = (await screen.findByText("Heading")).closest("div")?.parentElement;
   // `ModalMedia` reports itself upwards; this proves the report arrives, which
   // is a different failure from the rule being wrong.
-  assert.equal(header?.className.includes("pe-16"), false);
+  assert.equal(header?.className.includes("pe-18"), false);
 });
 
 test("a footer action runs from the keyboard, not only from a mouse", async () => {

@@ -270,7 +270,7 @@ export function FilterBar({
             {/* `SheetBody scroll`, and it is a fix rather than a tidy-up. This
                 was `className="flex flex-col gap-3 p-4"` on the panel itself
                 with nothing scrollable anywhere in it — so a filter set taller
-                than 85dvh was drawn straight past the edge the sheet slid in
+                than 90dvh was drawn straight past the edge the sheet slid in
                 from, off screen and reachable by nothing. Measured at 740x360
                 with a realistic filter count: a 306px panel holding 690px of
                 controls. How many filters a fork declares is not this file's to

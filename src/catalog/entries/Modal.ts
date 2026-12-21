@@ -66,11 +66,18 @@ export const modalEntry: CatalogMeta = {
         "A ceiling, not a width: the dialog is full-width under it, so a narrow viewport shrinks it rather than pushing the page sideways.",
     },
     {
+      name: "mobile",
+      type: '"sheet" | "full"',
+      default: '"sheet"',
+      description:
+        "What a phone draws. Every dialog is a bottom sheet below md; full takes the whole screen, for more than five fields or a table.",
+    },
+    {
       name: "showCloseButton",
       type: "boolean",
       default: "true",
       description:
-        "The floating close button. Turn it off where the footer already carries a dismissive action — and ModalHeader stops reserving room for it.",
+        "The close button in the header's corner. Turn it off where the footer already carries a dismissive action — and ModalHeader stops reserving room for it.",
     },
     {
       name: "ariaLabel",
@@ -94,7 +101,7 @@ export const modalEntry: CatalogMeta = {
       name: "medallion",
       type: "React.ReactNode",
       description:
-        "On ModalHeader. A ModalMedallion above the title. Decoration — it is aria-hidden, so the title has to stand without it.",
+        "On ModalHeader. A ModalMedallion beside the title, or above it when centred. Decoration — it is aria-hidden, so the title has to stand without it.",
     },
     {
       name: "align",
