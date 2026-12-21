@@ -2848,6 +2848,289 @@
         "leave-body": "تغییرهای این گروه هنوز ذخیره نشده‌اند و از دست می‌روند.",
         "leave-anyway": "رفتن"
       }
+    },
+    "instance": {
+      "title": "نمونه",
+      "views": {
+        "overview": {
+          "title": "نمونه",
+          "subtitle": "آنچه این نمونه اجرا می‌کند: نسخه، پایگاه داده، ماژول‌ها، صف‌ها و نقاط توسعه. فقط سطح توسعه‌دهنده.",
+          "actions": {
+            "reload": {
+              "label": "بازخوانی"
+            }
+          },
+          "tabs": {
+            "build-and-modules": {
+              "label": "نسخه و ماژول‌ها",
+              "main": {
+                "stats": {
+                  "note": "مهاجرت ناشناخته بالای صفر یعنی پایگاه داده از کد جدیدتر است.",
+                  "items": {
+                    "version": {
+                      "label": "نسخه"
+                    },
+                    "pending-migrations": {
+                      "label": "مهاجرت‌های در انتظار"
+                    },
+                    "unknown-migrations": {
+                      "label": "مهاجرت ناشناخته"
+                    },
+                    "enabled-modules": {
+                      "label": "ماژول فعال"
+                    }
+                  }
+                },
+                "build": {
+                  "title": "ساخت",
+                  "rows": {
+                    "core": {
+                      "label": "نسخهٔ هسته"
+                    },
+                    "project-build": {
+                      "label": "ساخت پروژه"
+                    },
+                    "commit": {
+                      "label": "کامیت"
+                    },
+                    "build-date": {
+                      "label": "تاریخ ساخت"
+                    },
+                    "node": {
+                      "label": "Node"
+                    },
+                    "last-migration": {
+                      "label": "آخرین مهاجرت"
+                    }
+                  }
+                },
+                "last-upgrade": {
+                  "title": "آخرین ارتقا",
+                  "rows": {
+                    "status": {
+                      "label": "وضعیت"
+                    },
+                    "from": {
+                      "label": "از"
+                    },
+                    "to": {
+                      "label": "به"
+                    },
+                    "finished": {
+                      "label": "پایان"
+                    },
+                    "notification": {
+                      "label": "اعلان"
+                    }
+                  }
+                },
+                "modules-and-their-features": {
+                  "title": "ماژول‌ها و قابلیت‌هایشان",
+                  "columns": {
+                    "m": {
+                      "label": "ماژول"
+                    },
+                    "f": {
+                      "label": "قابلیت‌ها"
+                    }
+                  }
+                },
+                "deprecated": {
+                  "title": "نقاط توسعهٔ منسوخ در استفاده",
+                  "body": "این نقطه‌ها در نسخه‌های بعدی برداشته می‌شوند: {points}"
+                }
+              }
+            },
+            "queues": {
+              "label": "صف‌ها",
+              "main": {
+                "callout": {
+                  "body": "اگر «در انتظار» بالا برود و «در حال اجرا» صفر بماند، پردازشگر پس‌زمینه کار نمی‌کند. کار ناموفق ۷ روز نگه داشته می‌شود."
+                },
+                "background-queues": {
+                  "title": "صف‌های پس‌زمینه",
+                  "actions": {
+                    "reload": {
+                      "label": "بازخوانی"
+                    }
+                  },
+                  "columns": {
+                    "q": {
+                      "label": "صف"
+                    },
+                    "w": {
+                      "label": "در انتظار"
+                    },
+                    "a": {
+                      "label": "در اجرا"
+                    },
+                    "d": {
+                      "label": "تأخیری"
+                    },
+                    "f": {
+                      "label": "ناموفق"
+                    },
+                    "o": {
+                      "label": "قدیمی‌ترین انتظار"
+                    },
+                    "s": {
+                      "label": "وضعیت"
+                    }
+                  },
+                  "rowActions": {
+                    "failed-jobs": {
+                      "label": "کارهای ناموفق"
+                    }
+                  }
+                }
+              }
+            },
+            "extension-points": {
+              "label": "نقاط توسعه",
+              "main": {
+                "catalogue-of-points": {
+                  "title": "کاتالوگ نقاط",
+                  "note": "آزمایشی؛ همان چیزی را نشان می‌دهد که API ماژول تصمیم می‌گیرد.",
+                  "actions": {
+                    "reload": {
+                      "label": "بازخوانی"
+                    }
+                  },
+                  "columns": {
+                    "id": {
+                      "label": "نقطه"
+                    },
+                    "k": {
+                      "label": "نوع"
+                    },
+                    "o": {
+                      "label": "مالک"
+                    },
+                    "v": {
+                      "label": "از نسخه"
+                    },
+                    "s": {
+                      "label": "پایداری"
+                    }
+                  },
+                  "rowActions": {
+                    "what-was-composed-into-it": {
+                      "label": "آنچه در آن گذاشته شده"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "failed": {
+          "title": "کارهای ناموفق صف {queue}",
+          "subtitle": "کارهایی که آخرین تلاششان را هم کرده‌اند؛ جدیدترین شکست اول. دادهٔ کار هرگز نمایش داده نمی‌شود.",
+          "columns": {
+            "n": {
+              "label": "کار"
+            },
+            "a": {
+              "label": "تلاش"
+            },
+            "e": {
+              "label": "خطا (سطر اول)"
+            },
+            "f": {
+              "label": "شکست"
+            }
+          },
+          "rowActions": {
+            "retry-once": {
+              "label": "یک بار دیگر"
+            },
+            "details": {
+              "label": "جزئیات"
+            }
+          },
+          "empty": {
+            "title": "کار ناموفقی نیست",
+            "body": "نبودن کار ناموفق همیشه یعنی همه‌چیز خوب است نیست؛ گزارش‌های سرور را هم ببینید."
+          }
+        }
+      },
+      "dialogs": {
+        "retry": {
+          "title": "یک تلاش دیگر برای کار {id}؟",
+          "body": "کار با همان داده‌ای که در صف گذاشته شده بود دوباره اجرا می‌شود. اگر باز شکست بخورد، به همین فهرست برمی‌گردد. ثبت می‌شود.",
+          "callout": {
+            "body": "اگر کار در این میان دیگر ناموفق نباشد، رد می‌شود."
+          },
+          "confirm": {
+            "label": "تلاش دوباره"
+          },
+          "toast": "کار به صف برگشت"
+        },
+        "job": {
+          "title": "کار {id}",
+          "confirm": {
+            "label": "بستن"
+          }
+        },
+        "point": {
+          "title": "{name}",
+          "confirm": {
+            "label": "بستن"
+          }
+        }
+      },
+      "words": {
+        "no-modules": "ماژولی نیست",
+        "no-queues": "صفی نیست",
+        "no-points": "نقطهٔ توسعه‌ای نیست",
+        "upgrade": {
+          "RUNNING": "در حال اجرا",
+          "COMPLETED": "کامل شد",
+          "FAILED": "ناموفق",
+          "INTERRUPTED": "نیمه‌کاره ماند"
+        },
+        "notification": {
+          "delivered": "تحویل شد",
+          "queued": "در صف",
+          "skipped": "فرستاده نشد",
+          "failed": "نرسید"
+        },
+        "queue": {
+          "paused": "متوقف",
+          "failed": "{count, number} ناموفق",
+          "stuck": "پردازشگر خاموش؟",
+          "flowing": "روان"
+        },
+        "kind": {
+          "slot": "جایگاه",
+          "event": "رویداد",
+          "filter": "پالایه",
+          "strategy": "راهبرد",
+          "decoratable": "قابل پوشش"
+        },
+        "stability": {
+          "experimental": "آزمایشی",
+          "stable": "پایدار",
+          "deprecated": "منسوخ"
+        },
+        "job-name": "نام",
+        "job-created": "ساخته‌شده",
+        "job-failed": "شکست",
+        "job-attempts": "تلاش‌ها",
+        "job-error": "خطا",
+        "job-note": "دادهٔ کار هرگز نمایش داده نمی‌شود. کار ناموفق پس از هفت روز پاک می‌شود.",
+        "retry": "یک بار دیگر",
+        "copy": "کپی",
+        "copied": "کپی شد",
+        "point-status": "وضعیت",
+        "point-open": "باز",
+        "point-planned": "برنامه‌ریزی‌شده",
+        "point-defined": "تعریف در",
+        "point-entry": "ورودی",
+        "point-entries": "آنچه در آن گذاشته شده",
+        "point-empty": "چیزی در آن گذاشته نشده",
+        "point-replacement": "جایگزین"
+      }
     }
   }
 }

@@ -2848,6 +2848,289 @@
         "leave-body": "The changes in this group are not saved yet and would be lost.",
         "leave-anyway": "Leave"
       }
+    },
+    "instance": {
+      "title": "Instance",
+      "views": {
+        "overview": {
+          "title": "Instance",
+          "subtitle": "What this instance runs: build, schema, modules, queues and extension points. Developer tier only.",
+          "actions": {
+            "reload": {
+              "label": "Reload"
+            }
+          },
+          "tabs": {
+            "build-and-modules": {
+              "label": "Build and modules",
+              "main": {
+                "stats": {
+                  "note": "Unknown migrations above zero mean the database is newer than the code.",
+                  "items": {
+                    "version": {
+                      "label": "Version"
+                    },
+                    "pending-migrations": {
+                      "label": "Pending migrations"
+                    },
+                    "unknown-migrations": {
+                      "label": "Unknown migrations"
+                    },
+                    "enabled-modules": {
+                      "label": "Enabled modules"
+                    }
+                  }
+                },
+                "build": {
+                  "title": "Build",
+                  "rows": {
+                    "core": {
+                      "label": "Core"
+                    },
+                    "project-build": {
+                      "label": "Project build"
+                    },
+                    "commit": {
+                      "label": "Commit"
+                    },
+                    "build-date": {
+                      "label": "Build date"
+                    },
+                    "node": {
+                      "label": "Node"
+                    },
+                    "last-migration": {
+                      "label": "Last migration"
+                    }
+                  }
+                },
+                "last-upgrade": {
+                  "title": "Last upgrade",
+                  "rows": {
+                    "status": {
+                      "label": "Status"
+                    },
+                    "from": {
+                      "label": "From"
+                    },
+                    "to": {
+                      "label": "To"
+                    },
+                    "finished": {
+                      "label": "Finished"
+                    },
+                    "notification": {
+                      "label": "Notification"
+                    }
+                  }
+                },
+                "modules-and-their-features": {
+                  "title": "Modules and their features",
+                  "columns": {
+                    "m": {
+                      "label": "Module"
+                    },
+                    "f": {
+                      "label": "Features"
+                    }
+                  }
+                },
+                "deprecated": {
+                  "title": "Deprecated extension points in use",
+                  "body": "These go away in a later version: {points}"
+                }
+              }
+            },
+            "queues": {
+              "label": "Queues",
+              "main": {
+                "callout": {
+                  "body": "A waiting count that grows while active stays 0 means the worker is not running. Failed jobs are kept 7 days."
+                },
+                "background-queues": {
+                  "title": "Background queues",
+                  "actions": {
+                    "reload": {
+                      "label": "Reload"
+                    }
+                  },
+                  "columns": {
+                    "q": {
+                      "label": "Queue"
+                    },
+                    "w": {
+                      "label": "Waiting"
+                    },
+                    "a": {
+                      "label": "Active"
+                    },
+                    "d": {
+                      "label": "Delayed"
+                    },
+                    "f": {
+                      "label": "Failed"
+                    },
+                    "o": {
+                      "label": "Oldest waiting"
+                    },
+                    "s": {
+                      "label": "State"
+                    }
+                  },
+                  "rowActions": {
+                    "failed-jobs": {
+                      "label": "Failed jobs"
+                    }
+                  }
+                }
+              }
+            },
+            "extension-points": {
+              "label": "Extension points",
+              "main": {
+                "catalogue-of-points": {
+                  "title": "Catalogue of points",
+                  "note": "Experimental; shows what the module API decides.",
+                  "actions": {
+                    "reload": {
+                      "label": "Reload"
+                    }
+                  },
+                  "columns": {
+                    "id": {
+                      "label": "Point"
+                    },
+                    "k": {
+                      "label": "Kind"
+                    },
+                    "o": {
+                      "label": "Owner"
+                    },
+                    "v": {
+                      "label": "Since"
+                    },
+                    "s": {
+                      "label": "Stability"
+                    }
+                  },
+                  "rowActions": {
+                    "what-was-composed-into-it": {
+                      "label": "What was composed into it"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "failed": {
+          "title": "Failed jobs of {queue}",
+          "subtitle": "Jobs that used their last attempt, newest failure first. A job’s data is never shown.",
+          "columns": {
+            "n": {
+              "label": "Job"
+            },
+            "a": {
+              "label": "Attempts"
+            },
+            "e": {
+              "label": "Error (first line)"
+            },
+            "f": {
+              "label": "Failed"
+            }
+          },
+          "rowActions": {
+            "retry-once": {
+              "label": "Retry once"
+            },
+            "details": {
+              "label": "Details"
+            }
+          },
+          "empty": {
+            "title": "No failed jobs",
+            "body": "No failed jobs does not always mean all is well; check the server logs too."
+          }
+        }
+      },
+      "dialogs": {
+        "retry": {
+          "title": "One more attempt at job {id}?",
+          "body": "The job runs again with the data it was queued with. If it fails again it is back in this list. The retry is audited.",
+          "callout": {
+            "body": "Refused if the job is no longer failed."
+          },
+          "confirm": {
+            "label": "Retry"
+          },
+          "toast": "Job back on its queue"
+        },
+        "job": {
+          "title": "Job {id}",
+          "confirm": {
+            "label": "Close"
+          }
+        },
+        "point": {
+          "title": "{name}",
+          "confirm": {
+            "label": "Close"
+          }
+        }
+      },
+      "words": {
+        "no-modules": "No modules",
+        "no-queues": "No queues",
+        "no-points": "No extension points",
+        "upgrade": {
+          "RUNNING": "Running",
+          "COMPLETED": "Completed",
+          "FAILED": "Failed",
+          "INTERRUPTED": "Interrupted"
+        },
+        "notification": {
+          "delivered": "Delivered",
+          "queued": "Queued",
+          "skipped": "Skipped",
+          "failed": "Failed"
+        },
+        "queue": {
+          "paused": "Paused",
+          "failed": "{count, number} failed",
+          "stuck": "Worker down?",
+          "flowing": "Flowing"
+        },
+        "kind": {
+          "slot": "Slot",
+          "event": "Event",
+          "filter": "Filter",
+          "strategy": "Strategy",
+          "decoratable": "Decoratable"
+        },
+        "stability": {
+          "experimental": "Experimental",
+          "stable": "Stable",
+          "deprecated": "Deprecated"
+        },
+        "job-name": "Name",
+        "job-created": "Created",
+        "job-failed": "Failed",
+        "job-attempts": "Attempts",
+        "job-error": "Error",
+        "job-note": "A job’s data is never shown. A failed job disappears after seven days.",
+        "retry": "Retry once",
+        "copy": "Copy",
+        "copied": "Copied",
+        "point-status": "Status",
+        "point-open": "Open",
+        "point-planned": "Planned",
+        "point-defined": "Defined in",
+        "point-entry": "Entry",
+        "point-entries": "Composed into it",
+        "point-empty": "Nothing is composed into it",
+        "point-replacement": "Use instead"
+      }
     }
   }
 }

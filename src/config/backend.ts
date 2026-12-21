@@ -92,4 +92,11 @@ export const readBranding: (body: unknown) => unknown = quarkinoBranding;
  * by `operationId`. Anything experimental and not listed here is not offered.
  * Adding one says: a minor release of the backend may break this screen.
  */
-export const experimentalOperations: readonly string[] = [];
+export const experimentalOperations: readonly string[] = [
+  // The instance page: what the queues hold and what this app composed. The
+  // backend has no promised way to see a stopped worker.
+  "listSystemQueues",
+  "listSystemQueueFailedJobs",
+  "retrySystemQueueFailedJob",
+  "listSystemExtensionPoints",
+];
