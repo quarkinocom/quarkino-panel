@@ -27,6 +27,7 @@ const KNOWN = new Set([
   "properties",
   "required",
   "additionalProperties",
+  "propertyNames",
   "items",
   "maxItems",
   "minItems",
@@ -145,6 +146,12 @@ export function offences(
     const rest = schema.additionalProperties;
     for (const key of (schema.required as string[] | undefined) ?? []) {
       if (!(key in value)) found.push(`${at}.${key}: missing`);
+    }
+    const names = schema.propertyNames;
+    if (isRecord(names)) {
+      for (const key of Object.keys(value)) {
+        found.push(...offences(names, key, schemas, `${at}, its key ${key}`));
+      }
     }
     for (const [key, entry] of Object.entries(value)) {
       const declared = properties[key] ?? (isRecord(rest) ? rest : undefined);
