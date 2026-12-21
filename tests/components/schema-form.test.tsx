@@ -192,3 +192,71 @@ test("input nobody has saved holds the page, and saving or leaving releases it",
   view.unmount();
   assert.equal(hasUnsavedWork(), false, "an unmounted form still holds the page");
 });
+
+/** Submits a valid form whose save is refused with this. */
+async function refusedWith(error: unknown) {
+  const user = userEvent.setup({ document });
+  renderPanel(
+    <SchemaForm
+      fields={FIELDS}
+      defaultValues={{ title: "A title" }}
+      onSubmit={() => {
+        throw error;
+      }}
+      submitLabel="Save"
+      successMessage="Saved"
+    />,
+  );
+  await user.click(screen.getByRole("button", { name: "Save" }));
+  return screen.findByRole("alert");
+}
+
+test("a refusal no field is to blame for is said in the form, and the input stays", async () => {
+  const refused: AppError = { code: "conflict", status: 409, message: "The period is closed." };
+  const alert = await refusedWith(refused);
+  assert.match(alert.textContent ?? "", /Not saved/);
+  assert.match(alert.textContent ?? "", /The period is closed\./);
+  assert.equal((screen.getByLabelText(/Title/) as HTMLInputElement).value, "A title");
+});
+
+test("a complaint about a field the form does not have is not lost", async () => {
+  const refused: AppError = {
+    code: "validation_failed",
+    status: 422,
+    message: "Invalid",
+    fields: { "contact.email": "Taken.", warehouse: "Choose a warehouse." },
+  };
+  const alert = await refusedWith(refused);
+  assert.match(alert.textContent ?? "", /Choose a warehouse\./);
+  assert.doesNotMatch(alert.textContent ?? "", /Taken/);
+  assert.equal(screen.getByLabelText(/Email/).getAttribute("aria-invalid"), "true");
+});
+
+test("an exception's own text never reaches the operator", async () => {
+  const alert = await refusedWith(new TypeError("x is not a function"));
+  assert.doesNotMatch(alert.textContent ?? "", /not a function/);
+});
+
+test("two neighbouring halves share a row, and a third takes its own line", () => {
+  const half = (key: string) => ({
+    key,
+    type: "TEXT",
+    label: key,
+    required: false,
+    width: "half" as const,
+  });
+  const { container } = renderPanel(
+    <SchemaForm
+      fields={[half("one"), half("two"), half("three")]}
+      onSubmit={() => {}}
+      submitLabel="Save"
+      successMessage="Saved"
+    />,
+  );
+  const rows = [...container.querySelectorAll(".field-row")];
+  assert.equal(rows.length, 1);
+  assert.deepEqual(
+    [...rows[0]!.children].map((node) => node.getAttribute("data-path")),
+    ["one", "two"],
+  );
+});
