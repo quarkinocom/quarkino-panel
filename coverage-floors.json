@@ -189,6 +189,11 @@
       "functions": 90,
       "branches": 88
     },
+    "src/lib/unsent": {
+      "loaded": 95,
+      "functions": 95,
+      "branches": 85
+    },
     "src/lib/views": {
       "loaded": 95,
       "functions": 70,
