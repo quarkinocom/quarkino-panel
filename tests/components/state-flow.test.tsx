@@ -28,7 +28,7 @@ test("every move reads as text: cause, then where it leads", () => {
 
 test("the arrow flips under rtl and a state with no moves says so", () => {
   const { container } = renderPanel(<StateFlow label="Order states" nodes={nodes} edges={edges} />);
-  assert.ok(container.querySelector("svg")?.classList.contains("rtl:rotate-180"));
+  assert.ok(container.querySelector("ul svg")?.classList.contains("rtl:rotate-180"));
   assert.match(container.textContent ?? "", /No further moves/);
 });
 

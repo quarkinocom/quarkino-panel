@@ -33,7 +33,7 @@ function render(treatment?: "rail" | "inline") {
 
 test("the stepper is a container, so the rail asks its own width", () => {
   const { container } = render();
-  assert.ok(container.firstElementChild?.classList.contains("@container"));
+  assert.ok(container.firstElementChild?.firstElementChild?.classList.contains("@container"));
 });
 
 test("the rail's list, items, connector and label all change direction together", () => {

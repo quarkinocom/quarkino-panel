@@ -20,7 +20,7 @@ const item = (id: string, value: number | null, extra = {}) => ({
 
 test("every card asks for 150px, grows into the line and wraps", () => {
   const { container } = renderPanel(<StatRow items={[item("a", 1), item("b", 2), item("c", 3)]} />);
-  const row = container.firstElementChild;
+  const row = container.firstElementChild?.firstElementChild;
   assert.ok(row?.classList.contains("flex-wrap"));
   const cards = [...(row?.children ?? [])];
   assert.equal(cards.length, 3);

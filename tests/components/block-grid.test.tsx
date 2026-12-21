@@ -16,7 +16,7 @@ test("one column until lg, twelve from it", () => {
       <BlockGridItem span={8}>a</BlockGridItem>
     </BlockGrid>,
   );
-  const grid = container.firstElementChild;
+  const grid = container.firstElementChild?.firstElementChild;
   assert.ok(grid?.classList.contains("grid-cols-1"));
   assert.ok(grid?.classList.contains("lg:grid-cols-12"));
 });
@@ -30,7 +30,9 @@ test("each span maps to its own class, and a block defaults to the whole row", (
       <BlockGridItem>d</BlockGridItem>
     </BlockGrid>,
   );
-  const classes = [...(container.firstElementChild?.children ?? [])].map((el) => el.className);
+  const classes = [...(container.firstElementChild?.firstElementChild?.children ?? [])].map(
+    (el) => el.className,
+  );
   assert.match(classes[0] ?? "", /\blg:col-span-4\b/);
   assert.match(classes[1] ?? "", /\blg:col-span-6\b/);
   assert.match(classes[2] ?? "", /\blg:col-span-8\b/);
@@ -43,5 +45,9 @@ test("a block may be narrower than its content", () => {
       <BlockGridItem span={4}>a</BlockGridItem>
     </BlockGrid>,
   );
-  assert.ok(container.firstElementChild?.firstElementChild?.classList.contains("min-w-0"));
+  assert.ok(
+    container.firstElementChild?.firstElementChild?.firstElementChild?.classList.contains(
+      "min-w-0",
+    ),
+  );
 });
