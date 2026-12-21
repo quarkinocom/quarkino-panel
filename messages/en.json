@@ -13394,7 +13394,7 @@
         "add-count": "Add to the queue",
         "no-such-code": "No unit has this code.",
         "waiting": "Waiting to send",
-        "waiting-help": "These counts have not been sent and are lost if you close the page. If one of the units is not in this stocktake, none of them is recorded.",
+        "waiting-help": "These counts have not been sent. This browser keeps them until you send them or sign out. If one of the units is not in this stocktake, none of them is recorded.",
         "nothing-waiting": "Nothing is waiting.",
         "send-counts": "Send {count, plural, one {# count} other {# counts}}",
         "counts-sent": "{count, plural, one {# count recorded} other {# counts recorded}}",

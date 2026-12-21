@@ -30,6 +30,7 @@ import { useUnsavedWork } from "@/lib/api/react/unsaved-work";
 import type { Answer, Body } from "@/lib/api/shapes";
 import { ReadFailure } from "@/lib/pages/blocks";
 import { usePage, useRecord } from "@/lib/pages/PageProvider";
+import { readUnsent, writeUnsent } from "@/lib/unsent/local-store";
 
 import {
   isOpen,
@@ -51,6 +52,30 @@ interface Count {
   code: string;
   quantity: number;
   note: string;
+}
+
+const isCount = (value: unknown): value is Count => {
+  const count = value as Partial<Count> | null;
+  return (
+    typeof count?.id === "string" &&
+    typeof count.name === "string" &&
+    typeof count.code === "string" &&
+    typeof count.note === "string" &&
+    Number.isInteger(count.quantity)
+  );
+};
+const sameCount = (one: Count, other: Count) =>
+  one.id === other.id && one.quantity === other.quantity && one.note === other.note;
+
+/** The counts of one stocktake that are not sent yet. A reload finds them again. */
+function useWaiting(stocktake: string) {
+  const [waiting, setWaiting] = React.useState(() => readUnsent(stocktake, isCount));
+  const change = (next: (now: readonly Count[]) => Count[]) => {
+    setWaiting(next);
+    // From what is stored, which another tab may have added to.
+    writeUnsent(stocktake, next(readUnsent(stocktake, isCount)));
+  };
+  return [waiting, change] as const;
 }
 
 const sameCode = (one: string | null, other: string) =>
@@ -154,13 +179,14 @@ function NextCount({ full, onCount }: { full: boolean; onCount: (count: Count) =
 }
 
 function Counting() {
-  const { perform, reading } = usePage();
+  const { params, perform, reading } = usePage();
   const { words } = reading;
   const tPages = useTranslations("pages");
   const toast = useToast();
-  const [waiting, setWaiting] = React.useState<readonly Count[]>([]);
+  const [waiting, changeWaiting] = useWaiting(params.id!);
   const [failure, setFailure] = React.useState<string | null>(null);
   const [sending, setSending] = React.useState(false);
+  // The end of a session empties the browser's copy, so the page has to stay then.
   useUnsavedWork(waiting.length > 0);
 
   const send = async () => {
@@ -178,7 +204,7 @@ function Counting() {
         } satisfies Body<"recordStocktakeCounts">,
       })) as Answer<"recordStocktakeCounts">;
       // What was added while these were on their way is still waiting.
-      setWaiting((now) => now.filter((count) => !going.includes(count)));
+      changeWaiting((now) => now.filter((count) => !going.some((sent) => sameCount(sent, count))));
       toast({ title: words("counts-sent", { count: answer.recorded }), variant: "success" });
     } catch (error) {
       setFailure(isAppError(error) ? error.message : tPages("not-saved-body"));
@@ -192,7 +218,7 @@ function Counting() {
       <NextCount
         full={waiting.length >= MOST}
         onCount={(count) =>
-          setWaiting((now) => [count, ...now.filter((other) => other.id !== count.id)])
+          changeWaiting((now) => [count, ...now.filter((other) => other.id !== count.id)])
         }
       />
       <section className="flex flex-col gap-3">
@@ -225,7 +251,9 @@ function Counting() {
                       variant="ghost"
                       disabled={sending}
                       aria-label={words("take-off", { name: count.name })}
-                      onClick={() => setWaiting((now) => now.filter((one) => one !== count))}
+                      onClick={() =>
+                        changeWaiting((now) => now.filter(({ id }) => id !== count.id))
+                      }
                     >
                       {words("remove")}
                     </Button>

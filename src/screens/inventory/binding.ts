@@ -57,7 +57,7 @@ import {
   type Unit,
   type Units,
 } from "./stock";
-import { CountedLines, UncountedLines } from "./StocktakeLines";
+import { CountedLines, UncountedLines } from "./stocktake-lines";
 import { Warranty } from "./Warranty";
 
 type StocktakeRow = Answer<"listStocktakes">["stocktakes"][number];

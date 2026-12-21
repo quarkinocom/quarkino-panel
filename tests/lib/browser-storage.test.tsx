@@ -30,6 +30,7 @@ import { localTourDismissalStore } from "../../src/lib/help/local-store.ts";
 import { useKept } from "../../src/lib/pages/kept.ts";
 import { saveLayout } from "../../src/lib/windows/persistence.ts";
 import { localColumnPreferenceStore } from "../../src/hooks/useTablePreferences.tsx";
+import { writeUnsent } from "../../src/lib/unsent/local-store.ts";
 import { THEME_STORAGE_KEY } from "../../src/context/theme-init.ts";
 import { SessionProvider, useSession } from "../../src/lib/api/react/SessionProvider.tsx";
 import { createSessionRefresh } from "../../src/lib/api/react/session-refresh.ts";
@@ -76,6 +77,7 @@ async function anOperatorWorked() {
   localColumnPreferenceStore.save("users", { hidden: ["email"] });
   const { unmount } = renderPanel(<StartsSomething />);
   unmount();
+  writeUnsent("work-1", [{ id: "a" }]);
   window.localStorage.setItem(THEME_STORAGE_KEY, "dark");
   window.localStorage.setItem(FORKS_OWN, "compact");
 }
@@ -213,6 +215,7 @@ const WRITERS = [
   "src/lib/help/local-store.ts",
   "src/lib/pages/kept.ts",
   "src/lib/palette/local-store.ts",
+  "src/lib/unsent/local-store.ts",
   "src/lib/views/local-store.ts",
   "src/lib/windows/persistence.ts",
 ];
@@ -235,6 +238,7 @@ test("every file that writes to browser storage is one the registry knows", () =
     "help/local-store",
     "pages/kept",
     "palette/local-store",
+    "unsent/local-store",
     "views/local-store",
     "windows/persistence",
     "useTablePreferences",

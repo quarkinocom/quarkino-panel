@@ -417,8 +417,8 @@
     "no-such-code": ["واحدی با این کد نیست.", "No unit has this code."],
     "waiting": ["در صف ارسال", "Waiting to send"],
     "waiting-help": [
-      "این شمارش‌ها هنوز فرستاده نشده‌اند و با بستن صفحه از بین می‌روند. اگر یکی از واحدها در این شمارش نباشد، هیچ‌کدام ثبت نمی‌شود.",
-      "These counts have not been sent and are lost if you close the page. If one of the units is not in this stocktake, none of them is recorded."
+      "این شمارش‌ها هنوز فرستاده نشده‌اند. در همین مرورگر می‌مانند تا فرستاده شوند یا از حساب خارج شوید. اگر یکی از واحدها در این شمارش نباشد، هیچ‌کدام ثبت نمی‌شود.",
+      "These counts have not been sent. This browser keeps them until you send them or sign out. If one of the units is not in this stocktake, none of them is recorded."
     ],
     "nothing-waiting": ["هنوز چیزی در صف نیست.", "Nothing is waiting."],
     "send-counts": [

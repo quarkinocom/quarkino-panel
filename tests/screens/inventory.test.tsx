@@ -3,13 +3,15 @@
  * and that a movement nobody heard the end of is never sent twice.
  */
 import assert from "node:assert/strict";
-import test from "node:test";
+import test, { beforeEach } from "node:test";
 import * as React from "react";
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 
 import type { RequestSpec } from "../../src/lib/api/transport.ts";
 import { InventoryScreen } from "../../src/screens/inventory/InventoryScreen.tsx";
 import { refusal, renderScreen } from "../support/screen.tsx";
+
+beforeEach(() => window.localStorage.clear());
 
 const as = { permissions: ["inventory.*", "stocktake.*", "content.*.*", "media.*"] };
 const stock = <InventoryScreen view="stock" />;
@@ -271,6 +273,26 @@ test("counts are found by their code, wait, and are sent together", async () => 
     counts: [{ productUnitId: "unit_headphones", countedQuantity: 4, note: null }],
   });
   assert.ok(screen.getByText("Nothing is waiting."));
+});
+
+test("counts not sent yet are there after a reload, for their own stocktake, until they are sent", async () => {
+  const page = within(document.body);
+  const another = JSON.stringify([{ id: "u", name: "Mug", code: "M", quantity: 1, note: "" }]);
+  window.localStorage.setItem("unsent:stk_another", another);
+  const first = renderScreen(<InventoryScreen view="count" params={{ id: "stk_back" }} />, as);
+  await screen.findByLabelText(/^Code or scan/);
+  assert.ok(screen.getByText("Nothing is waiting."));
+  fill(page, /^Code or scan/, "HP-WHT");
+  fill(page, /^On the shelf/, "4");
+  fireEvent.click(screen.getByRole("button", { name: "Add to the queue" }));
+  await screen.findByText("Wireless headphones • white");
+  first.unmount();
+
+  renderScreen(<InventoryScreen view="count" params={{ id: "stk_back" }} />, as);
+  fireEvent.click(await screen.findByRole("button", { name: "Send 1 count" }));
+  assert.ok(await screen.findByText("1 count recorded"));
+  assert.equal(window.localStorage.getItem("unsent:stk_back"), null);
+  assert.equal(window.localStorage.getItem("unsent:stk_another"), another);
 });
 
 test("counts the server refuses stay in the queue", async () => {
