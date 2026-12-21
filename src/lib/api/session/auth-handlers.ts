@@ -324,7 +324,6 @@ export function openPasswordResetLink(token: string): NextResponse {
       // origin the browser used.
       location: "/reset-password",
       "cache-control": "no-store",
-      "referrer-policy": "no-referrer",
     },
   });
   response.cookies.set(PASSWORD_RESET_COOKIE, token, sessionCookieOptions(PASSWORD_RESET_SECONDS));
