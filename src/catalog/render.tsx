@@ -109,6 +109,7 @@ import { ratingCell } from "./cells/Rating";
 import { referenceFieldCell } from "./cells/ReferenceField";
 import { referencePickerCell } from "./cells/ReferencePicker";
 import { richTextFieldCell } from "./cells/RichTextField";
+import { qrCodeCell } from "./cells/QrCode";
 import { savedViewsCell } from "./cells/SavedViews";
 import { schemaFormCell } from "./cells/SchemaForm";
 import { scrollAreaCell } from "./cells/ScrollArea";
@@ -309,6 +310,7 @@ export const catalogRender: Record<string, CatalogRenderer> = {
   Gauge: gaugeCell,
   LogTail: logTailCell,
   SavedViews: savedViewsCell,
+  QrCode: qrCodeCell,
   WindowProvider: windowProviderCell,
   SchemaForm: schemaFormCell,
   RichTextField: richTextFieldCell,

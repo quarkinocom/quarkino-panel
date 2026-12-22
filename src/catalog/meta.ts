@@ -109,6 +109,7 @@ import { ratingEntry } from "./entries/Rating.ts";
 import { referenceFieldEntry } from "./entries/ReferenceField.ts";
 import { referencePickerEntry } from "./entries/ReferencePicker.ts";
 import { richTextFieldEntry } from "./entries/RichTextField.ts";
+import { qrCodeEntry } from "./entries/QrCode.ts";
 import { savedViewsEntry } from "./entries/SavedViews.ts";
 import { schemaFormEntry } from "./entries/SchemaForm.ts";
 import { scrollAreaEntry } from "./entries/ScrollArea.ts";
@@ -181,6 +182,7 @@ export const catalogMeta: CatalogMeta[] = [
   /* ---- Actions ------------------------------------------------------- */
   buttonEntry,
   copyButtonEntry,
+  qrCodeEntry,
   holdToConfirmButtonEntry,
   buttonGroupEntry,
   toggleEntry,
