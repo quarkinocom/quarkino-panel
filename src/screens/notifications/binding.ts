@@ -21,11 +21,23 @@ import type {
 } from "@/lib/pages/binding";
 import { perAnswer } from "@/lib/pages/per-answer";
 
-import { BindPatternDialog } from "./BindPatternDialog";
-import { EditChannel, NewChannel, Template } from "./lazy";
+import {
+  BindPatternDialog,
+  DeleteChannelDialog,
+  DeliveryDialog,
+  EditChannel,
+  EventTestDialog,
+  NewChannel,
+  OrderDialog,
+  PreviewDialog,
+  ResetDialog,
+  Template,
+  TestDialog,
+  TestSendDialog,
+  VerifyDialog,
+} from "./lazy";
 import { Configuration } from "./Configuration";
 import { deliveries } from "./deliveries";
-import { DeliveryDialog } from "./DeliveryDialog";
 import { Events } from "./Events";
 import {
   audienceChip,
@@ -47,11 +59,7 @@ import {
   type Step,
   type TextOf,
 } from "./notifications";
-import { OrderDialog } from "./OrderDialog";
-import { PreviewDialog } from "./PreviewDialog";
 import { Routes } from "./Routes";
-import { EventTestDialog, TestDialog, TestSendDialog, VerifyDialog } from "./trial-dialogs";
-import { DeleteChannelDialog, ResetDialog } from "./typed-dialogs";
 import { Variables } from "./Variables";
 
 type Pattern = Row<"listNotificationChannelPatterns", "patterns">;
