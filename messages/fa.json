@@ -7537,7 +7537,13 @@
         "shows-when": "فقط وقتی «{field}» برابر است با {value}",
         "untitled": "بدون عنوان",
         "active-only": "فعال",
-        "retired-only": "بازنشسته"
+        "retired-only": "بازنشسته",
+        "used-in-none": "هیچ‌یک از فرم‌های سازمان شما این پرسش را ندارد.",
+        "used-in": "{total, plural, other {این پرسش در # فرم هست:}}",
+        "used-in-more": "و {count, plural, other {# فرم دیگر}}",
+        "used-in-first": "پیش از حذف، آن را از این فرم‌ها بردارید.",
+        "used-in-unread": "نتوانستیم بخوانیم کدام فرم‌ها این پرسش را دارند. اگر فرمی آن را داشته باشد، حذف رد می‌شود.",
+        "required-here": "اجباری"
       }
     },
     "layout-templates": {

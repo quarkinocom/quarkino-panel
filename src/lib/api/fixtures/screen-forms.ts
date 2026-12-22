@@ -5,6 +5,7 @@ import {
   deleteFormField,
   getForm,
   getFormField,
+  listFormFieldForms,
   listFormFields,
   listForms,
   updateForm,
@@ -242,6 +243,28 @@ export function formAnswers(): FixtureAnswer[] {
         return found
           ? ok({ field: keepField({ ...found, ...(body as Partial<Field>) }) })
           : noField();
+      },
+    ],
+    [
+      listFormFieldForms,
+      ({ params }) => {
+        if (!fields.some((one) => one.id === params.id)) return noField();
+        const holding = forms.flatMap((one) => {
+          const asked = one.fields?.find((q) => q.fieldId === params.id);
+          return asked
+            ? [
+                {
+                  id: one.id,
+                  slug: one.slug,
+                  title: one.title,
+                  status: one.status ?? "DRAFT",
+                  required: asked.required ?? false,
+                  sortOrder: asked.sortOrder ?? 0,
+                },
+              ]
+            : [];
+        });
+        return ok({ forms: holding, total: holding.length });
       },
     ],
     [

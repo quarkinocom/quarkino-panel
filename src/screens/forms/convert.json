@@ -176,6 +176,27 @@
     "shows-when": ["فقط وقتی «{field}» برابر است با {value}", "Only when “{field}” is {value}"],
     "untitled": ["بدون عنوان", "Untitled"],
     "active-only": ["فعال", "Active"],
-    "retired-only": ["بازنشسته", "Retired"]
+    "retired-only": ["بازنشسته", "Retired"],
+    "used-in-none": [
+      "هیچ‌یک از فرم‌های سازمان شما این پرسش را ندارد.",
+      "None of your organisation’s forms holds this question."
+    ],
+    "used-in": [
+      "{total, plural, other {این پرسش در # فرم هست:}}",
+      "{total, plural, one {# form holds this question:} other {# forms hold this question:}}"
+    ],
+    "used-in-more": [
+      "و {count, plural, other {# فرم دیگر}}",
+      "and {count, plural, one {# more form} other {# more forms}}"
+    ],
+    "used-in-first": [
+      "پیش از حذف، آن را از این فرم‌ها بردارید.",
+      "Take it out of these forms before deleting it."
+    ],
+    "used-in-unread": [
+      "نتوانستیم بخوانیم کدام فرم‌ها این پرسش را دارند. اگر فرمی آن را داشته باشد، حذف رد می‌شود.",
+      "Which forms hold this question could not be read. If one does, the delete is refused."
+    ],
+    "required-here": ["اجباری", "Required"]
   }
 }

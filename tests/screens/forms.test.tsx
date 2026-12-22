@@ -13,6 +13,17 @@ import { refusal, renderScreen } from "../support/screen.tsx";
 const as = { permissions: ["forms.*", "submissions.*", "media.*"] };
 const writes = (sent: readonly RequestSpec[]) => sent.filter(({ method }) => method !== "GET");
 const call = ({ method, path }: RequestSpec) => `${method} ${path}`;
+const fieldList = <FormsScreen view="fields" />;
+
+async function deleteQuestion(name: string) {
+  const row = await screen.findByRole("row", { name: new RegExp(name) });
+  const menu = within(row)
+    .getAllByRole("button")
+    .find((one) => one.getAttribute("aria-haspopup"))!;
+  fireEvent.keyDown(menu, { key: "Enter" });
+  fireEvent.click(await screen.findByRole("menuitem", { name: "Delete" }));
+  return within(await screen.findByRole("alertdialog"));
+}
 
 test("the list draws each form and leads to its page", async () => {
   renderScreen(<FormsScreen view="list" />, as);
@@ -103,4 +114,49 @@ test("who may only view is offered no new form and no new question", async () =>
 test("the screen is Persian for a Persian reader", async () => {
   renderScreen(<FormsScreen view="list" />, { ...as, locale: "fa" });
   assert.ok(await screen.findByRole("heading", { level: 1, name: "فرم‌ها" }));
+});
+
+test("deleting a question names the forms that still hold it, and offers no delete", async () => {
+  const { sent } = renderScreen(fieldList, as);
+  const dialog = await deleteQuestion("Email");
+  assert.ok(await dialog.findByText("2 forms hold this question:", { exact: true }));
+  const [quote, contact, ...rest] = dialog.getAllByRole("listitem").map((one) => one.textContent!);
+  assert.equal(rest.length, 0);
+  assert.match(quote!, /^Request a quote.*Published · Required$/);
+  assert.match(contact!, /^Contact us.*Published$/);
+  assert.ok(dialog.getByText("Take it out of these forms before deleting it.", { exact: true }));
+  const remove = dialog.getByRole("button", { name: "Delete" }) as HTMLButtonElement;
+  assert.ok(remove.disabled);
+  assert.ok(sent.some((one) => call(one) === "GET /admin/form-fields/ff_email/forms"));
+  assert.deepEqual(writes(sent), []);
+});
+
+test("a question no form holds says so, and is deleted once its key is typed", async () => {
+  const { sent } = renderScreen(fieldList, as);
+  const dialog = await deleteQuestion("Old referral code");
+  assert.ok(
+    await dialog.findByText("None of your organisation’s forms holds this question.", {
+      exact: true,
+    }),
+  );
+  fireEvent.change(dialog.getByRole("textbox"), { target: { value: "old_code" } });
+  fireEvent.click(dialog.getByRole("button", { name: "Delete" }));
+  await waitFor(() =>
+    assert.deepEqual(writes(sent).map(call), ["DELETE /admin/form-fields/ff_old"]),
+  );
+});
+
+test("forms that could not be read leave the delete to the server, and say so", async () => {
+  renderScreen(fieldList, {
+    ...as,
+    answer: (spec) => (spec.path.endsWith("/forms") ? refusal(500, "INTERNAL") : null),
+  });
+  const dialog = await deleteQuestion("Old referral code");
+  assert.ok(
+    await dialog.findByText(
+      "Which forms hold this question could not be read. If one does, the delete is refused.",
+      { exact: true },
+    ),
+  );
+  assert.ok(dialog.getByRole("textbox"));
 });

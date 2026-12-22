@@ -7537,7 +7537,13 @@
         "shows-when": "Only when “{field}” is {value}",
         "untitled": "Untitled",
         "active-only": "Active",
-        "retired-only": "Retired"
+        "retired-only": "Retired",
+        "used-in-none": "None of your organisation’s forms holds this question.",
+        "used-in": "{total, plural, one {# form holds this question:} other {# forms hold this question:}}",
+        "used-in-more": "and {count, plural, one {# more form} other {# more forms}}",
+        "used-in-first": "Take it out of these forms before deleting it.",
+        "used-in-unread": "Which forms hold this question could not be read. If one does, the delete is refused.",
+        "required-here": "Required"
       }
     },
     "layout-templates": {
