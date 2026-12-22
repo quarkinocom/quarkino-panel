@@ -24,6 +24,33 @@ const dom = new JSDOM("<!doctype html><html><body></body></html>", {
 });
 
 const globals = globalThis as unknown as Record<string, unknown>;
+
+/**
+ * Node's own web classes, read once before jsdom's replace the globals below.
+ *
+ * Node builds `WebSocket` and the events it sends lazily, the first time one
+ * is read, as `class MessageEvent extends Event` against whatever `Event` the
+ * global then is. Once the loop below has run, that is a *bound* copy of
+ * jsdom's, and a bound function has no `prototype`, so the first module to
+ * reach for them (Next's headers adapter, in every screen test; a stubbed
+ * `fetch` answering with a `Response`, in the sign-in tests) threw "Class
+ * extends value does not have valid prototype property undefined". jsdom 30
+ * happened to read them while it loaded; jsdom 31 does not, so this does.
+ */
+for (const key of [
+  "fetch",
+  "Request",
+  "Response",
+  "Headers",
+  "FormData",
+  "WebSocket",
+  "MessageEvent",
+  "CloseEvent",
+  "EventSource",
+]) {
+  void globals[key];
+}
+
 const windowGlobals = dom.window as unknown as Record<string, unknown>;
 
 /**

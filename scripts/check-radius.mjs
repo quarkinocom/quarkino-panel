@@ -88,7 +88,8 @@ const PILLS = {
   "src/components/ui/select.tsx": "the tone dot beside an option",
   "src/components/ui/breadcrumb.tsx": "the separator dot",
   "src/components/ui/notification-centre.tsx":
-    "the unread dot, and the count bubble on the bell — a marker on an icon\n     rather than a chip beside a button, so it is a circle at one digit and a\n     capsule at two",
+    "the count bubble on the bell — a marker on an icon rather than a chip\n     beside a button, so it is a circle at one digit and a capsule at two",
+  "src/components/ui/notification-panel.tsx": "the unread dot on a row",
   "src/layout/nav-parts.tsx":
     "the count bubble on a glyph and the rail's dot, the same marker the bell carries",
   "src/components/header/UserDropdown.tsx": "the button is the avatar, so its focus ring is round",

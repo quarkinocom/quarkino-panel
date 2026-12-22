@@ -8,6 +8,30 @@
   "editPaths": {
     "rateForm": "/commerce/tax/rates/[id]/edit"
   },
+  "kinds": [
+    {
+      "at": "views.hub.tabs.rates.main.rates.columns.w",
+      "kind": "text",
+      "why": "A rate's period is one or two dates, which the binding writes as a phrase: from one day, or from one day to another."
+    }
+  ],
+  "ops": [
+    {
+      "at": "views.hub.tabs.0.blocks.1.rowActions.0",
+      "op": "listTaxRates",
+      "why": "getTaxRate is experimental, so a button asking for it is offered to nobody; the rate is read out of the list, which asks for the same tax.list."
+    },
+    {
+      "at": "views.hub.tabs.1.blocks.0.rowActions.0",
+      "op": "updateTaxClass",
+      "why": "The button opens the edit dialog, which saves with updateTaxClass; the contract asks tax.edit for that, as the spec draws, while getTaxClass asks only tax.list and is experimental."
+    },
+    {
+      "at": "views.hub.tabs.2.blocks.1.rowActions.0",
+      "op": "updateTaxZone",
+      "why": "The button opens the zone form, which saves with updateTaxZone; the contract asks tax.edit for that, as the spec draws, while getTaxZone asks only tax.list and is experimental."
+    }
+  ],
   "omit": [
     {
       "at": "views.customer",

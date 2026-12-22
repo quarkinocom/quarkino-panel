@@ -22,16 +22,8 @@ import type {
   TableBlockBinding,
 } from "@/lib/pages/binding";
 
-import { CarrierSecrets, CarrierSettings } from "./carrier-parts";
-import { DeleteCarrierDialog, DeleteZoneDialog } from "./delete-dialogs";
-import { Hub } from "./Hub";
-import { MethodRates } from "./MethodRates";
-import { MethodRules, RuleTypes } from "./MethodRules";
-import { NewRateDialog } from "./NewRateDialog";
 import { asRules } from "./rules";
 import { REGIONS, RULES } from "./rules-field";
-import { SeatsLeft } from "./SeatsLeft";
-import { SecretsDialog } from "./SecretsDialog";
 import { SETTINGS, settingRows, settingsOf } from "./settings-field";
 import {
   changedOnly,
@@ -55,8 +47,21 @@ import {
   type Window,
   type Zone,
 } from "./shipping";
-import { SlotDialog } from "./SlotDialog";
-import { WindowDialog } from "./WindowDialog";
+import {
+  CarrierSecrets,
+  CarrierSettings,
+  DeleteCarrierDialog,
+  DeleteZoneDialog,
+  Hub,
+  MethodRates,
+  MethodRules,
+  NewRateDialog,
+  RuleTypes,
+  SeatsLeft,
+  SecretsDialog,
+  SlotDialog,
+  WindowDialog,
+} from "./lazy";
 
 const KEY = "^[a-z0-9][a-z0-9_-]*$";
 const key = { name: "key", rules: { maxLength: 60, pattern: KEY } };

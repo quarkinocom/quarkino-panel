@@ -3,7 +3,7 @@ description: Node from .nvmrc, npm cache, and a clean `npm ci`.
 runs:
   using: composite
   steps:
-    - uses: actions/setup-node@v4
+    - uses: actions/setup-node@v7
       with:
         node-version-file: .nvmrc
         cache: npm
