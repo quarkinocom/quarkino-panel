@@ -50,6 +50,13 @@ export const savedViewsEntry: CatalogMeta = {
         "Whether the views have come. Neither waiting nor a failure stops the list below, which goes on asking its own question; `onRetry` asks again.",
     },
     {
+      name: "counts",
+      type: "Record<string, number | null>",
+      required: false,
+      description:
+        "How many rows each view answers, by id, shown on its tab in the `tabs` layout. They may come after the views; a missing or `null` count shows no number, never a 0.",
+    },
+    {
       name: "activeId",
       type: "string | null",
       required: true,

@@ -61,6 +61,8 @@ function SavedViewsCell({ state, variant }: RenderArgs) {
       layout={variant.layout === "tabs" ? "tabs" : "menu"}
       status={is(state, "loading") ? "loading" : is(state, "error") ? "error" : "ready"}
       onRetry={() => {}}
+      // One view counted and one not: the second shows no number rather than 0.
+      counts={{ view_1: 1284, view_2: null }}
       className="w-full"
     />
   );

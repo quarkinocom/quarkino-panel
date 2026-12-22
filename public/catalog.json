@@ -1,6 +1,6 @@
 {
   "formatVersion": 1,
-  "generatedAt": "2026-12-22T18:11:54.795Z",
+  "generatedAt": "2026-12-22T18:16:28.444Z",
   "entries": [
     {
       "name": "Button",
@@ -10044,6 +10044,12 @@
           "type": "\"ready\" | \"loading\" | \"error\"",
           "required": false,
           "description": "Whether the views have come. Neither waiting nor a failure stops the list below, which goes on asking its own question; `onRetry` asks again."
+        },
+        {
+          "name": "counts",
+          "type": "Record<string, number | null>",
+          "required": false,
+          "description": "How many rows each view answers, by id, shown on its tab in the `tabs` layout. They may come after the views; a missing or `null` count shows no number, never a 0."
         },
         {
           "name": "activeId",

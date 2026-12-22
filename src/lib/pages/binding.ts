@@ -247,6 +247,11 @@ export interface SavedViewsBinding {
   resource: string;
   /** Reads this list's views; `pick` turns the answer into views. */
   source: RecordSource<readonly SavedView[]>;
+  /**
+   * How many rows each view answers, by the view's id, read once the views are
+   * drawn. `null` is a view the server could not count, and shows no number.
+   */
+  counts?: RecordSource<Readonly<Record<string, number | null>>>;
   /** Writes them through the page's `perform`, so a write reads the page again. */
   store(perform: (operation: Operation, parts?: RequestParts) => Promise<unknown>): SavedViewStore;
 }

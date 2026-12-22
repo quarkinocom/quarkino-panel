@@ -30,6 +30,9 @@ export function usePageSavedViews(
 ): { query: ListQuery; setQuery: (next: ListQuery) => void; bar: React.ReactNode } {
   const { perform } = usePage();
   const read = useRecord(binding?.source);
+  // Asked only once the views are drawn: counting runs each view's list, and
+  // the tabs do not wait for it.
+  const counted = useRecord(read.record ? binding?.counts : undefined);
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
@@ -87,7 +90,11 @@ export function usePageSavedViews(
           )
         }
         store={binding.store(perform)}
-        onChanged={() => void read.refetch()}
+        counts={counted.record}
+        onChanged={() => {
+          void read.refetch();
+          if (binding.counts) void counted.refetch();
+        }}
         status={status}
         onRetry={() => void read.refetch()}
       />

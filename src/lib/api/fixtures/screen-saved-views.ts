@@ -38,6 +38,12 @@ const seed = (): View[] => [
   },
 ];
 
+/**
+ * What `withCounts` adds: a number for a view its list counted, and null for
+ * one the server could not count, which is not the same as none.
+ */
+const COUNTS: Readonly<Record<string, number | null>> = { svw_admins: 2, svw_customers: null };
+
 const missing = () => refuse(404, "NOT_FOUND", "admin.saved_view_not_found", "No such view.");
 
 /** Saved views, kept per list; a name is the operator's own once per list. */
@@ -51,7 +57,13 @@ export function savedViewAnswers(): FixtureAnswer[] {
       (request) =>
         paged(
           "views",
-          views.filter((view) => view.resource === request.query.resource),
+          views
+            .filter((view) => view.resource === request.query.resource)
+            .map((view) =>
+              request.query.withCounts === "true"
+                ? { ...view, count: COUNTS[view.id] ?? null }
+                : view,
+            ),
           request,
         ),
     ],

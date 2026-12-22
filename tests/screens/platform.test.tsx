@@ -8,7 +8,7 @@ import type { RequestSpec } from "../../src/lib/api/transport.ts";
 import type { Reading } from "../../src/lib/pages/binding.ts";
 import { PlatformScreen } from "../../src/screens/platform/PlatformScreen.tsx";
 import { restorable, toolsOf } from "../../src/screens/platform/records.ts";
-import { renderScreen, type ScreenOptions } from "../support/screen.tsx";
+import { refusal, renderScreen, type ScreenOptions } from "../support/screen.tsx";
 
 const show = (ui: React.ReactElement, options: ScreenOptions = {}) =>
   renderScreen(ui, { permissions: ["users.list"], ...options });
@@ -207,9 +207,7 @@ test("adding a label offers only those this operator may put on this kind of rec
 test("a record whose labels this operator may not read shows none, and keeps its tools", async () => {
   show(record("order", "ord_1"), {
     answer: ({ path }) =>
-      path === "/admin/labels/records/orders/ord_1"
-        ? { ok: false, status: 403, body: { error: { code: "FORBIDDEN", message: "No." } } }
-        : null,
+      path === "/admin/labels/records/orders/ord_1" ? refusal(403, "FORBIDDEN", "No.") : null,
   });
   await screen.findByText("Confirmed by Amir Kazemi");
   assert.ok(screen.queryByRole("heading", { name: "Labels on this record" }) === null);

@@ -93,6 +93,10 @@ const EXCHANGES: Exchange[] = [
   { operation: operations.listUsers, query: { role: "ADMIN" } },
   { operation: operations.listSavedViews, query: { resource: "users", pageSize: "100" } },
   {
+    operation: operations.listSavedViews,
+    query: { resource: "users", pageSize: "100", withCounts: "true" },
+  },
+  {
     operation: operations.createSavedView,
     body: {
       resource: "users",

@@ -75,6 +75,16 @@ export const viewOf = (wire: Wire): SavedView => ({
   mine: wire.mine,
 });
 
+/**
+ * The number the server counted for a view, or null. The server counts a
+ * view's `filters` alone, so a view that also searches or keeps a date range
+ * would be given a number larger than its list: it gets none.
+ */
+export function countOf(wire: Wire): number | null {
+  const { search, range } = stateOf(wire.query);
+  return search || range ? null : (wire.count ?? null);
+}
+
 /** Saved views for the list the server calls `resource`. */
 export function savedViewsFor(resource: string): SavedViewsBinding {
   return {
@@ -83,6 +93,13 @@ export function savedViewsFor(resource: string): SavedViewsBinding {
       operation: listSavedViews,
       query: () => ({ resource, pageSize: MOST }),
       pick: (answer: Answer<"listSavedViews">) => answer.views.map(viewOf),
+    },
+    // A second read, so the tabs are drawn before the server has run each view's list.
+    counts: {
+      operation: listSavedViews,
+      query: () => ({ resource, pageSize: MOST, withCounts: "true" }),
+      pick: (answer: Answer<"listSavedViews">) =>
+        Object.fromEntries(answer.views.map((wire) => [wire.id, countOf(wire)])),
     },
     store: (perform) => ({
       shared: true,

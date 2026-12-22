@@ -7,7 +7,7 @@ import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import type { RawResponse, RequestSpec } from "../../src/lib/api/transport.ts";
 import type { Operation } from "../../src/lib/api/operations.ts";
 import type { RequestParts } from "../../src/lib/pages/binding.ts";
-import { savedViewsFor, stateOf } from "../../src/screens/saved-views.ts";
+import { countOf, savedViewsFor, stateOf } from "../../src/screens/saved-views.ts";
 import { UsersScreen } from "../../src/screens/users/UsersScreen.tsx";
 import { refusal, renderScreen, type ScreenOptions } from "../support/screen.tsx";
 
@@ -21,16 +21,18 @@ const asked = (sent: readonly RequestSpec[]) =>
   sent.filter(({ method, path }) => method === "GET" && /^\/admin\/users\/?$/.test(path)).at(-1)
     ?.query;
 const group = () => screen.findByRole("group", { name: "Saved views" });
+/** The Admins tab, whose name ends in its count once that has come. */
+const ADMINS = /^Admins(\s|$)/;
 const pressed = (name: string | RegExp) =>
   screen.getByRole("button", { name }).getAttribute("aria-pressed");
 
 test("the views are tabs above the list, and every record is chosen until one is", async () => {
   show();
   const tabs = await group();
-  assert.ok(await within(tabs).findByRole("button", { name: "Admins" }));
+  assert.ok(await within(tabs).findByRole("button", { name: ADMINS }));
   assert.ok(within(tabs).getByRole("button", { name: /^My customers/ }));
   assert.equal(pressed("All records"), "true");
-  assert.equal(pressed("Admins"), "false");
+  assert.equal(pressed(ADMINS), "false");
   assert.ok(await screen.findByRole("link", { name: "Negar Rezaei" }));
 });
 
@@ -42,9 +44,9 @@ test("a private view says so to a screen reader, not only with a padlock", async
 
 test("choosing a view asks the list its question, and every record asks nothing", async () => {
   const { sent } = show();
-  fireEvent.click(await screen.findByRole("button", { name: "Admins" }));
+  fireEvent.click(await screen.findByRole("button", { name: ADMINS }));
   await waitFor(() => assert.equal(asked(sent)?.role, "ADMIN"));
-  assert.equal(pressed("Admins"), "true");
+  assert.equal(pressed(ADMINS), "true");
   fireEvent.click(screen.getByRole("button", { name: "All records" }));
   await waitFor(() => assert.equal(asked(sent)?.role, undefined));
   assert.equal(pressed("All records"), "true");
@@ -53,7 +55,7 @@ test("choosing a view asks the list its question, and every record asks nothing"
 test("a view the address names is chosen, and a change to the list marks it modified", async () => {
   show({ search: "?f.role=ADMIN&view=svw_admins" });
   await group();
-  await waitFor(() => assert.equal(pressed("Admins"), "true"));
+  await waitFor(() => assert.equal(pressed(ADMINS), "true"));
   assert.ok(screen.queryByText("Modified", { exact: true }) === null);
   fireEvent.change(screen.getByRole("searchbox"), { target: { value: "neg" } });
   assert.ok(await screen.findByText("Modified", { exact: true }));
@@ -232,4 +234,36 @@ test("the store sends each change to its own operation, and reads back the panel
     'makeSavedViewDefault {"params":{"id":"svw_1"}}',
     'deleteSavedView {"params":{"id":"svw_1"}}',
   ]);
+});
+
+test("each view's count arrives after its tab, and a view not counted shows no number", async () => {
+  const { sent } = show();
+  const tabs = await group();
+  await within(tabs).findByRole("button", { name: /^Admins\s*2$/ });
+  const customers = within(tabs).getByRole("button", { name: /^My customers/ });
+  assert.ok(!/\d/.test(customers.textContent!));
+  const reads = sent.filter((spec) => spec.method === "GET" && isViews(spec));
+  // The plain list first, so the tabs are drawn before any view is counted.
+  assert.equal(reads[0]?.query?.withCounts, undefined);
+  assert.ok(reads.some(({ query }) => query?.withCounts === "true"));
+});
+
+test("counts that fail leave the tabs as they were", async () => {
+  show({
+    answer: (spec) =>
+      isViews(spec) && spec.query?.withCounts === "true" ? refusal(500, "INTERNAL") : null,
+  });
+  const tabs = await group();
+  assert.ok(await within(tabs).findByRole("button", { name: "Admins" }));
+  assert.ok(
+    screen.queryByText("Saved views could not be loaded. The list below still works.") === null,
+  );
+});
+
+test("a view that searches or keeps a date range is given no count", () => {
+  const wire = (query: unknown) => ({ id: "v", query, count: 7 }) as Parameters<typeof countOf>[0];
+  assert.equal(countOf(wire({ filters: { role: "ADMIN" } })), 7);
+  assert.equal(countOf(wire({ filters: { role: "ADMIN" }, search: "neg" })), null);
+  assert.equal(countOf(wire({ range: { from: "2026-01-01" } })), null);
+  assert.equal(countOf({ ...wire({}), count: undefined }), null);
 });
