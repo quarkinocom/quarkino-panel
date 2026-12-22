@@ -11,10 +11,9 @@ import * as React from "react";
  * typing would replace it.
  *
  * **Focus goes back only once the menu has closed**, through `restore`, which
- * the menu calls in place of returning focus to its own button. Taking focus
- * while the menu is still open fights the menu's focus trap for it — the trap
- * hands focus back, the field takes it again — and in a test environment that
- * exchange never ended.
+ * the menu calls in place of returning focus to its own button. Taken while
+ * the menu is still open, focus would be contested with the menu's own focus
+ * trap, which hands it back to the menu.
  */
 export function useInsertAtCaret<T extends HTMLInputElement | HTMLTextAreaElement>(
   value: string,

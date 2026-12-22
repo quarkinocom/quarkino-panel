@@ -64,7 +64,9 @@ test(
     await choose("Insert a variable", "{{name}}");
     assert.equal(box.value, "Hello {{name}}, thanks");
     // Focus comes back once the menu has closed, with the caret after the text.
-    await waitFor(() => assert.equal(document.activeElement, box));
+    // `assert.ok` on the comparison: a failing `assert.equal` on two DOM nodes
+    // inspects the whole document to print them.
+    await waitFor(() => assert.ok(document.activeElement === box));
     assert.equal(box.selectionStart, "Hello {{name}}".length);
   },
 );
