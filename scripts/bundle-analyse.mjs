@@ -56,6 +56,35 @@ function top(map, n) {
 
 run(["analyze", "--output", "--snapshot", SNAPSHOT]);
 
+/**
+ * Every route at once, for `--where`: which files anywhere in the build hold
+ * the module, and how many routes reach each. A lazy path that only one page
+ * takes is still a second copy, and it is found here rather than by naming it.
+ */
+if (where.length > 0) {
+  const everywhere = new Map(where.map((word) => [word, new Map()]));
+  const all = run(["analyze", "export", "--snapshot", SNAPSHOT], true);
+  for (const line of all.split("\n")) {
+    if (!line.includes('"type":"part"')) continue;
+    const part = JSON.parse(line);
+    for (const [word, files] of everywhere) {
+      if (!part.source_path.includes(word)) continue;
+      const file = files.get(part.filename) ?? { bytes: new Map(), routes: new Set() };
+      file.bytes.set(part.source_path, part.compressed_size);
+      file.routes.add(part.route);
+      files.set(part.filename, file);
+    }
+  }
+  console.log("\n=== the whole build ===");
+  for (const [word, files] of everywhere) {
+    console.log(`\n  where "${word}": ${files.size} file(s)`);
+    for (const [name, file] of files) {
+      const bytes = [...file.bytes.values()].reduce((sum, size) => sum + size, 0);
+      console.log(`    ${kb(bytes)}  ${name}  reached by ${file.routes.size} route(s)`);
+    }
+  }
+}
+
 for (const route of routes) {
   let out;
   try {
