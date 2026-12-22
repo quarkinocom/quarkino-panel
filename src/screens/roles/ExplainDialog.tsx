@@ -22,7 +22,7 @@ import type { Answer } from "@/lib/api/shapes";
 import type { CustomDialogProps } from "@/lib/pages/binding";
 import { Cell } from "@/lib/pages/cells";
 import { DialogHeading } from "@/lib/pages/PageDialogs";
-import { PageForm } from "@/lib/pages/PageForm";
+import { PageForm } from "@/lib/pages/LazyPageForm";
 import { usePage } from "@/lib/pages/PageProvider";
 
 import { BINDINGS, NEEDS } from "./explain";

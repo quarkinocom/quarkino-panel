@@ -10,7 +10,7 @@ import type { Answer, Body } from "@/lib/api/shapes";
 import { formatDay } from "@/lib/format";
 import type { CustomDialogProps } from "@/lib/pages/binding";
 import { DialogHeading, Note } from "@/lib/pages/PageDialogs";
-import { PageForm } from "@/lib/pages/PageForm";
+import { PageForm } from "@/lib/pages/LazyPageForm";
 import { usePage } from "@/lib/pages/PageProvider";
 
 import { number, slotFields, slotName, text, type Over, type Slot } from "./shipping";

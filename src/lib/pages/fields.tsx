@@ -11,16 +11,18 @@ import { PasswordInput } from "@/components/ui/password-input";
 import { TagsInput } from "@/components/ui/tags-input";
 import { Textarea } from "@/components/ui/textarea";
 import { TimePicker } from "@/components/ui/time-picker";
-import { defaultTimeZone } from "@/i18n/config";
 import { clockIn, formatDateTime, isoDayIn } from "@/lib/format";
 import { registerField, type FieldControlProps } from "@/lib/forms/registry";
 import type { FieldMetadata } from "@/lib/forms/types";
 
 import type { FieldBinding, FieldChoice, Reading } from "./binding";
+import { instantOf } from "./instant";
 import { FIELD_TYPES } from "./field-types";
 import type { PageText } from "./PageProvider";
 import { isRows, MoneyField, RowsField, type RowsConfig, type RowValue } from "./rows-field";
 import type { PageField } from "./schema";
+
+export { instantOf };
 
 /**
  * The controls a page's form has and a schema form's registry does not,
@@ -99,26 +101,10 @@ export function validateCode(value: string, field: Pick<FieldMetadata, "config">
   }
 }
 
-/** Minutes the clock of `zone` is ahead of UTC at that instant. */
-function offsetMinutes(at: Date, zone: string): number {
-  const { hour, minute } = clockIn(at, zone);
-  const local = Date.parse(`${isoDayIn(at, zone)}T00:00:00Z`) + (hour * 60 + minute) * 60_000;
-  return Math.round((local - at.getTime()) / 60_000);
-}
-
 /** `HH:mm` on the panel's clock, which is what a time picker holds. */
 function clockText(at: Date): string {
   const { hour, minute } = clockIn(at);
   return `${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")}`;
-}
-
-/** A day and a time on the panel's clock, as the instant they name. */
-export function instantOf(day: string, time: string, zone = defaultTimeZone): string {
-  const guess = new Date(`${day}T${time}:00Z`);
-  // Twice, because the offset at the guess and at the answer differ across a
-  // change of clocks.
-  const first = new Date(guess.getTime() - offsetMinutes(guess, zone) * 60_000);
-  return new Date(guess.getTime() - offsetMinutes(first, zone) * 60_000).toISOString();
 }
 
 function DateTimeField({ field, value, onChange, disabled }: FieldControlProps<string | null>) {

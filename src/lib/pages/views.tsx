@@ -25,7 +25,7 @@ import { useChoices } from "./choices";
 import { PageBulk, type Ticked } from "./bulk";
 import { PageIcon } from "./icons";
 import { PageBlockView, PageColumns, ReadFailure } from "./blocks";
-import { PageForm } from "./PageForm";
+import { PageForm } from "./LazyPageForm";
 import { NO_SUBJECT, usePage, useRecord, type Subject } from "./PageProvider";
 import { PageTable, unasked, useRows } from "./PageTable";
 import type { PageBlock, PageFormView, PageListView, PageRecordView, PageView } from "./schema";

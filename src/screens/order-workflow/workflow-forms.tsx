@@ -19,7 +19,8 @@ import type { FormValues } from "@/lib/forms/types";
 import { formatNumber } from "@/lib/format";
 import type { FieldBindings } from "@/lib/pages/binding";
 import { PageColumns, ReadFailure } from "@/lib/pages/blocks";
-import { PageForm, type FormGroup } from "@/lib/pages/PageForm";
+import { PageForm } from "@/lib/pages/LazyPageForm";
+import type { FormGroup } from "@/lib/pages/PageForm";
 import { usePage, useRecord } from "@/lib/pages/PageProvider";
 
 import { config } from "./config";

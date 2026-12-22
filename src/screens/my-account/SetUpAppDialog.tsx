@@ -13,7 +13,7 @@ import type { Answer, Body } from "@/lib/api/shapes";
 import type { CustomDialogProps } from "@/lib/pages/binding";
 import { ReadFailure } from "@/lib/pages/blocks";
 import { DialogHeading, Note } from "@/lib/pages/PageDialogs";
-import { PageForm } from "@/lib/pages/PageForm";
+import { PageForm } from "@/lib/pages/LazyPageForm";
 import { usePage } from "@/lib/pages/PageProvider";
 
 import { APP_CODE, APP_CODE_BINDING } from "./app-code";
