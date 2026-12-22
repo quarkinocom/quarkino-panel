@@ -1,11 +1,11 @@
 "use client";
 
-import dynamic from "next/dynamic";
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import { useQueryClient } from "@tanstack/react-query";
 
 import { PasswordChangeGate } from "@/components/session/PasswordChangeGate";
+import { SessionEndedDialog } from "@/components/session/SessionEndedDialog";
 import { StepUpProvider } from "@/components/common/StepUpProvider";
 import { ApiProvider } from "@/lib/api/react/ApiProvider";
 import { createSessionRefresh, endSession } from "@/lib/api/react/session-refresh";
@@ -22,16 +22,6 @@ import { transportFor } from "@/lib/api/fixtures";
 import { adapter, experimentalOperations, extendFixtures, stepUp } from "@/config/backend";
 import { actingWorkspace } from "@/lib/workspace/resolve";
 import { useWorkspace } from "@/lib/workspace/WorkspaceProvider";
-
-/**
- * Drawn only after a session has ended under an unsaved form, which is never
- * at first paint: loaded in the browser, after it, rather than with the route.
- */
-const SessionEndedDialog = dynamic(
-  () =>
-    import("@/components/session/SessionEndedDialog").then((module) => module.SessionEndedDialog),
-  { ssr: false },
-);
 
 /**
  * The composition root: the client, built once, from `src/config/backend`.
