@@ -225,9 +225,11 @@ test("a first password typed while the page is still loading is kept", async ({
   await page.locator("input[name=repeat-password]").fill("a longer password");
   await page.getByRole("button", { name: "Save password" }).click();
 
+  // The panel opening first: a form sent by the browser itself reloads the
+  // page, and the heading is briefly gone while it does.
+  await expect(page.getByRole("navigation").first()).toBeVisible();
   await expect(page.getByRole("heading", { name: "Change your password" })).toHaveCount(0);
   await expect(page).not.toHaveURL(/password=/);
-  await expect(page.getByRole("navigation").first()).toBeVisible();
   expect(consoleErrors).toEqual([]);
 });
 
