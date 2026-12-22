@@ -9,6 +9,10 @@ import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 
 import type { RequestSpec } from "../../src/lib/api/transport.ts";
 import { NotificationsScreen } from "../../src/screens/notifications/NotificationsScreen.tsx";
+// The screen loads its forms when drawn. Loaded here first, so a test waits on
+// the server's answer and not on the module being compiled.
+import "../../src/screens/notifications/channel-pages.tsx";
+import "../../src/screens/notifications/Template.tsx";
 import { refusal, renderScreen } from "../support/screen.tsx";
 
 const as = { permissions: ["notifications.*"] };

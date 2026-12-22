@@ -22,6 +22,10 @@ import {
   type Result,
 } from "../../src/screens/reports/reports.ts";
 import { ReportsScreen } from "../../src/screens/reports/ReportsScreen.tsx";
+// The screen loads a report and a schedule's edit when drawn. Loaded here first, so a test waits on
+// the server's answer and not on the module being compiled.
+import "../../src/screens/reports/ReportView.tsx";
+import "../../src/screens/reports/ScheduleEdit.tsx";
 import { refusal, renderScreen, type ScreenOptions } from "../support/screen.tsx";
 
 const REVENUE = "commerce.revenue_over_time";

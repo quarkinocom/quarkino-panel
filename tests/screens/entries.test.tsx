@@ -34,6 +34,10 @@ import {
   type Price,
 } from "../../src/screens/entries/entries.ts";
 import { EntriesScreen } from "../../src/screens/entries/EntriesScreen.tsx";
+// The screen loads its two forms when one is drawn. Loaded here first, so a
+// test waits on the server's answer and not on the module being compiled.
+import "../../src/screens/entries/ContentForm.tsx";
+import "../../src/screens/entries/SpecsDialog.tsx";
 import { entryBody, entryChanges, heldAround } from "../../src/screens/entries/entry-form.ts";
 import {
   blocksOf,

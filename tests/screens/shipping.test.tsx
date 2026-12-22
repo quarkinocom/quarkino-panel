@@ -9,6 +9,9 @@ import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 
 import type { RequestSpec } from "../../src/lib/api/transport.ts";
 import { ShippingScreen } from "../../src/screens/shipping/ShippingScreen.tsx";
+// The screen loads its window dialog when drawn. Loaded here first, so a test waits on
+// the server's answer and not on the module being compiled.
+import "../../src/screens/shipping/WindowDialog.tsx";
 import { changedOnly } from "../../src/screens/shipping/shipping.ts";
 import { refusal, renderScreen } from "../support/screen.tsx";
 

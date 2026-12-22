@@ -56,7 +56,7 @@ import {
   type Zone,
 } from "./shipping";
 import { SlotDialog } from "./SlotDialog";
-import { WindowDialog } from "./WindowDialog";
+import { WindowDialog } from "./lazy";
 
 const KEY = "^[a-z0-9][a-z0-9_-]*$";
 const key = { name: "key", rules: { maxLength: 60, pattern: KEY } };

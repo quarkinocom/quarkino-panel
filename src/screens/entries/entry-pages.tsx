@@ -23,7 +23,7 @@ import { useChoices } from "@/lib/pages/choices";
 import { usePage, useRecord } from "@/lib/pages/PageProvider";
 import { fillPath } from "@/lib/pages/schema";
 
-import { ContentForm } from "./ContentForm";
+import { ContentForm } from "./lazy";
 import { languageName, thisEntry, typeNames, type Entry } from "./entries";
 import { around, basics, entryBody, entryChanges, heldAround, REFUSALS } from "./entry-form";
 import { useTypeFields } from "./useKnown";
