@@ -537,6 +537,16 @@ export function orderAnswers(): FixtureAnswer[] {
               "This order cannot go to that state from where it is.",
             );
           }
+          // An operator cancelling somebody's order says why.
+          const why = typeof body.reason === "string" ? body.reason.trim() : "";
+          if (move.guardKeys?.includes("guard.customer_confirmed") && !why) {
+            return refuse(
+              422,
+              "VALIDATION_FAILED",
+              "order.cancel_reason_required",
+              "Say why the order is cancelled.",
+            );
+          }
           return {
             status: move.toKey!,
             trackingCode: (body.trackingCode as string | undefined) ?? found.trackingCode,

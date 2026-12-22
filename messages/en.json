@@ -17278,7 +17278,9 @@
         "draft-unanswered-title": "The draft may have been opened",
         "draft-unanswered": "No answer came. If the draft was opened, its pieces are held. Look among the drafts before you open another.",
         "see-drafts": "See the drafts",
-        "line-unanswered": "No answer came, and the line may have been added. The order has been read again: look at its lines before you add it again."
+        "line-unanswered": "No answer came, and the line may have been added. The order has been read again: look at its lines before you add it again.",
+        "moved-since": "Somebody moved this order after you opened it, and your move was not made. It has been read again: look at where it is now, and choose again.",
+        "cancel-reason": "Why is it cancelled? It is kept on the order."
       }
     },
     "order-workflow": {

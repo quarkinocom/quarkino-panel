@@ -1729,6 +1729,18 @@ const EXCHANGES: Exchange[] = [
     status: 409,
   },
   {
+    operation: operations.updateOrderStatus,
+    params: { id: "ord_7" },
+    body: { status: "shipped", expectedState: "at_workshop" },
+    status: 409,
+  },
+  {
+    operation: operations.updateOrderStatus,
+    params: { id: "ord_2" },
+    body: { status: "cancelled", expectedState: "pending_payment" },
+    status: 422,
+  },
+  {
     operation: operations.handoverOrder,
     params: { id: "ord_7" },
     body: { handedOverTo: "A neighbour" },

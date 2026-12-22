@@ -105,12 +105,17 @@ export const seedWorkflow = (): OrderWorkflow => ({
     move("cancel_unpaid", "Cancel the order", "pending_payment", "cancelled", 60, {
       allowCustomer: true,
       autoAfterMinutes: 2880,
-      guardKeys: ["guard.payment_unsettled"],
+      guardKeys: ["guard.customer_confirmed", "guard.payment_unsettled"],
       effectKeys: ["effect.release_reservations"],
       postEffectKeys: ["post.notify:order.cancelled"],
     }),
   ],
   effects: [
+    {
+      key: "guard.customer_confirmed",
+      kind: "guard",
+      description: "Asked for on purpose, and by an operator with the reason why.",
+    },
     {
       key: "guard.payment_unsettled",
       kind: "guard",
