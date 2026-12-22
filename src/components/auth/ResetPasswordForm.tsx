@@ -9,7 +9,7 @@ import {
   newPasswordRefusal,
   type NewPassword,
 } from "@/components/auth/NewPasswordFields";
-import { AuthFailure, AuthHeading, AuthScreen } from "@/components/auth/auth-chrome";
+import { AuthFailure, AuthForm, AuthHeading, AuthScreen } from "@/components/auth/auth-chrome";
 import Button from "@/components/ui/button";
 import { isAppError, type AppError } from "@/lib/api/app-error";
 import { postAuth, unusable } from "@/lib/api/react/auth-request";
@@ -64,24 +64,22 @@ export default function ResetPasswordForm({ hasLink }: { hasLink: boolean }) {
       {step === "form" && (
         <>
           <AuthHeading title={t("new-password")} description={t("reset-description")} />
-          <form onSubmit={submit} noValidate>
-            <div className="space-y-6">
-              {error && !refused && (
-                <AuthFailure
-                  message={signInFailureMessage(error, error.retryAfterSeconds ?? 0, tSignIn)}
-                  requestId={error.requestId}
-                />
-              )}
-              <NewPasswordFields
-                value={password}
-                onChange={setPassword}
-                errors={{ next: refused ?? local.next, repeat: local.repeat }}
+          <AuthForm onSubmit={submit}>
+            {error && !refused && (
+              <AuthFailure
+                message={signInFailureMessage(error, error.retryAfterSeconds ?? 0, tSignIn)}
+                requestId={error.requestId}
               />
-              <Button className="w-full" size="sm" type="submit" loading={pending}>
-                {t("save")}
-              </Button>
-            </div>
-          </form>
+            )}
+            <NewPasswordFields
+              value={password}
+              onChange={setPassword}
+              errors={{ next: refused ?? local.next, repeat: local.repeat }}
+            />
+            <Button className="w-full" size="sm" type="submit" loading={pending}>
+              {t("save")}
+            </Button>
+          </AuthForm>
         </>
       )}
       {step === "expired" && (

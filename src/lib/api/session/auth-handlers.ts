@@ -71,6 +71,7 @@ const ACTIONS = new Set([
   "password-reset",
   "password-reset-complete",
   "passkey-options",
+  "no-script",
 ]);
 
 export async function handleAuthAction(
@@ -78,6 +79,8 @@ export async function handleAuthAction(
   action: string,
 ): Promise<NextResponse> {
   if (!ACTIONS.has(action)) return notFound();
+  // Before the backend is asked about: it answers nothing, configured or not.
+  if (action === "no-script") return request.method === "POST" ? noScript(request) : notFound();
 
   const config = backendConfig();
   if (!config) return unconfigured();
@@ -315,6 +318,28 @@ async function requestPasswordReset(request: NextRequest, config: BackendConfig)
   );
   if (!upstream.ok) return await failure(upstream);
   return NextResponse.json({ ok: true }, { status: 200 });
+}
+
+/**
+ * Where an auth form lands if the browser sends it without the page's script.
+ *
+ * The forms cannot be used before the script runs, so this is the second line:
+ * their method is POST, so nothing they hold reaches an address, and this
+ * reads none of it. The body is never opened, nothing is logged, and the
+ * browser goes back to the page it came from, by path alone, where the form
+ * works now that the script has had another chance.
+ */
+function noScript(request: NextRequest): NextResponse {
+  let from: string | undefined;
+  try {
+    from = new URL(request.headers.get("referer") ?? "").pathname;
+  } catch {
+    from = undefined;
+  }
+  return new NextResponse(null, {
+    status: 303,
+    headers: { location: safeReturnPath(from, "/signin"), "cache-control": "no-store" },
+  });
 }
 
 /**

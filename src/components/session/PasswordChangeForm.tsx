@@ -8,11 +8,12 @@ import {
   newPasswordRefusal,
   type NewPassword,
 } from "@/components/auth/NewPasswordFields";
-import { AuthFailure, AuthHeading } from "@/components/auth/auth-chrome";
+import { AuthFailure, AuthForm, AuthHeading } from "@/components/auth/auth-chrome";
 import { MainContent } from "@/components/common/MainContent";
 import Button from "@/components/ui/button";
 import { FormField } from "@/components/ui/form-field";
 import { PasswordInput } from "@/components/ui/password-input";
+import { useHydrated } from "@/hooks/useHydrated";
 import { TRANSPORT_ERROR, isAppError, type AppError } from "@/lib/api/app-error";
 import { signInFailureMessage } from "@/lib/api/react/useSignIn";
 
@@ -44,6 +45,16 @@ export default function PasswordChangeForm({
   );
   const [error, setError] = React.useState<AppError | null>(null);
   const [pending, setPending] = React.useState(false);
+
+  // The form arrives in the server's HTML, and the operator gets here by a full
+  // load, so on a slow phone it is on screen well before it is alive.
+  // `AuthForm` keeps it closed until then, and the first field takes the focus
+  // once it opens: the browser's own autofocus finds it disabled.
+  const hydrated = useHydrated();
+  const currentField = React.useRef<HTMLInputElement>(null);
+  React.useEffect(() => {
+    if (hydrated) currentField.current?.focus();
+  }, [hydrated]);
 
   const wrongCurrent = error?.key === "auth.current_password_incorrect";
   const refusedNew = newPasswordRefusal(error);
@@ -78,41 +89,39 @@ export default function PasswordChangeForm({
     <MainContent className="bg-surface flex min-h-screen flex-col justify-center p-6">
       <div className="mx-auto w-full max-w-md">
         <AuthHeading title={t("must-title")} description={t("must-description")} />
-        <form onSubmit={submit} noValidate>
-          <div className="space-y-6">
-            {/* A refusal that belongs to a field is said on the field alone. */}
-            {error && !wrongCurrent && !refusedNew && (
-              <AuthFailure
-                message={signInFailureMessage(error, error.retryAfterSeconds ?? 0, tSignIn)}
-                requestId={error.requestId}
-              />
-            )}
-            <FormField
-              label={t("current-password")}
-              error={wrongCurrent ? t("current-password-wrong") : local.current}
-              required
-            >
-              <PasswordInput
-                name="current-password"
-                autoComplete="current-password"
-                autoFocus
-                value={current}
-                onChange={(event) => setCurrent(event.target.value)}
-              />
-            </FormField>
-            <NewPasswordFields
-              value={password}
-              onChange={setPassword}
-              errors={{ next: refusedNew ?? local.next, repeat: local.repeat }}
+        <AuthForm onSubmit={submit}>
+          {/* A refusal that belongs to a field is said on the field alone. */}
+          {error && !wrongCurrent && !refusedNew && (
+            <AuthFailure
+              message={signInFailureMessage(error, error.retryAfterSeconds ?? 0, tSignIn)}
+              requestId={error.requestId}
             />
-            <Button className="w-full" size="sm" type="submit" loading={pending}>
-              {t("save")}
-            </Button>
-            <Button className="w-full" variant="ghost" size="sm" onClick={onSignOut}>
-              {t("sign-out")}
-            </Button>
-          </div>
-        </form>
+          )}
+          <FormField
+            label={t("current-password")}
+            error={wrongCurrent ? t("current-password-wrong") : local.current}
+            required
+          >
+            <PasswordInput
+              name="current-password"
+              autoComplete="current-password"
+              ref={currentField}
+              value={current}
+              onChange={(event) => setCurrent(event.target.value)}
+            />
+          </FormField>
+          <NewPasswordFields
+            value={password}
+            onChange={setPassword}
+            errors={{ next: refusedNew ?? local.next, repeat: local.repeat }}
+          />
+          <Button className="w-full" size="sm" type="submit" loading={pending}>
+            {t("save")}
+          </Button>
+          <Button className="w-full" variant="ghost" size="sm" onClick={onSignOut}>
+            {t("sign-out")}
+          </Button>
+        </AuthForm>
       </div>
     </MainContent>
   );

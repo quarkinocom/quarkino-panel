@@ -12,7 +12,7 @@
  *     <action> <json body | -> <cookie header | ->
  *
  * The action `open-reset-link` opens an emailed link instead; its body is the
- * token.
+ * token. `AUTH_ROUTE_REFERER` in the environment sends a `Referer`.
  */
 import { NextRequest } from "next/server";
 
@@ -25,6 +25,8 @@ const [action = "login", body = "-", cookie = "-"] = process.argv.slice(2);
 
 const headers = new Headers({ "content-type": "application/json" });
 if (cookie !== "-") headers.set("cookie", cookie);
+// The page a form was sent from, for the actions that answer by it.
+if (process.env.AUTH_ROUTE_REFERER) headers.set("referer", process.env.AUTH_ROUTE_REFERER);
 
 const response =
   action === "open-reset-link"

@@ -42,7 +42,7 @@ interface RouteAnswer {
   location: string | null;
 }
 
-function route(action: string, body: unknown, cookie = "-"): RouteAnswer {
+function route(action: string, body: unknown, cookie = "-", referer?: string): RouteAnswer {
   const output = execFileSync(
     process.execPath,
     [
@@ -63,6 +63,7 @@ function route(action: string, body: unknown, cookie = "-"): RouteAnswer {
         API_FIXTURES: "1",
         API_BACKEND: "quarkino",
         API_BASE_URL: "http://fixtures.invalid",
+        ...(referer ? { AUTH_ROUTE_REFERER: referer } : {}),
       },
     },
   );
@@ -268,4 +269,20 @@ test("a passkey prompt with a half missing is not one", () => {
   for (const body of [null, {}, { options: {} }, { token: "t" }, { options: [], token: "t" }]) {
     assert.equal(readPasskeyOptions(body), null, JSON.stringify(body));
   }
+});
+
+test("a form the browser sent by itself goes back to its page, and nothing in it is kept", () => {
+  const sent = { email: FIXTURE_OPERATOR.email, password };
+  const back = route("no-script", sent, "-", "http://localhost/signin?from=somewhere");
+  assert.equal(back.status, 303);
+  assert.equal(back.location, "/signin", "the way back carried more than the path");
+  assert.deepEqual(back.setCookie, []);
+  assert.ok(!JSON.stringify(back).includes(password), "the password came back");
+
+  // A path that reads as another site is not somewhere to send anybody.
+  assert.equal(
+    route("no-script", sent, "-", "https://elsewhere.test//evil.test").location,
+    "/signin",
+  );
+  assert.equal(route("no-script", sent).location, "/signin");
 });
