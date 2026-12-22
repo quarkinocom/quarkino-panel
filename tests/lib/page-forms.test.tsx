@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { instantOf, validateCode } from "../../src/lib/pages/fields.tsx";
+import { fieldMetadata, instantOf, validateCode } from "../../src/lib/pages/fields.tsx";
 import { placeRefusal } from "../../src/lib/pages/PageForm.tsx";
 
 test("a day and a time are read on the panel's clock, across a change of clocks", () => {
@@ -15,6 +15,22 @@ test("what is written as JSON has to parse, and other code is left alone", () =>
   assert.equal(validateCode('{ "poster": {} }', json), null);
   assert.deepEqual(validateCode("{ poster }", json), { key: "pattern" });
   assert.equal(validateCode("{ poster }", {}), null);
+});
+
+test("a binding that names a control draws the field with it, whatever its kind", () => {
+  const drawn = (control?: string) =>
+    fieldMetadata(
+      { id: "from", label: "From", kind: "text", ltr: true },
+      { name: "startTime", control },
+      {
+        t: (key: string) => key,
+        editing: false,
+        reading: { words: (key) => key, locale: "en", money: String },
+        describe: (label) => label,
+      },
+    ).type;
+  assert.equal(drawn(), "PAGE_LATIN");
+  assert.equal(drawn("PAGE_TIME"), "PAGE_TIME");
 });
 
 const paths = new Map([

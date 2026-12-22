@@ -1433,6 +1433,28 @@ const EXCHANGES: Exchange[] = [
     body: { leadDays: 1, maxAdvanceDays: 7 },
   },
   { operation: operations.getShippingMethodAvailability, params: { methodId: "mth_courier" } },
+  { operation: operations.listCountries },
+  { operation: operations.listCountryProvinces, params: { code: "IR" } },
+  { operation: operations.listCountryProvinces, params: { code: "XX" }, status: 404 },
+  {
+    operation: operations.updateShippingMethod,
+    params: { id: "mth_post" },
+    body: {
+      rules: [
+        { type: "destination", config: { countries: ["IR"], regions: ["IR-23"] } },
+        {
+          type: "tiered_by_weight",
+          config: {
+            tiers: [
+              { upToGrams: 2000, amountMinor: 70000, currency: "IRT" },
+              { amountMinor: 120000, currency: "IRT" },
+            ],
+          },
+        },
+        { type: "free_over_threshold", config: { thresholdMinor: 3000000 } },
+      ],
+    },
+  },
   { operation: operations.listFieldSets },
   { operation: operations.getSpecForm, params: kitchen },
   { operation: operations.getSpecForm, params: { id: "nope" }, status: 404 },
