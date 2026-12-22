@@ -206,9 +206,10 @@ test("a first password typed while the page is still loading is kept", async ({
   consoleErrors,
 }) => {
   // A slow phone: the page the sign-in opens is on screen, from the server,
-  // seconds before its scripts arrive.
+  // seconds before its scripts arrive. Only the scripts: held stylesheets would
+  // hold the page back with them.
   let slow = false;
-  await page.route("**/_next/static/chunks/**", async (route) => {
+  await page.route(/\/_next\/static\/chunks\/.+\.js$/, async (route) => {
     if (slow) await new Promise((resolve) => setTimeout(resolve, 3000));
     await route.continue();
   });
