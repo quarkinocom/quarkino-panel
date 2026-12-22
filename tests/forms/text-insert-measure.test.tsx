@@ -5,7 +5,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import * as React from "react";
-import { act, fireEvent, screen } from "@testing-library/react";
+import { act, fireEvent, screen, waitFor } from "@testing-library/react";
 
 import { renderPanel } from "../support/render.tsx";
 import { TextField } from "../../src/components/fields/TextField.tsx";
@@ -63,8 +63,9 @@ test(
     act(() => box.setSelectionRange(6, 6));
     await choose("Insert a variable", "{{name}}");
     assert.equal(box.value, "Hello {{name}}, thanks");
+    // Focus comes back once the menu has closed, with the caret after the text.
+    await waitFor(() => assert.equal(document.activeElement, box));
     assert.equal(box.selectionStart, "Hello {{name}}".length);
-    assert.equal(document.activeElement, box);
   },
 );
 

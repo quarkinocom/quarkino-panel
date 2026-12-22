@@ -28,11 +28,14 @@ export default function InsertMenu({
   label,
   disabled,
   onInsert,
+  onClose,
 }: {
   items: readonly FieldInsertion[];
   label?: string;
   disabled?: boolean;
   onInsert: (text: string) => void;
+  /** Called once the menu has closed, in place of focusing its button. */
+  onClose?: () => void;
 }) {
   const t = useTranslations("forms");
   return (
@@ -48,7 +51,13 @@ export default function InsertMenu({
           {label ?? t("insert")}
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="start" onCloseAutoFocus={(event) => event.preventDefault()}>
+      <DropdownMenuContent
+        align="start"
+        onCloseAutoFocus={(event) => {
+          event.preventDefault();
+          onClose?.();
+        }}
+      >
         {items.map((item) => (
           <DropdownMenuItem key={item.key} onSelect={() => onInsert(item.text)}>
             <bdi>{item.label}</bdi>
