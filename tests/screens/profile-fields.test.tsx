@@ -124,7 +124,7 @@ test("a choice with no options is not sent", async () => {
   await newField("multiselect");
   await screen.findByRole("button", { name: "Add an option" });
   fireEvent.submit(document.querySelector("form")!);
-  await waitFor(() => assert.ok(document.querySelector("[aria-invalid='true']")));
+  assert.ok(await screen.findByText("This is required."));
   assert.equal(writes(sent).length, 0);
 });
 
@@ -185,7 +185,7 @@ test("the edit page opens on the stored settings and keeps the ones it does not 
 test("a choice turned into a type with no settings has its options cleared", async () => {
   const { sent, pushed } = renderScreen(edit("pf_diet"), as);
   assert.equal(
-    ((await screen.findByLabelText(/^Label/)) as HTMLInputElement).value,
+    ((await screen.findByLabelText(/^Label(?! people)/)) as HTMLInputElement).value,
     "Dietary needs",
   );
   assert.equal((cell("Label people see", 2) as HTMLInputElement).value, "Vegetarian");
