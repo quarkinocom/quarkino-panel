@@ -159,6 +159,11 @@
       "functions": 93,
       "branches": 78
     },
+    "src/lib/qr.ts": {
+      "loaded": 95,
+      "functions": 97,
+      "branches": 95
+    },
     "src/lib/realtime": {
       "loaded": 95,
       "functions": 88,
