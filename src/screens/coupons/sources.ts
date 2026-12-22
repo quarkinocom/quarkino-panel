@@ -155,7 +155,7 @@ export function sourcesOf(
 
 export type PickWhat = Extract<
   What,
-  "products" | "collections" | "groups" | "regions" | "currency"
+  "products" | "collections" | "brands" | "groups" | "regions" | "currency"
 >;
 
 /** The pickers, once the content type of a product is known. */

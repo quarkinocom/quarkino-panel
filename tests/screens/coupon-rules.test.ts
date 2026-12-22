@@ -98,6 +98,7 @@ test("what is missing or wrong is found, row by row", () => {
   const uses = { ...blankCondition("uses"), maxTotal: 0 };
   model.conditions = [empty, dates, groups, uses];
   model.discount = { ...model.discount, kind: "percent", percent: 120, cap: 0 };
+  model.dirty = true;
   assert.deepEqual(problemsOf(model), [
     { at: empty.id, key: "choose-what" },
     { at: dates.id, key: "dates-order" },
