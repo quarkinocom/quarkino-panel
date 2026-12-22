@@ -347,7 +347,7 @@ function Answered({ report, ask, onAsk }: { report: Report; ask: Ask; onAsk: (as
   return (
     <>
       <Question
-        key={`${addressOf({ ...ask, page: 1 }).toString()}|${rangeRefused}`}
+        key={addressOf({ ...ask, page: 1 }).toString()}
         report={report}
         ask={ask}
         onAsk={onAsk}
