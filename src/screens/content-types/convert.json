@@ -450,6 +450,7 @@
     "no": ["خیر", "No"],
     "not-set": ["بدون مقدار", "Not set"],
     "on": ["روشن", "On"],
-    "nothing-changed": ["هنوز چیزی را تغییر نداده‌اید.", "You have not changed anything yet."]
+    "nothing-changed": ["هنوز چیزی را تغییر نداده‌اید.", "You have not changed anything yet."],
+    "source-line-kind": ["انواع ردیف سفارش", "Kinds of order line"]
   }
 }

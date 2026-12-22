@@ -62,6 +62,32 @@
     "slow": [
       "این درخواست همهٔ جدول‌ها را یک‌جا می‌شمارد و روی نمونهٔ بزرگ زمان می‌برد. یک بار اجرا کنید و نتیجه را بخوانید، نه پیاپی.",
       "It counts every table in one request, which takes a while on a large instance. Run it once and read it, not repeatedly."
-    ]
-  }
+    ],
+    "purge-now": ["پاک‌سازی همین حالا", "Purge now"],
+    "purge-now-help": [
+      "پاک‌سازی امشب را همین حالا با همان بازه‌ها اجرا می‌کند. آنچه پاک شود برنمی‌گردد.",
+      "Runs tonight’s purge now, over the same windows. What it deletes cannot be brought back."
+    ],
+    "purge-title": ["همین حالا پاک‌سازی شود؟", "Purge now?"],
+    "purge-body": [
+      "پیش‌نمایش {count, number} ردیف قدیمی‌تر از بازه‌شان شمرد. این ردیف‌ها برای همیشه پاک می‌شوند و ممکن است از آن موقع بیشتر شده باشند.",
+      "The preview counted {count, plural, one {# row} other {# rows}} older than their windows. They are deleted for good, and the count may have grown since."
+    ],
+    "purge-confirm": ["پاک‌سازی", "Purge"],
+    "purge-running": [
+      "یک پاک‌سازی دیگر در حال اجراست و چیزی پاک نشد. پس از پایان آن دوباره تلاش کنید.",
+      "A purge is already running, so nothing was deleted. Try again once it has finished."
+    ],
+    "purged-at": ["پاک‌سازی در {when} تمام شد.", "Purged, finished at {when}."],
+    "purged-total": ["ردیف‌های پاک‌شده", "Rows deleted"],
+    "purged-tables": ["آنچه پاک شد", "What was deleted"],
+    "deleted": ["پاک‌شده", "Deleted"]
+  },
+  "add": [
+    {
+      "to": "ops",
+      "entry": "purgeRetentionNow",
+      "why": "The preview offers the purge it counted, run now, to the operator who may run it."
+    }
+  ]
 }

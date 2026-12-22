@@ -334,5 +334,5 @@ test("each schedule says how its last run went, and its page says what was deliv
 test("a schedule's page names its last run, a skipped one too, with what it delivered", async () => {
   show(<ReportsScreen view="schedule" params={{ id: "rsc_monthly" }} />);
   assert.ok(await screen.findByText("Last run: Skipped"));
-  assert.ok(screen.getByText(/Skipped · 0 delivered, 1 refused\. its creator/));
+  assert.ok(screen.getByText(/Skipped · 0 delivered, 1 refused\. It was not sent\. its creator/));
 });

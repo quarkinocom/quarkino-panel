@@ -10413,7 +10413,8 @@
         "no": "No",
         "not-set": "Not set",
         "on": "On",
-        "nothing-changed": "You have not changed anything yet."
+        "nothing-changed": "You have not changed anything yet.",
+        "source-line-kind": "Kinds of order line"
       }
     },
     "entries": {
@@ -21676,8 +21677,11 @@
         "once": "Once, until it comes back",
         "percent-of": "{value, number}%",
         "last-run-was": "Last run: {outcome}",
-        "last-run-line": "{when} · {outcome} · {delivered, plural, one {# delivered} other {# delivered}}, {refused, plural, one {# refused} other {# refused}}",
-        "last-run-why": "{line}. {reason}"
+        "last-run-line": "{when} · {outcome} · {delivered, number} delivered, {refused, number} refused",
+        "last-run-why": "{line}. {reason}",
+        "run-why-failed": "Nobody received it.",
+        "run-why-partial": "Not every recipient received it.",
+        "run-why-skipped": "It was not sent."
       }
     },
     "platform": {

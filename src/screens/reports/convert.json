@@ -329,6 +329,15 @@
       "Each file is made with its recipient’s own rights, and its link opens for them alone."
     ],
     "once": ["یک بار، تا برگردد", "Once, until it comes back"],
-    "percent-of": ["{value, number}٪", "{value, number}%"]
+    "percent-of": ["{value, number}٪", "{value, number}%"],
+    "last-run-was": ["آخرین اجرا: {outcome}", "Last run: {outcome}"],
+    "last-run-line": [
+      "{when} · {outcome} · {delivered, number} رسید، {refused, number} نرسید",
+      "{when} · {outcome} · {delivered, number} delivered, {refused, number} refused"
+    ],
+    "last-run-why": ["{line}. {reason}", "{line}. {reason}"],
+    "run-why-failed": ["به هیچ‌کس نرسید.", "Nobody received it."],
+    "run-why-partial": ["به همهٔ گیرندگان نرسید.", "Not every recipient received it."],
+    "run-why-skipped": ["فرستاده نشد.", "It was not sent."]
   }
 }

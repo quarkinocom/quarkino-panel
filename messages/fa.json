@@ -10413,7 +10413,8 @@
         "no": "خیر",
         "not-set": "بدون مقدار",
         "on": "روشن",
-        "nothing-changed": "هنوز چیزی را تغییر نداده‌اید."
+        "nothing-changed": "هنوز چیزی را تغییر نداده‌اید.",
+        "source-line-kind": "انواع ردیف سفارش"
       }
     },
     "entries": {
@@ -21677,7 +21678,10 @@
         "percent-of": "{value, number}٪",
         "last-run-was": "آخرین اجرا: {outcome}",
         "last-run-line": "{when} · {outcome} · {delivered, number} رسید، {refused, number} نرسید",
-        "last-run-why": "{line}. {reason}"
+        "last-run-why": "{line}. {reason}",
+        "run-why-failed": "به هیچ‌کس نرسید.",
+        "run-why-partial": "به همهٔ گیرندگان نرسید.",
+        "run-why-skipped": "فرستاده نشد."
       }
     },
     "platform": {

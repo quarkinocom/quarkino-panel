@@ -84,7 +84,7 @@ export function PurgeNow({ counted }: { counted: number }) {
                 <TableCaption visuallyHidden>{words("purged-tables")}</TableCaption>
                 <TableHeader>
                   <TableRow>
-                    {["table", "window", "cutoff", "deleted"].map((column) => (
+                    {["table", "job", "window", "deleted"].map((column) => (
                       <TableHead key={column}>{words(column)}</TableHead>
                     ))}
                   </TableRow>
@@ -95,10 +95,10 @@ export function PurgeNow({ counted }: { counted: number }) {
                       <TableHead scope="row">
                         <Cell kind="code" value={row.model} />
                       </TableHead>
-                      <TableCell>{words("days", { count: row.windowDays })}</TableCell>
                       <TableCell>
-                        <Cell kind="date" value={row.cutoff} />
+                        <Cell kind="code" value={row.key} />
                       </TableCell>
+                      <TableCell>{words("days", { count: row.windowDays })}</TableCell>
                       <TableCell>
                         <Cell kind="num" value={row.deleted} />
                       </TableCell>

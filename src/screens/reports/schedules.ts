@@ -216,6 +216,13 @@ const moment = (value: string | null | undefined, { locale }: Reading) =>
 const percent = (value: number | undefined, { words }: Reading) =>
   value === undefined ? null : words("percent-of", { value });
 
+/** Core's `errorKey` for a run that did not reach everyone, as the panel says it. */
+const RUN_ERRORS: Readonly<Record<string, string>> = {
+  "report_schedule.run_failed": "run-why-failed",
+  "report_schedule.run_partial": "run-why-partial",
+  "report_schedule.run_skipped": "run-why-skipped",
+};
+
 /**
  * When it last ran and how that went: what was delivered, what was refused, and
  * why, in the words the run recorded. A run that was skipped still counts.
@@ -230,7 +237,10 @@ function lastRunText({ lastRun, lastRunAt }: Schedule, reading: Reading): string
     delivered: lastRun.delivered ?? 0,
     refused: lastRun.refused ?? 0,
   });
-  return lastRun.reason ? words("last-run-why", { line, reason: lastRun.reason }) : line;
+  // Core's key says what went wrong; its reason, when there is one, says why.
+  const known = lastRun.errorKey ? RUN_ERRORS[lastRun.errorKey] : undefined;
+  const why = [known && words(known), lastRun.reason].filter(Boolean).join(" ");
+  return why ? words("last-run-why", { line, reason: why }) : line;
 }
 
 export const schedule: RecordBinding<Schedule> = {

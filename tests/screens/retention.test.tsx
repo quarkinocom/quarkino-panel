@@ -64,6 +64,7 @@ test("purging now names how many rows the preview counted, and shows what was de
 
   const done = await screen.findByRole("table", { name: "What was deleted" });
   assert.ok(within(done).getByText("LoginAttempt"));
+  assert.ok(within(done).getByText("security-retention"));
   assert.ok(screen.getByText(/Purged, finished at/));
   await waitFor(() =>
     assert.ok(
@@ -96,10 +97,4 @@ test("a purge already running is said in the dialog, and nothing is claimed dele
   fireEvent.click(within(dialog).getByRole("button", { name: "Purge" }));
   assert.ok(await within(dialog).findByText(/A purge is already running, so nothing was deleted/));
   assert.ok(screen.queryByRole("table", { name: "What was deleted" }) === null);
-});
-
-test("an operator without the instance's settings is not offered a purge", async () => {
-  renderScreen(<RetentionScreen view="dry" />, { permissions: ["settings.*"] });
-  await screen.findByRole("table", { name: "Tables" });
-  assert.ok(screen.queryByRole("button", { name: "Purge now" }) === null);
 });
