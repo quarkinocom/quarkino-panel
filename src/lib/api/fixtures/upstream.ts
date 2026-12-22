@@ -237,12 +237,11 @@ export async function fixtureUpstream(
       return json({ twoFactorRequired: true, challengeToken: FIXTURE_CHALLENGE_TOKEN });
     }
     if (body.email === FIXTURE_FIRST_PASSWORD.email) {
-      firstPassword.replaced = false;
-      return json(
-        { admin: firstPasswordOperator() },
-        200,
-        credentialHeaders(config, FIXTURE_FIRST_PASSWORD.accessToken),
-      );
+      // A token of its own each time: the browser tests sign in this person from
+      // several workers at once, and one replacing the password must not be
+      // undone by another signing in.
+      const token = `${FIXTURE_FIRST_PASSWORD.accessToken}-${++firstPassword.signIns}`;
+      return json({ admin: firstPasswordOperator(token) }, 200, credentialHeaders(config, token));
     }
     return json({ admin: FIXTURE_OPERATOR }, 200, [
       ...credentialHeaders(config),
@@ -296,16 +295,16 @@ export async function fixtureUpstream(
   }
 
   if (path === config.mePath) {
-    const first = presents(init, FIXTURE_FIRST_PASSWORD.accessToken, config.cookieNames.access);
+    const first = firstPasswordToken(init, config.cookieNames.access);
     if (first && init.method === "PATCH") {
       const body = typeof init.body === "string" ? safeParse(init.body) : null;
       if (body?.currentPassword !== ACCEPTED.password) {
         return refused("auth.current_password_incorrect");
       }
       if (`${body.newPassword}`.length < 8) return tooShort();
-      firstPassword.replaced = true;
+      firstPassword.replaced.add(first);
     }
-    if (first) return json({ admin: firstPasswordOperator() }, 200);
+    if (first) return json({ admin: firstPasswordOperator(first) }, 200);
     if (!presents(init, FIXTURE_ACCESS_TOKEN, config.cookieNames.access)) {
       return refused("auth.missing_or_invalid_access_token");
     }
@@ -372,8 +371,7 @@ export function fixtureFetch(config: BackendConfig, next: typeof fetch = fetch):
     if (!screens && !answerShell(spec, language, unopened())) return next(input, init);
 
     const { access } = config.cookieNames;
-    const signedIn = [FIXTURE_ACCESS_TOKEN, FIXTURE_FIRST_PASSWORD.accessToken];
-    if (!signedIn.some((token) => presents(init, token, access))) {
+    if (!presents(init, FIXTURE_ACCESS_TOKEN, access) && !firstPasswordToken(init, access)) {
       return refused("auth.missing_or_invalid_access_token");
     }
     const body = init.body ? safeParse(await new Response(init.body).text()) : undefined;
@@ -504,18 +502,28 @@ function fixtureAccess(requested: string | null): Response {
 }
 
 /**
- * Whether that operator has replaced it. On `globalThis`, because the route
- * and the page are separate bundles of the same server and each would
- * otherwise hold its own copy.
+ * The sessions in which that operator has replaced it, by their token. On
+ * `globalThis`, because the route and the page are separate bundles of the same
+ * server and each would otherwise hold its own copy.
  */
 const firstPassword = ((
-  globalThis as { __fixtureFirstPassword?: { replaced: boolean } }
-).__fixtureFirstPassword ??= { replaced: false });
+  globalThis as { __fixtureFirstPassword?: { signIns: number; replaced: Set<string> } }
+).__fixtureFirstPassword ??= { signIns: 0, replaced: new Set() });
 
-const firstPasswordOperator = () => ({
+/** The first-password session a call carries, if it carries one. */
+function firstPasswordToken(init: RequestInit, cookieName: string): string | undefined {
+  const cookie = new Headers(init.headers).get("cookie") ?? "";
+  const prefix = `${cookieName}=${FIXTURE_FIRST_PASSWORD.accessToken}`;
+  const found = cookie
+    .split(/;\s*/)
+    .find((part) => part === prefix || part.startsWith(`${prefix}-`));
+  return found?.slice(cookieName.length + 1);
+}
+
+const firstPasswordOperator = (token: string) => ({
   ...FIXTURE_OPERATOR,
   email: FIXTURE_FIRST_PASSWORD.email,
-  passwordChangeRequired: !firstPassword.replaced,
+  passwordChangeRequired: !firstPassword.replaced.has(token),
 });
 
 /** The password policy's refusal: always about `password`, whatever was sent. */
