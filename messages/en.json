@@ -13568,7 +13568,7 @@
         "move-place": "Place",
         "default-place": "The organisation’s default stock location",
         "move-now": "In stock now",
-        "no-answer": "No answer came, and it may have been recorded. Close this and check the stock figure before recording again.",
+        "no-answer": "No answer came, so it is not known whether it was recorded. You can send it again: it is recorded once, however often it is sent.",
         "retire-stock": "This variant has {count, number} in stock, and retiring does not take it out.",
         "kind": {
           "stock_in": "Stock in",

@@ -64,8 +64,9 @@ export function AdjustDialog({ record, onClose }: CustomDialogProps) {
         const asked = JSON.stringify(given);
         const idempotencyKey = keys.current.get(asked) ?? crypto.randomUUID();
         keys.current.set(asked, idempotencyKey);
+        // The body names the attempt too, and the server holds the two to one value.
         const body: Body<"adjustWallet"> = { ...given, idempotencyKey };
-        await perform(adjustWallet, { params: { id: wallet.id }, body });
+        await perform(adjustWallet, { params: { id: wallet.id }, body, idempotencyKey });
         toast({ title: t("dialogs.adjust.toast"), variant: "success" });
       }}
     >

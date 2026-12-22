@@ -56,6 +56,11 @@ export interface RequestParts {
   body?: unknown;
   /** The version it was made from, for an operation that asks for one. */
   ifMatch?: string;
+  /**
+   * The key of the attempt, where the caller keeps one itself: for an operation
+   * that also names the attempt in its body, the two have to be the same.
+   */
+  idempotencyKey?: string;
 }
 
 /** What a screen may do once a write has worked. */

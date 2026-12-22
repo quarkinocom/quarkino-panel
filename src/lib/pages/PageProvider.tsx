@@ -187,7 +187,7 @@ export function PageProvider({
     perform: async (operation, parts) => {
       const asked = JSON.stringify([operation.id, params, parts]);
       const key = operation.idempotent
-        ? (attempts.current.get(asked) ?? crypto.randomUUID())
+        ? (parts?.idempotencyKey ?? attempts.current.get(asked) ?? crypto.randomUUID())
         : undefined;
       if (key) attempts.current.set(asked, key);
       let answer: unknown;

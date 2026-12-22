@@ -64,6 +64,8 @@ test("a euro credit is said with its amount and the wallet, and sent as cents, o
   assert.equal(body.direction, "CREDIT");
   assert.equal(body.reason, "Apology");
   assert.equal(typeof body.idempotencyKey, "string");
+  // The header names the same attempt, or the server refuses the two as a mismatch.
+  assert.equal(recorded!.idempotencyKey, body.idempotencyKey);
 });
 
 test("a toman debit is sent as it is typed, and one over what is available is refused", async () => {

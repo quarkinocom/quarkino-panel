@@ -1,6 +1,6 @@
 /**
  * Inventory: what a movement, a count and a close send, what each refusal does,
- * and that a movement nobody heard the end of is never sent twice.
+ * and that a movement sent again is the same attempt.
  */
 import assert from "node:assert/strict";
 import test, { beforeEach } from "node:test";
@@ -100,21 +100,35 @@ test("a reason that takes stock out sends the amount below zero, and a refusal c
   assert.deepEqual(writes(sent)[1]!.body, { reasonKey: "damaged", quantity: -1 });
 });
 
-test("a movement with no answer is not offered again, and says to read the figure", async () => {
+test("a movement with no answer may be sent again, under the same key", async () => {
+  let posts = 0;
   const { sent } = renderScreen(stock, {
     ...as,
-    answer: ({ method }) => (method === "POST" ? refusal(502, "BAD_GATEWAY", "No answer.") : null),
+    answer: ({ method }) =>
+      method === "POST" && (posts += 1) === 1 ? refusal(502, "BAD_GATEWAY", "No answer.") : null,
   });
   const check = await reviewMovement("delivery", "12");
   fireEvent.click(check.getByRole("button", { name: "Record stock" }));
-  assert.ok(await screen.findByText(/it may have been recorded/));
+  assert.ok(await screen.findByText(/it is recorded once, however often it is sent/));
   const record = check.getByRole("button", { name: "Record stock" }) as HTMLButtonElement;
-  assert.equal(record.disabled, true);
-  // Both the corner and the row of actions close it, and neither goes back to the form.
-  fireEvent.click(check.getAllByRole("button", { name: "Close" }).at(-1)!);
-  await waitFor(() => assert.ok(screen.queryByRole("alertdialog") === null));
-  assert.ok(screen.queryByRole("dialog") === null);
-  assert.equal(writes(sent).length, 1);
+  assert.equal(record.disabled, false);
+  fireEvent.click(record);
+  assert.ok(await screen.findByText("Recorded. There are now 14 in stock."));
+  const [first, second] = writes(sent);
+  assert.equal(writes(sent).length, 2);
+  assert.ok(first!.idempotencyKey && first!.idempotencyKey.length >= 16);
+  assert.equal(second!.idempotencyKey, first!.idempotencyKey);
+});
+
+test("a new movement is another attempt, with a key of its own", async () => {
+  const { sent } = renderScreen(stock, as);
+  const check = await reviewMovement("delivery", "12");
+  fireEvent.click(check.getByRole("button", { name: "Record stock" }));
+  assert.ok(await screen.findByText("Recorded. There are now 14 in stock."));
+  const again = await reviewMovement("delivery", "12");
+  fireEvent.click(again.getByRole("button", { name: "Record stock" }));
+  await waitFor(() => assert.equal(writes(sent).length, 2));
+  assert.notEqual(writes(sent)[1]!.idempotencyKey, writes(sent)[0]!.idempotencyKey);
 });
 
 test("a correction asks which way it goes, and the server's own reasons are not offered", async () => {
