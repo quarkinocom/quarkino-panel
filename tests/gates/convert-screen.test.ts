@@ -376,3 +376,55 @@ test("Persian words get the spelling the panel's copy is held to", () => {
   assert.equal(orthography("تایید همه\u200cی کدها"), "تأیید همهٔ کدها");
   assert.equal(orthography("خانه\u200cیکی"), "خانه\u200cیکی");
 });
+
+test("an action may call another operation than the spec names, with a reason", () => {
+  const other = spec();
+  other.views.list.rowActions[0]!.op = "listThings";
+  const at = "views.list.rowActions.0";
+  assert.match(convert(other).errors.join(), /wants "things.delete" for listThings/);
+  const ops = [{ at, op: "removeThing", why: "Removing is what it does." }];
+  const page = convert(other, recipe({ ops }));
+  assert.deepEqual(page.errors, []);
+  assert.match(configSource(page), /"operation": removeThing/);
+  assert.equal(other.views.list.rowActions[0]!.op, "listThings");
+  const silent = convert(other, recipe({ ops: [{ at, op: "removeThing" }] }));
+  assert.match(silent.errors.join(), /another operation without a reason/);
+  const gone = convert(
+    other,
+    recipe({ ops: [{ at: "views.list.rowActions.9", op: "x", why: "." }] }),
+  );
+  assert.match(gone.errors.join(), /names no operation there/);
+});
+
+test("a column may be drawn as another kind, and a tab's blocks are its main", () => {
+  const given = {
+    ...spec(),
+    views: {
+      ...spec().views,
+      hub: {
+        kind: "blocks",
+        title: ["خانه", "Home"],
+        tabs: [
+          {
+            label: ["همه", "All"],
+            blocks: [
+              {
+                type: "table",
+                title: ["ردیف‌ها", "Rows"],
+                cols: [{ k: "w", label: ["دوره", "Period"], type: "date" }],
+              },
+            ],
+          },
+        ],
+      },
+    },
+  };
+  const at = "views.hub.tabs.all.main.rows.columns.w";
+  const own = recipe({ paths: { list: "/things", hub: "/" } });
+  const kinds = [{ at, kind: "text", why: "Two dates in a phrase." }];
+  const page = convert(given, { ...own, kinds });
+  assert.deepEqual(page.errors, []);
+  const source = configSource(page);
+  assert.match(source, /"id": "w"[^}]*"kind": "text"/);
+  assert.match(configSource(convert(given, own)), /"id": "w"[^}]*"kind": "date"/);
+});

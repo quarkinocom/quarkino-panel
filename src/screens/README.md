@@ -26,8 +26,12 @@ The words go to `screens.<id>` in `messages/en.json` and `messages/fa.json`, by 
    It fails on an operation the contract does not have, a permission that disagrees with it, a
    sample left in the text, and anything nothing draws yet. Settle each in `convert.json`:
    - `omit`: `{ "at", "why" }` leaves a part out. The reason is required.
-   - `kinds`: `{ "at", "kind", "why" }` draws a field as another kind than the spec's.
+   - `kinds`: `{ "at", "kind", "why" }` draws a field or a column as another kind than the
+     spec's.
    - `perms`: `{ "at", "why" }` keeps the contract's permission where the spec draws another.
+   - `ops`: `{ "at", "op", "why" }` gives an action the operation it really does where the spec
+     names another, so it asks for that operation's permission. `at` is spelled as the error
+     names it, as `views.hub.tabs.1.blocks.0.rowActions.0`.
    - `add`: `{ "to", "index", "entry", "why" }` puts in what the contract needs and the spec
      forgot. `to` is a list in the spec, as `views.form.sections.0.fields`.
    - `text`: `{ "<at>": ["fa", "en"] }` replaces words, with `{name}` for a value.
