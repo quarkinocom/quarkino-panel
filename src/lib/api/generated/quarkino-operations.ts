@@ -679,6 +679,10 @@ export {
   getRealtimeOverview,
 } from "./operations/realtime.ts";
 export {
+  listCountries,
+  listCountryProvinces,
+} from "./operations/reference.ts";
+export {
   listRefundAttempts,
   resolveRefundAttempt,
 } from "./operations/refund-attempts.ts";

@@ -162,7 +162,7 @@ const methodBody = (values: FormValues): Body<"createShippingMethod"> => ({
   requiresSlot: values.requiresSlot === true,
   producesShipment: values.producesShipment === true,
   chargesRate: values.chargesRate === true,
-  rules: asRules(values.rules) as Body<"createShippingMethod">["rules"],
+  rules: asRules(values.rules).map((rule) => ({ ...rule })),
   taxClassKey: text(values.taxClassKey) || null,
   formId: text(values.formId) || null,
   mediaAssetId: text(values.mediaAssetId) || null,
