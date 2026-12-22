@@ -16017,10 +16017,7 @@
           "CHAT_BOT_API": "Messages in Telegram or Bale, from your own bot."
         },
         "option": {
-          "dialect": {
-            "telegram": "Telegram",
-            "bale": "Bale"
-          }
+          "dialect": {}
         },
         "hint": {
           "port": "Usually 587. If your mail host says 465, use that.",

@@ -820,7 +820,13 @@ export function notificationAnswers(): FixtureAnswer[] {
         const changed: Channel = {
           ...found,
           ...rest,
-          config: { ...found.config, ...answered(config ?? {}, found.configFields) },
+          // Laid over what it holds; `null` takes a setting away.
+          config: Object.fromEntries(
+            Object.entries({
+              ...found.config,
+              ...answered(config ?? {}, found.configFields),
+            }).filter(([, value]) => value !== null),
+          ),
         };
         channels = channels.map((one) => (one.id === found.id ? changed : one));
         return ok(changed);
