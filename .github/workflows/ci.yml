@@ -126,13 +126,13 @@ jobs:
       - name: Bundle budget (performance-baseline.json)
         run: npm run bundle:check
       # What the framework floor, the root layout, the lightest signed-in page,
-      # the dashboard and a screen are made
+      # the dashboard, a list screen and a form screen are made
       # of, by package and by file: the answer to "why does this route load
       # that much" lives in this log, not on somebody's machine.
       - name: What each first load is made of
         if: always()
         continue-on-error: true
-        run: node scripts/bundle-analyse.mjs /_global-error /_not-found /engagement/cases/documents / /commerce/orders
+        run: node scripts/bundle-analyse.mjs /_global-error /_not-found /engagement/cases/documents / /commerce/orders /content/types/new
       # The file a stale baseline should become, measured here so that nobody
       # has to build to get it. Committing it is still somebody's decision.
       - name: Record the baseline this build would have
