@@ -48,7 +48,7 @@ test("the created filter asks for the days between", async () => {
 test("a new code is built from rows, said in plain words, and sent as rules", async () => {
   const { sent, pushed } = renderScreen(<CouponsScreen view="form" />, as);
   fireEvent.change(await screen.findByLabelText(/^Code/), { target: { value: "NOWRUZ15" } });
-  fireEvent.click(screen.getByRole("button", { name: "Add a condition" }));
+  fireEvent.click(await screen.findByRole("button", { name: "Add a condition" }));
   fireEvent.change(screen.getByLabelText(/^What to check/), { target: { value: "subtotal" } });
   fireEvent.change(await screen.findByLabelText(/^At least/), { target: { value: "50000" } });
   fireEvent.click(screen.getByRole("radio", { name: "A percentage" }));
@@ -92,7 +92,7 @@ test("a taken code is said beside the code", async () => {
 test("an unfinished condition is said in plain words, and nothing is sent", async () => {
   const { sent } = renderScreen(<CouponsScreen view="form" />, as);
   fireEvent.change(await screen.findByLabelText(/^Code/), { target: { value: "NOWRUZ15" } });
-  fireEvent.click(screen.getByRole("button", { name: "Add a condition" }));
+  fireEvent.click(await screen.findByRole("button", { name: "Add a condition" }));
   fireEvent.change(screen.getByLabelText(/^What to check/), { target: { value: "groups" } });
   fireEvent.click(screen.getByRole("radio", { name: "A percentage" }));
   fireEvent.change(await screen.findByLabelText(/^Percentage/), { target: { value: "120" } });
@@ -195,7 +195,7 @@ const euro = (spec: RequestSpec) =>
 test("an amount is typed in the shop's currency and sent in its smallest unit", async () => {
   const { sent, pushed } = renderScreen(<CouponsScreen view="form" />, { ...as, answer: euro });
   fireEvent.change(await screen.findByLabelText(/^Code/), { target: { value: "EURO5" } });
-  fireEvent.click(screen.getByRole("button", { name: "Add a condition" }));
+  fireEvent.click(await screen.findByRole("button", { name: "Add a condition" }));
   fireEvent.change(screen.getByLabelText(/^What to check/), { target: { value: "subtotal" } });
   fireEvent.change(await screen.findByLabelText(/^At least/), { target: { value: "12.5" } });
   fireEvent.click(screen.getByRole("radio", { name: "A fixed amount" }));
