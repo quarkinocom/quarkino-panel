@@ -1,9 +1,11 @@
 "use client";
 
+import dynamic from "next/dynamic";
+
 import { Card, CardContent } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { FactList } from "@/components/ui/fact-list";
-import { SkeletonText } from "@/components/ui/skeleton";
+import { Skeleton, SkeletonText } from "@/components/ui/skeleton";
 import { ReadFailure } from "@/lib/pages/blocks";
 import { usePage, useRecord } from "@/lib/pages/PageProvider";
 
@@ -12,6 +14,16 @@ import { inheritance, type Entry } from "./entries";
 import { useKnown, useTypeFields } from "./useKnown";
 
 const NO_DATA: Record<string, unknown> = {};
+
+/**
+ * A rich text is read as it was written — headings, lists, pictures — and
+ * through the sanitiser, which needs the browser, so it is drawn on the client
+ * and only on a page that has one.
+ */
+const RichTextView = dynamic(() => import("@/components/fields/RichTextView"), {
+  ssr: false,
+  loading: () => <Skeleton className="rounded-control h-20 w-full" />,
+});
 
 /** What is written in the entry's own fields, whatever its type has. */
 export function EntryValues({ record: entry }: { record: Entry }) {
@@ -30,11 +42,20 @@ export function EntryValues({ record: entry }: { record: Entry }) {
           items={[
             { id: "entry-title", label: words("title"), value: entry.title },
             { id: "entry-slug", label: words("slug"), value: entry.slug },
-            ...fields.map((field) => ({
-              id: field.key,
-              label: field.label,
-              value: shownValue(field, data[field.key], reading, known),
-            })),
+            ...fields.map((field) => {
+              const raw = data[field.key];
+              const shown = shownValue(field, raw, reading, known);
+              return {
+                id: field.key,
+                label: field.label,
+                value:
+                  field.type === "RICHTEXT" && shown && typeof raw === "string" ? (
+                    <RichTextView html={raw} />
+                  ) : (
+                    shown
+                  ),
+              };
+            }),
           ].map((fact) => ({ ...fact, missingReason: words("empty") }))}
         />
       </CardContent>

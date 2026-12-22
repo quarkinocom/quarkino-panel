@@ -1,6 +1,6 @@
 {
   "formatVersion": 1,
-  "generatedAt": "2026-12-22T10:40:53.195Z",
+  "generatedAt": "2026-12-22T13:12:14.456Z",
   "entries": [
     {
       "name": "Button",
@@ -9160,8 +9160,8 @@
       "importPath": "@/components/fields",
       "sourcePath": "src/components/fields/RichTextField.tsx",
       "kind": "composed",
-      "summary": "Formatted text, sanitised with an allowlist on render.",
-      "whenNotToUse": "For plain prose. A textarea stores exactly what was typed and needs no sanitiser; this brings an editor and an allowlist that a summary field has no use for.",
+      "summary": "RICHTEXT in a schema form: the full Editor, loaded when the field mounts, with the sanitiser on what goes in and what comes out.",
+      "whenNotToUse": "For plain prose. A textarea stores exactly what was typed and needs no sanitiser; this brings an editor and an allowlist that a summary field has no use for. For text that is sent as plain text — a text message, a push — use TextareaField with `measure`.",
       "keywords": [
         "richtext",
         "html",
@@ -9179,8 +9179,10 @@
         "performance-budget"
       ],
       "related": [
+        "Editor",
         "TextareaField",
-        "SchemaForm"
+        "SchemaForm",
+        "MediaField"
       ],
       "variants": {},
       "states": [
@@ -9198,10 +9200,10 @@
           "name": "field",
           "type": "FieldMetadata",
           "required": true,
-          "description": "The server's description. The upload policy, the resource to search and the vocabulary to read all come out of `config`."
+          "description": "The server's description. `config.features` narrows what the editor offers (and what the document may hold), `config.alignments` the alignments, `config.insert` and `config.insertLabel` add a menu of fixed text, `config.maxLength` is counted on the stored markup and shown, and `config.minHeight` sets where it starts. Pictures come from the `library` and `upload` field services; with neither, the picture control is absent."
         }
       ],
-      "example": "<FieldServicesProvider services={{ upload, search, taxonomy }}>\n  <SchemaForm fields={metadata.fields} … />\n</FieldServicesProvider>"
+      "example": "<FieldServicesProvider services={{ upload, library }}>\n  <SchemaForm\n    fields={[{ key: \"body\", type: \"RICHTEXT\", label, required: true, config: { maxLength: 20000 } }]}\n    …\n  />\n</FieldServicesProvider>"
     },
     {
       "name": "MediaField",
@@ -10352,7 +10354,7 @@
       "importPath": "@/components/ui/editor",
       "sourcePath": "src/components/ui/editor.tsx",
       "kind": "composed",
-      "summary": "Long-form text with structure: headings, lists, tables, images and video.",
+      "summary": "Long-form text with structure: headings, lists, quotes, links, tables, pictures from a library, alignment and direction per paragraph.",
       "whenNotToUse": "For a value that is one line, or one that a machine reads back. A title is an Input and a config blob is a JSON field — an editor invites structure into a field that has nowhere to put it.",
       "keywords": [
         "rich text",
@@ -10419,6 +10421,37 @@
           "description": "The same contract, for the video node Tiptap does not ship."
         },
         {
+          "name": "onSearchImages",
+          "type": "({ query, signal }) => Promise<EditorImage[]>",
+          "description": "Pictures already in a library. With it, the image control opens a chooser that browses and searches them, asks for the alternative text (prefilled from the library's own), and still takes a new file through `onUploadImage`."
+        },
+        {
+          "name": "features",
+          "type": "readonly EditorFeature[]",
+          "default": "EDITOR_FEATURES",
+          "description": "What the toolbar offers **and what the document may hold**: a feature left out is not in the schema either, so a paste cannot bring it back. Narrow it to what the store keeps, or the operator's work is dropped on save."
+        },
+        {
+          "name": "alignments",
+          "type": "(\"start\" | \"center\" | \"end\" | \"justify\")[]",
+          "description": "Which alignments `align` offers. A store that keeps only some gets only those."
+        },
+        {
+          "name": "clean",
+          "type": "(html: string) => string",
+          "description": "Applied to everything emitted, and to what an incoming value is compared with — the caller's sanitiser, so the boundary stays the caller's. The editor's own last value is never mistaken for a reset, so a cleaned value does not move the caret."
+        },
+        {
+          "name": "maxLength",
+          "type": "number",
+          "description": "The limit, counted on the value as stored, shown under the text in `Textarea`'s words and said aloud as it nears."
+        },
+        {
+          "name": "insertions",
+          "type": "EditorInsertion[]",
+          "description": "Fixed pieces of text put in at the caret from a menu — a template's placeholders, a signature. `insertLabel` names the menu."
+        },
+        {
           "name": "readOnly",
           "type": "boolean",
           "description": "Hides the toolbar as well as locking the text: a control that cannot act should not be drawn."
@@ -10430,7 +10463,7 @@
           "description": "It grows past this; it never starts smaller."
         }
       ],
-      "example": "<Editor\n  value={body}\n  onChange={setBody}\n  format=\"html\"\n  onUploadImage={async (file) => (await upload(file)).url}\n/>"
+      "example": "<Editor\n  value={body}\n  onChange={setBody}\n  format=\"html\"\n  clean={sanitizeHtml}\n  features={[\"bold\", \"italic\", \"headings\", \"lists\", \"link\", \"image\"]}\n  onSearchImages={({ query, signal }) => searchLibrary(query, signal)}\n  onUploadImage={async (file) => (await upload(file)).url}\n/>"
     },
     {
       "name": "Gauge",

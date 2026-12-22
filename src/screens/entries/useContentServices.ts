@@ -6,6 +6,7 @@ import {
   getTaxonomy,
   listContentTypes,
   listEntries,
+  listMedia,
   listTaxonomies,
   uploadMedia,
 } from "@/lib/api/generated/quarkino-operations";
@@ -36,7 +37,7 @@ const typesByKey: ChoiceSource = {
 const AT_MOST = 100;
 const ASKED = [{ id: "types", choices: typesByKey }];
 
-/** What a type's fields need the server for: entries, terms and files. */
+/** What a type's fields need the server for: entries, terms, files and the library. */
 export function useContentServices(): FieldServices {
   const { offered, perform } = usePage();
   const api = useApi();
@@ -48,6 +49,7 @@ export function useContentServices(): FieldServices {
     now.current = { api, perform, types: byId.types ?? [] };
   });
   const uploads = offered(uploadMedia);
+  const browses = offered(listMedia);
 
   return React.useMemo<FieldServices>(
     () => ({
@@ -93,7 +95,23 @@ export function useContentServices(): FieldServices {
             return (answer as Answer<"uploadMedia">).asset as MediaAsset;
           }
         : undefined,
+      // The library a rich text's picture is chosen from, newest first.
+      library: browses
+        ? async ({ query, limit, signal }) => {
+            const { items } = await now.current.api.list<Row<"listMedia", "assets">>(
+              listMedia.path,
+              listMedia.list,
+              {
+                ...emptyListQuery(limit),
+                filters: { kind: "IMAGE" },
+                ...(query.trim() && { search: query.trim() }),
+              },
+              signal,
+            );
+            return items as MediaAsset[];
+          }
+        : undefined,
     }),
-    [uploads],
+    [uploads, browses],
   );
 }

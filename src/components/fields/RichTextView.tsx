@@ -24,12 +24,17 @@ import { sanitizeHtml } from "@/lib/html/sanitize";
  * unsanitised HTML server-side so there is no flicker — trades a breach for a
  * flicker.
  */
-export default function RichTextView({ html, label }: { html: string; label: string }) {
+export default function RichTextView({ html, label }: { html: string; label?: string }) {
   const safe = React.useMemo(() => sanitizeHtml(html), [html]);
   return (
     <div
-      aria-label={label}
-      className="text-theme-sm text-foreground [&_ol]:list-decimal [&_ol]:ps-6 [&_ul]:list-disc [&_ul]:ps-6"
+      // A group, so the name it is given is one a screen reader may say: a
+      // bare `div` is not allowed a name at all. Without a label — a fact
+      // list already names its value — it is just the text.
+      {...(label ? { role: "group", "aria-label": label } : {})}
+      // The prose rules the editor uses, so what was written reads the way it
+      // looked while it was being written.
+      className="rich-text text-theme-sm"
       dangerouslySetInnerHTML={{ __html: safe }}
     />
   );
