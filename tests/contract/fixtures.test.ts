@@ -308,13 +308,6 @@ test("a throttled refresh has the shape every other 429 has", async () => {
   assert.deepEqual(answerOffences("quarkino", "POST", refreshPath, status, body), []);
   assert.deepEqual(answerOffences("quarkino", "POST", loginPath, status, body), []);
 });
-  assert.equal(status, 429);
-  assert.deepEqual(answerOffences("quarkino", "POST", refreshPath, status, body), [
-    `POST ${refreshPath} does not document a 429`,
-  ]);
-  // Its shape is the one every other 429 has.
-  assert.deepEqual(answerOffences("quarkino", "POST", loginPath, status, body), []);
-});
 
 test("every endpoint the session uses is asked something here", () => {
   // The configuration is left out: under fixtures the branding is the base's
