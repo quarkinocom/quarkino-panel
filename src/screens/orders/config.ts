@@ -462,6 +462,47 @@ export const config: PageConfig = {
           label: "views.detail.tabs.payments.label",
           main: [
             {
+              id: "payments",
+              type: "table",
+              title: "views.detail.tabs.payments.main.payments.title",
+              actions: [
+                {
+                  id: "record-a-payment",
+                  label: "views.detail.tabs.payments.main.payments.actions.record-a-payment.label",
+                  icon: "plus",
+                  operation: recordOrderPayment,
+                  to: "dialog:recordPayment",
+                },
+              ],
+              columns: [
+                {
+                  id: "code",
+                  label: "views.detail.tabs.payments.main.payments.columns.code.label",
+                  kind: "code",
+                },
+                {
+                  id: "how",
+                  label: "views.detail.tabs.payments.main.payments.columns.how.label",
+                  kind: "text",
+                },
+                {
+                  id: "amt",
+                  label: "views.detail.tabs.payments.main.payments.columns.amt.label",
+                  kind: "money",
+                },
+                {
+                  id: "st",
+                  label: "views.detail.tabs.payments.main.payments.columns.st.label",
+                  kind: "chip",
+                },
+                {
+                  id: "when",
+                  label: "views.detail.tabs.payments.main.payments.columns.when.label",
+                  kind: "date",
+                },
+              ],
+            },
+            {
               id: "payment-links",
               type: "table",
               title: "views.detail.tabs.payments.main.payment-links.title",

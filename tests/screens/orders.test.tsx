@@ -99,6 +99,37 @@ test("the payment links have the order's currency and say why one is dead", asyn
   assert.match(row.textContent!, /Amount changed/);
 });
 
+test("the payments of an order are asked for by its id, each in its own currency", async () => {
+  const { sent } = renderScreen(detail("ord_1"), as);
+  await tab("Payments");
+  const row = await screen.findByRole("row", { name: /PAY-2026-000123/ });
+  assert.match(row.textContent!, /1,840,000/);
+  assert.match(row.textContent!, /Receipt to check/);
+  assert.match(row.textContent!, /card-to-card/);
+  assert.ok(screen.queryByText("PAY-2026-000124") === null);
+  const asked = sent.find(({ path }) => path === "/admin/payments/transactions")!;
+  assert.equal(asked.query?.orderId, "ord_1");
+});
+
+test("an order nobody tried to pay says so", async () => {
+  renderScreen(detail("ord_3"), as);
+  await tab("Payments");
+  assert.ok(await screen.findByText("Nobody has tried to pay this order yet."));
+});
+
+test("payments the operator may not read are refused in their own place", async () => {
+  renderScreen(detail("ord_1"), {
+    ...as,
+    answer: ({ path }) =>
+      path === "/admin/payments/transactions"
+        ? refusal(403, "FORBIDDEN", "Not your payments.")
+        : null,
+  });
+  await tab("Payments");
+  assert.ok(await screen.findByText("Not your payments."));
+  assert.ok(screen.getByRole("heading", { level: 1, name: "Order QK-10482" }));
+});
+
 test("the invoices of an order are asked for by its id", async () => {
   const { sent } = renderScreen(detail("ord_4"), as);
   await tab("Invoices");

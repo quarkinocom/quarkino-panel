@@ -480,8 +480,8 @@
     "default-place": ["محل پیش‌فرض انبار سازمان", "The organisation’s default stock location"],
     "move-now": ["موجودی فعلی", "In stock now"],
     "no-answer": [
-      "پاسخی نرسید و شاید ثبت شده باشد. این پنجره را ببندید و پیش از ثبت دوباره، رقم موجودی را ببینید.",
-      "No answer came, and it may have been recorded. Close this and check the stock figure before recording again."
+      "پاسخی نیامد و معلوم نیست ثبت شده است یا نه. می‌توانید دوباره بفرستید؛ هر چند بار هم فرستاده شود، فقط یک بار ثبت می‌شود.",
+      "No answer came, so it is not known whether it was recorded. You can send it again: it is recorded once, however often it is sent."
     ],
     "retire-stock": [
       "موجودی این گونه {count, number} است و بازنشستگی آن را کم نمی‌کند.",
@@ -492,6 +492,10 @@
     "kind.returned_in": ["برگشتی", "Returned in"],
     "kind.returned_to_supplier": ["برگشت به تأمین‌کننده", "Returned to supplier"],
     "kind.written_off": ["از دست‌رفته", "Written off"],
-    "kind.adjustment": ["اصلاح", "Adjustment"]
+    "kind.adjustment": ["اصلاح", "Adjustment"],
+    "piece-AVAILABLE": ["موجود", "Available"],
+    "piece-RESERVED": ["رزروشده", "Held"],
+    "piece-SOLD": ["فروخته‌شده", "Sold"],
+    "piece-WITHDRAWN": ["کنارگذاشته‌شده", "Withdrawn"]
   }
 }

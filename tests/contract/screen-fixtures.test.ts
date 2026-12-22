@@ -2122,6 +2122,7 @@ const EXCHANGES: Exchange[] = [
   { operation: operations.backfillWallets },
   { operation: operations.listPaymentTransactions },
   { operation: operations.listPaymentTransactions, query: { status: "CLAIMED" } },
+  { operation: operations.listPaymentTransactions, query: { orderId: "ord_1" } },
   { operation: operations.confirmPaymentTransaction, params: { id: "pay_1" } },
   { operation: operations.confirmPaymentTransaction, params: { id: "pay_4" }, status: 409 },
   {

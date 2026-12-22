@@ -66,10 +66,6 @@
       "why": "The order carries only the giver's id."
     },
     {
-      "at": "views.detail.tabs.payments.main.payments",
-      "why": "No list in the contract answers the payments of one order."
-    },
-    {
       "at": "views.detail.tabs.payments.main.payment-links.actions.refresh",
       "why": "The list is read again after every change, and when it fails it offers to try again."
     },
@@ -724,7 +720,24 @@
     "line-unanswered": [
       "پاسخی نرسید و شاید قلم افزوده شده باشد. سفارش دوباره خوانده شد؛ پیش از افزودن دوباره، اقلام آن را ببینید.",
       "No answer came, and the line may have been added. The order has been read again: look at its lines before you add it again."
-    ]
+    ],
+    "moved-since": [
+      "سفارش پس از بازکردن شما توسط فرد دیگری جابه‌جا شد و تغییر شما انجام نشد. سفارش دوباره خوانده شد؛ وضعیت فعلی را ببینید و دوباره انتخاب کنید.",
+      "Somebody moved this order after you opened it, and your move was not made. It has been read again: look at where it is now, and choose again."
+    ],
+    "cancel-reason": [
+      "دلیل لغو چیست؟ روی سفارش ثبت می‌ماند.",
+      "Why is it cancelled? It is kept on the order."
+    ],
+    "no-payments": [
+      "هنوز کسی برای پرداخت این سفارش اقدام نکرده است.",
+      "Nobody has tried to pay this order yet."
+    ],
+    "payment-PENDING": ["در انتظار", "Waiting"],
+    "payment-CLAIMED": ["رسید در انتظار بررسی", "Receipt to check"],
+    "payment-CONFIRMED": ["تأییدشده", "Confirmed"],
+    "payment-FAILED": ["ناموفق", "Failed"],
+    "payment-CANCELLED": ["لغوشده", "Cancelled"]
   },
   "ids": {
     "views.detail.tabs.overview.main.money.rows.code-welcome": "discount",

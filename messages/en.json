@@ -16224,6 +16224,31 @@
             "payments": {
               "label": "Payments",
               "main": {
+                "payments": {
+                  "title": "Payments",
+                  "actions": {
+                    "record-a-payment": {
+                      "label": "Record a payment"
+                    }
+                  },
+                  "columns": {
+                    "code": {
+                      "label": "Code"
+                    },
+                    "how": {
+                      "label": "Method"
+                    },
+                    "amt": {
+                      "label": "Amount"
+                    },
+                    "st": {
+                      "label": "Status"
+                    },
+                    "when": {
+                      "label": "When"
+                    }
+                  }
+                },
                 "payment-links": {
                   "title": "Payment links",
                   "actions": {
@@ -17280,7 +17305,13 @@
         "see-drafts": "See the drafts",
         "line-unanswered": "No answer came, and the line may have been added. The order has been read again: look at its lines before you add it again.",
         "moved-since": "Somebody moved this order after you opened it, and your move was not made. It has been read again: look at where it is now, and choose again.",
-        "cancel-reason": "Why is it cancelled? It is kept on the order."
+        "cancel-reason": "Why is it cancelled? It is kept on the order.",
+        "no-payments": "Nobody has tried to pay this order yet.",
+        "payment-PENDING": "Waiting",
+        "payment-CLAIMED": "Receipt to check",
+        "payment-CONFIRMED": "Confirmed",
+        "payment-FAILED": "Failed",
+        "payment-CANCELLED": "Cancelled"
       }
     },
     "order-workflow": {
