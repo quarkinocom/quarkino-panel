@@ -248,10 +248,64 @@ export const config: PageConfig = {
           description: "views.form.sections.type-settings.description",
           fields: [
             {
-              id: "config",
-              label: "views.form.sections.type-settings.fields.config.label",
-              kind: "code",
-              help: "views.form.sections.type-settings.fields.config.help",
+              id: "minLength",
+              label: "views.form.sections.type-settings.fields.minLength.label",
+              kind: "number",
+              width: "half",
+              help: "views.form.sections.type-settings.fields.minLength.help",
+            },
+            {
+              id: "maxLength",
+              label: "views.form.sections.type-settings.fields.maxLength.label",
+              kind: "number",
+              width: "half",
+              help: "views.form.sections.type-settings.fields.maxLength.help",
+            },
+            {
+              id: "min",
+              label: "views.form.sections.type-settings.fields.min.label",
+              kind: "number",
+              width: "half",
+              help: "views.form.sections.type-settings.fields.min.help",
+            },
+            {
+              id: "max",
+              label: "views.form.sections.type-settings.fields.max.label",
+              kind: "number",
+              width: "half",
+              help: "views.form.sections.type-settings.fields.max.help",
+            },
+            {
+              id: "integer",
+              label: "views.form.sections.type-settings.fields.integer.label",
+              kind: "toggle",
+              help: "views.form.sections.type-settings.fields.integer.help",
+            },
+            {
+              id: "options",
+              label: "views.form.sections.type-settings.fields.options.label",
+              kind: "repeater",
+              required: true,
+              help: "views.form.sections.type-settings.fields.options.help",
+              columns: [
+                {
+                  id: "label-people-see",
+                  label:
+                    "views.form.sections.type-settings.fields.options.columns.label-people-see.label",
+                },
+                {
+                  id: "stored-value",
+                  label:
+                    "views.form.sections.type-settings.fields.options.columns.stored-value.label",
+                },
+              ],
+              add: "views.form.sections.type-settings.fields.options.add",
+            },
+            {
+              id: "upload",
+              label: "views.form.sections.type-settings.fields.upload.label",
+              kind: "select",
+              help: "views.form.sections.type-settings.fields.upload.help",
             },
           ],
         },
@@ -377,6 +431,73 @@ export const config: PageConfig = {
               label: "views.edit.sections.the-question.fields.order.label",
               kind: "number",
               width: "half",
+            },
+          ],
+        },
+        {
+          id: "type-settings",
+          title: "views.edit.sections.type-settings.title",
+          description: "views.edit.sections.type-settings.description",
+          fields: [
+            {
+              id: "minLength",
+              label: "views.edit.sections.type-settings.fields.minLength.label",
+              kind: "number",
+              width: "half",
+              help: "views.edit.sections.type-settings.fields.minLength.help",
+            },
+            {
+              id: "maxLength",
+              label: "views.edit.sections.type-settings.fields.maxLength.label",
+              kind: "number",
+              width: "half",
+              help: "views.edit.sections.type-settings.fields.maxLength.help",
+            },
+            {
+              id: "min",
+              label: "views.edit.sections.type-settings.fields.min.label",
+              kind: "number",
+              width: "half",
+              help: "views.edit.sections.type-settings.fields.min.help",
+            },
+            {
+              id: "max",
+              label: "views.edit.sections.type-settings.fields.max.label",
+              kind: "number",
+              width: "half",
+              help: "views.edit.sections.type-settings.fields.max.help",
+            },
+            {
+              id: "integer",
+              label: "views.edit.sections.type-settings.fields.integer.label",
+              kind: "toggle",
+              help: "views.edit.sections.type-settings.fields.integer.help",
+            },
+            {
+              id: "options",
+              label: "views.edit.sections.type-settings.fields.options.label",
+              kind: "repeater",
+              required: true,
+              help: "views.edit.sections.type-settings.fields.options.help",
+              columns: [
+                {
+                  id: "label-people-see",
+                  label:
+                    "views.edit.sections.type-settings.fields.options.columns.label-people-see.label",
+                },
+                {
+                  id: "stored-value",
+                  label:
+                    "views.edit.sections.type-settings.fields.options.columns.stored-value.label",
+                },
+              ],
+              add: "views.edit.sections.type-settings.fields.options.add",
+            },
+            {
+              id: "upload",
+              label: "views.edit.sections.type-settings.fields.upload.label",
+              kind: "select",
+              help: "views.edit.sections.type-settings.fields.upload.help",
             },
           ],
         },

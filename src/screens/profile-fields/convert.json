@@ -38,6 +38,10 @@
     {
       "at": "dialogs.delete.callout",
       "why": "The dialog's own text says it: the server deletes only a field nobody answered."
+    },
+    {
+      "at": "views.form.sections.type-settings.fields.config",
+      "why": "A settings box written as JSON is not for the people who use this panel. Each type's own settings are drawn as controls instead, from the field registry's config schemas in Quarkino Core."
     }
   ],
   "text": {
@@ -54,7 +58,11 @@
     ],
     "dialogs.delete.confirm.label": ["حذف برای همیشه", "Delete for good"],
     "dialogs.delete.toast": ["فیلد حذف شد", "Field deleted"],
-    "dialogs.deactivate.confirm.label": ["خاموش کردن", "Switch off"]
+    "dialogs.deactivate.confirm.label": ["خاموش کردن", "Switch off"],
+    "views.form.sections.type-settings.description": [
+      "هر نوع تنظیمات خودش را دارد. بله/خیر، تاریخ، ایمیل، تلفن و نشانی وب تنظیمی ندارند.",
+      "Each type has its own settings. Yes/no, date, email, phone and link have none."
+    ]
   },
   "words": {
     "active": ["فعال", "Active"],
@@ -80,5 +88,171 @@
     "edit-submit": ["ذخیره", "Save"],
     "edit-toast": ["تغییرات ذخیره شد", "Changes saved"],
     "back-on": ["فیلد دوباره پرسیده می‌شود", "The field is asked again"]
-  }
+  },
+  "add": [
+    {
+      "to": "views.form.sections.1.fields",
+      "entry": {
+        "k": "minLength",
+        "label": ["کمترین تعداد حرف", "Shortest answer"],
+        "type": "number",
+        "w": "half",
+        "help": ["به حرف. خالی یعنی بدون حد.", "In characters. Leave empty for no limit."]
+      },
+      "why": "One of the type settings the field registry declares, drawn as its own control in place of the JSON box."
+    },
+    {
+      "to": "views.form.sections.1.fields",
+      "entry": {
+        "k": "maxLength",
+        "label": ["بیشترین تعداد حرف", "Longest answer"],
+        "type": "number",
+        "w": "half",
+        "help": ["به حرف. خالی یعنی بدون حد.", "In characters. Leave empty for no limit."]
+      },
+      "why": "One of the type settings the field registry declares, drawn as its own control in place of the JSON box."
+    },
+    {
+      "to": "views.form.sections.1.fields",
+      "entry": {
+        "k": "min",
+        "label": ["کوچک‌ترین عدد مجاز", "Smallest number allowed"],
+        "type": "number",
+        "w": "half",
+        "help": ["خالی یعنی بدون حد.", "Leave empty for no limit."]
+      },
+      "why": "One of the type settings the field registry declares, drawn as its own control in place of the JSON box."
+    },
+    {
+      "to": "views.form.sections.1.fields",
+      "entry": {
+        "k": "max",
+        "label": ["بزرگ‌ترین عدد مجاز", "Largest number allowed"],
+        "type": "number",
+        "w": "half",
+        "help": ["خالی یعنی بدون حد.", "Leave empty for no limit."]
+      },
+      "why": "One of the type settings the field registry declares, drawn as its own control in place of the JSON box."
+    },
+    {
+      "to": "views.form.sections.1.fields",
+      "entry": {
+        "k": "integer",
+        "label": ["فقط عدد صحیح", "Whole numbers only"],
+        "type": "toggle",
+        "help": [
+          "روشن باشد، عددی مثل ۲٫۵ پذیرفته نمی‌شود.",
+          "When on, a number such as 2.5 is not accepted."
+        ]
+      },
+      "why": "One of the type settings the field registry declares, drawn as its own control in place of the JSON box."
+    },
+    {
+      "to": "views.form.sections.1.fields",
+      "entry": {
+        "k": "options",
+        "label": ["گزینه‌ها", "Options"],
+        "type": "repeater",
+        "cols": [
+          ["عنوانی که دیده می‌شود", "Label people see"],
+          ["مقدار ذخیره‌شده", "Stored value"]
+        ],
+        "add": ["افزودن گزینه", "Add an option"],
+        "help": [
+          "دست‌کم یک گزینه. مقدار ذخیره‌شده را خالی بگذارید تا همان عنوان ذخیره شود؛ بعد از اینکه کسی پاسخ داد آن را عوض نکنید.",
+          "At least one. Leave the stored value empty to store the label itself; do not change it once people have answered."
+        ],
+        "req": true
+      },
+      "why": "One of the type settings the field registry declares, drawn as its own control in place of the JSON box."
+    },
+    {
+      "to": "views.form.sections.1.fields",
+      "entry": {
+        "k": "upload",
+        "label": ["قواعد بارگذاری", "Upload rules"],
+        "type": "select",
+        "help": [
+          "اندازه و نوع فایل‌های پذیرفته را تعیین می‌کند. خالی یعنی قواعد پیش‌فرض.",
+          "Sets the size and kinds of file accepted. Leave empty for the default rules."
+        ]
+      },
+      "why": "One of the type settings the field registry declares, drawn as its own control in place of the JSON box."
+    },
+    {
+      "to": "views.edit.sections",
+      "index": 1,
+      "entry": {
+        "title": ["تنظیمات نوع", "Type settings"],
+        "desc": [
+          "هر نوع تنظیمات خودش را دارد. بله/خیر، تاریخ، ایمیل، تلفن و نشانی وب تنظیمی ندارند.",
+          "Each type has its own settings. Yes/no, date, email, phone and link have none."
+        ],
+        "fields": [
+          {
+            "k": "minLength",
+            "label": ["کمترین تعداد حرف", "Shortest answer"],
+            "type": "number",
+            "w": "half",
+            "help": ["به حرف. خالی یعنی بدون حد.", "In characters. Leave empty for no limit."]
+          },
+          {
+            "k": "maxLength",
+            "label": ["بیشترین تعداد حرف", "Longest answer"],
+            "type": "number",
+            "w": "half",
+            "help": ["به حرف. خالی یعنی بدون حد.", "In characters. Leave empty for no limit."]
+          },
+          {
+            "k": "min",
+            "label": ["کوچک‌ترین عدد مجاز", "Smallest number allowed"],
+            "type": "number",
+            "w": "half",
+            "help": ["خالی یعنی بدون حد.", "Leave empty for no limit."]
+          },
+          {
+            "k": "max",
+            "label": ["بزرگ‌ترین عدد مجاز", "Largest number allowed"],
+            "type": "number",
+            "w": "half",
+            "help": ["خالی یعنی بدون حد.", "Leave empty for no limit."]
+          },
+          {
+            "k": "integer",
+            "label": ["فقط عدد صحیح", "Whole numbers only"],
+            "type": "toggle",
+            "help": [
+              "روشن باشد، عددی مثل ۲٫۵ پذیرفته نمی‌شود.",
+              "When on, a number such as 2.5 is not accepted."
+            ]
+          },
+          {
+            "k": "options",
+            "label": ["گزینه‌ها", "Options"],
+            "type": "repeater",
+            "cols": [
+              ["عنوانی که دیده می‌شود", "Label people see"],
+              ["مقدار ذخیره‌شده", "Stored value"]
+            ],
+            "add": ["افزودن گزینه", "Add an option"],
+            "help": [
+              "دست‌کم یک گزینه. مقدار ذخیره‌شده را خالی بگذارید تا همان عنوان ذخیره شود؛ بعد از اینکه کسی پاسخ داد آن را عوض نکنید.",
+              "At least one. Leave the stored value empty to store the label itself; do not change it once people have answered."
+            ],
+            "req": true
+          },
+          {
+            "k": "upload",
+            "label": ["قواعد بارگذاری", "Upload rules"],
+            "type": "select",
+            "help": [
+              "اندازه و نوع فایل‌های پذیرفته را تعیین می‌کند. خالی یعنی قواعد پیش‌فرض.",
+              "Sets the size and kinds of file accepted. Leave empty for the default rules."
+            ]
+          }
+        ]
+      },
+      "why": "The contract lets a field's settings change after it is made, and the design's edit page had nowhere to change them."
+    }
+  ]
 }

@@ -316,8 +316,23 @@ const EXCHANGES: Exchange[] = [
   },
   {
     operation: operations.createProfileField,
+    body: {
+      key: "tshirt",
+      type: "select",
+      label: "T-shirt",
+      config: { options: [{ value: "s", label: "Small" }] },
+    },
+    status: 201,
+  },
+  {
+    operation: operations.createProfileField,
     body: { key: "national_id", type: "text", label: "x" },
     status: 409,
+  },
+  {
+    operation: operations.updateProfileField,
+    params: { id: "pf_diet" },
+    body: { type: "email", config: null },
   },
   {
     operation: operations.updateProfileField,
@@ -1485,6 +1500,15 @@ const EXCHANGES: Exchange[] = [
   {
     operation: operations.createNotificationChannel,
     body: { type: "EMAIL_SMTP", name: "Second email", config: { host: "a.test", password: "x" } },
+    status: 201,
+  },
+  {
+    operation: operations.createNotificationChannel,
+    body: {
+      type: "CHAT_BOT_API",
+      name: "Support bot",
+      config: { dialect: "bale", token: "x" },
+    },
     status: 201,
   },
   {

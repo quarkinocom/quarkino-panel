@@ -81,21 +81,35 @@ test("a key the server refuses is said beside the key, and the form keeps what w
   assert.equal(writes(sent)[0]!.path, "/admin/profile-fields/");
 });
 
-test("a field is made from the form, and the settings box is sent as an object", async () => {
-  const { sent, pushed } = renderScreen(<ProfileFieldsScreen view="form" />, as);
+const newField = async (type: string) => {
   fireEvent.change(await screen.findByLabelText(/^Label/), { target: { value: "Shirt size" } });
   fireEvent.change(screen.getByLabelText(/^Key/), { target: { value: "shirt_size" } });
-  fireEvent.change(screen.getByLabelText(/^Type/), { target: { value: "select" } });
-  fireEvent.change(screen.getByLabelText(/^Configuration/), {
-    target: { value: '{ "options": ["S", "M"] }' },
-  });
+  fireEvent.change(screen.getByLabelText(/^Type/), { target: { value: type } });
+};
+const cell = (column: string, row: number) => screen.getByLabelText(`${column}, row ${row}`);
+
+test("a choice is made with its options as rows, and an empty stored value stores the label", async () => {
+  const { sent, pushed } = renderScreen(<ProfileFieldsScreen view="form" />, as);
+  await newField("select");
+  assert.ok(await screen.findByRole("button", { name: "Add an option" }));
+  assert.ok(screen.queryByLabelText(/^Shortest answer/) === null);
+  fireEvent.click(screen.getByRole("button", { name: "Add an option" }));
+  fireEvent.click(screen.getByRole("button", { name: "Add an option" }));
+  fireEvent.change(cell("Label people see", 1), { target: { value: "Small" } });
+  fireEvent.change(cell("Label people see", 2), { target: { value: "Medium" } });
+  fireEvent.change(cell("Stored value", 2), { target: { value: "m" } });
   fireEvent.submit(document.querySelector("form")!);
   await waitFor(() => assert.deepEqual(pushed, ["/people/profile-fields"]));
   assert.deepEqual(writes(sent)[0]!.body, {
     key: "shirt_size",
     type: "select",
     label: "Shirt size",
-    config: { options: ["S", "M"] },
+    config: {
+      options: [
+        { value: "Small", label: "Small" },
+        { value: "m", label: "Medium" },
+      ],
+    },
     surfaces: [],
     involvedRoleIds: [],
     isRequired: false,
@@ -103,6 +117,85 @@ test("a field is made from the form, and the settings box is sent as an object",
     isUnique: false,
     isSearchable: false,
   });
+});
+
+test("a choice with no options is not sent", async () => {
+  const { sent } = renderScreen(<ProfileFieldsScreen view="form" />, as);
+  await newField("multiselect");
+  await screen.findByRole("button", { name: "Add an option" });
+  fireEvent.submit(document.querySelector("form")!);
+  assert.ok(await screen.findByText("This is required."));
+  assert.equal(writes(sent).length, 0);
+});
+
+test("a text question takes its lengths, and a number its bounds", async () => {
+  const { sent, pushed } = renderScreen(<ProfileFieldsScreen view="form" />, as);
+  await newField("text");
+  fireEvent.change(await screen.findByLabelText(/^Longest answer/), { target: { value: "40" } });
+  assert.ok(screen.queryByRole("button", { name: "Add an option" }) === null);
+  fireEvent.change(screen.getByLabelText(/^Type/), { target: { value: "number" } });
+  assert.ok(await screen.findByLabelText(/^Largest number allowed/));
+  assert.ok(screen.queryByLabelText(/^Longest answer/) === null);
+  fireEvent.change(screen.getByLabelText(/^Smallest number allowed/), { target: { value: "1" } });
+  fireEvent.click(screen.getByRole("switch", { name: /^Whole numbers only/ }));
+  fireEvent.submit(document.querySelector("form")!);
+  await waitFor(() => assert.deepEqual(pushed, ["/people/profile-fields"]));
+  const body = writes(sent)[0]!.body as Record<string, unknown>;
+  assert.deepEqual(body.config, { min: 1, integer: true });
+});
+
+test("a type with no settings draws none and sends none", async () => {
+  const { sent, pushed } = renderScreen(<ProfileFieldsScreen view="form" />, as);
+  await newField("email");
+  await waitFor(() => assert.ok(screen.queryByLabelText(/^Longest answer/) === null));
+  assert.ok(screen.queryByRole("button", { name: "Add an option" }) === null);
+  assert.ok(screen.queryByLabelText(/^Configuration/) === null, "no JSON box anywhere");
+  fireEvent.submit(document.querySelector("form")!);
+  await waitFor(() => assert.deepEqual(pushed, ["/people/profile-fields"]));
+  assert.equal("config" in (writes(sent)[0]!.body as object), false);
+});
+
+test("the edit page opens on the stored settings and keeps the ones it does not draw", async () => {
+  const stored = {
+    field: {
+      id: "pf_company_name",
+      key: "company_name",
+      label: "Company name",
+      type: "text",
+      config: { maxLength: 120, hint: "kept" },
+      isActive: true,
+    },
+  };
+  const { sent, pushed } = renderScreen(edit("pf_company_name"), {
+    ...as,
+    answer: ({ method, path }) =>
+      method === "GET" && path === "/admin/profile-fields/pf_company_name"
+        ? { ok: true, status: 200, body: stored }
+        : null,
+  });
+  const longest = (await screen.findByLabelText(/^Longest answer/)) as HTMLInputElement;
+  assert.match(longest.value, /120/);
+  fireEvent.change(longest, { target: { value: "80" } });
+  fireEvent.submit(document.querySelector("form")!);
+  await waitFor(() => assert.deepEqual(pushed, ["/people/profile-fields"]));
+  const body = writes(sent)[0]!.body as Record<string, unknown>;
+  assert.deepEqual(body.config, { hint: "kept", maxLength: 80 });
+});
+
+test("a choice turned into a type with no settings has its options cleared", async () => {
+  const { sent, pushed } = renderScreen(edit("pf_diet"), as);
+  assert.equal(
+    ((await screen.findByLabelText(/^Label(?! people)/)) as HTMLInputElement).value,
+    "Dietary needs",
+  );
+  assert.equal((cell("Label people see", 2) as HTMLInputElement).value, "Vegetarian");
+  fireEvent.change(screen.getByLabelText(/^Type/), { target: { value: "email" } });
+  await waitFor(() => assert.ok(screen.queryByRole("button", { name: "Add an option" }) === null));
+  fireEvent.submit(document.querySelector("form")!);
+  await waitFor(() => assert.deepEqual(pushed, ["/people/profile-fields"]));
+  const body = writes(sent)[0]!.body as Record<string, unknown>;
+  assert.equal(body.type, "email");
+  assert.equal(body.config, null);
 });
 
 test("the edit page shows the key and never sends it, and keeps what the form did not touch", async () => {

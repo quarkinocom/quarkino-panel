@@ -44,19 +44,65 @@ type Trial = Answer<"testNotificationChannel">;
 
 const ago = (hours: number) => new Date(Date.now() - hours * 3_600_000).toISOString();
 
-const SMTP: NonNullable<Channel["configFields"]> = [
+type Declared = NonNullable<Channel["configFields"]>;
+
+/** What Quarkino Core's providers declare, as the server answers it. */
+const SMTP: Declared = [
   { name: "host", type: "string", required: true },
   { name: "port", type: "number", required: true },
   { name: "user", type: "string", required: true },
   { name: "password", type: "string", required: true, secret: true },
   { name: "fromEmail", type: "string", required: true, identity: true },
-  { name: "replyTo", type: "string", identity: true },
+  { name: "fromName", type: "string", required: false, identity: true },
+  { name: "replyTo", type: "string", required: false, identity: true },
 ];
-const GATEWAY: NonNullable<Channel["configFields"]> = [
+const PRICE: Declared = [
+  { name: "pricePerMessageMinor", type: "number", required: false },
+  { name: "currencyCode", type: "string", required: false },
+];
+const IPPANEL: Declared = [
   { name: "apiKey", type: "string", required: true, secret: true },
   { name: "fromNumber", type: "string", required: true, identity: true },
-  { name: "pricePerMessageMinor", type: "number" },
+  ...PRICE,
 ];
+const TWILIO: Declared = [
+  { name: "accountSid", type: "string", required: true },
+  { name: "authToken", type: "string", required: true, secret: true },
+  { name: "fromNumber", type: "string", required: true, identity: true },
+  ...PRICE,
+  { name: "webhookSecret", type: "string", required: false, secret: true },
+];
+const PROVIDERS: Readonly<Record<string, { kind: Channel["kind"]; fields: Declared }>> = {
+  EMAIL_SMTP: { kind: "email", fields: SMTP },
+  SMS_IPPANEL: { kind: "sms", fields: IPPANEL },
+  SMS_TWILIO: { kind: "sms", fields: TWILIO },
+  WEB_PUSH: {
+    kind: "push",
+    fields: [
+      { name: "subject", type: "string", required: true },
+      { name: "publicKey", type: "string", required: true },
+      { name: "privateKey", type: "string", required: true, secret: true },
+    ],
+  },
+  PUSH_FCM: {
+    kind: "push",
+    fields: [
+      { name: "projectId", type: "string", required: true },
+      { name: "clientEmail", type: "string", required: true },
+      { name: "privateKey", type: "string", required: true, secret: true },
+    ],
+  },
+  CHAT_BOT_API: {
+    kind: "chat",
+    fields: [
+      { name: "dialect", type: "string", required: true },
+      { name: "token", type: "string", required: true, secret: true },
+      { name: "walletToken", type: "string", required: false, secret: true },
+      { name: "webhookSecret", type: "string", required: false, secret: true, systemOwned: true },
+      { name: "webhookUrl", type: "string", required: false, systemOwned: true },
+    ],
+  },
+};
 
 const CHANNELS: readonly Channel[] = [
   {
@@ -85,13 +131,19 @@ const CHANNELS: readonly Channel[] = [
   {
     id: "ntc_sms",
     name: "Pattern SMS",
-    type: "SMS_PATTERNS",
+    type: "SMS_IPPANEL",
     kind: "sms",
     isActive: true,
     isDefault: true,
     available: true,
-    config: { fromNumber: "3000505", pricePerMessageMinor: 1200, hasApiKey: true },
-    configFields: GATEWAY,
+    config: {
+      fromNumber: "+983000505",
+      pricePerMessageMinor: 1200,
+      currencyCode: "IRR",
+      hasApiKey: true,
+      identities: {},
+    },
+    configFields: IPPANEL,
     destinationMatch: ["+98"],
     health: {
       status: "closed",
@@ -114,13 +166,21 @@ const CHANNELS: readonly Channel[] = [
   {
     id: "ntc_world",
     name: "International SMS",
-    type: "SMS_TEXT",
+    type: "SMS_TWILIO",
     kind: "sms",
     isActive: true,
     isDefault: false,
     available: true,
-    config: { hasApiKey: false },
-    configFields: GATEWAY,
+    config: {
+      accountSid: null,
+      fromNumber: null,
+      pricePerMessageMinor: null,
+      currencyCode: null,
+      hasAuthToken: false,
+      hasWebhookSecret: false,
+      identities: {},
+    },
+    configFields: TWILIO,
     destinationMatch: ["*"],
     health: { status: "open", successCount: 0, failureCount: 12, lastFailureAt: ago(1) },
     createdAt: ago(900),
@@ -484,12 +544,12 @@ export function notificationAnswers(): FixtureAnswer[] {
       createNotificationChannel,
       ({ body }) => {
         const { type, name, config, ...rest } = body as Body<"createNotificationChannel">;
-        const like = channels.find((one) => one.type === type);
+        const like = PROVIDERS[type];
         if (!like) {
           return refuse(
             422,
             "VALIDATION_ERROR",
-            "notification.unknown_provider",
+            "notification.channel_type_unregistered",
             "Nothing here provides this type.",
           );
         }
@@ -498,8 +558,8 @@ export function notificationAnswers(): FixtureAnswer[] {
           name,
           type,
           kind: like.kind,
-          config: answered(config, like.configFields),
-          configFields: like.configFields,
+          config: answered(config, like.fields),
+          configFields: like.fields,
           isActive: true,
           isDefault: false,
           ...rest,

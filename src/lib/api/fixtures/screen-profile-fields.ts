@@ -50,6 +50,17 @@ const seed = (): Field[] => [
     surfaces: ["profile", "operator"],
     requiredRoleIds: ["role_support"],
     isSearchable: true,
+    config: { maxLength: 120 },
+  }),
+  field("diet", "Dietary needs", "select", {
+    groupKey: "events",
+    sortOrder: 35,
+    config: {
+      options: [
+        { value: "none", label: "None" },
+        { value: "vegetarian", label: "Vegetarian" },
+      ],
+    },
   }),
   field("customer_notes", "Notes", "textarea", {
     sortOrder: 40,
