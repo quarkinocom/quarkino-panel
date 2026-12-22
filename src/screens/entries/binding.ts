@@ -74,7 +74,7 @@ import { LayoutBlocks } from "./LayoutBlocks";
 import { AddRowDialog, CopyRowDialog, MoveBlockDialog } from "./layout-dialogs";
 import { PriceDialog } from "./PriceDialog";
 import { EffectiveDialog, JobDialog, VersionDialog } from "./read-dialogs";
-import { SpecsDialog } from "./SpecsDialog";
+import { SpecsDialog } from "./lazy";
 import { SpecSheet } from "./SpecSheet";
 import { CoverageList, LastJob } from "./entry-translations";
 

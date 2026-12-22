@@ -6,7 +6,7 @@ import test from "node:test";
  * that moves only when the server's count rises.
  */
 import * as React from "react";
-import { act, fireEvent } from "@testing-library/react";
+import { act, fireEvent, waitFor } from "@testing-library/react";
 import { QueryClient } from "@tanstack/react-query";
 
 import { renderPanel } from "../support/render.tsx";
@@ -57,6 +57,9 @@ const badge = (container: HTMLElement) => bell(container).querySelector("span[ar
 
 async function openBell(container: HTMLElement) {
   fireEvent.click(bell(container));
+  // The list behind the bell is loaded when it first opens; its filter is
+  // there once it has.
+  await waitFor(() => assert.ok(document.querySelector('[role="dialog"] [role="radio"]')));
   await settle();
 }
 

@@ -18,9 +18,12 @@
  *   text       words to use instead of the spec's, as `[fa, en]`
  *   words      words the binding needs that the spec only shows as sample data
  *   ids        a shorter id where the spec's own text makes a poor one
- *   kinds      a field drawn as another kind than the spec's, each with the reason
+ *   kinds      a field or a column drawn as another kind than the spec's, each with
+ *              the reason
  *   perms      where the spec draws another permission than the contract's, which
  *              is the one kept, each with the reason
+ *   ops        where the spec names another operation than the one an action does,
+ *              each with the reason: `at` in the spec's own spelling, as an error names it
  *   add        what the contract needs and the spec forgot, each with the reason: `entry`
  *              in the spec's own spelling, put at `index` of the list `to` names, or
  *              under `key` where `to` is `dialogs`
@@ -79,8 +82,14 @@ function operationsNamed(node, at = "", found = []) {
 const EMPTY_LISTS = new Set(["actions", "filters", "more", "rowActions", "side"]);
 
 /** The spec with the recipe's own entries in it. The one given is left as it was. */
-function completed(spec, additions, errors) {
+function completed(spec, { add: additions = [], ops: others = [] }, errors) {
   const whole = structuredClone(spec);
+  for (const { at, op, why } of others) {
+    if (!why?.trim()) errors.push(`convert.json: "${at}" calls another operation without a reason`);
+    const entry = at.split(".").reduce((node, key) => node?.[key], whole);
+    if (typeof entry?.op === "string" && typeof op === "string") entry.op = op;
+    else errors.push(`convert.json: "ops" names "${at}", which names no operation there`);
+  }
   for (const { to, index, key, entry, why } of additions) {
     if (!why?.trim()) errors.push(`convert.json: "${to}" is added to without a reason`);
     const path = to.split(".");
@@ -104,7 +113,7 @@ function completed(spec, additions, errors) {
  */
 export function convertScreen(drawing, recipe, { operations, icons }) {
   const errors = [];
-  const spec = completed(drawing, recipe.add ?? [], errors);
+  const spec = completed(drawing, recipe, errors);
   const warnings = [];
   const messages = { en: {}, fa: {} };
   const usedOmit = new Set();
@@ -206,8 +215,18 @@ export function convertScreen(drawing, recipe, { operations, icons }) {
   const one = (at, entry) =>
     entry && !omitted(at) ? { id: slug(english(entry.label)), ...action(entry, at) } : undefined;
 
+  /** Another kind the recipe draws it as, which has to say why. */
+  const otherKind = (at) => {
+    const other = (recipe.kinds ?? []).find((one) => one.at === at);
+    if (other) {
+      usedKinds.add(at);
+      if (!other.why?.trim()) errors.push(`convert.json: "${at}" is another kind without a reason`);
+    }
+    return other;
+  };
+
   const kind = (at, type) => {
-    const name = type ?? "text";
+    const name = otherKind(at)?.kind ?? type ?? "text";
     if (!COLUMN_KINDS.has(name)) errors.push(`${at}: nothing draws a "${name}" cell yet`);
     return name;
   };
@@ -250,12 +269,7 @@ export function convertScreen(drawing, recipe, { operations, icons }) {
       entries,
       (field) => field.k,
       (field, here) => {
-        const other = (recipe.kinds ?? []).find((one) => one.at === here);
-        if (other) {
-          usedKinds.add(here);
-          if (!other.why?.trim())
-            errors.push(`convert.json: "${here}" is another kind without a reason`);
-        }
+        const other = otherKind(here);
         const type = other?.kind ?? field.type ?? "text";
         if (!FIELD_KINDS.has(type)) errors.push(`${here}: nothing draws a "${type}" field yet`);
         const options = each(
@@ -472,7 +486,8 @@ export function convertScreen(drawing, recipe, { operations, icons }) {
               const side = blocks(`${here}.side`, tab.side);
               return {
                 label: text(`${here}.label`, tab.label),
-                main: blocks(`${here}.main`, tab.main),
+                // A tab with no side may spell its blocks as a view does.
+                main: blocks(`${here}.main`, tab.main ?? tab.blocks),
                 side: side.length > 0 ? side : undefined,
               };
             },

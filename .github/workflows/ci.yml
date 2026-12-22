@@ -48,8 +48,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
       - name: Node matches .nvmrc
@@ -64,7 +64,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: ./.github/actions/setup
       - name: Dependency audit (exit 3 = advisory only)
         run: npm run audit:deps || [ $? -eq 3 ]
@@ -74,7 +74,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: ./.github/actions/setup
       - run: npm run format:check
       - run: npm run lint
@@ -87,7 +87,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: ./.github/actions/setup
       - name: Coverage (floors in coverage-floors.json)
         run: npm run test:coverage
@@ -97,10 +97,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: ./.github/actions/setup
       - run: npm run build
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: build
           retention-days: 1
@@ -117,22 +117,23 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: ./.github/actions/setup
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: build
           path: .
       - name: Bundle budget (performance-baseline.json)
         run: npm run bundle:check
       # What the framework floor, the root layout, the lightest signed-in page,
-      # the dashboard, a list screen and a form screen are made
-      # of, by package and by file: the answer to "why does this route load
-      # that much" lives in this log, not on somebody's machine.
+      # the dashboard, a list screen, a form screen and the heaviest route are
+      # made of, by package and by file: the answer to "why does this route load
+      # that much" lives in this log, not on somebody's machine. `--where` says
+      # which files hold the editor, which two lazy paths could each carry.
       - name: What each first load is made of
         if: always()
         continue-on-error: true
-        run: node scripts/bundle-analyse.mjs /_global-error /_not-found /engagement/cases/documents / /commerce/orders /content/types/new
+        run: node scripts/bundle-analyse.mjs --where=@tiptap/core,prosemirror-view,editor-surface /_global-error /_not-found /engagement/cases/documents / /commerce/orders /content/types/new /content/entries /catalog '/catalog/[name]'
       # The file a stale baseline should become, measured here so that nobody
       # has to build to get it. Committing it is still somebody's decision.
       - name: Record the baseline this build would have
@@ -141,7 +142,7 @@ jobs:
         run: |
           npm run bundle:update
           cat performance-baseline.json
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: failure()
         with:
           name: performance-baseline
@@ -161,15 +162,15 @@ jobs:
     env:
       HOME: /root
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: ./.github/actions/setup
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: build
           path: .
       - name: e2e (en, en-signed-in, fa)
         run: npm run e2e -- --workers=2
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: failure()
         with:
           name: e2e-report
@@ -194,14 +195,14 @@ jobs:
     env:
       HOME: /root
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: ./.github/actions/setup
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: build
           path: .
       - run: npm run e2e:a11y -- --workers=2 --shard=${{ matrix.shard }}/2
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: failure()
         with:
           name: a11y-report-${{ matrix.shard }}
@@ -221,14 +222,14 @@ jobs:
     env:
       HOME: /root
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: ./.github/actions/setup
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: build
           path: .
       - run: npm run e2e:engines -- --workers=2
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: failure()
         with:
           name: engines-report
@@ -251,14 +252,14 @@ jobs:
     env:
       HOME: /root
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: ./.github/actions/setup
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: build
           path: .
       - run: npm run e2e:visual -- --workers=2
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: failure()
         with:
           name: visual-report
@@ -275,10 +276,10 @@ jobs:
     env:
       MUTATION_WORKERS: "2"
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: ./.github/actions/setup
       - run: npm run mutation -- --json mutation-report.json
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: mutation-report
@@ -295,8 +296,8 @@ jobs:
     #   contents: read
     #   packages: write   # needed for the GHCR push below
     steps:
-      - uses: actions/checkout@v4
-      - uses: docker/setup-buildx-action@v3
+      - uses: actions/checkout@v7
+      - uses: docker/setup-buildx-action@v4
       - name: Build image
         uses: docker/build-push-action@v6
         with:

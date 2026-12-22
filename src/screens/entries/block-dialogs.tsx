@@ -19,7 +19,7 @@ import { ReadFailure } from "@/lib/pages/blocks";
 import { DialogHeading } from "@/lib/pages/PageDialogs";
 import { usePage, useRecord } from "@/lib/pages/PageProvider";
 
-import { ContentForm } from "./ContentForm";
+import { ContentForm } from "./lazy";
 import { columnName, type Block, type PlacedBlock, type PlacedColumn } from "./layout";
 import { useLayout } from "./useLayout";
 import { useTypeFields } from "./useKnown";

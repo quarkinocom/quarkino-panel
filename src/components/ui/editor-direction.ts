@@ -74,15 +74,22 @@ export function detectDirection(text: string): "ltr" | "rtl" | null {
 
 declare module "@tiptap/core" {
   interface Commands<ReturnType> {
-    textDirection: {
+    blockDirection: {
       /** `auto` hands the block back to the first-strong rule. */
-      setTextDirection: (direction: TextDirection) => ReturnType;
+      setBlockDirection: (direction: TextDirection) => ReturnType;
     };
   }
 }
 
-export const TextDirection = Extension.create({
-  name: "textDirection",
+/**
+ * Not Tiptap's own `textDirection`, which core now registers on every editor and
+ * which does another job: configured, it writes one direction on every node of
+ * the document, and its `setTextDirection` writes `auto` as it is rather than
+ * measuring the text. Sharing its name made Tiptap warn of a duplicate and left
+ * which command ran to the order the extensions were listed in.
+ */
+export const BlockDirection = Extension.create({
+  name: "blockDirection",
 
   addGlobalAttributes() {
     return [
@@ -104,7 +111,7 @@ export const TextDirection = Extension.create({
 
   addCommands() {
     return {
-      setTextDirection:
+      setBlockDirection:
         (direction) =>
         ({ state, chain }) => {
           const { from, to } = state.selection;

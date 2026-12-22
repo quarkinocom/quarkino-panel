@@ -22,8 +22,7 @@ import {
   type Report,
   type Schedule,
 } from "./reports";
-import { ReportView } from "./ReportView";
-import { ScheduleEdit } from "./ScheduleEdit";
+import { ReportView, ScheduleEdit } from "./lazy";
 import { schedForm, schedule, schedules } from "./schedules";
 
 const list: ListBinding<Report> = {

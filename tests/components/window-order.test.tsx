@@ -12,7 +12,7 @@ import test from "node:test";
  * did, by what is on top rather than by what is first in the document.
  */
 import * as React from "react";
-import { act, fireEvent } from "@testing-library/react";
+import { act, fireEvent, waitFor } from "@testing-library/react";
 
 import { renderPanel } from "../support/render.tsx";
 import { WindowProvider, useWindowManager } from "../../src/components/ui/window.tsx";
@@ -49,14 +49,15 @@ const offsetOf = (name: string) =>
     .find((frame) => frame.getAttribute("aria-label") === name)!
     .style.zIndex.match(/\+ (\d+)\)$/)?.[1];
 
-test("raising a window leaves every frame where it was; its z-index is what moves", () => {
+test("raising a window leaves every frame where it was; its z-index is what moves", async () => {
   const { getByRole } = renderPanel(
     <WindowProvider>
       <Opener />
     </WindowProvider>,
   );
   fireEvent.click(getByRole("button", { name: "open" }));
-  assert.deepEqual(names(), TITLES);
+  // The frames are loaded with the first window, so they are waited for.
+  await waitFor(() => assert.deepEqual(names(), TITLES));
   assert.deepEqual(focused(), ["Gamma"]);
 
   const alpha = frames()[0]!;
