@@ -47,10 +47,12 @@ function EditorCell({ state, t }: RenderArgs) {
 }
 
 /** A library of two, so the chooser has something to browse in the catalogue. */
-const LIBRARY = [
-  { id: "sample-1", src: "/images/grid-image/image-01.png", name: "image-01.png" },
-  { id: "sample-2", src: "/images/cards/card-01.png", name: "card-01.png" },
-];
+const LIBRARY = ["/images/grid-image/image-01.png", "/images/cards/card-01.png"].map((src) => ({
+  id: src,
+  src,
+  // A file is called by its own name, which is data rather than a word.
+  name: src.slice(src.lastIndexOf("/") + 1),
+}));
 const searchSample = async ({ query }: { query: string }) =>
   LIBRARY.filter(({ name }) => name.includes(query.trim()));
 

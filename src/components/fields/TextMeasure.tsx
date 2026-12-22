@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { cn } from "@/lib/cn";
 import { SMS_PART_LIMITS, smsPartsOf } from "@/lib/text/sms";
 
-export type TextMeasureKind = "length" | "sms";
+import type { TextMeasureKind } from "./options";
 
 /**
  * How long a plain text is, said the way its destination counts it.
@@ -24,7 +24,7 @@ export type TextMeasureKind = "length" | "sms";
  * alphabet, the cut — because a count read out on every keystroke talks over
  * the typing it is counting.
  */
-export function TextMeasure({
+export default function TextMeasure({
   id,
   text,
   kind,
@@ -75,9 +75,4 @@ export function TextMeasure({
       </span>
     </>
   );
-}
-
-/** `config.measure`, read defensively. */
-export function measureOf(raw: unknown): TextMeasureKind | undefined {
-  return raw === "sms" || raw === "length" ? raw : undefined;
 }

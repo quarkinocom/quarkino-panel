@@ -452,7 +452,8 @@ function withoutLayout() {
 
 /** The body's menu: the subject has one of the same name above it. */
 async function chooseFrom(menu: string, item: string) {
-  fireEvent.keyDown(screen.getAllByRole("button", { name: menu }).at(-1)!, { key: "Enter" });
+  const menus = await screen.findAllByRole("button", { name: menu });
+  fireEvent.keyDown(menus.at(-1)!, { key: "Enter" });
   fireEvent.click(await screen.findByRole("menuitem", { name: item }));
 }
 
@@ -483,7 +484,7 @@ test("an email is written in the editor, held to what an email keeps", async () 
 test("a text message counts its messages, and takes variables from a menu", async () => {
   renderScreen(template("sms"), as);
   const box = (await screen.findByLabelText(/^Body/)) as HTMLTextAreaElement;
-  assert.ok(screen.getByText("45 characters · one text message"));
+  assert.ok(await screen.findByText("45 characters · one text message"));
   fireEvent.change(box, { target: { value: "سفارش {{orderNumber}} ثبت شد." } });
   assert.ok(screen.getByText(/^With Persian letters or emoji/));
   box.setSelectionRange(0, 0);
@@ -499,15 +500,15 @@ test("a push is a title and one plain paragraph, counted", async () => {
     ((await screen.findByRole("textbox", { name: /^Title/ })) as HTMLInputElement).value,
     "Order {{orderNumber}}",
   );
-  assert.ok(screen.getByText("45 characters"));
+  assert.ok(await screen.findByText("45 characters"));
   assert.ok(screen.getByText(/^Sent as one paragraph of plain text/));
-  assert.equal(screen.getAllByRole("button", { name: "Insert a variable" }).length, 2);
+  assert.equal((await screen.findAllByRole("button", { name: "Insert a variable" })).length, 2);
 });
 
 test("a chat text says which marks the messenger formats", async () => {
   renderScreen(template("chat"), as);
   assert.ok(await screen.findByText(/^Plain text\. \*bold\*, _italic_/));
-  assert.ok(screen.getByText("45 characters"));
+  assert.ok(await screen.findByText("45 characters"));
 });
 
 test("a preview is of what is written, and sends nothing to anybody", async () => {

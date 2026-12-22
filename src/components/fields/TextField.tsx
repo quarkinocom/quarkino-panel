@@ -1,10 +1,19 @@
 "use client";
 
+import dynamic from "next/dynamic";
+
 import { Input } from "@/components/ui/input";
+import { Skeleton } from "@/components/ui/skeleton";
 import type { FieldControlProps } from "@/lib/forms/registry";
 
-import { InsertMenu, useInsertAtCaret } from "./InsertMenu";
+import { useInsertAtCaret } from "./caret";
 import { asText, insertionsOf, textConfigOf } from "./options";
+
+/** Loaded only where a field offers insertions: this control is on every form. */
+const InsertMenu = dynamic(() => import("./InsertMenu"), {
+  ssr: false,
+  loading: () => <Skeleton className="rounded-control h-8 w-36" />,
+});
 
 /**
  * A single line of text.
@@ -20,12 +29,12 @@ import { asText, insertionsOf, textConfigOf } from "./options";
 export function TextField({ field, value, onChange, onBlur, disabled }: FieldControlProps<string>) {
   const current = asText(value);
   const insertions = insertionsOf(field);
-  const caret = useInsertAtCaret<HTMLInputElement>(current, onChange);
+  const [caretRef, insert] = useInsertAtCaret<HTMLInputElement>(current, onChange);
   // `off` by default: a password manager that guesses wrong offers to fill a
   // slug with somebody's street address. A server that knows says so.
   const input = (
     <Input
-      ref={caret.ref}
+      ref={caretRef}
       type="text"
       value={current}
       disabled={disabled}
@@ -43,7 +52,7 @@ export function TextField({ field, value, onChange, onBlur, disabled }: FieldCon
         items={insertions}
         label={typeof field.config?.insertLabel === "string" ? field.config.insertLabel : undefined}
         disabled={disabled}
-        onInsert={caret.insert}
+        onInsert={insert}
       />
     </div>
   );

@@ -159,3 +159,12 @@ export function insertionsOf(field: FieldMetadata): FieldInsertion[] {
     ];
   });
 }
+
+/** What `TextareaField` counts a value in: characters, or the text messages it is sent as. */
+export type TextMeasureKind = "length" | "sms";
+
+/** `config.measure`, read defensively. */
+export function measureOf(field: FieldMetadata): TextMeasureKind | undefined {
+  const raw = field.config?.measure;
+  return raw === "sms" || raw === "length" ? raw : undefined;
+}

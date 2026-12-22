@@ -116,7 +116,7 @@ function bodyField(
         ...body,
         type: FIELD_TYPES.richtext,
         help: words("body-email-help"),
-        config: { features: EMAIL_FEATURES, alignments: ["center"], minHeight: 280, ...offered },
+        config: { features: EMAIL_FEATURES, alignments: ["center"], ...offered },
       };
     case "sms":
       return {

@@ -36,7 +36,7 @@ function Harness({
 }
 
 async function choose(menu: string, item: string) {
-  fireEvent.keyDown(screen.getByRole("button", { name: menu }), { key: "Enter" });
+  fireEvent.keyDown(await screen.findByRole("button", { name: menu }), { key: "Enter" });
   fireEvent.click(await screen.findByRole("menuitem", { name: item }));
 }
 
@@ -98,7 +98,7 @@ test("read-only offers nothing to insert", () => {
   assert.ok(screen.queryByRole("button", { name: "Insert" }) === null);
 });
 
-test("a text message is counted in the messages it is sent as", () => {
+test("a text message is counted in the messages it is sent as", async () => {
   const field: FieldMetadata = {
     key: "body",
     type: "TEXTAREA",
@@ -107,7 +107,7 @@ test("a text message is counted in the messages it is sent as", () => {
     config: { measure: "sms", cutAt: 480 },
   };
   renderPanel(<Harness field={field} initial={"a".repeat(161)} />);
-  assert.ok(screen.getByText("161 characters · 2 text messages"));
+  assert.ok(await screen.findByText("161 characters · 2 text messages"));
   assert.ok(screen.getByText(/^Latin letters only: one message holds 160 characters, or 153/));
   const box = screen.getByRole("textbox", { name: "Body" });
   // The line is the field's description, so it is read with the field.
@@ -122,7 +122,7 @@ test("a text message is counted in the messages it is sent as", () => {
   assert.ok(screen.getByText("Longer than 480 characters: the rest is cut off when it is sent."));
 });
 
-test("a destination with no stated limit is counted in characters", () => {
+test("a destination with no stated limit is counted in characters", async () => {
   renderPanel(
     <Harness
       initial="Your order is on its way"
@@ -135,5 +135,5 @@ test("a destination with no stated limit is counted in characters", () => {
       }}
     />,
   );
-  assert.ok(screen.getByText("24 characters"));
+  assert.ok(await screen.findByText("24 characters"));
 });

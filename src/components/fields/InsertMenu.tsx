@@ -2,7 +2,6 @@
 
 import { Plus } from "lucide-react";
 import { useTranslations } from "next-intl";
-import * as React from "react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -24,7 +23,7 @@ import type { FieldInsertion } from "./options";
  * Focus goes back to the field, not to this button: the operator was writing,
  * and the next keystroke belongs after what was just put in.
  */
-export function InsertMenu({
+export default function InsertMenu({
   items,
   label,
   disabled,
@@ -58,38 +57,4 @@ export function InsertMenu({
       </DropdownMenuContent>
     </DropdownMenu>
   );
-}
-
-/**
- * Text put in at the caret of an input or a textarea, with the caret left
- * after it.
- *
- * The selection is read when the item is chosen: a text field keeps its
- * selection while focus is in the menu, so what was selected is replaced, as
- * typing would replace it.
- */
-export function useInsertAtCaret<T extends HTMLInputElement | HTMLTextAreaElement>(
-  value: string,
-  onChange: (next: string) => void,
-) {
-  const ref = React.useRef<T>(null);
-  const caret = React.useRef<number | null>(null);
-
-  React.useLayoutEffect(() => {
-    const node = ref.current;
-    if (caret.current === null || !node) return;
-    node.focus();
-    node.setSelectionRange(caret.current, caret.current);
-    caret.current = null;
-  });
-
-  const insert = (text: string) => {
-    const node = ref.current;
-    const start = node?.selectionStart ?? value.length;
-    const end = node?.selectionEnd ?? value.length;
-    caret.current = start + text.length;
-    onChange(value.slice(0, start) + text + value.slice(end));
-  };
-
-  return { ref, insert };
 }
