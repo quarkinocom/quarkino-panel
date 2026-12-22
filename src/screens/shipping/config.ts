@@ -535,7 +535,7 @@ export const config: PageConfig = {
             {
               id: "rules",
               label: "views.methodForm.sections.pricing-and-gate-rules.fields.rules.label",
-              kind: "code",
+              kind: "repeater",
               help: "views.methodForm.sections.pricing-and-gate-rules.fields.rules.help",
             },
           ],
@@ -637,7 +637,7 @@ export const config: PageConfig = {
             {
               id: "countries",
               label: "views.zoneForm.sections.places.fields.countries.label",
-              kind: "tags",
+              kind: "multiselect",
             },
             {
               id: "regions",
@@ -838,7 +838,7 @@ export const config: PageConfig = {
             {
               id: "settings",
               label: "views.carrierForm.sections.plain-settings.fields.settings.label",
-              kind: "code",
+              kind: "keyvalue",
               help: "views.carrierForm.sections.plain-settings.fields.settings.help",
             },
           ],
@@ -895,7 +895,7 @@ export const config: PageConfig = {
         {
           id: "countries",
           label: "dialogs.newZone.fields.countries.label",
-          kind: "tags",
+          kind: "multiselect",
           help: "dialogs.newZone.fields.countries.help",
         },
         {
@@ -1075,7 +1075,6 @@ export const config: PageConfig = {
           kind: "text",
           ltr: true,
           width: "half",
-          help: "dialogs.window.fields.cut.help",
         },
         {
           id: "tz",
@@ -1131,7 +1130,6 @@ export const config: PageConfig = {
           required: true,
           ltr: true,
           width: "half",
-          help: "dialogs.newSlot.fields.from.help",
         },
         {
           id: "to",
@@ -1183,7 +1181,6 @@ export const config: PageConfig = {
           kind: "text",
           ltr: true,
           width: "half",
-          help: "dialogs.slot.fields.from.help",
         },
         {
           id: "to",

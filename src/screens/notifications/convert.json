@@ -403,11 +403,8 @@
     "field.replyTo": ["پاسخ به", "Reply to"],
     "field.apiKey": ["کلید API", "API key"],
     "field.fromNumber": ["شمارهٔ فرستنده", "Sender number"],
-    "field.pricePerMessageMinor": [
-      "هزینهٔ هر پیامک، به کوچک‌ترین واحد پول",
-      "Price per message, in the smallest unit"
-    ],
-    "field.currencyCode": ["کد ارز", "Currency code"],
+    "field.pricePerMessageMinor": ["هزینهٔ هر پیام", "Price per message"],
+    "field.currencyCode": ["ارز", "Currency"],
     "field.accountSid": ["شناسهٔ حساب نزد درگاه", "Account SID"],
     "field.authToken": ["توکن حساب", "Auth token"],
     "field.webhookSecret": ["راز وب‌هوک", "Webhook secret"],
@@ -415,24 +412,13 @@
     "field.clientEmail": ["ایمیل حساب سرویس", "Service account email"],
     "field.privateKey": ["کلید خصوصی", "Private key"],
     "provider": ["ارائه‌دهنده", "Provider"],
-    "provider-other": ["ارائه‌دهندهٔ دیگر", "Another provider"],
     "provider-help": [
-      "ارائه‌دهنده‌هایی که همین حالا کانالی دارند. برای بقیه «ارائه‌دهندهٔ دیگر» را انتخاب کنید.",
-      "The providers that already have a channel here. For the rest, choose “Another provider”."
+      "کانال پیام‌ها را از راه همین ارائه‌دهنده می‌فرستد.",
+      "The channel sends its messages through this provider."
     ],
     "provider-fixed": [
       "ارائه‌دهنده عوض نمی‌شود؛ برای آن کانال تازه بسازید.",
       "The provider cannot change. Make a new channel for that."
-    ],
-    "provider-code": ["کد ارائه‌دهنده", "Provider code"],
-    "provider-code-help": [
-      "همان که افزونهٔ ارائه‌دهنده اعلام کرده، مثل EMAIL_SMTP.",
-      "As the provider’s plugin declares it, such as EMAIL_SMTP."
-    ],
-    "config": ["پیکربندی (JSON)", "Configuration (JSON)"],
-    "config-help": [
-      "نام و نوع فیلدها در مستندات ارائه‌دهنده است. رازی که اینجا بنویسید تا وقت ساخت کانال دیده می‌شود.",
-      "The provider’s documentation has the names and types of its fields. A secret you type here is visible until the channel is made."
     ],
     "name": ["نام", "Name"],
     "connection": ["اتصال", "Connection"],
@@ -463,7 +449,6 @@
       "اتصال را بررسی کنید (بدون ارسال). بعد یک پیام آزمایشی به خودتان بفرستید.",
       "Check the connection (no message sent), then send yourself a test."
     ],
-    "no-config": ["پیکربندی باید یک شیء JSON باشد.", "The configuration has to be a JSON object."],
     "events-search": ["جستجو با کلید یا نام رویداد", "Search by event key or name"],
     "col.event": ["رویداد", "Event"],
     "col.group": ["گروه", "Group"],
@@ -607,6 +592,110 @@
     "status.PENDING": ["در انتظار", "Pending"],
     "status.SENT": ["فرستاده شد", "Sent"],
     "status.SKIPPED": ["رد شد", "Skipped"],
-    "status.CANCELLED": ["لغو شد", "Cancelled"]
+    "status.CANCELLED": ["لغو شد", "Cancelled"],
+    "field.dialect": ["پیام‌رسان", "Messenger"],
+    "field.token": ["توکن ربات", "Bot token"],
+    "field.walletToken": ["توکن پرداخت", "Payment token"],
+    "field.subject": ["نشانی تماس", "Contact address"],
+    "field.publicKey": ["کلید عمومی", "Public key"],
+    "provider-name.EMAIL_SMTP": ["ایمیل با سرور SMTP", "Email through an SMTP server"],
+    "provider-name.SMS_IPPANEL": ["پیامک با IPPanel", "SMS through IPPanel"],
+    "provider-name.SMS_TWILIO": ["پیامک با Twilio", "SMS through Twilio"],
+    "provider-name.WEB_PUSH": ["اعلان مرورگر (Web Push)", "Browser notifications (Web Push)"],
+    "provider-name.PUSH_FCM": ["اعلان اپ موبایل (Firebase)", "App notifications (Firebase)"],
+    "provider-name.CHAT_BOT_API": ["ربات تلگرام یا بله", "Telegram or Bale bot"],
+    "provider-about.EMAIL_SMTP": [
+      "ایمیل‌ها از سرور ایمیل خودتان فرستاده می‌شوند؛ نشانی و حساب آن را از میزبان ایمیلتان بگیرید.",
+      "Email goes out through your own mail server; your mail host gives you its address and account."
+    ],
+    "provider-about.SMS_IPPANEL": [
+      "پیامک با حساب شما در IPPanel، با متن آزاد یا الگوهای تأییدشده.",
+      "SMS through your IPPanel account, as free text or approved patterns."
+    ],
+    "provider-about.SMS_TWILIO": [
+      "پیامک با حساب شما در Twilio، برای شماره‌های بین‌المللی.",
+      "SMS through your Twilio account, for international numbers."
+    ],
+    "provider-about.WEB_PUSH": [
+      "اعلان در مرورگر کسانی که اجازه داده‌اند.",
+      "Notifications in the browsers of people who allowed them."
+    ],
+    "provider-about.PUSH_FCM": [
+      "اعلان در اپ موبایل، با پروژهٔ Firebase شما.",
+      "Notifications in your mobile app, through your Firebase project."
+    ],
+    "provider-about.CHAT_BOT_API": [
+      "پیام در تلگرام یا بله، از طرف ربات خودتان.",
+      "Messages in Telegram or Bale, from your own bot."
+    ],
+    "option.dialect.telegram": ["تلگرام", "Telegram"],
+    "option.dialect.bale": ["بله", "Bale"],
+    "hint.port": [
+      "معمولاً ۵۸۷. اگر میزبان ایمیل ۴۶۵ گفته، همان را بنویسید.",
+      "Usually 587. If your mail host says 465, use that."
+    ],
+    "hint.fromName": [
+      "نامی که گیرنده کنار ایمیل می‌بیند، مثلاً نام فروشگاه.",
+      "The name people see beside the email, such as your shop’s name."
+    ],
+    "hint.apiKey": [
+      "در پنل IPPanel، بخش توسعه‌دهندگان، کلیدهای دسترسی.",
+      "In the IPPanel panel, under Developers, Access keys."
+    ],
+    "hint.fromNumber": [
+      "خط فرستندهٔ حساب، با + و کد کشور.",
+      "The account’s sender line, with + and the country code."
+    ],
+    "hint.pricePerMessageMinor": [
+      "برای برآورد هزینهٔ ارسال‌های گروهی. خالی یعنی هزینه برآورد نمی‌شود.",
+      "Used to estimate what a broadcast costs. Leave empty to skip the estimate."
+    ],
+    "hint.currencyCode": [
+      "ارزِ هزینهٔ هر پیام. خالی یعنی ارز پیش‌فرض این ارائه‌دهنده.",
+      "The currency of the price per message. Leave empty for this provider’s default."
+    ],
+    "hint.accountSid": [
+      "در کنسول Twilio؛ با AC شروع می‌شود و ۳۴ نویسه است.",
+      "From the Twilio console; it starts with AC and is 34 characters long."
+    ],
+    "hint.webhookSecret": [
+      "اختیاری. با آن گزارش تحویل پیامک‌ها پذیرفته می‌شود.",
+      "Optional. Lets the server accept Twilio’s delivery reports."
+    ],
+    "hint.subject": [
+      "ایمیل یا نشانی وبی که سرویس اعلان در صورت مشکل با آن تماس بگیرد؛ با mailto: یا https:// شروع می‌شود.",
+      "An email or web address the push service can reach you at; it starts with mailto: or https://."
+    ],
+    "hint.publicKey": [
+      "کلید عمومی VAPID، همان که اپ وب شما هم دارد.",
+      "The VAPID public key, the same one your web app uses."
+    ],
+    "hint.projectId": [
+      "از فایل کلید حساب سرویس، مقدار project_id.",
+      "The project_id from the service account’s key file."
+    ],
+    "hint.clientEmail": [
+      "از همان فایل، مقدار client_email؛ به iam.gserviceaccount.com ختم می‌شود.",
+      "The client_email from the same file; it ends in iam.gserviceaccount.com."
+    ],
+    "hint.privateKey": [
+      "مقدار private_key از همان فایل را کامل، با همهٔ خط‌هایش، اینجا بچسبانید.",
+      "Paste the private_key from the same file here in full, with all its lines."
+    ],
+    "hint.token": [
+      "توکنی که سازندهٔ ربات (مثلاً BotFather) به شما داده.",
+      "The token the bot’s maker (such as BotFather) gave you."
+    ],
+    "hint.walletToken": [
+      "اختیاری؛ فقط برای گرفتن پرداخت از راه ربات لازم است.",
+      "Optional; needed only to take payments through the bot."
+    ],
+    "example.host": ["smtp.example.com", "smtp.example.com"],
+    "example.fromNumber": ["+983000505", "+983000505"],
+    "example.subject": ["mailto:admin@example.com", "mailto:admin@example.com"],
+    "scopes-secret": [
+      "اگر این را عوض کنید، راز ذخیره‌شده هم باید دوباره نوشته شود.",
+      "Change this and the stored secret has to be entered again."
+    ]
   }
 }

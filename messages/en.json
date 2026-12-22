@@ -860,7 +860,9 @@
       "invalid-slug": "Use lower-case letters, digits and hyphens only.",
       "duplicate-keys": "Each key can be used only once.",
       "range-order": "The start must not be above the end.",
-      "must-match": "This must match {other}."
+      "must-match": "This must match {other}.",
+      "rows-invalid": "A row is incomplete or holds a value that is not allowed. Check the rows.",
+      "fix-marked": "Some parts of this field need fixing. They are marked."
     },
     "has-errors": "{count, number} fields need attention.",
     "unsupported-field": "This field cannot be edited here.",
@@ -3334,9 +3336,24 @@
                   "label": "Storage target",
                   "placeholder": "Default"
                 },
-                "rend": {
+                "renditions": {
+                  "columns": {
+                    "rendition": {
+                      "label": "Rendition"
+                    },
+                    "width-px": {
+                      "label": "Width (px)"
+                    },
+                    "height-px": {
+                      "label": "Height (px)"
+                    },
+                    "video-second": {
+                      "label": "Video second"
+                    }
+                  },
                   "label": "Renditions",
-                  "help": "As JSON: each rendition’s name, with width and height in pixels, and fromVideoAtSec in seconds for a video."
+                  "help": "Each row is a smaller copy made of every picture. Name it in small English letters, digits and _, such as card_small. Give a width alone to keep the picture’s shape; give a height too and the picture is cropped to that size. For a video, give the second the poster frame is taken from.",
+                  "add": "Add a rendition"
                 }
               }
             }
@@ -4629,11 +4646,44 @@
             },
             "type-settings": {
               "title": "Type settings",
-              "description": "For select and multi-select, list the options. Colours and icons do not belong here.",
+              "description": "Each type has its own settings. Yes/no, date, email, phone and link have none.",
               "fields": {
-                "config": {
-                  "label": "Configuration",
-                  "help": "Each type has its own settings, checked on save."
+                "minLength": {
+                  "label": "Shortest answer",
+                  "help": "In characters. Leave empty for no limit."
+                },
+                "maxLength": {
+                  "label": "Longest answer",
+                  "help": "In characters. Leave empty for no limit."
+                },
+                "min": {
+                  "label": "Smallest number allowed",
+                  "help": "Leave empty for no limit."
+                },
+                "max": {
+                  "label": "Largest number allowed",
+                  "help": "Leave empty for no limit."
+                },
+                "integer": {
+                  "label": "Whole numbers only",
+                  "help": "When on, a number such as 2.5 is not accepted."
+                },
+                "options": {
+                  "columns": {
+                    "label-people-see": {
+                      "label": "Label people see"
+                    },
+                    "stored-value": {
+                      "label": "Stored value"
+                    }
+                  },
+                  "label": "Options",
+                  "help": "At least one. Leave the stored value empty to store the label itself; do not change it once people have answered.",
+                  "add": "Add an option"
+                },
+                "upload": {
+                  "label": "Upload rules",
+                  "help": "Sets the size and kinds of file accepted. Leave empty for the default rules."
                 }
               }
             },
@@ -4707,6 +4757,49 @@
                 },
                 "order": {
                   "label": "Order"
+                }
+              }
+            },
+            "type-settings": {
+              "title": "Type settings",
+              "description": "Each type has its own settings. Yes/no, date, email, phone and link have none.",
+              "fields": {
+                "minLength": {
+                  "label": "Shortest answer",
+                  "help": "In characters. Leave empty for no limit."
+                },
+                "maxLength": {
+                  "label": "Longest answer",
+                  "help": "In characters. Leave empty for no limit."
+                },
+                "min": {
+                  "label": "Smallest number allowed",
+                  "help": "Leave empty for no limit."
+                },
+                "max": {
+                  "label": "Largest number allowed",
+                  "help": "Leave empty for no limit."
+                },
+                "integer": {
+                  "label": "Whole numbers only",
+                  "help": "When on, a number such as 2.5 is not accepted."
+                },
+                "options": {
+                  "columns": {
+                    "label-people-see": {
+                      "label": "Label people see"
+                    },
+                    "stored-value": {
+                      "label": "Stored value"
+                    }
+                  },
+                  "label": "Options",
+                  "help": "At least one. Leave the stored value empty to store the label itself; do not change it once people have answered.",
+                  "add": "Add an option"
+                },
+                "upload": {
+                  "label": "Upload rules",
+                  "help": "Sets the size and kinds of file accepted. Leave empty for the default rules."
                 }
               }
             },
@@ -13527,7 +13620,7 @@
                 },
                 "rules": {
                   "title": "Rules",
-                  "note": "Gates run first, wherever they stand. The price rules follow, in order."
+                  "note": "Conditions are checked first, wherever they stand. The price rules follow, in order."
                 }
               }
             },
@@ -13676,7 +13769,7 @@
           "side": {
             "rule-types": {
               "title": "Rule types",
-              "body": "The types the server comes with, and the settings each one takes. Modules can add others."
+              "body": "Conditions decide when the method is offered. Price rules build its fee, in order. Add-ons can bring other types; their rules are kept as they are."
             }
           },
           "sections": {
@@ -13736,11 +13829,11 @@
             },
             "pricing-and-gate-rules": {
               "title": "Pricing and gate rules",
-              "description": "A gate says whether the method is offered, a price rule how much it costs. With no price rule, the zone’s rate is used.",
+              "description": "A condition says whether the method is offered, a price rule what it costs. With no price rule, the zone’s rate is used.",
               "fields": {
                 "rules": {
                   "label": "Rules",
-                  "help": "A list in JSON. Each rule has a type, and its own settings in config."
+                  "help": "Price rules run in this order; move them with the arrows. Amounts are in the shop’s main currency."
                 }
               }
             },
@@ -13812,7 +13905,7 @@
               "description": "The most exact place wins: a postcode, then a division, a region, a country and the union. A zone that names countries applies only inside them.",
               "fields": {
                 "countries": {
-                  "label": "Countries (two letters)"
+                  "label": "Countries"
                 },
                 "regions": {
                   "label": "Regions"
@@ -13920,7 +14013,7 @@
               "fields": {
                 "settings": {
                   "label": "Settings",
-                  "help": "In JSON. A secret is refused here."
+                  "help": "Each setting has a name and a value: text, a number, or yes and no. Do not put a secret here; secrets are set on their own."
                 }
               }
             }
@@ -13956,7 +14049,7 @@
             },
             "countries": {
               "label": "Countries",
-              "help": "Two letters, such as IR."
+              "help": "Pick them from the list."
             },
             "post": {
               "label": "Postcode patterns",
@@ -14065,8 +14158,7 @@
               "help": "As 2027-03-21. The day in your own calendar is written below."
             },
             "cut": {
-              "label": "Cut-off time",
-              "help": "Such as 14:00"
+              "label": "Cut-off time"
             },
             "tz": {
               "label": "Courier’s time zone",
@@ -14099,8 +14191,7 @@
               "label": "Seats a day"
             },
             "from": {
-              "label": "From",
-              "help": "Such as 09:00"
+              "label": "From"
             },
             "to": {
               "label": "To",
@@ -14126,8 +14217,7 @@
               "label": "Label"
             },
             "from": {
-              "label": "From",
-              "help": "Such as 09:00"
+              "label": "From"
             },
             "to": {
               "label": "To",
@@ -14249,7 +14339,6 @@
         "edit-zone-page": "Edit zone",
         "current-picture": "The current picture",
         "no-rules": "This method has no rules.",
-        "rule-settings": "Settings of {type}",
         "no-method-rates": "This method has no rate in any zone.",
         "rates-cut": "Only the first {count, number} rates were read. This method may have others.",
         "days": "{count, plural, one {# day} other {# days}}",
@@ -14296,7 +14385,7 @@
           "volumetric_weight": "Weight or volume, whichever is more",
           "fragile_surcharge": "Fragile surcharge"
         },
-        "gate": "Gate",
+        "gate": "Condition",
         "price": "Price",
         "not-a-day": "Not a date",
         "manual-secrets": "The manual connection takes no secrets.",
@@ -14309,7 +14398,184 @@
           "4": "Thursday",
           "5": "Friday",
           "6": "Saturday"
-        }
+        },
+        "kind-gate": "Conditions",
+        "kind-price": "Prices",
+        "module-rule": "Add-on",
+        "no-rules-yet": "No rules yet. With no price rule, the zone’s rate is used.",
+        "rule-to-add": "New rule",
+        "add-rule": "Add rule",
+        "rule-number": "{n, number}.",
+        "move-up": "Move rule {n, number} up",
+        "move-down": "Move rule {n, number} down",
+        "remove-rule": "Remove rule {n, number}",
+        "no-currency": "The shop’s main currency could not be read, so no amount can be typed. Check the currencies page.",
+        "unit-kg": "kg",
+        "unit-cm": "cm",
+        "unit-percent": "%",
+        "weight": "{kg, number} kg",
+        "tier-add": "Add a band",
+        "tier-up-to-amount": "Order value up to",
+        "tier-up-to-weight": "Weight up to",
+        "tier-open-placeholder": "and above",
+        "tier-fee": "Fee",
+        "tier-up-to": "up to {bound}: {fee}",
+        "tier-open": "above that: {fee}",
+        "tier-separator": "; ",
+        "regions-pick-country": "Pick a country first",
+        "regions-of-country": "Show the provinces of…",
+        "help": {
+          "collections": "Type each collection’s id and press Enter."
+        },
+        "product-kind": {
+          "PHYSICAL": "Physical goods",
+          "DIGITAL": "Digital goods",
+          "SERVICE": "Service"
+        },
+        "sum": {
+          "module": "Set by an add-on; it is kept as it is.",
+          "unfinished": "Not finished yet.",
+          "destination": "Only for delivery to {places}",
+          "dimension_limit": "Not for an item with a side longer than {cm, number} cm",
+          "category_allow": "{count, plural, one {Only when every item is in the chosen collection} other {Only when every item is in one of # chosen collections}}",
+          "category_deny": "{count, plural, one {Not when any item is in the chosen collection} other {Not when any item is in one of # chosen collections}}",
+          "product_kind": "Only when every item is {kinds}",
+          "customer_group": "Only for customers in {groups}",
+          "flat": "A fee of {amount}",
+          "tiered_by_price": "By order value: {tiers}",
+          "tiered_by_weight": "By weight: {tiers}",
+          "per_item": "{amount} for each item",
+          "per_kg": "{amount} for each kilogram, rounded up",
+          "free_over_threshold": "Free for orders of {amount} or more",
+          "handling_fee": "Adds {amount} to the fee",
+          "percent_of_subtotal": "{percent} of the order value",
+          "provider_quote": "Whatever {carrier} quotes",
+          "volumetric_weight": "{amount} for each kilogram of weight or size, whichever is more (size divided by {divisor, number})",
+          "fragile_surcharge": "Adds {amount} when an item is fragile",
+          "weight-between": "Only for parcels of {from, number} to {to, number} kg",
+          "weight-from": "Only for parcels of {from, number} kg or more",
+          "weight-to": "Only for parcels of up to {to, number} kg",
+          "value-between": "Only for orders of {from} to {to}",
+          "value-from": "Only for orders of {from} or more",
+          "value-to": "Only for orders of up to {to}",
+          "items-between": "Only for orders of {from, number} to {to, number} items",
+          "items-from": "Only for orders of {from, number} items or more",
+          "items-to": "Only for orders of up to {to, number} items"
+        },
+        "problem": {
+          "required": "Fill in “{field}”.",
+          "one-of": "Give at least one of the two.",
+          "range": "The lower end is above the upper end.",
+          "divisor": "The divisor must be 1 or more.",
+          "no-tiers": "Add at least one band.",
+          "tier-fee": "Every band needs a fee.",
+          "open-tier": "Only the last band can be left open.",
+          "tier-order": "Each band must reach higher than the one before."
+        },
+        "about": {
+          "destination": "The method is offered only for these countries or provinces. Give both and an address must be in both.",
+          "weight_range": "The method is offered only when the whole basket weighs within this range.",
+          "dimension_limit": "An item with a side longer than this is not sent this way.",
+          "order_value_range": "The method is offered only when the order value is within this range.",
+          "item_count": "The method is offered only when the number of items is within this range.",
+          "category_allow": "The method is offered only when every item is in one of these collections.",
+          "category_deny": "The method is not offered when any item is in one of these collections.",
+          "product_kind": "The method is offered only when every item is of these kinds.",
+          "customer_group": "The method is offered only to customers in these groups.",
+          "flat": "The fee is this amount, whatever is in the basket.",
+          "tiered_by_price": "The fee by order value, from the first band the order fits in. Leave the last band’s top empty to cover everything above.",
+          "tiered_by_weight": "The fee by basket weight, from the first band it fits in. Leave the last band’s top empty to cover everything above.",
+          "per_item": "This amount is charged for each item in the basket.",
+          "per_kg": "This amount is charged for each kilogram; 1.2 kg counts as 2.",
+          "free_over_threshold": "From this order value up, the fee of the rules above becomes zero.",
+          "handling_fee": "This amount is added to the fee of the rules above.",
+          "percent_of_subtotal": "The fee is a percentage of the order value.",
+          "provider_quote": "The fee is what the carrier quotes for this basket. If it does not answer, the method is not offered.",
+          "volumetric_weight": "A big, light parcel is charged by its size: length × width × height in cm, divided by this number. It is usually 5000 or 6000; ask the carrier.",
+          "fragile_surcharge": "When the basket holds something fragile, this amount is added once to the fee of the rules above.",
+          "module": "An add-on brought this kind of rule. It is not edited here, but it can be moved or removed."
+        },
+        "label": {
+          "destination": {
+            "countries": "Countries",
+            "regions": "Provinces"
+          },
+          "weight_range": {
+            "minGrams": "At least",
+            "maxGrams": "At most"
+          },
+          "dimension_limit": {
+            "maxMm": "Longest side, at most"
+          },
+          "order_value_range": {
+            "minMinor": "At least",
+            "maxMinor": "At most"
+          },
+          "item_count": {
+            "min": "At least",
+            "max": "At most"
+          },
+          "category_allow": {
+            "collections": "Collections"
+          },
+          "category_deny": {
+            "collections": "Collections"
+          },
+          "product_kind": {
+            "kinds": "Kinds of product"
+          },
+          "customer_group": {
+            "groups": "Customer groups"
+          },
+          "flat": {
+            "amountMinor": "Fee"
+          },
+          "tiered_by_price": {
+            "tiers": "Bands"
+          },
+          "tiered_by_weight": {
+            "tiers": "Bands"
+          },
+          "per_item": {
+            "amountMinor": "Fee for each item"
+          },
+          "per_kg": {
+            "amountMinor": "Fee for each kilogram"
+          },
+          "free_over_threshold": {
+            "thresholdMinor": "Free from"
+          },
+          "handling_fee": {
+            "amountMinor": "Amount added"
+          },
+          "percent_of_subtotal": {
+            "basisPoints": "Percent of the order value"
+          },
+          "provider_quote": {
+            "carrierKey": "Carrier"
+          },
+          "volumetric_weight": {
+            "amountMinorPerKg": "Fee for each kilogram",
+            "divisor": "Size divisor"
+          },
+          "fragile_surcharge": {
+            "amountMinor": "Amount added"
+          }
+        },
+        "setting-add": "Add a setting",
+        "setting-name": "Setting",
+        "setting-type": "Type of value",
+        "setting-value": "Value",
+        "setting-kind": {
+          "text": "Text",
+          "number": "Number",
+          "yes-no": "Yes or no",
+          "kept": "Other"
+        },
+        "setting-kept": "Set elsewhere and kept as it is",
+        "setting-yes": "Yes",
+        "setting-no": "No",
+        "places-failed": "The list of countries and provinces could not be read. What is chosen stays; try again later."
       }
     },
     "spec-forms": {
@@ -15526,23 +15792,23 @@
           "replyTo": "Reply to",
           "apiKey": "API key",
           "fromNumber": "Sender number",
-          "pricePerMessageMinor": "Price per message, in the smallest unit",
-          "currencyCode": "Currency code",
+          "pricePerMessageMinor": "Price per message",
+          "currencyCode": "Currency",
           "accountSid": "Account SID",
           "authToken": "Auth token",
           "webhookSecret": "Webhook secret",
           "projectId": "Project id",
           "clientEmail": "Service account email",
-          "privateKey": "Private key"
+          "privateKey": "Private key",
+          "dialect": "Messenger",
+          "token": "Bot token",
+          "walletToken": "Payment token",
+          "subject": "Contact address",
+          "publicKey": "Public key"
         },
         "provider": "Provider",
-        "provider-other": "Another provider",
-        "provider-help": "The providers that already have a channel here. For the rest, choose “Another provider”.",
+        "provider-help": "The channel sends its messages through this provider.",
         "provider-fixed": "The provider cannot change. Make a new channel for that.",
-        "provider-code": "Provider code",
-        "provider-code-help": "As the provider’s plugin declares it, such as EMAIL_SMTP.",
-        "config": "Configuration (JSON)",
-        "config-help": "The provider’s documentation has the names and types of its fields. A secret you type here is visible until the channel is made.",
         "name": "Name",
         "connection": "Connection",
         "attempts": "{succeeded, number} succeeded, {failed, number} failed",
@@ -15557,7 +15823,6 @@
         "why-again-body": "The stored secret belongs to the old address. When you point the channel elsewhere, the server may ask for it again.",
         "after-saving": "After saving",
         "after-saving-body": "Check the connection (no message sent), then send yourself a test.",
-        "no-config": "The configuration has to be a JSON object.",
         "events-search": "Search by event key or name",
         "col": {
           "event": "Event",
@@ -15660,7 +15925,52 @@
         "hours": "{n, plural, one {# hour} other {# hours}}",
         "days": "{n, plural, one {# day} other {# days}}",
         "own-timing": "Its own timing",
-        "no-occurrences": "No occurrences yet"
+        "no-occurrences": "No occurrences yet",
+        "provider-name": {
+          "EMAIL_SMTP": "Email through an SMTP server",
+          "SMS_IPPANEL": "SMS through IPPanel",
+          "SMS_TWILIO": "SMS through Twilio",
+          "WEB_PUSH": "Browser notifications (Web Push)",
+          "PUSH_FCM": "App notifications (Firebase)",
+          "CHAT_BOT_API": "Telegram or Bale bot"
+        },
+        "provider-about": {
+          "EMAIL_SMTP": "Email goes out through your own mail server; your mail host gives you its address and account.",
+          "SMS_IPPANEL": "SMS through your IPPanel account, as free text or approved patterns.",
+          "SMS_TWILIO": "SMS through your Twilio account, for international numbers.",
+          "WEB_PUSH": "Notifications in the browsers of people who allowed them.",
+          "PUSH_FCM": "Notifications in your mobile app, through your Firebase project.",
+          "CHAT_BOT_API": "Messages in Telegram or Bale, from your own bot."
+        },
+        "option": {
+          "dialect": {
+            "telegram": "Telegram",
+            "bale": "Bale"
+          }
+        },
+        "hint": {
+          "port": "Usually 587. If your mail host says 465, use that.",
+          "fromName": "The name people see beside the email, such as your shop’s name.",
+          "apiKey": "In the IPPanel panel, under Developers, Access keys.",
+          "fromNumber": "The account’s sender line, with + and the country code.",
+          "pricePerMessageMinor": "Used to estimate what a broadcast costs. Leave empty to skip the estimate.",
+          "currencyCode": "The currency of the price per message. Leave empty for this provider’s default.",
+          "accountSid": "From the Twilio console; it starts with AC and is 34 characters long.",
+          "webhookSecret": "Optional. Lets the server accept Twilio’s delivery reports.",
+          "subject": "An email or web address the push service can reach you at; it starts with mailto: or https://.",
+          "publicKey": "The VAPID public key, the same one your web app uses.",
+          "projectId": "The project_id from the service account’s key file.",
+          "clientEmail": "The client_email from the same file; it ends in iam.gserviceaccount.com.",
+          "privateKey": "Paste the private_key from the same file here in full, with all its lines.",
+          "token": "The token the bot’s maker (such as BotFather) gave you.",
+          "walletToken": "Optional; needed only to take payments through the bot."
+        },
+        "example": {
+          "host": "smtp.example.com",
+          "fromNumber": "+983000505",
+          "subject": "mailto:admin@example.com"
+        },
+        "scopes-secret": "Change this and the stored secret has to be entered again."
       }
     },
     "orders": {
@@ -19700,10 +20010,10 @@
             },
             "what-for": {
               "title": "Rules",
-              "description": "A list of rules, each with a type and a config. The contract does not say which types and keys exist: they are sent as written, and the server refuses what it does not know.",
+              "description": "Who can use the code, and what it takes off.",
               "fields": {
                 "effects": {
-                  "label": "Rules (JSON)"
+                  "label": "The code’s rules"
                 }
               }
             }
@@ -19733,10 +20043,10 @@
             },
             "rules": {
               "title": "Rules",
-              "description": "A list of rules, each with a type and a config. The contract does not say which types and keys exist: they are sent as written, and the server refuses what it does not know.",
+              "description": "Who can use the code, and what it takes off.",
               "fields": {
                 "rules": {
-                  "label": "Rules (JSON)"
+                  "label": "The code’s rules"
                 }
               }
             }
@@ -19772,7 +20082,174 @@
         "edit-submit": "Save",
         "edit-toast": "Code saved",
         "detail-sub": "{used, plural, one {# use} other {# uses}}",
-        "no-rules": "No rules"
+        "no-rules": "No rules",
+        "rules": {
+          "condition": "Condition {n, number}",
+          "move-up": "Move condition {n, number} up",
+          "move-down": "Move condition {n, number} down",
+          "remove": "Remove condition {n, number}",
+          "what": {
+            "label": "What to check",
+            "choose": "Choose…",
+            "subtotal": "Order total",
+            "items": "Number of items",
+            "dates": "Dates",
+            "products": "Products",
+            "collections": "Collections",
+            "brands": "Brands",
+            "groups": "Customer group",
+            "regions": "Delivery place",
+            "currency": "Currency",
+            "uses": "How many times it can be used",
+            "once": "Once per customer",
+            "first-order": "First order only",
+            "vip": "VIP customers only"
+          },
+          "how": {
+            "label": "Which",
+            "products": {
+              "in": "Any of these products",
+              "not-in": "None of these products"
+            },
+            "collections": {
+              "in": "Items in any of these collections",
+              "not-in": "Items in none of these collections"
+            },
+            "brands": {
+              "in": "Items of any of these brands",
+              "not-in": "Items of none of these brands"
+            },
+            "groups": {
+              "in": "Customers in one of these groups",
+              "not-in": "Customers in none of these groups"
+            }
+          },
+          "value": {
+            "subtotal": "At least",
+            "items": "At least",
+            "starts": "Starts",
+            "ends": "Ends",
+            "starts-time": "Start time",
+            "ends-time": "End time",
+            "optional": "Optional",
+            "uses-total": "In total, at most",
+            "uses-customer": "Per customer, at most",
+            "products": "Products",
+            "collections": "Collections",
+            "brands": "Brands",
+            "groups": "Groups",
+            "regions": "Places",
+            "currency": "Currencies"
+          },
+          "plain": {
+            "once": "Each signed-in customer can use this code once. Guests cannot use it.",
+            "first-order": "Only signed-in customers who have not placed an order before.",
+            "vip": "Only customers marked as VIP."
+          },
+          "unit": {
+            "items": "items",
+            "times": "times",
+            "percent": "%"
+          },
+          "conditions": {
+            "legend": "Who can use it",
+            "description": "The code works only when every condition below is met.",
+            "empty": "No conditions: the code works on every order.",
+            "add": "Add a condition"
+          },
+          "discount": {
+            "legend": "What it takes off",
+            "description": "The discount is taken off the items the conditions allow.",
+            "kind": "Discount",
+            "percent": "A percentage",
+            "fixed": "A fixed amount",
+            "none": "No discount",
+            "percent-value": "Percentage",
+            "fixed-value": "Amount",
+            "cap": "Never more than",
+            "cap-help": "Leave empty for no limit.",
+            "free-shipping": "Free delivery",
+            "free-shipping-help": "Delivery costs nothing when the code works."
+          },
+          "problems": {
+            "choose-what": "Choose what this condition checks.",
+            "amount-needed": "Enter an amount.",
+            "fixed-needed": "Enter an amount above zero.",
+            "count-needed": "Enter a whole number of at least 1.",
+            "dates-needed": "Choose a start, an end, or both.",
+            "dates-order": "The end has to come after the start.",
+            "pick-needed": "Choose at least one.",
+            "uses-needed": "Enter a total, a limit per customer, or both.",
+            "uses-whole": "Limits are whole numbers of at least 1.",
+            "percent-range": "Enter a whole number from 1 to 100.",
+            "cap-positive": "Enter an amount above zero, or leave it empty."
+          },
+          "governed": "This code follows its promotion’s published rules, so the rules saved on the code itself are not used. Change them in the promotion.",
+          "no-currency": "The shop’s main currency could not be read, so amounts cannot be changed here right now.",
+          "kept": {
+            "note": "{count, plural, one {This rule is kept as it is: this form cannot change it.} other {These # rules are kept as they are: this form cannot change them.}}",
+            "types": {
+              "AUDIENCE": "The promotion’s audience",
+              "BUY_X_GET_Y": "Buy some, get some",
+              "COUNTRY": "Delivery country",
+              "CUSTOMER_ALLOWLIST": "Named customers only",
+              "GIFT_WITH_PURCHASE": "Gift with purchase",
+              "TIERED": "Spend more, save more",
+              "SCOPE": "Products, collections or brands, together",
+              "CUSTOMER_GROUP": "Customer groups, in and out together",
+              "VIP_ONLY": "Customers with a tag",
+              "USAGE_LIMIT": "Usage limit",
+              "PERCENTAGE": "Another percentage off",
+              "FIXED": "Another amount off",
+              "CAP": "Another limit on the discount",
+              "FREE_SHIPPING": "Free delivery, again"
+            }
+          },
+          "summary": {
+            "title": "In plain words",
+            "whole": "{effect} {conditions}.",
+            "everyone": "{effect} on every order.",
+            "nothing": "This code takes nothing off yet.",
+            "nothing-with": "This code takes nothing off yet. Its conditions: {conditions}.",
+            "kept-effect": "A discount this form does not change",
+            "with-kept": "{sentence} {count, plural, one {One more rule applies that this form does not change.} other {# more rules apply that this form does not change.}}",
+            "percent": "{percent} off",
+            "fixed": "{amount} off",
+            "capped": "{discount} (at most {cap})",
+            "free-shipping": "free delivery",
+            "subtotal": "on orders of at least {amount}",
+            "items": "{count, plural, one {on orders of at least # item} other {on orders of at least # items}}",
+            "dates-between": "from {start} to {end}",
+            "dates-from": "from {start}",
+            "dates-until": "until {end}",
+            "products-in": "on {names}",
+            "products-not-in": "except on {names}",
+            "collections-in": "on items in {names}",
+            "collections-not-in": "except on items in {names}",
+            "brands-in": "on items of {names}",
+            "brands-not-in": "except on items of {names}",
+            "groups-in": "for customers in {names}",
+            "groups-not-in": "for customers not in {names}",
+            "regions-in": "for orders delivered to {names}",
+            "currency-in": "when paying in {names}",
+            "uses-total": "{count, plural, one {once in total} other {up to # times in total}}",
+            "uses-customer": "{count, plural, one {once per customer} other {up to # times per customer}}",
+            "uses-total-promotion": "{count, plural, one {once in total across every code of its promotion} other {up to # times in total across every code of its promotion}}",
+            "uses-customer-promotion": "{count, plural, one {once per customer across every code of its promotion} other {up to # times per customer across every code of its promotion}}",
+            "minor": "{amount} in the smallest unit of the shop’s money",
+            "once": "once per customer",
+            "first-order": "on a customer’s first order",
+            "vip": "for VIP customers",
+            "count": {
+              "products": "{count, plural, one {# product} other {# products}}",
+              "collections": "{count, plural, one {# collection} other {# collections}}",
+              "brands": "{count, plural, one {# brand} other {# brands}}",
+              "groups": "{count, plural, one {# customer group} other {# customer groups}}",
+              "regions": "{count, plural, one {# place} other {# places}}",
+              "currency": "{count, plural, one {# currency} other {# currencies}}"
+            }
+          }
+        }
       }
     },
     "tax": {

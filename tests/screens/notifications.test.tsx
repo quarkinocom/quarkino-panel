@@ -167,6 +167,8 @@ test("the channels lead to the reminders and to the delivery log", async () => {
 test("a new channel asks for what its provider declares", async () => {
   const { sent } = renderScreen(<NotificationsScreen view="channelNew" />, as);
   fireEvent.change(await screen.findByLabelText(/^Name/), { target: { value: "Second email" } });
+  // The port most mail hosts want is already there.
+  assert.match((screen.getByLabelText(/^Port/) as HTMLInputElement).value, /587/);
   fireEvent.change(screen.getByLabelText(/^Host/), { target: { value: "a.test" } });
   fireEvent.change(screen.getByLabelText(/^Port/), { target: { value: "25" } });
   fireEvent.change(screen.getByLabelText(/^Username/), { target: { value: "shop" } });
@@ -187,6 +189,99 @@ test("a new channel asks for what its provider declares", async () => {
     isActive: true,
     isDefault: false,
   });
+});
+
+test("every provider is offered by name, and nothing asks for JSON", async () => {
+  renderScreen(<NotificationsScreen view="channelNew" />, as);
+  const provider = (await screen.findByLabelText(/^Provider/)) as HTMLSelectElement;
+  const names = [...provider.options].map(({ textContent }) => textContent);
+  assert.deepEqual(names, [
+    "Email through an SMTP server",
+    "SMS through IPPanel",
+    "SMS through Twilio",
+    "Browser notifications (Web Push)",
+    "App notifications (Firebase)",
+    "Telegram or Bale bot",
+  ]);
+  assert.ok(screen.queryByText(/JSON/) === null);
+  assert.ok(screen.queryByText("Another provider") === null);
+});
+
+test("a provider with no channel yet still has its form, with a choice for the messenger", async () => {
+  const { sent, pushed } = renderScreen(<NotificationsScreen view="channelNew" />, as);
+  fireEvent.change(await screen.findByLabelText(/^Provider/), {
+    target: { value: "CHAT_BOT_API" },
+  });
+  fireEvent.change(await screen.findByLabelText(/^Name/), { target: { value: "Shop bot" } });
+  const messenger = screen.getByLabelText(/^Messenger/) as HTMLSelectElement;
+  assert.equal(messenger.value, "telegram");
+  fireEvent.change(messenger, { target: { value: "bale" } });
+  const token = screen.getByLabelText(/^Bot token/) as HTMLInputElement;
+  assert.equal(token.type, "password");
+  fireEvent.change(token, { target: { value: "123:abc" } });
+  submit();
+  await waitFor(() => assert.equal(pushed.length, 1));
+  assert.deepEqual(writes(sent)[0]!.body, {
+    type: "CHAT_BOT_API",
+    name: "Shop bot",
+    config: { dialect: "bale", token: "123:abc" },
+    isActive: true,
+    isDefault: false,
+  });
+  assert.match(pushed[0]!, /^\/system\/notifications\/channels\/ntc_new_\d+(\?|$)/);
+});
+
+test("a value of the wrong shape is said in place, and nothing goes", async () => {
+  const { sent } = renderScreen(<NotificationsScreen view="channelNew" />, as);
+  fireEvent.change(await screen.findByLabelText(/^Provider/), {
+    target: { value: "SMS_TWILIO" },
+  });
+  fireEvent.change(await screen.findByLabelText(/^Name/), { target: { value: "World SMS" } });
+  const sid = screen.getByLabelText(/^Account SID/);
+  fireEvent.change(sid, { target: { value: "not-a-sid" } });
+  fireEvent.change(screen.getByLabelText(/^Auth token/), { target: { value: "t" } });
+  fireEvent.change(screen.getByLabelText(/^Sender number/), { target: { value: "+15550100" } });
+  submit();
+  await waitFor(() => assert.equal(sid.getAttribute("aria-invalid"), "true"));
+  assert.equal(writes(sent).length, 0);
+});
+
+test("a key file's private key keeps its lines", async () => {
+  const { sent } = renderScreen(<NotificationsScreen view="channelNew" />, as);
+  fireEvent.change(await screen.findByLabelText(/^Provider/), { target: { value: "PUSH_FCM" } });
+  fireEvent.change(await screen.findByLabelText(/^Name/), { target: { value: "App" } });
+  fireEvent.change(screen.getByLabelText(/^Project id/), { target: { value: "shop-app-1" } });
+  fireEvent.change(screen.getByLabelText(/^Service account email/), {
+    target: { value: "push@shop-app-1.iam.gserviceaccount.com" },
+  });
+  const key = screen.getByLabelText(/^Private key/);
+  assert.equal(key.tagName, "TEXTAREA");
+  fireEvent.change(key, { target: { value: "-----BEGIN-----\nabc\n-----END-----" } });
+  submit();
+  await waitFor(() => assert.equal(writes(sent).length, 1));
+  const body = writes(sent)[0]!.body as { config: Record<string, unknown> };
+  assert.equal(body.config.privateKey, "-----BEGIN-----\nabc\n-----END-----");
+});
+
+test("the price is in its currency, chosen from the shop's, and the rest stays as the server has it", async () => {
+  const { sent } = renderScreen(editing("ntc_sms"), {
+    permissions: ["notifications.*", "currencies.list"],
+  });
+  const currency = (await screen.findByLabelText(/^Currency/)) as HTMLSelectElement;
+  await waitFor(() => assert.ok([...currency.options].some(({ value }) => value === "EUR")));
+  // One the shop no longer offers is still the channel's.
+  assert.equal(currency.value, "IRR");
+  fireEvent.change(currency, { target: { value: "USD" } });
+  submit();
+  await waitFor(() => assert.equal(writes(sent).length, 1));
+  assert.deepEqual(writes(sent)[0]!.body, { name: "Pattern SMS", config: { currencyCode: "USD" } });
+});
+
+test("without the currencies the currency is typed as its code", async () => {
+  renderScreen(editing("ntc_sms"), as);
+  const currency = (await screen.findByLabelText(/^Currency/)) as HTMLInputElement;
+  assert.equal(currency.tagName, "INPUT");
+  assert.equal(currency.value, "IRR");
 });
 
 test("deleting a channel asks for its name, and says why a default one stays", async () => {

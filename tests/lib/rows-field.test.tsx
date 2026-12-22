@@ -59,3 +59,33 @@ test("a row is added as the binding starts one", () => {
   fireEvent.click(screen.getByRole("button", { name: "Add a component" }));
   assert.deepEqual(seen.value, [{ compound: false }]);
 });
+
+test("a row is checked by its columns, and a row with nothing in it is no answer", async () => {
+  const { validateRows } = await import("../../src/lib/pages/rows-field.tsx");
+  const config = {
+    rows: {
+      columns: [
+        {
+          name: "name",
+          header: "Name",
+          kind: "text",
+          required: true,
+          unique: true,
+          pattern: "^[a-z]+$",
+        },
+        { name: "width", header: "Width", kind: "number", min: 1, max: 10 },
+      ],
+      newRow: {},
+    },
+  };
+  assert.equal(validateRows([{ name: "card", width: 4 }, {}], { config }), null);
+  assert.equal(validateRows([{ name: "", width: null }], { config }), null);
+  assert.deepEqual(validateRows([{ width: 4 }], { config }), { key: "rows-invalid" });
+  assert.deepEqual(validateRows([{ name: "Card" }], { config }), { key: "rows-invalid" });
+  assert.deepEqual(validateRows([{ name: "card", width: 11 }], { config }), {
+    key: "rows-invalid",
+  });
+  assert.deepEqual(validateRows([{ name: "card" }, { name: "card " }], { config }), {
+    key: "duplicate-keys",
+  });
+});

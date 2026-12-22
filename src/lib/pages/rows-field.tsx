@@ -23,6 +23,12 @@ export interface RowsColumn {
   ltr?: boolean;
   min?: number;
   max?: number;
+  /** For a `text` cell: what its value must match, where it has one. */
+  pattern?: string;
+  /** The cell is filled in on every row that has anything in it. */
+  required?: boolean;
+  /** No two rows hold the same value in this cell. */
+  unique?: boolean;
   options?: readonly FieldChoice[];
 }
 
@@ -35,6 +41,47 @@ export interface RowsConfig {
 }
 
 export const isRows = (value: unknown): value is RowValue[] => Array.isArray(value);
+
+const blank = (value: unknown) => value === undefined || value === null || value === "";
+
+/** A row with nothing typed in it, which a binding leaves out of what it sends. */
+export const isBlankRow = (row: RowValue) => Object.values(row).every(blank);
+
+/** Whether one cell holds what its column takes. A row with nothing in it is no answer. */
+function cellIsValid(column: RowsColumn, value: unknown): boolean {
+  if (blank(value)) return column.required !== true;
+  if (column.kind === "number") {
+    return (
+      typeof value === "number" &&
+      (column.min === undefined || value >= column.min) &&
+      (column.max === undefined || value <= column.max)
+    );
+  }
+  if (column.kind === "text" && column.pattern) {
+    return typeof value === "string" && new RegExp(column.pattern).test(value.trim());
+  }
+  return true;
+}
+
+/**
+ * `rows-invalid` while a row that has anything in it holds what its column does
+ * not take, and `duplicate-keys` while two rows hold the same value where a
+ * column wants each one once.
+ */
+export function validateRows(value: RowValue[], field: Pick<FieldMetadata, "config">) {
+  const { columns = [] } = configOf(field as FieldMetadata);
+  const filled = (isRows(value) ? value : []).filter((row) => !isBlankRow(row));
+  const repeated = columns.some(({ name, unique }) => {
+    if (!unique) return false;
+    const held = filled.flatMap((row) => (blank(row[name]) ? [] : [String(row[name]).trim()]));
+    return new Set(held).size !== held.length;
+  });
+  if (repeated) return { key: "duplicate-keys" };
+  const wrong = (isRows(value) ? value : []).some(
+    (row) => !isBlankRow(row) && columns.some((column) => !cellIsValid(column, row[column.name])),
+  );
+  return wrong ? { key: "rows-invalid" } : null;
+}
 
 const configOf = (field: FieldMetadata) => (field.config?.rows ?? {}) as Partial<RowsConfig>;
 

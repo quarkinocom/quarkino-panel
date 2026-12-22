@@ -340,8 +340,23 @@ const EXCHANGES: Exchange[] = [
   },
   {
     operation: operations.createProfileField,
+    body: {
+      key: "tshirt",
+      type: "select",
+      label: "T-shirt",
+      config: { options: [{ value: "s", label: "Small" }] },
+    },
+    status: 201,
+  },
+  {
+    operation: operations.createProfileField,
     body: { key: "national_id", type: "text", label: "x" },
     status: 409,
+  },
+  {
+    operation: operations.updateProfileField,
+    params: { id: "pf_diet" },
+    body: { type: "email", config: null },
   },
   {
     operation: operations.updateProfileField,
@@ -508,7 +523,7 @@ const EXCHANGES: Exchange[] = [
   { operation: operations.getCoupon, params: { id: "nope" }, status: 404 },
   {
     operation: operations.createCoupon,
-    body: { code: "NOWRUZ15", rules: [{ type: "PERCENTAGE", config: {} }] },
+    body: { code: "NOWRUZ15", rules: [{ type: "PERCENTAGE", config: { percent: 15 } }] },
     status: 201,
   },
   { operation: operations.createCoupon, body: { code: "YALDA20", rules: [] }, status: 409 },
@@ -517,6 +532,17 @@ const EXCHANGES: Exchange[] = [
     operation: operations.updateCoupon,
     params: { id: "cpn_old" },
     body: { code: "YALDA20" },
+    status: 409,
+  },
+  {
+    operation: operations.updateCoupon,
+    params: { id: "cpn_yalda" },
+    body: { rules: [{ type: "FIXED", config: { cents: 10_000 } }] },
+  },
+  {
+    operation: operations.updateCoupon,
+    params: { id: "cpn_promotion" },
+    body: { rules: [] },
     status: 409,
   },
   { operation: operations.listTaxClasses },
@@ -1442,6 +1468,28 @@ const EXCHANGES: Exchange[] = [
     body: { leadDays: 1, maxAdvanceDays: 7 },
   },
   { operation: operations.getShippingMethodAvailability, params: { methodId: "mth_courier" } },
+  { operation: operations.listCountries },
+  { operation: operations.listCountryProvinces, params: { code: "IR" } },
+  { operation: operations.listCountryProvinces, params: { code: "XX" }, status: 404 },
+  {
+    operation: operations.updateShippingMethod,
+    params: { id: "mth_post" },
+    body: {
+      rules: [
+        { type: "destination", config: { countries: ["IR"], regions: ["IR-23"] } },
+        {
+          type: "tiered_by_weight",
+          config: {
+            tiers: [
+              { upToGrams: 2000, amountMinor: 70000, currency: "IRT" },
+              { amountMinor: 120000, currency: "IRT" },
+            ],
+          },
+        },
+        { type: "free_over_threshold", config: { thresholdMinor: 3000000 } },
+      ],
+    },
+  },
   { operation: operations.listFieldSets },
   { operation: operations.getSpecForm, params: kitchen },
   { operation: operations.getSpecForm, params: { id: "nope" }, status: 404 },
@@ -1509,6 +1557,15 @@ const EXCHANGES: Exchange[] = [
   {
     operation: operations.createNotificationChannel,
     body: { type: "EMAIL_SMTP", name: "Second email", config: { host: "a.test", password: "x" } },
+    status: 201,
+  },
+  {
+    operation: operations.createNotificationChannel,
+    body: {
+      type: "CHAT_BOT_API",
+      name: "Support bot",
+      config: { dialect: "bale", token: "x" },
+    },
     status: 201,
   },
   {

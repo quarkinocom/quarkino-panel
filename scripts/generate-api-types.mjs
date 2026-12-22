@@ -102,8 +102,11 @@ function coverageOf(specPath) {
   };
 }
 
-/** The operations a signed-in operator's panel can call. */
-const PANEL_PATH = /^\/(?:admin|me)(?:\/|$)/;
+/**
+ * The operations a signed-in operator's panel can call: its own, and the
+ * reference data (countries and their provinces) a form picks places from.
+ */
+const PANEL_PATH = /^\/(?:admin|me|reference)(?:\/|$)/;
 
 /**
  * Where the records are, for a list whose answer holds more than one array.

@@ -18,6 +18,7 @@ import type {
   RecordBinding,
   TableBlockBinding,
 } from "@/lib/pages/binding";
+import { isBlankRow, type RowValue } from "@/lib/pages/rows-field";
 
 import { SimulateDialog } from "./SimulateDialog";
 
@@ -193,8 +194,45 @@ const fields: FieldBindings = {
   },
   priv: { name: "isPrivate" },
   store: { name: "storageTarget" },
-  rend: { name: "renditionSet", config: () => ({ language: "json" }) },
+  renditions: {
+    name: "renditionSet",
+    // The server's own rules for a rendition: a name it can store under, sizes
+    // in pixels up to 8,000, and a second of the video up to an hour in.
+    columns: {
+      rendition: {
+        name: "name",
+        ltr: true,
+        required: true,
+        unique: true,
+        pattern: "^[a-z][a-z0-9_]*$",
+      },
+      "width-px": { name: "width", kind: "number", min: 1, max: 8000 },
+      "height-px": { name: "height", kind: "number", min: 1, max: 8000 },
+      "video-second": { name: "fromVideoAtSec", kind: "number", min: 0, max: 3600 },
+    },
+    rules: { max: 12 },
+  },
 };
+
+const SIZES = ["width", "height", "fromVideoAtSec"] as const;
+
+/** The rows as the contract keeps them: by name, with only the sizes that were given. */
+function renditionSetOf(rows: unknown): Limits["renditionSet"] {
+  return Object.fromEntries(
+    (Array.isArray(rows) ? (rows as RowValue[]) : [])
+      .filter((row) => !isBlankRow(row))
+      .map((row) => [
+        String(row.name ?? "").trim(),
+        Object.fromEntries(
+          SIZES.flatMap((size) => (typeof row[size] === "number" ? [[size, row[size]]] : [])),
+        ),
+      ]),
+  );
+}
+
+/** One row a rendition, in the order the server gave them. */
+const renditionRows = (set: Policy["renditionSet"]): RowValue[] =>
+  Object.entries(set ?? {}).map(([name, sizes]) => ({ name, ...sizes }));
 
 /** What was typed as a ceiling. What does not read as one goes as it is, for the server to refuse. */
 function ceilingOf(text: string): number {
@@ -211,7 +249,6 @@ function limits(values: FormValues): Limits {
   const size = toRange(values.size);
   const files = toRange(values.files);
   const open = null as unknown as number;
-  const written = String(values.renditionSet ?? "").trim();
   return {
     name: String(values.name).trim(),
     description: String(values.description ?? "").trim() || null,
@@ -229,7 +266,7 @@ function limits(values: FormValues): Limits {
     maxFiles: files.to ?? open,
     isPrivate: values.isPrivate === true,
     storageTarget: String(values.storageTarget ?? "").trim() || null,
-    renditionSet: written ? (JSON.parse(written) as Limits["renditionSet"]) : {},
+    renditionSet: renditionSetOf(values.renditionSet),
   };
 }
 
@@ -265,8 +302,7 @@ const form: FormBinding<Policy> = {
         value: String(size / MEGABYTE),
       })),
       files: { from: minFiles ?? null, to: maxFiles ?? null },
-      renditionSet:
-        Object.keys(renditionSet ?? {}).length > 0 ? JSON.stringify(renditionSet, null, 2) : "",
+      renditionSet: renditionRows(renditionSet),
     }),
     request: (values) => ({ body: limits(values) satisfies Body<"updateUploadPolicy"> }),
     title: "edit-title",

@@ -189,18 +189,6 @@
       "why": "The destinations are chosen in the form's own picker."
     },
     {
-      "at": "views.schedForm.sections.which-list.fields.format.options.csv.description",
-      "why": "The design has no description for it."
-    },
-    {
-      "at": "views.schedForm.sections.which-list.fields.format.options.xlsx.description",
-      "why": "The design has no description for it."
-    },
-    {
-      "at": "views.schedForm.sections.which-list.fields.format.options.json.description",
-      "why": "The design has no description for it."
-    },
-    {
       "at": "views.new.sections.which-rows",
       "why": "The saved views and filters depend on the list chosen: each exporter's answer carries a JSON schema for them, which nothing draws."
     },

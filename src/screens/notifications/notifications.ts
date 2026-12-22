@@ -14,6 +14,8 @@ import { formatDateTime } from "@/lib/format";
 import type { Chip, ColumnBindings, Reading, RecordSource, RowSource } from "@/lib/pages/binding";
 import type { PageAction, PageCard, PageColumn } from "@/lib/pages/schema";
 
+import { KNOWN_FIELDS } from "./providers";
+
 export type Channel = Answer<"getNotificationChannel">;
 export type Kind = Channel["kind"];
 export type ConfigField = NonNullable<Channel["configFields"]>[number];
@@ -83,27 +85,8 @@ export const holdsSecret = (config: Channel["config"], name: string) =>
   config[`has${name.charAt(0).toUpperCase()}${name.slice(1)}`] === true;
 
 /** The names the panel has words for. A plugin's own is shown as it is. */
-const FIELD_WORDS = [
-  "host",
-  "port",
-  "user",
-  "password",
-  "fromEmail",
-  "fromName",
-  "replyTo",
-  "apiKey",
-  "fromNumber",
-  "pricePerMessageMinor",
-  "currencyCode",
-  "accountSid",
-  "authToken",
-  "webhookSecret",
-  "projectId",
-  "clientEmail",
-  "privateKey",
-];
 export const fieldLabel = (name: string, { words }: Reading) =>
-  FIELD_WORDS.includes(name) ? words(`field.${name}`) : name;
+  KNOWN_FIELDS.has(name) ? words(`field.${name}`) : name;
 
 /** The design has it in a menu above the list, and a list has only buttons there. */
 export const TO_REMINDERS: PageAction = {

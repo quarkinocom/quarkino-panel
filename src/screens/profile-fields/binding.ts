@@ -2,12 +2,14 @@ import {
   getProfileField,
   listProfileFields,
   listRoles,
+  listUploadPolicies,
   updateProfileField,
 } from "@/lib/api/generated/quarkino-operations";
 import type { Answer, Body, Row } from "@/lib/api/shapes";
 import type { FormValues } from "@/lib/forms/types";
 import type {
   Chip,
+  ChoiceSource,
   FieldBindings,
   FormBinding,
   ListBinding,
@@ -115,24 +117,141 @@ const text = (value: unknown) => (typeof value === "string" ? value.trim() : "")
 const ids = (value: unknown): string[] => (Array.isArray(value) ? (value as string[]) : []);
 const order = (value: unknown) => (typeof value === "number" ? { sortOrder: value } : {});
 
+/* ---- Type settings ------------------------------------------------------- */
+
+type Settings = Record<string, unknown>;
+
 /**
- * What the settings box holds as the object the contract wants. Text that is
- * not an object is sent as it is, so the server's own refusal, in the operator's
- * language, lands on the box.
+ * The settings each type takes, as Quarkino Core's field registry declares them
+ * (`configSchema` of each type). A type not named here takes none, and the
+ * server refuses any it is sent.
  */
-function settings(value: unknown): Created["config"] | undefined {
-  const raw = text(value);
-  if (!raw) return undefined;
-  try {
-    const parsed: unknown = JSON.parse(raw);
-    if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
-      return parsed as Record<string, unknown>;
-    }
-  } catch {
-    // Left to the server to refuse.
-  }
-  return raw as never;
+const SETTINGS: Readonly<Record<string, readonly string[]>> = {
+  text: ["minLength", "maxLength"],
+  textarea: ["minLength", "maxLength"],
+  number: ["min", "max", "integer"],
+  select: ["options"],
+  multiselect: ["options"],
+  image: ["uploadPolicyKey"],
+  file: ["uploadPolicyKey"],
+};
+const KNOWN = new Set(Object.values(SETTINGS).flat());
+
+const takes =
+  (...names: string[]) =>
+  (values: FormValues) =>
+    (SETTINGS[String(values.type)] ?? []).some((name) => names.includes(name));
+
+/** An option as the server keeps it. A list of bare words is read as one too. */
+const optionRows = (value: unknown) =>
+  (Array.isArray(value) ? value : []).flatMap((option: unknown) => {
+    if (typeof option === "string") return [{ label: option, value: option }];
+    if (!option || typeof option !== "object") return [];
+    const { value: stored, label } = option as { value?: unknown; label?: unknown };
+    return typeof stored === "string" ? [{ label: text(label) || stored, value: stored }] : [];
+  });
+
+/** Rows as the request has them: a row with no stored value stores its label. */
+function optionsFrom(value: unknown) {
+  const seen = new Set<string>();
+  return (Array.isArray(value) ? value : []).flatMap((row: Record<string, unknown>) => {
+    const label = text(row?.label);
+    const stored = text(row?.value) || label;
+    if (!stored || seen.has(stored)) return [];
+    seen.add(stored);
+    return [{ value: stored, label: label || stored }];
+  });
 }
+
+/** What the form opens on, from the settings the field has. */
+function settingsValues(config: Field["config"]): FormValues {
+  const own: Settings = config ?? {};
+  const number = (name: string) => (typeof own[name] === "number" ? own[name] : undefined);
+  return {
+    minLength: number("minLength"),
+    maxLength: number("maxLength"),
+    min: number("min"),
+    max: number("max"),
+    integer: own.integer === true,
+    options: optionRows(own.options),
+    uploadPolicyKey: typeof own.uploadPolicyKey === "string" ? own.uploadPolicyKey : undefined,
+  };
+}
+
+/**
+ * The settings to send for the type chosen. What the form does not know of the
+ * stored ones (another source of options, the kind of asset) is kept; what
+ * belongs to another type is dropped, since the server checks them against
+ * this one. `null` clears them, where the field had some and keeps none.
+ */
+export function settingsFor(
+  values: FormValues,
+  stored?: Field["config"],
+): Settings | null | undefined {
+  const own = SETTINGS[String(values.type)];
+  const had = stored && Object.keys(stored).length > 0;
+  if (!own) return had ? null : undefined;
+  const out: Settings = Object.fromEntries(
+    Object.entries(stored ?? {}).filter(([name]) => !KNOWN.has(name)),
+  );
+  for (const name of own) {
+    const value = values[name];
+    if (name === "integer") {
+      if (value === true) out.integer = true;
+    } else if (name === "options") {
+      const options = optionsFrom(value);
+      if (options.length > 0) out.options = options;
+    } else if (name === "uploadPolicyKey") {
+      if (text(value)) out.uploadPolicyKey = text(value);
+    } else if (typeof value === "number") {
+      out[name] = value;
+    }
+  }
+  if (Object.keys(out).length > 0) return out;
+  return had ? null : undefined;
+}
+
+const policies: ChoiceSource = {
+  operation: listUploadPolicies,
+  choice: (policy: Row<"listUploadPolicies", "policies">) =>
+    policy.key ? { value: policy.key, label: policy.displayTitle ?? policy.key } : null,
+};
+
+/** One control for each setting, drawn while the type chosen takes it. */
+const settingsFields: FieldBindings = {
+  minLength: {
+    name: "minLength",
+    rules: { min: 0 },
+    errors: ["config.minLength"],
+    when: takes("minLength"),
+  },
+  maxLength: {
+    name: "maxLength",
+    rules: { min: 1 },
+    errors: ["config.maxLength"],
+    when: takes("maxLength"),
+  },
+  min: { name: "min", errors: ["config.min"], when: takes("min") },
+  max: { name: "max", errors: ["config.max"], when: takes("max") },
+  integer: { name: "integer", errors: ["config.integer"], when: takes("integer") },
+  options: {
+    name: "options",
+    rules: { min: 1 },
+    columns: {
+      "label-people-see": { name: "label" },
+      "stored-value": { name: "value", ltr: true },
+    },
+    newRow: { label: "", value: "" },
+    errors: ["config.options", "config.optionsFrom"],
+    when: takes("options"),
+  },
+  upload: {
+    name: "uploadPolicyKey",
+    choices: policies,
+    errors: ["config.uploadPolicyKey", "config.assetKind"],
+    when: takes("uploadPolicyKey"),
+  },
+};
 
 const create: FormBinding<Field> = {
   kind: "form",
@@ -140,10 +259,10 @@ const create: FormBinding<Field> = {
     ...shared,
     key: { name: "key", rules: { pattern: "^[a-z][a-z0-9_]{0,50}$", maxLength: 51 } },
     ph: { name: "placeholder", rules: { maxLength: 200 } },
-    config: { name: "config", config: () => ({ language: "json" }) },
+    ...settingsFields,
   },
   request: (values: FormValues) => {
-    const config = settings(values.config);
+    const config = settingsFor(values);
     return {
       body: {
         key: text(values.key),
@@ -178,6 +297,7 @@ const edit: FormBinding<Field> = {
     },
     key: { name: "key" },
     active: { name: "isActive" },
+    ...settingsFields,
   },
   request: () => {
     throw new Error("The edit page never creates.");
@@ -204,25 +324,30 @@ const edit: FormBinding<Field> = {
       isSearchable: field.isSearchable ?? false,
       // Unsaid is active, as the list draws it: a save must not turn it off.
       isActive: active(field),
+      ...settingsValues(field.config),
     }),
-    request: (values, params) => ({
-      params: { id: params.id! },
-      body: {
-        label: text(values.label),
-        type: values.type as Changes["type"],
-        // Emptied means cleared, which the contract says as `null`.
-        helpText: text(values.helpText) || null,
-        groupKey: text(values.groupKey) || null,
-        ...order(values.sortOrder),
-        surfaces: ids(values.surfaces) as Changes["surfaces"],
-        involvedRoleIds: ids(values.involvedRoleIds),
-        isRequired: Boolean(values.isRequired),
-        requiredRoleIds: ids(values.requiredRoleIds),
-        isUnique: Boolean(values.isUnique),
-        isSearchable: Boolean(values.isSearchable),
-        isActive: Boolean(values.isActive),
-      } satisfies Changes,
-    }),
+    request: (values, params, field) => {
+      const config = settingsFor(values, field.config);
+      return {
+        params: { id: params.id! },
+        body: {
+          label: text(values.label),
+          type: values.type as Changes["type"],
+          // Emptied means cleared, which the contract says as `null`.
+          helpText: text(values.helpText) || null,
+          groupKey: text(values.groupKey) || null,
+          ...order(values.sortOrder),
+          surfaces: ids(values.surfaces) as Changes["surfaces"],
+          involvedRoleIds: ids(values.involvedRoleIds),
+          isRequired: Boolean(values.isRequired),
+          requiredRoleIds: ids(values.requiredRoleIds),
+          isUnique: Boolean(values.isUnique),
+          isSearchable: Boolean(values.isSearchable),
+          isActive: Boolean(values.isActive),
+          ...(config !== undefined && { config }),
+        } satisfies Changes,
+      };
+    },
     title: "edit-title",
     submit: "edit-submit",
     toast: "edit-toast",
