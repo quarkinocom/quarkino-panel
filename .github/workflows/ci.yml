@@ -115,7 +115,7 @@ jobs:
   bundle:
     needs: build
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/setup
@@ -125,6 +125,13 @@ jobs:
           path: .
       - name: Bundle budget (performance-baseline.json)
         run: npm run bundle:check
+      # What the lightest route, the dashboard, sign-in and a screen are made
+      # of, by package and by file: the answer to "why does this route load
+      # that much" lives in this log, not on somebody's machine.
+      - name: What each first load is made of
+        if: always()
+        continue-on-error: true
+        run: node scripts/bundle-analyse.mjs /blank / /signin /commerce/orders
       # The file a stale baseline should become, measured here so that nobody
       # has to build to get it. Committing it is still somebody's decision.
       - name: Record the baseline this build would have
