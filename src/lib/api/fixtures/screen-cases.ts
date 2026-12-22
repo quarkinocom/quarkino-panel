@@ -89,7 +89,6 @@ const seed = (): Case[] => [
     entryId: null,
     entryTitle: null,
     ownerEmail: "negar@example.com",
-    ownerUserId: null,
     status: "submitted",
     statuses: STATUSES,
     editableByCustomer: false,

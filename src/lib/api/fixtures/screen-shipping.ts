@@ -226,7 +226,7 @@ const DESCRIPTORS: Answer<"getShippingDescriptors"> = {
     },
     {
       type: "flat",
-      kind: "price",
+      kind: "rate",
       labelKey: "shipping.rule_type.flat",
       label: "Flat fee",
       atLeastOneOf: [],
@@ -237,7 +237,7 @@ const DESCRIPTORS: Answer<"getShippingDescriptors"> = {
     },
     {
       type: "free_over_threshold",
-      kind: "price",
+      kind: "rate",
       labelKey: "shipping.rule_type.free_over_threshold",
       label: "Free over an amount",
       atLeastOneOf: [],
@@ -250,7 +250,7 @@ const DESCRIPTORS: Answer<"getShippingDescriptors"> = {
     },
     {
       type: "tiered_by_price",
-      kind: "price",
+      kind: "rate",
       labelKey: "shipping.rule_type.tiered_by_price",
       label: "Tiers by order value",
       atLeastOneOf: [],

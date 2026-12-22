@@ -43,7 +43,8 @@ function drawn(kind: string, data: Data | null | undefined) {
                 ? { caption: data.unit }
                 : {}),
           };
-    return { kind: Array.isArray(figure.spark) ? "trend" : kind, data: figure };
+    const trend = currency !== null && Array.isArray((data as { spark?: unknown }).spark);
+    return { kind: trend ? "trend" : kind, data: figure };
   }
   if (kind === "list") return { kind: "records", data: data ?? null };
   if (kind === "timeseries" && data) {
