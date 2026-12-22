@@ -201,6 +201,35 @@ test("a first password is replaced before the panel opens", async ({ page, conso
   expect(consoleErrors).toEqual([]);
 });
 
+test("a first password typed while the page is still loading is kept", async ({
+  page,
+  consoleErrors,
+}) => {
+  // A slow phone: the page the sign-in opens is on screen, from the server,
+  // seconds before its scripts arrive.
+  let slow = false;
+  await page.route("**/_next/static/chunks/**", async (route) => {
+    if (slow) await new Promise((resolve) => setTimeout(resolve, 3000));
+    await route.continue();
+  });
+  await page.goto("/signin");
+  await page.getByLabel("Email").fill(FIXTURE_FIRST_PASSWORD.email);
+  await page.getByLabel(/^Password/).fill(OPERATOR.password);
+  slow = true;
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
+
+  await expect(page.getByRole("heading", { name: "Change your password" })).toBeVisible();
+  await page.locator("input[name=current-password]").fill(OPERATOR.password);
+  await page.locator("input[name=new-password]").fill("a longer password");
+  await page.locator("input[name=repeat-password]").fill("a longer password");
+  await page.getByRole("button", { name: "Save password" }).click();
+
+  await expect(page.getByRole("heading", { name: "Change your password" })).toHaveCount(0);
+  await expect(page).not.toHaveURL(/password=/);
+  await expect(page.getByRole("navigation").first()).toBeVisible();
+  expect(consoleErrors).toEqual([]);
+});
+
 test("an emailed link sets a new password, and its token never stays in the address", async ({
   page,
   consoleErrors,

@@ -16,6 +16,10 @@ import { PasswordInput } from "@/components/ui/password-input";
 import { TRANSPORT_ERROR, isAppError, type AppError } from "@/lib/api/app-error";
 import { signInFailureMessage } from "@/lib/api/react/useSignIn";
 
+const subscribeNever = () => () => {};
+const yes = () => true;
+const no = () => false;
+
 export interface PasswordChangeFormProps {
   /** Sends the change. Rejects with an `AppError`. */
   onChangePassword: (change: { currentPassword: string; newPassword: string }) => Promise<void>;
@@ -44,6 +48,18 @@ export default function PasswordChangeForm({
   );
   const [error, setError] = React.useState<AppError | null>(null);
   const [pending, setPending] = React.useState(false);
+
+  // The form arrives in the server's HTML, and the operator gets here by a full
+  // load, so on a slow phone it is on screen well before it is alive. What was
+  // typed into it then is thrown away when React takes the fields over, and a
+  // press of Save before that is the browser's own submit, which puts the
+  // passwords in the address. So nothing in it can be typed in or pressed until
+  // it works, and the first field takes the focus once it can.
+  const hydrated = React.useSyncExternalStore(subscribeNever, yes, no);
+  const currentField = React.useRef<HTMLInputElement>(null);
+  React.useEffect(() => {
+    if (hydrated) currentField.current?.focus();
+  }, [hydrated]);
 
   const wrongCurrent = error?.key === "auth.current_password_incorrect";
   const refusedNew = newPasswordRefusal(error);
@@ -79,7 +95,7 @@ export default function PasswordChangeForm({
       <div className="mx-auto w-full max-w-md">
         <AuthHeading title={t("must-title")} description={t("must-description")} />
         <form onSubmit={submit} noValidate>
-          <div className="space-y-6">
+          <fieldset disabled={!hydrated} className="min-w-0 space-y-6">
             {/* A refusal that belongs to a field is said on the field alone. */}
             {error && !wrongCurrent && !refusedNew && (
               <AuthFailure
@@ -95,7 +111,7 @@ export default function PasswordChangeForm({
               <PasswordInput
                 name="current-password"
                 autoComplete="current-password"
-                autoFocus
+                ref={currentField}
                 value={current}
                 onChange={(event) => setCurrent(event.target.value)}
               />
@@ -111,7 +127,7 @@ export default function PasswordChangeForm({
             <Button className="w-full" variant="ghost" size="sm" onClick={onSignOut}>
               {t("sign-out")}
             </Button>
-          </div>
+          </fieldset>
         </form>
       </div>
     </MainContent>
