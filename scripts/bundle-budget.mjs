@@ -54,8 +54,9 @@ export const ROUTE_GROWTH_KB = 20;
 export const ROUTE_CEILING_KB = 445;
 /**
  * Where the ceiling is going: the standard's figure for a route's First Load
- * JS. Not enforced — the framework alone, React and Next's runtime, is about
- * 160 KB of it — but each lowering of the ceiling is a step towards it.
+ * JS. Not enforced: the framework alone, React and Next's runtime, is about
+ * 150 KB of it (`/_global-error` measures 148.6 KB). Each lowering of the
+ * ceiling is a step towards it.
  */
 export const ROUTE_TARGET_KB = 200;
 /** Below this, a difference is noise: a hash change, a comment, a reorder. */
