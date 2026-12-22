@@ -16,7 +16,8 @@ const isViews = (spec: RequestSpec) => spec.path.startsWith("/admin/saved-views"
 /** Answers the saved views alone, and leaves everything else to the fixtures. */
 const views = (answer: RawResponse) => (spec: RequestSpec) => (isViews(spec) ? answer : null);
 const asked = (sent: readonly RequestSpec[]) =>
-  sent.filter(({ method, path }) => method === "GET" && path === "/admin/users").at(-1)?.query;
+  sent.filter(({ method, path }) => method === "GET" && /^\/admin\/users\/?$/.test(path)).at(-1)
+    ?.query;
 const group = () => screen.findByRole("group", { name: "Saved views" });
 const pressed = (name: string | RegExp) =>
   screen.getByRole("button", { name }).getAttribute("aria-pressed");
