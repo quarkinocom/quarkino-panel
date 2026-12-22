@@ -135,6 +135,11 @@ import { taxonomyFieldEntry } from "./entries/TaxonomyField.ts";
 import { textareaEntry } from "./entries/Textarea.ts";
 import { textareaFieldEntry } from "./entries/TextareaField.ts";
 import { textFieldEntry } from "./entries/TextField.ts";
+import { moneyFieldEntry } from "./entries/MoneyField.ts";
+import { rowsFieldEntry } from "./entries/RowsField.ts";
+import { codeFieldEntry } from "./entries/CodeField.ts";
+import { latinTextFieldEntry } from "./entries/LatinTextField.ts";
+import { dateTimeFieldEntry } from "./entries/DateTimeField.ts";
 import { toastEntry } from "./entries/Toast.ts";
 import { workspaceSwitcherEntry } from "./entries/WorkspaceSwitcher.ts";
 import { secretFieldEntry } from "./entries/SecretField.ts";
@@ -310,6 +315,11 @@ export const catalogMeta: CatalogMeta[] = [
   mediaFieldEntry,
   referenceFieldEntry,
   taxonomyFieldEntry,
+  moneyFieldEntry,
+  rowsFieldEntry,
+  codeFieldEntry,
+  latinTextFieldEntry,
+  dateTimeFieldEntry,
   detailShellEntry,
   listShellEntry,
   filterBarEntry,
