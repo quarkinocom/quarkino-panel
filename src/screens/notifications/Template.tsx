@@ -1,4 +1,5 @@
 "use client";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import * as React from "react";
 
@@ -6,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Heading } from "@/components/ui/heading-level";
 import { SchemaForm } from "@/components/ui/schema-form";
-import { SkeletonText } from "@/components/ui/skeleton";
+import { Skeleton, SkeletonText } from "@/components/ui/skeleton";
 import { useToast } from "@/components/ui/toast";
 import { localeNames, locales } from "@/i18n/config";
 import { isAppError } from "@/lib/api/app-error";
@@ -42,6 +43,12 @@ import { VariableList } from "./Variables";
 registerPageFields();
 
 type Saved = Answer<"getNotificationTemplate">;
+
+/** An email is read as it will look, through the sanitiser, which needs the browser. */
+const RichTextView = dynamic(() => import("@/components/fields/RichTextView"), {
+  ssr: false,
+  loading: () => <Skeleton className="rounded-control h-20 w-full" />,
+});
 
 const text = (value: unknown) => (typeof value === "string" ? value : "");
 const languageOf = (locale: string) =>
@@ -176,9 +183,16 @@ function TemplateForm({ saved, open }: { saved: Saved; open: OpenText }) {
           </CardTitle>
         </CardHeader>
         <CardContent>
-          <p dir="auto" className="text-theme-sm text-foreground wrap-anywhere whitespace-pre-wrap">
-            {saved.body}
-          </p>
+          {saved.channelKind === "email" ? (
+            <RichTextView html={saved.body} />
+          ) : (
+            <p
+              dir="auto"
+              className="text-theme-sm text-foreground wrap-anywhere whitespace-pre-wrap"
+            >
+              {saved.body}
+            </p>
+          )}
         </CardContent>
       </Card>
     );

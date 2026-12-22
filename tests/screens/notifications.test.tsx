@@ -418,7 +418,7 @@ test("the order of a route is sent whole", async () => {
 /* ---- Texts --------------------------------------------------------------- */
 
 test("a variable the event does not have is refused on the body", async () => {
-  const { sent } = renderScreen(template("email"), as);
+  const { sent } = renderScreen(template("sms"), as);
   fireEvent.change(await screen.findByLabelText(/^Body/), {
     target: { value: "Hi {{discountCode}}" },
   });
@@ -430,6 +430,84 @@ test("a variable the event does not have is refused on the body", async () => {
     subject: "Order {{orderNumber}}",
     body: "Hi {{discountCode}}",
   });
+});
+
+/**
+ * What ProseMirror asks of a layout engine when it moves the caret. jsdom has
+ * no layout, so the answers are empty rather than missing.
+ */
+function withoutLayout() {
+  const range = document.createRange().constructor.prototype as Record<string, unknown>;
+  range.getClientRects ??= () => [];
+  range.getBoundingClientRect ??= () => ({
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    width: 0,
+    height: 0,
+  });
+  (document as unknown as Record<string, unknown>).elementFromPoint ??= () => null;
+}
+
+/** The body's menu: the subject has one of the same name above it. */
+async function chooseFrom(menu: string, item: string) {
+  fireEvent.keyDown(screen.getAllByRole("button", { name: menu }).at(-1)!, { key: "Enter" });
+  fireEvent.click(await screen.findByRole("menuitem", { name: item }));
+}
+
+test("an email is written in the editor, held to what an email keeps", async () => {
+  withoutLayout();
+  const { sent } = renderScreen(template("email"), as);
+  const box = await screen.findByRole("textbox", { name: /^Body/ });
+  assert.ok(within(box).getByText(/your order is placed/));
+  // An email keeps no pictures, tables or direction, so none is offered.
+  for (const absent of ["Insert image", "Insert table", "Right to left", "Align to start"]) {
+    assert.ok(screen.queryByRole("button", { name: absent }) === null, absent);
+  }
+  assert.ok(screen.getByRole("button", { name: "Centre" }));
+  // A variable is chosen, never typed.
+  const editor = (
+    box as unknown as { editor: { commands: Record<string, (...a: unknown[]) => boolean> } }
+  ).editor;
+  editor.commands.focus("end");
+  await chooseFrom("Insert a variable", "{{orderTotal}}");
+  submit();
+  await waitFor(() => assert.equal(writes(sent).length, 1));
+  assert.equal(
+    (writes(sent)[0]!.body as { body: string }).body,
+    "<p>Hello {{customerName}}, your order is placed.{{orderTotal}}</p>",
+  );
+});
+
+test("a text message counts its messages, and takes variables from a menu", async () => {
+  renderScreen(template("sms"), as);
+  const box = (await screen.findByLabelText(/^Body/)) as HTMLTextAreaElement;
+  assert.ok(screen.getByText("45 characters · one text message"));
+  fireEvent.change(box, { target: { value: "سفارش {{orderNumber}} ثبت شد." } });
+  assert.ok(screen.getByText(/^With Persian letters or emoji/));
+  box.setSelectionRange(0, 0);
+  await chooseFrom("Insert a variable", "{{customerName}}");
+  assert.equal(box.value, "{{customerName}}سفارش {{orderNumber}} ثبت شد.");
+  // The subject is not sent by text message, and the form says so.
+  assert.ok(screen.getByText(/^Not sent with the message/));
+});
+
+test("a push is a title and one plain paragraph, counted", async () => {
+  renderScreen(template("push"), as);
+  assert.equal(
+    ((await screen.findByRole("textbox", { name: /^Title/ })) as HTMLInputElement).value,
+    "Order {{orderNumber}}",
+  );
+  assert.ok(screen.getByText("45 characters"));
+  assert.ok(screen.getByText(/^Sent as one paragraph of plain text/));
+  assert.equal(screen.getAllByRole("button", { name: "Insert a variable" }).length, 2);
+});
+
+test("a chat text says which marks the messenger formats", async () => {
+  renderScreen(template("chat"), as);
+  assert.ok(await screen.findByText(/^Plain text\. \*bold\*, _italic_/));
+  assert.ok(screen.getByText("45 characters"));
 });
 
 test("a preview is of what is written, and sends nothing to anybody", async () => {
