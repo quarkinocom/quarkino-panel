@@ -29,7 +29,7 @@ const seed = (): View[] => [
     id: "svw_customers",
     resource: "users",
     name: "My customers",
-    query: { filters: { role: "CUSTOMER" }, sort: [{ field: "createdAt", dir: "desc" }] },
+    query: { filters: { role: "CUSTOMER" }, sort: "-createdAt" },
     scope: "PRIVATE",
     isDefault: false,
     mine: true,
@@ -43,6 +43,25 @@ const seed = (): View[] => [
  * one the server could not count, which is not the same as none.
  */
 const COUNTS: Readonly<Record<string, number | null>> = { svw_admins: 2, svw_customers: null };
+
+/** As core checks a view's named query on save: `sort` is the list's own string. */
+const misshapen = (query: unknown) => {
+  const sort = (query as { sort?: unknown } | null)?.sort;
+  return sort !== undefined && typeof sort !== "string"
+    ? {
+        ok: false,
+        status: 422,
+        body: {
+          error: {
+            code: "VALIDATION_ERROR",
+            key: "saved_view.sort_invalid",
+            message: "This sort cannot be saved.",
+            details: { fields: { "query.sort": "This sort cannot be saved." } },
+          },
+        },
+      }
+    : null;
+};
 
 const missing = () => refuse(404, "NOT_FOUND", "admin.saved_view_not_found", "No such view.");
 
@@ -70,6 +89,8 @@ export function savedViewAnswers(): FixtureAnswer[] {
     [
       createSavedView,
       ({ body }) => {
+        const refused = misshapen(body.query);
+        if (refused) return refused;
         const name = String(body.name ?? "").trim();
         const resource = String(body.resource ?? "");
         if (views.some((view) => view.resource === resource && view.name === name && view.mine)) {
@@ -100,6 +121,8 @@ export function savedViewAnswers(): FixtureAnswer[] {
       ({ params, body }) => {
         const view = find(params.id);
         if (!view) return missing();
+        const refused = misshapen(body.query);
+        if (refused) return refused;
         Object.assign(view, {
           ...(body.name !== undefined ? { name: String(body.name) } : {}),
           ...(body.query !== undefined ? { query: body.query } : {}),

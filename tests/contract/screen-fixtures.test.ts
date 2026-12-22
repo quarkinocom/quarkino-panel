@@ -113,9 +113,14 @@ const EXCHANGES: Exchange[] = [
     status: 409,
   },
   {
+    operation: operations.createSavedView,
+    body: { resource: "users", name: "Sorted", query: { sort: [{ field: "email", dir: "asc" }] } },
+    status: 422,
+  },
+  {
     operation: operations.updateSavedView,
     params: { id: "svw_customers" },
-    body: { query: { search: "neg" } },
+    body: { query: { filters: { q: "neg" }, sort: "-createdAt" } },
   },
   { operation: operations.updateSavedView, params: { id: "svw_nope" }, body: {}, status: 404 },
   { operation: operations.makeSavedViewDefault, params: { id: "svw_customers" } },

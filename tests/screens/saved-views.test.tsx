@@ -7,7 +7,8 @@ import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import type { RawResponse, RequestSpec } from "../../src/lib/api/transport.ts";
 import type { Operation } from "../../src/lib/api/operations.ts";
 import type { RequestParts } from "../../src/lib/pages/binding.ts";
-import { countOf, savedViewsFor, stateOf } from "../../src/screens/saved-views.ts";
+import { listUsers } from "../../src/lib/api/generated/quarkino-operations.ts";
+import { countOf, queryOf, savedViewsFor, stateOf } from "../../src/screens/saved-views.ts";
 import { UsersScreen } from "../../src/screens/users/UsersScreen.tsx";
 import { refusal, renderScreen, type ScreenOptions } from "../support/screen.tsx";
 
@@ -197,6 +198,27 @@ test("a stored question is read field by field, and what is not the panel's is d
   assert.deepEqual(stateOf({ sort: [{ field: "email", dir: "sideways" }], pageSize: 2.5 }), {});
   // Empty is absent, as the panel writes it.
   assert.deepEqual(stateOf({ search: " ", sort: [], filters: {}, range: { from: "" } }), {});
+});
+
+test("a view is written in the server's named shape, and read back as it was captured", () => {
+  const state = {
+    search: "neg",
+    sort: [{ field: "email", dir: "desc" as const }],
+    filters: { role: "ADMIN" },
+    range: { from: "2026-01-01", to: "2026-02-01" },
+    pageSize: 50,
+  };
+  const query = queryOf(state, listUsers.list);
+  assert.deepEqual(query, {
+    filters: { role: "ADMIN", q: "neg", createdFrom: "2026-01-01", createdTo: "2026-02-01" },
+    sort: "-email",
+    pageSize: 50,
+  });
+  assert.deepEqual(stateOf(query, listUsers.list), state);
+  // A list that takes no search keeps it beside the named keys, where it is not counted.
+  assert.deepEqual(queryOf({ search: "neg" }), { search: "neg" });
+  assert.equal(countOf({ query: { search: "neg" }, count: 3 } as never), null);
+  assert.equal(countOf({ query: query, count: 3 } as never), 3);
 });
 
 test("the store sends each change to its own operation, and reads back the panel's shape", async () => {
