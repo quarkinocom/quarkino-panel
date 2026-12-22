@@ -1,0 +1,55 @@
+{
+  "paths": {
+    "list": "/data/export-destinations",
+    "detail": "/data/export-destinations/[id]",
+    "form": "/data/export-destinations/new",
+    "edit": "/data/export-destinations/[id]/edit"
+  },
+  "editPaths": {
+    "edit": "/data/export-destinations/[id]/edit"
+  },
+  "omit": [
+    {
+      "at": "views.edit.callout",
+      "why": "Nothing draws a callout above a form, and how many schedules deliver here is not on the destination."
+    },
+    {
+      "at": "views.list.columns.used",
+      "why": "The contract does not say how many schedules deliver to a destination; the schedules answer names the destination, but it is another screen's list."
+    },
+    {
+      "at": "views.detail.tabs.overview.side.scheduled-exports-using-it",
+      "why": "A sample of schedules. The destination does not list its schedules, and the server names the number when it refuses a delete."
+    },
+    {
+      "at": "views.detail.tabs.history",
+      "why": "No operation answers the changes made to one destination; the audit log is its own screen."
+    },
+    {
+      "at": "dialogs.deleteInUse.blocks",
+      "why": "A sample of schedules; the server names the number when it refuses."
+    },
+    {
+      "at": "dialogs.deleteInUse.callout",
+      "why": "It describes schedules this operator cannot see; the server's refusal names the number."
+    }
+  ],
+  "text": {
+    "views.form.sections.address.fields.pathPrefix.help": [
+      "فایل‌ها زیر این پیشوند در سطل ذخیره می‌شوند.",
+      "Files are stored under this prefix in the bucket."
+    ],
+    "dialogs.deleteInUse.title": ["«{name}» حذف شود؟", "Delete “{name}”?"],
+    "dialogs.deleteInUse.body": [
+      "فایل‌هایی که در سطل هستند همان‌جا می‌مانند. تا خروجی شبانه‌ای به این مقصد می‌فرستد حذف نمی‌شود؛ ابتدا آن خروجی‌ها را حذف کنید.",
+      "Files already in the bucket stay there. While a scheduled export still delivers here the delete is refused; delete those exports first."
+    ],
+    "dialogs.deleteInUse.confirm.label": ["حذف", "Delete"],
+    "dialogs.delete.title": ["«{name}» حذف شود؟", "Delete “{name}”?"],
+    "dialogs.delete.confirm.label": ["حذف", "Delete"],
+    "dialogs.deleteInUse.toast": ["مقصد حذف شد", "Destination deleted"]
+  },
+  "words": {
+    "sealed": ["ذخیره و قفل شده؛ دیگر نمایش داده نمی‌شود", "Stored sealed; never shown again"]
+  }
+}

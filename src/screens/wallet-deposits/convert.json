@@ -1,0 +1,38 @@
+{
+  "paths": {
+    "list": "/commerce/wallet-deposits",
+    "detail": "/commerce/wallet-deposits/[id]"
+  },
+  "omit": [
+    {
+      "at": "views.list.views",
+      "why": "The saved views are All, Pending and Reversed; the status filter is the same thing, and a saved view would need a name the server does not keep."
+    },
+    {
+      "at": "views.detail.callout",
+      "why": "The detail view has no place for a note above its tabs. What a reversal means is in the statuses beside the details."
+    },
+    {
+      "at": "views.list.filters.customer",
+      "why": "The contract filters by a person's id, and a filter here is a choice among a few; a person is found among thousands."
+    },
+    {
+      "at": "views.list.filters.product",
+      "why": "The contract filters by a product's key and has no list of the keys deposits were opened under, so there is nothing to offer."
+    },
+    {
+      "at": "views.list.filters.paid-by",
+      "why": "The contract filters by a payment method's or provider's key and has no list of them to offer."
+    }
+  ],
+  "words": {
+    "pending": ["در انتظار", "Pending"],
+    "paid": ["پرداخت‌شده", "Paid"],
+    "failed": ["ناموفق", "Failed"],
+    "cancelled": ["انصراف", "Cancelled"],
+    "superseded": ["جایگزین‌شده", "Superseded"],
+    "reversed": ["برگشت‌خورده", "Reversed"],
+    "title": ["واریز {amount} · {name}", "Deposit of {amount} · {name}"],
+    "detail-sub": ["{product} · {by} · {date}", "{product} · {by} · {date}"]
+  }
+}

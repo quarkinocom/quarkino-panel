@@ -1,0 +1,81 @@
+{
+  "paths": {
+    "list": "/commerce/wallets",
+    "wallet": "/commerce/wallets/[id]"
+  },
+  "omit": [
+    {
+      "at": "views.newWallet",
+      "why": "A wallet is made for one owner, and the contract takes the owner's id in the body. The list's search is not carried to another page, and no field of the design holds the owner."
+    },
+    {
+      "at": "views.list.actions.new-wallet",
+      "why": "Its page is left out: see views.newWallet."
+    },
+    {
+      "at": "views.list.filters.customer",
+      "why": "The customer is what the search box says: the operation needs a person's id and has no other way to find one."
+    },
+    {
+      "at": "dialogs.entry",
+      "why": "The entries table already shows every fact of an entry that its drawer did."
+    },
+    {
+      "at": "views.wallet.tabs.entries.main.entries-newest-first.rowActions.details",
+      "why": "Its drawer is left out."
+    },
+    {
+      "at": "views.wallet.tabs.entries.main.entries-newest-first.actions.filter-kind",
+      "why": "The design only toasts that it filtered. The entries are read with the operation's own `kind` filter, which needs the kinds the modules declare, and no operation lists them."
+    },
+    {
+      "at": "views.wallet.tabs.summary.main.range",
+      "why": "A page's form block writes; this one would only choose the dates a read is made for."
+    },
+    {
+      "at": "views.wallet.tabs.summary.main.by-kind.actions.work-it-out",
+      "why": "Its only effect in the design is a toast; the table reads when the tab opens."
+    }
+  ],
+  "text": {
+    "views.list.search": ["شناسهٔ مشتری", "The customer’s id"],
+    "views.list.empty.title": ["شناسهٔ یک مشتری را بنویسید", "Type a customer’s id"],
+    "dialogs.adjust.title": ["شارژ یا برداشت دستی «{name}»", "Credit or debit “{name}” by hand"],
+    "dialogs.adjust.fields.dir.options.debit.description": [
+      "تا سقف قابل خرج",
+      "Up to what is available"
+    ],
+    "dialogs.adjust.fields.reason.help": ["تا ۵۰۰ نویسه.", "Up to 500 characters."],
+    "dialogs.adjust.confirm.label": ["ثبت", "Record"],
+    "dialogs.adjust.toast": ["تغییر ثبت شد", "Adjustment recorded"],
+    "dialogs.freeze.title": ["مسدود کردن «{name}»؟", "Freeze “{name}”?"],
+    "dialogs.freeze.body": [
+      "مشتری نمی‌تواند از آن خرج کند، انتقال دهد یا شارژش کند و در پرداخت کنار گذاشته می‌شود. واریزها (مثل بازپرداخت) همچنان می‌نشینند. دلیلی ثبت نمی‌شود و به مشتری پیامی نمی‌رود.",
+      "The customer cannot spend, transfer or top it up, and checkout skips it. Credits such as refunds still land. No reason is recorded and the customer is not told."
+    ],
+    "dialogs.freeze.confirm.label": ["مسدود کردن", "Freeze"],
+    "dialogs.unfreeze.title": ["رفع مسدودی «{name}»؟", "Unfreeze “{name}”?"],
+    "dialogs.backfill.toast": ["کیف پول‌ها ساخته شد", "Wallets made"],
+    "views.wallet.tabs.summary.main.stats.items.opening.label": ["ماندهٔ اول", "Opening balance"],
+    "views.wallet.tabs.summary.main.stats.items.closing.label": ["ماندهٔ آخر", "Closing balance"]
+  },
+  "words": {
+    "active": ["فعال", "Active"],
+    "frozen": ["مسدود", "Frozen"],
+    "default": ["پیش‌فرض", "Default"],
+    "detail-sub": ["{code} · {currency}", "{code} · {currency}"],
+    "search-first": ["شناسهٔ یک مشتری را بنویسید", "Type a customer’s id"],
+    "no-entries": ["هنوز گردشی نیست", "No entries yet"],
+    "credit": ["واریز", "Credit"],
+    "debit": ["برداشت", "Debit"],
+    "credit-amount": ["+{amount}", "+{amount}"],
+    "debit-amount": ["−{amount}", "−{amount}"],
+    "adjust-credit": ["واریز {amount} به «{name}»؟", "Credit {amount} to “{name}”?"],
+    "adjust-debit": ["برداشت {amount} از «{name}»؟", "Debit {amount} from “{name}”?"],
+    "adjust-recorded": [
+      "ثبت می‌شود و قابل حذف نیست؛ برای جبران، عکسش را ثبت کنید.",
+      "It is recorded and cannot be removed; to undo, record the opposite."
+    ],
+    "drifted": ["اختلاف دفتر", "Ledger drift"]
+  }
+}

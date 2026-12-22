@@ -65,6 +65,9 @@ function FormDialog({
   const { t, params, perform, tools } = usePage();
   const tPages = useTranslations("pages");
   const toast = dialog.toast ?? dialog.confirm.label;
+  // A second Enter before the first answer is not a second request: what this
+  // sends may move money or stock, and nothing on the server tells the two apart.
+  const sending = React.useRef(false);
 
   return (
     <Modal isOpen onClose={onClose} layout="sections">
@@ -84,10 +87,19 @@ function FormDialog({
             </Button>
           }
           onSubmit={async (sent) => {
-            const answer = await perform(
-              dialog.confirm.operation!,
-              binding.request(sent, params, subject.record),
-            );
+            if (sending.current) return;
+            sending.current = true;
+            let answer: unknown;
+            try {
+              answer = await perform(
+                dialog.confirm.operation!,
+                binding.request(sent, params, subject.record),
+              );
+            } catch (error) {
+              // Refused or unanswered: the operator may try again from the form.
+              sending.current = false;
+              throw error;
+            }
             onClose();
             binding.after?.(answer as never, tools, sent);
           }}

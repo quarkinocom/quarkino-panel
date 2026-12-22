@@ -1,0 +1,30 @@
+"use client";
+import { useTranslations } from "next-intl";
+
+import type { PageParams } from "@/lib/pages/binding";
+import { PageFromSpec } from "@/lib/pages/PageFromSpec";
+
+import { binding } from "./binding";
+import { config } from "./config";
+
+export function ExportsScreen({
+  view,
+  editing,
+  params,
+}: {
+  view: "jobs" | "new" | "job" | "presets" | "schedules" | "schedule" | "schedForm";
+  editing?: boolean;
+  params?: PageParams;
+}) {
+  const t = useTranslations("screens.exports");
+  return (
+    <PageFromSpec
+      config={config}
+      binding={binding}
+      t={t}
+      view={view}
+      editing={editing}
+      params={params}
+    />
+  );
+}

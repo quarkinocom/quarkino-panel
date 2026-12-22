@@ -909,3 +909,152 @@ test("a label is made, and a record's notes and changes are read", async ({
   await passesAxe(page);
   expect(consoleErrors).toEqual([]);
 });
+
+test("a deposit is opened from the list, and its money is in the currency it came with", async ({
+  page,
+  consoleErrors,
+}) => {
+  await page.goto("/commerce/wallet-deposits");
+  await passesAxe(page);
+  await page
+    .getByRole("link", { name: /^Ali Nouri/ })
+    .first()
+    .click();
+  await expect(page).toHaveURL(/\/commerce\/wallet-deposits\/dep_2(\?.*)?$/);
+  await expect(page.getByRole("heading", { level: 1, name: /€12\.50/ })).toBeVisible();
+  await passesAxe(page);
+  expect(consoleErrors).toEqual([]);
+});
+
+test("a top-up product is opened, and what it sells is in its own currencies", async ({
+  page,
+  consoleErrors,
+}) => {
+  await page.goto("/commerce/wallet-top-up-products");
+  await passesAxe(page);
+  await page.getByRole("link", { name: /^10 euro credit/ }).click();
+  await expect(page).toHaveURL(/\/commerce\/wallet-top-up-products\/eur-10(\?.*)?$/);
+  await expect(page.getByText("€10.00")).toBeVisible();
+  await expect(page.getByText("$11.50")).toBeVisible();
+  await passesAxe(page);
+
+  await page.goto("/commerce/wallet-top-up-products/eur-10/edit");
+  await expect(page.getByLabel("Title")).toHaveValue("10 euro credit");
+  await passesAxe(page);
+  expect(consoleErrors).toEqual([]);
+});
+
+test("a customer's wallets are found by id, and one is opened with its entries", async ({
+  page,
+  consoleErrors,
+}) => {
+  await page.goto("/commerce/wallets?q=usr_negar");
+  await expect(page.getByRole("link", { name: /^Euro wallet/ })).toBeVisible();
+  await passesAxe(page);
+  await page.getByRole("link", { name: /^Euro wallet/ }).click();
+  await expect(page).toHaveURL(/\/commerce\/wallets\/wal_eur(\?.*)?$/);
+  await expect(page.getByRole("heading", { level: 1, name: "Euro wallet" })).toBeVisible();
+  await expect(page.getByText("+€45.00").first()).toBeVisible();
+  await passesAxe(page);
+  expect(consoleErrors).toEqual([]);
+});
+
+test("the payments to review are listed with each amount in its own currency", async ({
+  page,
+  consoleErrors,
+}) => {
+  await page.goto("/commerce/payment-transactions");
+  await expect(page.getByText("€12.50").first()).toBeVisible();
+  await passesAxe(page);
+  expect(consoleErrors).toEqual([]);
+});
+
+test("the refunds the gateway never answered are listed with each amount in its own currency", async ({
+  page,
+  consoleErrors,
+}) => {
+  await page.goto("/commerce/refund-attempts");
+  await expect(page.getByText("QK-10401")).toBeVisible();
+  await expect(page.getByText("€12.50").first()).toBeVisible();
+  await passesAxe(page);
+  expect(consoleErrors).toEqual([]);
+});
+
+test("the holds are listed, and one is opened", async ({ page, consoleErrors }) => {
+  await page.goto("/commerce/reservations");
+  await expect(page.getByRole("button", { name: /^Linen coat, M/ })).toBeVisible();
+  await passesAxe(page);
+  await page.getByRole("button", { name: /^Linen coat, M/ }).click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await passesAxe(page);
+  expect(consoleErrors).toEqual([]);
+});
+
+test("an export destination is opened, and its address changed", async ({
+  page,
+  consoleErrors,
+}) => {
+  await page.goto("/data/export-destinations");
+  await page.getByRole("link", { name: /^Warehouse bucket/ }).click();
+  await expect(page).toHaveURL(/\/data\/export-destinations\/dst_1(\?.*)?$/);
+  await expect(page.getByRole("heading", { level: 1, name: "Warehouse bucket" })).toBeVisible();
+  await expect(page.getByText("Stored sealed; never shown again")).toBeVisible();
+  await passesAxe(page);
+
+  await page.getByRole("link", { name: "Change address or key", exact: true }).click();
+  await expect(page.getByRole("textbox", { name: "Bucket" })).toHaveValue("warehouse-feed");
+  await passesAxe(page);
+  const saved = page.waitForRequest((request) => request.method() === "PATCH");
+  await page.getByRole("textbox", { name: "Bucket" }).fill("warehouse-2");
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  expect((await saved).postDataJSON()).toEqual({ bucket: "warehouse-2" });
+  expect(consoleErrors).toEqual([]);
+});
+
+test("an export is followed from its list to its page, and a schedule is opened", async ({
+  page,
+  consoleErrors,
+}) => {
+  await page.goto("/data/exports");
+  await page.getByRole("link", { name: /^customers-2026-12-12\.csv/ }).click();
+  await expect(page).toHaveURL(/\/data\/exports\/jobs\/tj_ready(\?.*)?$/);
+  await expect(page.getByRole("button", { name: "Download" })).toBeVisible();
+  await passesAxe(page);
+
+  await page.goto("/data/exports/schedules");
+  await page.getByRole("link", { name: /^Orders for the warehouse/ }).click();
+  await expect(page).toHaveURL(/\/data\/exports\/schedules\/sch_1(\?.*)?$/);
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Orders for the warehouse" }),
+  ).toBeVisible();
+  await passesAxe(page);
+  expect(consoleErrors).toEqual([]);
+});
+
+test("an audit entry is opened, and a support visit is read", async ({ page, consoleErrors }) => {
+  await page.goto("/system/audit");
+  await page.getByRole("button", { name: "Negar Rezaei" }).click();
+  await expect(page.getByRole("dialog").getByText("aud_1")).toBeVisible();
+  await passesAxe(page);
+  await page.keyboard.press("Escape");
+
+  await page.goto("/system/audit/visits");
+  await page.getByRole("link", { name: "Maryam Hosseini" }).first().click();
+  await expect(page).toHaveURL(/\/system\/audit\/visits\/vis_/);
+  await expect(page.getByText("reads are not recorded").first()).toBeVisible();
+  await passesAxe(page);
+  expect(consoleErrors).toEqual([]);
+});
+
+test("an import job is checked before it is applied", async ({ page, consoleErrors }) => {
+  await page.goto("/data/imports");
+  await page.getByRole("link", { name: "Prices" }).first().click();
+  await expect(page).toHaveURL(/\/data\/imports\/catalog\.prices(\?.*)?$/);
+  await passesAxe(page);
+
+  await page.goto("/data/imports/catalog.prices/jobs/tj_import");
+  await page.getByRole("button", { name: "Check the file" }).click();
+  await expect(page.getByRole("button", { name: "Apply" })).toBeVisible();
+  await passesAxe(page);
+  expect(consoleErrors).toEqual([]);
+});

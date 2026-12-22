@@ -58,6 +58,16 @@ import { retentionAnswers } from "./screen-retention.ts";
 import { caseAnswers } from "./screen-cases.ts";
 import { claimAnswers } from "./screen-claims.ts";
 import { webhookAnswers } from "./screen-webhooks.ts";
+import { walletDepositAnswers } from "./screen-wallet-deposits.ts";
+import { walletTopUpAnswers } from "./screen-wallet-top-ups.ts";
+import { reservationAnswers } from "./screen-reservations.ts";
+import { refundAttemptAnswers } from "./screen-refund-attempts.ts";
+import { transactionAnswers } from "./screen-transactions.ts";
+import { walletAnswers } from "./screen-wallets.ts";
+import { exportDestinationAnswers } from "./screen-export-destinations.ts";
+import { exportAnswers } from "./screen-exports.ts";
+import { auditAnswers } from "./screen-audit.ts";
+import { importAnswers } from "./screen-imports.ts";
 
 /** `/a/{id}` against `/a/x`, with the parameters it found, or `null`. */
 function matched(pattern: string, path: string): Record<string, string> | null {
@@ -124,6 +134,16 @@ const everyAnswer = () => [
   ...membershipPlanAnswers(),
   ...dashboardAnswers(),
   ...reportAnswers(),
+  ...walletDepositAnswers(),
+  ...walletTopUpAnswers(),
+  ...walletAnswers(),
+  ...transactionAnswers(),
+  ...refundAttemptAnswers(),
+  ...reservationAnswers(),
+  ...exportDestinationAnswers(),
+  ...exportAnswers(),
+  ...auditAnswers(),
+  ...importAnswers(),
 ];
 
 const OPERATIONS = everyAnswer().map(([operation]) => operation);

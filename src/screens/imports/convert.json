@@ -1,0 +1,481 @@
+{
+  "paths": {
+    "list": "/data/imports",
+    "upload": "/data/imports/[key]",
+    "preview": "/data/imports/[key]/jobs/[id]"
+  },
+  "custom": [
+    {
+      "at": "views.upload",
+      "why": "The page holds the file, the import's parameters and the answer of the upload, and goes on to the job."
+    },
+    {
+      "at": "views.preview",
+      "why": "A job is read, previewed and applied from one page that draws what the job's state says: not yet previewed, previewed, applied, or refused. The preview answer and its one-time token live on the page, since nothing stores them."
+    }
+  ],
+  "text": {
+    "views.upload.subtitle": ["فایل، ستون‌ها و قالب", "The file, its columns and its template"],
+    "views.preview.title": ["بررسی فایل", "Check the file"],
+    "views.preview.subtitle": ["هنوز چیزی نوشته نشده", "Nothing is written until you apply"],
+    "dialogs.apply.title": ["این فایل اعمال شود؟", "Apply this file?"],
+    "dialogs.apply.toast": ["فایل اعمال شد", "The file was applied"],
+    "dialogs.template.title": ["قالب {name}", "Template for {name}"]
+  },
+  "words": {
+    "step-upload": ["بارگذاری", "Upload"],
+    "step-preview": ["پیش‌نمایش", "Preview"],
+    "step-apply": ["اعمال", "Apply"],
+    "preview-now": ["بررسی فایل", "Check the file"],
+    "preview-again": ["بررسی دوباره", "Check again"],
+    "apply": ["اعمال", "Apply"],
+    "apply-failures": ["دریافت ردیف‌های ردشده", "Download refused rows"],
+    "not-previewed": ["هنوز بررسی نشده", "Not checked yet"],
+    "not-previewed-body": [
+      "فایل بارگذاری شده است و چیزی نوشته نشده. بررسی، فایل را واقعاً اجرا می‌کند و سپس همه‌چیز را برمی‌گرداند.",
+      "The file is uploaded and nothing is written. Checking runs it for real, then rolls everything back."
+    ],
+    "running-title": ["در حال کار", "Working"],
+    "running-body": ["این صفحه خودش دوباره می‌خواند.", "This page asks again by itself."],
+    "c-created": ["ساخته‌شده", "Created"],
+    "c-updated": ["به‌روزشده", "Updated"],
+    "c-skipped": ["بدون تغییر", "Unchanged"],
+    "c-errors": ["خطا", "Errors"],
+    "c-failed": ["ردشده", "Refused"],
+    "c-written": ["نوشته‌شده", "Written"],
+    "errors-title": [
+      "{count, plural, one {یک ردیف خطا دارد} other {# ردیف خطا دارند}}",
+      "{count, plural, one {# row has errors} other {# rows have errors}}"
+    ],
+    "errors-body": [
+      "با «همه یا هیچ»، یک ردیف بد یعنی هیچ‌چیز نوشته نمی‌شود. فایل را درست کنید و دوباره بارگذاری کنید، یا «بهترین تلاش» را برگزینید.",
+      "With all-or-nothing, one bad row means nothing is written. Fix the file and upload it again, or choose best effort to leave the bad rows out."
+    ],
+    "t-errors": ["ردیف‌های دارای خطا (نمونه)", "Rows with errors (samples)"],
+    "t-effect": ["اثر بر قیمت‌ها", "Effect on prices"],
+    "col-line": ["ردیف", "Line"],
+    "col-record": ["رکورد", "Record"],
+    "col-problem": ["مشکل", "Problem"],
+    "col-column": ["ستون", "Column"],
+    "col-product": ["نمونه", "Row"],
+    "col-before": ["پیش از", "Before"],
+    "col-after": ["پس از", "After"],
+    "t-columns": ["ستون‌ها", "Columns"],
+    "extra": ["اضافه", "Extra"],
+    "optional": ["اختیاری", "Optional"],
+    "extra-sub": [
+      "این ورودی آن را نمی‌شناسد و نوشته نمی‌شود.",
+      "This import does not know it; it is not written."
+    ],
+    "missing-sub": ["اختیاری است و همان‌طور که هست می‌ماند.", "Optional; left as it is."],
+    "mode": ["شیوه‌ی اعمال", "How to apply"],
+    "all-or-nothing": ["همه یا هیچ", "All or nothing"],
+    "all-or-nothing-sub": [
+      "با یک ردیف بد هیچ‌چیز نوشته نمی‌شود.",
+      "One bad row and nothing is written."
+    ],
+    "best-effort": ["بهترین تلاش", "Best effort"],
+    "best-effort-sub": [
+      "هر ردیف جدا؛ ردیف‌های بد کنار گذاشته می‌شوند.",
+      "Each row on its own; bad rows are left out."
+    ],
+    "apply-dry-title": ["آنچه نوشته می‌شود", "What will be written"],
+    "apply-created": ["{n, number} رکورد تازه", "{n, number} new records"],
+    "apply-updated": ["{n, number} رکورد تغییر می‌کند", "{n, number} records change"],
+    "apply-skipped": ["{n, number} ردیف بدون تغییر", "{n, number} rows unchanged"],
+    "apply-errors": [
+      "{n, number} ردیف خطادار کنار گذاشته می‌شود",
+      "{n, number} rows with errors left out"
+    ],
+    "apply-nothing": [
+      "با این خطاها در حالت «همه یا هیچ» هیچ‌چیز نوشته نمی‌شود.",
+      "With these errors, all-or-nothing would write nothing."
+    ],
+    "apply-warn": [
+      "بازگشتی در کار نیست. مقدارهای قدیمی در تاریخچه‌ی هر رکورد می‌مانند.",
+      "There is no undo. Old values stay in each record’s history."
+    ],
+    "applied": ["اعمال شد", "Applied"],
+    "applied-title": [
+      "{count, plural, one {یک ردیف نوشته نشد} other {# ردیف نوشته نشد}}",
+      "{count, plural, one {# row was not written} other {# rows were not written}}"
+    ],
+    "applied-body": [
+      "فایل ردیف‌های ردشده سرستون‌های خودتان را دارد، با ستونی برای دلیل. درستش کنید و دوباره بارگذاری کنید؛ ردیف‌های درست رد می‌شوند.",
+      "The refused-rows file has your own headers plus a reason column. Fix it and upload it again; rows that are already right are skipped."
+    ],
+    "aborted-title": ["چیزی نوشته نشد", "Nothing was changed"],
+    "aborted-body": [
+      "به یک ردیف بد رسید و همه‌چیز را برگرداند. «یک ردیف ردشده» یعنی همان‌جا ایستاد، نه اینکه فقط یک ردیف بد است. فایل را درست کنید، یا دوباره بررسی کنید و با بهترین تلاش اعمال کنید.",
+      "It reached a bad row and rolled everything back. “1 refused” means it stopped there, not that only one row is bad. Fix the file, or check again and apply with best effort."
+    ],
+    "expired-title": ["اعتبار پیش‌نمایش تمام شد", "The preview has expired"],
+    "expired-body": [
+      "پیش‌نمایش سی دقیقه معتبر است. دوباره بررسی کنید و سپس اعمال کنید.",
+      "A preview lasts thirty minutes. Check again, then apply."
+    ],
+    "failed-title": ["کار ناموفق بود", "The job failed"],
+    "records": [
+      "رکوردهایی که این ورودی ساخت یا تغییر داد",
+      "Records this import created or changed"
+    ],
+    "records-note": [
+      "ردیف‌های بدون تغییر نمی‌آیند. بازگشتی در کار نیست؛ مقدارهای قدیمی در تاریخچه‌ی هر رکورد هستند.",
+      "Unchanged rows are not listed. There is no undo; old values are in each record’s history."
+    ],
+    "col-type": ["نوع رکورد", "Record type"],
+    "col-id": ["شناسه", "Record id"],
+    "col-action": ["کار", "Action"],
+    "a-create": ["ساخته شد", "Created"],
+    "a-update": ["تغییر کرد", "Updated"],
+    "more": ["بیشتر", "More"],
+    "none-written": ["رکوردی نوشته نشد", "No record was written"],
+    "f-file": ["فایل", "File"],
+    "f-import": ["ورودی", "Import"],
+    "f-rows": ["ردیف‌ها", "Rows"],
+    "f-id": ["شناسه", "Id"],
+    "f-key": ["کلید", "Key"],
+    "f-match": ["تطبیق با", "Matched by"],
+    "f-about": ["درباره", "About"],
+    "up-columns": ["ستون‌های فایل", "Columns of the file"],
+    "col-name": ["نام", "Name"],
+    "col-type2": ["نوع", "Type"],
+    "read-only": ["فقط‌خواندنی", "Read only"],
+    "writable": ["قابل نوشتن", "Writable"],
+    "template": ["دریافت قالب", "Download the template"],
+    "tips-1": ["سرستون‌ها را انگلیسی نگه دارید", "Keep the headers in English"],
+    "tips-1b": [
+      "سرستونِ ترجمه‌شده، ستونِ گم‌شده حساب می‌شود.",
+      "A translated header counts as a missing column."
+    ],
+    "tips-2": ["همه‌ی ستون‌های قابل نوشتن باید باشند", "Every writable column must be there"],
+    "tips-2b": [
+      "حتی برای تغییر یکی از آن‌ها. از قالب یا یک خروجی شروع کنید.",
+      "Even to change one of them. Start from the template or an export."
+    ],
+    "tips-3": ["خروجیِ دست‌نخورده چیزی را تغییر نمی‌دهد", "An unedited export changes nothing"],
+    "tips-3b": [
+      "سرستون‌های خروجی همان سرستون‌های ورودی‌اند.",
+      "Export headers are the import headers."
+    ],
+    "tips": ["پیش از بارگذاری", "Before you upload"],
+    "not-found": ["چنین ورودی‌ای نیست", "There is no such import"],
+    "none": ["هیچ", "None"],
+    "previous": ["قبلی", "Previous"],
+    "steps": ["گام‌ها", "Steps"],
+    "upload": ["بارگذاری و بررسی", "Upload and check"],
+    "uploading": ["در حال بارگذاری", "Uploading"],
+    "file": ["فایل", "File"],
+    "file-help": [
+      "CSV، XLSX یا JSONL، تا ۲۵ مگابایت. سرستون‌ها همان ستون‌های بالا باشند.",
+      "CSV, XLSX or JSONL, up to 25 MB. The headers are the columns above."
+    ],
+    "drop-here": ["فایل را اینجا بیندازید", "Drop the file here"],
+    "drop-now": ["رها کنید", "Let go to choose it"],
+    "choose-file": ["انتخاب فایل", "Choose a file"],
+    "chosen": ["فایل برگزیده: {name}", "Chosen: {name}"],
+    "no-file": ["فایلی برگزیده نشده", "No file chosen"],
+    "params": ["مقدارهای این ورودی", "Values this import asks for"],
+    "param-required": ["{key} (لازم)", "{key} (required)"],
+    "upload-failed": ["بارگذاری انجام نشد.", "The upload did not go through."],
+    "upload-no-job": [
+      "بارگذاری انجام شد، اما شناسه‌ی کار برنگشت.",
+      "The file was uploaded, but no job came back."
+    ],
+    "another-file": ["فایل دیگر", "Another file"],
+    "e-row-out_of_scope": [
+      "«{value}» به چیزی تعلق دارد که به آن دسترسی ندارید. تغییری نکرد و رکورد تازه‌ای هم برایش ساخته نشد.",
+      "“{value}” belongs to something you do not have access to. It was not changed, and no new record was created for it."
+    ],
+    "e-cell-not_an_integer": ["«{value}» عدد صحیح نیست.", "“{value}” is not a whole number."],
+    "e-cell-formula_error": [
+      "این سلول خطای صفحه‌گسترده دارد ({value}). فرمول را اصلاح کنید یا مقدار درست را جای‌گذاری کنید.",
+      "That cell holds a spreadsheet error ({value}). Fix the formula, or paste the value it should have."
+    ],
+    "e-cell-number_too_large": [
+      "«{value}» بزرگ‌تر از آن است که دقیق ذخیره شود.",
+      "“{value}” is too large to be stored exactly."
+    ],
+    "e-cell-not_a_number": [
+      "«{value}» عدد نیست. عدد را ساده و بدون جداکننده بنویسید، مانند 1234.56.",
+      "“{value}” is not a number. Use a plain figure with no separators, like 1234.56."
+    ],
+    "e-cell-not_a_boolean": [
+      "«{value}» مقدار بله/خیر نیست.",
+      "“{value}” is not a yes or no value."
+    ],
+    "e-cell-unknown_date_format": [
+      "معنای «{value}» روشن نیست: قالب عددی سلول آن را نمی‌شناسیم. قالب سلول را تاریخ کنید یا تاریخ را به شکل 2026-03-14 بنویسید.",
+      "We cannot tell what “{value}” means: its cell uses a number format we do not recognise. Format it as a date, or type the date as 2026-03-14."
+    ],
+    "e-cell-number_in_date_column": [
+      "«{value}» عددی ساده در ستون تاریخ است. قالب سلول را تاریخ کنید یا تاریخ را به شکل 2026-03-14 بنویسید.",
+      "“{value}” is a plain number in a date column. Format the cell as a date, or type the date as 2026-03-14."
+    ],
+    "e-cell-not_a_date": [
+      "«{value}» تاریخ نیست. از قالب 2026-03-14 استفاده کنید.",
+      "“{value}” is not a date. Use the form 2026-03-14."
+    ],
+    "e-cell-unsupported_type": ["این ستون درون‌بری‌پذیر نیست.", "That column cannot be imported."],
+    "e-redirect-match_kind_unknown": [
+      "هر تغییرمسیر یا یک مسیر دقیق را تطبیق می‌دهد یا یک الگو. «exact» یا «pattern» بنویسید، یا ستون را برای قاعدهٔ دقیق خالی بگذارید.",
+      "A redirect matches either one exact path or a pattern. Write “exact” or “pattern”, or leave the column empty for an exact rule."
+    ],
+    "e-redirect-self_loop": [
+      "یک تغییر مسیر نمی‌تواند به مسیر مبدأ خودش اشاره کند.",
+      "A redirect cannot point at its own source path."
+    ],
+    "e-redirect-would_loop": [
+      "این مقصد یک حلقهٔ تغییر مسیر می‌بندد و بازدیدکننده هرگز به جایی نمی‌رسد.",
+      "This target closes a redirect loop, so a visitor would never arrive anywhere."
+    ],
+    "e-redirect-manual_conflict": [
+      "کسی این تغییر مسیر را دستی تنظیم کرده و به جای دیگری اشاره می‌کند. آن را در پنل تغییر دهید یا این سطر را حذف کنید.",
+      "Someone set this redirect by hand and it points somewhere else. Change it in the admin, or remove the row."
+    ],
+    "e-price-unknown_currency": [
+      "«{value}» ارزی نیست که این فروشگاه داشته باشد. کد را دقیقاً همان‌طور که برون‌بری نوشته بنویسید.",
+      "“{value}” is not a currency this shop has. Use the code exactly as the export wrote it."
+    ],
+    "e-price-negative_amount": [
+      "قیمت نمی‌تواند کمتر از هیچ باشد ({value}).",
+      "A price cannot be less than nothing ({value})."
+    ],
+    "e-price-not_minor_units": [
+      "«{value}» عدد صحیحی از کوچک‌ترین واحد این ارز نیست. قیمت‌ها عدد صحیح‌اند — برای ۱۲٫۵۰ در ارزی با دو رقم اعشار بنویسید ۱۲۵۰ و در ارزی بدون اعشار بنویسید ۱۲۵۰.",
+      "“{value}” is not a whole number of this currency's smallest unit. Prices are integers — 1250 for 12.50 in a currency with two decimals, and 1250 for 1250 in one with none."
+    ],
+    "e-price-compare_at_below_amount": [
+      "قیمت «پیش‌از» {value} از قیمتی که روی آن خط خورده کمتر است؛ این یعنی تخفیف منفی.",
+      "The “was” price {value} is below the price it is struck through against, which would be a discount of a negative amount."
+    ],
+    "e-price-ambiguous_reference": [
+      "شناسهٔ «{value}» به بیش از یک مطلب اشاره می‌کند. ستون‌های نوع محتوا و زبان را برای این سطر پر کنید.",
+      "The reference “{value}” names more than one entry. Fill in the content type and language columns for this row."
+    ],
+    "e-price-unknown_reference": [
+      "محصولی با شناسهٔ «{value}» وجود ندارد.",
+      "There is no product with the reference “{value}”."
+    ],
+    "e-price-unknown_unit": [
+      "واحد محصولی با کد «{value}» وجود ندارد.",
+      "There is no product unit with the code “{value}”."
+    ],
+    "e-price-unknown_price_list": [
+      "فهرست قیمتی با کلید «{value}» وجود ندارد.",
+      "There is no price list with the key “{value}”."
+    ],
+    "e-price-price_list_currency": [
+      "فهرست قیمت «{value}» ارز دیگری دارد.",
+      "The price list “{value}” is in a different currency from this row."
+    ],
+    "e-entry-unknown_term": [
+      "هیچ اصطلاحی با این نامک در دسته‌بندی این فیلد نیست. درون‌ریزی هرگز اصطلاح نمی‌سازد.",
+      "No term has that slug in this field's taxonomy. An import never creates a term."
+    ],
+    "e-entry-unknown_reference": [
+      "هیچ محتوایی که شما ببینید این نامک را ندارد، پس این ارجاع ذخیره نمی‌شود.",
+      "No entry you may see has that slug, so this reference cannot be stored."
+    ],
+    "e-entry-unknown_type": [
+      "این نمونه هیچ نوع محتوایی با این کلید ندارد. درون‌ریزی هرگز نوع محتوا نمی‌سازد.",
+      "This instance has no content type with that key. An import never creates one."
+    ],
+    "e-entry-unknown_status": [
+      "وضعیت یک محتوا باید DRAFT، PUBLISHED یا ARCHIVED باشد.",
+      "An entry's status must be DRAFT, PUBLISHED or ARCHIVED."
+    ],
+    "e-customer-profile_not_unique": [
+      "مشتری دیگری همین پاسخ را دارد و این فیلد باید یکتا باشد.",
+      "Another customer already has this answer, and the field must be unique."
+    ],
+    "e-customer-identifier_missing": [
+      "این ردیف نه نشانی ایمیل دارد و نه شمارهٔ تلفن، پس حسابی نیست که منظورش باشد.",
+      "This row has neither an email address nor a phone number, so there is no account it could mean."
+    ],
+    "e-customer-invalid_email": [
+      "“{value}” یک نشانی ایمیل نیست. این ستون، حساب را مشخص می‌کند؛ سطری بدون آن نه پیدا می‌شود و نه ساخته می‌شود.",
+      "“{value}” is not an email address. It is the column that identifies the account, so a row without a usable one cannot be matched or created."
+    ],
+    "e-customer-unknown_status": [
+      "“{value}” یک وضعیت معتبر نیست. دقیقاً همان‌گونه که خروجی نوشته، ACTIVE یا DISABLED را به‌کار ببرید.",
+      "“{value}” is not a status. Use ACTIVE or DISABLED, exactly as the export wrote it."
+    ],
+    "e-customer-locale_not_enabled": [
+      "“{value}” زبانی نیست که این نسخه فعال کرده باشد؛ هیچ چیزی هرگز به آن نمایش داده نمی‌شود.",
+      "“{value}” is not a language this instance has enabled, so nothing would ever be shown in it."
+    ],
+    "e-customer-invalid_phone": [
+      "“{value}” یک شمارهٔ تلفن کامل نیست. آن را با کد کشور بنویسید، همان‌گونه که خروجی می‌نویسد (+14155550132)؛ شماره‌ای بدون کد کشور فقط جایی خوانده می‌شود که این سامانه کد کشور پیش‌فرض داشته باشد.",
+      "“{value}” is not a complete phone number. Write it with its country code, as the export does (+14155550132); a number in its national form is read only where this instance has a default calling code."
+    ],
+    "e-customer-phone_taken": [
+      "“{value}” هم‌اکنون شماره تلفن مشتری دیگری است. هر شماره فقط یک حساب را مشخص می‌کند.",
+      "“{value}” is already another customer's phone number. A number identifies one account, so this row would have to take it from them."
+    ],
+    "e-customer-phone_required": [
+      "این ردیف یک حساب تازه می‌سازد و حساب در این سامانه به شمارهٔ تلفن نیاز دارد.",
+      "This row would create an account, and an account here needs a phone number."
+    ],
+    "e-customer-email_required": [
+      "این ردیف یک حساب تازه می‌سازد و حساب در این سامانه به نشانی ایمیل نیاز دارد.",
+      "This row would create an account, and an account here needs an email address."
+    ],
+    "e-unit-unknown_reference": [
+      "محصولی با مرجع «{value}» وجود ندارد.",
+      "There is no product with the reference “{value}”."
+    ],
+    "e-unit-code_required": [
+      "هر گونه به کد نیاز دارد: کد همان چیزی است که در فایل نامش می‌برد.",
+      "A variant needs a code: it is what names it in a file."
+    ],
+    "e-unit-options_unreadable": [
+      "«{value}» ترکیبی از گزینه‌ها نیست. آن را به شکل «size=m; colour=black» بنویسید.",
+      "“{value}” is not a combination of options. Write it as “size=m; colour=black”."
+    ],
+    "e-unit-position_invalid": [
+      "«{value}» جایگاه نیست: عدد صحیحی از ۰ به بالا بنویسید.",
+      "“{value}” is not a position: use a whole number from 0."
+    ],
+    "e-unit-retired_row": [
+      "«{value}» کنارگذاشته علامت خورده است و این محصول گونهٔ کنارگذاشته‌ای با این کد ندارد. فایل گونه‌ای را کنار نمی‌گذارد: برای افزودن، علامت را بردارید، یا آن را در پنل کنار بگذارید.",
+      "“{value}” is marked retired and this product has no retired variant with that code. A file does not retire a variant: clear the mark to add it, or retire it in the panel."
+    ],
+    "e-unit-options_changed": [
+      "گونه‌ای که این کد را دارد ترکیب دیگری است و فایل ترکیب یک گونه را عوض نمی‌کند («{value}»). همان گونه را ویرایش کنید، یا کنارش بگذارید و گونهٔ دیگری اضافه کنید.",
+      "The variant with this code is a different combination, and a file does not change which combination a variant is (“{value}”). Edit that variant, or retire it and add another."
+    ],
+    "e-unit-duplicate_combination": [
+      "این محصول از پیش گونه‌ای با همین ترکیب دارد: «{value}».",
+      "This product already has a variant with this combination: “{value}”."
+    ],
+    "e-unit-options_refused": [
+      "«{value}» ترکیبی نیست که این محصول با آن فروخته شود: هر گزینه و مقدار باید از آنچه نوع محصول عرضه می‌کند باشد و همهٔ گونه‌های یک محصول همان گزینه‌ها را مشخص می‌کنند.",
+      "“{value}” is not a combination this product can be sold in: each option and value must be one its product type offers, and every variant of a product names the same options."
+    ],
+    "e-unit-code_taken": [
+      "واحد محصول دیگری کد «{value}» را دارد.",
+      "Another product unit already carries the code “{value}”."
+    ],
+    "e-stock_movement-unit_required": [
+      "هر جابه‌جایی کد واحدی را که جابه‌جا می‌شود می‌خواهد.",
+      "A movement needs the code of the unit it moves."
+    ],
+    "e-stock_movement-unknown_unit": [
+      "واحد محصولی با کد «{value}» وجود ندارد.",
+      "There is no product unit with the code “{value}”."
+    ],
+    "e-stock_movement-ambiguous_unit": [
+      "بیش از یک واحد محصول کد «{value}» را دارد، پس سطر نمی‌تواند بگوید کدام جابه‌جا شده است. ابتدا کدهای متمایز بدهید.",
+      "More than one product unit has the code “{value}”, so the row cannot say which one moved. Give them distinct codes first."
+    ],
+    "e-stock_movement-unknown_location": [
+      "انباری با کلید «{value}» وجود ندارد.",
+      "There is no stock location with the key “{value}”."
+    ],
+    "e-stock_movement-id_malformed": [
+      "«{value}» شناسهٔ یک جابه‌جایی نیست. برای جابه‌جایی تازه خانه را خالی بگذارید، یا شناسه را دقیقاً همان‌گونه که خروجی نوشته نگه دارید.",
+      "“{value}” is not a movement id. Leave the cell empty for a new movement, or keep the id exactly as the export wrote it."
+    ],
+    "e-stock_movement-occurred_at_invalid": [
+      "«{value}» یک لحظهٔ زمانی نیست. آن را مانند خروجی بنویسید — 2026-03-20T21:30:00.000Z — یا برای «همین حالا» خالی بگذارید.",
+      "“{value}” is not a moment in time. Write it as the export does — 2026-03-20T21:30:00.000Z — or leave it empty for now."
+    ],
+    "e-stock_movement-quantity_required": [
+      "هر جابه‌جایی مقدار می‌خواهد: مثبت برای موجودی ورودی و منفی برای موجودی خروجی.",
+      "A movement needs a quantity: positive for stock coming in, negative for stock going out."
+    ],
+    "e-stock_movement-cost_amount_missing": [
+      "این سطر ارز یا نرخ هزینه دارد اما مبلغ هزینه ندارد. مبلغ را بنویسید یا آن دو را هم خالی کنید — هزینهٔ خالی یعنی جابه‌جایی بدون بهای تمام‌شده ثبت می‌شود، نه رایگان.",
+      "This row names a cost currency or rate but no cost. Fill in the cost, or empty the other two — an empty cost records the movement as uncosted, never as free."
+    ],
+    "e-stock_movement-rate_invalid": [
+      "«{value}» نرخ نیست. یک عدد اعشاری مثبت با نقطه بنویسید، مانند 0.92.",
+      "“{value}” is not a rate. Write a positive decimal with a point, such as 0.92."
+    ],
+    "e-stock_movement-serial_no_transition": [
+      "اصلاحیه فقط شمارش را تغییر می‌دهد و خود کالا را جابه‌جا نمی‌کند، پس نمی‌تواند شمارهٔ سریال داشته باشد. آن را در این فروشگاه با انبارگردانی یا اصلاح بهای تمام‌شده ثبت کنید.",
+      "An adjustment changes the count and never the piece, so it cannot name a serial. Record it in this shop through a stocktake or a cost correction."
+    ],
+    "e-stock_movement-serial_quantity": [
+      "ردیفی که شمارهٔ سریال دارد دقیقاً یک قطعه را جابه‌جا می‌کند: ۱ برای ورود و منفی ۱ برای خروج.",
+      "A row with a serial moves exactly one piece: 1 when it comes in, -1 when it goes out."
+    ],
+    "e-stock_movement-serial_unknown": [
+      "این واحد قطعه‌ای با این شمارهٔ سریال ندارد. اول ردیفی را وارد کنید که آن را تحویل گرفته است.",
+      "This unit has no piece with this serial. Import the row that received it first."
+    ],
+    "e-stock_movement-recorded": [
+      "این جابه‌جایی پیش‌تر ثبت شده و جابه‌جایی ثبت‌شده تغییرپذیر نیست. ستون را به همان مقدار خروجی برگردانید و به‌جای آن یک جابه‌جایی اصلاحی ثبت کنید.",
+      "This movement is already recorded, and a recorded movement cannot be changed. Restore the column to what the export wrote, and record a correcting movement instead."
+    ],
+    "e-row-service_failed": ["سطر {value} پردازش نشد.", "Row {value} could not be processed."],
+    "e-row-write_failed": ["سطر {value} ذخیره نشد.", "Row {value} could not be saved."],
+    "apply-nothing-title": ["چیزی نوشته نمی‌شود", "Nothing would be written"],
+    "apply-warn-title": ["بازگشتی در کار نیست", "There is no undo"]
+  },
+  "ids": {},
+  "kinds": [],
+  "omit": [
+    {
+      "at": "views.result",
+      "why": "The same page as preview, drawn once the job is applied."
+    },
+    {
+      "at": "views.aborted",
+      "why": "The same page as preview, drawn once the job is applied."
+    },
+    {
+      "at": "views.list.actions.upload-a-file",
+      "why": "An upload is for one import, and the list has none chosen: each row opens its own."
+    },
+    {
+      "at": "views.list.columns.perm",
+      "why": "The importer does not say which permission it needs."
+    },
+    {
+      "at": "views.preview.actions.preview-again",
+      "why": "The page draws it itself, where the job is known."
+    },
+    {
+      "at": "views.preview.actions.another-file",
+      "why": "The page draws it itself, to the upload of the import the job belongs to."
+    },
+    {
+      "at": "views.preview.actions.apply",
+      "why": "The page draws it itself, once there is a preview to confirm."
+    },
+    {
+      "at": "dialogs.template.fields.format.options.csv.description",
+      "why": "The design has no description for it."
+    },
+    {
+      "at": "dialogs.template.fields.format.options.xlsx.description",
+      "why": "The design has no description for it."
+    },
+    {
+      "at": "dialogs.template.fields.format.options.jsonl.description",
+      "why": "The design has no description for it."
+    },
+    {
+      "at": "dialogs.apply.dry",
+      "why": "The counts come from the preview the page holds; the dialog states them itself."
+    },
+    {
+      "at": "dialogs.apply.fields.mode",
+      "why": "The page offers the two modes as two buttons, so the dialog already knows which."
+    },
+    {
+      "at": "views.upload.actions.template",
+      "why": "The page draws it itself, for the importer it is about."
+    },
+    {
+      "at": "views.upload.actions.upload-and-preview",
+      "why": "The page draws its own button, beside the file it sends."
+    },
+    {
+      "at": "dialogs.template.fields.typeKey",
+      "why": "The content types an entries template is for are listed by another operation this page does not read, and a field that is only drawn for one importer cannot be drawn."
+    }
+  ]
+}

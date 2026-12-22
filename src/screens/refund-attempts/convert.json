@@ -1,0 +1,61 @@
+{
+  "paths": {
+    "list": "/commerce/refund-attempts"
+  },
+  "omit": [
+    {
+      "at": "views.list.views",
+      "why": "A saved view needs a name the server does not keep; the list already shows only the attempts that need a decision."
+    },
+    {
+      "at": "views.list.actions.refresh",
+      "why": "Reading again is the page's own refresh; the operation has nothing to add."
+    },
+    {
+      "at": "views.list.actions.how-to-decide",
+      "why": "Its drawer is a list of steps, which nothing draws yet. The one warning that mattered is in the outcome dialog."
+    },
+    {
+      "at": "dialogs.howto",
+      "why": "Nothing draws a list of steps yet."
+    },
+    {
+      "at": "views.list.columns.customer",
+      "why": "An attempt names its order and amount, not the customer."
+    },
+    {
+      "at": "dialogs.resolve.fields.ref.placeholder",
+      "why": "The design's placeholder is a bracketed stand-in, not words."
+    },
+    {
+      "at": "views.list.filters.pending-older-than",
+      "why": "The age is fixed at an hour, which the page always sends; the list lists what is older, and no one chooses another age."
+    },
+    {
+      "at": "dialogs.resolve.blocks",
+      "why": "Its one warning, not to press Refund again before the outcome is recorded, is in the dialog's own warning."
+    }
+  ],
+  "text": {
+    "dialogs.resolve.title": [
+      "ثبت نتیجهٔ بازپرداخت {amount} سفارش {order}",
+      "Record the outcome of the {amount} refund of order {order}"
+    ],
+    "dialogs.resolve.fields.outcome.options.the-money-went-back-succeeded.description": [
+      "ادعای بازپرداخت به همان حال می‌ماند.",
+      "The claim stays as it is."
+    ],
+    "dialogs.resolve.fields.outcome.options.it-did-not-go-back-failed.description": [
+      "مبلغ دوباره قابل بازپرداخت می‌شود.",
+      "The amount is refundable again."
+    ],
+    "dialogs.resolve.callout.body": [
+      "این تصمیم نهایی است و برگشت ندارد. اگر «ناموفق» را برگزینید و پول در واقع رفته باشد، ممکن است به مشتری دو بار پرداخت شود. تا نتیجه ثبت نشده، روی سفارش دوباره «بازپرداخت» نزنید.",
+      "This is final. If you choose failed and the money had in fact left, the customer may be paid twice. Do not press Refund on the order again until the outcome is recorded."
+    ]
+  },
+  "words": {
+    "error": ["بدون پاسخ درگاه", "No answer from the gateway"],
+    "pending": ["معلق", "Pending"]
+  }
+}

@@ -1,0 +1,383 @@
+import {
+  cancelExportJob,
+  createExportSchedule,
+  deleteExportPreset,
+  deleteExportSchedule,
+  downloadExportJob,
+  getExportJob,
+  getExportQuota,
+  getExportSchedule,
+  listExportJobs,
+  listExportPresets,
+  listExportScheduleRuns,
+  listExportSchedules,
+  listExporters,
+  requestExport,
+  updateExportPreset,
+  updateExportSchedule,
+} from "../generated/quarkino-operations.ts";
+import type { Answer, Body, Row } from "../shapes.ts";
+import { file, ok, paged, refuse, type FixtureAnswer } from "./screen-answers.ts";
+
+type Job = Row<"listExportJobs", "jobs">;
+type Preset = Row<"listExportPresets", "presets">;
+type Schedule = Row<"listExportSchedules", "schedules">;
+type Run = Row<"listExportScheduleRuns", "runs">;
+type Exporter = Row<"listExporters", "exporters">;
+
+const job = (id: string, more: Partial<Job>): Job => ({
+  id,
+  definitionKey: "people.customers",
+  direction: "EXPORT",
+  format: "CSV",
+  status: "READY",
+  progress: 100,
+  includesPersonal: false,
+  columnKeys: ["name", "status"],
+  filters: {},
+  errorKey: null,
+  expiresAt: "2099-01-01T00:00:00.000Z",
+  failedCount: null,
+  fileName: null,
+  filePurgedAt: null,
+  finishedAt: "2026-12-12T10:42:00.000Z",
+  rowCount: null,
+  sizeBytes: null,
+  startedAt: "2026-12-12T10:40:00.000Z",
+  createdAt: "2026-12-12T10:39:00.000Z",
+  ...more,
+});
+
+const JOBS: Job[] = [
+  job("tj_running", {
+    status: "RUNNING",
+    progress: 62,
+    fileName: "customers-2026-12-19.csv",
+    includesPersonal: true,
+    rowCount: 6200,
+    finishedAt: null,
+    expiresAt: null,
+    createdAt: "2026-12-19T09:00:00.000Z",
+  }),
+  job("tj_ready", {
+    fileName: "customers-2026-12-12.csv",
+    rowCount: 9840,
+    sizeBytes: 1258291,
+  }),
+  job("tj_failed", {
+    definitionKey: "system.audit_logs",
+    status: "FAILED",
+    progress: 40,
+    errorKey: "transfer.failed_unknown",
+    fileName: null,
+    expiresAt: null,
+    createdAt: "2026-12-18T09:00:00.000Z",
+  }),
+  job("tj_old", {
+    definitionKey: "inventory.stock_movements",
+    fileName: "stock_movements-2026-11-30.csv",
+    rowCount: 1204,
+    expiresAt: "2026-12-07T00:00:00.000Z",
+    filePurgedAt: "2026-12-07T15:00:00.000Z",
+    createdAt: "2026-11-30T09:00:00.000Z",
+  }),
+  job("tj_import", {
+    definitionKey: "catalog.products",
+    direction: "IMPORT",
+    status: "PREVIEWED",
+    fileName: "products.csv",
+    rowCount: 120,
+    expiresAt: null,
+    createdAt: "2026-12-17T09:00:00.000Z",
+  }),
+  job("tj_applied", {
+    definitionKey: "catalog.redirects",
+    direction: "IMPORT",
+    status: "READY",
+    fileName: "redirects.csv",
+    rowCount: 210,
+    failedCount: 3,
+    expiresAt: null,
+    createdAt: "2026-11-29T09:00:00.000Z",
+  }),
+];
+
+const EXPORTERS: Exporter[] = [
+  {
+    key: "people.customers",
+    label: "Customers",
+    description: "Everyone with an account.",
+    formats: ["csv", "xlsx", "jsonl", "json"],
+    mayIncludePersonal: true,
+    filterSchema: { type: "object", properties: {} },
+    columns: [
+      { key: "name", label: "Name", type: "text" },
+      { key: "email", label: "Email", type: "text", personal: true },
+      { key: "status", label: "Status", type: "text" },
+    ],
+  },
+  {
+    key: "system.audit_logs",
+    label: "Audit log",
+    description: "What was done, and by whom.",
+    formats: ["csv", "xlsx", "jsonl"],
+    mayIncludePersonal: false,
+    filterSchema: { type: "object", properties: {} },
+    columns: [
+      { key: "action", label: "Action", type: "text" },
+      { key: "createdAt", label: "When", type: "date" },
+    ],
+  },
+  {
+    key: "commerce.orders",
+    label: "Orders",
+    description: "Every order placed.",
+    formats: ["csv", "xlsx", "json"],
+    mayIncludePersonal: false,
+    filterSchema: { type: "object", properties: {} },
+    columns: [
+      { key: "number", label: "Order number", type: "text" },
+      { key: "placedAt", label: "Placed", type: "date" },
+      { key: "total", label: "Total", type: "money" },
+    ],
+  },
+];
+
+const preset = (id: string, name: string, exporterKey: string, columnKeys: string[]): Preset => ({
+  id,
+  name,
+  exporterKey,
+  columnKeys,
+  createdAt: "2026-10-01T09:00:00.000Z",
+  updatedAt: "2026-10-02T09:00:00.000Z",
+});
+
+const PRESETS: Preset[] = [
+  preset("pre_1", "Accountant’s columns", "commerce.orders", ["number", "placedAt", "total"]),
+  preset("pre_2", "Newsletter contacts", "people.customers", ["name", "email"]),
+];
+
+const schedule = (id: string, name: string, more: Partial<Schedule>): Schedule => ({
+  id,
+  name,
+  exporterKey: "commerce.orders",
+  format: "csv",
+  cadence: "DAILY",
+  sendAtMinute: 120,
+  dayOfWeek: null,
+  dayOfMonth: null,
+  columnKeys: ["number", "placedAt"],
+  filters: { status: "PAID" },
+  reason: null,
+  includesPersonal: false,
+  isEnabled: true,
+  disabledAt: null,
+  disabledReason: null,
+  destination: { id: "dst_1", kind: "S3", label: "Warehouse bucket" },
+  lastRunAt: "2026-12-20T02:00:00.000Z",
+  nextRunAt: "2026-12-22T02:00:00.000Z",
+  createdAt: "2026-10-01T09:00:00.000Z",
+  updatedAt: "2026-10-01T09:00:00.000Z",
+  ...more,
+});
+
+const SCHEDULES: Schedule[] = [
+  schedule("sch_1", "Orders for the warehouse", {}),
+  schedule("sch_2", "Weekly customers", {
+    exporterKey: "people.customers",
+    cadence: "WEEKLY",
+    dayOfWeek: 6,
+    sendAtMinute: 150,
+    isEnabled: false,
+    disabledAt: "2026-12-01T09:00:00.000Z",
+    destination: { id: "dst_2", kind: "S3", label: "Accounting archive" },
+  }),
+];
+
+const RUNS: Run[] = [
+  {
+    id: "run_1",
+    status: "SENT",
+    dueAt: "2026-12-20T02:00:00.000Z",
+    startedAt: "2026-12-20T02:00:05.000Z",
+    finishedAt: "2026-12-20T02:01:00.000Z",
+    bytes: 18432,
+    objectKey: "exports/2026-12-20-orders-1.csv",
+    reason: null,
+    transferJobId: "tj_ready",
+  },
+  {
+    id: "run_2",
+    status: "FAILED",
+    dueAt: "2026-12-19T02:00:00.000Z",
+    startedAt: "2026-12-19T02:00:05.000Z",
+    finishedAt: "2026-12-19T02:00:09.000Z",
+    bytes: null,
+    objectKey: null,
+    reason: "The bucket refused the key.",
+    transferJobId: null,
+  },
+];
+
+const jobMissing = () =>
+  refuse(404, "NOT_FOUND", "transfer.job_not_found", "There is no such export job.");
+const presetMissing = () =>
+  refuse(404, "NOT_FOUND", "transfer.preset_not_found", "There is no such column set.");
+const scheduleMissing = () =>
+  refuse(404, "NOT_FOUND", "transfer.schedule_not_found", "There is no such scheduled export.");
+
+/** What the quota says: the figure and the line it is measured against. */
+const QUOTA: Answer<"getExportQuota"> = {
+  operatorId: "usr_op",
+  periodDays: 30,
+  since: "2026-11-21T00:00:00.000Z",
+  rows: 7420,
+  threshold: 10000,
+  jobs: 11,
+  exceeded: false,
+  definitionKeys: ["people.customers", "commerce.orders"],
+};
+
+export function exportAnswers(): FixtureAnswer[] {
+  let jobs = structuredClone(JOBS);
+  let presets = structuredClone(PRESETS);
+  let schedules = structuredClone(SCHEDULES);
+
+  return [
+    [
+      listExportJobs,
+      (request) =>
+        paged(
+          "jobs",
+          jobs.filter(({ status }) => !request.query.status || status === request.query.status),
+          request,
+        ),
+    ],
+    [
+      getExportJob,
+      ({ params }) => {
+        const found = jobs.find(({ id }) => id === params.id);
+        return found ? ok({ job: found }) : jobMissing();
+      },
+    ],
+    [
+      requestExport,
+      ({ body }) => {
+        const wanted = body as Body<"requestExport">;
+        if (!EXPORTERS.some(({ key }) => key === wanted.definitionKey)) {
+          return refuse(404, "NOT_FOUND", "transfer.exporter_not_found", "There is no such list.");
+        }
+        const made = job(`tj_${jobs.length + 1}`, {
+          definitionKey: wanted.definitionKey,
+          status: "QUEUED",
+          progress: 0,
+          finishedAt: null,
+          startedAt: null,
+          expiresAt: null,
+        });
+        jobs = [made, ...jobs];
+        return ok({ job: made }, 202);
+      },
+    ],
+    [
+      cancelExportJob,
+      ({ params }) => {
+        const found = jobs.find(({ id }) => id === params.id);
+        if (!found) return jobMissing();
+        const live = found.status === "QUEUED" || found.status === "RUNNING";
+        if (live) found.status = "CANCELLED";
+        return ok({ cancelled: live });
+      },
+    ],
+    [
+      downloadExportJob,
+      ({ params }) => {
+        const found = jobs.find(({ id }) => id === params.id);
+        return found?.status === "READY" && !found.filePurgedAt
+          ? file(found.fileName ?? "export.csv", "name,status\nAda,active\n")
+          : jobMissing();
+      },
+    ],
+    [getExportQuota, () => ok(QUOTA)],
+    [listExporters, () => ok({ exporters: EXPORTERS })],
+    [listExportPresets, () => ok({ presets })],
+    [
+      updateExportPreset,
+      ({ params, body }) => {
+        const found = presets.find(({ id }) => id === params.id);
+        if (!found) return presetMissing();
+        const next: Preset = { ...found, ...(body as Partial<Preset>), updatedAt: found.updatedAt };
+        presets = presets.map((one) => (one.id === found.id ? next : one));
+        return ok({ preset: next });
+      },
+    ],
+    [
+      deleteExportPreset,
+      ({ params }) => {
+        if (!presets.some(({ id }) => id === params.id)) return presetMissing();
+        presets = presets.filter(({ id }) => id !== params.id);
+        return ok(null, 204);
+      },
+    ],
+    [listExportSchedules, () => ok({ schedules })],
+    [
+      getExportSchedule,
+      ({ params }) => {
+        const found = schedules.find(({ id }) => id === params.id);
+        return found ? ok({ schedule: found }) : scheduleMissing();
+      },
+    ],
+    [
+      createExportSchedule,
+      ({ body }) => {
+        const wanted = body as Body<"createExportSchedule">;
+        const twin = schedules.find(
+          (one) =>
+            one.exporterKey === wanted.exporterKey && one.destination?.id === wanted.destinationId,
+        );
+        if (twin) {
+          return refuse(
+            409,
+            "CONFLICT",
+            "transfer.schedule_exists",
+            `The same export already exists under another name: ${twin.name}.`,
+          );
+        }
+        const made = schedule(`sch_${schedules.length + 1}`, wanted.name, {
+          exporterKey: wanted.exporterKey,
+          cadence: wanted.cadence,
+          sendAtMinute: wanted.sendAtMinute ?? 120,
+          dayOfWeek: wanted.dayOfWeek ?? null,
+          dayOfMonth: wanted.dayOfMonth ?? null,
+          format: wanted.format ?? "csv",
+          destination: { id: wanted.destinationId, kind: "S3", label: "Warehouse bucket" },
+        });
+        schedules = [...schedules, made];
+        return ok({ schedule: made }, 201);
+      },
+    ],
+    [
+      updateExportSchedule,
+      ({ params, body }) => {
+        const found = schedules.find(({ id }) => id === params.id);
+        if (!found) return scheduleMissing();
+        const next: Schedule = { ...found, isEnabled: (body as { isEnabled: boolean }).isEnabled };
+        schedules = schedules.map((one) => (one.id === found.id ? next : one));
+        return ok({ schedule: next });
+      },
+    ],
+    [
+      deleteExportSchedule,
+      ({ params }) => {
+        if (!schedules.some(({ id }) => id === params.id)) return scheduleMissing();
+        schedules = schedules.filter(({ id }) => id !== params.id);
+        return ok(null, 204);
+      },
+    ],
+    [
+      listExportScheduleRuns,
+      ({ params }) =>
+        schedules.some(({ id }) => id === params.id) ? ok({ runs: RUNS }) : scheduleMissing(),
+    ],
+  ];
+}

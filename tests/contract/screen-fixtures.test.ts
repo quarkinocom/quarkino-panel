@@ -14,12 +14,19 @@ import { answerOffences } from "../support/contract.ts";
 interface Exchange {
   operation: Operation;
   params?: Record<string, string>;
-  body?: Record<string, unknown>;
+  body?: Record<string, unknown> | FormData;
   query?: Record<string, string>;
   status?: number;
 }
 
 const code = { code: "123456" };
+/** A file as the upload sends it: its parameters first, then the file. */
+const upload = (name: string, params?: object) => {
+  const form = new FormData();
+  if (params) form.append("params", JSON.stringify(params));
+  form.append("file", new File(["a,b\n1,2\n"], name));
+  return form;
+};
 const negar = { id: "usr_negar" };
 const spring = { id: "ent_1" };
 const kitchen = { id: "spf_kitchen" };
@@ -1968,6 +1975,246 @@ const EXCHANGES: Exchange[] = [
     operation: operations.getRecordHistory,
     params: { targetType: "setting", targetId: "cart_hold_minutes" },
   },
+  { operation: operations.listWalletDeposits },
+  { operation: operations.listWalletDeposits, query: { status: "PAID", limit: "1" } },
+  { operation: operations.getWalletDeposit, params: { id: "dep_2" } },
+  { operation: operations.getWalletDeposit, params: { id: "dep_none" }, status: 404 },
+  { operation: operations.listWalletTopUpProducts },
+  { operation: operations.getWalletTopUpProduct, params: { key: "eur-10" } },
+  { operation: operations.getWalletTopUpProduct, params: { key: "nope" }, status: 404 },
+  {
+    operation: operations.createWalletTopUpProduct,
+    body: { key: "eur-20", creditMinor: 2000, currencyCode: "EUR", priceMinor: 2500 },
+    status: 201,
+  },
+  {
+    operation: operations.createWalletTopUpProduct,
+    body: { key: "credit-100", creditMinor: 1, currencyCode: "IRT", priceMinor: 1 },
+    status: 409,
+  },
+  {
+    operation: operations.createWalletTopUpProduct,
+    body: { key: "dead", creditMinor: 1, currencyCode: "IRT", priceMinor: 1, enabled: true },
+    status: 422,
+  },
+  {
+    operation: operations.updateWalletTopUpProduct,
+    params: { key: "credit-100" },
+    body: { priceMinor: 90000 },
+  },
+  {
+    operation: operations.updateWalletTopUpProduct,
+    params: { key: "partner-gift" },
+    body: { enabled: true },
+    status: 422,
+  },
+  { operation: operations.listWallets, query: { userId: "usr_negar" } },
+  { operation: operations.listWallets, status: 400 },
+  { operation: operations.getWallet, params: { id: "wal_eur" } },
+  { operation: operations.getWallet, params: { id: "wal_none" }, status: 404 },
+  { operation: operations.listWalletEntries, params: { id: "wal_main" } },
+  { operation: operations.summariseWalletEntries, params: { id: "wal_main" } },
+  {
+    operation: operations.adjustWallet,
+    params: { id: "wal_eur" },
+    body: { direction: "CREDIT", amountMinor: 1250, reason: "Apology", idempotencyKey: "k-1" },
+  },
+  {
+    operation: operations.adjustWallet,
+    params: { id: "wal_eur" },
+    body: { direction: "DEBIT", amountMinor: 999999, reason: "Too much" },
+    status: 409,
+  },
+  { operation: operations.setWalletStatus, params: { id: "wal_eur" }, body: { status: "FROZEN" } },
+  { operation: operations.backfillWallets },
+  { operation: operations.listPaymentTransactions },
+  { operation: operations.listPaymentTransactions, query: { status: "CLAIMED" } },
+  { operation: operations.confirmPaymentTransaction, params: { id: "pay_1" } },
+  { operation: operations.confirmPaymentTransaction, params: { id: "pay_4" }, status: 409 },
+  {
+    operation: operations.rejectPaymentTransaction,
+    params: { id: "pay_2" },
+    body: { reason: "No" },
+  },
+  { operation: operations.rejectPaymentTransaction, params: { id: "nope" }, status: 404 },
+  { operation: operations.listRefundAttempts, query: { stalePendingMinutes: "60" } },
+  {
+    operation: operations.resolveRefundAttempt,
+    params: { id: "ra_1" },
+    body: { outcome: "SUCCEEDED", note: "The statement shows it.", refundRef: "RF-1" },
+  },
+  {
+    operation: operations.resolveRefundAttempt,
+    params: { id: "ra_1" },
+    body: { outcome: "FAILED", note: "Again" },
+    status: 409,
+  },
+  {
+    operation: operations.resolveRefundAttempt,
+    params: { id: "nope" },
+    body: { outcome: "FAILED", note: "x" },
+    status: 404,
+  },
+  { operation: operations.listReservations },
+  { operation: operations.listReservations, query: { status: "all" } },
+  {
+    operation: operations.extendReservation,
+    params: { id: "res_2" },
+    body: { hours: 24, reason: "Pays tomorrow" },
+  },
+  {
+    operation: operations.extendReservation,
+    params: { id: "res_2" },
+    body: { hours: 500, reason: "Too long" },
+    status: 422,
+  },
+  {
+    operation: operations.releaseReservation,
+    params: { id: "res_1" },
+    body: { reason: "The customer left" },
+  },
+  {
+    operation: operations.releaseReservation,
+    params: { id: "nope" },
+    body: { reason: "x" },
+    status: 404,
+  },
+  { operation: operations.listExportDestinations },
+  { operation: operations.getExportDestination, params: { id: "dst_1" } },
+  { operation: operations.getExportDestination, params: { id: "dst_x" }, status: 404 },
+  {
+    operation: operations.createExportDestination,
+    body: {
+      label: "Cold storage",
+      endpoint: "https://s3.example.test",
+      bucket: "cold",
+      accessKeyId: "id",
+      secretAccessKey: "secret",
+    },
+    status: 201,
+  },
+  {
+    operation: operations.createExportDestination,
+    body: {
+      label: "Warehouse bucket",
+      endpoint: "https://s3.example.test",
+      bucket: "cold",
+      accessKeyId: "id",
+      secretAccessKey: "secret",
+    },
+    status: 409,
+  },
+  {
+    operation: operations.createExportDestination,
+    body: {
+      label: "Plain",
+      endpoint: "http://s3.example.test",
+      bucket: "cold",
+      accessKeyId: "id",
+      secretAccessKey: "secret",
+    },
+    status: 400,
+  },
+  {
+    operation: operations.updateExportDestination,
+    params: { id: "dst_2" },
+    body: { bucket: "archive-2" },
+  },
+  {
+    operation: operations.updateExportDestination,
+    params: { id: "dst_2" },
+    body: { accessKeyId: "id" },
+    status: 400,
+  },
+  { operation: operations.deleteExportDestination, params: { id: "dst_1" }, status: 400 },
+  { operation: operations.listExportJobs },
+  { operation: operations.listExportJobs, query: { status: "FAILED" } },
+  { operation: operations.getExportJob, params: { id: "tj_ready" } },
+  { operation: operations.getExportJob, params: { id: "tj_x" }, status: 404 },
+  { operation: operations.requestExport, body: { definitionKey: "people.customers" }, status: 202 },
+  { operation: operations.requestExport, body: { definitionKey: "nowhere" }, status: 404 },
+  { operation: operations.cancelExportJob, params: { id: "tj_running" } },
+  { operation: operations.cancelExportJob, params: { id: "tj_x" }, status: 404 },
+  { operation: operations.listImporters },
+  {
+    operation: operations.uploadImport,
+    params: { key: "catalog.prices" },
+    body: upload("prices.csv"),
+    status: 201,
+  },
+  {
+    operation: operations.uploadImport,
+    params: { key: "content.entries" },
+    body: upload("entries.csv", { typeKey: "post" }),
+    status: 201,
+  },
+  {
+    operation: operations.uploadImport,
+    params: { key: "content.entries" },
+    body: upload("entries.csv"),
+    status: 400,
+  },
+  {
+    operation: operations.uploadImport,
+    params: { key: "catalog.prices" },
+    body: upload("prices.pdf"),
+    status: 415,
+  },
+  {
+    operation: operations.previewImportJob,
+    params: { id: "tj_import" },
+    status: 200,
+  },
+  {
+    operation: operations.applyImportJob,
+    params: { id: "tj_import" },
+    body: { previewToken: "preview-token-0123456789abcdef", mode: "best_effort" },
+  },
+  {
+    operation: operations.applyImportJob,
+    params: { id: "tj_import" },
+    body: { previewToken: "stale-token-0123456789abcdef" },
+    status: 400,
+  },
+  { operation: operations.listImportJobRecords, params: { id: "tj_applied" } },
+  { operation: operations.getExportQuota },
+  { operation: operations.listExporters },
+  { operation: operations.listExportPresets },
+  { operation: operations.updateExportPreset, params: { id: "pre_1" }, body: { name: "Tax" } },
+  { operation: operations.updateExportPreset, params: { id: "pre_x" }, body: {}, status: 404 },
+  { operation: operations.listExportSchedules },
+  { operation: operations.getExportSchedule, params: { id: "sch_1" } },
+  { operation: operations.getExportSchedule, params: { id: "sch_x" }, status: 404 },
+  {
+    operation: operations.createExportSchedule,
+    body: {
+      name: "Cold",
+      exporterKey: "people.customers",
+      cadence: "DAILY",
+      destinationId: "dst_3",
+    },
+    status: 201,
+  },
+  {
+    operation: operations.createExportSchedule,
+    body: {
+      name: "Twin",
+      exporterKey: "commerce.orders",
+      cadence: "DAILY",
+      destinationId: "dst_1",
+    },
+    status: 409,
+  },
+  {
+    operation: operations.updateExportSchedule,
+    params: { id: "sch_1" },
+    body: { isEnabled: false },
+  },
+  { operation: operations.listExportScheduleRuns, params: { id: "sch_1" } },
+  { operation: operations.listAuditLogs },
+  { operation: operations.listSupportVisits },
+  { operation: operations.getSupportVisit, params: { visitId: "vis_1" } },
+  { operation: operations.getSupportVisit, params: { visitId: "vis_x" }, status: 404 },
 ];
 
 test("every answer has the shape the contract gives it", () => {
@@ -2022,6 +2269,9 @@ test("what is deleted is answered with nothing, and is gone", () => {
     [operations.deleteReportSchedule, { id: "rsc_weekly" }],
     [operations.deleteLabel, { id: "lbl_1" }],
     [operations.deleteRemark, { id: "rmk_1" }],
+    [operations.deleteExportDestination, { id: "dst_2" }],
+    [operations.deleteExportPreset, { id: "pre_2" }],
+    [operations.deleteExportSchedule, { id: "sch_2" }],
   ] as const) {
     const asked = { method: operation.method, path: fillPath(operation.path, params) };
     const given = answer(asked, "en");

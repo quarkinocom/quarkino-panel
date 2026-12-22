@@ -272,6 +272,13 @@ export const ROUTE_EXCLUSIONS: RouteExclusion[] = [
     "data/reports/schedules/[id]",
     "data/reports/schedules/[id]/edit",
     "system/records/[targetType]/[targetId]",
+    "data/export-destinations/[id]",
+    "data/export-destinations/[id]/edit",
+    "data/exports/jobs/[id]",
+    "data/exports/schedules/[id]",
+    "system/audit/visits/[visitId]",
+    "data/imports/[key]",
+    "data/imports/[key]/jobs/[id]",
   ].map((route) => ({
     file: `src/app/(admin)/${route}/page.tsx`,
     reason:
@@ -309,6 +316,17 @@ export const ROUTE_EXCLUSIONS: RouteExclusion[] = [
     "upload-policies/[id]/edit",
   ].map((page) => ({
     file: `src/app/(admin)/system/${page}/page.tsx`,
+    reason:
+      "A dynamic segment has no address until a record is chosen. e2e/screens.spec.ts opens " +
+      "it on a fixture record and runs the same axe rules there.",
+  })),
+  ...[
+    "wallet-deposits/[id]",
+    "wallet-top-up-products/[key]",
+    "wallet-top-up-products/[key]/edit",
+    "wallets/[id]",
+  ].map((page) => ({
+    file: `src/app/(admin)/commerce/${page}/page.tsx`,
     reason:
       "A dynamic segment has no address until a record is chosen. e2e/screens.spec.ts opens " +
       "it on a fixture record and runs the same axe rules there.",

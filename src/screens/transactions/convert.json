@@ -1,0 +1,92 @@
+{
+  "paths": {
+    "list": "/commerce/payment-transactions"
+  },
+  "omit": [
+    {
+      "at": "views.list.views",
+      "why": "A saved view needs a name the server does not keep; the status filter and the search are the same questions."
+    },
+    {
+      "at": "views.refunds",
+      "why": "The refund attempts have a screen of their own, with the same two operations."
+    },
+    {
+      "at": "views.list.actions.refund-attempts",
+      "why": "It led to the refunds view, which is the refund attempts screen's."
+    },
+    {
+      "at": "dialogs.resolve",
+      "why": "Recording a refund's outcome is on the refund attempts screen."
+    },
+    {
+      "at": "views.list.filters.provider",
+      "why": "The contract filters by a provider's key and has no list of the keys to offer."
+    },
+    {
+      "at": "views.list.filters.kind",
+      "why": "The contract filters by what the payment was for, by a key, and lists no values."
+    },
+    {
+      "at": "views.list.filters.flag",
+      "why": "The contract takes one exact flag and lists none; there is no way to ask for any flag."
+    },
+    {
+      "at": "views.list.filters.amount",
+      "why": "A page's filters are choices or a date range; none is an amount range, though the operation takes one."
+    },
+    {
+      "at": "dialogs.confirm.callout",
+      "why": "It states what happens when nothing is left to pay, which the contract does not say."
+    }
+  ],
+  "text": {
+    "dialogs.confirm.title": [
+      "تأیید رسیدن {amount} از {payer}؟",
+      "Confirm {amount} from {payer} arrived?"
+    ],
+    "dialogs.confirm.body": [
+      "آنچه این پرداخت برایش بوده در همین گام انجام می‌شود: سفارش پرداخت‌شده می‌شود یا شارژ به کیف پول می‌نشیند. تأیید دوباره فقط یک بار اثر می‌کند و برنمی‌گردد.",
+      "What the payment is for is settled in the same step: an order moves to paid, a top-up is credited. Confirming twice settles once, and it cannot be undone."
+    ],
+    "dialogs.confirm.toast": ["پرداخت تأیید شد", "Payment confirmed"],
+    "dialogs.reject.title": ["رد رسید {payer}؟", "Reject the receipt of {payer}?"],
+    "dialogs.reject.body": [
+      "پرداخت‌کننده دلیل را می‌خواند. آنچه پرداخت برایش بوده به حالت قابل پرداخت برمی‌گردد.",
+      "The payer is told the reason. What the payment was for goes back to awaiting money."
+    ],
+    "dialogs.reject.fields.reason.help": [
+      "تا ۳۰۰ نویسه. پرداخت‌کننده آن را می‌بیند.",
+      "Up to 300 characters. The payer is told it."
+    ],
+    "dialogs.reject.confirm.label": ["رد کردن", "Reject"],
+    "dialogs.reject.toast": ["رسید رد شد", "Receipt rejected"],
+    "dialogs.review.title": ["پرداخت {name}", "Payment {name}"]
+  },
+  "words": {
+    "pending": ["در جریان", "Pending"],
+    "claimed": ["ادعا‌شده", "Claimed"],
+    "confirmed": ["تأییدشده", "Confirmed"],
+    "failed": ["ناموفق", "Failed"],
+    "cancelled": ["لغوشده", "Cancelled"],
+    "status": ["وضعیت", "Status"],
+    "amount": ["مبلغ", "Amount"],
+    "for": ["برای", "For"],
+    "payer": ["پرداخت‌کننده", "Payer"],
+    "provider": ["راه پرداخت", "Provider"],
+    "bank-ref": ["مرجع بانک", "Bank reference"],
+    "claimed-at": ["ادعا در", "Claimed"],
+    "flag": ["پرچم", "Flag"],
+    "reason": ["دلیل رد", "Reject reason"],
+    "receipt": ["رسید", "Receipt"],
+    "download": ["دانلود رسید", "Download the receipt"],
+    "receipt-note": [
+      "فقط دانلود می‌شود و در پنل باز نمی‌شود.",
+      "It is downloaded, never opened in the panel."
+    ],
+    "close": ["بستن", "Close"],
+    "confirm": ["تأیید", "Confirm"],
+    "reject": ["رد کردن", "Reject"],
+    "unknown-payer": ["پرداخت‌کننده نامشخص", "Unknown payer"]
+  }
+}
