@@ -10,7 +10,7 @@ import { Modal, ModalBody, ModalHeader, ModalMedallion } from "@/components/ui/m
 import { usePageActions } from "./actions";
 import type { FormDialogBinding } from "./binding";
 import { PageIcon } from "./icons";
-import { PageForm } from "./PageForm";
+import { PageForm } from "./lazy-page-form";
 import { usePage, type OpenDialog, type Subject } from "./PageProvider";
 import type { BlockTone, PageDialog } from "./schema";
 

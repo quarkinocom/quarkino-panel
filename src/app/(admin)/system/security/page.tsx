@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 
 import { SecurityScreen } from "@/screens/security/SecurityScreen";
+import { RouteMessages } from "@/i18n/RouteMessages";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("screens.security");
@@ -9,5 +10,9 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default function SecurityPage() {
-  return <SecurityScreen view="overview" />;
+  return (
+    <RouteMessages namespaces={["screens.security"]}>
+      <SecurityScreen view="overview" />
+    </RouteMessages>
+  );
 }

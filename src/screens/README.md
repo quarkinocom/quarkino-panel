@@ -41,7 +41,10 @@ The words go to `screens.<id>` in `messages/en.json` and `messages/fa.json`, by 
 3. Write `binding.ts`. Type each record with `Answer<"operationId">`, `Row<…>` and `Body<…>` from
    `@/lib/api/shapes`, so a field the contract does not have does not compile. A column the
    contract cannot fill is left out in `convert.json`, never invented.
-4. Write `<Name>Screen.tsx` and a `page.tsx` for every path under `src/app/(admin)/`. Name the
+4. Write `<Name>Screen.tsx` and a `page.tsx` for every path under `src/app/(admin)/`. The page
+   wraps the screen in `<RouteMessages namespaces={["screens.<id>"]}>`: the browser is given the
+   `screens` namespace only by the page that reads it, and `check-route-messages.mjs` (in `lint`)
+   fails a page that names too few or too many; `--write` fixes it. Name the
    first path segment in `PROTECTED` (`src/proxy.ts`) if it is new. A route with a `[param]` goes
    in `ROUTE_EXCLUSIONS` (`e2e/a11y-suppressions.ts`), and `e2e/screens.spec.ts` opens it.
 5. Add `src/lib/api/fixtures/screen-<id>.ts`, a line in `fixtures/screens.ts`, its exchanges in

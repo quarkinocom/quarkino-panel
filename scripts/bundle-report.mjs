@@ -26,7 +26,7 @@ import { join } from "node:path";
 import {
   CHUNK_CEILING_KB,
   ROUTE_CEILING_KB,
-  TOTAL_CEILING_KB,
+  ROUTE_TARGET_KB,
   problems,
   spend,
 } from "./bundle-budget.mjs";
@@ -73,6 +73,14 @@ async function claimPort(from) {
 }
 
 let PORT = REQUESTED_PORT;
+const POLYFILLS = polyfills();
+
+/**
+ * Routes whose document is weighed in each locale: what a page carries besides
+ * its scripts — the messages above all, which ride in the HTML and in every
+ * RSC answer. Reported, not budgeted.
+ */
+const DOCUMENT_ROUTES = ["/signin", "/", "/engagement/cases/documents", "/commerce/orders"];
 
 const args = process.argv.slice(2);
 const check = args.includes("--check");
@@ -87,6 +95,20 @@ const fmt = (bytes) => `${kb(bytes).toFixed(1)} KB`;
 const sign = (n) => (n > 0 ? `+${n.toFixed(1)}` : n.toFixed(1));
 
 /* ---- Measure ----------------------------------------------------------- */
+
+/**
+ * The `noModule` polyfills, which every document names and no browser this
+ * panel supports fetches: a module-capable browser skips a `nomodule` script.
+ * Counted, they added the same few KB to every route's First Load JS.
+ */
+function polyfills() {
+  try {
+    const manifest = JSON.parse(readFileSync(".next/build-manifest.json", "utf8"));
+    return new Set((manifest.polyfillFiles ?? []).map((file) => file.split("/").pop()));
+  } catch {
+    return new Set();
+  }
+}
 
 function chunkSizes() {
   const sizes = new Map();
@@ -116,9 +138,21 @@ async function routeChunks(route, sizes, cookie) {
   const referenced = new Set(
     [...html.matchAll(/static\/chunks\/([A-Za-z0-9_.-]+\.js)/g)].map((m) => m[1]),
   );
+  // Left out only where this document's own tag says `nomodule`, so the
+  // figure rests on what is served rather than on the manifest's word.
+  for (const tag of html.matchAll(/<script\b[^>]*>/gi)) {
+    const file = /static\/chunks\/([A-Za-z0-9_.-]+\.js)/.exec(tag[0])?.[1];
+    if (file && POLYFILLS.has(file) && /\bnomodule\b/i.test(tag[0])) referenced.delete(file);
+  }
   let total = 0;
   for (const file of referenced) total += sizes.get(file) ?? 0;
-  return { total, count: referenced.size, status: response.status, referenced };
+  return {
+    total,
+    count: referenced.size,
+    status: response.status,
+    referenced,
+    documentBytes: gzipSync(html).length,
+  };
 }
 
 /**
@@ -227,6 +261,21 @@ async function measure() {
     }
   });
 
+  /** The document itself, gzipped, in English and in Persian. */
+  const documents = {};
+  await withServer(async () => {
+    const cookie = await signIn();
+    for (const locale of ["en", "fa"]) {
+      for (const route of DOCUMENT_ROUTES) {
+        let measured = await routeChunks(route, sizes, `${cookie}; locale=${locale}`);
+        if (measured.status >= 300 && measured.status < 400) {
+          measured = await routeChunks(route, sizes, `locale=${locale}`);
+        }
+        documents[`${locale} ${route}`] = measured.documentBytes;
+      }
+    }
+  });
+
   // The five largest, and every chunk past the ceiling however many there are,
   // each with the routes that load it at first paint — which is what the
   // chunk ceiling judges.
@@ -236,7 +285,15 @@ async function measure() {
     .slice(0, Math.max(5, over))
     .map(([file, size]) => ({ file, bytes: size, routes: loadedBy.get(file) ?? [] }));
 
-  return { totalBytes: total, chunkCount: sizes.size, largest, routes: perRoute };
+  const polyfillBytes = [...POLYFILLS].reduce((sum, file) => sum + (sizes.get(file) ?? 0), 0);
+  return {
+    totalBytes: total,
+    chunkCount: sizes.size,
+    polyfillBytes,
+    largest,
+    routes: perRoute,
+    documents,
+  };
 }
 
 /* ---- Report ------------------------------------------------------------ */
@@ -251,11 +308,21 @@ function report(now, before) {
   const delta = before ? kb(now.totalBytes - before.totalBytes) : 0;
 
   lines.push("");
-  lines.push(`  Client JS, all chunks   ${fmt(now.totalBytes)} gzipped, ${now.chunkCount} files`);
-  if (before) lines.push(`  Against the baseline    ${sign(delta)} KB`);
+  const firstLoads = Object.entries(now.routes).filter(([, bytes]) => bytes > 0);
+  const lightest = firstLoads.reduce((a, b) => (b[1] < a[1] ? b : a), firstLoads[0] ?? ["", 0]);
+  const heaviest = firstLoads.reduce((a, b) => (b[1] > a[1] ? b : a), firstLoads[0] ?? ["", 0]);
   lines.push(
-    `  Ceilings                ${TOTAL_CEILING_KB} KB in all, ${ROUTE_CEILING_KB} KB for any one route`,
+    `  First Load JS           ${fmt(lightest[1])} (${lightest[0]}) to ${fmt(heaviest[1])} ` +
+      `(${heaviest[0]}); / at ${fmt(now.routes["/"] ?? 0)}`,
   );
+  lines.push(
+    `  Route ceiling           ${ROUTE_CEILING_KB} KB, coming down towards ${ROUTE_TARGET_KB} KB`,
+  );
+  lines.push(
+    `  Client JS, all chunks   ${fmt(now.totalBytes)} gzipped, ${now.chunkCount} files ` +
+      `(reported, not budgeted: nobody loads all of it)`,
+  );
+  if (before) lines.push(`  Against the baseline    ${sign(delta)} KB`);
   lines.push("");
   lines.push("  Largest chunks");
   for (const chunk of now.largest) {
@@ -266,6 +333,21 @@ function report(now, before) {
           ? `  ← over the ${CHUNK_CEILING_KB} KB ceiling, in the first load of ${chunk.routes.length} route(s)`
           : `  ← over the ${CHUNK_CEILING_KB} KB ceiling, loaded on demand`;
     lines.push(`    ${fmt(chunk.bytes).padStart(9)}  ${chunk.file}${over}`);
+  }
+
+  lines.push("");
+  lines.push(
+    `  noModule polyfills      ${fmt(now.polyfillBytes ?? 0)}, named by every document, ` +
+      `fetched by no supported browser, and left out of First Load JS`,
+  );
+  if (now.documents) {
+    lines.push("");
+    lines.push("  Documents (HTML, gzipped), per locale");
+    for (const [key, bytes] of Object.entries(now.documents)) {
+      const was = before?.documents?.[key];
+      const change = was === undefined ? "" : `  (${sign(kb(bytes - was))} KB)`;
+      lines.push(`    ${fmt(bytes).padStart(9)}  ${key}${change}`);
+    }
   }
 
   lines.push("");

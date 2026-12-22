@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 
 import { MenusScreen } from "@/screens/menus/MenusScreen";
+import { RouteMessages } from "@/i18n/RouteMessages";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("screens.menus");
@@ -9,5 +10,9 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default function Page() {
-  return <MenusScreen view="list" />;
+  return (
+    <RouteMessages namespaces={["screens.menus"]}>
+      <MenusScreen view="list" />
+    </RouteMessages>
+  );
 }

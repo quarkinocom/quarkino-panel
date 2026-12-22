@@ -18,7 +18,7 @@ both first-class.
 | **A panel layer** | lists and saved views, dashboard widgets, charts, a command palette, notifications, an audit timeline, permissions, trees, tours and help |
 | **An editor** | Tiptap 3, in either direction, in a chunk no route's initial HTML asks for |
 | **i18n and RTL throughout** | two locales, logical properties only, Jalali dates by asking `Intl` rather than by carrying a table |
-| **The gates** | thirteen scanners<!--#scanners--> and five browser suites, plus 30 skills<!--#skills--> that say what "right" means before anything measures it |
+| **The gates** | fourteen scanners<!--#scanners--> and five browser suites, plus 30 skills<!--#skills--> that say what "right" means before anything measures it |
 
 ## Running it
 

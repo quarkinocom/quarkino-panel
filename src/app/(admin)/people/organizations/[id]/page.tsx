@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 
 import { OrganizationsScreen } from "@/screens/organizations/OrganizationsScreen";
+import { RouteMessages } from "@/i18n/RouteMessages";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("screens.organizations");
@@ -10,5 +11,9 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function OrganizationPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  return <OrganizationsScreen view="detail" params={{ id: decodeURIComponent(id) }} />;
+  return (
+    <RouteMessages namespaces={["screens.organizations"]}>
+      <OrganizationsScreen view="detail" params={{ id: decodeURIComponent(id) }} />
+    </RouteMessages>
+  );
 }

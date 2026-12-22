@@ -1,5 +1,7 @@
 import * as React from "react";
 import { registerDemoFields } from "@/catalog/field-extension";
+import { registerBasicFields, registerComplexFields } from "@/components/fields";
+import { registerExtendedFields } from "@/components/fields/extended";
 import { sampleFieldErrors, sampleFieldMetadata, sampleFieldValues } from "@/catalog/fixtures";
 import { SchemaForm } from "@/components/ui/schema-form";
 import type { FieldMetadata } from "@/lib/forms/types";
@@ -11,9 +13,13 @@ import { is, type CatalogRenderer, type RenderArgs } from "../cell-kit";
  *
  * The demo types come from `field-extension.tsx`, which registers them from
  * outside `src/lib/forms/` — so this cell also demonstrates that a fork adds a
- * type and no base file changes.
+ * type and no base file changes. The base's own types are registered here too,
+ * as every host of a form does: the shell does not.
  */
 function SchemaFormCell({ state, t }: RenderArgs) {
+  registerBasicFields();
+  registerComplexFields();
+  registerExtendedFields();
   registerDemoFields();
 
   const fields = React.useMemo<FieldMetadata[]>(

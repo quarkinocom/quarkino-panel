@@ -9,6 +9,7 @@ import { SkipLink } from "@/components/common/SkipLink";
 import { ToastProvider } from "@/components/ui/toast";
 import { localeDirection, type Locale } from "@/i18n/config";
 import { LocaleProvider } from "@/i18n/LocaleProvider";
+import { shellMessages } from "@/i18n/messages";
 import { BrandingProvider } from "@/components/common/BrandingProvider";
 import { CHROME_COLORS } from "@/lib/branding/chrome";
 import { brandingToCss } from "@/lib/branding/tokens";
@@ -113,7 +114,9 @@ export default async function RootLayout({
   children: React.ReactNode;
 }>) {
   const locale = (await getLocale()) as Locale;
-  const messages = await getMessages();
+  // Not the route-scoped namespaces: each page hands over its own
+  // (`RouteMessages`), so the rest do not ride in every response.
+  const messages = shellMessages(await getMessages());
   const { brand, remote } = await loadBranding();
   // Beside branding, for branding's reason: in the first HTML, so the account
   // menu and every `can()` answer the same on both sides of hydration.

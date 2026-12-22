@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 
 import { PaymentMethodsScreen } from "@/screens/payment-methods/PaymentMethodsScreen";
+import { RouteMessages } from "@/i18n/RouteMessages";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("screens.payment-methods");
@@ -9,5 +10,9 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default function PaymentMethodsPage() {
-  return <PaymentMethodsScreen view="list" />;
+  return (
+    <RouteMessages namespaces={["screens.payment-methods"]}>
+      <PaymentMethodsScreen view="list" />
+    </RouteMessages>
+  );
 }

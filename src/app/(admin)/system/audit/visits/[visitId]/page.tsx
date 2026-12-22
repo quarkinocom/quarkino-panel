@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 
 import { AuditScreen } from "@/screens/audit/AuditScreen";
+import { RouteMessages } from "@/i18n/RouteMessages";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("screens.audit");
@@ -10,5 +11,9 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function Page({ params }: { params: Promise<{ visitId: string }> }) {
   const { visitId } = await params;
-  return <AuditScreen view="visit" params={{ visitId: decodeURIComponent(visitId) }} />;
+  return (
+    <RouteMessages namespaces={["screens.audit"]}>
+      <AuditScreen view="visit" params={{ visitId: decodeURIComponent(visitId) }} />
+    </RouteMessages>
+  );
 }

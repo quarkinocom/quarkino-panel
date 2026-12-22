@@ -7,7 +7,7 @@ import { Modal, ModalBody } from "@/components/ui/modal";
 import type { FormValues } from "@/lib/forms/types";
 import type { FieldBindings, RequestParts } from "@/lib/pages/binding";
 import { DialogHeading, Note } from "@/lib/pages/PageDialogs";
-import { PageForm } from "@/lib/pages/PageForm";
+import { PageForm } from "@/lib/pages/lazy-page-form";
 import { usePage } from "@/lib/pages/PageProvider";
 
 /** A dialog of the page, whose choices only another read of the same page knows. */

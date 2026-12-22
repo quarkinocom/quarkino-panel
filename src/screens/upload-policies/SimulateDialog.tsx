@@ -9,7 +9,7 @@ import { simulateUploadPolicy } from "@/lib/api/generated/quarkino-operations";
 import type { Answer, Body } from "@/lib/api/shapes";
 import type { CustomDialogProps } from "@/lib/pages/binding";
 import { DialogHeading } from "@/lib/pages/PageDialogs";
-import { PageForm } from "@/lib/pages/PageForm";
+import { PageForm } from "@/lib/pages/lazy-page-form";
 import { usePage } from "@/lib/pages/PageProvider";
 
 import { described } from "./described";

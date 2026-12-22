@@ -6,47 +6,59 @@
  * here against made-up measurements, and `check-counts.mjs` reads the ceilings
  * so `performance-budget` cannot quote different ones.
  *
- * Two kinds of rule, and the second is the newer one:
+ * **The gate is per route, because that is what the standard measures.** What
+ * a person waits for is the JavaScript one page needs before it can paint —
+ * its First Load JS — and that is what the common rules of thumb are written
+ * in: about 170 KB of compressed critical-path JavaScript a page (web.dev), and
+ * about 200 KB of First Load JS a route for a Next.js app. Every chunk of every
+ * route added together is not a figure anybody budgets: no visitor downloads it,
+ * and it grows by a few hundred bytes on every page whenever a component every
+ * page renders changes. Until 2026-12-22 it was the headline gate here, at 1300
+ * KB and then overridden up to 1600 KB, while every route started at 393–469 KB.
+ * It is still measured and printed; it decides nothing.
  *
- * - **Growth**, against the committed baseline — 20 KB for the total and for
- *   each route's First Load JS. A ratchet: it catches a step, and it cannot see
- *   where the steps have led. The panel went 808 KB → 1,226 KB in legal steps,
- *   every run green.
- * - **Ceilings**, absolute, so the steps have somewhere to stop. Set on
- *   2026-09-27 a little over the base as measured — 1,226.0 KB in total and
- *   459.2 KB for its heaviest route, `/catalog` — which leaves about three
- *   growth steps of room: enough that a feature does not trip it, little enough
- *   that the next third of a megabyte is a decision somebody writes down. A
- *   forked build measured the same day at 981.4 KB and 453.2 KB; the ceiling is
- *   the base's, because the base is the larger of the two builds a pipeline
- *   here produces.
+ * Three rules:
+ *
+ * - **The route ceiling**, absolute. Any one route's First Load JS, gzipped,
+ *   set a little above the heaviest operator route as measured. A ratchet: it
+ *   comes down as the routes do, towards `ROUTE_TARGET_KB`, and never goes up
+ *   without an override that names the route and how far.
+ * - **The chunk ceiling.** A chunk past it is fine if no route's first load
+ *   fetches it (it was `dynamic()`-imported, which is the point); otherwise
+ *   each route that does has to say so.
+ * - **Route growth**, against the committed baseline: 20 KB a route without a
+ *   written reason, because importing something another route already loads
+ *   adds to this route while the build as a whole grows by nothing.
  *
  * A ceiling override must say how far it goes (`upToKb`), and a growth
  * override is **spent** by the `bundle:update` that records the growth.
- * Before that, an override named only its kind and excused that kind for ever:
- * one `chunk-ceiling` written for ApexCharts excused every chunk past 100 KB,
- * including a 110 KB Radix chunk in a fork's first load, and the `total-growth`
- * written for the editor had excused all total growth since then.
  */
 
 /** A single chunk past this must be `dynamic()`-imported. */
 export const CHUNK_CEILING_KB = 100;
-/** Growth past this needs a written reason. */
-export const TOTAL_GROWTH_KB = 20;
 /**
- * The same ceiling, per route.
+ * Growth of one route's First Load JS past this needs a written reason.
  *
- * Added when the route figures became measurable, because the total alone
- * misses the regression that matters most: importing something a *different*
- * route already pulls in moves no new bytes into the build and still adds them
- * to this route's first load. Demonstrated with a vector map — `/blank` gained
- * **69.4 KB** of First Load JS while the total grew by nothing at all.
+ * Demonstrated with a vector map: `/blank` gained **69.4 KB** of First Load JS
+ * while the build's total grew by nothing at all.
  */
 export const ROUTE_GROWTH_KB = 20;
-/** All client JS, gzipped, whatever the steps were. */
-export const TOTAL_CEILING_KB = 1300;
-/** Any one route's First Load JS, gzipped. */
-export const ROUTE_CEILING_KB = 500;
+/**
+ * Any one route's First Load JS, gzipped: the primary gate.
+ *
+ * Set on 2026-12-22 just above the heaviest operator route as measured, after
+ * the shell stopped loading every form field and every screen's messages.
+ * A route that has to go past it gets a `route-ceiling:<route>` override with
+ * an `upToKb`. Lower it as the routes come down; do not raise it.
+ */
+export const ROUTE_CEILING_KB = 445;
+/**
+ * Where the ceiling is going: the standard's figure for a route's First Load
+ * JS. Not enforced: the framework alone, React and Next's runtime, is about
+ * 150 KB of it (`/_global-error` measures 148.6 KB). Each lowering of the
+ * ceiling is a step towards it.
+ */
+export const ROUTE_TARGET_KB = 200;
 /** Below this, a difference is noise: a hash change, a comment, a reorder. */
 export const NOISE_KB = 0.5;
 
@@ -57,9 +69,10 @@ const sign = (n) => (n > 0 ? `+${n.toFixed(1)}` : n.toFixed(1));
 /**
  * Everything the build breaks, as sentences.
  *
- * `now` is a measurement — `{ totalBytes, largest, routes }` — and `before`
- * the committed baseline, or `null` where there is none yet. The ceilings are
- * judged either way: they need nothing to compare against.
+ * `now` is a measurement — `{ largest, routes }`, and a total that is only
+ * reported — and `before` the committed baseline, or `null` where there is
+ * none yet. The ceilings are judged either way: they need nothing to compare
+ * against.
  */
 export function problems(now, before, baseline = "performance-baseline.json") {
   const found = [];
@@ -89,13 +102,6 @@ export function problems(now, before, baseline = "performance-baseline.json") {
     );
   }
 
-  if (kb(now.totalBytes) > TOTAL_CEILING_KB && !excusedUpTo("total-ceiling", now.totalBytes)) {
-    found.push(
-      `Client JS is ${fmt(now.totalBytes)} gzipped, past the ${TOTAL_CEILING_KB} KB ceiling.\n` +
-        `      Growth steps are budgeted; where they lead is not, until this. Take something ` +
-        `out, or add a "total-ceiling" override with a reason and an "upToKb".`,
-    );
-  }
   for (const [route, bytes] of Object.entries(now.routes)) {
     if (kb(bytes) <= ROUTE_CEILING_KB || excusedUpTo(`route-ceiling:${route}`, bytes)) continue;
     found.push(
@@ -106,14 +112,6 @@ export function problems(now, before, baseline = "performance-baseline.json") {
   }
 
   if (!before) return found;
-
-  const growth = kb(now.totalBytes - before.totalBytes);
-  if (growth > TOTAL_GROWTH_KB && !excused("total-growth")) {
-    found.push(
-      `Client JS grew ${sign(growth)} KB, past the ${TOTAL_GROWTH_KB} KB budget.\n` +
-        `      Exceeding a budget is allowed; doing it silently is not. Add an override with a reason.`,
-    );
-  }
 
   for (const [route, bytes] of Object.entries(now.routes)) {
     const was = before.routes?.[route];
@@ -129,10 +127,19 @@ export function problems(now, before, baseline = "performance-baseline.json") {
     }
   }
 
-  if (Math.abs(growth) > NOISE_KB && growth <= TOTAL_GROWTH_KB) {
+  // Stale when any route moved, or a route came or went. Keyed on routes, not
+  // on the total: the total moves by a few hundred bytes a page whenever
+  // something every page renders changes, and says nothing about which.
+  const moved = Object.entries(now.routes).filter(([route, bytes]) => {
+    const was = before.routes?.[route];
+    return was === undefined || Math.abs(kb(bytes - was)) > NOISE_KB;
+  });
+  const gone = Object.keys(before.routes ?? {}).filter((route) => !(route in now.routes));
+  if (moved.length > 0 || gone.length > 0) {
+    const named = [...moved.map(([route]) => route), ...gone].slice(0, 5).join(", ");
     found.push(
-      `The baseline is stale: ${fmt(before.totalBytes)} recorded, ${fmt(now.totalBytes)} measured ` +
-        `(${sign(growth)} KB).\n` +
+      `The baseline is stale: ${moved.length + gone.length} route(s) differ from it (${named}` +
+        `${moved.length + gone.length > 5 ? ", …" : ""}).\n` +
         `      Run \`npm run bundle:update\` and commit it, so the change is a line in the diff ` +
         `somebody reviews.`,
     );
@@ -152,7 +159,7 @@ export function problems(now, before, baseline = "performance-baseline.json") {
  */
 export function spend(overrides, today = new Date().toISOString().slice(0, 10)) {
   return overrides.map((override) =>
-    !override.spent && (override.kind === "total-growth" || override.kind.startsWith("route:"))
+    !override.spent && override.kind.startsWith("route:")
       ? { ...override, spent: today }
       : override,
   );

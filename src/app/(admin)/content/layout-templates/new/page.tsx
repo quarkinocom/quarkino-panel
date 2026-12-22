@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 
 import { LayoutTemplatesScreen } from "@/screens/layout-templates/LayoutTemplatesScreen";
+import { RouteMessages } from "@/i18n/RouteMessages";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("screens.layout-templates");
@@ -9,5 +10,9 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default function Page() {
-  return <LayoutTemplatesScreen view="form" />;
+  return (
+    <RouteMessages namespaces={["screens.layout-templates"]}>
+      <LayoutTemplatesScreen view="form" />
+    </RouteMessages>
+  );
 }

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 
 import { CurrenciesScreen } from "@/screens/currencies/CurrenciesScreen";
+import { RouteMessages } from "@/i18n/RouteMessages";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("screens.currencies");
@@ -9,5 +10,9 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default function NewCurrencyPage() {
-  return <CurrenciesScreen view="form" />;
+  return (
+    <RouteMessages namespaces={["screens.currencies"]}>
+      <CurrenciesScreen view="form" />
+    </RouteMessages>
+  );
 }

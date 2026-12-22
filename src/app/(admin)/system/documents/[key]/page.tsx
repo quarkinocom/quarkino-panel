@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 
 import { DocumentsScreen } from "@/screens/documents/DocumentsScreen";
+import { RouteMessages } from "@/i18n/RouteMessages";
 
 interface Props {
   params: Promise<{ key: string }>;
@@ -14,5 +15,9 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function DocumentPage({ params }: Props) {
   const { key } = await params;
-  return <DocumentsScreen view="detail" params={{ key: decodeURIComponent(key) }} />;
+  return (
+    <RouteMessages namespaces={["screens.documents"]}>
+      <DocumentsScreen view="detail" params={{ key: decodeURIComponent(key) }} />
+    </RouteMessages>
+  );
 }

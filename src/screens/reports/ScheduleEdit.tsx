@@ -5,7 +5,7 @@ import { ErrorState } from "@/components/ui/error-state";
 import { SkeletonText } from "@/components/ui/skeleton";
 import { replaceReportSchedule } from "@/lib/api/generated/quarkino-operations";
 import { ReadFailure } from "@/lib/pages/blocks";
-import { PageForm } from "@/lib/pages/PageForm";
+import { PageForm } from "@/lib/pages/lazy-page-form";
 import { usePage, useRecord } from "@/lib/pages/PageProvider";
 
 import { FIELDS, THIS_SCHEDULE } from "./schedules";

@@ -9,7 +9,7 @@ import type { Body } from "@/lib/api/shapes";
 import { majorToMinorUnits } from "@/lib/format";
 import type { CustomDialogProps } from "@/lib/pages/binding";
 import { DialogHeading } from "@/lib/pages/PageDialogs";
-import { PageForm } from "@/lib/pages/PageForm";
+import { PageForm } from "@/lib/pages/lazy-page-form";
 import { usePage } from "@/lib/pages/PageProvider";
 
 import { newRateFields, number, text, type Method } from "./shipping";

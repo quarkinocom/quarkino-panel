@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 
 import { SubmissionsScreen } from "@/screens/submissions/SubmissionsScreen";
+import { RouteMessages } from "@/i18n/RouteMessages";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("screens.submissions");
@@ -9,5 +10,9 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default function Page() {
-  return <SubmissionsScreen view="list" />;
+  return (
+    <RouteMessages namespaces={["screens.submissions"]}>
+      <SubmissionsScreen view="list" />
+    </RouteMessages>
+  );
 }

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 
 import { CouponsScreen } from "@/screens/coupons/CouponsScreen";
+import { RouteMessages } from "@/i18n/RouteMessages";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("screens.coupons");
@@ -9,5 +10,9 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default function Page() {
-  return <CouponsScreen view="form" />;
+  return (
+    <RouteMessages namespaces={["screens.coupons"]}>
+      <CouponsScreen view="form" />
+    </RouteMessages>
+  );
 }

@@ -36,7 +36,7 @@ import type {
 } from "./binding";
 import { Cell, Chips } from "./cells";
 import { PageIcon } from "./icons";
-import { PageForm } from "./PageForm";
+import { PageForm } from "./lazy-page-form";
 import { usePage, useRecord, type Subject } from "./PageProvider";
 import { PageTable, useRows } from "./PageTable";
 import type { PageBlock } from "./schema";

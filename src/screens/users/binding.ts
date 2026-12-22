@@ -25,7 +25,7 @@ import type {
   TableBlockBinding,
   TimelineBlockBinding,
 } from "@/lib/pages/binding";
-import { instantOf } from "@/lib/pages/fields";
+import { instantOf } from "@/lib/pages/instant";
 
 import { AddressBook } from "./AddressBook";
 import { DeleteUserDialog } from "./DeleteUserDialog";

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 
 import { UgcReportedScreen } from "@/screens/ugc-reported/UgcReportedScreen";
+import { RouteMessages } from "@/i18n/RouteMessages";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("screens.ugc-reported");
@@ -9,5 +10,9 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default function Page() {
-  return <UgcReportedScreen view="list" />;
+  return (
+    <RouteMessages namespaces={["screens.ugc-reported"]}>
+      <UgcReportedScreen view="list" />
+    </RouteMessages>
+  );
 }
