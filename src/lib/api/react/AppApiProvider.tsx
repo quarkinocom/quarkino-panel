@@ -22,8 +22,6 @@ import { transportFor } from "@/lib/api/fixtures";
 import { adapter, experimentalOperations, extendFixtures, stepUp } from "@/config/backend";
 import { actingWorkspace } from "@/lib/workspace/resolve";
 import { useWorkspace } from "@/lib/workspace/WorkspaceProvider";
-import { registerBasicFields, registerComplexFields } from "@/components/fields";
-import { registerExtendedFields } from "@/components/fields/extended";
 
 /**
  * The composition root: the client, built once, from `src/config/backend`.
@@ -37,13 +35,13 @@ import { registerExtendedFields } from "@/components/fields/extended";
  * - **The fixture seam.** `transportFor()` returned one transport with no way
  *   for a fork to add its own paths, so spikes wrapped it by hand. The
  *   wrapper is `extendFixtures` and the composing happens here.
- * - **The field registry.** `SchemaForm` renders whatever is registered, and
- *   the base only registered inside the *catalogue* — so a fork read
- *   `/catalog/SchemaForm`, saw a working form, built its own screen, and got
- *   an empty one. Registering here means a form works wherever it is mounted.
- *
- * The registry calls are idempotent by construction (see
- * `src/lib/forms/registry.ts`), so mounting this twice is not a hazard.
+ * The field registry is **not** filled here any more. It was, so that a form
+ * worked wherever it was mounted, and that put every field control — the date
+ * and time pickers, the media and reference pickers, the combobox — in the
+ * first load of every route, forms or none. A form's host registers what it
+ * draws: the page engine's `PageForm` and every screen that mounts a
+ * `SchemaForm` of its own call `registerPageFields()`, and a type nobody
+ * registered renders as `UnsupportedField`, which says so on screen.
  */
 export function AppApiProvider({ children }: { children: React.ReactNode }) {
   const t = useTranslations("common");
@@ -51,10 +49,6 @@ export function AppApiProvider({ children }: { children: React.ReactNode }) {
   // The same reading the cache keys take (`useKeyRoot`): what is asked in one
   // workspace is stored under it. A switch builds a new client.
   const workspace = actingWorkspace(useWorkspace().state);
-
-  registerBasicFields();
-  registerComplexFields();
-  registerExtendedFields();
 
   // `NEXT_PUBLIC_` because this is a client component and the value is
   // inlined at build time. One spike lost ten minutes to building without it and
