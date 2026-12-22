@@ -449,6 +449,7 @@ export function orderAnswers(): FixtureAnswer[] {
     delete row.handedOverTo;
     delete row.handedOverByUserId;
     delete row.refundSupported;
+    delete row.customerUserId;
     return row;
   };
   const keep = (next: Order) => {
@@ -632,7 +633,7 @@ export function orderAnswers(): FixtureAnswer[] {
           discountCents: 0,
           totalCents: found.totalCents + restoredCents,
         });
-        return ok({ order: next, restoredCents });
+        return ok({ order: listed(next), restoredCents });
       },
     ],
     [

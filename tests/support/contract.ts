@@ -186,8 +186,12 @@ export function answerOffences(
   const operation = spec.paths[path]?.[method.toLowerCase()];
   if (!operation) return [`${method} ${path} is not in the contract`];
 
-  const response = operation.responses?.[String(status)] as
-    { content?: Record<string, { schema?: Schema }> } | undefined;
+  const declared = operation.responses?.[String(status)] as
+    { $ref?: string; content?: Record<string, { schema?: Schema }> } | undefined;
+  // A shared answer, such as the 429 every route gives, is named once and referred to.
+  const response = declared?.$ref
+    ? (spec.components?.responses?.[declared.$ref.split("/").at(-1)!] as typeof declared)
+    : declared;
   if (!response) return [`${method} ${path} does not document a ${status}`];
 
   const schema = response.content?.["application/json"]?.schema;

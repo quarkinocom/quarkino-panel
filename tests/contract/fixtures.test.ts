@@ -299,12 +299,15 @@ test("a data call the fixtures do not know goes where it was going", async () =>
   assert.equal(body?.locked, false, "its body was read on the way");
 });
 
-test("the one answer the contract does not document is still the one", async () => {
-  // Quarkino rate-limits every route and documents a 429 on some. The panel has
-  // to survive one on a refresh, so the fixture sends it. Once it is
-  // documented, this fails: move it into the list above.
+test("a throttled refresh has the shape every other 429 has", async () => {
+  // Quarkino now documents its 429 on every route, the refresh included, as one
+  // shared answer. The panel has to survive one on a refresh, so the fixture sends it.
   const cookie = `${refresh}=${FIXTURE_THROTTLED.refreshToken}`;
   const { status, body } = await answer({ what: "", path: refreshPath, cookie, status: 429 });
+  assert.equal(status, 429);
+  assert.deepEqual(answerOffences("quarkino", "POST", refreshPath, status, body), []);
+  assert.deepEqual(answerOffences("quarkino", "POST", loginPath, status, body), []);
+});
   assert.equal(status, 429);
   assert.deepEqual(answerOffences("quarkino", "POST", refreshPath, status, body), [
     `POST ${refreshPath} does not document a 429`,
