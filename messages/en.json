@@ -13273,7 +13273,7 @@
           },
           "title": "Record stock",
           "callout": {
-            "body": "Every recording is a new movement, and it is sent once."
+            "body": "Every recording is a new movement. If no answer comes, send the same one again: it is recorded once."
           },
           "confirm": {
             "label": "Record stock"
@@ -17304,7 +17304,7 @@
         "sold": "Sold",
         "no-price": "No price",
         "draft-unanswered-title": "The draft may have been opened",
-        "draft-unanswered": "No answer came. If the draft was opened, its pieces are held. Look among the drafts before you open another.",
+        "draft-unanswered": "No answer came, and the draft may have been opened. Open it again as it is: it is opened once, however often it is sent. Change it first, and it is another draft.",
         "see-drafts": "See the drafts",
         "line-unanswered": "No answer came, and the line may have been added. The order has been read again: look at its lines before you add it again.",
         "moved-since": "Somebody moved this order after you opened it, and your move was not made. It has been read again: look at where it is now, and choose again.",

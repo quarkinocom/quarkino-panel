@@ -267,8 +267,8 @@
     ],
     "dialogs.movement.fields.note.help": ["تا ۵۰۰ نویسه.", "Up to 500 characters."],
     "dialogs.movement.callout.body": [
-      "هر بار ثبت، یک جابه‌جایی تازه است و یک بار فرستاده می‌شود.",
-      "Every recording is a new movement, and it is sent once."
+      "هر بار ثبت، یک جابه‌جایی تازه است. اگر پاسخی نیامد، همان را دوباره بفرستید؛ فقط یک بار ثبت می‌شود.",
+      "Every recording is a new movement. If no answer comes, send the same one again: it is recorded once."
     ],
     "dialogs.movement.confirm.label": ["ثبت موجودی", "Record stock"],
     "dialogs.movement.toast": [

@@ -713,8 +713,8 @@
     "no-price": ["بی‌قیمت", "No price"],
     "draft-unanswered-title": ["شاید پیش‌نویس ساخته شده باشد", "The draft may have been opened"],
     "draft-unanswered": [
-      "پاسخی نرسید. اگر پیش‌نویس ساخته شده باشد قطعه‌هایش رزرو است. پیش از باز کردن پیش‌نویسی دیگر، میان پیش‌نویس‌ها ببینید.",
-      "No answer came. If the draft was opened, its pieces are held. Look among the drafts before you open another."
+      "پاسخی نیامد و ممکن است پیش‌نویس باز شده باشد. همین را دوباره باز کنید؛ هر چند بار هم فرستاده شود، فقط یک بار باز می‌شود. اگر پیش از آن چیزی را تغییر دهید، پیش‌نویس دیگری خواهد بود.",
+      "No answer came, and the draft may have been opened. Open it again as it is: it is opened once, however often it is sent. Change it first, and it is another draft."
     ],
     "see-drafts": ["دیدن پیش‌نویس‌ها", "See the drafts"],
     "line-unanswered": [
