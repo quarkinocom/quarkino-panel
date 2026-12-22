@@ -184,7 +184,7 @@ Generation prints this every run, and the number matters more than it looks:
 
 | | operations | typed 2xx | typed request body |
 |---|---|---|---|
-| Quarkino Core | 898 | **808 (90%)** | 339 (81%) |
+| Quarkino Core | 933 | **840 (90%)** | 349 (81%) |
 
 "A breaking change fails typecheck" holds **only for the operations whose responses carry a
 shape.** The rest declare a 2xx with no schema at all, so those stay `unknown`

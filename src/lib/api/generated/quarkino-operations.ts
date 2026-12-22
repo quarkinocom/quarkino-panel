@@ -18,6 +18,13 @@ export {
   updateAdminAccount,
 } from "./operations/auth.ts";
 export {
+  createAutomationProvider,
+  deleteAutomationProvider,
+  getSuggestionQuality,
+  listAutomationProviders,
+  updateAutomationProvider,
+} from "./operations/automation.ts";
+export {
   cancelBroadcast,
   createBroadcast,
   getBroadcast,
@@ -34,6 +41,7 @@ export {
 export {
   createCampaign,
   deleteCampaign,
+  getCampaign,
   listCampaigns,
   updateCampaign,
 } from "./operations/campaigns.ts";
@@ -42,6 +50,7 @@ export {
   downloadCaseDocument,
   getCase,
   listCases,
+  listPendingCaseDocuments,
   mintCaseDocumentDownloadToken,
   reviewCaseDocument,
   updateCaseStatus,
@@ -49,6 +58,8 @@ export {
 export {
   listChatBotUpdates,
   registerChatBotWebhook,
+  retryChatBotUpdate,
+  settleChatBotUpdate,
 } from "./operations/chat-bots.ts";
 export {
   createClaimReason,
@@ -78,11 +89,14 @@ export {
   createPriceList,
   deleteCustomerGroup,
   deletePriceList,
+  getCustomerGroup,
+  getPriceList,
   grantCustomerMembership,
   listCustomerGroupMemberships,
   listCustomerGroups,
   listCustomerMemberships,
   listPriceLists,
+  recordCustomerMembershipUsage,
   revokeCustomerMembership,
   setCustomerGroupMembership,
   updateCustomerGroup,
@@ -121,6 +135,7 @@ export {
   createCoupon,
   deleteCoupon,
   getCoupon,
+  listCouponRuleTypes,
   listCoupons,
   updateCoupon,
 } from "./operations/coupons.ts";
@@ -249,6 +264,7 @@ export {
   getProfileFieldMetadata,
   getSettingsGroupFieldMetadata,
   getSpecFormFieldMetadata,
+  listFieldOptionSources,
 } from "./operations/field-metadata.ts";
 export {
   createFieldSet,
@@ -267,6 +283,7 @@ export {
   createFormField,
   deleteFormField,
   getFormField,
+  listFormFieldForms,
   listFormFields,
   updateFormField,
 } from "./operations/form-fields.ts";
@@ -322,6 +339,7 @@ export {
   getStocktake,
   listMovementKinds,
   listProductOptionImages,
+  listProductUnitMovements,
   listProductUnits,
   listStock,
   listStockReasons,
@@ -333,6 +351,7 @@ export {
   retireProductUnit,
   setProductOptionImages,
   setProductUnitThresholds,
+  transferProductUnitStock,
   updateProductUnit,
   updateStockReason,
 } from "./operations/inventory.ts";
@@ -342,8 +361,10 @@ export {
   deleteLabel,
   listLabelOperators,
   listLabels,
+  listLabelsOnRecord,
   removeLabelFromRecord,
   setLabelOperators,
+  updateLabel,
 } from "./operations/labels.ts";
 export {
   captureLayoutTemplate,
@@ -380,6 +401,7 @@ export {
   acceptMyOrganizationInvitation,
   beginMyPasskeyRegistration,
   beginMyPaymentCardSetup,
+  beginMyStepUpWebauthn,
   beginMyTwoFactorSetup,
   cancelMyEmailChange,
   cancelMyOrder,
@@ -407,6 +429,7 @@ export {
   disableMyTwoFactor,
   downloadMyCaseDocument,
   downloadMyDataExport,
+  downloadMyMembershipRenewalInvoicePdf,
   downloadMyOrderDocumentPdf,
   enableMyTwoFactor,
   finishMyPasskeyRegistration,
@@ -483,6 +506,7 @@ export {
   runMySavedSearch,
   saveMyArticle,
   setMyMembershipAutoRenew,
+  setMyMembershipCard,
   setMyPassword,
   setMyPublicProfile,
   setMyTaxProfile,
@@ -568,6 +592,7 @@ export {
   listNotificationChannels,
   listNotificationDeliveries,
   listNotificationEvents,
+  listNotificationProviders,
   listNotificationReminderOccurrences,
   listNotificationReminders,
   previewNotificationTemplate,
@@ -617,6 +642,7 @@ export {
   mintOrderPaymentLink,
   overrideOrderDraftLinePrice,
   recordOrderPayment,
+  recordOrderPaymentReturn,
   refundOrder,
   releaseOrderCoupon,
   removeOrderDraftAdjustment,
@@ -721,6 +747,7 @@ export {
 export {
   dryRunRetention,
   getRetentionReport,
+  purgeRetentionNow,
 } from "./operations/retention.ts";
 export {
   createRole,
@@ -778,8 +805,12 @@ export {
   deleteShippingSlot,
   deleteShippingZone,
   getShippingCarrier,
+  getShippingDescriptors,
+  getShippingMethod,
   getShippingMethodAvailability,
   getShippingMethodWindow,
+  getShippingRate,
+  getShippingZone,
   listShippingCarriers,
   listShippingMethodSlots,
   listShippingMethods,
@@ -811,6 +842,7 @@ export {
   updateSpecFormKey,
 } from "./operations/spec-forms.ts";
 export {
+  downloadSubmissionFile,
   getSubmission,
   listSubmissions,
   markSubmissionRead,
@@ -833,6 +865,7 @@ export {
   createTaxClass,
   createTaxRate,
   createTaxZone,
+  deleteTaxRate,
   deleteTaxZone,
   getCustomerTaxProfile,
   getTaxClass,
@@ -863,6 +896,7 @@ export {
 export {
   confirmTimelineNode,
   getTimeline,
+  recordTimelineNode,
 } from "./operations/timeline.ts";
 export {
   getUgcPost,
@@ -900,6 +934,7 @@ export {
   listUserRoles,
   listUserSessions,
   listUsers,
+  removeUserSecondFactor,
   replaceUserRoles,
   revokeAllUserSessions,
   revokeUserSession,

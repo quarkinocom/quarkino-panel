@@ -3,3 +3,5 @@ import type { Operation } from "../../operations.ts";
 
 export const listChatBotUpdates = {"id":"listChatBotUpdates","method":"GET","path":"/admin/chat-bots/updates","access":{"kind":"permission","permission":"notifications.list"},"experimental":true,"list":{"pagination":"page-size","itemsKey":"updates","sortable":["receivedAt","handledAt"],"maxPageSize":100}} as const satisfies Operation;
 export const registerChatBotWebhook = {"id":"registerChatBotWebhook","method":"POST","path":"/admin/chat-bots/channels/{channelId}/webhook","access":{"kind":"permission","permission":"notifications.edit"},"experimental":true} as const satisfies Operation;
+export const retryChatBotUpdate = {"id":"retryChatBotUpdate","method":"POST","path":"/admin/chat-bots/updates/{id}/retry","access":{"kind":"permission","permission":"notifications.edit"},"experimental":true} as const satisfies Operation;
+export const settleChatBotUpdate = {"id":"settleChatBotUpdate","method":"POST","path":"/admin/chat-bots/updates/{id}/settle","access":{"kind":"permission","permission":"notifications.edit"},"experimental":true} as const satisfies Operation;

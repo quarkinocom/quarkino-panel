@@ -6,3 +6,4 @@ export const getFormFieldMetadata = {"id":"getFormFieldMetadata","method":"GET",
 export const getProfileFieldMetadata = {"id":"getProfileFieldMetadata","method":"GET","path":"/admin/field-metadata/profile","access":{"kind":"permission","permission":"profile_fields.view"}} as const satisfies Operation;
 export const getSettingsGroupFieldMetadata = {"id":"getSettingsGroupFieldMetadata","method":"GET","path":"/admin/field-metadata/setting/{key}","access":{"kind":"permission","permission":"settings.view"}} as const satisfies Operation;
 export const getSpecFormFieldMetadata = {"id":"getSpecFormFieldMetadata","method":"GET","path":"/admin/field-metadata/spec/{key}","access":{"kind":"permission","permission":"specs.view"}} as const satisfies Operation;
+export const listFieldOptionSources = {"id":"listFieldOptionSources","method":"GET","path":"/admin/field-metadata/option-sources","access":{"kind":"session"}} as const satisfies Operation;

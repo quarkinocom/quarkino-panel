@@ -2,14 +2,14 @@
 import type { Operation } from "../../operations.ts";
 
 export const abandonOrderDraft = {"id":"abandonOrderDraft","method":"POST","path":"/admin/orders/drafts/{id}/abandon","access":{"kind":"permission","permission":"order_desk.edit"}} as const satisfies Operation;
-export const addOrderDraftFreeLine = {"id":"addOrderDraftFreeLine","method":"POST","path":"/admin/orders/drafts/{id}/free-lines","access":{"kind":"permission","permission":"order_desk.edit"}} as const satisfies Operation;
-export const addOrderDraftLine = {"id":"addOrderDraftLine","method":"POST","path":"/admin/orders/drafts/{id}/lines","access":{"kind":"permission","permission":"order_desk.edit"}} as const satisfies Operation;
+export const addOrderDraftFreeLine = {"id":"addOrderDraftFreeLine","method":"POST","path":"/admin/orders/drafts/{id}/free-lines","access":{"kind":"permission","permission":"order_desk.edit"},"idempotent":true} as const satisfies Operation;
+export const addOrderDraftLine = {"id":"addOrderDraftLine","method":"POST","path":"/admin/orders/drafts/{id}/lines","access":{"kind":"permission","permission":"order_desk.edit"},"idempotent":true} as const satisfies Operation;
 export const addOrderLine = {"id":"addOrderLine","method":"POST","path":"/admin/orders/{id}/lines","access":{"kind":"permission","permission":"orders.edit"}} as const satisfies Operation;
 export const attachOrderDraftCoupon = {"id":"attachOrderDraftCoupon","method":"POST","path":"/admin/orders/drafts/{id}/coupons","access":{"kind":"permission","permission":"order_desk.edit"}} as const satisfies Operation;
 export const closeOrder = {"id":"closeOrder","method":"POST","path":"/admin/orders/{id}/close","access":{"kind":"permission","permission":"orders.process"}} as const satisfies Operation;
 export const correctOrderAddress = {"id":"correctOrderAddress","method":"PUT","path":"/admin/orders/{id}/address","access":{"kind":"permission","permission":"orders.edit"}} as const satisfies Operation;
 export const createDeskCustomer = {"id":"createDeskCustomer","method":"POST","path":"/admin/orders/drafts/customers","access":{"kind":"permission","permission":"order_desk.create"}} as const satisfies Operation;
-export const createOrderDraft = {"id":"createOrderDraft","method":"POST","path":"/admin/orders/drafts","access":{"kind":"permission","permission":"order_desk.create"}} as const satisfies Operation;
+export const createOrderDraft = {"id":"createOrderDraft","method":"POST","path":"/admin/orders/drafts","access":{"kind":"permission","permission":"order_desk.create"},"idempotent":true} as const satisfies Operation;
 export const detachOrderDraftCoupon = {"id":"detachOrderDraftCoupon","method":"DELETE","path":"/admin/orders/drafts/{id}/coupons/{code}","access":{"kind":"permission","permission":"order_desk.edit"}} as const satisfies Operation;
 export const finaliseOrderDraft = {"id":"finaliseOrderDraft","method":"POST","path":"/admin/orders/drafts/{id}/finalise","access":{"kind":"permission","permission":"order_desk.process"}} as const satisfies Operation;
 export const getOrder = {"id":"getOrder","method":"GET","path":"/admin/orders/{id}","access":{"kind":"permission","permission":"orders.view"}} as const satisfies Operation;
@@ -23,8 +23,9 @@ export const listOrders = {"id":"listOrders","method":"GET","path":"/admin/order
 export const lookupDeskCustomers = {"id":"lookupDeskCustomers","method":"GET","path":"/admin/orders/drafts/lookup/customers","access":{"kind":"permission","permission":"order_desk.view"}} as const satisfies Operation;
 export const lookupDeskPieces = {"id":"lookupDeskPieces","method":"GET","path":"/admin/orders/drafts/lookup/pieces","access":{"kind":"permission","permission":"order_desk.view"}} as const satisfies Operation;
 export const mintOrderPaymentLink = {"id":"mintOrderPaymentLink","method":"POST","path":"/admin/orders/{id}/payment-links","access":{"kind":"permission","permission":"order_desk.process"}} as const satisfies Operation;
-export const overrideOrderDraftLinePrice = {"id":"overrideOrderDraftLinePrice","method":"PUT","path":"/admin/orders/drafts/{id}/lines/{lineId}/price","access":{"kind":"permission","permission":"order_desk.edit"}} as const satisfies Operation;
+export const overrideOrderDraftLinePrice = {"id":"overrideOrderDraftLinePrice","method":"PUT","path":"/admin/orders/drafts/{id}/lines/{lineId}/price","access":{"kind":"permission","permission":"order_desk.edit"},"idempotent":true} as const satisfies Operation;
 export const recordOrderPayment = {"id":"recordOrderPayment","method":"POST","path":"/admin/orders/{id}/payments","access":{"kind":"permission","permission":"order_desk.payments.create"}} as const satisfies Operation;
+export const recordOrderPaymentReturn = {"id":"recordOrderPaymentReturn","method":"POST","path":"/admin/orders/{id}/payments/returns","access":{"kind":"permission","permission":"order_desk.payments.create"}} as const satisfies Operation;
 export const refundOrder = {"id":"refundOrder","method":"POST","path":"/admin/orders/{id}/refund","access":{"kind":"permission","permission":"orders.process"}} as const satisfies Operation;
 export const releaseOrderCoupon = {"id":"releaseOrderCoupon","method":"POST","path":"/admin/orders/{id}/coupons/{code}/release","access":{"kind":"permission","permission":"coupons.release.create"}} as const satisfies Operation;
 export const removeOrderDraftAdjustment = {"id":"removeOrderDraftAdjustment","method":"DELETE","path":"/admin/orders/drafts/{id}/adjustment","access":{"kind":"permission","permission":"order_desk.edit"}} as const satisfies Operation;

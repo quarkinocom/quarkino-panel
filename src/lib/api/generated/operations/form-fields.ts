@@ -4,5 +4,6 @@ import type { Operation } from "../../operations.ts";
 export const createFormField = {"id":"createFormField","method":"POST","path":"/admin/form-fields/","access":{"kind":"permission","permission":"forms.create"}} as const satisfies Operation;
 export const deleteFormField = {"id":"deleteFormField","method":"DELETE","path":"/admin/form-fields/{id}","access":{"kind":"permission","permission":"forms.destroy"}} as const satisfies Operation;
 export const getFormField = {"id":"getFormField","method":"GET","path":"/admin/form-fields/{id}","access":{"kind":"permission","permission":"forms.view"}} as const satisfies Operation;
+export const listFormFieldForms = {"id":"listFormFieldForms","method":"GET","path":"/admin/form-fields/{id}/forms","access":{"kind":"permission","permission":"forms.view"}} as const satisfies Operation;
 export const listFormFields = {"id":"listFormFields","method":"GET","path":"/admin/form-fields/","access":{"kind":"permission","permission":"forms.list"},"list":{"pagination":"page-size","itemsKey":"fields","sortable":["createdAt"],"range":{"from":"createdFrom","to":"createdTo"},"maxPageSize":100}} as const satisfies Operation;
 export const updateFormField = {"id":"updateFormField","method":"PATCH","path":"/admin/form-fields/{id}","access":{"kind":"permission","permission":"forms.edit"}} as const satisfies Operation;

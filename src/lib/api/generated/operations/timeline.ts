@@ -3,3 +3,4 @@ import type { Operation } from "../../operations.ts";
 
 export const confirmTimelineNode = {"id":"confirmTimelineNode","method":"POST","path":"/admin/timeline/nodes/{nodeId}/confirm","access":{"kind":"target"}} as const satisfies Operation;
 export const getTimeline = {"id":"getTimeline","method":"GET","path":"/admin/timeline/{targetType}/{targetId}","access":{"kind":"target"},"list":{"pagination":"page-size","itemsKey":"nodes","maxPageSize":100}} as const satisfies Operation;
+export const recordTimelineNode = {"id":"recordTimelineNode","method":"POST","path":"/admin/timeline/{targetType}/{targetId}/nodes","access":{"kind":"target"},"experimental":true} as const satisfies Operation;

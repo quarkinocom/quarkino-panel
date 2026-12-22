@@ -6,5 +6,7 @@ export const createLabel = {"id":"createLabel","method":"POST","path":"/admin/la
 export const deleteLabel = {"id":"deleteLabel","method":"DELETE","path":"/admin/labels/{id}","access":{"kind":"target"}} as const satisfies Operation;
 export const listLabelOperators = {"id":"listLabelOperators","method":"GET","path":"/admin/labels/{id}/operators","access":{"kind":"target"}} as const satisfies Operation;
 export const listLabels = {"id":"listLabels","method":"GET","path":"/admin/labels/","access":{"kind":"target"},"list":{"pagination":"page-size","itemsKey":"labels","sortable":["sortOrder","key","createdAt"],"searchable":true,"range":{"from":"createdFrom","to":"createdTo"},"maxPageSize":100}} as const satisfies Operation;
+export const listLabelsOnRecord = {"id":"listLabelsOnRecord","method":"GET","path":"/admin/labels/records/{ownerType}/{ownerId}","access":{"kind":"target"},"experimental":true} as const satisfies Operation;
 export const removeLabelFromRecord = {"id":"removeLabelFromRecord","method":"DELETE","path":"/admin/labels/{key}/on/{ownerType}/{ownerId}","access":{"kind":"target"}} as const satisfies Operation;
 export const setLabelOperators = {"id":"setLabelOperators","method":"PUT","path":"/admin/labels/{id}/operators","access":{"kind":"target"}} as const satisfies Operation;
+export const updateLabel = {"id":"updateLabel","method":"PATCH","path":"/admin/labels/{id}","access":{"kind":"target"},"experimental":true} as const satisfies Operation;

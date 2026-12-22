@@ -23,7 +23,7 @@ regenerated output fails the build rather than leaving the two to drift.
 
 | | source | captured | OpenAPI | paths | operations |
 |---|---|---|---|---|---|
-| `specs/quarkino.openapi.json` | Quarkino Core — Backend API v1.0.0 (core `8f2bcd2`) | 2026-12-20 | 3.1.0 | 690 | 898 |
+| `specs/quarkino.openapi.json` | Quarkino Core — Backend API v1.0.0 (core `0bb37824`) | 2026-12-22 | 3.1.0 | 713 | 933 |
 
 It is vendored rather than fetched so generation is reproducible on a clean checkout with
 no network and no access to the backend.
@@ -34,7 +34,7 @@ Generation prints this on every run, and the number is the point:
 
 ```
   spec        operations   typed 2xx      typed body     generated
-  quarkino           898   808 (90%)      339 (81%)      87911 lines
+  quarkino           933   840 (90%)      349 (81%)      97493 lines
 ```
 
 `data-layer` says the generated client is the panel's defence against a moving contract: a

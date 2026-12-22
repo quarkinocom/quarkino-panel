@@ -3,3 +3,4 @@ import type { Operation } from "../../operations.ts";
 
 export const dryRunRetention = {"id":"dryRunRetention","method":"GET","path":"/admin/retention/dry-run","access":{"kind":"capability","capability":"settings:manage"}} as const satisfies Operation;
 export const getRetentionReport = {"id":"getRetentionReport","method":"GET","path":"/admin/retention/","access":{"kind":"capability","capability":"settings:manage"}} as const satisfies Operation;
+export const purgeRetentionNow = {"id":"purgeRetentionNow","method":"POST","path":"/admin/retention/purge","access":{"kind":"capability","capability":"settings:manage"}} as const satisfies Operation;

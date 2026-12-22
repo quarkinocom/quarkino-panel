@@ -5,6 +5,7 @@ export const confirmCustomerVatId = {"id":"confirmCustomerVatId","method":"POST"
 export const createTaxClass = {"id":"createTaxClass","method":"POST","path":"/admin/tax/classes","access":{"kind":"permission","permission":"tax.create"}} as const satisfies Operation;
 export const createTaxRate = {"id":"createTaxRate","method":"POST","path":"/admin/tax/rates","access":{"kind":"permission","permission":"tax.create"}} as const satisfies Operation;
 export const createTaxZone = {"id":"createTaxZone","method":"POST","path":"/admin/tax/zones","access":{"kind":"permission","permission":"tax.create"}} as const satisfies Operation;
+export const deleteTaxRate = {"id":"deleteTaxRate","method":"DELETE","path":"/admin/tax/rates/{id}","access":{"kind":"permission","permission":"tax.edit"},"experimental":true} as const satisfies Operation;
 export const deleteTaxZone = {"id":"deleteTaxZone","method":"DELETE","path":"/admin/tax/zones/{id}","access":{"kind":"permission","permission":"tax.edit"},"experimental":true} as const satisfies Operation;
 export const getCustomerTaxProfile = {"id":"getCustomerTaxProfile","method":"GET","path":"/admin/tax/customers/{userId}/tax-profile","access":{"kind":"permission","permission":"users.view"}} as const satisfies Operation;
 export const getTaxClass = {"id":"getTaxClass","method":"GET","path":"/admin/tax/classes/{id}","access":{"kind":"permission","permission":"tax.list"},"experimental":true} as const satisfies Operation;
