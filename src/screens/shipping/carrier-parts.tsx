@@ -5,6 +5,7 @@ import * as React from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { FactList } from "@/components/ui/fact-list";
 import { Item, ItemActions, ItemContent, ItemGroup, ItemTitle } from "@/components/ui/item";
+import { formatNumber } from "@/lib/format";
 import { Chips } from "@/lib/pages/cells";
 import { usePage } from "@/lib/pages/PageProvider";
 
@@ -12,7 +13,7 @@ import type { Carrier } from "./shipping";
 
 /** What the connection was told in the clear, in its own words. */
 export function CarrierSettings({ record: { settings = {} } }: { record: Carrier }) {
-  const { words } = usePage().reading;
+  const { locale, words } = usePage().reading;
   const tPages = useTranslations("pages");
   const entries = Object.entries(settings);
   if (entries.length === 0) {
@@ -25,11 +26,16 @@ export function CarrierSettings({ record: { settings = {} } }: { record: Carrier
           items={entries.map(([key, value]) => ({
             id: key,
             label: key,
-            value: (
-              <bdi className="font-mono wrap-anywhere">
-                {typeof value === "string" ? value : JSON.stringify(value)}
-              </bdi>
-            ),
+            value:
+              typeof value === "boolean" ? (
+                words(value ? "setting-yes" : "setting-no")
+              ) : typeof value === "number" ? (
+                formatNumber(value, { locale })
+              ) : value !== null && typeof value === "object" ? (
+                words("setting-kept")
+              ) : (
+                <bdi className="font-mono wrap-anywhere">{String(value ?? "")}</bdi>
+              ),
             missingReason: tPages("not-set"),
           }))}
         />

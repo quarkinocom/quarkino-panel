@@ -13,7 +13,14 @@ import { changedOnly } from "../../src/screens/shipping/shipping.ts";
 import { refusal, renderScreen } from "../support/screen.tsx";
 
 const as = {
-  permissions: ["shipping.*", "currencies.list", "tax.list", "forms.list", "media.list"],
+  permissions: [
+    "shipping.*",
+    "currencies.list",
+    "tax.list",
+    "forms.list",
+    "media.list",
+    "customer_groups.list",
+  ],
 };
 const hub = <ShippingScreen view="hub" />;
 const courier = <ShippingScreen view="method" params={{ id: "mth_courier" }} />;
@@ -180,14 +187,93 @@ test("a slot a delivery is booked in is not deleted, and the dialog says why", a
   assert.equal(call(writes(sent)[0]!), "DELETE /admin/shipping/slots/slt_afternoon");
 });
 
-test("a rule is named by what it does, and the form lists the types there are", async () => {
+test("a rule is named by what it does and says it in a line, and the form explains each type", async () => {
   const { unmount } = renderScreen(post, as);
   assert.ok(await screen.findByText("Tiers by weight"));
   assert.ok(screen.getByText("Price"));
+  assert.ok(await screen.findByText(/^By weight: up to 2 kg: .+; above that: .+/));
   unmount();
   renderScreen(<ShippingScreen view="methodForm" />, as);
-  assert.ok(await screen.findByText("Free from an amount up"));
-  assert.ok(screen.getByText("thresholdMinor"));
+  assert.ok((await screen.findAllByText("Free from an amount up")).length > 0);
+  assert.ok(screen.getByText("From this order value up, the fee of the rules above becomes zero."));
+  assert.ok(screen.queryByText("thresholdMinor") === null);
+});
+
+test("a rule is added from a list, filled in its own words and sent in the server's units", async () => {
+  const { sent } = renderScreen(
+    <ShippingScreen view="methodForm" editing params={{ id: "mth_post" }} />,
+    as,
+  );
+  const which = await screen.findByLabelText(/^New rule/);
+  fireEvent.change(which, { target: { value: "free_over_threshold" } });
+  fireEvent.click(screen.getByRole("button", { name: "Add rule" }));
+  const threshold = await screen.findByLabelText(/^Free from/);
+  fireEvent.change(threshold, { target: { value: "3000000" } });
+  assert.ok(await screen.findByText(/^Free for orders of .+ or more$/));
+  // The fee is zeroed only for what comes above it, so it goes first.
+  fireEvent.click(screen.getByRole("button", { name: "Move rule 2 up" }));
+  fireEvent.submit(document.querySelector("form")!);
+  await waitFor(() => assert.equal(writes(sent).length, 1));
+  assert.equal(call(writes(sent)[0]!), "PATCH /admin/shipping/methods/mth_post");
+  assert.deepEqual(writes(sent)[0]!.body, {
+    rules: [
+      { type: "free_over_threshold", config: { thresholdMinor: 3_000_000 } },
+      {
+        type: "tiered_by_weight",
+        config: { tiers: [{ upToGrams: 2000, amountMinor: 70_000 }, { amountMinor: 120_000 }] },
+      },
+    ],
+  });
+});
+
+test("a rule left unfinished says what it needs, and nothing is sent", async () => {
+  const { sent } = renderScreen(
+    <ShippingScreen view="methodForm" editing params={{ id: "mth_post" }} />,
+    as,
+  );
+  fireEvent.change(await screen.findByLabelText(/^New rule/), { target: { value: "flat" } });
+  fireEvent.click(screen.getByRole("button", { name: "Add rule" }));
+  assert.ok(await screen.findByText("Not finished yet."));
+  fireEvent.submit(document.querySelector("form")!);
+  assert.ok(await screen.findByText("Fill in “Fee”."));
+  assert.equal(writes(sent).length, 0);
+});
+
+test("a weight band is typed in kilograms and kept in grams", async () => {
+  const { sent } = renderScreen(
+    <ShippingScreen view="methodForm" editing params={{ id: "mth_post" }} />,
+    as,
+  );
+  const top = (await screen.findByRole("textbox", {
+    name: "Weight up to, row 1",
+  })) as HTMLInputElement;
+  // Enabled once the shop's currency is read, which the fees are written in.
+  await waitFor(() => assert.equal(top.disabled, false));
+  assert.equal(top.value.replace(/[^0-9.]/g, ""), "2");
+  fireEvent.change(top, { target: { value: "2.5" } });
+  fireEvent.submit(document.querySelector("form")!);
+  await waitFor(() => assert.equal(writes(sent).length, 1));
+  assert.deepEqual(writes(sent)[0]!.body, {
+    rules: [
+      {
+        type: "tiered_by_weight",
+        config: { tiers: [{ upToGrams: 2500, amountMinor: 70_000 }, { amountMinor: 120_000 }] },
+      },
+    ],
+  });
+});
+
+test("a carrier's settings keep their kind, and a yes is sent as a yes", async () => {
+  const { sent } = renderScreen(
+    <ShippingScreen view="carrierForm" editing params={{ id: "car_sample" }} />,
+    as,
+  );
+  const sandbox = await screen.findByRole("switch", { name: "Value, row 2" });
+  assert.equal(sandbox.getAttribute("aria-checked"), "true");
+  fireEvent.click(sandbox);
+  fireEvent.submit(document.querySelector("form")!);
+  await waitFor(() => assert.equal(writes(sent).length, 1));
+  assert.deepEqual(writes(sent)[0]!.body, { settings: { region: "north", sandbox: false } });
 });
 
 test("a secret taken away is sent as null, and the others are not sent", async () => {

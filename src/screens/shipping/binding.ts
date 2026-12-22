@@ -1,5 +1,6 @@
 import {
   getShippingCarrier,
+  listCountries,
   listForms,
   listMedia,
   listShippingCarriers,
@@ -27,8 +28,11 @@ import { Hub } from "./Hub";
 import { MethodRates } from "./MethodRates";
 import { MethodRules, RuleTypes } from "./MethodRules";
 import { NewRateDialog } from "./NewRateDialog";
+import { asRules } from "./rules";
+import { REGIONS, RULES } from "./rules-field";
 import { SeatsLeft } from "./SeatsLeft";
 import { SecretsDialog } from "./SecretsDialog";
+import { SETTINGS, settingRows, settingsOf } from "./settings-field";
 import {
   changedOnly,
   hoursOf,
@@ -56,12 +60,6 @@ import { WindowDialog } from "./WindowDialog";
 
 const KEY = "^[a-z0-9][a-z0-9_-]*$";
 const key = { name: "key", rules: { maxLength: 60, pattern: KEY } };
-const JSON_FIELD = { config: () => ({ language: "json" }) };
-
-/** Text that already parses: the form refuses any that does not. */
-const parsed = (value: unknown, empty: unknown): unknown =>
-  text(value) ? JSON.parse(text(value)) : empty;
-const written = (value: unknown) => JSON.stringify(value, null, 2);
 
 const slots: TableBlockBinding<Slot> = {
   kind: "table",
@@ -144,7 +142,7 @@ const methodValues = (one: Method): FormValues => ({
   requiresSlot: one.requiresSlot ?? false,
   producesShipment: one.producesShipment ?? false,
   chargesRate: one.chargesRate ?? false,
-  rules: written(one.rules ?? []),
+  rules: one.rules ?? [],
   taxClassKey: one.taxClassKey ?? null,
   formId: one.formId ?? null,
   mediaAssetId: one.mediaAssetId ?? null,
@@ -164,7 +162,7 @@ const methodBody = (values: FormValues): Body<"createShippingMethod"> => ({
   requiresSlot: values.requiresSlot === true,
   producesShipment: values.producesShipment === true,
   chargesRate: values.chargesRate === true,
-  rules: parsed(values.rules, []) as Record<string, unknown>[],
+  rules: asRules(values.rules) as Body<"createShippingMethod">["rules"],
   taxClassKey: text(values.taxClassKey) || null,
   formId: text(values.formId) || null,
   mediaAssetId: text(values.mediaAssetId) || null,
@@ -191,7 +189,7 @@ const methodForm: FormBinding<Method> = {
     slot: { name: "requiresSlot" },
     ship: { name: "producesShipment" },
     charge: { name: "chargesRate" },
-    rules: { name: "rules", ...JSON_FIELD },
+    rules: { name: "rules", control: RULES },
     tax: {
       name: "taxClassKey",
       choices: {
@@ -231,7 +229,7 @@ const methodForm: FormBinding<Method> = {
     requiresAddress: true,
     producesShipment: true,
     chargesRate: true,
-    rules: "[]",
+    rules: [],
     enabled: false,
   },
   blocks: { "rule-types": { kind: "custom", Component: RuleTypes } },
@@ -278,7 +276,17 @@ const zoneBody = (values: FormValues): Body<"createShippingZone"> => ({
 const zoneFields = {
   name: { name: "name", rules: { maxLength: 120 } },
   order: { name: "sortOrder" },
-  countries: { name: "countryCodes" },
+  countries: {
+    name: "countryCodes",
+    choices: {
+      operation: listCountries,
+      pick: (answer: Answer<"listCountries">) => answer.countries,
+      choice: ({ code, name }: Row<"listCountries", "countries">) => ({
+        value: code,
+        label: name,
+      }),
+    },
+  },
   post: { name: "postcodePatterns" },
 };
 
@@ -286,7 +294,7 @@ const zoneForm: FormBinding<Zone> = {
   kind: "form",
   fields: {
     ...zoneFields,
-    regions: { name: "regionCodes" },
+    regions: { name: "regionCodes", control: REGIONS },
     union: { name: "matchesUnion" },
   },
   edit: {
@@ -341,7 +349,7 @@ const carrierValues = (one: Carrier): FormValues => ({
   providerKey: one.providerKey,
   sortOrder: one.sortOrder ?? null,
   enabled: one.enabled,
-  settings: written(one.settings ?? {}),
+  settings: settingRows(one.settings),
 });
 
 const carrierBody = (values: FormValues): Body<"createShippingCarrier"> => ({
@@ -350,7 +358,7 @@ const carrierBody = (values: FormValues): Body<"createShippingCarrier"> => ({
   ...(text(values.providerKey) ? { providerKey: text(values.providerKey) } : {}),
   ...(number(values.sortOrder) === null ? {} : { sortOrder: number(values.sortOrder)! }),
   enabled: values.enabled === true,
-  settings: parsed(values.settings, {}) as Record<string, unknown>,
+  settings: settingsOf(values.settings),
 });
 
 const carrierForm: FormBinding<Carrier> = {
@@ -368,9 +376,9 @@ const carrierForm: FormBinding<Carrier> = {
     },
     order: { name: "sortOrder" },
     on: { name: "enabled" },
-    settings: { name: "settings", ...JSON_FIELD },
+    settings: { name: "settings", control: SETTINGS },
   },
-  initial: { settings: "{}", enabled: true },
+  initial: { settings: [], enabled: true },
   request: (values) => ({ body: carrierBody(values) }),
   // Its secrets are given there.
   after: ({ carrier: made }: Answer<"createShippingCarrier">, tools) =>

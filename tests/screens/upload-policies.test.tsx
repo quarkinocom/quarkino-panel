@@ -100,7 +100,7 @@ test("a rendition is a row of its name and sizes, and is sent by its name", asyn
   await screen.findByDisplayValue("Product gallery");
   assert.ok(screen.getByDisplayValue("card"));
   fireEvent.click(screen.getByRole("button", { name: "Add a rendition" }));
-  type(screen.getByRole("textbox", { name: "Name, row 3" }), "thumb");
+  type(screen.getByRole("textbox", { name: "Rendition, row 3" }), "thumb");
   type(screen.getByRole("textbox", { name: "Width (px), row 3" }), "320");
   fireEvent.submit(document.querySelector("form")!);
   await waitFor(() => assert.equal(writes(sent).length, 1));
@@ -119,7 +119,7 @@ test("a rendition named in a way the server cannot keep is refused, and nothing 
   );
   await screen.findByDisplayValue("Product gallery");
   fireEvent.click(screen.getByRole("button", { name: "Add a rendition" }));
-  type(screen.getByRole("textbox", { name: "Name, row 3" }), "Big thumb");
+  type(screen.getByRole("textbox", { name: "Rendition, row 3" }), "Big thumb");
   fireEvent.submit(document.querySelector("form")!);
   assert.ok(
     (

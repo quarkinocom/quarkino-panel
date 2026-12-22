@@ -28,25 +28,25 @@
   },
   "kinds": [
     {
-      "at": "views.methodForm.sections.pricing-and-gate-rules.fields.rules",
-      "kind": "code",
-      "why": "The contract leaves a rule's settings open, and a module may add types of its own. So the rules are written as the server keeps them, beside a list of the types it comes with."
-    },
-    {
       "at": "views.methodForm.sections.more.fields.pic",
       "kind": "select",
       "why": "A picture is chosen from the library by its name. Nothing draws the library itself yet."
-    },
-    {
-      "at": "views.carrierForm.sections.plain-settings.fields.settings",
-      "kind": "code",
-      "why": "A setting may be a number or a yes. Pairs of words would send every one of them back as text."
     },
     {
       "at": "dialogs.window.fields.tz",
       "kind": "text",
       "ltr": true,
       "why": "The contract gives no list of zones."
+    },
+    {
+      "at": "views.zoneForm.sections.places.fields.countries",
+      "kind": "multiselect",
+      "why": "Countries are picked by name from the list the server keeps, not typed as codes."
+    },
+    {
+      "at": "dialogs.newZone.fields.countries",
+      "kind": "multiselect",
+      "why": "Countries are picked by name from the list the server keeps, not typed as codes."
     }
   ],
   "omit": [
@@ -141,6 +141,22 @@
     {
       "at": "dialogs.secrets.fields",
       "why": "The names are those the carrier has. The dialog draws one field for each."
+    },
+    {
+      "at": "views.methodForm.sections.pricing-and-gate-rules.fields.rules.columns.type",
+      "why": "Each rule is drawn as a card with its own inputs and a line that says what it does. No operation prices a basket against rules that are not saved yet."
+    },
+    {
+      "at": "views.methodForm.sections.pricing-and-gate-rules.fields.rules.columns.settings",
+      "why": "Each rule is drawn as a card with its own inputs and a line that says what it does. No operation prices a basket against rules that are not saved yet."
+    },
+    {
+      "at": "views.methodForm.sections.pricing-and-gate-rules.fields.rules.columns.fee-after-this-rule",
+      "why": "Each rule is drawn as a card with its own inputs and a line that says what it does. No operation prices a basket against rules that are not saved yet."
+    },
+    {
+      "at": "views.methodForm.sections.pricing-and-gate-rules.fields.rules.add",
+      "why": "A rule is added by its type, which the field asks for beside its own button."
     }
   ],
   "text": {
@@ -179,12 +195,12 @@
       "Without a calendar, orders are refused. Give it days and slots after saving."
     ],
     "views.methodForm.sections.pricing-and-gate-rules.description": [
-      "دروازه می‌گوید روش عرضه شود یا نه، و قاعدهٔ قیمت می‌گوید چقدر. بدون قاعدهٔ قیمت، نرخ منطقه حساب می‌شود.",
-      "A gate says whether the method is offered, a price rule how much it costs. With no price rule, the zone’s rate is used."
+      "شرط می‌گوید این روش به مشتری نشان داده شود یا نه، و قاعدهٔ قیمت می‌گوید هزینه‌اش چقدر است. اگر قاعدهٔ قیمتی نباشد، نرخ منطقه حساب می‌شود.",
+      "A condition says whether the method is offered, a price rule what it costs. With no price rule, the zone’s rate is used."
     ],
     "views.methodForm.sections.pricing-and-gate-rules.fields.rules.help": [
-      "فهرستی به شکل JSON. هر قاعده یک type و تنظیم‌های خودش را در config دارد.",
-      "A list in JSON. Each rule has a type, and its own settings in config."
+      "قاعده‌های قیمت به همین ترتیب اجرا می‌شوند؛ با پیکان‌ها جابه‌جایشان کنید. مبلغ‌ها به ارز اصلی فروشگاه است.",
+      "Price rules run in this order; move them with the arrows. Amounts are in the shop’s main currency."
     ],
     "views.methodForm.sections.more.fields.tax.help": [
       "خالی: بدون کلاس مالیاتی.",
@@ -208,10 +224,6 @@
       "آزمون اتصال وجود ندارد. اولین مرسوله یا قیمت نشان می‌دهد که رمزها درست‌اند یا نه.",
       "There is no connection test. The first parcel or quote shows whether the secrets are right."
     ],
-    "views.carrierForm.sections.plain-settings.fields.settings.help": [
-      "به شکل JSON. رمز اینجا پذیرفته نمی‌شود.",
-      "In JSON. A secret is refused here."
-    ],
     "dialogs.disableMethod.title": ["خاموش کردن «{name}»؟", "Switch off “{name}”?"],
     "dialogs.disableMethod.body": [
       "از این پس عرضه نمی‌شود. از فرم ویرایش می‌شود دوباره روشنش کرد.",
@@ -228,7 +240,7 @@
       "استان‌ها و اتحادیه را پس از ساخت اضافه کنید.",
       "Add regions and the union after creating it."
     ],
-    "dialogs.newZone.fields.countries.help": ["کد دوحرفی، مثل IR.", "Two letters, such as IR."],
+    "dialogs.newZone.fields.countries.help": ["از فهرست انتخاب کنید.", "Pick them from the list."],
     "dialogs.newZone.fields.post.help": ["مثل 79* یا 7941?", "Such as 79* or 7941?"],
     "dialogs.deleteZone.title": ["حذف منطقهٔ «{name}»؟", "Delete the “{name}” zone?"],
     "dialogs.deleteZone.body": [
@@ -295,8 +307,8 @@
       "Only what you type is replaced, and the others stay. The old secret is never shown."
     ],
     "views.method.tabs.overview.main.rules.note": [
-      "دروازه‌ها هر جا باشند اول اجرا می‌شوند. قاعده‌های قیمت پس از آن‌ها، به ترتیب.",
-      "Gates run first, wherever they stand. The price rules follow, in order."
+      "شرط‌ها هر جا باشند اول بررسی می‌شوند. قاعده‌های قیمت پس از آن‌ها، به ترتیب.",
+      "Conditions are checked first, wherever they stand. The price rules follow, in order."
     ],
     "views.method.tabs.overview.side.the-order-of-rules-matters.title": [
       "ترتیب قاعده‌ها مهم است",
@@ -308,8 +320,8 @@
     ],
     "views.methodForm.side.rule-types.title": ["نوع قاعده‌ها", "Rule types"],
     "views.methodForm.side.rule-types.body": [
-      "نوع‌هایی که سرور دارد و تنظیم‌هایی که هر کدام می‌گیرند. ماژول‌ها می‌توانند نوع‌های دیگری اضافه کنند.",
-      "The types the server comes with, and the settings each one takes. Modules can add others."
+      "شرط‌ها تعیین می‌کنند روش کی نشان داده شود. قاعده‌های قیمت هزینه را می‌سازند و به ترتیب اجرا می‌شوند. افزونه‌ها می‌توانند نوع‌های دیگری اضافه کنند؛ قاعدهٔ آن‌ها همان‌طور که هست نگه داشته می‌شود.",
+      "Conditions decide when the method is offered. Price rules build its fee, in order. Add-ons can bring other types; their rules are kept as they are."
     ],
     "views.zoneForm.sections.name-and-order.fields.order.help": [
       "بین دو منطقه که به یک اندازه دقیق‌اند، عدد کوچک‌تر برنده است.",
@@ -327,7 +339,12 @@
     "views.carrier.tabs.overview.side.changing-the-key.body": [
       "قاعدهٔ قیمتی که این کلید را نام می‌برد دیگر حمل‌کننده‌ای پیدا نمی‌کند و روش آن عرضه نمی‌شود.",
       "A price rule that names this key finds no carrier after the change, and its method is not offered."
-    ]
+    ],
+    "views.carrierForm.sections.plain-settings.fields.settings.help": [
+      "هر تنظیم یک نام و یک مقدار دارد: متن، عدد یا بله و خیر. رمز را اینجا ننویسید؛ رمزها جدا ثبت می‌شوند.",
+      "Each setting has a name and a value: text, a number, or yes and no. Do not put a secret here; secrets are set on their own."
+    ],
+    "views.zoneForm.sections.places.fields.countries.label": ["کشورها", "Countries"]
   },
   "words": {
     "tab-methods": ["روش‌ها", "Methods"],
@@ -417,7 +434,6 @@
     "edit-zone-page": ["ویرایش منطقه", "Edit zone"],
     "current-picture": ["تصویر فعلی", "The current picture"],
     "no-rules": ["این روش قاعده‌ای ندارد.", "This method has no rules."],
-    "rule-settings": ["تنظیم‌های {type}", "Settings of {type}"],
     "no-method-rates": [
       "این روش در هیچ منطقه‌ای نرخ ندارد.",
       "This method has no rate in any zone."
@@ -480,7 +496,7 @@
     "rule.provider_quote": ["قیمت حمل‌کننده", "Carrier’s quote"],
     "rule.volumetric_weight": ["وزن یا حجم، هر کدام بیشتر", "Weight or volume, whichever is more"],
     "rule.fragile_surcharge": ["افزودهٔ کالای شکستنی", "Fragile surcharge"],
-    "gate": ["دروازه", "Gate"],
+    "gate": ["شرط", "Condition"],
     "price": ["قیمت", "Price"],
     "not-a-day": ["تاریخ درستی نیست", "Not a date"],
     "manual-secrets": ["اتصال دستی رمزی نمی‌خواهد.", "The manual connection takes no secrets."],
@@ -491,6 +507,231 @@
     "weekday.3": ["چهارشنبه", "Wednesday"],
     "weekday.4": ["پنجشنبه", "Thursday"],
     "weekday.5": ["جمعه", "Friday"],
-    "weekday.6": ["شنبه", "Saturday"]
+    "weekday.6": ["شنبه", "Saturday"],
+    "kind-gate": ["شرط‌ها", "Conditions"],
+    "kind-price": ["قیمت‌ها", "Prices"],
+    "module-rule": ["افزونه", "Add-on"],
+    "no-rules-yet": [
+      "هنوز قاعده‌ای نیست. بدون قاعدهٔ قیمت، نرخ منطقه حساب می‌شود.",
+      "No rules yet. With no price rule, the zone’s rate is used."
+    ],
+    "rule-to-add": ["قاعدهٔ تازه", "New rule"],
+    "add-rule": ["افزودن قاعده", "Add rule"],
+    "rule-number": ["{n, number}.", "{n, number}."],
+    "move-up": ["بالا بردن قاعدهٔ {n, number}", "Move rule {n, number} up"],
+    "move-down": ["پایین بردن قاعدهٔ {n, number}", "Move rule {n, number} down"],
+    "remove-rule": ["حذف قاعدهٔ {n, number}", "Remove rule {n, number}"],
+    "no-currency": [
+      "ارز اصلی فروشگاه خوانده نشد، پس مبلغ را نمی‌توان نوشت. صفحهٔ ارزها را بررسی کنید.",
+      "The shop’s main currency could not be read, so no amount can be typed. Check the currencies page."
+    ],
+    "unit-kg": ["کیلوگرم", "kg"],
+    "unit-cm": ["سانتی‌متر", "cm"],
+    "unit-percent": ["درصد", "%"],
+    "weight": ["{kg, number} کیلوگرم", "{kg, number} kg"],
+    "length": ["{cm, number} سانتی‌متر", "{cm, number} cm"],
+    "range-between": ["{from} تا {to}", "{from} to {to}"],
+    "range-from": ["{from} یا بیشتر", "{from} or more"],
+    "range-to": ["تا {to}", "up to {to}"],
+    "tier-add": ["افزودن پله", "Add a band"],
+    "tier-up-to-amount": ["تا مبلغ سفارش", "Order value up to"],
+    "tier-up-to-weight": ["تا وزن", "Weight up to"],
+    "tier-open-placeholder": ["و بیشتر", "and above"],
+    "tier-fee": ["هزینه", "Fee"],
+    "tier-up-to": ["تا {bound}: {fee}", "up to {bound}: {fee}"],
+    "tier-open": ["بیشتر از آن: {fee}", "above that: {fee}"],
+    "tier-separator": ["، ", "; "],
+    "regions-pick-country": ["اول کشور را انتخاب کنید", "Pick a country first"],
+    "regions-of-country": ["نشان دادن استان‌های کشور…", "Show the provinces of…"],
+    "help.collections": [
+      "شناسهٔ هر مجموعه را بنویسید و Enter بزنید.",
+      "Type each collection’s id and press Enter."
+    ],
+    "product-kind.PHYSICAL": ["کالای فیزیکی", "Physical goods"],
+    "product-kind.DIGITAL": ["کالای دیجیتال", "Digital goods"],
+    "product-kind.SERVICE": ["خدمت", "Service"],
+    "sum.module": [
+      "افزونه‌ای این قاعده را گذاشته است؛ همان‌طور که هست نگه داشته می‌شود.",
+      "Set by an add-on; it is kept as it is."
+    ],
+    "sum.unfinished": ["هنوز کامل نشده است.", "Not finished yet."],
+    "sum.destination": ["فقط برای ارسال به {places}", "Only for delivery to {places}"],
+    "sum.weight_range": ["فقط برای بسته‌های {range}", "Only for parcels of {range}"],
+    "sum.dimension_limit": [
+      "نه برای کالایی که ضلعی بلندتر از {size} دارد",
+      "Not for an item with a side longer than {size}"
+    ],
+    "sum.order_value_range": ["فقط برای سفارش‌های {range}", "Only for orders of {range}"],
+    "sum.item_count": ["فقط برای سفارش‌هایی با {range} کالا", "Only for orders of {range} items"],
+    "sum.category_allow": [
+      "فقط وقتی هر کالا در یکی از {count, plural, other {# مجموعهٔ انتخاب‌شده}} باشد",
+      "{count, plural, one {Only when every item is in the chosen collection} other {Only when every item is in one of # chosen collections}}"
+    ],
+    "sum.category_deny": [
+      "نه وقتی کالایی در یکی از {count, plural, other {# مجموعهٔ انتخاب‌شده}} باشد",
+      "{count, plural, one {Not when any item is in the chosen collection} other {Not when any item is in one of # chosen collections}}"
+    ],
+    "sum.product_kind": ["فقط وقتی همهٔ کالاها {kinds} باشند", "Only when every item is {kinds}"],
+    "sum.customer_group": ["فقط برای مشتریان {groups}", "Only for customers in {groups}"],
+    "sum.flat": ["هزینهٔ {amount}", "A fee of {amount}"],
+    "sum.tiered_by_price": ["بر پایهٔ مبلغ سفارش: {tiers}", "By order value: {tiers}"],
+    "sum.tiered_by_weight": ["بر پایهٔ وزن: {tiers}", "By weight: {tiers}"],
+    "sum.per_item": ["{amount} برای هر کالا", "{amount} for each item"],
+    "sum.per_kg": [
+      "{amount} برای هر کیلوگرم، رو به بالا گرد شده",
+      "{amount} for each kilogram, rounded up"
+    ],
+    "sum.free_over_threshold": [
+      "رایگان برای سفارش‌های {amount} یا بیشتر",
+      "Free for orders of {amount} or more"
+    ],
+    "sum.handling_fee": ["{amount} به هزینه اضافه می‌شود", "Adds {amount} to the fee"],
+    "sum.percent_of_subtotal": ["{percent} از مبلغ سفارش", "{percent} of the order value"],
+    "sum.provider_quote": ["همان قیمتی که {carrier} می‌دهد", "Whatever {carrier} quotes"],
+    "sum.volumetric_weight": [
+      "{amount} برای هر کیلوگرم از وزن یا حجم، هر کدام بیشتر (حجم تقسیم بر {divisor, number})",
+      "{amount} for each kilogram of weight or size, whichever is more (size divided by {divisor, number})"
+    ],
+    "sum.fragile_surcharge": [
+      "وقتی کالای شکستنی هست، {amount} اضافه می‌شود",
+      "Adds {amount} when an item is fragile"
+    ],
+    "problem.required": ["«{field}» را پر کنید.", "Fill in “{field}”."],
+    "problem.one-of": ["دست‌کم یکی از دو مقدار را بدهید.", "Give at least one of the two."],
+    "problem.range": [
+      "مقدار کمینه از بیشینه بزرگ‌تر است.",
+      "The lower end is above the upper end."
+    ],
+    "problem.divisor": ["تقسیم‌کننده باید ۱ یا بیشتر باشد.", "The divisor must be 1 or more."],
+    "problem.no-tiers": ["دست‌کم یک پله اضافه کنید.", "Add at least one band."],
+    "problem.tier-fee": ["هر پله هزینه لازم دارد.", "Every band needs a fee."],
+    "problem.open-tier": [
+      "فقط پلهٔ آخر می‌تواند سقف نداشته باشد.",
+      "Only the last band can be left open."
+    ],
+    "problem.tier-order": [
+      "هر پله باید سقفی بالاتر از پلهٔ قبلی داشته باشد.",
+      "Each band must reach higher than the one before."
+    ],
+    "about.destination": [
+      "روش فقط برای این کشورها یا استان‌ها نشان داده می‌شود. اگر هر دو را بدهید، نشانی باید در هر دو باشد.",
+      "The method is offered only for these countries or provinces. Give both and an address must be in both."
+    ],
+    "about.weight_range": [
+      "روش فقط وقتی نشان داده می‌شود که وزن کل سبد در این بازه باشد.",
+      "The method is offered only when the whole basket weighs within this range."
+    ],
+    "about.dimension_limit": [
+      "کالایی که یک ضلعش از این بلندتر باشد، با این روش فرستاده نمی‌شود.",
+      "An item with a side longer than this is not sent this way."
+    ],
+    "about.order_value_range": [
+      "روش فقط وقتی نشان داده می‌شود که مبلغ سفارش در این بازه باشد.",
+      "The method is offered only when the order value is within this range."
+    ],
+    "about.item_count": [
+      "روش فقط وقتی نشان داده می‌شود که تعداد کالاهای سبد در این بازه باشد.",
+      "The method is offered only when the number of items is within this range."
+    ],
+    "about.category_allow": [
+      "روش فقط وقتی نشان داده می‌شود که همهٔ کالاها در یکی از این مجموعه‌ها باشند.",
+      "The method is offered only when every item is in one of these collections."
+    ],
+    "about.category_deny": [
+      "اگر کالایی در یکی از این مجموعه‌ها باشد، روش نشان داده نمی‌شود.",
+      "The method is not offered when any item is in one of these collections."
+    ],
+    "about.product_kind": [
+      "روش فقط وقتی نشان داده می‌شود که همهٔ کالاها از این نوع‌ها باشند.",
+      "The method is offered only when every item is of these kinds."
+    ],
+    "about.customer_group": [
+      "روش فقط به مشتریان این گروه‌ها نشان داده می‌شود.",
+      "The method is offered only to customers in these groups."
+    ],
+    "about.flat": [
+      "هزینه همین مبلغ است، هر چه در سبد باشد.",
+      "The fee is this amount, whatever is in the basket."
+    ],
+    "about.tiered_by_price": [
+      "هزینه بر پایهٔ مبلغ سفارش، از اولین پله‌ای که سفارش در آن جا بگیرد. سقف پلهٔ آخر را خالی بگذارید تا بقیه را بپوشاند.",
+      "The fee by order value, from the first band the order fits in. Leave the last band’s top empty to cover everything above."
+    ],
+    "about.tiered_by_weight": [
+      "هزینه بر پایهٔ وزن سبد، از اولین پله‌ای که سبد در آن جا بگیرد. سقف پلهٔ آخر را خالی بگذارید تا بقیه را بپوشاند.",
+      "The fee by basket weight, from the first band it fits in. Leave the last band’s top empty to cover everything above."
+    ],
+    "about.per_item": [
+      "این مبلغ برای هر کالای سبد حساب می‌شود.",
+      "This amount is charged for each item in the basket."
+    ],
+    "about.per_kg": [
+      "این مبلغ برای هر کیلوگرم حساب می‌شود؛ ۱٫۲ کیلوگرم یعنی ۲ کیلوگرم.",
+      "This amount is charged for each kilogram; 1.2 kg counts as 2."
+    ],
+    "about.free_over_threshold": [
+      "از این مبلغ سفارش به بالا، هزینهٔ قاعده‌های بالایی صفر می‌شود.",
+      "From this order value up, the fee of the rules above becomes zero."
+    ],
+    "about.handling_fee": [
+      "این مبلغ به هزینهٔ قاعده‌های بالایی اضافه می‌شود.",
+      "This amount is added to the fee of the rules above."
+    ],
+    "about.percent_of_subtotal": [
+      "هزینه درصدی از مبلغ سفارش است.",
+      "The fee is a percentage of the order value."
+    ],
+    "about.provider_quote": [
+      "هزینه همان است که حمل‌کننده برای این سبد می‌گوید. اگر پاسخ ندهد، روش نشان داده نمی‌شود.",
+      "The fee is what the carrier quotes for this basket. If it does not answer, the method is not offered."
+    ],
+    "about.volumetric_weight": [
+      "بستهٔ بزرگ و سبک بر پایهٔ حجمش حساب می‌شود: طول × عرض × ارتفاع به سانتی‌متر، تقسیم بر این عدد. معمولاً ۵۰۰۰ یا ۶۰۰۰ است؛ از حمل‌کننده بپرسید.",
+      "A big, light parcel is charged by its size: length × width × height in cm, divided by this number. It is usually 5000 or 6000; ask the carrier."
+    ],
+    "about.fragile_surcharge": [
+      "اگر کالای شکستنی در سبد باشد، این مبلغ یک بار به هزینهٔ قاعده‌های بالایی اضافه می‌شود.",
+      "When the basket holds something fragile, this amount is added once to the fee of the rules above."
+    ],
+    "about.module": [
+      "این نوع قاعده را افزونه‌ای آورده است. اینجا ویرایش نمی‌شود، ولی می‌توانید جابه‌جا یا حذفش کنید.",
+      "An add-on brought this kind of rule. It is not edited here, but it can be moved or removed."
+    ],
+    "label.destination.countries": ["کشورها", "Countries"],
+    "label.destination.regions": ["استان‌ها", "Provinces"],
+    "label.weight_range.minGrams": ["دست‌کم", "At least"],
+    "label.weight_range.maxGrams": ["حداکثر", "At most"],
+    "label.dimension_limit.maxMm": ["بلندترین ضلع، حداکثر", "Longest side, at most"],
+    "label.order_value_range.minMinor": ["دست‌کم", "At least"],
+    "label.order_value_range.maxMinor": ["حداکثر", "At most"],
+    "label.item_count.min": ["دست‌کم", "At least"],
+    "label.item_count.max": ["حداکثر", "At most"],
+    "label.category_allow.collections": ["مجموعه‌ها", "Collections"],
+    "label.category_deny.collections": ["مجموعه‌ها", "Collections"],
+    "label.product_kind.kinds": ["نوع‌های محصول", "Kinds of product"],
+    "label.customer_group.groups": ["گروه‌های مشتری", "Customer groups"],
+    "label.flat.amountMinor": ["هزینه", "Fee"],
+    "label.tiered_by_price.tiers": ["پله‌ها", "Bands"],
+    "label.tiered_by_weight.tiers": ["پله‌ها", "Bands"],
+    "label.per_item.amountMinor": ["هزینهٔ هر کالا", "Fee for each item"],
+    "label.per_kg.amountMinor": ["هزینهٔ هر کیلوگرم", "Fee for each kilogram"],
+    "label.free_over_threshold.thresholdMinor": ["رایگان از مبلغ", "Free from"],
+    "label.handling_fee.amountMinor": ["مبلغ افزوده", "Amount added"],
+    "label.percent_of_subtotal.basisPoints": ["درصد از مبلغ سفارش", "Percent of the order value"],
+    "label.provider_quote.carrierKey": ["حمل‌کننده", "Carrier"],
+    "label.volumetric_weight.amountMinorPerKg": ["هزینهٔ هر کیلوگرم", "Fee for each kilogram"],
+    "label.volumetric_weight.divisor": ["عدد تقسیم حجم", "Size divisor"],
+    "label.fragile_surcharge.amountMinor": ["مبلغ افزوده", "Amount added"],
+    "setting-add": ["افزودن تنظیم", "Add a setting"],
+    "setting-name": ["تنظیم", "Setting"],
+    "setting-type": ["نوع مقدار", "Type of value"],
+    "setting-value": ["مقدار", "Value"],
+    "setting-kind.text": ["متن", "Text"],
+    "setting-kind.number": ["عدد", "Number"],
+    "setting-kind.yes-no": ["بله یا خیر", "Yes or no"],
+    "setting-kind.kept": ["دیگر", "Other"],
+    "setting-kept": ["جای دیگری تنظیم شده و همان‌طور می‌ماند", "Set elsewhere and kept as it is"],
+    "setting-yes": ["بله", "Yes"],
+    "setting-no": ["خیر", "No"]
   }
 }

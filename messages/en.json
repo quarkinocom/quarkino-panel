@@ -3326,8 +3326,8 @@
                 },
                 "renditions": {
                   "columns": {
-                    "name": {
-                      "label": "Name"
+                    "rendition": {
+                      "label": "Rendition"
                     },
                     "width-px": {
                       "label": "Width (px)"
@@ -13532,7 +13532,7 @@
                 },
                 "rules": {
                   "title": "Rules",
-                  "note": "Gates run first, wherever they stand. The price rules follow, in order."
+                  "note": "Conditions are checked first, wherever they stand. The price rules follow, in order."
                 }
               }
             },
@@ -13681,7 +13681,7 @@
           "side": {
             "rule-types": {
               "title": "Rule types",
-              "body": "The types the server comes with, and the settings each one takes. Modules can add others."
+              "body": "Conditions decide when the method is offered. Price rules build its fee, in order. Add-ons can bring other types; their rules are kept as they are."
             }
           },
           "sections": {
@@ -13741,11 +13741,11 @@
             },
             "pricing-and-gate-rules": {
               "title": "Pricing and gate rules",
-              "description": "A gate says whether the method is offered, a price rule how much it costs. With no price rule, the zone’s rate is used.",
+              "description": "A condition says whether the method is offered, a price rule what it costs. With no price rule, the zone’s rate is used.",
               "fields": {
                 "rules": {
                   "label": "Rules",
-                  "help": "A list in JSON. Each rule has a type, and its own settings in config."
+                  "help": "Price rules run in this order; move them with the arrows. Amounts are in the shop’s main currency."
                 }
               }
             },
@@ -13817,7 +13817,7 @@
               "description": "The most exact place wins: a postcode, then a division, a region, a country and the union. A zone that names countries applies only inside them.",
               "fields": {
                 "countries": {
-                  "label": "Countries (two letters)"
+                  "label": "Countries"
                 },
                 "regions": {
                   "label": "Regions"
@@ -13925,7 +13925,7 @@
               "fields": {
                 "settings": {
                   "label": "Settings",
-                  "help": "In JSON. A secret is refused here."
+                  "help": "Each setting has a name and a value: text, a number, or yes and no. Do not put a secret here; secrets are set on their own."
                 }
               }
             }
@@ -13961,7 +13961,7 @@
             },
             "countries": {
               "label": "Countries",
-              "help": "Two letters, such as IR."
+              "help": "Pick them from the list."
             },
             "post": {
               "label": "Postcode patterns",
@@ -14254,7 +14254,6 @@
         "edit-zone-page": "Edit zone",
         "current-picture": "The current picture",
         "no-rules": "This method has no rules.",
-        "rule-settings": "Settings of {type}",
         "no-method-rates": "This method has no rate in any zone.",
         "rates-cut": "Only the first {count, number} rates were read. This method may have others.",
         "days": "{count, plural, one {# day} other {# days}}",
@@ -14301,7 +14300,7 @@
           "volumetric_weight": "Weight or volume, whichever is more",
           "fragile_surcharge": "Fragile surcharge"
         },
-        "gate": "Gate",
+        "gate": "Condition",
         "price": "Price",
         "not-a-day": "Not a date",
         "manual-secrets": "The manual connection takes no secrets.",
@@ -14314,7 +14313,181 @@
           "4": "Thursday",
           "5": "Friday",
           "6": "Saturday"
-        }
+        },
+        "kind-gate": "Conditions",
+        "kind-price": "Prices",
+        "module-rule": "Add-on",
+        "no-rules-yet": "No rules yet. With no price rule, the zone’s rate is used.",
+        "rule-to-add": "New rule",
+        "add-rule": "Add rule",
+        "rule-number": "{n, number}.",
+        "move-up": "Move rule {n, number} up",
+        "move-down": "Move rule {n, number} down",
+        "remove-rule": "Remove rule {n, number}",
+        "no-currency": "The shop’s main currency could not be read, so no amount can be typed. Check the currencies page.",
+        "unit-kg": "kg",
+        "unit-cm": "cm",
+        "unit-percent": "%",
+        "weight": "{kg, number} kg",
+        "length": "{cm, number} cm",
+        "range-between": "{from} to {to}",
+        "range-from": "{from} or more",
+        "range-to": "up to {to}",
+        "tier-add": "Add a band",
+        "tier-up-to-amount": "Order value up to",
+        "tier-up-to-weight": "Weight up to",
+        "tier-open-placeholder": "and above",
+        "tier-fee": "Fee",
+        "tier-up-to": "up to {bound}: {fee}",
+        "tier-open": "above that: {fee}",
+        "tier-separator": "; ",
+        "regions-pick-country": "Pick a country first",
+        "regions-of-country": "Show the provinces of…",
+        "help": {
+          "collections": "Type each collection’s id and press Enter."
+        },
+        "product-kind": {
+          "PHYSICAL": "Physical goods",
+          "DIGITAL": "Digital goods",
+          "SERVICE": "Service"
+        },
+        "sum": {
+          "module": "Set by an add-on; it is kept as it is.",
+          "unfinished": "Not finished yet.",
+          "destination": "Only for delivery to {places}",
+          "weight_range": "Only for parcels of {range}",
+          "dimension_limit": "Not for an item with a side longer than {size}",
+          "order_value_range": "Only for orders of {range}",
+          "item_count": "Only for orders of {range} items",
+          "category_allow": "{count, plural, one {Only when every item is in the chosen collection} other {Only when every item is in one of # chosen collections}}",
+          "category_deny": "{count, plural, one {Not when any item is in the chosen collection} other {Not when any item is in one of # chosen collections}}",
+          "product_kind": "Only when every item is {kinds}",
+          "customer_group": "Only for customers in {groups}",
+          "flat": "A fee of {amount}",
+          "tiered_by_price": "By order value: {tiers}",
+          "tiered_by_weight": "By weight: {tiers}",
+          "per_item": "{amount} for each item",
+          "per_kg": "{amount} for each kilogram, rounded up",
+          "free_over_threshold": "Free for orders of {amount} or more",
+          "handling_fee": "Adds {amount} to the fee",
+          "percent_of_subtotal": "{percent} of the order value",
+          "provider_quote": "Whatever {carrier} quotes",
+          "volumetric_weight": "{amount} for each kilogram of weight or size, whichever is more (size divided by {divisor, number})",
+          "fragile_surcharge": "Adds {amount} when an item is fragile"
+        },
+        "problem": {
+          "required": "Fill in “{field}”.",
+          "one-of": "Give at least one of the two.",
+          "range": "The lower end is above the upper end.",
+          "divisor": "The divisor must be 1 or more.",
+          "no-tiers": "Add at least one band.",
+          "tier-fee": "Every band needs a fee.",
+          "open-tier": "Only the last band can be left open.",
+          "tier-order": "Each band must reach higher than the one before."
+        },
+        "about": {
+          "destination": "The method is offered only for these countries or provinces. Give both and an address must be in both.",
+          "weight_range": "The method is offered only when the whole basket weighs within this range.",
+          "dimension_limit": "An item with a side longer than this is not sent this way.",
+          "order_value_range": "The method is offered only when the order value is within this range.",
+          "item_count": "The method is offered only when the number of items is within this range.",
+          "category_allow": "The method is offered only when every item is in one of these collections.",
+          "category_deny": "The method is not offered when any item is in one of these collections.",
+          "product_kind": "The method is offered only when every item is of these kinds.",
+          "customer_group": "The method is offered only to customers in these groups.",
+          "flat": "The fee is this amount, whatever is in the basket.",
+          "tiered_by_price": "The fee by order value, from the first band the order fits in. Leave the last band’s top empty to cover everything above.",
+          "tiered_by_weight": "The fee by basket weight, from the first band it fits in. Leave the last band’s top empty to cover everything above.",
+          "per_item": "This amount is charged for each item in the basket.",
+          "per_kg": "This amount is charged for each kilogram; 1.2 kg counts as 2.",
+          "free_over_threshold": "From this order value up, the fee of the rules above becomes zero.",
+          "handling_fee": "This amount is added to the fee of the rules above.",
+          "percent_of_subtotal": "The fee is a percentage of the order value.",
+          "provider_quote": "The fee is what the carrier quotes for this basket. If it does not answer, the method is not offered.",
+          "volumetric_weight": "A big, light parcel is charged by its size: length × width × height in cm, divided by this number. It is usually 5000 or 6000; ask the carrier.",
+          "fragile_surcharge": "When the basket holds something fragile, this amount is added once to the fee of the rules above.",
+          "module": "An add-on brought this kind of rule. It is not edited here, but it can be moved or removed."
+        },
+        "label": {
+          "destination": {
+            "countries": "Countries",
+            "regions": "Provinces"
+          },
+          "weight_range": {
+            "minGrams": "At least",
+            "maxGrams": "At most"
+          },
+          "dimension_limit": {
+            "maxMm": "Longest side, at most"
+          },
+          "order_value_range": {
+            "minMinor": "At least",
+            "maxMinor": "At most"
+          },
+          "item_count": {
+            "min": "At least",
+            "max": "At most"
+          },
+          "category_allow": {
+            "collections": "Collections"
+          },
+          "category_deny": {
+            "collections": "Collections"
+          },
+          "product_kind": {
+            "kinds": "Kinds of product"
+          },
+          "customer_group": {
+            "groups": "Customer groups"
+          },
+          "flat": {
+            "amountMinor": "Fee"
+          },
+          "tiered_by_price": {
+            "tiers": "Bands"
+          },
+          "tiered_by_weight": {
+            "tiers": "Bands"
+          },
+          "per_item": {
+            "amountMinor": "Fee for each item"
+          },
+          "per_kg": {
+            "amountMinor": "Fee for each kilogram"
+          },
+          "free_over_threshold": {
+            "thresholdMinor": "Free from"
+          },
+          "handling_fee": {
+            "amountMinor": "Amount added"
+          },
+          "percent_of_subtotal": {
+            "basisPoints": "Percent of the order value"
+          },
+          "provider_quote": {
+            "carrierKey": "Carrier"
+          },
+          "volumetric_weight": {
+            "amountMinorPerKg": "Fee for each kilogram",
+            "divisor": "Size divisor"
+          },
+          "fragile_surcharge": {
+            "amountMinor": "Amount added"
+          }
+        },
+        "setting-add": "Add a setting",
+        "setting-name": "Setting",
+        "setting-type": "Type of value",
+        "setting-value": "Value",
+        "setting-kind": {
+          "text": "Text",
+          "number": "Number",
+          "yes-no": "Yes or no",
+          "kept": "Other"
+        },
+        "setting-kept": "Set elsewhere and kept as it is",
+        "setting-yes": "Yes",
+        "setting-no": "No"
       }
     },
     "spec-forms": {

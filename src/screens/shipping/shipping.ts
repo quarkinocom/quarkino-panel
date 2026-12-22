@@ -339,8 +339,8 @@ const CLOCK = "^([01][0-9]|2[0-3]):[0-5][0-9]$";
 export const slotFields: FieldBindings = {
   label: { name: "label", rules: { maxLength: 80 } },
   cap: { name: "capacity", rules: { min: 1, max: 100_000 } },
-  from: { name: "startTime", rules: { pattern: CLOCK } },
-  to: { name: "endTime", rules: { pattern: CLOCK } },
+  from: { name: "startTime", rules: { pattern: CLOCK }, control: "PAGE_TIME" },
+  to: { name: "endTime", rules: { pattern: CLOCK }, control: "PAGE_TIME" },
   on: { name: "enabled" },
 };
 
@@ -360,7 +360,7 @@ export const windowFields: FieldBindings = {
   adv: { name: "maxAdvanceDays", rules: { min: 1, max: 365 } },
   closed: { name: "closedWeekdays", values: WEEKDAYS },
   hol: { name: "holidays" },
-  cut: { name: "cutoffTime", rules: { pattern: CLOCK } },
+  cut: { name: "cutoffTime", rules: { pattern: CLOCK }, control: "PAGE_TIME" },
   tz: { name: "timezone", rules: { maxLength: 64 } },
 };
 

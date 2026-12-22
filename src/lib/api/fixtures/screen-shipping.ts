@@ -13,6 +13,8 @@ import {
   getShippingCarrier,
   getShippingMethodAvailability,
   getShippingMethodWindow,
+  listCountries,
+  listCountryProvinces,
   listShippingCarriers,
   listShippingMethods,
   listShippingMethodSlots,
@@ -174,6 +176,21 @@ const slot = (
   enabled: true,
   sortOrder: 0,
 });
+
+/** The places a zone or a destination rule is picked from. */
+const COUNTRIES: Answer<"listCountries">["countries"] = [
+  { code: "IR", name: "Iran", isEu: false, region: "Asia" },
+  { code: "AE", name: "United Arab Emirates", isEu: false, region: "Asia" },
+  { code: "DE", name: "Germany", isEu: true, region: "Europe" },
+];
+const PROVINCES: Record<string, Answer<"listCountryProvinces">["provinces"]> = {
+  IR: [
+    { code: "IR-23", name: "Tehran" },
+    { code: "IR-10", name: "Isfahan" },
+    { code: "IR-07", name: "Fars" },
+  ],
+  AE: [{ code: "AE-DU", name: "Dubai" }],
+};
 
 /** Seats taken on each bookable day, by slot. */
 const BOOKED: Record<string, Record<string, number>> = {
@@ -529,6 +546,14 @@ export function shippingAnswers(): FixtureAnswer[] {
         };
         return ok(answer);
       },
+    ],
+    [listCountries, () => ok({ countries: COUNTRIES })],
+    [
+      listCountryProvinces,
+      ({ params }) =>
+        COUNTRIES.some(({ code }) => code === params.code?.toUpperCase())
+          ? ok({ provinces: PROVINCES[params.code!.toUpperCase()] ?? [] })
+          : missing(),
     ],
     // What the method's form offers of the taxes and of the forms, and no more of either.
   ];

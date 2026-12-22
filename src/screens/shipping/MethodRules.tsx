@@ -1,37 +1,34 @@
 "use client";
 import * as React from "react";
 
-import { CodeBlock } from "@/components/ui/code-block";
 import { Chips } from "@/lib/pages/cells";
 import { usePage } from "@/lib/pages/PageProvider";
 
-import { GATES, kindOfRule, PRICES } from "./rules";
+import { asRules, kindOfRule, typesOf } from "./rules";
+import { useRuleSummaries } from "./rules-field";
 import type { Method } from "./shipping";
 
-/** The rules of a method in their order. One a module added is named by its type alone. */
-export function MethodRules({ record: { rules = [] } }: { record: Method }) {
+/** The rules of a method in their order, each with a line that says what it does. */
+export function MethodRules({ record }: { record: Method }) {
   const { words } = usePage().reading;
+  const rules = asRules(record.rules);
+  const summaries = useRuleSummaries(rules);
   if (rules.length === 0) {
     return <p className="text-theme-sm text-foreground-muted">{words("no-rules")}</p>;
   }
   return (
     <ol className="flex flex-col gap-4">
-      {rules.map(({ type, config }, index) => {
+      {rules.map(({ type }, index) => {
         const kind = kindOfRule(type);
         return (
-          <li key={index} className="flex flex-col gap-2">
+          <li key={index} className="flex flex-col gap-1">
             <span className="flex flex-wrap items-center gap-2">
               <bdi className="text-foreground font-medium">
                 {kind ? words(`rule.${type}`) : type}
               </bdi>
-              {kind && <Chips chips={[{ label: words(kind), tone: "neutral" }]} />}
+              <Chips chips={[{ label: words(kind ?? "module-rule"), tone: "neutral" }]} />
             </span>
-            {config && Object.keys(config).length > 0 && (
-              <CodeBlock
-                code={JSON.stringify(config, null, 2)}
-                label={words("rule-settings", { type })}
-              />
-            )}
+            <p className="text-theme-sm text-foreground-muted">{summaries[index]}</p>
           </li>
         );
       })}
@@ -39,7 +36,7 @@ export function MethodRules({ record: { rules = [] } }: { record: Method }) {
   );
 }
 
-/** Beside the form, whose rules are written by hand: each type and what it takes. */
+/** Beside the form: what each kind of rule is for, in plain words. */
 export function RuleTypes() {
   const { reading, t } = usePage();
   const { words } = reading;
@@ -48,19 +45,14 @@ export function RuleTypes() {
       <p className="text-theme-sm text-foreground-muted">
         {t("views.methodForm.side.rule-types.body")}
       </p>
-      {[["gate", GATES] as const, ["price", PRICES] as const].map(([kind, types]) => (
+      {(["gate", "price"] as const).map((kind) => (
         <div key={kind} className="flex flex-col gap-2">
-          <p className="text-theme-sm text-foreground font-medium">{words(kind)}</p>
+          <p className="text-theme-sm text-foreground font-medium">{words(`kind-${kind}`)}</p>
           <ul className="flex flex-col gap-2">
-            {Object.entries(types).map(([type, takes]) => (
+            {typesOf(kind).map((type) => (
               <li key={type} className="text-theme-xs text-foreground-muted">
-                <span className="text-foreground">{words(`rule.${type}`)}</span>
-                <bdi dir="ltr" className="block font-mono wrap-anywhere">
-                  {type}
-                </bdi>
-                <bdi dir="ltr" className="block font-mono wrap-anywhere">
-                  {takes.join(", ")}
-                </bdi>
+                <span className="text-foreground block">{words(`rule.${type}`)}</span>
+                {words(`about.${type}`)}
               </li>
             ))}
           </ul>

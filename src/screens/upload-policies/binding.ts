@@ -199,7 +199,7 @@ const fields: FieldBindings = {
     // The server's own rules for a rendition: a name it can store under, sizes
     // in pixels up to 8,000, and a second of the video up to an hour in.
     columns: {
-      name: { name: "name", ltr: true, required: true, pattern: "^[a-z][a-z0-9_]*$" },
+      rendition: { name: "name", ltr: true, required: true, pattern: "^[a-z][a-z0-9_]*$" },
       "width-px": { name: "width", kind: "number", min: 1, max: 8000 },
       "height-px": { name: "height", kind: "number", min: 1, max: 8000 },
       "video-second": { name: "fromVideoAtSec", kind: "number", min: 0, max: 3600 },

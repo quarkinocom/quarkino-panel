@@ -100,7 +100,7 @@
         "label": ["نسخه‌ها", "Renditions"],
         "type": "repeater",
         "cols": [
-          ["نام", "Name"],
+          ["نسخه", "Rendition"],
           ["عرض (پیکسل)", "Width (px)"],
           ["ارتفاع (پیکسل)", "Height (px)"],
           ["ثانیهٔ ویدیو", "Video second"]

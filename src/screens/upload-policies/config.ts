@@ -340,9 +340,9 @@ export const config: PageConfig = {
               help: "views.form.sections.storage-and-renditions.fields.renditions.help",
               columns: [
                 {
-                  id: "name",
+                  id: "rendition",
                   label:
-                    "views.form.sections.storage-and-renditions.fields.renditions.columns.name.label",
+                    "views.form.sections.storage-and-renditions.fields.renditions.columns.rendition.label",
                 },
                 {
                   id: "width-px",
