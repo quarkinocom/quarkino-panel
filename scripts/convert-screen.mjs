@@ -198,6 +198,8 @@ export function convertScreen(drawing, recipe, { operations, icons }) {
     };
   };
   const actions = (at, entries) => {
+    // A whole set of actions can be left out by its own name, as one omit.
+    if (entries && omitted(at)) return undefined;
     const list = each(at, entries, (entry) => slug(english(entry.label)), action);
     return list.length > 0 ? list : undefined;
   };
