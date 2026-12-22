@@ -39,6 +39,8 @@ const key = (
   config: {},
   sortOrder: 0,
   isActive: true,
+  translations: {},
+  optionLabels: {},
   ...more,
 });
 
@@ -49,6 +51,7 @@ const group = (id: string, name: string, keys: Key[], more: Partial<Group> = {})
   sortOrder: 0,
   isActive: true,
   keys: keys.map((one, sortOrder) => ({ ...one, sortOrder })),
+  translations: {},
   ...more,
 });
 
@@ -65,6 +68,7 @@ const form = (
   description: null,
   isActive: true,
   groups: groups.map((one, sortOrder) => ({ ...one, sortOrder })),
+  translations: {},
   createdAt: "2026-05-02T08:00:00.000Z",
   updatedAt: "2026-12-18T08:00:00.000Z",
   ...more,

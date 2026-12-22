@@ -604,7 +604,7 @@ export function inventoryAnswers(): FixtureAnswer[] {
         const item: Answer<"getInventoryItemBySerial">["item"] = {
           id: "itm_1",
           serial: "SN-4821-7730",
-          state: "sold",
+          state: "SOLD",
           condition: "new",
           acquiredAt: "2026-10-06T00:00:00.000Z",
           acquisitionCostMinor: null,

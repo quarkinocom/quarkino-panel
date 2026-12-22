@@ -72,6 +72,7 @@ const seed = (): Setting[] =>
     isPublic: false,
     overridable: false,
     overridden: false,
+    version: "2026-12-01T09:00:00.000Z",
     ...more,
     publishable: more?.isPublic === true,
   }));
@@ -126,6 +127,7 @@ export function settingAnswers(): FixtureAnswer[] {
           overridable: false,
           overridden: false,
           publishable: true,
+          version: new Date().toISOString(),
           ...(body as Pick<Setting, "key" | "label" | "group" | "type">),
         };
         const refused = refusal(setting, setting.value);

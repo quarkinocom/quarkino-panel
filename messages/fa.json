@@ -13577,7 +13577,11 @@
           "returned_to_supplier": "برگشت به تأمین‌کننده",
           "written_off": "از دست‌رفته",
           "adjustment": "اصلاح"
-        }
+        },
+        "piece-AVAILABLE": "موجود",
+        "piece-RESERVED": "رزروشده",
+        "piece-SOLD": "فروخته‌شده",
+        "piece-WITHDRAWN": "کنارگذاشته‌شده"
       }
     },
     "shipping": {

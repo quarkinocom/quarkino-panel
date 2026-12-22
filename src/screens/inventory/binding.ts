@@ -354,6 +354,19 @@ const stocktake: RecordBinding<Stocktake> = {
   },
 };
 
+const PIECE_TONE: Record<Piece["state"], Chip["tone"]> = {
+  AVAILABLE: "success",
+  RESERVED: "info",
+  SOLD: "neutral",
+  WITHDRAWN: "warning",
+};
+
+/** Where one piece stands: on the shelf, held for someone, sold, or taken out. */
+const pieceState = ({ state: one }: Piece, { words }: Reading): Chip => ({
+  label: words(`piece-${one}`),
+  tone: PIECE_TONE[one],
+});
+
 const item: RecordBinding<Piece> = {
   kind: "record",
   source: {
@@ -367,8 +380,7 @@ const item: RecordBinding<Piece> = {
       rows: {
         serial: { value: ({ serial }: Piece) => serial },
         unit: { value: ({ productUnit }: Piece) => productUnit?.code },
-        // Free words in the contract, so they are shown as they came.
-        state: { value: ({ state: one }: Piece): Chip => ({ label: one, tone: "neutral" }) },
+        state: { value: pieceState },
         condition: { value: ({ condition }: Piece) => condition },
         acquired: {
           value: ({ acquiredAt }: Piece, { locale }: Reading) =>

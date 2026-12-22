@@ -13577,7 +13577,11 @@
           "returned_to_supplier": "Returned to supplier",
           "written_off": "Written off",
           "adjustment": "Adjustment"
-        }
+        },
+        "piece-AVAILABLE": "Available",
+        "piece-RESERVED": "Held",
+        "piece-SOLD": "Sold",
+        "piece-WITHDRAWN": "Withdrawn"
       }
     },
     "shipping": {
