@@ -6,35 +6,50 @@ export type Tile = Board["widgets"][number];
 export type Entry = Row<"listDashboardWidgets", "widgets">;
 type Data = Record<string, unknown>;
 
-/**
- * What a series counts, for the one widget whose answer leaves it out. The
- * catalogue says it in words: "Settled revenue per day (EUR cents)".
- */
-const SERIES_CURRENCY: Readonly<Record<string, string>> = { "sales.timeseries": "EUR" };
+/** How a figure says it is money, in the smallest unit of its `currency`. */
+const MINOR_UNITS = "minor_units";
 
-/** `EUR_cents` is how a figure says it is in a currency's smallest unit. */
-const inMinorUnits = (unit: unknown): string | null =>
-  typeof unit === "string" ? (/^([A-Z]{3})_cents$/.exec(unit)?.[1] ?? null) : null;
+/**
+ * The currency a money figure is in, or null for money that names none. Without
+ * one the server has added every currency into one number, which has no unit:
+ * it is not drawn, rather than drawn in a currency the panel picked.
+ */
+const moneyOf = (data: Data): string | null | undefined =>
+  data.unit !== MINOR_UNITS
+    ? undefined
+    : typeof data.currency === "string" && data.currency
+      ? data.currency
+      : null;
 
 /**
  * The server's payload, under the names the panel's renderers read.
  *
- * Nothing is worked out here: a unit becomes the currency it names, and a list
- * of records and a figure with a trend go to renderers of their own.
+ * Nothing is worked out here: money keeps the currency it came in, another unit
+ * is said beside the figure, and a list of records and a figure with a trend go
+ * to renderers of their own.
  */
-function drawn(key: string, kind: string, data: Data | null | undefined) {
+function drawn(kind: string, data: Data | null | undefined) {
   if (kind === "stat") {
     if (!data) return { kind, data: null };
-    const currency = inMinorUnits(data.unit);
-    const figure = {
-      ...data,
-      ...(currency ? { currency } : typeof data.unit === "string" ? { caption: data.unit } : {}),
-    };
-    return { kind: Array.isArray(data.spark) ? "trend" : kind, data: figure };
+    const currency = moneyOf(data);
+    const figure =
+      currency === null
+        ? { ...data, value: null, delta: undefined, spark: undefined }
+        : {
+            ...data,
+            ...(currency
+              ? { currency }
+              : typeof data.unit === "string"
+                ? { caption: data.unit }
+                : {}),
+          };
+    return { kind: Array.isArray(figure.spark) ? "trend" : kind, data: figure };
   }
   if (kind === "list") return { kind: "records", data: data ?? null };
-  if (kind === "timeseries" && data && SERIES_CURRENCY[key]) {
-    return { kind, data: { ...data, currency: SERIES_CURRENCY[key] } };
+  if (kind === "timeseries" && data) {
+    const currency = moneyOf(data);
+    if (currency === null) return { kind, data: { ...data, series: [] } };
+    return { kind, data: currency ? { ...data, currency } : data };
   }
   return { kind, data: data ?? null };
 }
@@ -42,7 +57,7 @@ function drawn(key: string, kind: string, data: Data | null | undefined) {
 /** One of the server's tiles as the grid takes it. */
 export const toWidget = (tile: Tile): DashboardWidget => ({
   ...tile,
-  ...drawn(tile.key, tile.kind, tile.data),
+  ...drawn(tile.kind, tile.data),
 });
 
 /** What a tile resolved to, on a tile that may since have been renamed or resized. */
@@ -108,12 +123,18 @@ const CODES = new Set([
  * By the field's name and never by the widget's key, so a module's own list is
  * drawn without the panel knowing it. An amount whose record names no currency
  * is left out: a figure in a currency the panel picked would be an invention.
+ * The currency an amount is written in is not said again beside it.
  */
 export function factsOf(record: Readonly<Data>): Fact[] {
   const currency = typeof record.currency === "string" ? record.currency : null;
+  const isMoney = (name: string) => name.endsWith("Cents") || name.endsWith("Minor");
+  const spent =
+    currency !== null &&
+    Object.entries(record).some(([name, value]) => isMoney(name) && typeof value === "number");
   return Object.entries(record).flatMap(([name, value]): Fact[] => {
     if (value === null || value === undefined || value === "") return [];
-    if (name.endsWith("Cents") || name.endsWith("Minor")) {
+    if (name === "currency" && spent) return [];
+    if (isMoney(name)) {
       return typeof value === "number" && currency ? [{ is: "money", name, value, currency }] : [];
     }
     if (typeof value === "number") {

@@ -40,18 +40,54 @@ const board = (widgets: Tile[], unavailable: { key: string; title: string | null
   }) satisfies RawResponse;
 const card = (name: string) => screen.findByRole("region", { name });
 
-test("cents become the currency they are named after, and any other unit is said", () => {
-  const data = { value: 1250, unit: "EUR_cents" };
+test("money keeps the currency it came in, and any other unit is said", () => {
+  const data = { value: 1250, unit: "minor_units", currency: "EUR" };
   assert.equal(toWidget(tile({ data })).data?.currency, "EUR");
+  const series = {
+    groupBy: "day",
+    unit: "minor_units",
+    currency: "IRT",
+    series: [{ t: "2026-12-20", v: 5 }],
+  };
+  assert.equal(toWidget(tile({ kind: "timeseries", data: series })).data?.currency, "IRT");
   assert.equal(toWidget(tile({ data: { value: 3, unit: "GB" } })).data?.caption, "GB");
   assert.equal(toWidget(tile({ data: { value: 3, spark: [1, 2] } })).kind, "trend");
+});
+
+test("money in no one currency is not drawn as a figure in any", () => {
+  const stat = toWidget(
+    tile({ data: { value: 1250, unit: "minor_units", currency: null, delta: 3 } }),
+  );
+  assert.ok(stat.data?.value === null);
+  assert.ok(stat.data?.currency === undefined);
+  assert.ok(stat.data?.delta === undefined);
+  const series = toWidget(
+    tile({
+      kind: "timeseries",
+      data: {
+        groupBy: "day",
+        unit: "minor_units",
+        currency: null,
+        series: [{ t: "2026-12-20", v: 5 }],
+      },
+    }),
+  );
+  assert.deepEqual(series.data?.series, []);
+});
+
+test("each recent order is in its own currency, and none is added to another", () => {
+  assert.deepEqual(
+    factsOf({ orderNumber: "QK-1", totalCents: 620_000, currency: "IRT" }).map(({ is }) => is),
+    ["text", "money"],
+  );
 });
 
 test("an amount whose record names no currency is left out", () => {
   const names = (record: Record<string, unknown>) => factsOf(record).map(({ name }) => name);
   assert.deepEqual(names({ orderNumber: "QK-1", totalCents: 500 }), ["orderNumber"]);
-  assert.deepEqual(names({ currency: "EUR", netMinor: 500 }), ["currency", "netMinor"]);
-  assert.equal(factsOf({ currency: "EUR", netMinor: 500 })[1]?.is, "money");
+  assert.deepEqual(names({ currency: "EUR", netMinor: 500 }), ["netMinor"]);
+  assert.equal(factsOf({ currency: "EUR", netMinor: 500 })[0]?.is, "money");
+  assert.deepEqual(names({ currency: "EUR", status: "paid" }), ["currency", "status"]);
 });
 
 test("a record is called by its first text, and a row of two is a name and a figure", () => {

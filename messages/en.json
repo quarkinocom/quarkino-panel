@@ -16111,6 +16111,9 @@
             },
             "reopen": {
               "label": "Reopen"
+            },
+            "open-the-customer-s-account": {
+              "label": "Open the customer’s account"
             }
           },
           "tabs": {
@@ -17751,6 +17754,9 @@
             "unassign": {
               "label": "Unassign",
               "toast": "Case unassigned"
+            },
+            "open-the-applicant-s-account": {
+              "label": "Open the applicant’s account"
             }
           },
           "tabs": {
@@ -18311,6 +18317,9 @@
             },
             "reject-the-whole-return": {
               "label": "Reject the whole return"
+            },
+            "open-the-customer-s-account": {
+              "label": "Open the customer’s account"
             }
           },
           "tabs": {
@@ -18324,6 +18333,9 @@
                     },
                     "customer-note": {
                       "label": "Customer note"
+                    },
+                    "refunded": {
+                      "label": "Refunded"
                     }
                   }
                 }
@@ -18344,6 +18356,9 @@
                     },
                     "out": {
                       "label": "Decision"
+                    },
+                    "amt": {
+                      "label": "Amount"
                     }
                   },
                   "rowActions": {
@@ -20875,7 +20890,8 @@
         "warnings": "Warnings",
         "form": "Form",
         "count": "Count",
-        "percent": "Share"
+        "percent": "Share",
+        "totalCents": "Total"
       }
     },
     "reports": {

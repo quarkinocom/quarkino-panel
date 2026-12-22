@@ -758,5 +758,16 @@
       "at": "views.newDraft",
       "why": "The customer and the pieces are found by searches that answer more than an option holds."
     }
+  ],
+  "add": [
+    {
+      "to": "views.detail.more",
+      "entry": {
+        "label": ["باز کردن حساب مشتری", "Open the customer’s account"],
+        "icon": "external",
+        "op": "getUser"
+      },
+      "why": "The order says whose it is, and the customer's own page has their other orders, wallet and history. A guest's order has no account to open."
+    }
   ]
 }

@@ -131,5 +131,22 @@
     "moved": ["وضعیت را از {from} به {to} برد", "moved it from {from} to {to}"],
     "no-timeline": ["هنوز رویدادی نیست", "Nothing has happened yet"],
     "by": ["توسط {name}", "by {name}"]
-  }
+  },
+  "add": [
+    {
+      "to": "views.detail.more",
+      "entry": {
+        "label": ["باز کردن حساب درخواست‌کننده", "Open the applicant’s account"],
+        "icon": "external",
+        "op": "getUser"
+      },
+      "why": "The case says whose it is, and the applicant's own page has everything else about them."
+    }
+  ],
+  "perms": [
+    {
+      "at": "views.detail.tabs.0.main.1.rowActions.0",
+      "why": "Core now asks for the right to edit a case to fetch one of its documents, not the right to process it."
+    }
+  ]
 }

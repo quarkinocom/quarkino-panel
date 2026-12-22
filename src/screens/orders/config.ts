@@ -16,6 +16,7 @@ import {
   getOrder,
   getOrderDraft,
   getOrderEditPolicy,
+  getUser,
   handoverOrder,
   listDeskCustomerAddresses,
   listFiscalDocuments,
@@ -66,6 +67,7 @@ export const config: PageConfig = {
     getOrder,
     getOrderDraft,
     getOrderEditPolicy,
+    getUser,
     handoverOrder,
     listDeskCustomerAddresses,
     listFiscalDocuments,
@@ -285,6 +287,12 @@ export const config: PageConfig = {
           icon: "undo",
           operation: reopenOrder,
           to: "dialog:reopen",
+        },
+        {
+          id: "open-the-customer-s-account",
+          label: "views.detail.more.open-the-customer-s-account.label",
+          icon: "external",
+          operation: getUser,
         },
       ],
       tabs: [

@@ -38,6 +38,26 @@ test("a return shows its items and how many are decided", async () => {
   assert.ok(screen.getByText("2 of 2 decided"));
 });
 
+test("a return's amounts are in its own currency, and it leads to the customer", async () => {
+  const { pushed } = renderScreen(<ClaimsScreen view="detail" params={raised} />, {
+    permissions: [...as.permissions, "users.view"],
+  });
+  const table = await screen.findByRole("table", { name: "Items coming back" });
+  assert.match(within(table).getAllByRole("row")[1]!.textContent!, /1,450,000/);
+  const menu = screen
+    .getAllByRole("button", { name: /^Actions/ })
+    .find((one) => one.getAttribute("aria-haspopup"))!;
+  fireEvent.keyDown(menu, { key: "Enter" });
+  fireEvent.click(await screen.findByRole("menuitem", { name: "Open the customer’s account" }));
+  assert.deepEqual(pushed, ["/people/users/usr_negar"]);
+});
+
+test("a finalised return says what it refunded, in euros", async () => {
+  renderScreen(<ClaimsScreen view="detail" params={{ id: "clm_2030" }} />, as);
+  await screen.findByRole("heading", { level: 1, name: "Return RT-2030" });
+  assert.ok(await screen.findByText(/€125\.00/));
+});
+
 test("a deciding is sent with the item, and is not offered again for a decided item", async () => {
   const { sent } = renderScreen(<ClaimsScreen view="detail" params={raised} />, as);
   const table = await screen.findByRole("table", { name: "Items coming back" });

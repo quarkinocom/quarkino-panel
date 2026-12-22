@@ -16111,6 +16111,9 @@
             },
             "reopen": {
               "label": "بازگشایی"
+            },
+            "open-the-customer-s-account": {
+              "label": "باز کردن حساب مشتری"
             }
           },
           "tabs": {
@@ -17751,6 +17754,9 @@
             "unassign": {
               "label": "آزاد کردن (بی‌مسئول)",
               "toast": "پرونده بی‌مسئول شد"
+            },
+            "open-the-applicant-s-account": {
+              "label": "باز کردن حساب درخواست‌کننده"
             }
           },
           "tabs": {
@@ -18311,6 +18317,9 @@
             },
             "reject-the-whole-return": {
               "label": "رد کل مرجوعی"
+            },
+            "open-the-customer-s-account": {
+              "label": "باز کردن حساب مشتری"
             }
           },
           "tabs": {
@@ -18324,6 +18333,9 @@
                     },
                     "customer-note": {
                       "label": "یادداشت مشتری"
+                    },
+                    "refunded": {
+                      "label": "بازپرداخت‌شده"
                     }
                   }
                 }
@@ -18344,6 +18356,9 @@
                     },
                     "out": {
                       "label": "تصمیم"
+                    },
+                    "amt": {
+                      "label": "مبلغ"
                     }
                   },
                   "rowActions": {
@@ -20875,7 +20890,8 @@
         "warnings": "هشدارها",
         "form": "فرم",
         "count": "تعداد",
-        "percent": "سهم"
+        "percent": "سهم",
+        "totalCents": "مبلغ کل"
       }
     },
     "reports": {

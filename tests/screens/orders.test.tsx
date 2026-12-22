@@ -99,6 +99,26 @@ test("the payment links have the order's currency and say why one is dead", asyn
   assert.match(row.textContent!, /Amount changed/);
 });
 
+test("an order leads to its customer's account, and a guest's to none", async () => {
+  const { pushed } = renderScreen(detail("ord_1"), {
+    ...as,
+    permissions: [...as.permissions, "users.view"],
+  });
+  await choose("Open the customer’s account");
+  assert.deepEqual(pushed, ["/people/users/usr_negar"]);
+});
+
+test("a guest's order has no account to open", async () => {
+  renderScreen(detail("ord_5"), { ...as, permissions: [...as.permissions, "users.view"] });
+  await screen.findByRole("heading", { level: 1, name: /^Order / });
+  const menu = screen
+    .getAllByRole("button", { name: /^Actions/ })
+    .find((one) => one.getAttribute("aria-haspopup"))!;
+  fireEvent.keyDown(menu, { key: "Enter" });
+  await screen.findAllByRole("menuitem");
+  assert.ok(screen.queryByRole("menuitem", { name: "Open the customer’s account" }) === null);
+});
+
 test("the payments of an order are asked for by its id, each in its own currency", async () => {
   const { sent } = renderScreen(detail("ord_1"), as);
   await tab("Payments");

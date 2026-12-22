@@ -3,6 +3,7 @@ import {
   assignCase,
   downloadCaseDocument,
   getCase,
+  getUser,
   listCases,
   mintCaseDocumentDownloadToken,
   reviewCaseDocument,
@@ -19,6 +20,7 @@ export const config: PageConfig = {
     assignCase,
     downloadCaseDocument,
     getCase,
+    getUser,
     listCases,
     mintCaseDocumentDownloadToken,
     reviewCaseDocument,
@@ -136,6 +138,12 @@ export const config: PageConfig = {
           icon: "x",
           operation: assignCase,
           toast: "views.detail.more.unassign.toast",
+        },
+        {
+          id: "open-the-applicant-s-account",
+          label: "views.detail.more.open-the-applicant-s-account.label",
+          icon: "external",
+          operation: getUser,
         },
       ],
       tabs: [

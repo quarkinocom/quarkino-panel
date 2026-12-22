@@ -11,6 +11,7 @@ import type {
   FormDialogBinding,
   ListBinding,
   PageBinding,
+  Reading,
   RecordBinding,
   TableBlockBinding,
 } from "@/lib/pages/binding";
@@ -68,10 +69,21 @@ const list: ListBinding<Item> = {
   },
 };
 
-const items: TableBlockBinding<ClaimItem> = {
+/** An item with the currency its return is in, which every amount of the return shares. */
+type Priced = ClaimItem & { currency: string | null };
+
+/** An amount in the return's own currency; without one, no currency is guessed. */
+const amount = (
+  minor: number | undefined,
+  currency: string | null | undefined,
+  reading: Reading,
+) => (typeof minor === "number" && currency ? reading.money(minor, currency) : null);
+
+const items: TableBlockBinding<Priced> = {
   kind: "table",
   operation: getClaim,
-  pick: (answer: Answer<"getClaim">) => answer.claim.items,
+  pick: ({ claim }: Answer<"getClaim">) =>
+    claim.items.map((item) => ({ ...item, currency: claim.currency ?? null })),
   rowId: (one) => one.id,
   rowName: (one) => itemName(one),
   empty: "no-items",
@@ -88,6 +100,7 @@ const items: TableBlockBinding<ClaimItem> = {
           : words("not-inspected"),
     },
     out: { value: (one, reading) => outcomeChip(one, reading) },
+    amt: { value: (one, reading) => amount(one.lineGrossMinor, one.currency, reading) },
   },
 };
 
@@ -125,6 +138,9 @@ const detail: RecordBinding<Claim> = {
       rows: {
         reason: { value: (one: Claim) => one.reasonName ?? one.reasonKey },
         "customer-note": { value: (one: Claim) => one.note },
+        refunded: {
+          value: (one: Claim, reading: Reading) => amount(one.refundedMinor, one.currency, reading),
+        },
       },
     },
   },
@@ -271,6 +287,11 @@ export const binding: PageBinding = {
     "reject-the-whole-return": {
       when: (one: Claim) =>
         isOpen(one) && (one.stateKey === "raised" || one.stateKey === "inspected"),
+    },
+    // A return a guest raised has no account to open.
+    "open-the-customer-s-account": {
+      href: ({ customerUserId }: Claim) =>
+        customerUserId ? `/people/users/${encodeURIComponent(customerUserId)}` : null,
     },
     // The order has its own screen; a return with no order has nothing to open.
     "open-the-order": {

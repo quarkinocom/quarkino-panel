@@ -38,6 +38,17 @@ test("a case shows its documents and what happened to it", async () => {
   assert.ok(screen.getByText("Editable by the applicant"));
 });
 
+test("a case leads to the account of the person it is about", async () => {
+  const { pushed } = renderScreen(<CasesScreen view="detail" params={one} />, as);
+  await screen.findByRole("heading", { level: 1, name: "CASE-9HB4ZQ2N" });
+  const menu = screen
+    .getAllByRole("button", { name: /^Actions/ })
+    .find((one) => one.getAttribute("aria-haspopup"))!;
+  fireEvent.keyDown(menu, { key: "Enter" });
+  fireEvent.click(await screen.findByRole("menuitem", { name: "Open the applicant’s account" }));
+  assert.deepEqual(pushed, ["/people/users/usr_maryam"]);
+});
+
 test("a case is moved to one of the statuses of its own type, and only that is sent", async () => {
   const { sent } = renderScreen(<CasesScreen view="detail" params={one} />, as);
   fireEvent.click(await screen.findByRole("button", { name: "Move to a status" }));

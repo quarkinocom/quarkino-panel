@@ -368,6 +368,11 @@ export const binding: PageBinding = {
   actions: {
     ...fiscalActions,
     "continue-the-draft": { when: isDraft },
+    // A guest's order has no account to open.
+    "open-the-customer-s-account": {
+      href: ({ customerUserId }: Order) =>
+        customerUserId ? `/people/users/${encodeURIComponent(customerUserId)}` : null,
+    },
     "edit-the-order": { when: placed },
     "remove-discount": { when: ({ manualDiscountCents }: Order) => Boolean(manualDiscountCents) },
     "move-to": { when: placed },
