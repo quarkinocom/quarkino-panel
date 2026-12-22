@@ -13,7 +13,7 @@ import { createsPasskeys, makePasskey } from "@/lib/api/react/passkey";
 import type { Answer, Body } from "@/lib/api/shapes";
 import type { CustomDialogProps, FieldBindings } from "@/lib/pages/binding";
 import { DialogHeading, Note } from "@/lib/pages/PageDialogs";
-import { PageForm } from "@/lib/pages/LazyPageForm";
+import { PageForm } from "@/lib/pages/lazy-page-form";
 import { usePage } from "@/lib/pages/PageProvider";
 
 const FIELDS: FieldBindings = { label: { name: "label", rules: { maxLength: 100 } } };

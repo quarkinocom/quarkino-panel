@@ -14,7 +14,7 @@ import { emptyListQuery } from "@/lib/api/list-query";
 import type { Answer } from "@/lib/api/shapes";
 import type { CustomDialogProps, RowSource } from "@/lib/pages/binding";
 import { DialogHeading, Note } from "@/lib/pages/PageDialogs";
-import { PageForm } from "@/lib/pages/LazyPageForm";
+import { PageForm } from "@/lib/pages/lazy-page-form";
 import { usePage, useRecord } from "@/lib/pages/PageProvider";
 import { useRows } from "@/lib/pages/PageTable";
 

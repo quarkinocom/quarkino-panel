@@ -10,7 +10,7 @@ import type { Answer, Body } from "@/lib/api/shapes";
 import type { CustomDialogProps } from "@/lib/pages/binding";
 import { ReadFailure } from "@/lib/pages/blocks";
 import { DialogHeading } from "@/lib/pages/PageDialogs";
-import { PageForm } from "@/lib/pages/LazyPageForm";
+import { PageForm } from "@/lib/pages/lazy-page-form";
 import { usePage, useRecord } from "@/lib/pages/PageProvider";
 
 import { OPERATORS } from "./operators";

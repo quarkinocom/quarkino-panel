@@ -8,7 +8,7 @@ import type { AppError } from "@/lib/api/app-error";
 import type { FormValues } from "@/lib/forms/types";
 import type { FieldBindings } from "@/lib/pages/binding";
 import { DialogHeading, Note } from "@/lib/pages/PageDialogs";
-import { PageForm } from "@/lib/pages/LazyPageForm";
+import { PageForm } from "@/lib/pages/lazy-page-form";
 import { usePage } from "@/lib/pages/PageProvider";
 import type { PageField } from "@/lib/pages/schema";
 
