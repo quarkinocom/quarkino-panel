@@ -248,3 +248,34 @@ test("the page is drawn in Persian", async () => {
   renderScreen(list, { ...as, locale: "fa" });
   assert.ok(await screen.findByRole("heading", { level: 1, name: "گروه‌های مشتری" }));
 });
+
+test("a group and a price list open by their own ids", async () => {
+  const { sent } = renderScreen(group("grp_staff"), as);
+  assert.ok(await screen.findByRole("heading", { level: 1, name: /Staff/ }));
+  assert.ok(
+    sent.some(
+      ({ method, path }) => method === "GET" && path === "/admin/commerce/groups/grp_staff",
+    ),
+  );
+  const edit = renderScreen(
+    <CustomerGroupsScreen view="priceListEdit" editing params={{ id: "pl_fair" }} />,
+    as,
+  );
+  await screen.findByDisplayValue("Two-day fair");
+  assert.ok(
+    edit.sent.some(
+      ({ method, path }) => method === "GET" && path === "/admin/commerce/price-lists/pl_fair",
+    ),
+  );
+});
+
+test("a group that is gone is refused with the server's words", async () => {
+  renderScreen(group("grp_gone"), {
+    ...as,
+    answer: ({ path }) =>
+      path === "/admin/commerce/groups/grp_gone"
+        ? refusal(404, "NOT_FOUND", "There is no such group.")
+        : null,
+  });
+  assert.ok(await screen.findByText("There is no such group."));
+});

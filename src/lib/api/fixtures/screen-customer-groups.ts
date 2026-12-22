@@ -3,6 +3,8 @@ import {
   createPriceList,
   deleteCustomerGroup,
   deletePriceList,
+  getCustomerGroup,
+  getPriceList,
   listCustomerGroups,
   listPriceLists,
   updateCustomerGroup,
@@ -105,6 +107,20 @@ export function customerGroupAnswers(): FixtureAnswer[] {
 
   return [
     [listCustomerGroups, (request) => paged("groups", groups, request)],
+    [
+      getCustomerGroup,
+      ({ params }) => {
+        const found = findGroup(params.id);
+        return found ? ok({ group: found } satisfies Answer<"getCustomerGroup">) : missingGroup();
+      },
+    ],
+    [
+      getPriceList,
+      ({ params }) => {
+        const found = findList(params.id);
+        return found ? ok({ priceList: found } satisfies Answer<"getPriceList">) : missingList();
+      },
+    ],
     [
       createCustomerGroup,
       ({ body }) => {

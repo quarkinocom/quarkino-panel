@@ -1,4 +1,6 @@
 import {
+  getCustomerGroup,
+  getPriceList,
   listCurrencies,
   listCustomerGroups,
   listPriceLists,
@@ -35,21 +37,15 @@ type ListCreated = Body<"createPriceList">;
 const text = (value: unknown) => (typeof value === "string" ? value.trim() : "");
 const whole = (value: unknown) => (typeof value === "number" ? value : undefined);
 
-/** There is no get-one: a group or a list is read out of the list's largest page. */
-const WHOLE_LIST = { pageSize: "100" };
-
+/** One group, or one price list, read by its id: a link opens it wherever it sits in the list. */
 const thisGroup: RecordSource<Group> = {
-  operation: listCustomerGroups,
-  query: () => WHOLE_LIST,
-  pick: (answer: Answer<"listCustomerGroups">, page) =>
-    answer.groups.find((group) => group.id === page.id),
+  operation: getCustomerGroup,
+  pick: (answer: Answer<"getCustomerGroup">) => answer.group,
 };
 
 const thisPriceList: RecordSource<PriceList> = {
-  operation: listPriceLists,
-  query: () => WHOLE_LIST,
-  pick: (answer: Answer<"listPriceLists">, page) =>
-    answer.priceLists.find((list) => list.id === page.id),
+  operation: getPriceList,
+  pick: (answer: Answer<"getPriceList">) => answer.priceList,
 };
 
 const display = (group: Group, { words }: Reading) =>

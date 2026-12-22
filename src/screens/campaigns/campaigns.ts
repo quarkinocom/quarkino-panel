@@ -1,5 +1,5 @@
-import { listCampaigns } from "@/lib/api/generated/quarkino-operations";
-import type { Answer, Row } from "@/lib/api/shapes";
+import { getCampaign } from "@/lib/api/generated/quarkino-operations";
+import type { Answer } from "@/lib/api/shapes";
 import {
   formatDateRange,
   formatDate,
@@ -11,7 +11,7 @@ import {
 import type { FieldChoice, PageParams, Reading, RecordSource, Chip } from "@/lib/pages/binding";
 import type { FormValues } from "@/lib/forms/types";
 
-export type Campaign = Row<"listCampaigns", "campaigns">;
+export type Campaign = Answer<"getCampaign">["campaign"];
 type Kind = Campaign["discountKind"];
 type Scope = Campaign["scope"];
 
@@ -76,23 +76,16 @@ export function statusChip(campaign: Campaign, { words }: Reading, now = Date.no
 /** `isActive` is the switch. Unsaid is on, as the contract does not say otherwise. */
 export const isOn = (campaign: Pick<Campaign, "isActive">) => campaign.isActive;
 
-/** The most campaigns the list answers at once. */
-const LARGEST_PAGE = "100";
-
 /**
- * One campaign out of the list, which is the only thing that reads them. It asks
- * for the largest page the list allows; a campaign beyond that is not in the
- * answer, and the page says it is not found rather than draw an empty form.
+ * One campaign, read by its id: a link opens it however far down the list it
+ * is, and one that is gone is not found.
  */
 export const campaignAt = (
   id: (page: PageParams) => string | undefined,
 ): RecordSource<Campaign> => ({
-  operation: listCampaigns,
-  query: () => ({ pageSize: LARGEST_PAGE }),
-  pick: (answer: Answer<"listCampaigns">, page: PageParams) => {
-    const wanted = id(page);
-    return answer.campaigns.find((campaign) => campaign.id === wanted);
-  },
+  operation: getCampaign,
+  params: (page) => ({ ...page, id: id(page) ?? "" }),
+  pick: (answer: Answer<"getCampaign">) => answer.campaign,
 });
 
 /** What the form shows for a campaign: a percent as a percent, an amount as an amount. */

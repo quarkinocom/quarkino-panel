@@ -505,6 +505,10 @@ const EXCHANGES: Exchange[] = [
   },
   { operation: operations.updateCustomerGroup, params: { id: "grp_x" }, body: {}, status: 404 },
   { operation: operations.deleteCustomerGroup, params: { id: "grp_wholesale" }, status: 409 },
+  { operation: operations.getCustomerGroup, params: { id: "grp_gold" } },
+  { operation: operations.getCustomerGroup, params: { id: "grp_x" }, status: 404 },
+  { operation: operations.getPriceList, params: { id: "pl_fair" } },
+  { operation: operations.getPriceList, params: { id: "pl_x" }, status: 404 },
   { operation: operations.listPriceLists },
   {
     operation: operations.createPriceList,
@@ -1231,6 +1235,8 @@ const EXCHANGES: Exchange[] = [
   },
   { operation: operations.listNewsletterSubscribers },
   { operation: operations.listCampaigns },
+  { operation: operations.getCampaign, params: { id: "cmp_nuts" } },
+  { operation: operations.getCampaign, params: { id: "cmp_x" }, status: 404 },
   {
     operation: operations.createCampaign,
     body: { key: "summer", name: "Summer", discountKind: "PERCENT", value: 1000 },

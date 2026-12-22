@@ -155,3 +155,26 @@ test("the screen is Persian for a Persian reader", async () => {
   renderScreen(list, { ...as, locale: "fa" });
   assert.ok(await screen.findByRole("heading", { level: 1, name: "کمپین‌های قیمت" }));
 });
+
+test("a campaign opens by its own id, without paging the list", async () => {
+  const { sent } = renderScreen(
+    <CampaignsScreen view="edit" editing params={{ id: "cmp_old" }} />,
+    as,
+  );
+  await screen.findByDisplayValue("Old promotion");
+  const reads = sent.filter(({ method }) => method === "GET").map(({ path }) => path);
+  assert.ok(reads.includes("/admin/campaigns/cmp_old"));
+  assert.ok(!reads.some((path) => path === "/admin/campaigns/" || path === "/admin/campaigns"));
+});
+
+test("a campaign that is gone says so rather than draw an empty form", async () => {
+  renderScreen(<CampaignsScreen view="edit" editing params={{ id: "cmp_gone" }} />, {
+    ...as,
+    answer: ({ path }) =>
+      path === "/admin/campaigns/cmp_gone"
+        ? refusal(404, "NOT_FOUND", "There is no such campaign.")
+        : null,
+  });
+  assert.ok(await screen.findByText("There is no such campaign."));
+  assert.ok(screen.queryByLabelText(/^Percent or amount/) === null);
+});
