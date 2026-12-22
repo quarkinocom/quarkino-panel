@@ -211,7 +211,7 @@ test("an amount is typed in the shop's currency and sent in its smallest unit", 
 
 test("a stored amount opens in the shop's currency", async () => {
   renderScreen(editing("cpn_yalda"), { ...as, answer: euro });
-  assert.ok(await screen.findByDisplayValue("5,000"));
+  assert.ok(await screen.findByDisplayValue("5000"));
 });
 
 test("a currency that cannot be read leaves amounts alone, and says so", async () => {
