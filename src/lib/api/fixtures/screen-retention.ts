@@ -1,6 +1,10 @@
-import { dryRunRetention, getRetentionReport } from "../generated/quarkino-operations.ts";
+import {
+  dryRunRetention,
+  getRetentionReport,
+  purgeRetentionNow,
+} from "../generated/quarkino-operations.ts";
 import type { Answer } from "../shapes.ts";
-import { ok, type FixtureAnswer } from "./screen-answers.ts";
+import { ok, refuse, type FixtureAnswer } from "./screen-answers.ts";
 
 type Report = Answer<"getRetentionReport">;
 type Dry = Answer<"dryRunRetention">;
@@ -86,9 +90,47 @@ const dry: Dry = {
   notCovered,
 };
 
+type Purged = Answer<"purgeRetentionNow">;
+
+/** What a purge run now deletes: the preview's own rows, by their own jobs. */
+const purged = (): Purged => {
+  const rows = dry.rows.flatMap((row) =>
+    row.job && row.windowDays !== null && row.cutoff
+      ? [
+          {
+            key: row.job,
+            model: row.model,
+            windowDays: row.windowDays,
+            cutoff: row.cutoff,
+            deleted: row.count ?? 0,
+          },
+        ]
+      : [],
+  );
+  return {
+    startedAt: "2026-12-21T09:58:00.000Z",
+    finishedAt: "2026-12-21T09:58:04.000Z",
+    totalDeleted: rows.reduce((sum, row) => sum + row.deleted, 0),
+    rows,
+  };
+};
+
 export function retentionAnswers(): FixtureAnswer[] {
+  // The fixture keeps the lock after one purge, so a second press shows the
+  // refusal an operator meets when the schedule's own purge is running.
+  let locked = false;
   return [
     [getRetentionReport, () => ok(report)],
     [dryRunRetention, () => ok(dry)],
+    [
+      purgeRetentionNow,
+      () => {
+        if (locked) {
+          return refuse(409, "CONFLICT", "retention.purge_running", "A purge is already running.");
+        }
+        locked = true;
+        return ok(purged());
+      },
+    ],
   ];
 }

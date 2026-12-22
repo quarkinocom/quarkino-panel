@@ -17826,7 +17826,17 @@
         "truncated": "and more",
         "cascaded-by": "With the delete of {jobs}",
         "nothing-to-delete": "No row would be deleted",
-        "slow": "It counts every table in one request, which takes a while on a large instance. Run it once and read it, not repeatedly."
+        "slow": "It counts every table in one request, which takes a while on a large instance. Run it once and read it, not repeatedly.",
+        "purge-now": "Purge now",
+        "purge-now-help": "Runs tonight’s purge now, over the same windows. What it deletes cannot be brought back.",
+        "purge-title": "Purge now?",
+        "purge-body": "The preview counted {count, plural, one {# row} other {# rows}} older than their windows. They are deleted for good, and the count may have grown since.",
+        "purge-confirm": "Purge",
+        "purge-running": "A purge is already running, so nothing was deleted. Try again once it has finished.",
+        "purged-at": "Purged, finished at {when}.",
+        "purged-total": "Rows deleted",
+        "purged-tables": "What was deleted",
+        "deleted": "Deleted"
       }
     },
     "cases": {

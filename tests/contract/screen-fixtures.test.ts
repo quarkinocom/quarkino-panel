@@ -162,6 +162,8 @@ const EXCHANGES: Exchange[] = [
   { operation: operations.getRealtimeOverview },
   { operation: operations.getRetentionReport },
   { operation: operations.dryRunRetention },
+  { operation: operations.purgeRetentionNow },
+  { operation: operations.purgeRetentionNow, status: 409 },
   { operation: operations.listWebhookSubscriptions },
   { operation: operations.listWebhookEvents },
   { operation: operations.getWebhookSubscription, params: { id: "wh_1" } },
