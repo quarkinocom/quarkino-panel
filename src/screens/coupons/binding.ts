@@ -14,12 +14,14 @@ import type {
 } from "@/lib/pages/binding";
 
 import { DeleteCouponDialog } from "./DeleteCouponDialog";
+import { modelOf, readRules, writeRules } from "./rules";
+import { COUPON_RULES } from "./rules-field";
+import { governed, RulesSummary } from "./RulesSummary";
 
 type Listed = Row<"listCoupons", "coupons">;
 type Coupon = Answer<"getCoupon">["coupon"];
 type Changes = Body<"updateCoupon">;
 type Created = Body<"createCoupon">;
-type Rules = Created["rules"];
 
 const text = (value: unknown) => (typeof value === "string" ? value.trim() : "");
 
@@ -28,13 +30,8 @@ const standing = (coupon: Listed | Coupon, { words }: Reading): Chip =>
     ? { label: words("on"), tone: "success" }
     : { label: words("off"), tone: "neutral" };
 
-/** The rules as the operator wrote them: the field refuses text that is not JSON. */
-const rulesOf = (value: unknown): Rules => {
-  const written = text(value);
-  return written ? (JSON.parse(written) as Rules) : [];
-};
-
-const shown = (rules: Rules | undefined) => JSON.stringify(rules ?? [], null, 2);
+/** The rules the form holds, as they are sent. */
+const rulesOf = (value: unknown): Created["rules"] => writeRules(modelOf(value));
 
 const list: ListBinding<Listed> = {
   kind: "list",
@@ -84,16 +81,8 @@ const detail: RecordBinding<Coupon> = {
         },
       },
     },
-    "the-code-s-own-rules.callout": {
-      kind: "callout",
-      // The rules as the server keeps them, one after another.
-      when: (coupon: Coupon) => coupon.rules.length > 0,
-      values: (coupon: Coupon) => ({
-        rules: coupon.rules
-          .map((rule) => `${rule.type} ${JSON.stringify(rule.config ?? {})}`)
-          .join(" · "),
-      }),
-    },
+    // The rules in one sentence, where the design has a callout.
+    "the-code-s-own-rules.callout": { kind: "custom", Component: RulesSummary },
   },
 };
 
@@ -102,14 +91,17 @@ const shared: FieldBindings = {
   active: { name: "isActive" },
   desc: { name: "description", rules: { maxLength: 500 } },
 };
-const asJson = () => ({ language: "json" });
-const createFields: FieldBindings = { ...shared, effects: { name: "rules", config: asJson } };
-const editFields: FieldBindings = { ...shared, rules: { name: "rules", config: asJson } };
+const rules = { name: "rules", control: COUPON_RULES };
+const createFields: FieldBindings = { ...shared, effects: rules };
+const editFields: FieldBindings = {
+  ...shared,
+  rules: { ...rules, config: (_reading, coupon: Coupon) => ({ locked: governed(coupon) }) },
+};
 
 const create: FormBinding<Coupon> = {
   kind: "form",
   fields: createFields,
-  initial: { isActive: true, rules: "[]" },
+  initial: { isActive: true, rules: readRules([]) },
   request: (values) => ({
     body: {
       code: text(values.code),
@@ -135,10 +127,10 @@ const edit: FormBinding<Coupon> = {
       code: coupon.code,
       isActive: coupon.isActive,
       description: coupon.description,
-      rules: shown(coupon.rules),
+      rules: readRules(coupon.rules),
     }),
     request: (values, params, coupon) => {
-      const rules = rulesOf(values.rules);
+      const model = modelOf(values.rules);
       return {
         params: { id: params.id ?? coupon.id },
         body: {
@@ -148,7 +140,8 @@ const edit: FormBinding<Coupon> = {
             : {}),
           isActive: Boolean(values.isActive),
           description: text(values.description) || null,
-          ...(JSON.stringify(rules) !== JSON.stringify(coupon.rules) ? { rules } : {}),
+          // Untouched rules are not sent, and a promotion's are not this form's to change.
+          ...(model.dirty && !governed(coupon) ? { rules: writeRules(model) } : {}),
         } satisfies Changes,
       };
     },

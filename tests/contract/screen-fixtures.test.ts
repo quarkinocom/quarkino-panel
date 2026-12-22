@@ -499,7 +499,7 @@ const EXCHANGES: Exchange[] = [
   { operation: operations.getCoupon, params: { id: "nope" }, status: 404 },
   {
     operation: operations.createCoupon,
-    body: { code: "NOWRUZ15", rules: [{ type: "PERCENTAGE", config: {} }] },
+    body: { code: "NOWRUZ15", rules: [{ type: "PERCENTAGE", config: { percent: 15 } }] },
     status: 201,
   },
   { operation: operations.createCoupon, body: { code: "YALDA20", rules: [] }, status: 409 },
@@ -508,6 +508,17 @@ const EXCHANGES: Exchange[] = [
     operation: operations.updateCoupon,
     params: { id: "cpn_old" },
     body: { code: "YALDA20" },
+    status: 409,
+  },
+  {
+    operation: operations.updateCoupon,
+    params: { id: "cpn_yalda" },
+    body: { rules: [{ type: "FIXED", config: { cents: 10_000 } }] },
+  },
+  {
+    operation: operations.updateCoupon,
+    params: { id: "cpn_promotion" },
+    body: { rules: [] },
     status: 409,
   },
   { operation: operations.listTaxClasses },

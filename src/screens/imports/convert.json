@@ -446,18 +446,6 @@
       "why": "The page draws it itself, once there is a preview to confirm."
     },
     {
-      "at": "dialogs.template.fields.format.options.csv.description",
-      "why": "The design has no description for it."
-    },
-    {
-      "at": "dialogs.template.fields.format.options.xlsx.description",
-      "why": "The design has no description for it."
-    },
-    {
-      "at": "dialogs.template.fields.format.options.jsonl.description",
-      "why": "The design has no description for it."
-    },
-    {
       "at": "dialogs.apply.dry",
       "why": "The counts come from the preview the page holds; the dialog states them itself."
     },

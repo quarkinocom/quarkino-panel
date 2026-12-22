@@ -86,22 +86,6 @@
       "why": "A sample; the page writes the schedule's own recipients."
     },
     {
-      "at": "views.schedForm.sections.report.fields.format.options.csv.description",
-      "why": "A file format has nothing more to say."
-    },
-    {
-      "at": "views.schedForm.sections.report.fields.format.options.xlsx.description",
-      "why": "A file format has nothing more to say."
-    },
-    {
-      "at": "dialogs.export.fields.format.options.csv.description",
-      "why": "A file format has nothing more to say."
-    },
-    {
-      "at": "dialogs.export.fields.format.options.xlsx.description",
-      "why": "A file format has nothing more to say."
-    },
-    {
       "at": "views.schedForm.side.only-three-reports-can-alert",
       "why": "Which reports can be watched is the catalogue's to say, and the form offers only their figures."
     },
