@@ -153,6 +153,13 @@ const fields: FieldBindings = {
   text: { name: "text" },
 };
 
+/**
+ * The class is asked as "does this message sell anything?", so choosing service
+ * is the operator's answer that it does not: core takes a service message only
+ * with that answer given (`confirmService`, 422 without it).
+ */
+const serviceAnswer = (kind: unknown) => (kind === "service" ? { confirmService: true } : {});
+
 const create: FormBinding<Broadcast> = {
   kind: "form",
   fields,
@@ -160,6 +167,7 @@ const create: FormBinding<Broadcast> = {
     body: {
       title: String(values.title ?? "").trim(),
       class: values.class as Body<"createBroadcast">["class"],
+      ...serviceAnswer(values.class),
       channelId: String(values.channelId ?? ""),
       audience: { key: String(values.audience ?? "") },
       content: contentOf(values),
@@ -185,6 +193,7 @@ const create: FormBinding<Broadcast> = {
       body: {
         title: String(values.title ?? "").trim(),
         class: values.class as Body<"updateBroadcast">["class"],
+        ...serviceAnswer(values.class),
         channelId: String(values.channelId ?? ""),
         // The parameters an audience was saved with stay while it is the same audience.
         audience: {

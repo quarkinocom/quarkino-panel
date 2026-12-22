@@ -1300,11 +1300,23 @@ const EXCHANGES: Exchange[] = [
     body: {
       title: "Spring",
       class: "service",
+      confirmService: true,
       channelId: "ch_mail",
       audience: { key: "all_users" },
       content: { en: { text: "Hello" } },
     },
     status: 201,
+  },
+  {
+    operation: operations.createBroadcast,
+    body: {
+      title: "Spring",
+      class: "service",
+      channelId: "ch_mail",
+      audience: { key: "all_users" },
+      content: { en: { text: "Hello" } },
+    },
+    status: 422,
   },
   {
     operation: operations.createBroadcast,
