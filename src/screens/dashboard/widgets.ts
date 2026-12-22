@@ -34,7 +34,7 @@ function drawn(kind: string, data: Data | null | undefined) {
     const currency = moneyOf(data);
     const figure =
       currency === null
-        ? { ...data, value: null, delta: undefined, spark: undefined }
+        ? { ...data, value: null, currency: undefined, delta: undefined, spark: undefined }
         : {
             ...data,
             ...(currency

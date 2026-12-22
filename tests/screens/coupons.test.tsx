@@ -170,7 +170,8 @@ test("a legacy rule and one nobody lists are shown, kept, and sent back untouche
   assert.ok(offered.includes("TIERED"));
   assert.ok(!offered.includes("GIFT_WITH_PURCHASE"));
   // The tiers are drawn as rows of their own.
-  assert.ok(screen.getByDisplayValue("2000000"));
+  // A field groups from five digits.
+  assert.ok(screen.getByDisplayValue("2,000,000"));
   fireEvent.change(screen.getAllByLabelText(/^Amount/)[0]!, { target: { value: "70000" } });
   fireEvent.submit(document.querySelector("form")!);
   await waitFor(() => assert.equal(writes(sent).length, 1));

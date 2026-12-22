@@ -66,10 +66,11 @@ export function TransferDialog({ record, onClose }: CustomDialogProps) {
       values={{ name }}
       bindings={fields}
       onClose={onClose}
+      // The values come under the request's names, as the bindings give them.
       onSubmit={async (values) => {
-        const from = text(values.from);
-        const to = text(values.to);
-        const quantity = Number(values.qty);
+        const from = text(values[FROM]);
+        const to = text(values[TO]);
+        const quantity = Number(values.quantity);
         // The server refuses it too; said here, nothing is sent for it.
         if (from === to)
           throw {

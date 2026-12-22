@@ -49,13 +49,12 @@ test("the created filter asks for the days between", async () => {
   assert.equal(asked?.query?.createdTo, "2026-11-30");
 });
 
-test("a group's page is read out of the list and shows its price lists", async () => {
+test("a group's page is read by its id and shows its price lists", async () => {
   const { sent } = renderScreen(group("grp_wholesale"), as);
   assert.ok(await screen.findByRole("heading", { level: 1, name: "Wholesale" }));
   assert.ok(await screen.findByText("wholesale-irt"));
-  assert.ok(
-    sent.some(({ path, query }) => path === "/admin/commerce/groups" && query?.pageSize === "100"),
-  );
+  assert.ok(sent.some(({ path }) => path === "/admin/commerce/groups/grp_wholesale"));
+  assert.ok(!sent.some(({ path }) => path === "/admin/commerce/groups"));
   assert.ok(
     sent.some(
       ({ path, query }) =>
@@ -269,7 +268,7 @@ test("a group and a price list open by their own ids", async () => {
   );
 });
 
-test("a group that is gone is refused with the server's words", async () => {
+test("a group that is gone is said to be gone", async () => {
   renderScreen(group("grp_gone"), {
     ...as,
     answer: ({ path }) =>
@@ -277,5 +276,5 @@ test("a group that is gone is refused with the server's words", async () => {
         ? refusal(404, "NOT_FOUND", "There is no such group.")
         : null,
   });
-  assert.ok(await screen.findByText("There is no such group."));
+  assert.ok(await screen.findByText("Not found"));
 });

@@ -443,12 +443,14 @@ test("a slot's days are ticked as it has them and sent as ISO weekdays, all of t
   await openRowMenu(/Morning/);
   await choose("Edit");
   const dialog = within(await screen.findByRole("dialog"));
-  const day = (name: string) => dialog.getByRole("checkbox", { name });
-  await dialog.findByRole("checkbox", { name: "Monday" });
-  assert.equal(day("Monday").getAttribute("aria-checked"), "true");
-  assert.equal(day("Friday").getAttribute("aria-checked"), "false");
-  fireEvent.click(day("Saturday"));
-  fireEvent.click(day("Friday"));
+  // Seven days are more than a row of boxes holds: they are chosen as chips.
+  assert.ok(await dialog.findByRole("button", { name: "Remove Monday" }));
+  assert.ok(dialog.queryByRole("button", { name: "Remove Friday" }) === null);
+  fireEvent.click(dialog.getByRole("button", { name: "Remove Saturday" }));
+  const days = dialog.getByLabelText(/^Days offered/);
+  fireEvent.focus(days);
+  fireEvent.change(days, { target: { value: "Fri" } });
+  fireEvent.pointerDown(await screen.findByRole("option", { name: "Friday" }));
   fireEvent.submit(document.querySelector("[role=dialog] form")!);
   await waitFor(() => assert.equal(writes(sent).length, 1));
   assert.equal(call(writes(sent)[0]!), "PATCH /admin/shipping/slots/slt_morning");
