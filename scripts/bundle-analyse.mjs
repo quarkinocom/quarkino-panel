@@ -11,14 +11,23 @@
  *
  * Usage:
  *   node scripts/bundle-analyse.mjs [route …]     # default: the floors and /
+ *   node scripts/bundle-analyse.mjs --where=@tiptap/core,editor-surface [route …]
+ *
+ * `--where` also prints, for each route, which output files hold a module whose
+ * path contains one of the words, and how much of it: a module in two files of
+ * one route is loaded twice, and a module in two files across routes is built
+ * twice. It answers *is the editor in two chunks* without a build of your own.
  */
 import { spawnSync } from "node:child_process";
 
 const SNAPSHOT = "ci";
 const NEXT = "node_modules/next/dist/bin/next";
-const routes = process.argv.slice(2).length
-  ? process.argv.slice(2)
-  : ["/_global-error", "/_not-found", "/"];
+const args = process.argv.slice(2);
+const where = (args.find((arg) => arg.startsWith("--where="))?.slice("--where=".length) ?? "")
+  .split(",")
+  .filter(Boolean);
+const named = args.filter((arg) => !arg.startsWith("--"));
+const routes = named.length ? named : ["/_global-error", "/_not-found", "/"];
 const TOP = 90;
 
 const kb = (bytes) => `${(bytes / 1024).toFixed(1)} KB`.padStart(9);
@@ -86,6 +95,18 @@ for (const route of routes) {
   }
 
   console.log(`\n=== ${route} ===`);
+  for (const word of where) {
+    const files = new Map();
+    for (const part of parts) {
+      if (!part.source_path.includes(word)) continue;
+      files.set(part.filename, (files.get(part.filename) ?? 0) + part.compressed_size);
+    }
+    console.log(`\n  where "${word}": ${files.size} file(s)`);
+    for (const [file, bytes] of top(files, files.size)) {
+      const kinds = [...(kindOf.get(file) ?? new Set(["(no group)"]))].sort().join("+");
+      console.log(`    ${kb(bytes)}  ${file}  [${kinds}]`);
+    }
+  }
   for (const [kinds, entry] of [...byKind.entries()].sort((a, b) => b[1].total - a[1].total)) {
     console.log(`\n  [${kinds}] ${kb(entry.total)} in ${entry.files.size} file(s)`);
     for (const [name, bytes] of top(entry.owners, TOP)) console.log(`    ${kb(bytes)}  ${name}`);
