@@ -392,6 +392,25 @@ export const sampleTypeMetadata: Record<string, Record<string, unknown>> = {
   EMAIL: { label: "Email" },
   PHONE: { label: "Phone" },
   URL: { label: "Website" },
+  // The page engine's own kinds, as `fieldMetadata` builds them from a config.
+  PAGE_LATIN: { label: "Key", help: "Latin letters, digits and dashes." },
+  PAGE_CODE: { label: "Template", config: { rows: 4 } },
+  PAGE_MONEY: { label: "Amount", config: { unit: "USD", min: 0 } },
+  PAGE_DATETIME: { label: "Starts at" },
+  PAGE_ROWS: {
+    label: "Tiers",
+    config: {
+      rows: {
+        columns: [
+          { name: "name", header: "Name", kind: "text", ltr: true },
+          { name: "from", header: "From", kind: "number", min: 0 },
+          { name: "active", header: "Active", kind: "check" },
+        ],
+        newRow: { name: "", from: null, active: true },
+        add: "Add a tier",
+      },
+    },
+  },
 };
 
 /** A filled value per type, so the `filled` state shows something real. */
@@ -408,6 +427,14 @@ export const sampleTypeValues: Record<string, unknown> = {
   EMAIL: "ada@example.test",
   PHONE: "+989123456789",
   URL: "https://example.test/ada",
+  PAGE_LATIN: "north-region",
+  PAGE_CODE: "Hello {{name}}, your code is {{code}}.",
+  PAGE_MONEY: 1250.5,
+  PAGE_DATETIME: "2026-03-21T09:30:00Z",
+  PAGE_ROWS: [
+    { name: "retail", from: 1, active: true },
+    { name: "wholesale", from: 50, active: false },
+  ],
 };
 
 /**
@@ -438,6 +465,20 @@ export const sampleOverflowValues: Record<string, unknown> = {
   // One unbreakable token, which is how a URL actually breaks a layout.
   URL: "https://example.test/records/2026/analytical-engine/notes/g/translation-with-appended-notes?highlight=bernoulli",
   PHONE: "+98 912 345 6789 ext. 40988",
+  PAGE_LATIN: "a-key-far-longer-than-its-box-with-no-space-anywhere-to-break-it-at-all",
+  PAGE_CODE: "{{greeting}} ".repeat(40),
+  PAGE_MONEY: 9007199254740991,
+  // Rows overflow by count and by one long cell.
+  PAGE_ROWS: [
+    {
+      name: "a-tier-name-far-longer-than-its-column-so-the-row-has-to-cope",
+      from: 1,
+      active: true,
+    },
+    { name: "second", from: 10, active: false },
+    { name: "third", from: 100, active: true },
+    { name: "fourth", from: 1000, active: true },
+  ],
 };
 
 /**

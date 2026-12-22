@@ -8,11 +8,11 @@ export const savedViewsEntry: CatalogMeta = {
   summary: "The questions an operator asks every morning, kept and restored.",
   whenNotToUse:
     "For a screen with one possible question. A view picker over a list nobody filters is a control that will only ever hold one entry.",
-  keywords: ["saved view", "preset", "filter set", "default", "scope", "share", "queue"],
+  keywords: ["saved view", "preset", "filter set", "default", "scope", "share", "queue", "tabs"],
   skills: ["operator-experience", "ux", "component-standards", "data-layer"],
   related: ["FilterBar", "DataTable"],
-  variants: { shared: ["server", "local"] },
-  states: ["default", "filled", "empty"],
+  variants: { shared: ["server", "local"], layout: ["menu", "tabs"] },
+  states: ["default", "filled", "empty", "loading", "error"],
   props: [
     {
       name: "views",
@@ -34,6 +34,20 @@ export const savedViewsEntry: CatalogMeta = {
       required: true,
       description:
         "Compared against the active view to decide whether it is modified. Page number is excluded: an operator who paged to 3 has not changed the view.",
+    },
+    {
+      name: "layout",
+      type: '"menu" | "tabs"',
+      required: false,
+      description:
+        "`menu` (the default) puts the views behind one button; `tabs` lays them out in a row above the list, for an operator who switches between them all day.",
+    },
+    {
+      name: "status",
+      type: '"ready" | "loading" | "error"',
+      required: false,
+      description:
+        "Whether the views have come. Neither waiting nor a failure stops the list below, which goes on asking its own question; `onRetry` asks again.",
     },
     {
       name: "activeId",

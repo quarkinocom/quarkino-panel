@@ -91,6 +91,30 @@ const EXCHANGES: Exchange[] = [
   },
   { operation: operations.deleteRole, params: { id: "role_content_editor" }, status: 409 },
   { operation: operations.listUsers, query: { role: "ADMIN" } },
+  { operation: operations.listSavedViews, query: { resource: "users", pageSize: "100" } },
+  {
+    operation: operations.createSavedView,
+    body: {
+      resource: "users",
+      name: "Shoppers",
+      query: { filters: { role: "CUSTOMER" }, pageSize: 25 },
+      scope: "PRIVATE",
+      isDefault: false,
+    },
+    status: 201,
+  },
+  {
+    operation: operations.createSavedView,
+    body: { resource: "users", name: "My customers", query: {} },
+    status: 409,
+  },
+  {
+    operation: operations.updateSavedView,
+    params: { id: "svw_customers" },
+    body: { query: { search: "neg" } },
+  },
+  { operation: operations.updateSavedView, params: { id: "svw_nope" }, body: {}, status: 404 },
+  { operation: operations.makeSavedViewDefault, params: { id: "svw_customers" } },
   { operation: operations.getUser, params: negar },
   { operation: operations.getUser, params: { id: "nope" }, status: 404 },
   { operation: operations.createUser, body: { email: "new@example.com" }, status: 201 },
@@ -2272,6 +2296,7 @@ test("what is deleted is answered with nothing, and is gone", () => {
     [operations.deleteExportDestination, { id: "dst_2" }],
     [operations.deleteExportPreset, { id: "pre_2" }],
     [operations.deleteExportSchedule, { id: "sch_2" }],
+    [operations.deleteSavedView, { id: "svw_admins" }],
   ] as const) {
     const asked = { method: operation.method, path: fillPath(operation.path, params) };
     const given = answer(asked, "en");
