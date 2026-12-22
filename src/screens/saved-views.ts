@@ -66,12 +66,12 @@ export function stateOf(query: unknown, list?: ListEndpoint): SavedViewState {
     ];
   }
   if (Object.keys(filters).length > 0) state.filters = filters;
-  const range =
+  const asked =
     named.from !== undefined || named.to !== undefined
       ? { from: named.from, to: named.to }
       : query.range;
-  if (isRecord(range)) {
-    const { from, to } = range;
+  if (isRecord(asked)) {
+    const { from, to } = asked;
     const range = {
       ...(typeof from === "string" && from ? { from } : {}),
       ...(typeof to === "string" && to ? { to } : {}),
