@@ -160,9 +160,8 @@ carries a written reason, and **names the breach it was written for rather than 
 The total misses the regression that matters most. Importing something **another route already
 loads** moves no new bytes into the build and still adds them to this route's first load —
 demonstrated by adding a vector map to `/blank`: **+69.4 KB of First Load JS, and the total grew
-by nothing at all.** And it fires on changes nobody waits for: handing each page its own
-messages added a few hundred bytes to each of 246 page chunks, +14 KB in all, while every route
-moved by 0.2 KB. So the baseline goes stale when a *route* moves, and the total is printed beside
+by nothing at all.** And it moves on changes nobody waits for: handing each page its own
+messages grew the total by 14.2 KB while every route moved by 0.2 to 0.3 KB. So the baseline goes stale when a *route* moves, and the total is printed beside
 the route figures for whoever wants it.
 
 ### What a route's first load is made of

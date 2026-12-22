@@ -138,7 +138,12 @@ async function routeChunks(route, sizes, cookie) {
   const referenced = new Set(
     [...html.matchAll(/static\/chunks\/([A-Za-z0-9_.-]+\.js)/g)].map((m) => m[1]),
   );
-  for (const file of POLYFILLS) referenced.delete(file);
+  // Left out only where this document's own tag says `nomodule`, so the
+  // figure rests on what is served rather than on the manifest's word.
+  for (const tag of html.matchAll(/<script\b[^>]*>/gi)) {
+    const file = /static\/chunks\/([A-Za-z0-9_.-]+\.js)/.exec(tag[0])?.[1];
+    if (file && POLYFILLS.has(file) && /\bnomodule\b/i.test(tag[0])) referenced.delete(file);
+  }
   let total = 0;
   for (const file of referenced) total += sizes.get(file) ?? 0;
   return {

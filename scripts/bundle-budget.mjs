@@ -48,8 +48,8 @@ export const ROUTE_GROWTH_KB = 20;
  *
  * Set on 2026-12-22 just above the heaviest operator route as measured, after
  * the shell stopped loading every form field and every screen's messages.
- * `/catalog` is a development tool and has its own scoped override. Lower it
- * as the routes come down; do not raise it.
+ * A route that has to go past it gets a `route-ceiling:<route>` override with
+ * an `upToKb`. Lower it as the routes come down; do not raise it.
  */
 export const ROUTE_CEILING_KB = 445;
 /**

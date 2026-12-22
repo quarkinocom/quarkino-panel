@@ -91,7 +91,7 @@ A first real screen should be assembly, not rediscovery. The wiring already exis
 | write an `ApiProvider` and work out where it goes | `AppApiProvider`, mounted in the admin shell |
 | name an adapter somewhere the api-boundary gate forbids | `src/config/backend.ts`, the one file the gate allows |
 | wrap the fixture transport to add its own paths | `extendFixtures` in that same file |
-| call `registerBasicFields()` or get an empty `SchemaForm` | registered by `AppApiProvider` |
+| call `registerBasicFields()` and its two siblings for a hand-built `SchemaForm` | `registerPageFields()` registers all of them; `PageForm` calls it, and the shell does not, so the controls stay out of routes with no form |
 | mount `WindowProvider` or crash on `useWindowManager()` | mounted in the shell |
 | write `formatBytes` | `src/lib/format.ts` |
 | hand-write `{ page: 1, pageSize: 10 }` for a nested list | `emptyListQuery()` |

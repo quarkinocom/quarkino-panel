@@ -4,7 +4,9 @@
  */
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 import { routeScopedNamespaces } from "../../src/i18n/config.ts";
@@ -47,4 +49,37 @@ test("the scanner finds what a page's screen reads, and reads the page's list", 
   assert.ok(reached.includes("screens.orders"));
   assert.deepEqual(scanner.declaredNamespaces(readFileSync(page, "utf8")), reached);
   assert.equal(scanner.declaredNamespaces("export default () => null;"), null);
+});
+
+test("the scanner fails a page that hands over fewer namespaces than its screen reads", () => {
+  const root = mkdtempSync(join(tmpdir(), "route-messages-"));
+  try {
+    const write = (path: string, text: string) => {
+      mkdirSync(join(root, path, ".."), { recursive: true });
+      writeFileSync(join(root, path), text);
+    };
+    write("src/i18n/config.ts", 'export const routeScopedNamespaces = ["screens"] as const;\n');
+    write(
+      "src/screens/a/AScreen.tsx",
+      'export function AScreen() { useTranslations("screens.a"); useTranslations("screens.b"); }\n',
+    );
+    write(
+      "src/app/a/page.tsx",
+      'import { AScreen } from "@/screens/a/AScreen";\n' +
+        'export default () => <RouteMessages namespaces={["screens.a"]}><AScreen /></RouteMessages>;\n',
+    );
+    const run = () =>
+      execFileSync(
+        process.execPath,
+        [join(repoRoot, "scripts/check-route-messages.mjs"), "--root", root],
+        { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] },
+      );
+    assert.throws(run, (error: { status?: number; stderr?: string }) => {
+      assert.equal(error.status, 1);
+      assert.match(error.stderr ?? "", /reads screens\.b but does not name it/);
+      return true;
+    });
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
 });
