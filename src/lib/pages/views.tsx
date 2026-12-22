@@ -18,7 +18,7 @@ import { clearedQuery, isFiltered } from "@/lib/api/list-query";
 import { useSession } from "@/lib/api/react/SessionProvider";
 import type { FormValues } from "@/lib/forms/types";
 
-import { ActionButton, ActionButtons, ActionMenu } from "./actions";
+import { ActionButton, ActionButtons, PageActions } from "./actions";
 import type { AskedAgain, FormBinding, ListBinding, RecordBinding } from "./binding";
 import { Chips } from "./cells";
 import { useChoices } from "./choices";
@@ -69,7 +69,12 @@ function PageFrame({
             )}
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <ActionButtons actions={view.actions} subject={subject} />
+            <PageActions
+              actions={view.actions}
+              more={"more" in view ? view.more : undefined}
+              subject={subject}
+              title={title}
+            />
           </div>
         </header>
         {children}
@@ -153,7 +158,9 @@ export function ListView({ view, binding }: { view: PageListView; binding: ListB
               ? "empty"
               : "ready"
       }
-      actions={others?.length ? <ActionButtons actions={others} subject={above} /> : undefined}
+      actions={
+        others?.length ? <PageActions actions={others} subject={above} title={title} /> : undefined
+      }
       primaryAction={<ActionButtons actions={primary} subject={above} />}
       empty={empty}
       errorMessage={error?.message}
@@ -293,10 +300,7 @@ export function RecordView({
         )
       }
       actions={
-        <>
-          <ActionButtons actions={view.actions} subject={subject} />
-          <ActionMenu actions={view.more} subject={subject} />
-        </>
+        <PageActions actions={view.actions} more={view.more} subject={subject} title={title} />
       }
       tabs={
         ready
