@@ -45,6 +45,7 @@ import {
   oneZone,
   serves,
   slotFields,
+  slotDays,
   slotName,
   state,
   text,
@@ -52,6 +53,7 @@ import {
   type Method,
   type Rate,
   type Slot,
+  weekdaysOf,
   type Window,
   type Zone,
 } from "./shipping";
@@ -69,7 +71,10 @@ const slots: TableBlockBinding<Slot> = {
   rowName: slotName,
   empty: "no-slots",
   columns: {
-    l: { value: slotName, sort: "sortOrder" },
+    l: {
+      value: (slot, reading) => ({ title: slotName(slot), subtitle: slotDays(slot, reading) }),
+      sort: "sortOrder",
+    },
     h: { value: hoursOf, sort: "startTime" },
     c: { value: ({ capacity }) => capacity },
     e: { value: ({ enabled }) => enabled },
@@ -376,7 +381,13 @@ const carrierForm: FormBinding<Carrier> = {
     },
     order: { name: "sortOrder" },
     on: { name: "enabled" },
-    settings: { name: "settings", control: SETTINGS },
+    settings: {
+      name: "settings",
+      control: SETTINGS,
+      // Its provider's declared settings are drawn as their own controls. A new
+      // carrier's provider is not chosen yet when the form is drawn.
+      config: (_reading, about: Carrier | undefined) => ({ provider: about?.providerKey }),
+    },
   },
   initial: { settings: [], enabled: true },
   request: (values) => ({ body: carrierBody(values) }),
@@ -439,6 +450,7 @@ const newSlot: FormDialogBinding<Method> = {
       capacity: number(values.capacity) ?? 1,
       startTime: text(values.startTime),
       endTime: text(values.endTime),
+      ...(weekdaysOf(values.weekdays).length > 0 ? { weekdays: weekdaysOf(values.weekdays) } : {}),
       enabled: values.enabled === true,
     } satisfies Body<"addShippingMethodSlot">,
   }),

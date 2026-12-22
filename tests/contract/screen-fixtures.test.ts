@@ -1479,6 +1479,7 @@ const EXCHANGES: Exchange[] = [
     body: { amountMinor: 50000, currencyCode: "IRT" },
   },
   { operation: operations.listShippingCarriers },
+  { operation: operations.getShippingDescriptors },
   {
     operation: operations.createShippingCarrier,
     body: { key: "third", name: "Third carrier" },
@@ -1492,6 +1493,17 @@ const EXCHANGES: Exchange[] = [
   { operation: operations.getShippingCarrier, params: { id: "car_sample" } },
   {
     operation: operations.updateShippingCarrier,
+    params: { id: "car_parcel" },
+    body: { settings: { serviceLevel: "standard", lockerPrefix: "TH" } },
+  },
+  {
+    operation: operations.updateShippingCarrier,
+    params: { id: "car_parcel" },
+    body: { settings: { serviceLevel: "standard", colour: "red" } },
+    status: 422,
+  },
+  {
+    operation: operations.updateShippingCarrier,
     params: { id: "car_sample" },
     body: { credentials: { accountId: "x", apiKey: null } },
   },
@@ -1499,13 +1511,18 @@ const EXCHANGES: Exchange[] = [
   {
     operation: operations.addShippingMethodSlot,
     params: { methodId: "mth_courier" },
-    body: { capacity: 6, startTime: "20:00", endTime: "23:00" },
+    body: { capacity: 6, startTime: "20:00", endTime: "23:00", weekdays: [4, 5] },
     status: 201,
   },
   {
     operation: operations.updateShippingSlot,
     params: { slotId: "slt_afternoon" },
     body: { capacity: 3 },
+  },
+  {
+    operation: operations.updateShippingSlot,
+    params: { slotId: "slt_morning" },
+    body: { weekdays: [] },
   },
   { operation: operations.getShippingMethodWindow, params: { methodId: "mth_post" } },
   {

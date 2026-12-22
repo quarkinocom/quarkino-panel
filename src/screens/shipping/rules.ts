@@ -153,9 +153,6 @@ export const newRule = (type: string): Rule =>
 export const kindOfRule = (type: string): "gate" | "price" | null =>
   Object.hasOwn(RULE_TYPES, type) ? RULE_TYPES[type]!.kind : null;
 
-/** The product kinds the server comes with. A module may add others. */
-export const PRODUCT_KINDS = ["PHYSICAL", "DIGITAL", "SERVICE"] as const;
-
 /** The rules a form holds, read defensively: anything without a type is not a rule. */
 export const asRules = (value: unknown): Rule[] =>
   Array.isArray(value)
@@ -263,6 +260,7 @@ export interface RuleNames {
   region?(code: string): string;
   group?(key: string): string;
   carrier?(key: string): string;
+  kind?(value: string): string;
 }
 
 export interface Summing {
@@ -271,12 +269,6 @@ export interface Summing {
   shop: string | null;
   names?: RuleNames;
 }
-
-const KIND_WORD: Record<string, string> = {
-  PHYSICAL: "product-kind.PHYSICAL",
-  DIGITAL: "product-kind.DIGITAL",
-  SERVICE: "product-kind.SERVICE",
-};
 
 /** One line that says what a rule does, or what it still needs. */
 export function summaryOf(rule: Rule, { reading, shop, names = {} }: Summing): string {
@@ -330,12 +322,7 @@ export function summaryOf(rule: Rule, { reading, shop, names = {} }: Summing): s
       return words(`sum.${rule.type}`, { count: strings(config.collections).length });
     case "product_kind":
       return words("sum.product_kind", {
-        kinds: either(
-          strings(config.kinds).map((kind) => {
-            const word = KIND_WORD[kind];
-            return word ? words(word) : kind;
-          }),
-        ),
+        kinds: either(strings(config.kinds).map((kind) => names.kind?.(kind) ?? kind)),
       });
     case "customer_group":
       return words("sum.customer_group", {

@@ -177,4 +177,8 @@ export const experimentalOperations: readonly string[] = [
   // The deposits screen: every wallet's top-ups, read-only. Nothing promised lists them.
   "listWalletDeposits",
   "getWalletDeposit",
+  // What shipping's registries hold: the product kinds, the time zones, the rule
+  // types and the carrier providers. The rule builder and the carrier and window
+  // forms read it, and fall back to what they had where it cannot be read.
+  "getShippingDescriptors",
 ];

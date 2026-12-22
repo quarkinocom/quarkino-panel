@@ -429,6 +429,105 @@ test("a zone with no place is refused, and the form says so", async () => {
   assert.ok(await screen.findByText("Give the zone at least one place."));
 });
 
+test("a slot says the days it is offered on, and one with none is offered every day", async () => {
+  renderScreen(courier, as);
+  await tab("Calendar and slots");
+  const morning = within(await screen.findByRole("row", { name: /Morning/ }));
+  assert.ok(morning.getByText("Sat, Sun, Mon, Tue, and Wed"));
+  assert.ok(within(screen.getByRole("row", { name: /Afternoon/ })).getByText("Every day"));
+});
+
+test("a slot's days are ticked as it has them and sent as ISO weekdays, all of them", async () => {
+  const { sent } = renderScreen(courier, as);
+  await tab("Calendar and slots");
+  await openRowMenu(/Morning/);
+  await choose("Edit");
+  const dialog = within(await screen.findByRole("dialog"));
+  const day = (name: string) => dialog.getByRole("checkbox", { name });
+  await dialog.findByRole("checkbox", { name: "Monday" });
+  assert.equal(day("Monday").getAttribute("aria-checked"), "true");
+  assert.equal(day("Friday").getAttribute("aria-checked"), "false");
+  fireEvent.click(day("Saturday"));
+  fireEvent.click(day("Friday"));
+  fireEvent.submit(document.querySelector("[role=dialog] form")!);
+  await waitFor(() => assert.equal(writes(sent).length, 1));
+  assert.equal(call(writes(sent)[0]!), "PATCH /admin/shipping/slots/slt_morning");
+  assert.deepEqual((writes(sent)[0]!.body as { weekdays: number[] }).weekdays, [1, 2, 3, 5, 7]);
+});
+
+test("the time zone is chosen from the server's list", async () => {
+  renderScreen(courier, as);
+  await tab("Calendar and slots");
+  fireEvent.click(await screen.findByRole("button", { name: "Edit days" }));
+  const dialog = within(await screen.findByRole("dialog"));
+  const zone = (await dialog.findByLabelText(/time zone/)) as HTMLSelectElement;
+  assert.equal(zone.tagName, "SELECT");
+  assert.equal(zone.value, "Asia/Tehran");
+  assert.ok([...zone.options].some(({ value }) => value === "Europe/Berlin"));
+});
+
+test("without the server's lists, a zone is typed and the kinds are commerce's own", async () => {
+  const unread = {
+    ...as,
+    answer: ({ path }: RequestSpec) =>
+      path === "/admin/shipping/descriptors" ? refusal(503, "UNAVAILABLE", "Not now.") : undefined,
+  };
+  const { unmount } = renderScreen(courier, unread);
+  await tab("Calendar and slots");
+  fireEvent.click(await screen.findByRole("button", { name: "Edit days" }));
+  const dialog = within(await screen.findByRole("dialog"));
+  const zone = (await dialog.findByLabelText(/time zone/)) as HTMLInputElement;
+  assert.equal(zone.tagName, "INPUT");
+  unmount();
+  renderScreen(<ShippingScreen view="methodForm" editing params={{ id: "mth_post" }} />, unread);
+  fireEvent.change(await screen.findByLabelText(/^New rule/), {
+    target: { value: "product_kind" },
+  });
+  fireEvent.click(screen.getByRole("button", { name: "Add rule" }));
+  assert.ok(await screen.findByRole("checkbox", { name: "Physical goods" }));
+  assert.ok(screen.queryByRole("checkbox", { name: "Event ticket" }) === null);
+});
+
+test("a product kind a module adds is offered by the server's name for it", async () => {
+  renderScreen(<ShippingScreen view="methodForm" editing params={{ id: "mth_post" }} />, as);
+  fireEvent.change(await screen.findByLabelText(/^New rule/), {
+    target: { value: "product_kind" },
+  });
+  fireEvent.click(screen.getByRole("button", { name: "Add rule" }));
+  assert.ok(await screen.findByRole("checkbox", { name: "Event ticket" }));
+  assert.ok(screen.getByRole("checkbox", { name: "Digital download" }));
+});
+
+test("an amount the server reads in the order's currency says so", async () => {
+  renderScreen(<ShippingScreen view="methodForm" editing params={{ id: "mth_post" }} />, as);
+  fireEvent.change(await screen.findByLabelText(/^New rule/), {
+    target: { value: "free_over_threshold" },
+  });
+  fireEvent.click(screen.getByRole("button", { name: "Add rule" }));
+  assert.ok(await screen.findByText(/^In the currency of the order being priced/));
+});
+
+test("a carrier's declared settings are drawn as their own controls, and held to them", async () => {
+  const { sent } = renderScreen(
+    <ShippingScreen view="carrierForm" editing params={{ id: "car_parcel" }} />,
+    as,
+  );
+  const level = (await screen.findByLabelText(/^Service level/)) as HTMLSelectElement;
+  assert.equal(level.value, "express");
+  assert.ok(screen.queryByRole("button", { name: /Add a setting/ }) === null);
+  const prefix = screen.getByLabelText(/^Locker prefix/);
+  fireEvent.change(prefix, { target: { value: "th" } });
+  fireEvent.blur(prefix);
+  await waitFor(() => assert.equal(prefix.getAttribute("aria-invalid"), "true"));
+  fireEvent.change(prefix, { target: { value: "TH" } });
+  fireEvent.submit(document.querySelector("form")!);
+  await waitFor(() => assert.equal(writes(sent).length, 1));
+  assert.equal(call(writes(sent)[0]!), "PATCH /admin/shipping/carriers/car_parcel");
+  assert.deepEqual(writes(sent)[0]!.body, {
+    settings: { serviceLevel: "express", maxParcels: 3, lockerPrefix: "TH" },
+  });
+});
+
 test("whoever may only look is offered nothing that changes shipping", async () => {
   renderScreen(hub, { permissions: ["shipping.list", "shipping.view"] });
   assert.ok(await screen.findByRole("row", { name: /Store courier/ }));

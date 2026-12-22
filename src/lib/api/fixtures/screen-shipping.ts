@@ -11,6 +11,7 @@ import {
   deleteShippingSlot,
   deleteShippingZone,
   getShippingCarrier,
+  getShippingDescriptors,
   getShippingMethodAvailability,
   getShippingMethodWindow,
   listCountries,
@@ -162,7 +163,190 @@ const seedCarriers = (): Carrier[] => [
     credentialFields: ["apiKey"],
   }),
   carrier("car_second", "Second carrier", { enabled: false, sortOrder: 1 }),
+  carrier("car_parcel", "Parcel lockers", {
+    providerKey: "parcel_example",
+    sortOrder: 2,
+    settings: { serviceLevel: "express", maxParcels: 3 },
+  }),
 ];
+
+/** What a field of a rule type is described with, as the server answers it. */
+type RuleField = Answer<"getShippingDescriptors">["ruleTypes"][number]["fields"] extends
+  readonly (infer F)[] | null
+  ? F
+  : never;
+const ruleField = (
+  type: string,
+  key: string,
+  label: string,
+  own: Partial<RuleField> = {},
+): RuleField => ({
+  key,
+  labelKey: `shipping.rule_field.${type}.${key}`,
+  label,
+  type: "integer",
+  required: false,
+  unit: null,
+  currency: null,
+  list: null,
+  options: null,
+  minimum: null,
+  maximum: null,
+  fields: null,
+  ...own,
+});
+const minor = { unit: "minor", currency: "order" } as const;
+
+/** What the server's registries hold, as `GET /admin/shipping/descriptors` answers. */
+const DESCRIPTORS: Answer<"getShippingDescriptors"> = {
+  lists: {
+    productKinds: [
+      { value: "PHYSICAL", label: "Physical goods" },
+      { value: "DIGITAL", label: "Digital download" },
+      { value: "SERVICE", label: "Service" },
+      // A module's own kind.
+      { value: "EVENT_TICKET", label: "Event ticket" },
+    ],
+    timeZones: ["UTC", "Asia/Dubai", "Asia/Tehran", "Europe/Berlin"],
+  },
+  ruleTypes: [
+    {
+      type: "product_kind",
+      kind: "gate",
+      labelKey: "shipping.rule_type.product_kind",
+      label: "Product kind",
+      atLeastOneOf: [],
+      fields: [
+        ruleField("product_kind", "kinds", "Kinds", {
+          type: "string_list",
+          list: "productKinds",
+          required: true,
+        }),
+      ],
+    },
+    {
+      type: "flat",
+      kind: "price",
+      labelKey: "shipping.rule_type.flat",
+      label: "Flat fee",
+      atLeastOneOf: [],
+      fields: [
+        ruleField("flat", "amountMinor", "Fee", { ...minor, required: true }),
+        ruleField("flat", "currency", "Currency", { type: "string" }),
+      ],
+    },
+    {
+      type: "free_over_threshold",
+      kind: "price",
+      labelKey: "shipping.rule_type.free_over_threshold",
+      label: "Free over an amount",
+      atLeastOneOf: [],
+      fields: [
+        ruleField("free_over_threshold", "thresholdMinor", "Threshold", {
+          ...minor,
+          required: true,
+        }),
+      ],
+    },
+    {
+      type: "tiered_by_price",
+      kind: "price",
+      labelKey: "shipping.rule_type.tiered_by_price",
+      label: "Tiers by order value",
+      atLeastOneOf: [],
+      fields: [
+        ruleField("tiered_by_price", "tiers", "Tiers", {
+          type: "list",
+          required: true,
+          fields: [
+            ruleField("tiered_by_price", "tiers.upToMinor", "Up to", minor),
+            ruleField("tiered_by_price", "tiers.amountMinor", "Fee", { ...minor, required: true }),
+          ].map((one) => ({ ...one, key: one.key.replace("tiers.", ""), fields: null })),
+        }),
+      ],
+    },
+  ],
+  carrierProviders: [
+    {
+      key: "manual",
+      labelKey: "shipping.provider.manual",
+      label: "Manual",
+      credentialFields: [],
+      configFields: null,
+    },
+    {
+      key: "parcel_example",
+      labelKey: "parcel_example.provider",
+      label: "Parcel lockers",
+      credentialFields: [
+        { key: "apiKey", labelKey: "parcel_example.api_key", label: "API key", required: true },
+      ],
+      configFields: [
+        {
+          name: "serviceLevel",
+          labelKey: "parcel_example.service_level",
+          type: "string",
+          kind: "select",
+          required: true,
+          options: ["standard", "express"],
+        },
+        {
+          name: "maxParcels",
+          labelKey: "parcel_example.max_parcels",
+          type: "number",
+          kind: "number",
+          required: false,
+          min: 1,
+          max: 20,
+        },
+        {
+          name: "lockerPrefix",
+          labelKey: "parcel_example.locker_prefix",
+          type: "string",
+          kind: "text",
+          required: false,
+          pattern: "^[A-Z]{2}$",
+          patternMessageKey: "parcel_example.locker_prefix_pattern",
+        },
+      ],
+    },
+  ],
+};
+
+/** A carrier's settings against what its provider declares: a key it does not name is refused. */
+const settingsFit = (
+  providerKey: string | undefined,
+  settings: Carrier["settings"],
+): RawResponse | null => {
+  const declared = DESCRIPTORS.carrierProviders.find(
+    ({ key }) => key === providerKey,
+  )?.configFields;
+  if (!declared || !settings) return null;
+  const names = new Set(declared.map(({ name }) => name));
+  const unknown = Object.keys(settings).filter((key) => !names.has(key));
+  const missing = declared.filter(
+    ({ name, required }) => required && [undefined, null, ""].includes(settings[name] as never),
+  );
+  return unknown.length === 0 && missing.length === 0
+    ? null
+    : {
+        ok: false,
+        status: 422,
+        body: {
+          error: {
+            code: "VALIDATION_ERROR",
+            key: "validation.failed",
+            message: "A setting does not fit what its provider declares.",
+            details: {
+              fields: Object.fromEntries([
+                ...unknown.map((key) => [`settings.${key}`, "This setting is not declared."]),
+                ...missing.map(({ name }) => [`settings.${name}`, "This setting is required."]),
+              ]),
+            },
+          },
+        },
+      };
+};
 
 const slot = (
   id: string,
@@ -212,7 +396,7 @@ export function shippingAnswers(): FixtureAnswer[] {
   let rates = seedRates();
   let carriers = seedCarriers();
   let slots = [
-    slot("slt_morning", "Morning", "09:00", "12:00", 10),
+    { ...slot("slt_morning", "Morning", "09:00", "12:00", 10), weekdays: [6, 7, 1, 2, 3] },
     slot("slt_afternoon", "Afternoon", "16:00", "20:00", 8),
     { ...slot("slt_evening", "Evening", "20:00", "22:00", 5), enabled: false },
   ];
@@ -267,6 +451,7 @@ export function shippingAnswers(): FixtureAnswer[] {
 
   return [
     [listShippingMethods, (request) => page("methods", methods, bySortOrder(request))],
+    [getShippingDescriptors, () => ok(DESCRIPTORS)],
     [
       createShippingMethod,
       ({ body }) => {
@@ -384,14 +569,18 @@ export function shippingAnswers(): FixtureAnswer[] {
       listShippingCarriers,
       (request) => {
         const answer = page("carriers", carriers, bySortOrder(request));
-        return { ...answer, body: { ...(answer.body as object), providers: ["manual"] } };
+        return {
+          ...answer,
+          body: { ...(answer.body as object), providers: ["manual", "parcel_example"] },
+        };
       },
     ],
     [
       createShippingCarrier,
       ({ body }) => {
         const own = body as Partial<Carrier> & Pick<Carrier, "key" | "name">;
-        const refused = secretInSettings(own.settings);
+        const refused =
+          secretInSettings(own.settings) ?? settingsFit(own.providerKey ?? "manual", own.settings);
         if (refused) return refused;
         if (carriers.some(({ key }) => key === own.key))
           return conflict("shipping.carrier_key_exists", "Another carrier has this key.");
@@ -415,7 +604,9 @@ export function shippingAnswers(): FixtureAnswer[] {
         const { credentials = {}, ...own } = body as Partial<Carrier> & {
           credentials?: Record<string, string | null>;
         };
-        const refused = secretInSettings(own.settings);
+        const refused =
+          secretInSettings(own.settings) ??
+          settingsFit(own.providerKey ?? found.providerKey, own.settings);
         if (refused) return refused;
         // `null` takes one away, an empty text leaves it, and what is not named stays.
         const fields = new Set(found.credentialFields);

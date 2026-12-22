@@ -14273,6 +14273,33 @@
             },
             "on": {
               "label": "On"
+            },
+            "days": {
+              "label": "Days offered",
+              "help": "None ticked means every day the method delivers.",
+              "options": {
+                "saturday": {
+                  "label": "Saturday"
+                },
+                "sunday": {
+                  "label": "Sunday"
+                },
+                "monday": {
+                  "label": "Monday"
+                },
+                "tuesday": {
+                  "label": "Tuesday"
+                },
+                "wednesday": {
+                  "label": "Wednesday"
+                },
+                "thursday": {
+                  "label": "Thursday"
+                },
+                "friday": {
+                  "label": "Friday"
+                }
+              }
             }
           },
           "title": "New slot",
@@ -14299,6 +14326,33 @@
             },
             "on": {
               "label": "On"
+            },
+            "days": {
+              "label": "Days offered",
+              "help": "None ticked means every day the method delivers.",
+              "options": {
+                "saturday": {
+                  "label": "Saturday"
+                },
+                "sunday": {
+                  "label": "Sunday"
+                },
+                "monday": {
+                  "label": "Monday"
+                },
+                "tuesday": {
+                  "label": "Tuesday"
+                },
+                "wednesday": {
+                  "label": "Wednesday"
+                },
+                "thursday": {
+                  "label": "Thursday"
+                },
+                "friday": {
+                  "label": "Friday"
+                }
+              }
             }
           },
           "title": "Slot {name}",
@@ -14499,7 +14553,8 @@
         "regions-pick-country": "Pick a country first",
         "regions-of-country": "Show the provinces of…",
         "help": {
-          "collections": "Type each collection’s id and press Enter."
+          "collections": "Type each collection’s id and press Enter.",
+          "order-currency": "In the currency of the order being priced, counted here in the shop’s currency’s units."
         },
         "product-kind": {
           "PHYSICAL": "Physical goods",
@@ -14649,7 +14704,17 @@
         "setting-kept": "Set elsewhere and kept as it is",
         "setting-yes": "Yes",
         "setting-no": "No",
-        "places-failed": "The list of countries and provinces could not be read. What is chosen stays; try again later."
+        "places-failed": "The list of countries and provinces could not be read. What is chosen stays; try again later.",
+        "iso-day": {
+          "1": "Mon",
+          "2": "Tue",
+          "3": "Wed",
+          "4": "Thu",
+          "5": "Fri",
+          "6": "Sat",
+          "7": "Sun"
+        },
+        "every-day": "Every day"
       }
     },
     "spec-forms": {
