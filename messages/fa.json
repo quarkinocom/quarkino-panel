@@ -20498,7 +20498,7 @@
             "customers-in": "فقط برای {names}",
             "vip-tag": "برای مشتریان دارای برچسب «{tag}»",
             "audience": "برای مخاطبان پیشنهاد",
-            "buy-get": "{percent} تخفیف روی ارزان‌ترین {get, number} کالا از هر {buy, number} کالای خریداری‌شده",
+            "buy-get": "{buy, number} تا بخرید، {get, number} تا با {percent} تخفیف",
             "tier": "{off} از {from}",
             "tiered": "تخفیف پلکانی: {tiers}",
             "plain": "{rule} ({settings})",

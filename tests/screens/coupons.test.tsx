@@ -104,9 +104,14 @@ test("an unfinished condition is said in plain words, and nothing is sent", asyn
     target: { value: "PERCENTAGE" },
   });
   fireEvent.change(await screen.findByLabelText(/^Percentage/), { target: { value: "120" } });
+  fireEvent.click(screen.getByRole("button", { name: "Add a discount" }));
+  fireEvent.change(screen.getAllByLabelText(/^What it takes off/)[1]!, {
+    target: { value: "TIERED" },
+  });
   fireEvent.click(screen.getByRole("button", { name: "Add a condition" }));
   fireEvent.submit(document.querySelector("form")!);
-  assert.ok(await screen.findByText("Fill this in."));
+  // The places, and the tiers, which are none.
+  assert.equal((await screen.findAllByText("Fill this in.")).length, 2);
   assert.ok(screen.getByText("Enter a number from 0 to 100."));
   assert.ok(screen.getByText("Choose what this row does."));
   assert.equal(writes(sent).length, 0);

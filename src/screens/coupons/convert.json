@@ -585,8 +585,8 @@
     "rules.summary.vip-tag": ["برای مشتریان دارای برچسب «{tag}»", "for customers tagged “{tag}”"],
     "rules.summary.audience": ["برای مخاطبان پیشنهاد", "for the promotion’s audience"],
     "rules.summary.buy-get": [
-      "{percent} تخفیف روی ارزان‌ترین {get, number} کالا از هر {buy, number} کالای خریداری‌شده",
-      "{percent} off the cheapest {get, number} of every {buy, number} items bought, plus those"
+      "{buy, number} تا بخرید، {get, number} تا با {percent} تخفیف",
+      "buy {buy, number}, get {get, number} at {percent} off"
     ],
     "rules.summary.tier": ["{off} از {from}", "{off} from {from}"],
     "rules.summary.tiered": ["تخفیف پلکانی: {tiers}", "a tiered discount: {tiers}"],

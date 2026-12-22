@@ -387,6 +387,7 @@ function SettingControl({
           tools={tools}
           problems={problems}
           at={at}
+          error={error}
         />
       );
     case "list":
@@ -408,6 +409,7 @@ function RowsControl({
   tools,
   problems,
   at,
+  error,
 }: {
   setting: Setting;
   value: unknown;
@@ -415,6 +417,8 @@ function RowsControl({
   tools: Tools;
   problems: readonly Problem[];
   at: string;
+  /** What is wrong with the rows as a whole, such as there being none. */
+  error: string | null;
 }) {
   const { t } = usePage();
   const rows = rowsOf(value);
@@ -425,6 +429,7 @@ function RowsControl({
     onChange(rows.map((one, i) => (i === n ? withSetting(one, name, next) : one)));
   return (
     <FieldSet legend={label}>
+      {error && <p className="text-danger-strong leading-prose text-xs">{error}</p>}
       {rows.length === 0 ? (
         <p className="text-theme-sm text-foreground-subtle">{t("words.rules.value.no-rows")}</p>
       ) : (

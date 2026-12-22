@@ -202,7 +202,9 @@ export function clauseOf(row: RuleRow, type: RuleType, saying: Saying): string |
     case "FREE_SHIPPING":
       return say("free-shipping");
     case "BUY_X_GET_Y": {
-      const [buy, get, percent] = [config.buy, config.get, config.discountPercent].map(int);
+      const buy = int(config.buy);
+      const get = int(config.get);
+      const percent = int(config.discountPercent);
       return buy === null || get === null || percent === null
         ? null
         : say("buy-get", { buy, get, percent: saying.percent(percent) });

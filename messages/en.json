@@ -20498,7 +20498,7 @@
             "customers-in": "only for {names}",
             "vip-tag": "for customers tagged “{tag}”",
             "audience": "for the promotion’s audience",
-            "buy-get": "{percent} off the cheapest {get, number} of every {buy, number} items bought, plus those",
+            "buy-get": "buy {buy, number}, get {get, number} at {percent} off",
             "tier": "{off} from {from}",
             "tiered": "a tiered discount: {tiers}",
             "plain": "{rule} ({settings})",
