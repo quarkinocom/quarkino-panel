@@ -30,8 +30,8 @@ import {
   formatPercent,
   isoDayIn,
 } from "@/lib/format";
-import { registerField, type FieldControlProps } from "@/lib/forms/registry";
-import { instantOf } from "@/lib/pages/fields";
+import type { FieldControlProps } from "@/lib/forms/registry";
+import { instantOf } from "@/lib/pages/instant";
 import { Note } from "@/lib/pages/PageDialogs";
 import { usePage } from "@/lib/pages/PageProvider";
 
@@ -58,8 +58,6 @@ import {
   type PickWhat,
 } from "./sources";
 import { summaryOf, type Saying } from "./summary";
-
-export const COUPON_RULES = "COUPON_RULES";
 
 /** The rule types the field names in words when it keeps them. Any other is shown by its code. */
 const NAMED_KEPT = new Set([
@@ -539,7 +537,7 @@ export function KeptRules({ rules }: { rules: readonly Rule[] }) {
   );
 }
 
-function RulesField({ field, value, onChange, disabled }: FieldControlProps<RulesModel>) {
+export function RulesField({ field, value, onChange, disabled }: FieldControlProps<RulesModel>) {
   const { t } = usePage();
   const group = useFormField({ role: "group" });
   const labelId = useFormFieldLabelId();
@@ -668,20 +666,3 @@ function RulesField({ field, value, onChange, disabled }: FieldControlProps<Rule
     </div>
   );
 }
-
-registerField<RulesModel>(
-  COUPON_RULES,
-  {
-    control: RulesField,
-    empty: () => modelOf([]),
-    parse: (raw) => modelOf(raw),
-    isEmpty: () => false,
-    // The plain words are said beside each part; this only holds the form back.
-    validate: (value, field) =>
-      field.config?.locked === true || problemsOf(modelOf(value)).length === 0
-        ? null
-        : { key: "fix-marked" },
-  },
-  // A reload while developing runs this module again.
-  { replace: true },
-);

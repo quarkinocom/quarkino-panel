@@ -4,16 +4,13 @@ import type { Answer } from "@/lib/api/shapes";
 import { Note } from "@/lib/pages/PageDialogs";
 import { usePage } from "@/lib/pages/PageProvider";
 
+import { governed } from "./governed";
 import { readRules } from "./rules";
 import { KeptRules, useMoney, useSaying } from "./rules-field";
 import { usePickedNamesOf, usePickSources, useShopCurrency } from "./sources";
 import { summaryOf } from "./summary";
 
 type Coupon = Answer<"getCoupon">["coupon"];
-
-/** Whether a published promotion decides the code's rules, so its own are not read. */
-export const governed = (coupon: Pick<Coupon, "rulebookPublishedVersionId"> | undefined) =>
-  Boolean(coupon?.rulebookPublishedVersionId);
 
 /**
  * A code's rules on its own page, in one sentence. What a list it names cannot

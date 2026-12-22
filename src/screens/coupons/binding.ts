@@ -1,3 +1,4 @@
+import * as React from "react";
 import { getCoupon, listCoupons, updateCoupon } from "@/lib/api/generated/quarkino-operations";
 import type { Answer, Body, Row } from "@/lib/api/shapes";
 import { formatDate } from "@/lib/format";
@@ -15,8 +16,8 @@ import type {
 
 import { DeleteCouponDialog } from "./DeleteCouponDialog";
 import { modelOf, readRules, writeRules } from "./rules";
-import { COUPON_RULES } from "./rules-field";
-import { governed, RulesSummary } from "./RulesSummary";
+import { governed } from "./governed";
+import { COUPON_RULES } from "./rules-control";
 
 type Listed = Row<"listCoupons", "coupons">;
 type Coupon = Answer<"getCoupon">["coupon"];
@@ -82,9 +83,24 @@ const detail: RecordBinding<Coupon> = {
       },
     },
     // The rules in one sentence, where the design has a callout.
-    "the-code-s-own-rules.callout": { kind: "custom", Component: RulesSummary },
+    "the-code-s-own-rules.callout": {
+      kind: "custom",
+      Component: Summary,
+    },
   },
 };
+
+const LazySummary = React.lazy(() =>
+  import("./RulesSummary").then(({ RulesSummary }) => ({ default: RulesSummary })),
+);
+/** The rules in one sentence, fetched with a record's page and never with the list. */
+function Summary(props: React.ComponentProps<typeof LazySummary>) {
+  return React.createElement(
+    React.Suspense,
+    { fallback: null },
+    React.createElement(LazySummary, props),
+  );
+}
 
 const shared: FieldBindings = {
   code: { name: "code", rules: { maxLength: 64 } },
