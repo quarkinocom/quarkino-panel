@@ -519,7 +519,9 @@ const EXCHANGES: Exchange[] = [
   { operation: operations.updatePriceList, params: { id: "pl_old" }, body: { isActive: true } },
   { operation: operations.deletePriceList, params: { id: "pl_wholesale" }, status: 409 },
   { operation: operations.listCoupons },
+  { operation: operations.listCouponRuleTypes },
   { operation: operations.getCoupon, params: { id: "cpn_yalda" } },
+  { operation: operations.getCoupon, params: { id: "cpn_points" } },
   { operation: operations.getCoupon, params: { id: "nope" }, status: 404 },
   {
     operation: operations.createCoupon,
