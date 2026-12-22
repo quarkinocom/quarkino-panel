@@ -268,7 +268,9 @@ export function fieldMetadata(
   }
   return {
     key: binding.name,
-    type: field.kind === "text" && field.ltr ? "PAGE_LATIN" : FIELD_TYPES[field.kind],
+    type:
+      binding.control ??
+      (field.kind === "text" && field.ltr ? "PAGE_LATIN" : FIELD_TYPES[field.kind]),
     label: t(field.label),
     help: field.help ? t(field.help) : undefined,
     required: binding.required ?? field.required ?? false,

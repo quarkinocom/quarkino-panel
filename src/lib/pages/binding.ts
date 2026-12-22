@@ -169,6 +169,11 @@ export interface FieldBinding {
   autocomplete?: string;
   /** The design asks for it always, and the request only sometimes. */
   required?: false;
+  /**
+   * A control the screen registered itself, drawn instead of the kind's own: a
+   * value no general control can hold, such as a list of conditions.
+   */
+  control?: string;
   /** What else its control reads: a range's unit, the languages of a translation. */
   config?(reading: Reading, about: never): Readonly<Record<string, unknown>>;
   /** For a `repeater`: its columns by id. `rules.min` and `rules.max` count the rows. */

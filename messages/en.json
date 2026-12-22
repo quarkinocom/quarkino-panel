@@ -858,7 +858,8 @@
       "invalid-slug": "Use lower-case letters, digits and hyphens only.",
       "duplicate-keys": "Each key can be used only once.",
       "range-order": "The start must not be above the end.",
-      "must-match": "This must match {other}."
+      "must-match": "This must match {other}.",
+      "fix-marked": "Some parts of this field need fixing. They are marked."
     },
     "has-errors": "{count, number} fields need attention.",
     "unsupported-field": "This field cannot be edited here.",
@@ -19689,10 +19690,10 @@
             },
             "what-for": {
               "title": "Rules",
-              "description": "A list of rules, each with a type and a config. The contract does not say which types and keys exist: they are sent as written, and the server refuses what it does not know.",
+              "description": "Who can use the code, and what it takes off.",
               "fields": {
                 "effects": {
-                  "label": "Rules (JSON)"
+                  "label": "The code’s rules"
                 }
               }
             }
@@ -19722,10 +19723,10 @@
             },
             "rules": {
               "title": "Rules",
-              "description": "A list of rules, each with a type and a config. The contract does not say which types and keys exist: they are sent as written, and the server refuses what it does not know.",
+              "description": "Who can use the code, and what it takes off.",
               "fields": {
                 "rules": {
-                  "label": "Rules (JSON)"
+                  "label": "The code’s rules"
                 }
               }
             }
@@ -19761,7 +19762,161 @@
         "edit-submit": "Save",
         "edit-toast": "Code saved",
         "detail-sub": "{used, plural, one {# use} other {# uses}}",
-        "no-rules": "No rules"
+        "no-rules": "No rules",
+        "rules": {
+          "condition": "Condition {n}",
+          "move-up": "Move condition {n} up",
+          "move-down": "Move condition {n} down",
+          "remove": "Remove condition {n}",
+          "what": {
+            "label": "What to check",
+            "choose": "Choose…",
+            "subtotal": "Order total",
+            "items": "Number of items",
+            "dates": "Dates",
+            "products": "Products",
+            "collections": "Collections",
+            "groups": "Customer group",
+            "regions": "Delivery place",
+            "currency": "Currency",
+            "uses": "How many times it can be used",
+            "once": "Once per customer",
+            "first-order": "First order only",
+            "vip": "VIP customers only"
+          },
+          "how": {
+            "label": "Which",
+            "products": {
+              "in": "Any of these products",
+              "not-in": "None of these products"
+            },
+            "collections": {
+              "in": "Items in any of these collections",
+              "not-in": "Items in none of these collections"
+            },
+            "groups": {
+              "in": "Customers in one of these groups",
+              "not-in": "Customers in none of these groups"
+            }
+          },
+          "value": {
+            "subtotal": "At least",
+            "items": "At least",
+            "starts": "Starts",
+            "ends": "Ends",
+            "starts-time": "Start time",
+            "ends-time": "End time",
+            "optional": "Optional",
+            "uses-total": "In total, at most",
+            "uses-customer": "Per customer, at most",
+            "products": "Products",
+            "collections": "Collections",
+            "groups": "Groups",
+            "regions": "Places",
+            "currency": "Currencies"
+          },
+          "plain": {
+            "once": "Each signed-in customer can use this code once. Guests cannot use it.",
+            "first-order": "Only signed-in customers who have not placed an order before.",
+            "vip": "Only customers marked as VIP."
+          },
+          "unit": {
+            "items": "items",
+            "times": "times",
+            "percent": "%"
+          },
+          "conditions": {
+            "legend": "Who can use it",
+            "description": "The code works only when every condition below is met.",
+            "empty": "No conditions: the code works on every order.",
+            "add": "Add a condition"
+          },
+          "discount": {
+            "legend": "What it takes off",
+            "description": "The discount is taken off the items the conditions allow.",
+            "kind": "Discount",
+            "percent": "A percentage",
+            "fixed": "A fixed amount",
+            "none": "No discount",
+            "percent-value": "Percentage",
+            "fixed-value": "Amount",
+            "cap": "Never more than",
+            "cap-help": "Leave empty for no limit.",
+            "free-shipping": "Free delivery",
+            "free-shipping-help": "Delivery costs nothing when the code works."
+          },
+          "problems": {
+            "choose-what": "Choose what this condition checks.",
+            "amount-needed": "Enter an amount.",
+            "fixed-needed": "Enter an amount above zero.",
+            "count-needed": "Enter a whole number of at least 1.",
+            "dates-needed": "Choose a start, an end, or both.",
+            "dates-order": "The end has to come after the start.",
+            "pick-needed": "Choose at least one.",
+            "uses-needed": "Enter a total, a limit per customer, or both.",
+            "uses-whole": "Limits are whole numbers of at least 1.",
+            "percent-range": "Enter a whole number from 1 to 100.",
+            "cap-positive": "Enter an amount above zero, or leave it empty."
+          },
+          "governed": "This code follows its campaign’s published rules, so the rules saved on the code itself are not used. Change them in the campaign.",
+          "no-currency": "The shop’s main currency could not be read, so amounts cannot be changed here right now.",
+          "kept": {
+            "note": "{count, plural, one {This rule is kept as it is: this form cannot change it.} other {These # rules are kept as they are: this form cannot change them.}}",
+            "types": {
+              "AUDIENCE": "The campaign’s audience",
+              "BUY_X_GET_Y": "Buy some, get some",
+              "COUNTRY": "Delivery country",
+              "CUSTOMER_ALLOWLIST": "Named customers only",
+              "GIFT_WITH_PURCHASE": "Gift with purchase",
+              "TIERED": "Spend more, save more",
+              "SCOPE": "Products, collections or brands, together",
+              "CUSTOMER_GROUP": "Customer groups, in and out together",
+              "USAGE_LIMIT": "Usage limit",
+              "PERCENTAGE": "Another percentage off",
+              "FIXED": "Another amount off",
+              "CAP": "Another limit on the discount",
+              "FREE_SHIPPING": "Free delivery, again"
+            }
+          },
+          "summary": {
+            "title": "In plain words",
+            "whole": "{effect} {conditions}.",
+            "everyone": "{effect} on every order.",
+            "nothing": "This code takes nothing off yet.",
+            "nothing-with": "This code takes nothing off yet. Its conditions: {conditions}.",
+            "kept-effect": "A discount this form does not change",
+            "with-kept": "{sentence} {count, plural, one {One more rule applies that this form does not change.} other {# more rules apply that this form does not change.}}",
+            "percent": "{percent} off",
+            "fixed": "{amount} off",
+            "capped": "{discount} (at most {cap})",
+            "free-shipping": "free delivery",
+            "subtotal": "on orders of at least {amount}",
+            "items": "{count, plural, one {on orders of at least # item} other {on orders of at least # items}}",
+            "dates-between": "from {start} to {end}",
+            "dates-from": "from {start}",
+            "dates-until": "until {end}",
+            "products-in": "on {names}",
+            "products-not-in": "except on {names}",
+            "collections-in": "on items in {names}",
+            "collections-not-in": "except on items in {names}",
+            "groups-in": "for customers in {names}",
+            "groups-not-in": "for customers not in {names}",
+            "regions-in": "for orders delivered to {names}",
+            "currency-in": "when paying in {names}",
+            "uses-total": "{count, plural, one {once in total} other {up to # times in total}}",
+            "uses-customer": "{count, plural, one {once per customer} other {up to # times per customer}}",
+            "once": "once per customer",
+            "first-order": "on a customer’s first order",
+            "vip": "for VIP customers",
+            "count": {
+              "products": "{count, plural, one {# product} other {# products}}",
+              "collections": "{count, plural, one {# collection} other {# collections}}",
+              "groups": "{count, plural, one {# customer group} other {# customer groups}}",
+              "regions": "{count, plural, one {# place} other {# places}}",
+              "currency": "{count, plural, one {# currency} other {# currencies}}"
+            }
+          }
+        }
       }
     },
     "tax": {

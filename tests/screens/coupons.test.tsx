@@ -45,8 +45,29 @@ test("the created filter asks for the days between", async () => {
   assert.equal(asked?.query?.createdTo, "2026-12-31");
 });
 
-test("a new code sends its rules as written, and a taken code is said beside the code", async () => {
-  const { sent, pushed } = renderScreen(<CouponsScreen view="form" />, {
+test("a new code is built from rows, said in plain words, and sent as rules", async () => {
+  const { sent, pushed } = renderScreen(<CouponsScreen view="form" />, as);
+  fireEvent.change(await screen.findByLabelText(/^Code/), { target: { value: "NOWRUZ15" } });
+  fireEvent.click(screen.getByRole("button", { name: "Add a condition" }));
+  fireEvent.change(screen.getByLabelText(/^What to check/), { target: { value: "subtotal" } });
+  fireEvent.change(await screen.findByLabelText(/^At least/), { target: { value: "50000" } });
+  fireEvent.click(screen.getByRole("radio", { name: "A percentage" }));
+  fireEvent.change(await screen.findByLabelText(/^Percentage/), { target: { value: "10" } });
+  assert.ok(await screen.findByText(/^10% off on orders of at least 50,000 Toman\.$/));
+  fireEvent.submit(document.querySelector("form")!);
+  await waitFor(() => assert.equal(pushed.length, 1));
+  assert.deepEqual(writes(sent)[0]!.body, {
+    code: "NOWRUZ15",
+    isActive: true,
+    rules: [
+      { type: "MIN_TOTAL", config: { cents: 50_000 } },
+      { type: "PERCENTAGE", config: { percent: 10 } },
+    ],
+  });
+});
+
+test("a taken code is said beside the code", async () => {
+  renderScreen(<CouponsScreen view="form" />, {
     ...as,
     answer: ({ method }) =>
       method === "POST"
@@ -64,36 +85,31 @@ test("a new code sends its rules as written, and a taken code is said beside the
         : null,
   });
   fireEvent.change(await screen.findByLabelText(/^Code/), { target: { value: "YALDA20" } });
-  fireEvent.change(screen.getByLabelText("Rules (JSON)"), {
-    target: { value: '[{"type":"PERCENTAGE","config":{"any":1}}]' },
-  });
   fireEvent.submit(document.querySelector("form")!);
   assert.ok(await screen.findByText("This code is already taken."));
-  assert.deepEqual(pushed, []);
-  assert.deepEqual(writes(sent)[0]!.body, {
-    code: "YALDA20",
-    isActive: true,
-    rules: [{ type: "PERCENTAGE", config: { any: 1 } }],
-  });
 });
 
-test("rules that are not JSON are refused by the form, and nothing is sent", async () => {
+test("an unfinished condition is said in plain words, and nothing is sent", async () => {
   const { sent } = renderScreen(<CouponsScreen view="form" />, as);
   fireEvent.change(await screen.findByLabelText(/^Code/), { target: { value: "NOWRUZ15" } });
-  fireEvent.change(screen.getByLabelText("Rules (JSON)"), { target: { value: "ten percent" } });
+  fireEvent.click(screen.getByRole("button", { name: "Add a condition" }));
+  fireEvent.change(screen.getByLabelText(/^What to check/), { target: { value: "groups" } });
+  fireEvent.click(screen.getByRole("radio", { name: "A percentage" }));
+  fireEvent.change(await screen.findByLabelText(/^Percentage/), { target: { value: "120" } });
   fireEvent.submit(document.querySelector("form")!);
-  await waitFor(() =>
-    assert.equal(screen.getByLabelText("Rules (JSON)").getAttribute("aria-invalid"), "true"),
-  );
+  assert.ok(await screen.findByText("Choose at least one."));
+  assert.ok(screen.getByText("Enter a whole number from 1 to 100."));
   assert.equal(writes(sent).length, 0);
 });
 
-test("a code is made and its page opens", async () => {
-  const { pushed } = renderScreen(<CouponsScreen view="form" />, as);
+test("a code is made with no rules, and its page opens", async () => {
+  const { pushed, sent } = renderScreen(<CouponsScreen view="form" />, as);
   fireEvent.change(await screen.findByLabelText(/^Code/), { target: { value: "NOWRUZ15" } });
+  assert.ok(await screen.findByText("This code takes nothing off yet."));
   fireEvent.submit(document.querySelector("form")!);
   await waitFor(() => assert.equal(pushed.length, 1));
   assert.match(pushed[0]!, /^\/commerce\/coupons\/cpn_new_/);
+  assert.deepEqual((writes(sent)[0]!.body as { rules: unknown }).rules, []);
 });
 
 test("editing sends what changed, and the rules only when they did", async () => {
@@ -106,13 +122,51 @@ test("editing sends what changed, and the rules only when they did", async () =>
   assert.deepEqual(writes(sent)[0]!.body, { isActive: true, description: "A longer night" });
 });
 
-test("changed rules are sent whole", async () => {
+test("a code opens on its rules in rows, named, and a moved row is sent in its place", async () => {
   const { sent } = renderScreen(editing("cpn_yalda"), as);
   await screen.findByDisplayValue("A night-long offer");
-  fireEvent.change(screen.getByLabelText("Rules (JSON)"), { target: { value: "[]" } });
+  assert.ok(await screen.findByText("Wholesale"));
+  assert.ok(
+    await screen.findByText(
+      "20% off on orders of at least 500,000 Toman, for customers in Wholesale, and once per customer.",
+    ),
+  );
+  fireEvent.click(screen.getByRole("button", { name: "Move condition 3 up" }));
+  fireEvent.click(screen.getByRole("button", { name: "Remove condition 1" }));
   fireEvent.submit(document.querySelector("form")!);
   await waitFor(() => assert.equal(writes(sent).length, 1));
-  assert.deepEqual((writes(sent)[0]!.body as { rules: unknown }).rules, []);
+  assert.deepEqual((writes(sent)[0]!.body as { rules: unknown }).rules, [
+    { type: "ONE_PER_CUSTOMER", config: {} },
+    { type: "CUSTOMER_GROUP", config: { in: ["wholesale"] } },
+    { type: "PERCENTAGE", config: { percent: 20 } },
+  ]);
+});
+
+test("rules the form does not know are shown, kept, and sent back untouched", async () => {
+  const { sent } = renderScreen(editing("cpn_points"), as);
+  assert.ok(await screen.findByText(/These 2 rules are kept as they are/));
+  assert.ok(screen.getByText("Spend more, save more"));
+  assert.ok(screen.getByText("LOYALTY_POINTS"));
+  fireEvent.change(await screen.findByLabelText(/^Amount/), { target: { value: "70000" } });
+  fireEvent.submit(document.querySelector("form")!);
+  await waitFor(() => assert.equal(writes(sent).length, 1));
+  assert.deepEqual((writes(sent)[0]!.body as { rules: unknown }).rules, [
+    { type: "FIXED", config: { cents: 70_000 } },
+    { type: "TIERED", config: { tiers: [{ minCents: 2_000_000, percent: 10 }] } },
+    { type: "LOYALTY_POINTS", config: { multiplier: 2 } },
+  ]);
+});
+
+test("a code its campaign governs offers no rules to change, and sends none", async () => {
+  const { sent } = renderScreen(editing("cpn_campaign"), as);
+  assert.ok(await screen.findByText(/follows its campaign’s published rules/));
+  assert.ok(screen.queryByRole("button", { name: "Add a condition" }) === null);
+  fireEvent.change(await screen.findByLabelText(/^Text for the buyer/), {
+    target: { value: "Spring" },
+  });
+  fireEvent.submit(document.querySelector("form")!);
+  await waitFor(() => assert.equal(writes(sent).length, 1));
+  assert.deepEqual(writes(sent)[0]!.body, { isActive: true, description: "Spring" });
 });
 
 test("switching a code off asks first and sends only that", async () => {
@@ -148,11 +202,15 @@ test("deleting asks for the code before it sends anything", async () => {
   assert.equal(writes(sent)[0]!.path, "/admin/coupons/cpn_old");
 });
 
-test("a code's page says its rules as the server keeps them", async () => {
+test("a code's page says its rules in one sentence", async () => {
   renderScreen(detail("cpn_yalda"), as);
   assert.ok(await screen.findByRole("heading", { level: 1, name: "YALDA20" }));
   fireEvent.mouseDown(await screen.findByRole("tab", { name: "Rules" }), { button: 0 });
-  assert.ok(await screen.findByText(/PERCENTAGE \{\}/));
+  assert.ok(
+    await screen.findByText(
+      "20% off on orders of at least 500,000 Toman, for customers in Wholesale, and once per customer.",
+    ),
+  );
 });
 
 test("an action is drawn only for whoever may do it", async () => {
