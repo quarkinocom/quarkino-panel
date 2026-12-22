@@ -249,6 +249,33 @@ for (const { what, method, asked, path, ...rest } of DATA) {
   });
 }
 
+test("a first password replaced in one session is still owed in another", async () => {
+  const signIn = async () => {
+    const response = await fixtureUpstream(CONFIG, loginPath, {
+      method: "POST",
+      body: JSON.stringify({ email: FIXTURE_FIRST_PASSWORD.email, password }),
+    });
+    const cookie = response?.headers.get("set-cookie")?.split(";")[0] ?? "";
+    assert.ok(cookie.startsWith(`${access}=`));
+    return cookie;
+  };
+  const me = async (cookie: string, body?: object) => {
+    const response = await fixtureUpstream(CONFIG, mePath, {
+      method: body ? "PATCH" : "GET",
+      headers: { cookie },
+      ...(body ? { body: JSON.stringify(body) } : {}),
+    });
+    const { admin } = (await response!.json()) as { admin: { passwordChangeRequired: boolean } };
+    return admin.passwordChangeRequired;
+  };
+  const one = await signIn();
+  const other = await signIn();
+  assert.notEqual(one, other);
+  assert.equal(await me(one, { currentPassword: password, newPassword: "long enough" }), false);
+  assert.equal(await me(other), true);
+  assert.equal(await me(one), false);
+});
+
 test("the panel's server remembers no write, and says when there is nothing to say", async () => {
   const ask = (path: string, init: RequestInit = {}) =>
     fixtureFetch(CONFIG)(new URL(path, CONFIG.baseUrl), { headers: { cookie: signedIn }, ...init });
