@@ -19,7 +19,7 @@ const NEXT = "node_modules/next/dist/bin/next";
 const routes = process.argv.slice(2).length
   ? process.argv.slice(2)
   : ["/_global-error", "/_not-found", "/"];
-const TOP = 45;
+const TOP = 90;
 
 const kb = (bytes) => `${(bytes / 1024).toFixed(1)} KB`.padStart(9);
 
