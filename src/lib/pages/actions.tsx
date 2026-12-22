@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { RecordActions, type RecordAction } from "@/components/ui/record-actions";
 import { Switch } from "@/components/ui/switch";
 import { useToast } from "@/components/ui/toast";
+import { useIsMobile } from "@/hooks/useMediaQuery";
 import { isAppError } from "@/lib/api/app-error";
 
 import type { PageBinding } from "./binding";
@@ -214,9 +215,12 @@ export function ActionButtons({
 export function ActionMenu({
   actions = [],
   subject,
+  title,
 }: {
   actions?: readonly PageAction[];
   subject: Subject;
+  /** What the menu acts on, where the subject has no name of its own: the page's title. */
+  title?: string;
 }) {
   const { config, binding, t, hrefOf } = usePage();
   const tPages = useTranslations("pages");
@@ -270,5 +274,34 @@ export function ActionMenu({
       };
     });
 
-  return <RecordActions actions={entries} record={subject.name} />;
+  return <RecordActions actions={entries} record={subject.name || title || ""} />;
+}
+
+/**
+ * The actions in a page's heading. Beside it on a wide screen; on a phone only
+ * the main one stays a button and the rest go behind one `⋯`, which opens as a
+ * sheet there. A heading of four buttons wraps into a wall above the page.
+ */
+export function PageActions({
+  actions = [],
+  more = [],
+  subject,
+  title,
+}: {
+  actions?: readonly PageAction[];
+  /** The ones that are behind `⋯` on every screen. */
+  more?: readonly PageAction[];
+  subject: Subject;
+  /** The page's title, which names the sheet. */
+  title: string;
+}) {
+  const phone = useIsMobile();
+  const kept = phone ? actions.filter((action) => action.primary) : actions;
+  const folded = phone ? [...actions.filter((action) => !action.primary), ...more] : more;
+  return (
+    <>
+      <ActionButtons actions={kept} subject={subject} />
+      <ActionMenu actions={folded} subject={subject} title={title} />
+    </>
+  );
 }

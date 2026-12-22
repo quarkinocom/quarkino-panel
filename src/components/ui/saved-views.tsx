@@ -1,5 +1,6 @@
 "use client";
 
+import { Lock } from "lucide-react";
 import { useTranslations } from "next-intl";
 import * as React from "react";
 
@@ -14,8 +15,11 @@ import {
 import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Skeleton } from "@/components/ui/skeleton";
 import { StatusChip } from "@/components/ui/status-chip";
+import { useToast } from "@/components/ui/toast";
 import type { ColumnPreferences } from "@/hooks/useTablePreferences";
+import { isAppError } from "@/lib/api/app-error";
 import type { ListQuery } from "@/lib/api/list-query";
 import { cn } from "@/lib/cn";
 import {
@@ -46,6 +50,19 @@ export interface SavedViewsProps extends Omit<React.ComponentPropsWithoutRef<"di
   store: SavedViewStore;
   /** Refetch after a mutation. The component owns no list of its own. */
   onChanged: () => void;
+  /**
+   * `menu` puts the views behind one button; `tabs` lays them out in a row
+   * above the list, the way an operator who switches between them all day
+   * wants them.
+   */
+  layout?: "menu" | "tabs";
+  /**
+   * Whether the views have come. Neither waiting nor a failure stops the list
+   * below: the list is the work, and the views are a shortcut to it.
+   */
+  status?: "ready" | "loading" | "error";
+  /** Asks for the views again, after `status: "error"`. */
+  onRetry?: () => void;
 }
 
 const SCOPES: SavedViewScope[] = ["PRIVATE", "ROLE", "ALL"];
@@ -71,14 +88,35 @@ export function SavedViews({
   onApply,
   store,
   onChanged,
+  layout = "menu",
+  status = "ready",
+  onRetry,
   className,
   ...props
 }: SavedViewsProps) {
   const t = useTranslations("views");
   const [name, setName] = React.useState("");
+  const [refusal, setRefusal] = React.useState<string | null>(null);
   const [scope, setScope] = React.useState<SavedViewScope>("PRIVATE");
   const [saving, setSaving] = React.useState(false);
   const [deleting, setDeleting] = React.useState<SavedView | null>(null);
+  const toast = useToast();
+
+  /** A change to a view, with a refusal said rather than lost. */
+  const change = async (work: () => Promise<unknown>) => {
+    try {
+      await work();
+      onChanged();
+      return true;
+    } catch (error) {
+      toast({
+        title: isAppError(error) ? error.message : t("not-changed"),
+        variant: "error",
+        requestId: isAppError(error) ? error.requestId : undefined,
+      });
+      return false;
+    }
+  };
 
   const active = views.find((view) => view.id === activeId) ?? null;
   const dirty = active ? isViewDirty(active, query, columns) : false;
@@ -86,6 +124,7 @@ export function SavedViews({
   const create = async () => {
     if (!name.trim()) return;
     setSaving(true);
+    setRefusal(null);
     try {
       const created = await store.create({
         resource,
@@ -97,6 +136,9 @@ export function SavedViews({
       setName("");
       onChanged();
       onApply(created);
+    } catch (error) {
+      // A name already taken, a view too big: said where the name was typed.
+      setRefusal(isAppError(error) ? error.message : t("not-saved"));
     } finally {
       setSaving(false);
     }
@@ -106,26 +148,95 @@ export function SavedViews({
     if (!active) return;
     setSaving(true);
     try {
-      await store.update(active.id, { state: captureView(query, columns) });
-      onChanged();
+      await change(() => store.update(active.id, { state: captureView(query, columns) }));
     } finally {
       setSaving(false);
     }
   };
 
-  return (
-    <div {...props} className={cn("flex flex-wrap items-center gap-2", className)}>
+  const modified = dirty && (
+    // The whole point of AC 6: an operator must never wonder whether what they
+    // are looking at is what they saved.
+    <StatusChip tone="warning" size="sm">
+      {t("modified")}
+    </StatusChip>
+  );
+
+  if (status === "loading") {
+    return (
+      <div
+        {...props}
+        role="status"
+        aria-label={t("loading")}
+        className={cn("flex flex-wrap items-center gap-2", className)}
+      >
+        <Skeleton className="rounded-item h-9 w-24" />
+        <Skeleton className="rounded-item h-9 w-28" />
+      </div>
+    );
+  }
+  if (status === "error") {
+    return (
+      <div {...props} className={cn("flex flex-wrap items-center gap-2", className)}>
+        <p className="text-theme-sm text-foreground-muted">{t("failed")}</p>
+        {onRetry && (
+          <Button size="sm" variant="ghost" onClick={onRetry}>
+            {t("retry")}
+          </Button>
+        )}
+      </div>
+    );
+  }
+
+  const picker =
+    layout === "tabs" ? (
+      // Buttons that say which is pressed, not tabs: there is one list under
+      // them, and choosing a view changes what it asks rather than which
+      // panel is shown.
+      <div
+        role="group"
+        aria-label={t("group-label")}
+        className="border-border-strong no-scrollbar flex max-w-full min-w-0 flex-1 basis-64 gap-6 overflow-x-auto border-b"
+      >
+        {[null, ...views].map((view) => {
+          const pressed = view ? view.id === active?.id : active === null;
+          return (
+            <button
+              key={view?.id ?? ""}
+              type="button"
+              aria-pressed={pressed}
+              onClick={() => onApply(view)}
+              className={cn(
+                "text-theme-sm -mb-px inline-flex min-h-10 shrink-0 items-center gap-1.5 border-b-2 px-1 py-2.5",
+                "focus-visible:outline-ring focus-visible:outline-2 focus-visible:outline-offset-2",
+                pressed
+                  ? "border-primary text-primary-strong font-medium"
+                  : "text-foreground-muted hover:text-foreground border-transparent",
+              )}
+            >
+              <span className="max-w-48 truncate">{view ? view.name : t("no-view")}</span>
+              {view?.scope === "PRIVATE" && (
+                <>
+                  <Lock aria-hidden className="size-3.5 shrink-0" />{" "}
+                  <span className="sr-only">{t("scope-PRIVATE")}</span>
+                </>
+              )}
+              {view?.isDefault && (
+                <>
+                  {" "}
+                  <span className="text-theme-xs text-foreground-subtle">{t("default")}</span>
+                </>
+              )}
+            </button>
+          );
+        })}
+      </div>
+    ) : (
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Button size="sm" variant="outline">
             {active ? active.name : t("no-view")}
-            {dirty && (
-              // The whole point of AC 6: an operator must never wonder whether
-              // what they are looking at is what they saved.
-              <StatusChip tone="warning" size="sm">
-                {t("modified")}
-              </StatusChip>
-            )}
+            {modified}
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent className="w-64">
@@ -146,6 +257,12 @@ export function SavedViews({
           {views.length === 0 && <DropdownMenuItem disabled>{t("none-saved")}</DropdownMenuItem>}
         </DropdownMenuContent>
       </DropdownMenu>
+    );
+
+  return (
+    <div {...props} className={cn("flex flex-wrap items-center gap-2", className)}>
+      {picker}
+      {layout === "tabs" && modified}
 
       {dirty && active && (
         <>
@@ -175,7 +292,11 @@ export function SavedViews({
 
       <Popover>
         <PopoverTrigger asChild>
-          <Button size="sm" variant="ghost">
+          <Button
+            size="sm"
+            variant="ghost"
+            className={cn(layout === "tabs" && "border-border-strong border border-dashed")}
+          >
             {t("save-as")}
           </Button>
         </PopoverTrigger>
@@ -204,6 +325,11 @@ export function SavedViews({
             // nowhere to share to says where the view is going to live.
             <p className="text-theme-xs text-foreground-subtle">{t("local-only")}</p>
           )}
+          {refusal && (
+            <p role="alert" className="text-theme-xs text-danger-strong">
+              {refusal}
+            </p>
+          )}
           <Button size="sm" loading={saving} disabled={!name.trim()} onClick={create}>
             {t("save")}
           </Button>
@@ -220,7 +346,7 @@ export function SavedViews({
           <DropdownMenuContent>
             <DropdownMenuItem
               disabled={active.isDefault}
-              onSelect={() => void store.setDefault(active.id).then(onChanged)}
+              onSelect={() => void change(() => store.setDefault(active.id))}
             >
               {t("make-default")}
             </DropdownMenuItem>
@@ -244,9 +370,8 @@ export function SavedViews({
           onConfirm={() => {
             const view = deleting;
             setDeleting(null);
-            void store.remove(view.id).then(() => {
-              onChanged();
-              if (view.id === activeId) onApply(null);
+            void change(() => store.remove(view.id)).then((done) => {
+              if (done && view.id === activeId) onApply(null);
             });
           }}
         />

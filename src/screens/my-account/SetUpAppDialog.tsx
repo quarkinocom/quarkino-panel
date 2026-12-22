@@ -6,8 +6,10 @@ import * as React from "react";
 import { Button } from "@/components/ui/button";
 import { CopyButton } from "@/components/ui/copy-button";
 import { Modal, ModalBody } from "@/components/ui/modal";
+import { QrCode } from "@/components/ui/qr-code";
 import { SkeletonText } from "@/components/ui/skeleton";
 import type { AppError } from "@/lib/api/app-error";
+import { encodeQr } from "@/lib/qr";
 import { beginMyTwoFactorSetup, enableMyTwoFactor } from "@/lib/api/generated/quarkino-operations";
 import type { Answer, Body } from "@/lib/api/shapes";
 import type { CustomDialogProps } from "@/lib/pages/binding";
@@ -38,6 +40,10 @@ export function SetUpAppDialog({ onClose }: CustomDialogProps) {
     refetchOnReconnect: false,
   });
 
+  // Most setup addresses fit a code; one that does not is still typed in.
+  const uri = setup.data?.otpauthUri;
+  const scannable = React.useMemo(() => uri !== undefined && encodeQr(uri) !== null, [uri]);
+
   return (
     <Modal isOpen onClose={onClose} layout="sections">
       <DialogHeading dialog={dialog} />
@@ -47,8 +53,20 @@ export function SetUpAppDialog({ onClose }: CustomDialogProps) {
         {setup.error && <ReadFailure error={setup.error} onRetry={() => void setup.refetch()} />}
         {setup.data && (
           <>
+            {scannable && (
+              <figure className="flex flex-col items-center gap-2">
+                <div className="border-border rounded-panel border p-3">
+                  <QrCode value={setup.data.otpauthUri} label={words("qr-label")} />
+                </div>
+                <figcaption className="text-theme-sm text-foreground-muted text-center">
+                  {words("scan-caption")}
+                </figcaption>
+              </figure>
+            )}
             <div className="flex flex-col gap-3">
-              <p className="text-theme-sm text-foreground">{words("scan-or-type")}</p>
+              <p className="text-theme-sm text-foreground">
+                {scannable ? words("or-type") : words("scan-or-type")}
+              </p>
               <div className="border-border bg-surface-sunken rounded-panel flex min-w-0 items-center gap-2 border p-3">
                 <code
                   dir="ltr"

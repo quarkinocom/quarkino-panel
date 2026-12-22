@@ -1,0 +1,235 @@
+/** Saved views above a list, as tabs: each state, and what each choice asks the server. */
+import assert from "node:assert/strict";
+import test from "node:test";
+import * as React from "react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
+
+import type { RawResponse, RequestSpec } from "../../src/lib/api/transport.ts";
+import type { Operation } from "../../src/lib/api/operations.ts";
+import type { RequestParts } from "../../src/lib/pages/binding.ts";
+import { savedViewsFor, stateOf } from "../../src/screens/saved-views.ts";
+import { UsersScreen } from "../../src/screens/users/UsersScreen.tsx";
+import { refusal, renderScreen, type ScreenOptions } from "../support/screen.tsx";
+
+const show = (options: ScreenOptions = {}) =>
+  renderScreen(<UsersScreen view="list" />, { permissions: ["users.*", "roles.*"], ...options });
+
+const isViews = (spec: RequestSpec) => spec.path.startsWith("/admin/saved-views");
+/** Answers the saved views alone, and leaves everything else to the fixtures. */
+const views = (answer: RawResponse) => (spec: RequestSpec) => (isViews(spec) ? answer : null);
+const asked = (sent: readonly RequestSpec[]) =>
+  sent.filter(({ method, path }) => method === "GET" && /^\/admin\/users\/?$/.test(path)).at(-1)
+    ?.query;
+const group = () => screen.findByRole("group", { name: "Saved views" });
+const pressed = (name: string | RegExp) =>
+  screen.getByRole("button", { name }).getAttribute("aria-pressed");
+
+test("the views are tabs above the list, and every record is chosen until one is", async () => {
+  show();
+  const tabs = await group();
+  assert.ok(await within(tabs).findByRole("button", { name: "Admins" }));
+  assert.ok(within(tabs).getByRole("button", { name: /^My customers/ }));
+  assert.equal(pressed("All records"), "true");
+  assert.equal(pressed("Admins"), "false");
+  assert.ok(await screen.findByRole("link", { name: "Negar Rezaei" }));
+});
+
+test("a private view says so to a screen reader, not only with a padlock", async () => {
+  show();
+  await group();
+  assert.ok(await screen.findByRole("button", { name: "My customers Only me" }));
+});
+
+test("choosing a view asks the list its question, and every record asks nothing", async () => {
+  const { sent } = show();
+  fireEvent.click(await screen.findByRole("button", { name: "Admins" }));
+  await waitFor(() => assert.equal(asked(sent)?.role, "ADMIN"));
+  assert.equal(pressed("Admins"), "true");
+  fireEvent.click(screen.getByRole("button", { name: "All records" }));
+  await waitFor(() => assert.equal(asked(sent)?.role, undefined));
+  assert.equal(pressed("All records"), "true");
+});
+
+test("a view the address names is chosen, and a change to the list marks it modified", async () => {
+  show({ search: "?f.role=ADMIN&view=svw_admins" });
+  await group();
+  await waitFor(() => assert.equal(pressed("Admins"), "true"));
+  assert.ok(screen.queryByText("Modified", { exact: true }) === null);
+  fireEvent.change(screen.getByRole("searchbox"), { target: { value: "neg" } });
+  assert.ok(await screen.findByText("Modified", { exact: true }));
+  // Somebody else's view: the change can be discarded or saved as a new one, not saved over it.
+  const save = screen.getByRole("button", { name: "Save changes" }) as HTMLButtonElement;
+  assert.ok(save.disabled);
+  assert.ok(screen.getByRole("button", { name: "Discard" }));
+});
+
+test("the default view opens when the address asks nothing", async () => {
+  const fallback = {
+    views: [
+      {
+        id: "svw_mine",
+        resource: "users",
+        name: "Admins first",
+        query: { filters: { role: "ADMIN" } },
+        scope: "PRIVATE",
+        isDefault: true,
+        mine: true,
+        createdAt: "2026-11-02T09:00:00.000Z",
+        updatedAt: "2026-11-02T09:00:00.000Z",
+      },
+    ],
+    total: 1,
+    page: 1,
+    pageSize: 100,
+  };
+  const { sent } = show({ answer: views({ ok: true, status: 200, body: fallback }) });
+  await waitFor(() => assert.equal(asked(sent)?.role, "ADMIN"));
+  assert.equal(pressed(/^Admins first/), "true");
+  assert.ok(screen.queryByText("Modified", { exact: true }) === null);
+});
+
+test("a view saved without a page size or with an empty search is not modified when chosen", async () => {
+  const { sent } = show();
+  fireEvent.click(await screen.findByRole("button", { name: /^My customers/ }));
+  await waitFor(() => assert.equal(asked(sent)?.role, "CUSTOMER"));
+  assert.equal(pressed(/^My customers/), "true");
+  assert.ok(screen.queryByText("Modified", { exact: true }) === null);
+});
+
+test("a change to a view the server refuses is said, not lost", async () => {
+  show({
+    answer: (spec) =>
+      spec.method === "POST" && spec.path.endsWith("/default")
+        ? refusal(500, "INTERNAL", "Could not make it the default.")
+        : null,
+  });
+  fireEvent.click(await screen.findByRole("button", { name: /^My customers/ }));
+  fireEvent.keyDown(await screen.findByRole("button", { name: "Manage My customers" }), {
+    key: "Enter",
+  });
+  fireEvent.click(await screen.findByRole("menuitem", { name: "Make default" }));
+  assert.ok(await screen.findByText("Could not make it the default.", { exact: true }));
+});
+
+test("with no views saved there is every record, and a way to save one", async () => {
+  show({
+    answer: views({ ok: true, status: 200, body: { views: [], total: 0, page: 1, pageSize: 100 } }),
+  });
+  const tabs = await group();
+  assert.equal(within(tabs).getAllByRole("button").length, 1);
+  assert.ok(screen.getByRole("button", { name: "Save as…" }));
+});
+
+test("views that could not be read say so, offer a retry, and the list still works", async () => {
+  show({ answer: views(refusal(500, "INTERNAL", "Broken.")) });
+  assert.ok(
+    await screen.findByText("Saved views could not be loaded. The list below still works.", {
+      exact: true,
+    }),
+  );
+  assert.ok(screen.getByRole("button", { name: "Try again" }));
+  assert.ok(await screen.findByRole("link", { name: "Negar Rezaei" }));
+});
+
+test("views this operator may not see are left out, and the list is not", async () => {
+  show({ answer: views(refusal(403, "FORBIDDEN", "Not yours.")) });
+  assert.ok(await screen.findByRole("link", { name: "Negar Rezaei" }));
+  assert.ok(screen.queryByRole("group", { name: "Saved views" }) === null);
+  assert.ok(screen.queryByText("Not yours.") === null);
+});
+
+test("saving the list as a view sends its question and chooses the new view", async () => {
+  const { sent } = show({ search: "?f.role=CUSTOMER" });
+  await group();
+  fireEvent.click(screen.getByRole("button", { name: "Save as…" }));
+  fireEvent.change(await screen.findByRole("textbox", { name: "View name" }), {
+    target: { value: "Shoppers" },
+  });
+  fireEvent.click(screen.getByRole("button", { name: "Save view" }));
+  await waitFor(() =>
+    assert.ok(sent.some(({ method, path }) => method === "POST" && path === "/admin/saved-views/")),
+  );
+  const post = sent.find(({ method }) => method === "POST")!;
+  assert.deepEqual(post.body, {
+    resource: "users",
+    name: "Shoppers",
+    query: { pageSize: 25, filters: { role: "CUSTOMER" } },
+    scope: "PRIVATE",
+    isDefault: false,
+  });
+  await waitFor(() => assert.equal(pressed(/^Shoppers/), "true"));
+});
+
+test("a name already taken is said beside the name", async () => {
+  show();
+  await group();
+  fireEvent.click(screen.getByRole("button", { name: "Save as…" }));
+  fireEvent.change(await screen.findByRole("textbox", { name: "View name" }), {
+    target: { value: "My customers" },
+  });
+  fireEvent.click(screen.getByRole("button", { name: "Save view" }));
+  assert.ok(await screen.findByText("You already have a view with that name.", { exact: true }));
+});
+
+test("a stored question is read field by field, and what is not the panel's is dropped", () => {
+  assert.deepEqual(stateOf(null), {});
+  assert.deepEqual(stateOf("role=ADMIN"), {});
+  assert.deepEqual(
+    stateOf({
+      search: "neg",
+      sort: [{ field: "email", dir: "asc" }],
+      filters: { role: "ADMIN" },
+      range: { from: "2026-01-01", to: 5 },
+      pageSize: 50,
+      columns: "x",
+      other: true,
+    }),
+    {
+      search: "neg",
+      sort: [{ field: "email", dir: "asc" }],
+      filters: { role: "ADMIN" },
+      range: { from: "2026-01-01" },
+      pageSize: 50,
+    },
+  );
+  assert.deepEqual(stateOf({ sort: [{ field: "email", dir: "sideways" }], pageSize: 2.5 }), {});
+  // Empty is absent, as the panel writes it.
+  assert.deepEqual(stateOf({ search: " ", sort: [], filters: {}, range: { from: "" } }), {});
+});
+
+test("the store sends each change to its own operation, and reads back the panel's shape", async () => {
+  const calls: string[] = [];
+  const wire = {
+    id: "svw_1",
+    resource: "users",
+    name: "Late",
+    query: { search: "late", other: 1 },
+    scope: "ROLE",
+    isDefault: false,
+    mine: true,
+    createdAt: "2026-11-02T09:00:00.000Z",
+    updatedAt: "2026-11-02T09:00:00.000Z",
+  };
+  const perform = async (operation: Operation, parts?: RequestParts) => {
+    calls.push(`${operation.id} ${JSON.stringify(parts ?? {})}`);
+    return operation.id === "listSavedViews"
+      ? { views: [wire], total: 1, page: 1, pageSize: 100 }
+      : wire;
+  };
+  const store = savedViewsFor("users").store(perform);
+  assert.equal(store.shared, true);
+  assert.deepEqual(
+    (await store.list("users")).map((view) => view.state),
+    [{ search: "late" }],
+  );
+  const updated = await store.update("svw_1", { name: "Later" });
+  assert.equal(updated.scope, "ROLE");
+  await store.setDefault("svw_1");
+  await store.remove("svw_1");
+  assert.deepEqual(calls, [
+    'listSavedViews {"query":{"resource":"users","pageSize":"100"}}',
+    'updateSavedView {"params":{"id":"svw_1"},"body":{"name":"Later"}}',
+    'makeSavedViewDefault {"params":{"id":"svw_1"}}',
+    'deleteSavedView {"params":{"id":"svw_1"}}',
+  ]);
+});
