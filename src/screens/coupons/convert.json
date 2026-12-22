@@ -455,11 +455,17 @@
     "rules.problems.choose-what": ["انتخاب کنید این ردیف چه کند.", "Choose what this row does."],
     "rules.problems.required": ["این را پر کنید.", "Fill this in."],
     "rules.problems.whole": ["یک عدد صحیح وارد کنید.", "Enter a whole number."],
-    "rules.problems.at-least": ["عددی برابر {min} یا بیشتر وارد کنید.", "Enter {min} or more."],
-    "rules.problems.at-most": ["عددی برابر {max} یا کمتر وارد کنید.", "Enter {max} or less."],
+    "rules.problems.at-least": [
+      "عددی برابر {min, number} یا بیشتر وارد کنید.",
+      "Enter {min, number} or more."
+    ],
+    "rules.problems.at-most": [
+      "عددی برابر {max, number} یا کمتر وارد کنید.",
+      "Enter {max, number} or less."
+    ],
     "rules.problems.between": [
-      "عددی از {min} تا {max} وارد کنید.",
-      "Enter a number from {min} to {max}."
+      "عددی از {min, number} تا {max, number} وارد کنید.",
+      "Enter a number from {min, number} to {max, number}."
     ],
     "rules.governed": [
       "این کد از قاعده‌های منتشرشدهٔ پیشنهادش پیروی می‌کند، پس قاعده‌هایی که روی خود کد ذخیره شده‌اند به کار نمی‌روند. آن‌ها را در پیشنهاد تغییر دهید.",

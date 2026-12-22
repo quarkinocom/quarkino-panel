@@ -20463,9 +20463,9 @@
             "choose-what": "Choose what this row does.",
             "required": "Fill this in.",
             "whole": "Enter a whole number.",
-            "at-least": "Enter {min} or more.",
-            "at-most": "Enter {max} or less.",
-            "between": "Enter a number from {min} to {max}."
+            "at-least": "Enter {min, number} or more.",
+            "at-most": "Enter {max, number} or less.",
+            "between": "Enter a number from {min, number} to {max, number}."
           },
           "governed": "This code follows its promotion’s published rules, so the rules saved on the code itself are not used. Change them in the promotion.",
           "no-currency": "The shop’s main currency could not be read, so amounts cannot be changed here right now.",

@@ -593,7 +593,7 @@
           ]
         },
         "confirm": {
-          "label": ["جابه‌جا کن", "Move it"],
+          "label": ["جابه‌جایی", "Move it"],
           "op": "transferProductUnitStock"
         },
         "toast": ["موجودی جابه‌جا شد.", "The stock was moved."]
