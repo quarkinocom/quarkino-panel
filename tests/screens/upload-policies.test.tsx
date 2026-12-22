@@ -92,15 +92,42 @@ test("an edit opens on megabytes, keeps the key and sends the rest back as it wa
   });
 });
 
-test("renditions that are not JSON are said to be wrong, and nothing is sent", async () => {
+test("a rendition is a row of its name and sizes, and is sent by its name", async () => {
   const { sent } = renderScreen(
     <UploadPoliciesScreen view="form" editing params={{ id: "upl_1" }} />,
     all,
   );
   await screen.findByDisplayValue("Product gallery");
-  type(screen.getByLabelText(/^Renditions/), "{ poster }");
+  assert.ok(screen.getByDisplayValue("card"));
+  fireEvent.click(screen.getByRole("button", { name: "Add a rendition" }));
+  type(screen.getByRole("textbox", { name: "Name, row 3" }), "thumb");
+  type(screen.getByRole("textbox", { name: "Width (px), row 3" }), "320");
   fireEvent.submit(document.querySelector("form")!);
-  assert.ok((await screen.findAllByText("This does not match the expected format.")).length > 0);
+  await waitFor(() => assert.equal(writes(sent).length, 1));
+  const body = writes(sent)[0]!.body as Record<string, unknown>;
+  assert.deepEqual(body.renditionSet, {
+    card: { width: 640, height: 640 },
+    poster: { width: 1280, fromVideoAtSec: 2 },
+    thumb: { width: 320 },
+  });
+});
+
+test("a rendition named in a way the server cannot keep is refused, and nothing is sent", async () => {
+  const { sent } = renderScreen(
+    <UploadPoliciesScreen view="form" editing params={{ id: "upl_1" }} />,
+    all,
+  );
+  await screen.findByDisplayValue("Product gallery");
+  fireEvent.click(screen.getByRole("button", { name: "Add a rendition" }));
+  type(screen.getByRole("textbox", { name: "Name, row 3" }), "Big thumb");
+  fireEvent.submit(document.querySelector("form")!);
+  assert.ok(
+    (
+      await screen.findAllByText(
+        "A row is incomplete or holds a value that is not allowed. Check the rows.",
+      )
+    ).length > 0,
+  );
   assert.equal(writes(sent).length, 0);
 });
 

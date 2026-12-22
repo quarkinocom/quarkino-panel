@@ -28,6 +28,10 @@
     {
       "at": "dialogs.simulate.blocks",
       "why": "Samples of the answer. The dialog writes the server's own."
+    },
+    {
+      "at": "views.form.sections.storage-and-renditions.fields.rend",
+      "why": "Written as JSON in the design. The renditions are rows instead, drawn by the field added in its place."
     }
   ],
   "text": {
@@ -48,9 +52,9 @@
       "حداکثر ۱۰٬۲۴۰ مگابایت (۱۰ گیگابایت).",
       "At most 10,240 MB (10 GB)."
     ],
-    "views.form.sections.storage-and-renditions.fields.rend.help": [
-      "به شکل JSON: نام هر نسخه، با width و height به پیکسل و برای ویدیو fromVideoAtSec به ثانیه.",
-      "As JSON: each rendition’s name, with width and height in pixels, and fromVideoAtSec in seconds for a video."
+    "views.form.sections.storage-and-renditions.fields.renditions.help": [
+      "هر ردیف یک نسخهٔ کوچک‌تر است که از هر تصویر ساخته می‌شود. نام را با حروف کوچک انگلیسی، رقم و _ بنویسید، مثل card_small. فقط عرض بدهید تا نسبت تصویر حفظ شود؛ اگر ارتفاع هم بدهید، تصویر به همان اندازه بریده می‌شود. برای ویدیو، ثانیه‌ای را بدهید که قاب پوستر از آن گرفته می‌شود.",
+      "Each row is a smaller copy made of every picture. Name it in small English letters, digits and _, such as card_small. Give a width alone to keep the picture’s shape; give a height too and the picture is cropped to that size. For a video, give the second the poster frame is taken from."
     ]
   },
   "words": {
@@ -85,5 +89,25 @@
     ],
     "would-not": ["«{file}» پذیرفته نمی‌شود", "“{file}” would not be accepted"],
     "not-checked": ["بررسی‌هایی که بدون خود فایل ممکن نیست", "Checks that need the file itself"]
-  }
+  },
+  "add": [
+    {
+      "to": "views.form.sections.2.fields",
+      "index": 2,
+      "why": "The renditions as rows of a name and its sizes, in place of the design’s JSON.",
+      "entry": {
+        "k": "renditions",
+        "label": ["نسخه‌ها", "Renditions"],
+        "type": "repeater",
+        "cols": [
+          ["نام", "Name"],
+          ["عرض (پیکسل)", "Width (px)"],
+          ["ارتفاع (پیکسل)", "Height (px)"],
+          ["ثانیهٔ ویدیو", "Video second"]
+        ],
+        "add": ["افزودن نسخه", "Add a rendition"],
+        "help": ["x", "x"]
+      }
+    }
+  ]
 }

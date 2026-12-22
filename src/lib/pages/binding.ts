@@ -135,6 +135,10 @@ export interface RowCellBinding {
   ltr?: true;
   min?: number;
   max?: number;
+  /** For a `text` cell: what its value must match. */
+  pattern?: string;
+  /** Filled in on every row that has anything in it. */
+  required?: true;
 }
 
 export interface FieldBinding {
@@ -171,6 +175,12 @@ export interface FieldBinding {
   required?: false;
   /** What else its control reads: a range's unit, the languages of a translation. */
   config?(reading: Reading, about: never): Readonly<Record<string, unknown>>;
+  /**
+   * A control registered by name (`registerField`) that draws this field in place of
+   * its kind's own: a setting whose shape no kind of field has. `PAGE_TIME` is the
+   * panel's own, for a time of day held as `HH:mm`.
+   */
+  control?: string;
   /** For a `repeater`: its columns by id. `rules.min` and `rules.max` count the rows. */
   columns?: Readonly<Record<string, RowCellBinding>>;
   /** For a `repeater`: what a new row starts with. */

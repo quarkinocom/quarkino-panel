@@ -334,10 +334,33 @@ export const config: PageConfig = {
               placeholder: "views.form.sections.storage-and-renditions.fields.store.placeholder",
             },
             {
-              id: "rend",
-              label: "views.form.sections.storage-and-renditions.fields.rend.label",
-              kind: "code",
-              help: "views.form.sections.storage-and-renditions.fields.rend.help",
+              id: "renditions",
+              label: "views.form.sections.storage-and-renditions.fields.renditions.label",
+              kind: "repeater",
+              help: "views.form.sections.storage-and-renditions.fields.renditions.help",
+              columns: [
+                {
+                  id: "name",
+                  label:
+                    "views.form.sections.storage-and-renditions.fields.renditions.columns.name.label",
+                },
+                {
+                  id: "width-px",
+                  label:
+                    "views.form.sections.storage-and-renditions.fields.renditions.columns.width-px.label",
+                },
+                {
+                  id: "height-px",
+                  label:
+                    "views.form.sections.storage-and-renditions.fields.renditions.columns.height-px.label",
+                },
+                {
+                  id: "video-second",
+                  label:
+                    "views.form.sections.storage-and-renditions.fields.renditions.columns.video-second.label",
+                },
+              ],
+              add: "views.form.sections.storage-and-renditions.fields.renditions.add",
             },
           ],
         },

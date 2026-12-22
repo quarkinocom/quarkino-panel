@@ -19,7 +19,14 @@ import type { FieldMetadata } from "@/lib/forms/types";
 import type { FieldBinding, FieldChoice, Reading } from "./binding";
 import { FIELD_TYPES } from "./field-types";
 import type { PageText } from "./PageProvider";
-import { isRows, MoneyField, RowsField, type RowsConfig, type RowValue } from "./rows-field";
+import {
+  isRows,
+  MoneyField,
+  RowsField,
+  validateRows,
+  type RowsConfig,
+  type RowValue,
+} from "./rows-field";
 import type { PageField } from "./schema";
 
 /**
@@ -121,6 +128,19 @@ export function instantOf(day: string, time: string, zone = defaultTimeZone): st
   return new Date(guess.getTime() - offsetMinutes(first, zone) * 60_000).toISOString();
 }
 
+/** A time of day, `HH:mm` on a 24-hour clock, read in the reader's own clock. */
+function TimeField({ field, value, onChange, disabled }: FieldControlProps<string | null>) {
+  return (
+    <TimePicker
+      value={typeof value === "string" && value ? value : null}
+      onValueChange={onChange}
+      disabled={disabled}
+      readOnly={field.readOnly}
+      placeholder={asText(field.config?.placeholder) || undefined}
+    />
+  );
+}
+
 function DateTimeField({ field, value, onChange, disabled }: FieldControlProps<string | null>) {
   const locale = useLocale();
   if (field.readOnly) {
@@ -194,7 +214,17 @@ export function registerPageFields(): void {
       control: RowsField,
       empty: () => [],
       parse: (raw) => (isRows(raw) ? raw : []),
+      validate: validateRows,
       isEmpty: (value) => !isRows(value) || value.length === 0,
+    },
+    { replace: true },
+  );
+  registerField<string | null>(
+    "PAGE_TIME",
+    {
+      control: TimeField,
+      empty: () => null,
+      parse: (raw) => (typeof raw === "string" && raw ? raw : null),
     },
     { replace: true },
   );
@@ -268,7 +298,9 @@ export function fieldMetadata(
   }
   return {
     key: binding.name,
-    type: field.kind === "text" && field.ltr ? "PAGE_LATIN" : FIELD_TYPES[field.kind],
+    type:
+      binding.control ??
+      (field.kind === "text" && field.ltr ? "PAGE_LATIN" : FIELD_TYPES[field.kind]),
     label: t(field.label),
     help: field.help ? t(field.help) : undefined,
     required: binding.required ?? field.required ?? false,

@@ -858,7 +858,8 @@
       "invalid-slug": "Use lower-case letters, digits and hyphens only.",
       "duplicate-keys": "Each key can be used only once.",
       "range-order": "The start must not be above the end.",
-      "must-match": "This must match {other}."
+      "must-match": "This must match {other}.",
+      "rows-invalid": "A row is incomplete or holds a value that is not allowed. Check the rows."
     },
     "has-errors": "{count, number} fields need attention.",
     "unsupported-field": "This field cannot be edited here.",
@@ -3323,9 +3324,24 @@
                   "label": "Storage target",
                   "placeholder": "Default"
                 },
-                "rend": {
+                "renditions": {
+                  "columns": {
+                    "name": {
+                      "label": "Name"
+                    },
+                    "width-px": {
+                      "label": "Width (px)"
+                    },
+                    "height-px": {
+                      "label": "Height (px)"
+                    },
+                    "video-second": {
+                      "label": "Video second"
+                    }
+                  },
                   "label": "Renditions",
-                  "help": "As JSON: each rendition’s name, with width and height in pixels, and fromVideoAtSec in seconds for a video."
+                  "help": "Each row is a smaller copy made of every picture. Name it in small English letters, digits and _, such as card_small. Give a width alone to keep the picture’s shape; give a height too and the picture is cropped to that size. For a video, give the second the poster frame is taken from.",
+                  "add": "Add a rendition"
                 }
               }
             }
