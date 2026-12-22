@@ -7,19 +7,18 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import type { ComboboxFetcher, ComboboxOption } from "@/components/ui/combobox";
 import { DatePicker } from "@/components/ui/date-picker";
-import { FieldRow, FieldSet } from "@/components/ui/field-set";
+import { FieldSet } from "@/components/ui/field-set";
 import {
   FormField,
   FormFieldBoundary,
   useFormField,
   useFormFieldLabelId,
 } from "@/components/ui/form-field";
+import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
 import { NumberInput } from "@/components/ui/number-input";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { ReferencePicker } from "@/components/ui/reference-picker";
 import { SkeletonText } from "@/components/ui/skeleton";
-import { Switch } from "@/components/ui/switch";
 import { TimePicker } from "@/components/ui/time-picker";
 import {
   clockIn,
@@ -31,51 +30,38 @@ import {
   isoDayIn,
 } from "@/lib/format";
 import type { FieldControlProps } from "@/lib/forms/registry";
+import { ReadFailure } from "@/lib/pages/blocks";
 import { instantOf } from "@/lib/pages/instant";
 import { Note } from "@/lib/pages/PageDialogs";
 import { usePage } from "@/lib/pages/PageProvider";
 
 import {
-  blankCondition,
+  blankRow,
+  humanised,
   modelOf,
+  offeredTypes,
+  placeOf,
   problemsOf,
-  SHAPES,
-  WHATS,
-  type Condition,
-  type Discount,
-  type DiscountKind,
+  rowSettings,
+  rowsOf,
+  typeOf,
+  withSetting,
   type Problem,
-  type Rule,
+  type RuleRow,
   type RulesModel,
-  type What,
+  type RuleType,
+  type Setting,
 } from "./rules";
 import {
   usePickedNamesOf,
   usePickSources,
+  useRuleTypes,
   useShopCurrency,
   type Currency,
   type PickSource,
-  type PickWhat,
+  type RefersTo,
 } from "./sources";
-import { summaryOf, type Saying } from "./summary";
-
-/** The rule types the field names in words when it keeps them. Any other is shown by its code. */
-const NAMED_KEPT = new Set([
-  "AUDIENCE",
-  "BUY_X_GET_Y",
-  "COUNTRY",
-  "CUSTOMER_ALLOWLIST",
-  "GIFT_WITH_PURCHASE",
-  "TIERED",
-  "SCOPE",
-  "CUSTOMER_GROUP",
-  "VIP_ONLY",
-  "USAGE_LIMIT",
-  "PERCENTAGE",
-  "FIXED",
-  "CAP",
-  "FREE_SHIPPING",
-]);
+import { summaryOf, valueText, type Saying } from "./summary";
 
 /** Amounts in the shop's currency: as a person types them, and as the server keeps them. */
 export interface Money {
@@ -107,8 +93,45 @@ export function useMoney(currency: Currency | null): Money {
   };
 }
 
+const TYPE_KEY = "coupon.rule_type.";
+const SETTING_KEY = "coupon.rule_setting.";
+
+/**
+ * The words of the rule types. The server names each by a key of its own
+ * catalogue and sends no words, so the panel says the ones it knows and a
+ * type of a module it has never heard of by its code, made readable.
+ */
+export function useRuleWords() {
+  const t = useTranslations("screens.coupons");
+  const flat = (key: string, prefix: string) =>
+    key.startsWith(prefix) ? key.slice(prefix.length).replaceAll(".", "-") : null;
+  const known = (key: string | null) => (key !== null && t.has(key) ? t(key) : null);
+  const settingKey = (setting: Setting) => flat(setting.labelKey, SETTING_KEY);
+  return {
+    label: (type: RuleType) =>
+      known(
+        type.labelKey === `${TYPE_KEY}${type.type}` ? `words.rules.types.${type.type}` : null,
+      ) ?? humanised(type.type),
+    help: (type: RuleType) =>
+      known(
+        type.descriptionKey === `${TYPE_KEY}${type.type}.description`
+          ? `words.rules.help.${type.type}`
+          : null,
+      ),
+    setting: (setting: Setting) => {
+      const key = settingKey(setting);
+      return known(key && `words.rules.settings.${key}`) ?? humanised(setting.name);
+    },
+    option: (setting: Setting, value: string) => {
+      const key = settingKey(setting);
+      return known(key && `words.rules.options.${key}-${value}`) ?? humanised(value);
+    },
+  };
+}
+export type RuleWords = ReturnType<typeof useRuleWords>;
+
 /** The words a summary is said with, on this page. */
-export function useSaying(money: Money, names: Saying["names"]): Saying {
+export function useSaying(money: Money, names: Record<string, string>, words: RuleWords): Saying {
   const { t, reading } = usePage();
   const { locale } = reading;
   return {
@@ -116,8 +139,15 @@ export function useSaying(money: Money, names: Saying["names"]): Saying {
     list: (items) => formatList(items, { locale }),
     money: money.say,
     percent: (whole) => formatPercent(whole / 100, { locale }),
+    number: (value) => formatNumber(value, { locale }),
     instant: (iso) => formatDateTime(iso, { locale }),
-    names,
+    label: words.label,
+    setting: words.setting,
+    option: words.option,
+    names: (refersTo, ids) => {
+      const all = ids.map((id) => names[`${refersTo}:${id}`]);
+      return all.every((name): name is string => typeof name === "string") ? all : null;
+    },
   };
 }
 
@@ -160,34 +190,42 @@ function DayAndTime({
   );
 }
 
-/** A list picked from one of the panel's own lists, by searching it. */
+/** Ids picked from one of the panel's own lists, by searching it. */
 function PickList({
-  what,
-  ids,
+  refersTo,
+  value,
+  multiple,
   source,
   names,
   learn,
   onChange,
   disabled,
 }: {
-  what: PickWhat;
-  ids: string[];
+  refersTo: RefersTo;
+  value: unknown;
+  multiple: boolean;
   source: PickSource;
   names: Record<string, string>;
-  learn: (what: PickWhat, options: readonly ComboboxOption[]) => void;
-  onChange: (ids: string[]) => void;
+  learn: (refersTo: RefersTo, options: readonly ComboboxOption[]) => void;
+  onChange: (next: unknown) => void;
   disabled?: boolean;
 }) {
   const fetcher = React.useCallback<ComboboxFetcher>(
     async ({ query, limit, signal }) => {
       const found = await source.search(query.trim(), limit, signal);
-      learn(what, found);
+      learn(refersTo, found);
       return found;
     },
-    [source, learn, what],
+    [source, learn, refersTo],
   );
-  const selected = ids.map((id) => ({ value: id, label: names[`${what}:${id}`] ?? id }));
-  return (
+  const ids =
+    typeof value === "string" && value
+      ? [value]
+      : Array.isArray(value)
+        ? value.filter((one): one is string => typeof one === "string")
+        : [];
+  const selected = ids.map((id) => ({ value: id, label: names[`${refersTo}:${id}`] ?? id }));
+  return multiple ? (
     <ReferencePicker
       multiple
       fetcher={fetcher}
@@ -196,177 +234,298 @@ function PickList({
       disabled={disabled}
       onValueChange={onChange}
     />
+  ) : (
+    <ReferencePicker
+      fetcher={fetcher}
+      selected={selected}
+      value={ids[0] ?? null}
+      disabled={disabled}
+      onValueChange={onChange}
+    />
+  );
+}
+
+interface Tools {
+  money: Money;
+  words: RuleWords;
+  saying: Saying;
+  sources: Record<RefersTo, PickSource>;
+  names: Record<string, string>;
+  learn: (refersTo: RefersTo, options: readonly ComboboxOption[]) => void;
+  disabled?: boolean;
+}
+
+/** What a problem says, in the field's own words. */
+function useProblemText(money: Money) {
+  const { t } = usePage();
+  return (problem: Problem | undefined, setting?: Setting) => {
+    if (!problem) return null;
+    const minor = setting?.unit === "minor";
+    const values = Object.fromEntries(
+      Object.entries(problem.values ?? {}).map(([name, n]) => [
+        name,
+        minor ? money.say(n) : String(n),
+      ]),
+    );
+    return t(`words.rules.problems.${problem.key}`, values);
+  };
+}
+
+/** One setting, drawn as the control its kind and unit call for. */
+function SettingControl({
+  setting,
+  value,
+  onChange,
+  tools,
+  error,
+  problems = [],
+  at = "",
+}: {
+  setting: Setting;
+  value: unknown;
+  onChange: (next: unknown) => void;
+  tools: Tools;
+  error: string | null;
+  /** For a setting of rows: the problems of the whole field, and where this one is. */
+  problems?: readonly Problem[];
+  at?: string;
+}) {
+  const { t } = usePage();
+  const { money, words, disabled } = tools;
+  const label = words.setting(setting);
+  const number = typeof value === "number" ? value : null;
+  const field = (control: React.ReactNode, description?: string) => (
+    <FormField
+      label={label}
+      required={setting.required}
+      description={description ?? (setting.required ? undefined : t("words.rules.value.optional"))}
+      error={error}
+    >
+      {control}
+    </FormField>
+  );
+
+  if (setting.refersTo && (setting.kind === "list" || setting.kind === "text"))
+    return field(
+      <PickList
+        refersTo={setting.refersTo}
+        value={value}
+        multiple={setting.kind === "list"}
+        source={tools.sources[setting.refersTo]}
+        names={tools.names}
+        learn={tools.learn}
+        disabled={disabled}
+        onChange={onChange}
+      />,
+    );
+
+  switch (setting.kind) {
+    case "number":
+      if (setting.unit === "minor")
+        return field(
+          <NumberInput
+            value={money.toMajor(number)}
+            onChange={(next) => onChange(money.toMinor(next))}
+            min={setting.min === undefined ? undefined : (money.toMajor(setting.min) ?? undefined)}
+            controls={false}
+            words
+            unit={money.unit}
+            disabled={disabled || !money.currency}
+          />,
+        );
+      return field(
+        <NumberInput
+          value={number}
+          onChange={(next) => onChange(next)}
+          min={setting.min}
+          max={setting.max}
+          controls={setting.unit !== "percent"}
+          unit={setting.unit === "percent" ? t("words.rules.unit.percent") : undefined}
+          disabled={disabled}
+        />,
+      );
+    case "select":
+      return field(
+        <NativeSelect
+          value={typeof value === "string" ? value : ""}
+          disabled={disabled}
+          onChange={(event) => onChange(event.target.value)}
+        >
+          <option value="">
+            {setting.required ? t("words.rules.what.choose") : t("words.rules.value.none")}
+          </option>
+          {(setting.options ?? []).map((option) => (
+            <option key={option} value={option}>
+              {words.option(setting, option)}
+            </option>
+          ))}
+        </NativeSelect>,
+      );
+    case "text":
+      if (setting.unit === "datetime")
+        return field(
+          <DayAndTime
+            value={typeof value === "string" ? value : null}
+            onChange={onChange}
+            disabled={disabled}
+            timeLabel={t("words.rules.value.time", { label })}
+          />,
+        );
+      return field(
+        <Input
+          value={typeof value === "string" ? value : ""}
+          disabled={disabled}
+          onChange={(event) => onChange(event.target.value)}
+        />,
+      );
+    case "rows":
+      return (
+        <RowsControl
+          setting={setting}
+          value={value}
+          onChange={onChange}
+          tools={tools}
+          problems={problems}
+          at={at}
+        />
+      );
+    case "list":
+      // A list of free values, which no control here draws: it is kept as it came.
+      return field(
+        <p className="text-theme-sm text-foreground-muted">
+          {valueText(setting, value, tools.saying) ?? t("words.rules.value.empty")}
+        </p>,
+        t("words.rules.value.not-drawn"),
+      );
+  }
+}
+
+/** A setting made of rows, each with the settings the type gives one row. */
+function RowsControl({
+  setting,
+  value,
+  onChange,
+  tools,
+  problems,
+  at,
+}: {
+  setting: Setting;
+  value: unknown;
+  onChange: (next: unknown) => void;
+  tools: Tools;
+  problems: readonly Problem[];
+  at: string;
+}) {
+  const { t } = usePage();
+  const rows = rowsOf(value);
+  const inner = rowSettings(setting);
+  const label = tools.words.setting(setting);
+  const problemText = useProblemText(tools.money);
+  const set = (n: number, name: string, next: unknown) =>
+    onChange(rows.map((one, i) => (i === n ? withSetting(one, name, next) : one)));
+  return (
+    <FieldSet legend={label}>
+      {rows.length === 0 ? (
+        <p className="text-theme-sm text-foreground-subtle">{t("words.rules.value.no-rows")}</p>
+      ) : (
+        <ol className="flex flex-col gap-3">
+          {rows.map((one, n) => (
+            <li key={n} className="border-border rounded-panel flex flex-col gap-3 border p-3">
+              <div className="flex items-center gap-2">
+                <span className="text-theme-sm text-foreground flex-1 font-medium">
+                  {t("words.rules.value.row", { n: n + 1 })}
+                </span>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  aria-label={t("words.rules.value.remove-row", { n: n + 1 })}
+                  disabled={tools.disabled}
+                  onClick={() => onChange(rows.filter((_, i) => i !== n))}
+                >
+                  <X className="size-4" aria-hidden="true" />
+                </Button>
+              </div>
+              {inner.map((part) => (
+                <SettingControl
+                  key={part.name}
+                  setting={part}
+                  value={one[part.name]}
+                  onChange={(next) => set(n, part.name, next)}
+                  tools={tools}
+                  error={problemText(
+                    problems.find((one) => one.at === `${at}.${n}.${part.name}`),
+                    part,
+                  )}
+                />
+              ))}
+            </li>
+          ))}
+        </ol>
+      )}
+      <Button
+        type="button"
+        variant="outline"
+        size="sm"
+        className="self-start"
+        disabled={tools.disabled}
+        onClick={() => onChange([...rows, {}])}
+      >
+        <Plus className="size-4" aria-hidden="true" />
+        {t("words.rules.value.add-row")}
+      </Button>
+    </FieldSet>
   );
 }
 
 interface RowProps {
-  condition: Condition;
+  row: RuleRow;
+  side: "gate" | "effect";
   index: number;
   count: number;
-  problem: string | null;
-  money: Money;
-  sources: Record<PickWhat, PickSource>;
-  names: Record<string, string>;
-  learn: (what: PickWhat, options: readonly ComboboxOption[]) => void;
-  disabled?: boolean;
-  onChange: (next: Condition) => void;
+  offered: readonly RuleType[];
+  type: RuleType | undefined;
+  problems: readonly Problem[];
+  tools: Tools;
+  onChange: (next: RuleRow) => void;
   onRemove: () => void;
   onMove: (by: -1 | 1) => void;
 }
 
-function ConditionRow({
-  condition,
+const SIDE = { gate: "conditions", effect: "effects" } as const;
+
+function RuleRowView({
+  row,
+  side,
   index,
   count,
-  problem,
-  money,
-  sources,
-  names,
-  learn,
-  disabled,
+  offered,
+  type,
+  problems,
+  tools,
   onChange,
   onRemove,
   onMove,
 }: RowProps) {
   const { t } = usePage();
   const n = index + 1;
-  const shape = condition.what ? SHAPES[condition.what] : null;
-  const set = (more: Partial<Condition>) => onChange({ ...condition, ...more });
+  const part = SIDE[side];
   const word = (key: string, values?: Record<string, string | number>) =>
-    t(`words.rules.${key}`, values);
-
-  const value = (() => {
-    if (!shape || !condition.what) return null;
-    const what = condition.what;
-    switch (shape.value) {
-      case "money":
-        return (
-          <FormField label={word("value.subtotal")} error={problem} required>
-            <NumberInput
-              value={money.toMajor(condition.amount)}
-              onChange={(next) => set({ amount: money.toMinor(next) })}
-              min={0}
-              controls={false}
-              words
-              unit={money.unit}
-              disabled={disabled || !money.currency}
-            />
-          </FormField>
-        );
-      case "count":
-        return (
-          <FormField label={word("value.items")} error={problem} required>
-            <NumberInput
-              value={condition.count}
-              onChange={(next) => set({ count: next })}
-              min={1}
-              unit={word("unit.items")}
-              disabled={disabled}
-            />
-          </FormField>
-        );
-      case "dates":
-        return (
-          <FieldRow>
-            <FormField label={word("value.starts")} description={word("value.optional")}>
-              <DayAndTime
-                value={condition.startsAt}
-                onChange={(next) => set({ startsAt: next })}
-                disabled={disabled}
-                timeLabel={word("value.starts-time")}
-              />
-            </FormField>
-            <FormField
-              label={word("value.ends")}
-              description={word("value.optional")}
-              error={problem}
-            >
-              <DayAndTime
-                value={condition.endsAt}
-                onChange={(next) => set({ endsAt: next })}
-                disabled={disabled}
-                timeLabel={word("value.ends-time")}
-              />
-            </FormField>
-          </FieldRow>
-        );
-      case "uses":
-        return (
-          <FieldRow>
-            <FormField label={word("value.uses-total")} description={word("value.optional")}>
-              <NumberInput
-                value={condition.maxTotal}
-                onChange={(next) => set({ maxTotal: next })}
-                min={1}
-                unit={word("unit.times")}
-                disabled={disabled}
-              />
-            </FormField>
-            <FormField
-              label={word("value.uses-customer")}
-              description={word("value.optional")}
-              error={problem}
-            >
-              <NumberInput
-                value={condition.maxPerCustomer}
-                onChange={(next) => set({ maxPerCustomer: next })}
-                min={1}
-                unit={word("unit.times")}
-                disabled={disabled}
-              />
-            </FormField>
-          </FieldRow>
-        );
-      case "pick": {
-        const pickWhat = what as PickWhat;
-        return (
-          <FieldRow>
-            {shape.keys?.["not-in"] && (
-              <FormField label={word("how.label")}>
-                <NativeSelect
-                  value={condition.pick}
-                  disabled={disabled}
-                  onChange={(event) =>
-                    set({ pick: event.target.value === "not-in" ? "not-in" : "in" })
-                  }
-                >
-                  <option value="in">{word(`how.${what}.in`)}</option>
-                  <option value="not-in">{word(`how.${what}.not-in`)}</option>
-                </NativeSelect>
-              </FormField>
-            )}
-            <FormField label={word(`value.${what}`)} error={problem} required>
-              <PickList
-                what={pickWhat}
-                ids={condition.ids}
-                source={sources[pickWhat]}
-                names={names}
-                learn={learn}
-                disabled={disabled}
-                onChange={(ids) => set({ ids })}
-              />
-            </FormField>
-          </FieldRow>
-        );
-      }
-      case "none":
-        return <p className="text-theme-sm text-foreground-muted">{word(`plain.${what}`)}</p>;
-    }
-  })();
-
+    t(`words.rules.${part}.${key}`, values);
+  const problemText = useProblemText(tools.money);
+  const problemAt = (at: string) => problems.find((one) => one.at === at);
+  const help = type ? tools.words.help(type) : null;
   return (
     <li className="border-border rounded-panel flex flex-col gap-3 border p-3">
       <div className="flex items-center gap-2">
-        <span className="text-theme-sm text-foreground font-medium">
-          {word("condition", { n })}
-        </span>
+        <span className="text-theme-sm text-foreground font-medium">{word("item", { n })}</span>
         <span className="flex-1" />
         <Button
           type="button"
           variant="ghost"
           size="icon"
           aria-label={word("move-up", { n })}
-          disabled={disabled || index === 0}
+          disabled={tools.disabled || index === 0}
           onClick={() => onMove(-1)}
         >
           <ArrowUp className="size-4" aria-hidden="true" />
@@ -376,7 +535,7 @@ function ConditionRow({
           variant="ghost"
           size="icon"
           aria-label={word("move-down", { n })}
-          disabled={disabled || index === count - 1}
+          disabled={tools.disabled || index === count - 1}
           onClick={() => onMove(1)}
         >
           <ArrowDown className="size-4" aria-hidden="true" />
@@ -386,151 +545,86 @@ function ConditionRow({
           variant="ghost"
           size="icon"
           aria-label={word("remove", { n })}
-          disabled={disabled}
+          disabled={tools.disabled}
           onClick={onRemove}
         >
           <X className="size-4" aria-hidden="true" />
         </Button>
       </div>
-      <FormField label={word("what.label")} error={condition.what ? null : problem} required>
+      <FormField
+        label={word("what")}
+        description={help ?? undefined}
+        error={row.type ? null : problemText(problemAt(row.id))}
+        required
+      >
         <NativeSelect
-          value={condition.what}
-          disabled={disabled}
-          onChange={(event) => {
-            const what = event.target.value as What | "";
-            // A row that checks something else is a new rule: nothing of the old one is kept.
-            onChange({ ...blankCondition(what), id: condition.id });
-          }}
+          value={row.type}
+          disabled={tools.disabled}
+          onChange={(event) =>
+            // A row of another type is a new rule: nothing of the old one is kept.
+            onChange({ ...blankRow(side, event.target.value), id: row.id })
+          }
         >
-          <option value="">{word("what.choose")}</option>
-          {WHATS.map((what) => (
-            <option key={what} value={what}>
-              {word(`what.${what}`)}
+          <option value="">{t("words.rules.what.choose")}</option>
+          {offered.map((one) => (
+            <option key={one.type} value={one.type}>
+              {tools.words.label(one)}
             </option>
           ))}
         </NativeSelect>
       </FormField>
-      {value}
+      {type?.settings.map((setting) => (
+        <SettingControl
+          key={setting.name}
+          setting={setting}
+          value={row.config[setting.name]}
+          tools={tools}
+          problems={problems}
+          at={`${row.id}.${setting.name}`}
+          error={problemText(problemAt(`${row.id}.${setting.name}`), setting)}
+          onChange={(next) =>
+            onChange({
+              ...row,
+              config: withSetting(row.config, setting.name, next),
+              touched: true,
+            })
+          }
+        />
+      ))}
     </li>
   );
 }
 
-function DiscountPart({
-  discount,
-  problems,
-  money,
-  disabled,
-  onChange,
+/** The rules the field keeps without drawing a control for them. */
+export function KeptRules({
+  rows,
+  types,
+  words,
 }: {
-  discount: Discount;
-  problems: readonly Problem[];
-  money: Money;
-  disabled?: boolean;
-  onChange: (next: Discount) => void;
+  rows: readonly RuleRow[];
+  types: readonly RuleType[];
+  words: RuleWords;
 }) {
   const { t } = usePage();
-  const word = (key: string) => t(`words.rules.${key}`);
-  const set = (more: Partial<Discount>) => onChange({ ...discount, ...more });
-  const problemAt = (at: string) => {
-    const found = problems.find((one) => one.at === at);
-    return found ? word(`problems.${found.key}`) : null;
-  };
-  return (
-    <FieldSet legend={word("discount.legend")} description={word("discount.description")}>
-      <FormField label={word("discount.kind")}>
-        <RadioGroup
-          value={discount.kind}
-          orientation="vertical"
-          disabled={disabled}
-          onValueChange={(next) => set({ kind: next as DiscountKind })}
-        >
-          {(["percent", "fixed", "none"] as const).map((kind) => (
-            <label key={kind} className="flex items-center gap-2">
-              <RadioGroupItem value={kind} />
-              <span className="text-theme-sm text-foreground">{word(`discount.${kind}`)}</span>
-            </label>
-          ))}
-        </RadioGroup>
-      </FormField>
-      {discount.kind === "percent" && (
-        <FormField label={word("discount.percent-value")} error={problemAt("discount")} required>
-          <NumberInput
-            value={discount.percent}
-            onChange={(next) => set({ percent: next })}
-            min={1}
-            max={100}
-            controls={false}
-            unit={word("unit.percent")}
-            disabled={disabled}
-          />
-        </FormField>
-      )}
-      {discount.kind === "fixed" && (
-        <FormField label={word("discount.fixed-value")} error={problemAt("discount")} required>
-          <NumberInput
-            value={money.toMajor(discount.amount)}
-            onChange={(next) => set({ amount: money.toMinor(next) })}
-            min={0}
-            controls={false}
-            words
-            unit={money.unit}
-            disabled={disabled || !money.currency}
-          />
-        </FormField>
-      )}
-      {(discount.kind !== "none" || discount.cap !== null) && (
-        <FormField
-          label={word("discount.cap")}
-          description={word("discount.cap-help")}
-          error={problemAt("cap")}
-        >
-          <NumberInput
-            value={money.toMajor(discount.cap)}
-            onChange={(next) => set({ cap: money.toMinor(next) })}
-            min={0}
-            controls={false}
-            words
-            unit={money.unit}
-            disabled={disabled || !money.currency}
-          />
-        </FormField>
-      )}
-      <FormField
-        label={word("discount.free-shipping")}
-        description={word("discount.free-shipping-help")}
-        orientation="horizontal"
-      >
-        <Switch
-          checked={discount.freeShipping}
-          disabled={disabled}
-          onCheckedChange={(checked) => set({ freeShipping: checked })}
-        />
-      </FormField>
-    </FieldSet>
-  );
-}
-
-/** The rules the field keeps without drawing a control for them. */
-export function KeptRules({ rules }: { rules: readonly Rule[] }) {
-  const { t } = usePage();
-  if (rules.length === 0) return null;
+  if (rows.length === 0) return null;
+  const legacy = rows.some((row) => typeOf(types, row.type)?.legacy);
   return (
     <Note tone="info">
       <span className="flex flex-col gap-2">
-        <span>{t("words.rules.kept.note", { count: rules.length })}</span>
+        <span>{t("words.rules.kept.note", { count: rows.length })}</span>
+        {legacy && <span>{t("words.rules.kept.legacy")}</span>}
         <span className="flex flex-wrap gap-2">
-          {rules.map((rule, index) => (
-            <span
-              key={index}
-              className="bg-surface-raised text-foreground rounded-item px-2 py-0.5"
-            >
-              {NAMED_KEPT.has(rule.type) ? (
-                t(`words.rules.kept.types.${rule.type}`)
-              ) : (
-                <code dir="ltr">{rule.type}</code>
-              )}
-            </span>
-          ))}
+          {rows.map((row) => {
+            const type = typeOf(types, row.type);
+            return (
+              <span
+                key={row.id}
+                className="bg-surface-raised text-foreground rounded-item px-2 py-0.5"
+              >
+                {type ? words.label(type) : <code dir="ltr">{row.type}</code>}
+              </span>
+            );
+          })}
         </span>
       </span>
     </Note>
@@ -545,35 +639,92 @@ export function RulesField({ field, value, onChange, disabled }: FieldControlPro
   const locked = field.config?.locked === true || field.readOnly === true;
   // Said beside each part once the form has asked for the field to be checked.
   const told = group["aria-invalid"] === true;
-  const problems = told ? problemsOf(model) : [];
-  const { currency, loading, failed } = useShopCurrency();
-  const money = useMoney(currency);
+  const described = useRuleTypes();
+  const types = described.types ?? [];
+  const problems = told ? problemsOf({ ...model, types }) : [];
+  const shop = useShopCurrency();
+  const money = useMoney(shop.currency);
+  const words = useRuleWords();
   const sources = usePickSources();
-  const [names, setNames] = React.useState<Record<string, string>>({});
-  const learn = React.useCallback((what: PickWhat, options: readonly ComboboxOption[]) => {
-    setNames((known) => {
-      const missing = options.filter((one) => known[`${what}:${one.value}`] !== one.label);
+  const [learnt, setLearnt] = React.useState<Record<string, string>>({});
+  const learn = React.useCallback((refersTo: RefersTo, options: readonly ComboboxOption[]) => {
+    setLearnt((known) => {
+      const missing = options.filter((one) => known[`${refersTo}:${one.value}`] !== one.label);
       if (missing.length === 0) return known;
       const next = { ...known };
-      for (const one of missing) next[`${what}:${one.value}`] = one.label;
+      for (const one of missing) next[`${refersTo}:${one.value}`] = one.label;
       return next;
     });
   }, []);
-  const read = usePickedNamesOf(sources, model.conditions);
-  const known = { ...read, ...names };
-  const saying = useSaying(money, (condition) => {
-    const all = condition.ids.map((id) => known[`${condition.what}:${id}`]);
-    return all.every((name): name is string => typeof name === "string") ? all : null;
-  });
+  const read = usePickedNamesOf(sources, model.rows, types);
+  const names = { ...read, ...learnt };
+  const saying = useSaying(money, names, words);
+  const tools: Tools = { money, words, saying, sources, names, learn, disabled };
 
-  const change = (next: Partial<RulesModel>) => onChange({ ...model, ...next, dirty: true });
-  const setConditions = (conditions: Condition[]) => change({ conditions });
-  const { conditions } = model;
-  const problemOf = (at: string) => {
-    const found = problems.find((one) => one.at === at);
-    return found ? t(`words.rules.problems.${found.key}`) : null;
+  const setRows = (rows: RuleRow[]) => onChange({ ...model, rows, dirty: true, types });
+  const { rows } = model;
+  const kept = rows.filter((row) => placeOf(row, types) === "kept");
+
+  const side = (which: "gate" | "effect") => {
+    const offered = offeredTypes(types, which);
+    const mine = rows.flatMap((row, at) => (placeOf(row, types) === which ? [at] : []));
+    const part = SIDE[which];
+    return (
+      <FieldSet
+        legend={t(`words.rules.${part}.legend`)}
+        description={t(`words.rules.${part}.description`)}
+      >
+        {mine.length === 0 ? (
+          <p className="text-theme-sm text-foreground-subtle">{t(`words.rules.${part}.empty`)}</p>
+        ) : (
+          <ol className="flex flex-col gap-3">
+            {mine.map((at, index) => {
+              const row = rows[at]!;
+              return (
+                <RuleRowView
+                  key={row.id}
+                  row={row}
+                  side={which}
+                  index={index}
+                  count={mine.length}
+                  offered={offered}
+                  type={typeOf(types, row.type)}
+                  problems={problems}
+                  tools={tools}
+                  onChange={(next) => setRows(rows.map((one, i) => (i === at ? next : one)))}
+                  onRemove={() => setRows(rows.filter((_, i) => i !== at))}
+                  onMove={(by) => {
+                    // A row swaps places with its neighbour on the same side.
+                    const other = mine[index + by]!;
+                    const moved = [...rows];
+                    [moved[at], moved[other]] = [moved[other]!, moved[at]!];
+                    setRows(moved);
+                  }}
+                />
+              );
+            })}
+          </ol>
+        )}
+        {offered.length === 0 ? (
+          <p className="text-theme-sm text-foreground-subtle">{t("words.rules.no-types")}</p>
+        ) : (
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            className="self-start"
+            disabled={disabled}
+            onClick={() => setRows([...rows, blankRow(which)])}
+          >
+            <Plus className="size-4" aria-hidden="true" />
+            {t(`words.rules.${part}.add`)}
+          </Button>
+        )}
+      </FieldSet>
+    );
   };
-  const summary = summaryOf(model, saying);
+
+  const ready = !described.loading && !shop.loading && !described.error;
 
   return (
     <div
@@ -585,83 +736,40 @@ export function RulesField({ field, value, onChange, disabled }: FieldControlPro
     >
       <FormFieldBoundary>
         {/* A governed code's own rules decide nothing, so they are not said as if they did. */}
-        {!locked && (
+        {!locked && ready && (
           <Card tone="info">
             <CardContent>
               <p className="text-theme-xs text-foreground-muted">
                 {t("words.rules.summary.title")}
               </p>
               <p className="text-theme-sm text-foreground leading-prose" aria-live="polite">
-                {summary}
+                {summaryOf(model, types, saying)}
               </p>
             </CardContent>
           </Card>
         )}
         {locked ? (
           <Note tone="warning">{t("words.rules.governed")}</Note>
-        ) : loading ? (
+        ) : described.error ? (
+          <ReadFailure error={described.error} onRetry={described.retry} />
+        ) : !ready ? (
           <SkeletonText lines={4} />
         ) : (
           <>
-            {failed && <Note tone="warning">{t("words.rules.no-currency")}</Note>}
-            <FieldSet
-              legend={t("words.rules.conditions.legend")}
-              description={t("words.rules.conditions.description")}
-            >
-              {conditions.length === 0 ? (
-                <p className="text-theme-sm text-foreground-subtle">
-                  {t("words.rules.conditions.empty")}
+            {shop.failed ? (
+              <Note tone="warning">{t("words.rules.no-currency")}</Note>
+            ) : (
+              shop.currency && (
+                <p className="text-theme-sm text-foreground-muted">
+                  {t("words.rules.money-note", { currency: shop.currency.code })}
                 </p>
-              ) : (
-                <ol className="flex flex-col gap-3">
-                  {conditions.map((condition, index) => (
-                    <ConditionRow
-                      key={condition.id}
-                      condition={condition}
-                      index={index}
-                      count={conditions.length}
-                      problem={problemOf(condition.id)}
-                      money={money}
-                      sources={sources}
-                      names={known}
-                      learn={learn}
-                      disabled={disabled}
-                      onChange={(next) =>
-                        setConditions(conditions.map((one, at) => (at === index ? next : one)))
-                      }
-                      onRemove={() => setConditions(conditions.filter((_, at) => at !== index))}
-                      onMove={(by) => {
-                        const moved = [...conditions];
-                        const [taken] = moved.splice(index, 1);
-                        moved.splice(index + by, 0, taken!);
-                        setConditions(moved);
-                      }}
-                    />
-                  ))}
-                </ol>
-              )}
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                className="self-start"
-                disabled={disabled}
-                onClick={() => setConditions([...conditions, blankCondition()])}
-              >
-                <Plus className="size-4" aria-hidden="true" />
-                {t("words.rules.conditions.add")}
-              </Button>
-            </FieldSet>
-            <DiscountPart
-              discount={model.discount}
-              problems={problems}
-              money={money}
-              disabled={disabled}
-              onChange={(discount) => change({ discount })}
-            />
+              )
+            )}
+            {side("gate")}
+            {side("effect")}
           </>
         )}
-        <KeptRules rules={model.kept} />
+        {ready && <KeptRules rows={kept} types={types} words={words} />}
       </FormFieldBoundary>
     </div>
   );

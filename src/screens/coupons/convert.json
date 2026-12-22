@@ -155,7 +155,7 @@
     },
     {
       "at": "views.form.side.rules-you-can-add",
-      "why": "Its list of rule types is not in the contract."
+      "why": "The rule types the server lists are offered inside the rules field itself, with each type's help, so a second list beside it would say the same twice."
     },
     {
       "at": "views.form.side.callout",
@@ -163,7 +163,7 @@
     },
     {
       "at": "views.edit.side.free-delivery-is-not-applied-to-the-order",
-      "why": "Its callout says a rule type is not applied to an order, which the contract does not say."
+      "why": "The design says free delivery is not applied to the order, which is wrong: checkout and the order desk apply it (the owner's decision, and the rule types' own description). The free delivery rule's help says so instead."
     },
     {
       "at": "views.detail.tabs.the-code-s-own-rules.main.list",
@@ -182,12 +182,12 @@
     {
       "at": "views.form.sections.what-for.fields.effects",
       "kind": "code",
-      "why": "The rules are drawn by the screen's own control: conditions in rows, the discount, and a summary in plain words. Its kind here is only what the config records."
+      "why": "The rules are drawn by the screen's own control from the rule types the server lists: conditions and discounts in rows, and a summary in plain words. Its kind here is only what the config records."
     },
     {
       "at": "views.edit.sections.rules.fields.rules",
       "kind": "code",
-      "why": "The rules are drawn by the screen's own control: conditions in rows, the discount, and a summary in plain words. Its kind here is only what the config records."
+      "why": "The rules are drawn by the screen's own control from the rule types the server lists: conditions and discounts in rows, and a summary in plain words. Its kind here is only what the config records."
     }
   ],
   "text": {
@@ -244,73 +244,22 @@
       "{used, plural, one {# use} other {# uses}}"
     ],
     "no-rules": ["قاعده‌ای ندارد", "No rules"],
-    "rules.condition": ["شرط {n, number}", "Condition {n, number}"],
-    "rules.move-up": ["بردن شرط {n, number} به بالا", "Move condition {n, number} up"],
-    "rules.move-down": ["بردن شرط {n, number} به پایین", "Move condition {n, number} down"],
-    "rules.remove": ["حذف شرط {n, number}", "Remove condition {n, number}"],
-    "rules.what.label": ["چه چیزی بررسی شود", "What to check"],
-    "rules.what.choose": ["انتخاب کنید…", "Choose…"],
-    "rules.what.subtotal": ["مبلغ سفارش", "Order total"],
-    "rules.what.items": ["تعداد کالاها", "Number of items"],
-    "rules.what.dates": ["تاریخ", "Dates"],
-    "rules.what.products": ["کالاها", "Products"],
-    "rules.what.collections": ["مجموعه‌ها", "Collections"],
-    "rules.what.brands": ["برندها", "Brands"],
-    "rules.what.groups": ["گروه مشتری", "Customer group"],
-    "rules.what.regions": ["مقصد ارسال", "Delivery place"],
-    "rules.what.currency": ["ارز", "Currency"],
-    "rules.what.uses": ["دفعه‌های استفاده", "How many times it can be used"],
-    "rules.what.once": ["یک بار برای هر مشتری", "Once per customer"],
-    "rules.what.first-order": ["فقط نخستین سفارش", "First order only"],
-    "rules.what.vip": ["فقط مشتریان ویژه", "VIP customers only"],
-    "rules.how.label": ["کدام", "Which"],
-    "rules.how.products.in": ["هر یک از این کالاها", "Any of these products"],
-    "rules.how.products.not-in": ["هیچ‌یک از این کالاها", "None of these products"],
-    "rules.how.collections.in": [
-      "کالاهای هر یک از این مجموعه‌ها",
-      "Items in any of these collections"
+    "rules.conditions.item": ["شرط {n, number}", "Condition {n, number}"],
+    "rules.conditions.move-up": ["بردن شرط {n, number} به بالا", "Move condition {n, number} up"],
+    "rules.conditions.move-down": [
+      "بردن شرط {n, number} به پایین",
+      "Move condition {n, number} down"
     ],
-    "rules.how.collections.not-in": [
-      "کالاهایی که در هیچ‌یک از این مجموعه‌ها نیستند",
-      "Items in none of these collections"
+    "rules.conditions.remove": ["حذف شرط {n, number}", "Remove condition {n, number}"],
+    "rules.effects.item": ["تخفیف {n, number}", "Discount {n, number}"],
+    "rules.effects.move-up": ["بردن تخفیف {n, number} به بالا", "Move discount {n, number} up"],
+    "rules.effects.move-down": [
+      "بردن تخفیف {n, number} به پایین",
+      "Move discount {n, number} down"
     ],
-    "rules.how.brands.in": ["کالاهای هر یک از این برندها", "Items of any of these brands"],
-    "rules.how.brands.not-in": [
-      "کالاهایی که از هیچ‌یک از این برندها نیستند",
-      "Items of none of these brands"
-    ],
-    "rules.how.groups.in": ["مشتریان یکی از این گروه‌ها", "Customers in one of these groups"],
-    "rules.how.groups.not-in": [
-      "مشتریانی که در هیچ‌یک از این گروه‌ها نیستند",
-      "Customers in none of these groups"
-    ],
-    "rules.value.subtotal": ["دست‌کم", "At least"],
-    "rules.value.items": ["دست‌کم", "At least"],
-    "rules.value.starts": ["شروع", "Starts"],
-    "rules.value.ends": ["پایان", "Ends"],
-    "rules.value.starts-time": ["ساعت شروع", "Start time"],
-    "rules.value.ends-time": ["ساعت پایان", "End time"],
-    "rules.value.optional": ["اختیاری", "Optional"],
-    "rules.value.uses-total": ["روی‌هم، حداکثر", "In total, at most"],
-    "rules.value.uses-customer": ["برای هر مشتری، حداکثر", "Per customer, at most"],
-    "rules.value.products": ["کالاها", "Products"],
-    "rules.value.collections": ["مجموعه‌ها", "Collections"],
-    "rules.value.brands": ["برندها", "Brands"],
-    "rules.value.groups": ["گروه‌ها", "Groups"],
-    "rules.value.regions": ["مکان‌ها", "Places"],
-    "rules.value.currency": ["ارزها", "Currencies"],
-    "rules.plain.once": [
-      "هر مشتریِ واردشده می‌تواند این کد را یک بار به کار ببرد. مهمان‌ها نمی‌توانند.",
-      "Each signed-in customer can use this code once. Guests cannot use it."
-    ],
-    "rules.plain.first-order": [
-      "فقط مشتریان واردشده‌ای که پیش از این سفارشی نداده‌اند.",
-      "Only signed-in customers who have not placed an order before."
-    ],
-    "rules.plain.vip": ["فقط مشتریانی که ویژه علامت خورده‌اند.", "Only customers marked as VIP."],
-    "rules.unit.items": ["کالا", "items"],
-    "rules.unit.times": ["بار", "times"],
-    "rules.unit.percent": ["٪", "%"],
+    "rules.effects.remove": ["حذف تخفیف {n, number}", "Remove discount {n, number}"],
+    "rules.conditions.what": ["چه چیزی بررسی شود", "What to check"],
+    "rules.effects.what": ["چه چیزی کم شود", "What it takes off"],
     "rules.conditions.legend": ["چه کسانی می‌توانند استفاده کنند", "Who can use it"],
     "rules.conditions.description": [
       "کد فقط وقتی کار می‌کند که همهٔ شرط‌های زیر برقرار باشند.",
@@ -321,58 +270,196 @@
       "No conditions: the code works on every order."
     ],
     "rules.conditions.add": ["افزودن شرط", "Add a condition"],
-    "rules.discount.legend": ["چه مقدار کم می‌کند", "What it takes off"],
-    "rules.discount.description": [
-      "تخفیف از کالاهایی کم می‌شود که شرط‌ها اجازه می‌دهند.",
-      "The discount is taken off the items the conditions allow."
+    "rules.effects.legend": ["چه مقدار کم می‌کند", "What it takes off"],
+    "rules.effects.description": [
+      "تخفیف‌ها با هم جمع می‌شوند و از کالاهایی کم می‌شوند که شرط‌ها اجازه می‌دهند. اگر سقفی گذاشته شود، کمترین سقف به کار می‌رود.",
+      "The discounts are added together and taken off the items the conditions allow. Where a cap is set, the smallest one wins."
     ],
-    "rules.discount.kind": ["تخفیف", "Discount"],
-    "rules.discount.percent": ["درصدی", "A percentage"],
-    "rules.discount.fixed": ["مبلغ ثابت", "A fixed amount"],
-    "rules.discount.none": ["بدون تخفیف", "No discount"],
-    "rules.discount.percent-value": ["درصد", "Percentage"],
-    "rules.discount.fixed-value": ["مبلغ", "Amount"],
-    "rules.discount.cap": ["حداکثر تا", "Never more than"],
-    "rules.discount.cap-help": ["برای بی‌سقف بودن خالی بگذارید.", "Leave empty for no limit."],
-    "rules.discount.free-shipping": ["ارسال رایگان", "Free delivery"],
-    "rules.discount.free-shipping-help": [
-      "وقتی کد کار کند، هزینهٔ ارسال گرفته نمی‌شود.",
-      "Delivery costs nothing when the code works."
+    "rules.effects.empty": ["هنوز تخفیفی ندارد.", "No discount yet."],
+    "rules.effects.add": ["افزودن تخفیف", "Add a discount"],
+    "rules.what.choose": ["انتخاب کنید…", "Choose…"],
+    "rules.types.MIN_TOTAL": ["حداقل مبلغ سبد", "Minimum order total"],
+    "rules.help.MIN_TOTAL": [
+      "جمع کالاهای سبد باید دست‌کم به این مبلغ برسد.",
+      "The cart’s subtotal has to reach this amount."
     ],
-    "rules.problems.choose-what": [
-      "انتخاب کنید این شرط چه چیزی را بررسی کند.",
-      "Choose what this condition checks."
+    "rules.types.MIN_ITEMS": ["حداقل تعداد کالا", "Minimum number of items"],
+    "rules.help.MIN_ITEMS": [
+      "سبد باید دست‌کم این تعداد کالا داشته باشد.",
+      "The cart has to hold at least this many items."
     ],
-    "rules.problems.amount-needed": ["یک مبلغ وارد کنید.", "Enter an amount."],
-    "rules.problems.fixed-needed": ["مبلغی بیشتر از صفر وارد کنید.", "Enter an amount above zero."],
-    "rules.problems.count-needed": [
-      "یک عدد صحیح، دست‌کم ۱، وارد کنید.",
-      "Enter a whole number of at least 1."
+    "rules.types.SCOPE": ["کالاها، مجموعه‌ها و برندها", "Products, collections and brands"],
+    "rules.help.SCOPE": [
+      "فقط کالاهای مطابق تخفیف می‌گیرند. اگر هیچ کالایی مطابق نباشد، کد پذیرفته نمی‌شود.",
+      "Only matching items are discounted. If none match, the code is refused."
     ],
-    "rules.problems.dates-needed": [
-      "شروع، پایان یا هر دو را انتخاب کنید.",
-      "Choose a start, an end, or both."
+    "rules.types.WINDOW": ["بازهٔ زمانی", "Dates"],
+    "rules.help.WINDOW": [
+      "کد فقط میان این دو زمان کار می‌کند.",
+      "The code works only between these two times."
     ],
-    "rules.problems.dates-order": [
-      "پایان باید بعد از شروع باشد.",
-      "The end has to come after the start."
+    "rules.types.USAGE_LIMIT": ["حداکثر دفعه‌های استفاده", "How many times it can be used"],
+    "rules.help.USAGE_LIMIT": [
+      "تعداد دفعه‌های استفاده از کد را، روی‌هم یا برای هر مشتری، محدود می‌کند.",
+      "Limits how many times the code can be used, in total or by each customer."
     ],
-    "rules.problems.pick-needed": ["دست‌کم یکی را انتخاب کنید.", "Choose at least one."],
-    "rules.problems.uses-needed": [
-      "حداکثرِ کل، حداکثر برای هر مشتری یا هر دو را وارد کنید.",
-      "Enter a total, a limit per customer, or both."
+    "rules.types.AUDIENCE": ["مخاطبان پیشنهاد", "The promotion’s audience"],
+    "rules.help.AUDIENCE": [
+      "فقط خریدارانی که در مخاطبان پیشنهاد هستند.",
+      "Only buyers in the promotion’s audience."
     ],
-    "rules.problems.uses-whole": [
-      "حداکثرها باید عدد صحیح و دست‌کم ۱ باشند.",
-      "Limits are whole numbers of at least 1."
+    "rules.types.FIRST_ORDER": ["فقط نخستین سفارش", "First order only"],
+    "rules.help.FIRST_ORDER": [
+      "فقط مشتریان واردشده‌ای که پیش از این سفارشی نداده‌اند.",
+      "Only signed-in customers who have not placed an order before."
     ],
-    "rules.problems.percent-range": [
-      "یک عدد صحیح از ۱ تا ۱۰۰ وارد کنید.",
-      "Enter a whole number from 1 to 100."
+    "rules.types.NEW_CUSTOMER": ["فقط مشتری تازه", "New customers only"],
+    "rules.help.NEW_CUSTOMER": [
+      "فقط مشتریان واردشده‌ای که پیش از این سفارشی نداده‌اند.",
+      "Only signed-in customers who have not placed an order before."
     ],
-    "rules.problems.cap-positive": [
-      "مبلغی بیشتر از صفر وارد کنید یا خالی بگذارید.",
-      "Enter an amount above zero, or leave it empty."
+    "rules.types.CUSTOMER_ALLOWLIST": ["فقط مشتریان نام‌برده", "Named customers only"],
+    "rules.help.CUSTOMER_ALLOWLIST": [
+      "فقط مشتریانی که اینجا انتخاب می‌کنید.",
+      "Only the customers you choose here."
+    ],
+    "rules.types.VIP_ONLY": ["فقط مشتریان ویژه", "VIP customers only"],
+    "rules.help.VIP_ONLY": [
+      "فقط مشتریان ویژه، یا اگر برچسبی نوشته شود، مشتریانی که آن برچسب را دارند.",
+      "Only VIP customers, or the customers who carry the tag when one is written."
+    ],
+    "rules.types.ONE_PER_CUSTOMER": ["یک بار برای هر مشتری", "Once per customer"],
+    "rules.help.ONE_PER_CUSTOMER": [
+      "هر مشتریِ واردشده می‌تواند این کد را یک بار به کار ببرد. مهمان‌ها نمی‌توانند.",
+      "Each signed-in customer can use this code once. Guests cannot use it."
+    ],
+    "rules.types.CURRENCY": ["ارز", "Currency"],
+    "rules.help.CURRENCY": [
+      "فقط سبدهایی که با این ارزها قیمت‌گذاری شده‌اند.",
+      "Only carts priced in these currencies."
+    ],
+    "rules.types.CUSTOMER_GROUP": ["گروه مشتری", "Customer group"],
+    "rules.help.CUSTOMER_GROUP": [
+      "فقط مشتریان این گروه‌ها، یا مشتریانی که در گروه‌های کنارگذاشته نیستند.",
+      "Only customers in these groups, or not in the ones left out."
+    ],
+    "rules.types.SHIP_TO_DIVISION": ["مقصد ارسال", "Delivery place"],
+    "rules.help.SHIP_TO_DIVISION": [
+      "فقط سفارش‌هایی که به این مکان‌ها یا جاهای درون آن‌ها ارسال می‌شوند.",
+      "Only orders delivered to these places or to places inside them."
+    ],
+    "rules.types.COUNTRY": ["کشور مقصد", "Delivery country"],
+    "rules.help.COUNTRY": [
+      "فقط سفارش‌هایی که به این کشورها ارسال می‌شوند، یا به کشورهای کنارگذاشته ارسال نمی‌شوند.",
+      "Only orders delivered to these countries, or not to the ones left out."
+    ],
+    "rules.types.PERCENTAGE": ["تخفیف درصدی", "A percentage off"],
+    "rules.help.PERCENTAGE": [
+      "درصدی از کالاهای مشمول را کم می‌کند.",
+      "Takes a percentage off the items it applies to."
+    ],
+    "rules.types.FIXED": ["تخفیف مبلغ ثابت", "A fixed amount off"],
+    "rules.help.FIXED": ["مبلغی ثابت از سفارش کم می‌کند.", "Takes a fixed amount off the order."],
+    "rules.types.CAP": ["سقف تخفیف", "A limit on the discount"],
+    "rules.help.CAP": [
+      "کل تخفیف این کد هرگز از این مبلغ بیشتر نمی‌شود.",
+      "The code’s whole discount never goes above this amount."
+    ],
+    "rules.types.FREE_SHIPPING": ["ارسال رایگان", "Free delivery"],
+    "rules.help.FREE_SHIPPING": [
+      "هزینهٔ ارسال حذف می‌شود. هم صفحهٔ پرداخت و هم میز سفارش آن را روی سفارش اعمال می‌کنند و خریدار هزینهٔ ارسال نمی‌پردازد.",
+      "The delivery fee is waived. Checkout and the order desk both apply it to the order, so the buyer pays nothing for delivery."
+    ],
+    "rules.types.TIERED": ["تخفیف پلکانی بر پایهٔ مبلغ خرید", "Spend more, save more"],
+    "rules.help.TIERED": [
+      "بالاترین پله‌ای که جمع سبد به آن برسد، درصد یا مبلغ خودش را کم می‌کند.",
+      "The highest tier the cart’s subtotal reaches takes its percentage or amount off."
+    ],
+    "rules.types.BUY_X_GET_Y": ["چند تا بخرید، چند تا با تخفیف", "Buy some, get some"],
+    "rules.help.BUY_X_GET_Y": [
+      "در هر گروه کامل، ارزان‌ترین کالاها تخفیف می‌گیرند.",
+      "In every complete group of items, the cheapest ones are discounted."
+    ],
+    "rules.types.GIFT_WITH_PURCHASE": ["هدیه همراه خرید", "Gift with purchase"],
+    "rules.help.GIFT_WITH_PURCHASE": [
+      "برای کدهایی که از پیش آن را دارند نگه داشته می‌شود. برای کالای رایگان، «چند تا بخرید، چند تا با تخفیف» را با ۱۰۰٪ تخفیف به کار ببرید.",
+      "Kept for codes that already carry it. For a free item, use “Buy some, get some” at 100% off."
+    ],
+    "rules.settings.MIN_TOTAL-cents": ["دست‌کم", "At least"],
+    "rules.settings.MIN_ITEMS-count": ["دست‌کم", "At least"],
+    "rules.settings.SCOPE-includeProducts": ["فقط این کالاها", "Only these products"],
+    "rules.settings.SCOPE-includeCollections": [
+      "فقط کالاهای این مجموعه‌ها",
+      "Only items in these collections"
+    ],
+    "rules.settings.SCOPE-includeBrands": ["فقط کالاهای این برندها", "Only items of these brands"],
+    "rules.settings.SCOPE-excludeProducts": ["به‌جز این کالاها", "Except these products"],
+    "rules.settings.SCOPE-excludeCollections": [
+      "به‌جز کالاهای این مجموعه‌ها",
+      "Except items in these collections"
+    ],
+    "rules.settings.SCOPE-excludeBrands": [
+      "به‌جز کالاهای این برندها",
+      "Except items of these brands"
+    ],
+    "rules.settings.WINDOW-startsAt": ["شروع", "Starts"],
+    "rules.settings.WINDOW-endsAt": ["پایان", "Ends"],
+    "rules.settings.USAGE_LIMIT-maxTotal": ["روی‌هم، حداکثر", "In total, at most"],
+    "rules.settings.USAGE_LIMIT-maxPerCustomer": ["برای هر مشتری، حداکثر", "Per customer, at most"],
+    "rules.settings.USAGE_LIMIT-scope": ["شمارش روی", "Counted over"],
+    "rules.settings.CUSTOMER_ALLOWLIST-userIds": ["مشتریان", "Customers"],
+    "rules.settings.VIP_ONLY-tag": ["برچسب مشتری", "Customer tag"],
+    "rules.settings.CURRENCY-currency": ["ارز", "Currency"],
+    "rules.settings.CURRENCY-in": ["ارزها", "Currencies"],
+    "rules.settings.CUSTOMER_GROUP-in": ["فقط این گروه‌ها", "Only these groups"],
+    "rules.settings.CUSTOMER_GROUP-notIn": ["به‌جز این گروه‌ها", "Except these groups"],
+    "rules.settings.SHIP_TO_DIVISION-divisionIds": ["مکان‌ها", "Places"],
+    "rules.settings.COUNTRY-in": ["فقط این کشورها", "Only these countries"],
+    "rules.settings.COUNTRY-notIn": ["به‌جز این کشورها", "Except these countries"],
+    "rules.settings.PERCENTAGE-percent": ["درصد", "Percentage"],
+    "rules.settings.FIXED-cents": ["مبلغ", "Amount"],
+    "rules.settings.CAP-maxCents": ["حداکثر تا", "Never more than"],
+    "rules.settings.TIERED-tiers": ["پله‌ها", "Tiers"],
+    "rules.settings.TIERED-tiers-minCents": [
+      "وقتی جمع سبد به این مبلغ برسد",
+      "When the subtotal reaches"
+    ],
+    "rules.settings.TIERED-tiers-percent": ["درصد تخفیف", "Percentage off"],
+    "rules.settings.TIERED-tiers-cents": ["مبلغ تخفیف", "Amount off"],
+    "rules.settings.BUY_X_GET_Y-buy": ["تعداد کالای خریداری‌شده", "Items bought"],
+    "rules.settings.BUY_X_GET_Y-get": ["تعداد کالای تخفیف‌دار", "Items discounted"],
+    "rules.settings.BUY_X_GET_Y-discountPercent": [
+      "درصد تخفیف آن کالاها",
+      "Percentage off those items"
+    ],
+    "rules.settings.GIFT_WITH_PURCHASE-giftProductId": ["کالای هدیه", "Gift product"],
+    "rules.settings.GIFT_WITH_PURCHASE-minCents": ["دست‌کم مبلغ سبد", "Minimum subtotal"],
+    "rules.options.USAGE_LIMIT-scope-code": ["همین کد", "This code alone"],
+    "rules.options.USAGE_LIMIT-scope-rulebook": [
+      "همهٔ کدهای پیشنهاد",
+      "Every code of its promotion"
+    ],
+    "rules.value.optional": ["اختیاری", "Optional"],
+    "rules.value.none": ["هیچ‌کدام", "None"],
+    "rules.value.time": ["ساعتِ {label}", "Time for {label}"],
+    "rules.value.empty": ["خالی", "Empty"],
+    "rules.value.not-drawn": [
+      "این تنظیم همان‌طور که هست نگه داشته می‌شود.",
+      "This setting is kept as it is."
+    ],
+    "rules.value.no-rows": ["هنوز ردیفی ندارد.", "No rows yet."],
+    "rules.value.row": ["ردیف {n, number}", "Row {n, number}"],
+    "rules.value.remove-row": ["حذف ردیف {n, number}", "Remove row {n, number}"],
+    "rules.value.add-row": ["افزودن ردیف", "Add a row"],
+    "rules.unit.percent": ["٪", "%"],
+    "rules.problems.choose-what": ["انتخاب کنید این ردیف چه کند.", "Choose what this row does."],
+    "rules.problems.required": ["این را پر کنید.", "Fill this in."],
+    "rules.problems.whole": ["یک عدد صحیح وارد کنید.", "Enter a whole number."],
+    "rules.problems.at-least": ["عددی برابر {min} یا بیشتر وارد کنید.", "Enter {min} or more."],
+    "rules.problems.at-most": ["عددی برابر {max} یا کمتر وارد کنید.", "Enter {max} or less."],
+    "rules.problems.between": [
+      "عددی از {min} تا {max} وارد کنید.",
+      "Enter a number from {min} to {max}."
     ],
     "rules.governed": [
       "این کد از قاعده‌های منتشرشدهٔ پیشنهادش پیروی می‌کند، پس قاعده‌هایی که روی خود کد ذخیره شده‌اند به کار نمی‌روند. آن‌ها را در پیشنهاد تغییر دهید.",
@@ -382,33 +469,19 @@
       "ارز اصلی فروشگاه خوانده نشد، برای همین فعلاً مبلغ‌ها را اینجا نمی‌توان تغییر داد.",
       "The shop’s main currency could not be read, so amounts cannot be changed here right now."
     ],
+    "rules.money-note": [
+      "مبلغ‌ها به ارز هر سفارش خوانده می‌شوند و اینجا با واحد ارز اصلی فروشگاه ({currency}) نوشته می‌شوند.",
+      "Amounts are read in each order’s own currency. You type them here in units of the shop’s main currency ({currency})."
+    ],
+    "rules.no-types": ["نوعی برای افزودن در دسترس نیست.", "There is nothing of this kind to add."],
     "rules.kept.note": [
       "{count, plural, other {# قاعده همان‌طور که هست نگه داشته می‌شود: این فرم نمی‌تواند تغییرش دهد.}}",
       "{count, plural, one {This rule is kept as it is: this form cannot change it.} other {These # rules are kept as they are: this form cannot change them.}}"
     ],
-    "rules.kept.types.AUDIENCE": ["مخاطبان پیشنهاد", "The promotion’s audience"],
-    "rules.kept.types.BUY_X_GET_Y": [
-      "خرید چند کالا و تخفیف روی کالاهای بعدی",
-      "Buy some, get some"
+    "rules.kept.legacy": [
+      "قاعده‌هایی از نسخه‌های پیشین هم هستند: همان‌طور که هستند می‌مانند، اما دیگر افزودن یا تغییرشان ممکن نیست.",
+      "Some come from an older version: they stay as they are, but they can no longer be added or changed."
     ],
-    "rules.kept.types.COUNTRY": ["کشور مقصد", "Delivery country"],
-    "rules.kept.types.CUSTOMER_ALLOWLIST": ["فقط مشتریان نام‌برده", "Named customers only"],
-    "rules.kept.types.GIFT_WITH_PURCHASE": ["هدیه همراه خرید", "Gift with purchase"],
-    "rules.kept.types.TIERED": ["تخفیف پلکانی بر پایهٔ مبلغ خرید", "Spend more, save more"],
-    "rules.kept.types.SCOPE": [
-      "کالاها، مجموعه‌ها یا برندها با هم",
-      "Products, collections or brands, together"
-    ],
-    "rules.kept.types.CUSTOMER_GROUP": [
-      "گروه‌های مشتری، شامل و جز با هم",
-      "Customer groups, in and out together"
-    ],
-    "rules.kept.types.VIP_ONLY": ["مشتریان دارای یک برچسب", "Customers with a tag"],
-    "rules.kept.types.USAGE_LIMIT": ["حداکثر دفعه‌های استفاده", "Usage limit"],
-    "rules.kept.types.PERCENTAGE": ["یک تخفیف درصدی دیگر", "Another percentage off"],
-    "rules.kept.types.FIXED": ["یک تخفیف مبلغی دیگر", "Another amount off"],
-    "rules.kept.types.CAP": ["یک سقف دیگر برای تخفیف", "Another limit on the discount"],
-    "rules.kept.types.FREE_SHIPPING": ["ارسال رایگان، دوباره", "Free delivery, again"],
     "rules.summary.title": ["به زبان ساده", "In plain words"],
     "rules.summary.whole": ["{effect} {conditions}.", "{effect} {conditions}."],
     "rules.summary.everyone": ["{effect} برای همهٔ سفارش‌ها.", "{effect} on every order."],
@@ -427,7 +500,6 @@
     ],
     "rules.summary.percent": ["{percent} تخفیف", "{percent} off"],
     "rules.summary.fixed": ["{amount} تخفیف", "{amount} off"],
-    "rules.summary.capped": ["{discount} (حداکثر {cap})", "{discount} (at most {cap})"],
     "rules.summary.free-shipping": ["ارسال رایگان", "free delivery"],
     "rules.summary.subtotal": ["برای سفارش‌های دست‌کم {amount}", "on orders of at least {amount}"],
     "rules.summary.items": [
@@ -499,6 +571,38 @@
     "rules.summary.count.currency": [
       "{count, plural, other {# ارز}}",
       "{count, plural, one {# currency} other {# currencies}}"
+    ],
+    "rules.summary.cap": ["حداکثر {cap} روی‌هم", "never more than {cap} in all"],
+    "rules.summary.countries-in": [
+      "برای سفارش‌های ارسالی به {names}",
+      "for orders delivered to {names}"
+    ],
+    "rules.summary.countries-not-in": [
+      "برای سفارش‌هایی که به {names} ارسال نمی‌شوند",
+      "for orders not delivered to {names}"
+    ],
+    "rules.summary.customers-in": ["فقط برای {names}", "only for {names}"],
+    "rules.summary.vip-tag": ["برای مشتریان دارای برچسب «{tag}»", "for customers tagged “{tag}”"],
+    "rules.summary.audience": ["برای مخاطبان پیشنهاد", "for the promotion’s audience"],
+    "rules.summary.buy-get": [
+      "{percent} تخفیف روی ارزان‌ترین {get, number} کالا از هر {buy, number} کالای خریداری‌شده",
+      "{percent} off the cheapest {get, number} of every {buy, number} items bought, plus those"
+    ],
+    "rules.summary.tier": ["{off} از {from}", "{off} from {from}"],
+    "rules.summary.tiered": ["تخفیف پلکانی: {tiers}", "a tiered discount: {tiers}"],
+    "rules.summary.plain": ["{rule} ({settings})", "{rule} ({settings})"],
+    "rules.summary.setting": ["{setting}: {value}", "{setting}: {value}"],
+    "rules.summary.count.customers": [
+      "{count, plural, other {# مشتری}}",
+      "{count, plural, one {# customer} other {# customers}}"
+    ],
+    "rules.summary.count.countries": [
+      "{count, plural, other {# کشور}}",
+      "{count, plural, one {# country} other {# countries}}"
+    ],
+    "rules.summary.count.rows": [
+      "{count, plural, other {# ردیف}}",
+      "{count, plural, one {# row} other {# rows}}"
     ]
   }
 }

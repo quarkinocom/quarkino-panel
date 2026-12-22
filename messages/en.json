@@ -20304,126 +20304,148 @@
         "detail-sub": "{used, plural, one {# use} other {# uses}}",
         "no-rules": "No rules",
         "rules": {
-          "condition": "Condition {n, number}",
-          "move-up": "Move condition {n, number} up",
-          "move-down": "Move condition {n, number} down",
-          "remove": "Remove condition {n, number}",
-          "what": {
-            "label": "What to check",
-            "choose": "Choose…",
-            "subtotal": "Order total",
-            "items": "Number of items",
-            "dates": "Dates",
-            "products": "Products",
-            "collections": "Collections",
-            "brands": "Brands",
-            "groups": "Customer group",
-            "regions": "Delivery place",
-            "currency": "Currency",
-            "uses": "How many times it can be used",
-            "once": "Once per customer",
-            "first-order": "First order only",
-            "vip": "VIP customers only"
-          },
-          "how": {
-            "label": "Which",
-            "products": {
-              "in": "Any of these products",
-              "not-in": "None of these products"
-            },
-            "collections": {
-              "in": "Items in any of these collections",
-              "not-in": "Items in none of these collections"
-            },
-            "brands": {
-              "in": "Items of any of these brands",
-              "not-in": "Items of none of these brands"
-            },
-            "groups": {
-              "in": "Customers in one of these groups",
-              "not-in": "Customers in none of these groups"
-            }
-          },
-          "value": {
-            "subtotal": "At least",
-            "items": "At least",
-            "starts": "Starts",
-            "ends": "Ends",
-            "starts-time": "Start time",
-            "ends-time": "End time",
-            "optional": "Optional",
-            "uses-total": "In total, at most",
-            "uses-customer": "Per customer, at most",
-            "products": "Products",
-            "collections": "Collections",
-            "brands": "Brands",
-            "groups": "Groups",
-            "regions": "Places",
-            "currency": "Currencies"
-          },
-          "plain": {
-            "once": "Each signed-in customer can use this code once. Guests cannot use it.",
-            "first-order": "Only signed-in customers who have not placed an order before.",
-            "vip": "Only customers marked as VIP."
-          },
-          "unit": {
-            "items": "items",
-            "times": "times",
-            "percent": "%"
-          },
           "conditions": {
+            "item": "Condition {n, number}",
+            "move-up": "Move condition {n, number} up",
+            "move-down": "Move condition {n, number} down",
+            "remove": "Remove condition {n, number}",
+            "what": "What to check",
             "legend": "Who can use it",
             "description": "The code works only when every condition below is met.",
             "empty": "No conditions: the code works on every order.",
             "add": "Add a condition"
           },
-          "discount": {
+          "effects": {
+            "item": "Discount {n, number}",
+            "move-up": "Move discount {n, number} up",
+            "move-down": "Move discount {n, number} down",
+            "remove": "Remove discount {n, number}",
+            "what": "What it takes off",
             "legend": "What it takes off",
-            "description": "The discount is taken off the items the conditions allow.",
-            "kind": "Discount",
-            "percent": "A percentage",
-            "fixed": "A fixed amount",
-            "none": "No discount",
-            "percent-value": "Percentage",
-            "fixed-value": "Amount",
-            "cap": "Never more than",
-            "cap-help": "Leave empty for no limit.",
-            "free-shipping": "Free delivery",
-            "free-shipping-help": "Delivery costs nothing when the code works."
+            "description": "The discounts are added together and taken off the items the conditions allow. Where a cap is set, the smallest one wins.",
+            "empty": "No discount yet.",
+            "add": "Add a discount"
+          },
+          "what": {
+            "choose": "Choose…"
+          },
+          "types": {
+            "MIN_TOTAL": "Minimum order total",
+            "MIN_ITEMS": "Minimum number of items",
+            "SCOPE": "Products, collections and brands",
+            "WINDOW": "Dates",
+            "USAGE_LIMIT": "How many times it can be used",
+            "AUDIENCE": "The promotion’s audience",
+            "FIRST_ORDER": "First order only",
+            "NEW_CUSTOMER": "New customers only",
+            "CUSTOMER_ALLOWLIST": "Named customers only",
+            "VIP_ONLY": "VIP customers only",
+            "ONE_PER_CUSTOMER": "Once per customer",
+            "CURRENCY": "Currency",
+            "CUSTOMER_GROUP": "Customer group",
+            "SHIP_TO_DIVISION": "Delivery place",
+            "COUNTRY": "Delivery country",
+            "PERCENTAGE": "A percentage off",
+            "FIXED": "A fixed amount off",
+            "CAP": "A limit on the discount",
+            "FREE_SHIPPING": "Free delivery",
+            "TIERED": "Spend more, save more",
+            "BUY_X_GET_Y": "Buy some, get some",
+            "GIFT_WITH_PURCHASE": "Gift with purchase"
+          },
+          "help": {
+            "MIN_TOTAL": "The cart’s subtotal has to reach this amount.",
+            "MIN_ITEMS": "The cart has to hold at least this many items.",
+            "SCOPE": "Only matching items are discounted. If none match, the code is refused.",
+            "WINDOW": "The code works only between these two times.",
+            "USAGE_LIMIT": "Limits how many times the code can be used, in total or by each customer.",
+            "AUDIENCE": "Only buyers in the promotion’s audience.",
+            "FIRST_ORDER": "Only signed-in customers who have not placed an order before.",
+            "NEW_CUSTOMER": "Only signed-in customers who have not placed an order before.",
+            "CUSTOMER_ALLOWLIST": "Only the customers you choose here.",
+            "VIP_ONLY": "Only VIP customers, or the customers who carry the tag when one is written.",
+            "ONE_PER_CUSTOMER": "Each signed-in customer can use this code once. Guests cannot use it.",
+            "CURRENCY": "Only carts priced in these currencies.",
+            "CUSTOMER_GROUP": "Only customers in these groups, or not in the ones left out.",
+            "SHIP_TO_DIVISION": "Only orders delivered to these places or to places inside them.",
+            "COUNTRY": "Only orders delivered to these countries, or not to the ones left out.",
+            "PERCENTAGE": "Takes a percentage off the items it applies to.",
+            "FIXED": "Takes a fixed amount off the order.",
+            "CAP": "The code’s whole discount never goes above this amount.",
+            "FREE_SHIPPING": "The delivery fee is waived. Checkout and the order desk both apply it to the order, so the buyer pays nothing for delivery.",
+            "TIERED": "The highest tier the cart’s subtotal reaches takes its percentage or amount off.",
+            "BUY_X_GET_Y": "In every complete group of items, the cheapest ones are discounted.",
+            "GIFT_WITH_PURCHASE": "Kept for codes that already carry it. For a free item, use “Buy some, get some” at 100% off."
+          },
+          "settings": {
+            "MIN_TOTAL-cents": "At least",
+            "MIN_ITEMS-count": "At least",
+            "SCOPE-includeProducts": "Only these products",
+            "SCOPE-includeCollections": "Only items in these collections",
+            "SCOPE-includeBrands": "Only items of these brands",
+            "SCOPE-excludeProducts": "Except these products",
+            "SCOPE-excludeCollections": "Except items in these collections",
+            "SCOPE-excludeBrands": "Except items of these brands",
+            "WINDOW-startsAt": "Starts",
+            "WINDOW-endsAt": "Ends",
+            "USAGE_LIMIT-maxTotal": "In total, at most",
+            "USAGE_LIMIT-maxPerCustomer": "Per customer, at most",
+            "USAGE_LIMIT-scope": "Counted over",
+            "CUSTOMER_ALLOWLIST-userIds": "Customers",
+            "VIP_ONLY-tag": "Customer tag",
+            "CURRENCY-currency": "Currency",
+            "CURRENCY-in": "Currencies",
+            "CUSTOMER_GROUP-in": "Only these groups",
+            "CUSTOMER_GROUP-notIn": "Except these groups",
+            "SHIP_TO_DIVISION-divisionIds": "Places",
+            "COUNTRY-in": "Only these countries",
+            "COUNTRY-notIn": "Except these countries",
+            "PERCENTAGE-percent": "Percentage",
+            "FIXED-cents": "Amount",
+            "CAP-maxCents": "Never more than",
+            "TIERED-tiers": "Tiers",
+            "TIERED-tiers-minCents": "When the subtotal reaches",
+            "TIERED-tiers-percent": "Percentage off",
+            "TIERED-tiers-cents": "Amount off",
+            "BUY_X_GET_Y-buy": "Items bought",
+            "BUY_X_GET_Y-get": "Items discounted",
+            "BUY_X_GET_Y-discountPercent": "Percentage off those items",
+            "GIFT_WITH_PURCHASE-giftProductId": "Gift product",
+            "GIFT_WITH_PURCHASE-minCents": "Minimum subtotal"
+          },
+          "options": {
+            "USAGE_LIMIT-scope-code": "This code alone",
+            "USAGE_LIMIT-scope-rulebook": "Every code of its promotion"
+          },
+          "value": {
+            "optional": "Optional",
+            "none": "None",
+            "time": "Time for {label}",
+            "empty": "Empty",
+            "not-drawn": "This setting is kept as it is.",
+            "no-rows": "No rows yet.",
+            "row": "Row {n, number}",
+            "remove-row": "Remove row {n, number}",
+            "add-row": "Add a row"
+          },
+          "unit": {
+            "percent": "%"
           },
           "problems": {
-            "choose-what": "Choose what this condition checks.",
-            "amount-needed": "Enter an amount.",
-            "fixed-needed": "Enter an amount above zero.",
-            "count-needed": "Enter a whole number of at least 1.",
-            "dates-needed": "Choose a start, an end, or both.",
-            "dates-order": "The end has to come after the start.",
-            "pick-needed": "Choose at least one.",
-            "uses-needed": "Enter a total, a limit per customer, or both.",
-            "uses-whole": "Limits are whole numbers of at least 1.",
-            "percent-range": "Enter a whole number from 1 to 100.",
-            "cap-positive": "Enter an amount above zero, or leave it empty."
+            "choose-what": "Choose what this row does.",
+            "required": "Fill this in.",
+            "whole": "Enter a whole number.",
+            "at-least": "Enter {min} or more.",
+            "at-most": "Enter {max} or less.",
+            "between": "Enter a number from {min} to {max}."
           },
           "governed": "This code follows its promotion’s published rules, so the rules saved on the code itself are not used. Change them in the promotion.",
           "no-currency": "The shop’s main currency could not be read, so amounts cannot be changed here right now.",
+          "money-note": "Amounts are read in each order’s own currency. You type them here in units of the shop’s main currency ({currency}).",
+          "no-types": "There is nothing of this kind to add.",
           "kept": {
             "note": "{count, plural, one {This rule is kept as it is: this form cannot change it.} other {These # rules are kept as they are: this form cannot change them.}}",
-            "types": {
-              "AUDIENCE": "The promotion’s audience",
-              "BUY_X_GET_Y": "Buy some, get some",
-              "COUNTRY": "Delivery country",
-              "CUSTOMER_ALLOWLIST": "Named customers only",
-              "GIFT_WITH_PURCHASE": "Gift with purchase",
-              "TIERED": "Spend more, save more",
-              "SCOPE": "Products, collections or brands, together",
-              "CUSTOMER_GROUP": "Customer groups, in and out together",
-              "VIP_ONLY": "Customers with a tag",
-              "USAGE_LIMIT": "Usage limit",
-              "PERCENTAGE": "Another percentage off",
-              "FIXED": "Another amount off",
-              "CAP": "Another limit on the discount",
-              "FREE_SHIPPING": "Free delivery, again"
-            }
+            "legacy": "Some come from an older version: they stay as they are, but they can no longer be added or changed."
           },
           "summary": {
             "title": "In plain words",
@@ -20435,7 +20457,6 @@
             "with-kept": "{sentence} {count, plural, one {One more rule applies that this form does not change.} other {# more rules apply that this form does not change.}}",
             "percent": "{percent} off",
             "fixed": "{amount} off",
-            "capped": "{discount} (at most {cap})",
             "free-shipping": "free delivery",
             "subtotal": "on orders of at least {amount}",
             "items": "{count, plural, one {on orders of at least # item} other {on orders of at least # items}}",
@@ -20466,8 +20487,22 @@
               "brands": "{count, plural, one {# brand} other {# brands}}",
               "groups": "{count, plural, one {# customer group} other {# customer groups}}",
               "regions": "{count, plural, one {# place} other {# places}}",
-              "currency": "{count, plural, one {# currency} other {# currencies}}"
-            }
+              "currency": "{count, plural, one {# currency} other {# currencies}}",
+              "customers": "{count, plural, one {# customer} other {# customers}}",
+              "countries": "{count, plural, one {# country} other {# countries}}",
+              "rows": "{count, plural, one {# row} other {# rows}}"
+            },
+            "cap": "never more than {cap} in all",
+            "countries-in": "for orders delivered to {names}",
+            "countries-not-in": "for orders not delivered to {names}",
+            "customers-in": "only for {names}",
+            "vip-tag": "for customers tagged “{tag}”",
+            "audience": "for the promotion’s audience",
+            "buy-get": "{percent} off the cheapest {get, number} of every {buy, number} items bought, plus those",
+            "tier": "{off} from {from}",
+            "tiered": "a tiered discount: {tiers}",
+            "plain": "{rule} ({settings})",
+            "setting": "{setting}: {value}"
           }
         }
       }
