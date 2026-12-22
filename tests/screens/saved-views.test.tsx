@@ -5,7 +5,9 @@ import * as React from "react";
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 
 import type { RawResponse, RequestSpec } from "../../src/lib/api/transport.ts";
-import { stateOf } from "../../src/screens/saved-views.ts";
+import type { Operation } from "../../src/lib/api/operations.ts";
+import type { RequestParts } from "../../src/lib/pages/binding.ts";
+import { savedViewsFor, stateOf } from "../../src/screens/saved-views.ts";
 import { UsersScreen } from "../../src/screens/users/UsersScreen.tsx";
 import { refusal, renderScreen, type ScreenOptions } from "../support/screen.tsx";
 
@@ -83,6 +85,30 @@ test("the default view opens when the address asks nothing", async () => {
   const { sent } = show({ answer: views({ ok: true, status: 200, body: fallback }) });
   await waitFor(() => assert.equal(asked(sent)?.role, "ADMIN"));
   assert.equal(pressed(/^Admins first/), "true");
+  assert.ok(screen.queryByText("Modified", { exact: true }) === null);
+});
+
+test("a view saved without a page size or with an empty search is not modified when chosen", async () => {
+  const { sent } = show();
+  fireEvent.click(await screen.findByRole("button", { name: /^My customers/ }));
+  await waitFor(() => assert.equal(asked(sent)?.role, "CUSTOMER"));
+  assert.equal(pressed(/^My customers/), "true");
+  assert.ok(screen.queryByText("Modified", { exact: true }) === null);
+});
+
+test("a change to a view the server refuses is said, not lost", async () => {
+  show({
+    answer: (spec) =>
+      spec.method === "POST" && spec.path.endsWith("/default")
+        ? refusal(500, "INTERNAL", "Could not make it the default.")
+        : null,
+  });
+  fireEvent.click(await screen.findByRole("button", { name: /^My customers/ }));
+  fireEvent.keyDown(await screen.findByRole("button", { name: "Manage My customers" }), {
+    key: "Enter",
+  });
+  fireEvent.click(await screen.findByRole("menuitem", { name: "Make default" }));
+  assert.ok(await screen.findByText("Could not make it the default.", { exact: true }));
 });
 
 test("with no views saved there is every record, and a way to save one", async () => {
@@ -167,4 +193,43 @@ test("a stored question is read field by field, and what is not the panel's is d
     },
   );
   assert.deepEqual(stateOf({ sort: [{ field: "email", dir: "sideways" }], pageSize: 2.5 }), {});
+  // Empty is absent, as the panel writes it.
+  assert.deepEqual(stateOf({ search: " ", sort: [], filters: {}, range: { from: "" } }), {});
+});
+
+test("the store sends each change to its own operation, and reads back the panel's shape", async () => {
+  const calls: string[] = [];
+  const wire = {
+    id: "svw_1",
+    resource: "users",
+    name: "Late",
+    query: { search: "late", other: 1 },
+    scope: "ROLE",
+    isDefault: false,
+    mine: true,
+    createdAt: "2026-11-02T09:00:00.000Z",
+    updatedAt: "2026-11-02T09:00:00.000Z",
+  };
+  const perform = async (operation: Operation, parts?: RequestParts) => {
+    calls.push(`${operation.id} ${JSON.stringify(parts ?? {})}`);
+    return operation.id === "listSavedViews"
+      ? { views: [wire], total: 1, page: 1, pageSize: 100 }
+      : wire;
+  };
+  const store = savedViewsFor("users").store(perform);
+  assert.equal(store.shared, true);
+  assert.deepEqual(
+    (await store.list("users")).map((view) => view.state),
+    [{ search: "late" }],
+  );
+  const updated = await store.update("svw_1", { name: "Later" });
+  assert.equal(updated.scope, "ROLE");
+  await store.setDefault("svw_1");
+  await store.remove("svw_1");
+  assert.deepEqual(calls, [
+    'listSavedViews {"query":{"resource":"users","pageSize":"100"}}',
+    'updateSavedView {"params":{"id":"svw_1"},"body":{"name":"Later"}}',
+    'makeSavedViewDefault {"params":{"id":"svw_1"}}',
+    'deleteSavedView {"params":{"id":"svw_1"}}',
+  ]);
 });

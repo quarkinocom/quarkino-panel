@@ -17,6 +17,7 @@ import { NativeSelect } from "@/components/ui/native-select";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Skeleton } from "@/components/ui/skeleton";
 import { StatusChip } from "@/components/ui/status-chip";
+import { useToast } from "@/components/ui/toast";
 import type { ColumnPreferences } from "@/hooks/useTablePreferences";
 import { isAppError } from "@/lib/api/app-error";
 import type { ListQuery } from "@/lib/api/list-query";
@@ -99,6 +100,23 @@ export function SavedViews({
   const [scope, setScope] = React.useState<SavedViewScope>("PRIVATE");
   const [saving, setSaving] = React.useState(false);
   const [deleting, setDeleting] = React.useState<SavedView | null>(null);
+  const toast = useToast();
+
+  /** A change to a view, with a refusal said rather than lost. */
+  const change = async (work: () => Promise<unknown>) => {
+    try {
+      await work();
+      onChanged();
+      return true;
+    } catch (error) {
+      toast({
+        title: isAppError(error) ? error.message : t("not-changed"),
+        variant: "error",
+        requestId: isAppError(error) ? error.requestId : undefined,
+      });
+      return false;
+    }
+  };
 
   const active = views.find((view) => view.id === activeId) ?? null;
   const dirty = active ? isViewDirty(active, query, columns) : false;
@@ -130,8 +148,7 @@ export function SavedViews({
     if (!active) return;
     setSaving(true);
     try {
-      await store.update(active.id, { state: captureView(query, columns) });
-      onChanged();
+      await change(() => store.update(active.id, { state: captureView(query, columns) }));
     } finally {
       setSaving(false);
     }
@@ -329,7 +346,7 @@ export function SavedViews({
           <DropdownMenuContent>
             <DropdownMenuItem
               disabled={active.isDefault}
-              onSelect={() => void store.setDefault(active.id).then(onChanged)}
+              onSelect={() => void change(() => store.setDefault(active.id))}
             >
               {t("make-default")}
             </DropdownMenuItem>
@@ -353,9 +370,8 @@ export function SavedViews({
           onConfirm={() => {
             const view = deleting;
             setDeleting(null);
-            void store.remove(view.id).then(() => {
-              onChanged();
-              if (view.id === activeId) onApply(null);
+            void change(() => store.remove(view.id)).then((done) => {
+              if (done && view.id === activeId) onApply(null);
             });
           }}
         />

@@ -36,19 +36,28 @@ const isSort = (value: unknown): value is ListSort =>
   typeof value.field === "string" &&
   (value.dir === "asc" || value.dir === "desc");
 
-/** What of a stored `query` this panel can ask again. */
+/**
+ * What of a stored `query` this panel can ask again, in the shape
+ * `captureView` writes: an empty search, sort, filter set or range is left out
+ * rather than kept, or a view would read as changed the moment it is chosen.
+ */
 export function stateOf(query: unknown): SavedViewState {
   if (!isRecord(query)) return {};
   const state: SavedViewState = {};
-  if (typeof query.search === "string") state.search = query.search;
-  if (Array.isArray(query.sort) && query.sort.every(isSort)) state.sort = query.sort;
-  if (isRecord(query.filters)) state.filters = query.filters;
+  if (typeof query.search === "string" && query.search.trim()) state.search = query.search;
+  if (Array.isArray(query.sort) && query.sort.length > 0 && query.sort.every(isSort)) {
+    state.sort = query.sort;
+  }
+  if (isRecord(query.filters) && Object.keys(query.filters).length > 0) {
+    state.filters = query.filters;
+  }
   if (isRecord(query.range)) {
     const { from, to } = query.range;
-    state.range = {
-      ...(typeof from === "string" ? { from } : {}),
-      ...(typeof to === "string" ? { to } : {}),
+    const range = {
+      ...(typeof from === "string" && from ? { from } : {}),
+      ...(typeof to === "string" && to ? { to } : {}),
     };
+    if (range.from || range.to) state.range = range;
   }
   if (typeof query.pageSize === "number" && Number.isInteger(query.pageSize)) {
     state.pageSize = query.pageSize;

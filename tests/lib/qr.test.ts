@@ -83,3 +83,9 @@ test("every code has its three finder patterns, whichever mask scans best", () =
     assert.ok(grid[y + 3]![x + 3]!);
   }
 });
+
+test("the mask chosen by itself is one of the eight, so the fingerprints cover it", () => {
+  const chosen = fingerprint(encodeQr(SETUP)!);
+  const fixed = Array.from({ length: 8 }, (_, mask) => fingerprint(encodeQr(SETUP, mask)!));
+  assert.ok(fixed.includes(chosen));
+});

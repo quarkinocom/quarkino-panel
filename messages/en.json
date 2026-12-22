@@ -942,7 +942,8 @@
     "loading": "Loading saved views",
     "failed": "Saved views could not be loaded. The list below still works.",
     "retry": "Try again",
-    "not-saved": "The view was not saved. Try again."
+    "not-saved": "The view was not saved. Try again.",
+    "not-changed": "The view was not changed. Try again."
   },
   "windows": {
     "chrome": "{window} window",

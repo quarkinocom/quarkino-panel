@@ -6,13 +6,15 @@
  * shows a phone: an authenticator's setup address or a link. Anything longer
  * returns `null`, and the caller shows the text instead.
  *
- * Written to ISO/IEC 18004 rather than taken from a package: the smallest
- * maintained one measured (uqr 0.1.3, MIT) is 7.8 KB gzipped, most of it modes
- * and renderers a panel does not use, and this file is 3.7 KB gzipped with its
- * comments. Before it was committed it matched that package module for module
- * under every mask, on versions 1 to 10, Persian text included;
- * `tests/lib/qr.test.ts` keeps fingerprints of the package's output so the
- * agreement is checked on every run.
+ * The encoding follows Project Nayuki's QR Code generator library (MIT; see
+ * THIRD_PARTY_NOTICES.md), cut down to what a panel needs, rather than adding
+ * a package: the smallest maintained one measured (uqr 0.1.3, MIT, itself
+ * built on Nayuki's) is 7.8 KB gzipped, most of it modes and renderers a panel
+ * does not use, and this file is 3.7 KB gzipped with its comments. Before it
+ * was committed it matched that package module for module under every mask, on
+ * versions 1 to 10, Persian text included; `tests/lib/qr.test.ts` keeps
+ * fingerprints of the package's output so the agreement is checked on every
+ * run.
  */
 
 /** Data codewords per block and blocks per version, for level M, versions 1–10. */

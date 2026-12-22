@@ -34,7 +34,13 @@ export function usePageSavedViews(
   const pathname = usePathname();
   const params = useSearchParams();
 
-  const views: readonly SavedView[] = read.record ?? [];
+  // A view saved without a page size asks for the list's own: said here, so
+  // choosing it does not read as a change to it.
+  const views: readonly SavedView[] = (read.record ?? []).map((view) =>
+    view.state.pageSize === undefined
+      ? { ...view, state: { ...view.state, pageSize: defaults.pageSize } }
+      : view,
+  );
   const named = params.get(VIEW_PARAM);
   const untouched = named === null && ![...params.keys()].some(isListQueryParam);
   const fallback = untouched ? defaultViewFor(views) : null;
