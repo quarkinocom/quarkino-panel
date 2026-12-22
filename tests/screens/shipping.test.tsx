@@ -9,13 +9,19 @@ import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 
 import type { RequestSpec } from "../../src/lib/api/transport.ts";
 import { ShippingScreen } from "../../src/screens/shipping/ShippingScreen.tsx";
-// The screen loads its dialogs when drawn. Loaded here first, so a test waits on
-// the server's answer and not on the module being compiled.
+// The screen loads its dialogs and its views' parts when drawn. Loaded here
+// first, so a test waits on the server's answer and not on the module being
+// compiled.
 import "../../src/screens/shipping/WindowDialog.tsx";
 import "../../src/screens/shipping/NewRateDialog.tsx";
 import "../../src/screens/shipping/SlotDialog.tsx";
 import "../../src/screens/shipping/SecretsDialog.tsx";
 import "../../src/screens/shipping/delete-dialogs.tsx";
+import "../../src/screens/shipping/Hub.tsx";
+import "../../src/screens/shipping/MethodRates.tsx";
+import "../../src/screens/shipping/MethodRules.tsx";
+import "../../src/screens/shipping/SeatsLeft.tsx";
+import "../../src/screens/shipping/carrier-parts.tsx";
 import { changedOnly } from "../../src/screens/shipping/shipping.ts";
 import { refusal, renderScreen } from "../support/screen.tsx";
 

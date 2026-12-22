@@ -22,13 +22,8 @@ import type {
   TableBlockBinding,
 } from "@/lib/pages/binding";
 
-import { CarrierSecrets, CarrierSettings } from "./carrier-parts";
-import { Hub } from "./Hub";
-import { MethodRates } from "./MethodRates";
-import { MethodRules, RuleTypes } from "./MethodRules";
 import { asRules } from "./rules";
 import { REGIONS, RULES } from "./rules-field";
-import { SeatsLeft } from "./SeatsLeft";
 import { SETTINGS, settingRows, settingsOf } from "./settings-field";
 import {
   changedOnly,
@@ -53,9 +48,16 @@ import {
   type Zone,
 } from "./shipping";
 import {
+  CarrierSecrets,
+  CarrierSettings,
   DeleteCarrierDialog,
   DeleteZoneDialog,
+  Hub,
+  MethodRates,
+  MethodRules,
   NewRateDialog,
+  RuleTypes,
+  SeatsLeft,
   SecretsDialog,
   SlotDialog,
   WindowDialog,
