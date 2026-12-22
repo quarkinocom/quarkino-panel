@@ -1,6 +1,6 @@
 {
   "formatVersion": 1,
-  "generatedAt": "2026-12-22T06:52:10.705Z",
+  "generatedAt": "2026-12-22T08:02:27.081Z",
   "entries": [
     {
       "name": "Button",
@@ -214,7 +214,6 @@
       "variants": {},
       "states": [
         "default",
-        "long",
         "overflow"
       ],
       "props": [

@@ -12,7 +12,7 @@ export const qrCodeEntry: CatalogMeta = {
   skills: ["component-standards", "a11y-rtl", "security-review"],
   related: ["CopyButton", "CodeBlock"],
   variants: {},
-  states: ["default", "long", "overflow"],
+  states: ["default", "overflow"],
   props: [
     {
       name: "value",
