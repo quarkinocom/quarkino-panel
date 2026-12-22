@@ -895,17 +895,19 @@
       "file-too-many": "No more than {max, number} files.",
       "upload-failed": "The upload did not finish."
     },
-    "richtext": {
-      "toolbar": "Formatting",
-      "bold": "B",
-      "italic": "I",
-      "bullets": "List",
-      "numbers": "Numbered list"
-    },
     "open-record": "Open",
     "summary-title": "{count, plural, one {There is # problem with this form} other {There are # problems with this form}}",
     "not-saved": "Not saved",
-    "not-saved-body": "Something went wrong and nothing was saved. What you typed is still here."
+    "not-saved-body": "Something went wrong and nothing was saved. What you typed is still here.",
+    "insert": "Insert",
+    "measure": {
+      "length": "{count, plural, one {# character} other {# characters}}",
+      "sms": "{count, plural, one {# character} other {# characters}} · {parts, plural, one {one text message} other {# text messages}}",
+      "sms-parts": "{parts, plural, one {Sent as one text message.} other {Sent as # text messages.}}",
+      "sms-gsm7": "Latin letters only: one message holds {single, number} characters, or {each, number} each when it is split.",
+      "sms-ucs2": "With Persian letters or emoji, one message holds {single, number} characters, or {each, number} each when it is split.",
+      "cut": "Longer than {max, number} characters: the rest is cut off when it is sent."
+    }
   },
   "filters": {
     "search": "Search",
@@ -1090,7 +1092,6 @@
     "quote": "Quote",
     "divider": "Divider",
     "link": "Link",
-    "link-prompt": "Address to link to",
     "table": "Insert table",
     "image": "Insert image",
     "video": "Insert video",
@@ -1100,7 +1101,37 @@
     "redo": "Redo",
     "align-start": "Align to start",
     "align-center": "Centre",
-    "align-end": "Align to end"
+    "align-end": "Align to end",
+    "cancel": "Cancel",
+    "retry": "Try again",
+    "insert": "Insert",
+    "table-menu": "Table",
+    "table-row-after": "Add a row below",
+    "table-column-after": "Add a column after this one",
+    "table-header-row": "Turn the header row on or off",
+    "table-row-delete": "Delete this row",
+    "table-column-delete": "Delete this column",
+    "table-delete": "Delete the table",
+    "link-add": "Add a link",
+    "link-edit": "Edit the link",
+    "link-address": "Address",
+    "link-help": "For example https://example.com or mailto:name@example.com",
+    "link-text": "Text to show",
+    "link-apply": "Apply",
+    "link-remove": "Remove the link",
+    "link-required": "Enter the address to link to.",
+    "link-unsafe": "This kind of address cannot be linked to. Use one that starts with https://, http://, mailto: or tel:.",
+    "image-title": "Insert a picture",
+    "image-description": "Choose the picture to put in the text, then describe it for people who cannot see it.",
+    "image-search": "Search the library",
+    "image-library": "Pictures in the library",
+    "image-none": "No pictures match. Try other words, or upload a new one.",
+    "image-search-failed": "The library could not be read.",
+    "image-upload": "Upload a new picture",
+    "image-upload-failed": "The picture was not uploaded. Try again.",
+    "image-alt": "Description",
+    "image-alt-help": "Read aloud to people who cannot see the picture. Leave it empty only if the picture is decoration.",
+    "image-insert": "Insert"
   },
   "breadcrumb": {
     "label": "Breadcrumb",
@@ -15970,7 +16001,14 @@
           "fromNumber": "+983000505",
           "subject": "mailto:admin@example.com"
         },
-        "scopes-secret": "Change this and the stored secret has to be entered again."
+        "scopes-secret": "Change this and the stored secret has to be entered again.",
+        "insert-variable": "Insert a variable",
+        "message-title": "Title",
+        "subject-unsent": "Not sent with the message: it is how this text is told apart in the panel. Up to 300 characters.",
+        "body-email-help": "Pictures, tables and colours are not kept in emails, so they are not offered here.",
+        "body-sms-help": "Sent as one paragraph of plain text: line breaks become spaces. Variables are counted as written; the values that replace them change the length.",
+        "body-chat-help": "Plain text. *bold*, _italic_ and [label](https://address) are formatted by the messenger; put \\ before one of these marks to show it as it is.",
+        "body-line-help": "Sent as one paragraph of plain text: line breaks become spaces."
       }
     },
     "orders": {

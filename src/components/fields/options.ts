@@ -124,3 +124,47 @@ export function configNumber(field: FieldMetadata, key: string): number | undefi
   const raw = field.config?.[key];
   return typeof raw === "number" && Number.isFinite(raw) ? raw : undefined;
 }
+
+/** A fixed piece of text a field offers to put in at the caret. */
+export interface FieldInsertion {
+  key: string;
+  /** What the menu says. Server text, or the caller's, already localised. */
+  label: string;
+  /** What lands in the value. */
+  text: string;
+}
+
+/**
+ * `config.insert`: the pieces of text a TEXT, TEXTAREA or RICHTEXT offers from
+ * a menu — placeholders a template fills in, a signature, anything somebody
+ * would otherwise have to type from memory and could get wrong.
+ *
+ * Read as defensively as `options`: an entry without text is not offered, a
+ * label falls back to the text, and anything that is not a list is none.
+ */
+export function insertionsOf(field: FieldMetadata): FieldInsertion[] {
+  const raw = field.config?.insert;
+  if (!Array.isArray(raw)) return [];
+  return raw.flatMap((entry, index): FieldInsertion[] => {
+    if (typeof entry === "string") return entry ? [{ key: entry, label: entry, text: entry }] : [];
+    if (!entry || typeof entry !== "object") return [];
+    const { text, label, key } = entry as Record<string, unknown>;
+    if (typeof text !== "string" || !text) return [];
+    return [
+      {
+        key: typeof key === "string" && key ? key : `${index}:${text}`,
+        label: typeof label === "string" && label ? label : text,
+        text,
+      },
+    ];
+  });
+}
+
+/** What `TextareaField` counts a value in: characters, or the text messages it is sent as. */
+export type TextMeasureKind = "length" | "sms";
+
+/** `config.measure`, read defensively. */
+export function measureOf(field: FieldMetadata): TextMeasureKind | undefined {
+  const raw = field.config?.measure;
+  return raw === "sms" || raw === "length" ? raw : undefined;
+}

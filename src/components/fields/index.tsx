@@ -178,6 +178,14 @@ export function registerComplexFields(): void {
     // Sanitised on the way in as well as on the way out. What is already in
     // the database was written before this rule existed.
     parse: (raw) => (typeof raw === "string" ? raw : ""),
+    // Markup with nothing in it is nothing: `<p></p>`, or a heading somebody
+    // emptied, would otherwise satisfy `required`. A picture alone is content.
+    isEmpty: (value) =>
+      !value ||
+      value
+        .replace(/<(?!img\b)[^>]*>/gi, "")
+        .replace(/&nbsp;|\u00a0/gi, "")
+        .trim() === "",
   });
 
   /**

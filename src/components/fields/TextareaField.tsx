@@ -1,9 +1,27 @@
 "use client";
 
+import dynamic from "next/dynamic";
+import * as React from "react";
+
+import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
 import type { FieldControlProps } from "@/lib/forms/registry";
 
-import { asText, textConfigOf } from "./options";
+import { useInsertAtCaret } from "./caret";
+import { asText, insertionsOf, measureOf, textConfigOf } from "./options";
+
+/**
+ * Both loaded only where a field asks for them: this control is on nearly
+ * every form, and the menu and the count are on very few.
+ */
+const InsertMenu = dynamic(() => import("./InsertMenu"), {
+  ssr: false,
+  loading: () => <Skeleton className="rounded-control h-8 w-36" />,
+});
+const TextMeasure = dynamic(() => import("./TextMeasure"), {
+  ssr: false,
+  loading: () => <Skeleton className="mt-1.5 h-4 w-40" />,
+});
 
 /**
  * A paragraph from the server's metadata.
@@ -13,6 +31,15 @@ import { asText, textConfigOf } from "./options";
  * what was written. `config.autoGrow: false` keeps it fixed. **It counts
  * whenever the server states a `maxLength`**: a limit the operator can only
  * find by being cut off is a limit the form has kept to itself.
+ *
+ * Two more things it reads from `config`, both for text that is sent rather
+ * than shown:
+ *
+ * - `insert` (with `insertLabel`): pieces of text offered from a menu and put
+ *   in at the caret, so a placeholder is chosen rather than typed from memory.
+ * - `measure`: `"length"` counts characters for a destination with no stated
+ *   limit; `"sms"` counts the text messages it is sent as, GSM-7 or UCS-2.
+ *   `cutAt` says where the destination stops reading.
  */
 export function TextareaField({
   field,
@@ -23,9 +50,17 @@ export function TextareaField({
 }: FieldControlProps<string>) {
   const config = field.config ?? {};
   const text = textConfigOf(field, "off");
-  return (
+  const current = asText(value);
+  const insertions = insertionsOf(field);
+  const measure = measureOf(field);
+  const measureId = React.useId();
+  const [caretRef, insert, restore] = useInsertAtCaret<HTMLTextAreaElement>(current, onChange);
+  const offerInsert = insertions.length > 0 && !field.readOnly;
+
+  const box = (
     <Textarea
-      value={asText(value)}
+      ref={caretRef}
+      value={current}
       disabled={disabled}
       readOnly={field.readOnly}
       // Its own: how tall to start. Four lines rather than the platform's two,
@@ -36,7 +71,36 @@ export function TextareaField({
       autoGrow={config.autoGrow !== false}
       maxRows={typeof config.maxRows === "number" ? config.maxRows : undefined}
       showCount={text.maxLength !== undefined}
+      {...(measure ? { "aria-describedby": measureId } : {})}
       {...text}
     />
+  );
+  if (!offerInsert && !measure) return box;
+
+  return (
+    <div className="flex flex-col gap-2">
+      {offerInsert && (
+        <div className="flex flex-wrap justify-end gap-2">
+          <InsertMenu
+            items={insertions}
+            label={typeof config.insertLabel === "string" ? config.insertLabel : undefined}
+            disabled={disabled}
+            onInsert={insert}
+            onClose={restore}
+          />
+        </div>
+      )}
+      <div>
+        {box}
+        {measure && (
+          <TextMeasure
+            id={measureId}
+            text={current}
+            kind={measure}
+            cutAt={typeof config.cutAt === "number" ? config.cutAt : undefined}
+          />
+        )}
+      </div>
+    </div>
   );
 }

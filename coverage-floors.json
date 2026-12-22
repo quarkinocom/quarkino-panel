@@ -189,6 +189,11 @@
       "functions": 97,
       "branches": 90
     },
+    "src/lib/text": {
+      "loaded": 95,
+      "functions": 97,
+      "branches": 90
+    },
     "src/lib/tree": {
       "loaded": 95,
       "functions": 90,

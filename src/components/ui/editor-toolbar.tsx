@@ -7,10 +7,18 @@ import { useIsMac } from "@/hooks/useChord";
 import { resolveChord } from "@/lib/chords";
 import * as React from "react";
 
+import type {
+  EditorAlignment,
+  EditorFeature,
+  EditorImage,
+  EditorInsertion,
+} from "@/components/ui/editor";
+import { ImageDialog, LinkDialog } from "@/components/ui/editor-dialogs";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Toolbar, type ToolbarEntry, type ToolbarItem } from "@/components/ui/toolbar";
@@ -43,8 +51,14 @@ import { Toolbar, type ToolbarEntry, type ToolbarItem } from "@/components/ui/to
 interface ToolbarProps {
   editor: TiptapEditor;
   disabled?: boolean;
+  /** What the document may hold; a control for anything else is not drawn. */
+  features: ReadonlySet<EditorFeature>;
+  alignments: readonly EditorAlignment[];
   onUploadImage?: (file: File) => Promise<string>;
   onUploadVideo?: (file: File) => Promise<string>;
+  onSearchImages?: (args: { query: string; signal: AbortSignal }) => Promise<EditorImage[]>;
+  insertions?: readonly EditorInsertion[];
+  insertLabel?: string;
 }
 
 function Glyph({ d }: { d: string }) {
@@ -80,6 +94,7 @@ const ICONS = {
   "align-start": "M4 6h16M4 10h10M4 14h16M4 18h10",
   "align-center": "M4 6h16M7 10h10M4 14h16M7 18h10",
   "align-end": "M4 6h16M10 10h10M4 14h16M10 18h10",
+  insert: "M12 5v14M5 12h14",
   rtl: "M17 5H9a4 4 0 0 0 0 8h2M13 5v14M17 5v14M6 17l-3 3 3 3",
   ltr: "M7 5h8a4 4 0 0 1 0 8h-2M11 5v14M7 5v14M18 17l3 3-3 3",
 } as const;
@@ -120,7 +135,17 @@ const CHORDS = {
 
 type Chord = keyof typeof CHORDS;
 
-export function EditorToolbar({ editor, disabled, onUploadImage, onUploadVideo }: ToolbarProps) {
+export function EditorToolbar({
+  editor,
+  disabled,
+  features,
+  alignments,
+  onUploadImage,
+  onUploadVideo,
+  onSearchImages,
+  insertions = [],
+  insertLabel,
+}: ToolbarProps) {
   const t = useTranslations("editor");
   // One platform answer for the whole toolbar rather than one per control: it
   // cannot differ between two buttons in the same row, and a hook per item
@@ -132,8 +157,13 @@ export function EditorToolbar({ editor, disabled, onUploadImage, onUploadVideo }
     const { printed, keyshortcuts } = resolveChord(chord, mac);
     return { shortcut: printed, keyshortcuts };
   };
-  const imageInput = React.useRef<HTMLInputElement>(null);
-  const videoInput = React.useRef<HTMLInputElement>(null);
+  // Found by id rather than held in a ref: the control that clicks it is built
+  // during render and handed to the toolbar, and a closure over a ref passed
+  // along during render is what the compiler's ref rule refuses.
+  const videoInput = React.useId();
+  const [asking, setAsking] = React.useState<"link" | "image" | null>(null);
+  const has = (feature: EditorFeature) => features.has(feature);
+  const canPickImage = has("image") && Boolean(onSearchImages || onUploadImage);
 
   // Re-render on every selection and document change: a toolbar whose pressed
   // states are stale is a toolbar that lies about the caret it is describing.
@@ -205,135 +235,212 @@ export function EditorToolbar({ editor, disabled, onUploadImage, onUploadVideo }
         ? t("heading-3")
         : t("body-text");
 
-  const entries: ToolbarEntry[] = [
-    toggle("bold", t("bold"), editor.isActive("bold"), () =>
-      editor.chain().focus().toggleBold().run(),
-    ),
-    toggle("italic", t("italic"), editor.isActive("italic"), () =>
-      editor.chain().focus().toggleItalic().run(),
-    ),
-    toggle("strike", t("strike"), editor.isActive("strike"), () =>
-      editor.chain().focus().toggleStrike().run(),
-    ),
-    toggle("code", t("code"), editor.isActive("code"), () =>
-      editor.chain().focus().toggleCode().run(),
-    ),
+  const inTable = editor.isActive("table");
+  const tableMenu: ToolbarItem = {
+    key: "table",
+    label: inTable ? t("table-menu") : t("table"),
+    icon: <Glyph d={ICONS.table} />,
+    disabled,
+    // Outside a table it inserts one; inside, the same control offers what a
+    // table needs next — rows, columns, and a way out — rather than a second
+    // toolbar that appears and moves everything along.
+    ...(inTable
+      ? {
+          render: (control: React.ReactElement) => (
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>{control}</DropdownMenuTrigger>
+              <DropdownMenuContent align="start">
+                <DropdownMenuItem onSelect={() => editor.chain().focus().addRowAfter().run()}>
+                  {t("table-row-after")}
+                </DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => editor.chain().focus().addColumnAfter().run()}>
+                  {t("table-column-after")}
+                </DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => editor.chain().focus().toggleHeaderRow().run()}>
+                  {t("table-header-row")}
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onSelect={() => editor.chain().focus().deleteRow().run()}>
+                  {t("table-row-delete")}
+                </DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => editor.chain().focus().deleteColumn().run()}>
+                  {t("table-column-delete")}
+                </DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => editor.chain().focus().deleteTable().run()}>
+                  {t("table-delete")}
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          ),
+        }
+      : {
+          onSelect: () =>
+            editor.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run(),
+        }),
+  };
 
-    { kind: "separator", key: "after-marks" },
+  const alignmentControls: ToolbarEntry[] = [
+    ...(alignments.includes("start")
+      ? [
+          toggle("align-start", t("align-start"), editor.isActive({ textAlign: "start" }), () =>
+            editor.chain().focus().toggleTextAlign("start").run(),
+          ),
+        ]
+      : []),
+    ...(alignments.includes("center")
+      ? [
+          toggle("align-center", t("align-center"), editor.isActive({ textAlign: "center" }), () =>
+            editor.chain().focus().toggleTextAlign("center").run(),
+          ),
+        ]
+      : []),
+    ...(alignments.includes("end")
+      ? [
+          toggle("align-end", t("align-end"), editor.isActive({ textAlign: "end" }), () =>
+            editor.chain().focus().toggleTextAlign("end").run(),
+          ),
+        ]
+      : []),
+  ];
+
+  /** A group of controls, and the separator after it only when the group drew anything. */
+  const group = (key: string, items: (ToolbarEntry | false)[]): ToolbarEntry[] => {
+    const drawn = items.filter((item): item is ToolbarEntry => item !== false);
+    return drawn.length > 0 ? [...drawn, { kind: "separator", key: `after-${key}` }] : [];
+  };
+
+  const entries: ToolbarEntry[] = [
+    ...group("marks", [
+      has("bold") &&
+        toggle("bold", t("bold"), editor.isActive("bold"), () =>
+          editor.chain().focus().toggleBold().run(),
+        ),
+      has("italic") &&
+        toggle("italic", t("italic"), editor.isActive("italic"), () =>
+          editor.chain().focus().toggleItalic().run(),
+        ),
+      has("strike") &&
+        toggle("strike", t("strike"), editor.isActive("strike"), () =>
+          editor.chain().focus().toggleStrike().run(),
+        ),
+      has("code") &&
+        toggle("code", t("code"), editor.isActive("code"), () =>
+          editor.chain().focus().toggleCode().run(),
+        ),
+    ]),
 
     // Headings in a menu rather than six buttons: `ux` — a toolbar with twenty
     // controls is a toolbar nobody reads past the first five. The trigger is
     // the toolbar's own button, so it keeps its place in the arrow-key order;
     // `render` only decides what wraps it.
-    {
-      key: "paragraph-style",
-      label: t("paragraph-style"),
-      text: style,
-      disabled,
-      render: (control) => (
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>{control}</DropdownMenuTrigger>
-          <DropdownMenuContent align="start">
-            <DropdownMenuItem onSelect={() => editor.chain().focus().setParagraph().run()}>
-              {t("body-text")}
-            </DropdownMenuItem>
-            {([1, 2, 3] as const).map((level) => (
-              <DropdownMenuItem
-                key={level}
-                onSelect={() => editor.chain().focus().toggleHeading({ level }).run()}
-              >
-                {t(`heading-${level}`)}
+    ...group("style", [
+      has("headings") && {
+        key: "paragraph-style",
+        label: t("paragraph-style"),
+        text: style,
+        disabled,
+        render: (control) => (
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>{control}</DropdownMenuTrigger>
+            <DropdownMenuContent align="start">
+              <DropdownMenuItem onSelect={() => editor.chain().focus().setParagraph().run()}>
+                {t("body-text")}
               </DropdownMenuItem>
-            ))}
-          </DropdownMenuContent>
-        </DropdownMenu>
-      ),
-    },
+              {([1, 2, 3] as const).map((level) => (
+                <DropdownMenuItem
+                  key={level}
+                  onSelect={() => editor.chain().focus().toggleHeading({ level }).run()}
+                >
+                  {t(`heading-${level}`)}
+                </DropdownMenuItem>
+              ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
+        ),
+      },
+    ]),
 
-    { kind: "separator", key: "after-style" },
+    ...group("blocks", [
+      has("lists") &&
+        toggle("bullet", t("bullet-list"), editor.isActive("bulletList"), () =>
+          editor.chain().focus().toggleBulletList().run(),
+        ),
+      has("lists") &&
+        toggle("ordered", t("ordered-list"), editor.isActive("orderedList"), () =>
+          editor.chain().focus().toggleOrderedList().run(),
+        ),
+      has("quote") &&
+        toggle("quote", t("quote"), editor.isActive("blockquote"), () =>
+          editor.chain().focus().toggleBlockquote().run(),
+        ),
+      has("divider") &&
+        action("rule", t("divider"), () => editor.chain().focus().setHorizontalRule().run()),
+    ]),
 
-    toggle("bullet", t("bullet-list"), editor.isActive("bulletList"), () =>
-      editor.chain().focus().toggleBulletList().run(),
-    ),
-    toggle("ordered", t("ordered-list"), editor.isActive("orderedList"), () =>
-      editor.chain().focus().toggleOrderedList().run(),
-    ),
-    toggle("quote", t("quote"), editor.isActive("blockquote"), () =>
-      editor.chain().focus().toggleBlockquote().run(),
-    ),
-    action("rule", t("divider"), () => editor.chain().focus().setHorizontalRule().run()),
-
-    { kind: "separator", key: "after-blocks" },
-
-    toggle("link", t("link"), editor.isActive("link"), () => {
-      if (editor.isActive("link")) {
-        editor.chain().focus().unsetLink().run();
-        return;
-      }
-      // `window.prompt` deliberately: a link dialog is a screen's decision —
-      // where it sits, whether it searches internal pages — and the base has
-      // no product to search. A fork replaces this by wrapping.
-      const href = window.prompt(t("link-prompt"));
-      if (href) editor.chain().focus().setLink({ href }).run();
-    }),
-    action("table", t("table"), () =>
-      editor.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run(),
-    ),
-
-    // Absent rather than broken when no uploader was given — the same rule the
-    // notification bell follows, because the base names no endpoint.
-    // Written out rather than built through `action`: the compiler's ref rule
-    // objects to a closure over a ref being handed to a function during render,
-    // and it is right to — the closure only ever runs from a click.
-    ...(onUploadImage
-      ? [
-          {
-            key: "image",
-            label: t("image"),
-            icon: <Glyph d={ICONS.image} />,
-            disabled,
-            onSelect: () => imageInput.current?.click(),
-          } satisfies ToolbarItem,
-        ]
-      : []),
-    ...(onUploadVideo
-      ? [
-          {
-            key: "video",
-            label: t("video"),
-            icon: <Glyph d={ICONS.video} />,
-            disabled,
-            onSelect: () => videoInput.current?.click(),
-          } satisfies ToolbarItem,
-        ]
-      : []),
-
-    { kind: "separator", key: "after-inserts" },
+    ...group("inserts", [
+      has("link") && toggle("link", t("link"), editor.isActive("link"), () => setAsking("link")),
+      has("table") && tableMenu,
+      // Absent rather than broken when nothing can supply a picture — the
+      // same rule the notification bell follows, because the base names no
+      // endpoint.
+      canPickImage && {
+        key: "image",
+        label: t("image"),
+        icon: <Glyph d={ICONS.image} />,
+        disabled,
+        onSelect: () => setAsking("image"),
+      },
+      has("video") &&
+        Boolean(onUploadVideo) && {
+          key: "video",
+          label: t("video"),
+          icon: <Glyph d={ICONS.video} />,
+          disabled,
+          onSelect: () => document.getElementById(videoInput)?.click(),
+        },
+      insertions.length > 0 && {
+        key: "insert",
+        label: insertLabel ?? t("insert"),
+        icon: <Glyph d={ICONS.insert} />,
+        disabled,
+        render: (control: React.ReactElement) => (
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>{control}</DropdownMenuTrigger>
+            {/* Focus stays in the text: the next keystroke belongs after
+                what was just put in, not on this button. */}
+            <DropdownMenuContent align="start" onCloseAutoFocus={(event) => event.preventDefault()}>
+              {insertions.map((one) => (
+                <DropdownMenuItem
+                  key={one.key}
+                  onSelect={() => editor.chain().focus().insertContent(one.text).run()}
+                >
+                  <bdi>{one.label}</bdi>
+                </DropdownMenuItem>
+              ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
+        ),
+      },
+    ]),
 
     // Alignment, logical rather than physical. `start` and `end` follow the
     // block's own direction, so the same document reads correctly whichever way
     // round it is — which is the whole of `a11y-rtl` applied to a document
     // rather than to a layout.
-    toggle("align-start", t("align-start"), editor.isActive({ textAlign: "start" }), () =>
-      editor.chain().focus().setTextAlign("start").run(),
-    ),
-    toggle("align-center", t("align-center"), editor.isActive({ textAlign: "center" }), () =>
-      editor.chain().focus().setTextAlign("center").run(),
-    ),
-    toggle("align-end", t("align-end"), editor.isActive({ textAlign: "end" }), () =>
-      editor.chain().focus().setTextAlign("end").run(),
-    ),
-
-    { kind: "separator", key: "after-alignment" },
+    ...group("alignment", has("align") ? alignmentControls : []),
 
     // Per-block direction. Not a global setting: a Persian release note quoting
     // an English error message needs both in one document.
-    toggle("rtl", t("direction-rtl"), editor.isActive({ dir: "rtl" }), () =>
-      editor.chain().focus().setTextDirection("rtl").run(),
-    ),
-    toggle("ltr", t("direction-ltr"), editor.isActive({ dir: "ltr" }), () =>
-      editor.chain().focus().setTextDirection("ltr").run(),
-    ),
+    ...group("direction", [
+      has("direction") &&
+        toggle("rtl", t("direction-rtl"), editor.isActive({ dir: "rtl" }), () =>
+          editor.chain().focus().setTextDirection("rtl").run(),
+        ),
+      has("direction") &&
+        toggle("ltr", t("direction-ltr"), editor.isActive({ dir: "ltr" }), () =>
+          editor.chain().focus().setTextDirection("ltr").run(),
+        ),
+    ]),
 
     { kind: "spacer", key: "before-history" },
 
@@ -341,37 +448,64 @@ export function EditorToolbar({ editor, disabled, onUploadImage, onUploadVideo }
     action("redo", t("redo"), () => editor.chain().focus().redo().run(), !editor.can().redo()),
   ];
 
+  const link = editor.getAttributes("link") as { href?: string };
+  const { from, to } = editor.state.selection;
+
   return (
     <div className="border-border bg-surface-sunken border-b p-1.5">
       <Toolbar label={t("toolbar")} items={entries} size="sm" variant="bare" wrap />
 
-      {/* Outside the toolbar, because a file input is not one of its controls.
-          Kept in the document so the buttons above have something to click. */}
-      {onUploadImage && (
-        <input
-          ref={imageInput}
-          type="file"
-          accept="image/*"
-          aria-hidden="true"
-          tabIndex={-1}
-          className="sr-only"
-          onChange={() =>
-            void pick(imageInput.current, onUploadImage, (src) =>
-              editor.chain().focus().setImage({ src }).run(),
-            )
-          }
+      {asking === "link" && (
+        <LinkDialog
+          open
+          initial={link.href ?? ""}
+          hasSelection={from !== to || editor.isActive("link")}
+          onClose={() => setAsking(null)}
+          onRemove={() => {
+            editor.chain().focus().extendMarkRange("link").unsetLink().run();
+            setAsking(null);
+          }}
+          onApply={({ href, text }) => {
+            const chain = editor.chain().focus();
+            if (text) {
+              chain.insertContent({
+                type: "text",
+                text,
+                marks: [{ type: "link", attrs: { href } }],
+              });
+            } else {
+              chain.extendMarkRange("link").setLink({ href });
+            }
+            chain.run();
+            setAsking(null);
+          }}
         />
       )}
-      {onUploadVideo && (
+      {asking === "image" && (
+        <ImageDialog
+          open
+          onClose={() => setAsking(null)}
+          onSearch={onSearchImages}
+          onUpload={onUploadImage}
+          onInsert={(image) => {
+            editor.chain().focus().setImage(image).run();
+            setAsking(null);
+          }}
+        />
+      )}
+
+      {/* Outside the toolbar, because a file input is not one of its controls.
+          Kept in the document so the button above has something to click. */}
+      {has("video") && onUploadVideo && (
         <input
-          ref={videoInput}
+          id={videoInput}
           type="file"
           accept="video/*"
           aria-hidden="true"
           tabIndex={-1}
           className="sr-only"
-          onChange={() =>
-            void pick(videoInput.current, onUploadVideo, (src) =>
+          onChange={(event) =>
+            void pick(event.currentTarget, onUploadVideo, (src) =>
               editor.chain().focus().setVideo({ src }).run(),
             )
           }

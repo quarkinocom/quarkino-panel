@@ -411,6 +411,74 @@ test("an entry is found, read, edited, laid out and compared", async ({ page, co
   expect(consoleErrors).toEqual([]);
 });
 
+test("an entry's body is written with a heading, a list and a picture from the library", async ({
+  page,
+  consoleErrors,
+}) => {
+  await page.goto("/content/entries/ent_1/edit");
+  const body = page.getByRole("textbox", { name: /^Body/ });
+  await expect(body).toContainText("Light cotton in five colours.");
+  const toolbar = page.getByRole("toolbar", { name: "Formatting" });
+  await passesAxe(page);
+
+  // A heading: typed, then given its style from the menu.
+  await body.click();
+  await page.keyboard.press("ControlOrMeta+a");
+  await page.keyboard.type("Spring notes");
+  await toolbar.getByRole("button", { name: /Paragraph style$/ }).click();
+  await page.getByRole("menuitem", { name: "Heading 2" }).click();
+  await body.locator("h2").click();
+  await page.keyboard.press("End");
+
+  // A list, by the toolbar, and out of it again.
+  await page.keyboard.press("Enter");
+  await page.keyboard.type("Cotton");
+  await toolbar.getByRole("button", { name: "Bulleted list" }).click();
+  await page.keyboard.press("End");
+  await page.keyboard.press("Enter");
+  await page.keyboard.type("Linen");
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("Enter");
+
+  // A picture the library already has, with the description it already holds.
+  await toolbar.getByRole("button", { name: "Insert image" }).click();
+  const dialog = page.getByRole("dialog", { name: "Insert a picture" });
+  await dialog.getByRole("button", { name: "banner-home.jpg" }).click();
+  await expect(dialog.getByRole("textbox", { name: /^Description/ })).toHaveValue(
+    "A shop window in autumn",
+  );
+  await passesAxe(page);
+  await dialog.getByRole("button", { name: "Insert", exact: true }).click();
+  await expect(body.getByRole("img", { name: "A shop window in autumn" })).toBeVisible();
+
+  // The panel's server remembers no write, so the entry it is asked for next is
+  // answered with what was sent — which is what a backend that kept it says.
+  let sent: { data?: Record<string, unknown> } | null = null;
+  await page.route(/\/api\/backend\/admin\/entries\/ent_1(\?|$)/, async (route) => {
+    if (route.request().method() !== "GET" || !sent) return route.fallback();
+    const response = await route.fetch();
+    const json = (await response.json()) as { entry: { data: Record<string, unknown> } };
+    json.entry.data = { ...json.entry.data, ...sent.data };
+    await route.fulfill({ response, json });
+  });
+  const saved = page.waitForRequest((request) => request.method() === "PATCH");
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  sent = (await saved).postDataJSON() as { data?: Record<string, unknown> };
+  const html = String(sent.data?.body);
+  expect(html).toContain("<h2>Spring notes</h2>");
+  expect(html).toContain("<ul><li><p>Cotton</p></li><li><p>Linen</p></li></ul>");
+  expect(html).toMatch(/<img src="\/images\/cards\/card-01\.png" alt="A shop window in autumn"/);
+  await expect(page.getByText("Entry saved", { exact: true })).toBeVisible();
+
+  // And the entry's page reads it as it was written.
+  await expect(page).toHaveURL(/\/content\/entries\/ent_1(\?|$)/);
+  await expect(page.getByRole("heading", { name: "Spring notes" })).toBeVisible();
+  await expect(page.getByRole("listitem").filter({ hasText: "Linen" })).toBeVisible();
+  await expect(page.getByRole("img", { name: "A shop window in autumn" })).toBeVisible();
+  await passesAxe(page);
+  expect(consoleErrors).toEqual([]);
+});
+
 test("a campaign is opened from the list, and edited", async ({ page, consoleErrors }) => {
   await page.goto("/commerce/campaigns");
   await page.getByRole("link", { name: /^Winter night sale/ }).click();

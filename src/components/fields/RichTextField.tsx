@@ -1,29 +1,11 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useTranslations } from "next-intl";
-import * as React from "react";
 
 import { Skeleton } from "@/components/ui/skeleton";
 import type { FieldControlProps } from "@/lib/forms/registry";
 
 import { asText } from "./options";
-
-/**
- * Loaded when the field mounts, never with the route.
- *
- * `performance-budget` requires every heavy thing to be `dynamic()`-imported,
- * and an editor is heavy even when it is small: a form with no RICHTEXT field
- * should not pay for one, and most forms have none.
- *
- * `ssr: false` because the editor is a `contenteditable` that reads and writes
- * the DOM directly — there is nothing for a server to render, and rendering a
- * shell that hydrates into different markup is a mismatch for no benefit.
- */
-const RichTextEditor = dynamic(() => import("./RichTextEditor"), {
-  ssr: false,
-  loading: () => <Skeleton className="rounded-control h-40 w-full" />,
-});
 
 /**
  * Also `ssr: false`, and not only to save weight.
@@ -39,30 +21,29 @@ const RichTextView = dynamic(() => import("./RichTextView"), {
   loading: () => <Skeleton className="rounded-control h-20 w-full" />,
 });
 
-export function RichTextField({
-  field,
-  value,
-  onChange,
-  onBlur,
-  disabled,
-}: FieldControlProps<string>) {
-  const t = useTranslations("forms.richtext");
-  const html = asText(value);
+/**
+ * The editor, the sanitiser and everything that maps a field onto them, in
+ * one chunk that only a drawn RICHTEXT asks for. Every form route registers
+ * this field, and almost none of them has one.
+ */
+const RichTextEditing = dynamic(() => import("./RichTextEditing"), {
+  ssr: false,
+  // The editor's default height, toolbar included, drawn without importing the
+  // editor's module to say so: that import is what this boundary keeps off
+  // every form route.
+  loading: () => <Skeleton data-slot="editor-skeleton" className="rounded-control h-72 w-full" />,
+});
 
+/**
+ * RICHTEXT: the full editor while it is being written, the sanitised document
+ * when it is only read. See `RichTextEditing` for what it reads from `config`.
+ */
+export function RichTextField(props: FieldControlProps<string>) {
   // A read-only RICHTEXT is the rendering case, and the one `security-review`
   // is about. It is a separate lazy module so a form that only reads does not
   // load a toolbar, and because the sanitiser cannot run on a server.
-  if (field.readOnly) {
-    return <RichTextView html={html} label={field.label} />;
+  if (props.field.readOnly) {
+    return <RichTextView html={asText(props.value)} label={props.field.label} />;
   }
-
-  return (
-    <RichTextEditor
-      value={html}
-      onChange={onChange}
-      onBlur={onBlur}
-      disabled={disabled}
-      label={field.label || t("toolbar")}
-    />
-  );
+  return <RichTextEditing {...props} />;
 }

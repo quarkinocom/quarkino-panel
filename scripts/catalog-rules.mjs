@@ -34,9 +34,12 @@ export const NOT_A_PRIMITIVE = new Set([
   // `editor-surface` is the ProseMirror instance, which exists only inside a
   // `next/dynamic` boundary, and `editor-toolbar` renders nothing without an
   // editor handed to it. The other two are a ProseMirror `Node` and an
-  // `Extension` — plain objects, not components.
+  // `Extension` — plain objects, not components. `editor-dialogs` are the
+  // toolbar's two questions — where a link goes, which picture — opened only
+  // from the toolbar and behind the same boundary.
   "editor-surface",
   "editor-toolbar",
+  "editor-dialogs",
   "editor-direction",
   "editor-video",
   // A time of day, its wire format, and the three columns a picker draws it

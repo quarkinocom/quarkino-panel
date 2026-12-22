@@ -14,7 +14,7 @@ export interface TaxonomyNode {
 }
 
 /**
- * The three things the complex field types need from a server, supplied by the
+ * The things the complex field types need from a server, supplied by the
  * caller.
  *
  * The base is not allowed to know an endpoint — that is the phase-3 boundary,
@@ -43,6 +43,18 @@ export interface FieldServices {
     signal?: AbortSignal;
   }) => Promise<ComboboxOption[]>;
   taxonomy?: (args: { vocabulary: string; signal?: AbortSignal }) => Promise<TaxonomyNode[]>;
+  /**
+   * The files already in the library, newest first, narrowed by what was
+   * typed. What a RICHTEXT's picture comes from before anybody uploads a new
+   * one — so a document points at the file the library manages rather than at
+   * a second copy of it.
+   */
+  library?: (args: {
+    query: string;
+    kind: "image";
+    limit: number;
+    signal?: AbortSignal;
+  }) => Promise<MediaAsset[]>;
 }
 
 const FieldServicesContext = React.createContext<FieldServices>({});

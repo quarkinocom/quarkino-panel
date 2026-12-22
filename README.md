@@ -12,7 +12,7 @@ both first-class.
 
 | | |
 |---|---|
-| **159 catalogued components**<!--#catalog-entries--> | 146 primitives<!--#ui-components--> in `src/components/ui/`, one file each, plus the composed and layout entries above them |
+| **159 catalogued components**<!--#catalog-entries--> | 147 primitives<!--#ui-components--> in `src/components/ui/`, one file each, plus the composed and layout entries above them |
 | **Five subsystems** | `DataTable` (server-driven, virtualised, preference-aware) · `SchemaForm` (21 field types from a registry) · `DetailShell` · the navigation registry · the window manager |
 | **A data layer** | the vendored Quarkino OpenAPI spec, generated types, one adapter, one error type, TanStack Query, and a session that keeps no token in the browser |
 | **A panel layer** | lists and saved views, dashboard widgets, charts, a command palette, notifications, an audit timeline, permissions, trees, tours and help |

@@ -30,6 +30,8 @@ export interface MediaAsset {
   durationSec?: number | null;
   /** Named renditions: webp, thumb, card, full. Empty for videos. */
   variants?: Record<string, { url: string; width: number; height: number }>;
+  /** What a screen reader says, by locale. Absent or empty where nobody wrote one. */
+  altText?: Record<string, string>;
 }
 
 export interface UploadPolicy {

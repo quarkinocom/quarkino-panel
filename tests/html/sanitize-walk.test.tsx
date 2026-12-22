@@ -55,6 +55,23 @@ test("attributes are held to the policy on every allowed tag, however deep", () 
   );
 });
 
+test("an alignment and a direction are kept, and the style is written back as ours", () => {
+  assert.equal(
+    clean('<section><p dir="rtl" style="TEXT-ALIGN:Center;">سلام</p></section>'),
+    '<p dir="rtl" style="text-align: center">سلام</p>',
+  );
+  // One declaration too many and the whole attribute goes, not just the rest.
+  assert.equal(clean('<p style="text-align: end; position: fixed; inset: 0">t</p>'), "<p>t</p>");
+  assert.equal(
+    clean('<ol start="3" type="i" onclick="x"><li>t</li></ol>'),
+    '<ol start="3" type="i"><li>t</li></ol>',
+  );
+  assert.equal(
+    clean("<p>H<sub>2</sub>O, <del>old</del> <ins>new</ins></p>"),
+    "<p>H<sub>2</sub>O, <del>old</del> <ins>new</ins></p>",
+  );
+});
+
 test("a link that opens a new tab cannot reach back to the panel", () => {
   assert.equal(
     clean('<a href="https://example.com" target="_blank">x</a>'),

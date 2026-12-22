@@ -5,7 +5,8 @@ export const editorEntry: CatalogMeta = {
   importPath: "@/components/ui/editor",
   sourcePath: "src/components/ui/editor.tsx",
   kind: "composed",
-  summary: "Long-form text with structure: headings, lists, tables, images and video.",
+  summary:
+    "Long-form text with structure: headings, lists, quotes, links, tables, pictures from a library, alignment and direction per paragraph.",
   whenNotToUse:
     "For a value that is one line, or one that a machine reads back. A title is an Input and a config blob is a JSON field — an editor invites structure into a field that has nowhere to put it.",
   keywords: [
@@ -58,6 +59,42 @@ export const editorEntry: CatalogMeta = {
       description: "The same contract, for the video node Tiptap does not ship.",
     },
     {
+      name: "onSearchImages",
+      type: "({ query, signal }) => Promise<EditorImage[]>",
+      description:
+        "Pictures already in a library. With it, the image control opens a chooser that browses and searches them, asks for the alternative text (prefilled from the library's own), and still takes a new file through `onUploadImage`.",
+    },
+    {
+      name: "features",
+      type: "readonly EditorFeature[]",
+      default: "EDITOR_FEATURES",
+      description:
+        "What the toolbar offers **and what the document may hold**: a feature left out is not in the schema either, so a paste cannot bring it back. Narrow it to what the store keeps, or the operator's work is dropped on save.",
+    },
+    {
+      name: "alignments",
+      type: '("start" | "center" | "end" | "justify")[]',
+      description: "Which alignments `align` offers. A store that keeps only some gets only those.",
+    },
+    {
+      name: "clean",
+      type: "(html: string) => string",
+      description:
+        "Applied to everything emitted, and to what an incoming value is compared with — the caller's sanitiser, so the boundary stays the caller's. The editor's own last value is never mistaken for a reset, so a cleaned value does not move the caret.",
+    },
+    {
+      name: "maxLength",
+      type: "number",
+      description:
+        "The limit, counted on the value as stored, shown under the text in `Textarea`'s words and said aloud as it nears.",
+    },
+    {
+      name: "insertions",
+      type: "EditorInsertion[]",
+      description:
+        "Fixed pieces of text put in at the caret from a menu — a template's placeholders, a signature. `insertLabel` names the menu.",
+    },
+    {
       name: "readOnly",
       type: "boolean",
       description:
@@ -74,6 +111,9 @@ export const editorEntry: CatalogMeta = {
   value={body}
   onChange={setBody}
   format="html"
+  clean={sanitizeHtml}
+  features={["bold", "italic", "headings", "lists", "link", "image"]}
+  onSearchImages={({ query, signal }) => searchLibrary(query, signal)}
   onUploadImage={async (file) => (await upload(file)).url}
 />`,
 };

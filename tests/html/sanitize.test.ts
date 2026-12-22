@@ -18,6 +18,7 @@ import {
   isAllowedTag,
   isSafeUrl,
   sanitizeHtml,
+  textAlignOf,
 } from "../../src/lib/html/sanitize.ts";
 
 test("no event handler survives, on any tag, ever", () => {
@@ -41,6 +42,56 @@ test("style, class and id are dropped everywhere", () => {
     assert.equal(isAllowedAttribute(tag, "style", "position:fixed;inset:0"), false);
     assert.equal(isAllowedAttribute(tag, "class", "fixed inset-0 z-modal"), false);
     assert.equal(isAllowedAttribute(tag, "id", "anything"), false);
+  }
+});
+
+test("style survives only as one alignment, and dir and lang only as what they mean", () => {
+  // What an editor writes, and what the backend's rich-text list keeps.
+  for (const align of ["left", "right", "center", "justify", "start", "end"]) {
+    assert.equal(isAllowedAttribute("p", "style", `text-align: ${align}`), true, align);
+    assert.equal(textAlignOf(`text-align:${align.toUpperCase()};`), align);
+  }
+  for (const hostile of [
+    "text-align: center; position: fixed",
+    "position: fixed; text-align: center",
+    "text-align: expression(alert(1))",
+    "text-align: center /* */",
+    "text-align: inherit",
+    "background: url(https://evil.test)",
+    "",
+  ]) {
+    assert.equal(isAllowedAttribute("p", "style", hostile), false, hostile);
+    assert.equal(textAlignOf(hostile), null, hostile);
+  }
+  assert.equal(isAllowedAttribute("p", "dir", "rtl"), true);
+  assert.equal(isAllowedAttribute("td", "dir", "auto"), true);
+  assert.equal(isAllowedAttribute("p", "dir", "sideways"), false);
+  assert.equal(isAllowedAttribute("span", "lang", "fa-IR"), true);
+  assert.equal(isAllowedAttribute("span", "lang", 'fa" onclick="x'), false);
+});
+
+test("the other per-tag values are held to what they can mean", () => {
+  assert.equal(isAllowedAttribute("ol", "start", "3"), true);
+  assert.equal(isAllowedAttribute("ol", "start", "x"), false);
+  assert.equal(isAllowedAttribute("ol", "type", "i"), true);
+  assert.equal(isAllowedAttribute("ol", "type", "disc; color:red"), false);
+  assert.equal(isAllowedAttribute("ol", "reversed", ""), true);
+  assert.equal(isAllowedAttribute("img", "loading", "lazy"), true);
+  assert.equal(isAllowedAttribute("img", "loading", "soon"), false);
+  // Named for one tag, nowhere else.
+  assert.equal(isAllowedAttribute("p", "start", "3"), false);
+  for (const tag of [
+    "del",
+    "ins",
+    "sup",
+    "sub",
+    "mark",
+    "bdi",
+    "figure",
+    "figcaption",
+    "caption",
+  ]) {
+    assert.equal(isAllowedTag(tag), true, tag);
   }
 });
 
