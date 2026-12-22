@@ -31,6 +31,15 @@ is a user preference, so it lives in a cookie, falling back to `Accept-Language`
 boundary implicitly, and the failure is quiet: every `t()` renders its own key instead of the
 translation, which looks like a missing-message problem rather than a wiring one.
 
+**Not every namespace goes to every page.** The root layout hands the client the catalogue
+without the namespaces in `routeScopedNamespaces` (`src/i18n/config.ts`) — today `screens`,
+three quarters of it. A page hands over its own with
+`<RouteMessages namespaces={["screens.<id>"]}>`, which lays them over the shell's on the
+client (`MergeMessages`). The server renders with the whole catalogue and DOM tests are
+given all of it, so a page that forgets shows keys **only in the browser**:
+`scripts/check-route-messages.mjs` follows each page's imports and fails one whose list
+disagrees with what its screen reads; `--write` corrects it.
+
 ## Copy is not data
 
 The single most common mistake in this extraction: placeholder content is not UI copy.
