@@ -42,6 +42,16 @@ export const NOT_A_PRIMITIVE = new Set([
   "editor-dialogs",
   "editor-direction",
   "editor-video",
+  // The shell's surfaces, each the half of a primitive that is drawn only once
+  // somebody opens it: the palette's dialog, the tour while it runs, the
+  // windows' chrome and the inbox behind the bell. Each sits behind a
+  // `next/dynamic` boundary in the primitive that carries the entry
+  // (`CommandPaletteProvider`, `TourProvider`, `WindowProvider`,
+  // `NotificationCentre`), so no page's first load pays for it.
+  "command-palette-dialog",
+  "tour-runner",
+  "window-layer",
+  "notification-panel",
   // A time of day, its wire format, and the three columns a picker draws it
   // in. `phone-input-value`'s bargain: what can be *wrong* is here, what is
   // drawn stays in the component, and jsdom lays nothing out.

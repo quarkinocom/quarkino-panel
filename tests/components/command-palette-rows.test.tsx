@@ -6,7 +6,7 @@ import test from "node:test";
  * is still one: options in groups, and nothing else a listbox may not hold.
  */
 import * as React from "react";
-import { act } from "@testing-library/react";
+import { act, waitFor } from "@testing-library/react";
 import {
   AppRouterContext,
   type AppRouterInstance,
@@ -57,7 +57,9 @@ async function openPalette() {
     </AppRouterContext.Provider>,
   );
   await act(async () => open?.());
-  await act(async () => new Promise((resolve) => setTimeout(resolve, 20)));
+  // The dialog is loaded on the first opening, so it is waited for rather than
+  // expected at once.
+  await waitFor(() => assert.ok(view.layerRoot.querySelector('[role="option"]')));
   return view;
 }
 
