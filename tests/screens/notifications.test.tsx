@@ -298,7 +298,7 @@ test("the providers that cannot be read are said so, with a way to ask again", a
     answer: ({ path }) =>
       path === "/admin/notifications/providers/"
         ? refusal(503, "UNAVAILABLE", "The list is not there.")
-        : undefined,
+        : null,
   });
   assert.ok(await screen.findByText("The list is not there."));
   assert.ok(screen.queryByLabelText(/^Provider/) === null);
@@ -310,7 +310,7 @@ test("with no provider at all, there is nothing to choose and it says why", asyn
     answer: ({ path }) =>
       path === "/admin/notifications/providers/"
         ? { ok: true, status: 200, body: { channels: [] } }
-        : undefined,
+        : null,
   });
   assert.ok(await screen.findByText("No provider is available"));
 });

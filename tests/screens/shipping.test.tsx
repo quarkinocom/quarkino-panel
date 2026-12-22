@@ -470,7 +470,7 @@ test("without the server's lists, a zone is typed and the kinds are commerce's o
   const unread = {
     ...as,
     answer: ({ path }: RequestSpec) =>
-      path === "/admin/shipping/descriptors" ? refusal(503, "UNAVAILABLE", "Not now.") : undefined,
+      path === "/admin/shipping/descriptors" ? refusal(503, "UNAVAILABLE", "Not now.") : null,
   };
   const { unmount } = renderScreen(courier, unread);
   await tab("Calendar and slots");
