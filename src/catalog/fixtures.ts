@@ -14,6 +14,7 @@
 import type { ListScope } from "@/components/ui/list-scope";
 import type { StatusReadoutItem } from "@/components/ui/status-readout";
 import type { SummaryFigure } from "@/components/ui/summary-figure";
+import type { DescribedField } from "@/lib/pages/described-fields";
 import type { TreeNode } from "@/lib/tree/model";
 
 /**
@@ -1545,3 +1546,27 @@ export const sampleVerdictDetail = "Connected in 142 ms.";
 export const sampleVerdictReason = "The server refused the credentials: 535 authentication failed.";
 export const sampleLongVerdictReason =
   "The connection was opened and closed before the greeting: the receiving server answered with a certificate for a different host name, so nothing was sent and nothing was stored. Check the host name, or ask whoever runs the receiving server which name its certificate is issued for.";
+
+/** What a server might declare of a connection's settings. Names only: no words come with them. */
+export const sampleDescribedFields: DescribedField[] = [
+  { name: "endpoint", kind: "text", type: "string", required: true },
+  { name: "port", kind: "number", type: "number", required: true, min: 1, max: 65535 },
+  { name: "access_key", kind: "secret", type: "string", required: true, secret: true },
+  {
+    name: "region_code",
+    kind: "text",
+    type: "string",
+    pattern: "^[A-Z]{2}$",
+    patternMessageKey: "sample.region_code",
+  },
+  { name: "tier", kind: "select", type: "string", options: ["basic", "priority"] },
+  { name: "sandbox", kind: "boolean", type: "boolean" },
+  { name: "callback_url", kind: "text", type: "string", systemOwned: true },
+];
+
+export const sampleDescribedValues = {
+  endpoint: "api.example.test",
+  port: 443,
+  region_code: "EU",
+  tier: "basic",
+};

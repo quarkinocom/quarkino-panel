@@ -1,32 +1,12 @@
+import {
+  sampleDescribedFields as DECLARED,
+  sampleDescribedValues as STORED,
+} from "@/catalog/fixtures";
 import { registerBasicFields, registerComplexFields } from "@/components/fields";
 import { SchemaForm } from "@/components/ui/schema-form";
-import {
-  describedFields,
-  describedValues,
-  humanised,
-  type DescribedField,
-} from "@/lib/pages/described-fields";
+import { describedFields, describedValues, humanised } from "@/lib/pages/described-fields";
 import { registerPageFields } from "@/lib/pages/fields";
 import { is, type CatalogRenderer, type RenderArgs } from "../cell-kit";
-
-/** What a server might declare of a connection's settings. Names only: no words come with them. */
-const DECLARED: DescribedField[] = [
-  { name: "endpoint", kind: "text", type: "string", required: true },
-  { name: "port", kind: "number", type: "number", required: true, min: 1, max: 65535 },
-  { name: "accessKey", kind: "secret", type: "string", required: true, secret: true },
-  {
-    name: "regionCode",
-    kind: "text",
-    type: "string",
-    pattern: "^[A-Z]{2}$",
-    patternMessageKey: "sample.region_code",
-  },
-  { name: "tier", kind: "select", type: "string", options: ["basic", "priority"] },
-  { name: "sandbox", kind: "boolean", type: "boolean" },
-  { name: "callbackUrl", kind: "text", type: "string", systemOwned: true },
-];
-
-const STORED = { endpoint: "api.example.test", port: 443, regionCode: "EU", tier: "basic" };
 
 function DescribedFieldsCell({ state, t }: RenderArgs) {
   registerBasicFields();
@@ -34,7 +14,7 @@ function DescribedFieldsCell({ state, t }: RenderArgs) {
   registerPageFields();
   const filled = is(state, "filled", "invalid");
   // A stored value the shape no longer takes, which is said once the form is sent.
-  const stored = is(state, "invalid") ? { ...STORED, regionCode: "eu" } : STORED;
+  const stored = is(state, "invalid") ? { ...STORED, region_code: "eu" } : STORED;
   const fields = describedFields(
     DECLARED,
     {
@@ -42,7 +22,7 @@ function DescribedFieldsCell({ state, t }: RenderArgs) {
       shape: () => t("described-shape"),
       kept: t("described-kept"),
     },
-    filled ? { stored, holds: (name) => name === "accessKey" } : {},
+    filled ? { stored, holds: (name) => name === "access_key" } : {},
   );
   return (
     <SchemaForm
