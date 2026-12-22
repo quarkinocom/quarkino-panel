@@ -4618,11 +4618,44 @@
             },
             "type-settings": {
               "title": "Type settings",
-              "description": "For select and multi-select, list the options. Colours and icons do not belong here.",
+              "description": "Each type has its own settings. Yes/no, date, email, phone and link have none.",
               "fields": {
-                "config": {
-                  "label": "Configuration",
-                  "help": "Each type has its own settings, checked on save."
+                "minLength": {
+                  "label": "Shortest answer",
+                  "help": "In characters. Leave empty for no limit."
+                },
+                "maxLength": {
+                  "label": "Longest answer",
+                  "help": "In characters. Leave empty for no limit."
+                },
+                "min": {
+                  "label": "Smallest number allowed",
+                  "help": "Leave empty for no limit."
+                },
+                "max": {
+                  "label": "Largest number allowed",
+                  "help": "Leave empty for no limit."
+                },
+                "integer": {
+                  "label": "Whole numbers only",
+                  "help": "When on, a number such as 2.5 is not accepted."
+                },
+                "options": {
+                  "columns": {
+                    "label-people-see": {
+                      "label": "Label people see"
+                    },
+                    "stored-value": {
+                      "label": "Stored value"
+                    }
+                  },
+                  "label": "Options",
+                  "help": "At least one. Leave the stored value empty to store the label itself; do not change it once people have answered.",
+                  "add": "Add an option"
+                },
+                "upload": {
+                  "label": "Upload rules",
+                  "help": "Sets the size and kinds of file accepted. Leave empty for the default rules."
                 }
               }
             },
@@ -4696,6 +4729,49 @@
                 },
                 "order": {
                   "label": "Order"
+                }
+              }
+            },
+            "type-settings": {
+              "title": "Type settings",
+              "description": "Each type has its own settings. Yes/no, date, email, phone and link have none.",
+              "fields": {
+                "minLength": {
+                  "label": "Shortest answer",
+                  "help": "In characters. Leave empty for no limit."
+                },
+                "maxLength": {
+                  "label": "Longest answer",
+                  "help": "In characters. Leave empty for no limit."
+                },
+                "min": {
+                  "label": "Smallest number allowed",
+                  "help": "Leave empty for no limit."
+                },
+                "max": {
+                  "label": "Largest number allowed",
+                  "help": "Leave empty for no limit."
+                },
+                "integer": {
+                  "label": "Whole numbers only",
+                  "help": "When on, a number such as 2.5 is not accepted."
+                },
+                "options": {
+                  "columns": {
+                    "label-people-see": {
+                      "label": "Label people see"
+                    },
+                    "stored-value": {
+                      "label": "Stored value"
+                    }
+                  },
+                  "label": "Options",
+                  "help": "At least one. Leave the stored value empty to store the label itself; do not change it once people have answered.",
+                  "add": "Add an option"
+                },
+                "upload": {
+                  "label": "Upload rules",
+                  "help": "Sets the size and kinds of file accepted. Leave empty for the default rules."
                 }
               }
             },
@@ -15515,23 +15591,23 @@
           "replyTo": "Reply to",
           "apiKey": "API key",
           "fromNumber": "Sender number",
-          "pricePerMessageMinor": "Price per message, in the smallest unit",
-          "currencyCode": "Currency code",
+          "pricePerMessageMinor": "Price per message",
+          "currencyCode": "Currency",
           "accountSid": "Account SID",
           "authToken": "Auth token",
           "webhookSecret": "Webhook secret",
           "projectId": "Project id",
           "clientEmail": "Service account email",
-          "privateKey": "Private key"
+          "privateKey": "Private key",
+          "dialect": "Messenger",
+          "token": "Bot token",
+          "walletToken": "Payment token",
+          "subject": "Contact address",
+          "publicKey": "Public key"
         },
         "provider": "Provider",
-        "provider-other": "Another provider",
-        "provider-help": "The providers that already have a channel here. For the rest, choose “Another provider”.",
+        "provider-help": "The channel sends its messages through this provider.",
         "provider-fixed": "The provider cannot change. Make a new channel for that.",
-        "provider-code": "Provider code",
-        "provider-code-help": "As the provider’s plugin declares it, such as EMAIL_SMTP.",
-        "config": "Configuration (JSON)",
-        "config-help": "The provider’s documentation has the names and types of its fields. A secret you type here is visible until the channel is made.",
         "name": "Name",
         "connection": "Connection",
         "attempts": "{succeeded, number} succeeded, {failed, number} failed",
@@ -15546,7 +15622,6 @@
         "why-again-body": "The stored secret belongs to the old address. When you point the channel elsewhere, the server may ask for it again.",
         "after-saving": "After saving",
         "after-saving-body": "Check the connection (no message sent), then send yourself a test.",
-        "no-config": "The configuration has to be a JSON object.",
         "events-search": "Search by event key or name",
         "col": {
           "event": "Event",
@@ -15649,7 +15724,52 @@
         "hours": "{n, plural, one {# hour} other {# hours}}",
         "days": "{n, plural, one {# day} other {# days}}",
         "own-timing": "Its own timing",
-        "no-occurrences": "No occurrences yet"
+        "no-occurrences": "No occurrences yet",
+        "provider-name": {
+          "EMAIL_SMTP": "Email through an SMTP server",
+          "SMS_IPPANEL": "SMS through IPPanel",
+          "SMS_TWILIO": "SMS through Twilio",
+          "WEB_PUSH": "Browser notifications (Web Push)",
+          "PUSH_FCM": "App notifications (Firebase)",
+          "CHAT_BOT_API": "Telegram or Bale bot"
+        },
+        "provider-about": {
+          "EMAIL_SMTP": "Email goes out through your own mail server; your mail host gives you its address and account.",
+          "SMS_IPPANEL": "SMS through your IPPanel account, as free text or approved patterns.",
+          "SMS_TWILIO": "SMS through your Twilio account, for international numbers.",
+          "WEB_PUSH": "Notifications in the browsers of people who allowed them.",
+          "PUSH_FCM": "Notifications in your mobile app, through your Firebase project.",
+          "CHAT_BOT_API": "Messages in Telegram or Bale, from your own bot."
+        },
+        "option": {
+          "dialect": {
+            "telegram": "Telegram",
+            "bale": "Bale"
+          }
+        },
+        "hint": {
+          "port": "Usually 587. If your mail host says 465, use that.",
+          "fromName": "The name people see beside the email, such as your shop’s name.",
+          "apiKey": "In the IPPanel panel, under Developers, Access keys.",
+          "fromNumber": "The account’s sender line, with + and the country code.",
+          "pricePerMessageMinor": "Used to estimate what a broadcast costs. Leave empty to skip the estimate.",
+          "currencyCode": "The currency of the price per message. Leave empty for this provider’s default.",
+          "accountSid": "From the Twilio console; it starts with AC and is 34 characters long.",
+          "webhookSecret": "Optional. Lets the server accept Twilio’s delivery reports.",
+          "subject": "An email or web address the push service can reach you at; it starts with mailto: or https://.",
+          "publicKey": "The VAPID public key, the same one your web app uses.",
+          "projectId": "The project_id from the service account’s key file.",
+          "clientEmail": "The client_email from the same file; it ends in iam.gserviceaccount.com.",
+          "privateKey": "Paste the private_key from the same file here in full, with all its lines.",
+          "token": "The token the bot’s maker (such as BotFather) gave you.",
+          "walletToken": "Optional; needed only to take payments through the bot."
+        },
+        "example": {
+          "host": "smtp.example.com",
+          "fromNumber": "+983000505",
+          "subject": "mailto:admin@example.com"
+        },
+        "scopes-secret": "Change this and the stored secret has to be entered again."
       }
     },
     "orders": {
