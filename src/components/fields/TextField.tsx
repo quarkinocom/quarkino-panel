@@ -1,19 +1,11 @@
 "use client";
 
-import dynamic from "next/dynamic";
-
 import { Input } from "@/components/ui/input";
-import { Skeleton } from "@/components/ui/skeleton";
 import type { FieldControlProps } from "@/lib/forms/registry";
 
 import { useInsertAtCaret } from "./caret";
+import InsertMenu from "./InsertMenu";
 import { asText, insertionsOf, textConfigOf } from "./options";
-
-/** Loaded only where a field offers insertions: this control is on every form. */
-const InsertMenu = dynamic(() => import("./InsertMenu"), {
-  ssr: false,
-  loading: () => <Skeleton className="rounded-control h-8 w-36" />,
-});
 
 /**
  * A single line of text.

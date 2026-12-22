@@ -1,27 +1,14 @@
 "use client";
 
-import dynamic from "next/dynamic";
 import * as React from "react";
 
-import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
 import type { FieldControlProps } from "@/lib/forms/registry";
 
 import { useInsertAtCaret } from "./caret";
+import InsertMenu from "./InsertMenu";
 import { asText, insertionsOf, measureOf, textConfigOf } from "./options";
-
-/**
- * Both loaded only where a field asks for them: this control is on nearly
- * every form, and the menu and the counter are on very few.
- */
-const InsertMenu = dynamic(() => import("./InsertMenu"), {
-  ssr: false,
-  loading: () => <Skeleton className="rounded-control h-8 w-36" />,
-});
-const TextMeasure = dynamic(() => import("./TextMeasure"), {
-  ssr: false,
-  loading: () => <Skeleton className="mt-1.5 h-4 w-40" />,
-});
+import TextMeasure from "./TextMeasure";
 
 /**
  * A paragraph from the server's metadata.

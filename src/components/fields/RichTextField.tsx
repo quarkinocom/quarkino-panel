@@ -2,7 +2,6 @@
 
 import dynamic from "next/dynamic";
 
-import { EditorSkeleton } from "@/components/ui/editor";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { FieldControlProps } from "@/lib/forms/registry";
 
@@ -29,7 +28,10 @@ const RichTextView = dynamic(() => import("./RichTextView"), {
  */
 const RichTextEditing = dynamic(() => import("./RichTextEditing"), {
   ssr: false,
-  loading: () => <EditorSkeleton />,
+  // The editor's default height, toolbar included, drawn without importing the
+  // editor's module to say so: that import is what this boundary keeps off
+  // every form route.
+  loading: () => <Skeleton data-slot="editor-skeleton" className="rounded-control h-72 w-full" />,
 });
 
 /**

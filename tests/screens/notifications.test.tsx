@@ -457,44 +457,52 @@ async function chooseFrom(menu: string, item: string) {
   fireEvent.click(await screen.findByRole("menuitem", { name: item }));
 }
 
-test("an email is written in the editor, held to what an email keeps", async () => {
-  withoutLayout();
-  const { sent } = renderScreen(template("email"), as);
-  const box = await screen.findByRole("textbox", { name: /^Body/ });
-  assert.ok(within(box).getByText(/your order is placed/));
-  // An email keeps no pictures, tables or direction, so none is offered.
-  for (const absent of ["Insert image", "Insert table", "Right to left", "Align to start"]) {
-    assert.ok(screen.queryByRole("button", { name: absent }) === null, absent);
-  }
-  assert.ok(screen.getByRole("button", { name: "Centre" }));
-  // A variable is chosen, never typed.
-  const editor = (
-    box as unknown as { editor: { commands: Record<string, (...a: unknown[]) => boolean> } }
-  ).editor;
-  editor.commands.focus("end");
-  await chooseFrom("Insert a variable", "{{orderTotal}}");
-  submit();
-  await waitFor(() => assert.equal(writes(sent).length, 1));
-  assert.equal(
-    (writes(sent)[0]!.body as { body: string }).body,
-    "<p>Hello {{customerName}}, your order is placed.{{orderTotal}}</p>",
-  );
-});
+test(
+  "an email is written in the editor, held to what an email keeps",
+  { timeout: 30_000 },
+  async () => {
+    withoutLayout();
+    const { sent } = renderScreen(template("email"), as);
+    const box = await screen.findByRole("textbox", { name: /^Body/ });
+    assert.ok(within(box).getByText(/your order is placed/));
+    // An email keeps no pictures, tables or direction, so none is offered.
+    for (const absent of ["Insert image", "Insert table", "Right to left", "Align to start"]) {
+      assert.ok(screen.queryByRole("button", { name: absent }) === null, absent);
+    }
+    assert.ok(screen.getByRole("button", { name: "Centre" }));
+    // A variable is chosen, never typed.
+    const editor = (
+      box as unknown as { editor: { commands: Record<string, (...a: unknown[]) => boolean> } }
+    ).editor;
+    editor.commands.focus("end");
+    await chooseFrom("Insert a variable", "{{orderTotal}}");
+    submit();
+    await waitFor(() => assert.equal(writes(sent).length, 1));
+    assert.equal(
+      (writes(sent)[0]!.body as { body: string }).body,
+      "<p>Hello {{customerName}}, your order is placed.{{orderTotal}}</p>",
+    );
+  },
+);
 
-test("a text message counts its messages, and takes variables from a menu", async () => {
-  renderScreen(template("sms"), as);
-  const box = (await screen.findByLabelText(/^Body/)) as HTMLTextAreaElement;
-  assert.ok(await screen.findByText("45 characters · one text message"));
-  fireEvent.change(box, { target: { value: "سفارش {{orderNumber}} ثبت شد." } });
-  assert.ok(screen.getByText(/^With Persian letters or emoji/));
-  box.setSelectionRange(0, 0);
-  await chooseFrom("Insert a variable", "{{customerName}}");
-  assert.equal(box.value, "{{customerName}}سفارش {{orderNumber}} ثبت شد.");
-  // The subject is not sent by text message, and the form says so.
-  assert.ok(screen.getByText(/^Not sent with the message/));
-});
+test(
+  "a text message counts its messages, and takes variables from a menu",
+  { timeout: 30_000 },
+  async () => {
+    renderScreen(template("sms"), as);
+    const box = (await screen.findByLabelText(/^Body/)) as HTMLTextAreaElement;
+    assert.ok(await screen.findByText("45 characters · one text message"));
+    fireEvent.change(box, { target: { value: "سفارش {{orderNumber}} ثبت شد." } });
+    assert.ok(screen.getByText(/^With Persian letters or emoji/));
+    box.setSelectionRange(0, 0);
+    await chooseFrom("Insert a variable", "{{customerName}}");
+    assert.equal(box.value, "{{customerName}}سفارش {{orderNumber}} ثبت شد.");
+    // The subject is not sent by text message, and the form says so.
+    assert.ok(screen.getByText(/^Not sent with the message/));
+  },
+);
 
-test("a push is a title and one plain paragraph, counted", async () => {
+test("a push is a title and one plain paragraph, counted", { timeout: 30_000 }, async () => {
   renderScreen(template("push"), as);
   assert.equal(
     ((await screen.findByRole("textbox", { name: /^Title/ })) as HTMLInputElement).value,
@@ -505,7 +513,7 @@ test("a push is a title and one plain paragraph, counted", async () => {
   assert.equal((await screen.findAllByRole("button", { name: "Insert a variable" })).length, 2);
 });
 
-test("a chat text says which marks the messenger formats", async () => {
+test("a chat text says which marks the messenger formats", { timeout: 30_000 }, async () => {
   renderScreen(template("chat"), as);
   assert.ok(await screen.findByText(/^Plain text\. \*bold\*, _italic_/));
   assert.ok(await screen.findByText("45 characters"));

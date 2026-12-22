@@ -107,6 +107,14 @@ export default function EditorSurface({
    * never a reset.
    */
   const said = React.useRef<string | null>(null);
+  /**
+   * The value the document was last loaded from: the one it mounted with, then
+   * each reset. The editor normalises what it is given — a picture inside a
+   * paragraph is lifted out of it — so comparing an unchanged value with the
+   * editor's own serialisation would call it different and load it again.
+   * Cleared by the first edit, so a value set back to it still lands.
+   */
+  const received = React.useRef<string | null>(value);
 
   // A feature is a schema decision, so the list is read once, on mount. A
   // caller that changes it remounts the editor with a `key`, which is honest
@@ -215,9 +223,18 @@ export default function EditorSurface({
         class: "editor-surface",
       },
     },
+    // What the document says before anybody has touched it. A transaction
+    // that leaves the serialisation where it was — a toggle of editability,
+    // a trailing paragraph the schema appends — is not a change, and an
+    // untouched field must not become a dirty one by being drawn.
+    onCreate: ({ editor: instance }) => {
+      said.current = serialise(instance, format, tidy.current);
+    },
     onUpdate: ({ editor: instance }) => {
       const next = serialise(instance, format, tidy.current);
+      if (next === said.current) return;
       said.current = next;
+      received.current = null;
       emit.current(next);
     },
   });
@@ -233,17 +250,21 @@ export default function EditorSurface({
    */
   React.useEffect(() => {
     if (!editor) return;
-    if (value === said.current) return;
+    if (value === received.current || value === said.current) return;
+    received.current = value;
     if (serialise(editor, format, tidy.current) === value) return;
-    said.current = null;
     editor.commands.setContent(value, {
       emitUpdate: false,
       contentType: format === "markdown" ? "markdown" : "html",
     });
+    said.current = serialise(editor, format, tidy.current);
   }, [editor, value, format]);
 
   React.useEffect(() => {
-    editor?.setEditable(!disabled && !readOnly);
+    const editable = !disabled && !readOnly;
+    // Without `false` Tiptap announces an update for the toggle itself, and
+    // the field would report a change nobody made.
+    if (editor && editor.isEditable !== editable) editor.setEditable(editable, false);
   }, [editor, disabled, readOnly]);
 
   const length = (value ?? "").length;
@@ -325,6 +346,9 @@ function describedBy(...ids: (string | undefined)[]): { "aria-describedby"?: str
   return joined ? { "aria-describedby": joined } : {};
 }
 
+/** Empty paragraphs at the very end of the document, whatever they carry. */
+const TRAILING_EMPTY = /(?:<p(?:\s[^>]*)?><\/p>)+$/;
+
 /**
  * One place that knows which serialisation the caller asked for — and that an
  * empty document is the empty string, not `<p></p>`. A required field
@@ -337,6 +361,12 @@ function serialise(
   clean: ((html: string) => string) | undefined,
 ): string {
   if (editor.isEmpty) return "";
-  const raw = format === "markdown" ? editor.getMarkdown() : editor.getHTML();
+  const raw =
+    format === "markdown"
+      ? editor.getMarkdown()
+      : // The schema keeps an empty paragraph after a closing list, table or
+        // picture so the caret has somewhere to go. It is the editor's, not
+        // the text's, and stored it would grow a blank line on every save.
+        editor.getHTML().replace(TRAILING_EMPTY, "");
   return clean ? clean(raw) : raw;
 }

@@ -13,6 +13,9 @@ import { TextareaField } from "../../src/components/fields/TextareaField.tsx";
 import { FormField } from "../../src/components/ui/form-field.tsx";
 import type { FieldMetadata } from "../../src/lib/forms/types.ts";
 
+/** A hang fails here, named, instead of holding the whole suite open. */
+const LIMIT = 20_000;
+
 const INSERT = [
   { key: "name", label: "{{name}}", text: "{{name}}" },
   { key: "code", label: "{{code}}", text: "{{code}}" },
@@ -40,48 +43,56 @@ async function choose(menu: string, item: string) {
   fireEvent.click(await screen.findByRole("menuitem", { name: item }));
 }
 
-test("a piece of text goes in where the caret was, and the caret after it", async () => {
-  renderPanel(
-    <Harness
-      initial="Hello , thanks"
-      field={{
-        key: "body",
-        type: "TEXTAREA",
-        label: "Body",
-        required: false,
-        config: { insert: INSERT, insertLabel: "Insert a variable" },
-      }}
-    />,
-  );
-  const box = screen.getByRole("textbox", { name: "Body" }) as HTMLTextAreaElement;
-  act(() => box.setSelectionRange(6, 6));
-  await choose("Insert a variable", "{{name}}");
-  assert.equal(box.value, "Hello {{name}}, thanks");
-  assert.equal(box.selectionStart, "Hello {{name}}".length);
-  assert.equal(document.activeElement, box);
-});
+test(
+  "a piece of text goes in where the caret was, and the caret after it",
+  { timeout: LIMIT },
+  async () => {
+    renderPanel(
+      <Harness
+        initial="Hello , thanks"
+        field={{
+          key: "body",
+          type: "TEXTAREA",
+          label: "Body",
+          required: false,
+          config: { insert: INSERT, insertLabel: "Insert a variable" },
+        }}
+      />,
+    );
+    const box = screen.getByRole("textbox", { name: "Body" }) as HTMLTextAreaElement;
+    act(() => box.setSelectionRange(6, 6));
+    await choose("Insert a variable", "{{name}}");
+    assert.equal(box.value, "Hello {{name}}, thanks");
+    assert.equal(box.selectionStart, "Hello {{name}}".length);
+    assert.equal(document.activeElement, box);
+  },
+);
 
-test("a single line takes insertions too, replacing what was selected", async () => {
-  renderPanel(
-    <Harness
-      control={TextField}
-      initial="Order ORDER"
-      field={{
-        key: "subject",
-        type: "TEXT",
-        label: "Subject",
-        required: false,
-        config: { insert: INSERT },
-      }}
-    />,
-  );
-  const line = screen.getByRole("textbox", { name: "Subject" }) as HTMLInputElement;
-  act(() => line.setSelectionRange(6, 11));
-  await choose("Insert", "{{code}}");
-  assert.equal(line.value, "Order {{code}}");
-});
+test(
+  "a single line takes insertions too, replacing what was selected",
+  { timeout: LIMIT },
+  async () => {
+    renderPanel(
+      <Harness
+        control={TextField}
+        initial="Order ORDER"
+        field={{
+          key: "subject",
+          type: "TEXT",
+          label: "Subject",
+          required: false,
+          config: { insert: INSERT },
+        }}
+      />,
+    );
+    const line = screen.getByRole("textbox", { name: "Subject" }) as HTMLInputElement;
+    act(() => line.setSelectionRange(6, 11));
+    await choose("Insert", "{{code}}");
+    assert.equal(line.value, "Order {{code}}");
+  },
+);
 
-test("read-only offers nothing to insert", () => {
+test("read-only offers nothing to insert", { timeout: LIMIT }, () => {
   renderPanel(
     <Harness
       initial="Fixed"
@@ -98,7 +109,7 @@ test("read-only offers nothing to insert", () => {
   assert.ok(screen.queryByRole("button", { name: "Insert" }) === null);
 });
 
-test("a text message is counted in the messages it is sent as", async () => {
+test("a text message is counted in the messages it is sent as", { timeout: LIMIT }, async () => {
   const field: FieldMetadata = {
     key: "body",
     type: "TEXTAREA",
@@ -122,18 +133,22 @@ test("a text message is counted in the messages it is sent as", async () => {
   assert.ok(screen.getByText("Longer than 480 characters: the rest is cut off when it is sent."));
 });
 
-test("a destination with no stated limit is counted in characters", async () => {
-  renderPanel(
-    <Harness
-      initial="Your order is on its way"
-      field={{
-        key: "body",
-        type: "TEXTAREA",
-        label: "Body",
-        required: false,
-        config: { measure: "length" },
-      }}
-    />,
-  );
-  assert.ok(await screen.findByText("24 characters"));
-});
+test(
+  "a destination with no stated limit is counted in characters",
+  { timeout: LIMIT },
+  async () => {
+    renderPanel(
+      <Harness
+        initial="Your order is on its way"
+        field={{
+          key: "body",
+          type: "TEXTAREA",
+          label: "Body",
+          required: false,
+          config: { measure: "length" },
+        }}
+      />,
+    );
+    assert.ok(await screen.findByText("24 characters"));
+  },
+);
