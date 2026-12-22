@@ -4,6 +4,7 @@ import React from "react";
 
 import PageBreadcrumb from "@/components/common/PageBreadcrumb";
 import { DashboardScreen } from "@/screens/dashboard/DashboardScreen";
+import { RouteMessages } from "@/i18n/RouteMessages";
 
 /**
  * The dashboard: the widgets the server resolved for this operator, in the
@@ -22,7 +23,9 @@ export default async function DashboardPage() {
   return (
     <>
       <PageBreadcrumb pageTitle={t("dashboard")} trail={false} />
-      <DashboardScreen />
+      <RouteMessages namespaces={["screens.dashboard"]}>
+        <DashboardScreen />
+      </RouteMessages>
     </>
   );
 }

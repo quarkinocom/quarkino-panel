@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 
 import { TranslationScreen } from "@/screens/translation/TranslationScreen";
+import { RouteMessages } from "@/i18n/RouteMessages";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("screens.translation");
@@ -9,5 +10,9 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default function CoveragePage() {
-  return <TranslationScreen view="coverage" />;
+  return (
+    <RouteMessages namespaces={["screens.translation"]}>
+      <TranslationScreen view="coverage" />
+    </RouteMessages>
+  );
 }

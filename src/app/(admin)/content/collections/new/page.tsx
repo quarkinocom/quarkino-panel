@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 
 import { CollectionsScreen } from "@/screens/collections/CollectionsScreen";
+import { RouteMessages } from "@/i18n/RouteMessages";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("screens.collections");
@@ -9,5 +10,9 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default function NewCollectionPage() {
-  return <CollectionsScreen view="form" />;
+  return (
+    <RouteMessages namespaces={["screens.collections"]}>
+      <CollectionsScreen view="form" />
+    </RouteMessages>
+  );
 }

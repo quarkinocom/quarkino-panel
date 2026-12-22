@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 
 import { UsersScreen } from "@/screens/users/UsersScreen";
+import { RouteMessages } from "@/i18n/RouteMessages";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("screens.users");
@@ -9,5 +10,9 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default function PrivacyRequestsPage() {
-  return <UsersScreen view="privacy" />;
+  return (
+    <RouteMessages namespaces={["screens.users"]}>
+      <UsersScreen view="privacy" />
+    </RouteMessages>
+  );
 }

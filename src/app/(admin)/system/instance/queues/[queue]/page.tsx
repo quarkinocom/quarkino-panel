@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 
 import { InstanceScreen } from "@/screens/instance/InstanceScreen";
+import { RouteMessages } from "@/i18n/RouteMessages";
 
 type Props = { params: Promise<{ queue: string }> };
 
@@ -13,5 +14,9 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
 }
 
 export default async function FailedJobsPage(props: Props) {
-  return <InstanceScreen view="failed" params={{ queue: await queueOf(props) }} />;
+  return (
+    <RouteMessages namespaces={["screens.instance"]}>
+      <InstanceScreen view="failed" params={{ queue: await queueOf(props) }} />
+    </RouteMessages>
+  );
 }

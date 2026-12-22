@@ -10,13 +10,15 @@
  * the bundle job's log rather than on somebody's machine.
  *
  * Usage:
- *   node scripts/bundle-analyse.mjs [route …]     # default: /blank and /
+ *   node scripts/bundle-analyse.mjs [route …]     # default: the floors and /
  */
 import { spawnSync } from "node:child_process";
 
 const SNAPSHOT = "ci";
 const NEXT = "node_modules/next/dist/bin/next";
-const routes = process.argv.slice(2).length ? process.argv.slice(2) : ["/blank", "/"];
+const routes = process.argv.slice(2).length
+  ? process.argv.slice(2)
+  : ["/_global-error", "/_not-found", "/"];
 const TOP = 45;
 
 const kb = (bytes) => `${(bytes / 1024).toFixed(1)} KB`.padStart(9);
@@ -46,7 +48,14 @@ function top(map, n) {
 run(["analyze", "--output", "--snapshot", SNAPSHOT]);
 
 for (const route of routes) {
-  const lines = run(["analyze", "export", "--snapshot", SNAPSHOT, "--route", route], true)
+  let out;
+  try {
+    out = run(["analyze", "export", "--snapshot", SNAPSHOT, "--route", route], true);
+  } catch (error) {
+    console.log(`\n=== ${route} === not in the analysis (${error.message})`);
+    continue;
+  }
+  const lines = out
     .split("\n")
     .filter(Boolean)
     .map((line) => JSON.parse(line))

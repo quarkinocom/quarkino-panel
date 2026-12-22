@@ -47,3 +47,15 @@ export const LOCALE_COOKIE = "locale";
 export function isLocale(value: string | undefined): value is Locale {
   return !!value && (locales as readonly string[]).includes(value);
 }
+
+/**
+ * Top-level message namespaces that reach the browser only on the routes that
+ * read them.
+ *
+ * Every other namespace is handed to the client once, by the root layout, and
+ * rides in every HTML and RSC response. `screens` is three quarters of the
+ * catalogue (107 of 145 KB gzipped in English) and each route reads one or two
+ * of its sixty entries, so a page passes its own through `<RouteMessages>` and
+ * `scripts/check-route-messages.mjs` holds each page to the ones it uses.
+ */
+export const routeScopedNamespaces = ["screens"] as const;

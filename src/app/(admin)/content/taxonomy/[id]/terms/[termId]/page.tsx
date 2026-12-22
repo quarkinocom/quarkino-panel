@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 
 import { TaxonomiesScreen } from "@/screens/taxonomies/TaxonomiesScreen";
+import { RouteMessages } from "@/i18n/RouteMessages";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("screens.taxonomies");
@@ -15,10 +16,12 @@ export default async function Page({
 }) {
   const { id, termId } = await params;
   return (
-    <TaxonomiesScreen
-      view="termEdit"
-      editing
-      params={{ id: decodeURIComponent(id), termId: decodeURIComponent(termId) }}
-    />
+    <RouteMessages namespaces={["screens.taxonomies"]}>
+      <TaxonomiesScreen
+        view="termEdit"
+        editing
+        params={{ id: decodeURIComponent(id), termId: decodeURIComponent(termId) }}
+      />
+    </RouteMessages>
   );
 }

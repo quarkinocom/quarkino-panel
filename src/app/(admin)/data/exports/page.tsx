@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 
 import { ExportsScreen } from "@/screens/exports/ExportsScreen";
+import { RouteMessages } from "@/i18n/RouteMessages";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("screens.exports");
@@ -9,5 +10,9 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default function Page() {
-  return <ExportsScreen view="jobs" />;
+  return (
+    <RouteMessages namespaces={["screens.exports"]}>
+      <ExportsScreen view="jobs" />
+    </RouteMessages>
+  );
 }

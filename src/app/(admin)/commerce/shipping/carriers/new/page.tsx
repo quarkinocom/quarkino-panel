@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 
 import { ShippingScreen } from "@/screens/shipping/ShippingScreen";
+import { RouteMessages } from "@/i18n/RouteMessages";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("screens.shipping");
@@ -9,5 +10,9 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default function Page() {
-  return <ShippingScreen view="carrierForm" />;
+  return (
+    <RouteMessages namespaces={["screens.shipping"]}>
+      <ShippingScreen view="carrierForm" />
+    </RouteMessages>
+  );
 }

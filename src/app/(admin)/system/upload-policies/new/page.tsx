@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 
 import { UploadPoliciesScreen } from "@/screens/upload-policies/UploadPoliciesScreen";
+import { RouteMessages } from "@/i18n/RouteMessages";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("screens.upload-policies");
@@ -9,5 +10,9 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default function NewUploadPolicyPage() {
-  return <UploadPoliciesScreen view="form" />;
+  return (
+    <RouteMessages namespaces={["screens.upload-policies"]}>
+      <UploadPoliciesScreen view="form" />
+    </RouteMessages>
+  );
 }

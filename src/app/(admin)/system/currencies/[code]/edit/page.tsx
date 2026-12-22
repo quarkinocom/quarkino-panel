@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 
 import { CurrenciesScreen } from "@/screens/currencies/CurrenciesScreen";
+import { RouteMessages } from "@/i18n/RouteMessages";
 
 export async function generateMetadata({
   params,
@@ -15,5 +16,9 @@ export async function generateMetadata({
 
 export default async function EditCurrencyPage({ params }: { params: Promise<{ code: string }> }) {
   const { code } = await params;
-  return <CurrenciesScreen view="form" editing params={{ code: decodeURIComponent(code) }} />;
+  return (
+    <RouteMessages namespaces={["screens.currencies"]}>
+      <CurrenciesScreen view="form" editing params={{ code: decodeURIComponent(code) }} />
+    </RouteMessages>
+  );
 }

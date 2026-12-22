@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 
 import { DivisionsScreen } from "@/screens/divisions/DivisionsScreen";
+import { RouteMessages } from "@/i18n/RouteMessages";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("screens.divisions");
@@ -15,6 +16,8 @@ export default async function NewDivisionPage({
 }) {
   const { parent } = await searchParams;
   return (
-    <DivisionsScreen view="form" params={typeof parent === "string" ? { parent } : undefined} />
+    <RouteMessages namespaces={["screens.divisions"]}>
+      <DivisionsScreen view="form" params={typeof parent === "string" ? { parent } : undefined} />
+    </RouteMessages>
   );
 }

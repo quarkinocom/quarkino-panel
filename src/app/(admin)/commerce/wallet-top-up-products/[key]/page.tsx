@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 
 import { WalletTopUpsScreen } from "@/screens/wallet-top-ups/WalletTopUpsScreen";
+import { RouteMessages } from "@/i18n/RouteMessages";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("screens.wallet-top-ups");
@@ -10,5 +11,9 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function Page({ params }: { params: Promise<{ key: string }> }) {
   const { key } = await params;
-  return <WalletTopUpsScreen view="detail" params={{ key: decodeURIComponent(key) }} />;
+  return (
+    <RouteMessages namespaces={["screens.wallet-top-ups"]}>
+      <WalletTopUpsScreen view="detail" params={{ key: decodeURIComponent(key) }} />
+    </RouteMessages>
+  );
 }

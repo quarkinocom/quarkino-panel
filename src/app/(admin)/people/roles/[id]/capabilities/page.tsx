@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 
 import { RolesScreen } from "@/screens/roles/RolesScreen";
+import { RouteMessages } from "@/i18n/RouteMessages";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("screens.roles");
@@ -14,5 +15,9 @@ export default async function RoleCapabilitiesPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  return <RolesScreen view="grants" params={{ id: decodeURIComponent(id) }} />;
+  return (
+    <RouteMessages namespaces={["screens.roles"]}>
+      <RolesScreen view="grants" params={{ id: decodeURIComponent(id) }} />
+    </RouteMessages>
+  );
 }

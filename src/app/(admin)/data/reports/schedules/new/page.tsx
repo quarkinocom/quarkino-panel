@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 
 import { ReportsScreen } from "@/screens/reports/ReportsScreen";
+import { RouteMessages } from "@/i18n/RouteMessages";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("screens.reports");
@@ -15,6 +16,11 @@ export default async function Page({
 }) {
   const { report } = await searchParams;
   return (
-    <ReportsScreen view="schedForm" params={typeof report === "string" ? { report } : undefined} />
+    <RouteMessages namespaces={["screens.reports"]}>
+      <ReportsScreen
+        view="schedForm"
+        params={typeof report === "string" ? { report } : undefined}
+      />
+    </RouteMessages>
   );
 }
