@@ -15,7 +15,7 @@ import type {
 
 import { DeleteCouponDialog } from "./DeleteCouponDialog";
 import { modelOf, readRules, writeRules } from "./rules";
-import { COUPON_RULES } from "./RulesField";
+import { COUPON_RULES } from "./rules-field";
 import { governed, RulesSummary } from "./RulesSummary";
 
 type Listed = Row<"listCoupons", "coupons">;

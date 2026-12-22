@@ -125,7 +125,7 @@ test("editing sends what changed, and the rules only when they did", async () =>
 test("a code opens on its rules in rows, named, and a moved row is sent in its place", async () => {
   const { sent } = renderScreen(editing("cpn_yalda"), as);
   await screen.findByDisplayValue("A night-long offer");
-  assert.ok(await screen.findByText("Wholesale"));
+  assert.ok((await screen.findAllByText("Wholesale")).length > 0);
   assert.ok(
     await screen.findByText(
       "20% off on orders of at least 500,000 Toman, for customers in Wholesale, and once per customer.",

@@ -19764,10 +19764,10 @@
         "detail-sub": "{used, plural, one {# use} other {# uses}}",
         "no-rules": "No rules",
         "rules": {
-          "condition": "Condition {n}",
-          "move-up": "Move condition {n} up",
-          "move-down": "Move condition {n} down",
-          "remove": "Remove condition {n}",
+          "condition": "Condition {n, number}",
+          "move-up": "Move condition {n, number} up",
+          "move-down": "Move condition {n, number} down",
+          "remove": "Remove condition {n, number}",
           "what": {
             "label": "What to check",
             "choose": "Choose…",

@@ -5,7 +5,7 @@ import { Note } from "@/lib/pages/PageDialogs";
 import { usePage } from "@/lib/pages/PageProvider";
 
 import { readRules } from "./rules";
-import { KeptRules, useMoney, useSaying } from "./RulesField";
+import { KeptRules, useMoney, useSaying } from "./rules-field";
 import { usePickedNamesOf, usePickSources, useShopCurrency } from "./sources";
 import { summaryOf } from "./summary";
 

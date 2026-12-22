@@ -244,10 +244,10 @@
       "{used, plural, one {# use} other {# uses}}"
     ],
     "no-rules": ["قاعده‌ای ندارد", "No rules"],
-    "rules.condition": ["شرط {n}", "Condition {n}"],
-    "rules.move-up": ["بردن شرط {n} به بالا", "Move condition {n} up"],
-    "rules.move-down": ["بردن شرط {n} به پایین", "Move condition {n} down"],
-    "rules.remove": ["حذف شرط {n}", "Remove condition {n}"],
+    "rules.condition": ["شرط {n, number}", "Condition {n, number}"],
+    "rules.move-up": ["بردن شرط {n, number} به بالا", "Move condition {n, number} up"],
+    "rules.move-down": ["بردن شرط {n, number} به پایین", "Move condition {n, number} down"],
+    "rules.remove": ["حذف شرط {n, number}", "Remove condition {n, number}"],
     "rules.what.label": ["چه چیزی بررسی شود", "What to check"],
     "rules.what.choose": ["انتخاب کنید…", "Choose…"],
     "rules.what.subtotal": ["مبلغ سفارش", "Order total"],
@@ -380,11 +380,14 @@
       "{count, plural, one {This rule is kept as it is: this form cannot change it.} other {These # rules are kept as they are: this form cannot change them.}}"
     ],
     "rules.kept.types.AUDIENCE": ["مخاطبان کمپین", "The campaign’s audience"],
-    "rules.kept.types.BUY_X_GET_Y": ["چند تا بخر، چند تا بگیر", "Buy some, get some"],
+    "rules.kept.types.BUY_X_GET_Y": [
+      "خرید چند کالا و تخفیف روی کالاهای بعدی",
+      "Buy some, get some"
+    ],
     "rules.kept.types.COUNTRY": ["کشور مقصد", "Delivery country"],
     "rules.kept.types.CUSTOMER_ALLOWLIST": ["فقط مشتریان نام‌برده", "Named customers only"],
     "rules.kept.types.GIFT_WITH_PURCHASE": ["هدیه همراه خرید", "Gift with purchase"],
-    "rules.kept.types.TIERED": ["بیشتر بخر، بیشتر تخفیف بگیر", "Spend more, save more"],
+    "rules.kept.types.TIERED": ["تخفیف پلکانی بر پایهٔ مبلغ خرید", "Spend more, save more"],
     "rules.kept.types.SCOPE": [
       "کالاها، مجموعه‌ها یا برندها با هم",
       "Products, collections or brands, together"
