@@ -1,4 +1,5 @@
 import {
+  applyLabelToRecord,
   confirmTimelineNode,
   createLabel,
   createRemark,
@@ -9,10 +10,13 @@ import {
   getTimeline,
   listLabelOperators,
   listLabels,
+  listLabelsOnRecord,
   listRemarks,
+  removeLabelFromRecord,
   restoreHistoryValue,
   searchChangeHistory,
   setLabelOperators,
+  updateLabel,
   updateRemark,
 } from "../generated/quarkino-operations.ts";
 import type { Answer, Row } from "../shapes.ts";
@@ -20,6 +24,7 @@ import { ok, paged, refuse, type FixtureAnswer } from "./screen-answers.ts";
 import { orderRemarks } from "./screen-orders.ts";
 
 type Label = Row<"listLabels", "labels">;
+type OnRecord = Answer<"listLabelsOnRecord">["labels"][number];
 type Remark = Row<"listRemarks", "remarks">;
 type Node = Row<"getTimeline", "nodes">;
 type Change = Row<"getRecordHistory", "changes">;
@@ -42,6 +47,8 @@ const label = (id: string, key: string, name: string, more: Partial<Label> = {})
   colour: null,
   description: null,
   applicableOwnerTypes: [],
+  canApply: true,
+  translations: {},
   parentId: null,
   sortOrder: 0,
   createdAt: "2026-11-02T08:00:00.000Z",
@@ -128,8 +135,38 @@ export function platformAnswers(): FixtureAnswer[] {
       description: "Call before it is sent",
       applicableOwnerTypes: ["orders", "users"],
     }),
-    label("lbl_2", "vip", "VIP"),
+    label("lbl_2", "vip", "VIP", { translations: { fa: "مشتری ویژه" } }),
+    label("lbl_3", "fraud_review", "Fraud review", {
+      applicableOwnerTypes: ["orders"],
+      canApply: false,
+    }),
   ];
+  /** The labels on each record, by `ownerType/ownerId`, with when each was put on. */
+  const carried = new Map<string, { key: string; assignedAt: string }[]>([
+    [
+      "orders/ord_1",
+      [
+        { key: "phone_follow_up", assignedAt: "2026-12-21T07:58:00.000Z" },
+        { key: "fraud_review", assignedAt: "2026-12-20T07:58:00.000Z" },
+      ],
+    ],
+  ]);
+  const onRecord = (owner: string): OnRecord[] =>
+    (carried.get(owner) ?? []).flatMap(({ key, assignedAt }) => {
+      const found = labels.find((one) => one.key === key);
+      return found
+        ? [
+            {
+              key,
+              name: found.name,
+              displayName: found.name,
+              colour: found.colour ?? null,
+              canApply: found.canApply ?? true,
+              assignedAt,
+            },
+          ]
+        : [];
+    });
   const operators = new Map<string, string[]>([["lbl_1", ["usr_amir"]]]);
   let remarks: Remark[] = [
     remark(
@@ -185,6 +222,56 @@ export function platformAnswers(): FixtureAnswer[] {
         if (!labels.some(({ id }) => id === params.id)) return missing("label.not_found");
         labels = labels.filter(({ id }) => id !== params.id);
         return ok(null, 204);
+      },
+    ],
+    [
+      updateLabel,
+      ({ params, body }) => {
+        const found = labels.find(({ id }) => id === params.id);
+        if (!found) return missing("label.not_found");
+        const words = (body.translations ?? {}) as Record<string, { name: string }>;
+        const changed: Label = {
+          ...found,
+          name: typeof body.name === "string" ? body.name : found.name,
+          translations: {
+            ...found.translations,
+            ...Object.fromEntries(Object.entries(words).map(([code, { name }]) => [code, name])),
+          },
+          updatedAt: NOW,
+        };
+        labels = labels.map((one) => (one.id === found.id ? changed : one));
+        return ok(changed);
+      },
+    ],
+    [
+      listLabelsOnRecord,
+      ({ params }) => ok({ labels: onRecord(`${params.ownerType}/${params.ownerId}`) }),
+    ],
+    [
+      applyLabelToRecord,
+      ({ params }) => {
+        const found = labels.find(({ key }) => key === params.key);
+        if (!found) return missing("label.not_found");
+        if (found.canApply === false) {
+          return refuse(403, "FORBIDDEN", "label.restricted", "This label is kept for others.");
+        }
+        const owner = `${params.ownerType}/${params.ownerId}`;
+        const held = carried.get(owner) ?? [];
+        if (!held.some(({ key }) => key === found.key)) {
+          carried.set(owner, [...held, { key: found.key, assignedAt: NOW }]);
+        }
+        return ok({ labels: onRecord(owner) });
+      },
+    ],
+    [
+      removeLabelFromRecord,
+      ({ params }) => {
+        const owner = `${params.ownerType}/${params.ownerId}`;
+        carried.set(
+          owner,
+          (carried.get(owner) ?? []).filter(({ key }) => key !== params.key),
+        );
+        return ok({ labels: onRecord(owner) });
       },
     ],
     [listLabelOperators, ({ params }) => ok({ userIds: operators.get(params.id!) ?? [] })],

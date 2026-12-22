@@ -36,7 +36,9 @@ import type { RowSource } from "@/lib/pages/binding";
 import { usePage } from "@/lib/pages/PageProvider";
 
 import { Paged } from "./Paged";
+import { RecordLabels } from "./RecordLabels";
 import {
+  ownerOf,
   restorable,
   toolsOf,
   typeName,
@@ -224,12 +226,14 @@ export function RecordTools() {
   const { words } = reading;
   const { targetType = "", targetId = "" } = params;
   const tools = toolsOf(targetType);
+  const owner = ownerOf(targetType);
   if (tools.length === 0) return <ErrorState kind="not-found" message={words("unknown-type")} />;
   return (
     <div className="flex flex-col gap-5">
       <Heading className="text-foreground text-lg font-semibold">
         {typeName(targetType, reading)} <bdi>{targetId}</bdi>
       </Heading>
+      {owner && <RecordLabels ownerType={owner} />}
       <Tabs defaultValue={tools[0]}>
         <TabsList>
           {tools.map((tool) => (

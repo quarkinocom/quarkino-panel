@@ -7,7 +7,7 @@
   "custom": [
     {
       "at": "views.record",
-      "why": "Which of the three a record has depends on its kind: an account has no timeline and a case no field history. The contract also has no operation that answers a record's labels, so they are left out."
+      "why": "Which of the three a record has depends on its kind: an account has no timeline and a case no field history. Its labels stand beside the tabs, for the kinds a label can be put on."
     },
     {
       "at": "views.history",
@@ -38,7 +38,7 @@
     },
     {
       "at": "views.record.actions.label",
-      "why": "Nothing answers which labels a record carries, so the page could not show what it added."
+      "why": "The labels beside the tabs offer it, for the kinds a label can be put on."
     },
     {
       "at": "views.record.actions.internal-remark",
@@ -117,14 +117,6 @@
       "why": "Nothing on these pages calls it."
     },
     {
-      "at": "ops.applyLabelToRecord",
-      "why": "Nothing on these pages calls it."
-    },
-    {
-      "at": "ops.removeLabelFromRecord",
-      "why": "Nothing on these pages calls it."
-    },
-    {
       "at": "ops.listAssistActions",
       "why": "Nothing on these pages calls it."
     },
@@ -165,8 +157,20 @@
       "why": "It opens over an editor's field."
     },
     {
-      "at": "dialogs.applyLabel",
-      "why": "No operation answers which labels a record carries, so a page could not show what this added."
+      "at": "dialogs.applyLabel.fields.label.options.phone-follow-up",
+      "why": "A sample; the dialog offers the labels this operator may put on this kind of record."
+    },
+    {
+      "at": "dialogs.applyLabel.fields.label.options.vip",
+      "why": "A sample; the dialog offers the labels this operator may put on this kind of record."
+    },
+    {
+      "at": "dialogs.applyLabel.fields.label.options.possible-fraud",
+      "why": "A sample; the dialog offers the labels this operator may put on this kind of record."
+    },
+    {
+      "at": "dialogs.applyLabel.fields.label.options.waiting-for-stock",
+      "why": "A sample; the dialog offers the labels this operator may put on this kind of record."
     }
   ],
   "text": {
@@ -204,7 +208,12 @@
       "حروف کوچک انگلیسی، رقم و زیرخط، مثل rush_delivery. بعداً عوض نمی‌شود.",
       "Lower-case letters, digits and underscores, like rush_delivery. It cannot be changed later."
     ],
-    "dialogs.remark.confirm.label": ["افزودن یادداشت", "Post"]
+    "dialogs.remark.confirm.label": ["افزودن یادداشت", "Post"],
+    "dialogs.applyLabel.fields.label.help": [
+      "فقط برچسب‌هایی که اجازهٔ گذاشتنشان روی این نوع رکورد را دارید",
+      "Only the labels you may put on this kind of record"
+    ],
+    "dialogs.renameLabel.title": ["تغییر نام برچسب «{name}»", "Rename the “{name}” label"]
   },
   "words": {
     "type-user": ["کاربر", "User"],
@@ -287,6 +296,61 @@
       "This kind of record has none of these tools."
     ],
     "refresh": ["تازه کردن", "Refresh"],
-    "close": ["بستن", "Close"]
-  }
+    "close": ["بستن", "Close"],
+    "labels-on-record": ["برچسب‌های این رکورد", "Labels on this record"],
+    "add-label": ["افزودن برچسب", "Add a label"],
+    "no-labels": ["این رکورد برچسبی ندارد.", "This record has no labels."],
+    "label-removed": ["برچسب برداشته شد", "Label removed"],
+    "label-kept": ["ویژهٔ اپراتورهای دیگر", "Kept for other operators"],
+    "remove-label": ["برداشتن برچسب «{name}»", "Remove the “{name}” label"],
+    "remove": ["برداشتن", "Remove"]
+  },
+  "add": [
+    {
+      "to": "views.labels.rowActions",
+      "index": 0,
+      "entry": {
+        "label": ["تغییر نام", "Rename"],
+        "icon": "edit",
+        "to": "dialog:renameLabel",
+        "op": "updateLabel"
+      },
+      "why": "A label's name and its translations can be changed; its key cannot, so saved filters keep working."
+    },
+    {
+      "to": "dialogs",
+      "key": "renameLabel",
+      "entry": {
+        "icon": "edit",
+        "title": ["تغییر نام برچسب", "Rename label"],
+        "body": [
+          "کلید برچسب عوض نمی‌شود و فیلترهای ذخیره‌شده کار می‌کنند.",
+          "The key stays the same, so saved filters keep working."
+        ],
+        "fields": [
+          {
+            "k": "name",
+            "label": ["نام", "Name"],
+            "type": "text",
+            "req": true
+          },
+          {
+            "k": "translations",
+            "label": ["نام در هر زبان", "Name in each language"],
+            "type": "translations",
+            "help": [
+              "زبانی که خالی بماند همان نام بالا را نشان می‌دهد.",
+              "A language left empty shows the name above."
+            ]
+          }
+        ],
+        "confirm": {
+          "label": ["ذخیرهٔ نام", "Save name"],
+          "op": "updateLabel"
+        },
+        "toast": ["نام برچسب ذخیره شد", "Label renamed"]
+      },
+      "why": "Renaming a label was not in the design: the contract had no way to do it."
+    }
+  ]
 }

@@ -21674,6 +21674,9 @@
             }
           },
           "rowActions": {
+            "rename": {
+              "label": "Rename"
+            },
             "who-may-use-it": {
               "label": "Who may use it"
             },
@@ -21749,6 +21752,19 @@
           },
           "toast": "Step confirmed"
         },
+        "applyLabel": {
+          "fields": {
+            "label": {
+              "label": "Label",
+              "help": "Only the labels you may put on this kind of record"
+            }
+          },
+          "title": "Add a label",
+          "confirm": {
+            "label": "Add"
+          },
+          "toast": "Label added"
+        },
         "newLabel": {
           "fields": {
             "name": {
@@ -21813,6 +21829,23 @@
             "label": "Restore"
           },
           "toast": "Value restored"
+        },
+        "renameLabel": {
+          "fields": {
+            "name": {
+              "label": "Name"
+            },
+            "translations": {
+              "label": "Name in each language",
+              "help": "A language left empty shows the name above."
+            }
+          },
+          "title": "Rename the “{name}” label",
+          "body": "The key stays the same, so saved filters keep working.",
+          "confirm": {
+            "label": "Save name"
+          },
+          "toast": "Label renamed"
         }
       },
       "words": {
@@ -21881,7 +21914,14 @@
         "restore": "Restore the previous value",
         "unknown-type": "This kind of record has none of these tools.",
         "refresh": "Refresh",
-        "close": "Close"
+        "close": "Close",
+        "labels-on-record": "Labels on this record",
+        "add-label": "Add a label",
+        "no-labels": "This record has no labels.",
+        "label-removed": "Label removed",
+        "label-kept": "Kept for other operators",
+        "remove-label": "Remove the “{name}” label",
+        "remove": "Remove"
       }
     },
     "wallet-deposits": {

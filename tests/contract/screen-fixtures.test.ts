@@ -2119,6 +2119,26 @@ const EXCHANGES: Exchange[] = [
     status: 201,
   },
   { operation: operations.createLabel, body: { key: "vip", name: "VIP" }, status: 409 },
+  {
+    operation: operations.updateLabel,
+    params: { id: "lbl_2" },
+    body: { name: "Gold", translations: { fa: { name: "طلایی" } } },
+  },
+  { operation: operations.updateLabel, params: { id: "lbl_x" }, body: { name: "X" }, status: 404 },
+  { operation: operations.listLabelsOnRecord, params: { ownerType: "orders", ownerId: "ord_1" } },
+  {
+    operation: operations.applyLabelToRecord,
+    params: { key: "vip", ownerType: "orders", ownerId: "ord_1" },
+  },
+  {
+    operation: operations.applyLabelToRecord,
+    params: { key: "fraud_review", ownerType: "orders", ownerId: "ord_2" },
+    status: 403,
+  },
+  {
+    operation: operations.removeLabelFromRecord,
+    params: { key: "vip", ownerType: "orders", ownerId: "ord_1" },
+  },
   { operation: operations.listLabelOperators, params: { id: "lbl_1" } },
   {
     operation: operations.setLabelOperators,
