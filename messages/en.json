@@ -19776,6 +19776,7 @@
             "dates": "Dates",
             "products": "Products",
             "collections": "Collections",
+            "brands": "Brands",
             "groups": "Customer group",
             "regions": "Delivery place",
             "currency": "Currency",
@@ -19794,6 +19795,10 @@
               "in": "Items in any of these collections",
               "not-in": "Items in none of these collections"
             },
+            "brands": {
+              "in": "Items of any of these brands",
+              "not-in": "Items of none of these brands"
+            },
             "groups": {
               "in": "Customers in one of these groups",
               "not-in": "Customers in none of these groups"
@@ -19811,6 +19816,7 @@
             "uses-customer": "Per customer, at most",
             "products": "Products",
             "collections": "Collections",
+            "brands": "Brands",
             "groups": "Groups",
             "regions": "Places",
             "currency": "Currencies"
@@ -19858,12 +19864,12 @@
             "percent-range": "Enter a whole number from 1 to 100.",
             "cap-positive": "Enter an amount above zero, or leave it empty."
           },
-          "governed": "This code follows its campaign’s published rules, so the rules saved on the code itself are not used. Change them in the campaign.",
+          "governed": "This code follows its promotion’s published rules, so the rules saved on the code itself are not used. Change them in the promotion.",
           "no-currency": "The shop’s main currency could not be read, so amounts cannot be changed here right now.",
           "kept": {
             "note": "{count, plural, one {This rule is kept as it is: this form cannot change it.} other {These # rules are kept as they are: this form cannot change them.}}",
             "types": {
-              "AUDIENCE": "The campaign’s audience",
+              "AUDIENCE": "The promotion’s audience",
               "BUY_X_GET_Y": "Buy some, get some",
               "COUNTRY": "Delivery country",
               "CUSTOMER_ALLOWLIST": "Named customers only",
@@ -19871,6 +19877,7 @@
               "TIERED": "Spend more, save more",
               "SCOPE": "Products, collections or brands, together",
               "CUSTOMER_GROUP": "Customer groups, in and out together",
+              "VIP_ONLY": "Customers with a tag",
               "USAGE_LIMIT": "Usage limit",
               "PERCENTAGE": "Another percentage off",
               "FIXED": "Another amount off",
@@ -19899,18 +19906,24 @@
             "products-not-in": "except on {names}",
             "collections-in": "on items in {names}",
             "collections-not-in": "except on items in {names}",
+            "brands-in": "on items of {names}",
+            "brands-not-in": "except on items of {names}",
             "groups-in": "for customers in {names}",
             "groups-not-in": "for customers not in {names}",
             "regions-in": "for orders delivered to {names}",
             "currency-in": "when paying in {names}",
             "uses-total": "{count, plural, one {once in total} other {up to # times in total}}",
             "uses-customer": "{count, plural, one {once per customer} other {up to # times per customer}}",
+            "uses-total-promotion": "{count, plural, one {once in total across every code of its promotion} other {up to # times in total across every code of its promotion}}",
+            "uses-customer-promotion": "{count, plural, one {once per customer across every code of its promotion} other {up to # times per customer across every code of its promotion}}",
+            "minor": "{amount} in the smallest unit of the shop’s money",
             "once": "once per customer",
             "first-order": "on a customer’s first order",
             "vip": "for VIP customers",
             "count": {
               "products": "{count, plural, one {# product} other {# products}}",
               "collections": "{count, plural, one {# collection} other {# collections}}",
+              "brands": "{count, plural, one {# brand} other {# brands}}",
               "groups": "{count, plural, one {# customer group} other {# customer groups}}",
               "regions": "{count, plural, one {# place} other {# places}}",
               "currency": "{count, plural, one {# currency} other {# currencies}}"

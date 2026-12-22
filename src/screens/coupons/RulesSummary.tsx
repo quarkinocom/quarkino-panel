@@ -11,7 +11,7 @@ import { summaryOf } from "./summary";
 
 type Coupon = Answer<"getCoupon">["coupon"];
 
-/** Whether a published campaign decides the code's rules, so its own are not read. */
+/** Whether a published promotion decides the code's rules, so its own are not read. */
 export const governed = (coupon: Pick<Coupon, "rulebookPublishedVersionId"> | undefined) =>
   Boolean(coupon?.rulebookPublishedVersionId);
 
@@ -29,11 +29,11 @@ export function RulesSummary({ record }: { record: Coupon }) {
     const all = condition.ids.map((id) => names[`${condition.what}:${id}`]);
     return all.every((name): name is string => typeof name === "string") ? all : null;
   });
+  if (governed(record)) return <Note tone="warning">{t("words.rules.governed")}</Note>;
   if (loading) return <SkeletonText lines={2} />;
   return (
     <div className="flex flex-col gap-3">
       <p className="text-theme-sm text-foreground leading-prose">{summaryOf(model, saying)}</p>
-      {governed(record) && <Note tone="warning">{t("words.rules.governed")}</Note>}
       <KeptRules rules={model.kept} />
     </div>
   );

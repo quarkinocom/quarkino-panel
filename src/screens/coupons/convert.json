@@ -255,6 +255,7 @@
     "rules.what.dates": ["تاریخ", "Dates"],
     "rules.what.products": ["کالاها", "Products"],
     "rules.what.collections": ["مجموعه‌ها", "Collections"],
+    "rules.what.brands": ["برندها", "Brands"],
     "rules.what.groups": ["گروه مشتری", "Customer group"],
     "rules.what.regions": ["مقصد ارسال", "Delivery place"],
     "rules.what.currency": ["ارز", "Currency"],
@@ -273,6 +274,11 @@
       "کالاهایی که در هیچ‌یک از این مجموعه‌ها نیستند",
       "Items in none of these collections"
     ],
+    "rules.how.brands.in": ["کالاهای هر یک از این برندها", "Items of any of these brands"],
+    "rules.how.brands.not-in": [
+      "کالاهایی که از هیچ‌یک از این برندها نیستند",
+      "Items of none of these brands"
+    ],
     "rules.how.groups.in": ["مشتریان یکی از این گروه‌ها", "Customers in one of these groups"],
     "rules.how.groups.not-in": [
       "مشتریانی که در هیچ‌یک از این گروه‌ها نیستند",
@@ -289,6 +295,7 @@
     "rules.value.uses-customer": ["برای هر مشتری، حداکثر", "Per customer, at most"],
     "rules.value.products": ["کالاها", "Products"],
     "rules.value.collections": ["مجموعه‌ها", "Collections"],
+    "rules.value.brands": ["برندها", "Brands"],
     "rules.value.groups": ["گروه‌ها", "Groups"],
     "rules.value.regions": ["مکان‌ها", "Places"],
     "rules.value.currency": ["ارزها", "Currencies"],
@@ -368,8 +375,8 @@
       "Enter an amount above zero, or leave it empty."
     ],
     "rules.governed": [
-      "این کد از قاعده‌های منتشرشدهٔ کمپینش پیروی می‌کند، پس قاعده‌هایی که روی خود کد ذخیره شده‌اند به کار نمی‌روند. آن‌ها را در کمپین تغییر دهید.",
-      "This code follows its campaign’s published rules, so the rules saved on the code itself are not used. Change them in the campaign."
+      "این کد از قاعده‌های منتشرشدهٔ پیشنهادش پیروی می‌کند، پس قاعده‌هایی که روی خود کد ذخیره شده‌اند به کار نمی‌روند. آن‌ها را در پیشنهاد تغییر دهید.",
+      "This code follows its promotion’s published rules, so the rules saved on the code itself are not used. Change them in the promotion."
     ],
     "rules.no-currency": [
       "ارز اصلی فروشگاه خوانده نشد، برای همین فعلاً مبلغ‌ها را اینجا نمی‌توان تغییر داد.",
@@ -379,7 +386,7 @@
       "{count, plural, other {# قاعده همان‌طور که هست نگه داشته می‌شود: این فرم نمی‌تواند تغییرش دهد.}}",
       "{count, plural, one {This rule is kept as it is: this form cannot change it.} other {These # rules are kept as they are: this form cannot change them.}}"
     ],
-    "rules.kept.types.AUDIENCE": ["مخاطبان کمپین", "The campaign’s audience"],
+    "rules.kept.types.AUDIENCE": ["مخاطبان پیشنهاد", "The promotion’s audience"],
     "rules.kept.types.BUY_X_GET_Y": [
       "خرید چند کالا و تخفیف روی کالاهای بعدی",
       "Buy some, get some"
@@ -396,6 +403,7 @@
       "گروه‌های مشتری، شامل و جز با هم",
       "Customer groups, in and out together"
     ],
+    "rules.kept.types.VIP_ONLY": ["مشتریان دارای یک برچسب", "Customers with a tag"],
     "rules.kept.types.USAGE_LIMIT": ["حداکثر دفعه‌های استفاده", "Usage limit"],
     "rules.kept.types.PERCENTAGE": ["یک تخفیف درصدی دیگر", "Another percentage off"],
     "rules.kept.types.FIXED": ["یک تخفیف مبلغی دیگر", "Another amount off"],
@@ -433,6 +441,8 @@
     "rules.summary.products-not-in": ["به‌جز روی {names}", "except on {names}"],
     "rules.summary.collections-in": ["روی کالاهای {names}", "on items in {names}"],
     "rules.summary.collections-not-in": ["به‌جز روی کالاهای {names}", "except on items in {names}"],
+    "rules.summary.brands-in": ["روی کالاهای برند {names}", "on items of {names}"],
+    "rules.summary.brands-not-in": ["به‌جز روی کالاهای برند {names}", "except on items of {names}"],
     "rules.summary.groups-in": ["برای مشتریان گروه {names}", "for customers in {names}"],
     "rules.summary.groups-not-in": [
       "برای مشتریانی که در گروه {names} نیستند",
@@ -451,6 +461,18 @@
       "{count, plural, other {حداکثر # بار برای هر مشتری}}",
       "{count, plural, one {once per customer} other {up to # times per customer}}"
     ],
+    "rules.summary.uses-total-promotion": [
+      "{count, plural, other {روی‌هم حداکثر # بار در همهٔ کدهای این پیشنهاد}}",
+      "{count, plural, one {once in total across every code of its promotion} other {up to # times in total across every code of its promotion}}"
+    ],
+    "rules.summary.uses-customer-promotion": [
+      "{count, plural, other {حداکثر # بار برای هر مشتری در همهٔ کدهای این پیشنهاد}}",
+      "{count, plural, one {once per customer across every code of its promotion} other {up to # times per customer across every code of its promotion}}"
+    ],
+    "rules.summary.minor": [
+      "{amount} به کوچک‌ترین واحد پول فروشگاه",
+      "{amount} in the smallest unit of the shop’s money"
+    ],
     "rules.summary.once": ["یک بار برای هر مشتری", "once per customer"],
     "rules.summary.first-order": ["برای نخستین سفارش هر مشتری", "on a customer’s first order"],
     "rules.summary.vip": ["برای مشتریان ویژه", "for VIP customers"],
@@ -461,6 +483,10 @@
     "rules.summary.count.collections": [
       "{count, plural, other {# مجموعه}}",
       "{count, plural, one {# collection} other {# collections}}"
+    ],
+    "rules.summary.count.brands": [
+      "{count, plural, other {# برند}}",
+      "{count, plural, one {# brand} other {# brands}}"
     ],
     "rules.summary.count.groups": [
       "{count, plural, other {# گروه مشتری}}",

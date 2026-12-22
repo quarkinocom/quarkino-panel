@@ -28,8 +28,13 @@ type Found = Row<"searchDivisions", "divisions">;
 export type Currency = Row<"listCurrencies", "currencies">;
 type ContentType = Row<"listContentTypes", "contentTypes">;
 
-/** The content type whose entries are what a cart line's `productId` names. */
-const PRODUCT_TYPE = "product";
+/**
+ * The content types whose entries a coupon's lists name: a cart line's
+ * `productId`, the entries a product points at as its collections, and the
+ * entry its `brand` holds.
+ */
+const ENTRY_TYPES = { products: "product", collections: "collection", brands: "brand" } as const;
+type EntryWhat = keyof typeof ENTRY_TYPES;
 /** As many as one page holds: the lists picked from all at once are short. */
 const ALL = 100;
 
@@ -59,18 +64,25 @@ const narrowed = (rows: readonly ComboboxOption[], ids: readonly string[]) =>
 
 export function sourcesOf(
   api: ApiClient,
-  productType: string | null,
+  types: Partial<Record<EntryWhat, string>>,
 ): Record<PickWhat, PickSource> {
-  const entries = (filters: Record<string, unknown>): PickSource => ({
+  const entries = (what: EntryWhat): PickSource => ({
+    // Nothing is offered until the type is known: every entry of the site is not a product.
     search: async (query, limit, signal) =>
-      (
-        await ask<Entry>(
-          api,
-          listEntries,
-          { ...emptyListQuery(limit), filters, ...(query && { search: query }) },
-          signal,
-        )
-      ).flatMap((row) => entryOption(row) ?? []),
+      types[what]
+        ? (
+            await ask<Entry>(
+              api,
+              listEntries,
+              {
+                ...emptyListQuery(limit),
+                filters: { contentTypeId: types[what] },
+                ...(query && { search: query }),
+              },
+              signal,
+            )
+          ).flatMap((row) => entryOption(row) ?? [])
+        : [],
     named: async (ids, signal) =>
       narrowed(
         (
@@ -100,8 +112,9 @@ export function sourcesOf(
     };
   };
   return {
-    products: entries(productType ? { contentTypeId: productType } : {}),
-    collections: entries({}),
+    products: entries("products"),
+    collections: entries("collections"),
+    brands: entries("brands"),
     groups: all(listCustomerGroups, groupOption),
     currency: all(listCurrencies, currencyOption),
     regions: {
@@ -154,9 +167,17 @@ export function usePickSources(): Record<PickWhat, PickSource> {
     queryFn: ({ signal }) => ask<ContentType>(api, listContentTypes, emptyListQuery(ALL), signal),
     retry: false,
   });
-  const productType = types.data?.find(({ key }) => key === PRODUCT_TYPE)?.id ?? null;
+  const idOf = (key: string) => types.data?.find((one) => one.key === key)?.id;
+  const [products, collections, brands] = [
+    idOf(ENTRY_TYPES.products),
+    idOf(ENTRY_TYPES.collections),
+    idOf(ENTRY_TYPES.brands),
+  ];
   // Kept between renders: a picker searches again when its source changes.
-  return React.useMemo(() => sourcesOf(api, productType), [api, productType]);
+  return React.useMemo(
+    () => sourcesOf(api, { products, collections, brands }),
+    [api, products, collections, brands],
+  );
 }
 
 /** The names of what a picked condition holds, read once per set of ids. */
@@ -197,7 +218,14 @@ export function useShopCurrency(): {
   };
 }
 
-const PICKED: readonly PickWhat[] = ["products", "collections", "groups", "regions", "currency"];
+const PICKED: readonly PickWhat[] = [
+  "products",
+  "collections",
+  "brands",
+  "groups",
+  "regions",
+  "currency",
+];
 
 /** The names of everything the conditions picked, by `<what>:<id>`. */
 export function usePickedNamesOf(
@@ -210,10 +238,11 @@ export function usePickedNamesOf(
   // One read per kind, always in the same order.
   const products = usePickedNames(sources.products, "products", idsOf("products"));
   const collections = usePickedNames(sources.collections, "collections", idsOf("collections"));
+  const brands = usePickedNames(sources.brands, "brands", idsOf("brands"));
   const groups = usePickedNames(sources.groups, "groups", idsOf("groups"));
   const regions = usePickedNames(sources.regions, "regions", idsOf("regions"));
   const currency = usePickedNames(sources.currency, "currency", idsOf("currency"));
-  const read = { products, collections, groups, regions, currency };
+  const read = { products, collections, brands, groups, regions, currency };
   const names: Record<string, string> = {};
   for (const what of PICKED)
     for (const one of read[what]) names[`${what}:${one.value}`] = one.label;

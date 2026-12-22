@@ -26,6 +26,7 @@ export const WHATS = [
   "dates",
   "products",
   "collections",
+  "brands",
   "groups",
   "regions",
   "currency",
@@ -62,6 +63,11 @@ export const SHAPES: Readonly<Record<What, Shape>> = {
     type: "SCOPE",
     value: "pick",
     keys: { in: "includeCollections", "not-in": "excludeCollections" },
+  },
+  brands: {
+    type: "SCOPE",
+    value: "pick",
+    keys: { in: "includeBrands", "not-in": "excludeBrands" },
   },
   groups: { type: "CUSTOMER_GROUP", value: "pick", keys: { in: "in", "not-in": "notIn" } },
   regions: { type: "SHIP_TO_DIVISION", value: "pick", keys: { in: "divisionIds" } },
@@ -179,7 +185,7 @@ function conditionOf(rule: Rule): Condition | null {
       const [key] = keys as [string];
       const ids = strings(config[key]);
       if (!ids || ids.length === 0) return null;
-      for (const what of ["products", "collections", "groups", "regions"] as const) {
+      for (const what of ["products", "collections", "brands", "groups", "regions"] as const) {
         const shape = SHAPES[what];
         if (shape.type !== rule.type) continue;
         if (shape.keys!.in === key) return row(what, { pick: "in", ids });
@@ -206,7 +212,8 @@ function conditionOf(rule: Rule): Condition | null {
     case "NEW_CUSTOMER":
       return Object.keys(config).length === 0 ? row("first-order", {}) : null;
     case "VIP_ONLY":
-      return only(config, ["tag"]) ? row("vip", {}) : null;
+      // With a `tag` it is the customers who carry that tag, which the form does not draw.
+      return Object.keys(config).length === 0 ? row("vip", {}) : null;
     default:
       return null;
   }
@@ -340,6 +347,8 @@ const whole = (value: number | null, least: number) =>
 
 export function problemsOf(model: RulesModel): Problem[] {
   const problems: Problem[] = [];
+  // Rules nobody touched go back as they came, so they are not this form's to refuse.
+  if (!model.dirty) return problems;
   for (const condition of model.conditions) {
     const at = condition.id;
     const say = (key: string) => problems.push({ at, key });
@@ -409,3 +418,7 @@ export function modelOf(raw: unknown): RulesModel {
   if (isRulesModel(raw)) return raw;
   return readRules(Array.isArray(raw) ? (raw as Rule[]) : []);
 }
+
+/** Whether a usage limit counts every code of its promotion together. */
+export const countsPromotion = (condition: Condition) =>
+  condition.origin?.type === "USAGE_LIMIT" && condition.origin.config?.scope === "rulebook";

@@ -144,3 +144,23 @@ test("the summary of a code that takes nothing off says so, and counts what it k
     "with-kept(everyone(kept-effect)|1)",
   );
 });
+
+test("rules nobody touched are not refused, however the form would judge them", () => {
+  const model = readRules([{ type: "PERCENTAGE", config: { percent: 0 } }]);
+  assert.deepEqual(problemsOf(model), []);
+  assert.deepEqual(problemsOf({ ...model, dirty: true }), [
+    { at: "discount", key: "percent-range" },
+  ]);
+});
+
+test("a VIP rule with a tag is kept, and a limit over the whole promotion says so", () => {
+  const tagged = { type: "VIP_ONLY", config: { tag: "gold" } };
+  assert.deepEqual(readRules([tagged]).kept, [tagged]);
+  const model = readRules([
+    { type: "USAGE_LIMIT", config: { maxTotal: 500, maxPerCustomer: 1, scope: "rulebook" } },
+  ]);
+  assert.equal(
+    summaryOf(model, saying()),
+    "nothing-with(uses-total-promotion(500) & uses-customer-promotion(1))",
+  );
+});

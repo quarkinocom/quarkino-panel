@@ -71,6 +71,7 @@ const NAMED_KEPT = new Set([
   "TIERED",
   "SCOPE",
   "CUSTOMER_GROUP",
+  "VIP_ONLY",
   "USAGE_LIMIT",
   "PERCENTAGE",
   "FIXED",
@@ -102,7 +103,9 @@ export function useMoney(currency: Currency | null): Money {
     say: (minor) =>
       currency
         ? formatMoney(minor, code, reading.locale, { minor: true, exponent, word: toman })
-        : formatNumber(minor, { locale: reading.locale }),
+        : reading.words("rules.summary.minor", {
+            amount: formatNumber(minor, { locale: reading.locale }),
+          }),
   };
 }
 
@@ -397,7 +400,8 @@ function ConditionRow({
           disabled={disabled}
           onChange={(event) => {
             const what = event.target.value as What | "";
-            onChange({ ...blankCondition(what), id: condition.id, origin: condition.origin });
+            // A row that checks something else is a new rule: nothing of the old one is kept.
+            onChange({ ...blankCondition(what), id: condition.id });
           }}
         >
           <option value="">{word("what.choose")}</option>
@@ -582,14 +586,19 @@ function RulesField({ field, value, onChange, disabled }: FieldControlProps<Rule
       className="flex w-full min-w-0 flex-col gap-5"
     >
       <FormFieldBoundary>
-        <Card tone="info">
-          <CardContent>
-            <p className="text-theme-xs text-foreground-muted">{t("words.rules.summary.title")}</p>
-            <p className="text-theme-sm text-foreground leading-prose" aria-live="polite">
-              {summary}
-            </p>
-          </CardContent>
-        </Card>
+        {/* A governed code's own rules decide nothing, so they are not said as if they did. */}
+        {!locked && (
+          <Card tone="info">
+            <CardContent>
+              <p className="text-theme-xs text-foreground-muted">
+                {t("words.rules.summary.title")}
+              </p>
+              <p className="text-theme-sm text-foreground leading-prose" aria-live="polite">
+                {summary}
+              </p>
+            </CardContent>
+          </Card>
+        )}
         {locked ? (
           <Note tone="warning">{t("words.rules.governed")}</Note>
         ) : loading ? (

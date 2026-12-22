@@ -157,9 +157,9 @@ test("rules the form does not know are shown, kept, and sent back untouched", as
   ]);
 });
 
-test("a code its campaign governs offers no rules to change, and sends none", async () => {
-  const { sent } = renderScreen(editing("cpn_campaign"), as);
-  assert.ok(await screen.findByText(/follows its campaign’s published rules/));
+test("a code its promotion governs offers no rules to change, and sends none", async () => {
+  const { sent } = renderScreen(editing("cpn_promotion"), as);
+  assert.ok(await screen.findByText(/follows its promotion’s published rules/));
   assert.ok(screen.queryByRole("button", { name: "Add a condition" }) === null);
   fireEvent.change(await screen.findByLabelText(/^Text for the buyer/), {
     target: { value: "Spring" },
@@ -167,6 +167,69 @@ test("a code its campaign governs offers no rules to change, and sends none", as
   fireEvent.submit(document.querySelector("form")!);
   await waitFor(() => assert.equal(writes(sent).length, 1));
   assert.deepEqual(writes(sent)[0]!.body, { isActive: true, description: "Spring" });
+});
+
+const euro = (spec: RequestSpec) =>
+  spec.path === "/admin/currencies/"
+    ? {
+        ok: true,
+        status: 200,
+        body: {
+          currencies: [
+            {
+              code: "EUR",
+              name: "Euro",
+              symbol: "€",
+              minorUnit: 2,
+              symbolPosition: "BEFORE",
+              isDefault: true,
+            },
+          ],
+          total: 1,
+          page: 1,
+          pageSize: 100,
+        },
+      }
+    : null;
+
+test("an amount is typed in the shop's currency and sent in its smallest unit", async () => {
+  const { sent, pushed } = renderScreen(<CouponsScreen view="form" />, { ...as, answer: euro });
+  fireEvent.change(await screen.findByLabelText(/^Code/), { target: { value: "EURO5" } });
+  fireEvent.click(screen.getByRole("button", { name: "Add a condition" }));
+  fireEvent.change(screen.getByLabelText(/^What to check/), { target: { value: "subtotal" } });
+  fireEvent.change(await screen.findByLabelText(/^At least/), { target: { value: "12.5" } });
+  fireEvent.click(screen.getByRole("radio", { name: "A fixed amount" }));
+  fireEvent.change(await screen.findByLabelText(/^Amount/), { target: { value: "5" } });
+  assert.ok(await screen.findByText("€5.00 off on orders of at least €12.50."));
+  fireEvent.submit(document.querySelector("form")!);
+  await waitFor(() => assert.equal(pushed.length, 1));
+  assert.deepEqual((writes(sent)[0]!.body as { rules: unknown }).rules, [
+    { type: "MIN_TOTAL", config: { cents: 1250 } },
+    { type: "FIXED", config: { cents: 500 } },
+  ]);
+});
+
+test("a stored amount opens in the shop's currency", async () => {
+  renderScreen(editing("cpn_yalda"), { ...as, answer: euro });
+  assert.ok(await screen.findByDisplayValue("5,000"));
+});
+
+test("a currency that cannot be read leaves amounts alone, and says so", async () => {
+  const { sent } = renderScreen(editing("cpn_yalda"), {
+    ...as,
+    answer: (spec) => (spec.path === "/admin/currencies/" ? refusal(403, "FORBIDDEN") : null),
+  });
+  assert.ok(await screen.findByText(/main currency could not be read/));
+  assert.equal(screen.getByLabelText(/^At least/).hasAttribute("disabled"), true);
+  fireEvent.change(screen.getByLabelText(/^Percentage/), { target: { value: "25" } });
+  fireEvent.submit(document.querySelector("form")!);
+  await waitFor(() => assert.equal(writes(sent).length, 1));
+  assert.deepEqual((writes(sent)[0]!.body as { rules: unknown }).rules, [
+    { type: "MIN_TOTAL", config: { cents: 500_000 } },
+    { type: "CUSTOMER_GROUP", config: { in: ["wholesale"] } },
+    { type: "ONE_PER_CUSTOMER", config: {} },
+    { type: "PERCENTAGE", config: { percent: 25 } },
+  ]);
 });
 
 test("switching a code off asks first and sends only that", async () => {

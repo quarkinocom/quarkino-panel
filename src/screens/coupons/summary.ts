@@ -1,4 +1,4 @@
-import { SHAPES, type Condition, type RulesModel } from "./rules";
+import { countsPromotion, SHAPES, type Condition, type RulesModel } from "./rules";
 
 /** What the summary is said with. Every word comes from the screen's messages. */
 export interface Saying {
@@ -46,17 +46,22 @@ export function clauseOf(condition: Condition, saying: Saying): string | null {
     }
     case "products":
     case "collections":
+    case "brands":
     case "groups":
     case "regions":
     case "currency":
       if (condition.ids.length === 0) return null;
       return say(`${what}-${pick}`, { names: picked(condition, saying, what) });
     case "uses": {
+      // Counted over every code of the promotion, or over this code alone.
+      const over = countsPromotion(condition) ? "-promotion" : "";
       const parts = [
-        condition.maxTotal === null ? null : say("uses-total", { count: condition.maxTotal }),
+        condition.maxTotal === null
+          ? null
+          : say(`uses-total${over}`, { count: condition.maxTotal }),
         condition.maxPerCustomer === null
           ? null
-          : say("uses-customer", { count: condition.maxPerCustomer }),
+          : say(`uses-customer${over}`, { count: condition.maxPerCustomer }),
       ].filter((part): part is string => part !== null);
       return parts.length > 0 ? saying.list(parts) : null;
     }

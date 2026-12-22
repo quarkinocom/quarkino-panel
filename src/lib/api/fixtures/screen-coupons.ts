@@ -53,8 +53,8 @@ const seed = (): Coupon[] => [
       { type: "LOYALTY_POINTS", config: { multiplier: 2 } },
     ],
   }),
-  // A campaign's published rules decide this code, not its own.
-  coupon("cpn_campaign", "SPRING10", {
+  // Its promotion's published rules decide this code, not its own.
+  coupon("cpn_promotion", "SPRING10", {
     rulebookPublishedVersionId: "rbv_spring_1",
     rules: [{ type: "PERCENTAGE", config: { percent: 10 } }],
     timesUsed: 40,
@@ -75,7 +75,7 @@ export function couponAnswers(): FixtureAnswer[] {
       409,
       "CONFLICT",
       "coupon.rules_governed_by_rulebook",
-      "This code's rules come from its campaign. Change them there.",
+      "This code's rules come from its promotion. Change them there.",
     );
   const keep = (next: Coupon): Coupon => {
     coupons = coupons.map((one) => (one.id === next.id ? next : one));

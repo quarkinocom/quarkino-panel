@@ -502,7 +502,7 @@ const EXCHANGES: Exchange[] = [
   },
   {
     operation: operations.updateCoupon,
-    params: { id: "cpn_campaign" },
+    params: { id: "cpn_promotion" },
     body: { rules: [] },
     status: 409,
   },

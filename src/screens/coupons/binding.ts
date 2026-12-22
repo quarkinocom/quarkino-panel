@@ -140,7 +140,7 @@ const edit: FormBinding<Coupon> = {
             : {}),
           isActive: Boolean(values.isActive),
           description: text(values.description) || null,
-          // Untouched rules are not sent, and a campaign's are not this form's to change.
+          // Untouched rules are not sent, and a promotion's are not this form's to change.
           ...(model.dirty && !governed(coupon) ? { rules: writeRules(model) } : {}),
         } satisfies Changes,
       };
