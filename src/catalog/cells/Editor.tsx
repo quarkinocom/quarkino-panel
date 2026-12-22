@@ -40,9 +40,18 @@ function EditorCell({ state, t }: RenderArgs) {
         minHeight={160}
         onUploadImage={async () => "/images/grid-image/image-01.png"}
         onUploadVideo={async () => "/images/grid-image/image-01.png"}
+        onSearchImages={searchSample}
       />
     </FormField>
   );
 }
+
+/** A library of two, so the chooser has something to browse in the catalogue. */
+const LIBRARY = [
+  { id: "sample-1", src: "/images/grid-image/image-01.png", name: "image-01.png" },
+  { id: "sample-2", src: "/images/cards/card-01.png", name: "card-01.png" },
+];
+const searchSample = async ({ query }: { query: string }) =>
+  LIBRARY.filter(({ name }) => name.includes(query.trim()));
 
 export const editorCell: CatalogRenderer = (args) => <EditorCell {...args} />;

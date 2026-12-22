@@ -5,6 +5,77 @@ import * as React from "react";
 
 import { Skeleton } from "@/components/ui/skeleton";
 
+/**
+ * What the toolbar offers and what the document may hold, one name each.
+ *
+ * A feature left out is gone from both: its control is not drawn **and** its
+ * node or mark is not in the schema, so a paste cannot bring it in either.
+ * That is the point of naming them — a store that keeps a narrower list than
+ * the editor can write would otherwise drop the operator's work on save,
+ * silently, and the editor would go on offering it.
+ */
+export type EditorFeature =
+  | "bold"
+  | "italic"
+  | "strike"
+  | "code"
+  | "headings"
+  | "lists"
+  | "quote"
+  | "divider"
+  | "code-block"
+  | "link"
+  | "table"
+  | "image"
+  | "video"
+  | "align"
+  | "direction";
+
+/** Every feature: what the editor offers when nobody narrows it. */
+export const EDITOR_FEATURES: readonly EditorFeature[] = [
+  "bold",
+  "italic",
+  "strike",
+  "code",
+  "headings",
+  "lists",
+  "quote",
+  "divider",
+  "code-block",
+  "link",
+  "table",
+  "image",
+  "video",
+  "align",
+  "direction",
+];
+
+export type EditorAlignment = "start" | "center" | "end" | "justify";
+
+/** One picture somebody can choose from a library the caller searches. */
+export interface EditorImage {
+  id: string;
+  /** What goes into the document, exactly as the caller's store serves it. */
+  src: string;
+  /** A smaller rendition for the grid. `src` when there is none. */
+  thumbnail?: string;
+  /** What the grid calls it — a file name, a title. */
+  name: string;
+  /** The description already written for it, offered as the alternative text. */
+  alt?: string;
+  width?: number;
+  height?: number;
+}
+
+/** A piece of text the operator puts in from a menu rather than typing it from memory. */
+export interface EditorInsertion {
+  key: string;
+  /** What the menu says. */
+  label: string;
+  /** What lands at the caret. */
+  text: string;
+}
+
 export interface EditorProps extends Omit<React.ComponentPropsWithoutRef<"div">, "onChange"> {
   /** HTML or markdown, per `format`. */
   value: string;
@@ -32,6 +103,32 @@ export interface EditorProps extends Omit<React.ComponentPropsWithoutRef<"div">,
    */
   onUploadImage?: (file: File) => Promise<string>;
   onUploadVideo?: (file: File) => Promise<string>;
+  /**
+   * Pictures already in a library, searched by the caller. With it the image
+   * control opens a chooser that browses them as well as taking a new file;
+   * the base names no endpoint here either.
+   */
+  onSearchImages?: (args: { query: string; signal: AbortSignal }) => Promise<EditorImage[]>;
+  /** What the toolbar offers and the document may hold. Every feature when omitted. */
+  features?: readonly EditorFeature[];
+  /** Which alignments `align` offers. All four logical ones when omitted. */
+  alignments?: readonly EditorAlignment[];
+  /**
+   * Applied to every value the editor emits, and to what it compares an
+   * incoming value with. The caller's sanitiser goes here, so the boundary is
+   * the caller's and the editor never decides what is safe.
+   */
+  clean?: (html: string) => string;
+  /**
+   * The most the stored value may hold, counted as the caller stores it —
+   * markup included, when the store measures markup. Shown as a count under
+   * the text, and said aloud as the limit nears.
+   */
+  maxLength?: number;
+  /** Text put in from a menu at the caret: placeholders, signatures, anything fixed. */
+  insertions?: readonly EditorInsertion[];
+  /** What the menu of `insertions` is called. "Insert" when omitted. */
+  insertLabel?: string;
 }
 
 /**
@@ -61,23 +158,49 @@ const EditorSurface = dynamic(() => import("@/components/ui/editor-surface"), {
   loading: () => <EditorSkeleton />,
 });
 
+/**
+ * The height the skeleton holds, handed down through context because
+ * `next/dynamic`'s `loading` is given no props of the component it stands in
+ * for. Without it the placeholder was one fixed size and the page jumped when
+ * an editor of another height arrived.
+ */
+const SkeletonShape = React.createContext<{ minHeight: number; toolbar: boolean }>({
+  minHeight: 240,
+  toolbar: true,
+});
+
 export function Editor(props: EditorProps) {
-  return <EditorSurface {...props} />;
+  const shape = React.useMemo(
+    () => ({ minHeight: props.minHeight ?? 240, toolbar: !props.readOnly }),
+    [props.minHeight, props.readOnly],
+  );
+  return (
+    <SkeletonShape.Provider value={shape}>
+      <EditorSurface {...props} />
+    </SkeletonShape.Provider>
+  );
 }
 
 /**
  * Shaped like the editor rather than a spinner in a box: a toolbar strip and
- * a few lines of text, so the space does not jump when the real one arrives.
+ * a few lines of text, at the height the editor will take, so the space does
+ * not jump when the real one arrives.
  */
-function EditorSkeleton() {
+export function EditorSkeleton() {
+  const { minHeight, toolbar } = React.useContext(SkeletonShape);
   return (
-    <div className="border-border-strong bg-surface rounded-control overflow-hidden border">
-      <div className="border-border flex gap-2 border-b p-2">
-        {Array.from({ length: 6 }, (_, index) => (
-          <Skeleton key={index} className="rounded-control h-8 w-8" />
-        ))}
-      </div>
-      <div className="space-y-3 p-4">
+    <div
+      data-slot="editor-skeleton"
+      className="border-border-strong bg-surface rounded-control overflow-hidden border"
+    >
+      {toolbar && (
+        <div className="border-border bg-surface-sunken flex gap-2 border-b p-1.5">
+          {Array.from({ length: 8 }, (_, index) => (
+            <Skeleton key={index} className="rounded-control size-8" />
+          ))}
+        </div>
+      )}
+      <div className="space-y-3 p-4" style={{ minHeight }}>
         <Skeleton className="h-4 w-3/4" />
         <Skeleton className="h-4 w-full" />
         <Skeleton className="h-4 w-5/6" />

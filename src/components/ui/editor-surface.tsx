@@ -15,12 +15,18 @@ import {
   FIELD_GROUP_EDGE_INVALID,
   FIELD_GROUP_FOCUS,
   useFormField,
+  useFormFieldLabelId,
 } from "@/components/ui/form-field";
 import { cn } from "@/lib/cn";
 import { TextDirection } from "@/components/ui/editor-direction";
 import { Video } from "@/components/ui/editor-video";
 import { EditorToolbar } from "@/components/ui/editor-toolbar";
-import type { EditorProps } from "@/components/ui/editor";
+import {
+  EDITOR_FEATURES,
+  type EditorAlignment,
+  type EditorFeature,
+  type EditorProps,
+} from "@/components/ui/editor";
 import { useNonce } from "@/lib/security/nonce";
 
 /**
@@ -61,23 +67,53 @@ export default function EditorSurface({
   minHeight = 240,
   onUploadImage,
   onUploadVideo,
+  onSearchImages,
+  features = EDITOR_FEATURES,
+  alignments = ALL_ALIGNMENTS,
+  clean,
+  maxLength,
+  insertions,
+  insertLabel,
   className,
+  onBlur,
   ...props
 }: EditorProps) {
   const t = useTranslations("editor");
   const field = useFormField({ role: "textbox" });
+  const labelId = useFormFieldLabelId();
+  const isInvalid = Boolean(invalid || field["aria-invalid"]);
+  const countId = React.useId();
 
   // Held in a ref so the extension list below never depends on it: rebuilding
   // the editor on every keystroke would lose the selection, and losing the
   // selection mid-sentence is the defect people describe as "it jumps".
   const emit = React.useRef(onChange);
+  const tidy = React.useRef(clean);
   // Assigned in an effect, not during render: React's compiler forbids
   // touching a ref while rendering, and it is right to — a render that writes
   // to a ref is a render with a side effect, which is the thing concurrent
   // rendering is allowed to throw away and repeat.
   React.useEffect(() => {
     emit.current = onChange;
+    tidy.current = clean;
   });
+  /**
+   * What this editor last said its value was.
+   *
+   * With a `clean` the emitted value is not what the editor holds — a
+   * sanitiser drops a table's column widths, for one — so "is the incoming
+   * value different from mine?" would answer yes after every keystroke and
+   * write the document back, caret and all. The editor's own last word is
+   * never a reset.
+   */
+  const said = React.useRef<string | null>(null);
+
+  // A feature is a schema decision, so the list is read once, on mount. A
+  // caller that changes it remounts the editor with a `key`, which is honest
+  // about what happens to the document.
+  const [allowed] = React.useState(() => new Set<EditorFeature>(features));
+  const [aligned] = React.useState(() => [...alignments]);
+  const has = (feature: EditorFeature) => allowed.has(feature);
 
   const nonce = useNonce();
   const editor = useEditor({
@@ -103,34 +139,61 @@ export default function EditorSurface({
         // which is most of what "markdown support" means to somebody using a
         // WYSIWYG rather than writing a file.
         link: false,
+        // A feature that is off is out of the schema, not merely out of the
+        // toolbar: otherwise a paste or a typed `## ` brings back what the
+        // store will drop.
+        ...(has("bold") ? {} : { bold: false }),
+        ...(has("italic") ? {} : { italic: false }),
+        ...(has("strike") ? {} : { strike: false }),
+        ...(has("code") ? {} : { code: false }),
+        ...(has("code-block") ? {} : { codeBlock: false }),
+        ...(has("headings") ? {} : { heading: false }),
+        ...(has("quote") ? {} : { blockquote: false }),
+        ...(has("divider") ? {} : { horizontalRule: false }),
+        ...(has("lists")
+          ? {}
+          : { bulletList: false, orderedList: false, listItem: false, listKeymap: false }),
       }),
-      Link.configure({
-        openOnClick: false,
-        // `security-review`: an editor that will happily make a
-        // `javascript:` link is an editor that ships one.
-        protocols: ["http", "https", "mailto", "tel"],
-        HTMLAttributes: { rel: "noopener noreferrer nofollow" },
-      }),
-      TextAlign.configure({
-        types: ["heading", "paragraph"],
-        // **Logical, not physical.** `a11y-rtl` is firm that the base is
-        // direction-agnostic, and `text-align: left` in a Persian paragraph is
-        // the mirrored-wrong screen that rule exists to prevent. `start` and
-        // `end` are real CSS values and they follow the block's own `dir`.
-        alignments: ["start", "center", "end", "justify"],
-        // **No `defaultAlignment`.** The extension writes the style whenever
-        // the attribute is truthy, so naming a default put
-        // `style="text-align: start"` on *every* paragraph in the stored
-        // document — noise a backend keeps forever, and a fork's website then
-        // has to strip. Left null, an unaligned paragraph carries nothing and
-        // inherits `start` from its own direction, which is what it wanted.
-      }),
-      TableKit.configure({
-        table: { resizable: true, HTMLAttributes: { class: "editor-table" } },
-      }),
-      Image.configure({ inline: false, allowBase64: false }),
-      Video,
-      TextDirection,
+      ...(has("link")
+        ? [
+            Link.configure({
+              openOnClick: false,
+              // `security-review`: an editor that will happily make a
+              // `javascript:` link is an editor that ships one.
+              protocols: ["http", "https", "mailto", "tel"],
+              HTMLAttributes: { rel: "noopener noreferrer nofollow" },
+            }),
+          ]
+        : []),
+      ...(has("align")
+        ? [
+            TextAlign.configure({
+              types: ["heading", "paragraph"],
+              // **Logical, not physical.** `a11y-rtl` is firm that the base is
+              // direction-agnostic, and `text-align: left` in a Persian
+              // paragraph is the mirrored-wrong screen that rule exists to
+              // prevent. `start` and `end` are real CSS values and they follow
+              // the block's own `dir`.
+              alignments: aligned,
+              // **No `defaultAlignment`.** The extension writes the style
+              // whenever the attribute is truthy, so naming a default put
+              // `style="text-align: start"` on *every* paragraph in the stored
+              // document — noise a backend keeps forever, and a fork's website
+              // then has to strip. Left null, an unaligned paragraph carries
+              // nothing and inherits `start` from its own direction.
+            }),
+          ]
+        : []),
+      ...(has("table")
+        ? [
+            TableKit.configure({
+              table: { resizable: true, HTMLAttributes: { class: "editor-table" } },
+            }),
+          ]
+        : []),
+      ...(has("image") ? [Image.configure({ inline: false, allowBase64: false })] : []),
+      ...(has("video") ? [Video] : []),
+      ...(has("direction") ? [TextDirection] : []),
       Markdown,
     ],
     editorProps: {
@@ -139,14 +202,23 @@ export default function EditorSurface({
         // an editable region rather than as a div somebody can type in.
         role: "textbox",
         "aria-multiline": "true",
-        "aria-label": placeholder ?? t("label"),
-        ...(field["aria-describedby"] ? { "aria-describedby": field["aria-describedby"] } : {}),
-        ...(invalid || field["aria-invalid"] ? { "aria-invalid": "true" } : {}),
+        // Named by the field's own label when it has one — the words a
+        // sighted operator reads beside it — and by the placeholder or the
+        // generic word only when it stands alone. A `<label for>` cannot
+        // name a `contenteditable`, so the reference is written out.
+        ...(labelId ? { "aria-labelledby": labelId } : { "aria-label": placeholder ?? t("label") }),
+        ...(field.id ? { id: field.id } : {}),
+        ...describedBy(field["aria-describedby"], maxLength ? countId : undefined),
+        ...(isInvalid ? { "aria-invalid": "true" } : {}),
+        ...(field["aria-required"] ? { "aria-required": "true" } : {}),
+        ...(readOnly ? { "aria-readonly": "true" } : {}),
         class: "editor-surface",
       },
     },
     onUpdate: ({ editor: instance }) => {
-      emit.current(read(instance, format));
+      const next = serialise(instance, format, tidy.current);
+      said.current = next;
+      emit.current(next);
     },
   });
 
@@ -161,7 +233,9 @@ export default function EditorSurface({
    */
   React.useEffect(() => {
     if (!editor) return;
-    if (read(editor, format) === value) return;
+    if (value === said.current) return;
+    if (serialise(editor, format, tidy.current) === value) return;
+    said.current = null;
     editor.commands.setContent(value, {
       emitUpdate: false,
       contentType: format === "markdown" ? "markdown" : "html",
@@ -172,34 +246,97 @@ export default function EditorSurface({
     editor?.setEditable(!disabled && !readOnly);
   }, [editor, disabled, readOnly]);
 
+  const length = (value ?? "").length;
   return (
-    <div
-      {...props}
-      className={cn(
-        "bg-surface rounded-control overflow-hidden border",
-        FIELD_GROUP_FOCUS,
-        // The field's invalid edge, which keeps its colour while the operator
-        // is inside fixing it. `border-danger` alone went back to the focus
-        // colour on focus, the drift closed for the other fields.
-        invalid ? FIELD_GROUP_EDGE_INVALID : FIELD_EDGE_REST,
-        disabled && "pointer-events-none opacity-60",
-        className,
-      )}
-    >
-      {editor && !readOnly && (
-        <EditorToolbar
-          editor={editor}
-          disabled={disabled}
-          onUploadImage={onUploadImage}
-          onUploadVideo={onUploadVideo}
-        />
-      )}
-      <EditorContent editor={editor} style={{ minHeight }} />
+    <div>
+      <div
+        {...props}
+        onBlur={(event) => {
+          // Only when the focus leaves the whole editor, toolbar included:
+          // reaching for the bold button is not leaving the field.
+          if (!event.currentTarget.contains(event.relatedTarget as Node | null)) onBlur?.(event);
+        }}
+        className={cn(
+          "bg-surface rounded-control overflow-hidden border",
+          FIELD_GROUP_FOCUS,
+          // The field's invalid edge, which keeps its colour while the operator
+          // is inside fixing it. `border-danger` alone went back to the focus
+          // colour on focus, the drift closed for the other fields.
+          isInvalid ? FIELD_GROUP_EDGE_INVALID : FIELD_EDGE_REST,
+          disabled && "pointer-events-none opacity-60",
+          className,
+        )}
+      >
+        {editor && !readOnly && (
+          <EditorToolbar
+            editor={editor}
+            disabled={disabled}
+            features={allowed}
+            alignments={aligned}
+            onUploadImage={onUploadImage}
+            onUploadVideo={onUploadVideo}
+            onSearchImages={onSearchImages}
+            insertions={insertions}
+            insertLabel={insertLabel}
+          />
+        )}
+        <EditorContent editor={editor} style={{ minHeight }} />
+      </div>
+      {maxLength !== undefined && <LengthCount id={countId} length={length} max={maxLength} />}
     </div>
   );
 }
 
-/** One place that knows which serialisation the caller asked for. */
-function read(editor: TiptapEditor, format: "html" | "markdown"): string {
-  return format === "markdown" ? editor.getMarkdown() : editor.getHTML();
+const ALL_ALIGNMENTS: readonly EditorAlignment[] = ["start", "center", "end", "justify"];
+
+/** The share of the limit left at which the count starts being said aloud. */
+const NEAR = 0.1;
+
+/**
+ * The count under the text, in the same words and the same rule as
+ * `Textarea`'s: read with the field on focus, and said as it changes only
+ * near the limit, because a live count on every keystroke talks over the
+ * typing it is counting.
+ */
+function LengthCount({ id, length, max }: { id: string; length: number; max: number }) {
+  const t = useTranslations("textarea");
+  const left = max - length;
+  const near = left <= Math.ceil(max * NEAR);
+  return (
+    <>
+      <p
+        id={id}
+        className={cn(
+          "text-theme-xs mt-1.5 text-end tabular-nums",
+          left < 0 ? "text-danger-strong" : near ? "text-warning-strong" : "text-foreground-subtle",
+        )}
+      >
+        {t("count", { count: length, max })}
+      </p>
+      <span aria-live="polite" className="sr-only">
+        {near ? t("remaining", { count: Math.max(0, left) }) : ""}
+      </span>
+    </>
+  );
+}
+
+function describedBy(...ids: (string | undefined)[]): { "aria-describedby"?: string } {
+  const joined = ids.filter(Boolean).join(" ");
+  return joined ? { "aria-describedby": joined } : {};
+}
+
+/**
+ * One place that knows which serialisation the caller asked for — and that an
+ * empty document is the empty string, not `<p></p>`. A required field
+ * otherwise passed with nothing in it, because the markup of nothing is not
+ * nothing.
+ */
+function serialise(
+  editor: TiptapEditor,
+  format: "html" | "markdown",
+  clean: ((html: string) => string) | undefined,
+): string {
+  if (editor.isEmpty) return "";
+  const raw = format === "markdown" ? editor.getMarkdown() : editor.getHTML();
+  return clean ? clean(raw) : raw;
 }
