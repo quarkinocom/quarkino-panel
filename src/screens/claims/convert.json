@@ -21,11 +21,7 @@
     },
     {
       "at": "views.detail.tabs.items.side.the-return.rows.refund-if-accepted",
-      "why": "Amounts come in minor units with no currency in the claim, and a currency is never guessed."
-    },
-    {
-      "at": "views.detail.tabs.items.main.items-coming-back.columns.amt",
-      "why": "Amounts come in minor units with no currency in the claim, and a currency is never guessed."
+      "why": "The server says what was refunded, not what would be: a figure worked out here from the decisions would be the panel's guess. The refunded row shows what was."
     },
     {
       "at": "views.raise",
@@ -190,5 +186,21 @@
       "پاسخی نرسید. مرجوعی دوباره خوانده شد؛ پیش از تلاش دوباره وضعیت آن را ببینید.",
       "No answer came. The return was read again; check its state before trying again."
     ]
-  }
+  },
+  "add": [
+    {
+      "to": "views.detail.more",
+      "entry": {
+        "label": ["باز کردن حساب مشتری", "Open the customer’s account"],
+        "icon": "external",
+        "op": "getUser"
+      },
+      "why": "The return says who raised it, and the customer's own page has their orders and wallet. A return a guest raised has no account to open."
+    },
+    {
+      "to": "views.detail.tabs.0.side.0.rows",
+      "entry": [["بازپرداخت‌شده", "Refunded"], 0, "money"],
+      "why": "What the return has refunded so far, in the order's currency."
+    }
+  ]
 }

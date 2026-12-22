@@ -86,6 +86,7 @@ test("a config the server sent wrong does not take the form down", () => {
     min: undefined,
     max: undefined,
     pattern: undefined,
+    patternMessage: undefined,
     equals: undefined,
   });
   // A pattern that will not compile is a server bug. Failing every value

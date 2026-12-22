@@ -144,7 +144,9 @@ function operationsOf(specPath) {
       const id = operation.operationId;
       if (!/^[A-Za-z_$][\w$]*$/.test(id ?? "")) throw new Error(`${verb} ${path}: no usable id`);
       const access = accessOf(operation, `${verb} ${path}`);
-      const list = verb === "get" ? listOf(path, operation, deref) : null;
+      const file = answersFile(operation, deref);
+      // A file is not a page of records, even when it takes a list's filters.
+      const list = verb === "get" && !file ? listOf(path, operation, deref) : null;
       found.push({
         id,
         method: verb.toUpperCase(),
@@ -152,7 +154,7 @@ function operationsOf(specPath) {
         ...(access ? { access } : {}),
         ...(operation["x-stability"] === "experimental" ? { experimental: true } : {}),
         ...(list ? { list } : {}),
-        ...(answersFile(operation, deref) ? { file: true } : {}),
+        ...(file ? { file: true } : {}),
         ...(takesHeader(operation, "idempotency-key") ? { idempotent: true } : {}),
       });
     }

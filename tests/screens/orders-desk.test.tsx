@@ -266,10 +266,14 @@ test("nothing is sent for nobody, or with nothing on it", async () => {
   assert.equal(writes(sent).length, 0);
 });
 
-test("a draft that got no answer is not asked for again, and the drafts are where to look", async () => {
+test("a draft that got no answer may be opened again, under the same key", async () => {
+  let posts = 0;
   const { sent, pushed } = renderScreen(fresh, {
     ...as,
-    answer: ({ method }) => (method === "POST" ? refusal(504, "UNAVAILABLE") : null),
+    answer: ({ method, path }) =>
+      method === "POST" && path === "/admin/orders/drafts" && (posts += 1) === 1
+        ? refusal(504, "UNAVAILABLE")
+        : null,
   });
   fireEvent.change(await screen.findByLabelText(/^Or a guest/), {
     target: { value: "guest@example.test" },
@@ -277,14 +281,16 @@ test("a draft that got no answer is not asked for again, and the drafts are wher
   await find(/^Find a piece/, "lamp", /Brass desk lamp/);
   await screen.findByLabelText("Quantity of Brass desk lamp");
   await press("Open the draft");
-  assert.ok(await screen.findByText(/If the draft was opened, its pieces are held/));
-  assert.ok(screen.queryByRole("button", { name: "Open the draft" }) === null);
+  assert.ok(await screen.findByText(/it is opened once, however often it is sent/));
   assert.equal(
     screen.getByRole("link", { name: "See the drafts" }).getAttribute("href"),
     "/commerce/orders?f.status=draft",
   );
   assert.equal(writes(sent).length, 1);
   assert.deepEqual(pushed, []);
+  await press("Open the draft");
+  await waitFor(() => assert.equal(writes(sent).length, 2));
+  assert.equal(writes(sent)[1]!.idempotencyKey, writes(sent)[0]!.idempotencyKey);
 });
 
 test("somebody who may not write a draft is refused the page", async () => {

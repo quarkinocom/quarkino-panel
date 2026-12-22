@@ -30,7 +30,7 @@ interface OpenApiOperation {
 
 type OpenApiSpec = {
   paths: Record<string, Record<string, OpenApiOperation>>;
-  components?: { schemas?: Record<string, unknown> };
+  components?: { schemas?: Record<string, unknown>; responses?: Record<string, unknown> };
 };
 
 const SPEC_FILES: Record<Backend, string> = {

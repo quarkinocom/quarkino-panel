@@ -205,6 +205,14 @@ const seedSchedules = (): Schedule[] => [
     isEnabled: true,
     nextRunAt: "2026-12-28T02:30:00.000Z",
     lastRunAt: "2026-12-21T02:30:00.000Z",
+    lastRun: {
+      status: "SENT",
+      finishedAt: "2026-12-21T02:31:00.000Z",
+      errorKey: null,
+      reason: null,
+      delivered: 1,
+      refused: 0,
+    },
     disabledAt: null,
     disabledReason: null,
     createdById: OPERATOR.id,
@@ -233,6 +241,15 @@ const seedSchedules = (): Schedule[] => [
     isEnabled: false,
     nextRunAt: "2027-01-01T04:30:00.000Z",
     lastRunAt: null,
+    // A skipped firing leaves `lastRunAt` alone, and is still the last run.
+    lastRun: {
+      status: "SKIPPED",
+      finishedAt: "2026-12-01T04:30:00.000Z",
+      errorKey: "report_schedule.run_skipped",
+      reason: "its creator may no longer run this report",
+      delivered: 0,
+      refused: 1,
+    },
     disabledAt: "2026-12-10T04:30:00.000Z",
     disabledReason: "its creator may no longer run this report",
     createdById: AMIR.id,
@@ -468,6 +485,21 @@ export function reportAnswers(): FixtureAnswer[] {
       (request) => {
         const report = reportOf(request.params.key);
         if (!report) return noReport();
+        const { from, to } = request.query;
+        if (from && to && from > to) {
+          return {
+            ok: false,
+            status: 422,
+            body: {
+              error: {
+                code: "VALIDATION_ERROR",
+                key: "report.window_reversed",
+                message: "The window starts after it ends.",
+                details: { fields: { from: "The window starts after it ends." } },
+              },
+            },
+          };
+        }
         if (report.heavy) {
           return ok({ handle: { id: "run_1", key: report.key, status: "queued" } }, 202);
         }
@@ -544,6 +576,7 @@ export function reportAnswers(): FixtureAnswer[] {
           isEnabled: true,
           nextRunAt: "2026-12-28T02:30:00.000Z",
           lastRunAt: null,
+          lastRun: null,
           disabledAt: null,
           disabledReason: null,
           createdById: OPERATOR.id,

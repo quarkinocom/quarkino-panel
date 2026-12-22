@@ -1,5 +1,6 @@
 import { listLabels } from "@/lib/api/generated/quarkino-operations";
 import type { Body } from "@/lib/api/shapes";
+import { toTranslations } from "@/lib/forms/translations";
 import type {
   ConfirmDialogBinding,
   FormDialogBinding,
@@ -9,7 +10,15 @@ import type {
 
 import { HistorySearch } from "./HistorySearch";
 import { OperatorsDialog } from "./OperatorsDialog";
-import { OWNERS, ownerName, type Label, type Node, type Remark, type Restorable } from "./records";
+import {
+  OWNERS,
+  ownerName,
+  type Label,
+  type LabelTarget,
+  type Node,
+  type Remark,
+  type Restorable,
+} from "./records";
 import { RecordTools } from "./RecordTools";
 import { ThreadDialog } from "./ThreadDialog";
 
@@ -60,6 +69,55 @@ const newLabel: FormDialogBinding<unknown> = {
         : [],
     } satisfies Body<"createLabel">,
   }),
+};
+
+/** The labels this operator may put on this kind of record, less those it carries. */
+const applyLabel: FormDialogBinding<LabelTarget> = {
+  kind: "form",
+  fields: {
+    label: {
+      name: "label",
+      choices: {
+        operation: listLabels,
+        choice: (label: Label, _page, target: LabelTarget) =>
+          label.canApply === false ||
+          target.carried.includes(label.key) ||
+          (label.applicableOwnerTypes.length > 0 &&
+            !label.applicableOwnerTypes.includes(target.ownerType))
+            ? null
+            : { value: label.key, label: label.displayName ?? label.name },
+      },
+      errors: ["label.not_applicable", "label.not_found"],
+    },
+  },
+  request: ({ label }, _page, { ownerType, ownerId }) => ({
+    params: { key: String(label ?? ""), ownerType, ownerId },
+  }),
+};
+
+/** A name per language; an empty one is not sent, as the server keeps a name it is not given. */
+const renameLabel: FormDialogBinding<Label> = {
+  kind: "form",
+  values: ({ name }) => ({ name }),
+  fields: {
+    name: { name: "name", rules: { maxLength: 200 } },
+    translations: { name: "translations", config: () => ({ maxLength: 200 }) },
+  },
+  initial: ({ name, translations }) => ({ name, translations: toTranslations(translations) }),
+  request: ({ name, translations }, _page, { id }) => {
+    const named = Object.entries(toTranslations(translations))
+      .map(([locale, text]) => [locale, text.trim()] as const)
+      .filter(([, text]) => text !== "");
+    return {
+      params: { id },
+      body: {
+        name: String(name ?? "").trim(),
+        ...(named.length > 0 && {
+          translations: Object.fromEntries(named.map(([locale, text]) => [locale, { name: text }])),
+        }),
+      } satisfies Body<"updateLabel">,
+    };
+  },
 };
 
 const deleteLabel: ConfirmDialogBinding<Label> = {
@@ -126,6 +184,8 @@ export const binding: PageBinding = {
     thread: { kind: "custom", Component: ThreadDialog },
     confirmNode,
     newLabel,
+    applyLabel,
+    renameLabel,
     operators: { kind: "custom", Component: OperatorsDialog },
     deleteLabel,
     restore,

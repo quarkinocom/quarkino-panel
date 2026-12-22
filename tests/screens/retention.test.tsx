@@ -4,9 +4,12 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import * as React from "react";
-import { screen, within } from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 
-import { dryRunRetention } from "../../src/lib/api/generated/quarkino-operations.ts";
+import {
+  dryRunRetention,
+  purgeRetentionNow,
+} from "../../src/lib/api/generated/quarkino-operations.ts";
 import { RetentionScreen } from "../../src/screens/retention/RetentionScreen.tsx";
 import { refusal, renderScreen } from "../support/screen.tsx";
 
@@ -49,4 +52,49 @@ test("a refused read is refused, with no way to try again", async () => {
 test("the screen is Persian for a Persian reader", async () => {
   renderScreen(<RetentionScreen view="report" />, { ...as, locale: "fa" });
   assert.ok(await screen.findByRole("table", { name: "جدول‌ها" }));
+});
+
+test("purging now names how many rows the preview counted, and shows what was deleted", async () => {
+  const { sent } = renderScreen(<RetentionScreen view="dry" />, as);
+  await screen.findByRole("table", { name: "Tables" });
+  fireEvent.click(screen.getByRole("button", { name: "Purge now" }));
+  const dialog = await screen.findByRole("alertdialog");
+  assert.match(dialog.textContent ?? "", /counted 48,210 rows/);
+  fireEvent.click(within(dialog).getByRole("button", { name: "Purge" }));
+
+  const done = await screen.findByRole("table", { name: "What was deleted" });
+  assert.ok(within(done).getByText("LoginAttempt"));
+  assert.ok(within(done).getByText("security-retention"));
+  assert.ok(screen.getByText(/Purged, finished at/));
+  await waitFor(() =>
+    assert.ok(
+      sent.some(({ method, path }) => method === "POST" && path === purgeRetentionNow.path),
+    ),
+  );
+});
+
+test("a purge already running is said in the dialog, and nothing is claimed deleted", async () => {
+  renderScreen(<RetentionScreen view="dry" />, {
+    ...as,
+    answer: ({ method }) =>
+      method === "POST"
+        ? {
+            ok: false,
+            status: 409,
+            body: {
+              error: {
+                code: "CONFLICT",
+                key: "retention.purge_running",
+                message: "Running.",
+              },
+            },
+          }
+        : null,
+  });
+  await screen.findByRole("table", { name: "Tables" });
+  fireEvent.click(screen.getByRole("button", { name: "Purge now" }));
+  const dialog = await screen.findByRole("alertdialog");
+  fireEvent.click(within(dialog).getByRole("button", { name: "Purge" }));
+  assert.ok(await within(dialog).findByText(/A purge is already running, so nothing was deleted/));
+  assert.ok(screen.queryByRole("table", { name: "What was deleted" }) === null);
 });

@@ -78,7 +78,7 @@ const role = ({ role }: Row | User, { words }: Reading): Chip =>
 const list: ListBinding<Row> = {
   kind: "list",
   operation: listUsers,
-  savedViews: savedViewsFor("users"),
+  savedViews: savedViewsFor("users", listUsers.list),
   rowId: ({ id }) => id,
   rowName: called,
   rowParams: ({ id }) => ({ id }),

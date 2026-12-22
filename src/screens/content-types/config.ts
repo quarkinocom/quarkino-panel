@@ -14,6 +14,7 @@ import {
   getFieldSet,
   listContentFields,
   listContentTypes,
+  listFieldOptionSources,
   listFieldSets,
   listSpecForms,
   listTaxonomies,
@@ -46,6 +47,7 @@ export const config: PageConfig = {
     getFieldSet,
     listContentFields,
     listContentTypes,
+    listFieldOptionSources,
     listFieldSets,
     listSpecForms,
     listTaxonomies,
@@ -834,7 +836,7 @@ export const config: PageConfig = {
             {
               id: "from",
               label: "views.fieldForm.sections.options.fields.from.label",
-              kind: "text",
+              kind: "select",
             },
             {
               id: "facet",

@@ -121,29 +121,13 @@ export function NewDraft() {
       }
       tools.go("draft", { id: order.id });
     } catch (error) {
+      // Sent again as it is, it goes under the same key and the server answers
+      // with what became of the first: a draft is opened once.
+      setOpening(false);
       if (isUnanswered(error)) return setSilent(true);
       setFailure(isAppError(error) ? error.message : tPages("not-saved-body"));
-      setOpening(false);
     }
   };
-
-  // Nothing tells the server that a second one is the first one again.
-  if (silent) {
-    return (
-      <div role="alert" className="flex flex-col items-start gap-5">
-        <Alert
-          variant="warning"
-          title={words("draft-unanswered-title")}
-          message={words("draft-unanswered")}
-        />
-        <Button asChild>
-          <Link href={`${viewHref("list")}?${new URLSearchParams({ "f.status": "draft" })}`}>
-            {words("see-drafts")}
-          </Link>
-        </Button>
-      </div>
-    );
-  }
 
   return (
     <form
@@ -153,6 +137,20 @@ export function NewDraft() {
         if (!opening) void open();
       }}
     >
+      {silent && (
+        <div role="alert" className="flex flex-col items-start gap-3">
+          <Alert
+            variant="warning"
+            title={words("draft-unanswered-title")}
+            message={words("draft-unanswered")}
+          />
+          <Button asChild size="sm" variant="outline">
+            <Link href={`${viewHref("list")}?${new URLSearchParams({ "f.status": "draft" })}`}>
+              {words("see-drafts")}
+            </Link>
+          </Button>
+        </div>
+      )}
       {failure !== null && (
         <div role="alert">
           <Alert variant="danger" title={words("not-opened")} message={failure} />

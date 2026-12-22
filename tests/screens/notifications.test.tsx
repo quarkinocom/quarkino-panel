@@ -8,6 +8,8 @@ import * as React from "react";
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 
 import type { RequestSpec } from "../../src/lib/api/transport.ts";
+import { configFrom } from "../../src/screens/notifications/channel-form.ts";
+import type { Channel } from "../../src/screens/notifications/notifications.ts";
 import { NotificationsScreen } from "../../src/screens/notifications/NotificationsScreen.tsx";
 // The screen loads its forms and dialogs when drawn. Loaded here first, so a test waits on
 // the server's answer and not on the module being compiled.
@@ -158,12 +160,32 @@ test("a new host is refused without the password, and the form stays", async () 
   assert.deepEqual(pushed, []);
 });
 
-test("a field that was emptied is sent empty, and alone", async () => {
+test("a field that was emptied is cleared, and goes alone", async () => {
   const { sent } = renderScreen(editing("ntc_mail"), as);
   fireEvent.change(await screen.findByLabelText(/^Reply to/), { target: { value: "" } });
   submit();
   await waitFor(() => assert.equal(writes(sent).length, 1));
-  assert.deepEqual(writes(sent)[0]!.body, { name: "Main email", config: { replyTo: "" } });
+  assert.deepEqual(writes(sent)[0]!.body, { name: "Main email", config: { replyTo: null } });
+});
+
+test("an emptied field with a format is cleared too, and one never set is not sent", () => {
+  const stored = {
+    type: "SMS_IPPANEL",
+    config: { fromNumber: "+98100", currencyCode: "IRR", pricePerMessageMinor: null },
+  } as unknown as Channel;
+  const declared = [
+    { name: "fromNumber", type: "string", required: true },
+    { name: "pricePerMessageMinor", type: "number", required: false },
+    { name: "currencyCode", type: "string", required: false },
+  ] as Channel["configFields"];
+  assert.deepEqual(
+    configFrom(
+      declared,
+      { fromNumber: "+98100", currencyCode: "", pricePerMessageMinor: "" },
+      stored,
+    ),
+    { fromNumber: "+98100", currencyCode: null },
+  );
 });
 
 test("the channels lead to the reminders and to the delivery log", async () => {
@@ -177,8 +199,8 @@ test("the channels lead to the reminders and to the delivery log", async () => {
 test("a new channel asks for what its provider declares", async () => {
   const { sent } = renderScreen(<NotificationsScreen view="channelNew" />, as);
   fireEvent.change(await screen.findByLabelText(/^Name/), { target: { value: "Second email" } });
-  // The port most mail hosts want is already there.
-  assert.match((screen.getByLabelText(/^Port/) as HTMLInputElement).value, /587/);
+  // The providers are read from the server, and nothing the panel keeps.
+  assert.ok(sent.some(({ path }) => path === "/admin/notifications/providers/"));
   fireEvent.change(screen.getByLabelText(/^Host/), { target: { value: "a.test" } });
   fireEvent.change(screen.getByLabelText(/^Port/), { target: { value: "25" } });
   fireEvent.change(screen.getByLabelText(/^Username/), { target: { value: "shop" } });
@@ -209,6 +231,8 @@ test("every provider is offered by name, and nothing asks for JSON", async () =>
     "Email through an SMTP server",
     "SMS through IPPanel",
     "SMS through Twilio",
+    // A module's own provider, which the panel has no words for, is still offered.
+    "SMS_EXAMPLE",
     "Browser notifications (Web Push)",
     "App notifications (Firebase)",
     "Telegram or Bale bot",
@@ -217,15 +241,14 @@ test("every provider is offered by name, and nothing asks for JSON", async () =>
   assert.ok(screen.queryByText("Another provider") === null);
 });
 
-test("a provider with no channel yet still has its form, with a choice for the messenger", async () => {
+test("a provider with no channel yet still has its form, and what the server fills is not asked", async () => {
   const { sent, pushed } = renderScreen(<NotificationsScreen view="channelNew" />, as);
   fireEvent.change(await screen.findByLabelText(/^Provider/), {
     target: { value: "CHAT_BOT_API" },
   });
   fireEvent.change(await screen.findByLabelText(/^Name/), { target: { value: "Shop bot" } });
-  const messenger = screen.getByLabelText(/^Messenger/) as HTMLSelectElement;
-  assert.equal(messenger.value, "telegram");
-  fireEvent.change(messenger, { target: { value: "bale" } });
+  assert.ok(screen.queryByLabelText(/^Webhook/) === null);
+  fireEvent.change(screen.getByLabelText(/^Messenger/), { target: { value: "bale" } });
   const token = screen.getByLabelText(/^Bot token/) as HTMLInputElement;
   assert.equal(token.type, "password");
   fireEvent.change(token, { target: { value: "123:abc" } });
@@ -253,7 +276,53 @@ test("a value of the wrong shape is said in place, and nothing goes", async () =
   fireEvent.change(screen.getByLabelText(/^Sender number/), { target: { value: "+15550100" } });
   submit();
   await waitFor(() => assert.equal(sid.getAttribute("aria-invalid"), "true"));
+  // In the words of the shape it asks for, not only "the wrong format".
+  assert.ok(screen.getAllByText("AC followed by 32 letters and digits (0–9, a–f).").length > 0);
   assert.equal(writes(sent).length, 0);
+});
+
+test("a module's own provider is drawn from what it declares, by its fields' names", async () => {
+  const { sent } = renderScreen(<NotificationsScreen view="channelNew" />, as);
+  fireEvent.change(await screen.findByLabelText(/^Provider/), { target: { value: "SMS_EXAMPLE" } });
+  fireEvent.change(await screen.findByLabelText(/^Name/), { target: { value: "Plugin SMS" } });
+  const key = screen.getByLabelText(/^API key/) as HTMLInputElement;
+  assert.equal(key.type, "password");
+  fireEvent.change(key, { target: { value: "k-1" } });
+  fireEvent.change(screen.getByLabelText(/^Sender line/), { target: { value: "+4470" } });
+  const region = screen.getByLabelText(/^Region/) as HTMLSelectElement;
+  assert.deepEqual([...region.options].map(({ value }) => value).filter(Boolean), ["eu", "asia"]);
+  submit();
+  await waitFor(() => assert.equal(writes(sent).length, 1));
+  assert.deepEqual(writes(sent)[0]!.body, {
+    type: "SMS_EXAMPLE",
+    name: "Plugin SMS",
+    config: { apiKey: "k-1", senderLine: "+4470" },
+    isActive: true,
+    isDefault: false,
+  });
+});
+
+test("the providers that cannot be read are said so, with a way to ask again", async () => {
+  renderScreen(<NotificationsScreen view="channelNew" />, {
+    ...as,
+    answer: ({ path }) =>
+      path === "/admin/notifications/providers/"
+        ? refusal(503, "UNAVAILABLE", "The list is not there.")
+        : null,
+  });
+  assert.ok(await screen.findByText("The list is not there."));
+  assert.ok(screen.queryByLabelText(/^Provider/) === null);
+});
+
+test("with no provider at all, there is nothing to choose and it says why", async () => {
+  renderScreen(<NotificationsScreen view="channelNew" />, {
+    ...as,
+    answer: ({ path }) =>
+      path === "/admin/notifications/providers/"
+        ? { ok: true, status: 200, body: { channels: [] } }
+        : null,
+  });
+  assert.ok(await screen.findByText("No provider is available"));
 });
 
 test("a key file's private key keeps its lines", async () => {
@@ -273,25 +342,18 @@ test("a key file's private key keeps its lines", async () => {
   assert.equal(body.config.privateKey, "-----BEGIN-----\nabc\n-----END-----");
 });
 
-test("the price is in its currency, chosen from the shop's, and the rest stays as the server has it", async () => {
-  const { sent } = renderScreen(editing("ntc_sms"), {
-    permissions: ["notifications.*", "currencies.list"],
-  });
-  const currency = (await screen.findByLabelText(/^Currency/)) as HTMLSelectElement;
-  await waitFor(() => assert.ok([...currency.options].some(({ value }) => value === "EUR")));
-  // One the shop no longer offers is still the channel's.
+test("the currency of a price is held to its shape, and the rest stays as the server has it", async () => {
+  const { sent } = renderScreen(editing("ntc_sms"), as);
+  const currency = (await screen.findByLabelText(/^Currency/)) as HTMLInputElement;
   assert.equal(currency.value, "IRR");
+  fireEvent.change(currency, { target: { value: "usd" } });
+  submit();
+  await waitFor(() => assert.equal(currency.getAttribute("aria-invalid"), "true"));
+  assert.equal(writes(sent).length, 0);
   fireEvent.change(currency, { target: { value: "USD" } });
   submit();
   await waitFor(() => assert.equal(writes(sent).length, 1));
   assert.deepEqual(writes(sent)[0]!.body, { name: "Pattern SMS", config: { currencyCode: "USD" } });
-});
-
-test("without the currencies the currency is typed as its code", async () => {
-  renderScreen(editing("ntc_sms"), as);
-  const currency = (await screen.findByLabelText(/^Currency/)) as HTMLInputElement;
-  assert.equal(currency.tagName, "INPUT");
-  assert.equal(currency.value, "IRR");
 });
 
 test("deleting a channel asks for its name, and says why a default one stays", async () => {

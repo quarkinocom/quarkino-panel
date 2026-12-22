@@ -36,6 +36,15 @@ test("one group is open, and only what changed is sent", async () => {
   assert.ok(await screen.findByText("Settings saved"));
 });
 
+test("an emptied value with a format is cleared with null, never sent empty", async () => {
+  const { sent } = show("page", { search: "?group=contact" });
+  fill(await screen.findByLabelText(/^Contact email/), "");
+  save();
+  await waitFor(() =>
+    assert.deepEqual(writes(sent), [["PATCH", "contact_email", { value: null }]]),
+  );
+});
+
 test("a refused value stays open with its reason, and the saved one is not sent again", async () => {
   const { sent } = show("page", { search: "?group=commerce" });
   fill(await screen.findByLabelText(/^Low stock from/), "500");

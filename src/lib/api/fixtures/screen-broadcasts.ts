@@ -122,6 +122,24 @@ export function broadcastAnswers(): FixtureAnswer[] {
   };
   const unknownAudience = () =>
     refuse(422, "VALIDATION_FAILED", "broadcast.audience_unknown", "That audience is not offered.");
+  /** As core: a service message only with the answer that it sells nothing. */
+  const unconfirmed = (body: unknown) => {
+    const { class: kind, confirmService } = body as { class?: string; confirmService?: boolean };
+    return kind === "service" && confirmService !== true;
+  };
+  /** What a broadcast keeps of a request: the answer is not stored. */
+  const told = (body: unknown): Partial<Broadcast> => {
+    const kept: Partial<Broadcast> & { confirmService?: unknown } = { ...(body as object) };
+    delete kept.confirmService;
+    return kept;
+  };
+  const serviceUnconfirmed = () =>
+    refuse(
+      422,
+      "VALIDATION_FAILED",
+      "broadcast.service_unconfirmed",
+      "A service message needs the answer that it sells nothing.",
+    );
 
   return [
     [
@@ -148,11 +166,10 @@ export function broadcastAnswers(): FixtureAnswer[] {
       ({ body }) => {
         const audience = audienceOf((body.audience as { key?: string } | undefined)?.key);
         if (!audience) return unknownAudience();
+        if (unconfirmed(body)) return serviceUnconfirmed();
+        const kept = told(body);
         made += 1;
-        const created = broadcast(`bc_new_${made}`, String(body.title), {
-          ...(body as Partial<Broadcast>),
-          audience,
-        });
+        const created = broadcast(`bc_new_${made}`, String(body.title), { ...kept, audience });
         rows = [created, ...rows];
         return ok({ broadcast: created }, 201);
       },
@@ -166,7 +183,9 @@ export function broadcastAnswers(): FixtureAnswer[] {
         const given = body.audience as { key?: string } | undefined;
         const audience = given ? audienceOf(given.key) : found.audience;
         if (!audience) return unknownAudience();
-        return ok({ broadcast: keep({ ...found, ...(body as Partial<Broadcast>), audience }) });
+        if (unconfirmed(body)) return serviceUnconfirmed();
+        const kept = told(body);
+        return ok({ broadcast: keep({ ...found, ...kept, audience }) });
       },
     ],
     [

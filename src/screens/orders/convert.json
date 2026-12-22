@@ -66,10 +66,6 @@
       "why": "The order carries only the giver's id."
     },
     {
-      "at": "views.detail.tabs.payments.main.payments",
-      "why": "No list in the contract answers the payments of one order."
-    },
-    {
       "at": "views.detail.tabs.payments.main.payment-links.actions.refresh",
       "why": "The list is read again after every change, and when it fails it offers to try again."
     },
@@ -717,14 +713,31 @@
     "no-price": ["بی‌قیمت", "No price"],
     "draft-unanswered-title": ["شاید پیش‌نویس ساخته شده باشد", "The draft may have been opened"],
     "draft-unanswered": [
-      "پاسخی نرسید. اگر پیش‌نویس ساخته شده باشد قطعه‌هایش رزرو است. پیش از باز کردن پیش‌نویسی دیگر، میان پیش‌نویس‌ها ببینید.",
-      "No answer came. If the draft was opened, its pieces are held. Look among the drafts before you open another."
+      "پاسخی نیامد و ممکن است پیش‌نویس باز شده باشد. همین را دوباره باز کنید؛ هر چند بار هم فرستاده شود، فقط یک بار باز می‌شود. اگر پیش از آن چیزی را تغییر دهید، پیش‌نویس دیگری خواهد بود.",
+      "No answer came, and the draft may have been opened. Open it again as it is: it is opened once, however often it is sent. Change it first, and it is another draft."
     ],
     "see-drafts": ["دیدن پیش‌نویس‌ها", "See the drafts"],
     "line-unanswered": [
       "پاسخی نرسید و شاید قلم افزوده شده باشد. سفارش دوباره خوانده شد؛ پیش از افزودن دوباره، اقلام آن را ببینید.",
       "No answer came, and the line may have been added. The order has been read again: look at its lines before you add it again."
-    ]
+    ],
+    "moved-since": [
+      "سفارش پس از بازکردن شما توسط فرد دیگری جابه‌جا شد و تغییر شما انجام نشد. سفارش دوباره خوانده شد؛ وضعیت فعلی را ببینید و دوباره انتخاب کنید.",
+      "Somebody moved this order after you opened it, and your move was not made. It has been read again: look at where it is now, and choose again."
+    ],
+    "cancel-reason": [
+      "دلیل لغو چیست؟ روی سفارش ثبت می‌ماند.",
+      "Why is it cancelled? It is kept on the order."
+    ],
+    "no-payments": [
+      "هنوز کسی برای پرداخت این سفارش اقدام نکرده است.",
+      "Nobody has tried to pay this order yet."
+    ],
+    "payment-PENDING": ["در انتظار", "Waiting"],
+    "payment-CLAIMED": ["رسید در انتظار بررسی", "Receipt to check"],
+    "payment-CONFIRMED": ["تأییدشده", "Confirmed"],
+    "payment-FAILED": ["ناموفق", "Failed"],
+    "payment-CANCELLED": ["لغوشده", "Cancelled"]
   },
   "ids": {
     "views.detail.tabs.overview.main.money.rows.code-welcome": "discount",
@@ -744,6 +757,17 @@
     {
       "at": "views.newDraft",
       "why": "The customer and the pieces are found by searches that answer more than an option holds."
+    }
+  ],
+  "add": [
+    {
+      "to": "views.detail.more",
+      "entry": {
+        "label": ["باز کردن حساب مشتری", "Open the customer’s account"],
+        "icon": "external",
+        "op": "getUser"
+      },
+      "why": "The order says whose it is, and the customer's own page has their other orders, wallet and history. A guest's order has no account to open."
     }
   ]
 }

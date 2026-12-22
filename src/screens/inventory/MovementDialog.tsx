@@ -49,8 +49,9 @@ const wasRefused = (status: number) => status >= 400 && status < 500 && status !
  * One movement of one unit. The operator says how many and why, reads it back
  * with the unit and the place, and only then is it sent.
  *
- * The contract has no key that makes a second attempt the same one. So where no
- * answer came, this never sends again: the operator is told to read the figure.
+ * Each attempt carries a key, and the same movement sent again keeps it, so the
+ * server records it once however often it is asked. Where no answer came, the
+ * operator may send it again: that is said, and it is safe.
  */
 export function MovementDialog({ record, onClose }: CustomDialogProps) {
   const unit = record as Unit | Listed;
@@ -80,6 +81,7 @@ export function MovementDialog({ record, onClose }: CustomDialogProps) {
   const item = unitName(unit, reading, "product" in unit ? unit.product?.title : title);
 
   const send = async () => {
+    // One press at a time: a second while the first is on its way is the same press.
     if (sent.current || !isWhole(amount)) return;
     sent.current = true;
     const body: Body<"recordProductUnitMovement"> = {
@@ -99,9 +101,10 @@ export function MovementDialog({ record, onClose }: CustomDialogProps) {
       onClose();
     } catch (error) {
       // Refused, nothing was written and it may be put right and sent. Anything
-      // else may have been written, and is not sent twice.
-      if (isAppError(error) && wasRefused(error.status)) sent.current = false;
-      else {
+      // else may have been written: sent again, it goes under the same key, and
+      // the server answers with what became of the first.
+      sent.current = false;
+      if (!isAppError(error) || !wasRefused(error.status)) {
         setUnanswered(true);
         tools.refresh();
       }
@@ -123,7 +126,6 @@ export function MovementDialog({ record, onClose }: CustomDialogProps) {
         description={t("dialogs.movement.callout.body")}
         confirmLabel={t(dialog.confirm.label)}
         cancelLabel={unanswered ? words("close") : tPages("cancel")}
-        disabled={unanswered}
         onConfirm={send}
       >
         <FactList

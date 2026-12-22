@@ -121,6 +121,8 @@ const waiting = (id: string, title: string, more: Partial<Waiting> = {}): Waitin
   machineFields: FIELDS.length,
   providerKeys: ["translator", "memory"],
   updatedAt: AT,
+  rejectedAt: null,
+  rejectionReason: null,
   ...more,
 });
 const WAITING: Waiting[] = [
@@ -216,6 +218,7 @@ export function translationAnswers(): FixtureAnswer[] {
         done !== undefined && rest.length > 0
           ? [{ entryId: done, reason: "already_translated" }]
           : [],
+      calls: translatable * (targetLocales ?? ["en"]).length,
       units: translatable * 4_000,
       memoryUnits: 300,
       currencyCode: CURRENCY,
@@ -302,6 +305,9 @@ export function translationAnswers(): FixtureAnswer[] {
               title: found.title,
               locale: found.locale,
               status: "DRAFT",
+              version: found.updatedAt,
+              rejectedAt: found.rejectedAt,
+              rejectionReason: found.rejectionReason,
               fields: FIELDS,
             } satisfies Sheet)
           : missing();

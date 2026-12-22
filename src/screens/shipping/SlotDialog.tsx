@@ -13,7 +13,7 @@ import { DialogHeading, Note } from "@/lib/pages/PageDialogs";
 import { PageForm } from "@/lib/pages/lazy-page-form";
 import { usePage } from "@/lib/pages/PageProvider";
 
-import { number, slotFields, slotName, text, type Over, type Slot } from "./shipping";
+import { number, slotFields, slotName, text, weekdaysOf, type Over, type Slot } from "./shipping";
 
 /**
  * One slot. Fewer seats may leave days with more bookings than they hold; the
@@ -67,6 +67,7 @@ export function SlotDialog({ record, onClose }: CustomDialogProps) {
             capacity: slot.capacity,
             startTime: slot.startTime,
             endTime: slot.endTime,
+            weekdays: slot.weekdays?.map(String) ?? [],
             enabled: slot.enabled,
           }}
           submitLabel={t(dialog.confirm.label)}
@@ -82,6 +83,8 @@ export function SlotDialog({ record, onClose }: CustomDialogProps) {
               capacity: number(values.capacity) ?? slot.capacity,
               startTime: text(values.startTime) || slot.startTime,
               endTime: text(values.endTime) || slot.endTime,
+              // All of them, so that a day taken away is taken away: none is every day.
+              weekdays: weekdaysOf(values.weekdays),
               enabled: values.enabled === true,
             };
             const answer = (await perform(updateShippingSlot, {

@@ -220,6 +220,11 @@ export const binding: PageBinding = {
   recordName: (one: Item | Case) => one.trackingCode ?? "",
   views: { list, detail },
   actions: {
+    // A case somebody filed without an account has nobody to open.
+    "open-the-applicant-s-account": {
+      href: ({ ownerUserId }: Case) =>
+        ownerUserId ? `/people/users/${encodeURIComponent(ownerUserId)}` : null,
+    },
     unassign: {
       when: (one: Case) => Boolean(one.id && one.assignedToId),
       request: () => ({ body: { assigneeId: null } satisfies Body<"assignCase"> }),

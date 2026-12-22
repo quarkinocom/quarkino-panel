@@ -39,6 +39,8 @@ const key = (
   config: {},
   sortOrder: 0,
   isActive: true,
+  translations: {},
+  optionLabels: {},
   ...more,
 });
 
@@ -49,6 +51,7 @@ const group = (id: string, name: string, keys: Key[], more: Partial<Group> = {})
   sortOrder: 0,
   isActive: true,
   keys: keys.map((one, sortOrder) => ({ ...one, sortOrder })),
+  translations: {},
   ...more,
 });
 
@@ -65,6 +68,7 @@ const form = (
   description: null,
   isActive: true,
   groups: groups.map((one, sortOrder) => ({ ...one, sortOrder })),
+  translations: {},
   createdAt: "2026-05-02T08:00:00.000Z",
   updatedAt: "2026-12-18T08:00:00.000Z",
   ...more,
@@ -99,6 +103,19 @@ const seed = (): SpecForm[] => [
 ];
 
 /** A form as every answer but its own has it: without what is in it. */
+/** Only the read of a whole form answers its translations. */
+const bareKey = (one: Key) => {
+  const rest: Partial<Key> = { ...one };
+  delete rest.translations;
+  delete rest.optionLabels;
+  return rest;
+};
+const bareGroup = (one: Group) => {
+  const rest: Partial<Group> = { ...one, keys: undefined };
+  delete rest.translations;
+  return { ...rest, keys: one.keys.map(bareKey) };
+};
+
 const without = ({ id, key, name, description, isActive, createdAt, updatedAt }: SpecForm) => ({
   id,
   key,
@@ -186,7 +203,9 @@ export function specFormAnswers(): FixtureAnswer[] {
         const found = find(params.id);
         if (!found) return missing();
         const groups = inOrder(found.groups, body.orderedIds);
-        return groups ? ok({ form: keep({ ...found, groups }) }) : incomplete();
+        return groups
+          ? ok({ form: { ...keep({ ...found, groups }), groups: groups.map(bareGroup) } })
+          : incomplete();
       },
     ],
     [
@@ -201,7 +220,7 @@ export function specFormAnswers(): FixtureAnswer[] {
           sortOrder: found.groups.length,
         });
         keep({ ...found, groups: [...found.groups, added] });
-        return ok({ group: added }, 201);
+        return ok({ group: bareGroup(added) }, 201);
       },
     ],
     [
@@ -209,7 +228,9 @@ export function specFormAnswers(): FixtureAnswer[] {
       ({ params, body }) => {
         const found = groupIn(params);
         return found
-          ? ok({ group: keepGroup(params.id!, { ...found, ...(body as Partial<Group>) }) })
+          ? ok({
+              group: bareGroup(keepGroup(params.id!, { ...found, ...(body as Partial<Group>) })),
+            })
           : missing();
       },
     ],
@@ -228,7 +249,9 @@ export function specFormAnswers(): FixtureAnswer[] {
         const found = groupIn(params);
         if (!found) return missing();
         const keys = inOrder(found.keys, body.orderedIds);
-        return keys ? ok({ group: keepGroup(params.id!, { ...found, keys }) }) : incomplete();
+        return keys
+          ? ok({ group: bareGroup(keepGroup(params.id!, { ...found, keys })) })
+          : incomplete();
       },
     ],
     [
@@ -257,7 +280,7 @@ export function specFormAnswers(): FixtureAnswer[] {
           },
         );
         keepGroup(params.id!, { ...found, keys: [...found.keys, added] });
-        return ok({ key: added }, 201);
+        return ok({ key: bareKey(added) }, 201);
       },
     ],
     [
@@ -280,7 +303,7 @@ export function specFormAnswers(): FixtureAnswer[] {
           ...own,
           keys: own.keys.map((one) => (one.id === next.id ? next : one)),
         });
-        return ok({ key: next });
+        return ok({ key: bareKey(next) });
       },
     ],
     [
@@ -307,14 +330,14 @@ export function specFormAnswers(): FixtureAnswer[] {
       setSpecFormGroupTranslation,
       ({ params }) => {
         const found = groupIn(params);
-        return found ? ok({ group: found }) : missing();
+        return found ? ok({ group: bareGroup(found) }) : missing();
       },
     ],
     [
       setSpecFormKeyTranslation,
       ({ params }) => {
         const found = groupIn(params)?.keys.find((one) => one.id === params.keyId);
-        return found ? ok({ key: found }) : missing();
+        return found ? ok({ key: bareKey(found) }) : missing();
       },
     ],
   ];

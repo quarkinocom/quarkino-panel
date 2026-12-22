@@ -80,7 +80,8 @@ const dataOf = (key: string, range: number, config: Record<string, unknown>) => 
       return {
         kind: "stat",
         value: Math.round(1_284_500 * scale),
-        unit: "EUR_cents",
+        unit: "minor_units",
+        currency: "EUR",
         delta: Math.round(142_300 * scale),
         deltaLabel: `vs previous ${range}d`,
       };
@@ -88,6 +89,8 @@ const dataOf = (key: string, range: number, config: Record<string, unknown>) => 
       return {
         kind: "timeseries",
         groupBy: "day",
+        unit: "minor_units",
+        currency: "EUR",
         series: daysBack(range).map((t, index) => ({
           t,
           v: 30_000 + index * 900 + ((index * 7) % 11) * 1_500,
@@ -110,13 +113,15 @@ const dataOf = (key: string, range: number, config: Record<string, unknown>) => 
             orderNumber: "QK-10482",
             status: "paid",
             totalCents: 18_400,
+            currency: "EUR",
             email: "negar@example.com",
             createdAt: "2026-12-21T09:30:00.000Z",
           },
           {
             orderNumber: "QK-10481",
             status: "shipped",
-            totalCents: 6_200,
+            totalCents: 620_000,
+            currency: "IRT",
             email: "amir@example.com",
             createdAt: "2026-12-21T08:10:00.000Z",
           },

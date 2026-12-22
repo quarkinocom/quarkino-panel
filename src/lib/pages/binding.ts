@@ -56,6 +56,11 @@ export interface RequestParts {
   body?: unknown;
   /** The version it was made from, for an operation that asks for one. */
   ifMatch?: string;
+  /**
+   * The key of the attempt, where the caller keeps one itself: for an operation
+   * that also names the attempt in its body, the two have to be the same.
+   */
+  idempotencyKey?: string;
 }
 
 /** What a screen may do once a write has worked. */
@@ -142,6 +147,8 @@ export interface RowCellBinding {
   required?: true;
   /** No two rows hold the same value here. */
   unique?: true;
+  /** The `name` of a cell this one is left empty beside, on a row where that one holds a value. */
+  apartFrom?: string;
 }
 
 export interface FieldBinding {
@@ -240,6 +247,11 @@ export interface SavedViewsBinding {
   resource: string;
   /** Reads this list's views; `pick` turns the answer into views. */
   source: RecordSource<readonly SavedView[]>;
+  /**
+   * How many rows each view answers, by the view's id, read once the views are
+   * drawn. `null` is a view the server could not count, and shows no number.
+   */
+  counts?: RecordSource<Readonly<Record<string, number | null>>>;
   /** Writes them through the page's `perform`, so a write reads the page again. */
   store(perform: (operation: Operation, parts?: RequestParts) => Promise<unknown>): SavedViewStore;
 }

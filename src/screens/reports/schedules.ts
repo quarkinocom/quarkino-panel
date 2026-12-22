@@ -157,6 +157,24 @@ export const schedForm: FormBinding<Report> = {
     schedule?.id ? tools.go("schedule", { id: schedule.id }) : tools.go("schedules"),
 };
 
+const RUN_TONES: Readonly<Record<string, Chip["tone"]>> = {
+  PENDING: "progress",
+  SENT: "success",
+  PARTIAL: "warning",
+  SKIPPED: "neutral",
+  FAILED: "danger",
+};
+
+/** How a firing went, in words; a status nothing here knows stays as it came. */
+const outcome = (status: string | null | undefined, { words }: Reading): Chip | string | null => {
+  const tone = status && RUN_TONES[status];
+  return tone ? { label: words(`status-${status}`), tone } : (status ?? null);
+};
+
+/** How the last firing went, or nothing for a schedule that has not run. */
+const lastOutcome = ({ lastRun }: Schedule, reading: Reading) =>
+  lastRun ? outcome(lastRun.status, reading) : null;
+
 export const schedules: ListBinding<Schedule> = {
   kind: "list",
   operation: listReportSchedules,
@@ -168,20 +186,13 @@ export const schedules: ListBinding<Schedule> = {
     cad: { value: repeats },
     to: { value: ({ recipients }) => recipients?.length },
     next: { value: ({ isEnabled, nextRunAt }) => (isEnabled ? nextRunAt : null) },
+    last: { value: lastOutcome },
     by: { value: ({ createdBy }) => createdBy?.displayName },
     on: {
       value: ({ isEnabled }) => isEnabled ?? false,
       toggle: { on: "switch-on", off: "switch-off" },
     },
   },
-};
-
-const RUN_TONES: Readonly<Record<string, Chip["tone"]>> = {
-  PENDING: "progress",
-  SENT: "success",
-  PARTIAL: "warning",
-  SKIPPED: "neutral",
-  FAILED: "danger",
 };
 
 const runs: TableBlockBinding<ScheduleRun> = {
@@ -192,12 +203,7 @@ const runs: TableBlockBinding<ScheduleRun> = {
   empty: "no-runs",
   columns: {
     due: { value: ({ dueAt }) => dueAt },
-    s: {
-      value: ({ status }, { words }) => {
-        const tone = status && RUN_TONES[status];
-        return tone ? { label: words(`status-${status}`), tone } : status;
-      },
-    },
+    s: { value: ({ status }, reading) => outcome(status, reading) },
     ok: { value: ({ delivered }) => delivered },
     no: { value: ({ refused }) => refused },
     why: { value: ({ reason }) => reason },
@@ -210,14 +216,50 @@ const moment = (value: string | null | undefined, { locale }: Reading) =>
 const percent = (value: number | undefined, { words }: Reading) =>
   value === undefined ? null : words("percent-of", { value });
 
+/** Core's `errorKey` for a run that did not reach everyone, as the panel says it. */
+const RUN_ERRORS: Readonly<Record<string, string>> = {
+  "report_schedule.run_failed": "run-why-failed",
+  "report_schedule.run_partial": "run-why-partial",
+  "report_schedule.run_skipped": "run-why-skipped",
+};
+
+/**
+ * When it last ran and how that went: what was delivered, what was refused, and
+ * why, in the words the run recorded. A run that was skipped still counts.
+ */
+function lastRunText({ lastRun, lastRunAt }: Schedule, reading: Reading): string | null {
+  if (!lastRun) return moment(lastRunAt, reading);
+  const { words } = reading;
+  const said = outcome(lastRun.status, reading);
+  const line = words("last-run-line", {
+    when: moment(lastRun.finishedAt, reading) ?? "",
+    outcome: typeof said === "object" && said ? said.label : (said ?? ""),
+    delivered: lastRun.delivered ?? 0,
+    refused: lastRun.refused ?? 0,
+  });
+  // Core's key says what went wrong; its reason, when there is one, says why.
+  const known = lastRun.errorKey ? RUN_ERRORS[lastRun.errorKey] : undefined;
+  const why = [known && words(known), lastRun.reason].filter(Boolean).join(" ");
+  return why ? words("last-run-why", { line, reason: why }) : line;
+}
+
 export const schedule: RecordBinding<Schedule> = {
   kind: "record",
   source: THIS_SCHEDULE,
   title: ({ name }) => name ?? "",
   subtitle: ({ reportKey }) => reportKey ?? "",
-  chips: ({ isEnabled }, { words }) => [
-    isEnabled ? { label: words("on"), tone: "success" } : { label: words("off"), tone: "neutral" },
-  ],
+  chips: (record, reading) => {
+    const { words } = reading;
+    const last = lastOutcome(record, reading);
+    return [
+      record.isEnabled
+        ? { label: words("on"), tone: "success" }
+        : { label: words("off"), tone: "neutral" },
+      ...(last && typeof last === "object"
+        ? [{ ...last, label: words("last-run-was", { outcome: last.label }) }]
+        : []),
+    ];
+  },
   blocks: {
     callout: {
       kind: "callout",
@@ -258,7 +300,7 @@ export const schedule: RecordBinding<Schedule> = {
           value: ({ isEnabled, nextRunAt }: Schedule, reading) =>
             moment(isEnabled ? nextRunAt : null, reading),
         },
-        "last-run": { value: ({ lastRunAt }: Schedule, reading) => moment(lastRunAt, reading) },
+        "last-run": { value: lastRunText },
       },
     },
     "overview.alert-band": {

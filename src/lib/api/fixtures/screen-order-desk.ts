@@ -204,7 +204,12 @@ export function deskAnswers({ find, keep, listed, add, missing }: OrderBook): Fi
       const result = how(draft, request);
       if ("ok" in result) return result;
       const next = composed({ ...draft, ...result, version: (draft.version ?? 0) + 1 });
-      return ok({ order: keep(next) }, status);
+      // Every change but the last two prices the draft again, and says what fell away.
+      const repriced = operation !== abandonOrderDraft && operation !== finaliseOrderDraft;
+      return ok(
+        { order: keep(next), ...(repriced && { couponsDropped: [], problems: [] }) },
+        status,
+      );
     },
   ];
   const onOrder = (
@@ -326,7 +331,9 @@ export function deskAnswers({ find, keep, listed, add, missing }: OrderBook): Fi
       getOrderDraft,
       ({ params }) => {
         const draft = find(params.id);
-        return draft?.status === "draft" ? ok({ order: listed(composed(draft)) }) : missing();
+        return draft?.status === "draft"
+          ? ok({ order: listed(composed(draft)), couponsDropped: [], problems: [] })
+          : missing();
       },
     ],
     onDraft(

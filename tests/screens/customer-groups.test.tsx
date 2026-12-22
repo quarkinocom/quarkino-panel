@@ -49,13 +49,12 @@ test("the created filter asks for the days between", async () => {
   assert.equal(asked?.query?.createdTo, "2026-11-30");
 });
 
-test("a group's page is read out of the list and shows its price lists", async () => {
+test("a group's page is read by its id and shows its price lists", async () => {
   const { sent } = renderScreen(group("grp_wholesale"), as);
   assert.ok(await screen.findByRole("heading", { level: 1, name: "Wholesale" }));
   assert.ok(await screen.findByText("wholesale-irt"));
-  assert.ok(
-    sent.some(({ path, query }) => path === "/admin/commerce/groups" && query?.pageSize === "100"),
-  );
+  assert.ok(sent.some(({ path }) => path === "/admin/commerce/groups/grp_wholesale"));
+  assert.ok(!sent.some(({ path }) => path === "/admin/commerce/groups"));
   assert.ok(
     sent.some(
       ({ path, query }) =>
@@ -247,4 +246,35 @@ test("an action is drawn only for whoever may do it", async () => {
 test("the page is drawn in Persian", async () => {
   renderScreen(list, { ...as, locale: "fa" });
   assert.ok(await screen.findByRole("heading", { level: 1, name: "گروه‌های مشتری" }));
+});
+
+test("a group and a price list open by their own ids", async () => {
+  const { sent } = renderScreen(group("grp_staff"), as);
+  assert.ok(await screen.findByRole("heading", { level: 1, name: /Staff/ }));
+  assert.ok(
+    sent.some(
+      ({ method, path }) => method === "GET" && path === "/admin/commerce/groups/grp_staff",
+    ),
+  );
+  const edit = renderScreen(
+    <CustomerGroupsScreen view="priceListEdit" editing params={{ id: "pl_fair" }} />,
+    as,
+  );
+  await screen.findByDisplayValue("Two-day fair");
+  assert.ok(
+    edit.sent.some(
+      ({ method, path }) => method === "GET" && path === "/admin/commerce/price-lists/pl_fair",
+    ),
+  );
+});
+
+test("a group that is gone is said to be gone", async () => {
+  renderScreen(group("grp_gone"), {
+    ...as,
+    answer: ({ path }) =>
+      path === "/admin/commerce/groups/grp_gone"
+        ? refusal(404, "NOT_FOUND", "There is no such group.")
+        : null,
+  });
+  assert.ok(await screen.findByText("Not found"));
 });

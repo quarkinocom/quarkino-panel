@@ -1,12 +1,16 @@
 /** Written by scripts/convert-screen.mjs. Change convert.json and run it again. */
-import { dryRunRetention, getRetentionReport } from "@/lib/api/generated/quarkino-operations";
+import {
+  dryRunRetention,
+  getRetentionReport,
+  purgeRetentionNow,
+} from "@/lib/api/generated/quarkino-operations";
 import type { PageConfig } from "@/lib/pages/schema";
 
 export const config: PageConfig = {
   id: "retention",
   nav: "system.retention",
   title: "title",
-  operations: [dryRunRetention, getRetentionReport],
+  operations: [dryRunRetention, getRetentionReport, purgeRetentionNow],
   views: {
     report: {
       kind: "custom",

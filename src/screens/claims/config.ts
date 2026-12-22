@@ -4,6 +4,7 @@ import {
   decideClaimItem,
   deleteClaimReason,
   getClaim,
+  getUser,
   inspectClaimItem,
   listClaimReasonsForAdmin,
   listClaims,
@@ -22,6 +23,7 @@ export const config: PageConfig = {
     decideClaimItem,
     deleteClaimReason,
     getClaim,
+    getUser,
     inspectClaimItem,
     listClaimReasonsForAdmin,
     listClaims,
@@ -172,6 +174,12 @@ export const config: PageConfig = {
           operation: transitionClaim,
           to: "dialog:reject",
         },
+        {
+          id: "open-the-customer-s-account",
+          label: "views.detail.more.open-the-customer-s-account.label",
+          icon: "external",
+          operation: getUser,
+        },
       ],
       tabs: [
         {
@@ -208,6 +216,11 @@ export const config: PageConfig = {
                   label: "views.detail.tabs.items.main.items-coming-back.columns.out.label",
                   kind: "chip",
                 },
+                {
+                  id: "amt",
+                  label: "views.detail.tabs.items.main.items-coming-back.columns.amt.label",
+                  kind: "money",
+                },
               ],
               rowActions: [
                 {
@@ -243,6 +256,11 @@ export const config: PageConfig = {
                   id: "customer-note",
                   label: "views.detail.tabs.items.side.the-return.rows.customer-note.label",
                   kind: "text",
+                },
+                {
+                  id: "refunded",
+                  label: "views.detail.tabs.items.side.the-return.rows.refunded.label",
+                  kind: "money",
                 },
               ],
             },

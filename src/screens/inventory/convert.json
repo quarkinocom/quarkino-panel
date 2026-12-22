@@ -267,8 +267,8 @@
     ],
     "dialogs.movement.fields.note.help": ["تا ۵۰۰ نویسه.", "Up to 500 characters."],
     "dialogs.movement.callout.body": [
-      "هر بار ثبت، یک جابه‌جایی تازه است و یک بار فرستاده می‌شود.",
-      "Every recording is a new movement, and it is sent once."
+      "هر بار ثبت، یک جابه‌جایی تازه است. اگر پاسخی نیامد، همان را دوباره بفرستید؛ فقط یک بار ثبت می‌شود.",
+      "Every recording is a new movement. If no answer comes, send the same one again: it is recorded once."
     ],
     "dialogs.movement.confirm.label": ["ثبت موجودی", "Record stock"],
     "dialogs.movement.toast": [
@@ -345,7 +345,8 @@
       "دلیل خاموش دیگر هنگام ثبت موجودی پیشنهاد نمی‌شود.",
       "A reason that is off is no longer offered when stock is recorded."
     ],
-    "dialogs.deleteReason.title": ["«{name}» حذف شود؟", "Delete “{name}”?"]
+    "dialogs.deleteReason.title": ["«{name}» حذف شود؟", "Delete “{name}”?"],
+    "dialogs.transfer.title": ["جابه‌جایی موجودی · {name}", "Move stock · {name}"]
   },
   "words": {
     "in-stock": ["موجود", "In stock"],
@@ -480,8 +481,8 @@
     "default-place": ["محل پیش‌فرض انبار سازمان", "The organisation’s default stock location"],
     "move-now": ["موجودی فعلی", "In stock now"],
     "no-answer": [
-      "پاسخی نرسید و شاید ثبت شده باشد. این پنجره را ببندید و پیش از ثبت دوباره، رقم موجودی را ببینید.",
-      "No answer came, and it may have been recorded. Close this and check the stock figure before recording again."
+      "پاسخی نیامد و معلوم نیست ثبت شده است یا نه. می‌توانید دوباره بفرستید؛ هر چند بار هم فرستاده شود، فقط یک بار ثبت می‌شود.",
+      "No answer came, so it is not known whether it was recorded. You can send it again: it is recorded once, however often it is sent."
     ],
     "retire-stock": [
       "موجودی این گونه {count, number} است و بازنشستگی آن را کم نمی‌کند.",
@@ -492,6 +493,112 @@
     "kind.returned_in": ["برگشتی", "Returned in"],
     "kind.returned_to_supplier": ["برگشت به تأمین‌کننده", "Returned to supplier"],
     "kind.written_off": ["از دست‌رفته", "Written off"],
-    "kind.adjustment": ["اصلاح", "Adjustment"]
-  }
+    "kind.adjustment": ["اصلاح", "Adjustment"],
+    "piece-AVAILABLE": ["موجود", "Available"],
+    "piece-RESERVED": ["رزروشده", "Held"],
+    "piece-SOLD": ["فروخته‌شده", "Sold"],
+    "piece-WITHDRAWN": ["کنارگذاشته‌شده", "Withdrawn"],
+    "transfer-same": [
+      "مقصد باید انباری غیر از مبدأ باشد.",
+      "Choose a location other than the one it leaves."
+    ],
+    "transfer-short": [
+      "انبار مبدأ این تعداد را ندارد.",
+      "The location it leaves does not hold that many."
+    ],
+    "transfer-no-place": [
+      "یکی از این دو انبار پیدا نشد. شناسه‌ها را بررسی کنید.",
+      "One of the two locations was not found. Check the ids."
+    ],
+    "transfer-unanswered": [
+      "پاسخی نیامد و معلوم نیست جابه‌جا شده است یا نه. همین را دوباره بفرستید؛ فقط یک بار انجام می‌شود.",
+      "No answer came, so it is not known whether it was moved. Send the same again: it is moved once."
+    ]
+  },
+  "add": [
+    {
+      "to": "views.stock.rowActions",
+      "index": 2,
+      "entry": {
+        "label": ["جابه‌جایی بین انبارها", "Move between locations"],
+        "icon": "truck",
+        "to": "dialog:transfer",
+        "op": "transferProductUnitStock",
+        "perm": "inventory.config"
+      },
+      "why": "Core moves a unit's stock from one location to another in one write, and the design has no place for it yet: beside recording stock, on the same unit."
+    },
+    {
+      "to": "views.units.tabs.0.main.1.rowActions",
+      "index": 1,
+      "entry": {
+        "label": ["جابه‌جایی بین انبارها", "Move between locations"],
+        "icon": "truck",
+        "to": "dialog:transfer",
+        "op": "transferProductUnitStock"
+      },
+      "why": "Core moves a unit's stock from one location to another in one write, and the design has no place for it yet: beside recording stock, on the same unit."
+    },
+    {
+      "to": "dialogs",
+      "key": "transfer",
+      "entry": {
+        "icon": "truck",
+        "title": ["جابه‌جایی موجودی", "Move stock"],
+        "fields": [
+          {
+            "k": "from",
+            "label": ["از انبار", "From location"],
+            "type": "text",
+            "req": true,
+            "w": "half",
+            "help": [
+              "شناسهٔ انباری که موجودی از آن برداشته می‌شود.",
+              "The id of the location the stock leaves."
+            ]
+          },
+          {
+            "k": "to",
+            "label": ["به انبار", "To location"],
+            "type": "text",
+            "req": true,
+            "w": "half",
+            "help": [
+              "شناسهٔ انباری که موجودی به آن می‌رود؛ با مبدأ یکی نباشد.",
+              "The id of the location it goes to; not the same as the first."
+            ]
+          },
+          {
+            "k": "qty",
+            "label": ["چند عدد", "How many"],
+            "type": "number",
+            "req": true,
+            "help": [
+              "از ۱ تا ۱٬۰۰۰٬۰۰۰. موجودی کل واحد تغییر نمی‌کند.",
+              "From 1 to 1,000,000. The unit's total does not change."
+            ]
+          },
+          {
+            "k": "note",
+            "label": ["یادداشت", "Note"],
+            "type": "textarea",
+            "help": ["تا ۵۰۰ نویسه.", "Up to 500 characters."]
+          }
+        ],
+        "callout": {
+          "tone": "info",
+          "body": [
+            "موجودی یک انبار کم و دیگری زیاد می‌شود و کل موجودی همان می‌ماند. اگر پاسخی نیامد، همان را دوباره بفرستید؛ فقط یک بار انجام می‌شود.",
+            "One location gives and the other takes, and the total stays as it is. If no answer comes, send the same one again: it is moved once."
+          ]
+        },
+        "confirm": {
+          "label": ["جابه‌جایی", "Move it"],
+          "op": "transferProductUnitStock"
+        },
+        "toast": ["موجودی جابه‌جا شد.", "The stock was moved."]
+      },
+      "why": "Moving stock has to ask from where, to where and how many."
+    }
+  ]
 }

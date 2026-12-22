@@ -338,11 +338,37 @@ export async function fixtureUpstream(
     return json({ message: "Password changed." });
   }
 
+  if (path === config.stepUpPasskeyOptionsPath) {
+    if (!presents(init, FIXTURE_ACCESS_TOKEN, config.cookieNames.access)) {
+      return refused("auth.missing_or_invalid_access_token");
+    }
+    return json({
+      options: {
+        challenge: "Zml4dHVyZS1zdGVwLXVw",
+        rpId: "localhost",
+        allowCredentials: [{ id: FIXTURE_SECOND_STEP.passkey, type: "public-key" }],
+        userVerification: "preferred",
+      },
+      token: FIXTURE_PASSKEY_TOKEN,
+    });
+  }
+
   if (path === config.stepUpPath) {
     if (!presents(init, FIXTURE_ACCESS_TOKEN, config.cookieNames.access)) {
       return refused("auth.missing_or_invalid_access_token");
     }
     const body = typeof init.body === "string" ? safeParse(init.body) : null;
+    const webauthn = body?.webauthn as
+      { authToken?: unknown; response?: { id?: unknown } } | undefined;
+    if (webauthn) {
+      if (
+        webauthn.authToken !== FIXTURE_PASSKEY_TOKEN ||
+        webauthn.response?.id !== FIXTURE_SECOND_STEP.passkey
+      ) {
+        return invalid("security.passkey_invalid", "That passkey could not be checked.");
+      }
+      return json({ steppedUp: true, stepUpExpiresInSeconds: 600 }, 200, [stepUpHeader(config)]);
+    }
     if (body?.password !== ACCEPTED.password) {
       return invalid("security.password_incorrect", "That password is not right.");
     }

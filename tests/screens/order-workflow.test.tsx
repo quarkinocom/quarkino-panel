@@ -135,7 +135,7 @@ test("an edited move keeps everything it does", async () => {
     allowCustomer: true,
     requiredCapability: "orders:manage",
     autoAfterMinutes: 2880,
-    guardKeys: ["guard.payment_unsettled"],
+    guardKeys: ["guard.customer_confirmed", "guard.payment_unsettled"],
     preEffectKeys: [],
     effectKeys: ["effect.release_reservations"],
     postEffectKeys: ["post.notify:order.cancelled"],

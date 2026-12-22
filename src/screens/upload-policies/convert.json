@@ -19,7 +19,7 @@
     },
     {
       "at": "views.detail.tabs.rules.main.renditions.columns.f",
-      "why": "A rendition in the contract has a width, a height and a second of the video, and no format."
+      "why": "The size column says a rendition's format and fit beside its size."
     },
     {
       "at": "views.detail.tabs.history",
@@ -53,8 +53,8 @@
       "At most 10,240 MB (10 GB)."
     ],
     "views.form.sections.storage-and-renditions.fields.renditions.help": [
-      "هر ردیف یک نسخهٔ کوچک‌تر است که از هر تصویر ساخته می‌شود. نام را با حروف کوچک انگلیسی، رقم و _ بنویسید، مثل card_small. فقط عرض بدهید تا نسبت تصویر حفظ شود؛ اگر ارتفاع هم بدهید، تصویر به همان اندازه بریده می‌شود. برای ویدیو، ثانیه‌ای را بدهید که قاب پوستر از آن گرفته می‌شود.",
-      "Each row is a smaller copy made of every picture. Name it in small English letters, digits and _, such as card_small. Give a width alone to keep the picture’s shape; give a height too and the picture is cropped to that size. For a video, give the second the poster frame is taken from."
+      "هر ردیف یک نسخهٔ کوچک‌تر است که از هر تصویر ساخته می‌شود. نام را با حروف کوچک انگلیسی، رقم و _ بنویسید، مثل card_small. فقط عرض بدهید تا نسبت تصویر حفظ شود. اگر ارتفاع هم بدهید، «جاگیری» تعیین می‌کند که تصویر برای پر کردن آن اندازه بریده شود یا کوچک شود تا درون آن جا بگیرد. قالب WebP است، مگر قالب دیگری انتخاب کنید. برای ویدیو، ثانیه‌ای را بدهید که قاب پوستر از آن گرفته می‌شود و جاگیری و قالب را خالی بگذارید.",
+      "Each row is a smaller copy made of every picture. Name it in small English letters, digits and _, such as card_small. Give a width alone to keep the picture’s shape. Give a height too, and the fit says whether the picture is cropped to fill that size or shrunk to fit inside it. The format is WebP unless you choose another. For a video, give the second the poster frame is taken from, and leave the fit and the format empty."
     ]
   },
   "words": {
@@ -88,13 +88,19 @@
       "No rule that can be checked without the file refuses it."
     ],
     "would-not": ["«{file}» پذیرفته نمی‌شود", "“{file}” would not be accepted"],
-    "not-checked": ["بررسی‌هایی که بدون خود فایل ممکن نیست", "Checks that need the file itself"]
+    "not-checked": ["بررسی‌هایی که بدون خود فایل ممکن نیست", "Checks that need the file itself"],
+    "fit.cover": ["پر کردن و برش", "Fill and crop"],
+    "fit.contain": ["جا گرفتن درون کادر", "Fit inside"],
+    "format.webp": ["WebP", "WebP"],
+    "format.avif": ["AVIF", "AVIF"],
+    "format.jpeg": ["JPEG", "JPEG"],
+    "format.png": ["PNG", "PNG"]
   },
   "add": [
     {
       "to": "views.form.sections.2.fields",
       "index": 2,
-      "why": "The renditions as rows of a name and its sizes, in place of the design’s JSON.",
+      "why": "The renditions as rows of a name, its sizes, its fit and its format, in place of the design’s JSON.",
       "entry": {
         "k": "renditions",
         "label": ["نسخه‌ها", "Renditions"],
@@ -103,7 +109,9 @@
           ["نسخه", "Rendition"],
           ["عرض (پیکسل)", "Width (px)"],
           ["ارتفاع (پیکسل)", "Height (px)"],
-          ["ثانیهٔ ویدیو", "Video second"]
+          ["ثانیهٔ ویدیو", "Video second"],
+          ["جاگیری", "Fit"],
+          ["قالب", "Format"]
         ],
         "add": ["افزودن نسخه", "Add a rendition"],
         "help": ["x", "x"]

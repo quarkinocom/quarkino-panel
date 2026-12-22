@@ -71,7 +71,7 @@ const renditions: TableBlockBinding<Rendition> = {
   columns: {
     n: { value: ({ name }) => name },
     s: {
-      value: ({ width, height, fromVideoAtSec: second }, { words, locale }) => {
+      value: ({ width, height, fromVideoAtSec: second, fit, format }, { words, locale }) => {
         const pixels = (count: number) => formatNumber(count, { locale });
         const size =
           width && height
@@ -82,8 +82,11 @@ const renditions: TableBlockBinding<Rendition> = {
                 ? words("height", { height: pixels(height) })
                 : null;
         const from = second === undefined ? null : words("from-second", { second });
+        // Said only where it was chosen: absent, the server's default stands.
+        const filled = fit && width && height ? words(`fit.${fit}`) : null;
+        const encoded = format ? words(`format.${format}`) : null;
         return formatList(
-          [size, from].filter((part) => part !== null),
+          [size, from, filled, encoded].filter((part) => part !== null),
           { locale },
         );
       },
@@ -209,23 +212,49 @@ const fields: FieldBindings = {
       "width-px": { name: "width", kind: "number", min: 1, max: 8000 },
       "height-px": { name: "height", kind: "number", min: 1, max: 8000 },
       "video-second": { name: "fromVideoAtSec", kind: "number", min: 0, max: 3600 },
+      // A frame taken from a video is neither resized to a fit nor re-encoded.
+      fit: {
+        name: "fit",
+        kind: "select",
+        apartFrom: "fromVideoAtSec",
+        options: ({ words }) => FITS.map((one) => ({ value: one, label: words(`fit.${one}`) })),
+      },
+      format: {
+        name: "format",
+        kind: "select",
+        apartFrom: "fromVideoAtSec",
+        options: ({ words }) =>
+          FORMATS.map((one) => ({ value: one, label: words(`format.${one}`) })),
+      },
     },
     rules: { max: 12 },
   },
 };
 
 const SIZES = ["width", "height", "fromVideoAtSec"] as const;
+/** How a width and a height are filled; the server's default is the first. */
+const FITS = ["cover", "contain"] as const;
+/** The encodings a rendition may have; the server's default is the first. */
+const FORMATS = ["webp", "avif", "jpeg", "png"] as const;
+const CHOICES = ["fit", "format"] as const;
 
-/** The rows as the contract keeps them: by name, with only the sizes that were given. */
+/**
+ * The rows as the contract keeps them: by name, with only the sizes that were
+ * given, and a fit or a format only where one was chosen. One left empty is not
+ * sent, so the server's default stands and an old policy reads as it did.
+ */
 function renditionSetOf(rows: unknown): Limits["renditionSet"] {
   return Object.fromEntries(
     (Array.isArray(rows) ? (rows as RowValue[]) : [])
       .filter((row) => !isBlankRow(row))
       .map((row) => [
         String(row.name ?? "").trim(),
-        Object.fromEntries(
-          SIZES.flatMap((size) => (typeof row[size] === "number" ? [[size, row[size]]] : [])),
-        ),
+        Object.fromEntries([
+          ...SIZES.flatMap((size) => (typeof row[size] === "number" ? [[size, row[size]]] : [])),
+          ...CHOICES.flatMap((choice) =>
+            typeof row[choice] === "string" && row[choice] ? [[choice, row[choice]]] : [],
+          ),
+        ]),
       ]),
   );
 }

@@ -37,7 +37,7 @@ const payment = (
   user: person(payer[0], payer[1]),
   userId: payer[0],
   relatedType: "order",
-  relatedId: "QK-10482",
+  relatedId: "ord_1",
   bankRef: "BANK-1",
   providerRef: null,
   opsFlag: null,
@@ -72,7 +72,7 @@ export function transactionAnswers(): FixtureAnswer[] {
       "EUR",
       ["usr_ali", "Ali Nouri"],
       "2026-12-19T09:00:00.000Z",
-      { opsFlag: "amount_mismatch" },
+      { opsFlag: "amount_mismatch", relatedId: "ord_2" },
     ),
     payment(
       "pay_3",
@@ -82,6 +82,7 @@ export function transactionAnswers(): FixtureAnswer[] {
       "USD",
       ["usr_sara", "Sara Mohammadi"],
       "2026-12-17T09:00:00.000Z",
+      { relatedId: "ord_7" },
     ),
     payment(
       "pay_4",
@@ -91,6 +92,7 @@ export function transactionAnswers(): FixtureAnswer[] {
       "IRT",
       ["usr_zahra", "Zahra Karimi"],
       "2026-12-16T09:00:00.000Z",
+      { relatedType: "wallet_deposit", relatedId: "dep_1" },
     ),
   ];
 
@@ -113,10 +115,14 @@ export function transactionAnswers(): FixtureAnswer[] {
     [
       listPaymentTransactions,
       (request) => {
-        const wanted = request.query.status;
+        const { status: wanted, orderId } = request.query;
         return paged(
           "transactions",
-          wanted ? payments.filter(({ status }) => status === wanted) : payments,
+          payments.filter(
+            (one) =>
+              (!wanted || one.status === wanted) &&
+              (!orderId || (one.relatedType === "order" && one.relatedId === orderId)),
+          ),
           request,
         );
       },

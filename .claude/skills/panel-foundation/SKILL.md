@@ -7,7 +7,7 @@ description: What this repo is — the Quarkino admin panel, built as a generic 
 
 This repo is the admin panel for **Quarkino Core** — a white-label, feature-toggled CMS +
 commerce platform. Content types, taxonomy, specs, media, cart/checkout/orders, shipping,
-coupons, cases (پرونده), UGC, roles, organizations. 898 operations.
+coupons, cases (پرونده), UGC, roles, organizations. 933 operations.
 
 It is built in two layers on purpose: a **generic panel layer** (primitives, panel patterns,
 adapters, tokens, gates) and the **Quarkino screens** on top of it. The generic layer is the

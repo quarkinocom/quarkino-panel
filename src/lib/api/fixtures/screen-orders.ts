@@ -79,6 +79,7 @@ const order = (id: string, orderNumber: string, status: string, more: Partial<Or
   paymentStatus: "PAID",
   currency: "IRT",
   email: "",
+  customerUserId: null,
   locale: "en",
   lines: [],
   shipTo: null,
@@ -126,6 +127,7 @@ const NOW = "2026-12-20T08:00:00.000Z";
 const seedOrders = (): Order[] => [
   order("ord_1", "QK-10482", "paid", {
     email: "negar@example.test",
+    customerUserId: "usr_negar",
     shipTo: address("Negar", "Rezaei"),
     lines: [
       line("line_1", "Walnut side table", 1_250_000, { reference: "REF-1048" }),
@@ -151,6 +153,7 @@ const seedOrders = (): Order[] => [
   order("ord_2", "QK-10481", "pending_payment", {
     paymentStatus: "PARTIALLY_PAID",
     email: "hossein@example.test",
+    customerUserId: "usr_hossein",
     shipTo: address("Hossein", "Moradi", { city: "Shiraz", province: "Fars" }),
     lines: [
       line("line_3", "Oak bookshelf", 2_400_000, { reference: "REF-1301" }),
@@ -168,6 +171,7 @@ const seedOrders = (): Order[] => [
   order("ord_draft", "DRAFT-2041", "draft", {
     paymentStatus: "PENDING",
     email: "reza@example.test",
+    customerUserId: "usr_reza",
     shipTo: address("Reza", "Akbari"),
     lines: [
       line("line_10", "Walnut side table", 1_250_000, { reference: "REF-1048" }),
@@ -191,6 +195,7 @@ const seedOrders = (): Order[] => [
   }),
   order("ord_7", "QK-10470", "at_workshop", {
     email: "sara@example.test",
+    customerUserId: "usr_sara",
     shipTo: address("Sara", "Mohammadi"),
     lines: [line("line_7", "Engraved ring", 640_000)],
     subtotalCents: 640_000,
@@ -200,6 +205,7 @@ const seedOrders = (): Order[] => [
   }),
   order("ord_3", "QK-10459", "delivered", {
     email: "reza@example.test",
+    customerUserId: "usr_reza",
     shipTo: address("Reza", "Akbari"),
     lines: [line("line_5", "Copper kettle", 780_000)],
     subtotalCents: 780_000,
@@ -220,6 +226,7 @@ const seedOrders = (): Order[] => [
   }),
   order("ord_4", "QK-10377", "delivered", {
     email: "negar@example.test",
+    customerUserId: "usr_negar",
     shipTo: address("Negar", "Rezaei"),
     lines: [line("line_8", "Wool rug", 2_190_000)],
     subtotalCents: 2_190_000,
@@ -442,6 +449,7 @@ export function orderAnswers(): FixtureAnswer[] {
     delete row.handedOverTo;
     delete row.handedOverByUserId;
     delete row.refundSupported;
+    delete row.customerUserId;
     return row;
   };
   const keep = (next: Order) => {
@@ -486,7 +494,23 @@ export function orderAnswers(): FixtureAnswer[] {
       getOrder,
       ({ params }) => {
         const found = find(params.id);
-        return found ? ok({ order: found }) : missing();
+        if (!found) return missing();
+        const availableMoves = transitions
+          .filter(
+            ({ fromKey, toKey, allowAdmin }) => fromKey === found.status && toKey && allowAdmin,
+          )
+          .map(({ key, label, toKey }) => ({ key, label: label ?? toKey!, status: toKey! }));
+        const payment =
+          found.paymentStatus === "PAID"
+            ? {
+                id: `pay_${found.id}`,
+                trackingCode: `TRK-${found.orderNumber}`,
+                status: "PAID",
+                providerKey: "zarinpal",
+                methodKey: null,
+              }
+            : null;
+        return ok({ order: found, availableMoves, payment });
       },
     ],
     [
@@ -498,6 +522,12 @@ export function orderAnswers(): FixtureAnswer[] {
       updateOrderStatus,
       ({ params, body }) =>
         change(params.id, (found) => {
+          if (body.expectedState && body.expectedState !== found.status) {
+            return refuseIt(
+              "common.changed_since_read",
+              "This order has changed since you read it.",
+            );
+          }
           const move = transitions.find(
             ({ fromKey, toKey }) => fromKey === found.status && toKey === body.status,
           );
@@ -505,6 +535,16 @@ export function orderAnswers(): FixtureAnswer[] {
             return refuseIt(
               "order.invalid_status_transition",
               "This order cannot go to that state from where it is.",
+            );
+          }
+          // An operator cancelling somebody's order says why.
+          const why = typeof body.reason === "string" ? body.reason.trim() : "";
+          if (move.guardKeys?.includes("guard.customer_confirmed") && !why) {
+            return refuse(
+              422,
+              "VALIDATION_FAILED",
+              "order.cancel_reason_required",
+              "Say why the order is cancelled.",
             );
           }
           return {
@@ -603,7 +643,7 @@ export function orderAnswers(): FixtureAnswer[] {
           discountCents: 0,
           totalCents: found.totalCents + restoredCents,
         });
-        return ok({ order: next, restoredCents });
+        return ok({ order: listed(next), restoredCents });
       },
     ],
     [

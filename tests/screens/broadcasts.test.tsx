@@ -134,6 +134,8 @@ test("editing a draft keeps the audience's parameters and the locale's subject",
   assert.equal(body.title, "Holiday news");
   assert.deepEqual(body.audience, { key: "all_users", params: {} });
   assert.deepEqual(body.content, { en: { text: "A message.", subject: "Hello" } });
+  // A marketing message is asked no answer about selling.
+  assert.ok(!("confirmService" in body));
 });
 
 test("a broadcast's page counts what went and lists who it did not reach", async () => {

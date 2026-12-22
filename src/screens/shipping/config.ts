@@ -1141,6 +1141,42 @@ export const config: PageConfig = {
           help: "dialogs.newSlot.fields.to.help",
         },
         {
+          id: "days",
+          label: "dialogs.newSlot.fields.days.label",
+          kind: "checks",
+          help: "dialogs.newSlot.fields.days.help",
+          options: [
+            {
+              id: "saturday",
+              label: "dialogs.newSlot.fields.days.options.saturday.label",
+            },
+            {
+              id: "sunday",
+              label: "dialogs.newSlot.fields.days.options.sunday.label",
+            },
+            {
+              id: "monday",
+              label: "dialogs.newSlot.fields.days.options.monday.label",
+            },
+            {
+              id: "tuesday",
+              label: "dialogs.newSlot.fields.days.options.tuesday.label",
+            },
+            {
+              id: "wednesday",
+              label: "dialogs.newSlot.fields.days.options.wednesday.label",
+            },
+            {
+              id: "thursday",
+              label: "dialogs.newSlot.fields.days.options.thursday.label",
+            },
+            {
+              id: "friday",
+              label: "dialogs.newSlot.fields.days.options.friday.label",
+            },
+          ],
+        },
+        {
           id: "on",
           label: "dialogs.newSlot.fields.on.label",
           kind: "toggle",
@@ -1189,6 +1225,42 @@ export const config: PageConfig = {
           ltr: true,
           width: "half",
           help: "dialogs.slot.fields.to.help",
+        },
+        {
+          id: "days",
+          label: "dialogs.slot.fields.days.label",
+          kind: "checks",
+          help: "dialogs.slot.fields.days.help",
+          options: [
+            {
+              id: "saturday",
+              label: "dialogs.slot.fields.days.options.saturday.label",
+            },
+            {
+              id: "sunday",
+              label: "dialogs.slot.fields.days.options.sunday.label",
+            },
+            {
+              id: "monday",
+              label: "dialogs.slot.fields.days.options.monday.label",
+            },
+            {
+              id: "tuesday",
+              label: "dialogs.slot.fields.days.options.tuesday.label",
+            },
+            {
+              id: "wednesday",
+              label: "dialogs.slot.fields.days.options.wednesday.label",
+            },
+            {
+              id: "thursday",
+              label: "dialogs.slot.fields.days.options.thursday.label",
+            },
+            {
+              id: "friday",
+              label: "dialogs.slot.fields.days.options.friday.label",
+            },
+          ],
         },
         {
           id: "on",

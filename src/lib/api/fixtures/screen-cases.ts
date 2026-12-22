@@ -45,6 +45,7 @@ const seed = (): Case[] => [
     entryId: "entry_1",
     entryTitle: "Scholarship programme",
     ownerEmail: "maryam@example.com",
+    ownerUserId: "usr_maryam",
     status: "needs_info",
     statuses: STATUSES,
     editableByCustomer: true,

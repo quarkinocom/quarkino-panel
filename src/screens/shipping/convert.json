@@ -36,7 +36,7 @@
       "at": "dialogs.window.fields.tz",
       "kind": "text",
       "ltr": true,
-      "why": "The contract gives no list of zones."
+      "why": "Typed where the list of zones cannot be read. The dialog offers the server's list of zones when it can."
     },
     {
       "at": "views.zoneForm.sections.places.fields.countries",
@@ -753,6 +753,66 @@
     "places-failed": [
       "فهرست کشورها و استان‌ها خوانده نشد. آنچه انتخاب شده می‌ماند؛ بعداً دوباره امتحان کنید.",
       "The list of countries and provinces could not be read. What is chosen stays; try again later."
-    ]
-  }
+    ],
+    "every-day": ["همهٔ روزها", "Every day"],
+    "help.order-currency": [
+      "به ارزِ سفارشی که قیمت‌گذاری می‌شود؛ اینجا با واحدهای ارز اصلی فروشگاه نوشته می‌شود.",
+      "In the currency of the order being priced, counted here in the shop’s currency’s units."
+    ],
+    "iso-day.1": ["دوشنبه", "Mon"],
+    "iso-day.2": ["سه‌شنبه", "Tue"],
+    "iso-day.3": ["چهارشنبه", "Wed"],
+    "iso-day.4": ["پنجشنبه", "Thu"],
+    "iso-day.5": ["جمعه", "Fri"],
+    "iso-day.6": ["شنبه", "Sat"],
+    "iso-day.7": ["یکشنبه", "Sun"]
+  },
+  "add": [
+    {
+      "to": "dialogs.newSlot.fields",
+      "index": 4,
+      "entry": {
+        "k": "days",
+        "label": ["روزهای ارائه", "Days offered"],
+        "type": "checks",
+        "help": [
+          "اگر هیچ روزی انتخاب نشود، این نوبت در همهٔ روزهای کاری روش ارائه می‌شود.",
+          "None ticked means every day the method delivers."
+        ],
+        "options": [
+          ["شنبه", "Saturday"],
+          ["یکشنبه", "Sunday"],
+          ["دوشنبه", "Monday"],
+          ["سه‌شنبه", "Tuesday"],
+          ["چهارشنبه", "Wednesday"],
+          ["پنجشنبه", "Thursday"],
+          ["جمعه", "Friday"]
+        ]
+      },
+      "why": "A slot may be offered on some days of the week only (ISO weekdays, none for every day)."
+    },
+    {
+      "to": "dialogs.slot.fields",
+      "index": 4,
+      "entry": {
+        "k": "days",
+        "label": ["روزهای ارائه", "Days offered"],
+        "type": "checks",
+        "help": [
+          "اگر هیچ روزی انتخاب نشود، این نوبت در همهٔ روزهای کاری روش ارائه می‌شود.",
+          "None ticked means every day the method delivers."
+        ],
+        "options": [
+          ["شنبه", "Saturday"],
+          ["یکشنبه", "Sunday"],
+          ["دوشنبه", "Monday"],
+          ["سه‌شنبه", "Tuesday"],
+          ["چهارشنبه", "Wednesday"],
+          ["پنجشنبه", "Thursday"],
+          ["جمعه", "Friday"]
+        ]
+      },
+      "why": "A slot may be offered on some days of the week only (ISO weekdays, none for every day)."
+    }
+  ]
 }

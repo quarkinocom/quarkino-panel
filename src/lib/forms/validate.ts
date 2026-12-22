@@ -34,6 +34,11 @@ export interface FieldConstraints {
   /** A regular expression source. Compiled once and never trusted. */
   pattern?: string;
   /**
+   * The sentence that says what shape `pattern` asks for, already in the
+   * reader's language. Absent, a mismatch says only that the format is wrong.
+   */
+  patternMessage?: string;
+  /**
    * The key of a sibling this value must equal — *confirm password*, *repeat
    * the email*. A sibling rather than any path: the confirmation sits
    * beside what it confirms, and a reference that could reach across the
@@ -58,6 +63,7 @@ export function constraintsOf(field: FieldMetadata): FieldConstraints {
     min: number("min"),
     max: number("max"),
     pattern: text("pattern"),
+    patternMessage: text("patternMessage"),
     equals: text("equals"),
   };
 }
@@ -109,7 +115,11 @@ export function validateField(
     }
     if (limits.pattern) {
       const expression = compile(limits.pattern);
-      if (expression && !expression.test(value)) return { key: "pattern" };
+      if (expression && !expression.test(value)) {
+        return limits.patternMessage
+          ? { key: "pattern-shape", values: { shape: limits.patternMessage } }
+          : { key: "pattern" };
+      }
     }
   }
 

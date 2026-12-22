@@ -22,6 +22,7 @@ import { Cell } from "@/lib/pages/cells";
 import { Note } from "@/lib/pages/PageDialogs";
 import { usePage, useRecord } from "@/lib/pages/PageProvider";
 
+import { PurgeNow } from "./PurgeNow";
 import type { Dry } from "./retention";
 import { Uncovered } from "./Uncovered";
 
@@ -122,6 +123,7 @@ export function DryRun() {
       </section>
       <Uncovered entries={record.notCovered} />
       <Note tone="info">{words("slow")}</Note>
+      <PurgeNow counted={record.totalRows} />
     </div>
   );
 }

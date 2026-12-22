@@ -2,6 +2,7 @@ import type { Answer, Row } from "@/lib/api/shapes";
 import type { PageParams, Reading } from "@/lib/pages/binding";
 
 export type Label = Row<"listLabels", "labels">;
+export type LabelOnRecord = Answer<"listLabelsOnRecord">["labels"][number];
 export type Remark = Row<"listRemarks", "remarks">;
 export type Node = Row<"getTimeline", "nodes">;
 export type Change = Row<"getRecordHistory", "changes">;
@@ -59,6 +60,22 @@ export const OWNERS = [
 ];
 export const ownerName = (owner: string, { words }: Reading) =>
   OWNERS.includes(owner) ? words(`on-${owner}`) : owner;
+
+/** A record page's kind, by the name a label calls it. A kind no label can be on has none. */
+const LABELLED: Readonly<Record<string, string>> = {
+  order: "orders",
+  case: "cases",
+  entry: "entries",
+  user: "users",
+};
+export const ownerOf = (targetType: string): string | undefined => LABELLED[targetType];
+
+/** What the label dialog is opened with: the record, and the labels it already carries. */
+export interface LabelTarget {
+  ownerType: string;
+  ownerId: string;
+  carried: readonly string[];
+}
 
 /** One value to put back: from a search, or from a record's own history. */
 export interface Restorable extends PageParams {

@@ -139,6 +139,7 @@ import { textFieldEntry } from "./entries/TextField.ts";
 import { moneyFieldEntry } from "./entries/MoneyField.ts";
 import { rowsFieldEntry } from "./entries/RowsField.ts";
 import { codeFieldEntry } from "./entries/CodeField.ts";
+import { describedFieldsEntry } from "./entries/DescribedFields.ts";
 import { latinTextFieldEntry } from "./entries/LatinTextField.ts";
 import { dateTimeFieldEntry } from "./entries/DateTimeField.ts";
 import { toastEntry } from "./entries/Toast.ts";
@@ -320,6 +321,7 @@ export const catalogMeta: CatalogMeta[] = [
   moneyFieldEntry,
   rowsFieldEntry,
   codeFieldEntry,
+  describedFieldsEntry,
   latinTextFieldEntry,
   dateTimeFieldEntry,
   detailShellEntry,

@@ -40,6 +40,7 @@ interface Exchange {
 
 const { loginPath, twoFactorPath, passkeyOptionsPath, refreshPath, logoutPath } = CONFIG;
 const { passwordResetPath, passwordResetCompletePath, stepUpPath } = CONFIG;
+const { stepUpPasskeyOptionsPath } = CONFIG;
 const { mePath, accessPath, workspacesPath } = CONFIG;
 
 const signedIn = `${access}=fixture-access-token`;
@@ -180,6 +181,31 @@ const EXCHANGES: Exchange[] = [
     status: 400,
   },
   { what: "a step-up, signed out", path: stepUpPath, body: { password }, status: 401 },
+  {
+    what: "passkey options for a step-up",
+    path: stepUpPasskeyOptionsPath,
+    cookie: signedIn,
+    status: 200,
+  },
+  {
+    what: "a step-up with a passkey",
+    path: stepUpPath,
+    cookie: signedIn,
+    body: {
+      webauthn: {
+        authToken: "fixture-passkey-token",
+        response: { id: FIXTURE_SECOND_STEP.passkey },
+      },
+    },
+    status: 200,
+  },
+  {
+    what: "a step-up with a passkey that is not the operator's",
+    path: stepUpPath,
+    cookie: signedIn,
+    body: { webauthn: { authToken: "fixture-passkey-token", response: { id: "other" } } },
+    status: 400,
+  },
 ];
 
 async function answer({ path, method, body, cookie, workspace }: Exchange) {
@@ -299,17 +325,13 @@ test("a data call the fixtures do not know goes where it was going", async () =>
   assert.equal(body?.locked, false, "its body was read on the way");
 });
 
-test("the one answer the contract does not document is still the one", async () => {
-  // Quarkino rate-limits every route and documents a 429 on some. The panel has
-  // to survive one on a refresh, so the fixture sends it. Once it is
-  // documented, this fails: move it into the list above.
+test("a throttled refresh has the shape every other 429 has", async () => {
+  // Quarkino now documents its 429 on every route, the refresh included, as one
+  // shared answer. The panel has to survive one on a refresh, so the fixture sends it.
   const cookie = `${refresh}=${FIXTURE_THROTTLED.refreshToken}`;
   const { status, body } = await answer({ what: "", path: refreshPath, cookie, status: 429 });
   assert.equal(status, 429);
-  assert.deepEqual(answerOffences("quarkino", "POST", refreshPath, status, body), [
-    `POST ${refreshPath} does not document a 429`,
-  ]);
-  // Its shape is the one every other 429 has.
+  assert.deepEqual(answerOffences("quarkino", "POST", refreshPath, status, body), []);
   assert.deepEqual(answerOffences("quarkino", "POST", loginPath, status, body), []);
 });
 

@@ -182,7 +182,8 @@
       "attempts-left": "{count, plural, one {# attempt left.} other {# attempts left.}}",
       "cancel": "Cancel",
       "confirm": "Confirm",
-      "wait": "Try again in {seconds, plural, one {# second} other {# seconds}}"
+      "wait": "Try again in {seconds, plural, one {# second} other {# seconds}}",
+      "passkey": "Use a passkey"
     },
     "decision": {
       "reload": "Check for more",
@@ -733,7 +734,9 @@
     "decision-escalate": "Escalate",
     "routing-label": "Where each event is sent",
     "routing-add-destination": "Add a destination",
-    "verdict-run": "Test the connection"
+    "verdict-run": "Test the connection",
+    "described-kept": "Leave empty to keep the stored one",
+    "described-shape": "Two capital letters, such as EU."
   },
   "dashboard": {
     "grid": {
@@ -862,7 +865,8 @@
       "range-order": "The start must not be above the end.",
       "must-match": "This must match {other}.",
       "rows-invalid": "A row is incomplete or holds a value that is not allowed. Check the rows.",
-      "fix-marked": "Some parts of this field need fixing. They are marked."
+      "fix-marked": "Some parts of this field need fixing. They are marked.",
+      "pattern-shape": "{shape}"
     },
     "has-errors": "{count, number} fields need attention.",
     "unsupported-field": "This field cannot be edited here.",
@@ -3380,10 +3384,16 @@
                     },
                     "video-second": {
                       "label": "Video second"
+                    },
+                    "fit": {
+                      "label": "Fit"
+                    },
+                    "format": {
+                      "label": "Format"
                     }
                   },
                   "label": "Renditions",
-                  "help": "Each row is a smaller copy made of every picture. Name it in small English letters, digits and _, such as card_small. Give a width alone to keep the picture’s shape; give a height too and the picture is cropped to that size. For a video, give the second the poster frame is taken from.",
+                  "help": "Each row is a smaller copy made of every picture. Name it in small English letters, digits and _, such as card_small. Give a width alone to keep the picture’s shape. Give a height too, and the fit says whether the picture is cropped to fill that size or shrunk to fit inside it. The format is WebP unless you choose another. For a video, give the second the poster frame is taken from, and leave the fit and the format empty.",
                   "add": "Add a rendition"
                 }
               }
@@ -3459,7 +3469,17 @@
         "would": "“{file}” would be accepted",
         "would-body": "No rule that can be checked without the file refuses it.",
         "would-not": "“{file}” would not be accepted",
-        "not-checked": "Checks that need the file itself"
+        "not-checked": "Checks that need the file itself",
+        "fit": {
+          "cover": "Fill and crop",
+          "contain": "Fit inside"
+        },
+        "format": {
+          "webp": "WebP",
+          "avif": "AVIF",
+          "jpeg": "JPEG",
+          "png": "PNG"
+        }
       }
     },
     "documents": {
@@ -4687,6 +4707,11 @@
                   "label": "Longest answer",
                   "help": "In characters. Leave empty for no limit."
                 },
+                "pattern": {
+                  "label": "Answer format",
+                  "help": "A regular expression every answer must match; ^\\d+$, for one, takes digits only. Up to 200 characters. One that is not valid, or that could slow the server down, is refused. Leave empty to take any text.",
+                  "placeholder": "^\\d+$"
+                },
                 "min": {
                   "label": "Smallest number allowed",
                   "help": "Leave empty for no limit."
@@ -4802,6 +4827,11 @@
                 "maxLength": {
                   "label": "Longest answer",
                   "help": "In characters. Leave empty for no limit."
+                },
+                "pattern": {
+                  "label": "Answer format",
+                  "help": "A regular expression every answer must match; ^\\d+$, for one, takes digits only. Up to 200 characters. One that is not valid, or that could slow the server down, is refused. Leave empty to take any text.",
+                  "placeholder": "^\\d+$"
                 },
                 "min": {
                   "label": "Smallest number allowed",
@@ -7518,7 +7548,13 @@
         "shows-when": "Only when “{field}” is {value}",
         "untitled": "Untitled",
         "active-only": "Active",
-        "retired-only": "Retired"
+        "retired-only": "Retired",
+        "used-in-none": "None of your organisation’s forms holds this question.",
+        "used-in": "{total, plural, one {# form holds this question:} other {# forms hold this question:}}",
+        "used-in-more": "and {count, plural, one {# more form} other {# more forms}}",
+        "used-in-first": "Take it out of these forms before deleting it.",
+        "used-in-unread": "Which forms hold this question could not be read. If one does, the delete is refused.",
+        "required-here": "Required"
       }
     },
     "layout-templates": {
@@ -10377,7 +10413,8 @@
         "no": "No",
         "not-set": "Not set",
         "on": "On",
-        "nothing-changed": "You have not changed anything yet."
+        "nothing-changed": "You have not changed anything yet.",
+        "source-line-kind": "Kinds of order line"
       }
     },
     "entries": {
@@ -12798,6 +12835,9 @@
             "record-stock": {
               "label": "Record stock"
             },
+            "move-between-locations": {
+              "label": "Move between locations"
+            },
             "thresholds": {
               "label": "Thresholds"
             },
@@ -12873,6 +12913,9 @@
                   "rowActions": {
                     "record-stock": {
                       "label": "Record stock"
+                    },
+                    "move-between-locations": {
+                      "label": "Move between locations"
                     },
                     "thresholds": {
                       "label": "Thresholds"
@@ -13273,7 +13316,7 @@
           },
           "title": "Record stock",
           "callout": {
-            "body": "Every recording is a new movement, and it is sent once."
+            "body": "Every recording is a new movement. If no answer comes, send the same one again: it is recorded once."
           },
           "confirm": {
             "label": "Record stock"
@@ -13479,6 +13522,34 @@
             "label": "Delete"
           },
           "toast": "Reason deleted"
+        },
+        "transfer": {
+          "fields": {
+            "from": {
+              "label": "From location",
+              "help": "The id of the location the stock leaves."
+            },
+            "to": {
+              "label": "To location",
+              "help": "The id of the location it goes to; not the same as the first."
+            },
+            "qty": {
+              "label": "How many",
+              "help": "From 1 to 1,000,000. The unit’s total does not change."
+            },
+            "note": {
+              "label": "Note",
+              "help": "Up to 500 characters."
+            }
+          },
+          "title": "Move stock · {name}",
+          "callout": {
+            "body": "One location gives and the other takes, and the total stays as it is. If no answer comes, send the same one again: it is moved once."
+          },
+          "confirm": {
+            "label": "Move it"
+          },
+          "toast": "The stock was moved."
         }
       },
       "words": {
@@ -13568,7 +13639,7 @@
         "move-place": "Place",
         "default-place": "The organisation’s default stock location",
         "move-now": "In stock now",
-        "no-answer": "No answer came, and it may have been recorded. Close this and check the stock figure before recording again.",
+        "no-answer": "No answer came, so it is not known whether it was recorded. You can send it again: it is recorded once, however often it is sent.",
         "retire-stock": "This variant has {count, number} in stock, and retiring does not take it out.",
         "kind": {
           "stock_in": "Stock in",
@@ -13577,7 +13648,15 @@
           "returned_to_supplier": "Returned to supplier",
           "written_off": "Written off",
           "adjustment": "Adjustment"
-        }
+        },
+        "piece-AVAILABLE": "Available",
+        "piece-RESERVED": "Held",
+        "piece-SOLD": "Sold",
+        "piece-WITHDRAWN": "Withdrawn",
+        "transfer-same": "Choose a location other than the one it leaves.",
+        "transfer-short": "The location it leaves does not hold that many.",
+        "transfer-no-place": "One of the two locations was not found. Check the ids.",
+        "transfer-unanswered": "No answer came, so it is not known whether it was moved. Send the same again: it is moved once."
       }
     },
     "shipping": {
@@ -14230,6 +14309,33 @@
             },
             "on": {
               "label": "On"
+            },
+            "days": {
+              "label": "Days offered",
+              "help": "None ticked means every day the method delivers.",
+              "options": {
+                "saturday": {
+                  "label": "Saturday"
+                },
+                "sunday": {
+                  "label": "Sunday"
+                },
+                "monday": {
+                  "label": "Monday"
+                },
+                "tuesday": {
+                  "label": "Tuesday"
+                },
+                "wednesday": {
+                  "label": "Wednesday"
+                },
+                "thursday": {
+                  "label": "Thursday"
+                },
+                "friday": {
+                  "label": "Friday"
+                }
+              }
             }
           },
           "title": "New slot",
@@ -14256,6 +14362,33 @@
             },
             "on": {
               "label": "On"
+            },
+            "days": {
+              "label": "Days offered",
+              "help": "None ticked means every day the method delivers.",
+              "options": {
+                "saturday": {
+                  "label": "Saturday"
+                },
+                "sunday": {
+                  "label": "Sunday"
+                },
+                "monday": {
+                  "label": "Monday"
+                },
+                "tuesday": {
+                  "label": "Tuesday"
+                },
+                "wednesday": {
+                  "label": "Wednesday"
+                },
+                "thursday": {
+                  "label": "Thursday"
+                },
+                "friday": {
+                  "label": "Friday"
+                }
+              }
             }
           },
           "title": "Slot {name}",
@@ -14456,7 +14589,8 @@
         "regions-pick-country": "Pick a country first",
         "regions-of-country": "Show the provinces of…",
         "help": {
-          "collections": "Type each collection’s id and press Enter."
+          "collections": "Type each collection’s id and press Enter.",
+          "order-currency": "In the currency of the order being priced, counted here in the shop’s currency’s units."
         },
         "product-kind": {
           "PHYSICAL": "Physical goods",
@@ -14606,7 +14740,17 @@
         "setting-kept": "Set elsewhere and kept as it is",
         "setting-yes": "Yes",
         "setting-no": "No",
-        "places-failed": "The list of countries and provinces could not be read. What is chosen stays; try again later."
+        "places-failed": "The list of countries and provinces could not be read. What is chosen stays; try again later.",
+        "iso-day": {
+          "1": "Mon",
+          "2": "Tue",
+          "3": "Wed",
+          "4": "Thu",
+          "5": "Fri",
+          "6": "Sat",
+          "7": "Sun"
+        },
+        "every-day": "Every day"
       }
     },
     "spec-forms": {
@@ -15974,17 +16118,14 @@
           "CHAT_BOT_API": "Messages in Telegram or Bale, from your own bot."
         },
         "option": {
-          "dialect": {
-            "telegram": "Telegram",
-            "bale": "Bale"
-          }
+          "dialect": {}
         },
         "hint": {
           "port": "Usually 587. If your mail host says 465, use that.",
           "fromName": "The name people see beside the email, such as your shop’s name.",
           "apiKey": "In the IPPanel panel, under Developers, Access keys.",
           "fromNumber": "The account’s sender line, with + and the country code.",
-          "pricePerMessageMinor": "Used to estimate what a broadcast costs. Leave empty to skip the estimate.",
+          "pricePerMessageMinor": "In the smallest unit of the currency below, such as rials or cents. Used to estimate what a broadcast costs; leave it empty to skip the estimate.",
           "currencyCode": "The currency of the price per message. Leave empty for this provider’s default.",
           "accountSid": "From the Twilio console; it starts with AC and is 34 characters long.",
           "webhookSecret": "Optional. Lets the server accept Twilio’s delivery reports.",
@@ -16001,14 +16142,25 @@
           "fromNumber": "+983000505",
           "subject": "mailto:admin@example.com"
         },
-        "scopes-secret": "Change this and the stored secret has to be entered again.",
         "insert-variable": "Insert a variable",
         "message-title": "Title",
         "subject-unsent": "Not sent with the message: it is how this text is told apart in the panel. Up to 300 characters.",
         "body-email-help": "Pictures, tables and colours are not kept in emails, so they are not offered here.",
         "body-sms-help": "Sent as one paragraph of plain text: line breaks become spaces. Variables are counted as written; the values that replace them change the length.",
         "body-chat-help": "Plain text. *bold*, _italic_ and [label](https://address) are formatted by the messenger; put \\ before one of these marks to show it as it is.",
-        "body-line-help": "Sent as one paragraph of plain text: line breaks become spaces."
+        "body-line-help": "Sent as one paragraph of plain text: line breaks become spaces.",
+        "no-providers": "No provider is available",
+        "no-providers-body": "None of the modules switched on here sends messages. Switch one on in the features to set up a channel.",
+        "shape": {
+          "currency_code": "A three-letter currency code in capitals, such as EUR.",
+          "e164_number": "A number with a plus sign and the country code, 7 to 15 digits in all.",
+          "ippanel_from_number": "A plus sign, the country code, then the line as the gateway lists it.",
+          "twilio_account_sid": "AC followed by 32 letters and digits (0–9, a–f).",
+          "vapid_subject": "It starts with mailto: or https://.",
+          "fcm_project_id": "Small letters, digits and hyphens, 6 to 30 characters, starting with a letter.",
+          "fcm_client_email": "A service account address ending in .iam.gserviceaccount.com.",
+          "dialect_pattern": "Write telegram or bale."
+        }
       }
     },
     "orders": {
@@ -16107,6 +16259,9 @@
             },
             "reopen": {
               "label": "Reopen"
+            },
+            "open-the-customer-s-account": {
+              "label": "Open the customer’s account"
             }
           },
           "tabs": {
@@ -16220,6 +16375,31 @@
             "payments": {
               "label": "Payments",
               "main": {
+                "payments": {
+                  "title": "Payments",
+                  "actions": {
+                    "record-a-payment": {
+                      "label": "Record a payment"
+                    }
+                  },
+                  "columns": {
+                    "code": {
+                      "label": "Code"
+                    },
+                    "how": {
+                      "label": "Method"
+                    },
+                    "amt": {
+                      "label": "Amount"
+                    },
+                    "st": {
+                      "label": "Status"
+                    },
+                    "when": {
+                      "label": "When"
+                    }
+                  }
+                },
                 "payment-links": {
                   "title": "Payment links",
                   "actions": {
@@ -17272,9 +17452,17 @@
         "sold": "Sold",
         "no-price": "No price",
         "draft-unanswered-title": "The draft may have been opened",
-        "draft-unanswered": "No answer came. If the draft was opened, its pieces are held. Look among the drafts before you open another.",
+        "draft-unanswered": "No answer came, and the draft may have been opened. Open it again as it is: it is opened once, however often it is sent. Change it first, and it is another draft.",
         "see-drafts": "See the drafts",
-        "line-unanswered": "No answer came, and the line may have been added. The order has been read again: look at its lines before you add it again."
+        "line-unanswered": "No answer came, and the line may have been added. The order has been read again: look at its lines before you add it again.",
+        "moved-since": "Somebody moved this order after you opened it, and your move was not made. It has been read again: look at where it is now, and choose again.",
+        "cancel-reason": "Why is it cancelled? It is kept on the order.",
+        "no-payments": "Nobody has tried to pay this order yet.",
+        "payment-PENDING": "Waiting",
+        "payment-CLAIMED": "Receipt to check",
+        "payment-CONFIRMED": "Confirmed",
+        "payment-FAILED": "Failed",
+        "payment-CANCELLED": "Cancelled"
       }
     },
     "order-workflow": {
@@ -17649,7 +17837,17 @@
         "truncated": "and more",
         "cascaded-by": "With the delete of {jobs}",
         "nothing-to-delete": "No row would be deleted",
-        "slow": "It counts every table in one request, which takes a while on a large instance. Run it once and read it, not repeatedly."
+        "slow": "It counts every table in one request, which takes a while on a large instance. Run it once and read it, not repeatedly.",
+        "purge-now": "Purge now",
+        "purge-now-help": "Runs tonight’s purge now, over the same windows. What it deletes cannot be brought back.",
+        "purge-title": "Purge now?",
+        "purge-body": "The preview counted {count, plural, one {# row} other {# rows}} older than their windows. They are deleted for good, and the count may have grown since.",
+        "purge-confirm": "Purge",
+        "purge-running": "A purge is already running, so nothing was deleted. Try again once it has finished.",
+        "purged-at": "Purged, finished at {when}.",
+        "purged-total": "Rows deleted",
+        "purged-tables": "What was deleted",
+        "deleted": "Deleted"
       }
     },
     "cases": {
@@ -17714,6 +17912,9 @@
             "unassign": {
               "label": "Unassign",
               "toast": "Case unassigned"
+            },
+            "open-the-applicant-s-account": {
+              "label": "Open the applicant’s account"
             }
           },
           "tabs": {
@@ -18274,6 +18475,9 @@
             },
             "reject-the-whole-return": {
               "label": "Reject the whole return"
+            },
+            "open-the-customer-s-account": {
+              "label": "Open the customer’s account"
             }
           },
           "tabs": {
@@ -18287,6 +18491,9 @@
                     },
                     "customer-note": {
                       "label": "Customer note"
+                    },
+                    "refunded": {
+                      "label": "Refunded"
                     }
                   }
                 }
@@ -18307,6 +18514,9 @@
                     },
                     "out": {
                       "label": "Decision"
+                    },
+                    "amt": {
+                      "label": "Amount"
                     }
                   },
                   "rowActions": {
@@ -20122,126 +20332,148 @@
         "detail-sub": "{used, plural, one {# use} other {# uses}}",
         "no-rules": "No rules",
         "rules": {
-          "condition": "Condition {n, number}",
-          "move-up": "Move condition {n, number} up",
-          "move-down": "Move condition {n, number} down",
-          "remove": "Remove condition {n, number}",
-          "what": {
-            "label": "What to check",
-            "choose": "Choose…",
-            "subtotal": "Order total",
-            "items": "Number of items",
-            "dates": "Dates",
-            "products": "Products",
-            "collections": "Collections",
-            "brands": "Brands",
-            "groups": "Customer group",
-            "regions": "Delivery place",
-            "currency": "Currency",
-            "uses": "How many times it can be used",
-            "once": "Once per customer",
-            "first-order": "First order only",
-            "vip": "VIP customers only"
-          },
-          "how": {
-            "label": "Which",
-            "products": {
-              "in": "Any of these products",
-              "not-in": "None of these products"
-            },
-            "collections": {
-              "in": "Items in any of these collections",
-              "not-in": "Items in none of these collections"
-            },
-            "brands": {
-              "in": "Items of any of these brands",
-              "not-in": "Items of none of these brands"
-            },
-            "groups": {
-              "in": "Customers in one of these groups",
-              "not-in": "Customers in none of these groups"
-            }
-          },
-          "value": {
-            "subtotal": "At least",
-            "items": "At least",
-            "starts": "Starts",
-            "ends": "Ends",
-            "starts-time": "Start time",
-            "ends-time": "End time",
-            "optional": "Optional",
-            "uses-total": "In total, at most",
-            "uses-customer": "Per customer, at most",
-            "products": "Products",
-            "collections": "Collections",
-            "brands": "Brands",
-            "groups": "Groups",
-            "regions": "Places",
-            "currency": "Currencies"
-          },
-          "plain": {
-            "once": "Each signed-in customer can use this code once. Guests cannot use it.",
-            "first-order": "Only signed-in customers who have not placed an order before.",
-            "vip": "Only customers marked as VIP."
-          },
-          "unit": {
-            "items": "items",
-            "times": "times",
-            "percent": "%"
-          },
           "conditions": {
+            "item": "Condition {n, number}",
+            "move-up": "Move condition {n, number} up",
+            "move-down": "Move condition {n, number} down",
+            "remove": "Remove condition {n, number}",
+            "what": "What to check",
             "legend": "Who can use it",
             "description": "The code works only when every condition below is met.",
             "empty": "No conditions: the code works on every order.",
             "add": "Add a condition"
           },
-          "discount": {
+          "effects": {
+            "item": "Discount {n, number}",
+            "move-up": "Move discount {n, number} up",
+            "move-down": "Move discount {n, number} down",
+            "remove": "Remove discount {n, number}",
+            "what": "What it takes off",
             "legend": "What it takes off",
-            "description": "The discount is taken off the items the conditions allow.",
-            "kind": "Discount",
-            "percent": "A percentage",
-            "fixed": "A fixed amount",
-            "none": "No discount",
-            "percent-value": "Percentage",
-            "fixed-value": "Amount",
-            "cap": "Never more than",
-            "cap-help": "Leave empty for no limit.",
-            "free-shipping": "Free delivery",
-            "free-shipping-help": "Delivery costs nothing when the code works."
+            "description": "The discounts are added together and taken off the items the conditions allow. Where a cap is set, the smallest one wins.",
+            "empty": "No discount yet.",
+            "add": "Add a discount"
+          },
+          "what": {
+            "choose": "Choose…"
+          },
+          "types": {
+            "MIN_TOTAL": "Minimum order total",
+            "MIN_ITEMS": "Minimum number of items",
+            "SCOPE": "Products, collections and brands",
+            "WINDOW": "Dates",
+            "USAGE_LIMIT": "How many times it can be used",
+            "AUDIENCE": "The promotion’s audience",
+            "FIRST_ORDER": "First order only",
+            "NEW_CUSTOMER": "New customers only",
+            "CUSTOMER_ALLOWLIST": "Named customers only",
+            "VIP_ONLY": "VIP customers only",
+            "ONE_PER_CUSTOMER": "Once per customer",
+            "CURRENCY": "Currency",
+            "CUSTOMER_GROUP": "Customer group",
+            "SHIP_TO_DIVISION": "Delivery place",
+            "COUNTRY": "Delivery country",
+            "PERCENTAGE": "A percentage off",
+            "FIXED": "A fixed amount off",
+            "CAP": "A limit on the discount",
+            "FREE_SHIPPING": "Free delivery",
+            "TIERED": "Spend more, save more",
+            "BUY_X_GET_Y": "Buy some, get some",
+            "GIFT_WITH_PURCHASE": "Gift with purchase"
+          },
+          "help": {
+            "MIN_TOTAL": "The cart’s subtotal has to reach this amount.",
+            "MIN_ITEMS": "The cart has to hold at least this many items.",
+            "SCOPE": "Only matching items are discounted. If none match, the code is refused.",
+            "WINDOW": "The code works only between these two times.",
+            "USAGE_LIMIT": "Limits how many times the code can be used, in total or by each customer.",
+            "AUDIENCE": "Only buyers in the promotion’s audience.",
+            "FIRST_ORDER": "Only signed-in customers who have not placed an order before.",
+            "NEW_CUSTOMER": "Only signed-in customers who have not placed an order before.",
+            "CUSTOMER_ALLOWLIST": "Only the customers you choose here.",
+            "VIP_ONLY": "Only VIP customers, or the customers who carry the tag when one is written.",
+            "ONE_PER_CUSTOMER": "Each signed-in customer can use this code once. Guests cannot use it.",
+            "CURRENCY": "Only carts priced in these currencies.",
+            "CUSTOMER_GROUP": "Only customers in these groups, or not in the ones left out.",
+            "SHIP_TO_DIVISION": "Only orders delivered to these places or to places inside them.",
+            "COUNTRY": "Only orders delivered to these countries, or not to the ones left out.",
+            "PERCENTAGE": "Takes a percentage off the items it applies to.",
+            "FIXED": "Takes a fixed amount off the order.",
+            "CAP": "The code’s whole discount never goes above this amount.",
+            "FREE_SHIPPING": "The delivery fee is waived. Checkout and the order desk both apply it to the order, so the buyer pays nothing for delivery.",
+            "TIERED": "The highest tier the cart’s subtotal reaches takes its percentage or amount off.",
+            "BUY_X_GET_Y": "In every complete group of items, the cheapest ones are discounted.",
+            "GIFT_WITH_PURCHASE": "Kept for codes that already carry it. For a free item, use “Buy some, get some” at 100% off."
+          },
+          "settings": {
+            "MIN_TOTAL-cents": "At least",
+            "MIN_ITEMS-count": "At least",
+            "SCOPE-includeProducts": "Only these products",
+            "SCOPE-includeCollections": "Only items in these collections",
+            "SCOPE-includeBrands": "Only items of these brands",
+            "SCOPE-excludeProducts": "Except these products",
+            "SCOPE-excludeCollections": "Except items in these collections",
+            "SCOPE-excludeBrands": "Except items of these brands",
+            "WINDOW-startsAt": "Starts",
+            "WINDOW-endsAt": "Ends",
+            "USAGE_LIMIT-maxTotal": "In total, at most",
+            "USAGE_LIMIT-maxPerCustomer": "Per customer, at most",
+            "USAGE_LIMIT-scope": "Counted over",
+            "CUSTOMER_ALLOWLIST-userIds": "Customers",
+            "VIP_ONLY-tag": "Customer tag",
+            "CURRENCY-currency": "Currency",
+            "CURRENCY-in": "Currencies",
+            "CUSTOMER_GROUP-in": "Only these groups",
+            "CUSTOMER_GROUP-notIn": "Except these groups",
+            "SHIP_TO_DIVISION-divisionIds": "Places",
+            "COUNTRY-in": "Only these countries",
+            "COUNTRY-notIn": "Except these countries",
+            "PERCENTAGE-percent": "Percentage",
+            "FIXED-cents": "Amount",
+            "CAP-maxCents": "Never more than",
+            "TIERED-tiers": "Tiers",
+            "TIERED-tiers-minCents": "When the subtotal reaches",
+            "TIERED-tiers-percent": "Percentage off",
+            "TIERED-tiers-cents": "Amount off",
+            "BUY_X_GET_Y-buy": "Items bought",
+            "BUY_X_GET_Y-get": "Items discounted",
+            "BUY_X_GET_Y-discountPercent": "Percentage off those items",
+            "GIFT_WITH_PURCHASE-giftProductId": "Gift product",
+            "GIFT_WITH_PURCHASE-minCents": "Minimum subtotal"
+          },
+          "options": {
+            "USAGE_LIMIT-scope-code": "This code alone",
+            "USAGE_LIMIT-scope-rulebook": "Every code of its promotion"
+          },
+          "value": {
+            "optional": "Optional",
+            "none": "None",
+            "time": "Time for {label}",
+            "empty": "Empty",
+            "not-drawn": "This setting is kept as it is.",
+            "no-rows": "No rows yet.",
+            "row": "Row {n, number}",
+            "remove-row": "Remove row {n, number}",
+            "add-row": "Add a row"
+          },
+          "unit": {
+            "percent": "%"
           },
           "problems": {
-            "choose-what": "Choose what this condition checks.",
-            "amount-needed": "Enter an amount.",
-            "fixed-needed": "Enter an amount above zero.",
-            "count-needed": "Enter a whole number of at least 1.",
-            "dates-needed": "Choose a start, an end, or both.",
-            "dates-order": "The end has to come after the start.",
-            "pick-needed": "Choose at least one.",
-            "uses-needed": "Enter a total, a limit per customer, or both.",
-            "uses-whole": "Limits are whole numbers of at least 1.",
-            "percent-range": "Enter a whole number from 1 to 100.",
-            "cap-positive": "Enter an amount above zero, or leave it empty."
+            "choose-what": "Choose what this row does.",
+            "required": "Fill this in.",
+            "whole": "Enter a whole number.",
+            "at-least": "Enter {min, number} or more.",
+            "at-most": "Enter {max, number} or less.",
+            "between": "Enter a number from {min, number} to {max, number}."
           },
           "governed": "This code follows its promotion’s published rules, so the rules saved on the code itself are not used. Change them in the promotion.",
           "no-currency": "The shop’s main currency could not be read, so amounts cannot be changed here right now.",
+          "money-note": "Amounts are read in each order’s own currency. You type them here in units of the shop’s main currency ({currency}).",
+          "no-types": "There is nothing of this kind to add.",
           "kept": {
             "note": "{count, plural, one {This rule is kept as it is: this form cannot change it.} other {These # rules are kept as they are: this form cannot change them.}}",
-            "types": {
-              "AUDIENCE": "The promotion’s audience",
-              "BUY_X_GET_Y": "Buy some, get some",
-              "COUNTRY": "Delivery country",
-              "CUSTOMER_ALLOWLIST": "Named customers only",
-              "GIFT_WITH_PURCHASE": "Gift with purchase",
-              "TIERED": "Spend more, save more",
-              "SCOPE": "Products, collections or brands, together",
-              "CUSTOMER_GROUP": "Customer groups, in and out together",
-              "VIP_ONLY": "Customers with a tag",
-              "USAGE_LIMIT": "Usage limit",
-              "PERCENTAGE": "Another percentage off",
-              "FIXED": "Another amount off",
-              "CAP": "Another limit on the discount",
-              "FREE_SHIPPING": "Free delivery, again"
-            }
+            "legacy": "Some come from an older version: they stay as they are, but they can no longer be added or changed."
           },
           "summary": {
             "title": "In plain words",
@@ -20253,7 +20485,6 @@
             "with-kept": "{sentence} {count, plural, one {One more rule applies that this form does not change.} other {# more rules apply that this form does not change.}}",
             "percent": "{percent} off",
             "fixed": "{amount} off",
-            "capped": "{discount} (at most {cap})",
             "free-shipping": "free delivery",
             "subtotal": "on orders of at least {amount}",
             "items": "{count, plural, one {on orders of at least # item} other {on orders of at least # items}}",
@@ -20284,8 +20515,22 @@
               "brands": "{count, plural, one {# brand} other {# brands}}",
               "groups": "{count, plural, one {# customer group} other {# customer groups}}",
               "regions": "{count, plural, one {# place} other {# places}}",
-              "currency": "{count, plural, one {# currency} other {# currencies}}"
-            }
+              "currency": "{count, plural, one {# currency} other {# currencies}}",
+              "customers": "{count, plural, one {# customer} other {# customers}}",
+              "countries": "{count, plural, one {# country} other {# countries}}",
+              "rows": "{count, plural, one {# row} other {# rows}}"
+            },
+            "cap": "never more than {cap} in all",
+            "countries-in": "for orders delivered to {names}",
+            "countries-not-in": "for orders not delivered to {names}",
+            "customers-in": "only for {names}",
+            "vip-tag": "for customers tagged “{tag}”",
+            "audience": "for the promotion’s audience",
+            "buy-get": "buy {buy, number}, get {get, number} at {percent} off",
+            "tier": "{off} from {from}",
+            "tiered": "a tiered discount: {tiers}",
+            "plain": "{rule} ({settings})",
+            "setting": "{setting}: {value}"
           }
         }
       }
@@ -20838,7 +21083,8 @@
         "warnings": "Warnings",
         "form": "Form",
         "count": "Count",
-        "percent": "Share"
+        "percent": "Share",
+        "totalCents": "Total"
       }
     },
     "reports": {
@@ -20916,6 +21162,9 @@
             },
             "next": {
               "label": "Next send"
+            },
+            "last": {
+              "label": "Last run"
             },
             "by": {
               "label": "Made by"
@@ -21426,7 +21675,13 @@
         "creator": "Creator",
         "recipients-note": "Each file is made with its recipient’s own rights, and its link opens for them alone.",
         "once": "Once, until it comes back",
-        "percent-of": "{value, number}%"
+        "percent-of": "{value, number}%",
+        "last-run-was": "Last run: {outcome}",
+        "last-run-line": "{when} · {outcome} · {delivered, number} delivered, {refused, number} refused",
+        "last-run-why": "{line}. {reason}",
+        "run-why-failed": "Nobody received it.",
+        "run-why-partial": "Not every recipient received it.",
+        "run-why-skipped": "It was not sent."
       }
     },
     "platform": {
@@ -21456,6 +21711,9 @@
             }
           },
           "rowActions": {
+            "rename": {
+              "label": "Rename"
+            },
             "who-may-use-it": {
               "label": "Who may use it"
             },
@@ -21531,6 +21789,19 @@
           },
           "toast": "Step confirmed"
         },
+        "applyLabel": {
+          "fields": {
+            "label": {
+              "label": "Label",
+              "help": "Only the labels you may put on this kind of record"
+            }
+          },
+          "title": "Add a label",
+          "confirm": {
+            "label": "Add"
+          },
+          "toast": "Label added"
+        },
         "newLabel": {
           "fields": {
             "name": {
@@ -21595,6 +21866,23 @@
             "label": "Restore"
           },
           "toast": "Value restored"
+        },
+        "renameLabel": {
+          "fields": {
+            "name": {
+              "label": "Name"
+            },
+            "translations": {
+              "label": "Name in each language",
+              "help": "A language left empty shows the name above."
+            }
+          },
+          "title": "Rename the “{name}” label",
+          "body": "The key stays the same, so saved filters keep working.",
+          "confirm": {
+            "label": "Save name"
+          },
+          "toast": "Label renamed"
         }
       },
       "words": {
@@ -21663,7 +21951,14 @@
         "restore": "Restore the previous value",
         "unknown-type": "This kind of record has none of these tools.",
         "refresh": "Refresh",
-        "close": "Close"
+        "close": "Close",
+        "labels-on-record": "Labels on this record",
+        "add-label": "Add a label",
+        "no-labels": "This record has no labels.",
+        "label-removed": "Label removed",
+        "label-kept": "Kept for other operators",
+        "remove-label": "Remove the “{name}” label",
+        "remove": "Remove"
       }
     },
     "wallet-deposits": {

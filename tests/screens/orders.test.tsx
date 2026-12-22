@@ -6,6 +6,7 @@ import test from "node:test";
 import * as React from "react";
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 
+import { createScreenFixtures } from "../../src/lib/api/fixtures/screens.ts";
 import type { RequestSpec } from "../../src/lib/api/transport.ts";
 import { OrdersScreen } from "../../src/screens/orders/OrdersScreen.tsx";
 import { refusal, renderScreen } from "../support/screen.tsx";
@@ -98,6 +99,57 @@ test("the payment links have the order's currency and say why one is dead", asyn
   assert.match(row.textContent!, /Amount changed/);
 });
 
+test("an order leads to its customer's account, and a guest's to none", async () => {
+  const { pushed } = renderScreen(detail("ord_1"), {
+    ...as,
+    permissions: [...as.permissions, "users.view"],
+  });
+  await choose("Open the customer’s account");
+  assert.deepEqual(pushed, ["/people/users/usr_negar"]);
+});
+
+test("a guest's order has no account to open", async () => {
+  renderScreen(detail("ord_5"), { ...as, permissions: [...as.permissions, "users.view"] });
+  await screen.findByRole("heading", { level: 1, name: /^Order / });
+  const menu = screen
+    .getAllByRole("button", { name: /^Actions/ })
+    .find((one) => one.getAttribute("aria-haspopup"))!;
+  fireEvent.keyDown(menu, { key: "Enter" });
+  await screen.findAllByRole("menuitem");
+  assert.ok(screen.queryByRole("menuitem", { name: "Open the customer’s account" }) === null);
+});
+
+test("the payments of an order are asked for by its id, each in its own currency", async () => {
+  const { sent } = renderScreen(detail("ord_1"), as);
+  await tab("Payments");
+  const row = await screen.findByRole("row", { name: /PAY-2026-000123/ });
+  assert.match(row.textContent!, /1,840,000/);
+  assert.match(row.textContent!, /Receipt to check/);
+  assert.match(row.textContent!, /card-to-card/);
+  assert.ok(screen.queryByText("PAY-2026-000124") === null);
+  const asked = sent.find(({ path }) => path === "/admin/payments/transactions")!;
+  assert.equal(asked.query?.orderId, "ord_1");
+});
+
+test("an order nobody tried to pay says so", async () => {
+  renderScreen(detail("ord_3"), as);
+  await tab("Payments");
+  assert.ok(await screen.findByText("Nobody has tried to pay this order yet."));
+});
+
+test("payments the operator may not read are refused in their own place", async () => {
+  renderScreen(detail("ord_1"), {
+    ...as,
+    answer: ({ path }) =>
+      path === "/admin/payments/transactions"
+        ? refusal(403, "FORBIDDEN", "Not your payments.")
+        : null,
+  });
+  await tab("Payments");
+  assert.ok(await screen.findByText("Not your payments."));
+  assert.ok(screen.getByRole("heading", { level: 1, name: "Order QK-10482" }));
+});
+
 test("the invoices of an order are asked for by its id", async () => {
   const { sent } = renderScreen(detail("ord_4"), as);
   await tab("Invoices");
@@ -143,13 +195,78 @@ test("only the moves the workflow has from here are offered, and only to whoever
   fireEvent.submit(dialog.querySelector("form")!);
   await waitFor(() => assert.equal(writes(sent).length, 1));
   assert.equal(call(writes(sent)[0]!), "PATCH /admin/orders/ord_1/status");
-  assert.deepEqual(writes(sent)[0]!.body, { status: "handed_to_courier", trackingCode: "TRK-7" });
+  assert.deepEqual(writes(sent)[0]!.body, {
+    status: "handed_to_courier",
+    expectedState: "paid",
+    trackingCode: "TRK-7",
+  });
 });
 
-test("a move that needs a power the operator has not is not among them", async () => {
-  renderScreen(detail("ord_1"), { ...as, capabilities: [] });
+/** The fixtures, with the order's own answer changed. */
+const orderSaying = (id: string, change: (body: Record<string, unknown>) => void) => {
+  const real = createScreenFixtures();
+  return (spec: RequestSpec) => {
+    if (spec.method !== "GET" || spec.path !== `/admin/orders/${id}`) return null;
+    const answer = real(spec, "en")!;
+    change(answer.body as Record<string, unknown>);
+    return answer;
+  };
+};
+
+test("the moves are the ones the server offers this operator, not every move the workflow has", async () => {
+  renderScreen(detail("ord_1"), {
+    ...as,
+    answer: orderSaying("ord_1", (body) => {
+      body.availableMoves = [
+        { key: "send_to_workshop", label: "Send to the workshop", status: "at_workshop" },
+      ];
+    }),
+  });
+  fireEvent.click(await screen.findByRole("button", { name: "Move to…" }));
+  const dialog = await screen.findByRole("dialog");
+  await within(dialog).findByRole("radio", { name: "Send to the workshop" });
+  assert.equal(within(dialog).getAllByRole("radio").length, 1);
+});
+
+test("a move the server does not offer this operator is not among them", async () => {
+  renderScreen(detail("ord_1"), {
+    ...as,
+    answer: orderSaying("ord_1", (body) => {
+      body.availableMoves = [];
+    }),
+  });
   fireEvent.click(await screen.findByRole("button", { name: "Move to…" }));
   assert.ok(await screen.findByText("There is no move from this state for you to make."));
+});
+
+test("an order somebody moved since it was read is not moved again, and is read anew", async () => {
+  const { sent } = renderScreen(detail("ord_1"), {
+    ...as,
+    answer: ({ method }) =>
+      method === "PATCH"
+        ? {
+            ok: false,
+            status: 409,
+            body: {
+              error: {
+                code: "CONFLICT",
+                key: "common.changed_since_read",
+                message: "Changed since read.",
+              },
+            },
+          }
+        : null,
+  });
+  fireEvent.click(await screen.findByRole("button", { name: "Move to…" }));
+  const dialog = await screen.findByRole("dialog");
+  await within(dialog).findByRole("radio", { name: "Send to the workshop" });
+  const reads = sent.filter(({ path }) => path === "/admin/orders/ord_1").length;
+  fireEvent.submit(dialog.querySelector("form")!);
+  assert.ok(await within(dialog).findByText(/Somebody moved this order after you opened it/));
+  await waitFor(() =>
+    assert.ok(sent.filter(({ path }) => path === "/admin/orders/ord_1").length > reads),
+  );
+  assert.equal(writes(sent).length, 1);
 });
 
 test("a move the server refuses stays open and says why", async () => {
@@ -175,11 +292,18 @@ test("a cancellation names the amount and is sent once the order's number is typ
   assert.match(dialog.textContent!, /QK-10481/);
   assert.match(dialog.textContent!, /2,600,000/);
   assert.equal(within(dialog).getByRole("button", { name: "Move" }).hasAttribute("disabled"), true);
-  fireEvent.change(within(dialog).getByRole("textbox"), { target: { value: "QK-10481" } });
+  const [why, typed] = within(dialog).getAllByRole("textbox");
+  fireEvent.change(typed!, { target: { value: "QK-10481" } });
+  assert.equal(within(dialog).getByRole("button", { name: "Move" }).hasAttribute("disabled"), true);
+  fireEvent.change(why!, { target: { value: "The customer called to cancel" } });
   assert.equal(writes(sent).length, 0);
   confirm(dialog, "Move");
   await waitFor(() => assert.equal(writes(sent).length, 1));
-  assert.deepEqual(writes(sent)[0]!.body, { status: "cancelled" });
+  assert.deepEqual(writes(sent)[0]!.body, {
+    status: "cancelled",
+    expectedState: "pending_payment",
+    reason: "The customer called to cancel",
+  });
 });
 
 test("a refund is offered only where the server says it is possible", async () => {

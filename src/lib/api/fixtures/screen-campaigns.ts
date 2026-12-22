@@ -1,6 +1,7 @@
 import {
   createCampaign,
   deleteCampaign,
+  getCampaign,
   listCampaigns,
   updateCampaign,
 } from "../generated/quarkino-operations.ts";
@@ -74,6 +75,13 @@ export function campaignAnswers(): FixtureAnswer[] {
 
   return [
     [listCampaigns, (request) => paged("campaigns", campaigns, request)],
+    [
+      getCampaign,
+      ({ params }) => {
+        const found = campaigns.find((one) => one.id === params.id);
+        return found ? ok({ campaign: found }) : missing();
+      },
+    ],
     [
       createCampaign,
       ({ body }) => {

@@ -1,11 +1,14 @@
 /**
  * Quarkino's saved views, for any list screen that has them.
  *
- * `/admin/saved-views/` keeps a view's `query` as open JSON and echoes it back
- * untouched (`saved-view.schemas.ts` in the core), so the panel stores its own
- * `SavedViewState` there. What comes back is read field by field: another
- * client may have saved something else, and a view whose question this panel
- * cannot read still opens, on the whole list.
+ * `/admin/saved-views/` names a view's `query` as `{ filters, sort, columns }`:
+ * `filters` holds the list's own query parameters (checked against the list on
+ * save, 422 at `query.filters.<name>`) and `sort` the list's own `sort` string.
+ * The panel writes that shape, with the search and the date range as the
+ * list's own parameters, so the server can count a view by running its list.
+ * What comes back is read field by field: another client, or this panel before
+ * the shape was named, may have saved something else, and a view whose
+ * question this panel cannot read still opens, on the whole list.
  *
  * The core accepts these resources: users, orders, entries, submissions,
  * coupons, taxonomies, media, forms, specs, cases, case_documents, ugc,
@@ -18,7 +21,7 @@ import {
   makeSavedViewDefault,
   updateSavedView,
 } from "@/lib/api/generated/quarkino-operations";
-import type { ListSort } from "@/lib/api/list-query";
+import type { ListEndpoint, ListSort } from "@/lib/api/list-query";
 import type { Answer, Body } from "@/lib/api/shapes";
 import type { SavedViewsBinding } from "@/lib/pages/binding";
 import type { SavedView, SavedViewState } from "@/lib/views/saved-view";
@@ -41,18 +44,34 @@ const isSort = (value: unknown): value is ListSort =>
  * `captureView` writes: an empty search, sort, filter set or range is left out
  * rather than kept, or a view would read as changed the moment it is chosen.
  */
-export function stateOf(query: unknown): SavedViewState {
+export function stateOf(query: unknown, list?: ListEndpoint): SavedViewState {
   if (!isRecord(query)) return {};
   const state: SavedViewState = {};
-  if (typeof query.search === "string" && query.search.trim()) state.search = query.search;
+  const filters = isRecord(query.filters) ? { ...query.filters } : {};
+  // The named shape keeps the search and the range among the list's own parameters.
+  const named = {
+    search: list?.searchable ? take(filters, "q") : undefined,
+    from: list?.range ? take(filters, list.range.from) : undefined,
+    to: list?.range ? take(filters, list.range.to) : undefined,
+  };
+  const search = named.search ?? query.search;
+  if (typeof search === "string" && search.trim()) state.search = search;
   if (Array.isArray(query.sort) && query.sort.length > 0 && query.sort.every(isSort)) {
     state.sort = query.sort;
+  } else if (typeof query.sort === "string" && /^-?\w+$/.test(query.sort)) {
+    state.sort = [
+      query.sort.startsWith("-")
+        ? { field: query.sort.slice(1), dir: "desc" }
+        : { field: query.sort, dir: "asc" },
+    ];
   }
-  if (isRecord(query.filters) && Object.keys(query.filters).length > 0) {
-    state.filters = query.filters;
-  }
-  if (isRecord(query.range)) {
-    const { from, to } = query.range;
+  if (Object.keys(filters).length > 0) state.filters = filters;
+  const asked =
+    named.from !== undefined || named.to !== undefined
+      ? { from: named.from, to: named.to }
+      : query.range;
+  if (isRecord(asked)) {
+    const { from, to } = asked;
     const range = {
       ...(typeof from === "string" && from ? { from } : {}),
       ...(typeof to === "string" && to ? { to } : {}),
@@ -65,24 +84,76 @@ export function stateOf(query: unknown): SavedViewState {
   return state;
 }
 
-export const viewOf = (wire: Wire): SavedView => ({
+/** One key out of a filter set, and gone from it. */
+function take(filters: Record<string, unknown>, key: string): unknown {
+  const value = filters[key];
+  delete filters[key];
+  return value;
+}
+
+/**
+ * A view's question as the server names it. A search or a range the list does
+ * not take stays beside the named keys, where the server keeps it and does not
+ * count it; the columns are the panel's own and are not sent.
+ */
+export function queryOf(state: SavedViewState, list?: ListEndpoint): Record<string, unknown> {
+  const filters: Record<string, unknown> = { ...state.filters };
+  const extra: Record<string, unknown> = {};
+  if (state.search) {
+    if (list?.searchable) filters.q = state.search;
+    else extra.search = state.search;
+  }
+  if (state.range) {
+    if (list?.range) {
+      if (state.range.from) filters[list.range.from] = state.range.from;
+      if (state.range.to) filters[list.range.to] = state.range.to;
+    } else extra.range = state.range;
+  }
+  const [first] = state.sort ?? [];
+  return {
+    ...(Object.keys(filters).length > 0 ? { filters } : {}),
+    ...(first ? { sort: first.dir === "desc" ? `-${first.field}` : first.field } : {}),
+    ...(state.pageSize ? { pageSize: state.pageSize } : {}),
+    ...extra,
+  };
+}
+
+export const viewOf = (wire: Wire, list?: ListEndpoint): SavedView => ({
   id: wire.id,
   resource: wire.resource,
   name: wire.name,
-  state: stateOf(wire.query),
+  state: stateOf(wire.query, list),
   scope: wire.scope,
   isDefault: wire.isDefault,
   mine: wire.mine,
 });
 
-/** Saved views for the list the server calls `resource`. */
-export function savedViewsFor(resource: string): SavedViewsBinding {
+/**
+ * The number the server counted for a view, or null. The server counts a
+ * view's `filters` alone, so a view that keeps a search or a date range beside
+ * them would be given a number larger than its list: it gets none.
+ */
+export function countOf(wire: Wire): number | null {
+  const query = isRecord(wire.query) ? wire.query : {};
+  return "search" in query || "range" in query ? null : (wire.count ?? null);
+}
+
+/** Saved views for the list the server calls `resource`, which `list` asks. */
+export function savedViewsFor(resource: string, list?: ListEndpoint): SavedViewsBinding {
+  const read = (wire: Wire) => viewOf(wire, list);
   return {
     resource,
     source: {
       operation: listSavedViews,
       query: () => ({ resource, pageSize: MOST }),
-      pick: (answer: Answer<"listSavedViews">) => answer.views.map(viewOf),
+      pick: (answer: Answer<"listSavedViews">) => answer.views.map(read),
+    },
+    // A second read, so the tabs are drawn before the server has run each view's list.
+    counts: {
+      operation: listSavedViews,
+      query: () => ({ resource, pageSize: MOST, withCounts: "true" }),
+      pick: (answer: Answer<"listSavedViews">) =>
+        Object.fromEntries(answer.views.map((wire) => [wire.id, countOf(wire)])),
     },
     store: (perform) => ({
       shared: true,
@@ -90,27 +161,27 @@ export function savedViewsFor(resource: string): SavedViewsBinding {
         const answer = (await perform(listSavedViews, {
           query: { resource, pageSize: MOST },
         })) as Answer<"listSavedViews">;
-        return answer.views.map(viewOf);
+        return answer.views.map(read);
       },
       create: async (view) =>
-        viewOf(
+        read(
           (await perform(createSavedView, {
             body: {
               resource: view.resource,
               name: view.name,
-              query: view.state,
+              query: queryOf(view.state, list),
               scope: view.scope,
               isDefault: view.isDefault,
             } satisfies Body<"createSavedView">,
           })) as Wire,
         ),
       update: async (id, patch) =>
-        viewOf(
+        read(
           (await perform(updateSavedView, {
             params: { id },
             body: {
               ...(patch.name !== undefined ? { name: patch.name } : {}),
-              ...(patch.state !== undefined ? { query: patch.state } : {}),
+              ...(patch.state !== undefined ? { query: queryOf(patch.state, list) } : {}),
               ...(patch.scope !== undefined ? { scope: patch.scope } : {}),
             } satisfies Body<"updateSavedView">,
           })) as Wire,

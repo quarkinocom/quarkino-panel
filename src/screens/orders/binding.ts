@@ -4,10 +4,12 @@ import {
   listFiscalDocuments,
   listOrderReopens,
   listOrders,
+  listPaymentTransactions,
   listRemarks,
 } from "@/lib/api/generated/quarkino-operations";
 import type { Answer, Body, Row } from "@/lib/api/shapes";
 import type {
+  Chip,
   FormDialogBinding,
   ListBinding,
   PageBinding,
@@ -54,6 +56,7 @@ type Event = NonNullable<Order["events"]>[number];
 type Reopen = Row<"listOrderReopens", "reopens">;
 type Remark = Row<"listRemarks", "remarks">;
 type State = Answer<"getOrderWorkflow">["states"][number];
+type Payment = Row<"listPaymentTransactions", "transactions">;
 
 /** Whether money may still come in. What is owed exactly, the dialogs ask the server. */
 const payable = (order: ListedOrder) =>
@@ -156,6 +159,45 @@ const documents: TableBlockBinding<FiscalDocument> = {
       value: ({ grossMinor, currency }, reading) => amount(grossMinor, currency, reading),
       sort: "total",
     },
+  },
+};
+
+const PAYMENT_TONE: Record<string, Chip["tone"]> = {
+  PENDING: "neutral",
+  CLAIMED: "warning",
+  CONFIRMED: "success",
+  FAILED: "danger",
+  CANCELLED: "neutral",
+};
+
+/** Every attempt to pay this order, each in the currency it was asked in. */
+const payments: TableBlockBinding<Payment> = {
+  kind: "table",
+  operation: listPaymentTransactions,
+  query: ({ id = "" }) => ({ filters: { orderId: id } }),
+  rowId: ({ id }) => id,
+  rowName: ({ trackingCode, id }) => trackingCode ?? id,
+  empty: "no-payments",
+  columns: {
+    code: { value: ({ trackingCode }) => trackingCode },
+    how: {
+      value: ({ methodKey, providerKey, bankRef }) => ({
+        title: methodKey ?? providerKey,
+        subtitle: bankRef,
+      }),
+    },
+    amt: {
+      value: ({ amountMinor, currencyCode }, reading) => reading.money(amountMinor, currencyCode),
+      sort: "amount",
+    },
+    st: {
+      value: ({ status }, { words }): Chip =>
+        status in PAYMENT_TONE
+          ? { label: words(`payment-${status}`), tone: PAYMENT_TONE[status]! }
+          : { label: status, tone: "neutral" },
+      sort: "status",
+    },
+    when: { value: ({ createdAt }) => createdAt, sort: "createdAt" },
   },
 };
 
@@ -269,6 +311,7 @@ const detail: RecordBinding<Order> = {
         reason: suppressionReason || words("no-reason"),
       }),
     },
+    "payments.payments": payments,
     "payments.refund": { kind: "callout", when: refundable },
     "payments.payment-links": { kind: "custom", Component: PaymentLinks },
     "invoices.invoice-and-credit-notes": documents,
@@ -325,6 +368,11 @@ export const binding: PageBinding = {
   actions: {
     ...fiscalActions,
     "continue-the-draft": { when: isDraft },
+    // A guest's order has no account to open.
+    "open-the-customer-s-account": {
+      href: ({ customerUserId }: Order) =>
+        customerUserId ? `/people/users/${encodeURIComponent(customerUserId)}` : null,
+    },
     "edit-the-order": { when: placed },
     "remove-discount": { when: ({ manualDiscountCents }: Order) => Boolean(manualDiscountCents) },
     "move-to": { when: placed },

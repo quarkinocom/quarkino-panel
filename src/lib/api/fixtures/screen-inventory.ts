@@ -20,10 +20,12 @@ import {
   retireProductUnit,
   setProductOptionImages,
   setProductUnitThresholds,
+  transferProductUnitStock,
   updateProductUnit,
   updateStockReason,
 } from "../generated/quarkino-operations.ts";
 import type { Answer } from "../shapes.ts";
+import type { RawResponse } from "../transport.ts";
 import { ok, paged, refuse, type FixtureAnswer } from "./screen-answers.ts";
 
 type Listed = Answer<"listStock">["units"][number];
@@ -261,6 +263,27 @@ export function inventoryAnswers(): FixtureAnswer[] {
   const conflict = (key: string, message: string) => refuse(409, "CONFLICT", key, message);
   const unprocessable = (key: string, message: string) =>
     refuse(422, "UNPROCESSABLE_ENTITY", key, message);
+  /** A refusal about one field, in the envelope core sends it in. */
+  const invalid = (field: string, key: string, message: string): RawResponse => ({
+    ok: false,
+    status: 422,
+    body: {
+      error: { code: "VALIDATION_FAILED", key, message, details: { fields: { [field]: message } } },
+    },
+  });
+
+  /**
+   * What each location holds of a unit. The default location holds all of it
+   * at first, and the shop floor nothing: no read says either, so only a
+   * transfer's answer shows them.
+   */
+  const LOCATIONS = ["loc_main", "loc_shop"];
+  const held = new Map<string, Record<string, number>>();
+  const holding = (unit: Listed) => {
+    const known = held.get(unit.id) ?? { loc_main: unit.quantity, loc_shop: 0 };
+    held.set(unit.id, known);
+    return known;
+  };
 
   /** The unit as every answer but the list has it: without its product. */
   const alone = ({ product: _product, ...unit }: Listed): Unit => unit;
@@ -359,6 +382,50 @@ export function inventoryAnswers(): FixtureAnswer[] {
           availability: unit.quantity + quantity > 0 ? "in_stock" : "sold",
         }));
         return answerUnit(moved, 201);
+      },
+    ],
+    [
+      transferProductUnitStock,
+      ({ body }) => {
+        const { productUnitId, fromLocationId, toLocationId, quantity } = body as {
+          productUnitId: string;
+          fromLocationId: string;
+          toLocationId: string;
+          quantity: number;
+        };
+        if (fromLocationId === toLocationId)
+          return invalid(
+            "toLocationId",
+            "common.validation_failed",
+            "The two are the same location.",
+          );
+        const found = units.find((unit) => unit.id === productUnitId);
+        if (!found)
+          return refuse(404, "NOT_FOUND", "inventory.unit_not_found", "There is no such unit.");
+        if (!LOCATIONS.includes(fromLocationId) || !LOCATIONS.includes(toLocationId))
+          return refuse(404, "NOT_FOUND", "inventory.location_not_found", "No such location.");
+        const balances = holding(found);
+        if (balances[fromLocationId]! < quantity)
+          return invalid(
+            "quantity",
+            "inventory.stock_below_zero",
+            "That would take stock below nought.",
+          );
+        balances[fromLocationId] = balances[fromLocationId]! - quantity;
+        balances[toLocationId] = balances[toLocationId]! + quantity;
+        return ok(
+          {
+            transfer: {
+              id: `trf_${productUnitId}_${quantity}`,
+              productUnitId,
+              fromLocationId,
+              toLocationId,
+              quantity,
+              balances: { from: balances[fromLocationId], to: balances[toLocationId] },
+            },
+          },
+          201,
+        );
       },
     ],
     [
@@ -604,7 +671,7 @@ export function inventoryAnswers(): FixtureAnswer[] {
         const item: Answer<"getInventoryItemBySerial">["item"] = {
           id: "itm_1",
           serial: "SN-4821-7730",
-          state: "sold",
+          state: "SOLD",
           condition: "new",
           acquiredAt: "2026-10-06T00:00:00.000Z",
           acquisitionCostMinor: null,

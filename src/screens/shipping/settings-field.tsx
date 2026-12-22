@@ -1,13 +1,19 @@
 "use client";
+import { useTranslations } from "next-intl";
 import * as React from "react";
 
+import { FormField, FormFieldBoundary } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
 import { NumberInput } from "@/components/ui/number-input";
 import { RepeaterInput } from "@/components/ui/repeater-input";
 import { Switch } from "@/components/ui/switch";
-import { registerField, type FieldControlProps } from "@/lib/forms/registry";
+import { getField, registerField, type FieldControlProps } from "@/lib/forms/registry";
+import { validateField } from "@/lib/forms/validate";
+import { describedFields, humanised } from "@/lib/pages/described-fields";
 import { usePage } from "@/lib/pages/PageProvider";
+
+import { useCarrierFields, type CarrierField } from "./lists";
 
 export const SETTINGS = "SHIPPING_SETTINGS";
 
@@ -71,7 +77,91 @@ export function validateSettings(value: unknown) {
   return named.some(({ value: one }) => one === null) ? { key: "rows-invalid" } : null;
 }
 
-function SettingsField({ value, onChange, disabled }: FieldControlProps<Setting[]>) {
+/**
+ * The settings a carrier's provider declares, each as its own control. They are
+ * kept as rows, so a setting the declaration does not name stays as it was, and
+ * one left empty is taken out, which is how the server reads an absent one.
+ */
+function DeclaredSettings({
+  declared,
+  value,
+  onChange,
+  disabled,
+}: {
+  declared: readonly CarrierField[];
+  value: Setting[];
+  onChange: (next: Setting[]) => void;
+  disabled?: boolean;
+}) {
+  const tForms = useTranslations("forms");
+  const [touched, setTouched] = React.useState<ReadonlySet<string>>(new Set());
+  const held = settingsOf(value);
+  // The server publishes a key for each label and no words, so the name is read.
+  const fields = describedFields(declared, { label: ({ name }) => humanised(name), kept: "" });
+  const put = (name: string, next: unknown) => {
+    const empty = next === undefined || next === null || next === "";
+    const rest = value.filter(({ key }) => key.trim() !== name);
+    onChange(empty ? rest : [...rest, { key: name, value: next }]);
+  };
+  return (
+    <FormFieldBoundary>
+      <div className="flex flex-col gap-4">
+        {fields.map((field) => {
+          const entry = getField(field.type);
+          const Control = entry?.control;
+          if (!Control) return null;
+          const now = entry.parse
+            ? entry.parse(held[field.key], field)
+            : (held[field.key] ?? entry.empty?.(field));
+          const issue = touched.has(field.key) ? validateField(field, now) : null;
+          return (
+            <FormField
+              key={field.key}
+              label={field.label}
+              description={field.help ?? undefined}
+              error={issue ? tForms(`errors.${issue.key}`, issue.values) : undefined}
+              required={field.required}
+              disabled={disabled}
+            >
+              <Control
+                field={field}
+                value={now}
+                path={`settings.${field.key}`}
+                disabled={disabled}
+                onChange={(next: unknown) =>
+                  put(field.key, entry.serialise ? entry.serialise(next, field) : next)
+                }
+                onBlur={() => setTouched(new Set([...touched, field.key]))}
+              />
+            </FormField>
+          );
+        })}
+      </div>
+    </FormFieldBoundary>
+  );
+}
+
+/**
+ * A carrier's settings: the controls its provider declares, where it declares
+ * them and the carrier's provider is known; otherwise each setting as a name and
+ * a value.
+ */
+function SettingsField(props: FieldControlProps<Setting[]>) {
+  const provider = props.field.config?.provider;
+  const { fields } = useCarrierFields(typeof provider === "string" ? provider : undefined);
+  return fields && fields.length > 0 ? (
+    <DeclaredSettings
+      declared={fields}
+      value={asSettings(props.value)}
+      onChange={props.onChange}
+      disabled={props.disabled}
+    />
+  ) : (
+    <SettingRows {...props} />
+  );
+}
+
+function SettingRows({ value, onChange, disabled }: FieldControlProps<Setting[]>) {
   const { words } = usePage().reading;
   const kinds: Kind[] = ["text", "number", "yes-no"];
   return (

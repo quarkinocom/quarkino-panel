@@ -1,6 +1,6 @@
 {
   "formatVersion": 1,
-  "generatedAt": "2026-12-22T14:36:02.212Z",
+  "generatedAt": "2026-12-22T20:29:52.401Z",
   "entries": [
     {
       "name": "Button",
@@ -9513,6 +9513,70 @@
       "example": "registerPageFields();\n\n// A page config asks for it by kind; the engine maps the kind to \"PAGE_CODE\":\n{ id: \"x\", kind: \"code\", label: \"fields.x.label\" }"
     },
     {
+      "name": "DescribedFields",
+      "importPath": "@/lib/pages/described-fields",
+      "sourcePath": "src/lib/pages/described-fields.ts",
+      "kind": "composed",
+      "summary": "Settings a server describes itself, each name with its kind, bounds, choices and shape, drawn as real controls in a SchemaForm.",
+      "whenNotToUse": "For fields the screen knows at build time, which a page config declares with its words. For rows of free names and values nobody declared, which is RowsField.",
+      "keywords": [
+        "settings",
+        "config fields",
+        "described",
+        "declared",
+        "provider",
+        "plugin",
+        "secret",
+        "pattern",
+        "dynamic form"
+      ],
+      "skills": [
+        "schema-forms",
+        "security-review",
+        "data-layer",
+        "i18n"
+      ],
+      "related": [
+        "SchemaForm",
+        "RowsField",
+        "LatinTextField",
+        "PasswordInput"
+      ],
+      "variants": {},
+      "states": [
+        "default",
+        "filled",
+        "invalid",
+        "disabled"
+      ],
+      "props": [
+        {
+          "name": "describedFields(fields, wording, state?)",
+          "type": "FieldMetadata[]",
+          "required": true,
+          "description": "The fields as a SchemaForm draws them. A secret is a password box, one held already is not required and says leaving it keeps it; a pattern is held to, and said in the sentence `wording.shape` gives. What the server fills in itself is not drawn."
+        },
+        {
+          "name": "describedValues(fields, stored)",
+          "type": "FormValues",
+          "required": true,
+          "description": "What the form opens on. A secret is never among it."
+        },
+        {
+          "name": "describedChanges(fields, values, stored?)",
+          "type": "Record<string, unknown>",
+          "required": true,
+          "description": "For a server that lays what it is sent over what it holds: a blank secret is left out and kept, a field emptied that held a value is sent as null, and what the form does not draw is never sent."
+        },
+        {
+          "name": "describedWhole(fields, values, stored)",
+          "type": "Record<string, unknown>",
+          "description": "For a server that replaces the whole object: what the form does not draw is kept as it was, and what was emptied is taken out."
+        }
+      ],
+      "example": "const fields = describedFields(answer.configFields, {\n  label: ({ name }) => (has(`field.${name}`) ? words(`field.${name}`) : humanised(name)),\n  shape: ({ patternMessageKey }) => wordsFor(patternMessageKey),\n  kept: words(\"keep-secret\"),\n}, { stored: channel.config, holds: (name) => holdsSecret(channel.config, name) });\n\n<SchemaForm fields={fields} defaultValues={describedValues(answer.configFields, channel.config)}\n  onSubmit={(values) => save({ config: describedChanges(answer.configFields, values, channel.config) })} />"
+    },
+    {
       "name": "LatinTextField",
       "importPath": "@/lib/pages/fields",
       "sourcePath": "src/lib/pages/fields.tsx",
@@ -9977,6 +10041,12 @@
           "type": "\"ready\" | \"loading\" | \"error\"",
           "required": false,
           "description": "Whether the views have come. Neither waiting nor a failure stops the list below, which goes on asking its own question; `onRetry` asks again."
+        },
+        {
+          "name": "counts",
+          "type": "Record<string, number | null>",
+          "required": false,
+          "description": "How many rows each view answers, by id, shown on its tab in the `tabs` layout. They may come after the views; a missing or `null` count shows no number, never a 0."
         },
         {
           "name": "activeId",

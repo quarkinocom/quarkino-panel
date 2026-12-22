@@ -93,6 +93,10 @@ const EXCHANGES: Exchange[] = [
   { operation: operations.listUsers, query: { role: "ADMIN" } },
   { operation: operations.listSavedViews, query: { resource: "users", pageSize: "100" } },
   {
+    operation: operations.listSavedViews,
+    query: { resource: "users", pageSize: "100", withCounts: "true" },
+  },
+  {
     operation: operations.createSavedView,
     body: {
       resource: "users",
@@ -109,9 +113,14 @@ const EXCHANGES: Exchange[] = [
     status: 409,
   },
   {
+    operation: operations.createSavedView,
+    body: { resource: "users", name: "Sorted", query: { sort: [{ field: "email", dir: "asc" }] } },
+    status: 422,
+  },
+  {
     operation: operations.updateSavedView,
     params: { id: "svw_customers" },
-    body: { query: { search: "neg" } },
+    body: { query: { filters: { q: "neg" }, sort: "-createdAt" } },
   },
   { operation: operations.updateSavedView, params: { id: "svw_nope" }, body: {}, status: 404 },
   { operation: operations.makeSavedViewDefault, params: { id: "svw_customers" } },
@@ -158,6 +167,8 @@ const EXCHANGES: Exchange[] = [
   { operation: operations.getRealtimeOverview },
   { operation: operations.getRetentionReport },
   { operation: operations.dryRunRetention },
+  { operation: operations.purgeRetentionNow },
+  { operation: operations.purgeRetentionNow, status: 409 },
   { operation: operations.listWebhookSubscriptions },
   { operation: operations.listWebhookEvents },
   { operation: operations.getWebhookSubscription, params: { id: "wh_1" } },
@@ -340,6 +351,22 @@ const EXCHANGES: Exchange[] = [
   },
   {
     operation: operations.createProfileField,
+    body: { key: "postcode", type: "text", label: "Postcode", config: { pattern: "^\\d+$" } },
+    status: 201,
+  },
+  {
+    operation: operations.createProfileField,
+    body: { key: "zip", type: "text", label: "Zip", config: { pattern: "(a" } },
+    status: 422,
+  },
+  {
+    operation: operations.updateProfileField,
+    params: { id: "pf_company_name" },
+    body: { config: { pattern: "(\\d+)+(\\d+)+(\\d+)+(\\d+)+" } },
+    status: 422,
+  },
+  {
+    operation: operations.createProfileField,
     body: {
       key: "tshirt",
       type: "select",
@@ -505,6 +532,10 @@ const EXCHANGES: Exchange[] = [
   },
   { operation: operations.updateCustomerGroup, params: { id: "grp_x" }, body: {}, status: 404 },
   { operation: operations.deleteCustomerGroup, params: { id: "grp_wholesale" }, status: 409 },
+  { operation: operations.getCustomerGroup, params: { id: "grp_gold" } },
+  { operation: operations.getCustomerGroup, params: { id: "grp_x" }, status: 404 },
+  { operation: operations.getPriceList, params: { id: "pl_fair" } },
+  { operation: operations.getPriceList, params: { id: "pl_x" }, status: 404 },
   { operation: operations.listPriceLists },
   {
     operation: operations.createPriceList,
@@ -519,7 +550,9 @@ const EXCHANGES: Exchange[] = [
   { operation: operations.updatePriceList, params: { id: "pl_old" }, body: { isActive: true } },
   { operation: operations.deletePriceList, params: { id: "pl_wholesale" }, status: 409 },
   { operation: operations.listCoupons },
+  { operation: operations.listCouponRuleTypes },
   { operation: operations.getCoupon, params: { id: "cpn_yalda" } },
+  { operation: operations.getCoupon, params: { id: "cpn_points" } },
   { operation: operations.getCoupon, params: { id: "nope" }, status: 404 },
   {
     operation: operations.createCoupon,
@@ -636,6 +669,7 @@ const EXCHANGES: Exchange[] = [
   },
   { operation: operations.createSetting, body: { key: "site_name" }, status: 409 },
   { operation: operations.updateSetting, params: { key: "site_name" }, body: { value: "Shop" } },
+  { operation: operations.updateSetting, params: { key: "contact_email" }, body: { value: null } },
   {
     operation: operations.updateSetting,
     params: { key: "commerce_low_stock_threshold" },
@@ -669,6 +703,17 @@ const EXCHANGES: Exchange[] = [
     operation: operations.updateUploadPolicy,
     params: { id: "upl_3" },
     body: { name: "Launch films" },
+  },
+  {
+    operation: operations.updateUploadPolicy,
+    params: { id: "upl_3" },
+    body: { renditionSet: { still: { width: 800, height: 450, fit: "contain", format: "jpeg" } } },
+  },
+  {
+    operation: operations.updateUploadPolicy,
+    params: { id: "upl_3" },
+    body: { renditionSet: { poster: { width: 800, fromVideoAtSec: 1, format: "jpeg" } } },
+    status: 422,
   },
   {
     operation: operations.simulateUploadPolicy,
@@ -829,6 +874,9 @@ const EXCHANGES: Exchange[] = [
   },
   { operation: operations.updateFormField, params: { id: "ff_old" }, body: { isActive: true } },
   { operation: operations.deleteFormField, params: { id: "ff_name" }, status: 409 },
+  { operation: operations.listFormFieldForms, params: { id: "ff_email" } },
+  { operation: operations.listFormFieldForms, params: { id: "ff_old" } },
+  { operation: operations.listFormFieldForms, params: { id: "ff_x" }, status: 404 },
   { operation: operations.listLayoutTemplates },
   { operation: operations.getLayoutTemplate, params: { id: "lt_story" } },
   { operation: operations.getLayoutTemplate, params: { id: "nope" }, status: 404 },
@@ -1030,6 +1078,7 @@ const EXCHANGES: Exchange[] = [
     status: 409,
   },
   { operation: operations.listContentFields, query: { includeInactive: "true" } },
+  { operation: operations.listFieldOptionSources },
   { operation: operations.getContentField, params: { id: "cfd_3" } },
   {
     operation: operations.createContentField,
@@ -1218,6 +1267,8 @@ const EXCHANGES: Exchange[] = [
   },
   { operation: operations.listNewsletterSubscribers },
   { operation: operations.listCampaigns },
+  { operation: operations.getCampaign, params: { id: "cmp_nuts" } },
+  { operation: operations.getCampaign, params: { id: "cmp_x" }, status: 404 },
   {
     operation: operations.createCampaign,
     body: { key: "summer", name: "Summer", discountKind: "PERCENT", value: 1000 },
@@ -1249,11 +1300,23 @@ const EXCHANGES: Exchange[] = [
     body: {
       title: "Spring",
       class: "service",
+      confirmService: true,
       channelId: "ch_mail",
       audience: { key: "all_users" },
       content: { en: { text: "Hello" } },
     },
     status: 201,
+  },
+  {
+    operation: operations.createBroadcast,
+    body: {
+      title: "Spring",
+      class: "service",
+      channelId: "ch_mail",
+      audience: { key: "all_users" },
+      content: { en: { text: "Hello" } },
+    },
+    status: 422,
   },
   {
     operation: operations.createBroadcast,
@@ -1280,6 +1343,12 @@ const EXCHANGES: Exchange[] = [
   { operation: operations.previewBroadcast, params: { id: "bc_holiday" }, body: { locale: "en" } },
   { operation: operations.listBroadcastDeliveries, params: { id: "bc_hours" } },
   { operation: operations.listNotificationChannels },
+  { operation: operations.listNotificationProviders },
+  {
+    operation: operations.updateNotificationChannel,
+    params: { id: "ntc_mail" },
+    body: { config: { replyTo: null } },
+  },
   { operation: operations.listUgcPosts },
   { operation: operations.getUgcPost, params: { id: "ugc_1" } },
   { operation: operations.getUgcPost, params: { id: "ugc_x" }, status: 404 },
@@ -1328,6 +1397,46 @@ const EXCHANGES: Exchange[] = [
     params: { id: "unit_m" },
     body: { quantity: -100, reasonKey: "damaged" },
     status: 422,
+  },
+  {
+    operation: operations.transferProductUnitStock,
+    body: {
+      productUnitId: "unit_s",
+      fromLocationId: "loc_main",
+      toLocationId: "loc_shop",
+      quantity: 1,
+    },
+    status: 201,
+  },
+  {
+    operation: operations.transferProductUnitStock,
+    body: {
+      productUnitId: "unit_s",
+      fromLocationId: "loc_shop",
+      toLocationId: "loc_main",
+      quantity: 50,
+    },
+    status: 422,
+  },
+  {
+    operation: operations.transferProductUnitStock,
+    body: {
+      productUnitId: "unit_s",
+      fromLocationId: "loc_main",
+      toLocationId: "loc_main",
+      quantity: 1,
+    },
+    status: 422,
+  },
+  {
+    operation: operations.transferProductUnitStock,
+    body: {
+      productUnitId: "unit_s",
+      fromLocationId: "loc_main",
+      toLocationId: "loc_gone",
+      quantity: 1,
+    },
+    status: 404,
   },
   {
     operation: operations.setProductUnitThresholds,
@@ -1433,6 +1542,7 @@ const EXCHANGES: Exchange[] = [
     body: { amountMinor: 50000, currencyCode: "IRT" },
   },
   { operation: operations.listShippingCarriers },
+  { operation: operations.getShippingDescriptors },
   {
     operation: operations.createShippingCarrier,
     body: { key: "third", name: "Third carrier" },
@@ -1446,6 +1556,17 @@ const EXCHANGES: Exchange[] = [
   { operation: operations.getShippingCarrier, params: { id: "car_sample" } },
   {
     operation: operations.updateShippingCarrier,
+    params: { id: "car_parcel" },
+    body: { settings: { serviceLevel: "standard", lockerPrefix: "TH" } },
+  },
+  {
+    operation: operations.updateShippingCarrier,
+    params: { id: "car_parcel" },
+    body: { settings: { serviceLevel: "standard", colour: "red" } },
+    status: 422,
+  },
+  {
+    operation: operations.updateShippingCarrier,
     params: { id: "car_sample" },
     body: { credentials: { accountId: "x", apiKey: null } },
   },
@@ -1453,13 +1574,18 @@ const EXCHANGES: Exchange[] = [
   {
     operation: operations.addShippingMethodSlot,
     params: { methodId: "mth_courier" },
-    body: { capacity: 6, startTime: "20:00", endTime: "23:00" },
+    body: { capacity: 6, startTime: "20:00", endTime: "23:00", weekdays: [4, 5] },
     status: 201,
   },
   {
     operation: operations.updateShippingSlot,
     params: { slotId: "slt_afternoon" },
     body: { capacity: 3 },
+  },
+  {
+    operation: operations.updateShippingSlot,
+    params: { slotId: "slt_morning" },
+    body: { weekdays: [] },
   },
   { operation: operations.getShippingMethodWindow, params: { methodId: "mth_post" } },
   {
@@ -1583,6 +1709,11 @@ const EXCHANGES: Exchange[] = [
     params: { id: "ntc_mail" },
     body: { config: { host: "other.test" } },
     status: 422,
+  },
+  {
+    operation: operations.updateNotificationChannel,
+    params: { id: "ntc_mail" },
+    body: { config: { replyTo: null } },
   },
   { operation: operations.deleteNotificationChannel, params: gateway, status: 409 },
   { operation: operations.verifyNotificationChannel, params: gateway },
@@ -1727,6 +1858,18 @@ const EXCHANGES: Exchange[] = [
     params: { id: "ord_7" },
     body: { status: "delivered" },
     status: 409,
+  },
+  {
+    operation: operations.updateOrderStatus,
+    params: { id: "ord_7" },
+    body: { status: "shipped", expectedState: "at_workshop" },
+    status: 409,
+  },
+  {
+    operation: operations.updateOrderStatus,
+    params: { id: "ord_2" },
+    body: { status: "cancelled", expectedState: "pending_payment" },
+    status: 422,
   },
   {
     operation: operations.handoverOrder,
@@ -1948,6 +2091,12 @@ const EXCHANGES: Exchange[] = [
   { operation: operations.runReport, params: { key: "commerce.best_sellers" } },
   { operation: operations.runReport, params: customers, status: 202 },
   { operation: operations.runReport, params: { key: "nope" }, status: 404 },
+  {
+    operation: operations.runReport,
+    params: revenue,
+    query: { from: "2026-12-10", to: "2026-12-01" },
+    status: 422,
+  },
   { operation: operations.getReportRun, params: { id: "run_1" } },
   { operation: operations.getReportRun, params: { id: "run_1" } },
   { operation: operations.getReportRun, params: { id: "nope" }, status: 404 },
@@ -2025,6 +2174,26 @@ const EXCHANGES: Exchange[] = [
     status: 201,
   },
   { operation: operations.createLabel, body: { key: "vip", name: "VIP" }, status: 409 },
+  {
+    operation: operations.updateLabel,
+    params: { id: "lbl_2" },
+    body: { name: "Gold", translations: { fa: { name: "طلایی" } } },
+  },
+  { operation: operations.updateLabel, params: { id: "lbl_x" }, body: { name: "X" }, status: 404 },
+  { operation: operations.listLabelsOnRecord, params: { ownerType: "orders", ownerId: "ord_1" } },
+  {
+    operation: operations.applyLabelToRecord,
+    params: { key: "vip", ownerType: "orders", ownerId: "ord_1" },
+  },
+  {
+    operation: operations.applyLabelToRecord,
+    params: { key: "fraud_review", ownerType: "orders", ownerId: "ord_2" },
+    status: 403,
+  },
+  {
+    operation: operations.removeLabelFromRecord,
+    params: { key: "vip", ownerType: "orders", ownerId: "ord_1" },
+  },
   { operation: operations.listLabelOperators, params: { id: "lbl_1" } },
   {
     operation: operations.setLabelOperators,
@@ -2110,6 +2279,7 @@ const EXCHANGES: Exchange[] = [
   { operation: operations.backfillWallets },
   { operation: operations.listPaymentTransactions },
   { operation: operations.listPaymentTransactions, query: { status: "CLAIMED" } },
+  { operation: operations.listPaymentTransactions, query: { orderId: "ord_1" } },
   { operation: operations.confirmPaymentTransaction, params: { id: "pay_1" } },
   { operation: operations.confirmPaymentTransaction, params: { id: "pay_4" }, status: 409 },
   {

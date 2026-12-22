@@ -359,6 +359,16 @@ export const config: PageConfig = {
                   label:
                     "views.form.sections.storage-and-renditions.fields.renditions.columns.video-second.label",
                 },
+                {
+                  id: "fit",
+                  label:
+                    "views.form.sections.storage-and-renditions.fields.renditions.columns.fit.label",
+                },
+                {
+                  id: "format",
+                  label:
+                    "views.form.sections.storage-and-renditions.fields.renditions.columns.format.label",
+                },
               ],
               add: "views.form.sections.storage-and-renditions.fields.renditions.add",
             },

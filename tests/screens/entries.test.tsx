@@ -453,6 +453,7 @@ test("a sheet goes back whole, without the values of what is off", () => {
     values: { "a.b": "x", c: 2, rows: [{ n: 1 }], old: "y", d: "z" },
     disabledGroupIds: [],
     disabledKeyIds: [],
+    version: null,
   };
   const held = sheetValues(sheet) as Record<string, Record<string, unknown>>;
   assert.deepEqual(sheetBody(held, sheet), {

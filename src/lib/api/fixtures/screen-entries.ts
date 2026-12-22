@@ -245,6 +245,7 @@ const SPECS: Specs = {
   values: { spk_1: "Cotton", spk_2: 180, spk_3: true },
   disabledGroupIds: [],
   disabledKeyIds: [],
+  version: "2026-12-01T09:00:00.000Z",
 };
 
 const BULK = ["publish", "unpublish", "pin", "unpin", "duplicate", "delete"].map((action) => ({

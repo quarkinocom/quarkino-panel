@@ -14,7 +14,11 @@ import { StepUpProvider } from "../../src/components/common/StepUpProvider.tsx";
 import { StepUpDialogView } from "../../src/components/ui/step-up.tsx";
 import { ApiProvider } from "../../src/lib/api/react/ApiProvider.tsx";
 import { useApiMutation } from "../../src/lib/api/react/hooks.ts";
-import type { StepUpAdapter, StepUpOutcome } from "../../src/lib/api/react/step-up.ts";
+import type {
+  StepUpAdapter,
+  StepUpOutcome,
+  StepUpPasskey,
+} from "../../src/lib/api/react/step-up.ts";
 import type { ApiClient } from "../../src/lib/api/transport.ts";
 
 const STEP_UP = { code: "FORBIDDEN", message: "Step up first", status: 403 };
@@ -66,6 +70,7 @@ function mount(
   failures = 1,
   factor: StepUpAdapter["factor"] = "code",
   withAdapter = true,
+  passkey?: StepUpPasskey,
 ) {
   const payloads: string[] = [];
   const outcomes: string[] = [];
@@ -75,6 +80,7 @@ function mount(
     factor,
     required: (error) => error === STEP_UP,
     exchange,
+    ...(passkey ? { passkey } : {}),
   };
   const result = renderPanel(
     <ApiProvider client={api}>
@@ -324,4 +330,72 @@ test("a server that wants the other factor is answered with it, not shown as a r
   await answer("ABCDE-FGHIJ");
   assert.deepEqual(proofs, [{ password: "secret" }, { code: "ABCDE-FGHIJ" }]);
   assert.deepEqual(view.outcomes, ["success"]);
+});
+
+/* ---- A passkey ---------------------------------------------------------- */
+
+const never: StepUpAdapter["exchange"] = async () => {
+  throw new Error("the typed factor was not used");
+};
+
+test("a passkey is offered beside the code where the adapter offers one, and its grant runs the action again", async () => {
+  let proofs = 0;
+  const view = mount(never, 1, "code", true, {
+    offered: () => true,
+    prove: async () => {
+      proofs += 1;
+      return { granted: true };
+    },
+  });
+  fireEvent.change(view.getByLabelText("Name"), { target: { value: "With a key" } });
+  act(() => view.getByRole("button", { name: "Save" }).click());
+  await settle();
+  // The code is still there: a passkey is a second way, not the only one.
+  assert.ok(view.getByLabelText(/Authentication or recovery code/));
+  act(() => view.getByRole("button", { name: "Use a passkey" }).click());
+  await settle();
+
+  assert.equal(proofs, 1);
+  assert.equal(view.queryByRole("dialog"), null);
+  assert.deepEqual(view.payloads, ["With a key", "With a key"]);
+  assert.deepEqual(view.outcomes, ["success"]);
+});
+
+test("closing the browser's prompt says nothing and leaves the dialog asking", async () => {
+  const view = mount(never, 1, "code", true, {
+    offered: () => true,
+    prove: async () => null,
+  });
+  act(() => view.getByRole("button", { name: "Save" }).click());
+  await settle();
+  act(() => view.getByRole("button", { name: "Use a passkey" }).click());
+  await settle();
+
+  const dialog = view.getByRole("dialog");
+  assert.doesNotMatch(dialog.textContent ?? "", /did not match/);
+  const code = view.getByLabelText(/Authentication or recovery code/);
+  assert.ok(code.getAttribute("aria-invalid") !== "true");
+  assert.ok(!(view.getByRole("button", { name: "Use a passkey" }) as HTMLButtonElement).disabled);
+  assert.deepEqual(view.outcomes, []);
+});
+
+test("a passkey the server refuses is said in its words, and one not offered is not drawn", async () => {
+  const view = mount(never, 1, "code", true, {
+    offered: () => true,
+    prove: async () => ({
+      granted: false,
+      error: { code: "BAD_REQUEST", message: "This account has no passkey.", status: 400 },
+    }),
+  });
+  act(() => view.getByRole("button", { name: "Save" }).click());
+  await settle();
+  act(() => view.getByRole("button", { name: "Use a passkey" }).click());
+  await settle();
+  assert.match(view.getByRole("dialog").textContent ?? "", /This account has no passkey\./);
+  view.unmount();
+
+  const without = mount(never, 1, "code", true, { offered: () => false, prove: async () => null });
+  act(() => without.getByRole("button", { name: "Save" }).click());
+  await settle();
+  assert.ok(without.queryByRole("button", { name: "Use a passkey" }) === null);
 });

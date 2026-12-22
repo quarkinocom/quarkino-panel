@@ -1,5 +1,6 @@
 /** Written by scripts/convert-screen.mjs. Change convert.json and run it again. */
 import {
+  applyLabelToRecord,
   confirmTimelineNode,
   createLabel,
   createRemark,
@@ -11,9 +12,11 @@ import {
   listLabelOperators,
   listLabels,
   listRemarks,
+  removeLabelFromRecord,
   restoreHistoryValue,
   searchChangeHistory,
   setLabelOperators,
+  updateLabel,
   updateRemark,
 } from "@/lib/api/generated/quarkino-operations";
 import type { PageConfig } from "@/lib/pages/schema";
@@ -22,6 +25,7 @@ export const config: PageConfig = {
   id: "platform",
   title: "title",
   operations: [
+    applyLabelToRecord,
     confirmTimelineNode,
     createLabel,
     createRemark,
@@ -33,9 +37,11 @@ export const config: PageConfig = {
     listLabelOperators,
     listLabels,
     listRemarks,
+    removeLabelFromRecord,
     restoreHistoryValue,
     searchChangeHistory,
     setLabelOperators,
+    updateLabel,
     updateRemark,
   ],
   views: {
@@ -84,6 +90,13 @@ export const config: PageConfig = {
         chips: ["on"],
       },
       rowActions: [
+        {
+          id: "rename",
+          label: "views.labels.rowActions.rename.label",
+          icon: "edit",
+          operation: updateLabel,
+          to: "dialog:renameLabel",
+        },
         {
           id: "who-may-use-it",
           label: "views.labels.rowActions.who-may-use-it.label",
@@ -203,6 +216,25 @@ export const config: PageConfig = {
       },
       toast: "dialogs.confirmNode.toast",
     },
+    applyLabel: {
+      kind: "form",
+      icon: "tags",
+      title: "dialogs.applyLabel.title",
+      fields: [
+        {
+          id: "label",
+          label: "dialogs.applyLabel.fields.label.label",
+          kind: "select",
+          help: "dialogs.applyLabel.fields.label.help",
+        },
+      ],
+      confirm: {
+        id: "confirm",
+        label: "dialogs.applyLabel.confirm.label",
+        operation: applyLabelToRecord,
+      },
+      toast: "dialogs.applyLabel.toast",
+    },
     newLabel: {
       kind: "form",
       icon: "tags",
@@ -300,6 +332,32 @@ export const config: PageConfig = {
         operation: restoreHistoryValue,
       },
       toast: "dialogs.restore.toast",
+    },
+    renameLabel: {
+      kind: "form",
+      icon: "edit",
+      title: "dialogs.renameLabel.title",
+      body: "dialogs.renameLabel.body",
+      fields: [
+        {
+          id: "name",
+          label: "dialogs.renameLabel.fields.name.label",
+          kind: "text",
+          required: true,
+        },
+        {
+          id: "translations",
+          label: "dialogs.renameLabel.fields.translations.label",
+          kind: "translations",
+          help: "dialogs.renameLabel.fields.translations.help",
+        },
+      ],
+      confirm: {
+        id: "confirm",
+        label: "dialogs.renameLabel.confirm.label",
+        operation: updateLabel,
+      },
+      toast: "dialogs.renameLabel.toast",
     },
   },
 };

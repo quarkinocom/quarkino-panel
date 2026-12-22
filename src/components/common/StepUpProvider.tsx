@@ -96,6 +96,7 @@ function StepUpGate({ adapter, children }: { adapter: StepUpAdapter; children: R
             reason={request.reason}
             factor={request.factor}
             exchange={adapter.exchange}
+            passkey={adapter.passkey}
             onDone={(granted) => {
               setRequest((current) => current && { ...current, open: false });
               answer(granted);

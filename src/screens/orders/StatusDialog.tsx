@@ -5,7 +5,12 @@ import * as React from "react";
 import { ConfirmDialog } from "@/components/ui/alert-dialog";
 import { SkeletonText } from "@/components/ui/skeleton";
 import { useToast } from "@/components/ui/toast";
-import { getOrderWorkflow, updateOrderStatus } from "@/lib/api/generated/quarkino-operations";
+import { isAppError, type AppError } from "@/lib/api/app-error";
+import {
+  getOrder,
+  getOrderWorkflow,
+  updateOrderStatus,
+} from "@/lib/api/generated/quarkino-operations";
 import { useSession } from "@/lib/api/react/SessionProvider";
 import type { Answer, Body } from "@/lib/api/shapes";
 import type { FormValues } from "@/lib/forms/types";
@@ -25,22 +30,51 @@ const WORKFLOW: RecordSource<Answer<"getOrderWorkflow">> = { operation: getOrder
 /** What ends an order may take its money back, by the category its owner gave it. */
 const ENDS = ["CANCELLED", "REFUNDED"];
 
-const requestOf = (values: FormValues): Body<"updateOrderStatus"> => {
+/** The guard that has an operator say why: a cancel of somebody else's order. */
+const SAYS_WHY = "guard.customer_confirmed";
+
+/** Somebody moved the order after it was read here. */
+export const CHANGED = "common.changed_since_read";
+
+type Transition = Answer<"getOrderWorkflow">["transitions"][number];
+
+/** One move the operator may make, with the workflow's edge behind it where it is known. */
+interface Move {
+  to: string;
+  label: string;
+  edge?: Transition;
+}
+
+/**
+ * The request, made from the state the operator read: a move of an order that
+ * somebody else has moved since is refused rather than judged anew.
+ */
+export const requestOf = (
+  values: FormValues,
+  read: string,
+  reason?: string,
+): Body<"updateOrderStatus"> => {
   const tracking = text(values.trackingCode);
   const eta = text(values.estimatedDeliveryAt);
   const note = text(values.note);
+  const why = reason?.trim();
   return {
     status: text(values.status),
+    expectedState: read,
     ...(tracking && { trackingCode: tracking }),
     ...(eta && { estimatedDeliveryAt: instantOf(eta, "00:00") }),
     ...(note && { note }),
+    ...(why && { reason: why }),
   };
 };
 
-/** The moves the owner's workflow has from where the order is, and nothing else. */
+/**
+ * The moves the server says this operator may make from where the order is.
+ * Where the order cannot be read, the owner's workflow says, as it always did.
+ */
 export function StatusDialog({ record, onClose }: CustomDialogProps) {
   const order = record as ListedOrder;
-  const { perform, reading, t } = usePage();
+  const { perform, reading, t, tools } = usePage();
   const { can } = useSession();
   const { words } = reading;
   const tPages = useTranslations("pages");
@@ -49,8 +83,13 @@ export function StatusDialog({ record, onClose }: CustomDialogProps) {
   const [confirming, setConfirming] = React.useState(false);
   const { locked, send } = useSentOnce(`order/${order.id}`);
   const { record: workflow, error, refetch } = useRecord(WORKFLOW);
+  const now = useRecord<Answer<"getOrder">>({
+    operation: getOrder,
+    params: () => ({ id: order.id }),
+  });
 
-  const moves = (workflow?.transitions ?? [])
+  const edgeOf = (key: string) => workflow?.transitions.find((one) => one.key === key);
+  const fromWorkflow = (workflow?.transitions ?? [])
     .filter(
       ({ fromKey, toKey, allowAdmin, requiredCapability }) =>
         fromKey === order.status &&
@@ -58,20 +97,43 @@ export function StatusDialog({ record, onClose }: CustomDialogProps) {
         allowAdmin !== false &&
         (!requiredCapability || can(requiredCapability)),
     )
-    .toSorted((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0));
+    .toSorted((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0))
+    .map((edge): Move => ({ to: edge.toKey!, label: edge.label ?? "", edge }));
+  // The server's own answer, when it is about the state the operator was shown.
+  const served =
+    now.record && now.record.order.status === order.status ? now.record.availableMoves : null;
+  const moves: Move[] = served
+    ? served.map(({ key, status, label }) => ({ to: status, label, edge: edgeOf(key) }))
+    : fromWorkflow;
   const stateOf = (key: string) => workflow?.states.find((state) => state.key === key);
   const nameOf = (key: string) => {
     const { label } = stateChip(key, reading);
     return label === key ? (stateOf(key)?.name ?? key) : label;
   };
+  const moveTo = (status: string) => moves.find(({ to }) => to === status);
+  const needsReason = (status: string) =>
+    moveTo(status)?.edge?.guardKeys?.includes(SAYS_WHY) ?? false;
 
-  const save = (values: FormValues) =>
-    perform(updateOrderStatus, { params: { id: order.id }, body: requestOf(values) });
+  const save = async (values: FormValues, reason?: string) => {
+    try {
+      return await perform(updateOrderStatus, {
+        params: { id: order.id },
+        body: requestOf(values, order.status, reason),
+      });
+    } catch (failure) {
+      if (!isAppError(failure) || failure.key !== CHANGED) throw failure;
+      tools.refresh();
+      const told: AppError = { ...failure, fields: undefined, message: words("moved-since") };
+      throw told;
+    }
+  };
 
   if (confirming && asked) {
+    const status = text(asked.status);
+    const ends = ENDS.includes(stateOf(status)?.category ?? "");
     const title = words("move-money-title", {
       number: order.orderNumber,
-      state: nameOf(text(asked.status)),
+      state: nameOf(status),
     });
     return (
       <ConfirmDialog
@@ -81,15 +143,20 @@ export function StatusDialog({ record, onClose }: CustomDialogProps) {
           if (!open) setConfirming(false);
         }}
         title={title}
-        description={words("move-money-body", {
-          amount: amount(order.totalCents, order.currency, reading) ?? "",
-        })}
-        typed={order.orderNumber}
+        description={
+          ends
+            ? words("move-money-body", {
+                amount: amount(order.totalCents, order.currency, reading) ?? "",
+              })
+            : undefined
+        }
+        reason={needsReason(status) ? { label: words("cancel-reason"), required: true } : undefined}
+        typed={ends ? order.orderNumber : undefined}
         disabled={locked}
         confirmLabel={t("dialogs.status.confirm.label")}
         cancelLabel={tPages("cancel")}
-        onConfirm={async () => {
-          await send(() => save(asked));
+        onConfirm={async (reason) => {
+          await send(() => save(asked, reason));
           toast({ title: t("dialogs.status.toast"), variant: "success" });
           onClose();
         }}
@@ -99,17 +166,19 @@ export function StatusDialog({ record, onClose }: CustomDialogProps) {
     );
   }
 
+  const reads = workflow === undefined || (now.record === undefined && !now.error);
   return (
     <DialogForm
       id="status"
       values={{ name: order.orderNumber, state: nameOf(order.status) }}
       bindings={statusFields(
-        moves.map(({ toKey, label }) => ({ value: toKey!, label: label || nameOf(toKey!) })),
+        moves.map(({ to, label }) => ({ value: to, label: label || nameOf(to) })),
       )}
-      initial={asked ?? { status: moves[0]?.toKey }}
+      initial={asked ?? { status: moves[0]?.to }}
       onClose={onClose}
       onSubmit={async (values) => {
-        if (ENDS.includes(stateOf(text(values.status))?.category ?? "")) {
+        const status = text(values.status);
+        if (ENDS.includes(stateOf(status)?.category ?? "") || needsReason(status)) {
           setAsked(values);
           setConfirming(true);
           return takenOver();
@@ -118,7 +187,7 @@ export function StatusDialog({ record, onClose }: CustomDialogProps) {
         onClose();
       }}
       instead={
-        workflow === undefined ? (
+        reads ? (
           error ? (
             <ReadFailure error={error} onRetry={() => void refetch()} />
           ) : (

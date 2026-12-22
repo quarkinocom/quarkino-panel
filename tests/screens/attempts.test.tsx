@@ -46,6 +46,16 @@ test("a send nobody heard the end of is asked for again under the same name", as
   assert.notEqual(keys[3], keys[4], "after a refusal");
 });
 
+test("an attempt the caller names keeps that name, however often it is sent", async () => {
+  const { sent, perform } = mount([lost, done]);
+  await perform(send, { body: { to: "all" }, idempotencyKey: "own-key-0123456789" });
+  await perform(send, { body: { to: "all" }, idempotencyKey: "own-key-0123456789" });
+  assert.deepEqual(
+    sent.map(({ idempotencyKey }) => idempotencyKey),
+    ["own-key-0123456789", "own-key-0123456789"],
+  );
+});
+
 test("a write says the version it was made from, and names no attempt nobody asked for", async () => {
   const { sent, perform } = mount([done]);
   await perform(change, { body: {}, ifMatch: "7" });

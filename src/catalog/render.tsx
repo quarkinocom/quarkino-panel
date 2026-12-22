@@ -139,6 +139,7 @@ import { textFieldCell } from "./cells/TextField";
 import { moneyFieldCell } from "./cells/MoneyField";
 import { rowsFieldCell } from "./cells/RowsField";
 import { codeFieldCell } from "./cells/CodeField";
+import { describedFieldsCell } from "./cells/DescribedFields";
 import { latinTextFieldCell } from "./cells/LatinTextField";
 import { dateTimeFieldCell } from "./cells/DateTimeField";
 import { toastCell } from "./cells/Toast";
@@ -332,6 +333,7 @@ export const catalogRender: Record<string, CatalogRenderer> = {
   MoneyField: moneyFieldCell,
   RowsField: rowsFieldCell,
   CodeField: codeFieldCell,
+  DescribedFields: describedFieldsCell,
   LatinTextField: latinTextFieldCell,
   DateTimeField: dateTimeFieldCell,
   StatusSteps: statusStepsCell,

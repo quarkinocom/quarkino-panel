@@ -8,6 +8,7 @@ import { Cell } from "@/lib/pages/cells";
 import { usePage } from "@/lib/pages/PageProvider";
 import { blocksOf } from "@/lib/pages/schema";
 
+import { useHasWords } from "./channel-form";
 import { fieldLabel, holdsSecret, type Channel } from "./notifications";
 
 /** A value a plugin's own settings hold, where it is one a person can read. */
@@ -25,6 +26,7 @@ export function Configuration({ record: channel }: { record: Channel }) {
   const { config, reading, t } = usePage();
   const { words } = reading;
   const tPages = useTranslations("pages");
+  const has = useHasWords();
   const block = blocksOf(config.views.channel!).find(({ id }) => id === "configuration");
   if (block?.type !== "fields") return null;
 
@@ -46,7 +48,7 @@ export function Configuration({ record: channel }: { record: Channel }) {
         ? [
             {
               id: `config.${name}`,
-              label: fieldLabel(name, reading),
+              label: fieldLabel(name, reading, has),
               kind: "text" as const,
               value: secret
                 ? words(holdsSecret(channel.config, name) ? "stored" : "not-stored")

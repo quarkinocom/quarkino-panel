@@ -177,4 +177,17 @@ export const experimentalOperations: readonly string[] = [
   // The deposits screen: every wallet's top-ups, read-only. Nothing promised lists them.
   "listWalletDeposits",
   "getWalletDeposit",
+  // What shipping's registries hold: the product kinds, the time zones, the rule
+  // types and the carrier providers. The rule builder and the carrier and window
+  // forms read it, and fall back to what they had where it cannot be read.
+  "getShippingDescriptors",
+  // One campaign, customer group or price list by its id: without them a link
+  // to one past the list's first page cannot be opened.
+  "getCampaign",
+  "getCustomerGroup",
+  "getPriceList",
+  // The labels on one record, and renaming a label: nothing promised reads the
+  // first or does the second.
+  "listLabelsOnRecord",
+  "updateLabel",
 ];

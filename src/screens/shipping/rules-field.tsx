@@ -22,7 +22,15 @@ import type { FieldChoice } from "@/lib/pages/binding";
 import { Chips } from "@/lib/pages/cells";
 import { usePage } from "@/lib/pages/PageProvider";
 
-import { useCarriers, useCountries, useGroups, useProvinces, useShopCurrency } from "./lists";
+import {
+  useCarriers,
+  useCountries,
+  useGroups,
+  useOrderCurrencyKeys,
+  useProductKinds,
+  useProvinces,
+  useShopCurrency,
+} from "./lists";
 import {
   asRules,
   currencyOf,
@@ -30,7 +38,6 @@ import {
   kindOfRule,
   newRule,
   problemsOf,
-  PRODUCT_KINDS,
   rowsOf,
   RULE_TYPES,
   rulesAreValid,
@@ -275,7 +282,14 @@ function RuleInputField({
   const value = config[input.key];
   const currency = currencyOf(rule, shop);
   const label = words(`label.${rule.type}.${input.key}`);
-  const help = input.as === "collections" ? words("help.collections") : undefined;
+  const inOrders = useOrderCurrencyKeys(rule.type);
+  // The server reads such an amount in the currency the cart is priced in.
+  const help =
+    input.as === "collections"
+      ? words("help.collections")
+      : [...inOrders].some((key) => key === input.key || key.startsWith(`${input.key}.`))
+        ? words("help.order-currency")
+        : undefined;
   const type = RULE_TYPES[rule.type]!;
   const put = (next: unknown) => set({ [input.key]: next });
 
@@ -355,25 +369,8 @@ function RuleInputField({
         );
       case "collections":
         return <TagsInput value={strings(value)} onValueChange={put} disabled={disabled} />;
-      case "kinds": {
-        const chosen = strings(value);
-        return (
-          <CheckboxGroup
-            options={[
-              ...PRODUCT_KINDS.map((kind) => ({
-                value: kind,
-                label: words(`product-kind.${kind}`),
-              })),
-              ...chosen
-                .filter((kind) => !(PRODUCT_KINDS as readonly string[]).includes(kind))
-                .map((kind) => ({ value: kind, label: kind })),
-            ]}
-            value={chosen}
-            disabled={disabled}
-            onValueChange={put}
-          />
-        );
-      }
+      case "kinds":
+        return <Kinds value={strings(value)} onChange={put} disabled={disabled} />;
       case "groups":
         return <Groups value={strings(value)} onChange={put} disabled={disabled} />;
       case "carrier":
@@ -406,6 +403,31 @@ function RuleInputField({
     >
       {control}
     </FormField>
+  );
+}
+
+/** The kinds the instance sells, a module's included, and any a rule names that it no longer lists. */
+function Kinds({
+  value,
+  onChange,
+  disabled,
+}: {
+  value: string[];
+  onChange: (next: string[]) => void;
+  disabled?: boolean;
+}) {
+  const kinds = useProductKinds();
+  const known = new Set(kinds.options.map(({ value: one }) => one));
+  return (
+    <CheckboxGroup
+      options={[
+        ...kinds.options,
+        ...value.filter((kind) => !known.has(kind)).map((kind) => ({ value: kind, label: kind })),
+      ]}
+      value={value}
+      disabled={disabled}
+      onValueChange={onChange}
+    />
   );
 }
 
@@ -497,11 +519,13 @@ function useNames(rules: readonly Rule[]): RuleNames {
   );
   const groups = useGroups(uses("customer_group"));
   const carriers = useCarriers(uses("provider_quote"));
+  const kinds = useProductKinds();
   return {
     country: countries.name,
     region: regions.name,
     group: groups.name,
     carrier: carriers.name,
+    kind: kinds.name,
   };
 }
 

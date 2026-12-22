@@ -17,7 +17,7 @@ import {
   updateShippingZone,
 } from "@/lib/api/generated/quarkino-operations";
 import type { Answer, Row } from "@/lib/api/shapes";
-import { META_SEPARATOR, minorUnitDigits } from "@/lib/format";
+import { formatList, META_SEPARATOR, minorUnitDigits } from "@/lib/format";
 import type {
   Chip,
   ColumnBindings,
@@ -336,15 +336,45 @@ export const CARRIERS: HubList<Carrier> = {
 
 const CLOCK = "^([01][0-9]|2[0-3]):[0-5][0-9]$";
 
+/** The days of the week as a slot numbers them, ISO 8601: Monday is 1, Sunday 7. */
+export const ISO_WEEKDAYS = {
+  monday: "1",
+  tuesday: "2",
+  wednesday: "3",
+  thursday: "4",
+  friday: "5",
+  saturday: "6",
+  sunday: "7",
+} as const;
+
+/** The days a slot is offered on, as the request has them: none is every day. */
+export const weekdaysOf = (value: unknown): number[] =>
+  [...new Set(list(value).map(Number))]
+    .filter((day) => Number.isInteger(day) && day >= 1 && day <= 7)
+    .sort((a, b) => a - b);
+
+/** The days a slot is offered on, in words, from the first day of the week. */
+export function slotDays({ weekdays }: Pick<Slot, "weekdays">, { words, locale }: Reading): string {
+  const days = weekdaysOf(weekdays?.map(String));
+  if (days.length === 0 || days.length === 7) return words("every-day");
+  // Saturday starts the week the panel shows, as the dialogs list the days.
+  const order = (day: number) => (day + 1) % 7;
+  return formatList(
+    days.sort((a, b) => order(a) - order(b)).map((day) => words(`iso-day.${day}`)),
+    { locale },
+  );
+}
+
 export const slotFields: FieldBindings = {
   label: { name: "label", rules: { maxLength: 80 } },
   cap: { name: "capacity", rules: { min: 1, max: 100_000 } },
   from: { name: "startTime", rules: { pattern: CLOCK }, control: "PAGE_TIME" },
   to: { name: "endTime", rules: { pattern: CLOCK }, control: "PAGE_TIME" },
+  days: { name: "weekdays", values: ISO_WEEKDAYS },
   on: { name: "enabled" },
 };
 
-/** The days of the week as the contract numbers them, Sunday first. */
+/** The days of the week as a window numbers them, Sunday first. */
 export const WEEKDAYS = {
   sunday: "0",
   monday: "1",

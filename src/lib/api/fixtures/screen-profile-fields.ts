@@ -69,6 +69,47 @@ const seed = (): Field[] => [
   }),
 ];
 
+/**
+ * Core's check of a text field's pattern: at most 200 characters, a regular
+ * expression that compiles, and only on a text or long-text field. Core also
+ * refuses one that could stall it; this stand-in counts open-ended repeats.
+ */
+function patternRefusal(type: unknown, config: unknown) {
+  const pattern = (config as { pattern?: unknown } | null | undefined)?.pattern;
+  if (pattern === undefined) return null;
+  const compiles = (() => {
+    try {
+      new RegExp(String(pattern), "u");
+      return true;
+    } catch {
+      return false;
+    }
+  })();
+  const repeats = String(pattern).match(/[*+]|\{\d+,\}/g)?.length ?? 0;
+  const fine =
+    typeof pattern === "string" &&
+    pattern !== "" &&
+    pattern.length <= 200 &&
+    (type === "text" || type === "textarea") &&
+    compiles &&
+    repeats <= 3;
+  if (fine) return null;
+  const message =
+    "A pattern must be a valid regular expression of at most 200 characters, and only a text or long-text field takes one.";
+  return {
+    ok: false as const,
+    status: 422,
+    body: {
+      error: {
+        code: "VALIDATION_ERROR",
+        key: "profile_field.pattern_invalid",
+        message,
+        details: { fields: { "config.pattern": message } },
+      },
+    },
+  };
+}
+
 export function profileFieldAnswers(): FixtureAnswer[] {
   let fields = seed();
 
@@ -100,6 +141,8 @@ export function profileFieldAnswers(): FixtureAnswer[] {
     [
       createProfileField,
       ({ body }) => {
+        const refused = patternRefusal(body.type, body.config);
+        if (refused) return refused;
         if (fields.some((one) => one.key === body.key)) {
           return refuse(
             409,
@@ -121,7 +164,10 @@ export function profileFieldAnswers(): FixtureAnswer[] {
       updateProfileField,
       ({ params, body }) => {
         const found = find(params.id);
-        return found ? ok({ field: keep({ ...found, ...(body as Partial<Field>) }) }) : missing();
+        if (!found) return missing();
+        const refused = patternRefusal(body.type ?? found.type, body.config);
+        if (refused) return refused;
+        return ok({ field: keep({ ...found, ...(body as Partial<Field>) }) });
       },
     ],
     [

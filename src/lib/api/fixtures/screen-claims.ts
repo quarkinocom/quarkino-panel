@@ -51,6 +51,8 @@ const claim = (id: string, stateKey: string, more: Partial<Claim> = {}): Claim =
   note: "The box was wet.",
   evidenceAssetIds: [],
   refundedMinor: 0,
+  currency: "IRT",
+  customerUserId: "usr_negar",
   items: [line("it_1"), line("it_2")],
   ...more,
 });
@@ -71,7 +73,9 @@ const seed = (): Claim[] => [
   }),
   claim("clm_2030", "finalised", {
     resolvedAt: "2026-12-10T08:00:00.000Z",
-    refundedMinor: 1450000,
+    refundedMinor: 12500,
+    currency: "EUR",
+    customerUserId: null,
   }),
 ];
 

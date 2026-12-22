@@ -29,6 +29,8 @@ export interface RowsColumn {
   required?: boolean;
   /** No two rows hold the same value in this cell. */
   unique?: boolean;
+  /** Left empty on a row whose cell of this name holds a value. */
+  apartFrom?: string;
   options?: readonly FieldChoice[];
 }
 
@@ -78,7 +80,15 @@ export function validateRows(value: RowValue[], field: Pick<FieldMetadata, "conf
   });
   if (repeated) return { key: "duplicate-keys" };
   const wrong = (isRows(value) ? value : []).some(
-    (row) => !isBlankRow(row) && columns.some((column) => !cellIsValid(column, row[column.name])),
+    (row) =>
+      !isBlankRow(row) &&
+      columns.some(
+        (column) =>
+          !cellIsValid(column, row[column.name]) ||
+          (column.apartFrom !== undefined &&
+            !blank(row[column.name]) &&
+            !blank(row[column.apartFrom])),
+      ),
   );
   return wrong ? { key: "rows-invalid" } : null;
 }

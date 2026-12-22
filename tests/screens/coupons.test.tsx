@@ -49,9 +49,12 @@ test("a new code is built from rows, said in plain words, and sent as rules", as
   const { sent, pushed } = renderScreen(<CouponsScreen view="form" />, as);
   fireEvent.change(await screen.findByLabelText(/^Code/), { target: { value: "NOWRUZ15" } });
   fireEvent.click(await screen.findByRole("button", { name: "Add a condition" }));
-  fireEvent.change(screen.getByLabelText(/^What to check/), { target: { value: "subtotal" } });
+  fireEvent.change(screen.getByLabelText(/^What to check/), { target: { value: "MIN_TOTAL" } });
   fireEvent.change(await screen.findByLabelText(/^At least/), { target: { value: "50000" } });
-  fireEvent.click(screen.getByRole("radio", { name: "A percentage" }));
+  fireEvent.click(screen.getByRole("button", { name: "Add a discount" }));
+  fireEvent.change(screen.getByLabelText(/^What it takes off/), {
+    target: { value: "PERCENTAGE" },
+  });
   fireEvent.change(await screen.findByLabelText(/^Percentage/), { target: { value: "10" } });
   assert.ok(await screen.findByText(/^10% off on orders of at least 50,000 Toman\.$/));
   fireEvent.submit(document.querySelector("form")!);
@@ -93,12 +96,24 @@ test("an unfinished condition is said in plain words, and nothing is sent", asyn
   const { sent } = renderScreen(<CouponsScreen view="form" />, as);
   fireEvent.change(await screen.findByLabelText(/^Code/), { target: { value: "NOWRUZ15" } });
   fireEvent.click(await screen.findByRole("button", { name: "Add a condition" }));
-  fireEvent.change(screen.getByLabelText(/^What to check/), { target: { value: "groups" } });
-  fireEvent.click(screen.getByRole("radio", { name: "A percentage" }));
+  fireEvent.change(screen.getByLabelText(/^What to check/), {
+    target: { value: "SHIP_TO_DIVISION" },
+  });
+  fireEvent.click(screen.getByRole("button", { name: "Add a discount" }));
+  fireEvent.change(screen.getByLabelText(/^What it takes off/), {
+    target: { value: "PERCENTAGE" },
+  });
   fireEvent.change(await screen.findByLabelText(/^Percentage/), { target: { value: "120" } });
+  fireEvent.click(screen.getByRole("button", { name: "Add a discount" }));
+  fireEvent.change(screen.getAllByLabelText(/^What it takes off/)[1]!, {
+    target: { value: "TIERED" },
+  });
+  fireEvent.click(screen.getByRole("button", { name: "Add a condition" }));
   fireEvent.submit(document.querySelector("form")!);
-  assert.ok(await screen.findByText("Choose at least one."));
-  assert.ok(screen.getByText("Enter a whole number from 1 to 100."));
+  // The places, and the tiers, which are none.
+  assert.equal((await screen.findAllByText("Fill this in.")).length, 2);
+  assert.ok(screen.getByText("Enter a number from 0 to 100."));
+  assert.ok(screen.getByText("Choose what this row does."));
   assert.equal(writes(sent).length, 0);
 });
 
@@ -142,19 +157,84 @@ test("a code opens on its rules in rows, named, and a moved row is sent in its p
   ]);
 });
 
-test("rules the form does not know are shown, kept, and sent back untouched", async () => {
+test("a legacy rule and one nobody lists are shown, kept, and sent back untouched", async () => {
   const { sent } = renderScreen(editing("cpn_points"), as);
   assert.ok(await screen.findByText(/These 2 rules are kept as they are/));
-  assert.ok(screen.getByText("Spend more, save more"));
+  assert.ok(screen.getByText(/Some come from an older version/));
+  assert.ok(screen.getByText("Gift with purchase"));
   assert.ok(screen.getByText("LOYALTY_POINTS"));
-  fireEvent.change(await screen.findByLabelText(/^Amount/), { target: { value: "70000" } });
+  // A legacy type is never offered for adding.
+  const offered = screen
+    .getAllByLabelText(/^What it takes off/)
+    .flatMap((one) => Array.from((one as HTMLSelectElement).options).map(({ value }) => value));
+  assert.ok(offered.includes("TIERED"));
+  assert.ok(!offered.includes("GIFT_WITH_PURCHASE"));
+  // The tiers are drawn as rows of their own.
+  // A field groups from five digits.
+  assert.ok(screen.getByDisplayValue("2,000,000"));
+  fireEvent.change(screen.getAllByLabelText(/^Amount/)[0]!, { target: { value: "70000" } });
   fireEvent.submit(document.querySelector("form")!);
   await waitFor(() => assert.equal(writes(sent).length, 1));
   assert.deepEqual((writes(sent)[0]!.body as { rules: unknown }).rules, [
     { type: "FIXED", config: { cents: 70_000 } },
     { type: "TIERED", config: { tiers: [{ minCents: 2_000_000, percent: 10 }] } },
     { type: "LOYALTY_POINTS", config: { multiplier: 2 } },
+    { type: "GIFT_WITH_PURCHASE", config: { giftProductId: "ent_mug", minCents: 1_000_000 } },
   ]);
+});
+
+const ruleTypes = (spec: RequestSpec) => spec.path === "/admin/coupons/rule-types";
+
+test("the rule types are waited for, and nothing is offered meanwhile", async () => {
+  renderScreen(<CouponsScreen view="form" />, {
+    ...as,
+    // An answer that never comes.
+    answer: (spec) => (ruleTypes(spec) ? (new Promise(() => {}) as never) : null),
+  });
+  await screen.findByLabelText(/^Code/);
+  await new Promise((resolve) => setTimeout(resolve, 20));
+  assert.ok(screen.queryByRole("button", { name: "Add a condition" }) === null);
+  assert.ok(screen.queryByText("This code takes nothing off yet.") === null);
+});
+
+test("rule types that cannot be read are said, with a way to ask again", async () => {
+  const { sent } = renderScreen(<CouponsScreen view="form" />, {
+    ...as,
+    answer: (spec) =>
+      ruleTypes(spec) ? refusal(500, "INTERNAL", "The rule types are away.") : null,
+  });
+  assert.ok(await screen.findByText("The rule types are away."));
+  assert.ok(screen.queryByRole("button", { name: "Add a condition" }) === null);
+  const asked = () => sent.filter(ruleTypes).length;
+  const before = asked();
+  fireEvent.click(screen.getByRole("button", { name: /again|retry/i }));
+  await waitFor(() => assert.ok(asked() > before));
+});
+
+test("no rule types offers nothing to add, and says so", async () => {
+  renderScreen(<CouponsScreen view="form" />, {
+    ...as,
+    answer: (spec) => (ruleTypes(spec) ? { ok: true, status: 200, body: { items: [] } } : null),
+  });
+  assert.equal((await screen.findAllByText("There is nothing of this kind to add.")).length, 2);
+  assert.ok(screen.queryByRole("button", { name: "Add a condition" }) === null);
+  assert.ok(screen.queryByRole("button", { name: "Add a discount" }) === null);
+});
+
+test("a rule is drawn from its type: its help, and a control for each setting", async () => {
+  renderScreen(<CouponsScreen view="form" />, as);
+  fireEvent.click(await screen.findByRole("button", { name: "Add a condition" }));
+  fireEvent.change(screen.getByLabelText(/^What to check/), {
+    target: { value: "USAGE_LIMIT" },
+  });
+  assert.ok(await screen.findByText(/Limits how many times the code can be used/));
+  assert.ok(screen.getByLabelText(/^In total, at most/));
+  assert.ok(screen.getByLabelText(/^Per customer, at most/));
+  const scope = screen.getByLabelText(/^Counted over/) as HTMLSelectElement;
+  assert.deepEqual(
+    Array.from(scope.options).map(({ text }) => text),
+    ["None", "This code alone", "Every code of its promotion"],
+  );
 });
 
 test("a code its promotion governs offers no rules to change, and sends none", async () => {
@@ -196,9 +276,11 @@ test("an amount is typed in the shop's currency and sent in its smallest unit", 
   const { sent, pushed } = renderScreen(<CouponsScreen view="form" />, { ...as, answer: euro });
   fireEvent.change(await screen.findByLabelText(/^Code/), { target: { value: "EURO5" } });
   fireEvent.click(await screen.findByRole("button", { name: "Add a condition" }));
-  fireEvent.change(screen.getByLabelText(/^What to check/), { target: { value: "subtotal" } });
+  fireEvent.change(screen.getByLabelText(/^What to check/), { target: { value: "MIN_TOTAL" } });
   fireEvent.change(await screen.findByLabelText(/^At least/), { target: { value: "12.5" } });
-  fireEvent.click(screen.getByRole("radio", { name: "A fixed amount" }));
+  assert.ok(screen.getByText(/You type them here in units of the shop’s main currency \(EUR\)/));
+  fireEvent.click(screen.getByRole("button", { name: "Add a discount" }));
+  fireEvent.change(screen.getByLabelText(/^What it takes off/), { target: { value: "FIXED" } });
   fireEvent.change(await screen.findByLabelText(/^Amount/), { target: { value: "5" } });
   assert.ok(await screen.findByText("€5.00 off on orders of at least €12.50."));
   fireEvent.submit(document.querySelector("form")!);
@@ -263,6 +345,13 @@ test("deleting asks for the code before it sends anything", async () => {
   await waitFor(() => assert.equal(writes(sent).length, 1));
   assert.equal(writes(sent)[0]!.method, "DELETE");
   assert.equal(writes(sent)[0]!.path, "/admin/coupons/cpn_old");
+});
+
+test("a code's page says its rules in one sentence, and what it keeps", async () => {
+  renderScreen(detail("cpn_points"), as);
+  fireEvent.mouseDown(await screen.findByRole("tab", { name: "Rules" }), { button: 0 });
+  assert.ok(await screen.findByText(/These 2 rules are kept as they are/));
+  assert.ok(screen.getByText("Gift with purchase"));
 });
 
 test("a code's page says its rules in one sentence", async () => {

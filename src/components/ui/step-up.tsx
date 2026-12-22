@@ -1,6 +1,6 @@
 "use client";
 
-import { ShieldCheck } from "lucide-react";
+import { KeyRound, ShieldCheck } from "lucide-react";
 import { useTranslations } from "next-intl";
 import * as React from "react";
 
@@ -14,6 +14,7 @@ import {
   type StepUpAdapter,
   type StepUpFactor,
   type StepUpOutcome,
+  type StepUpPasskey,
   type StepUpReason,
 } from "@/lib/api/react/step-up";
 
@@ -23,6 +24,8 @@ export interface StepUpDialogProps {
   factor: StepUpFactor;
   /** Trade the factor for a grant; the adapter's `exchange`. */
   exchange: StepUpAdapter["exchange"];
+  /** Offered beside the typed factor where the adapter has one. */
+  passkey?: StepUpPasskey;
   /** `true` once a grant is held, `false` when the operator cancels. */
   onDone: (granted: boolean) => void;
 }
@@ -40,7 +43,14 @@ export interface StepUpDialogProps {
  * The factor lives in this dialog's state and nowhere else: no URL, no storage,
  * no log. Each time the dialog is asked it starts empty.
  */
-export function StepUpDialog({ open, reason, factor, exchange, onDone }: StepUpDialogProps) {
+export function StepUpDialog({
+  open,
+  reason,
+  factor,
+  exchange,
+  passkey,
+  onDone,
+}: StepUpDialogProps) {
   const [value, setValue] = React.useState("");
   const [pending, setPending] = React.useState(false);
   const tCommon = useTranslations("common");
@@ -51,6 +61,8 @@ export function StepUpDialog({ open, reason, factor, exchange, onDone }: StepUpD
   // Starts as what the adapter expects, and changes when the server asks for
   // the other one.
   const [asked, setAsked] = React.useState(factor);
+  // Read once: whether this browser and this operator can answer with a passkey.
+  const [offerPasskey] = React.useState(() => passkey?.offered() ?? false);
   const inFlight = React.useRef<AbortController | null>(null);
 
   // One tick a second while the server's wait runs, and none otherwise.
@@ -73,7 +85,7 @@ export function StepUpDialog({ open, reason, factor, exchange, onDone }: StepUpD
     onDone(granted);
   };
 
-  const attempt = async (proof: { password?: string; code?: string }) => {
+  const attempt = async (proof: { password?: string; code?: string } | "passkey") => {
     setMissing(false);
     setPending(true);
     const controller = new AbortController();
@@ -81,7 +93,16 @@ export function StepUpDialog({ open, reason, factor, exchange, onDone }: StepUpD
     let outcome: StepUpOutcome | null = null;
     let failure: string | null = null;
     try {
-      outcome = await exchange(proof, controller.signal);
+      if (proof === "passkey") {
+        outcome = await passkey!.prove(controller.signal);
+        // The operator closed the browser's prompt: back to the choice, unsaid.
+        if (outcome === null) {
+          if (!controller.signal.aborted) setPending(false);
+          return;
+        }
+      } else {
+        outcome = await exchange(proof, controller.signal);
+      }
     } catch (error) {
       // Not a refusal: the exchange never got an answer. Said as what it is,
       // and the operator's factor stays in the box to send again.
@@ -144,6 +165,13 @@ export function StepUpDialog({ open, reason, factor, exchange, onDone }: StepUpD
       wait={wait}
       onSubmit={submit}
       onCancel={() => finish(false)}
+      onPasskey={
+        offerPasskey
+          ? () => {
+              if (!pending && wait === 0) void attempt("passkey");
+            }
+          : undefined
+      }
     />
   );
 }
@@ -166,6 +194,8 @@ export interface StepUpDialogViewProps {
   wait: number;
   onSubmit: (event: React.FormEvent<HTMLFormElement>) => void;
   onCancel: () => void;
+  /** Drawn as a second way to answer, where a passkey is offered. */
+  onPasskey?: () => void;
 }
 
 /**
@@ -184,6 +214,7 @@ export function StepUpDialogView({
   wait,
   onSubmit,
   onCancel,
+  onPasskey,
 }: StepUpDialogViewProps) {
   const t = useTranslations("ui.step-up");
   const error =
@@ -229,6 +260,19 @@ export function StepUpDialogView({
               />
             )}
           </FormField>
+          {onPasskey && (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="mt-3 w-full"
+              onClick={onPasskey}
+              disabled={pending || wait > 0}
+            >
+              <KeyRound aria-hidden="true" />
+              {t("passkey")}
+            </Button>
+          )}
         </ModalBody>
         <ModalFooter>
           <Button type="button" variant="outline" size="sm" onClick={onCancel}>

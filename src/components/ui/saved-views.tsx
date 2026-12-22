@@ -13,10 +13,12 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
+import { NumberValue } from "@/components/ui/number-value";
 import { NativeSelect } from "@/components/ui/native-select";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Skeleton } from "@/components/ui/skeleton";
 import { StatusChip } from "@/components/ui/status-chip";
+import { TAB_COUNT_CLASS } from "@/components/ui/tabs";
 import { useToast } from "@/components/ui/toast";
 import type { ColumnPreferences } from "@/hooks/useTablePreferences";
 import { isAppError } from "@/lib/api/app-error";
@@ -63,6 +65,12 @@ export interface SavedViewsProps extends Omit<React.ComponentPropsWithoutRef<"di
   status?: "ready" | "loading" | "error";
   /** Asks for the views again, after `status: "error"`. */
   onRetry?: () => void;
+  /**
+   * How many rows each view answers, by id, shown on its tab. They may come
+   * after the views; a view with no number here, or `null`, shows none,
+   * never a 0 it was not given.
+   */
+  counts?: Readonly<Record<string, number | null>>;
 }
 
 const SCOPES: SavedViewScope[] = ["PRIVATE", "ROLE", "ALL"];
@@ -91,6 +99,7 @@ export function SavedViews({
   layout = "menu",
   status = "ready",
   onRetry,
+  counts,
   className,
   ...props
 }: SavedViewsProps) {
@@ -200,6 +209,7 @@ export function SavedViews({
       >
         {[null, ...views].map((view) => {
           const pressed = view ? view.id === active?.id : active === null;
+          const count = view ? counts?.[view.id] : undefined;
           return (
             <button
               key={view?.id ?? ""}
@@ -225,6 +235,12 @@ export function SavedViews({
                 <>
                   {" "}
                   <span className="text-theme-xs text-foreground-subtle">{t("default")}</span>
+                </>
+              )}
+              {typeof count === "number" && (
+                <>
+                  {" "}
+                  <NumberValue value={count} className={TAB_COUNT_CLASS} />
                 </>
               )}
             </button>

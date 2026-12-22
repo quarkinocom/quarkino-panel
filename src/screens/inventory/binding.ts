@@ -27,6 +27,7 @@ import { CompleteDialog } from "./CompleteDialog";
 import { CountPage } from "./CountPage";
 import { KindsDialog } from "./KindsDialog";
 import { MovementDialog } from "./MovementDialog";
+import { TransferDialog } from "./TransferDialog";
 import { OptionPictures } from "./OptionPictures";
 import { OptionPicturesDialog } from "./OptionPicturesDialog";
 import { PieceOrders } from "./PieceOrders";
@@ -354,6 +355,19 @@ const stocktake: RecordBinding<Stocktake> = {
   },
 };
 
+const PIECE_TONE: Record<Piece["state"], Chip["tone"]> = {
+  AVAILABLE: "success",
+  RESERVED: "info",
+  SOLD: "neutral",
+  WITHDRAWN: "warning",
+};
+
+/** Where one piece stands: on the shelf, held for someone, sold, or taken out. */
+const pieceState = ({ state: one }: Piece, { words }: Reading): Chip => ({
+  label: words(`piece-${one}`),
+  tone: PIECE_TONE[one],
+});
+
 const item: RecordBinding<Piece> = {
   kind: "record",
   source: {
@@ -367,8 +381,7 @@ const item: RecordBinding<Piece> = {
       rows: {
         serial: { value: ({ serial }: Piece) => serial },
         unit: { value: ({ productUnit }: Piece) => productUnit?.code },
-        // Free words in the contract, so they are shown as they came.
-        state: { value: ({ state: one }: Piece): Chip => ({ label: one, tone: "neutral" }) },
+        state: { value: pieceState },
         condition: { value: ({ condition }: Piece) => condition },
         acquired: {
           value: ({ acquiredAt }: Piece, { locale }: Reading) =>
@@ -545,6 +558,7 @@ export const binding: PageBinding = {
   },
   dialogs: {
     movement: { kind: "custom", Component: MovementDialog },
+    transfer: { kind: "custom", Component: TransferDialog },
     thresholds: setThresholds,
     retire: { kind: "custom", Component: RetireDialog },
     variant,

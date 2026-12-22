@@ -257,6 +257,7 @@ function Answered({ report, ask, onAsk }: { report: Report; ask: Ask; onAsk: (as
     { placeholderData: keepPreviousData },
     query,
   );
+  const rangeRefused = isRangeRefusal(error);
 
   const computeAgain = async () => {
     setBusy(true);
@@ -321,6 +322,8 @@ function Answered({ report, ask, onAsk }: { report: Report; ask: Ask; onAsk: (as
 
   const body = () => {
     if (!data) {
+      // Said on the window itself, where it can be put right; asking again cannot.
+      if (rangeRefused) return null;
       return error ? (
         <ReadFailure error={error} onRetry={() => void refetch()} />
       ) : (
@@ -343,6 +346,13 @@ function Answered({ report, ask, onAsk }: { report: Report; ask: Ask; onAsk: (as
 
   return (
     <>
+      <Question
+        key={addressOf({ ...ask, page: 1 }).toString()}
+        report={report}
+        ask={ask}
+        onAsk={onAsk}
+        refused={rangeRefused}
+      />
       <div className="flex flex-wrap gap-2">
         <Button
           type="button"
@@ -383,6 +393,10 @@ function Answered({ report, ask, onAsk }: { report: Report; ask: Ask; onAsk: (as
   );
 }
 
+/** A window whose start is after its end, refused by the server (a link can carry one). */
+const isRangeRefusal = (error: unknown) =>
+  isAppError(error) && error.status === 422 && Boolean(error.fields?.from ?? error.fields?.to);
+
 /** One report: what it is asked, when its figures are from, and the figures. */
 export function ReportView() {
   const { params, reading, viewHref } = usePage();
@@ -421,12 +435,6 @@ export function ReportView() {
           </p>
         )}
       </div>
-      <Question
-        key={addressOf({ ...ask, page: 1 }).toString()}
-        report={record}
-        ask={ask}
-        onAsk={put}
-      />
       <Answered report={record} ask={ask} onAsk={put} />
     </div>
   );

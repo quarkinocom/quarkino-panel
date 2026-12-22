@@ -32,6 +32,7 @@ const role = (
   description: null,
   isSystem: true,
   sortOrder: 100 - level,
+  version: "2026-12-01T09:00:00.000Z",
   ...more,
 });
 

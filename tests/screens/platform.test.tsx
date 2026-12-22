@@ -8,7 +8,7 @@ import type { RequestSpec } from "../../src/lib/api/transport.ts";
 import type { Reading } from "../../src/lib/pages/binding.ts";
 import { PlatformScreen } from "../../src/screens/platform/PlatformScreen.tsx";
 import { restorable, toolsOf } from "../../src/screens/platform/records.ts";
-import { renderScreen, type ScreenOptions } from "../support/screen.tsx";
+import { refusal, renderScreen, type ScreenOptions } from "../support/screen.tsx";
 
 const show = (ui: React.ReactElement, options: ScreenOptions = {}) =>
   renderScreen(ui, { permissions: ["users.list"], ...options });
@@ -163,4 +163,83 @@ test("a setting's earlier value is put back from its history", async () => {
       },
     ]),
   );
+});
+
+test("a record's labels are read, and one kept for other operators cannot be taken off", async () => {
+  const { sent } = show(record("order", "ord_1"));
+  assert.ok(await screen.findByRole("heading", { name: "Labels on this record" }));
+  await screen.findByText("Phone follow-up");
+  assert.ok(screen.getByText("Fraud review"));
+  assert.ok(screen.getByText("Kept for other operators"));
+  assert.ok(screen.queryByRole("button", { name: "Remove the “Fraud review” label" }) === null);
+  assert.ok(
+    sent.some(
+      ({ method, path }) => method === "GET" && path === "/admin/labels/records/orders/ord_1",
+    ),
+  );
+  fireEvent.click(screen.getByRole("button", { name: "Remove the “Phone follow-up” label" }));
+  await screen.findByText("Label removed", { exact: true });
+  assert.deepEqual(writes(sent), [
+    { call: "DELETE /admin/labels/phone_follow_up/on/orders/ord_1", body: undefined },
+  ]);
+  await waitFor(() => assert.ok(screen.queryByText("Phone follow-up") === null));
+});
+
+test("adding a label offers only those this operator may put on this kind of record", async () => {
+  const { sent } = show(record("order", "ord_1"));
+  fireEvent.click(await screen.findByRole("button", { name: "Add a label" }));
+  const dialog = within(await screen.findByRole("dialog"));
+  await dialog.findByRole("option", { name: "VIP" });
+  // Already on it, and kept for others: neither is offered.
+  assert.ok(dialog.queryByRole("option", { name: "Phone follow-up" }) === null);
+  assert.ok(dialog.queryByRole("option", { name: "Fraud review" }) === null);
+  fireEvent.change(dialog.getByRole("combobox", { name: /^Label/ }), {
+    target: { value: "vip" },
+  });
+  fireEvent.click(dialog.getByRole("button", { name: "Add" }));
+  await waitFor(() =>
+    assert.deepEqual(writes(sent), [
+      { call: "PUT /admin/labels/vip/on/orders/ord_1", body: undefined },
+    ]),
+  );
+});
+
+test("a record whose labels this operator may not read shows none, and keeps its tools", async () => {
+  show(record("order", "ord_1"), {
+    answer: ({ path }) =>
+      path === "/admin/labels/records/orders/ord_1" ? refusal(403, "FORBIDDEN", "No.") : null,
+  });
+  await screen.findByText("Confirmed by Amir Kazemi");
+  assert.ok(screen.queryByRole("heading", { name: "Labels on this record" }) === null);
+  assert.ok(screen.queryByText("No.") === null);
+});
+
+test("a kind of record no label goes on has no labels box", async () => {
+  show(record("setting", "cart_hold_minutes"));
+  await screen.findByRole("button", { name: "Restore the previous value" });
+  assert.ok(screen.queryByRole("heading", { name: "Labels on this record" }) === null);
+});
+
+test("a label is renamed with its translations, and its key is kept", async () => {
+  const { sent } = show(<PlatformScreen view="labels" />);
+  const row = await screen.findByRole("row", { name: /VIP/ });
+  const menu = within(row)
+    .getAllByRole("button")
+    .find((one) => one.getAttribute("aria-haspopup"))!;
+  fireEvent.keyDown(menu, { key: "Enter" });
+  fireEvent.click(await screen.findByRole("menuitem", { name: "Rename" }));
+  const dialog = within(await screen.findByRole("dialog"));
+  const name = dialog.getAllByRole("textbox", { name: /^Name/ })[0] as HTMLInputElement;
+  assert.equal(name.value, "VIP");
+  fireEvent.change(name, { target: { value: "Gold" } });
+  fireEvent.click(dialog.getByRole("button", { name: "Save name" }));
+  await waitFor(() =>
+    assert.deepEqual(writes(sent), [
+      {
+        call: "PATCH /admin/labels/lbl_2",
+        body: { name: "Gold", translations: { fa: { name: "مشتری ویژه" } } },
+      },
+    ]),
+  );
+  await screen.findByText("Label renamed", { exact: true });
 });
