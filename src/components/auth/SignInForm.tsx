@@ -4,7 +4,7 @@ import Link from "next/link";
 import * as React from "react";
 
 import { TwoFactorForm } from "@/components/auth/TwoFactorForm";
-import { AuthBackLink, AuthFailure, AuthHeading } from "@/components/auth/auth-chrome";
+import { AuthBackLink, AuthFailure, AuthForm, AuthHeading } from "@/components/auth/auth-chrome";
 import Button from "@/components/ui/button";
 import { FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
@@ -100,49 +100,47 @@ export default function SignInForm() {
       <AuthBackLink label={t("back-to-dashboard")} />
       <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center">
         <AuthHeading title={t("sign-in")} description={t("enter-your-email-and-password-to")} />
-        <form onSubmit={onSubmit} noValidate>
-          <div className="space-y-6">
-            {failure}
-            {/* FormField owns the label, the error association and aria-invalid,
+        <AuthForm onSubmit={onSubmit}>
+          {failure}
+          {/* FormField owns the label, the error association and aria-invalid,
                 so a red border always comes with an announced message rather
                 than being decoration. */}
-            <FormField label={t("email")} error={fieldError("email")} required>
-              <Input
-                name="email"
-                placeholder="you@example.com"
-                type="email"
-                autoComplete="username"
-                value={email}
-                onChange={(event) => setEmail(event.target.value)}
-              />
-            </FormField>
-            <FormField label={t("password")} error={fieldError("password")} required>
-              <PasswordInput
-                name="password"
-                placeholder={t("enter-your-password")}
-                autoComplete="current-password"
-                value={password}
-                onChange={(event) => setPassword(event.target.value)}
-              />
-            </FormField>
-            <Button asChild variant="ghost" size="sm">
-              <Link href="/forgot-password">{t("forgot-password")}</Link>
-            </Button>
-            <Button
-              className="w-full"
-              size="sm"
-              type="submit"
-              loading={pending}
-              disabled={waitSeconds > 0}
-            >
-              {checking
-                ? t("checking")
-                : pending
-                  ? t("signing-in")
-                  : (signInWaitLabel(waitSeconds, t) ?? t("sign-in"))}
-            </Button>
-          </div>
-        </form>
+          <FormField label={t("email")} error={fieldError("email")} required>
+            <Input
+              name="email"
+              placeholder="you@example.com"
+              type="email"
+              autoComplete="username"
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+            />
+          </FormField>
+          <FormField label={t("password")} error={fieldError("password")} required>
+            <PasswordInput
+              name="password"
+              placeholder={t("enter-your-password")}
+              autoComplete="current-password"
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+            />
+          </FormField>
+          <Button asChild variant="ghost" size="sm">
+            <Link href="/forgot-password">{t("forgot-password")}</Link>
+          </Button>
+          <Button
+            className="w-full"
+            size="sm"
+            type="submit"
+            loading={pending}
+            disabled={waitSeconds > 0}
+          >
+            {checking
+              ? t("checking")
+              : pending
+                ? t("signing-in")
+                : (signInWaitLabel(waitSeconds, t) ?? t("sign-in"))}
+          </Button>
+        </AuthForm>
       </div>
     </div>
   );

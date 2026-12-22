@@ -3,7 +3,7 @@ import { ChevronLeft, KeyRound } from "lucide-react";
 import { useTranslations } from "next-intl";
 import * as React from "react";
 
-import { AuthHeading } from "@/components/auth/auth-chrome";
+import { AuthForm, AuthHeading } from "@/components/auth/auth-chrome";
 import Button from "@/components/ui/button";
 import { FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
@@ -79,66 +79,64 @@ export function TwoFactorForm({
           title={t("two-factor-title")}
           description={t(recovery ? "recovery-description" : "two-factor-description")}
         />
-        <form onSubmit={submit} noValidate>
-          <div className="space-y-6">
-            {failure}
-            {/* Focused on arrival: the page changed under the operator, and the
+        <AuthForm onSubmit={submit}>
+          {failure}
+          {/* Focused on arrival: the page changed under the operator, and the
                 field is the only thing on it to do. Keyed, so switching between
                 the two controls focuses the one that replaced the other. */}
-            {recovery ? (
-              <FormField key="recovery" label={t("recovery-code")} error={error} required>
-                <Input
-                  name="recovery-code"
-                  dir="ltr"
-                  autoComplete="off"
-                  autoCapitalize="none"
-                  spellCheck={false}
-                  autoFocus
-                  value={code}
-                  onChange={(event) => change(event.target.value)}
-                />
-              </FormField>
-            ) : (
-              <FormField key="code" label={t("code")} error={error} required>
-                <OneTimeCodeInput length={CODE_LENGTH} autoFocus value={code} onChange={change} />
-              </FormField>
-            )}
+          {recovery ? (
+            <FormField key="recovery" label={t("recovery-code")} error={error} required>
+              <Input
+                name="recovery-code"
+                dir="ltr"
+                autoComplete="off"
+                autoCapitalize="none"
+                spellCheck={false}
+                autoFocus
+                value={code}
+                onChange={(event) => change(event.target.value)}
+              />
+            </FormField>
+          ) : (
+            <FormField key="code" label={t("code")} error={error} required>
+              <OneTimeCodeInput length={CODE_LENGTH} autoFocus value={code} onChange={change} />
+            </FormField>
+          )}
+          <Button
+            className="w-full"
+            size="sm"
+            type="submit"
+            loading={pending}
+            disabled={waitSeconds > 0}
+          >
+            {pending
+              ? t("signing-in")
+              : (signInWaitLabel(waitSeconds, t) ?? t("verify-and-sign-in"))}
+          </Button>
+          {onPasskey && (
             <Button
               className="w-full"
+              variant="outline"
               size="sm"
-              type="submit"
-              loading={pending}
-              disabled={waitSeconds > 0}
+              disabled={pending || waitSeconds > 0}
+              onClick={() => void onPasskey()}
             >
-              {pending
-                ? t("signing-in")
-                : (signInWaitLabel(waitSeconds, t) ?? t("verify-and-sign-in"))}
+              <KeyRound aria-hidden="true" />
+              {t("use-passkey")}
             </Button>
-            {onPasskey && (
-              <Button
-                className="w-full"
-                variant="outline"
-                size="sm"
-                disabled={pending || waitSeconds > 0}
-                onClick={() => void onPasskey()}
-              >
-                <KeyRound aria-hidden="true" />
-                {t("use-passkey")}
-              </Button>
-            )}
-            <Button
-              className="w-full"
-              variant="ghost"
-              size="sm"
-              onClick={() => {
-                setRecovery(!recovery);
-                change("");
-              }}
-            >
-              {t(recovery ? "use-app-code" : "use-recovery-code")}
-            </Button>
-          </div>
-        </form>
+          )}
+          <Button
+            className="w-full"
+            variant="ghost"
+            size="sm"
+            onClick={() => {
+              setRecovery(!recovery);
+              change("");
+            }}
+          >
+            {t(recovery ? "use-app-code" : "use-recovery-code")}
+          </Button>
+        </AuthForm>
       </div>
     </div>
   );

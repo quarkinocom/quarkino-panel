@@ -182,7 +182,11 @@ test("a puzzle is solved without asking the operator for anything", async ({
   expect(consoleErrors).toEqual([]);
 });
 
-test("a first password is replaced before the panel opens", async ({ page, consoleErrors }) => {
+test("a first password is replaced before the panel opens", async ({
+  page,
+  context,
+  consoleErrors,
+}) => {
   await page.goto("/signin");
   await page.getByLabel("Email").fill(FIXTURE_FIRST_PASSWORD.email);
   await page.getByLabel(/^Password/).fill(OPERATOR.password);
@@ -198,6 +202,36 @@ test("a first password is replaced before the panel opens", async ({ page, conso
 
   await expect(page.getByRole("heading", { name: "Change your password" })).toHaveCount(0);
   await expect(page.getByRole("navigation").first()).toBeVisible();
+  // The same session, now cleared: not swapped for another by a refresh.
+  const session = (await context.cookies()).find((c) => /panel_session$/.test(c.name));
+  expect(session?.value.startsWith(FIXTURE_FIRST_PASSWORD.accessToken)).toBe(true);
+  expect(consoleErrors).toEqual([]);
+});
+
+/** Whatever an auth form holds, as it would read in an address. */
+const SECRET_IN_ADDRESS =
+  /[?&](password|current-password|new-password|repeat-password|code|email)=/;
+
+test("a sign-in typed while the page is still loading never reaches the address", async ({
+  page,
+  consoleErrors,
+}) => {
+  const addresses: string[] = [];
+  page.on("request", (request) => addresses.push(request.url()));
+  // A slow phone: the sign-in page is on screen, from the server, seconds
+  // before its scripts arrive.
+  await page.route(/\/_next\/static\/chunks\/.+\.js$/, async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 3000));
+    await route.continue();
+  });
+  await page.goto("/signin", { waitUntil: "commit" });
+  await page.getByLabel("Email").fill(OPERATOR.email);
+  await page.getByLabel(/^Password/).fill(OPERATOR.password);
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
+
+  await expect(page.getByRole("navigation").first()).toBeVisible();
+  await expect(page).not.toHaveURL(/\/signin/);
+  expect(addresses.filter((address) => SECRET_IN_ADDRESS.test(address))).toEqual([]);
   expect(consoleErrors).toEqual([]);
 });
 
@@ -229,7 +263,7 @@ test("a first password typed while the page is still loading is kept", async ({
   // page, and the heading is briefly gone while it does.
   await expect(page.getByRole("navigation").first()).toBeVisible();
   await expect(page.getByRole("heading", { name: "Change your password" })).toHaveCount(0);
-  await expect(page).not.toHaveURL(/password=/);
+  await expect(page).not.toHaveURL(SECRET_IN_ADDRESS);
   expect(consoleErrors).toEqual([]);
 });
 

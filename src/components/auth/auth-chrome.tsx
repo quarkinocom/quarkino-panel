@@ -4,6 +4,7 @@ import Link from "next/link";
 import * as React from "react";
 
 import Button from "@/components/ui/button";
+import { useHydrated } from "@/hooks/useHydrated";
 import { ChevronLeft } from "lucide-react";
 
 /**
@@ -78,5 +79,41 @@ export function AuthFailure({ message, requestId }: { message: string; requestId
         </p>
       )}
     </div>
+  );
+}
+
+/**
+ * Where a form that takes a secret goes if the browser ever sends it itself.
+ *
+ * It should never happen: `AuthForm` cannot be used before its script runs.
+ * This is the second line. A form with no method is sent as a GET, and a GET
+ * puts every field in the address, where history, logs and the next page's
+ * `Referer` keep it. So the method is POST, to a route that reads nothing and
+ * sends the browser back to the page it came from.
+ */
+export const NO_SCRIPT_ACTION = "/api/auth/no-script";
+
+/**
+ * A form that takes a password or a code.
+ *
+ * Everything in it sits in a fieldset that is disabled until the page is live,
+ * so nothing can be typed into it and lost, or sent by the browser, before the
+ * script that handles it is running. Its children are stacked as the auth
+ * screens stack them.
+ */
+export function AuthForm({
+  onSubmit,
+  children,
+}: {
+  onSubmit: (event: React.FormEvent<HTMLFormElement>) => void;
+  children: React.ReactNode;
+}) {
+  const hydrated = useHydrated();
+  return (
+    <form method="post" action={NO_SCRIPT_ACTION} onSubmit={onSubmit} noValidate>
+      <fieldset disabled={!hydrated} className="min-w-0 space-y-6">
+        {children}
+      </fieldset>
+    </form>
   );
 }

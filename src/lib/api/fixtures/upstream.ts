@@ -312,7 +312,11 @@ export async function fixtureUpstream(
   }
 
   if (path === config.workspacesPath || path === config.accessPath) {
-    if (!presents(init, FIXTURE_ACCESS_TOKEN, config.cookieNames.access)) {
+    // A first password, once replaced, is the same session with nothing held
+    // back any more: the backend keeps the session that changed it.
+    const first = firstPasswordToken(init, config.cookieNames.access);
+    const cleared = first !== undefined && firstPassword.replaced.has(first);
+    if (!cleared && !presents(init, FIXTURE_ACCESS_TOKEN, config.cookieNames.access)) {
       return refused("auth.missing_or_invalid_access_token");
     }
     if (path === config.workspacesPath) return json({ organizations: FIXTURE_MEMBERSHIPS });

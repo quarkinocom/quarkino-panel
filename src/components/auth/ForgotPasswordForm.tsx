@@ -2,7 +2,7 @@
 import { useTranslations } from "next-intl";
 import * as React from "react";
 
-import { AuthFailure, AuthHeading, AuthScreen } from "@/components/auth/auth-chrome";
+import { AuthFailure, AuthForm, AuthHeading, AuthScreen } from "@/components/auth/auth-chrome";
 import Button from "@/components/ui/button";
 import { FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
@@ -53,33 +53,31 @@ export default function ForgotPasswordForm() {
       ) : (
         <>
           <AuthHeading title={t("forgot-title")} description={t("forgot-description")} />
-          <form onSubmit={submit} noValidate>
-            <div className="space-y-6">
-              {error && (
-                <AuthFailure
-                  message={signInFailureMessage(error, error.retryAfterSeconds ?? 0, tSignIn)}
-                  requestId={error.requestId}
-                />
-              )}
-              <FormField
-                label={tSignIn("email")}
-                error={error?.fields?.email ?? (missing ? tSignIn("email-required") : undefined)}
-                required
-              >
-                <Input
-                  name="email"
-                  type="email"
-                  autoComplete="username"
-                  placeholder="you@example.com"
-                  value={email}
-                  onChange={(event) => setEmail(event.target.value)}
-                />
-              </FormField>
-              <Button className="w-full" size="sm" type="submit" loading={pending}>
-                {t("send-link")}
-              </Button>
-            </div>
-          </form>
+          <AuthForm onSubmit={submit}>
+            {error && (
+              <AuthFailure
+                message={signInFailureMessage(error, error.retryAfterSeconds ?? 0, tSignIn)}
+                requestId={error.requestId}
+              />
+            )}
+            <FormField
+              label={tSignIn("email")}
+              error={error?.fields?.email ?? (missing ? tSignIn("email-required") : undefined)}
+              required
+            >
+              <Input
+                name="email"
+                type="email"
+                autoComplete="username"
+                placeholder="you@example.com"
+                value={email}
+                onChange={(event) => setEmail(event.target.value)}
+              />
+            </FormField>
+            <Button className="w-full" size="sm" type="submit" loading={pending}>
+              {t("send-link")}
+            </Button>
+          </AuthForm>
         </>
       )}
     </AuthScreen>
