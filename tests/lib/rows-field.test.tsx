@@ -65,7 +65,14 @@ test("a row is checked by its columns, and a row with nothing in it is no answer
   const config = {
     rows: {
       columns: [
-        { name: "name", header: "Name", kind: "text", required: true, pattern: "^[a-z]+$" },
+        {
+          name: "name",
+          header: "Name",
+          kind: "text",
+          required: true,
+          unique: true,
+          pattern: "^[a-z]+$",
+        },
         { name: "width", header: "Width", kind: "number", min: 1, max: 10 },
       ],
       newRow: {},
@@ -77,5 +84,8 @@ test("a row is checked by its columns, and a row with nothing in it is no answer
   assert.deepEqual(validateRows([{ name: "Card" }], { config }), { key: "rows-invalid" });
   assert.deepEqual(validateRows([{ name: "card", width: 11 }], { config }), {
     key: "rows-invalid",
+  });
+  assert.deepEqual(validateRows([{ name: "card" }, { name: "card " }], { config }), {
+    key: "duplicate-keys",
   });
 });

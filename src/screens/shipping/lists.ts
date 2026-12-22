@@ -52,10 +52,13 @@ const picked = (
  * its smallest unit as the server does. Without it, an amount could be saved ten
  * or a hundred times too large.
  */
-export function useShopCurrency(): string | null {
+export function useShopCurrency(): { code: string | null; loading: boolean } {
   const read = useRead<Answer<"listCurrencies">>(listCurrencies, PAGE);
   const shop = read.data?.currencies.find(({ isDefault }) => isDefault);
-  return shop && minorUnitDigits(shop.code) === shop.minorUnit ? shop.code : null;
+  return {
+    code: shop && minorUnitDigits(shop.code) === shop.minorUnit ? shop.code : null,
+    loading: read.isPending && !read.isError,
+  };
 }
 
 export function useCountries(enabled = true): Picked {

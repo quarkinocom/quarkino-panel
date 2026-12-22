@@ -14070,8 +14070,7 @@
               "help": "As 2027-03-21. The day in your own calendar is written below."
             },
             "cut": {
-              "label": "Cut-off time",
-              "help": "Such as 14:00"
+              "label": "Cut-off time"
             },
             "tz": {
               "label": "Courier’s time zone",
@@ -14104,8 +14103,7 @@
               "label": "Seats a day"
             },
             "from": {
-              "label": "From",
-              "help": "Such as 09:00"
+              "label": "From"
             },
             "to": {
               "label": "To",
@@ -14131,8 +14129,7 @@
               "label": "Label"
             },
             "from": {
-              "label": "From",
-              "help": "Such as 09:00"
+              "label": "From"
             },
             "to": {
               "label": "To",
@@ -14329,10 +14326,6 @@
         "unit-cm": "cm",
         "unit-percent": "%",
         "weight": "{kg, number} kg",
-        "length": "{cm, number} cm",
-        "range-between": "{from} to {to}",
-        "range-from": "{from} or more",
-        "range-to": "up to {to}",
         "tier-add": "Add a band",
         "tier-up-to-amount": "Order value up to",
         "tier-up-to-weight": "Weight up to",
@@ -14355,10 +14348,7 @@
           "module": "Set by an add-on; it is kept as it is.",
           "unfinished": "Not finished yet.",
           "destination": "Only for delivery to {places}",
-          "weight_range": "Only for parcels of {range}",
-          "dimension_limit": "Not for an item with a side longer than {size}",
-          "order_value_range": "Only for orders of {range}",
-          "item_count": "Only for orders of {range} items",
+          "dimension_limit": "Not for an item with a side longer than {cm, number} cm",
           "category_allow": "{count, plural, one {Only when every item is in the chosen collection} other {Only when every item is in one of # chosen collections}}",
           "category_deny": "{count, plural, one {Not when any item is in the chosen collection} other {Not when any item is in one of # chosen collections}}",
           "product_kind": "Only when every item is {kinds}",
@@ -14373,7 +14363,16 @@
           "percent_of_subtotal": "{percent} of the order value",
           "provider_quote": "Whatever {carrier} quotes",
           "volumetric_weight": "{amount} for each kilogram of weight or size, whichever is more (size divided by {divisor, number})",
-          "fragile_surcharge": "Adds {amount} when an item is fragile"
+          "fragile_surcharge": "Adds {amount} when an item is fragile",
+          "weight-between": "Only for parcels of {from, number} to {to, number} kg",
+          "weight-from": "Only for parcels of {from, number} kg or more",
+          "weight-to": "Only for parcels of up to {to, number} kg",
+          "value-between": "Only for orders of {from} to {to}",
+          "value-from": "Only for orders of {from} or more",
+          "value-to": "Only for orders of up to {to}",
+          "items-between": "Only for orders of {from, number} to {to, number} items",
+          "items-from": "Only for orders of {from, number} items or more",
+          "items-to": "Only for orders of up to {to, number} items"
         },
         "problem": {
           "required": "Fill in “{field}”.",
@@ -14487,7 +14486,8 @@
         },
         "setting-kept": "Set elsewhere and kept as it is",
         "setting-yes": "Yes",
-        "setting-no": "No"
+        "setting-no": "No",
+        "places-failed": "The list of countries and provinces could not be read. What is chosen stays; try again later."
       }
     },
     "spec-forms": {

@@ -268,7 +268,6 @@
       "تاریخ میلادی، مثل 2027-03-21. روز آن در تقویم شما زیر همین بخش نوشته می‌شود.",
       "As 2027-03-21. The day in your own calendar is written below."
     ],
-    "dialogs.window.fields.cut.help": ["مثل 14:00", "Such as 14:00"],
     "dialogs.window.fields.tz.help": ["مثل Asia/Tehran", "Such as Asia/Tehran"],
     "dialogs.window.callout.body": [
       "کل فرم با هم جایگزین می‌شود.",
@@ -278,8 +277,6 @@
       "نوبت‌ها و رزروها می‌مانند. تا وقتی این روش نوبت لازم دارد، بدون تقویم سفارش نمی‌پذیرد.",
       "The slots and the bookings stay. While the method needs a slot, it takes no order without a calendar."
     ],
-    "dialogs.newSlot.fields.from.help": ["مثل 09:00", "Such as 09:00"],
-    "dialogs.slot.fields.from.help": ["مثل 09:00", "Such as 09:00"],
     "dialogs.newSlot.body": [
       "نوبت‌ها روز هفته ندارند: ظرفیت هر روز یکی است.",
       "A slot has no weekday: it has the same seats every day."
@@ -529,10 +526,6 @@
     "unit-cm": ["سانتی‌متر", "cm"],
     "unit-percent": ["درصد", "%"],
     "weight": ["{kg, number} کیلوگرم", "{kg, number} kg"],
-    "length": ["{cm, number} سانتی‌متر", "{cm, number} cm"],
-    "range-between": ["{from} تا {to}", "{from} to {to}"],
-    "range-from": ["{from} یا بیشتر", "{from} or more"],
-    "range-to": ["تا {to}", "up to {to}"],
     "tier-add": ["افزودن پله", "Add a band"],
     "tier-up-to-amount": ["تا مبلغ سفارش", "Order value up to"],
     "tier-up-to-weight": ["تا وزن", "Weight up to"],
@@ -556,13 +549,10 @@
     ],
     "sum.unfinished": ["هنوز کامل نشده است.", "Not finished yet."],
     "sum.destination": ["فقط برای ارسال به {places}", "Only for delivery to {places}"],
-    "sum.weight_range": ["فقط برای بسته‌های {range}", "Only for parcels of {range}"],
     "sum.dimension_limit": [
-      "نه برای کالایی که ضلعی بلندتر از {size} دارد",
-      "Not for an item with a side longer than {size}"
+      "نه برای کالایی که ضلعی بلندتر از {cm, number} سانتی‌متر دارد",
+      "Not for an item with a side longer than {cm, number} cm"
     ],
-    "sum.order_value_range": ["فقط برای سفارش‌های {range}", "Only for orders of {range}"],
-    "sum.item_count": ["فقط برای سفارش‌هایی با {range} کالا", "Only for orders of {range} items"],
     "sum.category_allow": [
       "فقط وقتی هر کالا در یکی از {count, plural, other {# مجموعهٔ انتخاب‌شده}} باشد",
       "{count, plural, one {Only when every item is in the chosen collection} other {Only when every item is in one of # chosen collections}}"
@@ -732,6 +722,37 @@
     "setting-kind.kept": ["دیگر", "Other"],
     "setting-kept": ["جای دیگری تنظیم شده و همان‌طور می‌ماند", "Set elsewhere and kept as it is"],
     "setting-yes": ["بله", "Yes"],
-    "setting-no": ["خیر", "No"]
+    "setting-no": ["خیر", "No"],
+    "sum.weight-between": [
+      "فقط برای بسته‌های {from, number} تا {to, number} کیلوگرم",
+      "Only for parcels of {from, number} to {to, number} kg"
+    ],
+    "sum.weight-from": [
+      "فقط برای بسته‌های {from, number} کیلوگرم یا بیشتر",
+      "Only for parcels of {from, number} kg or more"
+    ],
+    "sum.weight-to": [
+      "فقط برای بسته‌های تا {to, number} کیلوگرم",
+      "Only for parcels of up to {to, number} kg"
+    ],
+    "sum.value-between": ["فقط برای سفارش‌های {from} تا {to}", "Only for orders of {from} to {to}"],
+    "sum.value-from": ["فقط برای سفارش‌های {from} یا بیشتر", "Only for orders of {from} or more"],
+    "sum.value-to": ["فقط برای سفارش‌های تا {to}", "Only for orders of up to {to}"],
+    "sum.items-between": [
+      "فقط برای سفارش‌هایی با {from, number} تا {to, number} کالا",
+      "Only for orders of {from, number} to {to, number} items"
+    ],
+    "sum.items-from": [
+      "فقط برای سفارش‌هایی با {from, number} کالا یا بیشتر",
+      "Only for orders of {from, number} items or more"
+    ],
+    "sum.items-to": [
+      "فقط برای سفارش‌هایی با حداکثر {to, number} کالا",
+      "Only for orders of up to {to, number} items"
+    ],
+    "places-failed": [
+      "فهرست کشورها و استان‌ها خوانده نشد. آنچه انتخاب شده می‌ماند؛ بعداً دوباره امتحان کنید.",
+      "The list of countries and provinces could not be read. What is chosen stays; try again later."
+    ]
   }
 }

@@ -226,6 +226,62 @@ test("a rule is added from a list, filled in its own words and sent in the serve
   });
 });
 
+test("a destination is read by the names of its places", async () => {
+  renderScreen(courier, as);
+  assert.ok(await screen.findByText("Only for delivery to Iran or Tehran"));
+});
+
+test("an amount is typed in its currency's main unit, and a rule's own currency is kept", async () => {
+  const { sent } = renderScreen(
+    <ShippingScreen view="methodForm" editing params={{ id: "mth_courier" }} />,
+    as,
+  );
+  const fee = (await screen.findByLabelText(/^Fee/)) as HTMLInputElement;
+  assert.equal(fee.value.replace(/[^0-9.]/g, ""), "12.5");
+  assert.ok((await screen.findAllByText("Tehran")).length > 0);
+  fireEvent.change(fee, { target: { value: "13" } });
+  fireEvent.submit(document.querySelector("form")!);
+  await waitFor(() => assert.equal(writes(sent).length, 1));
+  assert.deepEqual(writes(sent)[0]!.body, {
+    rules: [
+      { type: "destination", config: { countries: ["IR"], regions: ["IR-23"] } },
+      { type: "flat", config: { amountMinor: 1300, currency: "EUR" } },
+    ],
+  });
+});
+
+test("a new amount is written in the shop's currency, and says so", async () => {
+  const { sent } = renderScreen(
+    <ShippingScreen view="methodForm" editing params={{ id: "mth_post" }} />,
+    as,
+  );
+  fireEvent.change(await screen.findByLabelText(/^New rule/), { target: { value: "flat" } });
+  fireEvent.click(screen.getByRole("button", { name: "Add rule" }));
+  fireEvent.change(await screen.findByLabelText(/^Fee(?!,)/), { target: { value: "85000" } });
+  fireEvent.submit(document.querySelector("form")!);
+  await waitFor(() => assert.equal(writes(sent).length, 1));
+  const { rules } = writes(sent)[0]!.body as { rules: unknown[] };
+  assert.deepEqual(rules[1], { type: "flat", config: { amountMinor: 85_000, currency: "IRT" } });
+});
+
+test("without the shop's currency no amount can be typed, and the form says why", async () => {
+  renderScreen(<ShippingScreen view="methodForm" editing params={{ id: "mth_post" }} />, {
+    ...as,
+    answer: ({ method, path }) =>
+      method === "GET" && path.startsWith("/admin/currencies")
+        ? refusal(403, "FORBIDDEN", "You may not read currencies.")
+        : null,
+  });
+  fireEvent.change(await screen.findByLabelText(/^New rule/), { target: { value: "flat" } });
+  fireEvent.click(screen.getByRole("button", { name: "Add rule" }));
+  assert.ok(await screen.findByText(/^The shop’s main currency could not be read/));
+});
+
+test("a zone's countries are shown by their names", async () => {
+  renderScreen(<ShippingScreen view="zoneForm" editing params={{ id: "zon_country" }} />, as);
+  assert.ok(await screen.findByText("Iran"));
+});
+
 test("a rule left unfinished says what it needs, and nothing is sent", async () => {
   const { sent } = renderScreen(
     <ShippingScreen view="methodForm" editing params={{ id: "mth_post" }} />,

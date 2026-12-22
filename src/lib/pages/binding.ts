@@ -139,6 +139,8 @@ export interface RowCellBinding {
   pattern?: string;
   /** Filled in on every row that has anything in it. */
   required?: true;
+  /** No two rows hold the same value here. */
+  unique?: true;
 }
 
 export interface FieldBinding {

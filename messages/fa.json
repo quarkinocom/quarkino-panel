@@ -14070,8 +14070,7 @@
               "help": "تاریخ میلادی، مثل 2027-03-21. روز آن در تقویم شما زیر همین بخش نوشته می‌شود."
             },
             "cut": {
-              "label": "ساعت پایان سفارش",
-              "help": "مثل 14:00"
+              "label": "ساعت پایان سفارش"
             },
             "tz": {
               "label": "منطقهٔ زمانی پیک",
@@ -14104,8 +14103,7 @@
               "label": "ظرفیت روزانه"
             },
             "from": {
-              "label": "از",
-              "help": "مثل 09:00"
+              "label": "از"
             },
             "to": {
               "label": "تا",
@@ -14131,8 +14129,7 @@
               "label": "نام"
             },
             "from": {
-              "label": "از",
-              "help": "مثل 09:00"
+              "label": "از"
             },
             "to": {
               "label": "تا",
@@ -14329,10 +14326,6 @@
         "unit-cm": "سانتی‌متر",
         "unit-percent": "درصد",
         "weight": "{kg, number} کیلوگرم",
-        "length": "{cm, number} سانتی‌متر",
-        "range-between": "{from} تا {to}",
-        "range-from": "{from} یا بیشتر",
-        "range-to": "تا {to}",
         "tier-add": "افزودن پله",
         "tier-up-to-amount": "تا مبلغ سفارش",
         "tier-up-to-weight": "تا وزن",
@@ -14355,10 +14348,7 @@
           "module": "افزونه‌ای این قاعده را گذاشته است؛ همان‌طور که هست نگه داشته می‌شود.",
           "unfinished": "هنوز کامل نشده است.",
           "destination": "فقط برای ارسال به {places}",
-          "weight_range": "فقط برای بسته‌های {range}",
-          "dimension_limit": "نه برای کالایی که ضلعی بلندتر از {size} دارد",
-          "order_value_range": "فقط برای سفارش‌های {range}",
-          "item_count": "فقط برای سفارش‌هایی با {range} کالا",
+          "dimension_limit": "نه برای کالایی که ضلعی بلندتر از {cm, number} سانتی‌متر دارد",
           "category_allow": "فقط وقتی هر کالا در یکی از {count, plural, other {# مجموعهٔ انتخاب‌شده}} باشد",
           "category_deny": "نه وقتی کالایی در یکی از {count, plural, other {# مجموعهٔ انتخاب‌شده}} باشد",
           "product_kind": "فقط وقتی همهٔ کالاها {kinds} باشند",
@@ -14373,7 +14363,16 @@
           "percent_of_subtotal": "{percent} از مبلغ سفارش",
           "provider_quote": "همان قیمتی که {carrier} می‌دهد",
           "volumetric_weight": "{amount} برای هر کیلوگرم از وزن یا حجم، هر کدام بیشتر (حجم تقسیم بر {divisor, number})",
-          "fragile_surcharge": "وقتی کالای شکستنی هست، {amount} اضافه می‌شود"
+          "fragile_surcharge": "وقتی کالای شکستنی هست، {amount} اضافه می‌شود",
+          "weight-between": "فقط برای بسته‌های {from, number} تا {to, number} کیلوگرم",
+          "weight-from": "فقط برای بسته‌های {from, number} کیلوگرم یا بیشتر",
+          "weight-to": "فقط برای بسته‌های تا {to, number} کیلوگرم",
+          "value-between": "فقط برای سفارش‌های {from} تا {to}",
+          "value-from": "فقط برای سفارش‌های {from} یا بیشتر",
+          "value-to": "فقط برای سفارش‌های تا {to}",
+          "items-between": "فقط برای سفارش‌هایی با {from, number} تا {to, number} کالا",
+          "items-from": "فقط برای سفارش‌هایی با {from, number} کالا یا بیشتر",
+          "items-to": "فقط برای سفارش‌هایی با حداکثر {to, number} کالا"
         },
         "problem": {
           "required": "«{field}» را پر کنید.",
@@ -14487,7 +14486,8 @@
         },
         "setting-kept": "جای دیگری تنظیم شده و همان‌طور می‌ماند",
         "setting-yes": "بله",
-        "setting-no": "خیر"
+        "setting-no": "خیر",
+        "places-failed": "فهرست کشورها و استان‌ها خوانده نشد. آنچه انتخاب شده می‌ماند؛ بعداً دوباره امتحان کنید."
       }
     },
     "spec-forms": {

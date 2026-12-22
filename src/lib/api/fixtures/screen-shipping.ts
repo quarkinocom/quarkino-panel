@@ -73,6 +73,10 @@ const seedMethods = (): Method[] => [
     courier: "City couriers",
     requiresSlot: true,
     taxClassKey: "standard",
+    rules: [
+      { type: "destination", config: { countries: ["IR"], regions: ["IR-23"] } },
+      { type: "flat", config: { amountMinor: 1250, currency: "EUR" } },
+    ],
   }),
   method("mth_post", "Standard post", 10, {
     rules: [

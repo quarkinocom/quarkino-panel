@@ -1075,7 +1075,6 @@ export const config: PageConfig = {
           kind: "text",
           ltr: true,
           width: "half",
-          help: "dialogs.window.fields.cut.help",
         },
         {
           id: "tz",
@@ -1131,7 +1130,6 @@ export const config: PageConfig = {
           required: true,
           ltr: true,
           width: "half",
-          help: "dialogs.newSlot.fields.from.help",
         },
         {
           id: "to",
@@ -1183,7 +1181,6 @@ export const config: PageConfig = {
           kind: "text",
           ltr: true,
           width: "half",
-          help: "dialogs.slot.fields.from.help",
         },
         {
           id: "to",

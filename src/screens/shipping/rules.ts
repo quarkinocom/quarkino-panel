@@ -292,14 +292,20 @@ export function summaryOf(rule: Rule, { reading, shop, names = {} }: Summing): s
   const weight = (grams: number) => words("weight", { kg: grams / 1000 });
   const list = (items: string[]) => formatList(items, { locale });
   const either = (items: string[]) => formatList(items, { locale, type: "disjunction" });
-  const range = (low: unknown, high: unknown, say: (n: number) => string) => {
+  /** A whole sentence for each shape of a range: both ends, the lower, or the upper alone. */
+  const range = (
+    sentence: string,
+    low: unknown,
+    high: unknown,
+    say: (n: number) => string | number,
+  ) => {
     const [from, to] = [integer(low), integer(high)];
     if (from !== null && to !== null)
-      return words("range-between", { from: say(from), to: say(to) });
-    if (from !== null) return words("range-from", { from: say(from) });
-    return words("range-to", { to: say(to ?? 0) });
+      return words(`${sentence}-between`, { from: say(from), to: say(to) });
+    if (from !== null) return words(`${sentence}-from`, { from: say(from) });
+    return words(`${sentence}-to`, { to: say(to ?? 0) });
   };
-  const count = (n: number) => formatNumber(n, { locale });
+  const kg = (grams: number) => grams / 1000;
   const amount = money(integer(config.amountMinor) ?? 0);
   const name = (of: keyof RuleNames, code: string) => names[of]?.(code) ?? code;
 
@@ -312,17 +318,13 @@ export function summaryOf(rule: Rule, { reading, shop, names = {} }: Summing): s
         ]),
       });
     case "weight_range":
-      return words("sum.weight_range", { range: range(config.minGrams, config.maxGrams, weight) });
+      return range("sum.weight", config.minGrams, config.maxGrams, kg);
     case "dimension_limit":
-      return words("sum.dimension_limit", {
-        size: words("length", { cm: integer(config.maxMm)! / 10 }),
-      });
+      return words("sum.dimension_limit", { cm: integer(config.maxMm)! / 10 });
     case "order_value_range":
-      return words("sum.order_value_range", {
-        range: range(config.minMinor, config.maxMinor, money),
-      });
+      return range("sum.value", config.minMinor, config.maxMinor, money);
     case "item_count":
-      return words("sum.item_count", { range: range(config.min, config.max, count) });
+      return range("sum.items", config.min, config.max, (n) => n);
     case "category_allow":
     case "category_deny":
       return words(`sum.${rule.type}`, { count: strings(config.collections).length });

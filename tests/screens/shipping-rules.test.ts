@@ -63,8 +63,14 @@ test("a summary says the rule in its own units, and an unfinished one says so", 
     sum({ type: "free_over_threshold", config: { thresholdMinor: 3_000_000 } }),
     'sum.free_over_threshold {"amount":"3000000 IRT"}',
   );
-  const weight = sum({ type: "weight_range", config: { maxGrams: 30_000 } });
-  assert.match(weight, /^sum\.weight_range .*range-to.*weight.*30/);
+  assert.equal(
+    sum({ type: "weight_range", config: { maxGrams: 30_000 } }),
+    'sum.weight-to {"to":30}',
+  );
+  assert.equal(
+    sum({ type: "item_count", config: { min: 2, max: 5 } }),
+    'sum.items-between {"from":2,"to":5}',
+  );
   // A rule that names its currency is read in it, not in the shop's.
   assert.equal(
     sum({ type: "flat", config: { amountMinor: 500, currency: "EUR" } }),

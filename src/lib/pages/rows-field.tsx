@@ -27,6 +27,8 @@ export interface RowsColumn {
   pattern?: string;
   /** The cell is filled in on every row that has anything in it. */
   required?: boolean;
+  /** No two rows hold the same value in this cell. */
+  unique?: boolean;
   options?: readonly FieldChoice[];
 }
 
@@ -61,9 +63,20 @@ function cellIsValid(column: RowsColumn, value: unknown): boolean {
   return true;
 }
 
-/** `rows-invalid` while a row that has anything in it holds what its column does not take. */
+/**
+ * `rows-invalid` while a row that has anything in it holds what its column does
+ * not take, and `duplicate-keys` while two rows hold the same value where a
+ * column wants each one once.
+ */
 export function validateRows(value: RowValue[], field: Pick<FieldMetadata, "config">) {
   const { columns = [] } = configOf(field as FieldMetadata);
+  const filled = (isRows(value) ? value : []).filter((row) => !isBlankRow(row));
+  const repeated = columns.some(({ name, unique }) => {
+    if (!unique) return false;
+    const held = filled.flatMap((row) => (blank(row[name]) ? [] : [String(row[name]).trim()]));
+    return new Set(held).size !== held.length;
+  });
+  if (repeated) return { key: "duplicate-keys" };
   const wrong = (isRows(value) ? value : []).some(
     (row) => !isBlankRow(row) && columns.some((column) => !cellIsValid(column, row[column.name])),
   );

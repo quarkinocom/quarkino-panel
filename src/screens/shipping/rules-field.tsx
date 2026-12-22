@@ -14,6 +14,7 @@ import {
 import { NativeSelect } from "@/components/ui/native-select";
 import { NumberInput } from "@/components/ui/number-input";
 import { RepeaterInput } from "@/components/ui/repeater-input";
+import { Skeleton } from "@/components/ui/skeleton";
 import { TagsInput } from "@/components/ui/tags-input";
 import { majorToMinorUnits, minorToMajorUnits } from "@/lib/format";
 import { registerField, type FieldControlProps } from "@/lib/forms/registry";
@@ -154,6 +155,9 @@ export function RegionPicker({
   const provinces = useProvinces(shown);
   return (
     <div className="flex flex-col gap-3">
+      {(countries.failed || provinces.failed) && (
+        <p className="text-theme-sm text-foreground-muted">{words("places-failed")}</p>
+      )}
       <Combobox
         multiple
         options={withChosen(provinces.options, value, provinces.name)}
@@ -255,12 +259,15 @@ function RuleInputField({
   input,
   set,
   shop,
+  waiting,
   disabled,
 }: {
   rule: Rule;
   input: RuleInput;
   set: Patch;
   shop: string | null;
+  /** The shop's currency is still being read. */
+  waiting: boolean;
   disabled?: boolean;
 }) {
   const { words } = usePage().reading;
@@ -294,6 +301,8 @@ function RuleInputField({
               })
             }
           />
+        ) : waiting ? (
+          <Skeleton className="h-11 w-full" />
         ) : (
           <p className="text-theme-sm text-foreground-muted">{words("no-currency")}</p>
         );
@@ -409,15 +418,21 @@ function Countries({
   onChange: (next: string[]) => void;
   disabled?: boolean;
 }) {
+  const { words } = usePage().reading;
   const countries = useCountries();
   return (
-    <Combobox
-      multiple
-      options={withChosen(countries.options, value, countries.name)}
-      value={value}
-      onValueChange={onChange}
-      disabled={disabled}
-    />
+    <div className="flex flex-col gap-2">
+      {countries.failed && (
+        <p className="text-theme-sm text-foreground-muted">{words("places-failed")}</p>
+      )}
+      <Combobox
+        multiple
+        options={withChosen(countries.options, value, countries.name)}
+        value={value}
+        onValueChange={onChange}
+        disabled={disabled}
+      />
+    </div>
   );
 }
 
@@ -493,7 +508,7 @@ function useNames(rules: readonly Rule[]): RuleNames {
 /** What the rules of a method say, in their order, read from their codes' names. */
 export function useRuleSummaries(rules: readonly Rule[]): string[] {
   const { reading } = usePage();
-  const shop = useShopCurrency();
+  const shop = useShopCurrency().code;
   const names = useNames(rules);
   return rules.map((rule) => summaryOf(rule, { reading, shop, names }));
 }
@@ -504,6 +519,7 @@ function RuleCard({
   count,
   summary,
   shop,
+  waiting,
   checked,
   disabled,
   onChange,
@@ -515,6 +531,7 @@ function RuleCard({
   count: number;
   summary: string;
   shop: string | null;
+  waiting: boolean;
   checked: boolean;
   disabled?: boolean;
   onChange: (next: Rule) => void;
@@ -529,7 +546,11 @@ function RuleCard({
   const set: Patch = (patch) => onChange({ ...rule, config: withKeys(rule.config ?? {}, patch) });
   const n = index + 1;
   return (
-    <li className="rounded-panel border-border flex flex-col gap-4 border p-4">
+    <li
+      data-rule={index}
+      tabIndex={-1}
+      className="rounded-panel border-border flex flex-col gap-4 border p-4"
+    >
       <div className="flex flex-wrap items-start gap-3">
         <div className="flex min-w-0 flex-1 flex-col gap-1">
           <span className="flex flex-wrap items-center gap-2">
@@ -548,6 +569,7 @@ function RuleCard({
               variant="ghost"
               size="icon"
               disabled={disabled}
+              data-move="-1"
               aria-label={words("move-up", { n })}
               onClick={() => onMove(-1)}
             >
@@ -560,6 +582,7 @@ function RuleCard({
               variant="ghost"
               size="icon"
               disabled={disabled}
+              data-move="1"
               aria-label={words("move-down", { n })}
               onClick={() => onMove(1)}
             >
@@ -589,6 +612,7 @@ function RuleCard({
                 input={input}
                 set={set}
                 shop={shop}
+                waiting={waiting}
                 disabled={disabled}
               />
             ))}
@@ -599,8 +623,8 @@ function RuleCard({
       )}
       {problems.length > 0 && (
         <ul className="text-theme-sm text-danger flex flex-col gap-1">
-          {problems.map((problem) => (
-            <li key={problem.key}>
+          {problems.map((problem, at) => (
+            <li key={at}>
               {words(problem.key, {
                 field: problem.values?.key ? words(`label.${rule.type}.${problem.values.key}`) : "",
               })}
@@ -621,9 +645,18 @@ function RulesField({ value, onChange, disabled }: FieldControlProps<Rule[]>) {
   const field = useFormField({ role: "group" });
   const labelId = useFormFieldLabelId();
   const rules = asRules(value);
-  const shop = useShopCurrency();
+  const { code: shop, loading: waiting } = useShopCurrency();
   const summaries = useRuleSummaries(rules);
   const [adding, setAdding] = React.useState("");
+  const list = React.useRef<HTMLOListElement>(null);
+  // A moved rule keeps the focus: the cards are drawn by their place, so the
+  // button that was pressed now belongs to the rule that took that place.
+  const [moved, setMoved] = React.useState<{ at: number; by: -1 | 1 } | null>(null);
+  React.useEffect(() => {
+    if (moved === null) return;
+    const card = list.current?.querySelector<HTMLElement>(`[data-rule="${moved.at}"]`);
+    (card?.querySelector<HTMLElement>(`[data-move="${moved.by}"]`) ?? card)?.focus();
+  }, [moved]);
   const isDisabled = disabled ?? Boolean(field.disabled);
   const checked = field["aria-invalid"] === true;
 
@@ -631,6 +664,7 @@ function RulesField({ value, onChange, disabled }: FieldControlProps<Rule[]>) {
     const next = [...rules];
     [next[index], next[index + by]] = [next[index + by]!, next[index]!];
     onChange(next);
+    setMoved({ at: index + by, by });
   };
 
   return (
@@ -645,7 +679,7 @@ function RulesField({ value, onChange, disabled }: FieldControlProps<Rule[]>) {
         {rules.length === 0 ? (
           <p className="text-theme-sm text-foreground-muted">{words("no-rules-yet")}</p>
         ) : (
-          <ol className="flex flex-col gap-3">
+          <ol ref={list} className="flex flex-col gap-3">
             {rules.map((rule, index) => (
               <RuleCard
                 key={index}
@@ -654,6 +688,7 @@ function RulesField({ value, onChange, disabled }: FieldControlProps<Rule[]>) {
                 count={rules.length}
                 summary={summaries[index]!}
                 shop={shop}
+                waiting={waiting}
                 checked={checked}
                 disabled={isDisabled}
                 onChange={(next) => onChange(rules.map((one, at) => (at === index ? next : one)))}
