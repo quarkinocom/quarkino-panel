@@ -862,7 +862,8 @@
       "range-order": "The start must not be above the end.",
       "must-match": "This must match {other}.",
       "rows-invalid": "A row is incomplete or holds a value that is not allowed. Check the rows.",
-      "fix-marked": "Some parts of this field need fixing. They are marked."
+      "fix-marked": "Some parts of this field need fixing. They are marked.",
+      "pattern-shape": "{shape}"
     },
     "has-errors": "{count, number} fields need attention.",
     "unsupported-field": "This field cannot be edited here.",
@@ -16026,7 +16027,7 @@
           "fromName": "The name people see beside the email, such as your shop’s name.",
           "apiKey": "In the IPPanel panel, under Developers, Access keys.",
           "fromNumber": "The account’s sender line, with + and the country code.",
-          "pricePerMessageMinor": "Used to estimate what a broadcast costs. Leave empty to skip the estimate.",
+          "pricePerMessageMinor": "In the smallest unit of the currency below, such as rials or cents. Used to estimate what a broadcast costs; leave it empty to skip the estimate.",
           "currencyCode": "The currency of the price per message. Leave empty for this provider’s default.",
           "accountSid": "From the Twilio console; it starts with AC and is 34 characters long.",
           "webhookSecret": "Optional. Lets the server accept Twilio’s delivery reports.",
@@ -16043,14 +16044,25 @@
           "fromNumber": "+983000505",
           "subject": "mailto:admin@example.com"
         },
-        "scopes-secret": "Change this and the stored secret has to be entered again.",
         "insert-variable": "Insert a variable",
         "message-title": "Title",
         "subject-unsent": "Not sent with the message: it is how this text is told apart in the panel. Up to 300 characters.",
         "body-email-help": "Pictures, tables and colours are not kept in emails, so they are not offered here.",
         "body-sms-help": "Sent as one paragraph of plain text: line breaks become spaces. Variables are counted as written; the values that replace them change the length.",
         "body-chat-help": "Plain text. *bold*, _italic_ and [label](https://address) are formatted by the messenger; put \\ before one of these marks to show it as it is.",
-        "body-line-help": "Sent as one paragraph of plain text: line breaks become spaces."
+        "body-line-help": "Sent as one paragraph of plain text: line breaks become spaces.",
+        "no-providers": "No provider is available",
+        "no-providers-body": "None of the modules switched on here sends messages. Switch one on in the features to set up a channel.",
+        "shape": {
+          "currency_code": "A three-letter currency code in capitals, such as EUR.",
+          "e164_number": "A number with a plus sign and the country code, 7 to 15 digits in all.",
+          "ippanel_from_number": "A plus sign, the country code, then the line as the gateway lists it.",
+          "twilio_account_sid": "AC followed by 32 letters and digits (0–9, a–f).",
+          "vapid_subject": "It starts with mailto: or https://.",
+          "fcm_project_id": "Small letters, digits and hyphens, 6 to 30 characters, starting with a letter.",
+          "fcm_client_email": "A service account address ending in .iam.gserviceaccount.com.",
+          "dialect_pattern": "Write telegram or bale."
+        }
       }
     },
     "orders": {
