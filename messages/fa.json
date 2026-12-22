@@ -733,7 +733,9 @@
     "decision-escalate": "ارجاع",
     "routing-label": "مقصد ارسال هر رویداد",
     "routing-add-destination": "افزودن مقصد",
-    "verdict-run": "آزمودن اتصال"
+    "verdict-run": "آزمودن اتصال",
+    "described-kept": "برای نگه داشتن مقدار ذخیره‌شده خالی بگذارید",
+    "described-shape": "دو حرف بزرگ لاتین، مانند EU."
   },
   "dashboard": {
     "grid": {

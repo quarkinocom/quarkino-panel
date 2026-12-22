@@ -733,7 +733,9 @@
     "decision-escalate": "Escalate",
     "routing-label": "Where each event is sent",
     "routing-add-destination": "Add a destination",
-    "verdict-run": "Test the connection"
+    "verdict-run": "Test the connection",
+    "described-kept": "Leave empty to keep the stored one",
+    "described-shape": "Two capital letters, such as EU."
   },
   "dashboard": {
     "grid": {
