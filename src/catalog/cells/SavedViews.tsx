@@ -58,6 +58,9 @@ function SavedViewsCell({ state, variant }: RenderArgs) {
       }}
       store={store}
       onChanged={() => {}}
+      layout={variant.layout === "tabs" ? "tabs" : "menu"}
+      status={is(state, "loading") ? "loading" : is(state, "error") ? "error" : "ready"}
+      onRetry={() => {}}
       className="w-full"
     />
   );

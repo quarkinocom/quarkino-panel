@@ -18,7 +18,7 @@ import { clearedQuery, isFiltered } from "@/lib/api/list-query";
 import { useSession } from "@/lib/api/react/SessionProvider";
 import type { FormValues } from "@/lib/forms/types";
 
-import { ActionButton, ActionButtons, ActionMenu } from "./actions";
+import { ActionButton, ActionButtons, PageActions } from "./actions";
 import type { AskedAgain, FormBinding, ListBinding, RecordBinding } from "./binding";
 import { Chips } from "./cells";
 import { useChoices } from "./choices";
@@ -28,6 +28,7 @@ import { PageBlockView, PageColumns, ReadFailure } from "./blocks";
 import { PageForm } from "./lazy-page-form";
 import { NO_SUBJECT, usePage, useRecord, type Subject } from "./PageProvider";
 import { PageTable, unasked, useRows } from "./PageTable";
+import { usePageSavedViews } from "./saved-views";
 import type { PageBlock, PageFormView, PageListView, PageRecordView, PageView } from "./schema";
 
 const PAGE = { pageSize: 25 };
@@ -69,7 +70,12 @@ function PageFrame({
             )}
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <ActionButtons actions={view.actions} subject={subject} />
+            <PageActions
+              actions={view.actions}
+              more={"more" in view ? view.more : undefined}
+              subject={subject}
+              title={title}
+            />
           </div>
         </header>
         {children}
@@ -82,7 +88,9 @@ export function ListView({ view, binding }: { view: PageListView; binding: ListB
   const { t, reading, params, offered } = usePage();
   const tPages = useTranslations("pages");
   const title = t(view.title, params);
-  const [query, setQuery] = useListQueryUrl(PAGE);
+  const [asked, ask] = useListQueryUrl(PAGE);
+  const saved = usePageSavedViews(binding.savedViews, asked, ask, PAGE);
+  const { query, setQuery } = saved;
   const rows = useRows(binding, query);
   const { result, error, endpoint } = rows;
 
@@ -153,7 +161,9 @@ export function ListView({ view, binding }: { view: PageListView; binding: ListB
               ? "empty"
               : "ready"
       }
-      actions={others?.length ? <ActionButtons actions={others} subject={above} /> : undefined}
+      actions={
+        others?.length ? <PageActions actions={others} subject={above} title={title} /> : undefined
+      }
       primaryAction={<ActionButtons actions={primary} subject={above} />}
       empty={empty}
       errorMessage={error?.message}
@@ -161,6 +171,7 @@ export function ListView({ view, binding }: { view: PageListView; binding: ListB
       onRetry={() => void rows.refetch()}
     >
       <div className="flex flex-col gap-4">
+        {saved.bar}
         {(endpoint.searchable || filters.length > 0) && (
           <FilterBar
             filters={filters}
@@ -293,10 +304,7 @@ export function RecordView({
         )
       }
       actions={
-        <>
-          <ActionButtons actions={view.actions} subject={subject} />
-          <ActionMenu actions={view.more} subject={subject} />
-        </>
+        <PageActions actions={view.actions} more={view.more} subject={subject} title={title} />
       }
       tabs={
         ready

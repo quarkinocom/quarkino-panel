@@ -587,6 +587,8 @@
     "long-label": "A label long enough that the field has to decide where to wrap it",
     "long-option": "An option whose label is longer than the control that has to show it",
     "long-record": "Record 2 — with a display name long enough to leave the control no room",
+    "qr-label": "A code to scan with a phone",
+    "qr-too-long": "Too long for a code a phone can read; it is shown as text instead.",
     "long-body": "A paragraph long enough that a box of a fixed shape has to give up on it. At 21:9 it is cut off halfway through, at 16:9 a line or two later, and at 1:1 it fits — which is the whole problem: the same words are complete or truncated depending on a decision nobody made about them. Text belongs in a box that grows.",
     "image-alt": "A photograph standing in for whatever the box was reserved for",
     "status-online": "Online",
@@ -937,7 +939,13 @@
     "manage": "Manage {view}",
     "delete": "Delete view",
     "delete-body": "“{view}” will be deleted for everyone who can see it.",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "group-label": "Saved views",
+    "loading": "Loading saved views",
+    "failed": "Saved views could not be loaded. The list below still works.",
+    "retry": "Try again",
+    "not-saved": "The view was not saved. Try again.",
+    "not-changed": "The view was not changed. Try again."
   },
   "windows": {
     "chrome": "{window} window",
@@ -2201,6 +2209,9 @@
         "tracking": "Track opens and clicks",
         "other-preferences": "Other preferences",
         "scan-or-type": "Enter this key in your authenticator app",
+        "qr-label": "QR code for your authenticator app",
+        "scan-caption": "Scan this with your authenticator app",
+        "or-type": "Or type this key",
         "open-in-app": "Open in the app",
         "setup-key": "Setup key",
         "copy": "Copy",

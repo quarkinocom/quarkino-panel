@@ -1,6 +1,6 @@
 {
   "formatVersion": 1,
-  "generatedAt": "2026-12-22T08:59:55.976Z",
+  "generatedAt": "2026-12-22T10:40:53.195Z",
   "entries": [
     {
       "name": "Button",
@@ -184,6 +184,59 @@
         }
       ],
       "example": "<CopyButton\n  value={record.id}\n  copiedLabel={t(\"copied\")}\n  onError={() => toast.error(t(\"copy-failed\"))}\n>\n  {t(\"copy\")}\n</CopyButton>"
+    },
+    {
+      "name": "QrCode",
+      "importPath": "@/components/ui/qr-code",
+      "sourcePath": "src/components/ui/qr-code.tsx",
+      "kind": "primitive",
+      "summary": "A code a phone scans, drawn in the browser from a link or a setup address.",
+      "whenNotToUse": "For a code the server already draws, with its own size and margin: show that image instead of drawing a second one that may disagree. Never as the only way in: the value goes beside it as text with a copy button, for the person who cannot scan. Not for more than 213 bytes, where the code gets too dense for a phone across a desk; it draws its fallback instead.",
+      "keywords": [
+        "qr",
+        "qr code",
+        "scan",
+        "phone",
+        "authenticator",
+        "two-factor",
+        "link",
+        "barcode"
+      ],
+      "skills": [
+        "component-standards",
+        "a11y-rtl",
+        "security-review"
+      ],
+      "related": [
+        "CopyButton",
+        "CodeBlock"
+      ],
+      "variants": {},
+      "states": [
+        "default",
+        "overflow"
+      ],
+      "props": [
+        {
+          "name": "value",
+          "type": "string",
+          "required": true,
+          "description": "What the phone reads. Sent as UTF-8 bytes, so Persian text scans as Persian."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "The picture's name for a screen reader, already translated. Never the value: it may be a secret."
+        },
+        {
+          "name": "fallback",
+          "type": "ReactNode",
+          "required": false,
+          "description": "Drawn instead when the value is too long for a code."
+        }
+      ],
+      "example": "<QrCode value={setup.otpauthUri} label={t(\"scan-label\")} />"
     },
     {
       "name": "HoldToConfirmButton",
@@ -9300,6 +9353,273 @@
       "example": "<FieldServicesProvider services={{ upload, search, taxonomy }}>\n  <SchemaForm fields={metadata.fields} … />\n</FieldServicesProvider>"
     },
     {
+      "name": "MoneyField",
+      "importPath": "@/lib/pages/fields",
+      "sourcePath": "src/lib/pages/rows-field.tsx",
+      "kind": "composed",
+      "summary": "An amount as a person says it, 12.50 and not 1250, with its currency beside it.",
+      "whenNotToUse": "For a count or a percentage, which is NumberField: an amount carries a unit and is read back in words. Not for converting to the smallest unit either: the binding does that once it knows the currency.",
+      "keywords": [
+        "money",
+        "amount",
+        "price",
+        "currency",
+        "sum",
+        "page engine"
+      ],
+      "skills": [
+        "schema-forms",
+        "component-standards",
+        "a11y-rtl",
+        "i18n"
+      ],
+      "related": [
+        "NumberField",
+        "NumberInput"
+      ],
+      "variants": {},
+      "states": [
+        "default",
+        "filled",
+        "invalid",
+        "required",
+        "disabled",
+        "read-only",
+        "overflow"
+      ],
+      "formControl": {},
+      "props": [
+        {
+          "name": "field",
+          "type": "FieldMetadata",
+          "required": true,
+          "description": "Built by the page engine from a config field and its binding. Bounds, units and columns arrive in `config`."
+        },
+        {
+          "name": "value",
+          "type": "the type's own",
+          "required": true,
+          "description": "Parsed in and serialised out by the registry entry, so the form shape and the wire shape can differ."
+        }
+      ],
+      "example": "registerPageFields();\n\n// A page config asks for it by kind; the engine maps the kind to \"PAGE_MONEY\":\n{ id: \"x\", kind: \"money\", label: \"fields.x.label\" }"
+    },
+    {
+      "name": "RowsField",
+      "importPath": "@/lib/pages/fields",
+      "sourcePath": "src/lib/pages/rows-field.tsx",
+      "kind": "composed",
+      "summary": "A list of small records edited as rows, each cell a text, number, tick or choice.",
+      "whenNotToUse": "For a list of single words, which is TagsInput, or pairs of text, which is KeyValueInput. A row that needs more than four cells, or a rich editor, is a section of its own and not a cell.",
+      "keywords": [
+        "rows",
+        "repeater",
+        "table",
+        "lines",
+        "tiers",
+        "list",
+        "page engine"
+      ],
+      "skills": [
+        "schema-forms",
+        "component-standards",
+        "a11y-rtl",
+        "i18n"
+      ],
+      "related": [
+        "RepeaterInput",
+        "KeyValueInput",
+        "TagsInput"
+      ],
+      "variants": {},
+      "states": [
+        "default",
+        "filled",
+        "invalid",
+        "required",
+        "disabled",
+        "read-only",
+        "overflow"
+      ],
+      "formControl": {},
+      "props": [
+        {
+          "name": "field",
+          "type": "FieldMetadata",
+          "required": true,
+          "description": "Built by the page engine from a config field and its binding. Bounds, units and columns arrive in `config`."
+        },
+        {
+          "name": "value",
+          "type": "the type's own",
+          "required": true,
+          "description": "Parsed in and serialised out by the registry entry, so the form shape and the wire shape can differ."
+        }
+      ],
+      "example": "registerPageFields();\n\n// A page config asks for it by kind; the engine maps the kind to \"PAGE_ROWS\":\n{ id: \"x\", kind: \"repeater\", label: \"fields.x.label\" }"
+    },
+    {
+      "name": "CodeField",
+      "importPath": "@/lib/pages/fields",
+      "sourcePath": "src/lib/pages/fields.tsx",
+      "kind": "composed",
+      "summary": "Text a machine reads, such as a template, left to right in letters of one width.",
+      "whenNotToUse": "For anything a person writes for other people, which is TextareaField or RichTextField. Not for settings an operator chooses: those get their own controls, and nobody should have to type a structure by hand.",
+      "keywords": [
+        "code",
+        "template",
+        "monospace",
+        "ltr",
+        "snippet",
+        "page engine"
+      ],
+      "skills": [
+        "schema-forms",
+        "component-standards",
+        "a11y-rtl",
+        "i18n"
+      ],
+      "related": [
+        "TextareaField",
+        "CodeBlock"
+      ],
+      "variants": {},
+      "states": [
+        "default",
+        "filled",
+        "invalid",
+        "required",
+        "disabled",
+        "read-only",
+        "overflow"
+      ],
+      "formControl": {},
+      "props": [
+        {
+          "name": "field",
+          "type": "FieldMetadata",
+          "required": true,
+          "description": "Built by the page engine from a config field and its binding. Bounds, units and columns arrive in `config`."
+        },
+        {
+          "name": "value",
+          "type": "the type's own",
+          "required": true,
+          "description": "Parsed in and serialised out by the registry entry, so the form shape and the wire shape can differ."
+        }
+      ],
+      "example": "registerPageFields();\n\n// A page config asks for it by kind; the engine maps the kind to \"PAGE_CODE\":\n{ id: \"x\", kind: \"code\", label: \"fields.x.label\" }"
+    },
+    {
+      "name": "LatinTextField",
+      "importPath": "@/lib/pages/fields",
+      "sourcePath": "src/lib/pages/fields.tsx",
+      "kind": "composed",
+      "summary": "One line in Latin letters, left to right in either language: a key, a handle, an address.",
+      "whenNotToUse": "For a name or a title a person reads, which is TextField and follows the page's direction. A web address with a fixed start is SlugInput.",
+      "keywords": [
+        "latin",
+        "ltr",
+        "key",
+        "identifier",
+        "handle",
+        "page engine"
+      ],
+      "skills": [
+        "schema-forms",
+        "component-standards",
+        "a11y-rtl",
+        "i18n"
+      ],
+      "related": [
+        "TextField",
+        "SlugInput"
+      ],
+      "variants": {},
+      "states": [
+        "default",
+        "filled",
+        "invalid",
+        "required",
+        "disabled",
+        "read-only",
+        "overflow"
+      ],
+      "formControl": {},
+      "props": [
+        {
+          "name": "field",
+          "type": "FieldMetadata",
+          "required": true,
+          "description": "Built by the page engine from a config field and its binding. Bounds, units and columns arrive in `config`."
+        },
+        {
+          "name": "value",
+          "type": "the type's own",
+          "required": true,
+          "description": "Parsed in and serialised out by the registry entry, so the form shape and the wire shape can differ."
+        }
+      ],
+      "example": "registerPageFields();\n\n// A page config asks for it by kind; the engine maps the kind to \"PAGE_LATIN\":\n{ id: \"x\", kind: \"text\", label: \"fields.x.label\" }"
+    },
+    {
+      "name": "DateTimeField",
+      "importPath": "@/lib/pages/fields",
+      "sourcePath": "src/lib/pages/fields.tsx",
+      "kind": "composed",
+      "summary": "A day and a time on the panel's clock, kept as the instant they name.",
+      "whenNotToUse": "For a day alone, such as a deadline, which is DateField: a time nobody chose turns into midnight somewhere else. The time picker appears once a day is chosen.",
+      "keywords": [
+        "datetime",
+        "date",
+        "time",
+        "instant",
+        "schedule",
+        "page engine"
+      ],
+      "skills": [
+        "schema-forms",
+        "component-standards",
+        "a11y-rtl",
+        "i18n"
+      ],
+      "related": [
+        "DateField",
+        "DatePicker",
+        "TimePicker",
+        "DateTimeInput"
+      ],
+      "variants": {},
+      "states": [
+        "default",
+        "filled",
+        "invalid",
+        "required",
+        "disabled",
+        "read-only"
+      ],
+      "formControl": {
+        "notApplicable": {
+          "overflow": "A formatted day and a time are bounded by the locale's longest month name. Nothing here grows with what a person typed."
+        }
+      },
+      "props": [
+        {
+          "name": "field",
+          "type": "FieldMetadata",
+          "required": true,
+          "description": "Built by the page engine from a config field and its binding. Bounds, units and columns arrive in `config`."
+        },
+        {
+          "name": "value",
+          "type": "the type's own",
+          "required": true,
+          "description": "Parsed in and serialised out by the registry entry, so the form shape and the wire shape can differ."
+        }
+      ],
+      "example": "registerPageFields();\n\n// A page config asks for it by kind; the engine maps the kind to \"PAGE_DATETIME\":\n{ id: \"x\", kind: \"datetime\", label: \"fields.x.label\" }"
+    },
+    {
       "name": "DetailShell",
       "importPath": "@/components/ui/detail-shell",
       "sourcePath": "src/components/ui/detail-shell.tsx",
@@ -9595,7 +9915,8 @@
         "default",
         "scope",
         "share",
-        "queue"
+        "queue",
+        "tabs"
       ],
       "skills": [
         "operator-experience",
@@ -9611,12 +9932,18 @@
         "shared": [
           "server",
           "local"
+        ],
+        "layout": [
+          "menu",
+          "tabs"
         ]
       },
       "states": [
         "default",
         "filled",
-        "empty"
+        "empty",
+        "loading",
+        "error"
       ],
       "props": [
         {
@@ -9636,6 +9963,18 @@
           "type": "ListQuery",
           "required": true,
           "description": "Compared against the active view to decide whether it is modified. Page number is excluded: an operator who paged to 3 has not changed the view."
+        },
+        {
+          "name": "layout",
+          "type": "\"menu\" | \"tabs\"",
+          "required": false,
+          "description": "`menu` (the default) puts the views behind one button; `tabs` lays them out in a row above the list, for an operator who switches between them all day."
+        },
+        {
+          "name": "status",
+          "type": "\"ready\" | \"loading\" | \"error\"",
+          "required": false,
+          "description": "Whether the views have come. Neither waiting nor a failure stops the list below, which goes on asking its own question; `onRetry` asks again."
         },
         {
           "name": "activeId",

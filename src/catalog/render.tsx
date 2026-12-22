@@ -109,6 +109,7 @@ import { ratingCell } from "./cells/Rating";
 import { referenceFieldCell } from "./cells/ReferenceField";
 import { referencePickerCell } from "./cells/ReferencePicker";
 import { richTextFieldCell } from "./cells/RichTextField";
+import { qrCodeCell } from "./cells/QrCode";
 import { savedViewsCell } from "./cells/SavedViews";
 import { schemaFormCell } from "./cells/SchemaForm";
 import { scrollAreaCell } from "./cells/ScrollArea";
@@ -135,6 +136,11 @@ import { taxonomyFieldCell } from "./cells/TaxonomyField";
 import { textareaCell } from "./cells/Textarea";
 import { textareaFieldCell } from "./cells/TextareaField";
 import { textFieldCell } from "./cells/TextField";
+import { moneyFieldCell } from "./cells/MoneyField";
+import { rowsFieldCell } from "./cells/RowsField";
+import { codeFieldCell } from "./cells/CodeField";
+import { latinTextFieldCell } from "./cells/LatinTextField";
+import { dateTimeFieldCell } from "./cells/DateTimeField";
 import { toastCell } from "./cells/Toast";
 import { workspaceSwitcherCell } from "./cells/WorkspaceSwitcher";
 import { secretFieldCell } from "./cells/SecretField";
@@ -304,6 +310,7 @@ export const catalogRender: Record<string, CatalogRenderer> = {
   Gauge: gaugeCell,
   LogTail: logTailCell,
   SavedViews: savedViewsCell,
+  QrCode: qrCodeCell,
   WindowProvider: windowProviderCell,
   SchemaForm: schemaFormCell,
   RichTextField: richTextFieldCell,
@@ -322,6 +329,11 @@ export const catalogRender: Record<string, CatalogRenderer> = {
   EmailField: emailFieldCell,
   PhoneField: phoneFieldCell,
   UrlField: urlFieldCell,
+  MoneyField: moneyFieldCell,
+  RowsField: rowsFieldCell,
+  CodeField: codeFieldCell,
+  LatinTextField: latinTextFieldCell,
+  DateTimeField: dateTimeFieldCell,
   StatusSteps: statusStepsCell,
   Stepper: stepperCell,
 };

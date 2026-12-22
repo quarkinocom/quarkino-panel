@@ -74,6 +74,9 @@ test("setting up the app ends with the codes, and only keeping them closes it", 
   await tab("Security");
   fireEvent.click(await screen.findByRole("button", { name: "Set up" }));
   assert.ok(await screen.findByText("JBSWY3DPEHPK3PXP"));
+  // The phone scans the same address the key is part of; the key is still there to type.
+  assert.ok(screen.getByRole("img", { name: "QR code for your authenticator app" }));
+  assert.ok(screen.getByText("Or type this key", { exact: true }));
   fireEvent.change(screen.getByLabelText(/^Six-digit code/), { target: { value: "123456" } });
   fireEvent.submit(document.querySelector("[role=dialog] form")!);
   assert.ok(await screen.findByText("abcde-fghjk"));

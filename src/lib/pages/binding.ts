@@ -4,6 +4,7 @@ import type { StatusTone } from "@/components/ui/status-chip";
 import type { ListQuery } from "@/lib/api/list-query";
 import type { Operation } from "@/lib/api/operations";
 import type { FormValues } from "@/lib/forms/types";
+import type { SavedView, SavedViewStore } from "@/lib/views/saved-view";
 
 /**
  * What a screen says about its config: which response field each column reads,
@@ -225,6 +226,22 @@ export interface ListBinding<Row> extends RowSource<Row> {
   /** For an operation that only searches: what to say before it is asked, under `words`. */
   needsSearch?: string;
   bulk?: BulkBinding;
+  /** The views an operator saves over this list, kept by the server and shown as tabs. */
+  savedViews?: SavedViewsBinding;
+}
+
+/**
+ * Saved views over a list: where they are read from and how they are written.
+ * The screen knows the server's operations and its answer's shape; the page
+ * only draws the tabs.
+ */
+export interface SavedViewsBinding {
+  /** The list's name on the server. */
+  resource: string;
+  /** Reads this list's views; `pick` turns the answer into views. */
+  source: RecordSource<readonly SavedView[]>;
+  /** Writes them through the page's `perform`, so a write reads the page again. */
+  store(perform: (operation: Operation, parts?: RequestParts) => Promise<unknown>): SavedViewStore;
 }
 
 /** The acts on many rows at once, each row answered for by itself. */
