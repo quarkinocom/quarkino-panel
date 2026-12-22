@@ -1,0 +1,139 @@
+/**
+ * Plain text that is sent rather than shown: a menu of fixed pieces put in at
+ * the caret, and a count in the units the destination bills by.
+ */
+import assert from "node:assert/strict";
+import test from "node:test";
+import * as React from "react";
+import { act, fireEvent, screen } from "@testing-library/react";
+
+import { renderPanel } from "../support/render.tsx";
+import { TextField } from "../../src/components/fields/TextField.tsx";
+import { TextareaField } from "../../src/components/fields/TextareaField.tsx";
+import { FormField } from "../../src/components/ui/form-field.tsx";
+import type { FieldMetadata } from "../../src/lib/forms/types.ts";
+
+const INSERT = [
+  { key: "name", label: "{{name}}", text: "{{name}}" },
+  { key: "code", label: "{{code}}", text: "{{code}}" },
+];
+
+function Harness({
+  field,
+  initial = "",
+  control: Control = TextareaField,
+}: {
+  field: FieldMetadata;
+  initial?: string;
+  control?: typeof TextareaField;
+}) {
+  const [value, setValue] = React.useState(initial);
+  return (
+    <FormField label={field.label}>
+      <Control field={field} value={value} path={field.key} onBlur={() => {}} onChange={setValue} />
+    </FormField>
+  );
+}
+
+async function choose(menu: string, item: string) {
+  fireEvent.keyDown(screen.getByRole("button", { name: menu }), { key: "Enter" });
+  fireEvent.click(await screen.findByRole("menuitem", { name: item }));
+}
+
+test("a piece of text goes in where the caret was, and the caret after it", async () => {
+  renderPanel(
+    <Harness
+      initial="Hello , thanks"
+      field={{
+        key: "body",
+        type: "TEXTAREA",
+        label: "Body",
+        required: false,
+        config: { insert: INSERT, insertLabel: "Insert a variable" },
+      }}
+    />,
+  );
+  const box = screen.getByRole("textbox", { name: "Body" }) as HTMLTextAreaElement;
+  act(() => box.setSelectionRange(6, 6));
+  await choose("Insert a variable", "{{name}}");
+  assert.equal(box.value, "Hello {{name}}, thanks");
+  assert.equal(box.selectionStart, "Hello {{name}}".length);
+  assert.equal(document.activeElement, box);
+});
+
+test("a single line takes insertions too, replacing what was selected", async () => {
+  renderPanel(
+    <Harness
+      control={TextField}
+      initial="Order ORDER"
+      field={{
+        key: "subject",
+        type: "TEXT",
+        label: "Subject",
+        required: false,
+        config: { insert: INSERT },
+      }}
+    />,
+  );
+  const line = screen.getByRole("textbox", { name: "Subject" }) as HTMLInputElement;
+  act(() => line.setSelectionRange(6, 11));
+  await choose("Insert", "{{code}}");
+  assert.equal(line.value, "Order {{code}}");
+});
+
+test("read-only offers nothing to insert", () => {
+  renderPanel(
+    <Harness
+      initial="Fixed"
+      field={{
+        key: "body",
+        type: "TEXTAREA",
+        label: "Body",
+        required: false,
+        readOnly: true,
+        config: { insert: INSERT },
+      }}
+    />,
+  );
+  assert.ok(screen.queryByRole("button", { name: "Insert" }) === null);
+});
+
+test("a text message is counted in the messages it is sent as", () => {
+  const field: FieldMetadata = {
+    key: "body",
+    type: "TEXTAREA",
+    label: "Body",
+    required: false,
+    config: { measure: "sms", cutAt: 480 },
+  };
+  renderPanel(<Harness field={field} initial={"a".repeat(161)} />);
+  assert.ok(screen.getByText("161 characters · 2 text messages"));
+  assert.ok(screen.getByText(/^Latin letters only: one message holds 160 characters, or 153/));
+  const box = screen.getByRole("textbox", { name: "Body" });
+  // The line is the field's description, so it is read with the field.
+  assert.ok(box.getAttribute("aria-describedby")?.length);
+
+  // One Persian letter sends all of it as UCS-2: seventy to a message.
+  fireEvent.change(box, { target: { value: "سلام، سفارش شما ثبت شد." } });
+  assert.ok(screen.getByText("23 characters · one text message"));
+  assert.ok(screen.getByText(/^With Persian letters or emoji, one message holds 70 characters/));
+
+  fireEvent.change(box, { target: { value: "س".repeat(481) } });
+  assert.ok(screen.getByText("Longer than 480 characters: the rest is cut off when it is sent."));
+});
+
+test("a destination with no stated limit is counted in characters", () => {
+  renderPanel(
+    <Harness
+      initial="Your order is on its way"
+      field={{
+        key: "body",
+        type: "TEXTAREA",
+        label: "Body",
+        required: false,
+        config: { measure: "length" },
+      }}
+    />,
+  );
+  assert.ok(screen.getByText("24 characters"));
+});
