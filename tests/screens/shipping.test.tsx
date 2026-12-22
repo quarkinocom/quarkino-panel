@@ -279,7 +279,7 @@ test("without the shop's currency no amount can be typed, and the form says why"
 
 test("a zone's countries are shown by their names", async () => {
   renderScreen(<ShippingScreen view="zoneForm" editing params={{ id: "zon_country" }} />, as);
-  assert.ok(await screen.findByText("Iran"));
+  assert.ok(await screen.findByText("Iran", { selector: "span" }));
 });
 
 test("a rule left unfinished says what it needs, and nothing is sent", async () => {
