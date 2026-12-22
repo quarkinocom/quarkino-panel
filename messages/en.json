@@ -182,7 +182,8 @@
       "attempts-left": "{count, plural, one {# attempt left.} other {# attempts left.}}",
       "cancel": "Cancel",
       "confirm": "Confirm",
-      "wait": "Try again in {seconds, plural, one {# second} other {# seconds}}"
+      "wait": "Try again in {seconds, plural, one {# second} other {# seconds}}",
+      "passkey": "Use a passkey"
     },
     "decision": {
       "reload": "Check for more",

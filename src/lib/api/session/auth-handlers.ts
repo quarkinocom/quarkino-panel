@@ -71,6 +71,7 @@ const ACTIONS = new Set([
   "password-reset",
   "password-reset-complete",
   "passkey-options",
+  "step-up-passkey-options",
   "no-script",
 ]);
 
@@ -94,6 +95,8 @@ export async function handleAuthAction(
       return request.method === "POST" ? stepUp(request, config) : notFound();
     case "passkey-options":
       return request.method === "POST" ? passkeyOptions(request, config) : notFound();
+    case "step-up-passkey-options":
+      return request.method === "POST" ? stepUpPasskeyOptions(request, config) : notFound();
     case "password":
       return request.method === "POST" ? changePassword(request, config) : notFound();
     case "password-reset":
@@ -264,13 +267,22 @@ async function refresh(request: NextRequest, config: BackendConfig) {
  * that part stops here.
  */
 async function stepUp(request: NextRequest, config: BackendConfig) {
-  const proof = pickStrings(await readJson(request), ["password", "code"]);
-  if (!proof.password && !proof.code) return badRequest();
+  const body = await readJson(request);
+  const proof = pickStrings(body, ["password", "code"]);
+  const passkey = isRecord(body) && isRecord(body.passkey) ? body.passkey : null;
+  if (!proof.password && !proof.code && !passkey) return badRequest();
+  // The token the options were asked with stays on this server, as at sign-in.
+  const authToken = request.cookies.get(PASSKEY_COOKIE)?.value;
+  if (passkey && !authToken) return appErrorResponse(TWO_FACTOR_EXPIRED, 401);
 
   const upstream = await callUpstream(
     config,
     config.stepUpPath,
-    asOperator(request, config, proof),
+    asOperator(
+      request,
+      config,
+      passkey ? { webauthn: { authToken: authToken!, response: passkey } } : proof,
+    ),
   );
   if (!upstream.ok) return await failure(upstream);
 
@@ -283,6 +295,26 @@ async function stepUp(request: NextRequest, config: BackendConfig) {
   if (!granted) return appErrorResponse(TRANSPORT_ERROR.MALFORMED, 502);
   const response = NextResponse.json({ ok: true }, { status: 200 });
   response.cookies.set(STEP_UP_COOKIE, granted, sessionCookieOptions());
+  if (passkey) response.cookies.set(PASSKEY_COOKIE, "", sessionCookieOptions(0));
+  return response;
+}
+
+/**
+ * What to prompt a passkey with, to prove again that it is the operator. The
+ * token that goes with it is kept in our cookie, never handed to the browser.
+ */
+async function stepUpPasskeyOptions(request: NextRequest, config: BackendConfig) {
+  const upstream = await callUpstream(
+    config,
+    config.stepUpPasskeyOptionsPath,
+    asOperator(request, config, {}),
+  );
+  if (!upstream.ok) return await failure(upstream);
+
+  const asked = readPasskeyOptions(await parseUpstream(upstream));
+  if (!asked) return appErrorResponse(TRANSPORT_ERROR.MALFORMED, 502);
+  const response = NextResponse.json({ options: asked.options }, { status: 200 });
+  response.cookies.set(PASSKEY_COOKIE, asked.token, sessionCookieOptions(TWO_FACTOR_SECONDS));
   return response;
 }
 
@@ -534,7 +566,7 @@ function jsonPost(
 function asOperator(
   request: NextRequest,
   config: BackendConfig,
-  body: Record<string, string>,
+  body: Record<string, unknown>,
 ): RequestInit {
   return jsonPost(body, {
     ...languageOf(request),

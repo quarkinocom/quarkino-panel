@@ -17,6 +17,7 @@ export const QUARKINO_ENDPOINTS: Omit<BackendConfig, "baseUrl"> = {
   passwordResetPath: "/admin/auth/password-reset",
   passwordResetCompletePath: "/admin/auth/password-reset/complete",
   stepUpPath: "/me/security/step-up",
+  stepUpPasskeyOptionsPath: "/me/security/step-up/options",
   mePath: "/admin/auth/me",
   accessPath: "/admin/me",
   workspacesPath: "/me/organizations",

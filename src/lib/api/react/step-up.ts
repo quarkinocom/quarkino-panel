@@ -54,6 +54,21 @@ export interface StepUpAdapter {
     proof: { password?: string; code?: string },
     signal: AbortSignal,
   ) => Promise<StepUpOutcome>;
+  /**
+   * A passkey, where the backend takes one as the proof. Offered beside the
+   * typed factor, never instead of it: the code always works.
+   */
+  passkey?: StepUpPasskey;
+}
+
+export interface StepUpPasskey {
+  /** Whether to offer it to this operator, in this browser. Read when the dialog opens. */
+  offered: () => boolean;
+  /**
+   * Ask the browser for the passkey and trade it for a grant. `null` when the
+   * operator closed the browser's prompt: nothing to say, the dialog stays.
+   */
+  prove: (signal: AbortSignal) => Promise<StepUpOutcome | null>;
 }
 
 /** What an adapter is built from: who is signed in, and the panel's auth route. */

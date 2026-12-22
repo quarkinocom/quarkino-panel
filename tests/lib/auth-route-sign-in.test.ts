@@ -175,6 +175,30 @@ test("a step-up keeps the proof in a cookie and says nothing else", () => {
   assert.equal(route("step-up", { password }).status, 401, "nobody was signed in");
 });
 
+test("a step-up with a passkey keeps its token on the server, and the grant in a cookie", () => {
+  const cookies = kept(route("login", { email: FIXTURE_OPERATOR.email, password }));
+  const session = `${SESSION_COOKIE}=${cookies[SESSION_COOKIE]}`;
+
+  const asked = route("step-up-passkey-options", {}, session);
+  assert.deepEqual(Object.keys(asked.body), ["options"], "the token was sent to the page");
+  const token = kept(asked)[PASSKEY_COOKIE];
+  assert.ok(token);
+  const held = `${session}; ${PASSKEY_COOKIE}=${token}`;
+
+  const wrong = route("step-up", { passkey: { id: "another" } }, held);
+  assert.equal(wrong.status, 400);
+  const right = route("step-up", { passkey: { id: FIXTURE_SECOND_STEP.passkey } }, held);
+  assert.deepEqual(right.body, { ok: true });
+  assert.ok(kept(right)[STEP_UP_COOKIE]);
+
+  // Without the options first there is no token to answer with.
+  assert.equal(
+    route("step-up", { passkey: { id: FIXTURE_SECOND_STEP.passkey } }, session).status,
+    401,
+  );
+  assert.equal(route("step-up-passkey-options", {}).status, 401, "nobody was signed in");
+});
+
 test("a password change says which half was refused, and leaves the session alone", () => {
   const cookies = kept(route("login", { email: FIXTURE_FIRST_PASSWORD.email, password }));
   const session = `${SESSION_COOKIE}=${cookies[SESSION_COOKIE]}`;

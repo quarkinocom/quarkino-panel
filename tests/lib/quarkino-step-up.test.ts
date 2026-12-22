@@ -84,3 +84,29 @@ test("a password refused for want of a code asks for the code", async () => {
   assert.equal(outcome.granted, false);
   assert.equal(!outcome.granted && outcome.factor, "code");
 });
+
+test("a passkey is not offered without one to ask for, or without a browser that can", () => {
+  const twoFactor: Session = {
+    id: "u1",
+    email: "op@example.test",
+    displayName: "Op",
+    capabilities: [],
+    twoFactor: true,
+    passwordChangeRequired: false,
+    backend: "quarkino",
+  };
+  // Node has no WebAuthn, so even an operator with a second factor is not offered it.
+  assert.equal(stepUpAgainst(null, twoFactor).passkey?.offered(), false);
+  assert.equal(stepUpAgainst(null, { ...twoFactor, twoFactor: false }).passkey?.offered(), false);
+});
+
+test("an account the server says has no passkey is a refusal the dialog shows", async () => {
+  const none = {
+    code: "BAD_REQUEST",
+    key: "security.no_passkeys",
+    message: "This account has no passkey.",
+    status: 400,
+  };
+  const outcome = await stepUpAgainst(none).passkey!.prove(signal);
+  assert.deepEqual(outcome, { granted: false, error: none });
+});

@@ -40,6 +40,7 @@ interface Exchange {
 
 const { loginPath, twoFactorPath, passkeyOptionsPath, refreshPath, logoutPath } = CONFIG;
 const { passwordResetPath, passwordResetCompletePath, stepUpPath } = CONFIG;
+const { stepUpPasskeyOptionsPath } = CONFIG;
 const { mePath, accessPath, workspacesPath } = CONFIG;
 
 const signedIn = `${access}=fixture-access-token`;
@@ -180,6 +181,31 @@ const EXCHANGES: Exchange[] = [
     status: 400,
   },
   { what: "a step-up, signed out", path: stepUpPath, body: { password }, status: 401 },
+  {
+    what: "passkey options for a step-up",
+    path: stepUpPasskeyOptionsPath,
+    cookie: signedIn,
+    status: 200,
+  },
+  {
+    what: "a step-up with a passkey",
+    path: stepUpPath,
+    cookie: signedIn,
+    body: {
+      webauthn: {
+        authToken: "fixture-passkey-token",
+        response: { id: FIXTURE_SECOND_STEP.passkey },
+      },
+    },
+    status: 200,
+  },
+  {
+    what: "a step-up with a passkey that is not the operator's",
+    path: stepUpPath,
+    cookie: signedIn,
+    body: { webauthn: { authToken: "fixture-passkey-token", response: { id: "other" } } },
+    status: 400,
+  },
 ];
 
 async function answer({ path, method, body, cookie, workspace }: Exchange) {

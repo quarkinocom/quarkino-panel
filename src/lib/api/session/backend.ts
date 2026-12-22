@@ -35,6 +35,8 @@ export interface BackendConfig {
   passwordResetCompletePath: string;
   /** Where an operator proves again that it is them. */
   stepUpPath: string;
+  /** Where a passkey is asked for, in place of the code, to prove it again. */
+  stepUpPasskeyOptionsPath: string;
   /**
    * Identity plus capabilities.
    *

@@ -182,7 +182,8 @@
       "attempts-left": "{count, plural, one {# تلاش دیگر باقی مانده است.} other {# تلاش دیگر باقی مانده است.}}",
       "cancel": "انصراف",
       "confirm": "تأیید",
-      "wait": "تلاش دوباره تا {seconds, plural, other {# ثانیهٔ}} دیگر"
+      "wait": "تلاش دوباره تا {seconds, plural, other {# ثانیهٔ}} دیگر",
+      "passkey": "استفاده از کلید عبور"
     },
     "decision": {
       "reload": "بررسی موارد تازه",
