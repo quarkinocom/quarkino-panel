@@ -1,12 +1,10 @@
 "use client";
 
-import { X } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
-import { PopoverClose } from "@/components/ui/popover";
 import { RelativeTime } from "@/components/ui/relative-time";
 import { SkeletonText } from "@/components/ui/skeleton";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
@@ -28,7 +26,6 @@ export interface NotificationPanelProps {
   onFilter: (filter: "all" | "unread") => void;
   /** Some by id, or every one when `ids` is absent. */
   onMarkRead: (ids?: readonly string[]) => void;
-  headingId: string;
   allHref?: string;
   /** Following "view all", which closes the panel. */
   onFollow: () => void;
@@ -38,8 +35,9 @@ export interface NotificationPanelProps {
  * What the bell opens: the inbox by day, its filter, and marking read.
  *
  * Loaded when the panel first opens. `NotificationCentre` keeps the bell, the
- * count and the request on every page, since the count is on screen from the
- * first paint; the list behind it is drawn by nobody until somebody opens it.
+ * count, the request and the panel's heading on every page, since the count
+ * is on screen from the first paint and the heading names the panel the moment
+ * it opens; the list under it is drawn by nobody until somebody opens it.
  */
 export default function NotificationPanel({
   inbox,
@@ -48,7 +46,6 @@ export default function NotificationPanel({
   filter,
   onFilter,
   onMarkRead,
-  headingId,
   allHref,
   onFollow,
 }: NotificationPanelProps) {
@@ -76,25 +73,6 @@ export default function NotificationPanel({
 
   return (
     <>
-      <div className="border-border mb-3 flex items-center justify-between gap-2 border-b pb-3">
-        <h2 id={headingId} className="text-theme-sm text-foreground font-semibold">
-          {t("title")}
-        </h2>
-        <div className="flex items-center gap-1">
-          {inbox.unread > 0 && (
-            <Button variant="ghost" size="sm" onClick={() => onMarkRead(undefined)}>
-              {t("mark-all-read")}
-            </Button>
-          )}
-          <PopoverClose
-            aria-label={t("close")}
-            className="text-foreground-subtle hover:text-foreground focus-visible:outline-ring rounded-item flex h-9 w-9 items-center justify-center transition-colors focus-visible:outline-2"
-          >
-            <X aria-hidden="true" className="size-5" />
-          </PopoverClose>
-        </div>
-      </div>
-
       {/* All or unread, with the unread count on the switch itself so the
           number is there before anybody switches. Only once there is an
           inbox to filter: a switch over a spinner or an error is noise. */}

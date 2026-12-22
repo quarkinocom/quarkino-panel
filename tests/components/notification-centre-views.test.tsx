@@ -57,8 +57,9 @@ const badge = (container: HTMLElement) => bell(container).querySelector("span[ar
 
 async function openBell(container: HTMLElement) {
   fireEvent.click(bell(container));
-  // The panel behind the bell is loaded when it first opens.
-  await waitFor(() => assert.ok(document.querySelector('[role="dialog"] h2')));
+  // The list behind the bell is loaded when it first opens; its filter is
+  // there once it has.
+  await waitFor(() => assert.ok(document.querySelector('[role="dialog"] [role="radio"]')));
   await settle();
 }
 

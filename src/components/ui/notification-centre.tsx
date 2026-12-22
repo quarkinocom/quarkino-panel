@@ -1,12 +1,14 @@
 "use client";
 
-import { Bell } from "lucide-react";
+import { Bell, X } from "lucide-react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
 import dynamic from "next/dynamic";
 import * as React from "react";
 
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Button } from "@/components/ui/button";
+import { Popover, PopoverClose, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { SkeletonText } from "@/components/ui/skeleton";
 import { cn } from "@/lib/cn";
 import { formatNumber } from "@/lib/format";
 import { EMPTY_INBOX, withRead, type NotificationInbox } from "@/lib/notifications/types";
@@ -16,7 +18,17 @@ import { EMPTY_INBOX, withRead, type NotificationInbox } from "@/lib/notificatio
  * count are on every page from the first paint; the list, its filter and its
  * rows are drawn by nobody until then.
  */
-const NotificationPanel = dynamic(() => import("./notification-panel"), { ssr: false });
+const NotificationPanel = dynamic(() => import("./notification-panel"), {
+  ssr: false,
+  // The rows' own placeholder, so the panel has a body the moment it opens.
+  loading: () => (
+    <div className="flex flex-col gap-4 p-2">
+      {[0, 1, 2].map((row) => (
+        <SkeletonText key={row} lines={2} />
+      ))}
+    </div>
+  ),
+});
 
 /**
  * Where an operator's notifications come from, and how they are marked read.
@@ -219,6 +231,25 @@ export function NotificationCentre({
         aria-labelledby={headingId}
         className="border-border bg-surface rounded-surface flex max-h-120 w-87.5 flex-col border p-3 sm:w-90"
       >
+        <div className="border-border mb-3 flex items-center justify-between gap-2 border-b pb-3">
+          <h2 id={headingId} className="text-theme-sm text-foreground font-semibold">
+            {t("title")}
+          </h2>
+          <div className="flex items-center gap-1">
+            {inbox.unread > 0 && (
+              <Button variant="ghost" size="sm" onClick={() => markRead.mutate(undefined)}>
+                {t("mark-all-read")}
+              </Button>
+            )}
+            <PopoverClose
+              aria-label={t("close")}
+              className="text-foreground-subtle hover:text-foreground focus-visible:outline-ring rounded-item flex h-9 w-9 items-center justify-center transition-colors focus-visible:outline-2"
+            >
+              <X aria-hidden="true" className="size-5" />
+            </PopoverClose>
+          </div>
+        </div>
+
         <NotificationPanel
           inbox={inbox}
           state={query.isPending ? "pending" : query.isError ? "error" : "success"}
@@ -226,7 +257,6 @@ export function NotificationCentre({
           filter={filter}
           onFilter={setFilter}
           onMarkRead={(ids) => markRead.mutate(ids)}
-          headingId={headingId}
           allHref={allHref}
           onFollow={() => setOpen(false)}
         />

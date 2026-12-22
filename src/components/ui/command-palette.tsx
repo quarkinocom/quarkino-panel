@@ -130,6 +130,19 @@ export function CommandPaletteProvider({
     return () => document.removeEventListener("keydown", onKeyDown, true);
   }, []);
 
+  // Fetched once the page is idle, so the first chord does not wait on the
+  // network and what is typed straight after it lands in the palette. Still
+  // outside the first load: nothing in the page's HTML names it.
+  React.useEffect(() => {
+    const load = () => void import("./command-palette-dialog");
+    if (typeof window.requestIdleCallback === "function") {
+      const id = window.requestIdleCallback(load);
+      return () => window.cancelIdleCallback(id);
+    }
+    const timer = setTimeout(load, 2000);
+    return () => clearTimeout(timer);
+  }, []);
+
   const value = React.useMemo(() => ({ open, close, isOpen }), [open, close, isOpen]);
 
   return (
