@@ -21142,6 +21142,9 @@
             "next": {
               "label": "Next send"
             },
+            "last": {
+              "label": "Last run"
+            },
             "by": {
               "label": "Made by"
             },
@@ -21651,7 +21654,10 @@
         "creator": "Creator",
         "recipients-note": "Each file is made with its recipient’s own rights, and its link opens for them alone.",
         "once": "Once, until it comes back",
-        "percent-of": "{value, number}%"
+        "percent-of": "{value, number}%",
+        "last-run-was": "Last run: {outcome}",
+        "last-run-line": "{when} · {outcome} · {delivered, plural, one {# delivered} other {# delivered}}, {refused, plural, one {# refused} other {# refused}}",
+        "last-run-why": "{line}. {reason}"
       }
     },
     "platform": {

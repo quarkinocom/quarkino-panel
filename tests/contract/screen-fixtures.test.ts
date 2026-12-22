@@ -2049,6 +2049,12 @@ const EXCHANGES: Exchange[] = [
   { operation: operations.runReport, params: { key: "commerce.best_sellers" } },
   { operation: operations.runReport, params: customers, status: 202 },
   { operation: operations.runReport, params: { key: "nope" }, status: 404 },
+  {
+    operation: operations.runReport,
+    params: revenue,
+    query: { from: "2026-12-10", to: "2026-12-01" },
+    status: 422,
+  },
   { operation: operations.getReportRun, params: { id: "run_1" } },
   { operation: operations.getReportRun, params: { id: "run_1" } },
   { operation: operations.getReportRun, params: { id: "nope" }, status: 404 },

@@ -233,6 +233,14 @@ test("a refused run keeps the question on the page", async () => {
   assert.ok(screen.getByRole("form", { name: "The question" }));
 });
 
+test("a window the server refuses as backwards is said on the window, not as a failed page", async () => {
+  report(REVENUE, { search: "from=2026-12-10&to=2026-12-01" });
+  const question = await screen.findByRole("form", { name: "The question" });
+  assert.ok(await within(question).findByText("The first day has to come before the last."));
+  assert.ok(screen.queryByRole("button", { name: "Try again" }) === null);
+  assert.ok(screen.queryByRole("table", { name: "Revenue over time" }) === null);
+});
+
 test("a figure opens its records, and says when they have moved", async () => {
   report("commerce.best_sellers");
   fireEvent.click(await screen.findByRole("button", { name: "Records behind Orders: 41" }));
@@ -315,4 +323,16 @@ test("an edit sends the whole schedule back", async () => {
   assert.deepEqual(body.filters, { currency: "EUR" });
   assert.deepEqual(body.recipientIds, ["usr_amir"]);
   assert.equal(body.dayOfWeek, 1);
+});
+
+test("each schedule says how its last run went, and its page says what was delivered", async () => {
+  show(<ReportsScreen view="schedules" />);
+  assert.ok((await screen.findAllByText("Sent")).length > 0);
+  assert.ok(screen.getAllByText("Skipped").length > 0);
+});
+
+test("a schedule's page names its last run, a skipped one too, with what it delivered", async () => {
+  show(<ReportsScreen view="schedule" params={{ id: "rsc_monthly" }} />);
+  assert.ok(await screen.findByText("Last run: Skipped"));
+  assert.ok(screen.getByText(/Skipped · 0 delivered, 1 refused\. its creator/));
 });

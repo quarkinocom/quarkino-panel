@@ -21142,6 +21142,9 @@
             "next": {
               "label": "ارسال بعدی"
             },
+            "last": {
+              "label": "آخرین اجرا"
+            },
             "by": {
               "label": "سازنده"
             },
@@ -21651,7 +21654,10 @@
         "creator": "سازنده",
         "recipients-note": "فایل هر گیرنده با دسترسی خودش ساخته می‌شود و پیوندش فقط برای خودش باز می‌شود.",
         "once": "یک بار، تا برگردد",
-        "percent-of": "{value, number}٪"
+        "percent-of": "{value, number}٪",
+        "last-run-was": "آخرین اجرا: {outcome}",
+        "last-run-line": "{when} · {outcome} · {delivered, number} رسید، {refused, number} نرسید",
+        "last-run-why": "{line}. {reason}"
       }
     },
     "platform": {

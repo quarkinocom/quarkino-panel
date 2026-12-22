@@ -82,14 +82,18 @@ export function Question({
   report,
   ask,
   onAsk,
+  refused = false,
 }: {
   report: Report;
   ask: Ask;
   onAsk: (ask: Ask) => void;
+  /** The server refused the window as asked: its start is after its end. */
+  refused?: boolean;
 }) {
   const { words } = usePage().reading;
   const [draft, setDraft] = React.useState(ask);
-  const [wrong, setWrong] = React.useState(false);
+  // Starts as the server's answer to the window in the address, if it refused it.
+  const [wrong, setWrong] = React.useState(refused);
   const change = (part: Partial<Ask>) => setDraft((current) => ({ ...current, ...part }));
   const window: DateRangeValue = { from: draft.from ?? null, to: draft.to ?? null };
   const granularities = report.granularities ?? [];

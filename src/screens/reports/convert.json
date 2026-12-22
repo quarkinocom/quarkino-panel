@@ -70,10 +70,6 @@
       "why": "listReportSchedules takes no filter."
     },
     {
-      "at": "views.schedules.columns.last",
-      "why": "A schedule says when it last ran and not how that went. The runs on its own page do."
-    },
-    {
       "at": "views.schedule.callout.action",
       "why": "Nothing a button does brings back a schedule the server switched off; the list's switch does."
     },

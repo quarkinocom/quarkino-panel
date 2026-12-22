@@ -171,6 +171,11 @@ export const config: PageConfig = {
           kind: "date",
         },
         {
+          id: "last",
+          label: "views.schedules.columns.last.label",
+          kind: "chip",
+        },
+        {
           id: "by",
           label: "views.schedules.columns.by.label",
           kind: "person",
@@ -184,6 +189,7 @@ export const config: PageConfig = {
       card: {
         title: "name",
         sub: "cad",
+        chips: ["last"],
         meta: ["next", "by"],
         end: "to",
       },
