@@ -8,12 +8,7 @@ import test from "node:test";
  * `problems()`; this hands it numbers directly, so each rule is proved in both
  * directions without a server.
  */
-import {
-  ROUTE_CEILING_KB,
-  TOTAL_CEILING_KB,
-  problems,
-  spend,
-} from "../../scripts/bundle-budget.mjs";
+import { ROUTE_CEILING_KB, problems, spend } from "../../scripts/bundle-budget.mjs";
 
 const KB = 1024;
 const build = (totalKb: number, routes: Record<string, number>) => ({
@@ -22,25 +17,31 @@ const build = (totalKb: number, routes: Record<string, number>) => ({
   routes: Object.fromEntries(Object.entries(routes).map(([r, k]) => [r, k * KB])),
 });
 
-test("a ceiling holds with no baseline to compare against", () => {
-  const found = problems(build(TOTAL_CEILING_KB + 1, { "/": ROUTE_CEILING_KB + 1 }), null);
-  assert.equal(found.length, 2, found.join("\n"));
-  assert.match(found[0]!, /past the 1300 KB ceiling/);
-  assert.match(found[1]!, /^\/ loads .* past the 500 KB ceiling/);
+test("the route ceiling holds with no baseline to compare against", () => {
+  const found = problems(build(1200, { "/": ROUTE_CEILING_KB + 1 }), null);
+  assert.equal(found.length, 1, found.join("\n"));
+  assert.match(found[0]!, new RegExp(`^/ loads .* past the ${ROUTE_CEILING_KB} KB ceiling`));
 });
 
-test("a build under both ceilings and on its baseline has nothing to say", () => {
-  const now = build(1226, { "/": 415.9, "/catalog": 459.2 });
+test("a build under the ceilings and on its baseline has nothing to say", () => {
+  const now = build(1226, { "/": ROUTE_CEILING_KB - 50, "/signin": ROUTE_CEILING_KB - 100 });
   assert.deepEqual(problems(now, { ...now, overrides: [] }), []);
 });
 
-test("the ceiling is what the growth budget cannot see: twenty legal steps still arrive", () => {
-  // Every step inside the 20 KB growth budget, and the last one past the ceiling.
-  const before = { ...build(TOTAL_CEILING_KB - 15, {}), overrides: [] };
-  const now = build(TOTAL_CEILING_KB + 4, {});
-  const found = problems(now, before);
-  assert.equal(found.filter((p) => /grew/.test(p)).length, 0, "the step itself is legal");
-  assert.equal(found.filter((p) => /ceiling/.test(p)).length, 1);
+test("the sum of every chunk is reported, not judged", () => {
+  // Far past what the old total ceiling allowed, and grown far past the old
+  // total growth budget, with every route where it was: nothing to say.
+  const before = { ...build(1300, { "/": 300 }), overrides: [] };
+  assert.deepEqual(problems(build(5000, { "/": 300 }), before), []);
+});
+
+test("the baseline is stale when a route moves, whatever the total does", () => {
+  const before = { ...build(1300, { "/": 300, "/a": 300 }), overrides: [] };
+  const found = problems(build(1300, { "/": 300, "/a": 305 }), before);
+  assert.equal(found.length, 1, found.join("\n"));
+  assert.match(found[0]!, /stale: 1 route\(s\) differ from it \(\/a\)/);
+  assert.match(problems(build(1300, { "/": 300 }), before)[0]!, /stale.*\(\/a\)/);
+  assert.deepEqual(problems(build(1300.4, { "/": 300.2, "/a": 300 }), before), []);
 });
 
 test("a ceiling override excuses only as far as it says", () => {
@@ -52,15 +53,15 @@ test("a ceiling override excuses only as far as it says", () => {
 });
 
 test("a ceiling override without a figure excuses nothing", () => {
-  const overrides = [{ kind: "total-ceiling", reason: "no figure given" }];
-  const now = build(TOTAL_CEILING_KB + 50, {});
+  const overrides = [{ kind: "route-ceiling:/", reason: "no figure given" }];
+  const now = build(1200, { "/": ROUTE_CEILING_KB + 50 });
   assert.equal(problems(now, { ...now, overrides }).length, 1);
 });
 
 /* ---- an earlier issue: an override excuses what it was written for, and no more ---- */
 
 const withChunk = (kb: number, routes: string[] | undefined) => ({
-  ...build(1200, { "/": 400 }),
+  ...build(1200, { "/": 300 }),
   largest: [{ file: "big.js", bytes: kb * KB, ...(routes ? { routes } : {}) }],
 });
 
@@ -95,21 +96,21 @@ test("a measurement with no record of which routes load a chunk is judged as eag
 
 test("a growth override lets its step through, and bundle:update spends it", () => {
   const before = {
-    ...build(1200, { "/": 400 }),
-    overrides: [{ kind: "total-growth", reason: "the editor" }],
+    ...build(1200, { "/": 300 }),
+    overrides: [{ kind: "route:/", reason: "the editor" }],
   };
-  const grown = build(1240, { "/": 400 });
+  const grown = build(1240, { "/": 340 });
   assert.equal(
-    problems(grown, before).filter((p) => /grew/.test(p)).length,
+    problems(grown, before).filter((p) => /gained/.test(p)).length,
     0,
     "the step it was written for",
   );
 
   const spent = spend(before.overrides, "2026-09-27");
-  assert.deepEqual(spent, [{ kind: "total-growth", reason: "the editor", spent: "2026-09-27" }]);
+  assert.deepEqual(spent, [{ kind: "route:/", reason: "the editor", spent: "2026-09-27" }]);
   const next = { ...grown, overrides: spent };
   assert.equal(
-    problems(build(1280, { "/": 400 }), next).filter((p) => /grew/.test(p)).length,
+    problems(build(1280, { "/": 380 }), next).filter((p) => /gained/.test(p)).length,
     1,
     "the next step owes its own reason",
   );

@@ -18,10 +18,48 @@ quoting them while the build grew half again past both.
 What this file does hold is the **ceilings**, and `check-counts.mjs` reads each one against
 `scripts/bundle-budget.mjs`, the module that enforces it.
 
-The floor still matters more than the peak. `/blank` renders nothing, so whatever the baseline
-records for it is what the shell costs — the layout, the palette, the notification centre, the
-tour runtime, next-intl and TanStack Query — and every route pays it before it renders anything
-of its own.
+The floor still matters more than the peak. The lightest signed-in route
+(`/engagement/cases/documents`, a page of one note) is what the shell costs — the layout, the
+sidebar and its icons, the palette, the notification centre, the tour runtime, next-intl and
+TanStack Query — and every route pays it before it renders anything of its own. Below it,
+`/_not-found` is the root layout alone and `/_global-error` is React and Next's runtime with a
+button: about 150 KB nobody here can remove.
+
+### The standard, and why the gate is per route
+
+The figures people budget against are per page: about **170 KB** of compressed critical-path
+JavaScript (web.dev's rule of thumb) and about **200 KB of First Load JS a route** for a Next.js
+app. Both measure what one visitor waits for. The sum of every chunk of every route is not a
+standard figure — no visitor downloads it, and it moves by a few hundred bytes a page whenever
+something every page renders changes. Until 2026-12-22 that sum was the headline gate here
+(1300 KB, overridden up to 1600 KB) while every route started at 393–469 KB. Now the per-route
+ceiling is the gate, and the sum is printed and decides nothing.
+
+200 KB is the target, not the ceiling: the framework floor alone is about 150 KB, so a
+signed-in route at 200 KB would leave the whole shell 50 KB. The ceiling is a ratchet set
+just above the heaviest route as measured, and each lowering is a step towards 200.
+
+### Measured on 2026-12-22
+
+A record, not a claim. First Load JS, gzipped, with the `noModule` polyfills (38.7 KB, fetched by
+no supported browser) left out of both columns; the report used to count them.
+
+| | before | after |
+|---|---|---|
+| Lightest signed-in route | 354.6 KB | 318.3 KB |
+| Heaviest route | 459.1 KB, `/catalog` | 439.8 KB, `/content/entries` |
+| The dashboard, `/` | 404.1 KB | 370.2 KB |
+| `/signin` | 250.9 KB | 251.1 KB |
+| An English document, `/` | 132.4 KB | 27.2 KB |
+| A Persian document, `/` | 148.4 KB | 30.6 KB |
+
+Two changes did it. **Every screen's messages rode in every document**: the root layout handed
+the whole catalogue to the client, three quarters of it the `screens` namespace, so each page now
+hands over its own (`i18n`). **Every form field was in the shell**: the admin layout registered
+the whole field registry, so every route loaded the date, time, media and reference pickers.
+Each form host registers what it draws, and the page engine loads its form when one is drawn —
+which takes about 30 KB off a list or record page and adds about 8 KB to a page that draws a
+form on the server, the price of the boundary.
 
 ### Two builds, measured on 2026-09-27
 
@@ -36,25 +74,21 @@ them.
 | The dashboard, `/` | 415.9 KB | 366.7 KB — an empty grid |
 | `/signin` | 276.2 KB | 276.3 KB |
 
-**The ceilings are set against the full tree**, because that is the larger build: a ceiling it
-already crossed would be red on every run. They may be lowered when the showcase routes go.
-
 ## Budgets
 
 | Thing | Ceiling |
 |---|---|
-| Any single new chunk | 100 KB<!--#bundle-chunk-ceiling--> gzipped, or it is `dynamic()`-imported |
-| Total client JS growth per PR | +20 KB<!--#bundle-growth--> gzipped without a written reason |
-| **First Load JS growth, per route** | **+20 KB gzipped without a written reason** |
-| **Total client JS, whatever the steps** | **1300 KB<!--#bundle-total-ceiling--> gzipped** |
-| **First Load JS, any one route** | **500 KB<!--#bundle-route-ceiling--> gzipped** |
+| **First Load JS, any one route** | **445 KB<!--#bundle-route-ceiling--> gzipped**, the gate; coming down towards 200 KB<!--#bundle-route-target--> |
+| First Load JS growth, per route | +20 KB<!--#bundle-growth--> gzipped without a written reason |
+| Any single chunk a route loads at first paint | 100 KB<!--#bundle-chunk-ceiling--> gzipped, or it is `dynamic()`-imported |
+| Client JS, all chunks together | reported, not budgeted |
 | Table interaction (sort, filter, page) | under 100 ms to first paint of new rows |
 | Typing in a filter input | never blocks; debounce the query, not the keystroke |
 
-The growth budgets are a ratchet: they catch a step and cannot see where the steps have led.
-The two absolute ceilings are what they had been missing. They sit about three growth
-steps above the base as measured, so a feature does not trip them and the next third of a
-megabyte is a decision somebody writes down.
+The route ceiling is a ratchet. It sits just above the heaviest route as measured, so the next
+route that would be heavier than any before it is a decision somebody writes down, and it is
+lowered whenever the routes come down. It is not raised to fit a route: that route gets an
+override that names it and how far.
 
 Exceeding a budget is allowed — silently exceeding it is not. Record the reason. A ceiling's override names how
 far it goes — `{ "kind": "route-ceiling:/catalog", "reason": "…", "upToKb": 520 }` — because an
@@ -82,6 +116,11 @@ Two things that make the figures true rather than plausible, both learned by get
   are labelled with. The first version did exactly that and looked entirely convincing.
 - **The auth pages are measured signed out**, because signed in they redirect, and a 307 has no
   HTML in it and measures as a very tidy 0.0 KB.
+- **The `noModule` polyfills are left out.** Every document names them and no browser this panel
+  supports fetches them; counted, they put 38.7 KB on every route.
+
+The report also weighs a few documents, gzipped, in English and in Persian: what a page carries
+besides its scripts, the messages above all. Reported, not budgeted.
 
 ### The baseline is committed on purpose
 
@@ -116,12 +155,22 @@ carries a written reason, and **names the breach it was written for rather than 
   with the day, and a spent override excuses nothing — the growth it was written for is now the
   baseline, so the next step up is a new decision.
 
-### Why there is a per-route budget as well as a total
+### Why the total is not a gate
 
 The total misses the regression that matters most. Importing something **another route already
 loads** moves no new bytes into the build and still adds them to this route's first load —
 demonstrated by adding a vector map to `/blank`: **+69.4 KB of First Load JS, and the total grew
-by nothing at all.** A budget watching only the total would have passed it.
+by nothing at all.** And it fires on changes nobody waits for: handing each page its own
+messages added a few hundred bytes to each of 246 page chunks, +14 KB in all, while every route
+moved by 0.2 KB. So the baseline goes stale when a *route* moves, and the total is printed beside
+the route figures for whoever wants it.
+
+### What a route's first load is made of
+
+`scripts/bundle-analyse.mjs` runs in the bundle job after the check and prints, for the framework
+floor, the root layout, the lightest signed-in route, the dashboard and a screen, the compressed
+bytes by package and by file of ours, from Turbopack's own analyser. Read it for **attribution**,
+not totals: it estimates each module's share on its own, and its sums run above the report's.
 
 ## Heavy things and how they are loaded
 
@@ -179,11 +228,9 @@ advisory. Unused weight is not free — it is attack surface plus audit noise.
 
 ## Measuring
 
-Measure before optimising and after — always with a real number, never an impression.
-
-Bundle size in CI with a visible diff is the goal and is **not yet in place**; see the caveat
-above. Until it is, a PR that adds a dependency states its measured gzipped cost in the
-description. An unexplained jump blocks the merge once the check exists.
+Measure before optimising and after — always with a real number, never an impression. The
+bundle job prints every route's figure against the committed baseline and what the first loads
+are made of; a pull request that adds a dependency states its measured gzipped cost as well.
 
 ## Related
 

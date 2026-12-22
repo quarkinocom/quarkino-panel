@@ -26,7 +26,7 @@ import { join } from "node:path";
 import {
   CHUNK_CEILING_KB,
   ROUTE_CEILING_KB,
-  TOTAL_CEILING_KB,
+  ROUTE_TARGET_KB,
   problems,
   spend,
 } from "./bundle-budget.mjs";
@@ -303,11 +303,21 @@ function report(now, before) {
   const delta = before ? kb(now.totalBytes - before.totalBytes) : 0;
 
   lines.push("");
-  lines.push(`  Client JS, all chunks   ${fmt(now.totalBytes)} gzipped, ${now.chunkCount} files`);
-  if (before) lines.push(`  Against the baseline    ${sign(delta)} KB`);
+  const firstLoads = Object.entries(now.routes).filter(([, bytes]) => bytes > 0);
+  const lightest = firstLoads.reduce((a, b) => (b[1] < a[1] ? b : a), firstLoads[0] ?? ["", 0]);
+  const heaviest = firstLoads.reduce((a, b) => (b[1] > a[1] ? b : a), firstLoads[0] ?? ["", 0]);
   lines.push(
-    `  Ceilings                ${TOTAL_CEILING_KB} KB in all, ${ROUTE_CEILING_KB} KB for any one route`,
+    `  First Load JS           ${fmt(lightest[1])} (${lightest[0]}) to ${fmt(heaviest[1])} ` +
+      `(${heaviest[0]}); / at ${fmt(now.routes["/"] ?? 0)}`,
   );
+  lines.push(
+    `  Route ceiling           ${ROUTE_CEILING_KB} KB, coming down towards ${ROUTE_TARGET_KB} KB`,
+  );
+  lines.push(
+    `  Client JS, all chunks   ${fmt(now.totalBytes)} gzipped, ${now.chunkCount} files ` +
+      `(reported, not budgeted: nobody loads all of it)`,
+  );
+  if (before) lines.push(`  Against the baseline    ${sign(delta)} KB`);
   lines.push("");
   lines.push("  Largest chunks");
   for (const chunk of now.largest) {

@@ -96,9 +96,9 @@ function counts() {
     // so `performance-budget` cannot quote a ceiling the check does not hold.
     // Source text rather than an import, so `--root` reaches a fixture tree.
     ...budget("CHUNK_CEILING_KB", "bundle-chunk-ceiling"),
-    ...budget("TOTAL_GROWTH_KB", "bundle-growth"),
-    ...budget("TOTAL_CEILING_KB", "bundle-total-ceiling"),
+    ...budget("ROUTE_GROWTH_KB", "bundle-growth"),
     ...budget("ROUTE_CEILING_KB", "bundle-route-ceiling"),
+    ...budget("ROUTE_TARGET_KB", "bundle-route-target"),
   };
 }
 
