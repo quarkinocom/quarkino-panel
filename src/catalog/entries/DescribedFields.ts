@@ -24,10 +24,6 @@ export const describedFieldsEntry: CatalogMeta = {
   related: ["SchemaForm", "RowsField", "LatinTextField", "PasswordInput"],
   variants: {},
   states: ["default", "filled", "invalid", "disabled"],
-  undemonstrated: {
-    invalid:
-      "A value of the wrong shape is said once the field is left or the form is sent; the cell starts untouched.",
-  },
   props: [
     {
       name: "describedFields(fields, wording, state?)",

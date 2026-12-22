@@ -1,6 +1,6 @@
 {
   "formatVersion": 1,
-  "generatedAt": "2026-12-22T18:16:28.444Z",
+  "generatedAt": "2026-12-22T20:29:52.401Z",
   "entries": [
     {
       "name": "Button",
@@ -9549,9 +9549,6 @@
         "invalid",
         "disabled"
       ],
-      "undemonstrated": {
-        "invalid": "A value of the wrong shape is said once the field is left or the form is sent; the cell starts untouched."
-      },
       "props": [
         {
           "name": "describedFields(fields, wording, state?)",

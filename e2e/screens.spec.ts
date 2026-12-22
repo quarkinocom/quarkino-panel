@@ -667,7 +667,11 @@ test("an order is opened tab by tab", async ({ page, consoleErrors }) => {
   await passesAxe(page);
   const moved = page.waitForRequest((request) => request.method() === "PATCH");
   await page.getByRole("dialog").getByRole("button", { name: "Move", exact: true }).click();
-  expect((await moved).postDataJSON()).toEqual({ status: "handed_to_courier" });
+  expect((await moved).postDataJSON()).toEqual({
+    status: "handed_to_courier",
+    // The state the order was read in, so a move made meanwhile is refused.
+    expectedState: "paid",
+  });
   await expect(page.getByText("The order was moved", { exact: true })).toBeVisible();
   expect(consoleErrors).toEqual([]);
 });
