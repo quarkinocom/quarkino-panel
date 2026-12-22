@@ -18,7 +18,7 @@ import {
   useFormFieldLabelId,
 } from "@/components/ui/form-field";
 import { cn } from "@/lib/cn";
-import { TextDirection } from "@/components/ui/editor-direction";
+import { BlockDirection } from "@/components/ui/editor-direction";
 import { Video } from "@/components/ui/editor-video";
 import { EditorToolbar } from "@/components/ui/editor-toolbar";
 import {
@@ -201,7 +201,7 @@ export default function EditorSurface({
         : []),
       ...(has("image") ? [Image.configure({ inline: false, allowBase64: false })] : []),
       ...(has("video") ? [Video] : []),
-      ...(has("direction") ? [TextDirection] : []),
+      ...(has("direction") ? [BlockDirection] : []),
       Markdown,
     ],
     editorProps: {

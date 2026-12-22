@@ -434,11 +434,11 @@ export function EditorToolbar({
     ...group("direction", [
       has("direction") &&
         toggle("rtl", t("direction-rtl"), editor.isActive({ dir: "rtl" }), () =>
-          editor.chain().focus().setTextDirection("rtl").run(),
+          editor.chain().focus().setBlockDirection("rtl").run(),
         ),
       has("direction") &&
         toggle("ltr", t("direction-ltr"), editor.isActive({ dir: "ltr" }), () =>
-          editor.chain().focus().setTextDirection("ltr").run(),
+          editor.chain().focus().setBlockDirection("ltr").run(),
         ),
     ]),
 
