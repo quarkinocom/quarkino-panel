@@ -262,6 +262,14 @@ export const config: PageConfig = {
               help: "views.form.sections.type-settings.fields.maxLength.help",
             },
             {
+              id: "pattern",
+              label: "views.form.sections.type-settings.fields.pattern.label",
+              kind: "text",
+              ltr: true,
+              help: "views.form.sections.type-settings.fields.pattern.help",
+              placeholder: "views.form.sections.type-settings.fields.pattern.placeholder",
+            },
+            {
               id: "min",
               label: "views.form.sections.type-settings.fields.min.label",
               kind: "number",
@@ -452,6 +460,14 @@ export const config: PageConfig = {
               kind: "number",
               width: "half",
               help: "views.edit.sections.type-settings.fields.maxLength.help",
+            },
+            {
+              id: "pattern",
+              label: "views.edit.sections.type-settings.fields.pattern.label",
+              kind: "text",
+              ltr: true,
+              help: "views.edit.sections.type-settings.fields.pattern.help",
+              placeholder: "views.edit.sections.type-settings.fields.pattern.placeholder",
             },
             {
               id: "min",

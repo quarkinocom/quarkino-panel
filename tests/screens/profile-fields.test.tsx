@@ -144,6 +144,58 @@ test("a text question takes its lengths, and a number its bounds", async () => {
   assert.deepEqual(body.config, { min: 1, integer: true });
 });
 
+test("a text question takes a format, sent as typed", async () => {
+  const { sent, pushed } = renderScreen(<ProfileFieldsScreen view="form" />, as);
+  await newField("text");
+  const format = await screen.findByLabelText(/^Answer format/);
+  assert.equal(format.getAttribute("dir"), "ltr");
+  fireEvent.change(format, { target: { value: "^\\d+$" } });
+  fireEvent.submit(document.querySelector("form")!);
+  await waitFor(() => assert.deepEqual(pushed, ["/people/profile-fields"]));
+  const body = writes(sent)[0]!.body as Record<string, unknown>;
+  assert.deepEqual(body.config, { pattern: "^\\d+$" });
+});
+
+test("a format the server refuses is said on the format, and nothing is saved", async () => {
+  const { pushed } = renderScreen(<ProfileFieldsScreen view="form" />, as);
+  await newField("text");
+  const format = await screen.findByLabelText(/^Answer format/);
+  fireEvent.change(format, { target: { value: "(a" } });
+  fireEvent.submit(document.querySelector("form")!);
+  assert.ok(
+    (await screen.findAllByText(/A pattern must be a valid regular expression/)).length > 0,
+  );
+  await waitFor(() =>
+    assert.equal(screen.getByLabelText(/^Answer format/).getAttribute("aria-invalid"), "true"),
+  );
+  assert.deepEqual(pushed, []);
+});
+
+test("an emptied format is taken away, and a type with none drops it", async () => {
+  const stored = {
+    field: {
+      id: "pf_company_name",
+      key: "company_name",
+      label: "Company name",
+      type: "text",
+      config: { maxLength: 120, pattern: "^[A-Z]" },
+      isActive: true,
+    },
+  };
+  const { sent, pushed } = renderScreen(edit("pf_company_name"), {
+    ...as,
+    answer: ({ method, path }) =>
+      method === "GET" && path === "/admin/profile-fields/pf_company_name"
+        ? { ok: true, status: 200, body: stored }
+        : null,
+  });
+  fireEvent.change(await screen.findByDisplayValue("^[A-Z]"), { target: { value: "" } });
+  fireEvent.submit(document.querySelector("form")!);
+  await waitFor(() => assert.deepEqual(pushed, ["/people/profile-fields"]));
+  const body = writes(sent)[0]!.body as Record<string, unknown>;
+  assert.deepEqual(body.config, { maxLength: 120 });
+});
+
 test("a type with no settings draws none and sends none", async () => {
   const { sent, pushed } = renderScreen(<ProfileFieldsScreen view="form" />, as);
   await newField("email");

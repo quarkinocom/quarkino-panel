@@ -115,6 +115,21 @@
     {
       "to": "views.form.sections.1.fields",
       "entry": {
+        "k": "pattern",
+        "label": ["قالب پاسخ", "Answer format"],
+        "type": "text",
+        "ltr": true,
+        "ph": ["^\\d+$", "^\\d+$"],
+        "help": [
+          "عبارت باقاعده‌ای که هر پاسخ باید با آن مطابق باشد؛ برای نمونه ^\\d+$ فقط رقم می‌پذیرد. حداکثر ۲۰۰ نویسه. قالب نادرست، یا قالبی که ممکن است سرور را از کار بیندازد، پذیرفته نمی‌شود. برای پذیرفتن هر متنی، آن را خالی بگذارید.",
+          "A regular expression every answer must match; ^\\d+$, for one, takes digits only. Up to 200 characters. One that is not valid, or that could slow the server down, is refused. Leave empty to take any text."
+        ]
+      },
+      "why": "A text field's pattern, which the field registry takes since core #146, drawn as its own control in place of the JSON box."
+    },
+    {
+      "to": "views.form.sections.1.fields",
+      "entry": {
         "k": "min",
         "label": ["کوچک‌ترین عدد مجاز", "Smallest number allowed"],
         "type": "number",
@@ -202,6 +217,17 @@
             "type": "number",
             "w": "half",
             "help": ["به حرف. خالی یعنی بدون حد.", "In characters. Leave empty for no limit."]
+          },
+          {
+            "k": "pattern",
+            "label": ["قالب پاسخ", "Answer format"],
+            "type": "text",
+            "ltr": true,
+            "ph": ["^\\d+$", "^\\d+$"],
+            "help": [
+              "عبارت باقاعده‌ای که هر پاسخ باید با آن مطابق باشد؛ برای نمونه ^\\d+$ فقط رقم می‌پذیرد. حداکثر ۲۰۰ نویسه. قالب نادرست، یا قالبی که ممکن است سرور را از کار بیندازد، پذیرفته نمی‌شود. برای پذیرفتن هر متنی، آن را خالی بگذارید.",
+              "A regular expression every answer must match; ^\\d+$, for one, takes digits only. Up to 200 characters. One that is not valid, or that could slow the server down, is refused. Leave empty to take any text."
+            ]
           },
           {
             "k": "min",

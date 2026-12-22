@@ -4707,6 +4707,11 @@
                   "label": "Longest answer",
                   "help": "In characters. Leave empty for no limit."
                 },
+                "pattern": {
+                  "label": "Answer format",
+                  "help": "A regular expression every answer must match; ^\\d+$, for one, takes digits only. Up to 200 characters. One that is not valid, or that could slow the server down, is refused. Leave empty to take any text.",
+                  "placeholder": "^\\d+$"
+                },
                 "min": {
                   "label": "Smallest number allowed",
                   "help": "Leave empty for no limit."
@@ -4822,6 +4827,11 @@
                 "maxLength": {
                   "label": "Longest answer",
                   "help": "In characters. Leave empty for no limit."
+                },
+                "pattern": {
+                  "label": "Answer format",
+                  "help": "A regular expression every answer must match; ^\\d+$, for one, takes digits only. Up to 200 characters. One that is not valid, or that could slow the server down, is refused. Leave empty to take any text.",
+                  "placeholder": "^\\d+$"
                 },
                 "min": {
                   "label": "Smallest number allowed",

@@ -453,3 +453,35 @@ export function membersOf(rows: unknown): Member[] {
     },
   );
 }
+
+export type OptionSource = Row<"listFieldOptionSources", "items">;
+
+/**
+ * The sources the panel has words for, by Quarkino Core's `labelKey`. Core's
+ * catalogue is its own; a source it names that is not here is called by its key.
+ */
+const SOURCE_WORDS: Readonly<Record<string, string>> = {
+  "order.field_option.line_kind": "source-line-kind",
+};
+
+/** `commerce.order.lineKind` as `Commerce · order · line kind`: a key read as words. */
+export function humanisedKey(key: string): string {
+  const said = key
+    .split(".")
+    .map((part) =>
+      part
+        .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
+        .replace(/[_-]+/g, " ")
+        .toLowerCase()
+        .trim(),
+    )
+    .filter(Boolean)
+    .join(" · ");
+  return said.charAt(0).toUpperCase() + said.slice(1);
+}
+
+/** A source's name: the panel's words for it, or its key read as words. */
+export const sourceName = ({ key, labelKey }: OptionSource, { words }: Reading) => {
+  const known = labelKey ? SOURCE_WORDS[labelKey] : undefined;
+  return known ? words(known) : humanisedKey(key);
+};

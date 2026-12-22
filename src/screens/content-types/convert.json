@@ -23,11 +23,6 @@
   ],
   "kinds": [
     {
-      "at": "views.fieldForm.sections.options.fields.from",
-      "kind": "text",
-      "why": "No operation lists the ready lists, so the one wanted is named."
-    },
-    {
       "at": "dialogs.attach.fields.when",
       "kind": "select",
       "why": "The controlling field is one of those attached, so it is chosen and not typed."
@@ -48,6 +43,11 @@
       "to": "ops",
       "entry": "listSpecForms",
       "why": "The default spec form is chosen from them."
+    },
+    {
+      "to": "ops",
+      "entry": "listFieldOptionSources",
+      "why": "A choice field may take its options from one of the ready lists the enabled modules offer."
     },
     {
       "to": "views.fields.filters",

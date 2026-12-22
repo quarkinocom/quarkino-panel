@@ -8,6 +8,8 @@ import * as React from "react";
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 
 import type { RequestSpec } from "../../src/lib/api/transport.ts";
+import { configFrom } from "../../src/screens/notifications/channel-form.ts";
+import type { Channel } from "../../src/screens/notifications/notifications.ts";
 import { NotificationsScreen } from "../../src/screens/notifications/NotificationsScreen.tsx";
 import { refusal, renderScreen } from "../support/screen.tsx";
 
@@ -154,6 +156,26 @@ test("a field that was emptied is cleared, and goes alone", async () => {
   submit();
   await waitFor(() => assert.equal(writes(sent).length, 1));
   assert.deepEqual(writes(sent)[0]!.body, { name: "Main email", config: { replyTo: null } });
+});
+
+test("an emptied field with a format is cleared too, and one never set is not sent", () => {
+  const stored = {
+    type: "SMS_IPPANEL",
+    config: { fromNumber: "+98100", currencyCode: "IRR", pricePerMessageMinor: null },
+  } as unknown as Channel;
+  const declared = [
+    { name: "fromNumber", type: "string", required: true },
+    { name: "pricePerMessageMinor", type: "number", required: false },
+    { name: "currencyCode", type: "string", required: false },
+  ] as Channel["configFields"];
+  assert.deepEqual(
+    configFrom(
+      declared,
+      { fromNumber: "+98100", currencyCode: "", pricePerMessageMinor: "" },
+      stored,
+    ),
+    { fromNumber: "+98100", currencyCode: null },
+  );
 });
 
 test("the channels lead to the reminders and to the delivery log", async () => {

@@ -346,6 +346,22 @@ const EXCHANGES: Exchange[] = [
   },
   {
     operation: operations.createProfileField,
+    body: { key: "postcode", type: "text", label: "Postcode", config: { pattern: "^\\d+$" } },
+    status: 201,
+  },
+  {
+    operation: operations.createProfileField,
+    body: { key: "zip", type: "text", label: "Zip", config: { pattern: "(a" } },
+    status: 422,
+  },
+  {
+    operation: operations.updateProfileField,
+    params: { id: "pf_company_name" },
+    body: { config: { pattern: "(\\d+)+(\\d+)+(\\d+)+(\\d+)+" } },
+    status: 422,
+  },
+  {
+    operation: operations.createProfileField,
     body: {
       key: "tshirt",
       type: "select",
@@ -648,6 +664,7 @@ const EXCHANGES: Exchange[] = [
   },
   { operation: operations.createSetting, body: { key: "site_name" }, status: 409 },
   { operation: operations.updateSetting, params: { key: "site_name" }, body: { value: "Shop" } },
+  { operation: operations.updateSetting, params: { key: "contact_email" }, body: { value: null } },
   {
     operation: operations.updateSetting,
     params: { key: "commerce_low_stock_threshold" },
@@ -1056,6 +1073,7 @@ const EXCHANGES: Exchange[] = [
     status: 409,
   },
   { operation: operations.listContentFields, query: { includeInactive: "true" } },
+  { operation: operations.listFieldOptionSources },
   { operation: operations.getContentField, params: { id: "cfd_3" } },
   {
     operation: operations.createContentField,
@@ -1674,6 +1692,11 @@ const EXCHANGES: Exchange[] = [
     params: { id: "ntc_mail" },
     body: { config: { host: "other.test" } },
     status: 422,
+  },
+  {
+    operation: operations.updateNotificationChannel,
+    params: { id: "ntc_mail" },
+    body: { config: { replyTo: null } },
   },
   { operation: operations.deleteNotificationChannel, params: gateway, status: 409 },
   { operation: operations.verifyNotificationChannel, params: gateway },

@@ -14,6 +14,7 @@ import {
   getFieldSet,
   listContentFields,
   listContentTypes,
+  listFieldOptionSources,
   listFieldSets,
   previewContentTypeSaleRules,
   reorderContentTypeFields,
@@ -320,6 +321,25 @@ const fromType = (values: object): Rules["source"] =>
 const optionValues = (config: Field["config"]) =>
   ((config?.options ?? []) as { value: string }[]).map(({ value }) => value);
 
+/**
+ * The lists a choice field may take its options from. The second declares no
+ * name, as a module's source may, so only its key and description say what it is.
+ */
+const OPTION_SOURCES: Answer<"listFieldOptionSources">["items"] = [
+  {
+    key: "commerce.order.lineKind",
+    labelKey: "order.field_option.line_kind",
+    description: "The kinds of line an order holds.",
+    since: "1.0.0",
+  },
+  {
+    key: "sample.plan.tier",
+    labelKey: null,
+    description: "The tiers a plan is sold in.",
+    since: "1.0.0",
+  },
+];
+
 export function contentTypeAnswers(): FixtureAnswer[] {
   let types = structuredClone([
     ...TYPES,
@@ -351,6 +371,7 @@ export function contentTypeAnswers(): FixtureAnswer[] {
   const inOrder = (rows: Attached[]) => rows.map((row, sortOrder) => ({ ...row, sortOrder }));
 
   return [
+    [listFieldOptionSources, () => ok({ items: OPTION_SOURCES })],
     [
       listContentTypes,
       (request) =>

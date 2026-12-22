@@ -127,8 +127,8 @@ type Settings = Record<string, unknown>;
  * server refuses any it is sent.
  */
 const SETTINGS: Readonly<Record<string, readonly string[]>> = {
-  text: ["minLength", "maxLength"],
-  textarea: ["minLength", "maxLength"],
+  text: ["minLength", "maxLength", "pattern"],
+  textarea: ["minLength", "maxLength", "pattern"],
   number: ["min", "max", "integer"],
   select: ["options"],
   multiselect: ["options"],
@@ -175,6 +175,7 @@ function settingsValues(config: Field["config"]): FormValues {
     integer: own.integer === true,
     options: optionRows(own.options),
     uploadPolicyKey: typeof own.uploadPolicyKey === "string" ? own.uploadPolicyKey : undefined,
+    pattern: typeof own.pattern === "string" ? own.pattern : undefined,
   };
 }
 
@@ -203,6 +204,9 @@ export function settingsFor(
       if (options.length > 0) out.options = options;
     } else if (name === "uploadPolicyKey") {
       if (text(value)) out.uploadPolicyKey = text(value);
+    } else if (name === "pattern") {
+      // A space may be part of what is matched, so the pattern goes as typed.
+      if (typeof value === "string" && value.trim()) out.pattern = value;
     } else if (typeof value === "number") {
       out[name] = value;
     }
@@ -230,6 +234,14 @@ const settingsFields: FieldBindings = {
     rules: { min: 1 },
     errors: ["config.maxLength"],
     when: takes("maxLength"),
+  },
+  pattern: {
+    name: "pattern",
+    // Core's own cap; it also refuses a pattern that does not compile, or that
+    // repeats so freely it could stall the server, and says so on this field.
+    rules: { maxLength: 200 },
+    errors: ["config.pattern", "profile_field.pattern_invalid"],
+    when: takes("pattern"),
   },
   min: { name: "min", errors: ["config.min"], when: takes("min") },
   max: { name: "max", errors: ["config.max"], when: takes("max") },

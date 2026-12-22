@@ -17,6 +17,7 @@ import {
   fieldBody,
   fieldChanges,
   fieldValues,
+  humanisedKey,
   memberRows,
   membersOf,
   moved,
@@ -393,6 +394,33 @@ test("a changed key is refused, asked about, and saved with the second yes", asy
   assert.deepEqual(writes(sent)[0]!.body, { key: "color" });
   assert.deepEqual(writes(sent)[1]!.body, { key: "color", force: true });
   await waitFor(() => assert.deepEqual(pushed, ["/content/types/fields"]));
+});
+
+test("a source with no name of its own is called by its key, read as words", () => {
+  assert.equal(humanisedKey("commerce.order.lineKind"), "Commerce · order · line kind");
+  assert.equal(humanisedKey("people.profile_tier"), "People · profile tier");
+});
+
+test("a choice offers the ready lists core has, by name or by key, and sends the one chosen", async () => {
+  const { sent } = renderScreen(
+    <ContentTypesScreen view="fieldForm" editing params={{ id: "cfd_3" }} />,
+    all,
+  );
+  const from = (await screen.findByLabelText(/^Or from a ready list/)) as HTMLSelectElement;
+  await waitFor(() =>
+    assert.deepEqual(
+      [...from.options].filter(({ value }) => value).map(({ textContent }) => textContent),
+      ["Kinds of order line", "Sample · plan · tier"],
+    ),
+  );
+  fireEvent.change(from, { target: { value: "commerce.order.lineKind" } });
+  // The field's own options give way to the list's.
+  await waitFor(() => assert.ok(screen.queryByDisplayValue("red") === null));
+  submit();
+  await waitFor(() => assert.equal(writes(sent).length, 1));
+  const { config } = writes(sent)[0]!.body as { config?: Record<string, unknown> };
+  assert.equal(config?.optionsFrom, "commerce.order.lineKind");
+  assert.ok(config !== undefined && !("options" in config));
 });
 
 test("a set's name is changed without writing its members over again", async () => {
