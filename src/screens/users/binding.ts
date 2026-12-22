@@ -27,6 +27,8 @@ import type {
 } from "@/lib/pages/binding";
 import { instantOf } from "@/lib/pages/fields";
 
+import { savedViewsFor } from "../saved-views";
+
 import { AddressBook } from "./AddressBook";
 import { DeleteUserDialog } from "./DeleteUserDialog";
 import { Identities } from "./Identities";
@@ -76,6 +78,7 @@ const role = ({ role }: Row | User, { words }: Reading): Chip =>
 const list: ListBinding<Row> = {
   kind: "list",
   operation: listUsers,
+  savedViews: savedViewsFor("users"),
   rowId: ({ id }) => id,
   rowName: called,
   rowParams: ({ id }) => ({ id }),

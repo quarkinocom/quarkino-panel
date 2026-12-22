@@ -28,6 +28,7 @@ import { PageBlockView, PageColumns, ReadFailure } from "./blocks";
 import { PageForm } from "./PageForm";
 import { NO_SUBJECT, usePage, useRecord, type Subject } from "./PageProvider";
 import { PageTable, unasked, useRows } from "./PageTable";
+import { usePageSavedViews } from "./saved-views";
 import type { PageBlock, PageFormView, PageListView, PageRecordView, PageView } from "./schema";
 
 const PAGE = { pageSize: 25 };
@@ -87,7 +88,9 @@ export function ListView({ view, binding }: { view: PageListView; binding: ListB
   const { t, reading, params, offered } = usePage();
   const tPages = useTranslations("pages");
   const title = t(view.title, params);
-  const [query, setQuery] = useListQueryUrl(PAGE);
+  const [asked, ask] = useListQueryUrl(PAGE);
+  const saved = usePageSavedViews(binding.savedViews, asked, ask, PAGE);
+  const { query, setQuery } = saved;
   const rows = useRows(binding, query);
   const { result, error, endpoint } = rows;
 
@@ -168,6 +171,7 @@ export function ListView({ view, binding }: { view: PageListView; binding: ListB
       onRetry={() => void rows.refetch()}
     >
       <div className="flex flex-col gap-4">
+        {saved.bar}
         {(endpoint.searchable || filters.length > 0) && (
           <FilterBar
             filters={filters}

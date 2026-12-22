@@ -1,0 +1,90 @@
+"use client";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import * as React from "react";
+
+import { SavedViews, defaultViewFor } from "@/components/ui/saved-views";
+import { isListQueryParam, listQueryToParams, type ListQuery } from "@/lib/api/list-query";
+import { restoreView, type SavedView } from "@/lib/views/saved-view";
+
+import type { SavedViewsBinding } from "./binding";
+import { usePage, useRecord } from "./PageProvider";
+
+/** The address's name for the chosen view, so a view can be linked to. */
+export const VIEW_PARAM = "view";
+/** "Every record", chosen on purpose over a default view. Never a view's id. */
+const NO_VIEW = "none";
+
+/**
+ * A list's saved views, as tabs above it, and the question the list asks.
+ *
+ * An address that names no view and asks nothing of the list opens on the
+ * default view, worked out here rather than written into the address, so the
+ * Back button still leaves the page. Waiting for the views, or failing to get
+ * them, never holds the list up: it asks its own question meanwhile.
+ */
+export function usePageSavedViews(
+  binding: SavedViewsBinding | undefined,
+  query: ListQuery,
+  setQuery: (next: ListQuery) => void,
+  defaults: { pageSize: number },
+): { query: ListQuery; setQuery: (next: ListQuery) => void; bar: React.ReactNode } {
+  const { perform } = usePage();
+  const read = useRecord(binding?.source);
+  const router = useRouter();
+  const pathname = usePathname();
+  const params = useSearchParams();
+
+  const views: readonly SavedView[] = read.record ?? [];
+  const named = params.get(VIEW_PARAM);
+  const untouched = named === null && ![...params.keys()].some(isListQueryParam);
+  const fallback = untouched ? defaultViewFor(views) : null;
+  const active =
+    named === null
+      ? fallback
+      : named === NO_VIEW
+        ? null
+        : (views.find((view) => view.id === named) ?? null);
+  const asked = fallback ? restoreView(fallback, defaults).query : query;
+
+  /** The list's question and the chosen view, in one change of address. */
+  const write = (next: ListQuery, view: string | null) => {
+    const written = listQueryToParams(next, defaults);
+    for (const [key, value] of params) {
+      if (!isListQueryParam(key) && key !== VIEW_PARAM) written.append(key, value);
+    }
+    if (view !== null) written.set(VIEW_PARAM, view);
+    const search = written.toString();
+    router.replace(search ? `${pathname}?${search}` : pathname, { scroll: false });
+  };
+
+  if (!binding) return { query, setQuery, bar: null };
+  // A default view the address did not name stays chosen once the list is changed.
+  const ask = fallback ? (next: ListQuery) => write(next, fallback.id) : setQuery;
+
+  // Not this operator's to see: the list is, so it goes on without them.
+  if (read.error?.status === 403) return { query: asked, setQuery: ask, bar: null };
+  const status = read.record ? "ready" : read.error ? "error" : "loading";
+  return {
+    query: asked,
+    setQuery: ask,
+    bar: (
+      <SavedViews
+        layout="tabs"
+        resource={binding.resource}
+        views={views}
+        activeId={active?.id ?? null}
+        query={asked}
+        onApply={(view) =>
+          write(
+            view ? restoreView(view, defaults).query : { page: 1, pageSize: defaults.pageSize },
+            view ? view.id : NO_VIEW,
+          )
+        }
+        store={binding.store(perform)}
+        onChanged={() => void read.refetch()}
+        status={status}
+        onRetry={() => void read.refetch()}
+      />
+    ),
+  };
+}

@@ -937,7 +937,12 @@
     "manage": "Manage {view}",
     "delete": "Delete view",
     "delete-body": "“{view}” will be deleted for everyone who can see it.",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "group-label": "Saved views",
+    "loading": "Loading saved views",
+    "failed": "Saved views could not be loaded. The list below still works.",
+    "retry": "Try again",
+    "not-saved": "The view was not saved. Try again."
   },
   "windows": {
     "chrome": "{window} window",
