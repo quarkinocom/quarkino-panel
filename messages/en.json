@@ -3381,10 +3381,16 @@
                     },
                     "video-second": {
                       "label": "Video second"
+                    },
+                    "fit": {
+                      "label": "Fit"
+                    },
+                    "format": {
+                      "label": "Format"
                     }
                   },
                   "label": "Renditions",
-                  "help": "Each row is a smaller copy made of every picture. Name it in small English letters, digits and _, such as card_small. Give a width alone to keep the picture’s shape; give a height too and the picture is cropped to that size. For a video, give the second the poster frame is taken from.",
+                  "help": "Each row is a smaller copy made of every picture. Name it in small English letters, digits and _, such as card_small. Give a width alone to keep the picture’s shape. Give a height too, and the fit says whether the picture is cropped to fill that size or shrunk to fit inside it. The format is WebP unless you choose another. For a video, give the second the poster frame is taken from, and leave the fit and the format empty.",
                   "add": "Add a rendition"
                 }
               }
@@ -3460,7 +3466,17 @@
         "would": "“{file}” would be accepted",
         "would-body": "No rule that can be checked without the file refuses it.",
         "would-not": "“{file}” would not be accepted",
-        "not-checked": "Checks that need the file itself"
+        "not-checked": "Checks that need the file itself",
+        "fit": {
+          "cover": "Fill and crop",
+          "contain": "Fit inside"
+        },
+        "format": {
+          "webp": "WebP",
+          "avif": "AVIF",
+          "jpeg": "JPEG",
+          "png": "PNG"
+        }
       }
     },
     "documents": {

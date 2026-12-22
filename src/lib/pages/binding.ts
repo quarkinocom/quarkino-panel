@@ -147,6 +147,8 @@ export interface RowCellBinding {
   required?: true;
   /** No two rows hold the same value here. */
   unique?: true;
+  /** The `name` of a cell this one is left empty beside, on a row where that one holds a value. */
+  apartFrom?: string;
 }
 
 export interface FieldBinding {

@@ -40,6 +40,22 @@ const policy = (id: string, key: string, name: string, more: Partial<Policy>): P
   ...more,
 });
 
+/** A frame taken from a video is neither fitted nor re-encoded, so it may name neither. */
+const framed = (set: Policy["renditionSet"] | undefined) => {
+  const wrong = Object.entries(set ?? {}).find(
+    ([, one]) =>
+      one.fromVideoAtSec !== undefined && (one.fit !== undefined || one.format !== undefined),
+  );
+  return wrong
+    ? refuse(
+        422,
+        "VALIDATION_ERROR",
+        "upload_policy.rendition_invalid",
+        `The rendition ${wrong[0]} is not valid.`,
+      )
+    : null;
+};
+
 const POLICIES: Policy[] = [
   policy("upl_1", "product_gallery", "Product gallery", {
     description: "Pictures and short films of a product.",
@@ -50,7 +66,11 @@ const POLICIES: Policy[] = [
     kindMaxBytes: { IMAGE: 5 * MEGABYTE, VIDEO: 200 * MEGABYTE },
     maxFiles: 12,
     isSystem: true,
-    renditionSet: { card: { width: 640, height: 640 }, poster: { width: 1280, fromVideoAtSec: 2 } },
+    renditionSet: {
+      card: { width: 640, height: 640 },
+      zoom: { width: 1600, height: 1600, fit: "contain", format: "avif" },
+      poster: { width: 1280, fromVideoAtSec: 2 },
+    },
     assetCount: 2480,
   }),
   policy("upl_2", "ticket_attachment", "Ticket attachment", {
@@ -113,6 +133,8 @@ export function uploadPolicyAnswers(): FixtureAnswer[] {
       createUploadPolicy,
       ({ body }) => {
         const wanted = body as Body<"createUploadPolicy">;
+        const unfit = framed(wanted.renditionSet);
+        if (unfit) return unfit;
         if (policies.some(({ key }) => key === wanted.key)) {
           return refuse(409, "CONFLICT", "media.policy_key_taken", "This key is already taken.");
         }
@@ -126,6 +148,8 @@ export function uploadPolicyAnswers(): FixtureAnswer[] {
       ({ params, body }) => {
         const found = find(params.id);
         if (!found) return missing();
+        const unfit = framed((body as Partial<Policy>).renditionSet);
+        if (unfit) return unfit;
         const next: Policy = { ...found, ...(body as Partial<Policy>) };
         next.displayTitle = next.name;
         policies = policies.map((one) => (one.id === found.id ? next : one));

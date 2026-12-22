@@ -671,6 +671,17 @@ const EXCHANGES: Exchange[] = [
     body: { name: "Launch films" },
   },
   {
+    operation: operations.updateUploadPolicy,
+    params: { id: "upl_3" },
+    body: { renditionSet: { still: { width: 800, height: 450, fit: "contain", format: "jpeg" } } },
+  },
+  {
+    operation: operations.updateUploadPolicy,
+    params: { id: "upl_3" },
+    body: { renditionSet: { poster: { width: 800, fromVideoAtSec: 1, format: "jpeg" } } },
+    status: 422,
+  },
+  {
     operation: operations.simulateUploadPolicy,
     params: { id: "upl_3" },
     body: { originalName: "a.mov", declaredMime: "video/quicktime", sizeBytes: 10 },

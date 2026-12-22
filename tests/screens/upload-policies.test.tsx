@@ -88,6 +88,8 @@ test("an edit opens on megabytes, keeps the key and sends the rest back as it wa
   assert.deepEqual(body.kindMaxBytes, { IMAGE: 5 * MEGABYTE, VIDEO: 200 * MEGABYTE });
   assert.deepEqual(body.renditionSet, {
     card: { width: 640, height: 640 },
+    // What was chosen is kept as it is, and what was not is not added.
+    zoom: { width: 1600, height: 1600, fit: "contain", format: "avif" },
     poster: { width: 1280, fromVideoAtSec: 2 },
   });
 });
@@ -100,13 +102,15 @@ test("a rendition is a row of its name and sizes, and is sent by its name", asyn
   await screen.findByDisplayValue("Product gallery");
   assert.ok(screen.getByDisplayValue("card"));
   fireEvent.click(screen.getByRole("button", { name: "Add a rendition" }));
-  type(screen.getByRole("textbox", { name: "Rendition, row 3" }), "thumb");
-  type(screen.getByRole("textbox", { name: "Width (px), row 3" }), "320");
+  type(screen.getByRole("textbox", { name: "Rendition, row 4" }), "thumb");
+  type(screen.getByRole("textbox", { name: "Width (px), row 4" }), "320");
   fireEvent.submit(document.querySelector("form")!);
   await waitFor(() => assert.equal(writes(sent).length, 1));
   const body = writes(sent)[0]!.body as Record<string, unknown>;
   assert.deepEqual(body.renditionSet, {
     card: { width: 640, height: 640 },
+    // What was chosen is kept as it is, and what was not is not added.
+    zoom: { width: 1600, height: 1600, fit: "contain", format: "avif" },
     poster: { width: 1280, fromVideoAtSec: 2 },
     thumb: { width: 320 },
   });
@@ -119,7 +123,56 @@ test("a rendition named in a way the server cannot keep is refused, and nothing 
   );
   await screen.findByDisplayValue("Product gallery");
   fireEvent.click(screen.getByRole("button", { name: "Add a rendition" }));
-  type(screen.getByRole("textbox", { name: "Rendition, row 3" }), "Big thumb");
+  type(screen.getByRole("textbox", { name: "Rendition, row 4" }), "Big thumb");
+  fireEvent.submit(document.querySelector("form")!);
+  assert.ok(
+    (
+      await screen.findAllByText(
+        "A row is incomplete or holds a value that is not allowed. Check the rows.",
+      )
+    ).length > 0,
+  );
+  assert.equal(writes(sent).length, 0);
+});
+
+test("a rendition's fit and format are chosen, and say so beside its size", async () => {
+  const { unmount } = renderScreen(
+    <UploadPoliciesScreen view="detail" params={{ id: "upl_1" }} />,
+    all,
+  );
+  assert.ok((await screen.findAllByText("1,600 × 1,600, Fit inside, and AVIF")).length > 0);
+  unmount();
+  const { sent } = renderScreen(
+    <UploadPoliciesScreen view="form" editing params={{ id: "upl_1" }} />,
+    all,
+  );
+  await screen.findByDisplayValue("Product gallery");
+  const fit = screen.getByRole("combobox", { name: "Fit, row 1" }) as HTMLSelectElement;
+  assert.equal(fit.value, "");
+  fireEvent.change(fit, { target: { value: "contain" } });
+  fireEvent.change(screen.getByRole("combobox", { name: "Format, row 1" }), {
+    target: { value: "png" },
+  });
+  fireEvent.submit(document.querySelector("form")!);
+  await waitFor(() => assert.equal(writes(sent).length, 1));
+  const body = writes(sent)[0]!.body as Record<string, Record<string, unknown>>;
+  assert.deepEqual(body.renditionSet!.card, {
+    width: 640,
+    height: 640,
+    fit: "contain",
+    format: "png",
+  });
+});
+
+test("a frame taken from a video is given no format, and nothing is sent", async () => {
+  const { sent } = renderScreen(
+    <UploadPoliciesScreen view="form" editing params={{ id: "upl_1" }} />,
+    all,
+  );
+  await screen.findByDisplayValue("Product gallery");
+  fireEvent.change(screen.getByRole("combobox", { name: "Format, row 3" }), {
+    target: { value: "jpeg" },
+  });
   fireEvent.submit(document.querySelector("form")!);
   assert.ok(
     (
