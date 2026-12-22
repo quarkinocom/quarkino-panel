@@ -12,6 +12,7 @@ import {
   listNotificationChannels,
   listNotificationDeliveries,
   listNotificationEvents,
+  listNotificationProviders,
   listNotificationReminderOccurrences,
   listNotificationReminders,
   previewNotificationTemplate,
@@ -47,61 +48,282 @@ const ago = (hours: number) => new Date(Date.now() - hours * 3_600_000).toISOStr
 type Declared = NonNullable<Channel["configFields"]>;
 
 /** What Quarkino Core's providers declare, as the server answers it. */
+const at = (key: string) => `notification.config.${key}`;
+const shaped = (key: string) => `notification.config.pattern.${key}`;
 const SMTP: Declared = [
-  { name: "host", type: "string", required: true },
-  { name: "port", type: "number", required: true },
-  { name: "user", type: "string", required: true },
-  { name: "password", type: "string", required: true, secret: true },
-  { name: "fromEmail", type: "string", required: true, identity: true },
-  { name: "fromName", type: "string", required: false, identity: true },
-  { name: "replyTo", type: "string", required: false, identity: true },
+  { name: "host", labelKey: at("smtp_host"), type: "string", kind: "text", required: true },
+  {
+    name: "port",
+    labelKey: at("smtp_port"),
+    type: "number",
+    kind: "number",
+    required: true,
+    min: 1,
+    max: 65535,
+  },
+  { name: "user", labelKey: at("smtp_user"), type: "string", kind: "text", required: true },
+  {
+    name: "password",
+    labelKey: at("smtp_password"),
+    type: "string",
+    kind: "secret",
+    required: true,
+    secret: true,
+  },
+  {
+    name: "fromEmail",
+    labelKey: at("smtp_from_email"),
+    type: "string",
+    kind: "text",
+    required: true,
+    identity: true,
+  },
+  {
+    name: "fromName",
+    labelKey: at("smtp_from_name"),
+    type: "string",
+    kind: "text",
+    required: false,
+    identity: true,
+  },
+  {
+    name: "replyTo",
+    labelKey: at("smtp_reply_to"),
+    type: "string",
+    kind: "text",
+    required: false,
+    identity: true,
+  },
 ];
 const PRICE: Declared = [
-  { name: "pricePerMessageMinor", type: "number", required: false },
-  { name: "currencyCode", type: "string", required: false },
+  {
+    name: "pricePerMessageMinor",
+    labelKey: at("sms_price_per_message_minor"),
+    type: "number",
+    kind: "number",
+    required: false,
+    min: 0,
+  },
+  {
+    name: "currencyCode",
+    labelKey: at("sms_currency"),
+    type: "string",
+    kind: "text",
+    required: false,
+    pattern: "^[A-Z]{3}$",
+    patternMessageKey: shaped("currency_code"),
+  },
 ];
 const IPPANEL: Declared = [
-  { name: "apiKey", type: "string", required: true, secret: true },
-  { name: "fromNumber", type: "string", required: true, identity: true },
+  {
+    name: "apiKey",
+    labelKey: at("ippanel_api_key"),
+    type: "string",
+    kind: "secret",
+    required: true,
+    secret: true,
+  },
+  {
+    name: "fromNumber",
+    labelKey: at("ippanel_from_number"),
+    type: "string",
+    kind: "text",
+    required: true,
+    identity: true,
+    pattern: "^\\+[1-9][A-Za-z0-9]{3,20}$",
+    patternMessageKey: shaped("ippanel_from_number"),
+  },
   ...PRICE,
 ];
 const TWILIO: Declared = [
-  { name: "accountSid", type: "string", required: true },
-  { name: "authToken", type: "string", required: true, secret: true },
-  { name: "fromNumber", type: "string", required: true, identity: true },
+  {
+    name: "accountSid",
+    labelKey: at("twilio_account_sid"),
+    type: "string",
+    kind: "text",
+    required: true,
+    pattern: "^AC[0-9a-fA-F]{32}$",
+    patternMessageKey: shaped("twilio_account_sid"),
+  },
+  {
+    name: "authToken",
+    labelKey: at("twilio_auth_token"),
+    type: "string",
+    kind: "secret",
+    required: true,
+    secret: true,
+  },
+  {
+    name: "fromNumber",
+    labelKey: at("twilio_from_number"),
+    type: "string",
+    kind: "text",
+    required: true,
+    identity: true,
+    pattern: "^\\+[1-9]\\d{6,14}$",
+    patternMessageKey: shaped("e164_number"),
+  },
   ...PRICE,
-  { name: "webhookSecret", type: "string", required: false, secret: true },
+  {
+    name: "webhookSecret",
+    labelKey: at("twilio_webhook_secret"),
+    type: "string",
+    kind: "secret",
+    required: false,
+    secret: true,
+  },
+];
+/** A provider only a module brings, which the panel has no words for. */
+const PLUGIN: Declared = [
+  {
+    name: "apiKey",
+    labelKey: "example_sms.api_key",
+    type: "string",
+    kind: "secret",
+    required: true,
+    secret: true,
+  },
+  {
+    name: "senderLine",
+    labelKey: "example_sms.sender_line",
+    type: "string",
+    kind: "text",
+    required: true,
+  },
+  {
+    name: "region",
+    labelKey: "example_sms.region",
+    type: "string",
+    kind: "select",
+    required: false,
+    options: ["eu", "asia"],
+  },
 ];
 const PROVIDERS: Readonly<Record<string, { kind: Channel["kind"]; fields: Declared }>> = {
   EMAIL_SMTP: { kind: "email", fields: SMTP },
   SMS_IPPANEL: { kind: "sms", fields: IPPANEL },
   SMS_TWILIO: { kind: "sms", fields: TWILIO },
+  SMS_EXAMPLE: { kind: "sms", fields: PLUGIN },
   WEB_PUSH: {
     kind: "push",
     fields: [
-      { name: "subject", type: "string", required: true },
-      { name: "publicKey", type: "string", required: true },
-      { name: "privateKey", type: "string", required: true, secret: true },
+      {
+        name: "subject",
+        labelKey: at("vapid_subject"),
+        type: "string",
+        kind: "text",
+        required: true,
+        pattern: "^(mailto:|https?://)",
+        patternMessageKey: shaped("vapid_subject"),
+      },
+      {
+        name: "publicKey",
+        labelKey: at("vapid_public_key"),
+        type: "string",
+        kind: "text",
+        required: true,
+      },
+      {
+        name: "privateKey",
+        labelKey: at("vapid_private_key"),
+        type: "string",
+        kind: "secret",
+        required: true,
+        secret: true,
+      },
     ],
   },
   PUSH_FCM: {
     kind: "push",
     fields: [
-      { name: "projectId", type: "string", required: true },
-      { name: "clientEmail", type: "string", required: true },
-      { name: "privateKey", type: "string", required: true, secret: true },
+      {
+        name: "projectId",
+        labelKey: at("fcm_project_id"),
+        type: "string",
+        kind: "text",
+        required: true,
+        pattern: "^[a-z][a-z0-9-]{4,28}[a-z0-9]$",
+        patternMessageKey: shaped("fcm_project_id"),
+      },
+      {
+        name: "clientEmail",
+        labelKey: at("fcm_client_email"),
+        type: "string",
+        kind: "text",
+        required: true,
+        pattern: "^[^@\\s]+@[a-z0-9-]+\\.iam\\.gserviceaccount\\.com$",
+        patternMessageKey: shaped("fcm_client_email"),
+      },
+      {
+        name: "privateKey",
+        labelKey: at("fcm_private_key"),
+        type: "string",
+        kind: "secret",
+        required: true,
+        secret: true,
+      },
     ],
   },
   CHAT_BOT_API: {
     kind: "chat",
     fields: [
-      { name: "dialect", type: "string", required: true },
-      { name: "token", type: "string", required: true, secret: true },
-      { name: "walletToken", type: "string", required: false, secret: true },
-      { name: "webhookSecret", type: "string", required: false, secret: true, systemOwned: true },
-      { name: "webhookUrl", type: "string", required: false, systemOwned: true },
+      {
+        name: "dialect",
+        labelKey: "chat_bots.channel.dialect",
+        type: "string",
+        kind: "text",
+        required: true,
+        pattern: "^(telegram|bale)$",
+        patternMessageKey: "chat_bots.channel.dialect_pattern",
+      },
+      {
+        name: "token",
+        labelKey: "chat_bots.channel.token",
+        type: "string",
+        kind: "secret",
+        required: true,
+        secret: true,
+      },
+      {
+        name: "walletToken",
+        labelKey: "chat_bots.channel.wallet_token",
+        type: "string",
+        kind: "secret",
+        required: false,
+        secret: true,
+      },
+      {
+        name: "webhookSecret",
+        labelKey: "chat_bots.channel.webhook_secret",
+        type: "string",
+        kind: "secret",
+        required: false,
+        secret: true,
+        systemOwned: true,
+      },
+      {
+        name: "webhookUrl",
+        labelKey: "chat_bots.channel.webhook_url",
+        type: "string",
+        kind: "text",
+        required: false,
+        systemOwned: true,
+      },
     ],
   },
+};
+
+/** Every provider, by the kind of channel it carries, as `GET /admin/notifications/providers/` answers. */
+const catalogue = (): Answer<"listNotificationProviders"> => {
+  const kinds = [...new Set(Object.values(PROVIDERS).map(({ kind }) => kind))];
+  return {
+    channels: kinds.map((kind) => ({
+      kind,
+      providers: Object.entries(PROVIDERS)
+        .filter(([, provider]) => provider.kind === kind)
+        .map(([type, provider]) => ({ type, kind, configFields: provider.fields })),
+    })),
+  };
 };
 
 const CHANNELS: readonly Channel[] = [
@@ -533,6 +755,7 @@ export function notificationAnswers(): FixtureAnswer[] {
 
   return [
     [listNotificationChannels, () => ok({ channels })],
+    [listNotificationProviders, () => ok(catalogue())],
     [
       getNotificationChannel,
       ({ params }) => {

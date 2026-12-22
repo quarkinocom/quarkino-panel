@@ -1,17 +1,18 @@
+import { useTranslations } from "next-intl";
+
+import type { Answer } from "@/lib/api/shapes";
 import type { FieldMetadata, FormValues } from "@/lib/forms/types";
-import { isRecord } from "@/lib/api/app-error";
 import type { Reading } from "@/lib/pages/binding";
+import {
+  describedChanges,
+  describedFields,
+  describedValues,
+  humanised,
+  type DescribedWording,
+} from "@/lib/pages/described-fields";
 import { FIELD_TYPES } from "@/lib/pages/field-types";
 
-import {
-  fieldLabel,
-  holdsSecret,
-  ownFields,
-  type Channel,
-  type ConfigField,
-  type Kind,
-} from "./notifications";
-import { hintOf, PROVIDERS, type FieldHint } from "./providers";
+import { holdsSecret, type Channel, type ConfigField } from "./notifications";
 
 export const text = (value: unknown) => (typeof value === "string" ? value.trim() : "");
 
@@ -52,136 +53,55 @@ export const routingOf = (values: FormValues) => ({
   isDefault: values.isDefault === true,
 });
 
-/** A currency the instance has, for the price of a message. */
-export interface CurrencyChoice {
-  code: string;
-  name?: string;
+/** Whether the screen has words under a key of its own. */
+export type HasWords = (key: string) => boolean;
+
+/** Asks the screen's own words, which a plugin's field may not have. */
+export function useHasWords(): HasWords {
+  const t = useTranslations("screens.notifications");
+  return (key) => t.has(`words.${key}`);
+}
+
+/**
+ * A key file's private key runs over many lines, and a one-line box drops the
+ * breaks. The providers' declarations do not say which secret is one.
+ */
+const MANY_LINES: ReadonlySet<string> = new Set(["privateKey"]);
+
+/** The last part of a key the server names a sentence by. */
+const tail = (key: string | undefined) => key?.slice(key.lastIndexOf(".") + 1);
+
+/**
+ * The words for a provider's fields. The server names each by a key of its own
+ * catalogue and sends no words, so the panel says what it knows by the field's
+ * name, and a field only a module declares is called by its name, made readable.
+ */
+export function wordingOf({ words }: Reading, has: HasWords): DescribedWording {
+  const own = (key: string) => (has(key) ? words(key) : undefined);
+  return {
+    label: ({ name }) => own(`field.${name}`) ?? humanised(name),
+    help: (field) => {
+      const parts = [
+        own(`hint.${field.name}`),
+        field.secret || field.kind === "secret" ? words("secret-help") : undefined,
+      ].filter((part): part is string => Boolean(part));
+      return parts.length > 0 ? parts.join(" ") : undefined;
+    },
+    placeholder: ({ name }) => own(`example.${name}`),
+    option: ({ name }, value) => own(`option.${name}.${value}`) ?? value,
+    shape: ({ patternMessageKey }) => {
+      const key = tail(patternMessageKey);
+      return key ? own(`shape.${key}`) : undefined;
+    },
+    kept: words("keep-secret"),
+  };
 }
 
 /** What drawing a provider's fields needs past the fields themselves. */
 export interface ConnectionContext {
-  /** The provider's code. */
-  type: string;
   /** The channel they are changed on. What it holds of a secret is only that there is one. */
   stored?: Channel;
-  /** The instance's currencies, where this operator may read them. */
-  currencies?: readonly CurrencyChoice[];
-  /** The values as typed so far, for what one field says about another. */
-  typed?: FormValues;
-}
-
-/** The help under a field: what it is, and what changing it costs. */
-function helpOf(
-  name: string,
-  hint: FieldHint,
-  reading: Reading,
-  secret: boolean,
-  editing: boolean,
-) {
-  const { words } = reading;
-  const parts = [
-    hint.hint ? words(`hint.${name}`) : undefined,
-    secret ? words("secret-help") : undefined,
-    hint.scopesSecret && editing ? words("scopes-secret") : undefined,
-  ].filter((part): part is string => Boolean(part));
-  return parts.length > 0 ? parts.join(" ") : undefined;
-}
-
-/** The currency a price is in: as typed, as stored, or the provider's own. */
-function currencyOf({ typed, stored }: ConnectionContext, hint: FieldHint) {
-  const config = typed?.config;
-  const own = isRecord(config) ? config.currencyCode : undefined;
-  const chosen = typeof own === "string" ? own : stored?.config.currencyCode;
-  return typeof chosen === "string" && chosen.trim() ? chosen.trim() : hint.currency;
-}
-
-/** One of the provider's fields as a control, with what the server holds it to. */
-function controlOf(
-  { name, type, secret, required }: ConfigField & { name: string },
-  context: ConnectionContext,
-  reading: Reading,
-): FieldMetadata {
-  const { words } = reading;
-  const { stored } = context;
-  const hint = hintOf(context.type, name);
-  const label = fieldLabel(name, reading);
-  const help = helpOf(name, hint, reading, secret === true, stored !== undefined);
-  const placeholder = hint.example ? words(`example.${name}`) : undefined;
-
-  if (secret) {
-    const kept = stored !== undefined && holdsSecret(stored.config, name);
-    return {
-      key: name,
-      // A key file's PEM is many lines; it is never filled back in either way.
-      type: hint.control === "multiline" ? FIELD_TYPES.code : FIELD_TYPES.password,
-      label,
-      help,
-      required: required === true && !kept,
-      config: {
-        autocomplete: "new-password",
-        placeholder: kept ? words("keep-secret") : undefined,
-        rows: 6,
-      },
-    };
-  }
-  if (type === "boolean")
-    return { key: name, type: FIELD_TYPES.toggle, label, help, required: false };
-  const base = { key: name, label, help, required: required === true };
-  if (type === "number") {
-    if (hint.control === "money") {
-      const currency = currencyOf(context, hint);
-      return {
-        ...base,
-        type: FIELD_TYPES.money,
-        config: { min: hint.min, unit: currency },
-      };
-    }
-    return { ...base, type: FIELD_TYPES.number, config: { min: hint.min, max: hint.max } };
-  }
-  if (hint.control === "select") {
-    return {
-      ...base,
-      type: FIELD_TYPES.select,
-      config: {
-        options: (hint.options ?? []).map((value) => ({
-          value,
-          label: words(`option.${name}.${value}`),
-        })),
-      },
-    };
-  }
-  if (hint.control === "currency" && context.currencies && context.currencies.length > 0) {
-    const had = stored?.config[name];
-    const codes = context.currencies.map(({ code }) => code);
-    return {
-      ...base,
-      type: FIELD_TYPES.select,
-      config: {
-        options: [
-          ...context.currencies.map(({ code, name: called }) => ({
-            value: code,
-            label: called ? `${called} (${code})` : code,
-          })),
-          // One no longer offered is still the channel's, and stays choosable.
-          ...(typeof had === "string" && had && !codes.includes(had)
-            ? [{ value: had, label: had }]
-            : []),
-        ],
-      },
-    };
-  }
-  if (hint.control === "email") {
-    return { ...base, type: FIELD_TYPES.email, config: { placeholder } };
-  }
-  return {
-    ...base,
-    type: hint.control === "text" ? FIELD_TYPES.text : "PAGE_LATIN",
-    config: {
-      pattern: hint.pattern,
-      placeholder,
-      ...(hint.control === "currency" && { maxLength: 3 }),
-    },
-  };
+  has: HasWords;
 }
 
 /**
@@ -191,9 +111,13 @@ function controlOf(
 export function connectionFields(
   declared: readonly ConfigField[] | undefined,
   reading: Reading,
-  context: ConnectionContext,
+  { stored, has }: ConnectionContext,
 ): FieldMetadata[] {
-  const fields = ownFields(declared).map((field) => controlOf(field, context, reading));
+  const fields = describedFields(declared, wordingOf(reading, has), {
+    stored: stored?.config,
+    holds: (name) => stored !== undefined && holdsSecret(stored.config, name),
+    multiline: ({ name }) => MANY_LINES.has(name),
+  });
   return fields.length === 0
     ? []
     : [
@@ -207,51 +131,21 @@ export function connectionFields(
       ];
 }
 
-/** What a new channel of this provider starts with. */
-export const connectionDefaults = (type: string, declared: readonly ConfigField[] | undefined) =>
-  Object.fromEntries(
-    ownFields(declared).flatMap(({ name, secret }) => {
-      const { initial } = hintOf(type, name);
-      return secret || initial === undefined ? [] : [[name, initial]];
-    }),
-  );
-
 /** What the form opens on. A secret is never among it. */
 export const connectionOf = ({ configFields, config }: Channel): FormValues =>
-  Object.fromEntries(
-    ownFields(configFields).flatMap(({ name, secret }) =>
-      secret || config[name] === undefined || config[name] === null ? [] : [[name, config[name]]],
-    ),
-  );
+  describedValues(configFields, config);
 
 /**
  * The values as the request has them. An empty secret is left out, which keeps
- * the one there is. Another field emptied on a stored channel is sent empty.
- * What the form does not draw is never sent, so the server keeps it as it is.
+ * the one there is. Another field emptied on a stored channel is sent as `null`,
+ * which clears it. What the form does not draw is never sent, so the server
+ * keeps it as it is.
  */
-export function configFrom(
+export const configFrom = (
   declared: readonly ConfigField[] | undefined,
   values: unknown,
   stored?: Channel,
-): Record<string, unknown> {
-  const typed = isRecord(values) ? values : {};
-  return Object.fromEntries(
-    ownFields(declared).flatMap(({ name, type, secret }): [string, unknown][] => {
-      const value = typed[name];
-      // A key may begin or end with a space, so a secret is sent as it was typed.
-      if (secret) return typeof value === "string" && value !== "" ? [[name, value]] : [];
-      if (type === "boolean") return [[name, value === true]];
-      const own = type === "number" ? value : text(value);
-      if (own !== "" && own !== null && own !== undefined) return [[name, own]];
-      const had = stored?.config[name];
-      if (had === undefined || had === null || had === "") return [];
-      // The server holds a shaped field to its shape, and an empty one has none:
-      // left out, it keeps what it has.
-      if (stored && hintOf(stored.type, name).pattern) return [];
-      return [[name, type === "number" ? null : ""]];
-    }),
-  );
-}
+): Record<string, unknown> => describedChanges(declared, values, stored?.config);
 
 /**
  * Of those, what is not as the channel has it. The server lays them over what it
@@ -268,39 +162,20 @@ export const changedConfig = (channel: Channel, values: unknown) =>
 /** A provider a new channel may be made with, and the fields it asks for. */
 export interface ProviderChoice {
   type: string;
-  kind: Kind;
+  kind: string;
   fields: readonly ConfigField[];
 }
 
-/**
- * The providers a new channel may use: those Quarkino Core declares, then any
- * other a channel here already has. Where a channel of it exists, the server's
- * own list of its fields stands before the panel's.
- */
-export function providersOf(channels: readonly Channel[]): ProviderChoice[] {
-  const declared = new Map<string, Channel>();
-  for (const channel of channels)
-    if (channel.configFields && channel.configFields.length > 0 && !declared.has(channel.type))
-      declared.set(channel.type, channel);
-  const known = PROVIDERS.map(({ type, kind, fields }) => ({
-    type,
-    kind,
-    fields: declared.get(type)?.configFields ?? fields,
-  }));
-  const others = [...declared.values()]
-    .filter(({ type }) => !PROVIDERS.some((provider) => provider.type === type))
-    .map(({ type, kind, configFields }) => ({ type, kind, fields: configFields! }));
-  return [...known, ...others];
-}
+/** The providers a new channel may use, as the server lists them, a module's included. */
+export const providersOf = (answer: Answer<"listNotificationProviders">): ProviderChoice[] =>
+  answer.channels.flatMap(({ kind, providers }) =>
+    providers.map(({ type, configFields }) => ({ type, kind, fields: configFields })),
+  );
 
 /** A provider's name in words, or its code where the panel does not know it. */
-export const providerName = (type: string, reading: Reading) =>
-  PROVIDERS.some((provider) => provider.type === type)
-    ? reading.words(`provider-name.${type}`)
-    : type;
+export const providerName = (type: string, { words }: Reading, has: HasWords) =>
+  has(`provider-name.${type}`) ? words(`provider-name.${type}`) : type;
 
 /** One line on what the provider is, where the panel knows it. */
-export const providerAbout = (type: string, reading: Reading) =>
-  PROVIDERS.some((provider) => provider.type === type)
-    ? reading.words(`provider-about.${type}`)
-    : undefined;
+export const providerAbout = (type: string, { words }: Reading, has: HasWords) =>
+  has(`provider-about.${type}`) ? words(`provider-about.${type}`) : undefined;

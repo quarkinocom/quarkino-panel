@@ -12,9 +12,8 @@ import {
 import type { Answer, Body, Row } from "@/lib/api/shapes";
 import { formatDateTime } from "@/lib/format";
 import type { Chip, ColumnBindings, Reading, RecordSource, RowSource } from "@/lib/pages/binding";
+import { humanised } from "@/lib/pages/described-fields";
 import type { PageAction, PageCard, PageColumn } from "@/lib/pages/schema";
-
-import { KNOWN_FIELDS } from "./providers";
 
 export type Channel = Answer<"getNotificationChannel">;
 export type Kind = Channel["kind"];
@@ -84,9 +83,9 @@ export const ownFields = (fields: readonly ConfigField[] | undefined) =>
 export const holdsSecret = (config: Channel["config"], name: string) =>
   config[`has${name.charAt(0).toUpperCase()}${name.slice(1)}`] === true;
 
-/** The names the panel has words for. A plugin's own is shown as it is. */
-export const fieldLabel = (name: string, { words }: Reading) =>
-  KNOWN_FIELDS.has(name) ? words(`field.${name}`) : name;
+/** A field's name in words. One only a module declares is its name, made readable. */
+export const fieldLabel = (name: string, { words }: Reading, has: (key: string) => boolean) =>
+  has(`field.${name}`) ? words(`field.${name}`) : humanised(name);
 
 /** The design has it in a menu above the list, and a list has only buttons there. */
 export const TO_REMINDERS: PageAction = {

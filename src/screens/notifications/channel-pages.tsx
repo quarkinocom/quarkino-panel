@@ -10,13 +10,13 @@ import { SkeletonText } from "@/components/ui/skeleton";
 import { isAppError, type AppError } from "@/lib/api/app-error";
 import {
   createNotificationChannel,
-  listCurrencies,
-  listNotificationChannels,
+  listNotificationProviders,
   updateNotificationChannel,
 } from "@/lib/api/generated/quarkino-operations";
 import type { Operation } from "@/lib/api/operations";
 import { useSession } from "@/lib/api/react/SessionProvider";
 import type { Answer, Body } from "@/lib/api/shapes";
+import { humanised } from "@/lib/pages/described-fields";
 import type { FormValues } from "@/lib/forms/types";
 import { PageColumns, ReadFailure } from "@/lib/pages/blocks";
 import { registerPageFields } from "@/lib/pages/fields";
@@ -26,7 +26,6 @@ import { usePage, useRecord } from "@/lib/pages/PageProvider";
 import {
   changedConfig,
   configFrom,
-  connectionDefaults,
   connectionFields,
   connectionOf,
   nameField,
@@ -36,9 +35,10 @@ import {
   routingFields,
   routingOf,
   text,
-  type CurrencyChoice,
+  useHasWords,
+  type ProviderChoice,
 } from "./channel-form";
-import { KINDS, ownFields, thisChannel, type Channel, type ConfigField } from "./notifications";
+import { KINDS, ownFields, thisChannel, type ConfigField, type Kind } from "./notifications";
 
 registerPageFields();
 
@@ -67,61 +67,38 @@ function Waiting({
 }
 
 /**
- * The instance's currencies, for the price of a message. Where this operator
- * may not read them, the currency is typed as its code.
- */
-function useCurrencies(): readonly CurrencyChoice[] | undefined {
-  const { offered } = usePage();
-  const read = useRecord<readonly CurrencyChoice[]>(
-    offered(listCurrencies)
-      ? {
-          operation: listCurrencies,
-          pick: (answer: Answer<"listCurrencies">) =>
-            answer.currencies
-              .filter(({ isActive }) => isActive !== false)
-              .map(({ code, name }) => ({ code, name })),
-        }
-      : undefined,
-  );
-  return read.record ?? undefined;
-}
-
-/** Follows what is typed, for the fields whose drawing depends on another. */
-function useTyped() {
-  const [typed, setTyped] = React.useState<FormValues | undefined>();
-  // Later, because the form says it while it is being drawn.
-  const follow = React.useCallback(
-    (values: FormValues) => queueMicrotask(() => setTyped(values)),
-    [],
-  );
-  return [typed, follow] as const;
-}
-
-/**
- * A channel starts from its provider, whose fields are its own. The server names
- * them only on a channel that exists, so a provider without one here is set up
- * by its code and its configuration as the provider's documentation has it.
+ * A channel starts from its provider, whose fields are its own. The server lists
+ * every provider with what it asks for, a module's included, so the form is
+ * drawn from that list and from nothing the panel keeps.
  */
 export function NewChannel() {
   const { config, perform, reading, t, tools } = usePage();
   const { words } = reading;
+  const has = useHasWords();
   const [chosen, setChosen] = React.useState<string | null>(null);
-  const [typed, follow] = useTyped();
   const refused = useRefused(createNotificationChannel);
-  const currencies = useCurrencies();
-  const read = useRecord<readonly Channel[]>({
-    operation: listNotificationChannels,
-    pick: (answer: Answer<"listNotificationChannels">) => answer.channels,
+  const read = useRecord<readonly ProviderChoice[]>({
+    operation: listNotificationProviders,
+    pick: providersOf,
   });
   const view = config.views.channelNew!;
   if (view.kind !== "custom" || !view.submit) return null;
   if (refused) return <ErrorState kind="forbidden" />;
   if (!read.record) return <Waiting read={read} />;
 
-  const providers = providersOf(read.record);
-  const provider = providers.find(({ type }) => type === chosen) ?? providers[0]!;
+  const providers = read.record;
+  const provider = providers.find(({ type }) => type === chosen) ?? providers[0];
+  if (!provider) {
+    return (
+      <Alert variant="info" title={words("no-providers")} message={words("no-providers-body")} />
+    );
+  }
   const declared = provider.fields;
-  const about = providerAbout(provider.type, reading);
+  const about = providerAbout(provider.type, reading, has);
+  const kinds = [
+    ...KINDS.filter((kind) => providers.some((one) => one.kind === kind)),
+    ...new Set(providers.map(({ kind }) => kind).filter((kind) => !KINDS.includes(kind as Kind))),
+  ];
 
   const send = async (values: FormValues) => {
     const { destinationMatch, ...routing } = routingOf(values);
@@ -143,18 +120,20 @@ export function NewChannel() {
         <div className="flex flex-col gap-5">
           <FormField label={words("provider")} description={about ?? words("provider-help")}>
             <NativeSelect value={provider.type} onChange={(event) => setChosen(event.target.value)}>
-              {KINDS.map((kind) => {
-                const ofKind = providers.filter((one) => one.kind === kind);
-                return ofKind.length === 0 ? null : (
-                  <optgroup key={kind} label={words(`kind.${kind}`)}>
-                    {ofKind.map(({ type }) => (
+              {kinds.map((kind) => (
+                <optgroup
+                  key={kind}
+                  label={has(`kind.${kind}`) ? words(`kind.${kind}`) : humanised(kind)}
+                >
+                  {providers
+                    .filter((one) => one.kind === kind)
+                    .map(({ type }) => (
                       <option key={type} value={type}>
-                        {providerName(type, reading)}
+                        {providerName(type, reading, has)}
                       </option>
                     ))}
-                  </optgroup>
-                );
-              })}
+                </optgroup>
+              ))}
             </NativeSelect>
           </FormField>
           <SchemaForm
@@ -162,17 +141,13 @@ export function NewChannel() {
             key={provider.type}
             fields={[
               nameField(reading),
-              ...connectionFields(declared, reading, { type: provider.type, currencies, typed }),
+              ...connectionFields(declared, reading, { has }),
               ...routingFields(reading),
             ]}
-            defaultValues={{
-              isActive: true,
-              config: connectionDefaults(provider.type, declared),
-            }}
+            defaultValues={{ isActive: true }}
             submitLabel={t(view.submit.label)}
             successMessage={t(view.submit.toast ?? view.submit.label)}
             saveBar={{ onCancel: () => tools.go("channels") }}
-            onChange={follow}
             onSubmit={send}
           />
         </div>
@@ -190,8 +165,7 @@ export function EditChannel() {
   const { config, perform, reading, t, tools } = usePage();
   const { words } = reading;
   const refused = useRefused(updateNotificationChannel);
-  const [typed, follow] = useTyped();
-  const currencies = useCurrencies();
+  const has = useHasWords();
   const read = useRecord(thisChannel);
   const view = config.views.channelEdit!;
   if (view.kind !== "custom" || !view.submit) return null;
@@ -223,19 +197,14 @@ export function EditChannel() {
       main={
         <div className="flex flex-col gap-5">
           <p className="text-theme-sm text-foreground-muted">
-            <bdi>{providerName(channel.type, reading)}</bdi>
+            <bdi>{providerName(channel.type, reading, has)}</bdi>
             {" · "}
             {words("provider-fixed")}
           </p>
           <SchemaForm
             fields={[
               nameField(reading),
-              ...connectionFields(declared, reading, {
-                type: channel.type,
-                stored: channel,
-                currencies,
-                typed,
-              }),
+              ...connectionFields(declared, reading, { stored: channel, has }),
               ...routingFields(reading),
             ]}
             defaultValues={{
@@ -248,7 +217,6 @@ export function EditChannel() {
             submitLabel={t(view.submit.label)}
             successMessage={t(view.submit.toast ?? view.submit.label)}
             saveBar={{ onCancel: () => tools.go("channel", { id: channel.id }) }}
-            onChange={follow}
             onSubmit={send}
           />
         </div>

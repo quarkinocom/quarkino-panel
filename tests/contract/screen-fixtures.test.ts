@@ -1280,6 +1280,12 @@ const EXCHANGES: Exchange[] = [
   { operation: operations.previewBroadcast, params: { id: "bc_holiday" }, body: { locale: "en" } },
   { operation: operations.listBroadcastDeliveries, params: { id: "bc_hours" } },
   { operation: operations.listNotificationChannels },
+  { operation: operations.listNotificationProviders },
+  {
+    operation: operations.updateNotificationChannel,
+    params: { id: "ntc_mail" },
+    body: { config: { replyTo: null } },
+  },
   { operation: operations.listUgcPosts },
   { operation: operations.getUgcPost, params: { id: "ugc_1" } },
   { operation: operations.getUgcPost, params: { id: "ugc_x" }, status: 404 },
