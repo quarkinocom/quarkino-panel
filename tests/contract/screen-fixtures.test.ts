@@ -1330,6 +1330,46 @@ const EXCHANGES: Exchange[] = [
     status: 422,
   },
   {
+    operation: operations.transferProductUnitStock,
+    body: {
+      productUnitId: "unit_s",
+      fromLocationId: "loc_main",
+      toLocationId: "loc_shop",
+      quantity: 1,
+    },
+    status: 201,
+  },
+  {
+    operation: operations.transferProductUnitStock,
+    body: {
+      productUnitId: "unit_s",
+      fromLocationId: "loc_shop",
+      toLocationId: "loc_main",
+      quantity: 50,
+    },
+    status: 422,
+  },
+  {
+    operation: operations.transferProductUnitStock,
+    body: {
+      productUnitId: "unit_s",
+      fromLocationId: "loc_main",
+      toLocationId: "loc_main",
+      quantity: 1,
+    },
+    status: 422,
+  },
+  {
+    operation: operations.transferProductUnitStock,
+    body: {
+      productUnitId: "unit_s",
+      fromLocationId: "loc_main",
+      toLocationId: "loc_gone",
+      quantity: 1,
+    },
+    status: 404,
+  },
+  {
     operation: operations.setProductUnitThresholds,
     params: { id: "unit_m" },
     body: { lowStockThreshold: 5, stopSellThreshold: null },

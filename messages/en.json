@@ -12798,6 +12798,9 @@
             "record-stock": {
               "label": "Record stock"
             },
+            "move-between-locations": {
+              "label": "Move between locations"
+            },
             "thresholds": {
               "label": "Thresholds"
             },
@@ -12873,6 +12876,9 @@
                   "rowActions": {
                     "record-stock": {
                       "label": "Record stock"
+                    },
+                    "move-between-locations": {
+                      "label": "Move between locations"
                     },
                     "thresholds": {
                       "label": "Thresholds"
@@ -13479,6 +13485,34 @@
             "label": "Delete"
           },
           "toast": "Reason deleted"
+        },
+        "transfer": {
+          "fields": {
+            "from": {
+              "label": "From location",
+              "help": "The id of the location the stock leaves."
+            },
+            "to": {
+              "label": "To location",
+              "help": "The id of the location it goes to; not the same as the first."
+            },
+            "qty": {
+              "label": "How many",
+              "help": "From 1 to 1,000,000. The unit’s total does not change."
+            },
+            "note": {
+              "label": "Note",
+              "help": "Up to 500 characters."
+            }
+          },
+          "title": "Move stock · {name}",
+          "callout": {
+            "body": "One location gives and the other takes, and the total stays as it is. If no answer comes, send the same one again: it is moved once."
+          },
+          "confirm": {
+            "label": "Move it"
+          },
+          "toast": "The stock was moved."
         }
       },
       "words": {
@@ -13581,7 +13615,11 @@
         "piece-AVAILABLE": "Available",
         "piece-RESERVED": "Held",
         "piece-SOLD": "Sold",
-        "piece-WITHDRAWN": "Withdrawn"
+        "piece-WITHDRAWN": "Withdrawn",
+        "transfer-same": "Choose a location other than the one it leaves.",
+        "transfer-short": "The location it leaves does not hold that many.",
+        "transfer-no-place": "One of the two locations was not found. Check the ids.",
+        "transfer-unanswered": "No answer came, so it is not known whether it was moved. Send the same again: it is moved once."
       }
     },
     "shipping": {

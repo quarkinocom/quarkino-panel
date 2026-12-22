@@ -20,6 +20,7 @@ import {
   retireProductUnit,
   setProductOptionImages,
   setProductUnitThresholds,
+  transferProductUnitStock,
   updateProductUnit,
   updateStockReason,
 } from "@/lib/api/generated/quarkino-operations";
@@ -50,6 +51,7 @@ export const config: PageConfig = {
     retireProductUnit,
     setProductOptionImages,
     setProductUnitThresholds,
+    transferProductUnitStock,
     updateProductUnit,
     updateStockReason,
   ],
@@ -158,6 +160,13 @@ export const config: PageConfig = {
           icon: "plus",
           operation: recordProductUnitMovement,
           to: "dialog:movement",
+        },
+        {
+          id: "move-between-locations",
+          label: "views.stock.rowActions.move-between-locations.label",
+          icon: "truck",
+          operation: transferProductUnitStock,
+          to: "dialog:transfer",
         },
         {
           id: "thresholds",
@@ -270,6 +279,14 @@ export const config: PageConfig = {
                   icon: "plus",
                   operation: recordProductUnitMovement,
                   to: "dialog:movement",
+                },
+                {
+                  id: "move-between-locations",
+                  label:
+                    "views.units.tabs.variants.main.variants-in-display-order.rowActions.move-between-locations.label",
+                  icon: "truck",
+                  operation: transferProductUnitStock,
+                  to: "dialog:transfer",
                 },
                 {
                   id: "thresholds",
@@ -1307,6 +1324,52 @@ export const config: PageConfig = {
         operation: deleteStockReason,
       },
       toast: "dialogs.deleteReason.toast",
+    },
+    transfer: {
+      kind: "form",
+      icon: "truck",
+      title: "dialogs.transfer.title",
+      callout: {
+        tone: "info",
+        body: "dialogs.transfer.callout.body",
+      },
+      fields: [
+        {
+          id: "from",
+          label: "dialogs.transfer.fields.from.label",
+          kind: "text",
+          required: true,
+          width: "half",
+          help: "dialogs.transfer.fields.from.help",
+        },
+        {
+          id: "to",
+          label: "dialogs.transfer.fields.to.label",
+          kind: "text",
+          required: true,
+          width: "half",
+          help: "dialogs.transfer.fields.to.help",
+        },
+        {
+          id: "qty",
+          label: "dialogs.transfer.fields.qty.label",
+          kind: "number",
+          required: true,
+          help: "dialogs.transfer.fields.qty.help",
+        },
+        {
+          id: "note",
+          label: "dialogs.transfer.fields.note.label",
+          kind: "textarea",
+          help: "dialogs.transfer.fields.note.help",
+        },
+      ],
+      confirm: {
+        id: "confirm",
+        label: "dialogs.transfer.confirm.label",
+        operation: transferProductUnitStock,
+      },
+      toast: "dialogs.transfer.toast",
     },
   },
 };

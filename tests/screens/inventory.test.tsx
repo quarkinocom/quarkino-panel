@@ -163,6 +163,81 @@ test("a stop above the warning is refused in the dialog, and an empty one is cle
   assert.deepEqual(writes(sent)[1]!.body, { lowStockThreshold: 5, stopSellThreshold: null });
 });
 
+/** Opens the move of one unit's stock and fills it in. */
+async function fillTransfer(from: string, to: string, amount: string) {
+  await openRowMenu(/TS-BLK-S/);
+  await choose("Move between locations");
+  const dialog = within(await screen.findByRole("dialog"));
+  fill(dialog, /^From location/, from);
+  fill(dialog, /^To location/, to);
+  fill(dialog, /^How many/, amount);
+  return dialog;
+}
+
+test("stock is moved between two locations of one unit, and said so", async () => {
+  const { sent } = renderScreen(stock, as);
+  const dialog = await fillTransfer("loc_main", "loc_shop", "2");
+  fireEvent.click(dialog.getByRole("button", { name: "Move it" }));
+  assert.ok(await screen.findByText("The stock was moved.", { exact: true }));
+  assert.equal(writes(sent).length, 1);
+  assert.equal(call(writes(sent)[0]!), "POST /admin/inventory/transfers");
+  assert.deepEqual(writes(sent)[0]!.body, {
+    productUnitId: "unit_s",
+    fromLocationId: "loc_main",
+    toLocationId: "loc_shop",
+    quantity: 2,
+  });
+});
+
+test("a move to the same location is not sent", async () => {
+  const { sent } = renderScreen(stock, as);
+  const dialog = await fillTransfer("loc_main", "loc_main", "1");
+  fireEvent.click(dialog.getByRole("button", { name: "Move it" }));
+  assert.ok(
+    (await screen.findAllByText("Choose a location other than the one it leaves.")).length > 0,
+  );
+  assert.equal(writes(sent).length, 0);
+});
+
+test("a location that does not hold enough, or is not there, is said in the panel's words", async () => {
+  const { sent } = renderScreen(stock, as);
+  const dialog = await fillTransfer("loc_shop", "loc_main", "5");
+  fireEvent.click(dialog.getByRole("button", { name: "Move it" }));
+  assert.ok(await screen.findByText("The location it leaves does not hold that many."));
+  fill(dialog, /^From location/, "loc_gone");
+  fireEvent.click(dialog.getByRole("button", { name: "Move it" }));
+  assert.ok(await screen.findByText("One of the two locations was not found. Check the ids."));
+  assert.equal(writes(sent).length, 2);
+});
+
+test("a move with no answer may be sent again under its key, and a new one gets its own", async () => {
+  let posts = 0;
+  const { sent } = renderScreen(stock, {
+    ...as,
+    answer: ({ method }) =>
+      method === "POST" && (posts += 1) === 1 ? refusal(502, "BAD_GATEWAY", "No answer.") : null,
+  });
+  const dialog = await fillTransfer("loc_main", "loc_shop", "1");
+  fireEvent.click(dialog.getByRole("button", { name: "Move it" }));
+  assert.ok(await screen.findByText(/Send the same again: it is moved once/));
+  fireEvent.click(dialog.getByRole("button", { name: "Move it" }));
+  assert.ok(await screen.findByText("The stock was moved.", { exact: true }));
+  const [first, second] = writes(sent);
+  assert.equal(second!.idempotencyKey, first!.idempotencyKey);
+
+  const again = await fillTransfer("loc_main", "loc_shop", "1");
+  fireEvent.click(again.getByRole("button", { name: "Move it" }));
+  await waitFor(() => assert.equal(writes(sent).length, 3));
+  assert.notEqual(writes(sent)[2]!.idempotencyKey, first!.idempotencyKey);
+});
+
+test("nobody who may not change stock is offered to move it", async () => {
+  renderScreen(stock, { permissions: ["inventory.view"] });
+  await openRowMenu(/TS-BLK-S/);
+  await screen.findAllByRole("menuitem");
+  assert.ok(screen.queryByRole("menuitem", { name: "Move between locations" }) === null);
+});
+
 test("retiring a variant needs a reason and its code, and a product's own unit cannot be", async () => {
   const { sent } = renderScreen(stock, as);
   await openRowMenu(/MUG-01/);

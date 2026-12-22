@@ -27,6 +27,7 @@ import { CompleteDialog } from "./CompleteDialog";
 import { CountPage } from "./CountPage";
 import { KindsDialog } from "./KindsDialog";
 import { MovementDialog } from "./MovementDialog";
+import { TransferDialog } from "./TransferDialog";
 import { OptionPictures } from "./OptionPictures";
 import { OptionPicturesDialog } from "./OptionPicturesDialog";
 import { PieceOrders } from "./PieceOrders";
@@ -557,6 +558,7 @@ export const binding: PageBinding = {
   },
   dialogs: {
     movement: { kind: "custom", Component: MovementDialog },
+    transfer: { kind: "custom", Component: TransferDialog },
     thresholds: setThresholds,
     retire: { kind: "custom", Component: RetireDialog },
     variant,
