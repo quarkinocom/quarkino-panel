@@ -133,7 +133,7 @@ jobs:
       - name: What each first load is made of
         if: always()
         continue-on-error: true
-        run: node scripts/bundle-analyse.mjs --where=@tiptap/core,prosemirror-view,editor-surface /_global-error /_not-found /engagement/cases/documents / /commerce/orders /content/types/new /content/entries /catalog
+        run: node scripts/bundle-analyse.mjs --where=@tiptap/core,prosemirror-view,editor-surface /_global-error /_not-found /engagement/cases/documents / /commerce/orders /content/types/new /content/entries /catalog '/catalog/[name]'
       # The file a stale baseline should become, measured here so that nobody
       # has to build to get it. Committing it is still somebody's decision.
       - name: Record the baseline this build would have
