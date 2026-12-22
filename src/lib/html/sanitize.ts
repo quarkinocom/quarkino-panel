@@ -59,6 +59,31 @@ export const ALLOWED_TAGS = new Set([
   "span",
   "div",
   "hr",
+  // The rest of what the backend's own rich-text allow-list keeps
+  // (`sanitize-html`'s defaults there), so a value written elsewhere — an
+  // import, a translation, an API client — is shown as it is stored rather
+  // than with its edits and asides quietly unwrapped.
+  "del",
+  "ins",
+  "sub",
+  "sup",
+  "mark",
+  "small",
+  "abbr",
+  "cite",
+  "q",
+  "bdi",
+  "bdo",
+  "kbd",
+  "samp",
+  "var",
+  "dl",
+  "dt",
+  "dd",
+  "figure",
+  "figcaption",
+  "caption",
+  "tfoot",
 ]);
 
 /**
@@ -71,9 +96,56 @@ export const ALLOWED_TAGS = new Set([
  */
 export const ALLOWED_ATTRIBUTES: Record<string, Set<string>> = {
   a: new Set(["href", "title", "rel", "target"]),
-  img: new Set(["src", "alt", "title", "width", "height"]),
+  img: new Set(["src", "alt", "title", "width", "height", "loading"]),
+  ol: new Set(["start", "reversed", "type"]),
   th: new Set(["colspan", "rowspan", "scope"]),
   td: new Set(["colspan", "rowspan"]),
+};
+
+/**
+ * Attributes any allowed tag may carry, each held to the values it can mean.
+ *
+ * These are the writer's, and dropping them loses what was written: `dir` is
+ * how a Persian paragraph quoting English stays the right way round, and
+ * `text-align` is how an editor centres a line. The backend keeps all three
+ * (`dir`, `lang`, and `style` limited to `text-align`), so a sanitiser that
+ * removed them here would make the panel the place an operator's formatting
+ * silently disappears.
+ *
+ * Each is checked by value, not only by name, because the name alone is not
+ * the safety argument. `style` above all: it is admitted **only** as a single
+ * `text-align` declaration, and the walk below rewrites it to that one
+ * declaration, so nothing else a hostile string carries ever reaches the page.
+ */
+const GLOBAL_ATTRIBUTES: Record<string, (value: string) => boolean> = {
+  dir: (value) => /^(ltr|rtl|auto)$/i.test(value.trim()),
+  lang: (value) => /^[a-z]{2,3}(-[a-z0-9]{2,8})*$/i.test(value.trim()),
+  style: (value) => textAlignOf(value) !== null,
+};
+
+/** The alignments the backend keeps, logical and physical. */
+const ALIGNMENTS = new Set(["left", "right", "center", "justify", "start", "end"]);
+
+/**
+ * The alignment a `style` attribute asks for, or `null` when it asks for
+ * anything else at all.
+ *
+ * Deliberately strict: one declaration, `text-align`, one keyword. A style
+ * that also positions, colours or sizes something is refused whole rather
+ * than trimmed, because trimming CSS means parsing it, and a parser that
+ * disagrees with the browser's is the gap.
+ */
+export function textAlignOf(style: string): string | null {
+  const match = /^\s*text-align\s*:\s*([a-z]+)\s*;?\s*$/i.exec(style);
+  const value = match?.[1]?.toLowerCase();
+  return value && ALIGNMENTS.has(value) ? value : null;
+}
+
+/** What one per-tag attribute may hold, where the value matters. */
+const VALUE_RULES: Record<string, (value: string) => boolean> = {
+  loading: (value) => /^(lazy|eager)$/i.test(value),
+  start: (value) => /^-?\d{1,9}$/.test(value.trim()),
+  type: (value) => /^[1aAiI]$/.test(value.trim()),
 };
 
 /** Schemes a link or an image may use. `data:` is absent on purpose. */
@@ -120,10 +192,12 @@ export function isAllowedAttribute(tag: string, name: string, value: string): bo
   const attribute = name.toLowerCase();
   // Belt and braces: no event handler, ever, on any tag.
   if (attribute.startsWith("on")) return false;
-  // `style` can position an invisible overlay over the whole panel.
-  if (attribute === "style") return false;
   // A hostile document must not be able to borrow the panel's own utilities.
   if (attribute === "class" || attribute === "id") return false;
+  // `style` can position an invisible overlay over the whole panel, so it
+  // survives only as one alignment (see `GLOBAL_ATTRIBUTES`).
+  const global = GLOBAL_ATTRIBUTES[attribute];
+  if (global) return global(value);
 
   const permitted = ALLOWED_ATTRIBUTES[tag.toLowerCase()];
   if (!permitted?.has(attribute)) return false;
@@ -131,7 +205,7 @@ export function isAllowedAttribute(tag: string, name: string, value: string): bo
   if (attribute === "href" || attribute === "src" || attribute === "srcset") {
     return isSafeUrl(value);
   }
-  return true;
+  return VALUE_RULES[attribute]?.(value) ?? true;
 }
 
 export function isAllowedTag(tag: string): boolean {
@@ -215,6 +289,11 @@ function walk(node: Element): void {
         child.removeAttribute(attribute.name);
       }
     }
+
+    // Written back as the one declaration it was allowed for, so the string
+    // that reaches the page is ours rather than a hostile one that passed.
+    const align = textAlignOf(child.getAttribute("style") ?? "");
+    if (align) child.setAttribute("style", `text-align: ${align}`);
 
     // A link that leaves the panel must not hand the opener over with it.
     if (tag === "a" && child.getAttribute("target") === "_blank") {
