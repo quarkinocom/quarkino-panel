@@ -12,16 +12,7 @@ export const rowsFieldEntry: CatalogMeta = {
   skills: ["schema-forms", "component-standards", "a11y-rtl", "i18n"],
   related: ["RepeaterInput", "KeyValueInput", "TagsInput"],
   variants: {},
-  states: [
-    "default",
-    "filled",
-    "empty",
-    "invalid",
-    "required",
-    "disabled",
-    "read-only",
-    "overflow",
-  ],
+  states: ["default", "filled", "invalid", "required", "disabled", "read-only", "overflow"],
   formControl: {},
   props: [
     {

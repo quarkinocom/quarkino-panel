@@ -6,7 +6,10 @@ import { encodeQr } from "@/lib/qr";
 /** Modules of light ground around the code: the quiet zone a scanner needs to find it. */
 const QUIET = 4;
 
-export interface QrCodeProps extends Omit<React.SVGProps<SVGSVGElement>, "children" | "role"> {
+export interface QrCodeProps extends Omit<
+  React.ComponentPropsWithoutRef<"svg">,
+  "children" | "role"
+> {
   /** What a phone reads: a link, an authenticator's setup address. At most 213 bytes. */
   value: string;
   /**
@@ -43,7 +46,8 @@ function pathOf(grid: readonly boolean[][]): string {
  * text too, for the person who cannot scan.
  */
 export function QrCode({ value, label, fallback = null, className, ...props }: QrCodeProps) {
-  const grid = React.useMemo(() => encodeQr(value), [value]);
+  // No hook: a server component can draw one as well, and encoding is a few milliseconds.
+  const grid = encodeQr(value);
   if (!grid) return <>{fallback}</>;
   const extent = grid.length + QUIET * 2;
   return (

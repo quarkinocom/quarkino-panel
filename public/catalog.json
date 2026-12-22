@@ -1,6 +1,6 @@
 {
   "formatVersion": 1,
-  "generatedAt": "2026-12-22T06:41:59.734Z",
+  "generatedAt": "2026-12-22T06:52:10.705Z",
   "entries": [
     {
       "name": "Button",
@@ -9436,7 +9436,6 @@
       "states": [
         "default",
         "filled",
-        "empty",
         "invalid",
         "required",
         "disabled",
