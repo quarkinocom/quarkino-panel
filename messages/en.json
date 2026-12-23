@@ -16000,7 +16000,7 @@
         "active-help": "The server may refuse to deactivate the only way an event has.",
         "default": "Default for its kind",
         "why-again": "Why the password again?",
-        "why-again-body": "The stored secret belongs to the old address. When you point the channel elsewhere, the server may ask for it again.",
+        "why-again-body": "The stored secret only works where the channel points now. If you change where it points, the server asks for it again.",
         "after-saving": "After saving",
         "after-saving-body": "Check the connection (no message sent), then send yourself a test.",
         "events-search": "Search by event key or name",
@@ -16122,9 +16122,6 @@
           "PUSH_FCM": "Notifications in your mobile app, through your Firebase project.",
           "CHAT_BOT_API": "Messages in Telegram or Bale, from your own bot."
         },
-        "option": {
-          "dialect": {}
-        },
         "hint": {
           "port": "Usually 587. If your mail host says 465, use that.",
           "fromName": "The name people see beside the email, such as your shop’s name.",
@@ -16147,13 +16144,6 @@
           "fromNumber": "+983000505",
           "subject": "mailto:admin@example.com"
         },
-        "insert-variable": "Insert a variable",
-        "message-title": "Title",
-        "subject-unsent": "Not sent with the message: it is how this text is told apart in the panel. Up to 300 characters.",
-        "body-email-help": "Pictures, tables and colours are not kept in emails, so they are not offered here.",
-        "body-sms-help": "Sent as one paragraph of plain text: line breaks become spaces. Variables are counted as written; the values that replace them change the length.",
-        "body-chat-help": "Plain text. *bold*, _italic_ and [label](https://address) are formatted by the messenger; put \\ before one of these marks to show it as it is.",
-        "body-line-help": "Sent as one paragraph of plain text: line breaks become spaces.",
         "no-providers": "No provider is available",
         "no-providers-body": "None of the modules switched on here sends messages. Switch one on in the features to set up a channel.",
         "shape": {
@@ -16165,7 +16155,19 @@
           "fcm_project_id": "Small letters, digits and hyphens, 6 to 30 characters, starting with a letter.",
           "fcm_client_email": "A service account address ending in .iam.gserviceaccount.com.",
           "dialect_pattern": "Write telegram or bale."
-        }
+        },
+        "insert-variable": "Insert a variable",
+        "message-title": "Title",
+        "subject-unsent": "Not sent with the message: it is how this text is told apart in the panel. Up to 300 characters.",
+        "body-email-help": "Pictures, tables and colours are not kept in emails, so they are not offered here.",
+        "body-sms-help": "Sent as one paragraph of plain text: line breaks become spaces. Variables are counted as written; the values that replace them change the length.",
+        "body-chat-help": "Plain text. *bold*, _italic_ and links (the label in square brackets, then the address in round brackets) are formatted by the messenger; put \\ before one of these marks to show it as it is.",
+        "body-line-help": "Sent as one paragraph of plain text: line breaks become spaces.",
+        "buttons-max": "Up to {count, number} buttons.",
+        "button-data-max": "A button’s data holds up to {bytes, number} bytes: that many Latin letters, or half as many Persian ones. Data with a variable in it is checked when the message is sent.",
+        "variable-example": "For example {example}",
+        "rebinds-help": "If you change this, enter the stored secret again too: it is kept only for where it goes now.",
+        "retype-now": "You changed where the channel points. Enter these again before saving: {secrets}."
       }
     },
     "orders": {

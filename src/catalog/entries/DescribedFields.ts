@@ -51,6 +51,12 @@ export const describedFieldsEntry: CatalogMeta = {
       description:
         "For a server that replaces the whole object: what the form does not draw is kept as it was, and what was emptied is taken out.",
     },
+    {
+      name: "describedRebinds(fields, values, state)",
+      type: "NamedField[]",
+      description:
+        "The held secrets a server asks for again before it saves: every one not typed anew, once a field marked `scopesSecret` differs from what is stored. Such a field also says `wording.rebinds` under it while a secret is held.",
+    },
   ],
   example: `const fields = describedFields(answer.configFields, {
   label: ({ name }) => (has(\`field.\${name}\`) ? words(\`field.\${name}\`) : humanised(name)),

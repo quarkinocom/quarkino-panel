@@ -30,6 +30,34 @@ export const thisReminder: RecordSource<Reminder> = {
   pick: (answer: Answer<"getNotificationReminder">) => answer.reminder,
 };
 
+/* ---- Variables ---------------------------------------------------------- */
+
+export type VariableInfo = NotificationEvent["variableInfo"][number];
+
+/**
+ * An event's variables, in its own order, with what the server says of each.
+ *
+ * The server names each one's label by a key of its own catalogue
+ * (`notification.variable.<name>`) and serves the words nowhere the panel can
+ * read them, so a variable is called by its name, `{{name}}` — which is also
+ * what is written into the text — and shown with an example where the server
+ * has an honest one.
+ */
+export const variablesOf = ({
+  variables,
+  variableInfo,
+}: {
+  variables: readonly string[];
+  variableInfo?: readonly VariableInfo[] | null;
+}): { name: string; example: string | null }[] =>
+  variables.map((name) => ({
+    name,
+    example: variableInfo?.find((info) => info.name === name)?.example ?? null,
+  }));
+
+/** A variable as a text names it. */
+export const placeholderOf = (name: string) => `{{${name}}}`;
+
 export const when = (at: string | null | undefined, { locale }: Reading) =>
   at ? formatDateTime(at, { locale }) : null;
 

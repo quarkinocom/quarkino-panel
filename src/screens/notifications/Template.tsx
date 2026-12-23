@@ -13,6 +13,7 @@ import { localeNames, locales } from "@/i18n/config";
 import { isAppError } from "@/lib/api/app-error";
 import {
   getNotificationTemplate,
+  listNotificationProviders,
   previewNotificationTemplate,
   resetNotificationTemplate,
   saveNotificationTemplate,
@@ -37,7 +38,13 @@ import {
   type OpenText,
   type TextOf,
 } from "./notifications";
-import { buttonsOf, stateChip, templateFields } from "./template-form";
+import {
+  buttonsOf,
+  limitsOf,
+  stateChip,
+  templateFields,
+  type ChannelLimits,
+} from "./template-form";
 import { VariableList } from "./Variables";
 
 registerPageFields();
@@ -120,7 +127,7 @@ export function Template() {
                 <CardTitle>{words("allowed-variables")}</CardTitle>
               </CardHeader>
               <CardContent>
-                <VariableList names={saved.variables} />
+                <VariableList declared={saved} />
               </CardContent>
             </Card>
             {event.record && <OtherTexts texts={textsOf(event.record, locales)} open={open} />}
@@ -165,9 +172,22 @@ function OtherTexts({ texts, open }: { texts: readonly TextOf[]; open: OpenText 
   );
 }
 
+/**
+ * What the channel holds a text to. Read beside the text and never waited for:
+ * the form opens without it, says nothing it would have decided until it is
+ * here, and stays that way for somebody who may not read the catalogue or when
+ * it cannot be read.
+ */
+const catalogueLimits: RecordSource<ChannelLimits> = {
+  operation: listNotificationProviders,
+  pick: (answer: Answer<"listNotificationProviders">, { channelKind }) =>
+    channelKind ? limitsOf(answer, channelKind) : undefined,
+};
+
 function TemplateForm({ saved, open }: { saved: Saved; open: OpenText }) {
   const { config, offered, perform, reading, t, tools } = usePage();
   const { words } = reading;
+  const limits = useRecord(offered(listNotificationProviders) ? catalogueLimits : undefined).record;
   const toast = useToast();
   const [previewing, setPreviewing] = React.useState(false);
   const written = React.useRef<FormValues>({ subject: saved.subject, body: saved.body });
@@ -285,7 +305,7 @@ function TemplateForm({ saved, open }: { saved: Saved; open: OpenText }) {
         )}
       </div>
       <SchemaForm
-        fields={templateFields(saved, reading)}
+        fields={templateFields(saved, reading, limits)}
         defaultValues={{ subject: saved.subject, body: saved.body, buttons: saved.buttons ?? [] }}
         submitLabel={t(view.submit.label)}
         successMessage={t(view.submit.toast ?? view.submit.label)}

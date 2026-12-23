@@ -27,8 +27,8 @@ export const richTextFieldEntry: CatalogMeta = {
       type: "FieldMetadata",
       required: true,
       description:
-        "The server's description. `config.features` narrows what the editor offers (and what the document may hold), `config.alignments` the alignments, `config.insert` and `config.insertLabel` add a menu of fixed text, `config.maxLength` is counted on the stored markup and shown, and `config.minHeight` sets where it starts. Pictures come from the `library` and `upload` field services; with neither, the picture control is absent.",
+        "The server's description. `config.features` narrows what the editor offers (and what the document may hold), `config.alignments` the alignments, `config.insert` and `config.insertLabel` add a menu of fixed text, `config.maxLength` is counted on the stored markup and shown, and `config.minHeight` sets where it starts. Pictures come from the `library` field service, and new ones go up through `embed` (the address the server gives a document, which is what it finds the file in use by) or, without it, `upload`; with none, the picture control is absent.",
     },
   ],
-  example: `<FieldServicesProvider services={{ upload, library }}>\n  <SchemaForm\n    fields={[{ key: "body", type: "RICHTEXT", label, required: true, config: { maxLength: 20000 } }]}\n    …\n  />\n</FieldServicesProvider>`,
+  example: `<FieldServicesProvider services={{ embed, upload, library }}>\n  <SchemaForm\n    fields={[{ key: "body", type: "RICHTEXT", label, required: true, config: { maxLength: 20000 } }]}\n    …\n  />\n</FieldServicesProvider>`,
 };

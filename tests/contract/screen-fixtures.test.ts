@@ -1003,6 +1003,7 @@ const EXCHANGES: Exchange[] = [
   { operation: operations.getBulkTranslation, params: { id: "blk_1" } },
   { operation: operations.listMedia },
   { operation: operations.uploadMedia, status: 201 },
+  { operation: operations.uploadEditorMedia },
   { operation: operations.listMediaFolders },
   { operation: operations.listOrphanMedia },
   { operation: operations.getMedia, params: { id: "med_2" } },

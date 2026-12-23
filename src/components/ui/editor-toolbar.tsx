@@ -410,12 +410,11 @@ export function EditorToolbar({
                 what was just put in, not on this button. */}
             <DropdownMenuContent align="start" onCloseAutoFocus={(event) => event.preventDefault()}>
               {insertions.map((one) => (
-                <DropdownMenuItem
+                <InsertionItem
                   key={one.key}
+                  insertion={one}
                   onSelect={() => editor.chain().focus().insertContent(one.text).run()}
-                >
-                  <bdi>{one.label}</bdi>
-                </DropdownMenuItem>
+                />
               ))}
             </DropdownMenuContent>
           </DropdownMenu>
@@ -512,5 +511,34 @@ export function EditorToolbar({
         />
       )}
     </div>
+  );
+}
+
+/** One piece of text, called by its label; its description is read after it. */
+function InsertionItem({
+  insertion,
+  onSelect,
+}: {
+  insertion: EditorInsertion;
+  onSelect: () => void;
+}) {
+  const id = React.useId();
+  // Named by the label alone, or the example would be read as part of the name.
+  return (
+    <DropdownMenuItem
+      onSelect={onSelect}
+      {...(insertion.description
+        ? { "aria-labelledby": `${id}-label`, "aria-describedby": `${id}-about` }
+        : {})}
+    >
+      <span className="flex min-w-0 flex-col">
+        <bdi id={`${id}-label`}>{insertion.label}</bdi>
+        {insertion.description && (
+          <span id={`${id}-about`} dir="auto" className="text-theme-xs text-foreground-subtle">
+            {insertion.description}
+          </span>
+        )}
+      </span>
+    </DropdownMenuItem>
   );
 }

@@ -63,8 +63,8 @@ const MIN_HEIGHT = 240;
  * | `minHeight` | how tall the editing area starts, in pixels |
  *
  * Pictures come from the field services: `library` to choose one the library
- * already has, `upload` to add a new one. With neither, the picture control is
- * absent rather than broken.
+ * already has, `embed` (or, without it, `upload`) to add a new one. With none,
+ * the picture control is absent rather than broken.
  */
 export default function RichTextEditing({
   field,
@@ -74,7 +74,7 @@ export default function RichTextEditing({
   disabled,
 }: FieldControlProps<string>) {
   const locale = useLocale();
-  const { library, upload } = useFieldServices();
+  const { library, upload, embed } = useFieldServices();
   const raw = asText(value);
   // Cleaned on the way in. What is already stored was written before this
   // rule existed, or by something other than this panel.
@@ -91,9 +91,10 @@ export default function RichTextEditing({
         : undefined,
     [library, locale],
   );
+  // The address the server hands back for a document, where it has one.
   const onUploadImage = React.useMemo(
-    () => (upload ? async (file: File) => srcOf(await upload(file, {})) : undefined),
-    [upload],
+    () => embed ?? (upload ? async (file: File) => srcOf(await upload(file, {})) : undefined),
+    [embed, upload],
   );
 
   return (
@@ -131,7 +132,9 @@ function alignmentsOf(raw: unknown): readonly EditorAlignment[] | undefined {
 /**
  * The address a picture is put into prose at: the largest rendition the store
  * made, or the file itself. Exactly as the store serves it — the document is
- * read by sites and apps that never see this panel's proxy.
+ * read by sites and apps that never see this panel's proxy — and never built
+ * here: a server that finds a file's uses by its id inside a document's text
+ * names the file in its own addresses, and a rebuilt one could drop that.
  */
 function srcOf(asset: MediaAsset): string {
   return asset.variants?.full?.url ?? asset.url;

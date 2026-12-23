@@ -32,6 +32,17 @@ export interface FieldServices {
     options: { signal?: AbortSignal; onProgress?: (fraction: number) => void },
   ) => Promise<MediaAsset>;
   /**
+   * A file put straight into a document's text, answered with the address the
+   * text is to point at. A RICHTEXT's own uploads go here before `upload`.
+   *
+   * It exists apart from `upload` because a server may keep a lighter answer
+   * for this, and because the address is the server's word on how a document
+   * names the file: one that finds a file's uses by searching documents for its
+   * id has to be handed an address that carries the id, and only the server
+   * knows its own addresses. Absent, a RICHTEXT falls back to `upload`.
+   */
+  embed?: (file: File) => Promise<string>;
+  /**
    * `resource` comes from the field's own `config` — the base names none. The
    * contract matches `Combobox`'s own fetcher: `limit` so the cap reaches the
    * server, `signal` so a superseded keystroke cannot land on a fresher one.

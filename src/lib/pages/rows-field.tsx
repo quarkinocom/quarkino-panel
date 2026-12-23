@@ -25,6 +25,17 @@ export interface RowsColumn {
   max?: number;
   /** For a `text` cell: what its value must match, where it has one. */
   pattern?: string;
+  /**
+   * For a `text` cell: the most it holds in bytes of UTF-8, which is how a
+   * destination that stores bytes counts — a Persian letter is two of them.
+   */
+  maxBytes?: number;
+  /**
+   * A regular expression source: a value it finds anything in is not held to
+   * `maxBytes`, because what it stands for is filled in later and only then
+   * has a length.
+   */
+  maxBytesUnless?: string;
   /** The cell is filled in on every row that has anything in it. */
   required?: boolean;
   /** No two rows hold the same value in this cell. */
@@ -60,7 +71,12 @@ function cellIsValid(column: RowsColumn, value: unknown): boolean {
     );
   }
   if (column.kind === "text" && column.pattern) {
-    return typeof value === "string" && new RegExp(column.pattern).test(value.trim());
+    if (!(typeof value === "string" && new RegExp(column.pattern).test(value.trim()))) return false;
+  }
+  if (column.kind === "text" && column.maxBytes !== undefined && typeof value === "string") {
+    const later =
+      column.maxBytesUnless !== undefined && new RegExp(column.maxBytesUnless).test(value);
+    if (!later && new TextEncoder().encode(value).length > column.maxBytes) return false;
   }
   return true;
 }
