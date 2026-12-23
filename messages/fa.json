@@ -10970,13 +10970,13 @@
             "duplicate": {
               "label": "کپی"
             },
+            "label": {
+              "label": "افزودن برچسب"
+            },
             "move-to-trash": {
               "label": "انتقال به سطل"
             },
-            "apply-label": {
-              "label": "افزودن برچسب"
-            },
-            "remove-label": {
+            "remove-a-label": {
               "label": "برداشتن برچسب"
             }
           },

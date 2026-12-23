@@ -248,6 +248,11 @@ export const config: PageConfig = {
           to: "dialog:duplicate",
         },
         {
+          id: "label",
+          label: "views.list.bulk.label.label",
+          icon: "tags",
+        },
+        {
           id: "move-to-trash",
           label: "views.list.rowActions.move-to-trash.label",
           icon: "trash",
@@ -289,13 +294,8 @@ export const config: PageConfig = {
           tone: "danger",
         },
         {
-          id: "apply-label",
-          label: "views.list.bulk.apply-label.label",
-          icon: "tag",
-        },
-        {
-          id: "remove-label",
-          label: "views.list.bulk.remove-label.label",
+          id: "remove-a-label",
+          label: "views.list.bulk.remove-a-label.label",
           icon: "tags",
         },
       ],
