@@ -383,6 +383,17 @@ export function DataTable<T>({
   const total = result?.total ?? 0;
   const page = result?.page ?? query.page;
   const pageCount = pageCountFor(total, pageSize);
+  /**
+   * Nothing to page through and no smaller size to choose: every row is here.
+   * A list that has every row in hand (`capped`) has no pages at all, and a
+   * short one on its first page would offer a bar whose every control does
+   * nothing. The bar comes back as soon as there is a second page.
+   */
+  const fitsOnOnePage =
+    result !== undefined &&
+    page === 1 &&
+    !result.hasMore &&
+    (endpoint.pagination === "capped" || total <= Math.min(...pageSizes));
 
   const sortOf = React.useCallback(
     (column: DataColumn<T>) => sortDirectionFor(query, column.sortField ?? column.id),
@@ -1018,17 +1029,19 @@ export function DataTable<T>({
         </TableScroll>
       )}
 
-      <Pager
-        page={page}
-        pageCount={pageCount}
-        pageSize={pageSize}
-        total={total}
-        pageSizes={pageSizes}
-        busy={state === "loading"}
-        refreshing={showRefreshing}
-        onPage={(next) => onQueryChange(withPage(query, next))}
-        onPageSize={(next) => onQueryChange(withPageSize(query, next))}
-      />
+      {!fitsOnOnePage && (
+        <Pager
+          page={page}
+          pageCount={pageCount}
+          pageSize={pageSize}
+          total={total}
+          pageSizes={pageSizes}
+          busy={state === "loading"}
+          refreshing={showRefreshing}
+          onPage={(next) => onQueryChange(withPage(query, next))}
+          onPageSize={(next) => onQueryChange(withPageSize(query, next))}
+        />
+      )}
     </section>
   );
 }

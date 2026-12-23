@@ -48,3 +48,31 @@ test("a list sits in its own bordered card, under a muted header row", () => {
   }
   assert.ok(table.querySelector("thead")!.classList.contains("bg-surface-raised"));
 });
+
+test("a list that fits on its first page has no page bar, and one with a second page has", () => {
+  const draw = (result: ListResult<Row>, pagination: "page-size" | "capped" = "page-size") =>
+    renderPanel(
+      <DataTable<Row>
+        columns={COLUMNS}
+        endpoint={{ pagination }}
+        query={{ page: 1, pageSize: 10 }}
+        onQueryChange={() => {}}
+        result={result}
+        rowKey={(row) => row.id}
+        label="Records"
+      />,
+    );
+  const short = draw(RESULT);
+  assert.ok(short.queryByRole("button", { name: "Next page" }) === null);
+  assert.ok(short.queryByLabelText("Rows per page") === null);
+  short.unmount();
+
+  // Every row in hand: no pages, and no size made of its own row count.
+  const whole = draw({ ...RESULT, total: 30, pageSize: 30 }, "capped");
+  assert.ok(whole.queryByLabelText("Rows per page") === null);
+  whole.unmount();
+
+  const long = draw({ ...RESULT, total: 30 });
+  assert.ok(long.getByRole("button", { name: "Next page" }));
+  assert.ok(long.getByLabelText("Rows per page"));
+});
