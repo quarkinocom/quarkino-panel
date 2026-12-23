@@ -8,7 +8,7 @@ import type {
 } from "@/lib/pages/binding";
 import { perAnswer } from "@/lib/pages/per-answer";
 
-import { EffectList, PathGraph } from "./StateList";
+import { EffectList, PathGraph } from "./PathGraph";
 import { MoveForm, StateForm } from "./workflow-forms";
 import {
   categoryChip,

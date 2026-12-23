@@ -85,7 +85,7 @@ function lazily<P extends object>(load: () => Promise<React.ComponentType<P>>) {
 }
 const DraftRules = lazily(() => import("./RulesSummary").then((one) => one.DraftRules));
 const PublishedRules = lazily(() => import("./RulesSummary").then((one) => one.PublishedRules));
-const DraftAudience = lazily(() => import("./Audience").then((one) => one.DraftAudience));
+const DraftAudience = lazily(() => import("./DraftAudience").then((one) => one.DraftAudience));
 
 const thisRulebook = {
   operation: getCouponRulebook,

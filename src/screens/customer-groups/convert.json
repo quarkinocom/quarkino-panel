@@ -215,7 +215,9 @@
     "dialogs.revoke.callout.body": [
       "برای عضویت خریده‌شده پولی برنمی‌گردد. بازپرداخت کار جداگانه‌ای از صفحهٔ سفارش است.",
       "Nothing is refunded for a bought membership. A refund is a separate job, from the order."
-    ]
+    ],
+    "dialogs.removeGroup.confirm.label": ["خارج کردن از گروه", "Remove"],
+    "dialogs.revoke.confirm.label": ["لغو عضویت", "Revoke"]
   },
   "words": {
     "default": ["پیش‌فرض", "Default"],

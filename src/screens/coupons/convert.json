@@ -251,6 +251,11 @@
       "at": "views.edit.sections.rules.fields.rules",
       "kind": "code",
       "why": "The rules are drawn by the screen's own control from the rule types the server lists: conditions and discounts in rows, and a summary in plain words. Its kind here is only what the config records."
+    },
+    {
+      "at": "views.rulebookEdit.sections.rules.fields.rules",
+      "kind": "code",
+      "why": "A promotion's draft rules are drawn by the same control as a code's, from the rule types the server lists. Its kind here is only what the config records."
     }
   ],
   "text": {

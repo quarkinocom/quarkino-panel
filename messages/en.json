@@ -21284,16 +21284,7 @@
               "description": "Up to 100 rules. Order: conditions, scope, discounts.",
               "fields": {
                 "rules": {
-                  "columns": {
-                    "rule": {
-                      "label": "Rule"
-                    },
-                    "setting": {
-                      "label": "Setting"
-                    }
-                  },
-                  "label": "Draft rules",
-                  "add": "Another rule"
+                  "label": "Draft rules"
                 }
               }
             }

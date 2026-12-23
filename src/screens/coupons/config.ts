@@ -600,18 +600,7 @@ export const config: PageConfig = {
             {
               id: "rules",
               label: "views.rulebookEdit.sections.rules.fields.rules.label",
-              kind: "repeater",
-              columns: [
-                {
-                  id: "rule",
-                  label: "views.rulebookEdit.sections.rules.fields.rules.columns.rule.label",
-                },
-                {
-                  id: "setting",
-                  label: "views.rulebookEdit.sections.rules.fields.rules.columns.setting.label",
-                },
-              ],
-              add: "views.rulebookEdit.sections.rules.fields.rules.add",
+              kind: "code",
             },
           ],
         },
