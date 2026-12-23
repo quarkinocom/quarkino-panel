@@ -17523,7 +17523,7 @@
           },
           "tabs": {
             "graph": {
-              "label": "مسیر",
+              "label": "نمودار",
               "main": {
                 "stats": {
                   "items": {
@@ -17542,7 +17542,7 @@
                   }
                 },
                 "the-order-s-path": {
-                  "title": "وضعیت‌ها و حرکت‌های هرکدام"
+                  "title": "مسیر سفارش"
                 },
                 "callout": {
                   "title": "پرچم‌ها تعیین می‌کنند",
@@ -17858,7 +17858,10 @@
           "order-delivered": "سفارش تحویل شد",
           "order-cancelled": "سفارش لغو شد"
         },
-        "handler-with-event": "{handler}: {event}"
+        "handler-with-event": "{handler}: {event}",
+        "states-in-order": "وضعیت‌ها به ترتیب",
+        "moves-between": "حرکت‌ها از یک وضعیت به دیگری",
+        "subtitle-version": "وضعیت‌های سفارش و حرکت‌های میان آن‌ها. یک گردش‌کار برای کل نمونه است. نسخهٔ {version, number}"
       }
     },
     "realtime": {

@@ -17523,7 +17523,7 @@
           },
           "tabs": {
             "graph": {
-              "label": "Path",
+              "label": "Graph",
               "main": {
                 "stats": {
                   "items": {
@@ -17542,7 +17542,7 @@
                   }
                 },
                 "the-order-s-path": {
-                  "title": "The states, and the moves out of each"
+                  "title": "The order’s path"
                 },
                 "callout": {
                   "title": "The flags decide",
@@ -17858,7 +17858,10 @@
           "order-delivered": "Order delivered",
           "order-cancelled": "Order cancelled"
         },
-        "handler-with-event": "{handler}: {event}"
+        "handler-with-event": "{handler}: {event}",
+        "states-in-order": "The states, in order",
+        "moves-between": "The moves from one state to another",
+        "subtitle-version": "The states of an order and the moves between them. There is one workflow for the whole instance. Version {version, number}"
       }
     },
     "realtime": {
