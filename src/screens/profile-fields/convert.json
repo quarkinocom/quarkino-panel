@@ -45,59 +45,172 @@
     }
   ],
   "text": {
-    "views.edit.title": ["ویرایش فیلد", "Edit field"],
-    "dialogs.deactivate.title": ["«{name}» خاموش شود؟", "Switch off “{name}”?"],
+    "views.edit.title": [
+      "ویرایش فیلد",
+      "Edit field"
+    ],
+    "dialogs.deactivate.title": [
+      "«{name}» خاموش شود؟",
+      "Switch off “{name}”?"
+    ],
     "dialogs.deactivate.body": [
       "از همه‌ی فرم‌ها برداشته می‌شود و در درصد تکمیل پروفایل حساب نمی‌شود. پاسخ‌های موجود می‌ماند و با روشن کردن دوباره برمی‌گردد.",
       "It leaves every form and no longer counts toward profile completion. The answers stay and return when you switch it back on."
     ],
-    "dialogs.delete.title": ["«{name}» برای همیشه حذف شود؟", "Delete “{name}” for good?"],
+    "dialogs.delete.title": [
+      "«{name}» برای همیشه حذف شود؟",
+      "Delete “{name}” for good?"
+    ],
     "dialogs.delete.body": [
       "فقط فیلدی حذف می‌شود که کسی به آن پاسخ نداده باشد، و برگشت ندارد. اگر پاسخی داشته باشد سرور قبول نمی‌کند و چیزی عوض نمی‌شود؛ آن‌وقت خاموشش کنید تا پاسخ‌ها بماند.",
       "Only a field nobody has answered is deleted, and it cannot be undone. If it has answers the server refuses and nothing changes; switch it off instead, and the answers stay."
     ],
-    "dialogs.delete.confirm.label": ["حذف برای همیشه", "Delete for good"],
-    "dialogs.delete.toast": ["فیلد حذف شد", "Field deleted"],
-    "dialogs.deactivate.confirm.label": ["خاموش کردن", "Switch off"],
+    "dialogs.delete.confirm.label": [
+      "حذف برای همیشه",
+      "Delete for good"
+    ],
+    "dialogs.delete.toast": [
+      "فیلد حذف شد",
+      "Field deleted"
+    ],
+    "dialogs.deactivate.confirm.label": [
+      "خاموش کردن",
+      "Switch off"
+    ],
     "views.form.sections.type-settings.description": [
       "هر نوع تنظیمات خودش را دارد. بله/خیر، تاریخ، ایمیل، تلفن و نشانی وب تنظیمی ندارند.",
       "Each type has its own settings. Yes/no, date, email, phone and link have none."
     ]
   },
   "words": {
-    "active": ["فعال", "Active"],
-    "inactive": ["خاموش", "Switched off"],
-    "show-switched-off": ["خاموش‌ها هم نشان داده شوند", "Show switched-off fields"],
-    "surface-profile": ["پروفایل", "Profile"],
-    "surface-operator": ["پنل", "Panel"],
-    "required-everyone": ["همه", "Everyone"],
-    "required-roles": ["{count, number} نقش", "{count, number} roles"],
-    "type-text": ["متن", "Text"],
-    "type-textarea": ["متن بلند", "Long text"],
-    "type-number": ["عدد", "Number"],
-    "type-boolean": ["بله/خیر", "Yes/no"],
-    "type-date": ["تاریخ", "Date"],
-    "type-select": ["انتخابی", "Select"],
-    "type-multiselect": ["چندانتخابی", "Multi-select"],
-    "type-email": ["ایمیل", "Email"],
-    "type-phone": ["تلفن", "Phone"],
-    "type-url": ["نشانی وب", "URL"],
-    "type-image": ["تصویر", "Image"],
-    "type-file": ["فایل", "File"],
-    "edit-title": ["ویرایش «{name}»", "Edit “{name}”"],
-    "edit-submit": ["ذخیره", "Save"],
-    "edit-toast": ["تغییرات ذخیره شد", "Changes saved"],
-    "back-on": ["فیلد دوباره پرسیده می‌شود", "The field is asked again"]
+    "active": [
+      "فعال",
+      "Active"
+    ],
+    "inactive": [
+      "خاموش",
+      "Switched off"
+    ],
+    "show-switched-off": [
+      "خاموش‌ها هم نشان داده شوند",
+      "Show switched-off fields"
+    ],
+    "surface-profile": [
+      "پروفایل",
+      "Profile"
+    ],
+    "surface-operator": [
+      "پنل",
+      "Panel"
+    ],
+    "required-everyone": [
+      "همه",
+      "Everyone"
+    ],
+    "required-roles": [
+      "{count, number} نقش",
+      "{count, number} roles"
+    ],
+    "type-text": [
+      "متن",
+      "Text"
+    ],
+    "type-textarea": [
+      "متن بلند",
+      "Long text"
+    ],
+    "type-number": [
+      "عدد",
+      "Number"
+    ],
+    "type-boolean": [
+      "بله/خیر",
+      "Yes/no"
+    ],
+    "type-date": [
+      "تاریخ",
+      "Date"
+    ],
+    "type-select": [
+      "انتخابی",
+      "Select"
+    ],
+    "type-multiselect": [
+      "چندانتخابی",
+      "Multi-select"
+    ],
+    "type-email": [
+      "ایمیل",
+      "Email"
+    ],
+    "type-phone": [
+      "تلفن",
+      "Phone"
+    ],
+    "type-url": [
+      "نشانی وب",
+      "URL"
+    ],
+    "type-image": [
+      "تصویر",
+      "Image"
+    ],
+    "type-file": [
+      "فایل",
+      "File"
+    ],
+    "edit-title": [
+      "ویرایش «{name}»",
+      "Edit “{name}”"
+    ],
+    "edit-submit": [
+      "ذخیره",
+      "Save"
+    ],
+    "edit-toast": [
+      "تغییرات ذخیره شد",
+      "Changes saved"
+    ],
+    "back-on": [
+      "فیلد دوباره پرسیده می‌شود",
+      "The field is asked again"
+    ],
+    "system-roles.developer.name": [
+      "توسعه‌دهنده",
+      "Developer"
+    ],
+    "system-roles.super_admin.name": [
+      "مدیر ارشد",
+      "Super admin"
+    ],
+    "system-roles.editor.name": [
+      "ویراستار",
+      "Editor"
+    ],
+    "system-roles.fulfillment.name": [
+      "پردازش سفارش",
+      "Fulfillment"
+    ],
+    "system-roles.support.name": [
+      "پشتیبانی",
+      "Support"
+    ]
   },
   "add": [
     {
       "to": "views.form.sections.1.fields",
       "entry": {
         "k": "minLength",
-        "label": ["کمترین تعداد حرف", "Shortest answer"],
+        "label": [
+          "کمترین تعداد حرف",
+          "Shortest answer"
+        ],
         "type": "number",
         "w": "half",
-        "help": ["به حرف. خالی یعنی بدون حد.", "In characters. Leave empty for no limit."]
+        "help": [
+          "به حرف. خالی یعنی بدون حد.",
+          "In characters. Leave empty for no limit."
+        ]
       },
       "why": "One of the type settings the field registry declares, drawn as its own control in place of the JSON box."
     },
@@ -105,10 +218,16 @@
       "to": "views.form.sections.1.fields",
       "entry": {
         "k": "maxLength",
-        "label": ["بیشترین تعداد حرف", "Longest answer"],
+        "label": [
+          "بیشترین تعداد حرف",
+          "Longest answer"
+        ],
         "type": "number",
         "w": "half",
-        "help": ["به حرف. خالی یعنی بدون حد.", "In characters. Leave empty for no limit."]
+        "help": [
+          "به حرف. خالی یعنی بدون حد.",
+          "In characters. Leave empty for no limit."
+        ]
       },
       "why": "One of the type settings the field registry declares, drawn as its own control in place of the JSON box."
     },
@@ -116,10 +235,16 @@
       "to": "views.form.sections.1.fields",
       "entry": {
         "k": "pattern",
-        "label": ["قالب پاسخ", "Answer format"],
+        "label": [
+          "قالب پاسخ",
+          "Answer format"
+        ],
         "type": "text",
         "ltr": true,
-        "ph": ["^\\d+$", "^\\d+$"],
+        "ph": [
+          "^\\d+$",
+          "^\\d+$"
+        ],
         "help": [
           "عبارت باقاعده‌ای که هر پاسخ باید با آن مطابق باشد؛ برای نمونه ^\\d+$ فقط رقم می‌پذیرد. حداکثر ۲۰۰ نویسه. قالب نادرست، یا قالبی که ممکن است سرور را از کار بیندازد، پذیرفته نمی‌شود. برای پذیرفتن هر متنی، آن را خالی بگذارید.",
           "A regular expression every answer must match; ^\\d+$, for one, takes digits only. Up to 200 characters. One that is not valid, or that could slow the server down, is refused. Leave empty to take any text."
@@ -131,10 +256,16 @@
       "to": "views.form.sections.1.fields",
       "entry": {
         "k": "min",
-        "label": ["کوچک‌ترین عدد مجاز", "Smallest number allowed"],
+        "label": [
+          "کوچک‌ترین عدد مجاز",
+          "Smallest number allowed"
+        ],
         "type": "number",
         "w": "half",
-        "help": ["خالی یعنی بدون حد.", "Leave empty for no limit."]
+        "help": [
+          "خالی یعنی بدون حد.",
+          "Leave empty for no limit."
+        ]
       },
       "why": "One of the type settings the field registry declares, drawn as its own control in place of the JSON box."
     },
@@ -142,10 +273,16 @@
       "to": "views.form.sections.1.fields",
       "entry": {
         "k": "max",
-        "label": ["بزرگ‌ترین عدد مجاز", "Largest number allowed"],
+        "label": [
+          "بزرگ‌ترین عدد مجاز",
+          "Largest number allowed"
+        ],
         "type": "number",
         "w": "half",
-        "help": ["خالی یعنی بدون حد.", "Leave empty for no limit."]
+        "help": [
+          "خالی یعنی بدون حد.",
+          "Leave empty for no limit."
+        ]
       },
       "why": "One of the type settings the field registry declares, drawn as its own control in place of the JSON box."
     },
@@ -153,7 +290,10 @@
       "to": "views.form.sections.1.fields",
       "entry": {
         "k": "integer",
-        "label": ["فقط عدد صحیح", "Whole numbers only"],
+        "label": [
+          "فقط عدد صحیح",
+          "Whole numbers only"
+        ],
         "type": "toggle",
         "help": [
           "روشن باشد، عددی مثل ۲٫۵ پذیرفته نمی‌شود.",
@@ -166,13 +306,25 @@
       "to": "views.form.sections.1.fields",
       "entry": {
         "k": "options",
-        "label": ["گزینه‌ها", "Options"],
+        "label": [
+          "گزینه‌ها",
+          "Options"
+        ],
         "type": "repeater",
         "cols": [
-          ["عنوانی که دیده می‌شود", "Label people see"],
-          ["مقدار ذخیره‌شده", "Stored value"]
+          [
+            "عنوانی که دیده می‌شود",
+            "Label people see"
+          ],
+          [
+            "مقدار ذخیره‌شده",
+            "Stored value"
+          ]
         ],
-        "add": ["افزودن گزینه", "Add an option"],
+        "add": [
+          "افزودن گزینه",
+          "Add an option"
+        ],
         "help": [
           "دست‌کم یک گزینه. مقدار ذخیره‌شده را خالی بگذارید تا همان عنوان ذخیره شود؛ بعد از اینکه کسی پاسخ داد آن را عوض نکنید.",
           "At least one. Leave the stored value empty to store the label itself; do not change it once people have answered."
@@ -185,7 +337,10 @@
       "to": "views.form.sections.1.fields",
       "entry": {
         "k": "upload",
-        "label": ["قواعد بارگذاری", "Upload rules"],
+        "label": [
+          "قواعد بارگذاری",
+          "Upload rules"
+        ],
         "type": "select",
         "help": [
           "اندازه و نوع فایل‌های پذیرفته را تعیین می‌کند. خالی یعنی قواعد پیش‌فرض.",
@@ -198,7 +353,10 @@
       "to": "views.edit.sections",
       "index": 1,
       "entry": {
-        "title": ["تنظیمات نوع", "Type settings"],
+        "title": [
+          "تنظیمات نوع",
+          "Type settings"
+        ],
         "desc": [
           "هر نوع تنظیمات خودش را دارد. بله/خیر، تاریخ، ایمیل، تلفن و نشانی وب تنظیمی ندارند.",
           "Each type has its own settings. Yes/no, date, email, phone and link have none."
@@ -206,24 +364,42 @@
         "fields": [
           {
             "k": "minLength",
-            "label": ["کمترین تعداد حرف", "Shortest answer"],
+            "label": [
+              "کمترین تعداد حرف",
+              "Shortest answer"
+            ],
             "type": "number",
             "w": "half",
-            "help": ["به حرف. خالی یعنی بدون حد.", "In characters. Leave empty for no limit."]
+            "help": [
+              "به حرف. خالی یعنی بدون حد.",
+              "In characters. Leave empty for no limit."
+            ]
           },
           {
             "k": "maxLength",
-            "label": ["بیشترین تعداد حرف", "Longest answer"],
+            "label": [
+              "بیشترین تعداد حرف",
+              "Longest answer"
+            ],
             "type": "number",
             "w": "half",
-            "help": ["به حرف. خالی یعنی بدون حد.", "In characters. Leave empty for no limit."]
+            "help": [
+              "به حرف. خالی یعنی بدون حد.",
+              "In characters. Leave empty for no limit."
+            ]
           },
           {
             "k": "pattern",
-            "label": ["قالب پاسخ", "Answer format"],
+            "label": [
+              "قالب پاسخ",
+              "Answer format"
+            ],
             "type": "text",
             "ltr": true,
-            "ph": ["^\\d+$", "^\\d+$"],
+            "ph": [
+              "^\\d+$",
+              "^\\d+$"
+            ],
             "help": [
               "عبارت باقاعده‌ای که هر پاسخ باید با آن مطابق باشد؛ برای نمونه ^\\d+$ فقط رقم می‌پذیرد. حداکثر ۲۰۰ نویسه. قالب نادرست، یا قالبی که ممکن است سرور را از کار بیندازد، پذیرفته نمی‌شود. برای پذیرفتن هر متنی، آن را خالی بگذارید.",
               "A regular expression every answer must match; ^\\d+$, for one, takes digits only. Up to 200 characters. One that is not valid, or that could slow the server down, is refused. Leave empty to take any text."
@@ -231,21 +407,36 @@
           },
           {
             "k": "min",
-            "label": ["کوچک‌ترین عدد مجاز", "Smallest number allowed"],
+            "label": [
+              "کوچک‌ترین عدد مجاز",
+              "Smallest number allowed"
+            ],
             "type": "number",
             "w": "half",
-            "help": ["خالی یعنی بدون حد.", "Leave empty for no limit."]
+            "help": [
+              "خالی یعنی بدون حد.",
+              "Leave empty for no limit."
+            ]
           },
           {
             "k": "max",
-            "label": ["بزرگ‌ترین عدد مجاز", "Largest number allowed"],
+            "label": [
+              "بزرگ‌ترین عدد مجاز",
+              "Largest number allowed"
+            ],
             "type": "number",
             "w": "half",
-            "help": ["خالی یعنی بدون حد.", "Leave empty for no limit."]
+            "help": [
+              "خالی یعنی بدون حد.",
+              "Leave empty for no limit."
+            ]
           },
           {
             "k": "integer",
-            "label": ["فقط عدد صحیح", "Whole numbers only"],
+            "label": [
+              "فقط عدد صحیح",
+              "Whole numbers only"
+            ],
             "type": "toggle",
             "help": [
               "روشن باشد، عددی مثل ۲٫۵ پذیرفته نمی‌شود.",
@@ -254,13 +445,25 @@
           },
           {
             "k": "options",
-            "label": ["گزینه‌ها", "Options"],
+            "label": [
+              "گزینه‌ها",
+              "Options"
+            ],
             "type": "repeater",
             "cols": [
-              ["عنوانی که دیده می‌شود", "Label people see"],
-              ["مقدار ذخیره‌شده", "Stored value"]
+              [
+                "عنوانی که دیده می‌شود",
+                "Label people see"
+              ],
+              [
+                "مقدار ذخیره‌شده",
+                "Stored value"
+              ]
             ],
-            "add": ["افزودن گزینه", "Add an option"],
+            "add": [
+              "افزودن گزینه",
+              "Add an option"
+            ],
             "help": [
               "دست‌کم یک گزینه. مقدار ذخیره‌شده را خالی بگذارید تا همان عنوان ذخیره شود؛ بعد از اینکه کسی پاسخ داد آن را عوض نکنید.",
               "At least one. Leave the stored value empty to store the label itself; do not change it once people have answered."
@@ -269,7 +472,10 @@
           },
           {
             "k": "upload",
-            "label": ["قواعد بارگذاری", "Upload rules"],
+            "label": [
+              "قواعد بارگذاری",
+              "Upload rules"
+            ],
             "type": "select",
             "help": [
               "اندازه و نوع فایل‌های پذیرفته را تعیین می‌کند. خالی یعنی قواعد پیش‌فرض.",

@@ -51,9 +51,18 @@
     }
   ],
   "text": {
-    "views.detail.tabs.post-and-thread.main.post.rows.text-rendered.label": ["متن", "Text"],
-    "views.detail.more.make-public-again.toast": ["دوباره عمومی شد", "Made public again"],
-    "views.list.rowActions.approve.toast": ["تأیید شد", "Approved"],
+    "views.detail.tabs.post-and-thread.main.post.rows.text-rendered.label": [
+      "متن",
+      "Text"
+    ],
+    "views.detail.more.make-public-again.toast": [
+      "دوباره عمومی شد",
+      "Made public again"
+    ],
+    "views.list.rowActions.approve.toast": [
+      "تأیید شد",
+      "Approved"
+    ],
     "dialogs.moderate.fields.status.options.approve.description": [
       "در صفحه نمایش داده می‌شود",
       "Shown on the page"
@@ -70,49 +79,143 @@
       "تا ۵۰۰ نویسه. یادداشت همراه تصمیم ثبت می‌شود و ممکن است به نویسنده برسد.",
       "Up to 500 characters. The note is kept with the decision and may reach the author."
     ],
-    "dialogs.moderate.confirm.label": ["ثبت تصمیم", "Save decision"],
-    "dialogs.reply.fields.bodySource.help": ["۱ تا ۲۰٬۰۰۰ نویسه.", "1 to 20,000 characters."],
+    "dialogs.moderate.confirm.label": [
+      "ثبت تصمیم",
+      "Save decision"
+    ],
+    "dialogs.reply.fields.bodySource.help": [
+      "۱ تا ۲۰٬۰۰۰ نویسه.",
+      "1 to 20,000 characters."
+    ],
     "dialogs.reply.callout.body": [
       "پنل پاسخ رسمی را پس از انتشار نمی‌تواند ویرایش یا حذف کند.",
       "Once published, the panel cannot edit or delete an official reply."
     ],
-    "dialogs.reply.confirm.label": ["انتشار پاسخ", "Publish reply"],
-    "dialogs.reply.toast": ["پاسخ منتشر شد", "Reply published"],
+    "dialogs.reply.confirm.label": [
+      "انتشار پاسخ",
+      "Publish reply"
+    ],
+    "dialogs.reply.toast": [
+      "پاسخ منتشر شد",
+      "Reply published"
+    ],
     "dialogs.private.body": [
       "از صفحه بیرون می‌رود؛ وضعیتش تغییر نمی‌کند. هر وقت بخواهید دوباره عمومی‌اش می‌کنید.",
       "It leaves the page; its status does not change. You can make it public again any time."
     ],
-    "dialogs.private.confirm.label": ["پنهان کردن", "Make private"],
-    "views.list.rowActions.make-private.label": ["پنهان کردن", "Make private"],
-    "dialogs.private.title": ["«{name}» پنهان شود؟", "Make “{name}” private?"],
-    "dialogs.profile.title": ["نمایهٔ @{name}", "Profile @{name}"],
-    "dialogs.profile.fields.note.help": ["تا ۵۰۰ نویسه.", "Up to 500 characters."],
-    "dialogs.profile.confirm.label": ["ثبت تصمیم", "Save decision"],
-    "views.profiles.rowActions.approve.toast": ["نمایه تأیید شد", "Profile approved"]
+    "dialogs.private.confirm.label": [
+      "پنهان کردن",
+      "Make private"
+    ],
+    "views.list.rowActions.make-private.label": [
+      "پنهان کردن",
+      "Make private"
+    ],
+    "dialogs.private.title": [
+      "«{name}» پنهان شود؟",
+      "Make “{name}” private?"
+    ],
+    "dialogs.profile.title": [
+      "نمایهٔ @{name}",
+      "Profile @{name}"
+    ],
+    "dialogs.profile.fields.note.help": [
+      "تا ۵۰۰ نویسه.",
+      "Up to 500 characters."
+    ],
+    "dialogs.profile.confirm.label": [
+      "ثبت تصمیم",
+      "Save decision"
+    ],
+    "views.profiles.rowActions.approve.toast": [
+      "نمایه تأیید شد",
+      "Profile approved"
+    ]
   },
   "words": {
-    "pending": ["در انتظار", "Pending"],
-    "approved": ["تأییدشده", "Approved"],
-    "rejected": ["ردشده", "Rejected"],
-    "spam": ["هرزنامه", "Spam"],
-    "review": ["نقد", "Review"],
-    "comment": ["دیدگاه", "Comment"],
+    "pending": [
+      "در انتظار",
+      "Pending"
+    ],
+    "approved": [
+      "تأییدشده",
+      "Approved"
+    ],
+    "rejected": [
+      "ردشده",
+      "Rejected"
+    ],
+    "spam": [
+      "هرزنامه",
+      "Spam"
+    ],
+    "review": [
+      "نقد",
+      "Review"
+    ],
+    "comment": [
+      "دیدگاه",
+      "Comment"
+    ],
     "reports": [
       "{count, plural, one {# گزارش} other {# گزارش}}",
       "{count, plural, one {# report} other {# reports}}"
     ],
-    "private": ["پنهان", "Private"],
-    "official": ["رسمی", "Official"],
-    "anonymous": ["بی‌نام", "Anonymous"],
-    "erased": ["حساب پاک‌شده", "Erased account"],
-    "reported-only": ["فقط گزارش‌شده", "Reported only"],
-    "no-reports": ["گزارشی نیست", "No reports"],
-    "no-reason": ["دلیلی گفته نشده", "No reason given"],
-    "no-thread": ["پاسخی نیست", "No replies"],
-    "comment-by": ["دیدگاه {name}", "Comment by {name}"],
-    "review-by": ["نقد {name}", "Review by {name}"],
-    "detail-sub": ["روی {entry}", "On {entry}"],
-    "official-reply": ["پاسخ رسمی", "Official reply"],
-    "likes": ["{likes, number} / {dislikes, number}", "{likes, number} / {dislikes, number}"]
+    "private": [
+      "پنهان",
+      "Private"
+    ],
+    "official": [
+      "رسمی",
+      "Official"
+    ],
+    "anonymous": [
+      "بی‌نام",
+      "Anonymous"
+    ],
+    "erased": [
+      "حساب پاک‌شده",
+      "Erased account"
+    ],
+    "reported-only": [
+      "فقط گزارش‌شده",
+      "Reported only"
+    ],
+    "no-reports": [
+      "گزارشی نیست",
+      "No reports"
+    ],
+    "no-reason": [
+      "دلیلی گفته نشده",
+      "No reason given"
+    ],
+    "no-thread": [
+      "پاسخی نیست",
+      "No replies"
+    ],
+    "comment-by": [
+      "دیدگاه {name}",
+      "Comment by {name}"
+    ],
+    "review-by": [
+      "نقد {name}",
+      "Review by {name}"
+    ],
+    "detail-sub": [
+      "روی {entry}",
+      "On {entry}"
+    ],
+    "official-reply": [
+      "پاسخ رسمی",
+      "Official reply"
+    ],
+    "likes": [
+      "{likes, number} / {dislikes, number}",
+      "{likes, number} / {dislikes, number}"
+    ],
+    "posts": [
+      "{count, plural, one {یک دیدگاه} other {# دیدگاه}}",
+      "{count, plural, one {one post} other {# posts}}"
+    ]
   }
 }

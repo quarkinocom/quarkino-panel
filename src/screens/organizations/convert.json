@@ -87,7 +87,10 @@
       "سازمانی که فعال یا بایگانی‌شده است حذف نمی‌شود؛ اول آن را تعلیق کنید. با حذف، همه‌ی داده‌هایش از بین می‌رود.",
       "An organisation that is active or archived cannot be deleted; suspend it first. Deleting it removes all of its data."
     ],
-    "views.edit.title": ["ویرایش سازمان", "Edit organisation"],
+    "views.edit.title": [
+      "ویرایش سازمان",
+      "Edit organisation"
+    ],
     "views.detail.tabs.invitations.main.invitations.note": [
       "پیوند دعوت‌نامه یک‌بار با ایمیل فرستاده می‌شود و منقضی می‌شود. ارسال دوباره ندارد؛ آن را باطل کنید و دوباره دعوت کنید.",
       "An invitation link is sent once, by email, and expires. There is no resend: revoke it and invite again."
@@ -96,29 +99,50 @@
       "تا دعوت‌نامه‌ی منقضی‌شده‌ی یک نشانی باطل نشود، دعوت تازه به همان نشانی رد می‌شود.",
       "Until an expired invitation to an address is revoked, a new one to the same address is refused."
     ],
-    "dialogs.suspend.title": ["«{name}» تعلیق شود؟", "Suspend “{name}”?"],
+    "dialogs.suspend.title": [
+      "«{name}» تعلیق شود؟",
+      "Suspend “{name}”?"
+    ],
     "dialogs.suspend.body": [
       "از درخواست بعدی، اعضای آن در این سازمان معلق حساب می‌شوند، فروشگاهش به کلیدهایش پاسخ نمی‌دهد و دعوت‌نامه‌های باز ناموفق می‌شوند. چیزی پاک نمی‌شود و به اعضا خبر داده نمی‌شود.",
       "From the next request its members count as suspended there, its shop stops answering its keys and open invitations fail. Nothing is erased, and members are not told."
     ],
-    "dialogs.archive.title": ["«{name}» بایگانی شود؟", "Archive “{name}”?"],
-    "dialogs.delete.title": ["«{name}» برای همیشه حذف شود؟", "Delete “{name}” for good?"],
+    "dialogs.archive.title": [
+      "«{name}» بایگانی شود؟",
+      "Archive “{name}”?"
+    ],
+    "dialogs.delete.title": [
+      "«{name}» برای همیشه حذف شود؟",
+      "Delete “{name}” for good?"
+    ],
     "dialogs.delete.body": [
       "سازمان و همه‌ی داده‌هایش در یک تراکنش حذف می‌شود و کلیدش دیگر به کسی داده نمی‌شود. حساب اعضا می‌ماند، با یک عضویت کمتر. ردیف‌های ثبت رویدادش به سازمان ریشه می‌رود. فقط نسخه‌ی پشتیبان آن را برمی‌گرداند.",
       "The organisation and all its data go in one transaction and its key is never given out again. Members’ accounts stay, with one membership less. Its audit rows move to the root. Only a backup brings it back."
     ],
-    "dialogs.invite.title": ["دعوت به «{name}»", "Invite to “{name}”"],
+    "dialogs.invite.title": [
+      "دعوت به «{name}»",
+      "Invite to “{name}”"
+    ],
     "dialogs.invite.callout.body": [
       "پیوندی با مهلت به این نشانی فرستاده می‌شود و فقط حسابی با همین ایمیل آن را می‌پذیرد. عضویت کسی را اپراتور نمی‌کند؛ مشتری را باید جداگانه مدیر کرد.",
       "A link that expires goes to this address and is accepted only by an account with the same email. Membership does not make an operator: a customer must also be made an admin."
     ],
-    "dialogs.memberRole.title": ["نقش {name}", "{name}’s role"],
+    "dialogs.memberRole.title": [
+      "نقش {name}",
+      "{name}’s role"
+    ],
     "dialogs.memberRole.body": [
       "از درخواست بعدی‌شان اعمال می‌شود و برایشان نامه فرستاده می‌شود.",
       "Applies from their next request, and they get a letter."
     ],
-    "dialogs.memberUntil.title": ["پایان عضویت {name}", "When {name}’s membership ends"],
-    "dialogs.memberSuspend.title": ["{name} در اینجا معلق شود؟", "Suspend {name} here?"],
+    "dialogs.memberUntil.title": [
+      "پایان عضویت {name}",
+      "When {name}’s membership ends"
+    ],
+    "dialogs.memberSuspend.title": [
+      "{name} در اینجا معلق شود؟",
+      "Suspend {name} here?"
+    ],
     "dialogs.memberSuspend.body": [
       "نقش و تاریخ پایانشان می‌ماند و با فعال‌سازی دوباره برمی‌گردد. اگر آخرین مدیر سازمان باشند رد می‌شود.",
       "Their role and date are kept and return on reactivation. Refused if they are the organisation’s last admin."
@@ -131,14 +155,38 @@
       "عضویت، نقش و تاریخ پایانشان حذف می‌شود و برایشان نامه فرستاده می‌شود. کارهایشان به نام خودشان می‌ماند. نقش قبلی نگه داشته نمی‌شود؛ برای برگرداندنشان دوباره دعوت کنید. از ریشه کسی بیرون نمی‌رود؛ آنجا معلق کنید.",
       "Their membership, role and date are removed, and they get a letter. Their work stays under their name. The former role is not kept; invite them again to bring them back. Nobody leaves the root; suspend there instead."
     ],
-    "dialogs.revokeKey.title": ["کلید «{name}» باطل شود؟", "Revoke the “{name}” key?"],
-    "dialogs.suspend.confirm.label": ["تعلیق", "Suspend"],
-    "dialogs.archive.confirm.label": ["بایگانی", "Archive"],
-    "dialogs.deleteActive.confirm.label": ["تعلیق", "Suspend now"],
-    "dialogs.revokeInvite.confirm.label": ["باطل کردن", "Revoke"],
-    "dialogs.memberSuspend.confirm.label": ["تعلیق", "Suspend"],
-    "dialogs.memberRemove.confirm.label": ["حذف از سازمان", "Remove"],
-    "dialogs.revokeKey.confirm.label": ["باطل کردن", "Revoke"]
+    "dialogs.revokeKey.title": [
+      "کلید «{name}» باطل شود؟",
+      "Revoke the “{name}” key?"
+    ],
+    "dialogs.suspend.confirm.label": [
+      "تعلیق",
+      "Suspend"
+    ],
+    "dialogs.archive.confirm.label": [
+      "بایگانی",
+      "Archive"
+    ],
+    "dialogs.deleteActive.confirm.label": [
+      "تعلیق",
+      "Suspend now"
+    ],
+    "dialogs.revokeInvite.confirm.label": [
+      "باطل کردن",
+      "Revoke"
+    ],
+    "dialogs.memberSuspend.confirm.label": [
+      "تعلیق",
+      "Suspend"
+    ],
+    "dialogs.memberRemove.confirm.label": [
+      "حذف از سازمان",
+      "Remove"
+    ],
+    "dialogs.revokeKey.confirm.label": [
+      "باطل کردن",
+      "Revoke"
+    ]
   },
   "ids": {
     "views.detail.tabs.members.main.members.rowActions.suspend": "member-suspend",
@@ -146,27 +194,101 @@
     "views.list.rowActions.delete-suspended-only": "delete"
   },
   "words": {
-    "active": ["فعال", "Active"],
-    "suspended": ["معلق", "Suspended"],
-    "archived": ["بایگانی‌شده", "Archived"],
-    "root": ["ریشه", "Root"],
-    "root-sub": ["سازمان ریشه", "Root organisation"],
-    "invited": ["دعوت‌شده", "Invited"],
-    "expired": ["منقضی", "Expired"],
-    "pending": ["در انتظار", "Pending"],
-    "accepted": ["پذیرفته‌شده", "Accepted"],
-    "revoked": ["باطل‌شده", "Revoked"],
-    "no-role": ["بدون نقش", "No role"],
-    "detail-sub": ["کلید {key} • {count, number} عضو", "Key {key} • {count, number} members"],
-    "no-members": ["هنوز عضوی نیست", "No members yet"],
-    "no-invitations": ["دعوتی فرستاده نشده", "No invitations have been sent"],
-    "no-keys": ["هنوز کلیدی صادر نشده", "No keys have been issued yet"],
-    "edit-title": ["ویرایش «{name}»", "Edit “{name}”"],
-    "edit-submit": ["ذخیره", "Save"],
-    "edit-toast": ["تغییرات ذخیره شد", "Changes saved"],
+    "active": [
+      "فعال",
+      "Active"
+    ],
+    "suspended": [
+      "معلق",
+      "Suspended"
+    ],
+    "archived": [
+      "بایگانی‌شده",
+      "Archived"
+    ],
+    "root": [
+      "ریشه",
+      "Root"
+    ],
+    "root-sub": [
+      "سازمان ریشه",
+      "Root organisation"
+    ],
+    "invited": [
+      "دعوت‌شده",
+      "Invited"
+    ],
+    "expired": [
+      "منقضی",
+      "Expired"
+    ],
+    "pending": [
+      "در انتظار",
+      "Pending"
+    ],
+    "accepted": [
+      "پذیرفته‌شده",
+      "Accepted"
+    ],
+    "revoked": [
+      "باطل‌شده",
+      "Revoked"
+    ],
+    "no-role": [
+      "بدون نقش",
+      "No role"
+    ],
+    "detail-sub": [
+      "کلید {key} • {count, number} عضو",
+      "Key {key} • {count, number} members"
+    ],
+    "no-members": [
+      "هنوز عضوی نیست",
+      "No members yet"
+    ],
+    "no-invitations": [
+      "دعوتی فرستاده نشده",
+      "No invitations have been sent"
+    ],
+    "no-keys": [
+      "هنوز کلیدی صادر نشده",
+      "No keys have been issued yet"
+    ],
+    "edit-title": [
+      "ویرایش «{name}»",
+      "Edit “{name}”"
+    ],
+    "edit-submit": [
+      "ذخیره",
+      "Save"
+    ],
+    "edit-toast": [
+      "تغییرات ذخیره شد",
+      "Changes saved"
+    ],
     "erased": [
       "{count, plural, =0 {عضویتی ندارد} other {# عضویت}} پاک می‌شود، همراه سفارش‌ها، نوشته‌ها، سبدها، پرونده‌ها، کدهای تخفیف، دعوت‌ها و کلیدهای فروشگاه.",
       "{count, plural, =0 {No memberships} one {# membership} other {# memberships}} will be erased, with its orders, entries, carts, cases, coupons, invitations and storefront keys."
+    ],
+    "system-roles.developer.name": [
+      "توسعه‌دهنده",
+      "Developer"
+    ],
+    "system-roles.super_admin.name": [
+      "مدیر ارشد",
+      "Super admin"
+    ],
+    "system-roles.editor.name": [
+      "ویراستار",
+      "Editor"
+    ],
+    "system-roles.fulfillment.name": [
+      "پردازش سفارش",
+      "Fulfillment"
+    ],
+    "system-roles.support.name": [
+      "پشتیبانی",
+      "Support"
     ]
   }
 }

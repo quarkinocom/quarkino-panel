@@ -12183,9 +12183,6 @@
         },
         "detail": {
           "actions": {
-            "stop-sending": {
-              "label": "Stop sending"
-            },
             "edit-draft": {
               "label": "Edit draft"
             },
@@ -12194,6 +12191,9 @@
             },
             "send": {
               "label": "Send"
+            },
+            "stop-sending": {
+              "label": "Stop sending"
             }
           },
           "more": {
@@ -12285,16 +12285,16 @@
           "title": "New broadcast",
           "subtitle": "A draft reaches nobody. Save, then test and send.",
           "side": {
-            "before-sending": {
-              "title": "Before sending",
-              "body": "“Test and estimate” sends one real, possibly billed, message to you and shows the audience size and the cost."
-            },
-            "no-channel": {
+            "no-channel-to-send-on": {
               "title": "No channel to send on",
               "body": "A broadcast goes out on a notification channel, and none is switched on. Set one up first; the Channel field lists it after that.",
               "action": {
                 "label": "Set up a channel"
               }
+            },
+            "before-sending": {
+              "title": "Before sending",
+              "body": "“Test and estimate” sends one real, possibly billed, message to you and shows the audience size and the cost."
             }
           },
           "sections": {
