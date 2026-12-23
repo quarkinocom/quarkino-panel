@@ -20,8 +20,10 @@ import {
 } from "@/components/ui/item";
 import { RelativeTime } from "@/components/ui/relative-time";
 import { Skeleton, SkeletonText } from "@/components/ui/skeleton";
+import { StatusChip } from "@/components/ui/status-chip";
 import { errorKindOf, type AppError } from "@/lib/api/app-error";
 import { emptyListQuery } from "@/lib/api/list-query";
+import { cn } from "@/lib/cn";
 import type { FormValues } from "@/lib/forms/types";
 
 import { ActionButton, ActionButtons } from "./actions";
@@ -406,24 +408,32 @@ export function PageBlockView({
       return (
         <WithRecord source={binding.source} subject={subject}>
           {(record) => (
-            <div className="grid grid-cols-2 gap-4 lg:grid-cols-3">
-              {block.items.map((item) => (
-                <Card key={item.id}>
-                  <CardHeader>
-                    <CardTitle className="text-foreground-muted font-medium">
-                      {t(item.label)}
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <span className="text-title-sm text-foreground font-semibold">
-                      <Cell
-                        kind={item.kind}
-                        value={binding.items[item.id]?.value(record, reading)}
-                      />
-                    </span>
-                  </CardContent>
-                </Card>
-              ))}
+            // Four is one row on a wide screen; any other count, rows of three.
+            <div
+              className={cn(
+                "grid grid-cols-2 gap-4",
+                block.items.length === 4 ? "lg:grid-cols-4" : "lg:grid-cols-3",
+              )}
+            >
+              {block.items.map((item) => {
+                const bound = binding.items[item.id];
+                const chip = bound?.chip?.(record, reading);
+                return (
+                  <Card key={item.id}>
+                    <CardHeader>
+                      <CardTitle className="text-foreground-muted font-medium">
+                        {t(item.label)}
+                      </CardTitle>
+                    </CardHeader>
+                    <CardContent className="flex flex-col items-start gap-2">
+                      <span className="text-title-sm text-foreground font-semibold">
+                        <Cell kind={item.kind} value={bound?.value(record, reading)} />
+                      </span>
+                      {chip && <StatusChip tone={chip.tone}>{chip.label}</StatusChip>}
+                    </CardContent>
+                  </Card>
+                );
+              })}
             </div>
           )}
         </WithRecord>

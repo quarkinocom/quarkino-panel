@@ -6,6 +6,7 @@ import * as React from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { NumberValue } from "@/components/ui/number-value";
 import { Skeleton } from "@/components/ui/skeleton";
+import { StatusChip, type StatusTone } from "@/components/ui/status-chip";
 import { cn } from "@/lib/cn";
 import { minorUnitsToMajor } from "@/lib/format";
 
@@ -44,6 +45,19 @@ export interface StatFigureProps extends Omit<React.ComponentPropsWithoutRef<"di
   /** A line under the figure, in the server's words. */
   caption?: string;
   /**
+   * A second figure after the first, drawn `value / second`: two counts read
+   * together, like two halves of one total. Left to right whatever the page's
+   * direction, so the first stays first. `null` is a dash, as `value` is.
+   */
+  second?: number | null;
+  /** A word under the figure as a chip: what it means, or why it wants a look. */
+  chip?: { label: string; tone: StatusTone };
+  /**
+   * A figure that is not a number — a time, a name — drawn instead of `value`,
+   * which is then only what the row sizes itself by.
+   */
+  figure?: React.ReactNode;
+  /**
    * The figure's type size. `compact` is for a row whose longest figure would
    * not fit at the base size; `StatRow` picks one for the whole row, so no card
    * is set in a different size from its neighbour.
@@ -76,6 +90,9 @@ export const StatFigure = React.forwardRef<HTMLDivElement, StatFigureProps>(func
     deltaLabel,
     deltaIsCount,
     caption,
+    second,
+    chip,
+    figure,
     size = "base",
     className,
     ...props
@@ -102,7 +119,25 @@ export const StatFigure = React.forwardRef<HTMLDivElement, StatFigureProps>(func
         {/* Tabular figures and no count-up: `analytics` bans the animation, and
             a number that spends 800ms arriving is a number nobody can read for
             800ms — the one thing on the card the operator came for. */}
-        {shown === null ? (
+        {figure !== undefined ? (
+          <span className={cn(figureSize[size], "text-foreground font-semibold")}>{figure}</span>
+        ) : second !== undefined ? (
+          <span dir="ltr" className={cn(figureSize[size], "text-foreground font-semibold")}>
+            {[value, second].map((one, index) => (
+              <React.Fragment key={index}>
+                {index > 0 && <span className="text-foreground-subtle"> / </span>}
+                {one === null ? (
+                  <>
+                    <span aria-hidden="true">—</span>
+                    <span className="sr-only">{t("no-value")}</span>
+                  </>
+                ) : (
+                  <NumberValue value={one} className="tabular-nums" />
+                )}
+              </React.Fragment>
+            ))}
+          </span>
+        ) : shown === null ? (
           <span className={cn(figureSize[size], "text-foreground-subtle font-semibold")}>
             {/* A dash that says so: an empty figure read aloud as "—" is
                 nothing at all. */}
@@ -136,6 +171,11 @@ export const StatFigure = React.forwardRef<HTMLDivElement, StatFigureProps>(func
         <p dir="auto" className="text-theme-xs text-foreground-subtle">
           {caption}
         </p>
+      )}
+      {chip && (
+        <span>
+          <StatusChip tone={chip.tone}>{chip.label}</StatusChip>
+        </span>
       )}
     </div>
   );
