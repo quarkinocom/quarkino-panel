@@ -2244,9 +2244,6 @@
         "tracking": "Track opens and clicks",
         "other-preferences": "Other preferences",
         "scan-or-type": "Enter this key in your authenticator app",
-        "qr-label": "QR code for your authenticator app",
-        "scan-caption": "Scan this with your authenticator app",
-        "or-type": "Or type this key",
         "open-in-app": "Open in the app",
         "setup-key": "Setup key",
         "copy": "Copy",
@@ -2262,7 +2259,27 @@
         "by": "by {name}",
         "codes-list": "Recovery codes",
         "save-failed": "This was not saved",
-        "passkey-failed": "The passkey was not added"
+        "passkey-failed": "The passkey was not added",
+        "system-roles": {
+          "developer": {
+            "name": "Developer"
+          },
+          "super_admin": {
+            "name": "Super admin"
+          },
+          "editor": {
+            "name": "Editor"
+          },
+          "fulfillment": {
+            "name": "Fulfillment"
+          },
+          "support": {
+            "name": "Support"
+          }
+        },
+        "qr-label": "QR code for your authenticator app",
+        "scan-caption": "Scan this with your authenticator app",
+        "or-type": "Or type this key"
       }
     },
     "features": {

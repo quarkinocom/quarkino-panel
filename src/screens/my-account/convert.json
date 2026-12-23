@@ -200,6 +200,17 @@
     "by": ["توسط {name}", "by {name}"],
     "codes-list": ["کدهای بازیابی", "Recovery codes"],
     "save-failed": ["ذخیره نشد", "This was not saved"],
-    "passkey-failed": ["کلید عبور اضافه نشد", "The passkey was not added"]
+    "passkey-failed": ["کلید عبور اضافه نشد", "The passkey was not added"],
+    "system-roles.developer.name": ["توسعه‌دهنده", "Developer"],
+    "system-roles.super_admin.name": ["مدیر ارشد", "Super admin"],
+    "system-roles.editor.name": ["ویراستار", "Editor"],
+    "system-roles.fulfillment.name": ["پردازش سفارش", "Fulfillment"],
+    "system-roles.support.name": ["پشتیبانی", "Support"],
+    "qr-label": ["کد QR برای برنامهٔ احراز هویت", "QR code for your authenticator app"],
+    "scan-caption": [
+      "این کد را با برنامهٔ احراز هویت اسکن کنید",
+      "Scan this with your authenticator app"
+    ],
+    "or-type": ["یا این کلید را وارد کنید", "Or type this key"]
   }
 }

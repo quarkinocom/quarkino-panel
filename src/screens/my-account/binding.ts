@@ -23,6 +23,8 @@ import type {
   TimelineBlockBinding,
 } from "@/lib/pages/binding";
 
+import { roleKeyName } from "@/screens/roles/system-roles";
+
 import { AddPasskeyDialog } from "./AddPasskeyDialog";
 import { NotificationSettings } from "./NotificationSettings";
 import { NotificationSummary } from "./NotificationSummary";
@@ -65,7 +67,12 @@ const you: RecordBinding<Account>["blocks"] = {
       "sign-in-email": { value: (account: Account) => account.email },
       roles: {
         value: (account: Account, { locale, words }: Reading) =>
-          account.roles?.length ? formatList(account.roles, { locale }) : words("no-roles"),
+          account.roles?.length
+            ? formatList(
+                account.roles.map((key) => roleKeyName(key, words)),
+                { locale },
+              )
+            : words("no-roles"),
       },
     },
   },

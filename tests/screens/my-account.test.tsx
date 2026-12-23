@@ -239,3 +239,32 @@ test("the device is read off what the browser calls itself", () => {
   });
   assert.deepEqual(readUserAgent(null), { browser: null, system: null });
 });
+
+test("a seeded role is named in the operator's language, any other by its key", async () => {
+  renderScreen(account, {
+    answer: ({ method, path }) =>
+      method === "GET" && path === "/admin/auth/me"
+        ? {
+            ok: true,
+            status: 200,
+            body: {
+              admin: {
+                id: "usr_fixture",
+                email: "operator@example.test",
+                firstName: "Fixture",
+                lastName: "Operator",
+                role: "editor",
+                roles: ["editor", "night_desk"],
+                panelLocale: null,
+                capabilities: [],
+                passwordChangeRequired: false,
+                pendingEmail: null,
+                pendingEmailExpiresAt: null,
+                twoFactor: { enabled: false, policy: "optional" },
+              },
+            },
+          }
+        : null,
+  });
+  assert.ok(await screen.findByText(/^Editor(,| and) night_desk$/));
+});
