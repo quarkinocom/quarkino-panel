@@ -222,7 +222,7 @@ test("a new list is made for a currency and, if asked, a group", async () => {
   const { sent } = renderScreen(<CustomerGroupsScreen view="priceListForm" />, as);
   fireEvent.change(await screen.findByLabelText(/^Name/), { target: { value: "Gold, dollar" } });
   fireEvent.change(screen.getByLabelText(/^Key/), { target: { value: "gold-usd" } });
-  await screen.findByRole("option", { name: "USD · US dollar" });
+  await screen.findByRole("option", { name: "US Dollar" });
   fireEvent.change(screen.getByLabelText(/^Currency/), { target: { value: "USD" } });
   fireEvent.submit(document.querySelector("form")!);
   await waitFor(() => assert.equal(writes(sent).length, 1));

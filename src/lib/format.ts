@@ -1157,3 +1157,41 @@ export function formatBytes(
  * formatter from.
  */
 export { formatNumberWords } from "./number-words.ts";
+
+/**
+ * A currency's or a country's name, in the reader's language.
+ *
+ * A server names its currencies and countries once, in its own language
+ * (`Euro`, `Iran`), and a picker that shows that name shows English on a
+ * Persian page. `Intl` names every ISO code in every locale, so a code it knows
+ * is named by it; one it does not (`IRT`, a currency of the shop's own) keeps
+ * the server's name, and failing that its code.
+ */
+export function currencyName(
+  code: string,
+  fallback: string | null | undefined,
+  { locale }: Pick<FormatOptions, "locale">,
+): string {
+  return displayName("currency", code, locale) ?? (fallback || code);
+}
+
+/** {@link currencyName} for a country or region code (`IR`, `DE`). */
+export function regionName(
+  code: string,
+  fallback: string | null | undefined,
+  { locale }: Pick<FormatOptions, "locale">,
+): string {
+  return displayName("region", code, locale) ?? (fallback || code);
+}
+
+function displayName(type: "currency" | "region", code: string, locale: string) {
+  const pattern = type === "currency" ? /^[A-Z]{3}$/ : /^[A-Z]{2}$/;
+  if (!pattern.test(code)) return null;
+  try {
+    const name = new Intl.DisplayNames([locale], { type, fallback: "none" }).of(code);
+    // Some builds answer an unknown code with the code itself.
+    return name && name !== code ? name : null;
+  } catch {
+    return null;
+  }
+}
