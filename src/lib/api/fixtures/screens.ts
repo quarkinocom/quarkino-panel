@@ -69,6 +69,7 @@ import { exportAnswers } from "./screen-exports.ts";
 import { auditAnswers } from "./screen-audit.ts";
 import { importAnswers } from "./screen-imports.ts";
 import { savedViewAnswers } from "./screen-saved-views.ts";
+import { storageAnswers } from "./screen-storage.ts";
 
 /** `/a/{id}` against `/a/x`, with the parameters it found, or `null`. */
 function matched(pattern: string, path: string): Record<string, string> | null {
@@ -123,6 +124,7 @@ const everyAnswer = () => [
   ...orderWorkflowAnswers(),
   ...realtimeAnswers(),
   ...retentionAnswers(),
+  ...storageAnswers(),
   ...caseAnswers(),
   ...webhookAnswers(),
   ...claimAnswers(),

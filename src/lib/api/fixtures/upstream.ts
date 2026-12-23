@@ -525,6 +525,7 @@ function fixtureAccess(requested: string | null): Response {
           "wallet_deposits.*",
           "export_destinations.*",
           "audit.*",
+          "storage.*",
         ]
       : ["content.*.list:own"],
     organization: { id: acting.id, isRoot: acting.isRoot, key: acting.key, name: acting.name },
