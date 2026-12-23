@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { Switch } from "@/components/ui/switch";
 import type { FieldControlProps } from "@/lib/forms/registry";
 
@@ -26,17 +28,33 @@ export function BooleanField({
   onBlur,
   disabled,
 }: FieldControlProps<boolean>) {
+  const t = useTranslations("forms");
   const readOnly = field.readOnly === true;
+  const on = Boolean(value);
   return (
-    <Switch
-      checked={Boolean(value)}
-      disabled={disabled}
-      aria-readonly={readOnly || undefined}
-      onCheckedChange={(checked) => {
-        if (readOnly) return;
-        onChange(checked === true);
-      }}
-      onBlur={onBlur}
-    />
+    // The state in words beside the switch, as the design draws it: a switch
+    // alone is read by the position of its knob, which a glance at a long form
+    // gets wrong. Hidden from assistive technology, which hears the state from
+    // the switch itself and would otherwise hear it twice.
+    <span className="inline-flex items-center gap-2">
+      <Switch
+        checked={on}
+        disabled={disabled}
+        aria-readonly={readOnly || undefined}
+        onCheckedChange={(checked) => {
+          if (readOnly) return;
+          onChange(checked === true);
+        }}
+        onBlur={onBlur}
+      />
+      <span
+        aria-hidden="true"
+        className={
+          disabled ? "text-theme-sm text-foreground-subtle" : "text-theme-sm text-foreground-muted"
+        }
+      >
+        {t(on ? "switch-on" : "switch-off")}
+      </span>
+    </span>
   );
 }

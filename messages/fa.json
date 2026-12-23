@@ -842,6 +842,8 @@
     "results": "نتیجهٔ هر رکورد"
   },
   "forms": {
+    "switch-on": "روشن",
+    "switch-off": "خاموش",
     "errors": {
       "required": "این مورد الزامی است.",
       "too-short": "حداقل {min, number} نویسه وارد کنید.",

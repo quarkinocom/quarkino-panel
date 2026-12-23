@@ -294,3 +294,22 @@ test("a form's own section is one card, named by its header, with its fields ins
   assert.doesNotMatch(rows.className, /\brounded-surface\b/);
   assert.ok(rows.querySelector(".rounded-panel")?.contains(view.getByLabelText(/Name/)));
 });
+
+test("a switch says its state in words beside it, which only the eye reads", async () => {
+  const user = userEvent.setup({ document });
+  const view = renderPanel(
+    <SchemaForm
+      fields={[{ key: "live", type: "BOOLEAN", label: "Live", required: false }]}
+      onSubmit={() => {}}
+      submitLabel="Save"
+      successMessage="Saved"
+    />,
+  );
+  const control = view.getByRole("switch", { name: "Live" });
+  const words = view.getByText("Off", { exact: true });
+  assert.equal(words.getAttribute("aria-hidden"), "true");
+  await user.click(control);
+  assert.equal(words.textContent, "On");
+  // The switch's own name is its label alone; the words are not read twice.
+  assert.equal(control.getAttribute("aria-checked"), "true");
+});

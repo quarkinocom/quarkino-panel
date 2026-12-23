@@ -842,6 +842,8 @@
     "results": "Result for each record"
   },
   "forms": {
+    "switch-on": "On",
+    "switch-off": "Off",
     "errors": {
       "required": "This is required.",
       "too-short": "Use at least {min, number} characters.",
