@@ -135,9 +135,10 @@ jobs:
         continue-on-error: true
         run: node scripts/bundle-analyse.mjs --where=@tiptap/core,prosemirror-view,editor-surface /_global-error /_not-found /engagement/cases/documents / /commerce/orders /content/types/new /content/entries /catalog '/catalog/[name]'
       # The file a stale baseline should become, measured here so that nobody
-      # has to build to get it. Committing it is still somebody's decision.
+      # has to build to get it. A stale baseline is a note, not a failure, so
+      # this runs on every build. Committing it is still somebody's decision.
       - name: Record the baseline this build would have
-        if: failure()
+        if: always()
         # Printed as well as uploaded, so the figures to commit are in the log.
         run: |
           npm run bundle:update
