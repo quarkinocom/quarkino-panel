@@ -118,7 +118,7 @@
   },
   "tables": {
     "data": {
-      "record-count": "{count, number} رکورد",
+      "showing": "نمایش {from, number} تا {to, number} از {total, number}",
       "page-size": "ردیف در هر صفحه",
       "sort-asc": "مرتب‌سازی صعودی",
       "sort-desc": "مرتب‌سازی نزولی",

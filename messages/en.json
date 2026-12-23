@@ -118,7 +118,7 @@
   },
   "tables": {
     "data": {
-      "record-count": "{count, number} records",
+      "showing": "Showing {from, number}–{to, number} of {total, number}",
       "page-size": "Rows per page",
       "sort-asc": "Sort ascending",
       "sort-desc": "Sort descending",

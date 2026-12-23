@@ -105,3 +105,32 @@ test("a table that stands on the page is drawn on the same card as a list", () =
     assert.ok(frame.classList.contains(name), `the frame has no ${name}`);
   }
 });
+
+const pager = (pagination: "page-size" | "cursor", result: ListResult<Row>, page = 1) =>
+  renderPanel(
+    <DataTable<Row>
+      columns={COLUMNS}
+      endpoint={{ pagination }}
+      query={{ page, pageSize: 10 }}
+      onQueryChange={() => {}}
+      result={result}
+      rowKey={(row) => row.id}
+      label="Records"
+      empty={null}
+    />,
+  );
+
+test("a counted list says where the page stands, beside its size, with numbered pages", () => {
+  const view = pager("page-size", { ...RESULT, total: 342, page: 2, hasMore: true }, 2);
+  assert.ok(view.getByText("Showing 11–20 of 342", { exact: true }));
+  assert.ok(view.getByLabelText("Rows per page"));
+  assert.ok(view.getByRole("button", { name: "Page 35" }));
+});
+
+test("a cursor list counts nothing, so it claims no total and offers only back and on", () => {
+  const view = pager("cursor", { ...RESULT, total: 20, page: 2, hasMore: true }, 2);
+  assert.ok(view.queryByText(/^Showing/) === null);
+  assert.ok(view.queryByRole("button", { name: /^Page \d/ }) === null);
+  assert.ok(!(view.getByRole("button", { name: "Previous page" }) as HTMLButtonElement).disabled);
+  assert.ok(!(view.getByRole("button", { name: "Next page" }) as HTMLButtonElement).disabled);
+});

@@ -1044,6 +1044,8 @@ export function DataTable<T>({
           pageSizes={pageSizes}
           busy={state === "loading"}
           refreshing={showRefreshing}
+          counted={endpoint.pagination !== "cursor"}
+          hasMore={result?.hasMore ?? false}
           onPage={(next) => onQueryChange(withPage(query, next))}
           onPageSize={(next) => onQueryChange(withPageSize(query, next))}
         />
@@ -1171,6 +1173,9 @@ interface PagerProps {
   pageSizes: readonly number[];
   busy: boolean;
   refreshing: boolean;
+  /** Whether `total` is a count. A cursor list counts nothing, and is not given one. */
+  counted: boolean;
+  hasMore: boolean;
   onPage: (page: number) => void;
   onPageSize: (size: number) => void;
 }
@@ -1189,16 +1194,28 @@ function Pager({
   pageSizes,
   busy,
   refreshing,
+  counted,
+  hasMore,
   onPage,
   onPageSize,
 }: PagerProps) {
   const t = useTranslations("tables.data");
+  const tPages = useTranslations("pagination");
+  const from = total === 0 ? 0 : (page - 1) * pageSize + 1;
+  const to = Math.min(page * pageSize, total);
   const locale = useLocale();
   const sizeId = React.useId();
 
   return (
     <div className="flex flex-wrap items-center justify-between gap-3">
-      <div className="flex items-center gap-3">
+      {/* As the board draws it: where the page stands in the list and how
+          long a page is on one side, the pages on the other. */}
+      <div className="flex flex-wrap items-center gap-3">
+        {counted && (
+          <p className="text-theme-xs text-foreground-subtle tabular-nums">
+            {t("showing", { from, to, total })}
+          </p>
+        )}
         <label htmlFor={sizeId} className="text-theme-xs text-foreground-subtle">
           {t("page-size")}
         </label>
@@ -1222,10 +1239,7 @@ function Pager({
         {refreshing && <Spinner size="sm" className="text-foreground-subtle" />}
       </div>
 
-      <div className="flex flex-wrap items-center gap-3">
-        <p className="text-theme-xs text-foreground-subtle tabular-nums">
-          {t("record-count", { count: total })}
-        </p>
+      {counted ? (
         <Pagination
           page={page}
           pageCount={Math.max(1, pageCount)}
@@ -1233,7 +1247,27 @@ function Pager({
           busy={busy}
           variant="pill"
         />
-      </div>
+      ) : (
+        // Counted nothing, so no numbers to offer: only the way back and on.
+        <nav aria-label={tPages("label")} className="flex items-center gap-2">
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={busy || page <= 1}
+            onClick={() => onPage(page - 1)}
+          >
+            {tPages("previous")}
+          </Button>
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={busy || !hasMore}
+            onClick={() => onPage(page + 1)}
+          >
+            {tPages("next")}
+          </Button>
+        </nav>
+      )}
     </div>
   );
 }
