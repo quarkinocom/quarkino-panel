@@ -455,6 +455,24 @@ export function weekdayName(
  * distance is already known — a record that says "5 minutes ago", a fixture —
  * this formats it without asking what time it is.
  */
+/**
+ * A language named in the reader's own language: «انگلیسی» to a Persian reader,
+ * "Persian" to an English one. A language switcher names each language in
+ * itself; everywhere else a name in another script is a word the reader may not
+ * be able to read. Something that is not a code is given back as it came.
+ */
+export function formatLanguage(code: string, { locale }: Pick<FormatOptions, "locale">): string {
+  try {
+    const names = memo(
+      `lang|${locale}`,
+      () => new Intl.DisplayNames([locale], { type: "language" }),
+    ) as Intl.DisplayNames;
+    return names.of(code) ?? code;
+  } catch {
+    return code;
+  }
+}
+
 export function formatRelativeUnit(
   value: number,
   unit: Intl.RelativeTimeFormatUnit,

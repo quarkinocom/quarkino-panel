@@ -1,4 +1,5 @@
-import { localeNames, locales } from "@/i18n/config";
+import { locales } from "@/i18n/config";
+import { formatLanguage } from "@/lib/format";
 import {
   getSpecForm,
   listFieldSets,
@@ -308,7 +309,8 @@ const editGroup: FormDialogBinding<Group> = {
 const translated: FieldBindings = {
   loc: {
     name: "locale",
-    options: () => locales.map((locale) => ({ value: locale, label: localeNames[locale] })),
+    options: (reading) =>
+      locales.map((locale) => ({ value: locale, label: formatLanguage(locale, reading) })),
   },
   name: { name: "name" },
   desc: { name: "description" },

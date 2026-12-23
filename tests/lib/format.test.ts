@@ -36,6 +36,7 @@ import {
   formatDateTime,
   formatMoney,
   formatNumber,
+  formatLanguage,
   formatRelativeTime,
   monthNames,
   parseNumber,
@@ -445,4 +446,10 @@ test("a meta line joins with a bullet, drops what is empty and isolates each par
     `سفارش ${LRI}QK-10471${PDI} \u2022 ۳ کالا`,
   );
   assert.equal(metaLine([null, undefined, " "], { locale: "fa" }), "");
+});
+
+test("a language is named in the reader's language, and a non-code is left as it is", () => {
+  assert.equal(formatLanguage("en", { locale: "fa" }), "انگلیسی");
+  assert.equal(formatLanguage("fa", { locale: "en" }), "Persian");
+  assert.equal(formatLanguage("not a code", { locale: "en" }), "not a code");
 });
