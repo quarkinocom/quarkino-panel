@@ -15,6 +15,7 @@ import * as React from "react";
 import { renderPanel } from "../support/render.tsx";
 import { Checkbox } from "../../src/components/ui/checkbox.tsx";
 import { FormField } from "../../src/components/ui/form-field.tsx";
+import { Input } from "../../src/components/ui/input.tsx";
 
 const ORIENTATIONS = ["vertical", "horizontal"] as const;
 
@@ -200,4 +201,19 @@ test("a field with no controlId still mints one, and no two fields share it", ()
   const second = view.getByRole("checkbox", { name: "Second" });
   assert.ok(first.getAttribute("id"));
   assert.notEqual(first.getAttribute("id"), second.getAttribute("id"));
+});
+
+test("a read-only field says so once, and asks for nothing", () => {
+  const view = renderPanel(
+    <FormField label="Key" required readOnly>
+      <Input defaultValue="wholesale" />
+    </FormField>,
+  );
+  const text = view.container.textContent ?? "";
+  assert.equal(text.split("Read only").length - 1, 1, `said ${text}`);
+  assert.ok(!text.includes("*"), "a value nobody can change is marked as one to give");
+  const box = view.getByRole("textbox", { name: "Key" });
+  assert.equal(box.getAttribute("aria-required"), null);
+  assert.ok(box.hasAttribute("readonly") || box.getAttribute("aria-readonly") === "true");
+  view.unmount();
 });
