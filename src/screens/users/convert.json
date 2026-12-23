@@ -269,7 +269,8 @@
     "no-orders": ["هنوز سفارشی ثبت نکرده است", "No orders yet"],
     "no-groups": ["در هیچ گروه مشتری نیست", "In no customer group"],
     "default-group": ["گروه پیش‌فرض", "Default group"],
-    "tax-exempt": ["معاف از مالیات", "Tax exempt"]
+    "tax-exempt": ["معاف از مالیات", "Tax exempt"],
+    "default-role": ["نقش پیش‌فرض", "Default role"]
   },
   "kinds": [
     {

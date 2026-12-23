@@ -4853,7 +4853,8 @@
         "no-orders": "No orders yet",
         "no-groups": "In no customer group",
         "default-group": "Default group",
-        "tax-exempt": "Tax exempt"
+        "tax-exempt": "Tax exempt",
+        "default-role": "Default role"
       }
     },
     "profile-fields": {

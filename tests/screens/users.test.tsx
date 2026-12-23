@@ -294,3 +294,12 @@ test("a person in no customer group is said to be in none", async () => {
   show(<UsersScreen view="detail" params={{ id: "usr_reza" }} />);
   assert.ok(await screen.findByText("In no customer group"));
 });
+
+test("a customer with no role of the panel's holds the default one, and an admin says none", async () => {
+  const first = show(<UsersScreen view="detail" params={{ id: "usr_reza" }} />);
+  assert.ok(await screen.findByText("Default role"));
+  first.unmount();
+  show(<UsersScreen view="detail" params={{ id: "usr_amir" }} />);
+  assert.ok(await screen.findByText("No role"));
+  assert.equal(screen.queryByText("Default role"), null);
+});

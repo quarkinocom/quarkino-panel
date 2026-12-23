@@ -4853,7 +4853,8 @@
         "no-orders": "هنوز سفارشی ثبت نکرده است",
         "no-groups": "در هیچ گروه مشتری نیست",
         "default-group": "گروه پیش‌فرض",
-        "tax-exempt": "معاف از مالیات"
+        "tax-exempt": "معاف از مالیات",
+        "default-role": "نقش پیش‌فرض"
       }
     },
     "profile-fields": {
