@@ -144,7 +144,9 @@ export function convertScreen(drawing, recipe, { operations, icons }) {
         errors.push(`${at}: no ${locale} text`);
         continue;
       }
-      const placeholder = /\[[^\]]*\]/.exec(text);
+      // `[label](https://…)` is a link written out, as a help text that teaches
+      // the syntax shows it, and not a sample left in a sentence.
+      const placeholder = /\[[^\]]*\](?!\()/.exec(text);
       if (placeholder)
         errors.push(`${at}: "${placeholder[0]}" is a placeholder. Give the words in "text".`);
       messages[locale][at] = locale === "fa" ? orthography(text) : text.replaceAll("'", "’");

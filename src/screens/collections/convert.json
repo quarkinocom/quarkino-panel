@@ -17,6 +17,11 @@
       "kind": "text",
       "ltr": true,
       "why": "The contract takes the member's id, and the page has no operation that lists entries, terms or people to pick from, so the id is typed."
+    },
+    {
+      "at": "views.detail.tabs.members.side.collection.rows.order-version",
+      "kind": "text",
+      "why": "The order's version is a token nobody reads; the page says when the order last changed instead."
     }
   ],
   "omit": [
@@ -86,7 +91,11 @@
       "به‌روزرسانی",
       "Refresh"
     ],
-    "dialogs.add.fields.memberId.label": ["شناسه‌ی عضو", "Member id"]
+    "dialogs.add.fields.memberId.label": ["شناسهٔ اصطلاح", "Term id"],
+    "views.detail.tabs.members.side.collection.rows.order-version.label": [
+      "آخرین تغییر ترتیب",
+      "Order last changed"
+    ]
   },
   "words": {
     "live": ["زنده", "Live"],
@@ -112,5 +121,29 @@
       "برای مرتب‌کردن دست‌کم دو عضو لازم است.",
       "Arranging needs at least two members."
     ]
-  }
+  },
+  "add": [
+    {
+      "to": "dialogs.add.fields",
+      "index": 1,
+      "why": "An entry is found by a search of the entries, not typed as an id.",
+      "entry": {
+        "k": "entry",
+        "type": "select",
+        "req": true,
+        "label": ["مطلب", "Entry"]
+      }
+    },
+    {
+      "to": "dialogs.add.fields",
+      "index": 2,
+      "why": "A person is found by a search of the people, not typed as an id.",
+      "entry": {
+        "k": "person",
+        "type": "select",
+        "req": true,
+        "label": ["شخص", "Person"]
+      }
+    }
+  ]
 }
