@@ -2951,7 +2951,17 @@
           "north-america": "North America",
           "oceania": "Oceania",
           "south-america": "South America"
-        }
+        },
+        "count": {
+          "COUNTRY": "Countries",
+          "PROVINCE": "Provinces",
+          "CITY": "Cities",
+          "NEIGHBOURHOOD": "Neighbourhoods"
+        },
+        "counts": "Places at each level",
+        "reload-roots": "Reload roots",
+        "children": "Children",
+        "inside-count": "{count, number} inside"
       }
     },
     "settings": {

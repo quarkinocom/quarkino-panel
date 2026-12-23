@@ -2951,7 +2951,17 @@
           "north-america": "آمریکای شمالی",
           "oceania": "اقیانوسیه",
           "south-america": "آمریکای جنوبی"
-        }
+        },
+        "count": {
+          "COUNTRY": "کشور",
+          "PROVINCE": "استان",
+          "CITY": "شهر",
+          "NEIGHBOURHOOD": "محله"
+        },
+        "counts": "شمار مکان‌ها در هر سطح",
+        "reload-roots": "بازخوانی ریشه‌ها",
+        "children": "زیرمجموعه",
+        "inside-count": "{count, number} زیرمجموعه"
       }
     },
     "settings": {
