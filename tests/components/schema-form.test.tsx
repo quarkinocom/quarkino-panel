@@ -260,3 +260,37 @@ test("two neighbouring halves share a row, and a third takes its own line", () =
     ["one", "two"],
   );
 });
+
+test("a form's own section is one card, named by its header, with its fields inside it", () => {
+  const view = renderPanel(
+    <SchemaForm
+      fields={[
+        ...FIELDS,
+        {
+          key: "people",
+          type: "GROUP",
+          label: "People",
+          required: false,
+          repeatable: true,
+          fields: [{ key: "name", type: "TEXT", label: "Name", required: false }],
+        },
+      ]}
+      defaultValues={{ people: [{ name: "Ann" }] }}
+      onSubmit={() => {}}
+      submitLabel="Save"
+      successMessage="Saved"
+    />,
+  );
+  const section = view.getByRole("group", { name: "Contact" });
+  // The header is the card's own first line, not a heading above a box.
+  assert.equal(section.firstElementChild?.tagName, "LEGEND");
+  assert.match(section.className, /\brounded-surface\b/);
+  assert.ok(section.contains(view.getByLabelText(/Email/)));
+  // No second box inside it: the section is the card.
+  assert.ok(section.querySelector(".rounded-panel") === null);
+
+  // A group of rows keeps a box per row, under a plain legend.
+  const rows = view.getByRole("group", { name: "People" });
+  assert.doesNotMatch(rows.className, /\brounded-surface\b/);
+  assert.ok(rows.querySelector(".rounded-panel")?.contains(view.getByLabelText(/Name/)));
+});

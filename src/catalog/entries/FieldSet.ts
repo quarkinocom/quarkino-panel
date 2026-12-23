@@ -22,7 +22,7 @@ export const fieldSetEntry: CatalogMeta = {
   ],
   skills: ["schema-forms", "a11y-rtl", "component-standards", "responsive"],
   related: ["FormField", "SchemaForm", "Card", "Section"],
-  variants: {},
+  variants: { variant: ["plain", "card"] },
   states: ["default", "minimal", "long", "disabled"],
   props: [
     {
@@ -37,6 +37,13 @@ export const fieldSetEntry: CatalogMeta = {
       type: "ReactNode",
       description:
         "One line about the group, associated through aria-describedby rather than merely printed under the legend. A fieldset takes its name from the legend and nothing at all from the paragraph below it.",
+    },
+    {
+      name: "variant",
+      type: '"plain" | "card"',
+      default: '"plain"',
+      description:
+        "plain is a legend over a stack, for a group inside something that already draws a box. card is a form's section: the group is the card and the legend is its header, inside the border. SchemaForm draws its top-level groups as cards.",
     },
     {
       name: "disabled",

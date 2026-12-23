@@ -334,6 +334,25 @@ function SchemaFields({
               ? value
               : []
             : [value ?? {}];
+          // A form's own section is a card with its name as the header. Below
+          // the top, or with rows of its own, it is a legend over boxes, so a
+          // card never ends up inside a card.
+          const section = parents.length === 0 && !field.repeatable;
+          const inner = (row: unknown, index: number) => (
+            <SchemaFields
+              formId={formId}
+              fields={field.fields!}
+              values={(row ?? {}) as FormValues}
+              parents={field.repeatable ? [...parents, field.key, index] : [...parents, field.key]}
+              clientIssues={clientIssues}
+              serverIssues={serverIssues}
+              touched={touched}
+              submitted={submitted}
+              disabled={disabled}
+              onValueChange={onValueChange}
+              onFieldBlur={onFieldBlur}
+            />
+          );
           return (
             /* Through `FieldSet` rather than a `<fieldset>` written here, which
                is what this used to be — and it was the base's *only* field
@@ -352,50 +371,39 @@ function SchemaFields({
               // eighteen labels and leave every group heading above them at
               // full strength.
               disabled={disabled}
+              variant={section ? "card" : "plain"}
             >
-              {rows.map((row, index) => (
-                <div
-                  key={index}
-                  className="border-border bg-surface rounded-panel flex flex-col gap-4 border p-4"
-                >
-                  <SchemaFields
-                    formId={formId}
-                    fields={field.fields!}
-                    values={(row ?? {}) as FormValues}
-                    parents={
-                      field.repeatable ? [...parents, field.key, index] : [...parents, field.key]
-                    }
-                    clientIssues={clientIssues}
-                    serverIssues={serverIssues}
-                    touched={touched}
-                    submitted={submitted}
-                    disabled={disabled}
-                    onValueChange={onValueChange}
-                    onFieldBlur={onFieldBlur}
-                  />
-                  {field.repeatable && (
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="ghost"
-                      disabled={disabled}
-                      className="self-start"
-                      // Names the row it removes. A column of identical
-                      // "Remove" buttons tells a screen-reader user which group
-                      // they are in and nothing about which row.
-                      aria-label={t("remove-row", { group: field.label, row: index + 1 })}
-                      onClick={() =>
-                        onValueChange(
-                          path,
-                          rows.filter((_, at) => at !== index),
-                        )
-                      }
+              {section
+                ? inner(rows[0], 0)
+                : rows.map((row, index) => (
+                    <div
+                      key={index}
+                      className="border-border bg-surface rounded-panel flex flex-col gap-4 border p-4"
                     >
-                      {t("remove-row-label")}
-                    </Button>
-                  )}
-                </div>
-              ))}
+                      {inner(row, index)}
+                      {field.repeatable && (
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="ghost"
+                          disabled={disabled}
+                          className="self-start"
+                          // Names the row it removes. A column of identical
+                          // "Remove" buttons tells a screen-reader user which group
+                          // they are in and nothing about which row.
+                          aria-label={t("remove-row", { group: field.label, row: index + 1 })}
+                          onClick={() =>
+                            onValueChange(
+                              path,
+                              rows.filter((_, at) => at !== index),
+                            )
+                          }
+                        >
+                          {t("remove-row-label")}
+                        </Button>
+                      )}
+                    </div>
+                  ))}
               {field.repeatable && (
                 <Button
                   type="button"
