@@ -20,7 +20,7 @@ import type {
 
 import { Ancestors } from "./Ancestors";
 import { DivisionTree } from "./DivisionTree";
-import { divisionAt, LEVELS, levelName, pathOf, thisDivision } from "./places";
+import { depthOf, divisionAt, isLevel, LEVELS, levelName, pathOf, thisDivision } from "./places";
 import type { Division, Level, Place } from "./places";
 import { ReorderDialog } from "./ReorderDialog";
 
@@ -183,7 +183,7 @@ const form: FormBinding<Division> = {
   // Inside a place, the level a step below it is the likely one.
   initialFrom: (from) => {
     if (!from) return {};
-    const below = LEVELS[LEVELS.indexOf(from.level) + 1];
+    const below = isLevel(from.level) ? LEVELS[depthOf(from.level) + 1] : undefined;
     return below ? { parentId: from.id, level: below } : { parentId: from.id };
   },
   request: (values) => ({
@@ -235,7 +235,7 @@ const move: FormDialogBinding<Place> = {
         choice: (place: Found, _page, about: Place, reading) =>
           place.id === about.id ||
           (place.ancestors ?? []).some(({ id }) => id === about.id) ||
-          LEVELS.indexOf(place.level) >= LEVELS.indexOf(about.level)
+          depthOf(place.level) >= depthOf(about.level)
             ? null
             : optionOf(place, reading),
       },
