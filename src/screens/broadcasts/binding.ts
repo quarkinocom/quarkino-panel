@@ -13,17 +13,21 @@ import type {
   FormBinding,
   ListBinding,
   PageBinding,
+  PageParams,
+  Reading,
   RecordBinding,
   TableBlockBinding,
 } from "@/lib/pages/binding";
 
 import {
+  audienceName,
   audienceText,
   classChip,
   contentOf,
   contentValues,
   isDraft,
   isUnderway,
+  kindName,
   localesOf,
   scheduleOf,
   statusChip,
@@ -96,7 +100,7 @@ const detail: RecordBinding<Broadcast> = {
   title: ({ title }) => title,
   subtitle: (broadcast, reading) =>
     reading.words("detail-sub", {
-      channel: broadcast.channelKind,
+      channel: kindName(broadcast.channelKind, reading.words),
       audience: audienceText(broadcast, reading),
       class: classChip(broadcast, reading).label,
     }),
@@ -114,10 +118,18 @@ const detail: RecordBinding<Broadcast> = {
     "overview.details": {
       kind: "fields",
       rows: {
-        channel: { value: ({ channelKind }: Broadcast) => channelKind },
+        channel: { value: ({ channelKind }: Broadcast, { words }) => kindName(channelKind, words) },
         audience: { value: (broadcast: Broadcast, reading) => audienceText(broadcast, reading) },
         class: { value: (broadcast: Broadcast, reading) => classChip(broadcast, reading) },
-        locales: { value: (broadcast: Broadcast) => localesOf(broadcast).join(", ") },
+        locales: {
+          // Each language by its name in the reader's, never by its code.
+          value: (broadcast: Broadcast, { locale }) => {
+            const names = new Intl.DisplayNames([locale], { type: "language" });
+            return new Intl.ListFormat(locale, { type: "conjunction" }).format(
+              localesOf(broadcast).map((code) => names.of(code) ?? code),
+            );
+          },
+        },
         scheduled: { value: ({ scheduledAt }: Broadcast) => scheduledAt },
         queued: { value: ({ queuedAt }: Broadcast) => queuedAt },
         started: { value: ({ startedAt }: Broadcast) => startedAt },
@@ -136,8 +148,16 @@ const fields: FieldBindings = {
     choices: {
       operation: listNotificationChannels,
       pick: (answer: Answer<"listNotificationChannels">) => answer.channels,
-      choice: (channel: Channel) =>
-        channel.isActive ? { value: channel.id, label: `${channel.name} (${channel.kind})` } : null,
+      choice: (channel: Channel, _page: PageParams, _about: unknown, { words }: Reading) =>
+        channel.isActive
+          ? {
+              value: channel.id,
+              label: words("channel-choice", {
+                name: channel.name,
+                kind: kindName(channel.kind, words),
+              }),
+            }
+          : null,
     },
   },
   audience: {
@@ -145,7 +165,12 @@ const fields: FieldBindings = {
     choices: {
       operation: listBroadcasts,
       pick: (answer: Answer<"listBroadcasts">) => answer.availableAudiences,
-      choice: (audience: Audience) => ({ value: audience.key, label: audience.label }),
+      // The form cannot ask for an audience's parameters, so one that takes them is
+      // offered only to the draft already saved with it, whose parameters stay.
+      choice: (audience: Audience, _page: PageParams, about: unknown, { words }: Reading) =>
+        audience.takesParams && (about as Broadcast | undefined)?.audience.key !== audience.key
+          ? null
+          : { value: audience.key, label: audienceName(audience, words) },
     },
   },
   scheduledAt: { name: "scheduledAt" },
@@ -160,9 +185,24 @@ const fields: FieldBindings = {
  */
 const serviceAnswer = (kind: unknown) => (kind === "service" ? { confirmService: true } : {});
 
+/** Where the channels a broadcast goes out on are set up. */
+const CHANNELS = "/system/notifications/channels";
+
 const create: FormBinding<Broadcast> = {
   kind: "form",
   fields,
+  blocks: {
+    // An empty Channel field says nothing about why: this does, and leads to the fix.
+    "no-channel": {
+      kind: "callout",
+      source: {
+        operation: listNotificationChannels,
+        pick: (answer: Answer<"listNotificationChannels">) => answer.channels,
+      },
+      when: (channels: readonly Channel[] | undefined) =>
+        !(channels ?? []).some(({ isActive }) => isActive),
+    },
+  },
   request: (values) => ({
     body: {
       title: String(values.title ?? "").trim(),
@@ -222,6 +262,7 @@ export const binding: PageBinding = {
   views: { list, detail, form: create },
   actions: {
     "edit-draft": { when: isDraft },
+    "set-up-channel": { href: () => CHANNELS },
     "test-and-estimate": { when: isDraft },
     send: { when: (broadcast: Listed) => isDraft(broadcast) && broadcast.audience.available },
     stop: { when: isUnderway },

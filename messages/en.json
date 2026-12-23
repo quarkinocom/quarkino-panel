@@ -4334,6 +4334,10 @@
                   "label": "Mobile",
                   "help": "With the country code and no spaces, like +989120000000.",
                   "placeholder": "+989120000000"
+                },
+                "locale": {
+                  "label": "Language",
+                  "help": "The language their emails and the site speak to them in. Left empty, the instance default."
                 }
               }
             },
@@ -4378,6 +4382,9 @@
                 },
                 "consent": {
                   "label": "Newsletter consent"
+                },
+                "locale": {
+                  "label": "Language"
                 }
               }
             }
@@ -4552,6 +4559,23 @@
           "FAILED": "Failed",
           "EXPIRED": "Expired",
           "DISCHARGED": "Carried out"
+        },
+        "system-roles": {
+          "developer": {
+            "name": "Developer"
+          },
+          "super_admin": {
+            "name": "Super admin"
+          },
+          "editor": {
+            "name": "Editor"
+          },
+          "fulfillment": {
+            "name": "Fulfillment"
+          },
+          "support": {
+            "name": "Support"
+          }
         }
       }
     },
@@ -4950,7 +4974,24 @@
         "edit-title": "Edit “{name}”",
         "edit-submit": "Save",
         "edit-toast": "Changes saved",
-        "back-on": "The field is asked again"
+        "back-on": "The field is asked again",
+        "system-roles": {
+          "developer": {
+            "name": "Developer"
+          },
+          "super_admin": {
+            "name": "Super admin"
+          },
+          "editor": {
+            "name": "Editor"
+          },
+          "fulfillment": {
+            "name": "Fulfillment"
+          },
+          "support": {
+            "name": "Support"
+          }
+        }
       }
     },
     "security": {
@@ -5794,7 +5835,24 @@
         "edit-title": "Edit “{name}”",
         "edit-submit": "Save",
         "edit-toast": "Changes saved",
-        "erased": "{count, plural, =0 {No memberships} one {# membership} other {# memberships}} will be erased, with its orders, entries, carts, cases, coupons, invitations and storefront keys."
+        "erased": "{count, plural, =0 {No memberships} one {# membership} other {# memberships}} will be erased, with its orders, entries, carts, cases, coupons, invitations and storefront keys.",
+        "system-roles": {
+          "developer": {
+            "name": "Developer"
+          },
+          "super_admin": {
+            "name": "Super admin"
+          },
+          "editor": {
+            "name": "Editor"
+          },
+          "fulfillment": {
+            "name": "Fulfillment"
+          },
+          "support": {
+            "name": "Support"
+          }
+        }
       }
     },
     "roles": {
@@ -6052,7 +6110,7 @@
           "fields": {
             "who": {
               "label": "Person",
-              "help": "Empty means you. Asking about someone else also needs users.view."
+              "help": "Empty means you. Asking about someone else also needs the permission to see users."
             },
             "perm": {
               "label": "Permission"
@@ -6230,7 +6288,78 @@
           "content-report": "Content reports",
           "subscriptions-report": "Subscription reports",
           "instance-manage": "Manage the instance",
-          "locales-manage": "Languages"
+          "locales-manage": "Languages",
+          "media-private_link": "Private media links",
+          "second_factor_reset-manage": "Reset two-factor sign-in",
+          "storage-configure": "Configure file storage",
+          "storage-migrate": "Move files between storages",
+          "storage-status": "See file storage status"
+        },
+        "system-roles": {
+          "developer": {
+            "name": "Developer",
+            "description": "The install/owner tier: everything, including the root settings a super-admin cannot reach."
+          },
+          "super_admin": {
+            "name": "Super admin",
+            "description": "Every administrative capability except the developer-only tier."
+          },
+          "editor": {
+            "name": "Editor",
+            "description": "Content, media, forms, menus, taxonomy and specs."
+          },
+          "fulfillment": {
+            "name": "Fulfillment",
+            "description": "Orders, the order desk, shipping and coupons."
+          },
+          "support": {
+            "name": "Support",
+            "description": "Leads, newsletter, user cases and community moderation."
+          }
+        },
+        "resource": {
+          "layout_templates": "Layout templates",
+          "links": "Links and redirects",
+          "translation_review": "Translation review",
+          "collections": "Collections",
+          "private_links": "Private media links",
+          "submissions-personal": "Personal data in submissions",
+          "orders-reopen": "Reopen orders",
+          "orders-refund_resolve": "Resolve refunds",
+          "payments": "Payment review",
+          "order_desk": "Order desk",
+          "order_desk-discounts": "Discounts on the order desk",
+          "order_desk-payments": "Payments on the order desk",
+          "order_desk-unpublished": "Unpublished items on the order desk",
+          "coupons-release": "Release coupons",
+          "coupons-publish": "Publish coupons",
+          "inventory": "Inventory",
+          "inventory_cost": "Inventory cost",
+          "stocktake": "Stocktakes",
+          "claims": "Returns and claims",
+          "membership_plans": "Membership plans",
+          "subscriptions": "Subscriptions",
+          "users-tax_confirm": "Confirm tax details",
+          "users-second_factor": "Reset two-factor sign-in",
+          "users-wallet_adjust": "Adjust wallets",
+          "wallet_deposits": "Deposits",
+          "user_merges": "Merge accounts",
+          "users-personal": "Personal data",
+          "profile_fields": "Profile fields",
+          "organizations": "Organisations",
+          "memberships": "Memberships",
+          "impersonation-readonly": "Read-only support visit",
+          "supervision": "Supervision",
+          "history": "History search",
+          "divisions": "Countries and provinces",
+          "export_destinations": "Export destinations",
+          "storage": "File storage",
+          "terms_documents": "Terms and policies",
+          "wallet_top_up_products": "Top-up products",
+          "service_clients": "Service clients",
+          "webhooks": "Webhooks",
+          "realtime": "Live connections",
+          "broadcasts": "Broadcasts"
         }
       }
     },
@@ -7391,7 +7520,7 @@
           }
         },
         "field": {
-          "title": "Edit “{name}”",
+          "title": "New question",
           "side": {
             "an-edit-reaches-everywhere": {
               "title": "An edit reaches everywhere",
@@ -7554,7 +7683,8 @@
         "used-in-more": "and {count, plural, one {# more form} other {# more forms}}",
         "used-in-first": "Take it out of these forms before deleting it.",
         "used-in-unread": "Which forms hold this question could not be read. If one does, the delete is refused.",
-        "required-here": "Required"
+        "required-here": "Required",
+        "field-edit-title": "Edit “{name}”"
       }
     },
     "layout-templates": {
@@ -12021,6 +12151,15 @@
           "actions": {
             "stop-sending": {
               "label": "Stop sending"
+            },
+            "edit-draft": {
+              "label": "Edit draft"
+            },
+            "test-and-estimate": {
+              "label": "Test and estimate"
+            },
+            "send": {
+              "label": "Send"
             }
           },
           "more": {
@@ -12115,6 +12254,13 @@
             "before-sending": {
               "title": "Before sending",
               "body": "“Test and estimate” sends one real, possibly billed, message to you and shows the audience size and the cost."
+            },
+            "no-channel": {
+              "title": "No channel to send on",
+              "body": "A broadcast goes out on a notification channel, and none is switched on. Set one up first; the Channel field lists it after that.",
+              "action": {
+                "label": "Set up a channel"
+              }
             }
           },
           "sections": {
@@ -12245,7 +12391,19 @@
         "send-summary": "{channel} · {audience} · {class} · {when}",
         "at-once": "as soon as it is sent",
         "not-ready": "This audience is no longer available, so it cannot be sent.",
-        "test-failed": "The test could not be sent"
+        "test-failed": "The test could not be sent",
+        "kind": {
+          "email": "Email",
+          "sms": "SMS",
+          "inbox": "Inbox",
+          "push": "Push",
+          "chat": "Chat"
+        },
+        "audience": {
+          "all_users": "Every customer",
+          "with_identity": "Accounts known at an identity provider"
+        },
+        "channel-choice": "{name} ({kind})"
       }
     },
     "ugc": {
