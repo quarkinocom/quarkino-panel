@@ -467,3 +467,15 @@ test("a closed order is reopened with a reason", async () => {
   assert.equal(call(writes(sent)[0]!), "POST /admin/orders/ord_4/reopen");
   assert.deepEqual(writes(sent)[0]!.body, { reason: "A mistake" });
 });
+
+test("the orders keep the operator's saved views, in place of fixed tabs", async () => {
+  const { sent } = renderScreen(list, as);
+  assert.ok(await screen.findByRole("button", { name: /Save as/ }));
+  await waitFor(() =>
+    assert.ok(
+      sent.some(
+        ({ path, query }) => /saved-views/.test(path) && String(query?.resource) === "orders",
+      ),
+    ),
+  );
+});

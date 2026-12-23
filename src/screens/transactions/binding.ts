@@ -77,6 +77,8 @@ export const binding: PageBinding = {
   recordName: ({ trackingCode, id }: Payment) => trackingCode ?? id,
   views: { list },
   actions: {
+    // The refund attempts are a screen of their own.
+    "refund-attempts": { href: () => "/commerce/refund-attempts" },
     "download-receipt": {
       when: ({ receiptAssetId }: Payment) => Boolean(receiptAssetId),
       request: ({ id }: Payment) => ({ params: { id } }),

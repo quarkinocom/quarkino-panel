@@ -19,6 +19,7 @@ import type {
 } from "@/lib/pages/binding";
 import { perAnswer } from "@/lib/pages/per-answer";
 
+import { savedViewsFor } from "../saved-views";
 import { CouponDialog } from "./CouponDialog";
 import { draft, draftDialogs } from "./draft-binding";
 import { EditOrder } from "./EditOrder";
@@ -71,6 +72,8 @@ const refundable = ({ refundSupported, paymentStatus }: Order) =>
 const list: ListBinding<ListedOrder> = {
   kind: "list",
   operation: listOrders,
+  // The design's tabs are fixed questions; the operator's own saved views are offered instead.
+  savedViews: savedViewsFor("orders", listOrders.list),
   rowId: ({ id }) => id,
   rowName: ({ orderNumber }) => orderNumber,
   rowParams: ({ id }) => ({ id }),

@@ -24407,6 +24407,11 @@
       "title": "Payments to review",
       "views": {
         "list": {
+          "actions": {
+            "refund-attempts": {
+              "label": "Refund attempts"
+            }
+          },
           "filters": {
             "status": {
               "label": "Status"

@@ -24407,6 +24407,11 @@
       "title": "پرداخت‌های در انتظار بررسی",
       "views": {
         "list": {
+          "actions": {
+            "refund-attempts": {
+              "label": "بازپرداخت‌های ناتمام"
+            }
+          },
           "filters": {
             "status": {
               "label": "وضعیت"

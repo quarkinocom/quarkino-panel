@@ -120,3 +120,9 @@ test("the screen is Persian for a Persian reader", async () => {
   assert.ok(await screen.findByRole("heading", { level: 1, name: "پرداخت‌های در انتظار بررسی" }));
   assert.ok((await screen.findAllByText(/۱٬۸۴۰٬۰۰۰\s*تومان/)).length > 0);
 });
+
+test("the refund attempts are a link to their own screen, for whoever may list them", async () => {
+  renderScreen(list, as);
+  const link = await screen.findByRole("link", { name: "Refund attempts" });
+  assert.equal(link.getAttribute("href"), "/commerce/refund-attempts");
+});
