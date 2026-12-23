@@ -22236,6 +22236,112 @@
               "description": "Clicks per short link and campaign, from the daily counts."
             }
           }
+        },
+        "filter": {
+          "measure": {
+            "label": "Ranked by",
+            "help": "What the ranking is by. Both figures are always shown.",
+            "option": {
+              "revenue": "Revenue",
+              "units": "Units sold"
+            }
+          },
+          "categoryTermId": {
+            "label": "Category",
+            "help": "Narrow to one category."
+          },
+          "brandTermId": {
+            "label": "Brand",
+            "help": "Narrow to one brand."
+          },
+          "minUnitPriceMinor": {
+            "label": "Lowest unit price",
+            "help": "The bottom of the price band, in the currency's smallest unit."
+          },
+          "maxUnitPriceMinor": {
+            "label": "Highest unit price",
+            "help": "The top of the price band, in the currency's smallest unit."
+          },
+          "customerGroupKey": {
+            "label": "Customer group",
+            "help": "Only orders placed under one customer group."
+          },
+          "limit": {
+            "label": "Rows",
+            "help": "How many rows to show at most."
+          },
+          "currency": {
+            "label": "Currency",
+            "help": "One currency only; left empty, every currency is shown separately."
+          },
+          "reasonKey": {
+            "label": "Return reason",
+            "help": "Only one return reason."
+          },
+          "productUnitId": {
+            "label": "Stock item",
+            "help": "Narrow the cost side to one stock item."
+          },
+          "unusedOnly": {
+            "label": "Unused only",
+            "help": "Only the block types nobody has placed."
+          },
+          "minDaysInStock": {
+            "label": "At least, days in stock",
+            "help": "Items in stock at least this many days."
+          },
+          "maxDaysInStock": {
+            "label": "At most, days in stock",
+            "help": "Items in stock at most this many days."
+          },
+          "entryId": {
+            "label": "Product",
+            "help": "Only one product."
+          },
+          "currencyCode": {
+            "label": "Currency",
+            "help": "One currency only. Figures are never converted."
+          },
+          "minTotalMinor": {
+            "label": "Lowest total spend",
+            "help": "Customers who spent at least this much, in the currency's smallest unit."
+          },
+          "maxTotalMinor": {
+            "label": "Highest total spend",
+            "help": "Customers who spent at most this much, in the currency's smallest unit."
+          },
+          "maxPeriods": {
+            "label": "Periods across",
+            "help": "How many periods after the first the table runs across."
+          },
+          "planKey": {
+            "label": "Plan",
+            "help": "Only one plan."
+          },
+          "channelKind": {
+            "label": "Channel kind",
+            "help": "Only one kind of channel, such as SMS."
+          },
+          "provider": {
+            "label": "Provider",
+            "help": "Only one provider."
+          },
+          "eventKey": {
+            "label": "Event",
+            "help": "Only one event."
+          },
+          "locale": {
+            "label": "Language",
+            "help": "Only one language."
+          },
+          "key": {
+            "label": "Short link",
+            "help": "Only one short link."
+          },
+          "campaign": {
+            "label": "Campaign",
+            "help": "Only one campaign. Left empty, it is the links followed with no campaign."
+          }
         }
       }
     },

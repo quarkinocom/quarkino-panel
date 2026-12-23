@@ -200,7 +200,7 @@ test("running it asks what the form says", async () => {
   fireEvent.change(screen.getByLabelText("Compare with"), {
     target: { value: "previous_period" },
   });
-  fireEvent.change(screen.getByLabelText("currency"), { target: { value: "EUR" } });
+  fireEvent.change(screen.getByLabelText(/^Currency/), { target: { value: "EUR" } });
   assert.equal(runs(sent).length, 1);
   fireEvent.click(screen.getByRole("button", { name: "Run" }));
   await waitFor(() => assert.equal(runs(sent).length, 2));
@@ -347,4 +347,14 @@ test("in Persian a report the panel knows is named and described in Persian", as
   assert.ok(within(row).getByText(/سفارش‌های لغوشده حساب نمی‌شوند/));
   assert.equal(screen.queryByText("Best sellers"), null);
   assert.equal(screen.queryByText("What sold most in the window."), null);
+});
+
+test("in Persian a report's filters and their choices are named in Persian", async () => {
+  report("commerce.best_sellers", { locale: "fa" });
+  const measure = (await screen.findByLabelText(/^رتبه بر اساس/)) as HTMLSelectElement;
+  const shown = [...measure.options].map(({ textContent }) => textContent);
+  assert.ok(shown.includes("درآمد"));
+  assert.ok(shown.includes("تعداد فروش"));
+  assert.ok(!shown.includes("revenue"));
+  assert.equal(screen.queryByText("measure"), null);
 });

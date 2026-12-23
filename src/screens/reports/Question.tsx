@@ -13,7 +13,9 @@ import {
   canCompare,
   COMPARISONS,
   DEFAULT,
+  filterOption,
   filtersOf,
+  filterWords,
   NOTHING_ASKED,
   type Ask,
   type Report,
@@ -41,7 +43,7 @@ function Choice({
 }
 
 function FilterControl({
-  filter: { kind, options, placeholder },
+  filter: { key, kind, options, placeholder },
   value,
   onChange,
 }: {
@@ -57,7 +59,7 @@ function FilterControl({
             { value: "true", label: words("yes") },
             { value: "false", label: words("no") },
           ]
-        : options.map((one) => ({ value: one, label: one }));
+        : options.map((one) => ({ value: one, label: filterOption(key, one, { words }) }));
     return (
       <Choice
         value={value || DEFAULT}
@@ -172,22 +174,25 @@ export function Question({
                 }
               />
             </FormField>
-            {filtersOf(report).map((filter) => (
-              <FormField
-                key={filter.key}
-                label={<bdi>{filter.key}</bdi>}
-                description={filter.help && <bdi>{filter.help}</bdi>}
-                required={filter.required}
-              >
-                <FilterControl
-                  filter={filter}
-                  value={draft.filters[filter.key] ?? ""}
-                  onChange={(value) =>
-                    change({ filters: { ...draft.filters, [filter.key]: value } })
-                  }
-                />
-              </FormField>
-            ))}
+            {filtersOf(report).map((filter) => {
+              const named = filterWords(filter, { words });
+              return (
+                <FormField
+                  key={filter.key}
+                  label={named.known ? named.label : <bdi dir="ltr">{named.label}</bdi>}
+                  description={named.help && (named.known ? named.help : <bdi>{named.help}</bdi>)}
+                  required={filter.required}
+                >
+                  <FilterControl
+                    filter={filter}
+                    value={draft.filters[filter.key] ?? ""}
+                    onChange={(value) =>
+                      change({ filters: { ...draft.filters, [filter.key]: value } })
+                    }
+                  />
+                </FormField>
+              );
+            })}
           </div>
           <div className="flex justify-end">
             <Button type="submit">{words("run")}</Button>
