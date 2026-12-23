@@ -4576,7 +4576,8 @@
           "support": {
             "name": "پشتیبانی"
           }
-        }
+        },
+        "delete-word": "حذف"
       }
     },
     "profile-fields": {

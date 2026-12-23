@@ -227,3 +227,19 @@ test("a person's language is sent only when it is changed", async () => {
   await waitFor(() => assert.equal(writes(sent).length, 1));
   assert.equal((writes(sent)[0]!.body as { preferredLocale?: string }).preferredLocale, other);
 });
+
+test("a Persian reader erases somebody with the Persian word, and the Latin one still works", async () => {
+  for (const word of ["حذف", "DELETE"]) {
+    const view = show(<UsersScreen view="detail" params={negar} />, { locale: "fa" });
+    await screen.findByRole("heading", { level: 1 });
+    fireEvent.keyDown(await screen.findByRole("button", { name: /کنش|more|actions/i }), {
+      key: "Enter",
+    });
+    fireEvent.click(await screen.findByRole("menuitem", { name: "حذف و پاک کردن داده" }));
+    const dialog = await screen.findByRole("alertdialog");
+    const go = within(dialog).getByRole("button", { name: "حذف برای همیشه" }) as HTMLButtonElement;
+    fireEvent.change(within(dialog).getByRole("textbox"), { target: { value: word } });
+    assert.equal(go.disabled, false, word);
+    view.unmount();
+  }
+});
