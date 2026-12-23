@@ -8223,6 +8223,7 @@
         "no-usages": "No record is attached to this file",
         "no-orphans": "No unused files",
         "no-preview": "This kind of file has no preview.",
+        "preview-failed": "The picture of this file could not be loaded. The file itself is still there.",
         "open-original": "Open the original",
         "poster-choose": "Choose poster",
         "poster-change": "Change poster",

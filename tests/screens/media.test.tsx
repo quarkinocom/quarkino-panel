@@ -137,3 +137,15 @@ test("the unused files say how many they are, and that the search was cut short"
   assert.ok((await screen.findAllByText("product-01.png")).length > 0);
   assert.ok(screen.queryByRole("tab") === null);
 });
+
+test("a picture the server will not give is a file sign, not a broken image", async () => {
+  renderScreen(<MediaScreen view="list" />, all);
+  assert.ok((await screen.findAllByText("product-01.png")).length > 0);
+  const table = within(screen.getByRole("table"));
+  const picture = table.getByText("product-01.png").closest("tr")!.querySelector("img");
+  assert.ok(picture, "the row draws its picture");
+  fireEvent.error(picture);
+  await waitFor(() =>
+    assert.ok(table.getByText("product-01.png").closest("tr")!.querySelector("img") === null),
+  );
+});
