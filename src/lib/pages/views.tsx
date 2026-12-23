@@ -258,7 +258,7 @@ function badgeOf(
 ): React.ReactNode {
   const own = binding.badges?.[tab.id];
   if (own === false) return undefined;
-  if (own) return own(record) ?? undefined;
+  if (own) return own(record as never) ?? undefined;
   const tables = [...tab.main, ...(tab.side ?? [])].flatMap((block) => {
     const bound = binding.blocks[`${tab.id}.${block.id}`];
     return bound && (bound.kind === "table" || bound.kind === "timeline") ? [bound] : [];

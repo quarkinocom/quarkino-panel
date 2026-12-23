@@ -310,7 +310,7 @@ export interface RecordBinding<T> {
    * `false` for none. Left out, a tab holding one table is counted by that
    * table's total.
    */
-  badges?: Readonly<Record<string, ((record: T) => number | null | undefined) | false>>;
+  badges?: Readonly<Record<string, ((record: never) => number | null | undefined) | false>>;
 }
 
 /** What a dialog is opened with when the server wants to be told twice. */
