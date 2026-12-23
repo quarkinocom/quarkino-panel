@@ -303,3 +303,13 @@ test("a customer with no role of the panel's holds the default one, and an admin
   assert.ok(await screen.findByText("No role"));
   assert.equal(screen.queryByText("Default role"), null);
 });
+
+test("a person's subtitle keeps the page's direction, so their address comes first in Persian", async () => {
+  show(<UsersScreen view="detail" params={{ id: "usr_reza" }} />, { locale: "fa" });
+  const line = await screen.findByText((text, node) =>
+    Boolean(node?.tagName === "SPAN" && text.includes("reza@example.com") && text.includes("•")),
+  );
+  assert.equal(line.getAttribute("dir"), null);
+  assert.equal(line.closest("[dir='auto'], [dir='ltr']"), null);
+  assert.ok(line.textContent!.indexOf("reza@example.com") < line.textContent!.indexOf("•"));
+});

@@ -103,8 +103,12 @@ export interface FactListProps extends Omit<React.ComponentPropsWithoutRef<"dl">
  * directly cannot disagree with itself. A second opinion computed in
  * JavaScript can.
  *
- * **Only the value carries a direction.** The label is UI copy in the panel's
- * own language and takes the page's direction like every other word on it.
+ * **Only the value carries a direction, and only for its own text.** The label
+ * is UI copy in the panel's own language and takes the page's direction like
+ * every other word on it. So does the cell: the value's direction is on an
+ * inline box inside it, which is placed on the start side of the page. A
+ * direction on the cell itself once put `۰ / ۰` and a Latin sentence on the far
+ * side of a Persian card.
  *
  * ```tsx
  * <FactList
@@ -150,8 +154,6 @@ export const FactList = React.forwardRef<HTMLDListElement, FactListProps>(functi
               {fact.label}
             </dt>
             <dd
-              // `auto` unless the caller overrode it, and never the page's.
-              dir={fact.dir ?? "auto"}
               // `break-words` because a value is the record's and not the
               // panel's: an API key, a hash or a URL arrives as one token with
               // nothing to wrap on, and a grid column will not shrink below
@@ -160,9 +162,20 @@ export const FactList = React.forwardRef<HTMLDListElement, FactListProps>(functi
               // one thing it must never do. `min-w-0` is the other half — a
               // grid item's automatic minimum is its content, so the column
               // has to be told it may be narrower than the word in it.
-              className="text-foreground min-w-0 text-sm font-medium break-words"
+              // The cell keeps the page's direction, so the value sits on the
+              // line's start in either language.
+              className="text-foreground min-w-0 text-start text-sm font-medium break-words"
             >
-              {missing ? <MissingValue reason={fact.missingReason} /> : fact.value}
+              {missing ? (
+                <MissingValue reason={fact.missingReason} />
+              ) : (
+                // The value's own direction, `auto` unless the caller overrode
+                // it, on a box of its own: its text reads its own way, and the
+                // box is placed by the page's.
+                <span dir={fact.dir ?? "auto"} className="inline-block max-w-full">
+                  {fact.value}
+                </span>
+              )}
             </dd>
           </div>
         );

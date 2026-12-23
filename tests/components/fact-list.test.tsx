@@ -44,8 +44,22 @@ test("the value carries a direction and the label does not", () => {
   // record does not speak the panel's language.
   const { container } = renderPanel(<FactList items={[phone]} />);
 
-  assert.equal(container.querySelector("dd")?.getAttribute("dir"), "auto");
+  assert.equal(container.querySelector("dd > span")?.getAttribute("dir"), "auto");
   assert.equal(container.querySelector("dt")?.getAttribute("dir"), null);
+});
+
+test("the cell keeps the page's direction, and holds its value on the line's start", () => {
+  // A direction on the cell itself aligned «۰ / ۰» and a Latin sentence to the
+  // far side of a Persian card. The value's own direction is on an inline box
+  // inside it instead, which the cell places at its start.
+  const { container } = renderPanel(<FactList items={[{ ...phone, value: "۰ / ۰" }]} />);
+  const cell = container.querySelector("dd");
+  assert.equal(cell?.getAttribute("dir"), null);
+  assert.ok(cell?.className.includes("text-start"));
+  const value = cell?.querySelector("span[dir]");
+  assert.equal(value?.getAttribute("dir"), "auto");
+  assert.ok(value?.className.includes("inline-block"));
+  assert.equal(value?.textContent, "۰ / ۰");
 });
 
 test("a caller can override the direction of one value", () => {
@@ -55,7 +69,7 @@ test("a caller can override the direction of one value", () => {
     <FactList items={[{ ...phone, value: "iPhone ۱۵ پرو مکس", dir: "rtl" }]} />,
   );
 
-  assert.equal(container.querySelector("dd")?.getAttribute("dir"), "rtl");
+  assert.equal(container.querySelector("dd > span")?.getAttribute("dir"), "rtl");
 });
 
 test("three ways of having no value are all not-recorded, not a blank line", () => {
