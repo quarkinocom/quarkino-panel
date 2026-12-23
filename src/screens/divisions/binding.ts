@@ -20,7 +20,7 @@ import type {
 
 import { Ancestors } from "./Ancestors";
 import { DivisionTree } from "./DivisionTree";
-import { divisionAt, LEVELS, levelName, pathOf, thisDivision } from "./places";
+import { depthOf, divisionAt, isLevel, LEVELS, levelName, pathOf, thisDivision } from "./places";
 import type { Division, Level, Place } from "./places";
 import { ReorderDialog } from "./ReorderDialog";
 
@@ -180,7 +180,12 @@ const form: FormBinding<Division> = {
   },
   // `?parent=` is how "add a child" says where.
   from: (page) => (page.parent ? divisionAt(page.parent) : undefined),
-  initialFrom: (from) => (from ? { parentId: from.id } : {}),
+  // Inside a place, the level a step below it is the likely one.
+  initialFrom: (from) => {
+    if (!from) return {};
+    const below = isLevel(from.level) ? LEVELS[depthOf(from.level) + 1] : undefined;
+    return below ? { parentId: from.id, level: below } : { parentId: from.id };
+  },
   request: (values) => ({
     body: {
       ...changes(values),
@@ -225,8 +230,12 @@ const move: FormDialogBinding<Place> = {
       errors: [...parent.errors!, "geo.level_not_deeper"],
       choices: {
         ...parent.choices!,
+        // Not itself, nothing inside it, and nothing at its level or below: the
+        // server refuses each (geo.cycle, geo.level_not_deeper).
         choice: (place: Found, _page, about: Place, reading) =>
-          place.id === about.id || (place.ancestors ?? []).some(({ id }) => id === about.id)
+          place.id === about.id ||
+          (place.ancestors ?? []).some(({ id }) => id === about.id) ||
+          depthOf(place.level) >= depthOf(about.level)
             ? null
             : optionOf(place, reading),
       },

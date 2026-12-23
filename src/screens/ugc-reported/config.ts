@@ -117,6 +117,28 @@ export const config: PageConfig = {
           to: "dialog:private",
         },
       ],
+      bulk: [
+        {
+          id: "approve",
+          label: "views.list.bulk.approve.label",
+          icon: "check",
+          primary: true,
+          operation: runBulkAction,
+        },
+        {
+          id: "reject",
+          label: "views.list.bulk.reject.label",
+          icon: "x",
+          operation: runBulkAction,
+        },
+        {
+          id: "spam",
+          label: "views.list.bulk.spam.label",
+          icon: "flag",
+          tone: "danger",
+          operation: runBulkAction,
+        },
+      ],
       open: "view:detail",
       empty: {
         title: "views.list.empty.title",
