@@ -77,6 +77,36 @@ test("a new person is sent as the server wants them", async () => {
   ]);
 });
 
+test("an address somebody else has is said on the email field", async () => {
+  show(<UsersScreen view="form" />, {
+    answer: ({ method }) =>
+      method === "POST"
+        ? {
+            ok: false,
+            status: 409,
+            body: {
+              error: {
+                code: "CONFLICT",
+                key: "account.email_in_use",
+                message: "This email address is already in use.",
+              },
+            },
+          }
+        : null,
+  });
+  const type = (name: RegExp, value: string) =>
+    fireEvent.change(screen.getByLabelText(name), { target: { value } });
+  await screen.findByLabelText(/^First name/);
+  type(/^First name/, "Ali");
+  type(/^Last name/, "Nouri");
+  type(/^Email/, "taken@example.com");
+  fireEvent.submit(document.querySelector("form")!);
+  await waitFor(() =>
+    assert.equal(screen.getByLabelText(/^Email/).getAttribute("aria-invalid"), "true"),
+  );
+  assert.ok(screen.getByText("This email address is already in use."));
+});
+
 test("an edit shows the email and does not send it", async () => {
   const { sent } = show(<UsersScreen view="edit" params={negar} />);
   await screen.findByDisplayValue("negar@example.com");
@@ -171,4 +201,29 @@ test("the export asks for what the list shows, and is saved under the server's n
   await waitFor(() => assert.deepEqual(saved, ["users.csv"]));
   const asked = sent.find(({ path }) => path === "/admin/users/export");
   assert.deepEqual(asked?.query, { q: "neg", role: "ADMIN" });
+});
+
+test("a new person can be given the language they are written to in", async () => {
+  const { sent } = show(<UsersScreen view="form" />);
+  const type = (name: RegExp, value: string) =>
+    fireEvent.change(screen.getByLabelText(name), { target: { value } });
+  await screen.findByLabelText(/^First name/);
+  type(/^First name/, "Ali");
+  type(/^Last name/, "Nouri");
+  type(/^Email/, "ali@example.com");
+  await screen.findByRole("option", { name: "فارسی" });
+  type(/^Language/, "fa");
+  fireEvent.submit(document.querySelector("form")!);
+  await waitFor(() => assert.equal(writes(sent).length, 1));
+  assert.equal((writes(sent)[0]!.body as { locale?: string }).locale, "fa");
+});
+
+test("a person's language is sent only when it is changed", async () => {
+  const { sent } = show(<UsersScreen view="edit" params={negar} />);
+  const language = (await screen.findByLabelText(/^Language/)) as HTMLSelectElement;
+  const other = language.value === "en" ? "fa" : "en";
+  fireEvent.change(language, { target: { value: other } });
+  fireEvent.submit(document.querySelector("form")!);
+  await waitFor(() => assert.equal(writes(sent).length, 1));
+  assert.equal((writes(sent)[0]!.body as { preferredLocale?: string }).preferredLocale, other);
 });

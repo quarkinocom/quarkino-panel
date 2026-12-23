@@ -37,6 +37,31 @@ type Cadence = NonNullable<Change["cadence"]>;
 
 const CADENCES: readonly Cadence[] = ["realtime", "hourly", "daily"];
 
+/** The notification groups the panel names in both languages. */
+const NAMED_GROUPS: ReadonlySet<string> = new Set([
+  "account_security",
+  "account_updates",
+  "case_progress",
+  "claim_progress",
+  "community",
+  "enquiries",
+  "essential_delivery",
+  "marketing",
+  "membership_lifecycle",
+  "membership_reminders",
+  "money",
+  "order_lifecycle",
+  "organization_membership",
+  "stock_and_holds",
+  "watchlist",
+]);
+
+/** Of those, the ones that always reach the person, with the reason why. */
+const MANDATORY_REASONS: ReadonlySet<string> = new Set([
+  "account_security",
+  "essential_delivery",
+  "money",
+]);
 /** Only what the operator touched, and only it is sent. */
 interface Edits {
   channels: Readonly<Record<string, Change>>;
@@ -105,6 +130,23 @@ export function NotificationSettings() {
   };
 
   const view = config.views.notifications!;
+  /** The server writes these in English only; the panel names the groups it knows. */
+  const named = (key: string) => NAMED_GROUPS.has(key);
+  const groupLabel = (group: { key: string; label: string }) =>
+    named(group.key) ? words(`group.${group.key}.label`) : group.label;
+  const groupNote = (group: {
+    key: string;
+    mandatory: boolean;
+    mandatoryReason?: string | null;
+    description?: string | null;
+  }) => {
+    if (!named(group.key)) {
+      return group.mandatory && group.mandatoryReason ? group.mandatoryReason : group.description;
+    }
+    return group.mandatory && MANDATORY_REASONS.has(group.key)
+      ? words(`group.${group.key}.reason`)
+      : words(`group.${group.key}.description`);
+  };
   const canSave = offered(updateMyNotificationPreferences);
 
   return (
@@ -117,13 +159,11 @@ export function NotificationSettings() {
       {settings.record.groups.map((group) => (
         <Card key={group.key}>
           <CardHeader className="flex-wrap items-center justify-between">
-            <CardTitle>{group.label}</CardTitle>
+            <CardTitle>{groupLabel(group)}</CardTitle>
             {group.mandatory && <Chips chips={[{ tone: "info", label: words("mandatory") }]} />}
           </CardHeader>
           <CardContent className="flex flex-col gap-3">
-            <p className="text-theme-sm text-foreground-muted">
-              {group.mandatory && group.mandatoryReason ? group.mandatoryReason : group.description}
-            </p>
+            <p className="text-theme-sm text-foreground-muted">{groupNote(group)}</p>
             <ItemGroup separated>
               {group.channels.map((channel) => {
                 const edit = edits.channels[`${group.key} ${channel.channelKind}`];
@@ -154,7 +194,7 @@ export function NotificationSettings() {
                         </NativeSelect>
                       )}
                       <Switch
-                        aria-label={`${group.label}: ${name}`}
+                        aria-label={`${groupLabel(group)}: ${name}`}
                         checked={enabled}
                         disabled={group.mandatory || !canSave || saving}
                         onCheckedChange={(next) => change({ ...target, enabled: next })}

@@ -22,6 +22,7 @@ import {
 import { getWidgetKind, registerWidgetKind, type WidgetProps } from "@/lib/dashboard/registry";
 import { displayTitle } from "@/lib/dashboard/types";
 import { formatDay, minorUnitsToMajor } from "@/lib/format";
+import { ActivityLine } from "./ActivityLine";
 import { lineOf, type Fact } from "./widgets";
 
 type Data = Record<string, unknown>;
@@ -46,7 +47,7 @@ function useCodeWord() {
 
 function CodeWord({ value }: { value: string }) {
   const word = useCodeWord()("code", value);
-  return word ? <>{word}</> : <span dir="ltr">{value}</span>;
+  return word ? <>{word}</> : <span dir="auto">{value}</span>;
 }
 
 function FactValue({ fact }: { fact: Fact }) {
@@ -138,6 +139,7 @@ function TrendWidget({ widget }: WidgetProps) {
         currency={text(data.currency) || undefined}
         delta={typeof data.delta === "number" ? data.delta : undefined}
         deltaLabel={text(data.deltaLabel) || undefined}
+        deltaIsCount={typeof data.deltaIsCount === "boolean" ? data.deltaIsCount : undefined}
         caption={text(data.caption) || undefined}
       />
       {points.length > 1 && <Sparkline label={displayTitle(widget)} points={points} />}
@@ -246,6 +248,13 @@ function StateChip({ state }: { state: unknown }) {
   );
 }
 
+/** A check's name, by the panel's word for it where it has one. */
+function CheckName({ name }: { name: string }) {
+  const t = useTranslations("screens.dashboard.check");
+  const key = name.toLowerCase();
+  return /^[\w-]+$/.test(key) && t.has(key) ? <>{t(key)}</> : <>{name}</>;
+}
+
 function StatusWidget({ widget }: WidgetProps) {
   return (
     <div className="flex flex-col items-start gap-3">
@@ -256,7 +265,7 @@ function StatusWidget({ widget }: WidgetProps) {
           return (
             <li key={index} className="text-theme-sm flex items-start justify-between gap-3">
               <span dir="auto" className="text-foreground min-w-0 wrap-anywhere">
-                {text(check.name)}
+                <CheckName name={text(check.name)} />
                 {text(check.detail) && (
                   <span className="text-theme-xs text-foreground-muted block">
                     {text(check.detail)}
@@ -280,9 +289,11 @@ function FeedWidget({ widget }: WidgetProps) {
         return (
           <li key={index} className="flex flex-col gap-0.5 py-2 first:pt-0 last:pb-0">
             <span className="text-theme-sm text-foreground wrap-anywhere">
-              <bdi className="font-medium">{text(event.actor)}</bdi>{" "}
-              <bdi className="text-foreground-muted">{text(event.action)}</bdi>{" "}
-              {text(event.target) && <bdi>{text(event.target)}</bdi>}
+              <ActivityLine
+                actor={text(event.actor)}
+                action={text(event.action)}
+                target={text(event.target)}
+              />
             </span>
             {text(event.at) && (
               <span className="text-theme-xs text-foreground-subtle">

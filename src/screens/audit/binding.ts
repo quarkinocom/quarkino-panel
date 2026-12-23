@@ -14,7 +14,16 @@ import type {
   TableBlockBinding,
 } from "@/lib/pages/binding";
 
-import { detailsOf, marksOf, whoIs, type Act, type Entry, type Visit } from "./audit";
+import {
+  actOf,
+  detailsOf,
+  kindOf,
+  marksOf,
+  whoIs,
+  type Act,
+  type Entry,
+  type Visit,
+} from "./audit";
 import { EntryDialog } from "./EntryDialog";
 import { ExportDialog } from "./ExportDialog";
 
@@ -35,7 +44,8 @@ const list: ListBinding<Entry> = {
   kind: "list",
   operation: listAuditLogs,
   rowId: (entry) => entry.id,
-  rowName: (entry) => entry.action,
+  rowName: (entry, reading) =>
+    `${actOf(entry.action, reading)} · ${kindOf(entry.targetType, entry.action, reading)}`,
   columns: {
     when: { value: (entry) => entry.createdAt, sort: "createdAt" },
     actor: {
@@ -44,8 +54,8 @@ const list: ListBinding<Entry> = {
         subtitle: null,
       }),
     },
-    action: { value: (entry) => entry.action },
-    type: { value: (entry) => entry.targetType },
+    action: { value: (entry, reading) => actOf(entry.action, reading) },
+    type: { value: (entry, reading) => kindOf(entry.targetType, entry.action, reading) },
     target: { value: (entry) => entry.targetId },
     tag: { value: marksOf },
   },
@@ -89,12 +99,12 @@ const acts: TableBlockBinding<Act> = {
   kind: "table",
   operation: getSupportVisit,
   rowId: (act) => act.id,
-  rowName: (act) => act.action,
+  rowName: (act, reading) => actOf(act.action, reading),
   empty: "no-acts",
   columns: {
     at: { value: (act) => act.at },
-    a: { value: (act) => act.action },
-    ty: { value: (act) => act.targetType },
+    a: { value: (act, reading) => actOf(act.action, reading) },
+    ty: { value: (act, reading) => kindOf(act.targetType, act.action, reading) },
     id: { value: (act) => act.targetId },
     m: { value: (act) => detailsOf(act.metadata) },
   },

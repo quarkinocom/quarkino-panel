@@ -109,6 +109,8 @@ export type Fact =
   | { is: "texts"; name: string; value: string[] };
 
 const CODES = new Set([
+  // A count's name, such as `Draft` or `Admins`: a word the panel may have.
+  "label",
   "currency",
   "status",
   "kind",

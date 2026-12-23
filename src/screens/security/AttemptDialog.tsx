@@ -13,7 +13,7 @@ import { DialogHeading, Note } from "@/lib/pages/PageDialogs";
 import { usePage } from "@/lib/pages/PageProvider";
 import type { ColumnKind } from "@/lib/pages/schema";
 
-import { resultChip, signalChips, whereOf, type Attempt } from "./security";
+import { resultChip, signalChips, whereOf, type Attempt, methodLabel } from "./security";
 
 /** Everything recorded of one try, and what can be done about where it came from. */
 export function AttemptDialog({ record, onClose }: CustomDialogProps) {
@@ -25,7 +25,7 @@ export function AttemptDialog({ record, onClose }: CustomDialogProps) {
     ["result", "chip", resultChip(attempt, reading)],
     ["when", "date", attempt.at],
     ["where", "text", whereOf(attempt, reading)],
-    ["method", "code", attempt.method],
+    ["method", "text", methodLabel(attempt.method, words)],
     ["address", "code", attempt.ipAddress],
     ["browser", "code", attempt.userAgent],
     ["signals", "chips", signalChips(attempt, reading)],

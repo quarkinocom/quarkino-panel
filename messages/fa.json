@@ -45,7 +45,9 @@
       "forgot-password": "گذرواژه را فراموش کرده‌اید؟",
       "use-passkey": "استفاده از کلید عبور",
       "no-passkeys": "این حساب کلید عبور ندارد. از کد استفاده کنید.",
-      "passkey-failed": "کلید عبور پذیرفته نشد. دوباره تلاش کنید یا از کد استفاده کنید."
+      "passkey-failed": "کلید عبور پذیرفته نشد. دوباره تلاش کنید یا از کد استفاده کنید.",
+      "session-ended-title": "نشست شما پایان یافت",
+      "session-ended-body": "برای ادامه دوباره وارد شوید. چیزی که پیش‌تر ذخیره کرده بودید از بین نرفته است."
     },
     "password": {
       "must-title": "گذرواژه را عوض کنید",
@@ -71,7 +73,8 @@
       "new-link": "گرفتن پیوند تازه",
       "done-title": "گذرواژه عوض شد",
       "done-description": "با گذرواژهٔ تازه وارد شوید. نشست‌های دیگر شما پایان یافت."
-    }
+    },
+    "brand-tagline": "پنل مدیریت سکوی کوارکینو"
   },
   "common": {
     "pagebreadcrumb": {
@@ -352,6 +355,8 @@
     "not-found-body": "این رکورد وجود ندارد یا حذف شده است.",
     "forbidden-title": "دسترسی ندارید",
     "forbidden-body": "حساب شما به این بخش دسترسی ندارد.",
+    "switched-off-title": "این بخش خاموش است",
+    "switched-off-body": "این بخش در این نصب خاموش شده است. کسی که قابلیت‌ها را مدیریت می‌کند می‌تواند آن را روشن کند.",
     "step-done": "انجام شد",
     "step-current": "در جریان",
     "step-upcoming": "شروع نشده",
@@ -2265,7 +2270,79 @@
         "by": "توسط {name}",
         "codes-list": "کدهای بازیابی",
         "save-failed": "ذخیره نشد",
-        "passkey-failed": "کلید عبور اضافه نشد"
+        "passkey-failed": "کلید عبور اضافه نشد",
+        "role": {
+          "developer": "توسعه‌دهنده",
+          "super_admin": "مدیر کل",
+          "editor": "ویراستار",
+          "fulfillment": "انجام سفارش",
+          "support": "پشتیبانی"
+        },
+        "group": {
+          "account_security": {
+            "label": "امنیت حساب",
+            "description": "کدهای ورود، دستگاه تازه روی حساب شما و تغییر در روش ورود. این‌ها همیشه به شما می‌رسند.",
+            "reason": "هشدارهای امنیتی: کد ورود، دستگاه تازه، تغییر مرحلهٔ دوم ورود. کسی که بتواند این‌ها را خاموش کند، نخستین کسی است که مهاجم خاموشش می‌کند."
+          },
+          "money": {
+            "label": "پرداخت‌ها و بازپرداخت‌ها",
+            "description": "پولی که از حساب شما برداشت یا به آن برگردانده می‌شود، و پرداختی که انجام نشد. این‌ها همیشه به شما می‌رسند.",
+            "reason": "جابه‌جایی پول یا ناکامی آن. برداشتی که توضیحی ندارد نخستین نشانهٔ نفوذ به حساب است."
+          },
+          "essential_delivery": {
+            "label": "چیزهایی که حق شماست",
+            "description": "پیام‌هایی که خودِ چیز را می‌رسانند، مثل فایلی که خریده‌اید یا یک دعوت‌نامه. خاموش کردنشان کارشان را متوقف می‌کند، پس همیشه می‌رسند.",
+            "reason": "این پیام خودِ چیز است، نه خبری دربارهٔ آن. خاموش کردنش یک قابلیت را آرام نمی‌کند، متوقفش می‌کند."
+          },
+          "order_lifecycle": {
+            "label": "وضعیت سفارش",
+            "description": "تأیید، ارسال، در راه و تحویل سفارش شما."
+          },
+          "case_progress": {
+            "label": "پیشرفت پرونده",
+            "description": "پیشرفت پرونده و مدارکی که بررسی شده‌اند."
+          },
+          "claim_progress": {
+            "label": "پیشرفت مرجوعی و شکایت",
+            "description": "روند مرجوعی یا شکایتی که ثبت کرده‌اید. بازپرداخت‌ها زیر پرداخت‌ها هستند."
+          },
+          "community": {
+            "label": "پاسخ‌ها و بررسی",
+            "description": "پاسخ به نوشته‌های شما، و منتشر شدن یا نشدن نظر یا تغییر نمایه."
+          },
+          "membership_lifecycle": {
+            "label": "عضویت",
+            "description": "آغاز، تمدید، انقضا یا پایان عضویت شما."
+          },
+          "membership_reminders": {
+            "label": "یادآوری عضویت",
+            "description": "یادآوری پیش از پایان عضویت، یا وقتی سهمیه رو به پایان است."
+          },
+          "organization_membership": {
+            "label": "سازمان شما",
+            "description": "نقش و عضویت شما، و پذیرفته شدن دعوت‌هایی که فرستاده‌اید."
+          },
+          "enquiries": {
+            "label": "پرسش‌ها",
+            "description": "تأیید رسیدن فرمی که فرستاده‌اید، و پاسخ‌ها به آن."
+          },
+          "stock_and_holds": {
+            "label": "موجودی و رزرو",
+            "description": "چیزی که منتظرش بودید موجود شد، یا رزروی رو به پایان است."
+          },
+          "watchlist": {
+            "label": "فهرست‌های شما",
+            "description": "وقتی چیزی که نشان کرده‌اید ارزان‌تر یا دوباره موجود می‌شود."
+          },
+          "account_updates": {
+            "label": "به‌روزرسانی حساب",
+            "description": "پیام خوشامد، و گام‌هایی که کسی روی رکوردی دربارهٔ شما تأیید کرده است."
+          },
+          "marketing": {
+            "label": "پیشنهادها و یادآوری‌ها",
+            "description": "پیام‌هایی که شما را دوباره دعوت می‌کنند. تا روشنشان نکنید خاموش‌اند."
+          }
+        }
       }
     },
     "features": {
@@ -2375,7 +2452,164 @@
         "boxes": "قابلیت‌های روشن",
         "count": "{count, plural, =0 {چیزی تغییر نکرده} other {# تغییر فرستاده می‌شود}}",
         "partial": "همهٔ تغییرها انجام نشد",
-        "partial-body": "این‌ها رد شدند. هر کدام را جداگانه امتحان کنید تا دلیلش را ببینید."
+        "partial-body": "این‌ها رد شدند. هر کدام را جداگانه امتحان کنید تا دلیلش را ببینید.",
+        "feature": {
+          "auth": {
+            "label": "ورود و حساب‌ها",
+            "description": "ورود، نشست‌ها، نمایه و دفترچهٔ نشانی؛ ستون همهٔ حساب‌ها."
+          },
+          "content": {
+            "label": "موتور محتوا",
+            "description": "نوع‌های محتوا، محتواها، بلوک‌ها، دسته‌بندی و خواندن عمومی محتوا."
+          },
+          "media": {
+            "label": "کتابخانهٔ رسانه",
+            "description": "بارگذاری فایل، پردازش تصویر و رساندن رسانه."
+          },
+          "users": {
+            "label": "مدیریت کاربران",
+            "description": "فهرست کاربران، نقش‌ها و ابزارهای داده‌های شخصی."
+          },
+          "settings": {
+            "label": "تنظیمات",
+            "description": "تنظیمات نصب، نشان تجاری و پیکربندی عمومی."
+          },
+          "notifications": {
+            "label": "اعلان‌ها",
+            "description": "موتور رویدادها، قالب‌ها و کانال‌ها که ایمیل و پیام‌های درون‌پنلی را می‌رساند."
+          },
+          "two_factor": {
+            "label": "ورود دومرحله‌ای",
+            "description": "برنامهٔ تأیید هویت، کلید عبور، کدهای بازیابی، دستگاه‌های مورد اعتماد و تأیید دوباره پیش از کارهای حساس."
+          },
+          "admin_search": {
+            "label": "جست‌وجوی پنل",
+            "description": "جست‌وجو در رکوردهای پنل (جدا از جست‌وجوی سایت)."
+          },
+          "saved_views": {
+            "label": "نماهای ذخیره‌شده",
+            "description": "پیش‌تنظیم‌های فهرست برای هر مدیر و هر فهرست، با امکان اشتراک."
+          },
+          "bulk_actions": {
+            "label": "کارهای گروهی",
+            "description": "یک کار مجاز روی چند رکورد با هم."
+          },
+          "dashboard_widgets": {
+            "label": "کارت‌های داشبورد",
+            "description": "داشبوردی که هر مدیر خودش می‌چیند."
+          },
+          "scheduled_exports": {
+            "label": "خروجی‌های زمان‌بندی‌شده",
+            "description": "خروجی‌های تکرارشونده که به فضای ذخیره‌سازی بیرون از این سامانه فرستاده می‌شوند."
+          },
+          "sms_notifications": {
+            "label": "اعلان پیامکی",
+            "description": "ارسال اعلان با پیامک از راه درگاه تنظیم‌شده. هر پیام هزینه دارد."
+          },
+          "web_push_notifications": {
+            "label": "اعلان مرورگر",
+            "description": "ارسال اعلان به مرورگرها و برنامه‌های تلفن همراه ثبت‌شدهٔ هر شخص."
+          },
+          "chat_notifications": {
+            "label": "اعلان پیام‌رسان",
+            "description": "ارسال اعلان به‌صورت پیام یک ربات در پیام‌رسان."
+          },
+          "realtime": {
+            "label": "اتصال‌های زنده",
+            "description": "فرستادن رویدادها به کاربران متصل، همان لحظه که رخ می‌دهند."
+          },
+          "webhooks": {
+            "label": "وب‌هوک‌ها",
+            "description": "خبر دادن رویدادهای این نصب به سامانه‌های بیرونی."
+          },
+          "search": {
+            "label": "جست‌وجوی سایت",
+            "description": "جست‌وجوی عمومی در محتواها و اصطلاح‌های دسته‌بندی."
+          },
+          "menus": {
+            "label": "منوها",
+            "description": "منوهای فروشگاه: سربرگ، پابرگ و منوی بزرگ."
+          },
+          "specs": {
+            "label": "مشخصات",
+            "description": "فرم‌های مشخصات، مقدارهای هر محتوا و مقایسه."
+          },
+          "content_automation": {
+            "label": "خودکارسازی محتوا",
+            "description": "ترجمهٔ ماشینی به زبان‌های دیگر و دستیار نوشتن در پنل."
+          },
+          "image_description": {
+            "label": "توضیح تصویر",
+            "description": "پیش‌نویس متن جایگزین تصویر، با فرستادن هر تصویر به سرویس بینایی تنظیم‌شده."
+          },
+          "albums": {
+            "label": "آلبوم‌ها",
+            "description": "فیلدهای آلبوم با بارگیری عمومی، فقط برای اعضا یا پس از پر کردن فرم."
+          },
+          "wallet": {
+            "label": "کیف پول",
+            "description": "موجودی هر مشتری به هر ارز، با دفتر واریز، برداشت، مسدودی و شارژ."
+          },
+          "payments": {
+            "label": "پرداخت‌ها",
+            "description": "پرداخت برای یک رکورد با درگاه یا با واریز و رسید."
+          },
+          "catalog": {
+            "label": "کاتالوگ",
+            "description": "مرور محصولات، مجموعه‌ها و برندها با فیلتر."
+          },
+          "cart": {
+            "label": "سبد خرید",
+            "description": "سبد خرید مهمان و مشتری، رزرو و هدیه."
+          },
+          "shipping": {
+            "label": "ارسال",
+            "description": "منطقه‌ها، روش‌ها و نرخ‌های ارسال."
+          },
+          "checkout": {
+            "label": "پرداخت و سفارش",
+            "description": "تسویه، چرخهٔ سفارش، پیگیری و صفحه‌های سفارش مشتری."
+          },
+          "coupons": {
+            "label": "کدهای تخفیف",
+            "description": "قواعد و اثرهای تخفیف روی سبد خرید."
+          },
+          "forms": {
+            "label": "فرم‌ها",
+            "description": "فرم‌ها، پیام‌های رسیده و گفت‌وگوی پاسخ."
+          },
+          "newsletter": {
+            "label": "خبرنامه",
+            "description": "عضویت با تأیید، لغو عضویت و فهرست مشترکان."
+          },
+          "cases": {
+            "label": "پرونده‌ها",
+            "description": "پرونده‌های هر شخص، مدارک آن‌ها و صف کار کارشناسان."
+          },
+          "reviews": {
+            "label": "نظرها",
+            "description": "امتیاز ستاره‌ای و نظرهای بررسی‌شده روی محتواها."
+          },
+          "comments": {
+            "label": "دیدگاه‌ها",
+            "description": "دیدگاه‌های رشته‌ای و بررسی‌شده روی محتواها."
+          },
+          "public_profiles": {
+            "label": "نمایه‌های عمومی",
+            "description": "صفحه‌های عمومی اختیاری و بررسی‌شده برای نوشته‌های تأییدشدهٔ هر شخص."
+          }
+        },
+        "group": {
+          "core": "هسته",
+          "security": "امنیت",
+          "platform": "سکو",
+          "notifications": "اعلان‌ها",
+          "content": "محتوا",
+          "wallet": "کیف پول",
+          "payments": "پرداخت‌ها",
+          "commerce": "فروشگاه",
+          "engagement": "تعامل"
+        }
       }
     },
     "divisions": {
@@ -4337,6 +4571,10 @@
                   "label": "تلفن همراه",
                   "help": "با کد کشور و بی‌فاصله، مثل +989120000000.",
                   "placeholder": "+989120000000"
+                },
+                "locale": {
+                  "label": "زبان",
+                  "help": "زبانی که ایمیل‌ها و سایت با او حرف می‌زنند. خالی یعنی زبان پیش‌فرض."
                 }
               }
             },
@@ -4381,6 +4619,9 @@
                 },
                 "consent": {
                   "label": "رضایت خبرنامه"
+                },
+                "locale": {
+                  "label": "زبان"
                 }
               }
             }
@@ -4555,6 +4796,23 @@
           "FAILED": "ناموفق",
           "EXPIRED": "منقضی",
           "DISCHARGED": "انجام شد"
+        },
+        "system-roles": {
+          "developer": {
+            "name": "توسعه‌دهنده"
+          },
+          "super_admin": {
+            "name": "مدیر ارشد"
+          },
+          "editor": {
+            "name": "ویراستار"
+          },
+          "fulfillment": {
+            "name": "پردازش سفارش"
+          },
+          "support": {
+            "name": "پشتیبانی"
+          }
         }
       }
     },
@@ -4953,7 +5211,24 @@
         "edit-title": "ویرایش «{name}»",
         "edit-submit": "ذخیره",
         "edit-toast": "تغییرات ذخیره شد",
-        "back-on": "فیلد دوباره پرسیده می‌شود"
+        "back-on": "فیلد دوباره پرسیده می‌شود",
+        "system-roles": {
+          "developer": {
+            "name": "توسعه‌دهنده"
+          },
+          "super_admin": {
+            "name": "مدیر ارشد"
+          },
+          "editor": {
+            "name": "ویراستار"
+          },
+          "fulfillment": {
+            "name": "پردازش سفارش"
+          },
+          "support": {
+            "name": "پشتیبانی"
+          }
+        }
       }
     },
     "security": {
@@ -5235,7 +5510,30 @@
         "store-down": "اگر شمارنده از کار بیفتد",
         "refuses": "رد می‌کند",
         "lets-through": "می‌پذیرد",
-        "hourly": "شمارنده‌ها ساعتی‌اند؛ پنجرهٔ «۶۰ دقیقه» از ابتدای ساعت حساب می‌شود و ممکن است تا دو ساعت را بگیرد."
+        "hourly": "شمارنده‌ها ساعتی‌اند؛ پنجرهٔ «۶۰ دقیقه» از ابتدای ساعت حساب می‌شود و ممکن است تا دو ساعت را بگیرد.",
+        "sensitive": {
+          "auth": {
+            "sign_in": "ورود",
+            "otp_request": "درخواست کد یک‌بارمصرف",
+            "otp_verify": "تأیید کد یک‌بارمصرف",
+            "password_reset": "بازنشانی گذرواژه"
+          },
+          "commerce": {
+            "payment_attempt": "تلاش برای پرداخت"
+          },
+          "media": {
+            "public_upload": "بارگذاری عمومی فایل"
+          },
+          "engagement": {
+            "form_submission": "ارسال فرم",
+            "reaction": "واکنش به محتوا"
+          }
+        },
+        "how": {
+          "password": "گذرواژه",
+          "otp": "کد یک‌بارمصرف",
+          "google": "گوگل"
+        }
       }
     },
     "organizations": {
@@ -5797,7 +6095,24 @@
         "edit-title": "ویرایش «{name}»",
         "edit-submit": "ذخیره",
         "edit-toast": "تغییرات ذخیره شد",
-        "erased": "{count, plural, =0 {عضویتی ندارد} other {# عضویت}} پاک می‌شود، همراه سفارش‌ها، نوشته‌ها، سبدها، پرونده‌ها، کدهای تخفیف، دعوت‌ها و کلیدهای فروشگاه."
+        "erased": "{count, plural, =0 {عضویتی ندارد} other {# عضویت}} پاک می‌شود، همراه سفارش‌ها، نوشته‌ها، سبدها، پرونده‌ها، کدهای تخفیف، دعوت‌ها و کلیدهای فروشگاه.",
+        "system-roles": {
+          "developer": {
+            "name": "توسعه‌دهنده"
+          },
+          "super_admin": {
+            "name": "مدیر ارشد"
+          },
+          "editor": {
+            "name": "ویراستار"
+          },
+          "fulfillment": {
+            "name": "پردازش سفارش"
+          },
+          "support": {
+            "name": "پشتیبانی"
+          }
+        }
       }
     },
     "roles": {
@@ -6055,7 +6370,7 @@
           "fields": {
             "who": {
               "label": "شخص",
-              "help": "خالی یعنی خودتان. دربارهٔ دیگران دسترسی users.view هم لازم است."
+              "help": "خالی یعنی خودتان. برای پرسیدن دربارهٔ دیگران، دسترسی دیدن کاربران هم لازم است."
             },
             "perm": {
               "label": "دسترسی"
@@ -6233,7 +6548,78 @@
           "content-report": "گزارش محتوا",
           "subscriptions-report": "گزارش اشتراک‌ها",
           "instance-manage": "مدیریت نمونه",
-          "locales-manage": "زبان‌ها"
+          "locales-manage": "زبان‌ها",
+          "media-private_link": "پیوند خصوصی رسانه",
+          "second_factor_reset-manage": "بازنشانی ورود دومرحله‌ای",
+          "storage-configure": "پیکربندی محل نگهداری فایل‌ها",
+          "storage-migrate": "انتقال فایل‌ها بین محل‌های نگهداری",
+          "storage-status": "دیدن وضعیت محل نگهداری فایل‌ها"
+        },
+        "system-roles": {
+          "developer": {
+            "name": "توسعه‌دهنده",
+            "description": "سطح نصب و مالک: همه‌چیز، حتی تنظیمات ریشه که مدیر ارشد به آن‌ها دسترسی ندارد."
+          },
+          "super_admin": {
+            "name": "مدیر ارشد",
+            "description": "همهٔ توانایی‌های مدیریتی، جز آنچه فقط برای توسعه‌دهنده است."
+          },
+          "editor": {
+            "name": "ویراستار",
+            "description": "محتوا، رسانه، فرم‌ها، منوها، دسته‌بندی و مشخصات."
+          },
+          "fulfillment": {
+            "name": "پردازش سفارش",
+            "description": "سفارش‌ها، میز سفارش، ارسال و کوپن‌ها."
+          },
+          "support": {
+            "name": "پشتیبانی",
+            "description": "سرنخ‌ها، خبرنامه، پرونده‌های کاربران و بررسی دیدگاه‌ها."
+          }
+        },
+        "resource": {
+          "layout_templates": "قالب‌های چیدمان",
+          "links": "پیوندها و تغییر مسیرها",
+          "translation_review": "بازبینی ترجمه",
+          "collections": "مجموعه‌ها",
+          "private_links": "پیوندهای خصوصی رسانه",
+          "submissions-personal": "دادهٔ شخصی پیام‌های دریافتی",
+          "orders-reopen": "بازگشایی سفارش",
+          "orders-refund_resolve": "رسیدگی به بازپرداخت",
+          "payments": "بررسی پرداخت‌ها",
+          "order_desk": "میز سفارش",
+          "order_desk-discounts": "تخفیف در میز سفارش",
+          "order_desk-payments": "پرداخت در میز سفارش",
+          "order_desk-unpublished": "کالاهای منتشرنشده در میز سفارش",
+          "coupons-release": "آزادسازی کوپن",
+          "coupons-publish": "انتشار کوپن",
+          "inventory": "موجودی انبار",
+          "inventory_cost": "بهای تمام‌شدهٔ موجودی",
+          "stocktake": "انبارگردانی",
+          "claims": "مرجوعی‌ها و شکایت‌ها",
+          "membership_plans": "طرح‌های عضویت",
+          "subscriptions": "اشتراک‌ها",
+          "users-tax_confirm": "تأیید مشخصات مالیاتی",
+          "users-second_factor": "بازنشانی ورود دومرحله‌ای",
+          "users-wallet_adjust": "اصلاح موجودی کیف پول",
+          "wallet_deposits": "واریزها",
+          "user_merges": "ادغام حساب‌ها",
+          "users-personal": "دادهٔ شخصی",
+          "profile_fields": "فیلدهای پروفایل",
+          "organizations": "سازمان‌ها",
+          "memberships": "عضویت‌ها",
+          "impersonation-readonly": "دیدن از چشم کاربر",
+          "supervision": "نظارت",
+          "history": "جست‌وجوی تاریخچه",
+          "divisions": "کشورها و استان‌ها",
+          "export_destinations": "مقصدهای خروجی",
+          "storage": "محل نگهداری فایل‌ها",
+          "terms_documents": "قوانین و سیاست‌ها",
+          "wallet_top_up_products": "بسته‌های شارژ",
+          "service_clients": "کلاینت‌های سرویس",
+          "webhooks": "وب‌هوک‌ها",
+          "realtime": "اتصال‌های زنده",
+          "broadcasts": "پیام‌های انبوه"
         }
       }
     },
@@ -7394,7 +7780,7 @@
           }
         },
         "field": {
-          "title": "ویرایش «{name}»",
+          "title": "پرسش جدید",
           "side": {
             "an-edit-reaches-everywhere": {
               "title": "ویرایش همه‌جا اثر می‌کند",
@@ -7557,7 +7943,8 @@
         "used-in-more": "و {count, plural, other {# فرم دیگر}}",
         "used-in-first": "پیش از حذف، آن را از این فرم‌ها بردارید.",
         "used-in-unread": "نتوانستیم بخوانیم کدام فرم‌ها این پرسش را دارند. اگر فرمی آن را داشته باشد، حذف رد می‌شود.",
-        "required-here": "اجباری"
+        "required-here": "اجباری",
+        "field-edit-title": "ویرایش «{name}»"
       }
     },
     "layout-templates": {
@@ -12048,6 +12435,15 @@
           "actions": {
             "stop-sending": {
               "label": "توقف ارسال"
+            },
+            "edit-draft": {
+              "label": "ویرایش پیش‌نویس"
+            },
+            "test-and-estimate": {
+              "label": "آزمایش و برآورد"
+            },
+            "send": {
+              "label": "ارسال"
             }
           },
           "more": {
@@ -12142,6 +12538,13 @@
             "before-sending": {
               "title": "پیش از ارسال",
               "body": "با «آزمایش و برآورد» یک پیام واقعی (و شاید پولی) به خودتان می‌رسد و تعداد مخاطبان و هزینه نشان داده می‌شود."
+            },
+            "no-channel": {
+              "title": "کانالی برای ارسال نیست",
+              "body": "پیام انبوه از راه یک کانال اعلان فرستاده می‌شود و هیچ کانالی روشن نیست. اول یک کانال راه بیندازید؛ بعد در فیلد «کانال» دیده می‌شود.",
+              "action": {
+                "label": "راه‌اندازی کانال"
+              }
             }
           },
           "sections": {
@@ -12272,7 +12675,19 @@
         "send-summary": "{channel} · {audience} · {class} · {when}",
         "at-once": "همین که ارسال شود",
         "not-ready": "مخاطبان این پیام دیگر در دسترس نیستند و ارسال نمی‌شود.",
-        "test-failed": "آزمایش فرستاده نشد"
+        "test-failed": "آزمایش فرستاده نشد",
+        "kind": {
+          "email": "ایمیل",
+          "sms": "پیامک",
+          "inbox": "صندوق",
+          "push": "پوش",
+          "chat": "گفتگو"
+        },
+        "audience": {
+          "all_users": "همهٔ مشتریان",
+          "with_identity": "حساب‌های شناخته‌شده نزد یک سرویس ورود"
+        },
+        "channel-choice": "{name} ({kind})"
       }
     },
     "ugc": {
@@ -17939,7 +18354,7 @@
         "refused-person": "رد: سقف هر شخص",
         "refused-process": "رد: سقف هر فرایند",
         "rules": "قواعد اتصال تازه",
-        "rules-note": "این‌ها تنظیمات گروه realtime هستند.",
+        "rules-note": "این‌ها را در تنظیمات، گروه «اتصال‌های زنده» تغییر دهید.",
         "max-person": "حداکثر برای هر شخص",
         "max-process": "حداکثر برای هر فرایند",
         "max-topics": "حداکثر موضوع هر اتصال",
@@ -21870,7 +22285,11 @@
         "inclusive": "با مالیات",
         "exclusive": "مالیات جداگانه",
         "password": "گذرواژه",
-        "passkey": "کلید عبور"
+        "passkey": "کلید عبور",
+        "scheduled": "زمان‌بندی‌شده",
+        "total": "کل",
+        "active": "فعال",
+        "admins": "مدیران"
       },
       "field": {
         "status": "وضعیت",
@@ -21905,6 +22324,200 @@
         "count": "تعداد",
         "percent": "سهم",
         "totalCents": "مبلغ کل"
+      },
+      "widget": {
+        "users": {
+          "signups": {
+            "title": "ثبت‌نام‌های جدید",
+            "description": "مشتری‌های تازه در بازهٔ انتخاب‌شده، با روند روزانه و مقایسه با دورهٔ قبل."
+          },
+          "count": {
+            "title": "تعداد کاربران",
+            "description": "یک شمارش کاربر که می‌توانید آن را به مدیران، مشتری‌ها یا همه محدود کنید."
+          },
+          "totals": {
+            "title": "کاربران در یک نگاه",
+            "description": "شمار کل حساب‌ها، حساب‌های فعال و مدیران."
+          },
+          "recent_signups": {
+            "title": "آخرین ثبت‌نام‌ها",
+            "description": "تازه‌ترین حساب‌های مشتری."
+          }
+        },
+        "security": {
+          "recent_logins": {
+            "title": "آخرین ورودها",
+            "description": "تازه‌ترین تلاش‌های ورود در همهٔ حساب‌ها، با نشانی IP، دستگاه و نتیجه."
+          },
+          "my_account": {
+            "title": "امنیت حساب من",
+            "description": "آخرین ورود، نشانی IP و نشست‌های فعال شما."
+          },
+          "failed_logins": {
+            "title": "ورودهای ناموفق",
+            "description": "تلاش‌های ناموفق ورود در بازه، با روند روزانه و مقایسه با دورهٔ قبل."
+          },
+          "lockouts": {
+            "title": "قفل‌شدن حساب‌ها",
+            "description": "حساب‌هایی که در بازهٔ انتخاب‌شده موقتاً قفل شدند."
+          }
+        },
+        "sales": {
+          "revenue": {
+            "title": "درآمد",
+            "description": "درآمد تسویه‌شده در بازه، به ارز پیش‌فرض، با مقایسه با دورهٔ قبل."
+          },
+          "timeseries": {
+            "title": "روند درآمد",
+            "description": "درآمد تسویه‌شدهٔ هر روز در بازه، به ارز پیش‌فرض."
+          }
+        },
+        "orders": {
+          "by_status": {
+            "title": "سفارش‌ها بر اساس وضعیت",
+            "description": "تعداد سفارش در هر وضعیت."
+          },
+          "recent": {
+            "title": "آخرین سفارش‌ها",
+            "description": "تازه‌ترین سفارش‌ها."
+          }
+        },
+        "commerce": {
+          "rules": {
+            "title": "قواعد فروش",
+            "description": "برای هر نوع فروشگاه: ارز، رفتار مالیات و هشدارهای پیکربندی."
+          },
+          "tax_summary": {
+            "title": "مالیات دریافت‌شده",
+            "description": "مبلغ خالص، مالیات و ناخالص دریافت‌شده در بازه، به تفکیک ارز."
+          },
+          "wallet": {
+            "title": "بدهی کیف پول",
+            "description": "ماندهٔ اعتباری که به مشتری‌ها بدهکاریم، به تفکیک ارز."
+          }
+        },
+        "leads": {
+          "unread": {
+            "title": "پیام‌های خوانده‌نشده",
+            "description": "ارسال‌های فرم که هنوز خوانده نشده‌اند، با شمار پیام‌های تازه."
+          },
+          "recent": {
+            "title": "آخرین پیام‌ها",
+            "description": "تازه‌ترین ارسال‌های فرم، با وضعیت و نشانی IP."
+          }
+        },
+        "forms": {
+          "submissions_timeseries": {
+            "title": "روند ارسال فرم‌ها",
+            "description": "تعداد ارسال فرم در هر روز از بازه."
+          }
+        },
+        "i18n": {
+          "coverage": {
+            "title": "پوشش ترجمه",
+            "description": "درصد کامل بودن ترجمه در هر زبان."
+          }
+        },
+        "content": {
+          "by_status": {
+            "title": "محتوا بر اساس وضعیت",
+            "description": "شمار محتوای پیش‌نویس، منتشرشده، زمان‌بندی‌شده و بایگانی‌شده."
+          },
+          "recent_published": {
+            "title": "تازه‌های منتشرشده",
+            "description": "محتوایی که اخیراً منتشر شده است."
+          }
+        },
+        "system": {
+          "readiness": {
+            "title": "آمادگی سیستم",
+            "description": "سلامت لحظه‌ای پایگاه داده و حافظهٔ نهان."
+          },
+          "notification_failures": {
+            "title": "ارسال‌های ناموفق اعلان",
+            "description": "اعلان‌هایی که در بازه ارسال نشدند."
+          },
+          "model_spend": {
+            "title": "هزینهٔ مدل در این ماه",
+            "description": "هزینه‌ای که این نمونه در ماه جاری تا امروز به ارائه‌دهندهٔ مدل بیرونی پرداخته است."
+          }
+        },
+        "kernel": {
+          "realtime": {
+            "title": "اتصال‌های زنده",
+            "description": "اتصال‌های لحظه‌ای باز در کل نمونه."
+          }
+        },
+        "activity": {
+          "audit_feed": {
+            "title": "فعالیت‌های اخیر",
+            "description": "آخرین کارهای مدیران از گزارش رویدادها."
+          }
+        },
+        "cases": {
+          "open": {
+            "title": "پرونده‌های باز",
+            "description": "پرونده‌هایی که هنوز بسته نشده‌اند؛ صف کار کارشناس."
+          },
+          "pending_docs": {
+            "title": "مدارک در انتظار بررسی",
+            "description": "مدارک بارگذاری‌شدهٔ پرونده‌ها که منتظر تأیید یا رد هستند."
+          },
+          "recent": {
+            "title": "آخرین پرونده‌ها",
+            "description": "تازه‌ترین پرونده‌ها، با کد پیگیری و وضعیت."
+          }
+        },
+        "ugc": {
+          "pending": {
+            "title": "در انتظار بررسی",
+            "description": "نظرها و دیدگاه‌هایی که باید تأیید یا رد شوند."
+          },
+          "recent": {
+            "title": "آخرین نظرها و دیدگاه‌ها",
+            "description": "تازه‌ترین نظرها و دیدگاه‌ها، با وضعیت."
+          },
+          "top_reported": {
+            "title": "بیشترین گزارش تخلف",
+            "description": "نوشته‌های تأییدشده‌ای که بیشترین گزارش تخلف را دارند."
+          }
+        }
+      },
+      "category": {
+        "users": "کاربران",
+        "security": "امنیت",
+        "sales": "فروش",
+        "leads": "پیام‌ها",
+        "content": "محتوا",
+        "system": "سیستم",
+        "activity": "فعالیت",
+        "media": "رسانه",
+        "coupons": "کدهای تخفیف",
+        "newsletter": "خبرنامه",
+        "taxonomy": "دسته‌بندی",
+        "shipping": "ارسال",
+        "specs": "مشخصات",
+        "cases": "پرونده‌ها",
+        "ugc": "نظرها و دیدگاه‌ها"
+      },
+      "check": {
+        "database": "پایگاه داده",
+        "redis": "حافظهٔ نهان"
+      },
+      "delta": {
+        "previous": "نسبت به {days, number} روز قبل",
+        "new": "تازه"
+      },
+      "config": {
+        "role": {
+          "title": "حساب‌ها",
+          "description": "کدام حساب‌ها شمرده شوند.",
+          "option": {
+            "ADMIN": "مدیران",
+            "CUSTOMER": "مشتری‌ها",
+            "all": "همه"
+          }
+        }
       }
     },
     "reports": {
@@ -22222,7 +22835,7 @@
                 },
                 "sendAt": {
                   "label": "ساعت ارسال",
-                  "help": "به وقت گزارش‌های فروشگاه، مثل 06:00"
+                  "help": "به وقت گزارش‌های فروشگاه، مثل ۰۶:۰۰"
                 }
               }
             },
@@ -24708,7 +25321,169 @@
         "entry-note": "این ردیف می‌گوید چیزی تغییر کرد. «از چه به چه» در این ردیف نیست.",
         "close": "بستن",
         "export-note": "فایل به‌صورت یک کار خروجی ساخته می‌شود.",
-        "no-acts": "کاری ثبت نشده"
+        "no-acts": "کاری ثبت نشده",
+        "activity": {
+          "system": "سامانه",
+          "someone": "یک مدیر",
+          "thing": "یک مورد",
+          "fallback": "<actor>{who}</actor> تغییری در <target>{what}</target> ثبت کرد",
+          "target": {
+            "asset": "فایل رسانه",
+            "automation_provider": "ارائه‌دهندهٔ خودکارسازی",
+            "broadcast": "پیام همگانی",
+            "bulk_export": "خروجی",
+            "campaign": "کمپین",
+            "chat_bot_update": "پیام ربات گفت‌وگو",
+            "claim": "درخواست مرجوعی",
+            "claim_reason": "دلیل مرجوعی",
+            "collection": "مجموعه",
+            "content_field": "فیلد محتوا",
+            "content_type": "نوع محتوا",
+            "coupon": "کد تخفیف",
+            "coupon_rulebook": "طرح تخفیف",
+            "currency": "ارز",
+            "customer_group": "گروه مشتری",
+            "customer_tax_profile": "پروفایل مالیاتی مشتری",
+            "division": "مکان",
+            "entry": "محتوا",
+            "entry_spec": "مشخصات محتوا",
+            "exchange_rate": "نرخ تبدیل",
+            "export_destination": "مقصد خروجی",
+            "export_schedule": "زمان‌بندی خروجی",
+            "field_set": "مجموعه فیلد",
+            "form": "فرم",
+            "form_field": "فیلد فرم",
+            "glossary_term": "واژهٔ واژه‌نامه",
+            "history": "سابقه",
+            "ip_block": "مسدودی IP",
+            "label": "برچسب",
+            "legal_document": "سند حقوقی",
+            "link_check_run": "بررسی پیوندها",
+            "membership_plan": "طرح عضویت",
+            "membership_plan_category": "دستهٔ طرح عضویت",
+            "menu": "منو",
+            "menu_item": "مورد منو",
+            "not_found_path": "نشانی یافت‌نشده",
+            "notification_channel": "کانال اعلان",
+            "notification_event": "رویداد اعلان",
+            "notification_reminder": "یادآور",
+            "order": "سفارش",
+            "organization": "سازمان",
+            "payment_method": "روش پرداخت",
+            "payment_transaction": "پرداخت",
+            "price_list": "فهرست قیمت",
+            "product_option_media": "تصاویر گزینهٔ محصول",
+            "product_unit": "واحد محصول",
+            "queue": "صف",
+            "recipe_application": "بستهٔ آماده",
+            "redirect": "تغییر مسیر",
+            "remark": "یادداشت",
+            "report": "گزارش",
+            "retention": "قاعدهٔ نگه‌داری",
+            "role": "نقش",
+            "service_client": "کلاینت سرویس",
+            "setting": "تنظیم",
+            "shipping": "تنظیمات ارسال",
+            "short_link": "پیوند کوتاه",
+            "spec_form": "فرم مشخصات",
+            "spec_group": "گروه مشخصات",
+            "spec_key": "مشخصه",
+            "stock_reason": "دلیل جابه‌جایی موجودی",
+            "stocktake": "انبارگردانی",
+            "storage": "فضای ذخیره‌سازی",
+            "storage_location": "محل ذخیره‌سازی",
+            "storage_migration": "انتقال فضای ذخیره‌سازی",
+            "submission": "ارسال فرم",
+            "subscription": "اشتراک",
+            "tax_class": "ردهٔ مالیاتی",
+            "taxonomy": "دسته‌بندی",
+            "tax_rate": "نرخ مالیات",
+            "tax_zone": "منطقهٔ مالیاتی",
+            "term": "اصطلاح دسته‌بندی",
+            "terms_document": "سند شرایط",
+            "timeline_node": "مرحلهٔ خط زمانی",
+            "transfer": "انتقال",
+            "translation": "ترجمه",
+            "upload_policy": "سیاست بارگذاری",
+            "user": "کاربر",
+            "wallet_top_up_product": "بستهٔ شارژ کیف پول",
+            "webhook_subscription": "وب‌هوک",
+            "ugc_post": "نوشتهٔ کاربر",
+            "case": "پرونده",
+            "case_document": "مدرک پرونده",
+            "form_submission": "ارسال فرم",
+            "public_profile": "نمایهٔ عمومی",
+            "recipe": "بستهٔ آماده",
+            "refund_attempt": "بازپرداخت",
+            "transfer_job": "انتقال",
+            "wallet": "کیف پول",
+            "feature": "قابلیت",
+            "bulk_translation_run": "ترجمهٔ گروهی"
+          },
+          "verb": {
+            "create": "<actor>{who}</actor> <target>{what}</target> را ساخت",
+            "update": "<actor>{who}</actor> <target>{what}</target> را تغییر داد",
+            "delete": "<actor>{who}</actor> <target>{what}</target> را حذف کرد",
+            "write": "<actor>{who}</actor> <target>{what}</target> را ذخیره کرد",
+            "reorder": "<actor>{who}</actor> ترتیب <target>{what}</target> را عوض کرد",
+            "restore": "<actor>{who}</actor> <target>{what}</target> را بازگرداند",
+            "publish": "<actor>{who}</actor> <target>{what}</target> را منتشر کرد",
+            "status_change": "<actor>{who}</actor> وضعیت <target>{what}</target> را تغییر داد",
+            "enable": "<actor>{who}</actor> <target>{what}</target> را روشن کرد",
+            "disable": "<actor>{who}</actor> <target>{what}</target> را خاموش کرد",
+            "apply": "<actor>{who}</actor> <target>{what}</target> را اعمال کرد",
+            "moderate": "<actor>{who}</actor> <target>{what}</target> را بررسی کرد",
+            "revoke": "<actor>{who}</actor> <target>{what}</target> را باطل کرد",
+            "remove": "<actor>{who}</actor> <target>{what}</target> را برداشت",
+            "approve": "<actor>{who}</actor> <target>{what}</target> را تأیید کرد",
+            "reject": "<actor>{who}</actor> <target>{what}</target> را رد کرد",
+            "cancel": "<actor>{who}</actor> <target>{what}</target> را لغو کرد",
+            "complete": "<actor>{who}</actor> <target>{what}</target> را کامل کرد",
+            "confirm": "<actor>{who}</actor> <target>{what}</target> را تأیید کرد",
+            "open": "<actor>{who}</actor> <target>{what}</target> را باز کرد",
+            "upload": "<actor>{who}</actor> <target>{what}</target> را بارگذاری کرد",
+            "download": "<actor>{who}</actor> <target>{what}</target> را بارگیری کرد",
+            "send": "<actor>{who}</actor> <target>{what}</target> را فرستاد",
+            "import": "<actor>{who}</actor> <target>{what}</target> را وارد کرد",
+            "assign": "<actor>{who}</actor> <target>{what}</target> را واگذار کرد",
+            "trash": "<actor>{who}</actor> <target>{what}</target> را به سطل زباله برد",
+            "test": "<actor>{who}</actor> <target>{what}</target> را آزمود",
+            "start": "<actor>{who}</actor> <target>{what}</target> را آغاز کرد",
+            "report": "<actor>{who}</actor> <target>{what}</target> را گزارش کرد"
+          },
+          "act": {
+            "create": "ساخت",
+            "update": "ویرایش",
+            "delete": "حذف",
+            "write": "ذخیره",
+            "reorder": "تغییر ترتیب",
+            "restore": "بازگردانی",
+            "publish": "انتشار",
+            "status_change": "تغییر وضعیت",
+            "enable": "روشن کردن",
+            "disable": "خاموش کردن",
+            "apply": "اعمال",
+            "moderate": "بررسی",
+            "revoke": "ابطال",
+            "remove": "برداشتن",
+            "approve": "تأیید",
+            "reject": "رد",
+            "cancel": "لغو",
+            "complete": "تکمیل",
+            "confirm": "تأیید",
+            "open": "باز کردن",
+            "upload": "بارگذاری",
+            "download": "بارگیری",
+            "send": "ارسال",
+            "import": "ورود داده",
+            "assign": "واگذاری",
+            "trash": "انتقال به سطل زباله",
+            "test": "آزمایش",
+            "start": "آغاز",
+            "report": "گزارش تخلف"
+          },
+          "change": "تغییر"
+        }
       }
     },
     "imports": {

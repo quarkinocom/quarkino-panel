@@ -139,7 +139,30 @@ export const config: PageConfig = {
       title: "title",
       path: "/engagement/broadcasts/[id]",
       back: "list",
+      // A draft is opened to be finished: what the list's row offers, the page offers too.
       actions: [
+        {
+          id: "edit-draft",
+          label: "views.detail.actions.edit-draft.label",
+          icon: "edit",
+          operation: updateBroadcast,
+          to: "view:form",
+        },
+        {
+          id: "test-and-estimate",
+          label: "views.detail.actions.test-and-estimate.label",
+          icon: "eye",
+          operation: previewBroadcast,
+          to: "dialog:preview",
+        },
+        {
+          id: "send",
+          label: "views.detail.actions.send.label",
+          icon: "send",
+          primary: true,
+          operation: sendBroadcast,
+          to: "dialog:send",
+        },
         {
           id: "stop-sending",
           label: "views.detail.actions.stop-sending.label",
@@ -364,6 +387,18 @@ export const config: PageConfig = {
         },
       ],
       side: [
+        {
+          id: "no-channel",
+          type: "callout",
+          title: "views.form.side.no-channel.title",
+          tone: "warning",
+          body: "views.form.side.no-channel.body",
+          action: {
+            id: "set-up-channel",
+            label: "views.form.side.no-channel.action.label",
+            icon: "plus",
+          },
+        },
         {
           id: "before-sending",
           type: "callout",
