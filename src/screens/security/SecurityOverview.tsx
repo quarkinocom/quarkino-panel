@@ -6,6 +6,7 @@ import * as React from "react";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
+import { ErrorState } from "@/components/ui/error-state";
 import { Heading } from "@/components/ui/heading-level";
 import {
   Item,
@@ -21,6 +22,7 @@ import { SkeletonText } from "@/components/ui/skeleton";
 import { StatRow } from "@/components/ui/stat-row";
 import { getIpBlockOverview } from "@/lib/api/generated/quarkino-operations";
 import { emptyListQuery } from "@/lib/api/list-query";
+import { useSession } from "@/lib/api/react/SessionProvider";
 import type { ColumnBindings, RowSource } from "@/lib/pages/binding";
 import { PageColumns, ReadFailure } from "@/lib/pages/blocks";
 import { usePage, useRecord } from "@/lib/pages/PageProvider";
@@ -188,8 +190,11 @@ function LatestFailed() {
 
 /** Who is trying to get in, and what is refused because of it. */
 export function SecurityOverview() {
-  const { reading, viewHref } = usePage();
+  const { reading, viewHref, offered } = usePage();
+  const { session } = useSession();
   const { words } = reading;
+  // Every read on this page asks for the same permission: one refusal, not four.
+  if (session && !offered(getIpBlockOverview)) return <ErrorState kind="forbidden" />;
   return (
     <div className="flex flex-col gap-8">
       <CountersDegraded />
