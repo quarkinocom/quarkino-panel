@@ -82,7 +82,14 @@ const listing: ListBinding<Listed> = {
     n: { value: (taxonomy) => taxonomy.name },
     k: { value: (taxonomy) => taxonomy.key, sort: "key" },
     s: { value: (taxonomy, reading) => structure(taxonomy, reading) },
-    t: { value: (taxonomy, reading) => types(taxonomy.contentTypeKeys, reading) },
+    t: {
+      // The keys are named by the types they stand for; none means every type.
+      value: ({ contentTypeKeys }, reading) =>
+        contentTypeKeys && contentTypeKeys.length > 0
+          ? contentTypeKeys.map((key) => ({ label: key, tone: "neutral" as const }))
+          : types(contentTypeKeys, reading),
+      names: contentTypes,
+    },
     a: { value: (taxonomy, reading) => standing(taxonomy.isActive, reading) },
     u: { value: (taxonomy) => taxonomy.updatedAt },
   },

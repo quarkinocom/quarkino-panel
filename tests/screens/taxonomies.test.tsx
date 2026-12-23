@@ -22,6 +22,9 @@ test("the list draws each taxonomy and leads to its page", async () => {
     screen.getByRole("link", { name: "New taxonomy" }).getAttribute("href"),
     "/content/taxonomy/new",
   );
+  // The types it is used on are named, not shown by their keys.
+  assert.ok((await screen.findAllByText("Product")).length > 0);
+  assert.ok(screen.queryByText("product") === null);
 });
 
 test("a refused list is refused and offers nothing to create", async () => {
