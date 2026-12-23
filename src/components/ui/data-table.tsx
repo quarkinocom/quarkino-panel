@@ -798,6 +798,12 @@ export function DataTable<T>({
           }
           style={virtualise ? { maxHeight: viewportRows * rowHeight } : undefined}
           className={cn(
+            // The list is one surface: a card with its own edge, so its rows do
+            // not sit on the page's ground with only the pinned cells filled in.
+            "border-border bg-surface rounded-surface border",
+            // A pinned cell is filled so the rows scrolling under it do not show
+            // through; a selected row's pinned cell takes the selection's fill.
+            "[&_tbody_tr[data-selected]>*:first-child]:bg-primary-subtle",
             virtualise && "focus-visible:outline-ring overflow-y-auto focus-visible:outline-2",
           )}
         >
@@ -842,7 +848,7 @@ export function DataTable<T>({
               </colgroup>
             )}
 
-            <TableHeader className={cn(virtualise && "bg-surface z-raised sticky top-0")}>
+            <TableHeader className={cn("bg-surface-raised", virtualise && "z-raised sticky top-0")}>
               <TableRow
                 ref={head}
                 aria-rowindex={virtualise ? 1 : undefined}
