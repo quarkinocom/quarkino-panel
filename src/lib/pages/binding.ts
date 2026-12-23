@@ -430,6 +430,12 @@ export interface ActionBinding<T> {
   query?(record: T, page: PageParams): Record<string, string>;
   /** Another screen's page, for an action that opens one. `null` where this record has none. */
   href?(record: T, page: PageParams): string | null;
+  /**
+   * For a switch's action this record does not have: why it keeps its state. The
+   * switch is then drawn at full strength, read-only, with this as its description,
+   * rather than faded as one this operator may not touch.
+   */
+  held?(record: T, reading: Reading): string | null;
 }
 
 /** Values for the `{name}` and its like in a dialog's words. `name` is there already. */

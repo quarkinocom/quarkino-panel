@@ -187,8 +187,30 @@ export function ActionSwitch({
   subject: Subject;
   label: string;
 }) {
+  const { binding, reading } = usePage();
   const { available, start } = usePageActions();
+  const reasonId = React.useId();
   const offered = action !== undefined && available(action, subject);
+  const held =
+    action && !offered ? binding.actions?.[action.id]?.held?.(subject.record, reading) : null;
+  if (held) {
+    // Kept as it is by the record itself, not by who is looking: the state is
+    // read at full strength, the switch keeps its tab stop, and it says why.
+    return (
+      <>
+        <Switch
+          aria-label={`${subject.name}: ${label}`}
+          aria-readonly="true"
+          aria-describedby={reasonId}
+          checked={checked}
+          onCheckedChange={() => undefined}
+        />
+        <span id={reasonId} className="sr-only">
+          {held}
+        </span>
+      </>
+    );
+  }
   return (
     <Switch
       aria-label={`${subject.name}: ${label}`}
