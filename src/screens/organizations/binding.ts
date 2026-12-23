@@ -16,10 +16,12 @@ import type {
   FormDialogBinding,
   ListBinding,
   PageBinding,
+  PageParams,
   Reading,
   RecordBinding,
   TableBlockBinding,
 } from "@/lib/pages/binding";
+import { roleKeyName, roleName } from "@/screens/roles/system-roles";
 
 import { DeleteOrganizationDialog } from "./DeleteOrganizationDialog";
 
@@ -61,7 +63,10 @@ const roleId = (value: unknown) => (text(value) === NO_ROLE ? null : text(value)
 /** A role is its id to the server, and its name to a person. */
 const roles = {
   operation: listRoles,
-  choice: (role: Role) => ({ value: role.id, label: role.name }),
+  choice: (role: Role, _page: PageParams, _about: unknown, { words }: Reading) => ({
+    value: role.id,
+    label: roleName(role, words),
+  }),
 };
 
 const list: ListBinding<Listed> = {
@@ -93,7 +98,9 @@ const whoIs = (member: Member) =>
   member.userId;
 
 const roleOf = (roleKey: string | null | undefined, { words }: Reading): Chip =>
-  roleKey ? { label: roleKey, tone: "neutral" } : { label: words("no-role"), tone: "neutral" };
+  roleKey
+    ? { label: roleKeyName(roleKey, words), tone: "neutral" }
+    : { label: words("no-role"), tone: "neutral" };
 
 const members: TableBlockBinding<Member> = {
   kind: "table",

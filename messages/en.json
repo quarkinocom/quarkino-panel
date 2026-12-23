@@ -4552,6 +4552,23 @@
           "FAILED": "Failed",
           "EXPIRED": "Expired",
           "DISCHARGED": "Carried out"
+        },
+        "system-roles": {
+          "developer": {
+            "name": "Developer"
+          },
+          "super_admin": {
+            "name": "Super admin"
+          },
+          "editor": {
+            "name": "Editor"
+          },
+          "fulfillment": {
+            "name": "Fulfillment"
+          },
+          "support": {
+            "name": "Support"
+          }
         }
       }
     },
@@ -4950,7 +4967,24 @@
         "edit-title": "Edit “{name}”",
         "edit-submit": "Save",
         "edit-toast": "Changes saved",
-        "back-on": "The field is asked again"
+        "back-on": "The field is asked again",
+        "system-roles": {
+          "developer": {
+            "name": "Developer"
+          },
+          "super_admin": {
+            "name": "Super admin"
+          },
+          "editor": {
+            "name": "Editor"
+          },
+          "fulfillment": {
+            "name": "Fulfillment"
+          },
+          "support": {
+            "name": "Support"
+          }
+        }
       }
     },
     "security": {
@@ -5794,7 +5828,24 @@
         "edit-title": "Edit “{name}”",
         "edit-submit": "Save",
         "edit-toast": "Changes saved",
-        "erased": "{count, plural, =0 {No memberships} one {# membership} other {# memberships}} will be erased, with its orders, entries, carts, cases, coupons, invitations and storefront keys."
+        "erased": "{count, plural, =0 {No memberships} one {# membership} other {# memberships}} will be erased, with its orders, entries, carts, cases, coupons, invitations and storefront keys.",
+        "system-roles": {
+          "developer": {
+            "name": "Developer"
+          },
+          "super_admin": {
+            "name": "Super admin"
+          },
+          "editor": {
+            "name": "Editor"
+          },
+          "fulfillment": {
+            "name": "Fulfillment"
+          },
+          "support": {
+            "name": "Support"
+          }
+        }
       }
     },
     "roles": {
@@ -6231,6 +6282,28 @@
           "subscriptions-report": "Subscription reports",
           "instance-manage": "Manage the instance",
           "locales-manage": "Languages"
+        },
+        "system-roles": {
+          "developer": {
+            "name": "Developer",
+            "description": "The install/owner tier: everything, including the root settings a super-admin cannot reach."
+          },
+          "super_admin": {
+            "name": "Super admin",
+            "description": "Every administrative capability except the developer-only tier."
+          },
+          "editor": {
+            "name": "Editor",
+            "description": "Content, media, forms, menus, taxonomy and specs."
+          },
+          "fulfillment": {
+            "name": "Fulfillment",
+            "description": "Orders, the order desk, shipping and coupons."
+          },
+          "support": {
+            "name": "Support",
+            "description": "Leads, newsletter, user cases and community moderation."
+          }
         }
       }
     },

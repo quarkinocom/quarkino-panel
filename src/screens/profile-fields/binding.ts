@@ -14,8 +14,10 @@ import type {
   FormBinding,
   ListBinding,
   PageBinding,
+  PageParams,
   Reading,
 } from "@/lib/pages/binding";
+import { roleName } from "@/screens/roles/system-roles";
 
 import { DeleteFieldDialog } from "./DeleteFieldDialog";
 
@@ -96,7 +98,10 @@ const SURFACES = {
 /** Roles are read from the roles list: a role is its id to the server. */
 const roles = {
   operation: listRoles,
-  choice: (role: Role) => ({ value: role.id, label: role.name }),
+  choice: (role: Role, _page: PageParams, _about: unknown, { words }: Reading) => ({
+    value: role.id,
+    label: roleName(role, words),
+  }),
 };
 
 const shared: FieldBindings = {

@@ -19,6 +19,7 @@ import type {
   FormDialogBinding,
   ListBinding,
   PageBinding,
+  PageParams,
   Reading,
   RecordBinding,
   RecordSource,
@@ -26,6 +27,7 @@ import type {
   TimelineBlockBinding,
 } from "@/lib/pages/binding";
 import { instantOf } from "@/lib/pages/instant";
+import { roleName } from "@/screens/roles/system-roles";
 
 import { savedViewsFor } from "../saved-views";
 
@@ -317,10 +319,12 @@ const roles: FormDialogBinding<HeldRoles> = {
       name: "roleIds",
       choices: {
         operation: listRoles,
-        choice: ({ id, name }: Answer<"listRoles">["roles"][number]) => ({
-          value: id,
-          label: name,
-        }),
+        choice: (
+          role: Answer<"listRoles">["roles"][number],
+          _page: PageParams,
+          _about: unknown,
+          { words }: Reading,
+        ) => ({ value: role.id, label: roleName(role, words) }),
       },
     },
   },
