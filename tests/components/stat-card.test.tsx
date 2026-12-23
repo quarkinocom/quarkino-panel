@@ -66,7 +66,7 @@ test("a money change is minor units too, like the value it changes", () => {
 
 test("two figures read together stay in their order, left to right, and a missing one is a dash", () => {
   const { container } = renderPanel(<StatCard label="SSE / WebSocket" value={24} second={118} />);
-  const pair = container.querySelector("[dir=ltr]")!;
+  const pair = container.querySelector("span[dir=ltr]")!;
   assert.match(pair.textContent ?? "", /^24 \/ 118$/);
   const { container: half } = renderPanel(
     <StatCard label="Auto / manual" value={2} second={null} />,

@@ -182,7 +182,7 @@ test("a problem is worded in Persian too", async () => {
 
 test("the screen is Persian for a Persian reader", async () => {
   renderScreen(list, { ...as, locale: "fa" });
-  assert.ok(await screen.findByRole("row", { name: /Prices/ }));
+  assert.ok(await screen.findByRole("row", { name: /قیمت‌ها/ }));
 });
 
 test("in Persian an importer the panel knows is named in Persian, and one it does not keeps its own name", async () => {
