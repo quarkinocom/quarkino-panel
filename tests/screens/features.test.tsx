@@ -41,9 +41,9 @@ test("the switch asks first, and moves once the server has", async () => {
 
 test("a feature something else needs, or a core one, does not switch off", async () => {
   renderScreen(<FeaturesScreen />, all);
-  assert.equal(((await switchOf("Catalog")) as HTMLButtonElement).disabled, true);
+  assert.equal(((await switchOf("Catalogue")) as HTMLButtonElement).disabled, true);
   assert.equal(((await switchOf("Settings")) as HTMLButtonElement).disabled, true);
-  assert.equal(((await switchOf("Checkout")) as HTMLButtonElement).disabled, false);
+  assert.equal(((await switchOf("Checkout and orders")) as HTMLButtonElement).disabled, false);
 });
 
 test("who may only read sees the state and no way to change it", async () => {
@@ -64,4 +64,14 @@ test("several at once sends what changed and names what was refused", async () =
   assert.ok(within(alert).getByText("Shipping"));
   assert.ok(within(alert).queryByText("SMS") === null);
   assert.deepEqual(writes(sent)[0]!.body, { features: { shipping: false, sms: true } });
+});
+
+test("in Persian, the features and their groups are named, and one the panel does not know keeps the server's name", async () => {
+  renderScreen(<FeaturesScreen />, { ...all, locale: "fa" });
+  assert.ok(await screen.findByText("نظرها"));
+  assert.ok(screen.getAllByText("فروشگاه").length > 0);
+  assert.ok(screen.queryByText("Reviews") === null);
+  assert.ok(screen.queryByText("commerce") === null);
+  // The server's own words for a feature it added after this panel was built.
+  assert.ok(screen.getByText("SMS"));
 });

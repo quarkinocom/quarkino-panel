@@ -9,7 +9,7 @@ import type { CustomDialogProps } from "@/lib/pages/binding";
 import { DialogHeading } from "@/lib/pages/PageDialogs";
 import { usePage, useRecord } from "@/lib/pages/PageProvider";
 
-import { everyFeature, type Feature } from "./features";
+import { everyFeature, labelOf, type Feature } from "./features";
 
 /** Why a feature stays on, and what has to go off before it can. */
 export function RefusedDialog({ record, onClose }: CustomDialogProps) {
@@ -21,7 +21,10 @@ export function RefusedDialog({ record, onClose }: CustomDialogProps) {
 
   return (
     <Modal isOpen onClose={onClose} layout="sections">
-      <DialogHeading dialog={dialog} values={{ name: feature.label }} />
+      <DialogHeading
+        dialog={dialog}
+        values={{ name: labelOf(feature.key, feature.label, words) }}
+      />
       <ModalBody scroll className="flex flex-col gap-4">
         {feature.core ? (
           <p className="text-theme-sm text-foreground">{words("core-body")}</p>
@@ -34,7 +37,7 @@ export function RefusedDialog({ record, onClose }: CustomDialogProps) {
                   <ItemContent>
                     <ItemTitle>
                       <span dir="auto">
-                        {features.find((one) => one.key === key)?.label ?? key}
+                        {labelOf(key, features.find((one) => one.key === key)?.label, words)}
                       </span>
                     </ItemTitle>
                     <ItemDescription>

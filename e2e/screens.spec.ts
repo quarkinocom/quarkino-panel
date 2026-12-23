@@ -95,7 +95,7 @@ test("the account page opens every tab", async ({ page, consoleErrors }) => {
     ["Security", "Work laptop"],
     ["Sessions", "Chrome on Linux"],
     ["Activity", "Signed in"],
-    ["Notifications", "My cases"],
+    ["Notifications", "Case progress"],
   ] as const) {
     await page.getByRole("tab", { name: tab }).click();
     await expect(page.getByText(seen).first()).toBeVisible();

@@ -98,7 +98,7 @@ test("a new state never takes the key of one that is there", async () => {
   assert.equal(writes(sent).length, 0);
 });
 
-test("an edited state keeps what the form does not ask", async () => {
+test("an edited state keeps what the form does not ask, and a new name drops the shipped one", async () => {
   const { sent } = renderScreen(stateForm, { ...as, search: "?key=paid" });
   await type(/^Name/, "Settled");
   submit();
@@ -106,7 +106,7 @@ test("an edited state keeps what the form does not ask", async () => {
   assert.deepEqual(writes(sent)[0]!.body, {
     key: "paid",
     name: "Settled",
-    nameKey: "order_state.paid",
+    nameKey: null,
     category: "PROCESSING",
     sortOrder: 20,
     paid: true,
@@ -198,4 +198,97 @@ test("the workflow is in Persian where the panel is", async () => {
   renderScreen(graph, { ...as, locale: "fa" });
   assert.ok(await screen.findByRole("heading", { level: 1, name: "گردش‌کار سفارش" }));
   assert.ok((await screen.findAllByText(/خودکار پس از ۴۸ ساعت/)).length > 0);
+});
+
+/** The workflow a fresh instance has, as the server sends it: in English, with its keys. */
+const shipped = () => ({
+  ok: true,
+  status: 200,
+  body: {
+    version: 1,
+    states: [
+      {
+        key: "pending_payment",
+        name: "Awaiting payment",
+        nameKey: "order_state.pending_payment",
+        category: "PENDING",
+        sortOrder: 10,
+      },
+      { key: "paid", name: "Settled", nameKey: null, category: "PROCESSING", sortOrder: 20 },
+      {
+        key: "cancelled",
+        name: "Cancelled",
+        nameKey: "order_state.cancelled",
+        category: "CANCELLED",
+        sortOrder: 70,
+      },
+    ],
+    transitions: [
+      {
+        key: "settle_payment",
+        label: "Payment received",
+        fromKey: "pending_payment",
+        toKey: "paid",
+        allowAdmin: true,
+        postEffectKeys: ["post.notify:order.confirmation"],
+      },
+      {
+        key: "cancel_unpaid",
+        label: "Call it off",
+        fromKey: "pending_payment",
+        toKey: "cancelled",
+        allowAdmin: true,
+        guardKeys: ["guard.payment_unsettled"],
+      },
+    ],
+    effects: [
+      { key: "guard.payment_unsettled", kind: "guard", description: "No money has settled." },
+      {
+        key: "post.notify",
+        kind: "post",
+        description: "Sends the notification named after the colon.",
+      },
+      { key: "effect.made_up", kind: "effect", description: "Something only this shop does." },
+    ],
+    problems: [],
+  },
+});
+
+test("what the server ships is named in Persian, and what an operator renamed keeps its name", async () => {
+  renderScreen(graph, {
+    ...as,
+    locale: "fa",
+    answer: (spec) => (spec.method === "GET" ? shipped() : null),
+  });
+  assert.ok(await screen.findByText("در انتظار پرداخت"));
+  assert.ok(screen.getByText("تسویهٔ پرداخت"));
+  assert.ok(screen.getAllByText(/به لغوشده/).length > 0);
+  // Renamed by the operator: the shipped word would hide it.
+  assert.ok(screen.getByText("Settled"));
+  assert.ok(screen.getByText("Call it off"));
+  assert.equal(screen.queryByText("Awaiting payment"), null);
+  assert.equal(screen.queryByText("Payment received"), null);
+});
+
+test("the server's handlers are named and explained in Persian, and one it added is its own", async () => {
+  renderScreen(graph, {
+    ...as,
+    locale: "fa",
+    answer: (spec) => (spec.method === "GET" ? shipped() : null),
+  });
+  await tab("اثرها");
+  assert.ok(await screen.findByText("پرداختی نرسیده"));
+  assert.ok(screen.getByText(/هیچ پولی، حتی بخشی از آن/));
+  assert.ok(screen.getByText("فرستادن اعلان"));
+  assert.ok(screen.getByText("effect.made_up"));
+  assert.ok(screen.getByText("Something only this shop does."));
+  assert.equal(screen.queryByText("guard.payment_unsettled"), null);
+});
+
+test("an edited state whose name stays keeps the shipped name's key", async () => {
+  const { sent } = renderScreen(stateForm, { ...as, search: "?key=paid" });
+  await screen.findByLabelText(/^Name/);
+  submit();
+  await waitFor(() => assert.equal(writes(sent).length, 1));
+  assert.equal((writes(sent)[0]!.body as { nameKey?: string }).nameKey, "order_state.paid");
 });

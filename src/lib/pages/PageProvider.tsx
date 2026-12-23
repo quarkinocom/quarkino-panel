@@ -143,12 +143,13 @@ export function PageProvider({
     [locale, t, tPages],
   );
 
-  const refresh = () =>
+  const refresh = (reread = true) =>
     void queryClient.invalidateQueries({
       predicate: ({ queryKey: [backend, workspace, resource] }) =>
         backend === root.backend &&
         workspace === root.workspace &&
         String(resource).startsWith(`${config.id}/`),
+      refetchType: reread ? "active" : "none",
     });
 
   const state: PageState = {
@@ -164,7 +165,7 @@ export function PageProvider({
       go: (view, own) => router.push(viewHref(view, own)),
       open: (dialog, record, name = NO_SUBJECT.name) =>
         setOpened({ dialog, subject: { ...NO_SUBJECT, record, name } }),
-      refresh,
+      refresh: () => refresh(),
       switchLocale: (next) => {
         if (isLocale(next)) switchLocale(next);
       },
@@ -212,7 +213,7 @@ export function PageProvider({
           description: tPages("file-later-body"),
           variant: "info",
         });
-      refresh();
+      refresh(!parts?.leaves);
       return answer;
     },
   };

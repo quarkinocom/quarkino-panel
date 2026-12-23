@@ -5,7 +5,7 @@ import {
   updateWalletTopUpProduct,
 } from "@/lib/api/generated/quarkino-operations";
 import type { Answer, Body, Row } from "@/lib/api/shapes";
-import { formatDate, majorToMinorUnits, minorToMajorUnits } from "@/lib/format";
+import { currencyName, formatDate, majorToMinorUnits, minorToMajorUnits } from "@/lib/format";
 import type { FormValues } from "@/lib/forms/types";
 import type {
   Chip,
@@ -89,7 +89,7 @@ const detail: RecordBinding<Product> = {
   subtitle: (product, { words, locale }) =>
     words("detail-sub", {
       key: product.key,
-      currency: product.currencyCode,
+      currency: currencyName(product.currencyCode, null, { locale }),
       date: product.createdAt ? formatDate(product.createdAt, { locale }) : "",
     }),
   chips: (product, { words }) => [
@@ -110,7 +110,9 @@ const detail: RecordBinding<Product> = {
           value: (product: Product, reading) =>
             reading.money(product.priceMinor, priceCode(product)),
         },
-        "price-currency": { value: (product: Product) => priceCode(product) },
+        "price-currency": {
+          value: (product: Product, reading) => currencyName(priceCode(product), null, reading),
+        },
         "sold-by-payment": { value: ({ soldByPayment }: Product) => soldByPayment },
         "payment-works-now": { value: ({ paymentAvailable }: Product) => paymentAvailable },
         store: {
@@ -130,8 +132,12 @@ const detail: RecordBinding<Product> = {
 /** An active currency is chosen by its code, and read by its name. */
 const currencies = {
   operation: listCurrencies,
-  choice: ({ code, name, isActive }: Currency) =>
-    isActive ? { value: code, label: `${name} (${code})` } : null,
+  choice: (
+    { code, name, isActive }: Currency,
+    _page: unknown,
+    _about: unknown,
+    reading: Reading,
+  ) => (isActive ? { value: code, label: currencyName(code, name, reading) } : null),
 };
 
 const KEY = { pattern: "^[a-z0-9][a-z0-9_.-]*$", minLength: 2, maxLength: 64 };

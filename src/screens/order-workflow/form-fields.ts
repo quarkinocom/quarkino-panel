@@ -1,8 +1,8 @@
-import type { FieldBinding, FieldBindings, FieldChoice } from "@/lib/pages/binding";
+import type { FieldBinding, FieldBindings, FieldChoice, Reading } from "@/lib/pages/binding";
 import type { FormGroup } from "@/lib/pages/PageForm";
 import type { PageField } from "@/lib/pages/schema";
 
-import { CATEGORIES, PHASES, phaseOf, type Phase, type Workflow } from "./workflow";
+import { CATEGORIES, handlerName, PHASES, phaseOf, type Phase, type Workflow } from "./workflow";
 
 /** The titles are keys here, and the forms say them. */
 export const STATE_GROUPS: readonly FormGroup[] = [
@@ -142,7 +142,10 @@ export const MOVE_GROUPS: readonly FormGroup[] = [
 ];
 
 /** What the server lists for each phase, and what a move names already. */
-function offeredIn({ effects, transitions }: Workflow): Record<Phase, FieldChoice[]> {
+function offeredIn(
+  { effects, transitions }: Workflow,
+  reading: Reading,
+): Record<Phase, FieldChoice[]> {
   const named = {
     guard: transitions.flatMap(({ guardKeys }) => guardKeys ?? []),
     pre: transitions.flatMap(({ preEffectKeys }) => preEffectKeys ?? []),
@@ -155,15 +158,19 @@ function offeredIn({ effects, transitions }: Workflow): Record<Phase, FieldChoic
         ...effects.flatMap((one) => (one.key && phaseOf(one) === phase ? [one.key] : [])),
         ...named[phase],
       ]),
-    ].map((value) => ({ value, label: value }));
+    ].map((value) => ({ value, label: handlerName(value, reading) }));
   return Object.fromEntries(PHASES.map((phase) => [phase, inPhase(phase)])) as Record<
     Phase,
     FieldChoice[]
   >;
 }
 
-export function moveBindings(workflow: Workflow, states: FieldChoice[]): FieldBindings {
-  const offered = offeredIn(workflow);
+export function moveBindings(
+  workflow: Workflow,
+  states: FieldChoice[],
+  reading: Reading,
+): FieldBindings {
+  const offered = offeredIn(workflow, reading);
   return {
     key,
     label: { name: "label", rules: { maxLength: 160 } },

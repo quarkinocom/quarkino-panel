@@ -6,10 +6,15 @@ import BrandLogo from "@/components/common/BrandLogo";
 import { MainContent } from "@/components/common/MainContent";
 import { loadBranding } from "@/lib/branding/load";
 import Link from "next/link";
+import { getTranslations } from "next-intl/server";
 import React from "react";
 
 export default async function AuthLayout({ children }: { children: React.ReactNode }) {
-  const { brand } = await loadBranding();
+  const { remote } = await loadBranding();
+  const t = await getTranslations("auth");
+  // The installation's own line where it has one; otherwise the panel's, in
+  // the operator's language rather than the bundled English fallback.
+  const tagline = remote.tagline ?? t("brand-tagline");
   return (
     <div className="bg-surface z-raised relative p-6 sm:p-0">
       <ThemeProvider>
@@ -38,9 +43,7 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
                         phone should not download a mark it never draws. */}
                     <BrandLogo size={56} priority={false} wordmarkClassName="text-2xl text-white" />
                   </Link>
-                  <p className="dark:text-foreground-subtle text-center text-white/80">
-                    {brand.tagline}
-                  </p>
+                  <p className="dark:text-foreground-subtle text-center text-white/80">{tagline}</p>
                 </div>
               </div>
             </div>

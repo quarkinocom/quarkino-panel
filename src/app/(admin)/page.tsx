@@ -23,7 +23,7 @@ export default async function DashboardPage() {
   return (
     <>
       <PageBreadcrumb pageTitle={t("dashboard")} trail={false} />
-      <RouteMessages namespaces={["screens.dashboard"]}>
+      <RouteMessages namespaces={["screens.audit", "screens.dashboard"]}>
         <DashboardScreen />
       </RouteMessages>
     </>

@@ -151,6 +151,14 @@ export function ListView({ view, binding }: { view: PageListView; binding: ListB
       </PageFrame>
     );
   }
+  // Off on this installation: asking again would be refused the same way.
+  if (!result && error?.switchedOff) {
+    return (
+      <PageFrame view={{ ...view, actions: undefined }} title={title}>
+        <ErrorState kind="switched-off" />
+      </PageFrame>
+    );
+  }
 
   const waiting = unasked(binding, query);
   const above = { ...NO_SUBJECT, query };
@@ -268,13 +276,15 @@ export function RecordView({
   };
   const status = ready
     ? "ready"
-    : data !== undefined || error?.status === 404
-      ? "not-found"
-      : error?.status === 403
-        ? "forbidden"
-        : error
-          ? "error"
-          : "loading";
+    : error?.switchedOff
+      ? "switched-off"
+      : data !== undefined || error?.status === 404
+        ? "not-found"
+        : error?.status === 403
+          ? "forbidden"
+          : error
+            ? "error"
+            : "loading";
 
   const [first, ...rest] = ready ? (binding.chips?.(record, reading) ?? []) : [];
   const words =

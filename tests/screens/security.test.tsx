@@ -155,3 +155,17 @@ test("a role that may not read security is refused once, before anything is aske
     [],
   );
 });
+
+test("in Persian, the thresholds and the sign-in methods are named, not keyed", async () => {
+  show(<SecurityScreen view="policies" />, { locale: "fa" });
+  assert.ok((await screen.findAllByText("ورود")).length > 0);
+  assert.ok(screen.getByText("واکنش به محتوا"));
+  assert.ok(screen.queryByText("React to content") === null);
+});
+
+test("an attempt names how the person signed in", async () => {
+  show(<SecurityScreen view="attempts" />, { locale: "fa" });
+  await screen.findAllByRole("row");
+  assert.ok((await screen.findAllByText("گذرواژه")).length > 0);
+  assert.ok(screen.queryByText("password") === null);
+});
