@@ -231,7 +231,7 @@ const recentOrders: TableBlockBinding<Order> = {
   columns: {
     n: { value: ({ orderNumber }) => orderNumber },
     d: { value: ({ createdAt }) => createdAt },
-    t: { value: ({ totalCents, currency }, { money }) => money(totalCents, currency) },
+    t: { value: ({ totalCents, currency }, { money }) => money(totalCents, currency ?? "") },
     s: {
       value: ({ status }, { words }): Chip =>
         Object.hasOwn(ORDER_STATES, status)
