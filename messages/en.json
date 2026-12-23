@@ -18111,7 +18111,8 @@
           "cancel_unpaid": "Order cancelled",
           "cancel_paid": "Order cancelled",
           "refund": "Order refunded"
-        }
+        },
+        "not-shipped": "Not shipped yet"
       }
     },
     "order-workflow": {

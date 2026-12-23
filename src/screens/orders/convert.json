@@ -759,7 +759,8 @@
     "move.deliver": ["تحویل", "Delivered"],
     "move.cancel_unpaid": ["لغو سفارش پرداخت‌نشده", "Order cancelled"],
     "move.cancel_paid": ["لغو سفارش پرداخت‌شده", "Order cancelled"],
-    "move.refund": ["بازپرداخت", "Order refunded"]
+    "move.refund": ["بازپرداخت", "Order refunded"],
+    "not-shipped": ["هنوز ارسال نشده", "Not shipped yet"]
   },
   "ids": {
     "views.detail.tabs.overview.main.money.rows.code-welcome": "discount",

@@ -33,6 +33,13 @@ export interface Fact {
    */
   missingReason: string;
   /**
+   * Shown instead of the dash where there is no value: the caller's own word
+   * for this absence, such as *Not shipped yet*. It is the one thing drawn, and
+   * it is read as it is; without it the dash is drawn, and `missingReason` is
+   * what a screen reader hears.
+   */
+  missingShown?: string;
+  /**
    * Override the direction of this one value.
    *
    * `undefined` means `auto`, which is right for every value measured here.
@@ -142,7 +149,9 @@ export const FactList = React.forwardRef<HTMLDListElement, FactListProps>(functi
         // to refuse.
         const missing = fact.value === undefined || fact.value === null || fact.value === "";
         return (
-          <div key={fact.id}>
+          // `min-w-0`: a grid item's automatic minimum is its content, so a long
+          // address would widen its column over the one beside it.
+          <div key={fact.id} className="min-w-0">
             <dt
               className={cn(
                 "text-foreground-muted text-xs leading-normal",
@@ -154,25 +163,32 @@ export const FactList = React.forwardRef<HTMLDListElement, FactListProps>(functi
               {fact.label}
             </dt>
             <dd
-              // `break-words` because a value is the record's and not the
+              // `wrap-anywhere` because a value is the record's and not the
               // panel's: an API key, a hash or a URL arrives as one token with
               // nothing to wrap on, and a grid column will not shrink below
-              // it. Without this the pair pushes its own column wide and the
+              // it. `break-words` was not enough: it wraps a token only after
+              // the box is sized, so an email in an inline box still overflowed
+              // into the next column; `anywhere` counts in the sizing. Without this the pair pushes its own column wide and the
               // page body scrolls sideways, which `responsive` names as the
               // one thing it must never do. `min-w-0` is the other half — a
               // grid item's automatic minimum is its content, so the column
               // has to be told it may be narrower than the word in it.
               // The cell keeps the page's direction, so the value sits on the
               // line's start in either language.
-              className="text-foreground min-w-0 text-start text-sm font-medium break-words"
+              className="text-foreground min-w-0 text-start text-sm font-medium wrap-anywhere"
             >
-              {missing ? (
+              {missing && fact.missingShown ? (
+                <span className="text-foreground-subtle font-normal">{fact.missingShown}</span>
+              ) : missing ? (
                 <MissingValue reason={fact.missingReason} />
               ) : (
                 // The value's own direction, `auto` unless the caller overrode
                 // it, on a box of its own: its text reads its own way, and the
                 // box is placed by the page's.
-                <span dir={fact.dir ?? "auto"} className="inline-block max-w-full">
+                <span
+                  dir={fact.dir ?? "auto"}
+                  className="inline-block max-w-full min-w-0 wrap-anywhere"
+                >
                   {fact.value}
                 </span>
               )}

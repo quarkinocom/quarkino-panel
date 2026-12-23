@@ -449,3 +449,11 @@ test("a closed order is reopened with a reason", async () => {
   assert.equal(call(writes(sent)[0]!), "POST /admin/orders/ord_4/reopen");
   assert.deepEqual(writes(sent)[0]!.body, { reason: "A mistake" });
 });
+
+test("an order not yet shipped says so once where its tracking code would be", async () => {
+  renderScreen(detail("ord_1"), as);
+  const label = await screen.findByText("Tracking code", { selector: "dt" });
+  const value = label.nextElementSibling!;
+  assert.equal(value.textContent, "Not shipped yet");
+  assert.equal(value.querySelector('[aria-hidden="true"]'), null);
+});

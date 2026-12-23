@@ -133,3 +133,44 @@ test("a value is never cut with an ellipsis in either layout", () => {
     unmount();
   }
 });
+
+test("a long value wraps inside its own column and cannot widen it over its neighbour", () => {
+  // jsdom lays nothing out, so what is asserted is what the browser needs: the
+  // grid cell may be narrower than its content, and the value may break
+  // anywhere, which is what lets an email count as narrow when the box is sized.
+  const { container } = renderPanel(
+    <FactList
+      items={[
+        { ...phone, id: "name", label: "Name", value: "Ada" },
+        {
+          ...phone,
+          id: "email",
+          label: "Email",
+          value: "a.very.long.customer.address@example.com",
+        },
+      ]}
+    />,
+  );
+  const cell = container.querySelectorAll("dl > div")[1]!;
+  assert.ok(cell.className.includes("min-w-0"), "the grid cell keeps its content's width");
+  const value = cell.querySelector("dd")!;
+  assert.ok(value.className.includes("min-w-0"));
+  assert.ok(value.className.includes("wrap-anywhere"));
+  assert.ok(value.querySelector("span[dir]")!.className.includes("wrap-anywhere"));
+});
+
+test("an empty fact draws one thing: the caller's word if it has one, otherwise the dash", () => {
+  const worded = renderPanel(
+    <FactList items={[{ ...phone, value: null, missingShown: "Not shipped yet" }]} />,
+  );
+  const said = worded.container.querySelector("dd")!;
+  assert.equal(said.textContent, "Not shipped yet");
+  assert.equal(said.querySelector('[aria-hidden="true"]'), null, "no dash beside the word");
+  worded.unmount();
+
+  const { container } = renderPanel(<FactList items={[{ ...phone, value: null }]} />);
+  const dash = container.querySelector("dd")!;
+  assert.equal(dash.querySelector('[aria-hidden="true"]')?.textContent, "—");
+  // The reason is for a screen reader, not drawn beside the dash.
+  assert.ok(dash.querySelector(".sr-only"));
+});
