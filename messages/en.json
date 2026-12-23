@@ -21050,7 +21050,11 @@
         "inclusive": "Tax included",
         "exclusive": "Tax added",
         "password": "Password",
-        "passkey": "Passkey"
+        "passkey": "Passkey",
+        "scheduled": "Scheduled",
+        "total": "Total",
+        "active": "Active",
+        "admins": "Admins"
       },
       "field": {
         "status": "Status",
@@ -21085,6 +21089,330 @@
         "count": "Count",
         "percent": "Share",
         "totalCents": "Total"
+      },
+      "widget": {
+        "users": {
+          "signups": {
+            "title": "New signups",
+            "description": "New customers over the selected range, with a per-day trend and delta."
+          },
+          "count": {
+            "title": "User count",
+            "description": "A single user count you can scope to admins, customers, or everyone."
+          },
+          "totals": {
+            "title": "Users at a glance",
+            "description": "Total, active, and admin account counts."
+          },
+          "recent_signups": {
+            "title": "Recent signups",
+            "description": "The newest customer accounts."
+          }
+        },
+        "security": {
+          "recent_logins": {
+            "title": "Recent logins",
+            "description": "The most recent sign-in attempts across accounts, with IP, device, and outcome."
+          },
+          "my_account": {
+            "title": "My account security",
+            "description": "Your last login, IP, and active sessions."
+          },
+          "failed_logins": {
+            "title": "Failed logins",
+            "description": "Failed sign-in attempts over the range, with a per-day trend and delta."
+          },
+          "lockouts": {
+            "title": "Account lockouts",
+            "description": "Soft account lockouts triggered over the selected range."
+          }
+        },
+        "sales": {
+          "revenue": {
+            "title": "Revenue",
+            "description": "Settled revenue over the range, in the default currency, with a prior-period delta."
+          },
+          "timeseries": {
+            "title": "Revenue trend",
+            "description": "Settled revenue per day over the range, in the default currency."
+          }
+        },
+        "orders": {
+          "by_status": {
+            "title": "Orders by status",
+            "description": "A count of orders in each status."
+          },
+          "recent": {
+            "title": "Recent orders",
+            "description": "The most recent orders."
+          }
+        },
+        "commerce": {
+          "rules": {
+            "title": "Commerce rules",
+            "description": "Per shop type: currency, tax behaviour, and misconfiguration warnings."
+          },
+          "tax_summary": {
+            "title": "Tax collected",
+            "description": "Net, tax and gross collected over the range, per currency."
+          },
+          "wallet": {
+            "title": "Wallet liability",
+            "description": "Outstanding store-credit balance owed to customers, per currency."
+          }
+        },
+        "leads": {
+          "unread": {
+            "title": "Unread leads",
+            "description": "Unread form submissions, with the count of new leads."
+          },
+          "recent": {
+            "title": "Recent leads",
+            "description": "The most recent form submissions, with status and IP."
+          }
+        },
+        "forms": {
+          "submissions_timeseries": {
+            "title": "Submissions trend",
+            "description": "Form submissions per day over the range."
+          }
+        },
+        "i18n": {
+          "coverage": {
+            "title": "Translation coverage",
+            "description": "Per-locale completeness across translatable content and reference data."
+          }
+        },
+        "content": {
+          "by_status": {
+            "title": "Content by status",
+            "description": "Draft, published, scheduled, and archived entry counts."
+          },
+          "recent_published": {
+            "title": "Recently published",
+            "description": "The most recently published entries."
+          }
+        },
+        "system": {
+          "readiness": {
+            "title": "System readiness",
+            "description": "Live database and cache health."
+          },
+          "notification_failures": {
+            "title": "Notification failures",
+            "description": "Failed deliveries over the range."
+          },
+          "model_spend": {
+            "title": "Model spend this month",
+            "description": "What this instance has spent with its external model provider so far this calendar month."
+          }
+        },
+        "kernel": {
+          "realtime": {
+            "title": "Live connections",
+            "description": "Open real-time connections across the instance."
+          }
+        },
+        "activity": {
+          "audit_feed": {
+            "title": "Recent activity",
+            "description": "The most recent admin actions from the audit log."
+          }
+        },
+        "cases": {
+          "open": {
+            "title": "Open cases",
+            "description": "Submitted cases not yet in a terminal status: the officer queue."
+          },
+          "pending_docs": {
+            "title": "Documents to review",
+            "description": "Uploaded case documents awaiting approval or rejection."
+          },
+          "recent": {
+            "title": "Recent cases",
+            "description": "The most recently opened cases, with tracking code and status."
+          }
+        },
+        "ugc": {
+          "pending": {
+            "title": "Awaiting moderation",
+            "description": "Reviews and comments waiting to be approved or rejected."
+          },
+          "recent": {
+            "title": "Recent reviews and comments",
+            "description": "The most recent reviews and comments, with status."
+          },
+          "top_reported": {
+            "title": "Most reported",
+            "description": "Approved posts carrying the most community reports."
+          }
+        }
+      },
+      "category": {
+        "users": "Users",
+        "security": "Security",
+        "sales": "Sales",
+        "leads": "Leads",
+        "content": "Content",
+        "system": "System",
+        "activity": "Activity",
+        "media": "Media",
+        "coupons": "Coupons",
+        "newsletter": "Newsletter",
+        "taxonomy": "Taxonomy",
+        "shipping": "Shipping",
+        "specs": "Specifications",
+        "cases": "Cases",
+        "ugc": "Comments and reviews"
+      },
+      "check": {
+        "database": "Database",
+        "redis": "Cache"
+      },
+      "delta": {
+        "previous": "vs the previous {days, plural, one {day} other {# days}}",
+        "new": "new"
+      },
+      "config": {
+        "role": {
+          "title": "Accounts",
+          "description": "Which accounts to count.",
+          "option": {
+            "ADMIN": "Admins",
+            "CUSTOMER": "Customers",
+            "all": "Everyone"
+          }
+        }
+      },
+      "activity": {
+        "system": "The system",
+        "someone": "An admin",
+        "thing": "a record",
+        "fallback": "<actor>{who}</actor> recorded a change to <target>{what}</target>",
+        "target": {
+          "asset": "a media file",
+          "automation_provider": "an automation provider",
+          "broadcast": "a broadcast",
+          "bulk_export": "an export",
+          "campaign": "a campaign",
+          "chat_bot_update": "a chat bot message",
+          "claim": "a claim",
+          "claim_reason": "a claim reason",
+          "collection": "a collection",
+          "content_field": "a content field",
+          "content_type": "a content type",
+          "coupon": "a coupon",
+          "coupon_rulebook": "a promotion",
+          "currency": "a currency",
+          "customer_group": "a customer group",
+          "customer_tax_profile": "a customer tax profile",
+          "division": "a place",
+          "entry": "an entry",
+          "entry_spec": "an entry's specifications",
+          "exchange_rate": "an exchange rate",
+          "export_destination": "an export destination",
+          "export_schedule": "an export schedule",
+          "field_set": "a field set",
+          "form": "a form",
+          "form_field": "a form field",
+          "glossary_term": "a glossary term",
+          "history": "a history record",
+          "ip_block": "an IP block",
+          "label": "a label",
+          "legal_document": "a legal document",
+          "link_check_run": "a link check",
+          "membership_plan": "a membership plan",
+          "membership_plan_category": "a membership plan category",
+          "menu": "a menu",
+          "menu_item": "a menu item",
+          "not_found_path": "a missing page",
+          "notification_channel": "a notification channel",
+          "notification_event": "a notification event",
+          "notification_reminder": "a reminder",
+          "order": "an order",
+          "organization": "an organisation",
+          "payment_method": "a payment method",
+          "payment_transaction": "a payment",
+          "price_list": "a price list",
+          "product_option_media": "a product option's images",
+          "product_unit": "a product unit",
+          "queue": "a queue",
+          "recipe_application": "a ready-made setup",
+          "redirect": "a redirect",
+          "remark": "a remark",
+          "report": "a report",
+          "retention": "a retention rule",
+          "role": "a role",
+          "service_client": "a service client",
+          "setting": "a setting",
+          "shipping": "shipping",
+          "short_link": "a short link",
+          "spec_form": "a specification form",
+          "spec_group": "a specification group",
+          "spec_key": "a specification",
+          "stock_reason": "a stock reason",
+          "stocktake": "a stocktake",
+          "storage": "storage",
+          "storage_location": "a storage location",
+          "storage_migration": "a storage move",
+          "submission": "a form submission",
+          "subscription": "a subscription",
+          "tax_class": "a tax class",
+          "taxonomy": "a taxonomy",
+          "tax_rate": "a tax rate",
+          "tax_zone": "a tax zone",
+          "term": "a term",
+          "terms_document": "a terms document",
+          "timeline_node": "a timeline step",
+          "transfer": "a transfer",
+          "translation": "a translation",
+          "upload_policy": "an upload policy",
+          "user": "a user",
+          "wallet_top_up_product": "a wallet top-up",
+          "webhook_subscription": "a webhook",
+          "ugc_post": "a post",
+          "case": "a case",
+          "case_document": "a case document",
+          "form_submission": "a form submission",
+          "public_profile": "a public profile",
+          "recipe": "a ready-made setup",
+          "refund_attempt": "a refund",
+          "transfer_job": "a transfer",
+          "wallet": "a wallet",
+          "feature": "a feature",
+          "bulk_translation_run": "a bulk translation"
+        },
+        "verb": {
+          "create": "<actor>{who}</actor> created <target>{what}</target>",
+          "update": "<actor>{who}</actor> changed <target>{what}</target>",
+          "delete": "<actor>{who}</actor> deleted <target>{what}</target>",
+          "write": "<actor>{who}</actor> saved <target>{what}</target>",
+          "reorder": "<actor>{who}</actor> reordered <target>{what}</target>",
+          "restore": "<actor>{who}</actor> restored <target>{what}</target>",
+          "publish": "<actor>{who}</actor> published <target>{what}</target>",
+          "status_change": "<actor>{who}</actor> changed the status of <target>{what}</target>",
+          "enable": "<actor>{who}</actor> switched on <target>{what}</target>",
+          "disable": "<actor>{who}</actor> switched off <target>{what}</target>",
+          "apply": "<actor>{who}</actor> applied <target>{what}</target>",
+          "moderate": "<actor>{who}</actor> moderated <target>{what}</target>",
+          "revoke": "<actor>{who}</actor> revoked <target>{what}</target>",
+          "remove": "<actor>{who}</actor> removed <target>{what}</target>",
+          "approve": "<actor>{who}</actor> approved <target>{what}</target>",
+          "reject": "<actor>{who}</actor> rejected <target>{what}</target>",
+          "cancel": "<actor>{who}</actor> cancelled <target>{what}</target>",
+          "complete": "<actor>{who}</actor> completed <target>{what}</target>",
+          "confirm": "<actor>{who}</actor> confirmed <target>{what}</target>",
+          "open": "<actor>{who}</actor> opened <target>{what}</target>",
+          "upload": "<actor>{who}</actor> uploaded <target>{what}</target>",
+          "download": "<actor>{who}</actor> downloaded <target>{what}</target>",
+          "send": "<actor>{who}</actor> sent <target>{what}</target>",
+          "import": "<actor>{who}</actor> imported <target>{what}</target>",
+          "assign": "<actor>{who}</actor> assigned <target>{what}</target>",
+          "trash": "<actor>{who}</actor> moved <target>{what}</target> to the trash",
+          "test": "<actor>{who}</actor> tested <target>{what}</target>",
+          "start": "<actor>{who}</actor> started <target>{what}</target>",
+          "report": "<actor>{who}</actor> reported <target>{what}</target>"
+        }
       }
     },
     "reports": {

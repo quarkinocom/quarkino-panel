@@ -123,7 +123,7 @@ test("every kind the server sends is drawn", async () => {
   assert.ok(within(await card("System readiness")).getByText("Database"));
   assert.ok(within(await card("Orders by status")).getByText("awaiting_pickup"));
   assert.ok(within(await card("Recent orders")).getByText("QK-10482"));
-  assert.ok(within(await card("Recent activity")).getByText("entry.publish"));
+  assert.match((await card("Recent activity")).textContent ?? "", /published an entry/);
   assert.ok(screen.queryByText(/No renderer registered/) === null);
 });
 
@@ -227,4 +227,75 @@ test("it reads in Persian", async () => {
   show({ locale: "fa" });
   assert.ok(await screen.findByRole("button", { name: "سفارشی کردن" }));
   assert.ok((await screen.findAllByText("سالم")).length > 0);
+});
+
+test("the activity feed reads as sentences, with no keys or ids in it", async () => {
+  show();
+  const feed = await card("Recent activity");
+  await waitFor(() => assert.match(feed.textContent ?? "", /Negar Rezaei published an entry/));
+  const text = feed.textContent ?? "";
+  assert.match(text, /The system applied a ready-made setup/);
+  assert.match(text, /An admin created a coupon/);
+  // A verb and a type the panel has no word for still read as a sentence.
+  assert.match(text, /The system recorded a change to a record/);
+  for (const raw of ["recipe.applied", "entry.publish", "cmxz", "usr_", "ent_", "ledger"]) {
+    assert.ok(!text.includes(raw), `the feed shows "${raw}"`);
+  }
+  const links = within(feed)
+    .getAllByRole("link")
+    .map((link) => link.getAttribute("href"));
+  assert.ok(links.includes("/people/users/usr_negar"));
+  assert.ok(links.includes("/system/records/entry/ent_winter_guide"));
+});
+
+test("in Persian, the server's English titles and labels are the panel's words", async () => {
+  show({ locale: "fa" });
+  const revenue = await card("درآمد");
+  assert.match(revenue.textContent ?? "", /نسبت به ۳۰ روز قبل/);
+  assert.ok(within(await card("آمادگی سیستم")).getByText("پایگاه داده"));
+  assert.ok(await card("فعالیت‌های اخیر"));
+  // A tile the operator renamed keeps the name they gave it.
+  assert.ok(await card("Waiting for a reply"));
+  const main = document.body.textContent ?? "";
+  for (const english of [
+    "Revenue",
+    "System readiness",
+    "Database",
+    "vs previous",
+    "Recent activity",
+  ]) {
+    assert.ok(!main.includes(english), `"${english}" shows on a Persian page`);
+  }
+});
+
+test("in Persian, a save still sends no title for a tile nobody renamed", async () => {
+  const { sent } = show({ locale: "fa" });
+  await card("درآمد");
+  fireEvent.click(screen.getByRole("button", { name: "سفارشی کردن" }));
+  await screen.findByRole("button", { name: "افزودن «ثبت‌نام‌های جدید»" });
+  assert.ok(screen.getByText("کاربران"), "the picker's heading is not in Persian");
+  const sizes = screen.getByRole("radiogroup", { name: "اندازهٔ درآمد" });
+  fireEvent.click(within(sizes).getByRole("radio", { name: "بزرگ" }));
+  fireEvent.click(screen.getByRole("button", { name: "افزودن «ثبت‌نام‌های جدید»" }));
+  fireEvent.click(screen.getByRole("button", { name: "ذخیرهٔ چیدمان" }));
+  await waitFor(() => assert.ok(sent.some(({ method }) => method === "PUT")));
+  const { widgets } = sent.find(({ method }) => method === "PUT")!.body as {
+    widgets: { widgetKey: string; title?: string | null }[];
+  };
+  const titleOf = (key: string) => widgets.find(({ widgetKey }) => widgetKey === key)?.title;
+  assert.ok(titleOf("sales.revenue") === null, "a translated title was saved as a rename");
+  assert.ok(titleOf("users.signups") === null);
+  assert.equal(titleOf("leads.unread"), "Waiting for a reply");
+});
+
+test("a setting's choices read as words, and still save their value", async () => {
+  await arrange();
+  press("Add User count");
+  press("Settings of User count");
+  const select = await screen.findByRole("combobox");
+  assert.ok(within(select).getByRole("option", { name: "Everyone" }));
+  assert.equal(
+    (within(select).getByRole("option", { name: "Admins" }) as HTMLOptionElement).value,
+    "ADMIN",
+  );
 });

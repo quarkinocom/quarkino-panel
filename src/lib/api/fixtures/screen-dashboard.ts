@@ -159,14 +159,28 @@ const dataOf = (key: string, range: number, config: Record<string, unknown>) => 
     default:
       return {
         kind: "feed",
+        // As the server sends them: an account id or `system`, an action key
+        // and `type:id`. Nothing here is for reading as it is.
         events: [
           {
             at: "2026-12-21T09:46:00.000Z",
-            actor: "negar@example.com",
+            actor: "usr_negar",
             action: "entry.publish",
-            target: "winter-guide",
+            target: "entry:ent_winter_guide",
           },
-          { at: "2026-12-21T08:58:00.000Z", actor: "sara@example.com", action: "coupon.create" },
+          {
+            at: "2026-12-21T09:20:00.000Z",
+            actor: "system",
+            action: "recipe.applied",
+            target: "recipe_application:cmxzxwpdm04i90bqrgcfpzvy0",
+          },
+          { at: "2026-12-21T08:58:00.000Z", actor: "usr_gone", action: "coupon.create" },
+          {
+            at: "2026-12-21T08:30:00.000Z",
+            actor: "system",
+            action: "ledger.squared_off",
+            target: "ledger_book:lb_1",
+          },
         ],
       };
   }

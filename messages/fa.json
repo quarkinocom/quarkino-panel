@@ -21050,7 +21050,11 @@
         "inclusive": "با مالیات",
         "exclusive": "مالیات جداگانه",
         "password": "گذرواژه",
-        "passkey": "کلید عبور"
+        "passkey": "کلید عبور",
+        "scheduled": "زمان‌بندی‌شده",
+        "total": "کل",
+        "active": "فعال",
+        "admins": "مدیران"
       },
       "field": {
         "status": "وضعیت",
@@ -21085,6 +21089,330 @@
         "count": "تعداد",
         "percent": "سهم",
         "totalCents": "مبلغ کل"
+      },
+      "widget": {
+        "users": {
+          "signups": {
+            "title": "ثبت‌نام‌های جدید",
+            "description": "مشتری‌های تازه در بازهٔ انتخاب‌شده، با روند روزانه و مقایسه با دورهٔ قبل."
+          },
+          "count": {
+            "title": "تعداد کاربران",
+            "description": "یک شمارش کاربر که می‌توانید آن را به مدیران، مشتری‌ها یا همه محدود کنید."
+          },
+          "totals": {
+            "title": "کاربران در یک نگاه",
+            "description": "شمار کل حساب‌ها، حساب‌های فعال و مدیران."
+          },
+          "recent_signups": {
+            "title": "آخرین ثبت‌نام‌ها",
+            "description": "تازه‌ترین حساب‌های مشتری."
+          }
+        },
+        "security": {
+          "recent_logins": {
+            "title": "آخرین ورودها",
+            "description": "تازه‌ترین تلاش‌های ورود در همهٔ حساب‌ها، با نشانی IP، دستگاه و نتیجه."
+          },
+          "my_account": {
+            "title": "امنیت حساب من",
+            "description": "آخرین ورود، نشانی IP و نشست‌های فعال شما."
+          },
+          "failed_logins": {
+            "title": "ورودهای ناموفق",
+            "description": "تلاش‌های ناموفق ورود در بازه، با روند روزانه و مقایسه با دورهٔ قبل."
+          },
+          "lockouts": {
+            "title": "قفل‌شدن حساب‌ها",
+            "description": "حساب‌هایی که در بازهٔ انتخاب‌شده موقتاً قفل شدند."
+          }
+        },
+        "sales": {
+          "revenue": {
+            "title": "درآمد",
+            "description": "درآمد تسویه‌شده در بازه، به ارز پیش‌فرض، با مقایسه با دورهٔ قبل."
+          },
+          "timeseries": {
+            "title": "روند درآمد",
+            "description": "درآمد تسویه‌شدهٔ هر روز در بازه، به ارز پیش‌فرض."
+          }
+        },
+        "orders": {
+          "by_status": {
+            "title": "سفارش‌ها بر اساس وضعیت",
+            "description": "تعداد سفارش در هر وضعیت."
+          },
+          "recent": {
+            "title": "آخرین سفارش‌ها",
+            "description": "تازه‌ترین سفارش‌ها."
+          }
+        },
+        "commerce": {
+          "rules": {
+            "title": "قواعد فروش",
+            "description": "برای هر نوع فروشگاه: ارز، رفتار مالیات و هشدارهای پیکربندی."
+          },
+          "tax_summary": {
+            "title": "مالیات دریافت‌شده",
+            "description": "مبلغ خالص، مالیات و ناخالص دریافت‌شده در بازه، به تفکیک ارز."
+          },
+          "wallet": {
+            "title": "بدهی کیف پول",
+            "description": "ماندهٔ اعتباری که به مشتری‌ها بدهکاریم، به تفکیک ارز."
+          }
+        },
+        "leads": {
+          "unread": {
+            "title": "پیام‌های خوانده‌نشده",
+            "description": "ارسال‌های فرم که هنوز خوانده نشده‌اند، با شمار پیام‌های تازه."
+          },
+          "recent": {
+            "title": "آخرین پیام‌ها",
+            "description": "تازه‌ترین ارسال‌های فرم، با وضعیت و نشانی IP."
+          }
+        },
+        "forms": {
+          "submissions_timeseries": {
+            "title": "روند ارسال فرم‌ها",
+            "description": "تعداد ارسال فرم در هر روز از بازه."
+          }
+        },
+        "i18n": {
+          "coverage": {
+            "title": "پوشش ترجمه",
+            "description": "درصد کامل بودن ترجمه در هر زبان."
+          }
+        },
+        "content": {
+          "by_status": {
+            "title": "محتوا بر اساس وضعیت",
+            "description": "شمار محتوای پیش‌نویس، منتشرشده، زمان‌بندی‌شده و بایگانی‌شده."
+          },
+          "recent_published": {
+            "title": "تازه‌های منتشرشده",
+            "description": "محتوایی که اخیراً منتشر شده است."
+          }
+        },
+        "system": {
+          "readiness": {
+            "title": "آمادگی سیستم",
+            "description": "سلامت لحظه‌ای پایگاه داده و حافظهٔ نهان."
+          },
+          "notification_failures": {
+            "title": "ارسال‌های ناموفق اعلان",
+            "description": "اعلان‌هایی که در بازه ارسال نشدند."
+          },
+          "model_spend": {
+            "title": "هزینهٔ مدل در این ماه",
+            "description": "هزینه‌ای که این نمونه در ماه جاری تا امروز به ارائه‌دهندهٔ مدل بیرونی پرداخته است."
+          }
+        },
+        "kernel": {
+          "realtime": {
+            "title": "اتصال‌های زنده",
+            "description": "اتصال‌های لحظه‌ای باز در کل نمونه."
+          }
+        },
+        "activity": {
+          "audit_feed": {
+            "title": "فعالیت‌های اخیر",
+            "description": "آخرین کارهای مدیران از گزارش رویدادها."
+          }
+        },
+        "cases": {
+          "open": {
+            "title": "پرونده‌های باز",
+            "description": "پرونده‌هایی که هنوز بسته نشده‌اند؛ صف کار کارشناس."
+          },
+          "pending_docs": {
+            "title": "مدارک در انتظار بررسی",
+            "description": "مدارک بارگذاری‌شدهٔ پرونده‌ها که منتظر تأیید یا رد هستند."
+          },
+          "recent": {
+            "title": "آخرین پرونده‌ها",
+            "description": "تازه‌ترین پرونده‌ها، با کد پیگیری و وضعیت."
+          }
+        },
+        "ugc": {
+          "pending": {
+            "title": "در انتظار بررسی",
+            "description": "نظرها و دیدگاه‌هایی که باید تأیید یا رد شوند."
+          },
+          "recent": {
+            "title": "آخرین نظرها و دیدگاه‌ها",
+            "description": "تازه‌ترین نظرها و دیدگاه‌ها، با وضعیت."
+          },
+          "top_reported": {
+            "title": "بیشترین گزارش تخلف",
+            "description": "نوشته‌های تأییدشده‌ای که بیشترین گزارش تخلف را دارند."
+          }
+        }
+      },
+      "category": {
+        "users": "کاربران",
+        "security": "امنیت",
+        "sales": "فروش",
+        "leads": "پیام‌ها",
+        "content": "محتوا",
+        "system": "سیستم",
+        "activity": "فعالیت",
+        "media": "رسانه",
+        "coupons": "کدهای تخفیف",
+        "newsletter": "خبرنامه",
+        "taxonomy": "دسته‌بندی",
+        "shipping": "ارسال",
+        "specs": "مشخصات",
+        "cases": "پرونده‌ها",
+        "ugc": "نظرها و دیدگاه‌ها"
+      },
+      "check": {
+        "database": "پایگاه داده",
+        "redis": "حافظهٔ نهان"
+      },
+      "delta": {
+        "previous": "نسبت به {days, number} روز قبل",
+        "new": "تازه"
+      },
+      "config": {
+        "role": {
+          "title": "حساب‌ها",
+          "description": "کدام حساب‌ها شمرده شوند.",
+          "option": {
+            "ADMIN": "مدیران",
+            "CUSTOMER": "مشتری‌ها",
+            "all": "همه"
+          }
+        }
+      },
+      "activity": {
+        "system": "سامانه",
+        "someone": "یک مدیر",
+        "thing": "یک مورد",
+        "fallback": "<actor>{who}</actor> تغییری در <target>{what}</target> ثبت کرد",
+        "target": {
+          "asset": "فایل رسانه",
+          "automation_provider": "ارائه‌دهندهٔ خودکارسازی",
+          "broadcast": "پیام همگانی",
+          "bulk_export": "خروجی",
+          "campaign": "کمپین",
+          "chat_bot_update": "پیام ربات گفت‌وگو",
+          "claim": "درخواست مرجوعی",
+          "claim_reason": "دلیل مرجوعی",
+          "collection": "مجموعه",
+          "content_field": "فیلد محتوا",
+          "content_type": "نوع محتوا",
+          "coupon": "کد تخفیف",
+          "coupon_rulebook": "طرح تخفیف",
+          "currency": "ارز",
+          "customer_group": "گروه مشتری",
+          "customer_tax_profile": "پروفایل مالیاتی مشتری",
+          "division": "مکان",
+          "entry": "محتوا",
+          "entry_spec": "مشخصات محتوا",
+          "exchange_rate": "نرخ تبدیل",
+          "export_destination": "مقصد خروجی",
+          "export_schedule": "زمان‌بندی خروجی",
+          "field_set": "مجموعه فیلد",
+          "form": "فرم",
+          "form_field": "فیلد فرم",
+          "glossary_term": "واژهٔ واژه‌نامه",
+          "history": "سابقه",
+          "ip_block": "مسدودی IP",
+          "label": "برچسب",
+          "legal_document": "سند حقوقی",
+          "link_check_run": "بررسی پیوندها",
+          "membership_plan": "طرح عضویت",
+          "membership_plan_category": "دستهٔ طرح عضویت",
+          "menu": "منو",
+          "menu_item": "مورد منو",
+          "not_found_path": "نشانی یافت‌نشده",
+          "notification_channel": "کانال اعلان",
+          "notification_event": "رویداد اعلان",
+          "notification_reminder": "یادآور",
+          "order": "سفارش",
+          "organization": "سازمان",
+          "payment_method": "روش پرداخت",
+          "payment_transaction": "پرداخت",
+          "price_list": "فهرست قیمت",
+          "product_option_media": "تصاویر گزینهٔ محصول",
+          "product_unit": "واحد محصول",
+          "queue": "صف",
+          "recipe_application": "بستهٔ آماده",
+          "redirect": "تغییر مسیر",
+          "remark": "یادداشت",
+          "report": "گزارش",
+          "retention": "قاعدهٔ نگه‌داری",
+          "role": "نقش",
+          "service_client": "کلاینت سرویس",
+          "setting": "تنظیم",
+          "shipping": "تنظیمات ارسال",
+          "short_link": "پیوند کوتاه",
+          "spec_form": "فرم مشخصات",
+          "spec_group": "گروه مشخصات",
+          "spec_key": "مشخصه",
+          "stock_reason": "دلیل جابه‌جایی موجودی",
+          "stocktake": "انبارگردانی",
+          "storage": "فضای ذخیره‌سازی",
+          "storage_location": "محل ذخیره‌سازی",
+          "storage_migration": "انتقال فضای ذخیره‌سازی",
+          "submission": "ارسال فرم",
+          "subscription": "اشتراک",
+          "tax_class": "ردهٔ مالیاتی",
+          "taxonomy": "دسته‌بندی",
+          "tax_rate": "نرخ مالیات",
+          "tax_zone": "منطقهٔ مالیاتی",
+          "term": "اصطلاح دسته‌بندی",
+          "terms_document": "سند شرایط",
+          "timeline_node": "مرحلهٔ خط زمانی",
+          "transfer": "انتقال",
+          "translation": "ترجمه",
+          "upload_policy": "سیاست بارگذاری",
+          "user": "کاربر",
+          "wallet_top_up_product": "بستهٔ شارژ کیف پول",
+          "webhook_subscription": "وب‌هوک",
+          "ugc_post": "نوشتهٔ کاربر",
+          "case": "پرونده",
+          "case_document": "مدرک پرونده",
+          "form_submission": "ارسال فرم",
+          "public_profile": "نمایهٔ عمومی",
+          "recipe": "بستهٔ آماده",
+          "refund_attempt": "بازپرداخت",
+          "transfer_job": "انتقال",
+          "wallet": "کیف پول",
+          "feature": "قابلیت",
+          "bulk_translation_run": "ترجمهٔ گروهی"
+        },
+        "verb": {
+          "create": "<actor>{who}</actor> <target>{what}</target> را ساخت",
+          "update": "<actor>{who}</actor> <target>{what}</target> را تغییر داد",
+          "delete": "<actor>{who}</actor> <target>{what}</target> را حذف کرد",
+          "write": "<actor>{who}</actor> <target>{what}</target> را ذخیره کرد",
+          "reorder": "<actor>{who}</actor> ترتیب <target>{what}</target> را عوض کرد",
+          "restore": "<actor>{who}</actor> <target>{what}</target> را بازگرداند",
+          "publish": "<actor>{who}</actor> <target>{what}</target> را منتشر کرد",
+          "status_change": "<actor>{who}</actor> وضعیت <target>{what}</target> را تغییر داد",
+          "enable": "<actor>{who}</actor> <target>{what}</target> را روشن کرد",
+          "disable": "<actor>{who}</actor> <target>{what}</target> را خاموش کرد",
+          "apply": "<actor>{who}</actor> <target>{what}</target> را اعمال کرد",
+          "moderate": "<actor>{who}</actor> <target>{what}</target> را بررسی کرد",
+          "revoke": "<actor>{who}</actor> <target>{what}</target> را باطل کرد",
+          "remove": "<actor>{who}</actor> <target>{what}</target> را برداشت",
+          "approve": "<actor>{who}</actor> <target>{what}</target> را تأیید کرد",
+          "reject": "<actor>{who}</actor> <target>{what}</target> را رد کرد",
+          "cancel": "<actor>{who}</actor> <target>{what}</target> را لغو کرد",
+          "complete": "<actor>{who}</actor> <target>{what}</target> را کامل کرد",
+          "confirm": "<actor>{who}</actor> <target>{what}</target> را تأیید کرد",
+          "open": "<actor>{who}</actor> <target>{what}</target> را باز کرد",
+          "upload": "<actor>{who}</actor> <target>{what}</target> را بارگذاری کرد",
+          "download": "<actor>{who}</actor> <target>{what}</target> را بارگیری کرد",
+          "send": "<actor>{who}</actor> <target>{what}</target> را فرستاد",
+          "import": "<actor>{who}</actor> <target>{what}</target> را وارد کرد",
+          "assign": "<actor>{who}</actor> <target>{what}</target> را واگذار کرد",
+          "trash": "<actor>{who}</actor> <target>{what}</target> را به سطل زباله برد",
+          "test": "<actor>{who}</actor> <target>{what}</target> را آزمود",
+          "start": "<actor>{who}</actor> <target>{what}</target> را آغاز کرد",
+          "report": "<actor>{who}</actor> <target>{what}</target> را گزارش کرد"
+        }
       }
     },
     "reports": {
