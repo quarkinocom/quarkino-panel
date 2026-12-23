@@ -174,22 +174,30 @@ test("on an edit a credential says whether it is set, its box stays empty, and e
   assert.ok(!("settings" in body));
 });
 
-test("an edit sends the settings only when changed, whole, with the ones the provider does not declare", async () => {
+test("an unchanged edit sends no settings and no credentials", async () => {
   const { sent } = renderScreen(
     <PaymentMethodsScreen view="form" editing params={{ id: "pm_pasargad" }} />,
     as,
   );
-  const address = await screen.findByDisplayValue("https://pep.example.test/terminal-7");
+  await screen.findByDisplayValue("https://pep.example.test/terminal-7");
   fireEvent.submit(document.querySelector("form")!);
   await waitFor(() => assert.equal(writes(sent).length, 1));
-  let body = writes(sent)[0]!.body as Record<string, unknown>;
+  const body = writes(sent)[0]!.body as Record<string, unknown>;
   assert.ok(!("settings" in body) && !("credentials" in body));
   assert.deepEqual(body.currencyCodes, ["IRR"]);
+});
 
+test("a changed setting sends the settings whole, with the ones the provider does not declare", async () => {
+  const { sent } = renderScreen(
+    <PaymentMethodsScreen view="form" editing params={{ id: "pm_pasargad" }} />,
+    as,
+  );
+  // A saved form is on its way to the record, so each save is a page of its own.
+  const address = await screen.findByDisplayValue("https://pep.example.test/terminal-7");
   fireEvent.change(address, { target: { value: "https://pep.example.test/terminal-8" } });
   fireEvent.submit(document.querySelector("form")!);
-  await waitFor(() => assert.equal(writes(sent).length, 2));
-  body = writes(sent)[1]!.body as Record<string, unknown>;
+  await waitFor(() => assert.equal(writes(sent).length, 1));
+  const body = writes(sent)[0]!.body as Record<string, unknown>;
   assert.deepEqual(body.settings, {
     service_url: "https://pep.example.test/terminal-8",
     retries: 3,
