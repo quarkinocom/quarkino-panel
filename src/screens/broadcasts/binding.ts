@@ -121,7 +121,15 @@ const detail: RecordBinding<Broadcast> = {
         channel: { value: ({ channelKind }: Broadcast, { words }) => kindName(channelKind, words) },
         audience: { value: (broadcast: Broadcast, reading) => audienceText(broadcast, reading) },
         class: { value: (broadcast: Broadcast, reading) => classChip(broadcast, reading) },
-        locales: { value: (broadcast: Broadcast) => localesOf(broadcast).join(", ") },
+        locales: {
+          // Each language by its name in the reader's, never by its code.
+          value: (broadcast: Broadcast, { locale }) => {
+            const names = new Intl.DisplayNames([locale], { type: "language" });
+            return new Intl.ListFormat(locale, { type: "conjunction" }).format(
+              localesOf(broadcast).map((code) => names.of(code) ?? code),
+            );
+          },
+        },
         scheduled: { value: ({ scheduledAt }: Broadcast) => scheduledAt },
         queued: { value: ({ queuedAt }: Broadcast) => queuedAt },
         started: { value: ({ startedAt }: Broadcast) => startedAt },

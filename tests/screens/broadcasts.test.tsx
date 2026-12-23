@@ -203,3 +203,10 @@ test("a draft's own page offers what finishes it, and a broadcast underway does 
   assert.equal(screen.queryByRole("button", { name: "Send" }), null);
   assert.equal(screen.queryByRole("link", { name: "Edit draft" }), null);
 });
+
+test("a broadcast's languages are named, not given as codes", async () => {
+  renderScreen(<BroadcastsScreen view="detail" params={{ id: "bc_holiday" }} />, as);
+  await screen.findByRole("heading", { level: 1, name: "Holiday notice" });
+  assert.ok(await screen.findByText(/English/));
+  assert.equal(screen.queryByText(/^en(, fa)?$/), null);
+});
