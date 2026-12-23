@@ -10,7 +10,7 @@ import test from "node:test";
 import * as React from "react";
 
 import { renderPanel } from "../support/render.tsx";
-import { DataTable, pagesAround, type DataColumn } from "../../src/components/ui/data-table.tsx";
+import { DataTable, type DataColumn } from "../../src/components/ui/data-table.tsx";
 import {
   Table,
   TableBody,
@@ -104,12 +104,4 @@ test("a table that stands on the page is drawn on the same card as a list", () =
   for (const name of ["bg-surface", "border", "border-border", "rounded-surface"]) {
     assert.ok(frame.classList.contains(name), `the frame has no ${name}`);
   }
-});
-
-test("a long list numbers its pages, with gaps, and marks the one it is on", () => {
-  assert.deepEqual(pagesAround(1, 1), []);
-  assert.deepEqual(pagesAround(2, 4), [1, 2, 3, 4]);
-  assert.deepEqual(pagesAround(1, 20), [1, 2, 3, 4, 5, null, 20]);
-  assert.deepEqual(pagesAround(10, 20), [1, null, 9, 10, 11, null, 20]);
-  assert.deepEqual(pagesAround(20, 20), [1, null, 16, 17, 18, 19, 20]);
 });

@@ -115,10 +115,6 @@
   },
   "tables": {
     "data": {
-      "previous": "Previous page",
-      "next": "Next page",
-      "page-of": "Page {page, number} of {pages, number}",
-      "go-to-page": "Page {page, number}",
       "record-count": "{count, number} records",
       "page-size": "Rows per page",
       "sort-asc": "Sort ascending",
@@ -8227,6 +8223,7 @@
         "no-usages": "No record is attached to this file",
         "no-orphans": "No unused files",
         "no-preview": "This kind of file has no preview.",
+        "focal-at": "{x} from the left, {y} from the top",
         "preview-failed": "The picture of this file could not be loaded. The file itself is still there.",
         "open-original": "Open the original",
         "poster-choose": "Choose poster",

@@ -10,6 +10,7 @@ import { DataTableCards, type DataTableCard } from "@/components/ui/data-table-c
 import { rowWindow, type OpenPanel } from "@/components/ui/data-table-window";
 import { DISCLOSURE_CONTROL_SIZE, hitSlop } from "@/components/ui/hit-slop";
 import { ErrorState } from "@/components/ui/error-state";
+import { Pagination } from "@/components/ui/pagination";
 import { NativeSelect } from "@/components/ui/native-select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/spinner";
@@ -1198,14 +1199,10 @@ interface PagerProps {
 }
 
 /**
- * The pager, and the focus problem it exists to solve.
- *
- * Paging with the keyboard normally loses focus at the ends: you press Next
- * until the button disables itself, and the browser drops focus to the top of
- * the document — so the operator's next Tab starts the page again. So when the
- * control that had focus becomes disabled, focus moves to its sibling, and the
- * new page is announced through a polite live region rather than by moving the
- * keyboard into the table.
+ * The pager: how many rows a page holds, how many there are, and the page
+ * numbers. The numbers are `Pagination`'s, the one numbered pager every list
+ * and every other paged surface draws, which also keeps focus on an arrow that
+ * disables itself and announces the page it lands on.
  */
 function Pager({
   page,
@@ -1220,37 +1217,6 @@ function Pager({
 }: PagerProps) {
   const t = useTranslations("tables.data");
   const locale = useLocale();
-  const previous = React.useRef<HTMLButtonElement>(null);
-  const next = React.useRef<HTMLButtonElement>(null);
-
-  const atStart = page <= 1;
-  const atEnd = page >= pageCount;
-
-  /**
-   * Which control to rescue focus to, decided **at click time**.
-   *
-   * The obvious version — look at `document.activeElement` in an effect and
-   * see whether it is now disabled — cannot work, and it took watching it fail
-   * to see why: the browser blurs a focused element the instant it becomes
-   * disabled, which happens during the commit, so by the time an effect runs
-   * `activeElement` is already `body` and there is nothing left to recognise.
-   *
-   * At click time we already know: pressing Next on the second-to-last page
-   * will disable Next. So the decision is made there and carried out when the
-   * page actually lands.
-   */
-  const rescue = React.useRef<"previous" | "next" | null>(null);
-
-  React.useEffect(() => {
-    const target = rescue.current;
-    if (!target) return;
-    rescue.current = null;
-    // A one-page list disables both; `.focus()` on a disabled button is a
-    // no-op and focus stays where the browser put it. There is no better
-    // target to invent.
-    (target === "previous" ? previous : next).current?.focus();
-  }, [page, atStart, atEnd]);
-
   const sizeId = React.useId();
 
   return (
@@ -1279,123 +1245,19 @@ function Pager({
         {refreshing && <Spinner size="sm" className="text-foreground-subtle" />}
       </div>
 
-      <div className="flex items-center gap-3">
+      <div className="flex flex-wrap items-center gap-3">
         <p className="text-theme-xs text-foreground-subtle tabular-nums">
-          {t("page-of", { page, pages: pageCount })} · {t("record-count", { count: total })}
+          {t("record-count", { count: total })}
         </p>
-        <div className="flex items-center gap-2">
-          <PageButton
-            ref={previous}
-            disabled={atStart || busy}
-            onClick={() => {
-              if (page - 1 <= 1) rescue.current = "next";
-              onPage(page - 1);
-            }}
-          >
-            <Chevron back />
-            <span className="sr-only">{t("previous")}</span>
-          </PageButton>
-          {pagesAround(page, pageCount).map((number, index) =>
-            number === null ? (
-              <span
-                key={`gap-${index}`}
-                aria-hidden="true"
-                className="text-foreground-subtle w-4 text-center"
-              >
-                …
-              </span>
-            ) : (
-              <PageButton
-                key={number}
-                aria-current={number === page ? "page" : undefined}
-                aria-label={t("go-to-page", { page: number })}
-                disabled={busy}
-                onClick={() => number !== page && onPage(number)}
-                className={cn(
-                  "text-theme-xs tabular-nums",
-                  number === page && "border-primary bg-primary-subtle text-primary",
-                )}
-              >
-                {formatNumber(number, { locale })}
-              </PageButton>
-            ),
-          )}
-          <PageButton
-            ref={next}
-            disabled={atEnd || busy}
-            onClick={() => {
-              if (page + 1 >= pageCount) rescue.current = "previous";
-              onPage(page + 1);
-            }}
-          >
-            <Chevron />
-            <span className="sr-only">{t("next")}</span>
-          </PageButton>
-        </div>
+        <Pagination
+          page={page}
+          pageCount={Math.max(1, pageCount)}
+          onPageChange={onPage}
+          busy={busy}
+          variant="pill"
+        />
       </div>
-
-      {/* Politely: the operator asked for the page, so they are not surprised
-          by it arriving — but a keyboard user who never moved focus needs to
-          be told that anything happened at all. */}
-      <p aria-live="polite" className="sr-only">
-        {t("page-of", { page, pages: pageCount })}
-      </p>
     </div>
-  );
-}
-
-/**
- * The page numbers a pager offers: the first and the last, and the ones either
- * side of this page, with a gap (`null`) for those it leaves out. Seven at most,
- * so the bar keeps its width on any page of any list.
- */
-export function pagesAround(page: number, pageCount: number): (number | null)[] {
-  if (pageCount <= 1) return [];
-  if (pageCount <= 7) return Array.from({ length: pageCount }, (_, index) => index + 1);
-  const from = Math.max(2, Math.min(page - 1, pageCount - 4));
-  const to = Math.min(pageCount - 1, Math.max(page + 1, 5));
-  const middle = Array.from({ length: to - from + 1 }, (_, index) => from + index);
-  return [
-    1,
-    ...(from > 2 ? [null] : []),
-    ...middle,
-    ...(to < pageCount - 1 ? [null] : []),
-    pageCount,
-  ];
-}
-
-const PageButton = React.forwardRef<HTMLButtonElement, React.ComponentPropsWithoutRef<"button">>(
-  function PageButton({ className, ...props }, ref) {
-    return (
-      <button
-        ref={ref}
-        type="button"
-        {...props}
-        className={cn(
-          "border-border-strong bg-surface text-foreground-muted hover:text-foreground focus-visible:outline-ring rounded-control flex h-9 w-9 items-center justify-center border transition-colors focus-visible:outline-2 focus-visible:outline-offset-2",
-          "disabled:cursor-not-allowed disabled:opacity-40",
-          className,
-        )}
-      />
-    );
-  },
-);
-
-/** Direction-encoding, so it mirrors — `a11y-rtl`'s own example of one that must. */
-function Chevron({ back }: { back?: boolean }) {
-  return (
-    <svg
-      className={cn("h-4 w-4 rtl:-scale-x-100", back && "-scale-x-100 rtl:scale-x-100")}
-      viewBox="0 0 16 16"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="m6 3 5 5-5 5" />
-    </svg>
   );
 }
 
