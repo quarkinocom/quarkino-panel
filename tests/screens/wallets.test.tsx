@@ -26,7 +26,7 @@ async function adjust(id: string, direction: "Credit" | "Debit", value: string, 
 }
 
 test("the list asks for a customer first, then draws what the server answers", async () => {
-  const { sent } = renderScreen(list, { ...as, search: "q=usr_negar" });
+  const { sent } = renderScreen(list, { ...as, search: "f.userId=usr_negar" });
   const link = await screen.findByRole("link", { name: /^Main wallet/ });
   assert.equal(link.getAttribute("href"), "/commerce/wallets/wal_main");
   assert.ok(screen.getByText("350,000 Toman"));
@@ -36,8 +36,25 @@ test("the list asks for a customer first, then draws what the server answers", a
 
 test("with no customer named nothing is asked of the server", async () => {
   const { sent } = renderScreen(list, as);
-  assert.ok(await screen.findByText("Type a customer’s id"));
+  assert.ok(await screen.findByText("Find the customer by name or email"));
   assert.equal(sent.filter(({ path }) => path === "/admin/wallets/").length, 0);
+});
+
+test("the customer is found by name, and the list asks for their wallets by id", async () => {
+  const { sent } = renderScreen(list, as);
+  const box = await screen.findByRole("combobox", { name: /^Customer/ });
+  fireEvent.focus(box);
+  fireEvent.change(box, { target: { value: "negar" } });
+  fireEvent.pointerDown(await screen.findByRole("option", { name: /^Negar Rezaei/ }));
+  assert.ok(await screen.findByRole("link", { name: /^Main wallet/ }));
+  assert.equal(sent.find(({ path }) => path === "/admin/wallets/")!.query?.userId, "usr_negar");
+});
+
+test("a customer the address already names is shown by name, not by id", async () => {
+  renderScreen(list, { ...as, search: "f.userId=usr_negar" });
+  assert.ok(await screen.findByDisplayValue("Negar Rezaei"));
+  // The person is a filter of its own: the list has no search box to mean it.
+  assert.equal(screen.queryByRole("searchbox"), null);
 });
 
 test("a wallet shows its balance and its entries in its own currency", async () => {
@@ -127,7 +144,7 @@ test("a wallet that is not there says so, and leads back", async () => {
 test("a refused list is refused, with no way to try again", async () => {
   renderScreen(list, {
     ...as,
-    search: "q=usr_negar",
+    search: "f.userId=usr_negar",
     answer: () => refusal(403, "FORBIDDEN", "Not yours."),
   });
   assert.ok(await screen.findByText("Not yours."));

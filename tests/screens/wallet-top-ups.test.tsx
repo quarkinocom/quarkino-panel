@@ -144,3 +144,23 @@ test("the screen is Persian for a Persian reader, with the toman in its own word
   assert.ok(await screen.findByRole("heading", { level: 1, name: "بسته‌های شارژ" }));
   assert.ok((await screen.findAllByText(/۱۰۰٬۰۰۰\s*تومان/)).length > 0);
 });
+
+test("the app store's key is typed, with the keys the server knows named beside it", async () => {
+  const { sent } = renderScreen(<WalletTopUpsScreen view="form" />, as);
+  const store = await screen.findByLabelText(/^App store key/);
+  assert.ok(screen.getByText(/for Cafe Bazaar: cafebazaar/));
+  assert.equal(store.getAttribute("dir"), "ltr");
+  fireEvent.change(screen.getByLabelText(/^Key/), { target: { value: "qa-coins" } });
+  await choose(/^Credit currency/, "EUR");
+  fireEvent.change(screen.getByLabelText(/^Credit(?! currency)/), { target: { value: "1" } });
+  fireEvent.change(screen.getByLabelText(/^Price(?! currency)/), { target: { value: "1" } });
+  fireEvent.change(store, { target: { value: " cafebazaar " } });
+  fireEvent.change(screen.getByLabelText(/^Product id at the store/), {
+    target: { value: "coins_100" },
+  });
+  fireEvent.submit(document.querySelector("form")!);
+  await waitFor(() => assert.equal(writes(sent).length, 1));
+  const body = writes(sent)[0]!.body as Record<string, unknown>;
+  assert.equal(body.providerKey, "cafebazaar");
+  assert.equal(body.providerProductId, "coins_100");
+});

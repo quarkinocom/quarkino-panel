@@ -267,6 +267,8 @@ export interface ListBinding<Row> extends RowSource<Row> {
   searchText?(row: Row, reading: Reading): string;
   /** For an operation that only searches: what to say before it is asked, under `words`. */
   needsSearch?: string;
+  /** The filter `needsSearch` waits for, where it is not the search box: a key of `ListQuery.filters`. */
+  waitsFor?: string;
   bulk?: BulkBinding;
   /**
    * Beside the list's title, as a record's chips are beside its own. Hidden from
@@ -276,6 +278,11 @@ export interface ListBinding<Row> extends RowSource<Row> {
   chips?(reading: Reading): Chip[];
   /** The views an operator saves over this list, kept by the server and shown as tabs. */
   savedViews?: SavedViewsBinding;
+  /**
+   * Drawn above the list and its filters: a control of the screen's own that sets
+   * what the list asks for, such as the one person an operation needs.
+   */
+  Above?: ComponentType<{ query: ListQuery; onQueryChange: (next: ListQuery) => void }>;
   /**
    * For rows read all at once: one of `filters`, drawn as tabs above the list —
    * "all", then each of its options, each with how many rows it holds. The
@@ -471,6 +478,8 @@ export interface ActionBinding<T> {
   /** For an action that calls its operation itself. */
   request?(record: T, page: PageParams, asked?: ListQuery): RequestParts;
   after?(record: T, tools: PageTools): void;
+  /** What sends it back, for an action that is reversible: its toast then offers an undo. */
+  undo?(record: T, page: PageParams): RequestParts;
   /** For an action that leads to a page: what its address carries along. */
   query?(record: T, page: PageParams): Record<string, string>;
   /** Another screen's page, for an action that opens one. `null` where this record has none. */

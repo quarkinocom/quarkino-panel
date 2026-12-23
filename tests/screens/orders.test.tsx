@@ -429,6 +429,24 @@ test("a code is given back with a reason, and the server says what the total ros
   assert.deepEqual(writes(sent)[0]!.body, { reason: "Asked for it" });
 });
 
+test("a cancelled order offers no handover and keeps no code to give back", async () => {
+  renderScreen(detail("ord_5"), {
+    ...as,
+    answer: orderSaying("ord_5", (body) => {
+      (body.order as Record<string, unknown>).couponCode = "WELCOME";
+    }),
+  });
+  await screen.findByRole("heading", { level: 1, name: "Order QK-10440" });
+  assert.ok(await screen.findByText("Code WELCOME"));
+  assert.ok(screen.queryByRole("button", { name: "Give the code back" }) === null);
+  const menu = screen
+    .getAllByRole("button", { name: /^Actions/ })
+    .find((one) => one.getAttribute("aria-haspopup"))!;
+  fireEvent.keyDown(menu, { key: "Enter" });
+  await screen.findAllByRole("menuitem");
+  assert.ok(screen.queryByRole("menuitem", { name: "Record a handover" }) === null);
+});
+
 test("a handover is recorded with who took it, and now where no time is said", async () => {
   const { sent } = renderScreen(detail("ord_7"), as);
   await choose("Record a handover");

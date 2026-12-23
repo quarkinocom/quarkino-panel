@@ -3,7 +3,8 @@
     "hub": "/commerce/tax",
     "rate": "/commerce/tax/rates/[id]",
     "rateForm": "/commerce/tax/rates/new",
-    "zoneForm": "/commerce/tax/zones/[id]"
+    "zoneForm": "/commerce/tax/zones/[id]",
+    "customer": "/commerce/tax/customers/[userId]"
   },
   "editPaths": {
     "rateForm": "/commerce/tax/rates/[id]/edit"
@@ -33,26 +34,6 @@
     }
   ],
   "omit": [
-    {
-      "at": "views.customer",
-      "why": "Acting on one customer's tax details needs a customer picker the panel does not have, and the customer's own page is the place for it."
-    },
-    {
-      "at": "views.hub.actions.look-up-a-customer",
-      "why": "Acting on one customer's tax details needs a customer picker the panel does not have, and the customer's own page is the place for it."
-    },
-    {
-      "at": "dialogs.profile",
-      "why": "Acting on one customer's tax details needs a customer picker the panel does not have, and the customer's own page is the place for it."
-    },
-    {
-      "at": "dialogs.confirmVat",
-      "why": "Acting on one customer's tax details needs a customer picker the panel does not have, and the customer's own page is the place for it."
-    },
-    {
-      "at": "dialogs.validate",
-      "why": "Acting on one customer's tax details needs a customer picker the panel does not have, and the customer's own page is the place for it."
-    },
     {
       "at": "views.rate.callout",
       "why": "The warning is computed from the other rates, which no read gives; the contract has no coverage check."
@@ -104,6 +85,30 @@
     {
       "at": "views.rateForm.side.leave-no-gap",
       "why": "That a day between two rates is untaxed is not in the contract."
+    },
+    {
+      "at": "views.hub.actions.look-up-a-customer-2",
+      "why": "A customer is chosen first, in a dialog that searches the users; the page then opens on the one chosen."
+    },
+    {
+      "at": "views.customer.more.check-a-number",
+      "why": "Its result is drawn beside the form after the answer, which a form dialog does not do yet."
+    },
+    {
+      "at": "dialogs.validate",
+      "why": "Its result is drawn beside the form after the answer, which a form dialog does not do yet."
+    },
+    {
+      "at": "views.customer.more.what-is-this-customer-charged",
+      "why": "It leads to the check, which is left out."
+    },
+    {
+      "at": "views.customer.tabs.history",
+      "why": "No operation returns the history of a customer's tax details."
+    },
+    {
+      "at": "views.customer.tabs.tax-details.side.callout",
+      "why": "Whether the instance has a registry service is not in the contract; the source row of the number says where its form was checked."
     }
   ],
   "text": {
@@ -170,7 +175,12 @@
       "نرخ حذف نمی‌شود، فقط خاموش می‌شود؛ آنچه سفارش‌ها با آن مالیات خورده‌اند حفظ می‌شود.",
       "A rate is not deleted, only switched off; what an order was taxed under is kept."
     ],
-    "dialogs.offRate.confirm.label": ["خاموش کردن", "Switch off"]
+    "dialogs.offRate.confirm.label": ["خاموش کردن", "Switch off"],
+    "dialogs.profile.fields.vat.placeholder": [
+      "فقط برای تغییر شماره بنویسید",
+      "Type only to change the number"
+    ],
+    "dialogs.profile.title": ["ویرایش اطلاعات مالیاتی", "Edit the tax details"]
   },
   "words": {
     "in-force": ["در جریان", "In force"],
@@ -210,9 +220,68 @@
     "save": ["ذخیره", "Save"],
     "rate-saved": ["نرخ ذخیره شد", "Rate saved"],
     "zone-saved": ["منطقه ذخیره شد", "Zone saved"],
+    "customer-title": ["اطلاعات مالیاتی مشتری", "A customer’s tax details"],
+    "customer-title-of": ["اطلاعات مالیاتی {name}", "Tax details of {name}"],
+    "business": ["کسب‌وکار", "Business"],
+    "number-confirmed": ["شماره تأییدشده", "Number confirmed"],
+    "number-form-only": ["شماره فقط از نظر شکل درست", "Number: form only"],
+    "number-not-valid": ["شکل شماره درست نیست", "Number not valid"],
+    "exempt": ["معاف", "Exempt"],
+    "source-format": ["شکل", "Format"],
+    "source-vies": ["سامانهٔ VIES", "VIES registry"],
+    "source-manual": ["دستی", "By hand"],
     "class-name.standard": ["نرخ استاندارد", "Standard rate"],
     "class-name.zero": ["نرخ صفر", "Zero-rated"],
     "class-name.exempt": ["معاف", "Exempt"],
     "zone-name.world": ["همهٔ مقصدها", "All destinations"]
-  }
+  },
+  "add": [
+    {
+      "to": "views.hub.actions",
+      "index": 0,
+      "entry": {
+        "label": ["بررسی یک مشتری", "Look up a customer"],
+        "icon": "user",
+        "to": "dialog:lookup",
+        "op": "getCustomerTaxProfile",
+        "perm": "users.view"
+      },
+      "why": "The design opens a customer's tax details from here; the customer is found by name or email first."
+    },
+    {
+      "to": "dialogs",
+      "key": "lookup",
+      "entry": {
+        "icon": "user",
+        "title": ["بررسی یک مشتری", "Look up a customer"],
+        "fields": [
+          {
+            "k": "who",
+            "label": ["مشتری", "Customer"],
+            "type": "select",
+            "req": true,
+            "help": ["با نام یا ایمیل پیدا کنید.", "Find them by name or email."]
+          }
+        ],
+        "confirm": {
+          "label": ["باز کردن", "Open"],
+          "op": "getCustomerTaxProfile"
+        }
+      },
+      "why": "A customer's tax details are reached by finding the customer first."
+    },
+    {
+      "to": "views.customer.tabs.0.side",
+      "index": 0,
+      "entry": {
+        "type": "fields",
+        "title": ["مشتری", "Customer"],
+        "rows": [
+          [["نام", "Name"], "—"],
+          [["ایمیل", "Email"], "—"]
+        ]
+      },
+      "why": "The tax details do not carry whose they are; the customer is read beside them."
+    }
+  ]
 }

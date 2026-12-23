@@ -62,6 +62,9 @@ type Payment = Row<"listPaymentTransactions", "transactions">;
 const payable = (order: ListedOrder) =>
   !isDraft(order) && order.paymentStatus !== "PAID" && order.paymentStatus !== "REFUNDED";
 const placed = (order: ListedOrder) => !isDraft(order);
+/** Placed, and not ended: a cancelled or refunded order is handed over to nobody and keeps no code. */
+const ENDED = new Set(["cancelled", "refunded"]);
+const going = (order: ListedOrder) => placed(order) && !ENDED.has(order.status);
 const refundable = ({ refundSupported, paymentStatus }: Order) =>
   refundSupported === true && paymentStatus === "PAID";
 
@@ -383,13 +386,13 @@ export const binding: PageBinding = {
     "edit-the-order": { when: placed },
     "remove-discount": { when: ({ manualDiscountCents }: Order) => Boolean(manualDiscountCents) },
     "move-to": { when: placed },
-    "record-a-handover": { when: placed },
+    "record-a-handover": { when: going },
     "record-a-payment": { when: payable },
     "payment-link": { when: payable },
     refund: { when: refundable },
     "close-the-order": { when: (order: Order) => placed(order) && !order.closedAt },
     reopen: { when: ({ closedAt }: Order) => Boolean(closedAt) },
-    "release-coupon": { when: (order: Order) => placed(order) && Boolean(order.couponCode) },
+    "release-coupon": { when: (order: Order) => going(order) && Boolean(order.couponCode) },
     "revoke-link": { when: ({ status }: PaymentLink) => status !== "revoked" },
   },
   dialogs: {

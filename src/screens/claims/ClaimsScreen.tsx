@@ -11,7 +11,7 @@ export function ClaimsScreen({
   view,
   params,
 }: {
-  view: "list" | "detail" | "reasons";
+  view: "list" | "detail" | "reasons" | "raise";
   params?: PageParams;
 }) {
   const t = useTranslations("screens.claims");

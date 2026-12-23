@@ -484,9 +484,25 @@ function RowsControl({
   );
 }
 
+/**
+ * The form's parts, in the design's order: who may use a code and when, what the
+ * cart must hold, and what it takes off. The server says only whether a rule is a
+ * condition or a discount; which conditions are about the cart is the panel's
+ * grouping, and a condition of a type it does not know is about the buyer.
+ */
+type Part = "who" | "cart" | "effect";
+const CART: ReadonlySet<string> = new Set(["SCOPE", "MIN_TOTAL", "MIN_ITEMS", "CURRENCY"]);
+
+function partOf(row: RuleRow, types: readonly RuleType[]): Part | "kept" {
+  const place = placeOf(row, types);
+  if (place !== "gate") return place;
+  return (row.type === "" ? row.group === "cart" : CART.has(row.type)) ? "cart" : "who";
+}
+
 interface RowProps {
   row: RuleRow;
   side: "gate" | "effect";
+  part: Part;
   index: number;
   count: number;
   offered: readonly RuleType[];
@@ -498,11 +514,12 @@ interface RowProps {
   onMove: (by: -1 | 1) => void;
 }
 
-const SIDE = { gate: "conditions", effect: "effects" } as const;
+const WORDS = { who: "conditions", cart: "cart", effect: "effects" } as const;
 
 function RuleRowView({
   row,
   side,
+  part: where,
   index,
   count,
   offered,
@@ -515,7 +532,7 @@ function RuleRowView({
 }: RowProps) {
   const { t } = usePage();
   const n = index + 1;
-  const part = SIDE[side];
+  const part = WORDS[where];
   const word = (key: string, values?: Record<string, string | number>) =>
     t(`words.rules.${part}.${key}`, values);
   const problemText = useProblemText(tools.money);
@@ -568,7 +585,7 @@ function RuleRowView({
           disabled={tools.disabled}
           onChange={(event) =>
             // A row of another type is a new rule: nothing of the old one is kept.
-            onChange({ ...blankRow(side, event.target.value), id: row.id })
+            onChange({ ...blankRow(side, event.target.value), id: row.id, group: row.group })
           }
         >
           <option value="">{t("words.rules.what.choose")}</option>
@@ -671,10 +688,13 @@ export function RulesField({ field, value, onChange, disabled }: FieldControlPro
   const { rows } = model;
   const kept = rows.filter((row) => placeOf(row, types) === "kept");
 
-  const side = (which: "gate" | "effect") => {
-    const offered = offeredTypes(types, which);
-    const mine = rows.flatMap((row, at) => (placeOf(row, types) === which ? [at] : []));
-    const part = SIDE[which];
+  const side = (where: Part) => {
+    const which = where === "effect" ? "effect" : "gate";
+    const offered = offeredTypes(types, which).filter(
+      (one) => where === "effect" || (where === "cart") === CART.has(one.type),
+    );
+    const mine = rows.flatMap((row, at) => (partOf(row, types) === where ? [at] : []));
+    const part = WORDS[where];
     return (
       <FieldSet
         legend={t(`words.rules.${part}.legend`)}
@@ -691,6 +711,7 @@ export function RulesField({ field, value, onChange, disabled }: FieldControlPro
                   key={row.id}
                   row={row}
                   side={which}
+                  part={where}
                   index={index}
                   count={mine.length}
                   offered={offered}
@@ -700,7 +721,7 @@ export function RulesField({ field, value, onChange, disabled }: FieldControlPro
                   onChange={(next) => setRows(rows.map((one, i) => (i === at ? next : one)))}
                   onRemove={() => setRows(rows.filter((_, i) => i !== at))}
                   onMove={(by) => {
-                    // A row swaps places with its neighbour on the same side.
+                    // A row swaps places with its neighbour in the same part.
                     const other = mine[index + by]!;
                     const moved = [...rows];
                     [moved[at], moved[other]] = [moved[other]!, moved[at]!];
@@ -720,7 +741,12 @@ export function RulesField({ field, value, onChange, disabled }: FieldControlPro
             size="sm"
             className="self-start"
             disabled={disabled}
-            onClick={() => setRows([...rows, blankRow(which)])}
+            onClick={() =>
+              setRows([
+                ...rows,
+                { ...blankRow(which), ...(where === "cart" ? { group: "cart" as const } : {}) },
+              ])
+            }
           >
             <Plus className="size-4" aria-hidden="true" />
             {t(`words.rules.${part}.add`)}
@@ -773,7 +799,8 @@ export function RulesField({ field, value, onChange, disabled }: FieldControlPro
                 </p>
               )
             )}
-            {side("gate")}
+            {side("who")}
+            {side("cart")}
             {side("effect")}
           </>
         )}

@@ -1,10 +1,14 @@
 import {
   listCampaigns,
+  listContentTypes,
   listCurrencies,
+  listEntries,
+  listPriceLists,
   updateCampaign,
 } from "@/lib/api/generated/quarkino-operations";
 import type { Answer, Body, Row } from "@/lib/api/shapes";
 import { currencyName } from "@/lib/format";
+import type { FormValues } from "@/lib/forms/types";
 import type {
   ConfirmDialogBinding,
   FieldBindings,
@@ -29,6 +33,12 @@ import {
 import { DeleteCampaignDialog } from "./DeleteCampaignDialog";
 
 type Currency = Row<"listCurrencies", "currencies">;
+type ContentType = Row<"listContentTypes", "contentTypes">;
+type Entry = Row<"listEntries", "entries">;
+type PriceList = Row<"listPriceLists", "priceLists">;
+
+/** Shown, checked and sent only while the scope is this one. */
+const whileScope = (scope: string) => (values: FormValues) => values.scope === scope;
 
 const list: ListBinding<Campaign> = {
   kind: "list",
@@ -52,7 +62,33 @@ const shared: FieldBindings = {
   name: { name: "name", rules: { maxLength: 200 } },
   badge: { name: "badgeLabel", rules: { maxLength: 60 } },
   value: { name: "value", rules: { min: 0 } },
-  targets: { name: "targets" },
+  // Each scope names its own kind of target: a type by its key, the rest by their ids.
+  targets: { name: "targets", when: whileScope("TERM") },
+  "target-types": {
+    name: "targetTypes",
+    when: whileScope("CONTENT_TYPE"),
+    choices: {
+      operation: listContentTypes,
+      choice: ({ key, name }: ContentType) => (key ? { value: key, label: name || key } : null),
+    },
+  },
+  "target-entries": {
+    name: "targetEntries",
+    when: whileScope("ENTRY"),
+    choices: {
+      operation: listEntries,
+      search: { first: { operation: listEntries } },
+      choice: ({ id, title }: Entry) => (id ? { value: id, label: title || id } : null),
+    },
+  },
+  "target-lists": {
+    name: "targetLists",
+    when: whileScope("PRICE_LIST"),
+    choices: {
+      operation: listPriceLists,
+      choice: ({ id, name }: PriceList) => ({ value: id, label: name }),
+    },
+  },
   start: { name: "startsAt" },
   end: { name: "endsAt" },
   prio: { name: "priority" },

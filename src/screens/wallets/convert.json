@@ -14,7 +14,7 @@
     },
     {
       "at": "views.list.filters.customer",
-      "why": "The customer is what the search box says: the operation needs a person's id and has no other way to find one."
+      "why": "The customer is chosen in the person field above the list and sent as the `userId` the operation needs; a filter of the toolbar would say it twice."
     },
     {
       "at": "dialogs.entry",
@@ -38,7 +38,6 @@
     }
   ],
   "text": {
-    "views.list.search": ["شناسهٔ مشتری", "The customer’s id"],
     "views.list.empty.title": ["شناسهٔ یک مشتری را بنویسید", "Type a customer’s id"],
     "dialogs.adjust.title": ["شارژ یا برداشت دستی «{name}»", "Credit or debit “{name}” by hand"],
     "dialogs.adjust.fields.dir.options.debit.description": [
@@ -64,7 +63,7 @@
     "frozen": ["مسدود", "Frozen"],
     "default": ["پیش‌فرض", "Default"],
     "detail-sub": ["{code} · {currency}", "{code} · {currency}"],
-    "search-first": ["شناسهٔ یک مشتری را بنویسید", "Type a customer’s id"],
+    "search-first": ["مشتری را با نام یا ایمیل پیدا کنید", "Find the customer by name or email"],
     "no-entries": ["هنوز گردشی نیست", "No entries yet"],
     "credit": ["واریز", "Credit"],
     "debit": ["برداشت", "Debit"],
@@ -76,6 +75,11 @@
       "ثبت می‌شود و قابل حذف نیست؛ برای جبران، عکسش را ثبت کنید.",
       "It is recorded and cannot be removed; to undo, record the opposite."
     ],
-    "drifted": ["اختلاف دفتر", "Ledger drift"]
+    "drifted": ["اختلاف دفتر", "Ledger drift"],
+    "owner": ["مشتری", "Customer"],
+    "owner-help": [
+      "کیف پول‌های همین یک نفر نشان داده می‌شود.",
+      "The wallets of this one person are shown."
+    ]
   }
 }
