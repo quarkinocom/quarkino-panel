@@ -1027,6 +1027,24 @@ const EXCHANGES: Exchange[] = [
   { operation: operations.listMediaFolders },
   { operation: operations.listOrphanMedia },
   { operation: operations.getMedia, params: { id: "med_2" } },
+  {
+    operation: operations.mintMediaPrivateLink,
+    params: { id: "med_5" },
+    body: {},
+    status: 201,
+  },
+  {
+    operation: operations.mintMediaPrivateLink,
+    params: { id: "med_1" },
+    body: {},
+    status: 409,
+  },
+  {
+    operation: operations.mintMediaPrivateLink,
+    params: { id: "nope" },
+    body: { variant: "original" },
+    status: 404,
+  },
   { operation: operations.listMediaUsages, params: { id: "med_1" } },
   {
     operation: operations.updateMediaMetadata,
