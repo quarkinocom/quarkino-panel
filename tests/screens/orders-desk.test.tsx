@@ -49,7 +49,8 @@ async function find(label: RegExp, words: string, option: RegExp) {
 
 test("a draft shows the server's own totals and which prices were agreed", async () => {
   renderScreen(draft, as);
-  assert.ok(await screen.findByRole("heading", { level: 1, name: "Draft DRAFT-2041" }));
+  assert.ok(await screen.findByRole("heading", { level: 1, name: "Draft for Reza Akbari" }));
+  assert.ok(screen.getAllByText(/DRAFT-2041/).length > 0);
   assert.ok(await screen.findByText(/1,300,000/));
   assert.ok(screen.getByText("Agreed on the phone"));
   assert.match((await screen.findByRole("row", { name: /Engraving/ })).textContent!, /Free line/);
@@ -452,6 +453,6 @@ test("a closed order says it has to be reopened first", async () => {
 
 test("the draft is in Persian where the panel is", async () => {
   renderScreen(draft, { ...as, locale: "fa" });
-  assert.ok(await screen.findByRole("heading", { level: 1, name: "پیش‌نویس DRAFT-2041" }));
+  assert.ok(await screen.findByRole("heading", { level: 1, name: "پیش‌نویس برای Reza Akbari" }));
   assert.ok(await screen.findByRole("button", { name: "نهایی کردن" }));
 });

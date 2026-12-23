@@ -505,7 +505,6 @@
     "closed": ["بسته", "Closed"],
     "open": ["باز", "Open"],
     "order-title": ["سفارش {number}", "Order {number}"],
-    "draft-title": ["پیش‌نویس {number}", "Draft {number}"],
     "placed": ["ثبت {date}", "placed {date}"],
     "code": ["کد {code}", "Code {code}"],
     "no-reason": ["گفته نشده", "not given"],
@@ -745,7 +744,8 @@
     "guest-off": [
       "این فروشگاه سفارش مهمان نمی‌پذیرد. یک مشتری انتخاب کنید یا برایش حساب بسازید.",
       "This shop takes no guest orders. Choose a customer, or make them an account."
-    ]
+    ],
+    "draft-for": ["پیش‌نویس برای {who}", "Draft for {who}"]
   },
   "ids": {
     "views.detail.tabs.overview.main.money.rows.code-welcome": "discount",

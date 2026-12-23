@@ -17327,7 +17327,6 @@
         "closed": "Closed",
         "open": "Open",
         "order-title": "Order {number}",
-        "draft-title": "Draft {number}",
         "placed": "placed {date}",
         "code": "Code {code}",
         "no-reason": "not given",
@@ -17480,7 +17479,8 @@
         "payment-FAILED": "Failed",
         "payment-CANCELLED": "Cancelled",
         "guest-email-invalid": "That is not an email address. Write a whole one, like name@example.com.",
-        "guest-off": "This shop takes no guest orders. Choose a customer, or make them an account."
+        "guest-off": "This shop takes no guest orders. Choose a customer, or make them an account.",
+        "draft-for": "Draft for {who}"
       }
     },
     "order-workflow": {

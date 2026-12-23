@@ -127,8 +127,19 @@ const said = (parts: readonly (string | null | undefined)[], between: string) =>
 export const customerName = ({ shipTo, email, orderNumber }: Common) =>
   said([shipTo?.firstName, shipTo?.lastName], " ") || email || orderNumber;
 
+/**
+ * An order by its number; a draft by whom it is for. A draft's number is the
+ * server's placeholder (`DRAFT-<uuid>`) until it is finalised, which is an id,
+ * not a name an operator says.
+ */
 export const orderTitle = (order: Common, { words }: Reading) =>
-  words(isDraft(order) ? "draft-title" : "order-title", { number: order.orderNumber });
+  isDraft(order)
+    ? words("draft-for", { who: customerName(order) })
+    : words("order-title", { number: order.orderNumber });
+
+/** A draft's placeholder number, short enough to quote and isolated from the sentence around it. */
+export const draftNumber = ({ orderNumber }: Pick<Common, "orderNumber">) =>
+  `\u2066${orderNumber.length > 14 ? `${orderNumber.slice(0, 12)}…` : orderNumber}\u2069`;
 
 export const addressLine = (to: ShipTo | null | undefined, { locale }: Reading) =>
   to
