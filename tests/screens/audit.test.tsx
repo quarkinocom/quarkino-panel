@@ -52,6 +52,49 @@ test("the log offers no row action that writes", async () => {
   assert.ok(within(row).queryAllByRole("button", { name: /delete|remove|edit/i }).length === 0);
 });
 
+test("the log narrows by who did it and by the type of record, as the server names them", async () => {
+  const { sent } = renderScreen(list, as);
+  await screen.findByRole("row", { name: /Negar Rezaei/ });
+  // Only the people who act in the panel are offered, read by their role.
+  const actor = screen.getByRole("combobox", { name: "Actor" });
+  await waitFor(() => assert.ok(within(actor).getByRole("option", { name: "Amir Kazemi" })));
+  const people = sent.find(({ path }) => path === "/admin/users/");
+  assert.equal(people?.query?.role, "ADMIN");
+  // A record type is offered by its word, and sent by the server's own name.
+  const type = screen.getByRole("combobox", { name: "Target type" });
+  assert.ok(within(type).getByRole("option", { name: "a role" }));
+  assert.ok(within(type).queryByRole("option", { name: "role" }) === null);
+  fireEvent.change(type, { target: { value: "role" } });
+  await waitFor(() =>
+    assert.ok(
+      sent.some(({ path, query }) => path === "/admin/audit-logs/" && query?.targetType === "role"),
+    ),
+  );
+  fireEvent.change(actor, { target: { value: "usr_amir" } });
+  await waitFor(() =>
+    assert.ok(
+      sent.some(
+        ({ path, query }) => path === "/admin/audit-logs/" && query?.actorId === "usr_amir",
+      ),
+    ),
+  );
+  // No list of action codes exists to offer, so no filter pretends to.
+  assert.ok(screen.queryByRole("combobox", { name: "Action" }) === null);
+});
+
+test("a row's menu opens the entry and leads to everything its actor did", async () => {
+  const { pushed, sent } = renderScreen(list, as);
+  const row = await screen.findByRole("row", { name: /Negar Rezaei/ });
+  fireEvent.keyDown(within(row).getByRole("button", { name: /^Actions for / }), { key: "Enter" });
+  fireEvent.click(await screen.findByRole("menuitem", { name: "Everything by this actor" }));
+  await waitFor(() => assert.deepEqual(pushed, ["/system/audit?f.actorId=usr_negar"]));
+  fireEvent.keyDown(within(row).getByRole("button", { name: /^Actions for / }), { key: "Enter" });
+  fireEvent.click(await screen.findByRole("menuitem", { name: "Entry details" }));
+  const dialog = await screen.findByRole("dialog");
+  assert.ok(within(dialog).getByText("aud_1"));
+  assert.equal(sent.filter(({ method }) => method !== "GET").length, 0);
+});
+
 test("the export asks first and queues one export of the audit log", async () => {
   const { sent, pushed } = renderScreen(list, as);
   fireEvent.click(await screen.findByRole("button", { name: "Export file" }));
