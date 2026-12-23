@@ -306,6 +306,15 @@ export function fieldMetadata(
     readOnly: field.kind === "readonly" || (editing && binding.createOnly) || undefined,
     config: {
       ...binding.rules,
+      // A value that misses the shape is told the shape: the field's own
+      // sentence for it, or its help, before the generic one.
+      patternMessage: binding.rules?.pattern
+        ? binding.rules.patternMessage
+          ? reading.words(binding.rules.patternMessage)
+          : field.help
+            ? t(field.help)
+            : undefined
+        : undefined,
       options: choices
         ? [...(binding.values ? (own ?? []) : []), ...choices]
         : (binding.options?.(reading) ?? own),

@@ -1,6 +1,6 @@
 {
   "formatVersion": 1,
-  "generatedAt": "2026-12-23T11:39:31.131Z",
+  "generatedAt": "2026-12-23T11:58:39.605Z",
   "entries": [
     {
       "name": "Button",
@@ -1165,7 +1165,7 @@
         {
           "name": "words",
           "type": "boolean",
-          "description": "The figure in words under the field, «دوازده میلیون و پانصد هزار تومان», in its description and spoken once typing pauses. A min or max the value has left is said there instead, in words, once editing stops."
+          "description": "The figure in words under the field, «دوازده میلیون و پانصد هزار تومان», drawn once, as its description. A min or max the value has left is said there instead, in words, once editing stops."
         },
         {
           "name": "presets",

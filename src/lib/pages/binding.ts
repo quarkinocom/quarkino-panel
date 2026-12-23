@@ -177,6 +177,12 @@ export interface FieldBinding {
     min?: number;
     max?: number;
     pattern?: string;
+    /**
+     * What a value that misses `pattern` is told, as a key under `words`.
+     * Left out, the field's help says it, and the generic sentence only when
+     * the field has no help either.
+     */
+    patternMessage?: string;
     /** The `name` of the field this one repeats. */
     equals?: string;
   };

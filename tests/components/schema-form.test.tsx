@@ -347,3 +347,27 @@ test("a radio is an option card named by its label and described by its hint", a
   await user.click(fixed);
   assert.equal(fixed.getAttribute("aria-checked"), "true");
 });
+
+test("a value that misses its pattern is told the shape the field declares", async () => {
+  const user = userEvent.setup({ document });
+  const view = renderPanel(
+    <SchemaForm
+      fields={[
+        {
+          key: "code",
+          type: "TEXT",
+          label: "Code",
+          required: false,
+          config: { pattern: "^[A-Z]{2}$", patternMessage: "Two capital letters, like IR." },
+        },
+      ]}
+      onSubmit={() => {}}
+      submitLabel="Save"
+      successMessage="Saved"
+    />,
+  );
+  await user.type(view.getByLabelText(/Code/), "iran");
+  await user.click(view.getByRole("button", { name: "Save" }));
+  assert.ok(await view.findByText("Two capital letters, like IR."));
+  assert.ok(view.queryByText("This does not match the expected format.") === null);
+});

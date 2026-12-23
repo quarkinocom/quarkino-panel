@@ -75,3 +75,20 @@ test("and what names none the form draws is left for the form to say", () => {
   const whole = { code: "X", message: "No.", status: 500 };
   assert.equal(placeRefusal(whole, paths, bindings), whole);
 });
+
+test("a value that misses its pattern is told the field's own shape, before the generic one", () => {
+  const options = {
+    t: (key: string) => `t:${key}`,
+    editing: false,
+    reading: { words: (key: string) => `w:${key}`, locale: "en", money: String },
+    describe: (label: string) => label,
+  };
+  const bare = { id: "key", label: "Key", kind: "text" as const };
+  const field = { ...bare, help: "key-help" };
+  const said = (rules: Record<string, unknown>, own: typeof bare = field) =>
+    fieldMetadata(own, { name: "key", rules }, options).config?.patternMessage;
+  assert.equal(said({ pattern: "^[a-z-]+$", patternMessage: "key-shape" }), "w:key-shape");
+  assert.equal(said({ pattern: "^[a-z-]+$" }), "t:key-help");
+  assert.equal(said({ pattern: "^[a-z-]+$" }, bare), undefined);
+  assert.equal(said({}), undefined);
+});
