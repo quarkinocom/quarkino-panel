@@ -231,7 +231,8 @@ test("the targets are chosen from the list the scope names, and only for that sc
   fireEvent.change(scope, { target: { value: "PRICE_LIST" } });
   assert.ok(await screen.findByLabelText(/^Price lists/));
   assert.equal(screen.queryByLabelText(/^Term ids/), null);
-  fireEvent.change(scope, { target: { value: "CONTENT_TYPE" } });
+  // The form is drawn again once the price lists are read: the scope is asked for afresh.
+  fireEvent.change(screen.getByLabelText(/^Scope/), { target: { value: "CONTENT_TYPE" } });
   assert.ok(await screen.findByLabelText(/^Content types/));
   assert.equal(screen.queryByLabelText(/^Price lists/), null);
 });

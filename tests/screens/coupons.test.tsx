@@ -345,7 +345,6 @@ test("a code that is off is switched on at once, and cannot be switched off", as
   await openRowMenu("OLDONE");
   assert.ok(screen.queryByRole("menuitem", { name: "Switch off" }) === null);
   fireEvent.click(await screen.findByRole("menuitem", { name: "Switch on" }));
-  fireEvent.click(await screen.findByRole("button", { name: "Switch on" }));
   await waitFor(() => assert.equal(writes(sent).length, 1));
   assert.deepEqual(writes(sent)[0]!.body, { isActive: true });
 });

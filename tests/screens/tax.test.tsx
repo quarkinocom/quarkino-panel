@@ -134,7 +134,8 @@ test("the page is drawn in Persian", async () => {
 });
 
 const customer = (userId: string) => <TaxScreen view="customer" params={{ userId }} />;
-const asStaff = { permissions: ["tax.*", "users.*"] };
+// Confirming a number is a permission of its own, under no other.
+const asStaff = { permissions: ["tax.*", "users.*", "users.tax_confirm.create"] };
 
 test("a customer is looked up by name, and the page opens on their tax details", async () => {
   const { pushed } = renderScreen(hub, asStaff);

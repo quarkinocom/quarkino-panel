@@ -204,7 +204,7 @@ test("a reason whose window has passed is refused on the reason", async () => {
   renderScreen(raiseOn("ord_4"), staff);
   const reason = await screen.findByLabelText(/^Reason/);
   await waitFor(() =>
-    assert.ok(within(reason).queryByRole("option", { name: "Right of withdrawal · 14 days" })),
+    assert.ok(within(reason).queryByRole("option", { name: "Withdrawal · 14 days" })),
   );
   fireEvent.change(reason, { target: { value: "withdrawal" } });
   fireEvent.submit(document.querySelector("form")!);

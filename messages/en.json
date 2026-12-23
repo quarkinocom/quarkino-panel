@@ -21226,7 +21226,7 @@
                 },
                 "who-publishes": {
                   "title": "Who publishes",
-                  "body": "Publishing needs its own permission, coupons.publish.create. One person writes, another may publish."
+                  "body": "Publishing needs a permission of its own. One person writes, another may publish."
                 }
               },
               "label": "Draft",

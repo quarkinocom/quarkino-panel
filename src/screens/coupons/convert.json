@@ -305,7 +305,11 @@
       "The draft is checked and copied into a new version, which never changes. From now every newly typed code of this promotion is judged by it. Carts that already hold a code keep the previous version until it is removed and typed again."
     ],
     "dialogs.publish.confirm.label": ["انتشار", "Publish"],
-    "dialogs.publish.toast": ["نسخهٔ تازه منتشر شد", "A new version is published"]
+    "dialogs.publish.toast": ["نسخهٔ تازه منتشر شد", "A new version is published"],
+    "views.rulebook.tabs.draft.side.who-publishes.body": [
+      "انتشار مجوز جداگانهٔ خودش را می‌خواهد. یک نفر می‌نویسد و دیگری می‌تواند منتشر کند.",
+      "Publishing needs a permission of its own. One person writes, another may publish."
+    ]
   },
   "words": {
     "on": ["روشن", "On"],

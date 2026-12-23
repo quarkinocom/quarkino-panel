@@ -13,7 +13,14 @@ export function CustomerGroupsScreen({
   params,
 }: {
   view:
-    "list" | "group" | "groupForm" | "groupEdit" | "priceLists" | "priceListForm" | "priceListEdit";
+    | "list"
+    | "group"
+    | "groupForm"
+    | "groupEdit"
+    | "priceLists"
+    | "priceListForm"
+    | "priceListEdit"
+    | "customer";
   editing?: boolean;
   params?: PageParams;
 }) {

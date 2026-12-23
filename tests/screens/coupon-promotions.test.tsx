@@ -11,7 +11,8 @@ import type { RequestSpec } from "../../src/lib/api/transport.ts";
 import { CouponsScreen } from "../../src/screens/coupons/CouponsScreen.tsx";
 import { renderScreen } from "../support/screen.tsx";
 
-const as = { permissions: ["coupons.*"] };
+// Publishing is a permission of its own, under no other.
+const as = { permissions: ["coupons.*", "coupons.publish.create"] };
 const list = <CouponsScreen view="rulebooks" />;
 const detail = (id: string) => <CouponsScreen view="rulebook" params={{ id }} />;
 const editing = (id: string) => <CouponsScreen view="rulebookEdit" editing params={{ id }} />;
@@ -30,7 +31,8 @@ test("the promotions list says which version is live, and whose audience", async
   const yalda = screen.getByRole("row", { name: /Yalda/ });
   assert.ok(within(yalda).getByText("Version 3"));
   assert.ok(within(yalda).getByText("Draft changed"));
-  assert.ok(within(yalda).getByText("My customers"));
+  // The audience is named once the saved views are read.
+  assert.ok(await within(yalda).findByText("My customers"));
   const fair = screen.getByRole("row", { name: /December fair/ });
   assert.ok(within(fair).getByText("Draft only"));
 });
@@ -49,7 +51,7 @@ test("a promotion's page says its draft and its published rules in sentences", a
   renderScreen(detail("rb_yalda"), as);
   assert.ok(await screen.findByRole("heading", { level: 1, name: "Yalda" }));
   assert.ok(
-    await screen.findByText("20% off on orders of at least 500,000 Toman, and once per customer."),
+    await screen.findByText("20% off on orders of at least 500,000 Toman and once per customer."),
   );
   // The audience by the name of its saved view, never its id.
   assert.ok(await screen.findByText("My customers"));
@@ -86,7 +88,7 @@ test("a draft the server will not publish is refused with its reason, and nothin
 test("a promotion is renamed from its page", async () => {
   const { sent } = renderScreen(detail("rb_yalda"), as);
   await screen.findByRole("heading", { level: 1, name: "Yalda" });
-  fireEvent.keyDown(screen.getByRole("button", { name: "More actions" }), { key: "Enter" });
+  fireEvent.keyDown(screen.getByRole("button", { name: "Actions for Yalda" }), { key: "Enter" });
   fireEvent.click(await screen.findByRole("menuitem", { name: "Rename" }));
   const name = await screen.findByLabelText(/^Name/);
   await screen.findByDisplayValue("Yalda");

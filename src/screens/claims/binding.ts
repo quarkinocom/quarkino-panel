@@ -358,7 +358,11 @@ const raise: FormBinding<Order> = {
           options: (reading, order: Order | undefined) =>
             order?.lines.map(({ id, title, quantity }) => ({
               value: id,
-              label: reading.words("line-bought", { title, count: quantity }),
+              // A line the server sends without a quantity is named by its title alone.
+              label:
+                quantity === undefined
+                  ? title
+                  : reading.words("line-bought", { title, count: quantity }),
             })) ?? [],
         },
         returning: { name: "quantity", kind: "number", min: 1, max: 10000, required: true },

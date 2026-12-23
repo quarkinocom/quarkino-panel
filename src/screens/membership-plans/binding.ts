@@ -161,8 +161,9 @@ type Entry = Row<"listEntries", "entries">;
  * The product a plan is sold by, by its id: a plan carries only the id, and its
  * title cannot be read here yet, so the id is said with a note.
  */
-const productById = (plan: Plan | undefined, { words }: Reading) =>
-  plan?.productEntryId ? words("product-by-id", { id: plan.productEntryId }) : null;
+function productById(plan: Plan | undefined, { words }: Reading) {
+  return plan?.productEntryId ? words("product-by-id", { id: plan.productEntryId }) : null;
+}
 
 /** Any entry, found by its title: a plan is sold by a service product. */
 const products: NonNullable<FieldBinding["choices"]> = {
