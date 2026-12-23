@@ -10,7 +10,8 @@ import { refusal, renderScreen } from "../support/screen.tsx";
 
 const developer = { permissions: [], capabilities: ["instance:manage"] };
 const openTab = async (name: string) => {
-  const tab = await screen.findByRole("tab", { name });
+  // A tab may carry a count once it has been read.
+  const tab = await screen.findByRole("tab", { name: new RegExp(`^${name}`) });
   fireEvent.mouseDown(tab, { button: 0 });
   fireEvent.click(tab);
 };
@@ -20,6 +21,55 @@ test("the build, the last upgrade and what is going away are said", async () => 
   assert.ok((await screen.findAllByText("2.0.0+trial.7")).length > 0);
   assert.ok(screen.getByText("Completed"));
   assert.ok(screen.getByText("These go away in a later version: commerce.priceRules"));
+});
+
+test("the four figures share a row, and the unknown migrations say what above zero means", async () => {
+  renderScreen(<InstanceScreen view="overview" />, developer);
+  const label = await screen.findByText("Unknown migrations");
+  const row = label.closest(".grid")!;
+  assert.match(row.className, /lg:grid-cols-4/);
+  const card = [...row.children].find((one) => one.contains(label)) as HTMLElement;
+  assert.ok(within(card).getByText("Above 0: the database is newer than the code"));
+});
+
+test("a module the panel knows is named, with its key beside the name", async () => {
+  renderScreen(<InstanceScreen view="overview" />, developer);
+  const row = (await screen.findByText("Commerce")).closest("tr")!;
+  assert.ok(within(row).getByText("commerce"));
+  assert.ok(within(row).getByText("checkout"));
+});
+
+test("the build and the last upgrade sit side by side", async () => {
+  renderScreen(<InstanceScreen view="overview" />, developer);
+  const build = await screen.findByRole("heading", { name: "Build" });
+  const upgrade = screen.getByRole("heading", { name: "Last upgrade" });
+  const pair = build.closest(".grid")!;
+  assert.match(pair.className, /lg:grid-cols-2/);
+  assert.ok(pair.contains(upgrade));
+});
+
+test("the queues tab counts the queues", async () => {
+  renderScreen(<InstanceScreen view="overview" />, developer);
+  assert.ok(await screen.findByRole("tab", { name: "Queues 4" }));
+});
+
+test("retention and live connections are links to their own pages, for who may read them", async () => {
+  renderScreen(<InstanceScreen view="overview" />, {
+    permissions: ["realtime.view"],
+    capabilities: ["instance:manage", "settings:manage"],
+  });
+  const retention = await screen.findByRole("link", { name: "Data retention" });
+  assert.equal(retention.getAttribute("href"), "/system/retention");
+  const live = screen.getByRole("link", { name: "Live connections" });
+  assert.equal(live.getAttribute("href"), "/system/realtime");
+  assert.equal(screen.queryByRole("tab", { name: "Data retention" }), null);
+});
+
+test("a page the person may not read is not offered as a tab", async () => {
+  renderScreen(<InstanceScreen view="overview" />, developer);
+  await screen.findByRole("tab", { name: /^Build and modules/ });
+  assert.equal(screen.queryByRole("link", { name: "Data retention" }), null);
+  assert.equal(screen.queryByRole("link", { name: "Live connections" }), null);
 });
 
 test("a queue with jobs and nobody working on them stands out", async () => {
