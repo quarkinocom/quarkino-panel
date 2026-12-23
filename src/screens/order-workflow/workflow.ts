@@ -116,7 +116,9 @@ export const moveName = (move: Pick<Move, "key" | "label">, { words }: Reading) 
 
 /** A handler a move names, with the argument after its colon (`post.notify:order.shipped`). */
 export const handlerName = (named: string, { words }: Reading) => {
-  const [key = named, argument] = named.split(/:(.*)/s);
+  const colon = named.indexOf(":");
+  const key = colon < 0 ? named : named.slice(0, colon);
+  const argument = colon < 0 ? "" : named.slice(colon + 1);
   if (!known(SHIPPED_HANDLERS, key)) return named;
   const handler = words(`handler.${slug(key)}`);
   if (!argument) return handler;
