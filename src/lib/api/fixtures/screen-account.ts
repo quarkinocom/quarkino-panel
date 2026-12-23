@@ -105,7 +105,8 @@ export function accountAnswers(): FixtureAnswer[] {
     firstName: "Fixture",
     lastName: "Operator",
     role: "ADMIN",
-    roles: ["ADMIN"],
+    // As stage has them: role keys, which the page names.
+    roles: ["super_admin", "custom_desk"],
     panelLocale: null,
     capabilities: ["content:manage", "media:manage", "users:manage"],
     passwordChangeRequired: false,

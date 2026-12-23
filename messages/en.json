@@ -2265,7 +2265,14 @@
         "by": "by {name}",
         "codes-list": "Recovery codes",
         "save-failed": "This was not saved",
-        "passkey-failed": "The passkey was not added"
+        "passkey-failed": "The passkey was not added",
+        "role": {
+          "developer": "Developer",
+          "super_admin": "Super admin",
+          "editor": "Editor",
+          "fulfillment": "Fulfilment",
+          "support": "Support"
+        }
       }
     },
     "features": {

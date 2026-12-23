@@ -2265,7 +2265,14 @@
         "by": "توسط {name}",
         "codes-list": "کدهای بازیابی",
         "save-failed": "ذخیره نشد",
-        "passkey-failed": "کلید عبور اضافه نشد"
+        "passkey-failed": "کلید عبور اضافه نشد",
+        "role": {
+          "developer": "توسعه‌دهنده",
+          "super_admin": "مدیر کل",
+          "editor": "ویراستار",
+          "fulfillment": "انجام سفارش",
+          "support": "پشتیبانی"
+        }
       }
     },
     "features": {

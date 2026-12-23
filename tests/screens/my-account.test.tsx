@@ -29,6 +29,13 @@ test("the page says who it is for, and what was asked for and is not confirmed",
   assert.ok(screen.queryByText("Email change waiting for confirmation") === null);
 });
 
+test("an installation's own roles are named, and an operator's own role keeps its key", async () => {
+  renderScreen(account, { locale: "fa" });
+  assert.ok(await screen.findByText(/مدیر کل/));
+  assert.ok(screen.queryByText(/super_admin/) === null);
+  assert.ok(screen.getByText(/custom_desk/));
+});
+
 test("an email change without a password is sent without one", async () => {
   const { sent } = renderScreen(account);
   fireEvent.click((await screen.findAllByRole("button", { name: "Change" }))[0]!);
