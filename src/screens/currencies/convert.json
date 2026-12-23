@@ -31,7 +31,17 @@
     "dialogs.deactivate.title": ["غیرفعال کردن {name}؟", "Deactivate {name}?"],
     "dialogs.default.title": ["{name} ارز پیش‌فرض شود؟", "Make {name} the default?"],
     "dialogs.deactivate.confirm.label": ["غیرفعال کردن", "Deactivate"],
-    "dialogs.default.confirm.label": ["تعیین به‌عنوان پیش‌فرض", "Make default"]
+    "dialogs.default.confirm.label": ["تعیین به‌عنوان پیش‌فرض", "Make default"],
+    "views.form.sections.currency.fields.round.options.half-up-half-up.label": [
+      "نیم به بالا",
+      "Half up"
+    ],
+    "views.form.sections.currency.fields.round.options.half-even-half-even.label": [
+      "نیم به زوج",
+      "Half even"
+    ],
+    "views.form.sections.currency.fields.round.options.down-down.label": ["رو به پایین", "Down"],
+    "views.form.sections.currency.fields.round.options.up-up.label": ["رو به بالا", "Up"]
   },
   "words": {
     "active": ["فعال", "Active"],
@@ -42,6 +52,26 @@
     "edit-title": ["ویرایش {name}", "Edit {name}"],
     "edit-submit": ["ذخیره", "Save"],
     "edit-toast": ["ارز ذخیره شد", "Currency saved"],
-    "no-rates": ["هنوز نرخی ثبت نشده", "No rates yet"]
-  }
+    "no-rates": ["هنوز نرخی ثبت نشده", "No rates yet"],
+    "rounding.half-up": ["نیم به بالا", "Half up"],
+    "rounding.half-even": ["نیم به زوج", "Half even"],
+    "rounding.down": ["رو به پایین", "Down"],
+    "rounding.up": ["رو به بالا", "Up"],
+    "symbol-before": ["{symbol} (قبل)", "{symbol} (before)"],
+    "symbol-after": ["{symbol} (بعد)", "{symbol} (after)"],
+    "sample-before": ["{symbol}{amount}", "{symbol}{amount}"],
+    "sample-after": ["{amount} {symbol}", "{amount} {symbol}"]
+  },
+  "kinds": [
+    {
+      "at": "views.list.columns.r",
+      "kind": "text",
+      "why": "The rounding mode is named in the operator's language, not shown as the contract's code."
+    },
+    {
+      "at": "views.detail.tabs.format.main.fields.rows.rounding",
+      "kind": "text",
+      "why": "The rounding mode is named in the operator's language, not shown as the contract's code."
+    }
+  ]
 }

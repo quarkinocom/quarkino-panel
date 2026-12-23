@@ -1566,16 +1566,16 @@
                 "round": {
                   "options": {
                     "half-up-half-up": {
-                      "label": "Half up · HALF_UP"
+                      "label": "Half up"
                     },
                     "half-even-half-even": {
-                      "label": "Half even · HALF_EVEN"
+                      "label": "Half even"
                     },
                     "down-down": {
-                      "label": "Down · DOWN"
+                      "label": "Down"
                     },
                     "up-up": {
-                      "label": "Up · UP"
+                      "label": "Up"
                     }
                   },
                   "label": "Rounding"
@@ -1670,7 +1670,17 @@
         "edit-title": "Edit {name}",
         "edit-submit": "Save",
         "edit-toast": "Currency saved",
-        "no-rates": "No rates yet"
+        "no-rates": "No rates yet",
+        "rounding": {
+          "half-up": "Half up",
+          "half-even": "Half even",
+          "down": "Down",
+          "up": "Up"
+        },
+        "symbol-before": "{symbol} (before)",
+        "symbol-after": "{symbol} (after)",
+        "sample-before": "{symbol}{amount}",
+        "sample-after": "{amount} {symbol}"
       }
     },
     "my-account": {

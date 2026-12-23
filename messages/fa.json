@@ -1566,16 +1566,16 @@
                 "round": {
                   "options": {
                     "half-up-half-up": {
-                      "label": "نیم به بالا · HALF_UP"
+                      "label": "نیم به بالا"
                     },
                     "half-even-half-even": {
-                      "label": "نیم به زوج · HALF_EVEN"
+                      "label": "نیم به زوج"
                     },
                     "down-down": {
-                      "label": "پایین · DOWN"
+                      "label": "رو به پایین"
                     },
                     "up-up": {
-                      "label": "بالا · UP"
+                      "label": "رو به بالا"
                     }
                   },
                   "label": "گرد کردن"
@@ -1670,7 +1670,17 @@
         "edit-title": "ویرایش {name}",
         "edit-submit": "ذخیره",
         "edit-toast": "ارز ذخیره شد",
-        "no-rates": "هنوز نرخی ثبت نشده"
+        "no-rates": "هنوز نرخی ثبت نشده",
+        "rounding": {
+          "half-up": "نیم به بالا",
+          "half-even": "نیم به زوج",
+          "down": "رو به پایین",
+          "up": "رو به بالا"
+        },
+        "symbol-before": "{symbol} (قبل)",
+        "symbol-after": "{symbol} (بعد)",
+        "sample-before": "{symbol}{amount}",
+        "sample-after": "{amount} {symbol}"
       }
     },
     "my-account": {
