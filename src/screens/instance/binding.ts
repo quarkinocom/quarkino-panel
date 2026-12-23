@@ -32,8 +32,18 @@ const UPGRADES: Record<Upgrade["status"], Chip["tone"]> = {
 const day = (value: string | null | undefined, { locale }: Reading) =>
   value ? formatDate(value, { locale }) : null;
 
-function stateOf(queue: Queue, { words }: Reading): Chip {
+/**
+ * The contract promises the counts, but a queue the backend could not count
+ * still has a row: its figures are missing, drawn as a dash, rather than the
+ * reason the whole block fails.
+ */
+const countsOf = (queue: Queue): Queue["counts"] | undefined => (queue as Partial<Queue>).counts;
+const count = (queue: Queue, key: keyof Queue["counts"]) => countsOf(queue)?.[key] ?? null;
+
+function stateOf(queue: Queue, { words }: Reading): Chip | null {
   if (queue.paused) return { label: words("queue.paused"), tone: "neutral" };
+  // Without its counts, whether a queue flows is not known, and is not said.
+  if (!countsOf(queue)) return null;
   if (queue.counts.failed > 0) {
     return { label: words("queue.failed", { count: queue.counts.failed }), tone: "danger" };
   }
@@ -65,10 +75,10 @@ const queues: TableBlockBinding<Queue> = {
   empty: "no-queues",
   columns: {
     q: { value: (queue) => ({ title: queue.name, subtitle: queue.owner }) },
-    w: { value: (queue) => queue.counts.waiting },
-    a: { value: (queue) => queue.counts.active },
-    d: { value: (queue) => queue.counts.delayed },
-    f: { value: (queue) => queue.counts.failed },
+    w: { value: (queue) => count(queue, "waiting") },
+    a: { value: (queue) => count(queue, "active") },
+    d: { value: (queue) => count(queue, "delayed") },
+    f: { value: (queue) => count(queue, "failed") },
     o: { value: (queue) => queue.oldestWaitingAt },
     s: { value: stateOf },
   },

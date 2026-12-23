@@ -175,3 +175,30 @@ test("without the developer's capability the page asks for nothing", async () =>
     [],
   );
 });
+
+test("a queue read without its counts keeps its row, with a dash for each count", async () => {
+  const errors: unknown[] = [];
+  const log = console.error;
+  console.error = (...args: unknown[]) => void errors.push(args);
+  try {
+    const uncounted = {
+      name: "qa-uncounted",
+      owner: "kernel",
+      paused: false,
+      oldestWaitingAt: null,
+    };
+    renderScreen(<InstanceScreen view="overview" />, {
+      ...developer,
+      answer: ({ path }) =>
+        path.endsWith("/queues") ? { ok: true, status: 200, body: { queues: [uncounted] } } : null,
+    });
+    await openTab("Queues");
+    const row = (await screen.findByText("qa-uncounted")).closest("tr")!;
+    // The four counts and the state are not known, and nothing has waited yet.
+    assert.equal(within(row).getAllByText("—").length, 6);
+    assert.equal(screen.queryByText("This part could not be shown"), null);
+    assert.ok(!errors.some((one) => /reading 'waiting'/.test(String(one))));
+  } finally {
+    console.error = log;
+  }
+});
