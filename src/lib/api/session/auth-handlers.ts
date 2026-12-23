@@ -24,6 +24,7 @@ import {
 
 import { backendConfig, type BackendConfig } from "./backend";
 import { isFinalRefusal } from "./refresh";
+import { sharedCall } from "./shared-refresh";
 import {
   TWO_FACTOR_EXPIRED,
   isRecord,
@@ -228,6 +229,9 @@ function signedIn(request: NextRequest, config: BackendConfig, upstream: Respons
   return response;
 }
 
+/** Kept only when it worked: a refusal or a 429 is asked again by the next caller. */
+const sharedRefresh = sharedCall<Response>({ keep: (upstream) => upstream.ok });
+
 const answer = (body: SignInAnswer) => NextResponse.json(body, { status: 200 });
 
 async function refresh(request: NextRequest, config: BackendConfig) {
@@ -240,7 +244,15 @@ async function refresh(request: NextRequest, config: BackendConfig) {
     return response;
   }
 
-  const upstream = await callUpstream(config, config.refreshPath, refreshRequestInit(config, held));
+  // One upstream call per refresh token, however many tabs asked with it: a
+  // second rotation of the same token reads as theft and ends the session.
+  // Each caller reads its own copy of the one answer.
+  const refreshToken = held.refresh;
+  const upstream = (
+    await sharedRefresh(refreshToken, () =>
+      callUpstream(config, config.refreshPath, refreshRequestInit(config, held)),
+    )
+  ).clone();
 
   if (!upstream.ok) {
     // A refresh that is refused is a session that is over. Clearing here rather
