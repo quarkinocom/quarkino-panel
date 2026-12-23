@@ -4,6 +4,7 @@ import {
   updateCampaign,
 } from "@/lib/api/generated/quarkino-operations";
 import type { Answer, Body, Row } from "@/lib/api/shapes";
+import { currencyName } from "@/lib/format";
 import type {
   ConfirmDialogBinding,
   FieldBindings,
@@ -66,9 +67,9 @@ const withCurrency: FieldBindings = {
     name: "currencyCode",
     choices: {
       operation: listCurrencies,
-      choice: (currency: Currency) => ({
+      choice: (currency: Currency, _page, _about, reading) => ({
         value: currency.code,
-        label: `${currency.name} (${currency.code})`,
+        label: currencyName(currency.code, currency.name, reading),
       }),
     },
   },

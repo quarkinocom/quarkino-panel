@@ -23,7 +23,9 @@ import {
   MOVES,
   isOpen,
   itemName,
+  listedReasonName,
   outcomeChip,
+  reasonName,
   stateChip,
   type Claim,
   type ClaimItem,
@@ -51,7 +53,10 @@ const list: ListBinding<Item> = {
       choices: {
         operation: listClaimReasonsForAdmin,
         pick: (answer: Answer<"listClaimReasonsForAdmin">) => answer.reasons,
-        choice: (reason: Reason): FieldChoice => ({ value: reason.key, label: reason.name }),
+        choice: (reason: Reason, _page, _about, reading): FieldChoice => ({
+          value: reason.key,
+          label: listedReasonName(reason, reading),
+        }),
       },
     },
     raised: { key: "raised", range: true },
@@ -60,10 +65,10 @@ const list: ListBinding<Item> = {
     no: { value: (one) => one.claimNumber, sort: "raisedAt" },
     order: { value: (one) => one.orderNumber ?? null },
     reason: {
-      value: (one) => ({ label: one.reasonName ?? one.reasonKey, tone: "neutral" as const }),
+      value: (one, reading) => ({ label: reasonName(one, reading), tone: "neutral" as const }),
     },
     items: { value: (one) => one.items.length },
-    state: { value: (one) => stateChip(one) },
+    state: { value: (one, reading) => stateChip(one, reading) },
     raised: { value: (one) => one.raisedAt, sort: "raisedAt" },
     due: { value: (one) => one.deadlineAt, sort: "deadlineAt" },
   },
@@ -120,8 +125,8 @@ const detail: RecordBinding<Claim> = {
       reading,
     ),
   chips: (one, reading) => [
-    stateChip(one),
-    { label: one.reasonName ?? one.reasonKey, tone: "neutral" as const },
+    stateChip(one, reading),
+    { label: reasonName(one, reading), tone: "neutral" as const },
     {
       label: reading.words("decided-of", {
         done: one.items.filter(({ outcome }) => outcome !== "PENDING").length,
@@ -136,7 +141,7 @@ const detail: RecordBinding<Claim> = {
     "items.the-return": {
       kind: "fields",
       rows: {
-        reason: { value: (one: Claim) => one.reasonName ?? one.reasonKey },
+        reason: { value: (one: Claim, reading: Reading) => reasonName(one, reading) },
         "customer-note": { value: (one: Claim) => one.note },
         refunded: {
           value: (one: Claim, reading: Reading) => amount(one.refundedMinor, one.currency, reading),

@@ -437,3 +437,12 @@ test("the screen is Persian for a Persian reader", async () => {
   renderScreen(stock, { ...as, locale: "fa" });
   assert.ok(await screen.findByRole("heading", { level: 1, name: "موجودی انبار" }));
 });
+
+test("a shipped reason is in Persian, and one the shop named keeps its name", async () => {
+  renderScreen(<InventoryScreen view="reasons" />, { ...as, locale: "fa" });
+  const damaged = await screen.findByRole("row", { name: /damaged/ });
+  assert.ok(within(damaged).getByText("آسیب‌دیده"));
+  // Renamed from "Supplier delivery", and added by the shop: both are theirs.
+  assert.ok(within(screen.getByRole("row", { name: /delivery/ })).getByText("Delivery"));
+  assert.ok(within(screen.getByRole("row", { name: /water_damage/ })).getByText("Water damage"));
+});

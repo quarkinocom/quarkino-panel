@@ -5,6 +5,7 @@ import {
   updateCurrency,
 } from "@/lib/api/generated/quarkino-operations";
 import type { Answer, Body, Row } from "@/lib/api/shapes";
+import { currencyName } from "@/lib/format";
 import type { FormValues } from "@/lib/forms/types";
 import type {
   Chip,
@@ -157,8 +158,10 @@ const rate: FormDialogBinding<Currency> = {
       name: "toCode",
       choices: {
         operation: listCurrencies,
-        choice: (row: Currency, _page, about: Currency) =>
-          row.code === about.code ? null : { value: row.code, label: `${row.name} (${row.code})` },
+        choice: (row: Currency, _page, about: Currency, reading) =>
+          row.code === about.code
+            ? null
+            : { value: row.code, label: currencyName(row.code, row.name, reading) },
       },
     },
     // Exact decimal text, as the contract keeps it: never through a number.

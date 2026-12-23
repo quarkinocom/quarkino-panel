@@ -48,6 +48,9 @@ interface Wanted {
 }
 
 /** Whom it is for and what is on it. Everything else is settled on the draft itself. */
+/** Enough of an address to be one; the server has the last word. */
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
 export function NewDraft() {
   const { offered, perform, reading, t, tools, viewHref } = usePage();
   const { words } = reading;
@@ -92,6 +95,7 @@ export function NewDraft() {
   const open = async () => {
     const email = guest.trim();
     if (!customer && !email) return setFailure(words("customer-missing"));
+    if (!customer && !EMAIL.test(email)) return setFailure(words("guest-email-invalid"));
     if (wanted.length === 0) return setFailure(words("pieces-missing"));
     setOpening(true);
     setFailure(null);
@@ -125,12 +129,16 @@ export function NewDraft() {
       // with what became of the first: a draft is opened once.
       setOpening(false);
       if (isUnanswered(error)) return setSilent(true);
+      // The server says this one to the shopper; to an operator it means the shop takes no guests.
+      if (isAppError(error) && error.key === "checkout.signin_required")
+        return setFailure(words("guest-off"));
       setFailure(isAppError(error) ? error.message : tPages("not-saved-body"));
     }
   };
 
   return (
     <form
+      noValidate
       className="flex flex-col gap-6"
       onSubmit={(event) => {
         event.preventDefault();

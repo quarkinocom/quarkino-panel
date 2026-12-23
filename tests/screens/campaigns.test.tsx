@@ -156,6 +156,19 @@ test("the screen is Persian for a Persian reader", async () => {
   assert.ok(await screen.findByRole("heading", { level: 1, name: "کمپین‌های قیمت" }));
 });
 
+test("a Persian reader picks the currency by its Persian name", async () => {
+  renderScreen(<CampaignsScreen view="form" />, { ...as, locale: "fa" });
+  const field = await screen.findByLabelText(/^ارز/);
+  await waitFor(() =>
+    assert.ok(
+      within(field)
+        .getAllByRole("option")
+        .some((one) => one.textContent === "یورو"),
+    ),
+  );
+  assert.ok(within(field).queryByRole("option", { name: /Euro/ }) === null);
+});
+
 test("a campaign opens by its own id, without paging the list", async () => {
   const { sent } = renderScreen(
     <CampaignsScreen view="edit" editing params={{ id: "cmp_old" }} />,

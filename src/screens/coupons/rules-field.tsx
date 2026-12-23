@@ -22,6 +22,7 @@ import { SkeletonText } from "@/components/ui/skeleton";
 import { TimePicker } from "@/components/ui/time-picker";
 import {
   clockIn,
+  currencyName,
   formatDateTime,
   formatList,
   formatMoney,
@@ -637,7 +638,7 @@ export function KeptRules({
 }
 
 export function RulesField({ field, value, onChange, disabled }: FieldControlProps<RulesModel>) {
-  const { t } = usePage();
+  const { t, reading } = usePage();
   const group = useFormField({ role: "group" });
   const labelId = useFormFieldLabelId();
   const model = modelOf(value);
@@ -766,7 +767,9 @@ export function RulesField({ field, value, onChange, disabled }: FieldControlPro
             ) : (
               shop.currency && (
                 <p className="text-theme-sm text-foreground-muted">
-                  {t("words.rules.money-note", { currency: shop.currency.code })}
+                  {t("words.rules.money-note", {
+                    currency: currencyName(shop.currency.code, shop.currency.name, reading),
+                  })}
                 </p>
               )
             )}
