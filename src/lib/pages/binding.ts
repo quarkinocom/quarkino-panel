@@ -269,6 +269,22 @@ export interface SavedViewsBinding {
   counts?: RecordSource<Readonly<Record<string, number | null>>>;
   /** Writes them through the page's `perform`, so a write reads the page again. */
   store(perform: (operation: Operation, parts?: RequestParts) => Promise<unknown>): SavedViewStore;
+  /**
+   * Views every operator has without saving any, drawn first, as the board
+   * draws a list's tabs. Each is counted by asking `operation` for one row.
+   */
+  presets?: { operation: Operation; items: readonly SavedViewPreset[] };
+}
+
+/** A view the screen ships: a name and what it asks the list. */
+export interface SavedViewPreset {
+  id: string;
+  /** What it is called, under `words`. */
+  label: string;
+  /** The list's filters, given who is signed in; `null` leaves the tab out. */
+  filters: (me: string | undefined) => Readonly<Record<string, string>> | null;
+  /** `PRIVATE` for one that is about the operator alone, which says so with a padlock. */
+  scope?: "PRIVATE";
 }
 
 /** The acts on many rows at once, each row answered for by itself. */

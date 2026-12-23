@@ -1,4 +1,5 @@
 "use client";
+import { useQueries } from "@tanstack/react-query";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import * as React from "react";
 
@@ -9,10 +10,15 @@ import {
   listQueryToParams,
   type ListQuery,
 } from "@/lib/api/list-query";
+import { queryKeys } from "@/lib/api/query-keys";
+import { useApi } from "@/lib/api/react/ApiProvider";
+import { useSession } from "@/lib/api/react/SessionProvider";
+import { useKeyRoot } from "@/lib/api/react/useKeyRoot";
 import { restoreView, type SavedView } from "@/lib/views/saved-view";
 
 import type { SavedViewsBinding } from "./binding";
-import { usePage, useRecord } from "./PageProvider";
+import { resourceOf, usePage, useRecord } from "./PageProvider";
+import { fillPath } from "./schema";
 
 /** The address's name for the chosen view, so a view can be linked to. */
 export const VIEW_PARAM = "view";
@@ -40,7 +46,10 @@ export function usePageSavedViews(
   /** No view is chosen and nothing narrows the list: its count is the whole list's. */
   everything: boolean;
 } {
-  const { perform } = usePage();
+  const { perform, reading, config, params: page } = usePage();
+  const { session } = useSession();
+  const api = useApi();
+  const root = useKeyRoot();
   const read = useRecord(binding?.source);
   // Asked only once the views are drawn: counting runs each view's list, and
   // the tabs do not wait for it.
@@ -51,14 +60,53 @@ export function usePageSavedViews(
 
   // A view saved without a page size asks for the list's own: said here, so
   // choosing it does not read as a change to it.
-  const views: readonly SavedView[] = (read.record ?? []).map((view) =>
+  // The screen's own views, first: a preset is nobody's, so it is never saved over.
+  const counting = binding?.presets?.operation;
+  const presets = (binding?.presets?.items ?? []).flatMap((preset) => {
+    const filters = preset.filters(session?.id);
+    return filters ? [{ preset, filters }] : [];
+  });
+  const shipped: SavedView[] = presets.map(({ preset, filters }) => ({
+    id: `preset:${preset.id}`,
+    resource: binding!.resource,
+    name: reading.words(preset.label),
+    state: { filters, pageSize: defaults.pageSize },
+    scope: preset.scope ?? "ALL",
+    isDefault: false,
+    mine: false,
+  }));
+  // Each counted on the list's own key, so a write that changes the list
+  // counts them again with it.
+  const path = counting ? fillPath(counting.path, page) : "";
+  const tallies = useQueries({
+    queries: presets.map(({ filters }) => {
+      const asked: ListQuery = { page: 1, pageSize: 1, filters };
+      return {
+        queryKey: queryKeys.list(
+          root,
+          `${counting ? resourceOf(config, counting) : ""}#${path}`,
+          asked,
+        ),
+        queryFn: ({ signal }: { signal: AbortSignal }) =>
+          api.list<unknown>(path, counting!.list!, asked, signal),
+        enabled: Boolean(counting?.list),
+      };
+    }),
+  });
+  const saved: readonly SavedView[] = (read.record ?? []).map((view) =>
     view.state.pageSize === undefined
       ? { ...view, state: { ...view.state, pageSize: defaults.pageSize } }
       : view,
   );
+  const views: readonly SavedView[] = [...shipped, ...saved];
+  const counts: Record<string, number | null> = { ...counted.record };
+  shipped.forEach(({ id }, at) => {
+    const total = tallies[at]?.data?.total;
+    if (total !== undefined) counts[id] = total;
+  });
   const named = params.get(VIEW_PARAM);
   const untouched = named === null && ![...params.keys()].some(isListQueryParam);
-  const fallback = untouched ? defaultViewFor(views) : null;
+  const fallback = untouched ? defaultViewFor(saved) : null;
   const active =
     named === null
       ? fallback
@@ -104,7 +152,7 @@ export function usePageSavedViews(
           )
         }
         store={binding.store(perform)}
-        counts={counted.record}
+        counts={counts}
         total={total}
         onChanged={() => {
           void read.refetch();

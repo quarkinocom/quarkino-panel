@@ -12038,7 +12038,11 @@
         "shape-4-8": "Narrow, then wide",
         "shape-9-3": "Very wide, then narrow",
         "shape-3-9": "Narrow, then very wide",
-        "bulk-label": "Label"
+        "bulk-label": "Label",
+        "preset-drafts": "Drafts",
+        "preset-published": "Published",
+        "preset-templates": "Templates",
+        "preset-mine": "My entries"
       }
     },
     "newsletter": {

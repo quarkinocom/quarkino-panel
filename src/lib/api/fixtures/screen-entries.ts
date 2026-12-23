@@ -426,13 +426,14 @@ export function entryAnswers(): FixtureAnswer[] {
     [
       listEntries,
       (request) => {
-        const { contentTypeId, status, isTemplate, deleted, ids } = request.query;
+        const { contentTypeId, status, isTemplate, deleted, ids, createdBy } = request.query;
         const rows = entries.filter(
           (one) =>
             (deleted === "only") === Boolean(one.deletedAt) &&
             (!contentTypeId || one.contentTypeId === contentTypeId) &&
             (!status || one.status === status) &&
             (!isTemplate || String(one.isTemplate) === isTemplate) &&
+            (!createdBy || one.authorId === createdBy) &&
             (!ids || ids.split(",").includes(one.id!)),
         );
         return paged("entries", rows, request);

@@ -12038,7 +12038,11 @@
         "shape-4-8": "باریک و پهن",
         "shape-9-3": "پهن‌تر و باریک‌تر",
         "shape-3-9": "باریک‌تر و پهن‌تر",
-        "bulk-label": "برچسب"
+        "bulk-label": "برچسب",
+        "preset-drafts": "پیش‌نویس",
+        "preset-published": "منتشرشده",
+        "preset-templates": "الگوها",
+        "preset-mine": "نوشته‌های من"
       }
     },
     "newsletter": {

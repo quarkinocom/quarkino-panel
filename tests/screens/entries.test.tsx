@@ -850,7 +850,7 @@ test("a label is put on many entries at once, sent by its key", async () => {
 test("the entries an editor keeps as views are tabs above the list, each with its count", async () => {
   const { sent } = renderScreen(<EntriesScreen view="list" />, all);
   const tabs = await screen.findByRole("group", { name: "Saved views" });
-  const drafts = await within(tabs).findByRole("button", { name: "Drafts 3" });
+  const drafts = await within(tabs).findByRole("button", { name: "Spring drafts 3" });
   fireEvent.click(drafts);
   await waitFor(() =>
     assert.ok(
@@ -880,4 +880,35 @@ test("the list's toolbar ends with its order and its columns", async () => {
   );
   // The columns are picked from a button at the row's end, not one above the table.
   assert.equal(screen.getAllByRole("button", { name: "Columns" }).length, 1);
+});
+
+test("the board's own tabs come before any saved view, each counted, and mine says it is mine", async () => {
+  const { sent } = renderScreen(<EntriesScreen view="list" />, all);
+  const tabs = await screen.findByRole("group", { name: "Saved views" });
+  const names = async () => {
+    await within(tabs).findByRole("button", { name: /^Templates \d+$/ });
+    return [...tabs.querySelectorAll("button[aria-pressed]")].map((one) => one.textContent);
+  };
+  const drawn = await names();
+  assert.match(drawn[0]!, /^All/);
+  assert.match(drawn[1]!, /^Drafts \d+$/);
+  assert.match(drawn[2]!, /^Published \d+$/);
+  assert.match(drawn[3]!, /^Templates \d+$/);
+  assert.match(drawn[4]!, /^My entries/);
+  assert.match(drawn[5]!, /^Spring drafts/);
+  assert.ok(within(tabs).getByRole("button", { name: /^My entries Only me/ }));
+  // A preset is the screen's, not the operator's: nothing offers to save over it.
+  fireEvent.click(within(tabs).getByRole("button", { name: /^Templates/ }));
+  await waitFor(() =>
+    assert.ok(
+      sent.some(
+        ({ method, path, query }) =>
+          method === "GET" &&
+          /^\/admin\/entries\/?$/.test(path) &&
+          query?.isTemplate === "true" &&
+          query?.pageSize !== "1",
+      ),
+    ),
+  );
+  assert.ok(screen.queryByRole("button", { name: /^Manage/ }) === null);
 });

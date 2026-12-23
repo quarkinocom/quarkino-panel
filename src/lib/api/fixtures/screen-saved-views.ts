@@ -39,7 +39,7 @@ const seed = (): View[] => [
   {
     id: "svw_drafts",
     resource: "entries",
-    name: "Drafts",
+    name: "Spring drafts",
     query: { filters: { status: "DRAFT" } },
     scope: "ALL",
     isDefault: false,

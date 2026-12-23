@@ -819,6 +819,10 @@
     "shape-4-8": ["باریک و پهن", "Narrow, then wide"],
     "shape-9-3": ["پهن‌تر و باریک‌تر", "Very wide, then narrow"],
     "shape-3-9": ["باریک‌تر و پهن‌تر", "Narrow, then very wide"],
-    "bulk-label": ["برچسب", "Label"]
+    "bulk-label": ["برچسب", "Label"],
+    "preset-drafts": ["پیش‌نویس", "Drafts"],
+    "preset-published": ["منتشرشده", "Published"],
+    "preset-templates": ["الگوها", "Templates"],
+    "preset-mine": ["نوشته‌های من", "My entries"]
   }
 }

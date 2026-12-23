@@ -162,7 +162,25 @@ const list: ListBinding<EntryRow> = {
     asks: { label: [labelAsk], "remove-a-label": [labelAsk] },
   },
   // The views an editor keeps over the list, as tabs, each with its count.
-  savedViews: savedViewsFor("entries", listEntries.list),
+  savedViews: {
+    ...savedViewsFor("entries", listEntries.list),
+    // The board's tabs. A scheduled one is not among them: the list has no
+    // filter for a publication still to come.
+    presets: {
+      operation: listEntries,
+      items: [
+        { id: "drafts", label: "preset-drafts", filters: () => ({ status: "DRAFT" }) },
+        { id: "published", label: "preset-published", filters: () => ({ status: "PUBLISHED" }) },
+        { id: "templates", label: "preset-templates", filters: () => ({ isTemplate: "true" }) },
+        {
+          id: "mine",
+          label: "preset-mine",
+          filters: (me) => (me ? { createdBy: me } : null),
+          scope: "PRIVATE",
+        },
+      ],
+    },
+  },
 };
 
 const trash: ListBinding<EntryRow> = {
