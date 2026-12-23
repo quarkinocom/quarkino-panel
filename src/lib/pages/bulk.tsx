@@ -76,7 +76,7 @@ export function PageBulk({
       key: ask.key,
       label: reading.words(ask.label),
       kind: ask.kind ?? "select",
-      options: byId[`${act.id}.${ask.key}`] ?? [],
+      options: [...(ask.options?.(reading) ?? []), ...(byId[`${act.id}.${ask.key}`] ?? [])],
       loading: ask.choices !== undefined && pending,
       optional: ask.optional,
     }));

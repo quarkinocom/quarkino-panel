@@ -7415,6 +7415,17 @@
               "toast": "Archived"
             }
           },
+          "bulk": {
+            "mark-read": {
+              "label": "Mark read"
+            },
+            "mark-unread": {
+              "label": "Mark unread"
+            },
+            "set-status": {
+              "label": "Set status"
+            }
+          },
           "empty": {
             "title": "No leads yet",
             "body": "When someone sends one of your published forms, it shows up here. Build and publish a form first."
@@ -7593,7 +7604,9 @@
         "no-answer": "No answer",
         "file-answer": "Private file • {id}",
         "received": "Received {date}",
-        "file-note": "A file the sender attached cannot be opened in the panel."
+        "file-note": "A file the sender attached cannot be opened in the panel.",
+        "leads": "{count, plural, one {one lead} other {# leads}}",
+        "bulk-status": "New status"
       }
     },
     "forms": {

@@ -103,3 +103,34 @@ test("the list is asked for a form by its slug", async () => {
   const asked = sent.find(({ path }) => path === "/admin/submissions/");
   assert.equal(asked?.query?.formSlug, "contact");
 });
+
+test("leads are set to a status many at once, the status asked for first and sent as params", async () => {
+  const { sent } = renderScreen(<SubmissionsScreen view="list" />, as);
+  const row = await screen.findByRole("row", { name: /Sample Sender/ });
+  fireEvent.click(within(row).getByRole("checkbox"));
+  fireEvent.click(await screen.findByRole("button", { name: "Set status" }));
+  const dialog = await screen.findByRole("dialog");
+  const status = within(dialog).getByLabelText(/^New status/) as HTMLSelectElement;
+  assert.deepEqual(
+    [...status.options].slice(1).map((option) => option.value),
+    ["NEW", "IN_PROGRESS", "CLOSED", "ARCHIVED"],
+  );
+  fireEvent.change(status, { target: { value: "CLOSED" } });
+  fireEvent.submit(status.closest("form")!);
+  await waitFor(() => assert.equal(writes(sent).length, 1));
+  assert.equal(call(writes(sent)[0]!), "POST /admin/bulk/submissions");
+  assert.deepEqual(writes(sent)[0]!.body, {
+    action: "set_status",
+    ids: ["lead_new"],
+    params: { status: "CLOSED" },
+  });
+});
+
+test("marking leads read asks nothing, and sends no params", async () => {
+  const { sent } = renderScreen(<SubmissionsScreen view="list" />, as);
+  const row = await screen.findByRole("row", { name: /Sample Sender/ });
+  fireEvent.click(within(row).getByRole("checkbox"));
+  fireEvent.click(await screen.findByRole("button", { name: "Mark read" }));
+  await waitFor(() => assert.equal(writes(sent).length, 1));
+  assert.deepEqual(writes(sent)[0]!.body, { action: "mark_read", ids: ["lead_new"] });
+});

@@ -5,10 +5,6 @@
   },
   "omit": [
     {
-      "at": "views.list.bulk",
-      "why": "The list draws no selection yet, so there is no way to pick rows for a bulk action."
-    },
-    {
       "at": "views.list.views",
       "why": "The list has no saved views; the status and read filters ask the same things."
     },
@@ -18,11 +14,11 @@
     },
     {
       "at": "dialogs.bulkStatus",
-      "why": "It belongs to the bulk actions, which need a selection the list does not draw."
+      "why": "The bulk bar asks for the new status itself, before it runs."
     },
     {
       "at": "dialogs.bulkRead",
-      "why": "It belongs to the bulk actions, which need a selection the list does not draw."
+      "why": "Marking read or unread asks nothing, and the bar says what was done, row by row."
     },
     {
       "at": "views.list.filters.sender-s-account",
@@ -117,6 +113,11 @@
     "file-note": [
       "پرونده‌های پیوست‌شده در پنل باز نمی‌شوند.",
       "A file the sender attached cannot be opened in the panel."
-    ]
+    ],
+    "leads": [
+      "{count, plural, one {یک پیام} other {# پیام}}",
+      "{count, plural, one {one lead} other {# leads}}"
+    ],
+    "bulk-status": ["وضعیت تازه", "New status"]
   }
 }

@@ -299,6 +299,8 @@ export interface BulkAskBinding {
   kind?: "select" | "text";
   /** Where a choice's options come from. */
   choices?: ChoiceSource;
+  /** Or the choices themselves, when they are fixed: a status the contract lists. */
+  options?: (reading: Reading) => readonly FieldChoice[];
   /**
    * The options are those of the first ticked row: its id fills the
    * operation's `{id}`. The others may not have them, and say so row by row.

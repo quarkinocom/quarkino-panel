@@ -262,6 +262,7 @@ const BULK: Record<string, { action: string; label: string }[]> = Object.fromEnt
       "remove_label",
     ],
     cases: ["set_status", "apply_label", "remove_label"],
+    submissions: ["mark_read", "mark_unread", "set_status"],
   }).map(([resource, actions]) => [resource, actions.map((action) => ({ action, label: action }))]),
 );
 
