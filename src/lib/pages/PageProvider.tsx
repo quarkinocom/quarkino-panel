@@ -7,12 +7,12 @@ import * as React from "react";
 import { useToast } from "@/components/ui/toast";
 import { isLocale } from "@/i18n/config";
 import { useSwitchLocale } from "@/i18n/useSwitchLocale";
-import { isAppError } from "@/lib/api/app-error";
 import { isFileAnswer, saveFile } from "@/lib/api/file-answer";
 import type { ListQuery } from "@/lib/api/list-query";
 import type { Operation } from "@/lib/api/operations";
 import { useApi, useApiMutation, useDetail } from "@/lib/api/react/hooks";
 import { useSession } from "@/lib/api/react/SessionProvider";
+import { useStepUpGate } from "@/lib/api/react/step-up";
 import { useKeyRoot } from "@/lib/api/react/useKeyRoot";
 import { formatMoney, formatNumber } from "@/lib/format";
 
@@ -24,6 +24,7 @@ import type {
   RecordSource,
   RequestParts,
 } from "./binding";
+import { attemptsOf, endsTheAttempt } from "./attempts";
 import { fillPath, type PageAction, type PageConfig } from "./schema";
 
 /** The screen's own words, by the keys its config holds. */
@@ -101,7 +102,8 @@ export function PageProvider({
   const { offers, signOut } = useSession();
   const { switchLocale } = useSwitchLocale();
   /** The keys of the attempts nobody has heard the end of, by what they ask. */
-  const attempts = React.useRef(new Map<string, string>());
+  const attempts = attemptsOf(queryClient);
+  const stepUp = useStepUpGate();
   const [opened, setOpened] = React.useState<OpenDialog | null>(null);
 
   // `none`: the page's reads are several resources, and `refresh` names them all.
@@ -185,20 +187,22 @@ export function PageProvider({
       return query ? `${href}?${new URLSearchParams(query)}` : href;
     },
     perform: async (operation, parts) => {
-      const asked = JSON.stringify([operation.id, params, parts]);
+      // One intent is one request: the same operation, on the same record, with
+      // the same input, in the same workspace. Input that changes is another.
+      const asked = JSON.stringify([root.backend, root.workspace, operation.id, params, parts]);
       const key = operation.idempotent
-        ? (parts?.idempotencyKey ?? attempts.current.get(asked) ?? crypto.randomUUID())
+        ? (parts?.idempotencyKey ?? attempts.get(asked) ?? crypto.randomUUID())
         : undefined;
-      if (key) attempts.current.set(asked, key);
+      if (key) attempts.set(asked, key);
       let answer: unknown;
       try {
+        // A step-up runs it again inside, with the same key.
         answer = await mutateAsync({ operation, parts, key });
-        attempts.current.delete(asked);
+        attempts.delete(asked);
       } catch (error) {
-        // A refusal ends the attempt. Without an answer it may have happened, and
-        // pressing the button again has to ask about the same one.
-        if (isAppError(error) && error.status > 0 && error.status < 500)
-          attempts.current.delete(asked);
+        // An answer on the merits ends the attempt. Without one it may have
+        // happened, and pressing again has to ask about the same one.
+        if (endsTheAttempt(error, stepUp?.adapter.required)) attempts.delete(asked);
         throw error;
       }
       if (isFileAnswer(answer)) {

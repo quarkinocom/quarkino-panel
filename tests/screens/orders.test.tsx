@@ -312,10 +312,12 @@ test("a refund is offered only where the server says it is possible", async () =
   assert.ok(screen.queryByRole("button", { name: "Refund" }) === null);
 });
 
-test("a refund with no answer is not sent a second time, whichever way it is opened", async () => {
+test("a refund with no answer is asked about again under the same key, whichever way it is opened", async () => {
+  let posts = 0;
   const { sent } = renderScreen(detail("ord_1"), {
     ...as,
-    answer: ({ method }) => (method === "POST" ? refusal(502, "BAD_GATEWAY", "No answer.") : null),
+    answer: ({ method }) =>
+      method === "POST" && (posts += 1) <= 2 ? refusal(502, "BAD_GATEWAY", "No answer.") : null,
   });
   fireEvent.click(await screen.findByRole("button", { name: "Refund" }));
   let dialog = await screen.findByRole("alertdialog");
@@ -323,16 +325,41 @@ test("a refund with no answer is not sent a second time, whichever way it is ope
   assert.match(dialog.textContent!, /Negar Rezaei/);
   fireEvent.change(within(dialog).getByRole("textbox"), { target: { value: "QK-10482" } });
   confirm(dialog, "Refund");
-  assert.ok(await within(dialog).findByText(/look in the refund attempts first/));
+  assert.ok(await within(dialog).findByText(/it asks about this same refund/));
   assert.equal(call(writes(sent)[0]!), "POST /admin/orders/ord_1/refund");
 
+  // Pressed again in the same dialog: the same attempt.
+  confirm(dialog, "Refund");
+  await waitFor(() => assert.equal(writes(sent).length, 2));
+
+  // Closed and opened again: still the same attempt.
   confirm(dialog, "Cancel");
   await waitFor(() => assert.ok(screen.queryByRole("alertdialog") === null));
   fireEvent.click(screen.getByRole("button", { name: "Refund" }));
   dialog = await screen.findByRole("alertdialog");
   fireEvent.change(within(dialog).getByRole("textbox"), { target: { value: "QK-10482" } });
   confirm(dialog, "Refund");
-  assert.equal(writes(sent).length, 1);
+  await waitFor(() => assert.equal(writes(sent).length, 3));
+  const keys = writes(sent).map(({ idempotencyKey }) => idempotencyKey);
+  assert.ok(keys[0] && keys[0].length >= 16);
+  assert.deepEqual(keys, [keys[0], keys[0], keys[0]]);
+});
+
+test("a refund the server refused is a new attempt when it is pressed again", async () => {
+  const { sent } = renderScreen(detail("ord_1"), {
+    ...as,
+    answer: ({ method }) =>
+      method === "POST" ? refusal(422, "VALIDATION_FAILED", "The provider said no.") : null,
+  });
+  fireEvent.click(await screen.findByRole("button", { name: "Refund" }));
+  const dialog = await screen.findByRole("alertdialog");
+  fireEvent.change(within(dialog).getByRole("textbox"), { target: { value: "QK-10482" } });
+  confirm(dialog, "Refund");
+  assert.ok(await within(dialog).findByText("The provider said no."));
+  assert.ok(within(dialog).queryByText(/it asks about this same refund/) === null);
+  confirm(dialog, "Refund");
+  await waitFor(() => assert.equal(writes(sent).length, 2));
+  assert.notEqual(writes(sent)[1]!.idempotencyKey, writes(sent)[0]!.idempotencyKey);
 });
 
 test("a payment opens on what is owed, is asked about, and keeps its key when sent again", async () => {

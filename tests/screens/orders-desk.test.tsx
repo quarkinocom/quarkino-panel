@@ -367,10 +367,12 @@ test("a piece fills the line it is added as, and the refusal of one that is gone
   });
 });
 
-test("a line that got no answer is looked for on the order, not added again", async () => {
+test("a line that got no answer is sent again under the same key, and added once", async () => {
+  let posts = 0;
   const { sent } = renderScreen(edit("ord_2"), {
     ...as,
-    answer: ({ method }) => (method === "POST" ? refusal(504, "UNAVAILABLE") : null),
+    answer: ({ method }) =>
+      method === "POST" && (posts += 1) === 1 ? refusal(504, "UNAVAILABLE") : null,
   });
   await press("Add a line");
   const dialog = await screen.findByRole("dialog");
@@ -381,12 +383,15 @@ test("a line that got no answer is looked for on the order, not added again", as
       "Brass desk lamp",
     ),
   );
-  const before = reads(sent, "/admin/orders/ord_2");
   submit(dialog);
-  assert.ok(await within(dialog).findByText(/the line may have been added/));
-  assert.ok(dialog.querySelector("form") === null);
-  await waitFor(() => assert.ok(reads(sent, "/admin/orders/ord_2") > before, "it is read again"));
-  assert.equal(writes(sent).length, 1);
+  assert.ok(await within(dialog).findByText(/it is added once/));
+  assert.ok(dialog.querySelector("form"), "the form stays, to be sent again");
+  submit(dialog);
+  await waitFor(() => assert.equal(writes(sent).length, 2));
+  const [first, second] = writes(sent);
+  assert.ok(first!.idempotencyKey && first!.idempotencyKey.length >= 16);
+  assert.equal(second!.idempotencyKey, first!.idempotencyKey);
+  assert.deepEqual(second!.body, first!.body);
 });
 
 test("a piece that is sold is shown and cannot be taken", async () => {

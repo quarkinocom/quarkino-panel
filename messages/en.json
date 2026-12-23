@@ -17324,7 +17324,8 @@
         "move-money-title": "Move order {number} to “{state}”?",
         "move-money-body": "This order is worth {amount}. The move ends it, and may send its money back.",
         "no-moves": "There is no move from this state for you to make.",
-        "unanswered": "No answer came, and the money may have gone back. Do not send it again: look in the refund attempts first.",
+        "unanswered": "No answer came, so it is not known whether the money went back. Press again: it asks about this same refund, and the money goes back once at most.",
+        "move-unanswered": "No answer came, so it is not known whether the order moved. Press again: it asks about this same move, and it is made once.",
         "payment-title": "Record {amount} on order {number}?",
         "payment-body": "Method: {method}. It cannot be undone from the panel.",
         "payment-confirm": "Record the payment",
@@ -17454,7 +17455,7 @@
         "draft-unanswered-title": "The draft may have been opened",
         "draft-unanswered": "No answer came, and the draft may have been opened. Open it again as it is: it is opened once, however often it is sent. Change it first, and it is another draft.",
         "see-drafts": "See the drafts",
-        "line-unanswered": "No answer came, and the line may have been added. The order has been read again: look at its lines before you add it again.",
+        "line-unanswered": "No answer came, and the line may have been added. Send the same again: it asks about this same line, and it is added once.",
         "moved-since": "Somebody moved this order after you opened it, and your move was not made. It has been read again: look at where it is now, and choose again.",
         "cancel-reason": "Why is it cancelled? It is kept on the order.",
         "no-payments": "Nobody has tried to pay this order yet.",
@@ -18629,7 +18630,7 @@
           },
           "title": "Finalise {name} and refund?",
           "callout": {
-            "body": "It cannot be undone. Press once and wait for the answer."
+            "body": "It cannot be undone. If no answer comes, pressing again asks about the same request, and the customer is refunded once."
           },
           "confirm": {
             "label": "Finalise"
@@ -18762,7 +18763,7 @@
         "raised-on": "raised {when}",
         "yes": "Yes",
         "no": "No",
-        "finalise-lost": "No answer came. The return was read again; check its state before trying again."
+        "finalise-unanswered": "No answer came, so it is not known whether the return was finalised. Press again: it asks about this same request, and it is done once."
       }
     },
     "caseDocuments": {

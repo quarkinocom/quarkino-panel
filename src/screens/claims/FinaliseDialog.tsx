@@ -8,14 +8,15 @@ import { useToast } from "@/components/ui/toast";
 import { isAppError } from "@/lib/api/app-error";
 import { transitionClaim } from "@/lib/api/generated/quarkino-operations";
 import type { CustomDialogProps } from "@/lib/pages/binding";
+import { Note } from "@/lib/pages/PageDialogs";
 import { usePage } from "@/lib/pages/PageProvider";
 
 import { MOVES, type Claim } from "./claims";
 
 /**
- * Finalising refunds the customer, and the server does not guard against doing it twice.
- * So a press that got no answer at all is never offered again from here: the return is
- * read again first, and the button comes back only if the return is still to be finalised.
+ * Finalising refunds the customer. A press that got no answer may be made again:
+ * it goes under the same key, and the server answers with what became of the
+ * first, so the customer is refunded once.
  */
 export function FinaliseDialog({ record, onClose }: CustomDialogProps) {
   const claim = record as Pick<Claim, "id" | "claimNumber">;
@@ -23,6 +24,7 @@ export function FinaliseDialog({ record, onClose }: CustomDialogProps) {
   const tPages = useTranslations("pages");
   const toast = useToast();
   const [notify, setNotify] = React.useState(true);
+  const [silent, setSilent] = React.useState(false);
   const labelId = React.useId();
   return (
     <ConfirmDialog
@@ -42,20 +44,23 @@ export function FinaliseDialog({ record, onClose }: CustomDialogProps) {
             body: { toStateKey: MOVES.finalised, notifyUser: notify },
           });
         } catch (error) {
-          // A refusal says what is wrong and nothing was done. No answer says nothing.
-          if (isAppError(error) && error.status !== 0) throw error;
-          toast({ title: reading.words("finalise-lost"), variant: "error" });
-          tools.refresh();
-          onClose();
-          return;
+          setSilent(!isAppError(error) || error.status === 0 || error.status >= 500);
+          throw error;
         }
         toast({ title: t("dialogs.finalise.toast"), variant: "success" });
         tools.refresh();
         onClose();
       }}
     >
+      {silent && <Note tone="warning">{reading.words("finalise-unanswered")}</Note>}
       <div className="flex items-center gap-3">
-        <Switch checked={notify} onCheckedChange={setNotify} aria-labelledby={labelId} />
+        {/* Once unanswered, the same request is the one to send again. */}
+        <Switch
+          checked={notify}
+          onCheckedChange={setNotify}
+          disabled={silent}
+          aria-labelledby={labelId}
+        />
         <span id={labelId} className="text-theme-sm text-foreground">
           {t("dialogs.finalise.fields.notify.label")}
         </span>
