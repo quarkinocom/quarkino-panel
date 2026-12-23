@@ -52,6 +52,12 @@ export const NOT_A_PRIMITIVE = new Set([
   "tour-runner",
   "window-layer",
   "notification-panel",
+  // Two more halves of that kind, inside a list: what `ColumnPicker` opens and
+  // what `BulkActionBar` asks before an action that needs a value runs. Each is
+  // behind a `React.lazy` boundary in the primitive that carries the entry, so a
+  // list paints with the button alone.
+  "column-picker-menu",
+  "bulk-ask-dialog",
   // A time of day, its wire format, and the three columns a picker draws it
   // in. `phone-input-value`'s bargain: what can be *wrong* is here, what is
   // drawn stays in the component, and jsdom lays nothing out.
