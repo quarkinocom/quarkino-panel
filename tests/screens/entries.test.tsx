@@ -799,3 +799,13 @@ test("own values stand beside the ones from above", async () => {
   assert.ok(await dialog.findByText("What comes after spring."));
   assert.ok(dialog.getAllByText("Own").length > 0);
 });
+
+test("an entry is offered to be pinned, and not unpinned when nothing says it is pinned", async () => {
+  renderScreen(<EntriesScreen view="detail" params={spring} />, all);
+  const menu = (
+    await screen.findAllByRole("button", { name: "Actions for Spring collection" })
+  )[0]!;
+  fireEvent.keyDown(menu, { key: "Enter" });
+  assert.ok(await screen.findByRole("menuitem", { name: "Pin to the top" }));
+  assert.equal(screen.queryByRole("menuitem", { name: "Unpin" }), null);
+});
