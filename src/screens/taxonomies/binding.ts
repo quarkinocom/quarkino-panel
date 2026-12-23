@@ -224,7 +224,12 @@ const termCreate: FormBinding<Term> = {
 /** The form that edits a term, which the taxonomy's own answer holds. */
 const termEdit: FormBinding<Term> = {
   kind: "form",
-  fields: termFields,
+  fields: {
+    ...termFields,
+    desc: { name: "description", rules: { maxLength: 1000 } },
+    icon: { name: "iconSlug", rules: { maxLength: 120 }, autocomplete: "off" },
+    meta: { name: "metadata" },
+  },
   request: () => {
     throw new Error("The edit page never creates.");
   },
@@ -240,6 +245,9 @@ const termEdit: FormBinding<Term> = {
       name: term.name,
       slug: term.slug,
       specFormId: term.specFormId,
+      description: term.description ?? "",
+      iconSlug: term.iconSlug ?? "",
+      metadata: toPairs(term.metadata),
       isActive: term.isActive,
     }),
     request: (values, params, term) => ({
@@ -251,6 +259,14 @@ const termEdit: FormBinding<Term> = {
           ? { slug: text(values.slug) }
           : {}),
         specFormId: optional(values.specFormId),
+        description: optional(values.description),
+        iconSlug: optional(values.iconSlug),
+        // Sent only when a row was changed: a value that is not text is read
+        // as text, and would come back so if it were written unasked.
+        ...(JSON.stringify(fromPairs(pairs(values.metadata))) !==
+        JSON.stringify(fromPairs(toPairs(term.metadata)))
+          ? { metadata: fromPairs(pairs(values.metadata)) }
+          : {}),
         isActive: values.isActive !== false,
       } satisfies TermChanges,
     }),

@@ -78,10 +78,16 @@ test("a term is edited by its own id", async () => {
   const name = (await screen.findByLabelText(/^Name/)) as HTMLInputElement;
   assert.equal(name.value, "Pans");
   fireEvent.change(name, { target: { value: "Frying pans" } });
+  // Its description is on the edit page too, and is sent when it is changed.
+  fireEvent.change(screen.getByLabelText(/^Description/), { target: { value: "Cast iron" } });
   fireEvent.submit(document.querySelector("form")!);
   await waitFor(() => assert.equal(writes(sent).length, 1));
   const [saved] = writes(sent);
   assert.equal(call(saved!), "PATCH /admin/taxonomies/tax_cat/terms/term_pans");
+  const body = saved!.body as Record<string, unknown>;
+  assert.equal(body.description, "Cast iron");
+  // Data nobody touched is not written back.
+  assert.equal("metadata" in body, false);
 });
 
 test("the tree is drawn, and who may not edit is offered no edit", async () => {
