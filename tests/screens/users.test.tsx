@@ -243,3 +243,10 @@ test("a Persian reader erases somebody with the Persian word, and the Latin one 
     view.unmount();
   }
 });
+
+test("the list says the day somebody joined, not how long ago", async () => {
+  show(<UsersScreen view="list" />);
+  const row = await screen.findByRole("row", { name: /Negar/ });
+  // The last sign-in stays relative; the day joined is a date with its year.
+  assert.match(row.textContent ?? "", /[A-Z][a-z]{2} \d{1,2}, 20\d\d/);
+});

@@ -121,7 +121,7 @@ export const config: PageConfig = {
         {
           id: "joined",
           label: "views.list.columns.joined.label",
-          kind: "date",
+          kind: "text",
         },
         {
           id: "last",

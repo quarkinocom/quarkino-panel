@@ -95,7 +95,11 @@ const list: ListBinding<Row> = {
         ...(user.emailVerifiedAt ? [] : verified(user, reading)),
       ],
     },
-    joined: { value: ({ createdAt }) => createdAt, sort: "createdAt" },
+    // A day, as the design has it: when somebody joined is not news.
+    joined: {
+      value: ({ createdAt }, { locale }) => formatDate(createdAt, { locale }),
+      sort: "createdAt",
+    },
     last: { value: ({ lastLoginAt }) => lastLoginAt, sort: "lastLoginAt" },
   },
   filters: {
