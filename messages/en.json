@@ -21273,7 +21273,7 @@
         "redis": "Cache"
       },
       "delta": {
-        "previous": "vs the previous {days, plural, one {day} other {# days}}",
+        "previous": "vs the previous {days, number} days",
         "new": "new"
       },
       "config": {
