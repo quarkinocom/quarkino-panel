@@ -81,7 +81,7 @@ export function ActivityLine({
           id && known ? (
             <Link
               href={`/system/records/${encodeURIComponent(type)}/${encodeURIComponent(id)}`}
-              className="text-primary-strong focus-visible:outline-ring rounded-mark hover:underline focus-visible:outline-2 focus-visible:outline-offset-2"
+              className="text-primary-strong decoration-border-strong focus-visible:outline-ring rounded-mark underline underline-offset-2 hover:decoration-current focus-visible:outline-2 focus-visible:outline-offset-2"
             >
               {chunks}
             </Link>

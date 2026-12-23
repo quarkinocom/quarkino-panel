@@ -20,10 +20,14 @@ import { usePage } from "@/lib/pages/PageProvider";
 import {
   categoryChip,
   flagChips,
+  handlerHelp,
+  handlerName,
+  moveName,
   movesIn,
   nameIn,
   PHASES,
   phaseOf,
+  stateName,
   statesIn,
   timerWords,
   whoChips,
@@ -63,7 +67,7 @@ export function StateList({ record: workflow }: { record: Workflow }) {
           <Card key={state.key}>
             <CardHeader className="flex-wrap items-center justify-between">
               <CardTitle>
-                <bdi>{state.name || state.key}</bdi>
+                <bdi>{stateName(state, reading)}</bdi>
               </CardTitle>
               <Chips chips={[...(category ? [category] : []), ...flagChips(state, reading)]} />
             </CardHeader>
@@ -73,7 +77,7 @@ export function StateList({ record: workflow }: { record: Workflow }) {
               ) : (
                 <ItemGroup separated>
                   {out.map((move) => {
-                    const name = <bdi>{move.label || move.key}</bdi>;
+                    const name = <bdi>{moveName(move, reading)}</bdi>;
                     const timer = timerWords(move, reading);
                     return (
                       <Item key={move.key} className="flex-wrap">
@@ -91,7 +95,7 @@ export function StateList({ record: workflow }: { record: Workflow }) {
                             )}
                           </ItemTitle>
                           <ItemDescription>
-                            {[words("goes-to", { to: nameIn(states, move.toKey) }), timer]
+                            {[words("goes-to", { to: nameIn(states, move.toKey, reading) }), timer]
                               .filter(Boolean)
                               .join(" · ")}
                           </ItemDescription>
@@ -114,7 +118,8 @@ export function StateList({ record: workflow }: { record: Workflow }) {
 
 /** What the server says a move may name, in the order it happens. */
 export function EffectList({ record: { effects } }: { record: Workflow }) {
-  const { words } = usePage().reading;
+  const { reading } = usePage();
+  const { words } = reading;
   const known = effects
     .flatMap((effect) =>
       effect.key ? [{ ...effect, key: effect.key, phase: phaseOf(effect) }] : [],
@@ -129,29 +134,32 @@ export function EffectList({ record: { effects } }: { record: Workflow }) {
     <Card>
       <CardContent>
         <ItemGroup separated>
-          {known.map(({ key, description, kind, phase }) => (
-            <Item key={key} className="flex-wrap">
-              <ItemContent className="min-w-40">
-                <ItemTitle>
-                  <bdi>{key}</bdi>
-                </ItemTitle>
-                {description && (
-                  <ItemDescription>
-                    <span dir="auto">{description}</span>
-                  </ItemDescription>
-                )}
-              </ItemContent>
-              <ItemActions>
-                {(phase ?? kind) && (
-                  <Chips
-                    chips={[
-                      { label: phase ? words(`phase.${phase}`) : (kind ?? ""), tone: "neutral" },
-                    ]}
-                  />
-                )}
-              </ItemActions>
-            </Item>
-          ))}
+          {known.map(({ key, description, kind, phase }) => {
+            const help = handlerHelp(key, description, reading);
+            return (
+              <Item key={key} className="flex-wrap">
+                <ItemContent className="min-w-40">
+                  <ItemTitle>
+                    <bdi>{handlerName(key, reading)}</bdi>
+                  </ItemTitle>
+                  {help && (
+                    <ItemDescription>
+                      <span dir="auto">{help}</span>
+                    </ItemDescription>
+                  )}
+                </ItemContent>
+                <ItemActions>
+                  {(phase ?? kind) && (
+                    <Chips
+                      chips={[
+                        { label: phase ? words(`phase.${phase}`) : (kind ?? ""), tone: "neutral" },
+                      ]}
+                    />
+                  )}
+                </ItemActions>
+              </Item>
+            );
+          })}
         </ItemGroup>
       </CardContent>
     </Card>

@@ -164,6 +164,13 @@ by nothing at all.** And it moves on changes nobody waits for: handing each page
 messages grew the total by 14.2 KB while every route moved by 0.2 to 0.3 KB. So the baseline goes stale when a *route* moves, and the total is printed beside
 the route figures for whoever wants it.
 
+A stale baseline is a **note, not a failure**. The ceilings and the per-route growth budget
+fail the build; a route that moved inside them is printed under `Note:`. Failing on it made
+every queued pull request that touched a page invalidate the next one's figures, so each had
+to be measured and merged alone. The job prints and uploads the measured file on every run:
+commit it with the change that moved the routes when the drift is worth a line, and always
+before growth from several changes adds up towards the 20 KB budget.
+
 ### What a route's first load is made of
 
 `scripts/bundle-analyse.mjs` runs in the bundle job after the check and prints, for the framework

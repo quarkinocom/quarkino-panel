@@ -25,6 +25,7 @@ import { useRows } from "@/lib/pages/PageTable";
 
 import { scopesOf, type Grantable, type Role } from "./capabilities";
 import { CapabilityName } from "./CapabilityName";
+import { roleName } from "./system-roles";
 
 const ROLES: RowSource<Role> = {
   operation: listRoles,
@@ -82,7 +83,7 @@ export function CompareRoles() {
                         href={viewHref("detail", { id: role.id })}
                         className="text-foreground hover:text-primary underline-offset-4 hover:underline"
                       >
-                        <bdi>{role.name}</bdi>
+                        <bdi>{roleName(role, words)}</bdi>
                       </Link>
                       {role.isSystem && (
                         <Chips chips={[{ label: words("system"), tone: "neutral" }]} />

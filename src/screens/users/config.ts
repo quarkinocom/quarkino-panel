@@ -442,6 +442,13 @@ export const config: PageConfig = {
               help: "views.form.sections.identity.fields.phone.help",
               placeholder: "views.form.sections.identity.fields.phone.placeholder",
             },
+            {
+              id: "locale",
+              label: "views.form.sections.identity.fields.locale.label",
+              kind: "select",
+              width: "half",
+              help: "views.form.sections.identity.fields.locale.help",
+            },
           ],
         },
         {
@@ -514,6 +521,12 @@ export const config: PageConfig = {
               ltr: true,
               width: "half",
               help: "views.edit.sections.profile.fields.phone.help",
+            },
+            {
+              id: "locale",
+              label: "views.edit.sections.profile.fields.locale.label",
+              kind: "select",
+              width: "half",
             },
             {
               id: "consent",

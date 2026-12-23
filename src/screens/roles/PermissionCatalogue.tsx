@@ -12,6 +12,8 @@ import type { Answer } from "@/lib/api/shapes";
 import { PageColumns, ReadFailure } from "@/lib/pages/blocks";
 import { usePage, useRecord } from "@/lib/pages/PageProvider";
 
+import { resourceName } from "./resources";
+
 /** Every fine permission there is, by group and resource. For reading only. */
 export function PermissionCatalogue() {
   const { words } = usePage().reading;
@@ -30,8 +32,8 @@ export function PermissionCatalogue() {
     children: group.resources.map((resource) => ({
       id: `${group.key} ${resource.key}`,
       label: resource.developerOnly
-        ? `${resource.label} · ${words("install-only")}`
-        : resource.label,
+        ? `${resourceName(resource.key, resource.label, words)} · ${words("install-only")}`
+        : resourceName(resource.key, resource.label, words),
       children: resource.actions.map(({ label, permission }) => ({
         id: permission,
         label: words("permission-node", { label, permission }),

@@ -26,6 +26,7 @@ import { PageForm } from "@/lib/pages/lazy-page-form";
 import { usePage } from "@/lib/pages/PageProvider";
 
 import { BINDINGS, NEEDS } from "./explain";
+import { roleName } from "./system-roles";
 
 type Explanation = Answer<"explainPermission">;
 function Answered({ answer }: { answer: Explanation }) {
@@ -103,7 +104,7 @@ function Answered({ answer }: { answer: Explanation }) {
               {answer.roles.map((role) => (
                 <TableRow key={role.key}>
                   <TableHead scope="row">
-                    <Cell kind="title" value={{ title: role.name }} />
+                    <Cell kind="title" value={{ title: roleName(role, words) }} />
                   </TableHead>
                   <TableCell numeric>
                     <Cell kind="num" value={role.level} />

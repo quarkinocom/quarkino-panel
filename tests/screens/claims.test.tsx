@@ -111,3 +111,42 @@ test("the queue is Persian for a Persian reader", async () => {
   renderScreen(<ClaimsScreen view="list" />, { ...as, locale: "fa" });
   assert.ok(await screen.findByRole("heading", { level: 1, name: "مرجوعی‌ها و شکایت‌ها" }));
 });
+
+test("a shipped reason and state are in Persian, and a renamed one keeps its name", async () => {
+  renderScreen(<ClaimsScreen view="list" />, {
+    ...as,
+    locale: "fa",
+    answer: (spec) =>
+      spec.path.startsWith("/admin/claims/reasons")
+        ? {
+            ok: true,
+            status: 200,
+            body: {
+              reasons: [
+                {
+                  id: "r1",
+                  key: "damaged",
+                  name: "Arrived damaged",
+                  nameKey: "claim.reason.damaged",
+                  isActive: true,
+                  isSystem: true,
+                  sortOrder: 1,
+                },
+                {
+                  id: "r2",
+                  key: "wrong_item",
+                  name: "Our mistake",
+                  nameKey: null,
+                  isActive: true,
+                  isSystem: true,
+                  sortOrder: 2,
+                },
+              ],
+            },
+          }
+        : null,
+  });
+  // The fixture's returns: one named "Damaged" by its shop, which is kept.
+  assert.ok((await screen.findAllByText("Damaged")).length > 0);
+  assert.ok(screen.getAllByText("ثبت‌شده").length > 0);
+});

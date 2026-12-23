@@ -185,7 +185,19 @@
     "finalise-lost": [
       "پاسخی نرسید. مرجوعی دوباره خوانده شد؛ پیش از تلاش دوباره وضعیت آن را ببینید.",
       "No answer came. The return was read again; check its state before trying again."
-    ]
+    ],
+    "state-name.raised": ["ثبت‌شده", "Raised"],
+    "state-name.received": ["کالا دریافت شد", "Goods received"],
+    "state-name.inspected": ["بازرسی‌شده", "Inspected"],
+    "state-name.finalised": ["نهایی‌شده", "Finalised"],
+    "state-name.rejected": ["ردشده", "Rejected"],
+    "state-name.cancelled": ["لغوشده", "Cancelled"],
+    "reason-name.withdrawal": ["حق انصراف", "Right of withdrawal"],
+    "reason-name.damaged": ["آسیب‌دیده رسیده", "Arrived damaged"],
+    "reason-name.not_as_described": ["مطابق توضیحات نیست", "Not as described"],
+    "reason-name.authenticity": ["تردید در اصالت", "Authenticity in question"],
+    "reason-name.wrong_item": ["کالای اشتباه ارسال شده", "Wrong item sent"],
+    "window-days": ["{count, plural, other {# روز}}", "{count, plural, one {# day} other {# days}}"]
   },
   "add": [
     {

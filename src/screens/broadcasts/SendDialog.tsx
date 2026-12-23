@@ -9,7 +9,7 @@ import type { Answer } from "@/lib/api/shapes";
 import type { CustomDialogProps } from "@/lib/pages/binding";
 import { usePage } from "@/lib/pages/PageProvider";
 
-import { audienceText, classChip, startText, type Listed } from "./broadcasts";
+import { audienceText, classChip, kindName, startText, type Listed } from "./broadcasts";
 
 /**
  * Sends to real people. It says what the contract says: where and when it goes,
@@ -36,7 +36,7 @@ export function SendDialog({ record, onClose }: CustomDialogProps) {
         <>
           <span className="text-foreground block font-medium">
             {words("send-summary", {
-              channel: broadcast.channelKind,
+              channel: kindName(broadcast.channelKind, words),
               audience: audienceText(broadcast, reading),
               class: classChip(broadcast, reading).label,
               when: startText(broadcast, reading),

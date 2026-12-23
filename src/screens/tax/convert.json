@@ -209,6 +209,10 @@
     "zone-edit-title": ["ویرایش «{name}»", "Edit {name}"],
     "save": ["ذخیره", "Save"],
     "rate-saved": ["نرخ ذخیره شد", "Rate saved"],
-    "zone-saved": ["منطقه ذخیره شد", "Zone saved"]
+    "zone-saved": ["منطقه ذخیره شد", "Zone saved"],
+    "class-name.standard": ["نرخ استاندارد", "Standard rate"],
+    "class-name.zero": ["نرخ صفر", "Zero-rated"],
+    "class-name.exempt": ["معاف", "Exempt"],
+    "zone-name.world": ["همهٔ مقصدها", "All destinations"]
   }
 }

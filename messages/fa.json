@@ -4646,6 +4646,10 @@
                   "label": "تلفن همراه",
                   "help": "با کد کشور و بی‌فاصله، مثل +989120000000.",
                   "placeholder": "+989120000000"
+                },
+                "locale": {
+                  "label": "زبان",
+                  "help": "زبانی که ایمیل‌ها و سایت با او حرف می‌زنند. خالی یعنی زبان پیش‌فرض."
                 }
               }
             },
@@ -4690,6 +4694,9 @@
                 },
                 "consent": {
                   "label": "رضایت خبرنامه"
+                },
+                "locale": {
+                  "label": "زبان"
                 }
               }
             }
@@ -4864,6 +4871,23 @@
           "FAILED": "ناموفق",
           "EXPIRED": "منقضی",
           "DISCHARGED": "انجام شد"
+        },
+        "system-roles": {
+          "developer": {
+            "name": "توسعه‌دهنده"
+          },
+          "super_admin": {
+            "name": "مدیر ارشد"
+          },
+          "editor": {
+            "name": "ویراستار"
+          },
+          "fulfillment": {
+            "name": "پردازش سفارش"
+          },
+          "support": {
+            "name": "پشتیبانی"
+          }
         }
       }
     },
@@ -5262,7 +5286,24 @@
         "edit-title": "ویرایش «{name}»",
         "edit-submit": "ذخیره",
         "edit-toast": "تغییرات ذخیره شد",
-        "back-on": "فیلد دوباره پرسیده می‌شود"
+        "back-on": "فیلد دوباره پرسیده می‌شود",
+        "system-roles": {
+          "developer": {
+            "name": "توسعه‌دهنده"
+          },
+          "super_admin": {
+            "name": "مدیر ارشد"
+          },
+          "editor": {
+            "name": "ویراستار"
+          },
+          "fulfillment": {
+            "name": "پردازش سفارش"
+          },
+          "support": {
+            "name": "پشتیبانی"
+          }
+        }
       }
     },
     "security": {
@@ -6128,7 +6169,24 @@
         "edit-title": "ویرایش «{name}»",
         "edit-submit": "ذخیره",
         "edit-toast": "تغییرات ذخیره شد",
-        "erased": "{count, plural, =0 {عضویتی ندارد} other {# عضویت}} پاک می‌شود، همراه سفارش‌ها، نوشته‌ها، سبدها، پرونده‌ها، کدهای تخفیف، دعوت‌ها و کلیدهای فروشگاه."
+        "erased": "{count, plural, =0 {عضویتی ندارد} other {# عضویت}} پاک می‌شود، همراه سفارش‌ها، نوشته‌ها، سبدها، پرونده‌ها، کدهای تخفیف، دعوت‌ها و کلیدهای فروشگاه.",
+        "system-roles": {
+          "developer": {
+            "name": "توسعه‌دهنده"
+          },
+          "super_admin": {
+            "name": "مدیر ارشد"
+          },
+          "editor": {
+            "name": "ویراستار"
+          },
+          "fulfillment": {
+            "name": "پردازش سفارش"
+          },
+          "support": {
+            "name": "پشتیبانی"
+          }
+        }
       }
     },
     "roles": {
@@ -6386,7 +6444,7 @@
           "fields": {
             "who": {
               "label": "شخص",
-              "help": "خالی یعنی خودتان. دربارهٔ دیگران دسترسی users.view هم لازم است."
+              "help": "خالی یعنی خودتان. برای پرسیدن دربارهٔ دیگران، دسترسی دیدن کاربران هم لازم است."
             },
             "perm": {
               "label": "دسترسی"
@@ -6564,7 +6622,78 @@
           "content-report": "گزارش محتوا",
           "subscriptions-report": "گزارش اشتراک‌ها",
           "instance-manage": "مدیریت نمونه",
-          "locales-manage": "زبان‌ها"
+          "locales-manage": "زبان‌ها",
+          "media-private_link": "پیوند خصوصی رسانه",
+          "second_factor_reset-manage": "بازنشانی ورود دومرحله‌ای",
+          "storage-configure": "پیکربندی محل نگهداری فایل‌ها",
+          "storage-migrate": "انتقال فایل‌ها بین محل‌های نگهداری",
+          "storage-status": "دیدن وضعیت محل نگهداری فایل‌ها"
+        },
+        "system-roles": {
+          "developer": {
+            "name": "توسعه‌دهنده",
+            "description": "سطح نصب و مالک: همه‌چیز، حتی تنظیمات ریشه که مدیر ارشد به آن‌ها دسترسی ندارد."
+          },
+          "super_admin": {
+            "name": "مدیر ارشد",
+            "description": "همهٔ توانایی‌های مدیریتی، جز آنچه فقط برای توسعه‌دهنده است."
+          },
+          "editor": {
+            "name": "ویراستار",
+            "description": "محتوا، رسانه، فرم‌ها، منوها، دسته‌بندی و مشخصات."
+          },
+          "fulfillment": {
+            "name": "پردازش سفارش",
+            "description": "سفارش‌ها، میز سفارش، ارسال و کوپن‌ها."
+          },
+          "support": {
+            "name": "پشتیبانی",
+            "description": "سرنخ‌ها، خبرنامه، پرونده‌های کاربران و بررسی دیدگاه‌ها."
+          }
+        },
+        "resource": {
+          "layout_templates": "قالب‌های چیدمان",
+          "links": "پیوندها و تغییر مسیرها",
+          "translation_review": "بازبینی ترجمه",
+          "collections": "مجموعه‌ها",
+          "private_links": "پیوندهای خصوصی رسانه",
+          "submissions-personal": "دادهٔ شخصی پیام‌های دریافتی",
+          "orders-reopen": "بازگشایی سفارش",
+          "orders-refund_resolve": "رسیدگی به بازپرداخت",
+          "payments": "بررسی پرداخت‌ها",
+          "order_desk": "میز سفارش",
+          "order_desk-discounts": "تخفیف در میز سفارش",
+          "order_desk-payments": "پرداخت در میز سفارش",
+          "order_desk-unpublished": "کالاهای منتشرنشده در میز سفارش",
+          "coupons-release": "آزادسازی کوپن",
+          "coupons-publish": "انتشار کوپن",
+          "inventory": "موجودی انبار",
+          "inventory_cost": "بهای تمام‌شدهٔ موجودی",
+          "stocktake": "انبارگردانی",
+          "claims": "مرجوعی‌ها و شکایت‌ها",
+          "membership_plans": "طرح‌های عضویت",
+          "subscriptions": "اشتراک‌ها",
+          "users-tax_confirm": "تأیید مشخصات مالیاتی",
+          "users-second_factor": "بازنشانی ورود دومرحله‌ای",
+          "users-wallet_adjust": "اصلاح موجودی کیف پول",
+          "wallet_deposits": "واریزها",
+          "user_merges": "ادغام حساب‌ها",
+          "users-personal": "دادهٔ شخصی",
+          "profile_fields": "فیلدهای پروفایل",
+          "organizations": "سازمان‌ها",
+          "memberships": "عضویت‌ها",
+          "impersonation-readonly": "دیدن از چشم کاربر",
+          "supervision": "نظارت",
+          "history": "جست‌وجوی تاریخچه",
+          "divisions": "کشورها و استان‌ها",
+          "export_destinations": "مقصدهای خروجی",
+          "storage": "محل نگهداری فایل‌ها",
+          "terms_documents": "قوانین و سیاست‌ها",
+          "wallet_top_up_products": "بسته‌های شارژ",
+          "service_clients": "کلاینت‌های سرویس",
+          "webhooks": "وب‌هوک‌ها",
+          "realtime": "اتصال‌های زنده",
+          "broadcasts": "پیام‌های انبوه"
         }
       }
     },
@@ -7725,7 +7854,7 @@
           }
         },
         "field": {
-          "title": "ویرایش «{name}»",
+          "title": "پرسش جدید",
           "side": {
             "an-edit-reaches-everywhere": {
               "title": "ویرایش همه‌جا اثر می‌کند",
@@ -7888,7 +8017,8 @@
         "used-in-more": "و {count, plural, other {# فرم دیگر}}",
         "used-in-first": "پیش از حذف، آن را از این فرم‌ها بردارید.",
         "used-in-unread": "نتوانستیم بخوانیم کدام فرم‌ها این پرسش را دارند. اگر فرمی آن را داشته باشد، حذف رد می‌شود.",
-        "required-here": "اجباری"
+        "required-here": "اجباری",
+        "field-edit-title": "ویرایش «{name}»"
       }
     },
     "layout-templates": {
@@ -12355,6 +12485,15 @@
           "actions": {
             "stop-sending": {
               "label": "توقف ارسال"
+            },
+            "edit-draft": {
+              "label": "ویرایش پیش‌نویس"
+            },
+            "test-and-estimate": {
+              "label": "آزمایش و برآورد"
+            },
+            "send": {
+              "label": "ارسال"
             }
           },
           "more": {
@@ -12449,6 +12588,13 @@
             "before-sending": {
               "title": "پیش از ارسال",
               "body": "با «آزمایش و برآورد» یک پیام واقعی (و شاید پولی) به خودتان می‌رسد و تعداد مخاطبان و هزینه نشان داده می‌شود."
+            },
+            "no-channel": {
+              "title": "کانالی برای ارسال نیست",
+              "body": "پیام انبوه از راه یک کانال اعلان فرستاده می‌شود و هیچ کانالی روشن نیست. اول یک کانال راه بیندازید؛ بعد در فیلد «کانال» دیده می‌شود.",
+              "action": {
+                "label": "راه‌اندازی کانال"
+              }
             }
           },
           "sections": {
@@ -12579,7 +12725,19 @@
         "send-summary": "{channel} · {audience} · {class} · {when}",
         "at-once": "همین که ارسال شود",
         "not-ready": "مخاطبان این پیام دیگر در دسترس نیستند و ارسال نمی‌شود.",
-        "test-failed": "آزمایش فرستاده نشد"
+        "test-failed": "آزمایش فرستاده نشد",
+        "kind": {
+          "email": "ایمیل",
+          "sms": "پیامک",
+          "inbox": "صندوق",
+          "push": "پوش",
+          "chat": "گفتگو"
+        },
+        "audience": {
+          "all_users": "همهٔ مشتریان",
+          "with_identity": "حساب‌های شناخته‌شده نزد یک سرویس ورود"
+        },
+        "channel-choice": "{name} ({kind})"
       }
     },
     "ugc": {
@@ -13990,7 +14148,23 @@
         "transfer-same": "مقصد باید انباری غیر از مبدأ باشد.",
         "transfer-short": "انبار مبدأ این تعداد را ندارد.",
         "transfer-no-place": "یکی از این دو انبار پیدا نشد. شناسه‌ها را بررسی کنید.",
-        "transfer-unanswered": "پاسخی نیامد و معلوم نیست جابه‌جا شده است یا نه. همین را دوباره بفرستید؛ فقط یک بار انجام می‌شود."
+        "transfer-unanswered": "پاسخی نیامد و معلوم نیست جابه‌جا شده است یا نه. همین را دوباره بفرستید؛ فقط یک بار انجام می‌شود.",
+        "reason-name": {
+          "reconciliation": "اصلاح مغایرت",
+          "stocktake": "اصلاح پس از شمارش",
+          "cost_correction": "اصلاح بهای تمام‌شده",
+          "correction": "اصلاح دستی",
+          "transfer": "جابه‌جایی میان انبارها",
+          "sale_cancelled": "لغو فروش پیش از ارسال",
+          "customer_return": "مرجوعی مشتری",
+          "faulty_to_supplier": "برگشت معیوب به تأمین‌کننده",
+          "sale": "فروش به مشتری",
+          "opening_balance": "موجودی اول دوره",
+          "delivery": "تحویل از تأمین‌کننده",
+          "damaged": "آسیب‌دیده",
+          "lost": "گم‌شده",
+          "stolen": "سرقت‌شده"
+        }
       }
     },
     "shipping": {
@@ -17645,7 +17819,6 @@
         "closed": "بسته",
         "open": "باز",
         "order-title": "سفارش {number}",
-        "draft-title": "پیش‌نویس {number}",
         "placed": "ثبت {date}",
         "code": "کد {code}",
         "no-reason": "گفته نشده",
@@ -17796,7 +17969,28 @@
         "payment-CLAIMED": "رسید در انتظار بررسی",
         "payment-CONFIRMED": "تأییدشده",
         "payment-FAILED": "ناموفق",
-        "payment-CANCELLED": "لغوشده"
+        "payment-CANCELLED": "لغوشده",
+        "guest-email-invalid": "این ایمیل درست نیست. نشانی کامل مثل name@example.com بنویسید.",
+        "guest-off": "این فروشگاه سفارش مهمان نمی‌پذیرد. یک مشتری انتخاب کنید یا برایش حساب بسازید.",
+        "draft-for": "پیش‌نویس برای {who}",
+        "class-name": {
+          "standard": "نرخ استاندارد",
+          "zero": "نرخ صفر",
+          "exempt": "معاف"
+        },
+        "event-created": "سفارش ثبت شد",
+        "move": {
+          "finalise_draft": "نهایی کردن پیش‌نویس",
+          "abandon_draft": "رها کردن پیش‌نویس",
+          "settle_payment": "تسویهٔ پرداخت",
+          "hand_to_courier": "تحویل به پیک",
+          "ship": "ارسال",
+          "out_for_delivery": "در راه تحویل",
+          "deliver": "تحویل",
+          "cancel_unpaid": "لغو سفارش پرداخت‌نشده",
+          "cancel_paid": "لغو سفارش پرداخت‌شده",
+          "refund": "بازپرداخت"
+        }
       }
     },
     "order-workflow": {
@@ -18052,7 +18246,108 @@
         "state-note": "سفارش تنها با یک حرکت به وضعیت تازه می‌رسد. تا وقتی حرکتی به آن نباشد، میان مشکل‌ها می‌آید.",
         "used-title": "کجا به کار رفته",
         "moves-in": "حرکت‌های ورودی",
-        "moves-out": "حرکت‌های خروجی"
+        "moves-out": "حرکت‌های خروجی",
+        "state": {
+          "draft": "پیش‌نویس",
+          "pending_payment": "در انتظار پرداخت",
+          "paid": "پرداخت‌شده",
+          "handed_to_courier": "تحویل به پیک",
+          "shipped": "ارسال‌شده",
+          "out_for_delivery": "در راه تحویل",
+          "delivered": "تحویل‌شده",
+          "cancelled": "لغوشده",
+          "refunded": "بازپرداخت‌شده"
+        },
+        "move": {
+          "finalise_draft": "نهایی کردن پیش‌نویس",
+          "abandon_draft": "رها کردن پیش‌نویس",
+          "settle_payment": "تسویهٔ پرداخت",
+          "hand_to_courier": "تحویل به پیک",
+          "ship": "ارسال",
+          "out_for_delivery": "در راه تحویل",
+          "deliver": "تحویل",
+          "cancel_unpaid": "لغو سفارش پرداخت‌نشده",
+          "cancel_paid": "لغو سفارش پرداخت‌شده",
+          "refund": "بازپرداخت"
+        },
+        "handler": {
+          "effect-activate_subscription": "فعال کردن عضویت",
+          "effect-cancel_subscription": "پایان دادن به عضویت",
+          "effect-confirm_coupon_redemptions": "قطعی کردن استفاده از کد تخفیف",
+          "effect-count_coupon_usage": "شمردن استفاده از کد تخفیف",
+          "effect-create_shipment": "ساختن مرسوله",
+          "effect-credit_cashback": "واریز بازگشت وجه",
+          "effect-issue_invoice": "صدور فاکتور",
+          "effect-mark_paid": "ثبت پرداخت",
+          "effect-mark_pieces_sold": "فروخته‌شده کردن کالاها",
+          "effect-mark_refunded": "ثبت بازپرداخت",
+          "effect-mark_refunded_if_paid": "ثبت بازپرداخت اگر پرداخت شده بود",
+          "effect-record_cancellation": "ثبت لغو",
+          "effect-refund_to_wallet": "بازگرداندن به کیف پول",
+          "effect-release_coupon_redemptions": "آزاد کردن کد تخفیف",
+          "effect-release_reservations": "آزاد کردن کالاهای رزروشده",
+          "effect-release_slot_booking": "آزاد کردن نوبت ارسال",
+          "effect-release_wallet_hold": "آزاد کردن مبلغ بلوکه‌شدهٔ کیف پول",
+          "effect-restock_pieces": "بازگرداندن کالاها به انبار",
+          "effect-return_stock": "بازگرداندن موجودی",
+          "effect-revoke_downloads": "لغو دسترسی بارگیری",
+          "effect-settle_wallet_hold": "برداشت قطعی از کیف پول",
+          "effect-snapshot_tracking": "ثبت کد رهگیری",
+          "guard-customer_confirmed": "درخواست صریح",
+          "guard-not_dispatched": "هنوز ارسال نشده",
+          "guard-payment_settled": "پرداخت تسویه شده",
+          "guard-payment_unsettled": "پرداختی نرسیده",
+          "post-authorise_mandate": "ذخیرهٔ مجوز کارت",
+          "post-fetch_tracking": "دریافت رهگیری از حمل‌کننده",
+          "post-grant_downloads": "دادن دسترسی بارگیری",
+          "post-notify": "فرستادن اعلان",
+          "post-notify_ops": "اعلان به تیم عملیات",
+          "pre-refund_payment": "بازپرداخت در درگاه"
+        },
+        "handler-help": {
+          "effect-activate_subscription": "عضویتی را که هر قلم طرح در این سفارش خریده، یک بار فعال می‌کند.",
+          "effect-cancel_subscription": "پس از بازپرداخت یا لغو، عضویت‌هایی را که این سفارش خریده به پایان می‌رساند.",
+          "effect-confirm_coupon_redemptions": "پول رسیده است، پس استفاده از کدهای تخفیف سفارش قطعی می‌شود.",
+          "effect-count_coupon_usage": "شمارندهٔ استفادهٔ کد تخفیف را یکی بالا می‌برد.",
+          "effect-create_shipment": "برای اقلام فیزیکی سفارش از طریق حمل‌کننده‌اش مرسوله می‌سازد.",
+          "effect-credit_cashback": "بازگشت وجه را یک بار برای هر سفارش، روی مبلغ پرداخت‌شده بیرون از کیف پول، واریز می‌کند.",
+          "effect-issue_invoice": "فاکتور سفارش را صادر می‌کند و یک بار به آن شماره می‌دهد.",
+          "effect-mark_paid": "پرداخت و زمان آن را روی سفارش ثبت می‌کند.",
+          "effect-mark_pieces_sold": "همهٔ کالاهای سفارش را فروخته‌شده می‌کند و خریدار را از فهرست انتظار آن‌ها برمی‌دارد.",
+          "effect-mark_refunded": "ثبت می‌کند که پول برگشته است.",
+          "effect-mark_refunded_if_paid": "بازگشت پول را فقط وقتی ثبت می‌کند که پرداختی تسویه شده و پولش برگشته باشد.",
+          "effect-record_cancellation": "زمان و دلیل لغو سفارش را ثبت می‌کند.",
+          "effect-refund_to_wallet": "بخشی را که با کیف پول پرداخت شده، اگر فروشگاه اجازه بدهد، به‌صورت اعتبار برمی‌گرداند.",
+          "effect-release_coupon_redemptions": "سفارش انجام نمی‌شود، پس کدهای تخفیف آن آزاد می‌شوند.",
+          "effect-release_reservations": "کالاهای رزروشده و فروخته‌نشده را به انبار برمی‌گرداند.",
+          "effect-release_slot_booking": "نوبت ارسال سفارش را آزاد می‌کند تا دوباره رزروشدنی باشد.",
+          "effect-release_wallet_hold": "مبلغ بلوکه‌شدهٔ کیف پول را در لغو پیش از پرداخت آزاد می‌کند.",
+          "effect-restock_pieces": "پس از برگشت، کالاهای فروخته‌شده را به انبار برمی‌گرداند.",
+          "effect-return_stock": "کالاها را هر طور که نگه داشته شده‌اند، فروخته یا رزرو، برمی‌گرداند.",
+          "effect-revoke_downloads": "پس از بازپرداخت یا لغو، دسترسی‌های بارگیری سفارش را باطل می‌کند.",
+          "effect-settle_wallet_hold": "با تسویهٔ پرداخت، مبلغ بلوکه‌شدهٔ کیف پول را برداشت قطعی می‌کند.",
+          "effect-snapshot_tracking": "کد رهگیری و زمان تقریبی تحویل را روی سفارش می‌نویسد.",
+          "guard-customer_confirmed": "فقط وقتی که صریحاً درخواست شده باشد. لغو یک‌کلیکی رد می‌شود و اپراتور باید دلیل بنویسد.",
+          "guard-not_dispatched": "فقط وقتی که هنوز چیزی از فروشگاه بیرون نرفته باشد.",
+          "guard-payment_settled": "فقط وقتی که پرداخت تسویه شده و هنوز برگشت‌پذیر است.",
+          "guard-payment_unsettled": "فقط وقتی که هیچ پولی، حتی بخشی از آن، نرسیده و رسیدی در انتظار نیست.",
+          "post-authorise_mandate": "کارتی را که خرید عضویت مجوزش را داده ذخیره می‌کند.",
+          "post-fetch_tracking": "آخرین رویدادهای رهگیری مرسوله‌ها را از حمل‌کننده می‌گیرد.",
+          "post-grant_downloads": "برای هر قلم دیجیتال سفارش دسترسی بارگیری می‌دهد.",
+          "post-notify": "اعلانی را که نامش پس از دونقطه آمده می‌فرستد.",
+          "post-notify_ops": "اعلانی را برای تیم عملیات می‌فرستد.",
+          "pre-refund_payment": "پیش از ثبت هر چیز، پرداخت را در درگاهش بازپرداخت می‌کند."
+        },
+        "event": {
+          "order-confirmation": "تأیید سفارش",
+          "order-paid-ops": "سفارش پرداخت شد",
+          "order-handed_to_courier": "تحویل به پیک",
+          "order-shipped": "سفارش ارسال شد",
+          "order-out_for_delivery": "سفارش در راه است",
+          "order-delivered": "سفارش تحویل شد",
+          "order-cancelled": "سفارش لغو شد"
+        },
+        "handler-with-event": "{handler}: {event}"
       }
     },
     "realtime": {
@@ -19097,7 +19392,23 @@
         "raised-on": "ثبت‌شده در {when}",
         "yes": "بله",
         "no": "خیر",
-        "finalise-lost": "پاسخی نرسید. مرجوعی دوباره خوانده شد؛ پیش از تلاش دوباره وضعیت آن را ببینید."
+        "finalise-lost": "پاسخی نرسید. مرجوعی دوباره خوانده شد؛ پیش از تلاش دوباره وضعیت آن را ببینید.",
+        "state-name": {
+          "raised": "ثبت‌شده",
+          "received": "کالا دریافت شد",
+          "inspected": "بازرسی‌شده",
+          "finalised": "نهایی‌شده",
+          "rejected": "ردشده",
+          "cancelled": "لغوشده"
+        },
+        "reason-name": {
+          "withdrawal": "حق انصراف",
+          "damaged": "آسیب‌دیده رسیده",
+          "not_as_described": "مطابق توضیحات نیست",
+          "authenticity": "تردید در اصالت",
+          "wrong_item": "کالای اشتباه ارسال شده"
+        },
+        "window-days": "{count, plural, other {# روز}}"
       }
     },
     "caseDocuments": {
@@ -21318,7 +21629,15 @@
         "zone-edit-title": "ویرایش «{name}»",
         "save": "ذخیره",
         "rate-saved": "نرخ ذخیره شد",
-        "zone-saved": "منطقه ذخیره شد"
+        "zone-saved": "منطقه ذخیره شد",
+        "class-name": {
+          "standard": "نرخ استاندارد",
+          "zero": "نرخ صفر",
+          "exempt": "معاف"
+        },
+        "zone-name": {
+          "world": "همهٔ مقصدها"
+        }
       }
     },
     "dashboard": {

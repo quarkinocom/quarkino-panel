@@ -127,6 +127,22 @@ export function problems(now, before, baseline = "performance-baseline.json") {
     }
   }
 
+  return found;
+}
+
+/**
+ * What the build changed without breaking anything: the routes whose weight
+ * moved from the committed baseline.
+ *
+ * Said, not failed. A stale baseline is bookkeeping, not a regression: the
+ * ceilings and the growth budget above still fail the build. Failing it here
+ * made every queued pull request that touched a page invalidate the next one's
+ * baseline, so each had to be measured and merged alone. The gate keeps the
+ * measured file as an artifact; commit it when the drift is worth a line.
+ */
+export function notices(now, before) {
+  if (!before) return [];
+  const found = [];
   // Stale when any route moved, or a route came or went. Keyed on routes, not
   // on the total: the total moves by a few hundred bytes a page whenever
   // something every page renders changes, and says nothing about which.

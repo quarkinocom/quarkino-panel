@@ -132,3 +132,11 @@ test("the page is drawn in Persian", async () => {
   renderScreen(hub, { ...as, locale: "fa" });
   assert.ok(await screen.findByRole("heading", { level: 1, name: "مالیات" }));
 });
+
+test("a rate names its shipped class and zone in Persian, never by their keys", async () => {
+  renderScreen(hub, { ...as, locale: "fa" });
+  // "VAT 2026" is in the standard class: its shipped key is named, not shown.
+  const row = await screen.findByRole("row", { name: /VAT 2026/ });
+  assert.ok(within(row).getByText(/نرخ استاندارد/));
+  assert.ok(within(row).queryByText(/standard/) === null);
+});
