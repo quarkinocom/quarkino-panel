@@ -281,6 +281,8 @@ export interface RecordBinding<T> {
   chips?(record: T, reading: Reading): Chip[];
   /** By `<tab>.<block>`, and `callout` for the one above the tabs. */
   blocks: Readonly<Record<string, BlockBinding>>;
+  /** A count beside a tab's name, by the tab's id, read on its own. `null` shows none. */
+  tabCounts?: Readonly<Record<string, RecordSource<number | null>>>;
 }
 
 /** What a dialog is opened with when the server wants to be told twice. */

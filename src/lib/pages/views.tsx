@@ -16,10 +16,11 @@ import { useListQueryUrl } from "@/hooks/useListQueryUrl";
 import { isAppError } from "@/lib/api/app-error";
 import { clearedQuery, isFiltered } from "@/lib/api/list-query";
 import { useSession } from "@/lib/api/react/SessionProvider";
+import { formatNumber } from "@/lib/format";
 import type { FormValues } from "@/lib/forms/types";
 
 import { ActionButton, ActionButtons, PageActions } from "./actions";
-import type { AskedAgain, FormBinding, ListBinding, RecordBinding } from "./binding";
+import type { AskedAgain, FormBinding, ListBinding, RecordBinding, RecordSource } from "./binding";
 import { Chips } from "./cells";
 import { useChoices } from "./choices";
 import { PageBulk, type Ticked } from "./bulk";
@@ -243,6 +244,13 @@ export function ListView({ view, binding }: { view: PageListView; binding: ListB
   );
 }
 
+/** The count beside a tab's name, once it is read. */
+function TabCount({ source }: { source: RecordSource<number | null> }) {
+  const { reading } = usePage();
+  const { record } = useRecord(source);
+  return typeof record === "number" ? formatNumber(record, { locale: reading.locale }) : null;
+}
+
 export function RecordView({
   view,
   binding,
@@ -321,6 +329,9 @@ export function RecordView({
           ? view.tabs.map((tab) => ({
               id: tab.id,
               label: t(tab.label),
+              badge: binding.tabCounts?.[tab.id] && (
+                <TabCount source={binding.tabCounts[tab.id]!} />
+              ),
               content: (
                 <PageColumns
                   main={blocks(tab.id, tab.main)}
