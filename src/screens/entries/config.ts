@@ -288,6 +288,16 @@ export const config: PageConfig = {
           icon: "trash",
           tone: "danger",
         },
+        {
+          id: "apply-label",
+          label: "views.list.bulk.apply-label.label",
+          icon: "tag",
+        },
+        {
+          id: "remove-label",
+          label: "views.list.bulk.remove-label.label",
+          icon: "tags",
+        },
       ],
       open: "view:detail",
       empty: {

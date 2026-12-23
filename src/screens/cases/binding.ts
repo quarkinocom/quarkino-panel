@@ -1,12 +1,16 @@
 import {
   getCase,
+  listBulkActions,
   listCases,
   listContentTypes,
+  listLabels,
   listUsers,
+  runBulkAction,
 } from "@/lib/api/generated/quarkino-operations";
 import type { Answer, Body, Row } from "@/lib/api/shapes";
 import { metaLine } from "@/lib/format";
 import type {
+  BulkAskBinding,
   Chip,
   FieldBinding,
   FieldChoice,
@@ -53,6 +57,19 @@ const documentChip = (status: string, { words }: Reading): Chip =>
 
 const text = (value: unknown): string => (typeof value === "string" ? value.trim() : "");
 
+/** A label is sent by its key, which is what core's bulk label actions take. */
+const labelAsk: BulkAskBinding = {
+  key: "label",
+  label: "bulk-label",
+  choices: {
+    operation: listLabels,
+    choice: (label: Row<"listLabels", "labels">) =>
+      label.canApply === false
+        ? null
+        : { value: label.key, label: label.displayName ?? label.name },
+  },
+};
+
 const list: ListBinding<Item> = {
   kind: "list",
   operation: listCases,
@@ -83,6 +100,37 @@ const list: ListBinding<Item> = {
     },
     sub: { value: (one) => one.submittedAt },
     upd: { value: (one) => one.updatedAt, sort: "updatedAt" },
+  },
+  bulk: {
+    operation: runBulkAction,
+    offered: listBulkActions,
+    params: { resource: "cases" },
+    acts: {
+      "set-status": "set_status",
+      "apply-label": "apply_label",
+      "remove-label": "remove_label",
+    },
+    most: 200,
+    subject: "cases",
+    asks: {
+      "set-status": [
+        {
+          key: "status",
+          label: "bulk-status",
+          // A case's statuses are its type's: those of the first one ticked are
+          // offered, and a case of another type says so on its own row.
+          choices: {
+            operation: getCase,
+            pick: (answer: Case) => answer.statuses ?? [],
+            choice: (one: string): FieldChoice => ({ value: one, label: one }),
+          },
+          ofFirst: true,
+        },
+        { key: "note", label: "bulk-note", kind: "text", optional: true },
+      ],
+      "apply-label": [labelAsk],
+      "remove-label": [labelAsk],
+    },
   },
 };
 

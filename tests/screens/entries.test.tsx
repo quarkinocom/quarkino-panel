@@ -823,3 +823,26 @@ test("own values stand beside the ones from above", async () => {
   assert.ok(await dialog.findByText("What comes after spring."));
   assert.ok(dialog.getAllByText("Own").length > 0);
 });
+
+test("a label is put on many entries at once, sent by its key", async () => {
+  const { sent } = renderScreen(<EntriesScreen view="list" />, all);
+  const row = await screen.findByRole("row", { name: /Spring collection/ });
+  fireEvent.click(within(row).getByRole("checkbox"));
+  fireEvent.click(await screen.findByRole("button", { name: "Apply a label" }));
+  const dialog = await screen.findByRole("dialog");
+  await within(dialog).findByRole("option", { name: /VIP/ });
+  // A label this operator may not put on anything is not offered.
+  assert.ok(within(dialog).queryByRole("option", { name: /Fraud review/ }) === null);
+  fireEvent.change(within(dialog).getByLabelText(/^Label/), { target: { value: "vip" } });
+  fireEvent.submit(
+    within(dialog)
+      .getByLabelText(/^Label/)
+      .closest("form")!,
+  );
+  await waitFor(() => assert.equal(writes(sent).length, 1));
+  assert.deepEqual(writes(sent)[0]!.body, {
+    action: "apply_label",
+    ids: ["ent_1"],
+    params: { label: "vip" },
+  });
+});

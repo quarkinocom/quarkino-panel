@@ -6,6 +6,7 @@ import {
   listEntryRows,
   listEntryVersions,
   listIncomingEntryReferences,
+  listLabels,
   listLayoutTemplates,
   listPriceLists,
   runBulkAction,
@@ -14,6 +15,7 @@ import type { Answer, Body, Row } from "@/lib/api/shapes";
 import type { FormValues } from "@/lib/forms/types";
 import { formatDate, formatNumber, metaLine } from "@/lib/format";
 import type {
+  BulkAskBinding,
   ChoiceSource,
   ConfirmDialogBinding,
   FieldBinding,
@@ -95,6 +97,19 @@ const named = ({ title, slug }: { title?: string; slug?: string }) => ({
   title: title ?? "",
   subtitle: slug,
 });
+/** A label is sent by its key, which is what core's bulk label actions take. */
+const labelAsk: BulkAskBinding = {
+  key: "label",
+  label: "bulk-label",
+  choices: {
+    operation: listLabels,
+    choice: (label: Row<"listLabels", "labels">) =>
+      label.canApply === false
+        ? null
+        : { value: label.key, label: label.displayName ?? label.name },
+  },
+};
+
 const typeColumn = { value: ({ contentTypeId }: EntryRow) => contentTypeId, names: typeNames };
 const byType = { key: "contentTypeId", choices: typeNames };
 
@@ -138,9 +153,12 @@ const list: ListBinding<EntryRow> = {
       unpin: "unpin",
       duplicate: "duplicate",
       "move-to-trash": "delete",
+      "apply-label": "apply_label",
+      "remove-label": "remove_label",
     },
     most: 200,
     subject: "entries",
+    asks: { "apply-label": [labelAsk], "remove-label": [labelAsk] },
   },
 };
 
