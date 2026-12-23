@@ -1,4 +1,6 @@
 import {
+  getCustomerTaxProfile,
+  getUser,
   listTaxClasses,
   listTaxRates,
   listTaxZones,
@@ -25,6 +27,8 @@ import type {
   TableBlockBinding,
 } from "@/lib/pages/binding";
 
+import { pickUser } from "../users/pick";
+import { nameOf } from "../users/users";
 import { ComponentsBlock } from "./ComponentsBlock";
 import { percent } from "./percent";
 
@@ -38,6 +42,8 @@ type ClassCreated = Body<"createTaxClass">;
 type ClassChanges = Body<"updateTaxClass">;
 type ZoneCreated = Body<"createTaxZone">;
 type ZoneChanges = Body<"updateTaxZone">;
+type Profile = Answer<"getCustomerTaxProfile">["profile"];
+type User = Answer<"getUser">["user"];
 
 const KINDS = ["STANDARD", "REDUCED", "ZERO", "EXEMPT"] as const;
 const PART_KINDS = ["ADD_ON", "WITHHOLDING"] as const;
@@ -488,13 +494,151 @@ const offRate: ConfirmDialogBinding<Rate> = {
 /** A rate that is already off or over has nothing left to end. */
 const running: ActionBinding<Rate> = { when: (rate) => rate.isActive !== false };
 
+/** One customer's tax details, by the user the address names. */
+const thisProfile: RecordSource<Profile> = {
+  operation: getCustomerTaxProfile,
+  params: ({ userId }) => ({ userId: userId! }),
+  pick: ({ profile }: Answer<"getCustomerTaxProfile">) => profile,
+};
+
+const SOURCES = new Set(["format", "vies", "manual"]);
+
+const customer: RecordBinding<Profile> = {
+  kind: "record",
+  source: thisProfile,
+  title: (profile, { words }) =>
+    profile.businessName
+      ? words("customer-title-of", { name: profile.businessName })
+      : words("customer-title"),
+  chips: (profile, { words }) => [
+    ...(profile.isBusiness ? [{ label: words("business"), tone: "info" as const }] : []),
+    ...(profile.vatId
+      ? [
+          profile.vatIdConfirmed
+            ? { label: words("number-confirmed"), tone: "success" as const }
+            : profile.vatIdValid
+              ? { label: words("number-form-only"), tone: "warning" as const }
+              : { label: words("number-not-valid"), tone: "danger" as const },
+        ]
+      : []),
+    ...(profile.taxExempt ? [{ label: words("exempt"), tone: "neutral" as const }] : []),
+  ],
+  blocks: {
+    "tax-details.vat-number": {
+      kind: "fields",
+      rows: {
+        number: { value: ({ vatId }: Profile) => vatId },
+        "country-of-the-number": { value: ({ vatIdCountry }: Profile) => vatIdCountry },
+        "form-valid": { value: ({ vatIdValid }: Profile) => vatIdValid },
+        confirmed: { value: ({ vatIdConfirmed }: Profile) => vatIdConfirmed },
+        source: {
+          value: ({ vatIdValidationSource: source }: Profile, { words }) =>
+            source && SOURCES.has(source) ? words(`source-${source}`) : source,
+        },
+        "checked-on": {
+          value: ({ vatIdValidatedAt }: Profile, reading) =>
+            vatIdValidatedAt ? day(vatIdValidatedAt, reading) : null,
+        },
+      },
+    },
+    "tax-details.exemption": {
+      kind: "fields",
+      rows: {
+        exempt: { value: ({ taxExempt }: Profile) => taxExempt },
+        "certificate-reference": { value: ({ exemptionReference }: Profile) => exemptionReference },
+        "valid-until": {
+          value: ({ exemptionValidUntil }: Profile, reading) =>
+            exemptionValidUntil ? day(exemptionValidUntil, reading) : null,
+        },
+        note: { value: ({ exemptionNote }: Profile) => exemptionNote },
+      },
+    },
+    "tax-details.customer": {
+      kind: "fields",
+      source: {
+        operation: getUser,
+        params: ({ userId }) => ({ id: userId! }),
+        pick: ({ user }: Answer<"getUser">) => user,
+      },
+      rows: {
+        name: { value: (user: User) => nameOf(user) },
+        email: { value: ({ email }: User) => email },
+      },
+    },
+  },
+};
+
+/** The customer is found first; the page opens on their tax details. */
+const lookup: FormDialogBinding<unknown> = {
+  kind: "form",
+  fields: { who: pickUser("userId") },
+  request: (values) => ({ params: { userId: text(values.userId) } }),
+  after: (_answer, tools, values) => tools.go("customer", { userId: text(values.userId) }),
+};
+
+const optionalText = (value: unknown) => text(value) || null;
+
+const profileDialog: FormDialogBinding<Profile> = {
+  kind: "form",
+  fields: {
+    biz: { name: "isBusiness" },
+    bname: { name: "businessName", rules: { maxLength: 200 } },
+    vat: { name: "vatId", rules: { maxLength: 32 } },
+    exempt: { name: "taxExempt" },
+    ref: { name: "exemptionReference", rules: { maxLength: 120 } },
+    until: { name: "exemptionValidUntil" },
+    note: { name: "exemptionNote", rules: { maxLength: 500 } },
+    reval: { name: "revalidate" },
+  },
+  // The number is typed only to change it: left empty, the one there is kept.
+  initial: (profile) => ({
+    isBusiness: profile.isBusiness,
+    businessName: profile.businessName ?? "",
+    taxExempt: profile.taxExempt,
+    exemptionReference: profile.exemptionReference ?? "",
+    exemptionValidUntil: profile.exemptionValidUntil?.slice(0, 10) ?? "",
+    exemptionNote: profile.exemptionNote ?? "",
+    revalidate: false,
+  }),
+  request: (values, { userId }) => ({
+    params: { userId: userId! },
+    body: {
+      isBusiness: Boolean(values.isBusiness),
+      businessName: optionalText(values.businessName),
+      ...(text(values.vatId) ? { vatId: text(values.vatId) } : {}),
+      taxExempt: Boolean(values.taxExempt),
+      exemptionReference: optionalText(values.exemptionReference),
+      exemptionValidUntil: optionalText(values.exemptionValidUntil),
+      exemptionNote: optionalText(values.exemptionNote),
+      ...(values.revalidate ? { revalidate: true } : {}),
+    } satisfies Body<"setCustomerTaxProfile">,
+  }),
+};
+
+const confirmVat: FormDialogBinding<Profile> = {
+  kind: "form",
+  fields: {
+    valid: { name: "valid", values: { "it-is-valid": "yes", "it-is-not-valid": "no" } },
+    note: { name: "note", rules: { maxLength: 200 } },
+  },
+  request: (values, { userId }) => ({
+    params: { userId: userId! },
+    body: {
+      valid: values.valid === "yes",
+      note: optionalText(values.note),
+    } satisfies Body<"confirmCustomerVatId">,
+  }),
+};
+
 export const binding: PageBinding = {
-  recordName: (record: Rate | TaxClass | Zone) => record.name,
+  recordName: (record: Rate | TaxClass | Zone | Profile) =>
+    "name" in record ? record.name : (record.businessName ?? undefined),
   views: {
     hub,
     rate: detail,
     rateForm,
     zoneForm,
+    customer,
   } as PageBinding["views"],
   actions: {
     "next-rate-from-this": {
@@ -502,6 +646,13 @@ export const binding: PageBinding = {
     } as ActionBinding<unknown>,
     "end-on-a-date": running as ActionBinding<unknown>,
     "switch-off": running as ActionBinding<unknown>,
+    "confirm-the-number": {
+      when: ({ vatId }: Profile) => Boolean(vatId),
+    } as ActionBinding<unknown>,
+    "user-page": {
+      href: (_profile: unknown, { userId }) =>
+        userId ? `/people/users/${encodeURIComponent(userId)}` : null,
+    } as ActionBinding<unknown>,
   },
   dialogs: {
     newClass,
@@ -509,5 +660,8 @@ export const binding: PageBinding = {
     newZone,
     endRate: endRate as FormDialogBinding<unknown>,
     offRate: offRate as ConfirmDialogBinding<unknown>,
+    lookup,
+    profile: profileDialog as FormDialogBinding<unknown>,
+    confirmVat: confirmVat as FormDialogBinding<unknown>,
   },
 };

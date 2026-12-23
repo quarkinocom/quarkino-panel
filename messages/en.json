@@ -20539,6 +20539,9 @@
           "title": "Tax",
           "subtitle": "A class says what kind of goods, a zone says where, a rate says how much and from when.",
           "actions": {
+            "look-up-a-customer": {
+              "label": "Look up a customer"
+            },
             "new-rate": {
               "label": "New rate"
             }
@@ -20841,6 +20844,92 @@
             "label": "Save",
             "toast": "Zone saved"
           }
+        },
+        "customer": {
+          "actions": {
+            "confirm-the-number": {
+              "label": "Confirm the number"
+            },
+            "edit-tax-details": {
+              "label": "Edit tax details"
+            }
+          },
+          "more": {
+            "user-page": {
+              "label": "User page"
+            }
+          },
+          "tabs": {
+            "tax-details": {
+              "side": {
+                "customer": {
+                  "title": "Customer",
+                  "rows": {
+                    "name": {
+                      "label": "Name"
+                    },
+                    "email": {
+                      "label": "Email"
+                    }
+                  }
+                },
+                "a-manual-confirmation-is-fragile": {
+                  "title": "A manual confirmation is fragile",
+                  "body": "If the customer or a colleague saves the number again, the confirmation is cleared and the next basket is taxed; nobody is told."
+                }
+              },
+              "label": "Tax details",
+              "main": {
+                "vat-number": {
+                  "title": "VAT number",
+                  "note": "Only a confirmed number, for a business in another country, takes the tax off. Only someone allowed to confirm sees the number in full.",
+                  "actions": {
+                    "refresh": {
+                      "label": "Refresh"
+                    }
+                  },
+                  "rows": {
+                    "number": {
+                      "label": "Number"
+                    },
+                    "country-of-the-number": {
+                      "label": "Country of the number"
+                    },
+                    "form-valid": {
+                      "label": "Form valid"
+                    },
+                    "confirmed": {
+                      "label": "Confirmed"
+                    },
+                    "source": {
+                      "label": "Source"
+                    },
+                    "checked-on": {
+                      "label": "Checked on"
+                    }
+                  }
+                },
+                "exemption": {
+                  "title": "Exemption",
+                  "note": "A lapsed certificate stops exempting by itself, even with Exempt still ticked.",
+                  "rows": {
+                    "exempt": {
+                      "label": "Exempt"
+                    },
+                    "certificate-reference": {
+                      "label": "Certificate reference"
+                    },
+                    "valid-until": {
+                      "label": "Valid until"
+                    },
+                    "note": {
+                      "label": "Note"
+                    }
+                  }
+                }
+              }
+            }
+          }
         }
       },
       "dialogs": {
@@ -20946,6 +21035,86 @@
             "label": "Switch off"
           },
           "toast": "Rate switched off"
+        },
+        "profile": {
+          "fields": {
+            "biz": {
+              "label": "Is a business",
+              "help": "Without it, even a confirmed number takes no tax off."
+            },
+            "bname": {
+              "label": "Business name"
+            },
+            "vat": {
+              "label": "VAT number",
+              "help": "Changing or saving it again clears the confirmation.",
+              "placeholder": "Type only to change the number"
+            },
+            "exempt": {
+              "label": "Tax exempt"
+            },
+            "ref": {
+              "label": "Exemption certificate",
+              "help": "Required for an exemption."
+            },
+            "until": {
+              "label": "Valid until",
+              "help": "Through the end of that day."
+            },
+            "note": {
+              "label": "Exemption note"
+            },
+            "reval": {
+              "label": "Re-check the number",
+              "help": "Replaces a manual confirmation with “form only”."
+            }
+          },
+          "title": "Edit the tax details",
+          "confirm": {
+            "label": "Save"
+          },
+          "toast": "Tax details saved"
+        },
+        "confirmVat": {
+          "fields": {
+            "valid": {
+              "options": {
+                "it-is-valid": {
+                  "label": "It is valid",
+                  "description": "Cross-border sales to this business become tax-free"
+                },
+                "it-is-not-valid": {
+                  "label": "It is not valid",
+                  "description": "Tax is charged"
+                }
+              },
+              "label": "What you found"
+            },
+            "note": {
+              "label": "Note",
+              "help": "Up to 200 characters."
+            }
+          },
+          "title": "Confirm the VAT number",
+          "callout": {
+            "body": "Look the number up yourself in the official registry, outside this panel. If it is wrong, the seller owes the tax. The confirmation is audited on its own."
+          },
+          "confirm": {
+            "label": "Record confirmation"
+          },
+          "toast": "Number confirmed"
+        },
+        "lookup": {
+          "fields": {
+            "who": {
+              "label": "Customer",
+              "help": "Find them by name or email."
+            }
+          },
+          "title": "Look up a customer",
+          "confirm": {
+            "label": "Open"
+          }
         }
       },
       "words": {
@@ -20980,7 +21149,17 @@
         "zone-edit-title": "Edit {name}",
         "save": "Save",
         "rate-saved": "Rate saved",
-        "zone-saved": "Zone saved"
+        "zone-saved": "Zone saved",
+        "customer-title": "A customer’s tax details",
+        "customer-title-of": "Tax details of {name}",
+        "business": "Business",
+        "number-confirmed": "Number confirmed",
+        "number-form-only": "Number: form only",
+        "number-not-valid": "Number not valid",
+        "exempt": "Exempt",
+        "source-format": "Format",
+        "source-vies": "VIES registry",
+        "source-manual": "By hand"
       }
     },
     "dashboard": {

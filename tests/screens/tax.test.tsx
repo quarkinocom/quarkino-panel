@@ -132,3 +132,65 @@ test("the page is drawn in Persian", async () => {
   renderScreen(hub, { ...as, locale: "fa" });
   assert.ok(await screen.findByRole("heading", { level: 1, name: "مالیات" }));
 });
+
+const customer = (userId: string) => <TaxScreen view="customer" params={{ userId }} />;
+const asStaff = { permissions: ["tax.*", "users.*"] };
+
+test("a customer is looked up by name, and the page opens on their tax details", async () => {
+  const { pushed } = renderScreen(hub, asStaff);
+  fireEvent.click(await screen.findByRole("button", { name: "Look up a customer" }));
+  const dialog = await screen.findByRole("dialog");
+  const box = await within(dialog).findByRole("combobox", { name: /^Customer/ });
+  fireEvent.focus(box);
+  fireEvent.change(box, { target: { value: "neg" } });
+  fireEvent.pointerDown(await screen.findByRole("option", { name: /^Negar Rezaei/ }));
+  fireEvent.submit(dialog.querySelector("form")!);
+  await waitFor(() => assert.deepEqual(pushed, ["/commerce/tax/customers/usr_negar"]));
+});
+
+test("a customer's tax details say whose they are and how far the number is trusted", async () => {
+  const { pushed } = renderScreen(customer("usr_negar"), asStaff);
+  assert.ok(
+    await screen.findByRole("heading", { level: 1, name: "Tax details of Negar Design Studio" }),
+  );
+  assert.ok(screen.getByText("Number: form only"));
+  assert.ok(await screen.findByText("Negar Rezaei"));
+  assert.ok(screen.getByText("Format"));
+  const menu = screen
+    .getAllByRole("button")
+    .find((one) => one.getAttribute("aria-haspopup") === "menu")!;
+  fireEvent.keyDown(menu, { key: "Enter" });
+  fireEvent.click(await screen.findByRole("menuitem", { name: "User page" }));
+  await waitFor(() => assert.deepEqual(pushed, ["/people/users/usr_negar"]));
+});
+
+test("a number is confirmed by hand with what was found", async () => {
+  const { sent } = renderScreen(customer("usr_negar"), asStaff);
+  fireEvent.click(await screen.findByRole("button", { name: "Confirm the number" }));
+  const dialog = await screen.findByRole("dialog");
+  fireEvent.click(within(dialog).getByRole("radio", { name: /^It is valid/ }));
+  fireEvent.change(within(dialog).getByLabelText(/^Note/), {
+    target: { value: "Phoned their finance team" },
+  });
+  fireEvent.submit(dialog.querySelector("form")!);
+  await waitFor(() => assert.equal(writes(sent).length, 1));
+  assert.equal(writes(sent)[0]!.path, "/admin/tax/customers/usr_negar/vat-id/confirm");
+  assert.deepEqual(writes(sent)[0]!.body, { valid: true, note: "Phoned their finance team" });
+});
+
+test("editing the tax details keeps the number when none is typed", async () => {
+  const { sent } = renderScreen(customer("usr_negar"), asStaff);
+  fireEvent.click(await screen.findByRole("button", { name: "Edit tax details" }));
+  const dialog = await screen.findByRole("dialog");
+  await within(dialog).findByDisplayValue("Negar Design Studio");
+  fireEvent.submit(dialog.querySelector("form")!);
+  await waitFor(() => assert.equal(writes(sent).length, 1));
+  const body = writes(sent)[0]!.body as Record<string, unknown>;
+  assert.equal(body.isBusiness, true);
+  assert.ok(!("vatId" in body));
+});
+
+test("a customer's tax page is in Persian for a Persian reader", async () => {
+  renderScreen(customer("usr_negar"), { ...asStaff, locale: "fa" });
+  assert.ok(await screen.findByText("شماره فقط از نظر شکل درست"));
+});
