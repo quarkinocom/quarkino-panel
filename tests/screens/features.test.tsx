@@ -65,3 +65,13 @@ test("several at once sends what changed and names what was refused", async () =
   assert.ok(within(alert).queryByText("SMS") === null);
   assert.deepEqual(writes(sent)[0]!.body, { features: { shipping: false, sms: true } });
 });
+
+test("in Persian, the features and their groups are named, and one the panel does not know keeps the server's name", async () => {
+  renderScreen(<FeaturesScreen />, { ...all, locale: "fa" });
+  assert.ok(await screen.findByText("نظرها"));
+  assert.ok(screen.getAllByText("فروشگاه").length > 0);
+  assert.ok(screen.queryByText("Reviews") === null);
+  assert.ok(screen.queryByText("commerce") === null);
+  // The server's own words for a feature it added after this panel was built.
+  assert.ok(screen.getByText("SMS"));
+});

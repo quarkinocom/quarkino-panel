@@ -2382,7 +2382,164 @@
         "boxes": "Features that are on",
         "count": "{count, plural, =0 {Nothing changed} one {# change to send} other {# changes to send}}",
         "partial": "Not every change was made",
-        "partial-body": "These were refused. Try each alone to see why."
+        "partial-body": "These were refused. Try each alone to see why.",
+        "feature": {
+          "auth": {
+            "label": "Authentication and accounts",
+            "description": "Sign-in, sessions, profiles and address books: the spine of every account."
+          },
+          "content": {
+            "label": "Content engine",
+            "description": "Content types, entries, blocks, taxonomy and public content reads."
+          },
+          "media": {
+            "label": "Media library",
+            "description": "Uploads, the image pipeline and the media proxy."
+          },
+          "users": {
+            "label": "User management",
+            "description": "The user directory, roles and personal-data tools."
+          },
+          "settings": {
+            "label": "Settings",
+            "description": "Installation settings, branding and the public configuration."
+          },
+          "notifications": {
+            "label": "Notifications",
+            "description": "The engine of events, templates and channels that delivers email and in-panel messages."
+          },
+          "two_factor": {
+            "label": "Two-factor sign-in",
+            "description": "Authenticator apps, passkeys, recovery codes, trusted devices and asking again before sensitive work."
+          },
+          "admin_search": {
+            "label": "Panel search",
+            "description": "Search across the panel's records (not the public site search)."
+          },
+          "saved_views": {
+            "label": "Saved views",
+            "description": "List presets per admin and per list, which can be shared."
+          },
+          "bulk_actions": {
+            "label": "Bulk actions",
+            "description": "One permitted action over many records at once."
+          },
+          "dashboard_widgets": {
+            "label": "Dashboard cards",
+            "description": "The dashboard each admin arranges."
+          },
+          "scheduled_exports": {
+            "label": "Scheduled exports",
+            "description": "Recurring exports delivered to storage outside this system."
+          },
+          "sms_notifications": {
+            "label": "SMS notifications",
+            "description": "Notifications delivered by text message through a configured gateway. Every message is charged."
+          },
+          "web_push_notifications": {
+            "label": "Web push notifications",
+            "description": "Notifications delivered to a person's registered browsers and phone apps."
+          },
+          "chat_notifications": {
+            "label": "Chat notifications",
+            "description": "Notifications delivered as messages from a bot in a messenger."
+          },
+          "realtime": {
+            "label": "Live connections",
+            "description": "Events pushed to connected clients as they happen."
+          },
+          "webhooks": {
+            "label": "Webhooks",
+            "description": "Tell outside systems about this installation's events."
+          },
+          "search": {
+            "label": "Site search",
+            "description": "The public search across entries and taxonomy terms."
+          },
+          "menus": {
+            "label": "Menus",
+            "description": "Storefront menus: header, footer and mega menus."
+          },
+          "specs": {
+            "label": "Specifications",
+            "description": "Structured specification forms, their values per entry, and comparison."
+          },
+          "content_automation": {
+            "label": "Content automation",
+            "description": "Machine translation into other languages and writing assistance in the panel."
+          },
+          "image_description": {
+            "label": "Image descriptions",
+            "description": "Drafts alt text by sending each image to the configured vision service."
+          },
+          "albums": {
+            "label": "Albums",
+            "description": "Album fields with public, members-only or lead-gated downloads."
+          },
+          "wallet": {
+            "label": "Wallet",
+            "description": "A balance per customer and currency, with a ledger of credits, charges, holds and top-ups."
+          },
+          "payments": {
+            "label": "Payments",
+            "description": "Paying for a record by a gateway or by a transfer and a receipt."
+          },
+          "catalog": {
+            "label": "Catalogue",
+            "description": "Browsing products, collections and brands, with filters."
+          },
+          "cart": {
+            "label": "Cart",
+            "description": "Carts for guests and customers, reservations and gifts."
+          },
+          "shipping": {
+            "label": "Shipping",
+            "description": "Shipping zones, methods and rates."
+          },
+          "checkout": {
+            "label": "Checkout and orders",
+            "description": "Checkout, the order lifecycle, tracking and customers' order pages."
+          },
+          "coupons": {
+            "label": "Coupons",
+            "description": "Discount rules and effects applied to the cart."
+          },
+          "forms": {
+            "label": "Forms",
+            "description": "Forms, their submissions and reply threads."
+          },
+          "newsletter": {
+            "label": "Newsletter",
+            "description": "Confirmed sign-up, unsubscribe and the subscriber list."
+          },
+          "cases": {
+            "label": "Cases",
+            "description": "Per-person case records, their documents and the officers' queue."
+          },
+          "reviews": {
+            "label": "Reviews",
+            "description": "Star ratings and moderated reviews on entries."
+          },
+          "comments": {
+            "label": "Comments",
+            "description": "Threaded, moderated comments on entries."
+          },
+          "public_profiles": {
+            "label": "Public profiles",
+            "description": "Opt-in, moderated public pages for a person's approved posts."
+          }
+        },
+        "group": {
+          "core": "Core",
+          "security": "Security",
+          "platform": "Platform",
+          "notifications": "Notifications",
+          "content": "Content",
+          "wallet": "Wallet",
+          "payments": "Payments",
+          "commerce": "Commerce",
+          "engagement": "Engagement"
+        }
       }
     },
     "divisions": {
