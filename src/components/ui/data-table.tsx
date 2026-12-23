@@ -683,7 +683,10 @@ export function DataTable<T>({
   if (state === "error" && error) {
     return (
       <section {...props} className={className}>
-        {error.status === 403 ? (
+        {error.switchedOff ? (
+          // A part switched off on this install: asking again changes nothing.
+          <ErrorState kind="switched-off" requestId={error.requestId} />
+        ) : error.status === 403 ? (
           // Trying again would be refused again, so this one offers no retry.
           <ErrorState kind="forbidden" message={error.message} requestId={error.requestId} />
         ) : (

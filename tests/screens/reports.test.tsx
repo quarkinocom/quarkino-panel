@@ -26,6 +26,7 @@ import { ReportsScreen } from "../../src/screens/reports/ReportsScreen.tsx";
 // the server's answer and not on the module being compiled.
 import "../../src/screens/reports/ReportView.tsx";
 import "../../src/screens/reports/ScheduleEdit.tsx";
+import { ClockProvider } from "../../src/hooks/useNow.tsx";
 import { refusal, renderScreen, type ScreenOptions } from "../support/screen.tsx";
 
 const REVENUE = "commerce.revenue_over_time";
@@ -194,23 +195,59 @@ test("a report draws the server's figures, its table and how old they are", asyn
   assert.ok(screen.getByText("Yalda sale from 16 December."));
 });
 
+/** Noon in Tehran on 20 December 2026: the window's default ends that day. */
+const NOON = Date.UTC(2026, 11, 20, 8, 30);
+const pinned = (key: string, options?: ScreenOptions) =>
+  show(
+    <ClockProvider now={NOON}>
+      <ReportsScreen view="report" params={{ key }} />
+    </ClockProvider>,
+    options,
+  );
+
 test("running it asks what the form says", async () => {
-  const { sent } = report(REVENUE);
+  const { sent } = pinned(REVENUE);
   await screen.findByRole("table", { name: "Revenue over time" });
   fireEvent.change(screen.getByLabelText("Compare with"), {
     target: { value: "previous_period" },
   });
-  fireEvent.change(screen.getByLabelText("currency"), { target: { value: "EUR" } });
+  fireEvent.change(screen.getByLabelText(/^Currency/), { target: { value: "EUR" } });
   assert.equal(runs(sent).length, 1);
   fireEvent.click(screen.getByRole("button", { name: "Run" }));
   await waitFor(() => assert.equal(runs(sent).length, 2));
+  // The window the form showed is the one sent, its end included.
   assert.deepEqual(runs(sent)[1], {
     currency: "EUR",
+    from: "2026-09-22",
+    to: "2026-12-20",
+    windowCalendar: "gregory",
     compare: "previous_period",
     page: "1",
     pageSize: "50",
   });
   assert.ok(await screen.findByText(/Before: 0/));
+});
+
+test("the report is the page's name, and its acts are in the header", async () => {
+  const { pushed } = pinned(REVENUE);
+  assert.ok(await screen.findByRole("heading", { level: 1, name: "Revenue over time" }));
+  const header = screen.getByRole("heading", { level: 1 }).closest("header")!;
+  assert.ok(within(header).getByRole("button", { name: "Compute again" }));
+  assert.ok(within(header).getByRole("button", { name: "Export" }));
+  fireEvent.keyDown(within(header).getByRole("button", { name: /Revenue over time/ }), {
+    key: "Enter",
+  });
+  fireEvent.click(await screen.findByRole("menuitem", { name: "Schedules of this report" }));
+  assert.deepEqual(pushed, ["/data/reports/schedules"]);
+});
+
+test("a window with only a start runs to today", async () => {
+  const { sent } = pinned(REVENUE, { search: "from=2026-12-01" });
+  await screen.findByRole("table", { name: "Revenue over time" });
+  fireEvent.click(screen.getByRole("button", { name: "Run" }));
+  await waitFor(() => assert.equal(runs(sent).length, 2));
+  assert.equal(runs(sent)[1]!.from, "2026-12-01");
+  assert.equal(runs(sent)[1]!.to, "2026-12-20");
 });
 
 test("computing it again says so to the server", async () => {
@@ -339,4 +376,43 @@ test("a schedule's page names its last run, a skipped one too, with what it deli
   show(<ReportsScreen view="schedule" params={{ id: "rsc_monthly" }} />);
   assert.ok(await screen.findByText("Last run: Skipped"));
   assert.ok(screen.getByText(/Skipped · 0 delivered, 1 refused\. It was not sent\. its creator/));
+});
+
+test("in Persian a report the panel knows is named and described in Persian", async () => {
+  show(<ReportsScreen view="list" />, { locale: "fa" });
+  const row = await screen.findByRole("row", { name: /پرفروش‌ها/ });
+  assert.ok(within(row).getByText(/سفارش‌های لغوشده حساب نمی‌شوند/));
+  assert.equal(screen.queryByText("Best sellers"), null);
+  assert.equal(screen.queryByText("What sold most in the window."), null);
+});
+
+test("in Persian a report's filters and their choices are named in Persian", async () => {
+  report("commerce.best_sellers", { locale: "fa" });
+  const measure = (await screen.findByLabelText(/^رتبه بر اساس/)) as HTMLSelectElement;
+  const shown = [...measure.options].map(({ textContent }) => textContent);
+  assert.ok(shown.includes("درآمد"));
+  assert.ok(shown.includes("تعداد فروش"));
+  assert.ok(!shown.includes("revenue"));
+  assert.equal(screen.queryByText("measure"), null);
+});
+
+test("the categories are tabs with how many reports each holds, and a tab narrows the list", async () => {
+  show(<ReportsScreen view="list" />);
+  const all = await screen.findByRole("tab", { name: /^All/ });
+  assert.match(all.textContent ?? "", /3/);
+  const sales = screen.getByRole("tab", { name: /^Sales/ });
+  assert.match(sales.textContent ?? "", /2/);
+  assert.match(screen.getByRole("tab", { name: /^Customers/ }).textContent ?? "", /1/);
+  fireEvent.mouseDown(sales);
+  fireEvent.click(sales);
+  await waitFor(() => assert.equal(screen.queryByRole("row", { name: /Customer value/ }), null));
+  assert.ok(screen.getByRole("row", { name: /Best sellers/ }));
+});
+
+test("a report's description is cut to one line, and kept whole for a hover", async () => {
+  show(<ReportsScreen view="list" />);
+  const row = await screen.findByRole("row", { name: /Best sellers/ });
+  const description = within(row).getByText(/Cancelled orders are left out/);
+  assert.ok(description.className.includes("line-clamp-1"));
+  assert.equal(description.getAttribute("title"), description.textContent);
 });

@@ -412,7 +412,38 @@
     "e-row-service_failed": ["سطر {value} پردازش نشد.", "Row {value} could not be processed."],
     "e-row-write_failed": ["سطر {value} ذخیره نشد.", "Row {value} could not be saved."],
     "apply-nothing-title": ["چیزی نوشته نمی‌شود", "Nothing would be written"],
-    "apply-warn-title": ["بازگشتی در کار نیست", "There is no undo"]
+    "apply-warn-title": ["بازگشتی در کار نیست", "There is no undo"],
+    "upload-of": ["{name} · {key}", "{name} · {key}"],
+    "importer.catalog.prices.description": [
+      "قیمت‌گذاری دوبارهٔ کاتالوگ از یک صفحه‌گسترده. مبالغ به کوچک‌ترین واحد ارز هر ردیف است.",
+      "Reprice the catalogue from a spreadsheet. Amounts are in the smallest unit of each row's currency."
+    ],
+    "importer.catalog.prices.label": ["قیمت‌ها", "Prices"],
+    "importer.catalog.units.description": [
+      "ساخت گونه‌ها، یا تعیین جایگاه و شمارش موجودی آن‌ها. تطبیق با کد در هر محصول.",
+      "Create variants, or set their position and whether their stock is counted. Matched by code within each product."
+    ],
+    "importer.catalog.units.label": ["گونه‌های محصول", "Product variants"],
+    "importer.content.entries.description": [
+      "محتواهای یک نوع محتوا، تطبیق‌شده بر اساس نوع، زبان و نشانی. وضعیت و انتشار در پنل تعیین می‌شود.",
+      "Entries of one content type, matched on type, language and address. Status and publishing are set in the panel."
+    ],
+    "importer.content.entries.label": ["محتواها", "Content entries"],
+    "importer.inventory.stock_movements.description": [
+      "ثبت جابه‌جایی‌های موجودی با بها. جابه‌جایی‌ای که پیش‌تر ثبت شده رد می‌شود.",
+      "Record stock movements with their cost. A movement already recorded is skipped."
+    ],
+    "importer.inventory.stock_movements.label": ["جابه‌جایی‌های موجودی", "Stock movements"],
+    "importer.people.customers.description": [
+      "اصلاح نام، شمارهٔ تلفن و زبان، و افزودن مشتریان تازه. ایمیل شناسهٔ حساب است و تغییر نمی‌کند.",
+      "Correct names, phone numbers and language, and bring in new customers. The email identifies the account and is never changed."
+    ],
+    "importer.people.customers.label": ["مشتریان", "Customers"],
+    "importer.seo.redirects.description": [
+      "ساخت و ویرایش گروهی ریدایرکت‌ها. ردیفی که حلقه بسازد پذیرفته نمی‌شود.",
+      "Create and edit redirects in bulk. A row that would make a loop is refused."
+    ],
+    "importer.seo.redirects.label": ["ریدایرکت‌ها", "Redirects"]
   },
   "ids": {},
   "kinds": [],
@@ -424,10 +455,6 @@
     {
       "at": "views.aborted",
       "why": "The same page as preview, drawn once the job is applied."
-    },
-    {
-      "at": "views.list.actions.upload-a-file",
-      "why": "An upload is for one import, and the list has none chosen: each row opens its own."
     },
     {
       "at": "views.list.columns.perm",
@@ -464,6 +491,49 @@
     {
       "at": "dialogs.template.fields.typeKey",
       "why": "The content types an entries template is for are listed by another operation this page does not read, and a field that is only drawn for one importer cannot be drawn."
+    },
+    {
+      "at": "views.list.actions.upload-a-file",
+      "why": "An upload is for one import: the header's button asks which, in the pick dialog added beside it."
+    }
+  ],
+  "add": [
+    {
+      "to": "views.list.actions",
+      "index": 1,
+      "entry": {
+        "label": ["بارگذاری فایل", "Upload a file"],
+        "icon": "upload",
+        "to": "dialog:pick",
+        "op": "uploadImport",
+        "primary": true
+      },
+      "why": "The design's header button, which first has to ask which import the file is for."
+    },
+    {
+      "to": "dialogs",
+      "key": "pick",
+      "entry": {
+        "icon": "upload",
+        "title": ["بارگذاری فایل", "Upload a file"],
+        "body": [
+          "هر ورودی فایل و قالب خودش را دارد.",
+          "Each import takes its own file and template."
+        ],
+        "fields": [
+          {
+            "k": "key",
+            "label": ["نوع ورودی", "Import"],
+            "type": "select",
+            "req": true
+          }
+        ],
+        "confirm": {
+          "label": ["ادامه", "Continue"],
+          "op": "uploadImport"
+        }
+      },
+      "why": "The header's upload has to know which import the file is for before its page can open."
     }
   ]
 }

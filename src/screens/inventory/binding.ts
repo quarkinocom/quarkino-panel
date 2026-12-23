@@ -573,7 +573,15 @@ export const binding: PageBinding = {
     },
     serial: {
       kind: "form",
-      fields: { serial: { name: "serial", rules: { maxLength: 128 }, autocomplete: "off" } },
+      fields: {
+        serial: {
+          name: "serial",
+          rules: { maxLength: 128 },
+          autocomplete: "off",
+          // A serial nobody has is said on the box it was typed in, not as a failed save.
+          errors: ["inventory.item_not_found"],
+        },
+      },
       request: ({ serial }) => ({ params: { serial: text(serial) } }),
       after: (answer: Answer<"getInventoryItemBySerial">, tools) =>
         tools.go("item", { serial: answer.item.serial }),

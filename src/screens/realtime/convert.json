@@ -1,5 +1,7 @@
 {
-  "paths": { "overview": "/system/realtime" },
+  "paths": {
+    "overview": "/system/realtime"
+  },
   "custom": [
     {
       "at": "views.overview",
@@ -21,8 +23,7 @@
       "The store of the counts could not be read, so only the process that answered is listed."
     ],
     "connections": ["اتصال", "Connections"],
-    "sse": ["SSE", "SSE"],
-    "websocket": ["WebSocket", "WebSocket"],
+    "transport": ["SSE / WebSocket", "SSE / WebSocket"],
     "published": ["منتشرشده در ساعت", "Published last hour"],
     "dropped": ["رهاشده در ساعت", "Dropped last hour"],
     "slow-readers": ["خوانندهٔ کند: {count, number}", "Slow readers: {count, number}"],
@@ -38,6 +39,8 @@
     "refused": ["ردشده", "Refused"],
     "reported": ["گزارش", "Reported"],
     "this-process": ["همین فرایند", "This process"],
+    "connections-count": ["اتصال: {count, number}", "Connections: {count, number}"],
+    "topics-count": ["موضوع: {count, number}", "Topics: {count, number}"],
     "role-api": ["api", "api"],
     "role-worker": ["worker", "worker"],
     "queue-empty": ["خالی", "Empty"],
@@ -57,8 +60,8 @@
     "refused-process": ["رد: سقف هر فرایند", "Refused: per process"],
     "rules": ["قواعد اتصال تازه", "Rules for a new connection"],
     "rules-note": [
-      "این‌ها تنظیمات گروه realtime هستند.",
-      "These are the settings of the realtime group."
+      "این‌ها را در تنظیمات، گروه «اتصال‌های زنده» تغییر دهید.",
+      "Change these in Settings, under Live connections."
     ],
     "max-person": ["حداکثر برای هر شخص", "Max per person"],
     "max-process": ["حداکثر برای هر فرایند", "Max per process"],

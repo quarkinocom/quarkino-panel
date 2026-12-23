@@ -14,7 +14,7 @@
   "custom": [
     {
       "at": "views.tree",
-      "why": "listDivisions answers one level at a time, so the tree reads a place's children when it is opened. The four counts are left out: each would be a read of its own on every visit."
+      "why": "listDivisions answers one level at a time, so the tree reads a place's children when it is opened. The four counts are each one listDivisions by level, of which only the total is read."
     }
   ],
   "omit": [
@@ -104,6 +104,21 @@
       "بیشتر از {max, number} مکان در این سطح هست و سرور ترتیب این تعداد را نمی‌پذیرد.",
       "There are more than {max, number} places here, and the server cannot take the order of so many."
     ],
-    "nothing-to-order": ["کمتر از دو مکان اینجاست", "There are fewer than two places here"]
+    "nothing-to-order": ["کمتر از دو مکان اینجاست", "There are fewer than two places here"],
+    "continent.africa": ["آفریقا", "Africa"],
+    "continent.antarctica": ["جنوبگان", "Antarctica"],
+    "continent.asia": ["آسیا", "Asia"],
+    "continent.europe": ["اروپا", "Europe"],
+    "continent.north-america": ["آمریکای شمالی", "North America"],
+    "continent.oceania": ["اقیانوسیه", "Oceania"],
+    "continent.south-america": ["آمریکای جنوبی", "South America"],
+    "count.COUNTRY": ["کشور", "Countries"],
+    "count.PROVINCE": ["استان", "Provinces"],
+    "count.CITY": ["شهر", "Cities"],
+    "count.NEIGHBOURHOOD": ["محله", "Neighbourhoods"],
+    "counts": ["شمار مکان‌ها در هر سطح", "Places at each level"],
+    "reload-roots": ["بازخوانی ریشه‌ها", "Reload roots"],
+    "children": ["زیرمجموعه", "Children"],
+    "inside-count": ["{count, number} زیرمجموعه", "{count, number} inside"]
   }
 }

@@ -286,6 +286,18 @@ export const ROUTE_EXCLUSIONS: RouteExclusion[] = [
       "it on a fixture record and runs the same axe rules there.",
   })),
   ...[
+    ["commerce/claims/raise/[order]", "claims"],
+    ["commerce/coupons/promotions/[id]", "coupon-promotions"],
+    ["commerce/coupons/promotions/[id]/edit", "coupon-promotions"],
+    ["commerce/customer-groups/customers/[userId]", "customer-groups"],
+    ["commerce/tax/customers/[userId]", "tax"],
+  ].map(([route, test]) => ({
+    file: `src/app/(admin)/${route}/page.tsx`,
+    reason:
+      "A dynamic segment has no address until an order, promotion or customer is chosen. " +
+      `tests/screens/${test}.test.tsx draws it on a fixture record, with its states and actions.`,
+  })),
+  ...[
     "channels/[id]",
     "channels/[id]/edit",
     "events/[key]",

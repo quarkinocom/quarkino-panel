@@ -31,12 +31,24 @@ async function onRow(row: RegExp, entry: string) {
   fireEvent.click(await screen.findByRole("menuitem", { name: entry }));
 }
 
-test("each state has the moves out of it, and who may make them", async () => {
+test("the graph draws the states in order, then each move from one to another", async () => {
   renderScreen(graph, as);
-  const move = await screen.findByRole("link", { name: "Cancel the order" });
+  const states = await screen.findByRole("list", { name: "The states, in order" });
+  assert.ok(within(states).getAllByRole("listitem").length > 1);
+  const move = await screen.findByRole("link", { name: /Cancel the order/ });
   assert.equal(move.getAttribute("href"), "/commerce/order-workflow/move?key=cancel_unpaid");
-  assert.ok(screen.getByText(/to Cancelled · By itself after 48 hours/));
-  assert.ok(screen.getByText("System only"));
+  assert.match(move.textContent!, /→ Cancelled · Cancel the order · By itself after 48 hours/);
+});
+
+test("the version the server is at is said under the title", async () => {
+  renderScreen(graph, as);
+  assert.ok(await screen.findByText(/Version 7$/));
+});
+
+test("who may make a move is said on the moves tab", async () => {
+  renderScreen(graph, as);
+  await tab("Moves");
+  assert.ok((await screen.findAllByText("System only")).length > 0);
 });
 
 test("the server's problems are said in its own words", async () => {
@@ -60,7 +72,7 @@ test("the server's problems are said in its own words", async () => {
 
 test("who may only look is offered no change", async () => {
   renderScreen(graph, { permissions: ["order_workflow.view"] });
-  await screen.findByText("System only");
+  await screen.findByRole("list", { name: "The moves from one state to another" });
   assert.ok(screen.queryByRole("link", { name: "New state" }) === null);
   assert.ok(screen.queryByRole("link", { name: "Cancel the order" }) === null);
 });
@@ -262,7 +274,7 @@ test("what the server ships is named in Persian, and what an operator renamed ke
   });
   assert.ok(await screen.findByText("در انتظار پرداخت"));
   assert.ok(screen.getByText("تسویهٔ پرداخت"));
-  assert.ok(screen.getAllByText(/به لغوشده/).length > 0);
+  assert.ok(screen.getAllByText(/← لغوشده/).length > 0);
   // Renamed by the operator: the shipped word would hide it.
   assert.ok(screen.getByText("Settled"));
   assert.ok(screen.getByText("Call it off"));

@@ -1,3 +1,4 @@
+import { knownWords } from "@/lib/pages/known-words";
 import {
   daysInCalendarMonth,
   fromCalendarDate,
@@ -496,4 +497,79 @@ export function scheduleValues(schedule: Schedule | undefined): FormValues {
     belowPercent: rule?.band.belowPercent ?? null,
     abovePercent: rule?.band.abovePercent ?? null,
   };
+}
+
+/** The reports the panel names in both languages. */
+export const reportWords = knownWords("report", [
+  "commerce.sales_by_period",
+  "commerce.best_sellers",
+  "commerce.revenue_over_time",
+  "commerce.returns_by_reason",
+  "commerce.returns_by_product",
+  "commerce.margin",
+  "catalog.block_usage",
+  "catalog.unsold_stock",
+  "catalog.unmet_demand",
+  "catalog.price_history",
+  "people.customer_value",
+  "people.cohort_retention",
+  "people.membership",
+  "tax.vat_by_period",
+  "notifications.provider_cost",
+  "notifications.delivery_analytics",
+  "content.reading_depth",
+  "links.short_link_campaigns",
+]);
+
+/** The filters the panel names in both languages, by the key a report declares them under. */
+const NAMED_FILTERS = new Set([
+  "measure",
+  "categoryTermId",
+  "brandTermId",
+  "minUnitPriceMinor",
+  "maxUnitPriceMinor",
+  "customerGroupKey",
+  "limit",
+  "currency",
+  "reasonKey",
+  "productUnitId",
+  "unusedOnly",
+  "minDaysInStock",
+  "maxDaysInStock",
+  "entryId",
+  "currencyCode",
+  "minTotalMinor",
+  "maxTotalMinor",
+  "maxPeriods",
+  "planKey",
+  "channelKind",
+  "provider",
+  "eventKey",
+  "locale",
+  "key",
+  "campaign",
+]);
+
+/** The choices a filter offers, where the panel has words for them. */
+const NAMED_OPTIONS: Readonly<Record<string, readonly string[]>> = {
+  measure: ["revenue", "units"],
+};
+
+/**
+ * A filter's name and help as the operator reads them. One the panel does not
+ * know keeps the server's description, and is called by its key, which is all
+ * there is.
+ */
+export function filterWords({ key, help }: ReportFilter, { words }: Pick<Reading, "words">) {
+  if (!NAMED_FILTERS.has(key)) return { label: key, help, known: false };
+  return {
+    label: words(`filter.${key}.label`),
+    help: words(`filter.${key}.help`),
+    known: true,
+  };
+}
+
+/** A filter's choice as the operator reads it. */
+export function filterOption(key: string, option: string, { words }: Pick<Reading, "words">) {
+  return NAMED_OPTIONS[key]?.includes(option) ? words(`filter.${key}.option.${option}`) : option;
 }

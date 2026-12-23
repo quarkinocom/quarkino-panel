@@ -2,13 +2,18 @@
  * Live connections: what the screen does with the one answer it reads.
  */
 import assert from "node:assert/strict";
-import test from "node:test";
+import test, { afterEach } from "node:test";
 import * as React from "react";
 import { screen, within } from "@testing-library/react";
 
+import { MOBILE_QUERY } from "../../src/hooks/useMediaQuery.ts";
+
 import { getRealtimeOverview } from "../../src/lib/api/generated/quarkino-operations.ts";
 import { RealtimeScreen } from "../../src/screens/realtime/RealtimeScreen.tsx";
+import { setMediaQuery } from "../support/dom.ts";
 import { refusal, renderScreen } from "../support/screen.tsx";
+
+afterEach(() => setMediaQuery(MOBILE_QUERY, false));
 
 const as = { permissions: ["realtime.*"] };
 const page = <RealtimeScreen view="overview" />;
@@ -103,4 +108,40 @@ test("in Persian, every count and limit is in Persian digits", async () => {
     "the process limit is not in Persian digits",
   );
   assert.ok(!/\b2000\b/.test(text), "a limit shows in Latin digits");
+});
+
+test("SSE and WebSocket are one card, the first figure first", async () => {
+  renderScreen(page, as);
+  await screen.findByText("SSE / WebSocket");
+  const pairs = [...document.querySelectorAll("[dir=ltr]")].map((one) => one.textContent);
+  assert.ok(pairs.includes("118 / 24"), `no pair in ${pairs.join(", ")}`);
+  assert.equal(screen.queryByText("WebSocket"), null);
+});
+
+test("slow readers are a warning chip, and only when there are any", async () => {
+  renderScreen(page, as);
+  const chip = await screen.findByText("Slow readers: 12");
+  assert.ok(chip.closest("[class*=warning]"), "the slow readers are not a warning");
+});
+
+test("on a phone each process is a card, and the reload is a quiet button in the heading", async () => {
+  setMediaQuery(MOBILE_QUERY, true);
+  renderScreen(page, as);
+  const list = await screen.findByRole("list", { name: "Processes" });
+  assert.equal(screen.queryByRole("table", { name: "Processes" }), null);
+  const first = within(list).getByText("host-a · pid 41").closest("li")!;
+  assert.ok(within(first).getByText("This process"));
+  assert.ok(within(first).getByText("api"));
+  assert.ok(within(first).getByText("Connections: 88"));
+  assert.ok(within(first).getByText("Topics: 90"));
+  const reload = screen.getByRole("button", { name: "Reload" });
+  assert.doesNotMatch(reload.className, /bg-primary\b/);
+});
+
+test("in Persian, a process's id is in Persian digits and not grouped", async () => {
+  renderScreen(page, { ...as, locale: "fa" });
+  const table = await screen.findByRole("table");
+  assert.ok(within(table).getByText("host-a · pid ۴۱"));
+  const pairs = [...document.querySelectorAll("[dir=ltr]")].map((one) => one.textContent);
+  assert.ok(pairs.includes("۱۱۸ / ۲۴"), `no Persian pair in ${pairs.join(", ")}`);
 });

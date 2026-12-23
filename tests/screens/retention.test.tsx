@@ -2,7 +2,7 @@
  * Data retention: the report, and the preview that deletes nothing.
  */
 import assert from "node:assert/strict";
-import test from "node:test";
+import test, { afterEach } from "node:test";
 import * as React from "react";
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 
@@ -10,8 +10,12 @@ import {
   dryRunRetention,
   purgeRetentionNow,
 } from "../../src/lib/api/generated/quarkino-operations.ts";
+import { MOBILE_QUERY } from "../../src/hooks/useMediaQuery.ts";
 import { RetentionScreen } from "../../src/screens/retention/RetentionScreen.tsx";
+import { setMediaQuery } from "../support/dom.ts";
 import { refusal, renderScreen } from "../support/screen.tsx";
+
+afterEach(() => setMediaQuery(MOBILE_QUERY, false));
 
 const as = { permissions: ["settings.*"], capabilities: ["settings:manage"] };
 
@@ -97,4 +101,24 @@ test("a purge already running is said in the dialog, and nothing is claimed dele
   fireEvent.click(within(dialog).getByRole("button", { name: "Purge" }));
   assert.ok(await within(dialog).findByText(/A purge is already running, so nothing was deleted/));
   assert.ok(screen.queryByRole("table", { name: "What was deleted" }) === null);
+});
+
+test("the last run is a figure beside the counts", async () => {
+  renderScreen(<RetentionScreen view="report" />, as);
+  // The table's column says it too; the figure is the one beside the counts.
+  const figure = await screen.findByText("Purgeable tables");
+  const row = figure.closest(".flex-wrap") as HTMLElement;
+  assert.ok(within(row).getByText("Last run"));
+  assert.ok(row.querySelector("time"), "the last run is not a time in a card");
+});
+
+test("on a phone each table is a card, not a table to scroll sideways", async () => {
+  setMediaQuery(MOBILE_QUERY, true);
+  renderScreen(<RetentionScreen view="report" />, as);
+  const list = await screen.findByRole("list", { name: "Tables" });
+  assert.equal(screen.queryByRole("table", { name: "Tables" }), null);
+  const card = within(list).getByText("LoginAttempt").closest("li")!;
+  assert.ok(within(card).getByText("security-retention"));
+  assert.ok(within(list).getByText("No purge job"));
+  assert.ok(screen.getByRole("link", { name: "Preview the purge" }));
 });

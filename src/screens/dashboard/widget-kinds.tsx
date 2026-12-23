@@ -1,4 +1,5 @@
 "use client";
+import { CircleAlert, CircleCheck } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import * as React from "react";
 
@@ -9,7 +10,7 @@ import { NumberValue } from "@/components/ui/number-value";
 import { RelativeTime } from "@/components/ui/relative-time";
 import { Sparkline } from "@/components/ui/sparkline";
 import { StatFigure } from "@/components/ui/stat-card";
-import { StatusChip } from "@/components/ui/status-chip";
+import { StatusChip, type StatusTone } from "@/components/ui/status-chip";
 import {
   Table,
   TableBody,
@@ -19,11 +20,12 @@ import {
   TableRow,
   TableScroll,
 } from "@/components/ui/table";
+import { cn } from "@/lib/cn";
 import { getWidgetKind, registerWidgetKind, type WidgetProps } from "@/lib/dashboard/registry";
 import { displayTitle } from "@/lib/dashboard/types";
 import { formatDay, minorUnitsToMajor } from "@/lib/format";
 import { ActivityLine } from "./ActivityLine";
-import { lineOf, type Fact } from "./widgets";
+import { lineOf, type Fact, type RecordLine } from "./widgets";
 
 type Data = Record<string, unknown>;
 
@@ -89,12 +91,107 @@ function MinorMoney({ value, currency }: { value: number; currency: string }) {
   return <NumberValue value={minorUnitsToMajor(value, { locale, currency })} currency={currency} />;
 }
 
+/** A dot and a bar in a tone: the fill, not the tint, so a thin line still reads. */
+const FILL: Record<StatusTone, string> = {
+  neutral: "bg-foreground-subtle",
+  info: "bg-info",
+  progress: "bg-primary",
+  success: "bg-success",
+  warning: "bg-warning",
+  danger: "bg-danger",
+};
+
+/**
+ * What a status code means at a glance, for the codes the panel knows. A code
+ * it does not know is neutral: a colour is a claim, and an unknown state makes
+ * none.
+ */
+const CODE_TONE: Readonly<Record<string, StatusTone>> = {
+  published: "success",
+  delivered: "success",
+  completed: "success",
+  active: "success",
+  approved: "success",
+  paid: "success",
+  scheduled: "info",
+  processing: "info",
+  in_progress: "info",
+  new: "info",
+  shipped: "progress",
+  pending: "warning",
+  awaiting_payment: "warning",
+  cancelled: "danger",
+  canceled: "danger",
+  failed: "danger",
+  rejected: "danger",
+};
+
+const toneOfCode = (fact: Fact): StatusTone =>
+  fact.is === "code" ? (CODE_TONE[fact.value.toLowerCase()] ?? "neutral") : "neutral";
+
+type Count = RecordLine & { figure: Extract<Fact, { value: number }> };
+
+/**
+ * A list of counts by code, such as content or orders by status: every record
+ * is a code and one plain number and nothing else.
+ */
+const asCounts = (lines: readonly RecordLine[]): Count[] | null =>
+  lines.length > 0 &&
+  lines.every(
+    ({ lead, figure, rest }) => lead.is === "code" && figure?.is === "number" && rest.length === 0,
+  )
+    ? (lines as Count[])
+    : null;
+
+/**
+ * Counts by status, each with its colour and a bar against the largest. The
+ * bar is a picture of the number beside it, so it is hidden from a screen
+ * reader, which reads the number.
+ */
+function CountRows({ counts }: { counts: readonly Count[] }) {
+  const largest = Math.max(0, ...counts.map(({ figure }) => figure.value));
+  return (
+    <ul className="flex flex-col gap-3">
+      {counts.map(({ lead, figure }, index) => {
+        const fill = FILL[toneOfCode(lead)];
+        const share = largest > 0 ? Math.max(0, figure.value) / largest : 0;
+        return (
+          <li key={index} className="flex flex-col gap-1.5">
+            <div className="text-theme-sm flex items-baseline justify-between gap-3">
+              <span className="text-foreground-muted flex min-w-0 items-center gap-2">
+                <span aria-hidden="true" className={cn("size-2 shrink-0 rounded-full", fill)} />
+                <span className="min-w-0 wrap-anywhere">
+                  <FactValue fact={lead} />
+                </span>
+              </span>
+              <span className="text-foreground shrink-0 font-medium tabular-nums">
+                <FactValue fact={figure} />
+              </span>
+            </div>
+            <div
+              aria-hidden="true"
+              className="bg-surface-sunken h-1.5 overflow-hidden rounded-full"
+            >
+              <div
+                className={cn("h-full rounded-full", fill)}
+                style={{ inlineSize: `${share * 100}%` }}
+              />
+            </div>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
 function RecordsWidget({ widget }: WidgetProps) {
   const word = useCodeWord();
   const lines = list(widget.data?.items).flatMap((item) => {
     const line = item && typeof item === "object" ? lineOf(item as Data) : null;
     return line ? [line] : [];
   });
+  const counts = asCounts(lines);
+  if (counts) return <CountRows counts={counts} />;
   return (
     <ul className="divide-border flex flex-col divide-y">
       {lines.map(({ lead, figure, rest }, index) => (
@@ -237,42 +334,105 @@ type State = keyof typeof STATE_TONE;
 const isState = (value: unknown): value is State =>
   typeof value === "string" && Object.hasOwn(STATE_TONE, value);
 
-function StateChip({ state }: { state: unknown }) {
-  const t = useTranslations("screens.dashboard.state");
-  return isState(state) ? (
-    <StatusChip tone={STATE_TONE[state]}>{t(state)}</StatusChip>
-  ) : (
-    <StatusChip tone="neutral">
-      <span dir="ltr">{String(state)}</span>
-    </StatusChip>
-  );
-}
+/** The text colour of a state word, in the tone's strong shade so it holds its contrast. */
+const STATE_TEXT: Record<StatusTone, string> = {
+  neutral: "text-foreground-muted",
+  info: "text-info-strong",
+  progress: "text-primary-strong",
+  success: "text-success-strong",
+  warning: "text-warning-strong",
+  danger: "text-danger-strong",
+};
+
+const BANNER: Record<StatusTone, string> = {
+  neutral: "bg-surface-raised text-foreground-muted",
+  info: "bg-info-subtle text-info-strong",
+  progress: "bg-primary-subtle text-primary-strong",
+  success: "bg-success-subtle text-success-strong",
+  warning: "bg-warning-subtle text-warning-strong",
+  danger: "bg-danger-subtle text-danger-strong",
+};
+
+const toneOfState = (state: unknown): StatusTone =>
+  isState(state) ? STATE_TONE[state] : "neutral";
 
 /** A check's name, by the panel's word for it where it has one. */
-function CheckName({ name }: { name: string }) {
+function useCheckName() {
   const t = useTranslations("screens.dashboard.check");
-  const key = name.toLowerCase();
-  return /^[\w-]+$/.test(key) && t.has(key) ? <>{t(key)}</> : <>{name}</>;
+  return (name: string) => {
+    const key = name.toLowerCase();
+    return /^[\w-]+$/.test(key) && t.has(key) ? t(key) : name;
+  };
 }
 
+/**
+ * Readiness: one line that says whether all is well, and if not, which checks
+ * are not; then each check with its state. Only what the server sends is
+ * listed: a check it does not report is not drawn as healthy.
+ */
 function StatusWidget({ widget }: WidgetProps) {
+  const t = useTranslations("screens.dashboard");
+  const tState = useTranslations("screens.dashboard.state");
+  const checkName = useCheckName();
+  const checks = list(widget.data?.checks).map((one) => {
+    const check = (one ?? {}) as { name?: unknown; state?: unknown; detail?: unknown };
+    return { name: text(check.name), state: check.state, detail: text(check.detail) };
+  });
+  const failing = checks.filter(({ state }) => state !== "ok");
+  const overall = widget.data?.state;
+  const well = overall === "ok" && failing.length === 0;
+  const tone: StatusTone = well
+    ? "success"
+    : overall === "down" || failing.some(({ state }) => state === "down")
+      ? "danger"
+      : "warning";
+  const Glyph = well ? CircleCheck : CircleAlert;
+
   return (
-    <div className="flex flex-col items-start gap-3">
-      <StateChip state={widget.data?.state} />
+    <div className="flex flex-col gap-3">
+      <p
+        className={cn(
+          "rounded-control text-theme-sm flex items-center gap-2 px-3 py-2 font-medium",
+          BANNER[tone],
+        )}
+      >
+        <Glyph aria-hidden="true" className="size-4 shrink-0" />
+        <span className="min-w-0 wrap-anywhere">
+          {well
+            ? t("all-well")
+            : failing.length > 0
+              ? t("trouble", {
+                  names: failing.map(({ name }) => checkName(name)).join(t("separator")),
+                })
+              : tState(isState(overall) ? overall : "warn")}
+        </span>
+      </p>
       <ul className="flex w-full flex-col gap-2">
-        {list(widget.data?.checks).map((one, index) => {
-          const check = (one ?? {}) as { name?: unknown; state?: unknown; detail?: unknown };
+        {checks.map((check, index) => {
+          const checkTone = toneOfState(check.state);
           return (
             <li key={index} className="text-theme-sm flex items-start justify-between gap-3">
-              <span dir="auto" className="text-foreground min-w-0 wrap-anywhere">
-                <CheckName name={text(check.name)} />
-                {text(check.detail) && (
-                  <span className="text-theme-xs text-foreground-muted block">
-                    {text(check.detail)}
-                  </span>
+              <span className="text-foreground flex min-w-0 items-start gap-2">
+                <span
+                  aria-hidden="true"
+                  className={cn("mt-1.5 size-2 shrink-0 rounded-full", FILL[checkTone])}
+                />
+                <span dir="auto" className="min-w-0 wrap-anywhere">
+                  {checkName(check.name)}
+                  {check.detail && (
+                    <span className="text-theme-xs text-foreground-muted block">
+                      {check.detail}
+                    </span>
+                  )}
+                </span>
+              </span>
+              <span className={cn("shrink-0 font-medium", STATE_TEXT[checkTone])}>
+                {isState(check.state) ? (
+                  tState(check.state)
+                ) : (
+                  <span dir="ltr">{String(check.state)}</span>
                 )}
               </span>
-              <StateChip state={check.state} />
             </li>
           );
         })}

@@ -57,5 +57,15 @@ export const navSections: NavSection[] = [
  */
 export const primaryNav = [{ path: "/", labelKey: "bar.home" }] as const;
 
+/**
+ * Where the bar's second slot goes when this operator has it: the server's own
+ * pages, so they are named by address rather than declared as slots, and one
+ * the operator may not see is simply passed over for what they pinned.
+ */
+const preferredBarDestinations = ["/commerce/orders"];
+
 /** Paths only, resolved against whichever tree is actually drawn. */
-export const primaryNavPaths = primaryNav.map((entry) => entry.path);
+export const primaryNavPaths = [
+  ...primaryNav.map((entry) => entry.path),
+  ...preferredBarDestinations,
+];

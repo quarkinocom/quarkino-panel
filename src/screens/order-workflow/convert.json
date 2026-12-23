@@ -51,11 +51,8 @@
       "وضعیت‌های سفارش و حرکت‌های میان آن‌ها. یک گردش‌کار برای کل نمونه است.",
       "The states of an order and the moves between them. There is one workflow for the whole instance."
     ],
-    "views.graph.tabs.graph.label": ["مسیر", "Path"],
-    "views.graph.tabs.graph.main.the-order-s-path.title": [
-      "وضعیت‌ها و حرکت‌های هرکدام",
-      "The states, and the moves out of each"
-    ],
+    "views.graph.tabs.graph.label": ["نمودار", "Graph"],
+    "views.graph.tabs.graph.main.the-order-s-path.title": ["مسیر سفارش", "The order’s path"],
     "views.graph.tabs.graph.main.callout.body": [
       "رفتار سفارش در هر وضعیت را پرچم‌هایش تعیین می‌کند، نه نامش.",
       "An order behaves by the flags of the state it is in, not by its name."
@@ -412,7 +409,13 @@
     "event.order-out_for_delivery": ["سفارش در راه است", "Order out for delivery"],
     "event.order-delivered": ["سفارش تحویل شد", "Order delivered"],
     "event.order-cancelled": ["سفارش لغو شد", "Order cancelled"],
-    "handler-with-event": ["{handler}: {event}", "{handler}: {event}"]
+    "handler-with-event": ["{handler}: {event}", "{handler}: {event}"],
+    "states-in-order": ["وضعیت‌ها به ترتیب", "The states, in order"],
+    "moves-between": ["حرکت‌ها از یک وضعیت به دیگری", "The moves from one state to another"],
+    "subtitle-version": [
+      "وضعیت‌های سفارش و حرکت‌های میان آن‌ها. یک گردش‌کار برای کل نمونه است. نسخهٔ {version, number}",
+      "The states of an order and the moves between them. There is one workflow for the whole instance. Version {version, number}"
+    ]
   },
   "custom": [
     {

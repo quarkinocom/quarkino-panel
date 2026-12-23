@@ -23,7 +23,7 @@ async function passesAxe(page: Page) {
 
 test("a currency is found, opened and edited", async ({ page, consoleErrors }) => {
   await page.goto("/system/currencies");
-  await page.getByRole("link", { name: "Euro", exact: true }).click();
+  await page.getByRole("link", { name: /^Euro\b/ }).click();
   await expect(page).toHaveURL(/\/system\/currencies\/EUR/);
   await expect(page.getByRole("heading", { level: 1, name: "Euro" })).toBeVisible();
   await expect(page.getByRole("cell", { name: "66480.00" })).toBeVisible();
@@ -45,7 +45,7 @@ test("a currency is found, opened and edited", async ({ page, consoleErrors }) =
 
 test("a place is found in the tree, opened and edited", async ({ page, consoleErrors }) => {
   await page.goto("/system/divisions");
-  await page.getByRole("treeitem", { name: "Asia (Continent)" }).click();
+  await page.getByRole("treeitem", { name: "Asia", exact: true }).click();
   await page.getByRole("link", { name: "Open", exact: true }).click();
   await expect(page).toHaveURL(/\/system\/divisions\/div_1(\?|$)/);
   await expect(page.getByRole("heading", { level: 1, name: "Asia" })).toBeVisible();
@@ -737,7 +737,12 @@ test("the order workflow is read state by state, and a move is edited", async ({
   consoleErrors,
 }) => {
   await page.goto("/commerce/order-workflow");
-  await expect(page.getByText("No move leads out of it").first()).toBeVisible();
+  // The graph: the states in order, then every move from one to another.
+  await expect(page.getByRole("list", { name: "The states, in order" })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Cancel the order/ })).toHaveAttribute(
+    "href",
+    "/commerce/order-workflow/move?key=cancel_unpaid",
+  );
   await passesAxe(page);
   for (const tab of ["States", "Moves", "Effects"]) {
     await page.getByRole("tab", { name: tab }).click();
@@ -1016,11 +1021,12 @@ test("a top-up product is opened, and what it sells is in its own currencies", a
   expect(consoleErrors).toEqual([]);
 });
 
-test("a customer's wallets are found by id, and one is opened with its entries", async ({
+test("a customer's wallets are found by their owner, and one is opened with its entries", async ({
   page,
   consoleErrors,
 }) => {
-  await page.goto("/commerce/wallets?q=usr_negar");
+  // The customer is chosen in the picker, which keeps them as the list's own filter.
+  await page.goto("/commerce/wallets?f.userId=usr_negar");
   await expect(page.getByRole("link", { name: /^Euro wallet/ })).toBeVisible();
   await passesAxe(page);
   await page.getByRole("link", { name: /^Euro wallet/ }).click();

@@ -11,6 +11,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { ErrorState } from "@/components/ui/error-state";
 import { FilterBar, type FilterDefinition } from "@/components/ui/filter-bar";
 import { HeadingLevelProvider } from "@/components/ui/heading-level";
+import type { ListScope } from "@/components/ui/list-scope";
 import { ListShell } from "@/components/ui/list-shell";
 import { ListSort } from "@/components/ui/list-sort";
 import { SkeletonText } from "@/components/ui/skeleton";
@@ -19,14 +20,23 @@ import { useTablePreferences } from "@/hooks/useTablePreferences";
 import { isAppError } from "@/lib/api/app-error";
 import { clearedQuery, isFiltered, withFilter } from "@/lib/api/list-query";
 import { useSession } from "@/lib/api/react/SessionProvider";
+import { formatNumber } from "@/lib/format";
 import type { FormValues } from "@/lib/forms/types";
 
 import { ActionButton, ActionButtons, PageActions } from "./actions";
-import type { AskedAgain, FormBinding, ListBinding, Reading, RecordBinding } from "./binding";
+import type {
+  AskedAgain,
+  FormBinding,
+  ListBinding,
+  Reading,
+  RecordBinding,
+  RecordSource,
+} from "./binding";
 import { Chips } from "./cells";
 import { useChoices } from "./choices";
 import { PageBulk, type Ticked } from "./bulk";
 import { PageIcon } from "./icons";
+import { OwnHeadingProvider, useOwnHeadingSlots } from "./own-heading";
 import { PageBlockView, PageColumns, ReadFailure } from "./blocks";
 import { PageForm } from "./lazy-page-form";
 import { NO_SUBJECT, usePage, useRecord, type Subject } from "./PageProvider";
@@ -35,6 +45,8 @@ import { usePageSavedViews } from "./saved-views";
 import type { PageBlock, PageFormView, PageListView, PageRecordView, PageView } from "./schema";
 
 const PAGE = { pageSize: 25 };
+/** The tab that narrows nothing, where a list draws tabs from a filter. */
+const ALL_TABS = "all";
 
 /** The way up from a view, in the words of the views above it. */
 function useTrail(view: PageView, here: string): BreadcrumbCrumb[] {
@@ -51,12 +63,18 @@ function useTrail(view: PageView, here: string): BreadcrumbCrumb[] {
 function PageFrame({
   view,
   title,
+  subtitle,
   subject = NO_SUBJECT,
+  actionsRef,
   children,
 }: {
   view: PageView;
   title: string;
+  /** In place of the config's own line, already in words. */
+  subtitle?: React.ReactNode;
   subject?: Subject;
+  /** Where a view drawn by hand puts buttons of its own. */
+  actionsRef?: (element: HTMLElement | null) => void;
   children: React.ReactNode;
 }) {
   const { t } = usePage();
@@ -68,8 +86,10 @@ function PageFrame({
         <header className="flex flex-wrap items-start justify-between gap-4">
           <div className="flex min-w-0 flex-col gap-1">
             <h1 className="text-title-sm text-foreground font-semibold text-balance">{title}</h1>
-            {view.subtitle && (
-              <p className="text-theme-sm text-foreground-muted max-w-prose">{t(view.subtitle)}</p>
+            {(subtitle || view.subtitle) && (
+              <p className="text-theme-sm text-foreground-muted max-w-prose">
+                {subtitle || (view.subtitle && t(view.subtitle))}
+              </p>
             )}
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -79,6 +99,7 @@ function PageFrame({
               subject={subject}
               title={title}
             />
+            {actionsRef && <div ref={actionsRef} className="contents" />}
           </div>
         </header>
         {children}
@@ -182,6 +203,25 @@ export function ListView({ view, binding }: { view: PageListView; binding: ListB
     );
   }
 
+  // Tabs drawn from a filter over rows read all at once, each with its count.
+  const tabFilter = binding.tabsFrom ? binding.filters?.[binding.tabsFrom] : undefined;
+  const tabs: ListScope[] | undefined =
+    tabFilter?.options && tabFilter.holds && rows.every.length > 0
+      ? [
+          { id: ALL_TABS, label: tPages("all"), count: rows.every.length },
+          ...tabFilter.options(reading, rows.every).map((option) => ({
+            id: option.value,
+            label: option.label,
+            count: rows.every.filter((row) => tabFilter.holds!(row, option.value)).length,
+          })),
+        ]
+      : undefined;
+  const tabValue = tabFilter && query.filters?.[tabFilter.key];
+  const tab =
+    tabs && typeof tabValue === "string" && tabs.some(({ id }) => id === tabValue)
+      ? tabValue
+      : ALL_TABS;
+
   const waiting = unasked(binding, query);
   // A list with tabs, filters or a search keeps them on an empty page: one of
   // them may be what shows the rows a default leaves out — the inactive ones,
@@ -192,9 +232,21 @@ export function ListView({ view, binding }: { view: PageListView; binding: ListB
   const above = { ...NO_SUBJECT, query };
   const primary = view.actions?.filter((action) => action.primary);
   const others = view.actions?.filter((action) => !action.primary);
+  const badges = binding.chips?.(reading) ?? [];
   return (
     <ListShell
-      title={title}
+      title={
+        badges.length > 0 ? (
+          <>
+            {title}
+            <span aria-hidden="true" className="ms-2 inline-flex align-middle">
+              <Chips chips={badges} />
+            </span>
+          </>
+        ) : (
+          title
+        )
+      }
       description={view.subtitle && t(view.subtitle)}
       status={
         waiting
@@ -217,8 +269,16 @@ export function ListView({ view, binding }: { view: PageListView; binding: ListB
       errorMessage={error?.message}
       requestId={error?.requestId}
       onRetry={() => void rows.refetch()}
+      scopes={tabs}
+      scope={tabs ? tab : undefined}
+      onScopeChange={
+        tabFilter
+          ? (id) => setQuery(withFilter(query, tabFilter.key, id === ALL_TABS ? undefined : id))
+          : undefined
+      }
     >
       <div className="flex flex-col gap-4">
+        {binding.Above && <binding.Above query={query} onQueryChange={setQuery} />}
         {saved.bar?.(whole)}
         {searchable && (
           <FilterBar
@@ -317,6 +377,13 @@ function Closable<T>({
   return <>{children(useClosed(record, reading))}</>;
 }
 
+/** The count beside a tab's name, once it is read. */
+function TabCount({ source }: { source: RecordSource<number | null> }) {
+  const { reading } = usePage();
+  const { record } = useRecord(source);
+  return typeof record === "number" ? formatNumber(record, { locale: reading.locale }) : null;
+}
+
 export function RecordView({
   view,
   binding,
@@ -324,11 +391,18 @@ export function RecordView({
   view: PageRecordView;
   binding: RecordBinding<unknown>;
 }) {
-  const { binding: page, params, reading, t, viewHref } = usePage();
+  const { binding: page, offered, params, reading, t, viewHref } = usePage();
   const tPages = useTranslations("pages");
   const { record, data, error, refetch } = useRecord(binding.source);
 
   const ready = record !== undefined && record !== null;
+  const counted = useRecord(ready ? binding.counts : undefined).record;
+  // A tab that is another page is a link to it, for whoever that page would let in.
+  const shown = view.tabs.filter((tab) => !tab.href || offered(tab.operation));
+  const own = shown.filter((tab) => !tab.href);
+  const links = shown.flatMap((tab) =>
+    tab.href ? [{ id: tab.id, label: t(tab.label), href: tab.href }] : [],
+  );
   const title = ready && binding.title ? binding.title(record, reading) : t(view.title);
   const trail = useTrail(view, title);
   const subject: Subject = {
@@ -354,15 +428,32 @@ export function RecordView({
       ? binding.subtitle(record, reading)
       : view.subtitle && t(view.subtitle);
 
-  const blocks = (tab: string, list: readonly PageBlock[]) =>
-    list.map((block) => (
-      <PageBlockView
-        key={block.id}
-        block={block}
-        binding={binding.blocks[`${tab}.${block.id}`]}
-        subject={subject}
-      />
-    ));
+  const one = (tab: string, block: PageBlock) => (
+    <PageBlockView
+      key={block.id}
+      block={block}
+      binding={binding.blocks[`${tab}.${block.id}`]}
+      subject={subject}
+    />
+  );
+  // Two halves in a row share it on a wide screen; a half alone keeps the whole.
+  const blocks = (tab: string, list: readonly PageBlock[]) => {
+    const drawn: React.ReactNode[] = [];
+    for (let index = 0; index < list.length; index++) {
+      const block = list[index]!;
+      const next = list[index + 1];
+      if (block.width === "half" && next?.width === "half") {
+        drawn.push(
+          <div key={block.id} className="grid gap-8 lg:grid-cols-2">
+            {one(tab, block)}
+            {one(tab, next)}
+          </div>,
+        );
+        index++;
+      } else drawn.push(one(tab, block));
+    }
+    return drawn;
+  };
 
   const shell = (
     <DetailShell
@@ -390,11 +481,17 @@ export function RecordView({
       actions={
         <PageActions actions={view.actions} more={view.more} subject={subject} title={title} />
       }
+      links={ready ? links : []}
       tabs={
         ready
-          ? view.tabs.map((tab) => ({
+          ? own.map((tab) => ({
               id: tab.id,
               label: t(tab.label),
+              badge: binding.tabCounts?.[tab.id] ? (
+                <TabCount source={binding.tabCounts[tab.id]!} />
+              ) : (
+                (counted?.[tab.id] ?? undefined)
+              ),
               content: (
                 <PageColumns
                   main={blocks(tab.id, tab.main)}
@@ -407,8 +504,8 @@ export function RecordView({
     />
   );
   // A page of blocks is one page: a single tab would lead only to itself.
-  if (ready && view.kind === "blocks" && view.tabs.length === 1) {
-    const [only] = view.tabs;
+  if (ready && view.kind === "blocks" && own.length === 1 && links.length === 0) {
+    const [only] = own;
     const page = (
       <PageFrame view={view} title={title} subject={subject}>
         <PageColumns
@@ -561,11 +658,27 @@ export function FormView({
 }
 
 /** A view drawn by hand, under the heading its config gives it. */
-export function CustomView({ view, children }: { view: PageView; children: React.ReactNode }) {
+export function CustomView({
+  view,
+  subtitle,
+  children,
+}: {
+  view: PageView;
+  /** In place of the config's own. */
+  subtitle?: React.ReactNode;
+  children: React.ReactNode;
+}) {
   const { params, t } = usePage();
+  // The view may name the page once it has read what it shows.
+  const { heading, slots, actionsRef } = useOwnHeadingSlots();
   return (
-    <PageFrame view={view} title={t(view.title, params)}>
-      {children}
+    <PageFrame
+      view={view}
+      title={heading?.title ?? t(view.title, params)}
+      subtitle={heading?.subtitle ?? subtitle}
+      actionsRef={actionsRef}
+    >
+      <OwnHeadingProvider slots={slots}>{children}</OwnHeadingProvider>
     </PageFrame>
   );
 }

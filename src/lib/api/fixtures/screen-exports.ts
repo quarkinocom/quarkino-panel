@@ -109,7 +109,10 @@ const EXPORTERS: Exporter[] = [
     description: "Everyone with an account.",
     formats: ["csv", "xlsx", "jsonl", "json"],
     mayIncludePersonal: true,
-    filterSchema: { type: "object", properties: {} },
+    filterSchema: {
+      type: "object",
+      properties: { status: { type: "string" }, createdFrom: { type: "string" } },
+    },
     columns: [
       { key: "name", label: "Name", type: "text" },
       { key: "email", label: "Email", type: "text", personal: true },

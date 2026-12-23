@@ -7,6 +7,7 @@ import {
   enableMyTwoFactor,
   finishMyPasskeyRegistration,
   getAdminAccount,
+  getMyAccountSecurity,
   getMyTwoFactorStatus,
   listMyLoginHistory,
   listMyNotificationPreferences,
@@ -38,6 +39,7 @@ export const config: PageConfig = {
     enableMyTwoFactor,
     finishMyPasskeyRegistration,
     getAdminAccount,
+    getMyAccountSecurity,
     getMyTwoFactorStatus,
     listMyLoginHistory,
     listMyNotificationPreferences,
@@ -102,6 +104,17 @@ export const config: PageConfig = {
                 {
                   id: "roles",
                   label: "views.account.tabs.profile-and-sign-in.main.you.rows.roles.label",
+                  kind: "text",
+                },
+                {
+                  id: "acting-organisation",
+                  label:
+                    "views.account.tabs.profile-and-sign-in.main.you.rows.acting-organisation.label",
+                  kind: "text",
+                },
+                {
+                  id: "password",
+                  label: "views.account.tabs.profile-and-sign-in.main.you.rows.password.label",
                   kind: "text",
                 },
               ],

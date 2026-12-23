@@ -121,3 +121,26 @@ test("the menu finds a row by its name, and says when none matches", async () =>
   assert.equal(within(sheet).queryByRole("link"), null);
   assert.match(sheet.textContent ?? "", /Nothing in the menu matches “archzzz”/);
 });
+
+test("orders take the second slot for whoever may see them, ahead of what was pinned", () => {
+  renderPanel(
+    <NavigationProvider
+      sections={[
+        ...served,
+        {
+          key: "commerce",
+          title: "Commerce",
+          items: [{ key: "orders", label: "Orders", path: "/commerce/orders" }],
+        },
+      ]}
+    >
+      <BottomNav />
+    </NavigationProvider>,
+  );
+  assert.deepEqual(
+    within(bar())
+      .getAllByRole("link")
+      .map((link) => link.getAttribute("href")),
+    ["/", "/commerce/orders"],
+  );
+});

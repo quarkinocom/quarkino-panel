@@ -267,3 +267,25 @@ test("clearing the registry and registering again actually registers again", () 
   assert.ok(view.container.textContent?.includes("42"));
   assert.equal(view.container.textContent?.includes("No renderer"), false);
 });
+
+test("a board that says its age once leaves each card without its own, and keeps the retry", () => {
+  clearWidgetKinds();
+  registerBaseWidgetKinds();
+
+  const asked: string[] = [];
+  renderPanel(
+    <DashboardGrid
+      freshness="board"
+      widgets={[
+        widget({ key: "a", title: "A tile", cachedAt: "2026-12-21T09:40:00.000Z", stale: true }),
+        widget({ key: "b", title: "B tile", data: null, error: true }),
+      ]}
+      onRefresh={(key) => asked.push(key)}
+    />,
+  );
+
+  assert.equal(screen.queryByRole("button", { name: /refresh a tile/i }), null);
+  assert.equal(screen.queryByText(/Cached/), null);
+  fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+  assert.deepEqual(asked, ["b"]);
+});

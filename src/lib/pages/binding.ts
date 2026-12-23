@@ -36,6 +36,11 @@ export interface Chip {
 export interface Titled {
   title: string;
   subtitle?: string | null;
+  /**
+   * The subtitle cut to one line, where it is a paragraph that would make every
+   * row a block: the whole of it is still in the cell for a reader and a hover.
+   */
+  brief?: true;
   /** For a `thumb`: the picture beside the name. Without one, the place for it. */
   image?: string | null;
 }
@@ -131,12 +136,22 @@ export interface FieldChoice {
 export interface ChoiceSource {
   operation: Operation;
   params?(page: PageParams): PageParams;
-  /** For a search: what the operation is always asked for, by the record the form is about. */
+  /** What the operation is always asked for, by the record the form is about, if any. */
   query?(page: PageParams, about: never): Pick<ListQuery, "filters" | "sort">;
   /** For an operation that answers every row at once. */
   pick?(answer: never): readonly unknown[];
-  /** `null` leaves the row out. `about` is the record the form is about, if any. */
-  choice(row: never, page: PageParams, about: never, reading: Reading): FieldChoice | null;
+  /**
+   * `null` leaves the row out. `about` is the record the form is about, if any;
+   * `values` are what the form holds now, by request property, for a field that
+   * `follows` them, and empty everywhere else.
+   */
+  choice(
+    row: never,
+    page: PageParams,
+    about: never,
+    reading: Reading,
+    values: FormValues,
+  ): FieldChoice | null;
 }
 
 /** One column of a `repeater`. */
@@ -212,6 +227,11 @@ export interface FieldBinding {
   errors?: readonly string[];
   /** Drawn, checked and sent only while the rest of the form, by request property, says so. */
   when?(values: FormValues): boolean;
+  /**
+   * Its `choices` follow the rest of the form: each `choice` is given what the
+   * form holds now, so the options of one field can be those of another's pick.
+   */
+  follows?: true;
   /** Shown and not sent when the form edits a record. */
   createOnly?: true;
 }
@@ -247,9 +267,28 @@ export interface ListBinding<Row> extends RowSource<Row> {
   searchText?(row: Row, reading: Reading): string;
   /** For an operation that only searches: what to say before it is asked, under `words`. */
   needsSearch?: string;
+  /** The filter `needsSearch` waits for, where it is not the search box: a key of `ListQuery.filters`. */
+  waitsFor?: string;
   bulk?: BulkBinding;
+  /**
+   * Beside the list's title, as a record's chips are beside its own. Hidden from
+   * a reader, so the heading stays the page's name: what they say has to be said
+   * in the subtitle too.
+   */
+  chips?(reading: Reading): Chip[];
   /** The views an operator saves over this list, kept by the server and shown as tabs. */
   savedViews?: SavedViewsBinding;
+  /**
+   * Drawn above the list and its filters: a control of the screen's own that sets
+   * what the list asks for, such as the one person an operation needs.
+   */
+  Above?: ComponentType<{ query: ListQuery; onQueryChange: (next: ListQuery) => void }>;
+  /**
+   * For rows read all at once: one of `filters`, drawn as tabs above the list —
+   * "all", then each of its options, each with how many rows it holds. The
+   * filter stays the one thing that narrows; the tabs only set it.
+   */
+  tabsFrom?: string;
 }
 
 /**
@@ -341,6 +380,13 @@ export interface RecordBinding<T> {
    * the reason alone, with nothing offered to do on it; a page of blocks only.
    */
   useClosed?(record: T, reading: Reading): string | null | undefined;
+  /**
+   * How many each tab holds, by the tab's id, drawn beside its name. Read on its
+   * own, so a tab whose count failed is still a tab. `null` shows no number.
+   */
+  counts?: RecordSource<Readonly<Record<string, number | null>>>;
+  /** A count beside a tab's name, by the tab's id, read on its own. `null` shows none. */
+  tabCounts?: Readonly<Record<string, RecordSource<number | null>>>;
 }
 
 /** What a dialog is opened with when the server wants to be told twice. */
@@ -388,6 +434,8 @@ export interface FormBinding<T> {
 export interface CustomViewBinding {
   kind: "custom";
   Component: ComponentType;
+  /** Said under the title in place of the config's subtitle, where it needs what only a hook knows. */
+  Subtitle?: ComponentType;
 }
 
 export type ViewBinding =
@@ -402,9 +450,13 @@ export interface FieldsBlockBinding<T> extends Sourced<T> {
   kind: "fields";
   rows: Readonly<Record<string, Fact<T>>>;
 }
+export interface StatFact<T> extends Fact<T> {
+  /** A word under the figure, as a chip: what the figure means, or why it is worth a look. */
+  chip?(record: T, reading: Reading): Chip | null | undefined;
+}
 export interface StatsBlockBinding<T> extends Sourced<T> {
   kind: "stats";
-  items: Readonly<Record<string, Fact<T>>>;
+  items: Readonly<Record<string, StatFact<T>>>;
 }
 export interface TableBlockBinding<Row> extends RowSource<Row> {
   kind: "table";
@@ -471,10 +523,18 @@ export interface ActionBinding<T> {
   /** For an action that calls its operation itself. */
   request?(record: T, page: PageParams, asked?: ListQuery): RequestParts;
   after?(record: T, tools: PageTools): void;
+  /** What sends it back, for an action that is reversible: its toast then offers an undo. */
+  undo?(record: T, page: PageParams): RequestParts;
   /** For an action that leads to a page: what its address carries along. */
   query?(record: T, page: PageParams): Record<string, string>;
   /** Another screen's page, for an action that opens one. `null` where this record has none. */
   href?(record: T, page: PageParams): string | null;
+  /**
+   * For a switch's action this record does not have: why it keeps its state. The
+   * switch is then drawn at full strength, read-only, with this as its description,
+   * rather than faded as one this operator may not touch.
+   */
+  held?(record: T, reading: Reading): string | null;
 }
 
 /** Values for the `{name}` and its like in a dialog's words. `name` is there already. */
