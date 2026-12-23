@@ -490,7 +490,6 @@ export function storageAnswers(): FixtureAnswer[] {
           target: asked.target,
           dryRun: asked.dryRun ?? false,
           activate: !asked.dryRun && (asked.activate ?? false),
-          status: "QUEUED",
           rowsTotal,
           // A count is done at once; a move is asked about until it ends.
           ...(asked.dryRun
@@ -501,7 +500,7 @@ export function storageAnswers(): FixtureAnswer[] {
                 ),
                 finishedAt: "2026-12-23T10:00:03.000Z",
               }
-            : { finishedAt: null, startedAt: null }),
+            : { status: "QUEUED" as const, finishedAt: null, startedAt: null }),
           createdAt: "2026-12-23T10:00:00.000Z",
         });
         migrations = [made, ...migrations];
