@@ -179,7 +179,8 @@ export function PageTable({
   const { byId } = useChoices(
     columns.flatMap(({ id }) => {
       const choices = bindings[id]?.names;
-      return choices ? [{ id, choices }] : [];
+      // Names this role may not read stay ids: asking would be refused.
+      return choices && offered(choices.operation) ? [{ id, choices }] : [];
     }),
   );
   const known = JSON.stringify(byId);

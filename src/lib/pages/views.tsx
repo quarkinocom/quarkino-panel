@@ -89,7 +89,13 @@ export function ListView({ view, binding }: { view: PageListView; binding: ListB
   const tPages = useTranslations("pages");
   const title = t(view.title, params);
   const [asked, ask] = useListQueryUrl(PAGE);
-  const saved = usePageSavedViews(binding.savedViews, asked, ask, PAGE);
+  // Views of a list this role may not read would be refused with it.
+  const saved = usePageSavedViews(
+    offered(binding.operation) ? binding.savedViews : undefined,
+    asked,
+    ask,
+    PAGE,
+  );
   const { query, setQuery } = saved;
   const rows = useRows(binding, query);
   const { result, error, endpoint } = rows;

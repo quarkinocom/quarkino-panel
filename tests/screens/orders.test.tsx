@@ -449,3 +449,12 @@ test("a closed order is reopened with a reason", async () => {
   assert.equal(call(writes(sent)[0]!), "POST /admin/orders/ord_4/reopen");
   assert.deepEqual(writes(sent)[0]!.body, { reason: "A mistake" });
 });
+
+test("the state filter keeps the states every instance has when the workflow cannot be read", async () => {
+  const { sent } = renderScreen(<OrdersScreen view="list" />, { permissions: ["orders.*"] });
+  await waitFor(() => assert.ok(sent.some(({ path }) => path.startsWith("/admin/orders"))));
+  assert.deepEqual(
+    sent.filter(({ path }) => path.startsWith("/admin/order-workflow")),
+    [],
+  );
+});
