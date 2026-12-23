@@ -6,8 +6,9 @@ import * as React from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { NumberValue } from "@/components/ui/number-value";
 import { Skeleton } from "@/components/ui/skeleton";
+import { statusChipVariants, type StatusTone } from "@/components/ui/status-chip";
 import { cn } from "@/lib/cn";
-import { minorUnitsToMajor } from "@/lib/format";
+import { formatNumber, minorUnitsToMajor } from "@/lib/format";
 
 const figureSize = { base: "text-title-sm", compact: "text-theme-xl" } as const;
 
@@ -41,6 +42,19 @@ export interface StatFigureProps extends Omit<React.ComponentPropsWithoutRef<"di
    * is how the server says it; a caller that translates the label says it here.
    */
   deltaIsCount?: boolean;
+  /**
+   * The change as a fraction of the last period's figure (`0.124` is +12.4%),
+   * **as the server sends it**. Drawn as a signed chip in place of `delta`,
+   * beside `deltaLabel`. Never worked out here from `delta` and `value`: a
+   * share of a period this panel did not see is a figure it would be making up.
+   */
+  deltaPercent?: number;
+  /**
+   * The chip's colour. Up is not good, so this is the caller's to say from
+   * what the server says is good: it defaults to `neutral`, and only an
+   * answer that says which way is good should make it anything else.
+   */
+  deltaTone?: StatusTone;
   /** A line under the figure, in the server's words. */
   caption?: string;
   /**
@@ -75,6 +89,8 @@ export const StatFigure = React.forwardRef<HTMLDivElement, StatFigureProps>(func
     delta,
     deltaLabel,
     deltaIsCount,
+    deltaPercent,
+    deltaTone = "neutral",
     caption,
     size = "base",
     className,
@@ -117,7 +133,24 @@ export const StatFigure = React.forwardRef<HTMLDivElement, StatFigureProps>(func
             className={cn(figureSize[size], "text-foreground font-semibold tabular-nums")}
           />
         )}
-        {change !== undefined && shown !== null && (
+        {deltaPercent !== undefined && shown !== null && (
+          <span className="text-theme-xs text-foreground-muted flex items-center gap-1.5">
+            {/* The chip's colours without its glyph: a tick beside a rise
+                would say the rise is good, which is the tone's to say. */}
+            <span className={cn(statusChipVariants({ tone: deltaTone }), "tabular-nums")}>
+              <bdi dir="ltr">
+                {formatNumber(deltaPercent, {
+                  locale,
+                  style: "percent",
+                  signDisplay: "exceptZero",
+                  maximumFractionDigits: 1,
+                })}
+              </bdi>
+            </span>
+            <span dir="auto">{deltaLabel ?? t("delta-unlabelled")}</span>
+          </span>
+        )}
+        {deltaPercent === undefined && change !== undefined && shown !== null && (
           <span className="text-theme-xs text-foreground-muted tabular-nums">
             {isCount ? null : (
               <span aria-hidden="true">{change > 0 ? "↑" : change < 0 ? "↓" : ""}</span>
