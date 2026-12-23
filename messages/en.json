@@ -312,7 +312,10 @@
     "empty": "Nothing in this workspace is open to you yet.",
     "create": "Create",
     "create-hint": "Only what you are allowed to create is listed.",
-    "back": "Back to {entry}"
+    "back": "Back to {entry}",
+    "pin": "Pin {entry} to the top",
+    "unpin": "Unpin {entry}",
+    "pin-failed": "The menu could not be changed. Try again."
   },
   "page-title": {
     "dashboard": "Dashboard",

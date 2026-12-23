@@ -26,6 +26,21 @@ interface NavigationValue {
   status: NavigationStatus;
   /** Ask again, where asking is what failed. */
   retry?: () => void;
+  /** Pinning, where the source can keep it. Absent: no row offers it. */
+  pin?: NavPin;
+}
+
+/**
+ * The operator's own short list at the top of the tree.
+ *
+ * The source decides where it is kept; the tree only asks whether an entry is
+ * pinned and says when that should change.
+ */
+export interface NavPin {
+  isPinned: (key: string) => boolean;
+  toggle: (key: string) => void;
+  /** A change is on its way; the controls wait for it. */
+  busy: boolean;
 }
 
 const NOTHING_TO_CREATE: NavEntry[] = [];
@@ -60,6 +75,7 @@ export function NavigationProvider({
   quickCreate = NOTHING_TO_CREATE,
   status = "ready",
   retry,
+  pin,
   children,
 }: {
   sections: NavSection[];
@@ -69,6 +85,7 @@ export function NavigationProvider({
   quickCreate?: NavEntry[];
   status?: NavigationStatus;
   retry?: () => void;
+  pin?: NavPin;
   children: React.ReactNode;
 }) {
   const value = React.useMemo<NavigationValue>(
@@ -81,8 +98,9 @@ export function NavigationProvider({
         NOTHING_TO_CREATE,
       status,
       retry,
+      pin,
     }),
-    [sections, can, preferences, icons, quickCreate, status, retry],
+    [sections, can, preferences, icons, quickCreate, status, retry, pin],
   );
 
   // Said out loud, once, in development only — the same shape and the same

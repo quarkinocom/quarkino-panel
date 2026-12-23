@@ -4,3 +4,4 @@ import type { Operation } from "../operations.ts";
 export const getNavigation = {"id":"getNavigation","method":"GET","path":"/admin/navigation/","access":{"kind":"session"}} as const satisfies Operation;
 export const listMyNotifications = {"id":"listMyNotifications","method":"GET","path":"/me/notifications","list":{"pagination":"page-size","itemsKey":"notifications","maxPageSize":100}} as const satisfies Operation;
 export const markMyNotificationsRead = {"id":"markMyNotificationsRead","method":"POST","path":"/me/notifications/read"} as const satisfies Operation;
+export const saveNavigationPreferences = {"id":"saveNavigationPreferences","method":"PUT","path":"/admin/navigation/preferences","access":{"kind":"session"}} as const satisfies Operation;
