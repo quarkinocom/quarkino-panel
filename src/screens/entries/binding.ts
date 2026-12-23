@@ -78,6 +78,7 @@ import { PriceDialog } from "./PriceDialog";
 import { EffectiveDialog, JobDialog, VersionDialog } from "./read-dialogs";
 import { SpecsDialog } from "./lazy";
 import { SpecSheet } from "./SpecSheet";
+import { useLayoutClosed } from "./useKnown";
 import { CoverageList, LastJob } from "./entry-translations";
 import { savedViewsFor } from "../saved-views";
 
@@ -358,6 +359,8 @@ const layout: RecordBinding<Entry> = {
     } satisfies TableBlockBinding<PlacedRow>,
     "all.blocks": { kind: "custom", Component: LayoutBlocks },
   },
+  // A type not built of rows and columns has no layout to arrange.
+  useClosed: useLayoutClosed,
 };
 
 const versions: RecordBinding<Entry> = {

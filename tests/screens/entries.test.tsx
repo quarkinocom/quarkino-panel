@@ -912,3 +912,28 @@ test("the board's own tabs come before any saved view, each counted, and mine sa
   );
   assert.ok(screen.queryByRole("button", { name: /^Manage/ }) === null);
 });
+
+test("a type with no layout says so once, offers nothing to arrange, and asks for no rows", async () => {
+  const flat = {
+    id: "cty_1",
+    key: "product",
+    name: "Product",
+    kind: "COLLECTION",
+    isRoutable: true,
+    isActive: true,
+    searchable: true,
+    config: {},
+    fields: [],
+  };
+  const { sent } = renderScreen(<EntriesScreen view="layout" params={{ id: "ent_21" }} />, {
+    ...all,
+    answer: (spec) =>
+      spec.method === "GET" && spec.path === "/admin/content-types/cty_1"
+        ? { ok: true, status: 200, body: { contentType: flat } }
+        : null,
+  });
+  assert.ok(await screen.findByText(/^The type “Product” is not built of rows and columns/));
+  assert.equal(screen.queryAllByText(/could not be loaded/i).length, 0);
+  assert.equal(screen.queryByRole("button", { name: /row|block|template/i }), null);
+  assert.ok(!sent.some(({ path }) => /\/rows$/.test(path)));
+});

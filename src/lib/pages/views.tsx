@@ -22,7 +22,7 @@ import { useSession } from "@/lib/api/react/SessionProvider";
 import type { FormValues } from "@/lib/forms/types";
 
 import { ActionButton, ActionButtons, PageActions } from "./actions";
-import type { AskedAgain, FormBinding, ListBinding, RecordBinding } from "./binding";
+import type { AskedAgain, FormBinding, ListBinding, Reading, RecordBinding } from "./binding";
 import { Chips } from "./cells";
 import { useChoices } from "./choices";
 import { PageBulk, type Ticked } from "./bulk";
@@ -302,6 +302,21 @@ export function ListView({ view, binding }: { view: PageListView; binding: ListB
   );
 }
 
+/** Asks a binding's `useClosed`, as a hook, for one record. */
+function Closable<T>({
+  useClosed,
+  record,
+  reading,
+  children,
+}: {
+  useClosed: (record: T, reading: Reading) => string | null | undefined;
+  record: T;
+  reading: Reading;
+  children: (closed: string | null | undefined) => React.ReactNode;
+}) {
+  return <>{children(useClosed(record, reading))}</>;
+}
+
 export function RecordView({
   view,
   binding,
@@ -394,13 +409,33 @@ export function RecordView({
   // A page of blocks is one page: a single tab would lead only to itself.
   if (ready && view.kind === "blocks" && view.tabs.length === 1) {
     const [only] = view.tabs;
-    return (
+    const page = (
       <PageFrame view={view} title={title} subject={subject}>
         <PageColumns
           main={blocks(only!.id, only!.main)}
           side={only!.side && blocks(only!.id, only!.side)}
         />
       </PageFrame>
+    );
+    if (!binding.useClosed) return page;
+    return (
+      <Closable useClosed={binding.useClosed} record={record} reading={reading}>
+        {(closed) =>
+          closed === null ? (
+            page
+          ) : (
+            // Nothing to do here for this record: what is said is why, and
+            // nothing is offered that would only be refused.
+            <PageFrame view={{ ...view, actions: undefined, more: undefined }} title={title}>
+              {closed === undefined ? (
+                <SkeletonText lines={3} />
+              ) : (
+                <EmptyState title={closed} action={null} />
+              )}
+            </PageFrame>
+          )
+        }
+      </Closable>
     );
   }
   if (ready && view.callout) {

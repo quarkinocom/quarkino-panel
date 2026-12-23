@@ -334,6 +334,13 @@ export interface RecordBinding<T> {
   chips?(record: T, reading: Reading): Chip[];
   /** By `<tab>.<block>`, and `callout` for the one above the tabs. */
   blocks: Readonly<Record<string, BlockBinding>>;
+  /**
+   * A hook saying whether this record's kind takes the page at all: `null`
+   * when it does, the reason in the operator's words when it does not, and
+   * `undefined` while that is still being asked. A page it does not take is
+   * the reason alone, with nothing offered to do on it; a page of blocks only.
+   */
+  useClosed?(record: T, reading: Reading): string | null | undefined;
 }
 
 /** What a dialog is opened with when the server wants to be told twice. */

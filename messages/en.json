@@ -12042,7 +12042,8 @@
         "preset-drafts": "Drafts",
         "preset-published": "Published",
         "preset-templates": "Templates",
-        "preset-mine": "My entries"
+        "preset-mine": "My entries",
+        "layout-closed": "The type “{type}” is not built of rows and columns, so this entry has no layout. Turn the layout on in the type’s settings if it needs one."
       }
     },
     "newsletter": {

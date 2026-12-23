@@ -13,6 +13,7 @@ import { useApi } from "@/lib/api/react/hooks";
 import { useKeyRoot } from "@/lib/api/react/useKeyRoot";
 import type { Answer } from "@/lib/api/shapes";
 import type { MediaAsset } from "@/lib/media/policy";
+import type { Reading } from "@/lib/pages/binding";
 import { resourceOf, usePage, useRecord } from "@/lib/pages/PageProvider";
 import { fillPath } from "@/lib/pages/schema";
 
@@ -41,6 +42,19 @@ export function useTypeFields(typeId: string | undefined) {
     error: type.error ?? form.error,
     refetch: () => void (type.error ? type.refetch() : form.refetch()),
   };
+}
+
+/**
+ * Whether an entry's type is built of rows and columns, which its layout page
+ * needs: the reason when it is not, `null` when it is, and nothing yet while
+ * the type is read. A type that cannot be read is left to the page to try.
+ */
+export function useLayoutClosed(entry: { contentTypeId?: string }, reading: Reading) {
+  const { type, error } = useTypeFields(entry.contentTypeId);
+  if (error) return null;
+  if (!type) return undefined;
+  const layout = (type.config as { layout?: { enabled?: unknown } } | undefined)?.layout;
+  return layout?.enabled === true ? null : reading.words("layout-closed", { type: type.name });
 }
 
 /** A file whose record cannot be read keeps its place in the form, under its id. */

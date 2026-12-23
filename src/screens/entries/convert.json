@@ -92,22 +92,40 @@
     {
       "to": "views.list.filters",
       "entry": {
-        "k": ["ایجاد", "Created"],
-        "v": ["—", "—"]
+        "k": [
+          "ایجاد",
+          "Created"
+        ],
+        "v": [
+          "—",
+          "—"
+        ]
       },
       "why": "The range of days the list can be asked for."
     },
     {
       "to": "views.detail.tabs.0.side.0.rows",
       "index": 2,
-      "entry": [["انتشار خودکار", "Publishes on"], "—"],
+      "entry": [
+        [
+          "انتشار خودکار",
+          "Publishes on"
+        ],
+        "—"
+      ],
       "why": "An entry has both times."
     },
     {
       "to": "views.detail.tabs.0.side.3.items",
       "entry": {
-        "title": ["فقط چند نقش", "Some roles only"],
-        "sub": ["دیگران آن را نمی‌بینند", "Nobody else sees it"],
+        "title": [
+          "فقط چند نقش",
+          "Some roles only"
+        ],
+        "sub": [
+          "دیگران آن را نمی‌بینند",
+          "Nobody else sees it"
+        ],
         "icon": "lock"
       },
       "why": "An entry limited to roles has to say so."
@@ -117,7 +135,10 @@
       "index": 4,
       "entry": {
         "k": "valid",
-        "label": ["اعتبار", "Valid"]
+        "label": [
+          "اعتبار",
+          "Valid"
+        ]
       },
       "why": "The two days as words."
     },
@@ -126,7 +147,10 @@
       "index": 2,
       "entry": {
         "k": "amount",
-        "label": ["مبلغ", "Amount"],
+        "label": [
+          "مبلغ",
+          "Amount"
+        ],
         "type": "money"
       },
       "why": "The amount is written with its currency."
@@ -136,7 +160,10 @@
       "index": 3,
       "entry": {
         "k": "compare",
-        "label": ["قیمت مقایسه", "Compare at"],
+        "label": [
+          "قیمت مقایسه",
+          "Compare at"
+        ],
         "type": "money"
       },
       "why": "The amount is written with its currency."
@@ -145,7 +172,10 @@
       "to": "views.layout.blocks.3.rowActions",
       "index": 1,
       "entry": {
-        "label": ["انتقال به ستون دیگر", "Move to another column"],
+        "label": [
+          "انتقال به ستون دیگر",
+          "Move to another column"
+        ],
         "icon": "columns",
         "to": "dialog:moveBlock",
         "op": "arrangeEntryLayout",
@@ -157,10 +187,16 @@
       "to": "views.layout.blocks.3.rowActions",
       "index": 2,
       "entry": {
-        "label": ["بالا بردن بلوک", "Move block up"],
+        "label": [
+          "بالا بردن بلوک",
+          "Move block up"
+        ],
         "icon": "chevUp",
         "op": "arrangeEntryLayout",
-        "toast": ["ترتیب بلوک‌ها ذخیره شد", "Block order saved"],
+        "toast": [
+          "ترتیب بلوک‌ها ذخیره شد",
+          "Block order saved"
+        ],
         "perm": "content_types.edit"
       },
       "why": "Within its column, with the version the page was read at."
@@ -170,20 +206,32 @@
       "key": "moveBlock",
       "entry": {
         "icon": "columns",
-        "title": ["انتقال بلوک به ستون دیگر", "Move the block to another column"],
+        "title": [
+          "انتقال بلوک به ستون دیگر",
+          "Move the block to another column"
+        ],
         "fields": [
           {
             "k": "column",
-            "label": ["ستون", "Column"],
+            "label": [
+              "ستون",
+              "Column"
+            ],
             "type": "select",
             "req": true
           }
         ],
         "confirm": {
-          "label": ["انتقال", "Move"],
+          "label": [
+            "انتقال",
+            "Move"
+          ],
           "op": "arrangeEntryLayout"
         },
-        "toast": ["بلوک جابه‌جا شد", "Block moved"]
+        "toast": [
+          "بلوک جابه‌جا شد",
+          "Block moved"
+        ]
       },
       "why": "Moving a block has to ask which column."
     },
@@ -191,7 +239,10 @@
       "to": "dialogs.parent.fields",
       "entry": {
         "k": "top",
-        "label": ["بالاترین سطح، بدون والد", "The top level, with no parent"],
+        "label": [
+          "بالاترین سطح، بدون والد",
+          "The top level, with no parent"
+        ],
         "type": "toggle"
       },
       "why": "An empty choice should not lift a page to the top by accident."
@@ -200,7 +251,10 @@
       "to": "dialogs.price.fields",
       "entry": {
         "k": "from",
-        "label": ["از (اختیاری)", "From (optional)"],
+        "label": [
+          "از (اختیاری)",
+          "From (optional)"
+        ],
         "type": "datetime",
         "w": "half"
       },
@@ -210,7 +264,10 @@
       "to": "dialogs.price.fields",
       "entry": {
         "k": "until",
-        "label": ["تا (اختیاری)", "Until (optional)"],
+        "label": [
+          "تا (اختیاری)",
+          "Until (optional)"
+        ],
         "type": "datetime",
         "w": "half"
       },
@@ -220,7 +277,10 @@
       "to": "views.detail.tabs.3.main.0.rowActions",
       "index": 0,
       "entry": {
-        "label": ["باز کردن", "Open"],
+        "label": [
+          "باز کردن",
+          "Open"
+        ],
         "icon": "eye",
         "to": "view:detail"
       },
@@ -230,7 +290,10 @@
       "to": "views.detail.tabs.4.main.0.rowActions",
       "index": 0,
       "entry": {
-        "label": ["باز کردن", "Open"],
+        "label": [
+          "باز کردن",
+          "Open"
+        ],
         "icon": "eye",
         "to": "view:detail"
       },
@@ -239,7 +302,10 @@
     {
       "to": "views.list.bulk",
       "entry": {
-        "label": ["برداشتن برچسب", "Remove a label"],
+        "label": [
+          "برداشتن برچسب",
+          "Remove a label"
+        ],
         "icon": "tags"
       },
       "why": "Core's bulk actions for entries take a label off as well as put one on."
@@ -496,18 +562,42 @@
     }
   ],
   "text": {
-    "dialogs.pin.confirm.label": ["سنجاق کردن", "Pin"],
-    "dialogs.parent.confirm.label": ["جابه‌جا کردن", "Move"],
-    "dialogs.revoke.confirm.label": ["باطل کردن", "Revoke"],
-    "dialogs.unlink.confirm.label": ["جدا کردن", "Detach"],
+    "dialogs.pin.confirm.label": [
+      "سنجاق کردن",
+      "Pin"
+    ],
+    "dialogs.parent.confirm.label": [
+      "جابه‌جا کردن",
+      "Move"
+    ],
+    "dialogs.revoke.confirm.label": [
+      "باطل کردن",
+      "Revoke"
+    ],
+    "dialogs.unlink.confirm.label": [
+      "جدا کردن",
+      "Detach"
+    ],
     "dialogs.applyTemplate.fields.mode.options.add-below-the-current-layout.label": [
       "اضافه شدن زیر چیدمان فعلی",
       "Add below the current layout"
     ],
-    "dialogs.applyTemplate.fields.mode.options.replace-it.label": ["جایگزین شدن", "Replace it"],
-    "views.detail.tabs.content.main.fields.title": ["فیلدها", "Fields"],
-    "views.detail.tabs.terms-and-specs.label": ["مشخصات", "Specs"],
-    "views.detail.tabs.terms-and-specs.main.spec-sheet.title": ["برگهٔ مشخصات", "Spec sheet"],
+    "dialogs.applyTemplate.fields.mode.options.replace-it.label": [
+      "جایگزین شدن",
+      "Replace it"
+    ],
+    "views.detail.tabs.content.main.fields.title": [
+      "فیلدها",
+      "Fields"
+    ],
+    "views.detail.tabs.terms-and-specs.label": [
+      "مشخصات",
+      "Specs"
+    ],
+    "views.detail.tabs.terms-and-specs.main.spec-sheet.title": [
+      "برگهٔ مشخصات",
+      "Spec sheet"
+    ],
     "views.detail.tabs.terms-and-specs.main.spec-sheet.note": [
       "فرم از اولین دستهٔ نوشته که فرم دارد می‌آید. تغییر دسته‌ها ممکن است فرم را عوض کند.",
       "The form comes from the first term that has one. Changing the terms can swap the form."
@@ -524,21 +614,42 @@
       "۵۰ نسخهٔ آخر نگه داشته می‌شود. نسخه عنوان، نشانی، فیلدها، سئو و ترتیب را دارد؛ چیدمان، دسته‌ها، مشخصات و قیمت‌ها را ندارد.",
       "The latest 50 are kept. A version holds the title, slug, fields, SEO and order, not the layout, terms, specs or prices."
     ],
-    "views.edit.title": ["ویرایش نوشته", "Edit entry"],
+    "views.edit.title": [
+      "ویرایش نوشته",
+      "Edit entry"
+    ],
     "views.edit.subtitle": [
       "تغییر نوشتهٔ منتشرشده با ذخیره همان لحظه روی سایت می‌رود.",
       "On a published entry a save goes live at once."
     ],
-    "views.edit.submit.label": ["ذخیره", "Save"],
-    "views.edit.submit.toast": ["نوشته ذخیره شد", "Entry saved"],
+    "views.edit.submit.label": [
+      "ذخیره",
+      "Save"
+    ],
+    "views.edit.submit.toast": [
+      "نوشته ذخیره شد",
+      "Entry saved"
+    ],
     "views.layout.subtitle": [
       "حداکثر ۵۰ ردیف و ۵۰ بلوک. تغییرها در صفحهٔ منتشرشده همان لحظه اعمال می‌شوند و در تاریخچهٔ نسخه‌ها نیستند.",
       "Up to 50 rows and 50 blocks. Changes go live at once on a published page and are not in the version history."
     ],
-    "views.detail.actions.preview.label": ["پیش‌نمایش", "Preview"],
-    "views.detail.more.publish-drafts.label": ["انتشار", "Publish"],
-    "views.detail.more.change-pin.label": ["سنجاق بالای فهرست", "Pin to the top"],
-    "dialogs.publish.title": ["انتشار «{name}»؟", "Publish “{name}”?"],
+    "views.detail.actions.preview.label": [
+      "پیش‌نمایش",
+      "Preview"
+    ],
+    "views.detail.more.publish-drafts.label": [
+      "انتشار",
+      "Publish"
+    ],
+    "views.detail.more.change-pin.label": [
+      "سنجاق بالای فهرست",
+      "Pin to the top"
+    ],
+    "dialogs.publish.title": [
+      "انتشار «{name}»؟",
+      "Publish “{name}”?"
+    ],
     "dialogs.unpublish.body": [
       "به پیش‌نویس برمی‌گردد و از سایت برداشته می‌شود. نوشته‌هایی که به آن ارجاع داده‌اند دیگر کارتش را نشان نمی‌دهند. اگر زمان انتشار داشته باشد، در همان زمان برمی‌گردد.",
       "It returns to draft and leaves the site. Its card disappears from the entries that point to it. If a publish time is set, it comes back at that time."
@@ -547,35 +658,62 @@
       "فقط هم‌نوع و هم‌زبان. والد فعلی در پاسخ سرور نیست، پس اینجا خالی است.",
       "Same type and language only. The server does not say the present parent, so this starts empty."
     ],
-    "dialogs.parent.toast": ["صفحه جابه‌جا شد", "Page moved"],
-    "dialogs.duplicate.toast": ["کپی ساخته شد", "Copy created"],
-    "dialogs.delete.title": ["انتقال «{name}» به سطل بازیافت؟", "Move “{name}” to the trash?"],
+    "dialogs.parent.toast": [
+      "صفحه جابه‌جا شد",
+      "Page moved"
+    ],
+    "dialogs.duplicate.toast": [
+      "کپی ساخته شد",
+      "Copy created"
+    ],
+    "dialogs.delete.title": [
+      "انتقال «{name}» به سطل بازیافت؟",
+      "Move “{name}” to the trash?"
+    ],
     "dialogs.delete.callout.body": [
       "تا وقتی ارجاع دارند حذف ممکن نیست. اول ارجاع را از آن نوشته‌ها بردارید.",
       "It cannot be deleted while entries point to it. Remove the reference from them first."
     ],
-    "dialogs.restore.title": ["بازیابی «{name}»؟", "Restore “{name}”?"],
+    "dialogs.restore.title": [
+      "بازیابی «{name}»؟",
+      "Restore “{name}”?"
+    ],
     "dialogs.restore.body": [
       "به شکل پیش‌نویس و بدون زمان‌بندی برمی‌گردد و باید دوباره منتشر شود. اگر نشانی یا جای زبانش گرفته شده باشد، با نشانی تازه و جدا از گروه ترجمه برمی‌گردد.",
       "It comes back as a draft with no schedule, and someone must publish it again. If its slug or its place among the translations was taken, it returns under a new slug or on its own."
     ],
-    "dialogs.restore.toast": ["با نشانی {slug} به پیش‌نویس برگشت", "Restored as a draft as {slug}"],
+    "dialogs.restore.toast": [
+      "با نشانی {slug} به پیش‌نویس برگشت",
+      "Restored as a draft as {slug}"
+    ],
     "dialogs.specs.body": [
       "گروه یا کلیدی را که به این نوشته مربوط نیست خاموش کنید.",
       "Turn off any group or key that does not apply to this entry."
     ],
-    "dialogs.price.title": ["قیمت در یک ارز", "Price in a currency"],
-    "dialogs.deletePrice.title": ["حذف قیمت {currency}؟", "Remove the {currency} price?"],
+    "dialogs.price.title": [
+      "قیمت در یک ارز",
+      "Price in a currency"
+    ],
+    "dialogs.deletePrice.title": [
+      "حذف قیمت {currency}؟",
+      "Remove the {currency} price?"
+    ],
     "dialogs.deletePrice.body": [
       "از این پس قیمت پایه پس از تبدیل به {currency} نشان داده می‌شود.",
       "From now on the base price, converted to {currency}, is shown."
     ],
-    "dialogs.unlink.title": ["جدا کردن {language} از گروه؟", "Detach {language} from the group?"],
+    "dialogs.unlink.title": [
+      "جدا کردن {language} از گروه؟",
+      "Detach {language} from the group?"
+    ],
     "dialogs.unlink.body": [
       "نوشته گروه خودش را می‌گیرد و دیگر ترجمهٔ این یکی نیست. چیزی حذف نمی‌شود.",
       "The entry gets a group of its own and is no longer a translation of this one. Nothing is deleted."
     ],
-    "dialogs.reshape.title": ["تغییر شکل {name}", "Change the shape of {name}"],
+    "dialogs.reshape.title": [
+      "تغییر شکل {name}",
+      "Change the shape of {name}"
+    ],
     "dialogs.reshape.callout.body": [
       "شکلی که ستونِ دارای بلوک را حذف کند پذیرفته نمی‌شود. اول بلوک‌هایش را جابه‌جا کنید.",
       "A shape that would drop a column with blocks is refused. Move its blocks first."
@@ -600,8 +738,14 @@
       "ردیف‌ها و بلوک‌های فعلی حذف می‌شوند",
       "The present rows and blocks are removed"
     ],
-    "dialogs.applyTemplate.toast": ["قالب اعمال شد", "Template applied"],
-    "dialogs.version.title": ["نسخهٔ {number, number}", "Version {number, number}"],
+    "dialogs.applyTemplate.toast": [
+      "قالب اعمال شد",
+      "Template applied"
+    ],
+    "dialogs.version.title": [
+      "نسخهٔ {number, number}",
+      "Version {number, number}"
+    ],
     "dialogs.rollback.title": [
       "بازگشت به نسخهٔ {number, number}؟",
       "Roll back to version {number, number}?"
@@ -614,11 +758,26 @@
       "چیدمان، دسته‌ها، مشخصات و قیمت‌ها تغییر نمی‌کنند.",
       "The layout, terms, specs and prices do not change."
     ],
-    "dialogs.editBlock.title": ["ویرایش بلوک «{name}»", "Edit the “{name}” block"],
-    "views.layout.title": ["چیدمان صفحه", "Page layout"],
-    "views.versions.title": ["نسخه‌ها", "Versions"],
-    "views.list.columns.loc.label": ["زبان", "Language"],
-    "views.list.bulk.label.label": ["افزودن برچسب", "Apply a label"]
+    "dialogs.editBlock.title": [
+      "ویرایش بلوک «{name}»",
+      "Edit the “{name}” block"
+    ],
+    "views.layout.title": [
+      "چیدمان صفحه",
+      "Page layout"
+    ],
+    "views.versions.title": [
+      "نسخه‌ها",
+      "Versions"
+    ],
+    "views.list.columns.loc.label": [
+      "زبان",
+      "Language"
+    ],
+    "views.list.bulk.label.label": [
+      "افزودن برچسب",
+      "Apply a label"
+    ]
   },
   "ids": {
     "views.detail.tabs.content.main.article-fields": "fields",
@@ -633,13 +792,34 @@
     }
   ],
   "words": {
-    "status-DRAFT": ["پیش‌نویس", "Draft"],
-    "status-PUBLISHED": ["منتشر شده", "Published"],
-    "status-ARCHIVED": ["بایگانی", "Archived"],
-    "scheduled": ["زمان‌بندی شده", "Scheduled"],
-    "template": ["الگو", "Template"],
-    "only-templates": ["فقط الگوها", "Templates only"],
-    "no-templates": ["بدون الگوها", "Without templates"],
+    "status-DRAFT": [
+      "پیش‌نویس",
+      "Draft"
+    ],
+    "status-PUBLISHED": [
+      "منتشر شده",
+      "Published"
+    ],
+    "status-ARCHIVED": [
+      "بایگانی",
+      "Archived"
+    ],
+    "scheduled": [
+      "زمان‌بندی شده",
+      "Scheduled"
+    ],
+    "template": [
+      "الگو",
+      "Template"
+    ],
+    "only-templates": [
+      "فقط الگوها",
+      "Templates only"
+    ],
+    "no-templates": [
+      "بدون الگوها",
+      "Without templates"
+    ],
     "entries": [
       "{count, plural, one {یک نوشته} other {# نوشته}}",
       "{count, plural, one {one entry} other {# entries}}"
@@ -648,34 +828,118 @@
       "{count, plural, one {یک نقش} other {# نقش}}",
       "{count, plural, one {one role} other {# roles}}"
     ],
-    "layout-of": ["چیدمان «{name}»", "Layout of “{name}”"],
-    "versions-of": ["نسخه‌های «{name}»", "Versions of “{name}”"],
-    "version": ["نسخهٔ {number, number}", "Version {number, number}"],
-    "valid-between": ["از {from} تا {until}", "From {from} to {until}"],
-    "valid-from": ["از {from}", "From {from}"],
-    "valid-until": ["تا {until}", "Until {until}"],
-    "always": ["همیشه", "Always"],
-    "price-later": ["در آینده", "Not yet"],
-    "price-over": ["تمام شده", "Over"],
-    "price-sale": ["تخفیف‌دار", "On sale"],
-    "price-now": ["فعال", "Active"],
-    "event-SAVE": ["ذخیره", "Saved"],
-    "event-PUBLISH": ["انتشار", "Published"],
-    "event-UNPUBLISH": ["لغو انتشار", "Unpublished"],
-    "event-ROLLBACK": ["بازگشت", "Rolled back"],
-    "event-SCHEDULED_PUBLISH": ["انتشار خودکار", "Published on schedule"],
-    "event-SCHEDULED_UNPUBLISH": ["لغو خودکار انتشار", "Unpublished on schedule"],
-    "event-RESTORE": ["بازیابی", "Restored"],
-    "coverage-covered": ["کامل", "Up to date"],
-    "coverage-stale": ["کهنه", "Stale"],
-    "coverage-missing": ["ندارد", "Missing"],
-    "job-QUEUED": ["در صف", "Queued"],
-    "job-RUNNING": ["در حال ترجمه", "Running"],
-    "job-COMPLETED": ["پایان", "Finished"],
-    "job-PARTIAL": ["ناقص", "Partly done"],
-    "job-FAILED": ["ناموفق", "Failed"],
-    "yes": ["بله", "Yes"],
-    "no": ["خیر", "No"],
+    "layout-of": [
+      "چیدمان «{name}»",
+      "Layout of “{name}”"
+    ],
+    "versions-of": [
+      "نسخه‌های «{name}»",
+      "Versions of “{name}”"
+    ],
+    "version": [
+      "نسخهٔ {number, number}",
+      "Version {number, number}"
+    ],
+    "valid-between": [
+      "از {from} تا {until}",
+      "From {from} to {until}"
+    ],
+    "valid-from": [
+      "از {from}",
+      "From {from}"
+    ],
+    "valid-until": [
+      "تا {until}",
+      "Until {until}"
+    ],
+    "always": [
+      "همیشه",
+      "Always"
+    ],
+    "price-later": [
+      "در آینده",
+      "Not yet"
+    ],
+    "price-over": [
+      "تمام شده",
+      "Over"
+    ],
+    "price-sale": [
+      "تخفیف‌دار",
+      "On sale"
+    ],
+    "price-now": [
+      "فعال",
+      "Active"
+    ],
+    "event-SAVE": [
+      "ذخیره",
+      "Saved"
+    ],
+    "event-PUBLISH": [
+      "انتشار",
+      "Published"
+    ],
+    "event-UNPUBLISH": [
+      "لغو انتشار",
+      "Unpublished"
+    ],
+    "event-ROLLBACK": [
+      "بازگشت",
+      "Rolled back"
+    ],
+    "event-SCHEDULED_PUBLISH": [
+      "انتشار خودکار",
+      "Published on schedule"
+    ],
+    "event-SCHEDULED_UNPUBLISH": [
+      "لغو خودکار انتشار",
+      "Unpublished on schedule"
+    ],
+    "event-RESTORE": [
+      "بازیابی",
+      "Restored"
+    ],
+    "coverage-covered": [
+      "کامل",
+      "Up to date"
+    ],
+    "coverage-stale": [
+      "کهنه",
+      "Stale"
+    ],
+    "coverage-missing": [
+      "ندارد",
+      "Missing"
+    ],
+    "job-QUEUED": [
+      "در صف",
+      "Queued"
+    ],
+    "job-RUNNING": [
+      "در حال ترجمه",
+      "Running"
+    ],
+    "job-COMPLETED": [
+      "پایان",
+      "Finished"
+    ],
+    "job-PARTIAL": [
+      "ناقص",
+      "Partly done"
+    ],
+    "job-FAILED": [
+      "ناموفق",
+      "Failed"
+    ],
+    "yes": [
+      "بله",
+      "Yes"
+    ],
+    "no": [
+      "خیر",
+      "No"
+    ],
     "rows": [
       "{count, plural, one {یک ردیف} other {# ردیف}}",
       "{count, plural, one {one row} other {# rows}}"
@@ -688,94 +952,262 @@
       "{count, plural, one {یک مورد} other {# مورد}}",
       "{count, plural, one {one term} other {# terms}}"
     ],
-    "title": ["عنوان", "Title"],
-    "slug": ["نشانی", "Slug"],
+    "title": [
+      "عنوان",
+      "Title"
+    ],
+    "slug": [
+      "نشانی",
+      "Slug"
+    ],
     "slug-help": [
       "فقط حروف لاتین کوچک، رقم و خط تیره. در هر نوع و زبان یکی است.",
       "Small Latin letters, digits and hyphens. One of its kind in each type and language."
     ],
-    "type": ["نوع محتوا", "Content type"],
-    "language": ["زبان", "Language"],
+    "type": [
+      "نوع محتوا",
+      "Content type"
+    ],
+    "language": [
+      "زبان",
+      "Language"
+    ],
     "types-failed": [
       "نوع‌های محتوا خوانده نشد. صفحه را دوباره باز کنید.",
       "The content types could not be read. Reload the page to try again."
     ],
-    "choose-type": ["اول نوع محتوا را انتخاب کنید", "Choose a content type first"],
-    "basics": ["عنوان و نشانی", "Title and address"],
-    "type-fields": ["فیلدهای این نوع", "Fields of this type"],
-    "seo": ["سئو", "SEO"],
-    "seo-title": ["عنوان سئو", "SEO title"],
-    "seo-description": ["توضیح سئو", "SEO description"],
-    "noindex": ["پنهان از موتورهای جستجو", "Hide from search engines"],
-    "settings": ["نمایش و ترتیب", "Visibility and order"],
-    "roles": ["فقط برای این نقش‌ها", "Only for these roles"],
-    "roles-help": ["خالی یعنی همه آن را می‌بینند.", "Left empty, everyone sees it."],
-    "is-template": ["این نوشته الگو است", "This entry is a template"],
+    "choose-type": [
+      "اول نوع محتوا را انتخاب کنید",
+      "Choose a content type first"
+    ],
+    "basics": [
+      "عنوان و نشانی",
+      "Title and address"
+    ],
+    "type-fields": [
+      "فیلدهای این نوع",
+      "Fields of this type"
+    ],
+    "seo": [
+      "سئو",
+      "SEO"
+    ],
+    "seo-title": [
+      "عنوان سئو",
+      "SEO title"
+    ],
+    "seo-description": [
+      "توضیح سئو",
+      "SEO description"
+    ],
+    "noindex": [
+      "پنهان از موتورهای جستجو",
+      "Hide from search engines"
+    ],
+    "settings": [
+      "نمایش و ترتیب",
+      "Visibility and order"
+    ],
+    "roles": [
+      "فقط برای این نقش‌ها",
+      "Only for these roles"
+    ],
+    "roles-help": [
+      "خالی یعنی همه آن را می‌بینند.",
+      "Left empty, everyone sees it."
+    ],
+    "is-template": [
+      "این نوشته الگو است",
+      "This entry is a template"
+    ],
     "is-template-help": [
       "الگو منتشر نمی‌شود و فقط از آن کپی می‌گیرند.",
       "A template is never published; entries are copied from it."
     ],
-    "sort-order": ["ترتیب", "Order"],
-    "empty": ["خالی", "Empty"],
-    "nothing-inherited": ["چیزی از صفحهٔ والد نمی‌رسد", "Nothing comes from the parent page"],
-    "no-spec-form": ["این نوع محتوا فرم مشخصات ندارد", "This content type has no spec form"],
-    "spec-form": ["فرم مشخصات: {name}", "Spec form: {name}"],
-    "turned-off": ["خاموش", "Turned off"],
-    "group-on": ["این گروه برای این نوشته به کار می‌آید", "This group applies to the entry"],
-    "key-on": ["«{name}» به کار می‌آید", "“{name}” applies"],
+    "sort-order": [
+      "ترتیب",
+      "Order"
+    ],
+    "empty": [
+      "خالی",
+      "Empty"
+    ],
+    "nothing-inherited": [
+      "چیزی از صفحهٔ والد نمی‌رسد",
+      "Nothing comes from the parent page"
+    ],
+    "no-spec-form": [
+      "این نوع محتوا فرم مشخصات ندارد",
+      "This content type has no spec form"
+    ],
+    "spec-form": [
+      "فرم مشخصات: {name}",
+      "Spec form: {name}"
+    ],
+    "turned-off": [
+      "خاموش",
+      "Turned off"
+    ],
+    "group-on": [
+      "این گروه برای این نوشته به کار می‌آید",
+      "This group applies to the entry"
+    ],
+    "key-on": [
+      "«{name}» به کار می‌آید",
+      "“{name}” applies"
+    ],
     "no-prices": [
       "قیمتی ثبت نشده و قیمت پایه نشان داده می‌شود",
       "No price of its own; the base price is shown"
     ],
-    "no-sisters": ["هنوز ترجمه‌ای ندارد", "No translations yet"],
-    "no-references": ["هیچ نوشته‌ای به این اشاره نمی‌کند", "No entry points to this one"],
-    "no-languages": ["زبان دیگری فعال نیست", "No other language is active"],
-    "not-made": ["هنوز ساخته نشده است", "Not made yet"],
-    "behind": ["عقب‌مانده: {fields}", "Behind: {fields}"],
-    "by-a-person": ["نوشتهٔ انسان", "Written by a person"],
-    "by-a-machine": ["ترجمهٔ ماشینی", "Machine translation"],
+    "no-sisters": [
+      "هنوز ترجمه‌ای ندارد",
+      "No translations yet"
+    ],
+    "no-references": [
+      "هیچ نوشته‌ای به این اشاره نمی‌کند",
+      "No entry points to this one"
+    ],
+    "no-languages": [
+      "زبان دیگری فعال نیست",
+      "No other language is active"
+    ],
+    "not-made": [
+      "هنوز ساخته نشده است",
+      "Not made yet"
+    ],
+    "behind": [
+      "عقب‌مانده: {fields}",
+      "Behind: {fields}"
+    ],
+    "by-a-person": [
+      "نوشتهٔ انسان",
+      "Written by a person"
+    ],
+    "by-a-machine": [
+      "ترجمهٔ ماشینی",
+      "Machine translation"
+    ],
     "no-job": [
       "در این مرورگر ترجمه‌ای شروع نشده است",
       "No translation was started in this browser"
     ],
-    "job-into": ["به {languages}", "Into {languages}"],
-    "job-open": ["جزئیات", "Details"],
-    "job-steps": ["مرحله‌های ترجمه", "Steps of the translation"],
-    "ask-again": ["پرسش دوباره", "Check again"],
-    "every-language": ["همهٔ زبان‌ها", "Every language"],
-    "every-field": ["همهٔ فیلدها", "Every field"],
-    "done": ["انجام شد", "Done"],
-    "not-done": ["انجام نشد", "Not done"],
-    "started": ["شروع", "Started"],
-    "usage": ["مصرف", "Usage"],
+    "job-into": [
+      "به {languages}",
+      "Into {languages}"
+    ],
+    "job-open": [
+      "جزئیات",
+      "Details"
+    ],
+    "job-steps": [
+      "مرحله‌های ترجمه",
+      "Steps of the translation"
+    ],
+    "ask-again": [
+      "پرسش دوباره",
+      "Check again"
+    ],
+    "every-language": [
+      "همهٔ زبان‌ها",
+      "Every language"
+    ],
+    "every-field": [
+      "همهٔ فیلدها",
+      "Every field"
+    ],
+    "done": [
+      "انجام شد",
+      "Done"
+    ],
+    "not-done": [
+      "انجام نشد",
+      "Not done"
+    ],
+    "started": [
+      "شروع",
+      "Started"
+    ],
+    "usage": [
+      "مصرف",
+      "Usage"
+    ],
     "units": [
       "{count, plural, one {یک واحد} other {# واحد}}",
       "{count, plural, one {one unit} other {# units}}"
     ],
-    "field": ["فیلد", "Field"],
-    "result": ["نتیجه", "Result"],
-    "reason": ["علت", "Reason"],
-    "own": ["خودی", "Own"],
-    "inherited": ["ارثی", "Inherited"],
-    "effective": ["نتیجه", "In effect"],
-    "that-version": ["در آن نسخه", "In that version"],
-    "now": ["اکنون", "Now"],
-    "made-at": ["زمان", "Made at"],
-    "made-by": ["توسط", "Made by"],
-    "status": ["وضعیت", "Status"],
+    "field": [
+      "فیلد",
+      "Field"
+    ],
+    "result": [
+      "نتیجه",
+      "Result"
+    ],
+    "reason": [
+      "علت",
+      "Reason"
+    ],
+    "own": [
+      "خودی",
+      "Own"
+    ],
+    "inherited": [
+      "ارثی",
+      "Inherited"
+    ],
+    "effective": [
+      "نتیجه",
+      "In effect"
+    ],
+    "that-version": [
+      "در آن نسخه",
+      "In that version"
+    ],
+    "now": [
+      "اکنون",
+      "Now"
+    ],
+    "made-at": [
+      "زمان",
+      "Made at"
+    ],
+    "made-by": [
+      "توسط",
+      "Made by"
+    ],
+    "status": [
+      "وضعیت",
+      "Status"
+    ],
     "no-difference": [
       "این نسخه با وضعیت فعلی فرقی ندارد",
       "This version is the same as the entry is now"
     ],
-    "no-versions": ["هنوز نسخه‌ای نیست", "No versions yet"],
+    "no-versions": [
+      "هنوز نسخه‌ای نیست",
+      "No versions yet"
+    ],
     "pointed-at": [
       "{count, plural, one {یک نوشته به این اشاره می‌کند} other {# نوشته به این اشاره می‌کنند}}",
       "{count, plural, one {One entry points to this one} other {# entries point to this one}}"
     ],
-    "open": ["باز کردن", "Open"],
-    "copy": ["کپی پیوند", "Copy the link"],
-    "copied": ["کپی شد", "Copied"],
-    "valid-for": ["اعتبار", "Valid for"],
+    "open": [
+      "باز کردن",
+      "Open"
+    ],
+    "copy": [
+      "کپی پیوند",
+      "Copy the link"
+    ],
+    "copied": [
+      "کپی شد",
+      "Copied"
+    ],
+    "valid-for": [
+      "اعتبار",
+      "Valid for"
+    ],
     "minutes": [
       "{count, plural, one {یک دقیقه} other {# دقیقه}}",
       "{count, plural, one {one minute} other {# minutes}}"
@@ -788,41 +1220,129 @@
       "اگر پیوند به دست دیگری افتاد، همهٔ پیوندها را باطل کنید.",
       "If a link reaches the wrong person, revoke them all."
     ],
-    "revoke-all": ["ابطال همهٔ پیوندها", "Revoke all links"],
-    "row": ["ردیف {number, number}", "Row {number, number}"],
+    "revoke-all": [
+      "ابطال همهٔ پیوندها",
+      "Revoke all links"
+    ],
+    "row": [
+      "ردیف {number, number}",
+      "Row {number, number}"
+    ],
     "inner-row": [
       "ردیف {number, number} درون ردیف {outer, number}",
       "Row {number, number} inside row {outer, number}"
     ],
-    "row-of": ["{place}: {shape}", "{place}: {shape}"],
+    "row-of": [
+      "{place}: {shape}",
+      "{place}: {shape}"
+    ],
     "row-with": [
       "{place}، {shape}، {count, plural, =0 {بدون بلوک} one {یک بلوک} other {# بلوک}}",
       "{place}, {shape}, {count, plural, =0 {no blocks} one {one block} other {# blocks}}"
     ],
-    "at-start": ["در ابتدای صفحه", "At the top of the page"],
-    "after-row": ["بعد از {place}", "After {place}"],
-    "column": ["ستون {number, number}", "Column {number, number}"],
-    "column-of": ["{place}، ستون {number, number}", "{place}, column {number, number}"],
-    "empty-column": ["بلوکی در این ستون نیست", "No blocks in this column"],
-    "no-rows": ["این صفحه هنوز ردیفی ندارد", "This page has no rows yet"],
-    "no-blocks": ["این صفحه هنوز بلوکی ندارد", "This page has no blocks yet"],
-    "unknown-block": ["بلوک ناشناخته", "Unknown block"],
-    "block-of": ["{type}: {words}", "{type}: {words}"],
-    "block-fields": ["محتوای بلوک", "Content of the block"],
-    "timed": ["زمان‌دار", "Timed"],
-    "members-only": ["فقط اعضا", "Members only"],
-    "shape-12": ["تمام‌عرض", "Full width"],
-    "shape-6-6": ["دو ستون برابر", "Two equal columns"],
-    "shape-4-4-4": ["سه ستون برابر", "Three equal columns"],
-    "shape-3-3-3-3": ["چهار ستون برابر", "Four equal columns"],
-    "shape-8-4": ["پهن و باریک", "Wide, then narrow"],
-    "shape-4-8": ["باریک و پهن", "Narrow, then wide"],
-    "shape-9-3": ["پهن‌تر و باریک‌تر", "Very wide, then narrow"],
-    "shape-3-9": ["باریک‌تر و پهن‌تر", "Narrow, then very wide"],
-    "bulk-label": ["برچسب", "Label"],
-    "preset-drafts": ["پیش‌نویس", "Drafts"],
-    "preset-published": ["منتشرشده", "Published"],
-    "preset-templates": ["الگوها", "Templates"],
-    "preset-mine": ["نوشته‌های من", "My entries"]
+    "at-start": [
+      "در ابتدای صفحه",
+      "At the top of the page"
+    ],
+    "after-row": [
+      "بعد از {place}",
+      "After {place}"
+    ],
+    "column": [
+      "ستون {number, number}",
+      "Column {number, number}"
+    ],
+    "column-of": [
+      "{place}، ستون {number, number}",
+      "{place}, column {number, number}"
+    ],
+    "empty-column": [
+      "بلوکی در این ستون نیست",
+      "No blocks in this column"
+    ],
+    "no-rows": [
+      "این صفحه هنوز ردیفی ندارد",
+      "This page has no rows yet"
+    ],
+    "no-blocks": [
+      "این صفحه هنوز بلوکی ندارد",
+      "This page has no blocks yet"
+    ],
+    "unknown-block": [
+      "بلوک ناشناخته",
+      "Unknown block"
+    ],
+    "block-of": [
+      "{type}: {words}",
+      "{type}: {words}"
+    ],
+    "block-fields": [
+      "محتوای بلوک",
+      "Content of the block"
+    ],
+    "timed": [
+      "زمان‌دار",
+      "Timed"
+    ],
+    "members-only": [
+      "فقط اعضا",
+      "Members only"
+    ],
+    "shape-12": [
+      "تمام‌عرض",
+      "Full width"
+    ],
+    "shape-6-6": [
+      "دو ستون برابر",
+      "Two equal columns"
+    ],
+    "shape-4-4-4": [
+      "سه ستون برابر",
+      "Three equal columns"
+    ],
+    "shape-3-3-3-3": [
+      "چهار ستون برابر",
+      "Four equal columns"
+    ],
+    "shape-8-4": [
+      "پهن و باریک",
+      "Wide, then narrow"
+    ],
+    "shape-4-8": [
+      "باریک و پهن",
+      "Narrow, then wide"
+    ],
+    "shape-9-3": [
+      "پهن‌تر و باریک‌تر",
+      "Very wide, then narrow"
+    ],
+    "shape-3-9": [
+      "باریک‌تر و پهن‌تر",
+      "Narrow, then very wide"
+    ],
+    "bulk-label": [
+      "برچسب",
+      "Label"
+    ],
+    "preset-drafts": [
+      "پیش‌نویس",
+      "Drafts"
+    ],
+    "preset-published": [
+      "منتشرشده",
+      "Published"
+    ],
+    "preset-templates": [
+      "الگوها",
+      "Templates"
+    ],
+    "preset-mine": [
+      "نوشته‌های من",
+      "My entries"
+    ],
+    "layout-closed": [
+      "نوع «{type}» با چیدمان سطر و ستون ساخته نمی‌شود، پس این نوشته چیدمانی ندارد. اگر لازم است، چیدمان را در تنظیمات همین نوع روشن کنید.",
+      "The type “{type}” is not built of rows and columns, so this entry has no layout. Turn the layout on in the type’s settings if it needs one."
+    ]
   }
 }
