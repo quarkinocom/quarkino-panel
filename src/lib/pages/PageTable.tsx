@@ -5,6 +5,7 @@ import Link from "next/link";
 import * as React from "react";
 
 import { DataTable, type DataColumn, type DataTableSelection } from "@/components/ui/data-table";
+import type { ColumnPreferences } from "@/hooks/useTablePreferences";
 import type { ListEndpoint, ListQuery, ListResult } from "@/lib/api/list-query";
 import { useList } from "@/lib/api/react/hooks";
 
@@ -130,6 +131,7 @@ export function PageTable({
   empty,
   emptyFiltered,
   selection,
+  columnPreferences,
 }: {
   source: RowSource<unknown>;
   columns: readonly PageColumn[];
@@ -145,6 +147,8 @@ export function PageTable({
   empty: React.ReactNode;
   emptyFiltered?: React.ReactNode;
   selection?: DataTableSelection;
+  /** The columns an operator chose, when the page draws their picker in its toolbar. */
+  columnPreferences?: { value: ColumnPreferences; onChange: (next: ColumnPreferences) => void };
 }) {
   const { config, offered, t, reading, viewHref, tools } = usePage();
   const tPages = useTranslations("pages");
@@ -296,6 +300,7 @@ export function PageTable({
       empty={empty}
       emptyFiltered={emptyFiltered}
       selection={selection}
+      columnPreferences={columnPreferences && { ...columnPreferences, picker: "elsewhere" }}
       onRetry={() => void rows.refetch()}
     />
   );

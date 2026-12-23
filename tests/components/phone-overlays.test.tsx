@@ -7,7 +7,7 @@ import test, { afterEach, beforeEach } from "node:test";
  * arranged by CSS there is nothing here to ask; a browser holds that.
  */
 import * as React from "react";
-import { act, fireEvent } from "@testing-library/react";
+import { act, fireEvent, screen } from "@testing-library/react";
 
 import { renderPanel } from "../support/render.tsx";
 import { setMediaQuery } from "../support/dom.ts";
@@ -136,11 +136,14 @@ test("a named layout draws its columns only, and the end figure keeps its headin
   assert.match(first.textContent ?? "", /Active/);
 });
 
-test("the order can still be changed where there are no headers to press", () => {
+test("the order can still be changed where there are no headers to press, from a small line", async () => {
   const asked: ListQuery[] = [];
-  const view = renderPanel(<Table onQueryChange={(query) => asked.push(query)} />);
-  const select = view.container.querySelector<HTMLSelectElement>('select[aria-label="Sort by"]')!;
-  fireEvent.change(select, { target: { value: "name:desc" } });
+  renderPanel(<Table onQueryChange={(query) => asked.push(query)} />);
+  // The board's "↓ newest" line, not a select that takes a row of its own.
+  assert.equal(document.querySelector('select[aria-label="Sort by"]'), null);
+  const line = screen.getByRole("button", { name: "Sort by: Default order" });
+  fireEvent.keyDown(line, { key: "Enter" });
+  fireEvent.click(await screen.findByRole("menuitemradio", { name: "Name, descending" }));
   assert.deepEqual(asked[0]?.sort, [{ field: "name", dir: "desc" }]);
 });
 

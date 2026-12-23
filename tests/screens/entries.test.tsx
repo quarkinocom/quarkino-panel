@@ -862,3 +862,22 @@ test("the entries an editor keeps as views are tabs above the list, each with it
   );
   assert.equal(drafts.getAttribute("aria-pressed"), "true");
 });
+
+test("the list's toolbar ends with its order and its columns", async () => {
+  const { sent } = renderScreen(<EntriesScreen view="list" />, all);
+  await screen.findByRole("row", { name: /Spring collection/ });
+  fireEvent.keyDown(screen.getByRole("button", { name: "Sort by: Default order" }), {
+    key: "Enter",
+  });
+  fireEvent.click(await screen.findByRole("menuitemradio", { name: "Title, ascending" }));
+  await waitFor(() =>
+    assert.ok(
+      sent.some(
+        ({ method, path, query }) =>
+          method === "GET" && /^\/admin\/entries\/?$/.test(path) && query?.sort === "title",
+      ),
+    ),
+  );
+  // The columns are picked from a button at the row's end, not one above the table.
+  assert.equal(screen.getAllByRole("button", { name: "Columns" }).length, 1);
+});

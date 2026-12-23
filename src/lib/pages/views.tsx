@@ -5,14 +5,17 @@ import * as React from "react";
 
 import { Breadcrumb, type BreadcrumbCrumb } from "@/components/ui/breadcrumb";
 import { Button } from "@/components/ui/button";
+import { ColumnPicker } from "@/components/ui/data-table";
 import { DetailShell } from "@/components/ui/detail-shell";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ErrorState } from "@/components/ui/error-state";
 import { FilterBar, type FilterDefinition } from "@/components/ui/filter-bar";
 import { HeadingLevelProvider } from "@/components/ui/heading-level";
 import { ListShell } from "@/components/ui/list-shell";
+import { ListSort } from "@/components/ui/list-sort";
 import { SkeletonText } from "@/components/ui/skeleton";
 import { useListQueryUrl } from "@/hooks/useListQueryUrl";
+import { useTablePreferences } from "@/hooks/useTablePreferences";
 import { isAppError } from "@/lib/api/app-error";
 import { clearedQuery, isFiltered, withFilter } from "@/lib/api/list-query";
 import { useSession } from "@/lib/api/react/SessionProvider";
@@ -85,7 +88,7 @@ function PageFrame({
 }
 
 export function ListView({ view, binding }: { view: PageListView; binding: ListBinding<unknown> }) {
-  const { t, reading, params, offered } = usePage();
+  const { t, reading, params, offered, config } = usePage();
   const tPages = useTranslations("pages");
   const title = t(view.title, params);
   const [asked, ask] = useListQueryUrl(PAGE);
@@ -93,6 +96,12 @@ export function ListView({ view, binding }: { view: PageListView; binding: ListB
   const { query, setQuery } = saved;
   const rows = useRows(binding, query);
   const { result, error, endpoint } = rows;
+  const [arranged, arrange] = useTablePreferences(`${config.id}:${view.path}`);
+  const listed = view.columns.filter(({ id }) => binding.columns[id] !== undefined);
+  const sorts = listed.flatMap(({ id, label }) => {
+    const field = binding.columns[id]?.sort;
+    return field && endpoint.sortable?.includes(field) ? [{ field, label: t(label) }] : [];
+  });
   // The whole list's count, for the "all" tab: read whenever the list shows
   // all of it, and kept while a view narrows it.
   const [whole, setWhole] = React.useState<number>();
@@ -220,6 +229,24 @@ export function ListView({ view, binding }: { view: PageListView; binding: ListB
             resultCount={result?.total}
             searchPlaceholder={view.search && t(view.search)}
             searching={rows.isFetching}
+            // A phone orders its cards from the line above them, and has no columns to pick.
+            end={
+              <div className="flex items-center gap-2 max-md:hidden">
+                <ListSort
+                  fields={sorts}
+                  query={query}
+                  onQueryChange={setQuery}
+                  disabled={!result}
+                />
+                <ColumnPicker
+                  iconOnly
+                  columns={listed.map(({ id, label }) => ({ id, header: t(label) }))}
+                  preferences={arranged}
+                  onChange={arrange}
+                  lockedId={listed[0]?.id}
+                />
+              </div>
+            }
           />
         )}
         {bulk && (
@@ -250,6 +277,7 @@ export function ListView({ view, binding }: { view: PageListView; binding: ListB
             rows={rows}
             query={query}
             onQueryChange={setQuery}
+            columnPreferences={searchable ? { value: arranged, onChange: arrange } : undefined}
             empty={emptyHere}
             emptyFiltered={
               <EmptyState

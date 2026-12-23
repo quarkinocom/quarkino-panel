@@ -1,5 +1,6 @@
 "use client";
 
+import { Columns3 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import * as React from "react";
 
@@ -11,6 +12,7 @@ import { rowWindow, type OpenPanel } from "@/components/ui/data-table-window";
 import { DISCLOSURE_CONTROL_SIZE, hitSlop } from "@/components/ui/hit-slop";
 import { ErrorState } from "@/components/ui/error-state";
 import { Pagination } from "@/components/ui/pagination";
+import { ListSort } from "@/components/ui/list-sort";
 import { NativeSelect } from "@/components/ui/native-select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/spinner";
@@ -199,6 +201,11 @@ export interface DataTableProps<T> extends Omit<
   columnPreferences?: {
     value: ColumnPreferences;
     onChange: (next: ColumnPreferences) => void;
+    /**
+     * `elsewhere` when the caller draws `ColumnPicker` itself, at the end of
+     * its toolbar; the table then keeps only what the picker chose.
+     */
+    picker?: "inline" | "elsewhere";
   };
   /**
    * Turns on the disclosure column. Omit and the table has no expandable rows
@@ -733,8 +740,8 @@ export function DataTable<T>({
       {...props}
       className={cn("flex flex-col gap-4", className)}
     >
-      {!mobile && columnPreferences && (
-        <ColumnControls
+      {!mobile && columnPreferences && columnPreferences.picker !== "elsewhere" && (
+        <ColumnPicker
           columns={columns}
           preferences={columnPreferences.value}
           onChange={columnPreferences.onChange}
@@ -1134,8 +1141,6 @@ function CardControls<T>({
   const t = useTranslations("tables.data");
   if (columns.length === 0 && !selectPage) return null;
   const fieldOf = (column: DataColumn<T>) => column.sortField ?? column.id;
-  const sorted = columns.find((column) => sortDirectionFor(query, fieldOf(column)));
-  const value = sorted ? `${fieldOf(sorted)}:${sortDirectionFor(query, fieldOf(sorted))}` : "";
 
   return (
     <div className="flex items-center gap-3">
@@ -1147,41 +1152,13 @@ function CardControls<T>({
           aria-label={t("select-page")}
         />
       )}
-      {columns.length > 0 && (
-        <NativeSelect
-          aria-label={t("sort-by")}
-          value={value}
-          disabled={disabled}
-          onChange={(event) => {
-            const chosen = event.target.value;
-            const split = chosen.lastIndexOf(":");
-            if (split < 0) {
-              if (sorted) onQueryChange(withSort(query, fieldOf(sorted), undefined));
-              return;
-            }
-            onQueryChange(
-              withSort(
-                query,
-                chosen.slice(0, split),
-                chosen.slice(split + 1) === "desc" ? "desc" : "asc",
-              ),
-            );
-          }}
-          className="w-auto max-w-full"
-        >
-          <option value="">{t("sort-none")}</option>
-          {columns.map((column) => (
-            <React.Fragment key={column.id}>
-              <option value={`${fieldOf(column)}:asc`}>
-                {t("sort-option-asc", { column: column.header })}
-              </option>
-              <option value={`${fieldOf(column)}:desc`}>
-                {t("sort-option-desc", { column: column.header })}
-              </option>
-            </React.Fragment>
-          ))}
-        </NativeSelect>
-      )}
+      <ListSort
+        look="line"
+        fields={columns.map((column) => ({ field: fieldOf(column), label: column.header }))}
+        query={query}
+        disabled={disabled}
+        onQueryChange={onQueryChange}
+      />
     </div>
   );
 }
@@ -1661,19 +1638,23 @@ function ResizeGrip({
  * keyboard-native — checkboxes and move buttons — with the drag added on top of
  * something that already worked without it.
  */
-function ColumnControls<T>({
+export function ColumnPicker<T>({
   columns,
   preferences,
   onChange,
   lockedId,
+  iconOnly,
 }: {
-  columns: readonly DataColumn<T>[];
+  columns: readonly Pick<DataColumn<T>, "id" | "header" | "defaultHidden">[];
   preferences: ColumnPreferences;
   onChange: (next: ColumnPreferences) => void;
   /** The column that says which row this is. Hiding it leaves a table of anonymous cells. */
   lockedId?: string;
+  /** A square button at the end of a toolbar, as the board draws it; its name is the word. */
+  iconOnly?: boolean;
 }) {
   const t = useTranslations("tables.data");
+  const locale = useLocale();
   const [dragging, setDragging] = React.useState<string | null>(null);
 
   // Resolved the same way the table resolves it, and it has to be the same
@@ -1722,11 +1703,24 @@ function ColumnControls<T>({
   return (
     <Popover>
       <PopoverTrigger asChild>
-        <Button size="sm" variant="outline" className="self-start">
-          {t("columns")}
+        <Button
+          size="sm"
+          variant="outline"
+          className={cn("self-start", iconOnly && "relative size-10 shrink-0 px-0")}
+        >
+          {iconOnly && <Columns3 aria-hidden className="size-4.5 shrink-0" />}
+          <span className={cn(iconOnly && "sr-only")}>{t("columns")}</span>
           {hiddenCount > 0 && (
-            <span className="text-foreground-subtle tabular-nums">
-              {t("columns-hidden", { count: hiddenCount })}
+            <span
+              className={cn(
+                "text-foreground-subtle tabular-nums",
+                iconOnly &&
+                  "bg-primary text-on-primary rounded-chip absolute -end-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center px-1 text-xs",
+              )}
+            >
+              {iconOnly
+                ? formatNumber(hiddenCount, { locale })
+                : t("columns-hidden", { count: hiddenCount })}
             </span>
           )}
         </Button>
