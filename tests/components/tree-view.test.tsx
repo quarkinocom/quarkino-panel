@@ -120,6 +120,10 @@ test("a node's icon is hidden, and its meta sits at the end and is read as its d
   const meta = document.getElementById(asia.getAttribute("aria-describedby")!)!;
   assert.equal(meta.textContent, "Continent · 48 inside");
   assert.ok(asia.contains(meta));
+  // The name is what the row shows: the meta is kept out of it, not a label
+  // that leaves visible words out.
+  assert.equal(meta.getAttribute("aria-hidden"), "true");
+  assert.equal(asia.getAttribute("aria-label"), null);
   // A node with no meta has no description, and its name is its own words.
   const europe = item("Europe");
   assert.equal(europe.getAttribute("aria-describedby"), null);

@@ -261,13 +261,8 @@ export function TreeView({
               key={row.node.id}
               id={`tree-${row.node.id}`}
               role="treeitem"
-              // The meta is inside the row and would be read into its name: the
-              // name is said apart, and the meta after it as the description.
-              aria-label={
-                described
-                  ? [row.node.label, row.node.locked && t("locked")].filter(Boolean).join(" ")
-                  : undefined
-              }
+              // The meta is hidden from the name, which stays what the row
+              // shows, and read after it as the description.
               aria-describedby={described ? `tree-${row.node.id}-meta` : undefined}
               aria-level={row.depth + 1}
               aria-posinset={row.index + 1}
@@ -340,6 +335,7 @@ export function TreeView({
               {described && (
                 <span
                   id={`tree-${row.node.id}-meta`}
+                  aria-hidden="true"
                   className="text-theme-xs text-foreground-muted ms-auto truncate ps-3"
                 >
                   {meta}
