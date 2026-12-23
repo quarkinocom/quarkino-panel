@@ -63,6 +63,7 @@ const list: ListBinding<Listed> = {
   rowId: ({ id = "" }) => id,
   rowName: ({ title }, { words }) => title || words("untitled"),
   rowParams: ({ id = "" }) => ({ id }),
+  counts: [{ words: "count-total" }],
   columns: {
     title: { value: ({ title }) => title },
     status: { value: ({ status }, reading) => standing(status, reading) },
@@ -167,6 +168,7 @@ const fieldList: ListBinding<Bank> = {
   rowId: ({ id = "" }) => id,
   rowName: ({ label, key }) => label || key || "",
   rowParams: ({ id = "" }) => ({ id }),
+  counts: [{ words: "count-questions" }],
   columns: {
     label: { value: ({ label }) => label },
     key: { value: ({ key }) => key },

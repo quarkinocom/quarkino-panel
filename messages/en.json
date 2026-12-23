@@ -1664,7 +1664,8 @@
         "edit-title": "Edit {name}",
         "edit-submit": "Save",
         "edit-toast": "Currency saved",
-        "no-rates": "No rates yet"
+        "no-rates": "No rates yet",
+        "count-total": "{count, plural, one {# currency} other {# currencies}}"
       }
     },
     "my-account": {
@@ -2374,7 +2375,9 @@
         "boxes": "Features that are on",
         "count": "{count, plural, =0 {Nothing changed} one {# change to send} other {# changes to send}}",
         "partial": "Not every change was made",
-        "partial-body": "These were refused. Try each alone to see why."
+        "partial-body": "These were refused. Try each alone to see why.",
+        "count-total": "{count, plural, one {# feature} other {# features}}",
+        "count-on": "{count, plural, other {# on}}"
       }
     },
     "divisions": {
@@ -2900,7 +2903,8 @@
         "partial-body": "{saved, number} of {total, number} saved. The rest were refused and stay open.",
         "leave": "Leave without saving?",
         "leave-body": "The changes in this group are not saved yet and would be lost.",
-        "leave-anyway": "Leave"
+        "leave-anyway": "Leave",
+        "count-total": "{count, plural, one {# setting} other {# settings}}"
       }
     },
     "instance": {
@@ -3183,7 +3187,8 @@
         "point-entry": "Entry",
         "point-entries": "Composed into it",
         "point-empty": "Nothing is composed into it",
-        "point-replacement": "Use instead"
+        "point-replacement": "Use instead",
+        "count-failed": "{count, plural, one {# failed job} other {# failed jobs}}"
       }
     },
     "upload-policies": {
@@ -3481,7 +3486,8 @@
           "avif": "AVIF",
           "jpeg": "JPEG",
           "png": "PNG"
-        }
+        },
+        "count-total": "{count, plural, one {# policy} other {# policies}}"
       }
     },
     "documents": {
@@ -3830,7 +3836,8 @@
         "from-date": "From {date}",
         "no-versions": "No versions yet",
         "nothing-to-read": "No version is in force, so there is no text to read.",
-        "new-version": "New version"
+        "new-version": "New version",
+        "count-total": "{count, plural, one {# document} other {# documents}}"
       }
     },
     "service-clients": {
@@ -4111,7 +4118,8 @@
         "key-box": "The whole key",
         "key-copy": "Copy the key",
         "key-copied": "Copied",
-        "key-callout": "If it is lost, issue a new key and revoke this one."
+        "key-callout": "If it is lost, issue a new key and revoke this one.",
+        "count-total": "{count, plural, one {# client} other {# clients}}"
       }
     },
     "users": {
@@ -4554,7 +4562,9 @@
           "FAILED": "Failed",
           "EXPIRED": "Expired",
           "DISCHARGED": "Carried out"
-        }
+        },
+        "count-total": "{count, plural, one {# account} other {# accounts}}",
+        "count-admins": "{count, plural, one {# admin} other {# admins}}"
       }
     },
     "profile-fields": {
@@ -4952,7 +4962,8 @@
         "edit-title": "Edit “{name}”",
         "edit-submit": "Save",
         "edit-toast": "Changes saved",
-        "back-on": "The field is asked again"
+        "back-on": "The field is asked again",
+        "count-total": "{count, plural, one {# field} other {# fields}}"
       }
     },
     "security": {
@@ -5234,7 +5245,11 @@
         "store-down": "If the counter store is down",
         "refuses": "Refuses",
         "lets-through": "Lets through",
-        "hourly": "Counters are hourly: a “60 minute” window starts at the top of an hour and may span two."
+        "hourly": "Counters are hourly: a “60 minute” window starts at the top of an hour and may span two.",
+        "count-total": "{count, plural, one {# active block} other {# active blocks}}",
+        "count-attempts": "{count, plural, one {# sign-in attempt} other {# sign-in attempts}}",
+        "count-admin": "{count, plural, other {# in the admin panel}}",
+        "count-failed": "{count, plural, other {# failed}}"
       }
     },
     "organizations": {
@@ -5796,7 +5811,8 @@
         "edit-title": "Edit “{name}”",
         "edit-submit": "Save",
         "edit-toast": "Changes saved",
-        "erased": "{count, plural, =0 {No memberships} one {# membership} other {# memberships}} will be erased, with its orders, entries, carts, cases, coupons, invitations and storefront keys."
+        "erased": "{count, plural, =0 {No memberships} one {# membership} other {# memberships}} will be erased, with its orders, entries, carts, cases, coupons, invitations and storefront keys.",
+        "count-total": "{count, plural, one {# organisation} other {# organisations}}"
       }
     },
     "roles": {
@@ -6233,7 +6249,8 @@
           "subscriptions-report": "Subscription reports",
           "instance-manage": "Manage the instance",
           "locales-manage": "Languages"
-        }
+        },
+        "count-total": "{count, plural, one {# role} other {# roles}}"
       }
     },
     "taxonomies": {
@@ -6551,7 +6568,8 @@
         "edit-toast": "Changes saved",
         "term-edit-title": "Edit “{name}”",
         "term-edit-submit": "Save",
-        "term-edit-toast": "Term saved"
+        "term-edit-toast": "Term saved",
+        "count-total": "{count, plural, one {# taxonomy} other {# taxonomies}}"
       }
     },
     "menus": {
@@ -6914,7 +6932,8 @@
         "hidden": "Item hidden",
         "pick-item": "Pick an item to see its actions. Move it with Alt and the arrow keys.",
         "branch-size": "{count, plural, =0 {It has nothing below it.} one {# item below it goes too.} other {# items below it go too.}}",
-        "menu-items": "{count, plural, =0 {No items go with it.} one {# item goes with it.} other {# items go with it.}}"
+        "menu-items": "{count, plural, =0 {No items go with it.} one {# item goes with it.} other {# items go with it.}}",
+        "count-total": "{count, plural, one {# menu} other {# menus}}"
       }
     },
     "submissions": {
@@ -7162,7 +7181,9 @@
         "no-answer": "No answer",
         "file-answer": "Private file • {id}",
         "received": "Received {date}",
-        "file-note": "A file the sender attached cannot be opened in the panel."
+        "file-note": "A file the sender attached cannot be opened in the panel.",
+        "count-total": "{count, plural, one {# lead} other {# leads}}",
+        "count-unread": "{count, plural, other {# unread}}"
       }
     },
     "forms": {
@@ -7556,7 +7577,9 @@
         "used-in-more": "and {count, plural, one {# more form} other {# more forms}}",
         "used-in-first": "Take it out of these forms before deleting it.",
         "used-in-unread": "Which forms hold this question could not be read. If one does, the delete is refused.",
-        "required-here": "Required"
+        "required-here": "Required",
+        "count-total": "{count, plural, one {# form} other {# forms}}",
+        "count-questions": "{count, plural, one {# question} other {# questions}}"
       }
     },
     "layout-templates": {
@@ -7826,7 +7849,8 @@
         "column-line": "Column {n, number}: {blocks}",
         "empty-column": "empty",
         "with-data": "{name} (with default data)",
-        "rows-label": "Rows of “{name}”"
+        "rows-label": "Rows of “{name}”",
+        "count-total": "{count, plural, one {# template} other {# templates}}"
       }
     },
     "media": {
@@ -8243,7 +8267,8 @@
         "pictures": "Pictures",
         "no-pictures": "No pictures were found.",
         "remove-poster": "Remove the poster",
-        "poster-removed": "Poster removed"
+        "poster-removed": "Poster removed",
+        "count-total": "{count, plural, one {# file} other {# files}}"
       }
     },
     "links": {
@@ -9052,7 +9077,11 @@
         "hand-picked": "hand-picked key",
         "expires": "Expires {when}",
         "clicks": "Clicks",
-        "clicks-total": "{count, number} clicks in this window · {lifetime, number} lifetime"
+        "clicks-total": "{count, number} clicks in this window · {lifetime, number} lifetime",
+        "count-total": "{count, plural, one {# rule} other {# rules}}",
+        "count-patterns": "{count, plural, one {# pattern} other {# patterns}}",
+        "count-not-found": "{count, plural, other {# waiting}}",
+        "count-short-links": "{count, plural, one {# link} other {# links}}"
       }
     },
     "translation": {
@@ -9553,7 +9582,9 @@
         "characters": "{count, number} characters",
         "source-shows": "The source fills what is empty",
         "nothing-to-do-body": "Each entry chosen is translated already, or has nothing to translate.",
-        "file-more": "{count, plural, one {{count, number} more problem} other {{count, number} more problems}}"
+        "file-more": "{count, plural, one {{count, number} more problem} other {{count, number} more problems}}",
+        "count-review": "{count, plural, one {# draft with machine text} other {# drafts with machine text}}",
+        "count-terms": "{count, plural, one {# term} other {# terms}}"
       }
     },
     "content-types": {
@@ -10416,7 +10447,11 @@
         "not-set": "Not set",
         "on": "On",
         "nothing-changed": "You have not changed anything yet.",
-        "source-line-kind": "Kinds of order line"
+        "source-line-kind": "Kinds of order line",
+        "count-total": "{count, plural, one {# type} other {# types}}",
+        "count-blocks": "{count, plural, one {# block} other {# blocks}}",
+        "count-fields": "{count, plural, one {# active field} other {# active fields}}",
+        "count-sets": "{count, plural, one {# set} other {# sets}}"
       }
     },
     "entries": {
@@ -11567,7 +11602,10 @@
         "shape-8-4": "Wide, then narrow",
         "shape-4-8": "Narrow, then wide",
         "shape-9-3": "Very wide, then narrow",
-        "shape-3-9": "Narrow, then very wide"
+        "shape-3-9": "Narrow, then very wide",
+        "count-total": "{count, plural, one {# entry} other {# entries}}",
+        "count-drafts": "{count, plural, one {# draft} other {# drafts}}",
+        "count-in-trash": "{count, plural, one {# entry in the trash} other {# entries in the trash}}"
       }
     },
     "newsletter": {
@@ -11657,7 +11695,9 @@
         "close": "Close",
         "open-account": "Open the account",
         "erased-account": "Erased account",
-        "row-note": "No full consent history is available; only the latest times of confirming and leaving are kept."
+        "row-note": "No full consent history is available; only the latest times of confirming and leaving are kept.",
+        "count-total": "{count, plural, one {# address} other {# addresses}}",
+        "count-subscribed": "{count, plural, other {# subscribed}}"
       }
     },
     "campaigns": {
@@ -12248,7 +12288,8 @@
         "send-summary": "{channel} · {audience} · {class} · {when}",
         "at-once": "as soon as it is sent",
         "not-ready": "This audience is no longer available, so it cannot be sent.",
-        "test-failed": "The test could not be sent"
+        "test-failed": "The test could not be sent",
+        "count-total": "{count, plural, one {# broadcast} other {# broadcasts}}"
       }
     },
     "ugc": {
@@ -12549,7 +12590,11 @@
         "review-by": "Review by {name}",
         "detail-sub": "On {entry}",
         "official-reply": "Official reply",
-        "likes": "{likes, number} / {dislikes, number}"
+        "likes": "{likes, number} / {dislikes, number}",
+        "count-total": "{count, plural, one {# post} other {# posts}}",
+        "count-waiting": "{count, plural, other {# waiting for review}}",
+        "count-profiles": "{count, plural, one {# profile} other {# profiles}}",
+        "count-profiles-waiting": "{count, plural, other {# waiting}}"
       }
     },
     "ugc-reported": {
@@ -12777,7 +12822,9 @@
         "review-by": "Review by {name}",
         "detail-sub": "On {entry}",
         "official-reply": "Official reply",
-        "likes": "{likes, number} / {dislikes, number}"
+        "likes": "{likes, number} / {dislikes, number}",
+        "count-total": "{count, plural, one {# reported post} other {# reported posts}}",
+        "count-still-shown": "{count, plural, other {# still shown}}"
       }
     },
     "inventory": {
@@ -13659,7 +13706,12 @@
         "transfer-same": "Choose a location other than the one it leaves.",
         "transfer-short": "The location it leaves does not hold that many.",
         "transfer-no-place": "One of the two locations was not found. Check the ids.",
-        "transfer-unanswered": "No answer came, so it is not known whether it was moved. Send the same again: it is moved once."
+        "transfer-unanswered": "No answer came, so it is not known whether it was moved. Send the same again: it is moved once.",
+        "count-total": "{count, plural, one {# unit} other {# units}}",
+        "count-low": "{count, plural, other {# low}}",
+        "count-out": "{count, plural, other {# out}}",
+        "count-stocktakes": "{count, plural, one {# stocktake} other {# stocktakes}}",
+        "count-open-stocktakes": "{count, plural, other {# open}}"
       }
     },
     "shipping": {
@@ -15158,7 +15210,8 @@
         "edit-title": "Edit “{name}”",
         "edit-submit": "Save",
         "edit-toast": "Key saved",
-        "unit": "Unit"
+        "unit": "Unit",
+        "count-total": "{count, plural, one {# form} other {# forms}}"
       }
     },
     "notifications": {
@@ -16163,7 +16216,10 @@
           "fcm_project_id": "Small letters, digits and hyphens, 6 to 30 characters, starting with a letter.",
           "fcm_client_email": "A service account address ending in .iam.gserviceaccount.com.",
           "dialect_pattern": "Write telegram or bale."
-        }
+        },
+        "count-total": "{count, plural, one {# channel} other {# channels}}",
+        "count-active": "{count, plural, other {# active}}",
+        "count-reminders": "{count, plural, one {# reminder} other {# reminders}}"
       }
     },
     "orders": {
@@ -17465,7 +17521,9 @@
         "payment-CLAIMED": "Receipt to check",
         "payment-CONFIRMED": "Confirmed",
         "payment-FAILED": "Failed",
-        "payment-CANCELLED": "Cancelled"
+        "payment-CANCELLED": "Cancelled",
+        "count-total": "{count, plural, one {# order} other {# orders}}",
+        "count-drafts": "{count, plural, one {# open draft} other {# open drafts}}"
       }
     },
     "order-workflow": {
@@ -18062,7 +18120,8 @@
         "doc-rejected": "Rejected",
         "moved": "moved it from {from} to {to}",
         "no-timeline": "Nothing has happened yet",
-        "by": "by {name}"
+        "by": "by {name}",
+        "count-total": "{count, plural, one {# case} other {# cases}}"
       }
     },
     "webhooks": {
@@ -18400,7 +18459,8 @@
         "delivered-at": "Delivered at",
         "payload-note": "The payload and the receiver’s body are not here. See the event’s schema under Subscribable events.",
         "copy": "Copy",
-        "copied": "Copied"
+        "copied": "Copied",
+        "count-total": "{count, plural, one {# subscription} other {# subscriptions}}"
       }
     },
     "claims": {
@@ -18765,7 +18825,9 @@
         "raised-on": "raised {when}",
         "yes": "Yes",
         "no": "No",
-        "finalise-lost": "No answer came. The return was read again; check its state before trying again."
+        "finalise-lost": "No answer came. The return was read again; check its state before trying again.",
+        "count-total": "{count, plural, one {# return} other {# returns}}",
+        "count-received": "{count, plural, other {# received and waiting}}"
       }
     },
     "caseDocuments": {
@@ -19332,7 +19394,8 @@
         "edit-toast": "Collection saved",
         "member": "{type} {id}",
         "too-many": "More than {max, number} members cannot be arranged in this window.",
-        "nothing-to-order": "Arranging needs at least two members."
+        "nothing-to-order": "Arranging needs at least two members.",
+        "count-total": "{count, plural, one {# collection} other {# collections}}"
       }
     },
     "membership-plans": {
@@ -19667,7 +19730,9 @@
         "unit-DAY": "Day",
         "unit-WEEK": "Week",
         "unit-MONTH": "Month",
-        "unit-YEAR": "Year"
+        "unit-YEAR": "Year",
+        "count-total": "{count, plural, one {# plan} other {# plans}}",
+        "count-active": "{count, plural, other {# active}}"
       }
     },
     "customer-groups": {
@@ -20117,7 +20182,9 @@
         "list-off": "Off",
         "scheduled": "Scheduled",
         "ended": "Ended",
-        "no-lists": "No price lists"
+        "no-lists": "No price lists",
+        "count-total": "{count, plural, one {# group} other {# groups}}",
+        "count-price-lists": "{count, plural, one {# list} other {# lists}}"
       }
     },
     "coupons": {
@@ -20535,7 +20602,8 @@
             "plain": "{rule} ({settings})",
             "setting": "{setting}: {value}"
           }
-        }
+        },
+        "count-total": "{count, plural, one {# code} other {# codes}}"
       }
     },
     "tax": {
@@ -21684,7 +21752,9 @@
         "last-run-why": "{line}. {reason}",
         "run-why-failed": "Nobody received it.",
         "run-why-partial": "Not every recipient received it.",
-        "run-why-skipped": "It was not sent."
+        "run-why-skipped": "It was not sent.",
+        "count-total": "{count, plural, one {# report} other {# reports}}",
+        "count-schedules": "{count, plural, one {# schedule} other {# schedules}}"
       }
     },
     "platform": {
@@ -21961,7 +22031,8 @@
         "label-removed": "Label removed",
         "label-kept": "Kept for other operators",
         "remove-label": "Remove the “{name}” label",
-        "remove": "Remove"
+        "remove": "Remove",
+        "count-labels": "{count, plural, one {# label} other {# labels}}"
       }
     },
     "wallet-deposits": {
@@ -22349,7 +22420,8 @@
         "off": "Off",
         "not-sellable": "Not sellable",
         "detail-sub": "{key} · credit in {currency} · created {date}",
-        "no-store": "No store"
+        "no-store": "No store",
+        "count-total": "{count, plural, one {# product} other {# products}}"
       }
     },
     "wallets": {
@@ -22708,7 +22780,9 @@
         "close": "Close",
         "confirm": "Confirm",
         "reject": "Reject",
-        "unknown-payer": "Unknown payer"
+        "unknown-payer": "Unknown payer",
+        "count-total": "{count, plural, one {# payment} other {# payments}}",
+        "count-to-review": "{count, plural, one {# receipt to review} other {# receipts to review}}"
       }
     },
     "refund-attempts": {
@@ -22894,7 +22968,8 @@
         "no-holder": "Unknown",
         "hours-left": "Time left",
         "release": "Release",
-        "extend": "Extend"
+        "extend": "Extend",
+        "count-total": "{count, plural, one {# piece held} other {# pieces held}}"
       }
     },
     "export-destinations": {
@@ -23119,7 +23194,8 @@
         }
       },
       "words": {
-        "sealed": "Stored sealed; never shown again"
+        "sealed": "Stored sealed; never shown again",
+        "count-total": "{count, plural, one {# destination} other {# destinations}}"
       }
     },
     "exports": {
@@ -23654,7 +23730,11 @@
         "run-delivered": "Delivered",
         "no-runs": "No runs yet",
         "live-title": "Live data",
-        "personal-column": "{name} · personal"
+        "personal-column": "{name} · personal",
+        "count-total": "{count, plural, one {# job} other {# jobs}}",
+        "count-running": "{count, plural, other {# running}}",
+        "count-presets": "{count, plural, one {# column set} other {# column sets}}",
+        "count-schedules": "{count, plural, one {# scheduled export} other {# scheduled exports}}"
       }
     },
     "audit": {
@@ -23889,7 +23969,9 @@
         "entry-note": "This row says that something changed. It does not say from what to what.",
         "close": "Close",
         "export-note": "The file is built as an export job.",
-        "no-acts": "No act was recorded"
+        "no-acts": "No act was recorded",
+        "count-total": "{count, plural, one {# entry} other {# entries}}",
+        "count-visits": "{count, plural, one {# visit} other {# visits}}"
       }
     },
     "imports": {
@@ -24134,7 +24216,8 @@
         "e-row-service_failed": "Row {value} could not be processed.",
         "e-row-write_failed": "Row {value} could not be saved.",
         "apply-nothing-title": "Nothing would be written",
-        "apply-warn-title": "There is no undo"
+        "apply-warn-title": "There is no undo",
+        "count-total": "{count, plural, one {# kind of import} other {# kinds of import}}"
       }
     }
   }

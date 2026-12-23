@@ -66,6 +66,7 @@ const listing: ListBinding<Listed> = {
   rowId: (menu) => menu.id,
   rowName: (menu) => menu.name,
   rowParams: ({ id }) => ({ id }),
+  counts: [{ words: "count-total" }],
   columns: {
     name: { value: (menu) => menu.name },
     slug: { value: (menu) => menu.slug },

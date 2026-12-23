@@ -36,6 +36,7 @@ const list: ListBinding<Entry> = {
   operation: listAuditLogs,
   rowId: (entry) => entry.id,
   rowName: (entry) => entry.action,
+  counts: [{ words: "count-total" }],
   columns: {
     when: { value: (entry) => entry.createdAt, sort: "createdAt" },
     actor: {
@@ -58,6 +59,7 @@ const visits: ListBinding<Visit> = {
   rowId: (visit) => visit.visitId,
   rowName: (visit, { words }) => visit.subject?.displayName ?? words("system"),
   rowParams: ({ visitId }) => ({ visitId }),
+  counts: [{ words: "count-visits" }],
   columns: {
     op: { value: (visit) => person(visit.operator) },
     who: { value: (visit) => person(visit.subject) },

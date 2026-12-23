@@ -70,6 +70,7 @@ const list: ListBinding<Listed> = {
   rowId: (org) => org.id,
   rowName: (org) => org.name,
   rowParams: ({ id }) => ({ id }),
+  counts: [{ words: "count-total" }],
   columns: {
     name: {
       value: (org, { words }) => ({

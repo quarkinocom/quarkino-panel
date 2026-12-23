@@ -40,6 +40,7 @@ const list: ListBinding<Listed> = {
   rowId: (coupon) => coupon.id,
   rowName: (coupon) => coupon.code,
   rowParams: ({ id }) => ({ id }),
+  counts: [{ words: "count-total" }],
   filters: { created: { key: "created", range: true } },
   columns: {
     code: { value: (coupon) => coupon.code, sort: "code" },

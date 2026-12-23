@@ -15,6 +15,7 @@ const list: ListBinding<Importer> = {
   rowId: (importer) => importer.key!,
   rowName: (importer) => importer.label ?? importer.key!,
   rowParams: (importer) => ({ key: importer.key! }),
+  counts: [{ words: "count-total" }],
   searchText: (importer) => `${importer.label ?? ""} ${importer.key ?? ""}`,
   columns: {
     name: { value: (importer) => importer.label },

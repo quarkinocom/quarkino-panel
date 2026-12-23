@@ -19,6 +19,7 @@ const list: ListBinding<Listed> = {
   operation: listPaymentTransactions,
   rowId: ({ id }) => id,
   rowName: ({ trackingCode, id }) => trackingCode ?? id,
+  counts: [{ words: "count-total" }, { words: "count-to-review", filters: { status: "CLAIMED" } }],
   columns: {
     code: { value: ({ trackingCode }) => trackingCode },
     payer: { value: (payment, reading) => ({ title: payerOf(payment, reading) }) },

@@ -94,6 +94,7 @@ const list: ListBinding<TypeRow> = {
   rowId: ({ id }) => id!,
   rowName: ({ name, key }) => name ?? key ?? "",
   rowParams: ({ id }) => ({ id: id! }),
+  counts: [{ words: "count-total" }, { words: "count-blocks", filters: { kind: "BLOCK" } }],
   columns: {
     name: { value: ({ name, description }) => ({ title: name ?? "", subtitle: description }) },
     key: { value: ({ key }) => key },
@@ -371,6 +372,7 @@ const fields: ListBinding<Field> = {
   rowId: ({ id }) => id!,
   rowName: ({ label, key }) => label ?? key ?? "",
   rowParams: ({ id }) => ({ id: id! }),
+  counts: [{ words: "count-fields" }],
   columns: {
     l: { value: ({ label, key }) => ({ title: label ?? "", subtitle: key }) },
     ty: { value: ({ type }) => typeChip(type) },
@@ -538,6 +540,7 @@ const fieldSets: ListBinding<FieldSet> = {
   rowId: ({ id }) => id!,
   rowName: ({ name, key }) => name ?? key ?? "",
   rowParams: ({ id }) => ({ id: id! }),
+  counts: [{ words: "count-sets" }],
   columns: {
     n: { value: ({ name, key }) => ({ title: name ?? "", subtitle: key }), sort: "key" },
     m: { value: ({ members }) => members?.length ?? 0 },

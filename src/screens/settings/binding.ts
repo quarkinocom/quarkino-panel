@@ -14,6 +14,7 @@ const keys: ListBinding<Setting> = {
   operation: listSettings,
   rowId: (setting) => setting.key,
   rowName: (setting) => setting.key,
+  counts: [{ words: "count-total" }],
   filters: {
     group: {
       key: "group",

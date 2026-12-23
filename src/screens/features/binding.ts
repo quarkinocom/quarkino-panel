@@ -13,6 +13,7 @@ const list: ListBinding<Feature> = {
   ...everyFeature,
   rowId: (feature) => feature.key,
   rowName: (feature) => feature.label,
+  counts: [{ words: "count-total" }, { words: "count-on", filters: { state: "on" } }],
   searchText: (feature) => `${feature.label} ${feature.key} ${feature.description ?? ""}`,
   filters: {
     group: {

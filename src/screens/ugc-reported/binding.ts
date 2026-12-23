@@ -15,6 +15,12 @@ export const binding: PageBinding = {
       // The list is always the reported posts, so there is no filter for it.
       filters: queueFilters,
       query: () => ({ filters: { reportedOnly: "true" } }),
+      // Not the queue's line: every post here is reported, and the one that
+      // matters is the one readers still see.
+      counts: [
+        { words: "count-total" },
+        { words: "count-still-shown", filters: { status: "APPROVED" } },
+      ],
     },
     detail,
   },

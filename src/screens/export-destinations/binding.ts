@@ -40,6 +40,7 @@ const list: ListBinding<Listed> = {
   rowId: (destination) => destination.id!,
   rowName: (destination) => destination.label ?? "",
   rowParams: ({ id }) => ({ id: id! }),
+  counts: [{ words: "count-total" }],
   searchText: (destination) =>
     [destination.label, destination.bucket, destination.endpoint].join(" "),
   columns: {

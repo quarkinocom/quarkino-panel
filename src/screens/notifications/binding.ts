@@ -89,6 +89,7 @@ const channels: ListBinding<Channel> = {
   rowId: (channel) => channel.id,
   rowName: (channel) => channel.name,
   rowParams: ({ id }) => ({ id }),
+  counts: [{ words: "count-total" }, { words: "count-active", filters: { state: "active" } }],
   searchText: (channel) => `${channel.name} ${channel.type}`,
   filters: {
     kind: {
@@ -409,6 +410,7 @@ const reminders: ListBinding<Reminder> = {
   rowId: (one) => one.key,
   rowName: (one) => one.label,
   rowParams: ({ key }) => ({ key }),
+  counts: [{ words: "count-reminders" }],
   columns: {
     r: { value: (one) => ({ title: one.label, subtitle: one.description }) },
     ev: { value: (one) => one.eventKey },

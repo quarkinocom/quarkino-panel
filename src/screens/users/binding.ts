@@ -82,6 +82,7 @@ const list: ListBinding<Row> = {
   rowId: ({ id }) => id,
   rowName: called,
   rowParams: ({ id }) => ({ id }),
+  counts: [{ words: "count-total" }, { words: "count-admins", filters: { role: "ADMIN" } }],
   columns: {
     name: { value: called },
     email: { value: ({ email }) => email, sort: "email" },

@@ -32,6 +32,7 @@ const list: ListBinding<Report> = {
   rowId: ({ key }) => key ?? "",
   rowName: ({ key, label }) => label ?? key ?? "",
   rowParams: ({ key }) => ({ key: key ?? "" }),
+  counts: [{ words: "count-total" }],
   searchText: ({ key, label, description }) => [key, label, description].join(" "),
   columns: {
     name: {
@@ -209,7 +210,7 @@ export const binding: PageBinding = {
   views: {
     list,
     report: { kind: "custom", Component: ReportView },
-    schedules,
+    schedules: { ...schedules, counts: [{ words: "count-schedules" }] },
     schedule,
     schedForm,
     schedEdit: { kind: "custom", Component: ScheduleEdit },

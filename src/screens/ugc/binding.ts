@@ -61,6 +61,7 @@ export const list: ListBinding<Post> = {
   rowId: idOf,
   rowName: called,
   rowParams: (post) => ({ id: idOf(post) }),
+  counts: [{ words: "count-total" }, { words: "count-waiting", filters: { status: "PENDING" } }],
   columns: {
     post: { value: (post) => ({ title: called(post), subtitle: post.entryTitle }) },
     kind: { value: (post, reading) => kindChip(post, reading) },
@@ -83,6 +84,10 @@ const profiles: ListBinding<Profile> = {
   operation: listUgcProfiles,
   rowId: ({ userId }) => userId ?? "",
   rowName: ({ handle }) => handle ?? "",
+  counts: [
+    { words: "count-profiles" },
+    { words: "count-profiles-waiting", filters: { status: "PENDING" } },
+  ],
   columns: {
     handle: { value: ({ handle }) => handle },
     name: { value: (profile) => profileName(profile) },

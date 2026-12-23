@@ -27,6 +27,7 @@ const labels: ListBinding<Label> = {
   operation: listLabels,
   rowId: ({ id }) => id,
   rowName: ({ name }) => name,
+  counts: [{ words: "count-labels" }],
   columns: {
     name: { value: ({ name, description }) => ({ title: name, subtitle: description }) },
     key: { value: ({ key }) => key, sort: "key" },

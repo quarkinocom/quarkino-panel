@@ -62,6 +62,7 @@ const list: ListBinding<Item> = {
   rowId: (one) => one.id,
   rowName: (one) => one.url,
   rowParams: ({ id }) => ({ id }),
+  counts: [{ words: "count-total" }],
   filters: { created: { key: "created", range: true } },
   columns: {
     url: { value: (one) => ({ title: one.url, subtitle: one.description }), sort: "url" },

@@ -60,6 +60,7 @@ const review: ListBinding<Waiting> = {
   rowId: ({ id }) => id,
   rowName: ({ title }) => title,
   rowParams: ({ id }) => ({ id }),
+  counts: [{ words: "count-review" }],
   columns: {
     t: { value: ({ title }) => ({ title }) },
     l: { value: ({ locale }) => locale },
@@ -155,6 +156,7 @@ const glossary: ListBinding<Term> = {
   operation: listGlossaryTerms,
   rowId: ({ id }) => id,
   rowName: ({ term }) => term,
+  counts: [{ words: "count-terms" }],
   columns: {
     t: { value: ({ term }) => term },
     g: {

@@ -86,6 +86,7 @@ const list: ListBinding<Group> = {
   rowId: (group) => group.id,
   rowName: (group) => group.name,
   rowParams: ({ id }) => ({ id }),
+  counts: [{ words: "count-total" }],
   filters: { created: { key: "created", range: true } },
   columns: {
     name: { value: (group) => ({ title: group.name, subtitle: group.key }), sort: "key" },
@@ -230,6 +231,7 @@ const priceLists: ListBinding<PriceList> = {
   rowId: (priceList) => priceList.id,
   rowName: (priceList) => priceList.name,
   rowParams: ({ id }) => ({ id }),
+  counts: [{ words: "count-price-lists" }],
   filters: {
     group: { key: "groupId", choices: groups },
     currency: { key: "currencyCode", choices: currencies },

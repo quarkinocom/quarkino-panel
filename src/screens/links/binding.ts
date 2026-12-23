@@ -72,6 +72,10 @@ const redirects: ListBinding<Redirect> = {
   rowId: ({ id }) => id,
   rowName: ({ sourcePath }) => sourcePath,
   rowParams: ({ id }) => ({ id }),
+  counts: [
+    { words: "count-total" },
+    { words: "count-patterns", filters: { matchKind: "pattern" } },
+  ],
   columns: {
     src: { value: ({ sourcePath }) => sourcePath, sort: "sourcePath" },
     tgt: { value: ({ target }) => target },
@@ -245,6 +249,7 @@ const notFound: ListBinding<Missed> = {
   searchAs: "search",
   rowId: ({ id }) => id,
   rowName: ({ path }) => path,
+  counts: [{ words: "count-not-found" }],
   columns: {
     path: { value: ({ path }) => path, sort: "path" },
     hits: { value: ({ hitCount }) => hitCount, sort: "hitCount" },
@@ -414,6 +419,7 @@ const shortLinks: ListBinding<ShortLink> = {
   rowId: ({ id }) => id,
   rowName: addressOf,
   rowParams: ({ id }) => ({ id }),
+  counts: [{ words: "count-short-links" }],
   columns: {
     key: { value: ({ key }) => key, sort: "key" },
     tgt: { value: targetWords },

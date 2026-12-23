@@ -44,6 +44,7 @@ const list: ListBinding<Listed> = {
   rowId: ({ id }) => id,
   rowName: ({ title }) => title,
   rowParams: ({ id }) => ({ id }),
+  counts: [{ words: "count-total" }],
   columns: {
     title: { value: ({ title }) => title, sort: "title" },
     status: { value: (broadcast, reading) => statusChip(broadcast, reading), sort: "status" },

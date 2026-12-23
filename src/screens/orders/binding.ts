@@ -71,6 +71,7 @@ const list: ListBinding<ListedOrder> = {
   rowId: ({ id }) => id,
   rowName: ({ orderNumber }) => orderNumber,
   rowParams: ({ id }) => ({ id }),
+  counts: [{ words: "count-total" }, { words: "count-drafts", filters: { status: "draft" } }],
   filters: {
     state: {
       key: "status",

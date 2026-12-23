@@ -1664,7 +1664,8 @@
         "edit-title": "ویرایش {name}",
         "edit-submit": "ذخیره",
         "edit-toast": "ارز ذخیره شد",
-        "no-rates": "هنوز نرخی ثبت نشده"
+        "no-rates": "هنوز نرخی ثبت نشده",
+        "count-total": "{count, plural, other {# ارز}}"
       }
     },
     "my-account": {
@@ -2374,7 +2375,9 @@
         "boxes": "قابلیت‌های روشن",
         "count": "{count, plural, =0 {چیزی تغییر نکرده} other {# تغییر فرستاده می‌شود}}",
         "partial": "همهٔ تغییرها انجام نشد",
-        "partial-body": "این‌ها رد شدند. هر کدام را جداگانه امتحان کنید تا دلیلش را ببینید."
+        "partial-body": "این‌ها رد شدند. هر کدام را جداگانه امتحان کنید تا دلیلش را ببینید.",
+        "count-total": "{count, plural, other {# قابلیت}}",
+        "count-on": "{count, plural, other {# روشن}}"
       }
     },
     "divisions": {
@@ -2900,7 +2903,8 @@
         "partial-body": "{saved, number} از {total, number} ذخیره شد. بقیه رد شدند و باز مانده‌اند.",
         "leave": "رفتن بدون ذخیره؟",
         "leave-body": "تغییرهای این گروه هنوز ذخیره نشده‌اند و از دست می‌روند.",
-        "leave-anyway": "رفتن"
+        "leave-anyway": "رفتن",
+        "count-total": "{count, plural, other {# تنظیم}}"
       }
     },
     "instance": {
@@ -3183,7 +3187,8 @@
         "point-entry": "ورودی",
         "point-entries": "آنچه در آن گذاشته شده",
         "point-empty": "چیزی در آن گذاشته نشده",
-        "point-replacement": "جایگزین"
+        "point-replacement": "جایگزین",
+        "count-failed": "{count, plural, other {# کار ناموفق}}"
       }
     },
     "upload-policies": {
@@ -3481,7 +3486,8 @@
           "avif": "AVIF",
           "jpeg": "JPEG",
           "png": "PNG"
-        }
+        },
+        "count-total": "{count, plural, other {# سیاست}}"
       }
     },
     "documents": {
@@ -3830,7 +3836,8 @@
         "from-date": "از {date}",
         "no-versions": "هنوز نسخه‌ای نیست",
         "nothing-to-read": "نسخه‌ای جاری نیست، پس متنی هم برای خواندن نیست.",
-        "new-version": "نسخهٔ تازه"
+        "new-version": "نسخهٔ تازه",
+        "count-total": "{count, plural, other {# سند}}"
       }
     },
     "service-clients": {
@@ -4111,7 +4118,8 @@
         "key-box": "کلید کامل",
         "key-copy": "رونوشت کلید",
         "key-copied": "رونوشت شد",
-        "key-callout": "اگر گم شد، کلید تازه‌ای صادر کنید و این را باطل کنید."
+        "key-callout": "اگر گم شد، کلید تازه‌ای صادر کنید و این را باطل کنید.",
+        "count-total": "{count, plural, other {# کلاینت}}"
       }
     },
     "users": {
@@ -4554,7 +4562,9 @@
           "FAILED": "ناموفق",
           "EXPIRED": "منقضی",
           "DISCHARGED": "انجام شد"
-        }
+        },
+        "count-total": "{count, plural, other {# حساب}}",
+        "count-admins": "{count, plural, other {# مدیر}}"
       }
     },
     "profile-fields": {
@@ -4952,7 +4962,8 @@
         "edit-title": "ویرایش «{name}»",
         "edit-submit": "ذخیره",
         "edit-toast": "تغییرات ذخیره شد",
-        "back-on": "فیلد دوباره پرسیده می‌شود"
+        "back-on": "فیلد دوباره پرسیده می‌شود",
+        "count-total": "{count, plural, other {# فیلد}}"
       }
     },
     "security": {
@@ -5234,7 +5245,11 @@
         "store-down": "اگر شمارنده از کار بیفتد",
         "refuses": "رد می‌کند",
         "lets-through": "می‌پذیرد",
-        "hourly": "شمارنده‌ها ساعتی‌اند؛ پنجرهٔ «۶۰ دقیقه» از ابتدای ساعت حساب می‌شود و ممکن است تا دو ساعت را بگیرد."
+        "hourly": "شمارنده‌ها ساعتی‌اند؛ پنجرهٔ «۶۰ دقیقه» از ابتدای ساعت حساب می‌شود و ممکن است تا دو ساعت را بگیرد.",
+        "count-total": "{count, plural, other {# مسدودی فعال}}",
+        "count-attempts": "{count, plural, other {# تلاش ورود}}",
+        "count-admin": "{count, plural, other {# در پنل مدیریت}}",
+        "count-failed": "{count, plural, other {# ناموفق}}"
       }
     },
     "organizations": {
@@ -5796,7 +5811,8 @@
         "edit-title": "ویرایش «{name}»",
         "edit-submit": "ذخیره",
         "edit-toast": "تغییرات ذخیره شد",
-        "erased": "{count, plural, =0 {عضویتی ندارد} other {# عضویت}} پاک می‌شود، همراه سفارش‌ها، نوشته‌ها، سبدها، پرونده‌ها، کدهای تخفیف، دعوت‌ها و کلیدهای فروشگاه."
+        "erased": "{count, plural, =0 {عضویتی ندارد} other {# عضویت}} پاک می‌شود، همراه سفارش‌ها، نوشته‌ها، سبدها، پرونده‌ها، کدهای تخفیف، دعوت‌ها و کلیدهای فروشگاه.",
+        "count-total": "{count, plural, other {# سازمان}}"
       }
     },
     "roles": {
@@ -6233,7 +6249,8 @@
           "subscriptions-report": "گزارش اشتراک‌ها",
           "instance-manage": "مدیریت نمونه",
           "locales-manage": "زبان‌ها"
-        }
+        },
+        "count-total": "{count, plural, other {# نقش}}"
       }
     },
     "taxonomies": {
@@ -6551,7 +6568,8 @@
         "edit-toast": "تغییرات ذخیره شد",
         "term-edit-title": "ویرایش «{name}»",
         "term-edit-submit": "ذخیره",
-        "term-edit-toast": "دسته ذخیره شد"
+        "term-edit-toast": "دسته ذخیره شد",
+        "count-total": "{count, plural, other {# طبقه‌بندی}}"
       }
     },
     "menus": {
@@ -6914,7 +6932,8 @@
         "hidden": "آیتم پنهان شد",
         "pick-item": "یک آیتم را انتخاب کنید تا کارهایش را ببینید. با Alt و کلیدهای جهت‌نما جابه‌جایش کنید.",
         "branch-size": "{count, plural, =0 {زیرمجموعه‌ای ندارد} other {# زیرمجموعه} } هم حذف می‌شود.",
-        "menu-items": "{count, plural, =0 {هیچ آیتمی} other {# آیتم}} هم با آن حذف می‌شود."
+        "menu-items": "{count, plural, =0 {هیچ آیتمی} other {# آیتم}} هم با آن حذف می‌شود.",
+        "count-total": "{count, plural, other {# منو}}"
       }
     },
     "submissions": {
@@ -7162,7 +7181,9 @@
         "no-answer": "بدون پاسخ",
         "file-answer": "پروندهٔ خصوصی • {id}",
         "received": "دریافت‌شده در {date}",
-        "file-note": "پرونده‌های پیوست‌شده در پنل باز نمی‌شوند."
+        "file-note": "پرونده‌های پیوست‌شده در پنل باز نمی‌شوند.",
+        "count-total": "{count, plural, other {# پیام}}",
+        "count-unread": "{count, plural, other {# خوانده‌نشده}}"
       }
     },
     "forms": {
@@ -7556,7 +7577,9 @@
         "used-in-more": "و {count, plural, other {# فرم دیگر}}",
         "used-in-first": "پیش از حذف، آن را از این فرم‌ها بردارید.",
         "used-in-unread": "نتوانستیم بخوانیم کدام فرم‌ها این پرسش را دارند. اگر فرمی آن را داشته باشد، حذف رد می‌شود.",
-        "required-here": "اجباری"
+        "required-here": "اجباری",
+        "count-total": "{count, plural, other {# فرم}}",
+        "count-questions": "{count, plural, other {# پرسش}}"
       }
     },
     "layout-templates": {
@@ -7826,7 +7849,8 @@
         "column-line": "ستون {n, number}: {blocks}",
         "empty-column": "خالی",
         "with-data": "{name} (با دادهٔ پیش‌فرض)",
-        "rows-label": "ردیف‌های «{name}»"
+        "rows-label": "ردیف‌های «{name}»",
+        "count-total": "{count, plural, other {# قالب}}"
       }
     },
     "media": {
@@ -8243,7 +8267,8 @@
         "pictures": "تصویرها",
         "no-pictures": "تصویری پیدا نشد.",
         "remove-poster": "برداشتن کاور",
-        "poster-removed": "کاور برداشته شد"
+        "poster-removed": "کاور برداشته شد",
+        "count-total": "{count, plural, other {# فایل}}"
       }
     },
     "links": {
@@ -9052,7 +9077,11 @@
         "hand-picked": "کلید دستی",
         "expires": "انقضا {when}",
         "clicks": "کلیک",
-        "clicks-total": "{count, number} کلیک در این بازه · {lifetime, number} در کل عمر"
+        "clicks-total": "{count, number} کلیک در این بازه · {lifetime, number} در کل عمر",
+        "count-total": "{count, plural, other {# قانون}}",
+        "count-patterns": "{count, plural, other {# الگو}}",
+        "count-not-found": "{count, plural, other {# در انتظار}}",
+        "count-short-links": "{count, plural, other {# پیوند}}"
       }
     },
     "translation": {
@@ -9553,7 +9582,9 @@
         "characters": "{count, number} نویسه",
         "source-shows": "متن مبدأ جای خالی را پر می‌کند",
         "nothing-to-do-body": "هر مطلب انتخاب‌شده یا ترجمه دارد یا متنی برای ترجمه ندارد.",
-        "file-more": "{count, plural, one {{count, number} مشکل دیگر} other {{count, number} مشکل دیگر}}"
+        "file-more": "{count, plural, one {{count, number} مشکل دیگر} other {{count, number} مشکل دیگر}}",
+        "count-review": "{count, plural, other {# پیش‌نویس با متن ماشینی}}",
+        "count-terms": "{count, plural, other {# واژه}}"
       }
     },
     "content-types": {
@@ -10416,7 +10447,11 @@
         "not-set": "بدون مقدار",
         "on": "روشن",
         "nothing-changed": "هنوز چیزی را تغییر نداده‌اید.",
-        "source-line-kind": "انواع ردیف سفارش"
+        "source-line-kind": "انواع ردیف سفارش",
+        "count-total": "{count, plural, other {# نوع}}",
+        "count-blocks": "{count, plural, other {# بلوک}}",
+        "count-fields": "{count, plural, other {# فیلد فعال}}",
+        "count-sets": "{count, plural, other {# مجموعه}}"
       }
     },
     "entries": {
@@ -11567,7 +11602,10 @@
         "shape-8-4": "پهن و باریک",
         "shape-4-8": "باریک و پهن",
         "shape-9-3": "پهن‌تر و باریک‌تر",
-        "shape-3-9": "باریک‌تر و پهن‌تر"
+        "shape-3-9": "باریک‌تر و پهن‌تر",
+        "count-total": "{count, plural, other {# نوشته}}",
+        "count-drafts": "{count, plural, other {# پیش‌نویس}}",
+        "count-in-trash": "{count, plural, other {# نوشته در سطل}}"
       }
     },
     "newsletter": {
@@ -11657,7 +11695,9 @@
         "close": "بستن",
         "open-account": "صفحهٔ حساب",
         "erased-account": "حساب پاک‌شده",
-        "row-note": "تاریخچهٔ کامل رضایت در دسترس نیست؛ فقط آخرین زمان‌های تأیید و لغو نگه داشته می‌شود."
+        "row-note": "تاریخچهٔ کامل رضایت در دسترس نیست؛ فقط آخرین زمان‌های تأیید و لغو نگه داشته می‌شود.",
+        "count-total": "{count, plural, other {# نشانی}}",
+        "count-subscribed": "{count, plural, other {# مشترک}}"
       }
     },
     "campaigns": {
@@ -12248,7 +12288,8 @@
         "send-summary": "{channel} · {audience} · {class} · {when}",
         "at-once": "همین که ارسال شود",
         "not-ready": "مخاطبان این پیام دیگر در دسترس نیستند و ارسال نمی‌شود.",
-        "test-failed": "آزمایش فرستاده نشد"
+        "test-failed": "آزمایش فرستاده نشد",
+        "count-total": "{count, plural, other {# پیام انبوه}}"
       }
     },
     "ugc": {
@@ -12549,7 +12590,11 @@
         "review-by": "نقد {name}",
         "detail-sub": "روی {entry}",
         "official-reply": "پاسخ رسمی",
-        "likes": "{likes, number} / {dislikes, number}"
+        "likes": "{likes, number} / {dislikes, number}",
+        "count-total": "{count, plural, other {# دیدگاه}}",
+        "count-waiting": "{count, plural, other {# در انتظار بررسی}}",
+        "count-profiles": "{count, plural, other {# نمایه}}",
+        "count-profiles-waiting": "{count, plural, other {# در انتظار}}"
       }
     },
     "ugc-reported": {
@@ -12777,7 +12822,9 @@
         "review-by": "نقد {name}",
         "detail-sub": "روی {entry}",
         "official-reply": "پاسخ رسمی",
-        "likes": "{likes, number} / {dislikes, number}"
+        "likes": "{likes, number} / {dislikes, number}",
+        "count-total": "{count, plural, other {# دیدگاه گزارش‌شده}}",
+        "count-still-shown": "{count, plural, other {# مورد هنوز نمایش داده می‌شود}}"
       }
     },
     "inventory": {
@@ -13659,7 +13706,12 @@
         "transfer-same": "مقصد باید انباری غیر از مبدأ باشد.",
         "transfer-short": "انبار مبدأ این تعداد را ندارد.",
         "transfer-no-place": "یکی از این دو انبار پیدا نشد. شناسه‌ها را بررسی کنید.",
-        "transfer-unanswered": "پاسخی نیامد و معلوم نیست جابه‌جا شده است یا نه. همین را دوباره بفرستید؛ فقط یک بار انجام می‌شود."
+        "transfer-unanswered": "پاسخی نیامد و معلوم نیست جابه‌جا شده است یا نه. همین را دوباره بفرستید؛ فقط یک بار انجام می‌شود.",
+        "count-total": "{count, plural, other {# واحد}}",
+        "count-low": "{count, plural, other {# کم}}",
+        "count-out": "{count, plural, other {# تمام‌شده}}",
+        "count-stocktakes": "{count, plural, other {# شمارش}}",
+        "count-open-stocktakes": "{count, plural, other {# باز}}"
       }
     },
     "shipping": {
@@ -15158,7 +15210,8 @@
         "edit-title": "ویرایش «{name}»",
         "edit-submit": "ذخیره",
         "edit-toast": "کلید ذخیره شد",
-        "unit": "واحد"
+        "unit": "واحد",
+        "count-total": "{count, plural, other {# فرم}}"
       }
     },
     "notifications": {
@@ -16163,7 +16216,10 @@
           "fcm_project_id": "حروف کوچک لاتین، رقم و خط تیره، ۶ تا ۳۰ نویسه، که با حرف شروع شود.",
           "fcm_client_email": "نشانی حساب سرویس که به ‎.iam.gserviceaccount.com ختم شود.",
           "dialect_pattern": "telegram یا bale بنویسید."
-        }
+        },
+        "count-total": "{count, plural, other {# کانال}}",
+        "count-active": "{count, plural, other {# فعال}}",
+        "count-reminders": "{count, plural, other {# یادآور}}"
       }
     },
     "orders": {
@@ -17465,7 +17521,9 @@
         "payment-CLAIMED": "رسید در انتظار بررسی",
         "payment-CONFIRMED": "تأییدشده",
         "payment-FAILED": "ناموفق",
-        "payment-CANCELLED": "لغوشده"
+        "payment-CANCELLED": "لغوشده",
+        "count-total": "{count, plural, other {# سفارش}}",
+        "count-drafts": "{count, plural, other {# پیش‌نویس باز}}"
       }
     },
     "order-workflow": {
@@ -18062,7 +18120,8 @@
         "doc-rejected": "ردشده",
         "moved": "وضعیت را از {from} به {to} برد",
         "no-timeline": "هنوز رویدادی نیست",
-        "by": "توسط {name}"
+        "by": "توسط {name}",
+        "count-total": "{count, plural, other {# پرونده}}"
       }
     },
     "webhooks": {
@@ -18400,7 +18459,8 @@
         "delivered-at": "تحویل در",
         "payload-note": "محتوای ارسال و پاسخ گیرنده اینجا نیست. شکل داده را زیر «رویدادهای قابل اشتراک» ببینید.",
         "copy": "رونوشت",
-        "copied": "رونوشت شد"
+        "copied": "رونوشت شد",
+        "count-total": "{count, plural, other {# اشتراک}}"
       }
     },
     "claims": {
@@ -18765,7 +18825,9 @@
         "raised-on": "ثبت‌شده در {when}",
         "yes": "بله",
         "no": "خیر",
-        "finalise-lost": "پاسخی نرسید. مرجوعی دوباره خوانده شد؛ پیش از تلاش دوباره وضعیت آن را ببینید."
+        "finalise-lost": "پاسخی نرسید. مرجوعی دوباره خوانده شد؛ پیش از تلاش دوباره وضعیت آن را ببینید.",
+        "count-total": "{count, plural, other {# مرجوعی}}",
+        "count-received": "{count, plural, other {# رسیده و منتظر بازبینی}}"
       }
     },
     "caseDocuments": {
@@ -19332,7 +19394,8 @@
         "edit-toast": "مجموعه ذخیره شد",
         "member": "{type} {id}",
         "too-many": "مرتب‌کردن بیش از {max, number} عضو در این پنجره ممکن نیست.",
-        "nothing-to-order": "برای مرتب‌کردن دست‌کم دو عضو لازم است."
+        "nothing-to-order": "برای مرتب‌کردن دست‌کم دو عضو لازم است.",
+        "count-total": "{count, plural, other {# مجموعه}}"
       }
     },
     "membership-plans": {
@@ -19667,7 +19730,9 @@
         "unit-DAY": "روز",
         "unit-WEEK": "هفته",
         "unit-MONTH": "ماه",
-        "unit-YEAR": "سال"
+        "unit-YEAR": "سال",
+        "count-total": "{count, plural, other {# طرح}}",
+        "count-active": "{count, plural, other {# فعال}}"
       }
     },
     "customer-groups": {
@@ -20117,7 +20182,9 @@
         "list-off": "خاموش",
         "scheduled": "زمان‌بندی‌شده",
         "ended": "پایان‌یافته",
-        "no-lists": "لیست قیمتی نیست"
+        "no-lists": "لیست قیمتی نیست",
+        "count-total": "{count, plural, other {# گروه}}",
+        "count-price-lists": "{count, plural, other {# لیست}}"
       }
     },
     "coupons": {
@@ -20535,7 +20602,8 @@
             "plain": "{rule} ({settings})",
             "setting": "{setting}: {value}"
           }
-        }
+        },
+        "count-total": "{count, plural, other {# کد}}"
       }
     },
     "tax": {
@@ -21684,7 +21752,9 @@
         "last-run-why": "{line}. {reason}",
         "run-why-failed": "به هیچ‌کس نرسید.",
         "run-why-partial": "به همهٔ گیرندگان نرسید.",
-        "run-why-skipped": "فرستاده نشد."
+        "run-why-skipped": "فرستاده نشد.",
+        "count-total": "{count, plural, other {# گزارش}}",
+        "count-schedules": "{count, plural, other {# ارسال}}"
       }
     },
     "platform": {
@@ -21961,7 +22031,8 @@
         "label-removed": "برچسب برداشته شد",
         "label-kept": "ویژهٔ اپراتورهای دیگر",
         "remove-label": "برداشتن برچسب «{name}»",
-        "remove": "برداشتن"
+        "remove": "برداشتن",
+        "count-labels": "{count, plural, other {# برچسب}}"
       }
     },
     "wallet-deposits": {
@@ -22349,7 +22420,8 @@
         "off": "خاموش",
         "not-sellable": "فروختنی نیست",
         "detail-sub": "{key} · اعتبار به {currency} · ساخته‌شده {date}",
-        "no-store": "بدون فروشگاه"
+        "no-store": "بدون فروشگاه",
+        "count-total": "{count, plural, other {# بسته}}"
       }
     },
     "wallets": {
@@ -22708,7 +22780,9 @@
         "close": "بستن",
         "confirm": "تأیید",
         "reject": "رد کردن",
-        "unknown-payer": "پرداخت‌کننده نامشخص"
+        "unknown-payer": "پرداخت‌کننده نامشخص",
+        "count-total": "{count, plural, other {# پرداخت}}",
+        "count-to-review": "{count, plural, other {# رسید منتظر بررسی}}"
       }
     },
     "refund-attempts": {
@@ -22894,7 +22968,8 @@
         "no-holder": "نامشخص",
         "hours-left": "مانده",
         "release": "آزاد کردن",
-        "extend": "تمدید"
+        "extend": "تمدید",
+        "count-total": "{count, plural, other {# قطعه در رزرو}}"
       }
     },
     "export-destinations": {
@@ -23119,7 +23194,8 @@
         }
       },
       "words": {
-        "sealed": "ذخیره و قفل شده؛ دیگر نمایش داده نمی‌شود"
+        "sealed": "ذخیره و قفل شده؛ دیگر نمایش داده نمی‌شود",
+        "count-total": "{count, plural, other {# مقصد}}"
       }
     },
     "exports": {
@@ -23654,7 +23730,11 @@
         "run-delivered": "تحویل شد",
         "no-runs": "هنوز اجرایی نبوده",
         "live-title": "دادهٔ زنده",
-        "personal-column": "{name} · شخصی"
+        "personal-column": "{name} · شخصی",
+        "count-total": "{count, plural, other {# کار}}",
+        "count-running": "{count, plural, other {# در حال ساخت}}",
+        "count-presets": "{count, plural, other {# دستهٔ ستون}}",
+        "count-schedules": "{count, plural, other {# خروجی زمان‌بندی‌شده}}"
       }
     },
     "audit": {
@@ -23889,7 +23969,9 @@
         "entry-note": "این ردیف می‌گوید چیزی تغییر کرد. «از چه به چه» در این ردیف نیست.",
         "close": "بستن",
         "export-note": "فایل به‌صورت یک کار خروجی ساخته می‌شود.",
-        "no-acts": "کاری ثبت نشده"
+        "no-acts": "کاری ثبت نشده",
+        "count-total": "{count, plural, other {# رویداد}}",
+        "count-visits": "{count, plural, other {# بازدید}}"
       }
     },
     "imports": {
@@ -24134,7 +24216,8 @@
         "e-row-service_failed": "سطر {value} پردازش نشد.",
         "e-row-write_failed": "سطر {value} ذخیره نشد.",
         "apply-nothing-title": "چیزی نوشته نمی‌شود",
-        "apply-warn-title": "بازگشتی در کار نیست"
+        "apply-warn-title": "بازگشتی در کار نیست",
+        "count-total": "{count, plural, other {# نوع ورودی}}"
       }
     }
   }
