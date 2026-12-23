@@ -367,3 +367,23 @@ export function offset(minutes: number, { words }: Reading): string {
   if (minutes % HOUR === 0) return words("hours", { n: minutes / HOUR });
   return words("minutes", { n: minutes });
 }
+
+/**
+ * The server's description of an event or reminder, as words to read.
+ *
+ * Core writes these as notes to its own developers: an issue number in front,
+ * `code` in backticks. Neither is for an operator, so the issue references are
+ * dropped and the code is said as the plain words it is. Nothing is rendered as
+ * markup. Empty once that is done, it is not said at all.
+ */
+export function readableDescription(description: string | null | undefined): string | undefined {
+  if (!description) return undefined;
+  const words = description
+    .replace(/\(\s*#\d+(?:\s*[,;]\s*#?\d+)*\s*\)/g, "")
+    .replace(/`+([^`]*)`+/g, "$1")
+    .replace(/`/g, "")
+    .replace(/\s+([.,;:])/g, "$1")
+    .replace(/\s{2,}/g, " ")
+    .trim();
+  return words || undefined;
+}

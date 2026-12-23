@@ -1,7 +1,7 @@
 "use client";
 import { useQueryClient } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import * as React from "react";
 
 import { useToast } from "@/components/ui/toast";
@@ -64,6 +64,12 @@ interface PageState {
   viewHref: (view: string, params?: PageParams) => string;
   /** Calls a write, then reads the page again. An answer that is a file is saved. */
   perform: (operation: Operation, parts?: RequestParts) => Promise<unknown>;
+  /**
+   * The page has been sent to another address and is still drawn here. A form
+   * is held still until it goes: the next page can take seconds, and a save
+   * pressed again meanwhile is the same record made twice.
+   */
+  leaving: boolean;
 }
 
 const PageContext = React.createContext<PageState | null>(null);
@@ -98,6 +104,11 @@ export function PageProvider({
   const root = useKeyRoot();
   const locale = useLocale();
   const router = useRouter();
+  const pathname = usePathname();
+  // Where the page was when it was sent away. Once the address moves, it is not
+  // leaving any more, whatever stays drawn.
+  const [leavingFrom, setLeavingFrom] = React.useState<string | null>(null);
+  const leaving = leavingFrom !== null && leavingFrom === pathname;
   const queryClient = useQueryClient();
   const { offers, signOut } = useSession();
   const { switchLocale } = useSwitchLocale();
@@ -162,8 +173,14 @@ export function PageProvider({
     opened,
     setOpened,
     viewHref,
+    leaving,
     tools: {
-      go: (view, own) => router.push(viewHref(view, own)),
+      go: (view, own) => {
+        const href = viewHref(view, own);
+        // Only for another address: one that only changes the query never leaves.
+        if (href.split(/[?#]/)[0] !== pathname) setLeavingFrom(pathname);
+        router.push(href);
+      },
       open: (dialog, record, name = NO_SUBJECT.name) =>
         setOpened({ dialog, subject: { ...NO_SUBJECT, record, name } }),
       refresh,

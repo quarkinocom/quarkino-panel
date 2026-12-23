@@ -17,6 +17,7 @@ import assert from "node:assert/strict";
 
 import {
   formatCountdown,
+  languageName,
   dayPeriodName,
   directionalArrows,
   displayText,
@@ -442,4 +443,10 @@ test("a meta line joins with a bullet, drops what is empty and isolates each par
     `سفارش ${LRI}QK-10471${PDI} \u2022 ۳ کالا`,
   );
   assert.equal(metaLine([null, undefined, " "], { locale: "fa" }), "");
+});
+
+test("a language is named in the reader's language, and an unknown code is kept", () => {
+  assert.equal(languageName("fa", { locale: "en" }), "Persian");
+  assert.equal(languageName("en", { locale: "fa" }), "انگلیسی");
+  assert.equal(languageName("not a tag!", { locale: "en" }), "not a tag!");
 });

@@ -250,6 +250,29 @@ test("a new channel asks for what its provider declares", async () => {
   });
 });
 
+test("a created channel is not made twice while its page is on the way", async () => {
+  const { sent, pushed } = renderScreen(<NotificationsScreen view="channelNew" />, as);
+  fireEvent.change(await screen.findByLabelText(/^Name/), { target: { value: "Second email" } });
+  fireEvent.change(screen.getByLabelText(/^Host/), { target: { value: "a.test" } });
+  fireEvent.change(screen.getByLabelText(/^Port/), { target: { value: "25" } });
+  fireEvent.change(screen.getByLabelText(/^Username/), { target: { value: "shop" } });
+  fireEvent.change(screen.getByLabelText(/^From address/), { target: { value: "s@a.test" } });
+  fireEvent.change(screen.getByLabelText(/^Password/), { target: { value: "s3cret" } });
+  submit();
+  await waitFor(() => assert.equal(pushed.length, 1));
+  // The test's address never moves, as a slow next page does not: the form is held.
+  await waitFor(() =>
+    assert.equal(
+      (screen.getByRole("button", { name: "Create channel" }) as HTMLButtonElement).disabled,
+      true,
+    ),
+  );
+  assert.equal((screen.getByLabelText(/^Name/) as HTMLInputElement).disabled, true);
+  submit();
+  await new Promise((resolve) => setTimeout(resolve, 50));
+  assert.equal(writes(sent).length, 1);
+});
+
 test("every provider is offered by name, and nothing asks for JSON", async () => {
   renderScreen(<NotificationsScreen view="channelNew" />, as);
   const provider = (await screen.findByLabelText(/^Provider/)) as HTMLSelectElement;
@@ -404,6 +427,17 @@ test("somebody who may only look is offered no change and no test", async () => 
 
 /* ---- Events -------------------------------------------------------------- */
 
+test("an event's group is named in the reader's language, not by its key", async () => {
+  renderScreen(event("auth.otp"), as);
+  assert.ok(await screen.findByText("Account security"));
+  assert.ok(screen.queryByText("account_security") === null);
+});
+
+test("an event's group is named in Persian for a Persian reader", async () => {
+  renderScreen(event("auth.otp"), { ...as, locale: "fa" });
+  assert.ok(await screen.findByText("امنیت حساب"));
+});
+
 test("the events of every group are drawn, with what their group says", async () => {
   renderScreen(<NotificationsScreen view="events" />, as);
   const code = await screen.findByRole("row", { name: /Sign-in code/ });
@@ -450,6 +484,26 @@ test("the events are paged by the event, though the server pages its groups", as
   assert.ok(screen.getByRole("row", { name: /Offer number 12/ }));
   assert.ok(screen.queryByRole("row", { name: /Offer number 10/ }) === null);
   assert.equal(sent.length, 1);
+});
+
+test("a route no active channel can carry says so under its name", async () => {
+  renderScreen(event(), {
+    ...as,
+    answer: ({ method, path }) =>
+      method === "GET" && /\/notifications\/channels\/?$/.test(path)
+        ? { ok: true, status: 200, body: { channels: [] } }
+        : null,
+  });
+  assert.ok((await screen.findAllByText("No active SMS channel")).length > 0);
+  assert.ok(
+    screen.getAllByText(/^Nothing goes out on this route until a channel of this kind/).length > 0,
+  );
+});
+
+test("a route a channel can carry says nothing of it", async () => {
+  renderScreen(event(), as);
+  assert.ok((await screen.findAllByRole("heading", { name: /^SMS · / })).length > 0);
+  assert.ok(screen.queryByText("No active SMS channel") === null);
 });
 
 test("switching an event off asks for its key", async () => {
@@ -515,6 +569,16 @@ test("the order of a route is sent whole", async () => {
 });
 
 /* ---- Texts --------------------------------------------------------------- */
+
+test("the texts of an event name each language rather than its code", async () => {
+  renderScreen(<NotificationsScreen view="event" params={{ key: "order.placed" }} />, as);
+  const tab = await screen.findByRole("tab", { name: /^Texts/ });
+  fireEvent.mouseDown(tab, { button: 0 });
+  fireEvent.click(tab);
+  assert.ok((await screen.findAllByText("Persian")).length > 0);
+  assert.ok((await screen.findAllByText("English")).length > 0);
+  assert.ok(screen.queryByText("fa") === null);
+});
 
 test("a variable the event does not have is refused on the body", async () => {
   const { sent } = renderScreen(template("sms"), as);

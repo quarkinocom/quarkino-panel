@@ -16180,6 +16180,10 @@
         "button-data-max": "A button’s data holds up to {bytes, number} bytes: that many Latin letters, or half as many Persian ones. Data with a variable in it is checked when the message is sent.",
         "variable-example": "For example {example}",
         "rebinds-help": "If you change this, enter the stored secret again too: it is kept only for where it goes now.",
+        "no-channel-of-kind": "No active {kind} channel",
+        "no-channel-of-kind-body": "Nothing goes out on this route until a channel of this kind is set up and switched on.",
+        "no-steps": "This route has no steps",
+        "no-steps-body": "Add a step to say which channel this message goes out through.",
         "retype-now": "You changed where the channel points. Enter these again before saving: {secrets}."
       }
     },
@@ -24449,6 +24453,71 @@
         "cleared-title": "The copies at “{name}” are removed",
         "cleared-body": "{count, plural, one {# file was} other {# files were}} deleted at {when}.",
         "kept-endpoint": "Files are stored here, so its endpoint and bucket cannot change. To change them, move its files with a migration first."
+      }
+    },
+    "notification-groups": {
+      "account_security": {
+        "label": "Account security",
+        "description": "Sign-in codes, a new device on your account, and changes to how you sign in. These always reach you.",
+        "reason": "Security notices: a sign-in code, a new device, a changed second factor. Whoever can silence these is the first person an attacker would silence."
+      },
+      "money": {
+        "label": "Payments and refunds",
+        "description": "Money leaving or coming back to your account, and a payment that did not go through. These always reach you.",
+        "reason": "Money moving, or failing to. An unexplained charge is the first sign of a compromised account."
+      },
+      "essential_delivery": {
+        "label": "Things you are owed",
+        "description": "Messages that carry the thing itself, such as a download you paid for or an invitation. Switching them off would stop them working, so they always reach you.",
+        "reason": "The message is the thing itself, not news about it. Switching it off would not quieten a feature; it would stop one."
+      },
+      "order_lifecycle": {
+        "label": "Order updates",
+        "description": "Your order confirmed, dispatched, out for delivery and delivered."
+      },
+      "case_progress": {
+        "label": "Case progress",
+        "description": "Your case moving forward, and documents that have been reviewed."
+      },
+      "claim_progress": {
+        "label": "Return and claim progress",
+        "description": "A return or claim you raised, as it moves. Refunds are under payments."
+      },
+      "community": {
+        "label": "Replies and moderation",
+        "description": "Replies to what you posted, and whether a review or a profile change was published."
+      },
+      "membership_lifecycle": {
+        "label": "Membership",
+        "description": "Your membership starting, renewing, lapsing or ending."
+      },
+      "membership_reminders": {
+        "label": "Membership reminders",
+        "description": "A reminder before your membership expires, or when an allowance is running low."
+      },
+      "organization_membership": {
+        "label": "Your organisation",
+        "description": "Your role, your membership, and invitations you sent being accepted."
+      },
+      "enquiries": {
+        "label": "Enquiries",
+        "description": "Confirmation that a form you sent arrived, and replies to it."
+      },
+      "stock_and_holds": {
+        "label": "Stock and reservations",
+        "description": "Something you were waiting for is back, or a reservation is about to expire."
+      },
+      "watchlist": {
+        "label": "Your lists",
+        "description": "When something you favourited gets cheaper, or comes back in stock."
+      },
+      "account_updates": {
+        "label": "Account updates",
+        "description": "Your welcome message, and steps someone confirmed on a record about you."
+      },
+      "marketing": {
+        "label": "Offers and reminders",
+        "description": "Messages inviting you back. Off unless you switch them on."
       }
     }
   }

@@ -114,7 +114,7 @@ export function PageForm({
   /** The values flat, by request property, whatever the sections were. */
   onSubmit: (values: FormValues) => Promise<void>;
 }) {
-  const { t, reading } = usePage();
+  const { t, reading, leaving } = usePage();
   const flattened = (values: FormValues): FormValues =>
     Object.assign(
       {},
@@ -198,6 +198,8 @@ export function PageForm({
           successMessage={successMessage}
           cancel={cancel}
           saveBar={saveBar}
+          // Held still once the page is sent away, until it has gone.
+          disabled={leaving}
           // Later, because the form says it while it is being drawn.
           onChange={follows ? (values) => queueMicrotask(() => setTyped(values)) : undefined}
           onSubmit={submit}
