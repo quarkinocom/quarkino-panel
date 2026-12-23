@@ -1417,7 +1417,8 @@
     "file-later": "The file is being prepared",
     "file-later-body": "It takes longer than a moment. It will be under Exports once it is ready.",
     "toman": "Toman",
-    "minor-units": "{amount} {currency}, in its smallest unit"
+    "minor-units": "{amount} {currency}, in its smallest unit",
+    "all": "All"
   },
   "screens": {
     "currencies": {

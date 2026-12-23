@@ -10,6 +10,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { ErrorState } from "@/components/ui/error-state";
 import { FilterBar, type FilterDefinition } from "@/components/ui/filter-bar";
 import { HeadingLevelProvider } from "@/components/ui/heading-level";
+import type { ListScope } from "@/components/ui/list-scope";
 import { ListShell } from "@/components/ui/list-shell";
 import { SkeletonText } from "@/components/ui/skeleton";
 import { useListQueryUrl } from "@/hooks/useListQueryUrl";
@@ -34,6 +35,8 @@ import { usePageSavedViews } from "./saved-views";
 import type { PageBlock, PageFormView, PageListView, PageRecordView, PageView } from "./schema";
 
 const PAGE = { pageSize: 25 };
+/** The tab that narrows nothing, where a list draws tabs from a filter. */
+const ALL_TABS = "all";
 
 /** The way up from a view, in the words of the views above it. */
 function useTrail(view: PageView, here: string): BreadcrumbCrumb[] {
@@ -179,6 +182,25 @@ export function ListView({ view, binding }: { view: PageListView; binding: ListB
     );
   }
 
+  // Tabs drawn from a filter over rows read all at once, each with its count.
+  const tabFilter = binding.tabsFrom ? binding.filters?.[binding.tabsFrom] : undefined;
+  const tabs: ListScope[] | undefined =
+    tabFilter?.options && tabFilter.holds && rows.every.length > 0
+      ? [
+          { id: ALL_TABS, label: tPages("all"), count: rows.every.length },
+          ...tabFilter.options(reading, rows.every).map((option) => ({
+            id: option.value,
+            label: option.label,
+            count: rows.every.filter((row) => tabFilter.holds!(row, option.value)).length,
+          })),
+        ]
+      : undefined;
+  const tabValue = tabFilter && query.filters?.[tabFilter.key];
+  const tab =
+    tabs && typeof tabValue === "string" && tabs.some(({ id }) => id === tabValue)
+      ? tabValue
+      : ALL_TABS;
+
   const waiting = unasked(binding, query);
   // A list with tabs, filters or a search keeps them on an empty page: one of
   // them may be what shows the rows a default leaves out — the inactive ones,
@@ -226,6 +248,13 @@ export function ListView({ view, binding }: { view: PageListView; binding: ListB
       errorMessage={error?.message}
       requestId={error?.requestId}
       onRetry={() => void rows.refetch()}
+      scopes={tabs}
+      scope={tabs ? tab : undefined}
+      onScopeChange={
+        tabFilter
+          ? (id) => setQuery(withFilter(query, tabFilter.key, id === ALL_TABS ? undefined : id))
+          : undefined
+      }
     >
       <div className="flex flex-col gap-4">
         {saved.bar}

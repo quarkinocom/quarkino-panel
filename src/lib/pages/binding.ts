@@ -36,6 +36,11 @@ export interface Chip {
 export interface Titled {
   title: string;
   subtitle?: string | null;
+  /**
+   * The subtitle cut to one line, where it is a paragraph that would make every
+   * row a block: the whole of it is still in the cell for a reader and a hover.
+   */
+  brief?: true;
   /** For a `thumb`: the picture beside the name. Without one, the place for it. */
   image?: string | null;
 }
@@ -271,6 +276,12 @@ export interface ListBinding<Row> extends RowSource<Row> {
   chips?(reading: Reading): Chip[];
   /** The views an operator saves over this list, kept by the server and shown as tabs. */
   savedViews?: SavedViewsBinding;
+  /**
+   * For rows read all at once: one of `filters`, drawn as tabs above the list —
+   * "all", then each of its options, each with how many rows it holds. The
+   * filter stays the one thing that narrows; the tabs only set it.
+   */
+  tabsFrom?: string;
 }
 
 /**

@@ -395,3 +395,24 @@ test("in Persian a report's filters and their choices are named in Persian", asy
   assert.ok(!shown.includes("revenue"));
   assert.equal(screen.queryByText("measure"), null);
 });
+
+test("the categories are tabs with how many reports each holds, and a tab narrows the list", async () => {
+  show(<ReportsScreen view="list" />);
+  const all = await screen.findByRole("tab", { name: /^All/ });
+  assert.match(all.textContent ?? "", /3/);
+  const sales = screen.getByRole("tab", { name: /^Sales/ });
+  assert.match(sales.textContent ?? "", /2/);
+  assert.match(screen.getByRole("tab", { name: /^Customers/ }).textContent ?? "", /1/);
+  fireEvent.mouseDown(sales);
+  fireEvent.click(sales);
+  await waitFor(() => assert.equal(screen.queryByRole("row", { name: /Customer value/ }), null));
+  assert.ok(screen.getByRole("row", { name: /Best sellers/ }));
+});
+
+test("a report's description is cut to one line, and kept whole for a hover", async () => {
+  show(<ReportsScreen view="list" />);
+  const row = await screen.findByRole("row", { name: /Best sellers/ });
+  const description = within(row).getByText(/Cancelled orders are left out/);
+  assert.ok(description.className.includes("line-clamp-1"));
+  assert.equal(description.getAttribute("title"), description.textContent);
+});

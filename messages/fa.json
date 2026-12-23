@@ -1417,7 +1417,8 @@
     "file-later": "فایل در حال آماده‌سازی است",
     "file-later-body": "کمی زمان می‌برد. وقتی آماده شد، در بخش خروجی‌ها می‌بینید.",
     "toman": "تومان",
-    "minor-units": "{amount} {currency}، به کوچک‌ترین واحد"
+    "minor-units": "{amount} {currency}، به کوچک‌ترین واحد",
+    "all": "همه"
   },
   "screens": {
     "currencies": {

@@ -40,6 +40,7 @@ const list: ListBinding<Report> = {
       value: ({ key, label, description }, { words }) => ({
         title: reportWords.label(key, label, words),
         subtitle: reportWords.description(key, description, words),
+        brief: true,
       }),
     },
     cat: {
@@ -50,6 +51,8 @@ const list: ListBinding<Report> = {
     perm: { value: ({ permission }) => permission },
     can: { value: abilitiesOf },
   },
+  // The categories as tabs, each with how many reports it holds, as the board draws them.
+  tabsFrom: "category",
   filters: {
     category: {
       key: "category",
