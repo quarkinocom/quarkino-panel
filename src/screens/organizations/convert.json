@@ -157,7 +157,10 @@
     "accepted": ["پذیرفته‌شده", "Accepted"],
     "revoked": ["باطل‌شده", "Revoked"],
     "no-role": ["بدون نقش", "No role"],
-    "detail-sub": ["کلید {key} • {count, number} عضو", "Key {key} • {count, number} members"],
+    "detail-sub": [
+      "کلید {key} • {count, number} عضو • ساخته‌شده {date}",
+      "Key {key} • {count, number} members • created {date}"
+    ],
     "no-members": ["هنوز عضوی نیست", "No members yet"],
     "no-invitations": ["دعوتی فرستاده نشده", "No invitations have been sent"],
     "no-keys": ["هنوز کلیدی صادر نشده", "No keys have been issued yet"],

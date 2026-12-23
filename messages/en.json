@@ -6122,7 +6122,7 @@
         "accepted": "Accepted",
         "revoked": "Revoked",
         "no-role": "No role",
-        "detail-sub": "Key {key} • {count, number} members",
+        "detail-sub": "Key {key} • {count, number} members • created {date}",
         "no-members": "No members yet",
         "no-invitations": "No invitations have been sent",
         "no-keys": "No keys have been issued yet",

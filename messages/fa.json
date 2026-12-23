@@ -6122,7 +6122,7 @@
         "accepted": "پذیرفته‌شده",
         "revoked": "باطل‌شده",
         "no-role": "بدون نقش",
-        "detail-sub": "کلید {key} • {count, number} عضو",
+        "detail-sub": "کلید {key} • {count, number} عضو • ساخته‌شده {date}",
         "no-members": "هنوز عضوی نیست",
         "no-invitations": "دعوتی فرستاده نشده",
         "no-keys": "هنوز کلیدی صادر نشده",
