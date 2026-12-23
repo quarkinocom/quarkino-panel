@@ -6,6 +6,7 @@ import {
   majorToMinorUnits,
   minorToMajorUnits,
   minorUnitDigits,
+  regionName,
 } from "@/lib/format";
 import type { CellValue, Chip, Reading } from "@/lib/pages/binding";
 
@@ -146,7 +147,15 @@ export const draftNumber = ({ orderNumber }: Pick<Common, "orderNumber">) =>
 export const addressLine = (to: ShipTo | null | undefined, { locale }: Reading) =>
   to
     ? said(
-        [to.company, to.address1, to.address2, to.city, to.province, to.zip, to.countryCode],
+        [
+          to.company,
+          to.address1,
+          to.address2,
+          to.city,
+          to.province,
+          to.zip,
+          to.countryCode && regionName(to.countryCode, to.countryCode, { locale }),
+        ],
         locale === "fa" ? "، " : ", ",
       )
     : null;

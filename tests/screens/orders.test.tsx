@@ -86,6 +86,11 @@ test("an order shows the server's own totals and the code they come from", async
   assert.ok(screen.queryByText("The customer’s emails are silenced") === null);
 });
 
+test("an order's address names its country, not the code", async () => {
+  renderScreen(detail("ord_1"), as);
+  assert.ok(await screen.findByText(/12 Example Street, Tehran, Tehran, 1234567890, Iran/));
+});
+
 test("an order that sends no email says why", async () => {
   renderScreen(detail("ord_2"), as);
   assert.ok(await screen.findByText(/Reason: The customer asked not to/));
