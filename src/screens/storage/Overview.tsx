@@ -48,7 +48,7 @@ function Unrecorded({ status }: { status: Status }) {
 
 function Latest({ migration }: { migration: Migration | null }) {
   const { offered, reading, viewHref } = usePage();
-  const { words, locale } = reading;
+  const { words } = reading;
   return (
     <Card>
       <CardHeader>
@@ -63,10 +63,7 @@ function Latest({ migration }: { migration: Migration | null }) {
             </p>
             {!migration.dryRun && (
               <p className="text-theme-sm text-foreground-muted">
-                {words("rows-moved", {
-                  moved: formatNumber(migration.rowsMoved, { locale }),
-                  total: formatNumber(migration.rowsTotal, { locale }),
-                })}
+                {words("rows-moved", { moved: migration.rowsMoved, total: migration.rowsTotal })}
               </p>
             )}
             <div className="flex flex-wrap gap-2">

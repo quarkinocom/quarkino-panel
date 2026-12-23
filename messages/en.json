@@ -24328,7 +24328,7 @@
         "unrecorded-body": "Until the server’s upgrade (quarkino upgrade) has run once, no migration starts and no source is cleared.",
         "latest": "Latest migration",
         "route": "{source} to {target}",
-        "rows-moved": "{moved} of {total} rows moved",
+        "rows-moved": "{moved, number} of {total, number} rows moved",
         "rows-moved-short": "{moved, number} of {total, number}",
         "rows-counted": "{total, number} counted",
         "open-migration": "Open",

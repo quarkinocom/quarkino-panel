@@ -211,7 +211,7 @@
       "محل عمومی فایل خصوصی نمی‌گیرد. اگر در مبدأ فایل خصوصی باشد، سرور نمی‌پذیرد.",
       "A public location never receives private files: if the source holds any, the server refuses."
     ],
-    "field.dry-run": ["فقط بشمار، چیزی منتقل نکن", "Count only, move nothing"],
+    "field.dry-run": ["فقط شمارش، بدون انتقال", "Count only, move nothing"],
     "field.dry-run-help": [
       "می‌شمارد از هر نوع چند ردیف و چندتا خصوصی منتقل می‌شوند. پیشنهاد می‌شود اول همین را اجرا کنید.",
       "Counts how many rows of each kind would move, and how many are private. Run this first."
@@ -244,7 +244,10 @@
     ],
     "latest": ["آخرین انتقال", "Latest migration"],
     "route": ["{source} به {target}", "{source} to {target}"],
-    "rows-moved": ["{moved} از {total} ردیف منتقل شد", "{moved} of {total} rows moved"],
+    "rows-moved": [
+      "{moved, number} از {total, number} ردیف منتقل شد",
+      "{moved, number} of {total, number} rows moved"
+    ],
     "rows-moved-short": [
       "{moved, number} از {total, number}",
       "{moved, number} of {total, number}"
