@@ -25,12 +25,20 @@ import { Chips } from "./cells";
 import { useChoices } from "./choices";
 import { PageBulk, type Ticked } from "./bulk";
 import { PageIcon } from "./icons";
-import { PageBlockView, PageColumns, ReadFailure } from "./blocks";
+import { PageBlockView, PageColumns, ReadFailure, TABLE_ROWS } from "./blocks";
+import { TabCount, useCountLine } from "./counts";
 import { PageForm } from "./lazy-page-form";
 import { NO_SUBJECT, usePage, useRecord, type Subject } from "./PageProvider";
 import { PageTable, unasked, useRows } from "./PageTable";
 import { usePageSavedViews } from "./saved-views";
-import type { PageBlock, PageFormView, PageListView, PageRecordView, PageView } from "./schema";
+import type {
+  PageBlock,
+  PageFormView,
+  PageListView,
+  PageRecordView,
+  PageTab,
+  PageView,
+} from "./schema";
 
 const PAGE = { pageSize: 25 };
 
@@ -94,6 +102,7 @@ export function ListView({ view, binding }: { view: PageListView; binding: ListB
   const { query, setQuery } = saved;
   const rows = useRows(binding, query);
   const { result, error, endpoint } = rows;
+  const count = useCountLine(binding);
 
   const [ticked, setTicked] = React.useState<Ticked>(new Map());
   const here = new Map(
@@ -149,6 +158,7 @@ export function ListView({ view, binding }: { view: PageListView; binding: ListB
     <ListShell
       title={title}
       description={view.subtitle && t(view.subtitle)}
+      meta={count}
       status={
         waiting
           ? "ready"
@@ -236,6 +246,26 @@ export function ListView({ view, binding }: { view: PageListView; binding: ListB
   );
 }
 
+/**
+ * The count beside a tab's name: what the binding says the record carries, or
+ * else the total of the one table the tab holds. A tab of several tables, or
+ * of none, is not counted, since nothing says which of them it would be.
+ */
+function badgeOf(
+  tab: PageTab,
+  binding: RecordBinding<unknown>,
+  record: unknown,
+): React.ReactNode {
+  const own = binding.badges?.[tab.id];
+  if (own === false) return undefined;
+  if (own) return own(record) ?? undefined;
+  const tables = [...tab.main, ...(tab.side ?? [])].flatMap((block) => {
+    const bound = binding.blocks[`${tab.id}.${block.id}`];
+    return bound && (bound.kind === "table" || bound.kind === "timeline") ? [bound] : [];
+  });
+  return tables.length === 1 ? <TabCount source={tables[0]!} rows={TABLE_ROWS} /> : undefined;
+}
+
 export function RecordView({
   view,
   binding,
@@ -315,6 +345,7 @@ export function RecordView({
           ? view.tabs.map((tab) => ({
               id: tab.id,
               label: t(tab.label),
+              badge: badgeOf(tab, binding, record),
               content: (
                 <PageColumns
                   main={blocks(tab.id, tab.main)}

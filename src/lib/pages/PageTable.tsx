@@ -25,7 +25,7 @@ const NO_ROWS: readonly never[] = [];
 const NO_ACTIONS: readonly PageAction[] = [];
 
 /** Of every row, the ones the operator asked for. */
-function narrowed(
+export function narrowed(
   rows: readonly unknown[],
   { searchText, filters }: Partial<ListBinding<unknown>>,
   query: ListQuery,

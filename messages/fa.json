@@ -11956,7 +11956,8 @@
         "typed-note": "برای تأیید، کلید کمپین را بنویسید.",
         "kind-percent": "تخفیف درصدی",
         "kind-fixed": "مبلغ ثابت کمتر",
-        "kind-override": "قیمت جایگزین"
+        "kind-override": "قیمت جایگزین",
+        "count-total": "{count, plural, other {# کمپین}}"
       }
     },
     "broadcasts": {

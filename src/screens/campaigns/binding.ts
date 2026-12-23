@@ -35,6 +35,7 @@ const list: ListBinding<Campaign> = {
   rowId: ({ id }) => id,
   rowName: ({ name }) => name,
   rowParams: ({ id }) => ({ id }),
+  counts: [{ words: "count-total" }],
   columns: {
     name: { value: ({ name, key }) => ({ title: name, subtitle: key }) },
     off: { value: discountText },

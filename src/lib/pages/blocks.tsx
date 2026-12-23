@@ -43,7 +43,7 @@ import type { PageBlock } from "./schema";
 
 type BlockOf<T extends PageBlock["type"]> = Extract<PageBlock, { type: T }>;
 
-const TABLE_ROWS = 10;
+export const TABLE_ROWS = 10;
 
 /** A read that failed: what it said, and a retry where one could help. */
 export function ReadFailure({ error, onRetry }: { error: AppError; onRetry: () => void }) {

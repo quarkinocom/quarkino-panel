@@ -56,6 +56,12 @@ export interface ListShellProps extends Omit<React.ComponentPropsWithoutRef<"div
   /** One line saying what the list is *for*, where the title does not. */
   description?: React.ReactNode;
   /**
+   * The figures under it — how many there are, and how many of them want
+   * something — as the caller's sentence. Muted and in tabular figures, so it
+   * reads as a count of the list rather than a description of it.
+   */
+  meta?: React.ReactNode;
+  /**
    * `BreadcrumbCrumb[]` rather than a shape of its own.
    *
    * `DetailShell` declares `DetailCrumb` and maps it, which throws away the
@@ -145,6 +151,7 @@ export function ListShell({
   title,
   icon,
   description,
+  meta,
   breadcrumb,
   primaryAction,
   actions,
@@ -249,6 +256,11 @@ export function ListShell({
               // than its English source.
               <p className="text-theme-sm text-foreground-muted max-w-prose break-words">
                 {description}
+              </p>
+            )}
+            {meta && (
+              <p className="text-theme-sm text-foreground-subtle break-words tabular-nums">
+                {meta}
               </p>
             )}
           </div>

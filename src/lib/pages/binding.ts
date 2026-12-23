@@ -235,6 +235,24 @@ export interface ListBinding<Row> extends RowSource<Row> {
   bulk?: BulkBinding;
   /** The views an operator saves over this list, kept by the server and shown as tabs. */
   savedViews?: SavedViewsBinding;
+  /**
+   * The line under the title — `۷ کمپین • ۲ در جریان` — each part the total
+   * the server gives for the list under some filters. The first is the whole
+   * list and the line waits for it. Only a real total is drawn: a list that
+   * pages by cursor or answers a capped few counts nothing, and shows no line.
+   */
+  counts?: readonly CountBinding[];
+}
+
+/** One part of a list's count line. */
+export interface CountBinding {
+  /** Under `words`, given `count`. */
+  words: string;
+  /**
+   * The rows counted, by `ListQuery.filters` key. Sent to the server for a
+   * paged list; for rows read all at once, held by the filter's `holds`.
+   */
+  filters?: Readonly<Record<string, string | number | boolean>>;
 }
 
 /**
@@ -281,6 +299,12 @@ export interface RecordBinding<T> {
   chips?(record: T, reading: Reading): Chip[];
   /** By `<tab>.<block>`, and `callout` for the one above the tabs. */
   blocks: Readonly<Record<string, BlockBinding>>;
+  /**
+   * The count beside a tab's name, by tab id: a number the record carries, or
+   * `false` for none. Left out, a tab holding one table is counted by that
+   * table's total.
+   */
+  badges?: Readonly<Record<string, ((record: T) => number | null | undefined) | false>>;
 }
 
 /** What a dialog is opened with when the server wants to be told twice. */
