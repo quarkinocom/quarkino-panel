@@ -6110,7 +6110,7 @@
           "fields": {
             "who": {
               "label": "Person",
-              "help": "Empty means you. Asking about someone else also needs users.view."
+              "help": "Empty means you. Asking about someone else also needs the permission to see users."
             },
             "perm": {
               "label": "Permission"
