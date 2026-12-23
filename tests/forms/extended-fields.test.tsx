@@ -46,14 +46,15 @@ test("every extended type is registered, with a control", () => {
   registerExtendedFields();
 });
 
-test("each type draws its control, named by the field's label", () => {
+test("each type draws its control, named by the field's label", async () => {
   renderPanel(
     <SchemaForm fields={FIELDS} onSubmit={() => {}} submitLabel="Save" successMessage="Saved" />,
   );
-  assert.ok(screen.getByRole("textbox", { name: /Brand colour/ }));
+  // All but the slug are fetched when a form draws them.
+  assert.ok(await screen.findByRole("textbox", { name: /Brand colour/ }));
   assert.ok(screen.getByRole("textbox", { name: /Address/ }));
   for (const name of [/Headers/, /Title/, /Order size/, /Starts at/]) {
-    assert.ok(screen.getByRole("group", { name }), String(name));
+    assert.ok(await screen.findByRole("group", { name }), String(name));
   }
 });
 
