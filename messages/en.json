@@ -17478,7 +17478,9 @@
         "payment-CLAIMED": "Receipt to check",
         "payment-CONFIRMED": "Confirmed",
         "payment-FAILED": "Failed",
-        "payment-CANCELLED": "Cancelled"
+        "payment-CANCELLED": "Cancelled",
+        "guest-email-invalid": "That is not an email address. Write a whole one, like name@example.com.",
+        "guest-off": "This shop takes no guest orders. Choose a customer, or make them an account."
       }
     },
     "order-workflow": {
@@ -18894,7 +18896,8 @@
           "not_as_described": "Not as described",
           "authenticity": "Authenticity in question",
           "wrong_item": "Wrong item sent"
-        }
+        },
+        "window-days": "{count, plural, one {# day} other {# days}}"
       }
     },
     "caseDocuments": {

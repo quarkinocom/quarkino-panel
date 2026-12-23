@@ -17478,7 +17478,9 @@
         "payment-CLAIMED": "رسید در انتظار بررسی",
         "payment-CONFIRMED": "تأییدشده",
         "payment-FAILED": "ناموفق",
-        "payment-CANCELLED": "لغوشده"
+        "payment-CANCELLED": "لغوشده",
+        "guest-email-invalid": "این ایمیل درست نیست. نشانی کامل مثل name@example.com بنویسید.",
+        "guest-off": "این فروشگاه سفارش مهمان نمی‌پذیرد. یک مشتری انتخاب کنید یا برایش حساب بسازید."
       }
     },
     "order-workflow": {
@@ -18894,7 +18896,8 @@
           "not_as_described": "مطابق توضیحات نیست",
           "authenticity": "تردید در اصالت",
           "wrong_item": "کالای اشتباه ارسال شده"
-        }
+        },
+        "window-days": "{count, plural, other {# روز}}"
       }
     },
     "caseDocuments": {

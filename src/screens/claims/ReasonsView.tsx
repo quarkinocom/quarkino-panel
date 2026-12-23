@@ -74,7 +74,9 @@ export function ReasonsView() {
                 {reason.deadlineDays === null ? (
                   words("no-deadline")
                 ) : (
-                  <Cell kind="num" value={reason.deadlineDays} />
+                  <span className="tabular-nums">
+                    {words("window-days", { count: reason.deadlineDays })}
+                  </span>
                 )}
               </TableCell>
               <TableCell>{yes(reason.requiresEvidence)}</TableCell>
