@@ -630,6 +630,66 @@
     {
       "at": "views.list.actions.0",
       "why": "The trash is the same list asked for the deleted ones, and the contract asks only for the right to list."
+    },
+    {
+      "at": "views.detail.more.6",
+      "why": "An entry's rows belong to the entry, so the contract guards them with the entry's own type-scoped right (content.<type>.view), not the right over content types themselves."
+    },
+    {
+      "at": "views.detail.tabs.2.main.1.actions.0",
+      "why": "An entry's prices belong to the entry, so the contract guards them with the entry's own type-scoped right (content.<type>.view), not the right over content types themselves."
+    },
+    {
+      "at": "views.detail.tabs.2.main.1.add",
+      "why": "An entry's prices belong to the entry, so the contract guards them with the entry's own type-scoped right (content.<type>.edit), not the right over content types themselves."
+    },
+    {
+      "at": "views.detail.tabs.2.main.1.rowActions.1",
+      "why": "An entry's prices belong to the entry, so the contract guards them with the entry's own type-scoped right (content.<type>.destroy), not the right over content types themselves."
+    },
+    {
+      "at": "views.layout.actions.0",
+      "why": "An entry's rows belong to the entry, so the contract guards them with the entry's own type-scoped right (content.<type>.edit), not the right over content types themselves."
+    },
+    {
+      "at": "views.layout.actions.1",
+      "why": "An entry's rows belong to the entry, so the contract guards them with the entry's own type-scoped right (content.<type>.edit), not the right over content types themselves."
+    },
+    {
+      "at": "views.layout.actions.3",
+      "why": "Adding a row edits the entry it belongs to, so the contract asks for the entry's type-scoped edit right (content.<type>.edit), not the right to create content types."
+    },
+    {
+      "at": "views.layout.more.0",
+      "why": "An entry's rows belong to the entry, so the contract guards them with the entry's own type-scoped right (content.<type>.view), not the right over content types themselves."
+    },
+    {
+      "at": "views.layout.blocks.1.actions.0",
+      "why": "An entry's rows belong to the entry, so the contract guards them with the entry's own type-scoped right (content.<type>.edit), not the right over content types themselves."
+    },
+    {
+      "at": "views.layout.blocks.2.rowActions.0",
+      "why": "An entry's rows belong to the entry, so the contract guards them with the entry's own type-scoped right (content.<type>.edit), not the right over content types themselves."
+    },
+    {
+      "at": "views.layout.blocks.2.rowActions.1",
+      "why": "An entry's rows belong to the entry, so the contract guards them with the entry's own type-scoped right (content.<type>.edit), not the right over content types themselves."
+    },
+    {
+      "at": "views.layout.blocks.2.rowActions.2",
+      "why": "An entry's rows belong to the entry, so the contract guards them with the entry's own type-scoped right (content.<type>.destroy), not the right over content types themselves."
+    },
+    {
+      "at": "views.layout.blocks.3.rowActions.1",
+      "why": "An entry's rows belong to the entry, so the contract guards them with the entry's own type-scoped right (content.<type>.edit), not the right over content types themselves."
+    },
+    {
+      "at": "views.layout.blocks.3.rowActions.2",
+      "why": "An entry's rows belong to the entry, so the contract guards them with the entry's own type-scoped right (content.<type>.edit), not the right over content types themselves."
+    },
+    {
+      "at": "views.layout.blocks.3.rowActions.3",
+      "why": "An entry's rows belong to the entry, so the contract guards them with the entry's own type-scoped right (content.<type>.edit), not the right over content types themselves."
     }
   ],
   "words": {
