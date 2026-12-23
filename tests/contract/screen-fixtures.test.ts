@@ -474,7 +474,7 @@ const EXCHANGES: Exchange[] = [
   {
     operation: operations.addCollectionItem,
     params: { id: "col_start" },
-    body: { memberType: "entry", memberId: "ent_aaa" },
+    body: { memberType: "entry", memberId: "ent_1" },
     status: 409,
   },
   {
