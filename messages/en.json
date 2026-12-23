@@ -3364,8 +3364,8 @@
               "title": "Storage and renditions",
               "fields": {
                 "priv": {
-                  "label": "Private",
-                  "help": "A private file is reached only by a signed link."
+                  "label": "Keep the files private",
+                  "help": "A private file has no public address, so no page can show it. It opens only through a link that lasts a few minutes, which someone allowed to see it asks for in the panel."
                 },
                 "store": {
                   "label": "Storage target",
