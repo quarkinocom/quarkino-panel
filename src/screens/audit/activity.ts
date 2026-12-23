@@ -15,6 +15,11 @@ const SYNONYMS: Readonly<Record<string, string>> = {
   updated: "update",
   edited: "update",
   change: "update",
+  // A change to one part of a record reads as a change to the record.
+  capabilities_change: "update",
+  member_added: "update",
+  member_removed: "update",
+  settings_change: "update",
   deleted: "delete",
   force_deleted: "delete",
   restored: "restore",
