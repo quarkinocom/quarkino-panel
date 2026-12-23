@@ -332,7 +332,9 @@ test("adding a customer to a group sends the group's key", async () => {
   const { sent } = renderScreen(customer, staff);
   fireEvent.click(await screen.findByRole("button", { name: "Add to a group" }));
   const dialog = await screen.findByRole("dialog");
-  fireEvent.change(await within(dialog).findByLabelText(/^Group/), { target: { value: "staff" } });
+  const group = await within(dialog).findByLabelText(/^Group/);
+  await waitFor(() => assert.ok(within(group).queryByRole("option", { name: "Staff" })));
+  fireEvent.change(group, { target: { value: "staff" } });
   fireEvent.submit(dialog.querySelector("form")!);
   await waitFor(() => assert.equal(writes(sent).length, 1));
   assert.equal(writes(sent)[0]!.path, "/admin/commerce/customers/usr_negar/groups");

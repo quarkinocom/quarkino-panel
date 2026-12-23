@@ -170,8 +170,8 @@ export function taxAnswers(): FixtureAnswer[] {
           vatIdConfirmed: false,
           taxExempt: false,
         };
-        const changes = body as Partial<Profile> & { revalidate?: boolean };
-        const { revalidate: _again, ...rest } = changes;
+        const rest = { ...(body as Partial<Profile> & { revalidate?: boolean }) };
+        delete rest.revalidate;
         // A number saved again is no longer confirmed.
         const next: Profile = { ...own, ...rest, ...(rest.vatId ? { vatIdConfirmed: false } : {}) };
         profiles[params.userId!] = next;

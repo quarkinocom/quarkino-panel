@@ -144,7 +144,10 @@ export function customerGroupAnswers(): FixtureAnswer[] {
     (held.get(userId) ?? [])
       .map((id) => findGroup(id))
       .filter((one): one is Group => one !== undefined)
-      .sort((a, b) => Number(b.taxExempt) - Number(a.taxExempt) || a.sortOrder - b.sortOrder);
+      .sort(
+        (a, b) =>
+          Number(b.taxExempt) - Number(a.taxExempt) || (a.sortOrder ?? 0) - (b.sortOrder ?? 0),
+      );
   const nobody = () => refuse(404, "NOT_FOUND", "user.not_found", "There is no such user.");
 
   const missingGroup = () =>

@@ -31,6 +31,7 @@ import type {
 } from "@/lib/pages/binding";
 
 import { instantOf } from "@/lib/pages/instant";
+import { perAnswer } from "@/lib/pages/per-answer";
 
 import { pickUser } from "../users/pick";
 import { nameOf } from "../users/users";
@@ -367,8 +368,9 @@ const heldGroups: TableBlockBinding<Held> = {
   kind: "table",
   operation: listCustomerGroupMemberships,
   params: ({ userId }) => ({ userId: userId! }),
-  pick: ({ groups }: Answer<"listCustomerGroupMemberships">) =>
+  pick: perAnswer(({ groups }: Answer<"listCustomerGroupMemberships">) =>
     groups.map((group, at) => ({ ...group, inForce: at === 0 })),
+  ),
   rowId: ({ id }) => id,
   rowName: ({ name }) => name,
   empty: "no-groups",
@@ -407,10 +409,10 @@ const memberships: TableBlockBinding<Membership> = {
   params: ({ userId }) => ({ userId: userId! }),
   pick: ({ subscriptions }: Answer<"listCustomerMemberships">) => subscriptions,
   rowId: ({ id }) => id,
-  rowName: ({ planName }) => planName,
+  rowName: ({ planName, planKey }) => planName ?? planKey,
   empty: "no-memberships",
   columns: {
-    p: { value: ({ planName, planKey }) => ({ title: planName, subtitle: planKey }) },
+    p: { value: ({ planName, planKey }) => ({ title: planName ?? planKey, subtitle: planKey }) },
     src: {
       value: ({ source }, { words }) =>
         source === "PURCHASED"
@@ -504,7 +506,11 @@ const revoke: FormDialogBinding<Membership> = {
 
 export const binding: PageBinding = {
   recordName: (record: Group | PriceList | Held | Membership | User) =>
-    "planName" in record ? record.planName : "name" in record ? record.name : nameOf(record),
+    "planKey" in record
+      ? (record.planName ?? record.planKey)
+      : "name" in record
+        ? record.name
+        : nameOf(record),
   views: {
     list,
     group: detail,
