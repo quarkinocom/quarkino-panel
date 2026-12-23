@@ -12804,6 +12804,17 @@
               "label": "Make private"
             }
           },
+          "bulk": {
+            "approve": {
+              "label": "Approve"
+            },
+            "reject": {
+              "label": "Reject"
+            },
+            "spam": {
+              "label": "Spam"
+            }
+          },
           "empty": {
             "title": "No reports waiting",
             "body": "Posts that readers report show up here."
@@ -12978,7 +12989,8 @@
         "review-by": "Review by {name}",
         "detail-sub": "On {entry}",
         "official-reply": "Official reply",
-        "likes": "{likes, number} / {dislikes, number}"
+        "likes": "{likes, number} / {dislikes, number}",
+        "posts": "{count, plural, one {one post} other {# posts}}"
       }
     },
     "inventory": {

@@ -12804,6 +12804,17 @@
               "label": "پنهان کردن"
             }
           },
+          "bulk": {
+            "approve": {
+              "label": "تأیید"
+            },
+            "reject": {
+              "label": "رد"
+            },
+            "spam": {
+              "label": "هرزنامه"
+            }
+          },
           "empty": {
             "title": "گزارشی در صف نیست",
             "body": "دیدگاه‌هایی که خوانندگان گزارش کنند اینجا می‌آیند."
@@ -12978,7 +12989,8 @@
         "review-by": "نقد {name}",
         "detail-sub": "روی {entry}",
         "official-reply": "پاسخ رسمی",
-        "likes": "{likes, number} / {dislikes, number}"
+        "likes": "{likes, number} / {dislikes, number}",
+        "posts": "{count, plural, one {یک دیدگاه} other {# دیدگاه}}"
       }
     },
     "inventory": {
