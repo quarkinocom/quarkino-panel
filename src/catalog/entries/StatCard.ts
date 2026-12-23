@@ -47,6 +47,12 @@ export const statCardEntry: CatalogMeta = {
         "A figure that is not a number — a time, a name — drawn instead of value, which then only sizes the row.",
     },
     {
+      name: "deltaPercent · deltaTone",
+      type: "number · StatusTone",
+      description:
+        "The change as a fraction the server sent (0.124 is +12.4%), drawn as a signed chip in place of delta. Never derived from delta and value. The tone is neutral unless the caller knows from the server which way is good.",
+    },
+    {
       name: "StatFigure",
       type: "component",
       description: "The same body without the card, for a box that already has one.",

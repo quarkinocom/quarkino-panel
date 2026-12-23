@@ -87,3 +87,29 @@ test("a chip under the figure, and a figure that is not a number", () => {
   assert.ok(getByText("last night"));
   assert.ok(getByText("slow readers"));
 });
+
+test("a change the server sends as a share is a signed chip, in the tone the caller says", () => {
+  const { container } = renderPanel(
+    <StatCard
+      label="Revenue"
+      value={18_420}
+      delta={1_204}
+      deltaPercent={0.124}
+      deltaTone="success"
+      deltaLabel="vs last month"
+    />,
+  );
+  assert.match(container.textContent ?? "", /\+12\.4%/);
+  assert.match(container.textContent ?? "", /vs last month/);
+  // The chip stands in for the count, rather than beside it.
+  assert.doesNotMatch(container.textContent ?? "", /↑|1,204/);
+  assert.match(container.innerHTML, /bg-success-subtle/);
+});
+
+test("a share with no tone is neutral, because up is not good", () => {
+  const { container } = renderPanel(
+    <StatCard label="Refunds" value={40} deltaPercent={-0.05} deltaLabel="vs last month" />,
+  );
+  assert.match(container.textContent ?? "", /-5%|−5%/);
+  assert.doesNotMatch(container.innerHTML, /text-(success|danger)/);
+});
