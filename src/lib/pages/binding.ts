@@ -334,6 +334,8 @@ export interface FormBinding<T> {
 export interface CustomViewBinding {
   kind: "custom";
   Component: ComponentType;
+  /** Said under the title in place of the config's subtitle, where it needs what only a hook knows. */
+  Subtitle?: ComponentType;
 }
 
 export type ViewBinding =

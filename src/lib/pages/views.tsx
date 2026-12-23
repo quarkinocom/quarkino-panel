@@ -48,11 +48,14 @@ function useTrail(view: PageView, here: string): BreadcrumbCrumb[] {
 function PageFrame({
   view,
   title,
+  subtitle,
   subject = NO_SUBJECT,
   children,
 }: {
   view: PageView;
   title: string;
+  /** In place of the config's own. */
+  subtitle?: React.ReactNode;
   subject?: Subject;
   children: React.ReactNode;
 }) {
@@ -65,8 +68,10 @@ function PageFrame({
         <header className="flex flex-wrap items-start justify-between gap-4">
           <div className="flex min-w-0 flex-col gap-1">
             <h1 className="text-title-sm text-foreground font-semibold text-balance">{title}</h1>
-            {view.subtitle && (
-              <p className="text-theme-sm text-foreground-muted max-w-prose">{t(view.subtitle)}</p>
+            {(subtitle || view.subtitle) && (
+              <p className="text-theme-sm text-foreground-muted max-w-prose">
+                {subtitle || (view.subtitle && t(view.subtitle))}
+              </p>
             )}
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -479,10 +484,19 @@ export function FormView({
 }
 
 /** A view drawn by hand, under the heading its config gives it. */
-export function CustomView({ view, children }: { view: PageView; children: React.ReactNode }) {
+export function CustomView({
+  view,
+  subtitle,
+  children,
+}: {
+  view: PageView;
+  /** In place of the config's own. */
+  subtitle?: React.ReactNode;
+  children: React.ReactNode;
+}) {
   const { params, t } = usePage();
   return (
-    <PageFrame view={view} title={t(view.title, params)}>
+    <PageFrame view={view} title={t(view.title, params)} subtitle={subtitle}>
       {children}
     </PageFrame>
   );
