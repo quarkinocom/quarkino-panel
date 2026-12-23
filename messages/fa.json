@@ -7455,6 +7455,11 @@
               "side": {
                 "sender": {
                   "title": "فرستنده",
+                  "actions": {
+                    "open-the-account": {
+                      "label": "صفحهٔ کاربر"
+                    }
+                  },
                   "rows": {
                     "account": {
                       "label": "حساب"

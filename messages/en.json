@@ -7455,6 +7455,11 @@
               "side": {
                 "sender": {
                   "title": "Sender",
+                  "actions": {
+                    "open-the-account": {
+                      "label": "Open the account"
+                    }
+                  },
                   "rows": {
                     "account": {
                       "label": "Account"

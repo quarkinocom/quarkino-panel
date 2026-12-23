@@ -151,3 +151,23 @@ test("leads are marked read many at once through core's bulk resource for them",
   const run = sent.find(({ method }) => method === "POST")!;
   assert.equal((run.body as { action: string }).action, "mark_read");
 });
+
+test("a lead sent while signed in leads to the sender's account", async () => {
+  renderScreen(<SubmissionsScreen view="detail" params={{ id: "lead_open" }} />, {
+    permissions: [...as.permissions, "users.view"],
+  });
+  const account = await screen.findByRole("link", { name: "Open the account" });
+  assert.equal(account.getAttribute("href"), "/people/users/u_1");
+});
+
+test("a lead sent without an account, or to a role that may not read accounts, offers none", async () => {
+  const first = renderScreen(<SubmissionsScreen view="detail" params={{ id: "lead_new" }} />, {
+    permissions: [...as.permissions, "users.view"],
+  });
+  await screen.findByText("Sender");
+  assert.equal(screen.queryByText("Open the account"), null);
+  first.unmount();
+  renderScreen(<SubmissionsScreen view="detail" params={{ id: "lead_open" }} />, as);
+  await screen.findByText("Sender");
+  assert.equal(screen.queryByText("Open the account"), null);
+});
