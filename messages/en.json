@@ -71,7 +71,8 @@
       "new-link": "Get a new link",
       "done-title": "Password changed",
       "done-description": "Sign in with the new password. Your other sessions were ended."
-    }
+    },
+    "brand-tagline": "The admin panel of the Quarkino platform"
   },
   "common": {
     "pagebreadcrumb": {
