@@ -21,8 +21,8 @@
     ],
     "views.job.title": ["کار خروجی", "Export job"],
     "views.new.side.before-you-open-it.body": [
-      "سرستون‌های فایل همیشه انگلیسی است.",
-      "Column headers in the file are always in English."
+      "سرستون‌ها همیشه انگلیسی‌اند. مبلغ‌ها به کوچک‌ترین واحد و کنار کد ارز می‌آیند؛ پیش از جمع زدن، بر اساس ارز فیلتر کنید.",
+      "Headers are always English. Amounts are minor units beside a currency code; filter by currency before adding them up."
     ],
     "views.schedule.tabs.runs.main.what-was-actually-delivered.note": [
       "آخرین اجراها. فایل هر اجرا در «کارهای من» سازنده‌اش هم هست و در سهمیه‌اش شمرده می‌شود.",
@@ -47,7 +47,11 @@
       "فقط فهرست‌هایی که اجازه‌ی خروجی گرفتن از آن‌ها را دارید.",
       "Only the lists you may export are offered."
     ],
-    "views.new.side.your-quota.items.rows-in-30-days.label": ["ردیف‌های شمرده‌شده", "Rows counted"]
+    "views.new.side.your-quota.items.rows-in-30-days.label": ["ردیف‌های شمرده‌شده", "Rows counted"],
+    "views.new.sections.which-rows.description": [
+      "فقط ردیف‌هایی که با این فیلترها جور باشند در فایل می‌آیند.",
+      "Only the rows that match these filters go into the file."
+    ]
   },
   "words": {
     "queued": ["در صف", "Queued"],
@@ -135,7 +139,48 @@
     "run-delivered": ["تحویل شد", "Delivered"],
     "no-runs": ["هنوز اجرایی نبوده", "No runs yet"],
     "live-title": ["داده‌ی زنده", "Live data"],
-    "personal-column": ["{name} · شخصی", "{name} · personal"]
+    "personal-column": ["{name} · شخصی", "{name} · personal"],
+    "before-title": ["پیش از دانلود", "Before you open it"],
+    "quota-rows": [
+      "ردیف در {days, plural, one {# روز} other {# روز}}",
+      "Rows in {days, plural, one {# day} other {# days}}"
+    ],
+    "quota-of": ["{used} / {limit}", "{used} / {limit}"],
+    "pick-list-first": [
+      "اول فهرست را انتخاب کنید؛ ستون‌هایش اینجا می‌آید.",
+      "Choose a list first; its columns appear here."
+    ],
+    "pick-list-first-rows": [
+      "اول فهرست را انتخاب کنید؛ فیلترهایش اینجا می‌آید.",
+      "Choose a list first; its filters appear here."
+    ],
+    "no-filters": [
+      "این فهرست فیلتری ندارد؛ همهٔ ردیف‌هایی که می‌بینید در فایل می‌آیند.",
+      "This list has no filters; every row you may see goes into the file."
+    ],
+    "any": ["همه", "Any"],
+    "row-filter-action": ["کنش", "Action"],
+    "row-filter-targetType": ["نوع هدف", "Target type"],
+    "row-filter-actorId": ["شناسهٔ انجام‌دهنده", "Actor id"],
+    "row-filter-createdFrom": ["ساخته‌شده از", "Created from"],
+    "row-filter-createdTo": ["ساخته‌شده تا", "Created to"],
+    "row-filter-typeKey": ["نوع محتوا", "Content type"],
+    "row-filter-locale": ["زبان", "Language"],
+    "row-filter-status": ["وضعیت", "Status"],
+    "row-filter-updatedFrom": ["به‌روزشده از", "Updated from"],
+    "row-filter-updatedTo": ["به‌روزشده تا", "Updated to"],
+    "row-filter-enabled": ["روشن", "Enabled"],
+    "row-filter-provenance": ["خاستگاه", "Provenance"],
+    "row-filter-matchKind": ["نوع تطبیق", "Match kind"],
+    "row-filter-priceList": ["فهرست قیمت", "Price list"],
+    "row-filter-currency": ["ارز", "Currency"],
+    "row-filter-paidFrom": ["پرداخت‌شده از", "Paid from"],
+    "row-filter-paidTo": ["پرداخت‌شده تا", "Paid to"],
+    "row-filter-kind": ["نوع", "Kind"],
+    "row-filter-location": ["انبار", "Location"],
+    "row-filter-productUnit": ["واحد کالا", "Product unit"],
+    "row-filter-retired": ["کنارگذاشته", "Retired"],
+    "row-filter-formId": ["فرم", "Form"]
   },
   "ids": {},
   "kinds": [],
@@ -174,11 +219,7 @@
     },
     {
       "at": "views.new.secondary",
-      "why": "Saving columns needs the columns the form no longer draws."
-    },
-    {
-      "at": "views.new.sections.columns.fields.columns",
-      "why": "The columns depend on the list chosen above it, and a form cannot draw a field from another field's choice."
+      "why": "Saving columns is the column sets page's: a set is named and kept there."
     },
     {
       "at": "views.schedules.views",
@@ -187,10 +228,6 @@
     {
       "at": "views.schedForm.secondary",
       "why": "The destinations are chosen in the form's own picker."
-    },
-    {
-      "at": "views.new.sections.which-rows",
-      "why": "The saved views and filters depend on the list chosen: each exporter's answer carries a JSON schema for them, which nothing draws."
     },
     {
       "at": "views.new.side.your-quota.items.exports-this-hour",
@@ -243,6 +280,62 @@
     {
       "at": "dialogs.presetEdit.fields.columns.options.customer-name-personal",
       "why": "A sample. The columns are read from the list's own definition."
+    },
+    {
+      "at": "views.new.sections.columns.fields.columns.options.name",
+      "why": "A sample. The columns are read from the list's own definition."
+    },
+    {
+      "at": "views.new.sections.columns.fields.columns.options.email-personal",
+      "why": "A sample. The columns are read from the list's own definition."
+    },
+    {
+      "at": "views.new.sections.columns.fields.columns.options.phone-personal",
+      "why": "A sample. The columns are read from the list's own definition."
+    },
+    {
+      "at": "views.new.sections.columns.fields.columns.options.status",
+      "why": "A sample. The columns are read from the list's own definition."
+    },
+    {
+      "at": "views.new.sections.columns.fields.columns.options.joined",
+      "why": "A sample. The columns are read from the list's own definition."
+    },
+    {
+      "at": "views.new.sections.columns.fields.columns.options.orders",
+      "why": "A sample. The columns are read from the list's own definition."
+    },
+    {
+      "at": "views.new.sections.columns.fields.columns.options.profile-field",
+      "why": "A sample. The columns are read from the list's own definition."
+    },
+    {
+      "at": "views.new.sections.which-rows.fields.savedViewId",
+      "why": "A list's definition does not say which saved views are its own, so none can be offered."
+    },
+    {
+      "at": "views.new.sections.which-rows.fields.status",
+      "why": "A sample. The filters are read from the list's own definition."
+    },
+    {
+      "at": "views.new.sections.which-rows.fields.joined",
+      "why": "A sample. The filters are read from the list's own definition."
+    },
+    {
+      "at": "views.new.side.before-you-open-it.title",
+      "why": "The callout draws its own heading, inside it."
+    }
+  ],
+  "add": [
+    {
+      "to": "views.new.sections.2.fields",
+      "index": 0,
+      "entry": {
+        "k": "filters",
+        "label": ["فیلترها", "Filters"],
+        "type": "keyvalue"
+      },
+      "why": "Each list declares its own filters, and they are drawn from that declaration once the list is chosen."
     }
   ]
 }

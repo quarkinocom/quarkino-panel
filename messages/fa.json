@@ -23858,8 +23858,7 @@
               }
             },
             "before-you-open-it": {
-              "title": "پیش از دانلود",
-              "body": "سرستون‌های فایل همیشه انگلیسی است."
+              "body": "سرستون‌ها همیشه انگلیسی‌اند. مبلغ‌ها به کوچک‌ترین واحد و کنار کد ارز می‌آیند؛ پیش از جمع زدن، بر اساس ارز فیلتر کنید."
             },
             "callout": {
               "body": "هر بار زدن دکمه یک فایل تازه می‌سازد. اگر اتصال قطع شد، اول «کارهای من» را ببینید."
@@ -23903,6 +23902,18 @@
                 "presetId": {
                   "label": "ستون‌های ذخیره‌شده",
                   "help": "اگر خالی بماند، همهٔ ستون‌هایی که اجازه‌اش را دارید در فایل می‌آید."
+                },
+                "columns": {
+                  "label": "ستون‌ها"
+                }
+              }
+            },
+            "which-rows": {
+              "title": "کدام ردیف‌ها",
+              "description": "فقط ردیف‌هایی که با این فیلترها جور باشند در فایل می‌آیند.",
+              "fields": {
+                "filters": {
+                  "label": "فیلترها"
                 }
               }
             },
@@ -24313,6 +24324,35 @@
         "no-runs": "هنوز اجرایی نبوده",
         "live-title": "دادهٔ زنده",
         "personal-column": "{name} · شخصی",
+        "before-title": "پیش از دانلود",
+        "quota-rows": "ردیف در {days, plural, one {# روز} other {# روز}}",
+        "quota-of": "{used} / {limit}",
+        "pick-list-first": "اول فهرست را انتخاب کنید؛ ستون‌هایش اینجا می‌آید.",
+        "pick-list-first-rows": "اول فهرست را انتخاب کنید؛ فیلترهایش اینجا می‌آید.",
+        "no-filters": "این فهرست فیلتری ندارد؛ همهٔ ردیف‌هایی که می‌بینید در فایل می‌آیند.",
+        "any": "همه",
+        "row-filter-action": "کنش",
+        "row-filter-targetType": "نوع هدف",
+        "row-filter-actorId": "شناسهٔ انجام‌دهنده",
+        "row-filter-createdFrom": "ساخته‌شده از",
+        "row-filter-createdTo": "ساخته‌شده تا",
+        "row-filter-typeKey": "نوع محتوا",
+        "row-filter-locale": "زبان",
+        "row-filter-status": "وضعیت",
+        "row-filter-updatedFrom": "به‌روزشده از",
+        "row-filter-updatedTo": "به‌روزشده تا",
+        "row-filter-enabled": "روشن",
+        "row-filter-provenance": "خاستگاه",
+        "row-filter-matchKind": "نوع تطبیق",
+        "row-filter-priceList": "فهرست قیمت",
+        "row-filter-currency": "ارز",
+        "row-filter-paidFrom": "پرداخت‌شده از",
+        "row-filter-paidTo": "پرداخت‌شده تا",
+        "row-filter-kind": "نوع",
+        "row-filter-location": "انبار",
+        "row-filter-productUnit": "واحد کالا",
+        "row-filter-retired": "کنارگذاشته",
+        "row-filter-formId": "فرم",
         "exporter": {
           "system": {
             "audit_logs": {

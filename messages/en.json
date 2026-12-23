@@ -23858,8 +23858,7 @@
               }
             },
             "before-you-open-it": {
-              "title": "Before you open it",
-              "body": "Column headers in the file are always in English."
+              "body": "Headers are always English. Amounts are minor units beside a currency code; filter by currency before adding them up."
             },
             "callout": {
               "body": "Each press builds another file. If the connection drops, look at My jobs first."
@@ -23903,6 +23902,18 @@
                 "presetId": {
                   "label": "Column set",
                   "help": "Left empty, the file holds every column you may take."
+                },
+                "columns": {
+                  "label": "Columns"
+                }
+              }
+            },
+            "which-rows": {
+              "title": "Which rows",
+              "description": "Only the rows that match these filters go into the file.",
+              "fields": {
+                "filters": {
+                  "label": "Filters"
                 }
               }
             },
@@ -24313,6 +24324,35 @@
         "no-runs": "No runs yet",
         "live-title": "Live data",
         "personal-column": "{name} · personal",
+        "before-title": "Before you open it",
+        "quota-rows": "Rows in {days, plural, one {# day} other {# days}}",
+        "quota-of": "{used} / {limit}",
+        "pick-list-first": "Choose a list first; its columns appear here.",
+        "pick-list-first-rows": "Choose a list first; its filters appear here.",
+        "no-filters": "This list has no filters; every row you may see goes into the file.",
+        "any": "Any",
+        "row-filter-action": "Action",
+        "row-filter-targetType": "Target type",
+        "row-filter-actorId": "Actor id",
+        "row-filter-createdFrom": "Created from",
+        "row-filter-createdTo": "Created to",
+        "row-filter-typeKey": "Content type",
+        "row-filter-locale": "Language",
+        "row-filter-status": "Status",
+        "row-filter-updatedFrom": "Updated from",
+        "row-filter-updatedTo": "Updated to",
+        "row-filter-enabled": "Enabled",
+        "row-filter-provenance": "Provenance",
+        "row-filter-matchKind": "Match kind",
+        "row-filter-priceList": "Price list",
+        "row-filter-currency": "Currency",
+        "row-filter-paidFrom": "Paid from",
+        "row-filter-paidTo": "Paid to",
+        "row-filter-kind": "Kind",
+        "row-filter-location": "Location",
+        "row-filter-productUnit": "Product unit",
+        "row-filter-retired": "Retired",
+        "row-filter-formId": "Form",
         "exporter": {
           "system": {
             "audit_logs": {
