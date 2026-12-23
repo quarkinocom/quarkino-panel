@@ -34,10 +34,6 @@
       "why": "A cancellation is one of the moves the workflow allows, and is offered among them when it does."
     },
     {
-      "at": "views.detail.tabs.overview.main.steps",
-      "why": "The states an order goes through are the owner's own graph, and an order carries only the one it is in."
-    },
-    {
       "at": "views.detail.tabs.overview.main.items.actions.add-a-line",
       "why": "The edit page has it, beside what the server says may still change."
     },
@@ -52,14 +48,6 @@
     {
       "at": "views.detail.tabs.overview.main.items.note",
       "why": "Whether the lines may change is the server's answer for each order. The edit page draws it."
-    },
-    {
-      "at": "views.detail.tabs.overview.main.money.rows.owed",
-      "why": "What is owed is in the answer about editing, not on the order. Recording a payment shows it."
-    },
-    {
-      "at": "views.detail.tabs.overview.side.delivery.actions.correct-address",
-      "why": "The edit page has it, beside what the server says may still change."
     },
     {
       "at": "views.detail.tabs.overview.side.handover.rows.given-by",
@@ -759,7 +747,8 @@
     "move.deliver": ["تحویل", "Delivered"],
     "move.cancel_unpaid": ["لغو سفارش پرداخت‌نشده", "Order cancelled"],
     "move.cancel_paid": ["لغو سفارش پرداخت‌شده", "Order cancelled"],
-    "move.refund": ["بازپرداخت", "Order refunded"]
+    "move.refund": ["بازپرداخت", "Order refunded"],
+    "steps": ["مرحله‌های سفارش", "The order’s steps"]
   },
   "ids": {
     "views.detail.tabs.overview.main.money.rows.code-welcome": "discount",

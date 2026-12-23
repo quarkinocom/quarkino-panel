@@ -16907,6 +16907,11 @@
                 },
                 "delivery": {
                   "title": "Delivery",
+                  "actions": {
+                    "correct-address": {
+                      "label": "Correct address"
+                    }
+                  },
                   "rows": {
                     "address": {
                       "label": "Address"
@@ -16988,6 +16993,9 @@
                     },
                     "paid": {
                       "label": "Paid"
+                    },
+                    "owed": {
+                      "label": "Owed"
                     }
                   }
                 }
@@ -18103,7 +18111,8 @@
           "cancel_unpaid": "Order cancelled",
           "cancel_paid": "Order cancelled",
           "refund": "Order refunded"
-        }
+        },
+        "steps": "The order’s steps"
       }
     },
     "order-workflow": {

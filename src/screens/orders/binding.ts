@@ -27,13 +27,13 @@ import { documentChip, type FiscalDocument, type FiscalPage } from "./fiscal";
 import { fiscalActions, invoice, invoices } from "./fiscal-binding";
 import { LinkDialog } from "./LinkDialog";
 import { NewDraft } from "./NewDraft";
+import { OrderMoney } from "./OrderMoney";
 import { AddressDialog, CustomerDialog, LineDialog } from "./order-dialogs";
 import {
   addressLine,
   amount,
   customerName,
   day,
-  discountOf,
   isDraft,
   KNOWN_STATES,
   kindWord,
@@ -48,6 +48,7 @@ import {
   type OrderLine,
   type PaymentLink,
 } from "./orders";
+import { OrderSteps } from "./OrderSteps";
 import { PaymentDialog } from "./PaymentDialog";
 import { PaymentLinks } from "./PaymentLinks";
 import { RefundDialog } from "./RefundDialog";
@@ -257,9 +258,15 @@ const reopens: TimelineBlockBinding<Reopen> = {
   empty: "no-reopens",
 };
 
-const detail: RecordBinding<Order> = {
+/** The order, with the moves the server lets this operator make from where it is. */
+type Shown = Order & Partial<Pick<Answer<"getOrder">, "availableMoves">>;
+
+const detail: RecordBinding<Shown> = {
   kind: "record",
-  source: { operation: getOrder, pick: ({ order }: Answer<"getOrder">) => order },
+  source: {
+    operation: getOrder,
+    pick: ({ order, availableMoves }: Answer<"getOrder">): Shown => ({ ...order, availableMoves }),
+  },
   title: orderTitle,
   subtitle: (order, reading) =>
     [
@@ -275,18 +282,9 @@ const detail: RecordBinding<Order> = {
     { label: reading.words(closedAt ? "closed" : "open"), tone: "neutral" },
   ],
   blocks: {
+    "overview.steps": { kind: "custom", Component: OrderSteps },
     "overview.items": items,
-    "overview.money": {
-      kind: "fields",
-      rows: {
-        subtotal: { value: (o: Order, r) => amount(o.subtotalCents, o.currency, r) },
-        shipping: { value: (o: Order, r) => amount(o.shippingCents, o.currency, r) },
-        discount: { value: discountOf },
-        tax: { value: (o: Order, r) => amount(o.vatCents, o.currency, r) },
-        total: { value: (o: Order, r) => amount(o.totalCents, o.currency, r) },
-        paid: { value: (o: Order, r) => amount(o.paidCents, o.currency, r) },
-      },
-    },
+    "overview.money": { kind: "custom", Component: OrderMoney },
     "overview.customer": {
       kind: "fields",
       rows: {
@@ -388,8 +386,13 @@ export const binding: PageBinding = {
     },
     "edit-the-order": { when: placed },
     "remove-discount": { when: ({ manualDiscountCents }: Order) => Boolean(manualDiscountCents) },
-    "move-to": { when: placed },
+    // A list's row does not say which moves there are; the order's own page does.
+    "move-to": {
+      when: (order: Shown) => placed(order) && order.availableMoves?.length !== 0,
+    },
     "record-a-handover": { when: going },
+    // Whether the address may still change is the server's answer, which the dialog reads.
+    "correct-address": { when: going },
     "record-a-payment": { when: payable },
     "payment-link": { when: payable },
     refund: { when: refundable },

@@ -16907,6 +16907,11 @@
                 },
                 "delivery": {
                   "title": "ارسال",
+                  "actions": {
+                    "correct-address": {
+                      "label": "اصلاح نشانی"
+                    }
+                  },
                   "rows": {
                     "address": {
                       "label": "نشانی"
@@ -16988,6 +16993,9 @@
                     },
                     "paid": {
                       "label": "پرداخت‌شده"
+                    },
+                    "owed": {
+                      "label": "مانده"
                     }
                   }
                 }
@@ -18103,7 +18111,8 @@
           "cancel_unpaid": "لغو سفارش پرداخت‌نشده",
           "cancel_paid": "لغو سفارش پرداخت‌شده",
           "refund": "بازپرداخت"
-        }
+        },
+        "steps": "مرحله‌های سفارش"
       }
     },
     "order-workflow": {

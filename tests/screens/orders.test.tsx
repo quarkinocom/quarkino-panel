@@ -253,15 +253,15 @@ test("a move the server shipped is named in Persian, and a renamed one as it was
   assert.ok(within(dialog).queryByRole("radio", { name: "Order cancelled" }) === null);
 });
 
-test("a move the server does not offer this operator is not among them", async () => {
+test("an order with no move for this operator offers none to make", async () => {
   renderScreen(detail("ord_1"), {
     ...as,
     answer: orderSaying("ord_1", (body) => {
       body.availableMoves = [];
     }),
   });
-  fireEvent.click(await screen.findByRole("button", { name: "Move to…" }));
-  assert.ok(await screen.findByText("There is no move from this state for you to make."));
+  await screen.findByRole("heading", { level: 1, name: /QK-10482/ });
+  assert.equal(screen.queryByRole("button", { name: "Move to…" }), null);
 });
 
 test("an order somebody moved since it was read is not moved again, and is read anew", async () => {
@@ -478,4 +478,109 @@ test("the orders keep the operator's saved views, in place of fixed tabs", async
       ),
     ),
   );
+});
+
+test("an order stands on its owner's path, in the workflow's order, from the time it was placed", async () => {
+  renderScreen(detail("ord_1"), as);
+  const steps = await screen.findByRole("list", { name: "The order’s steps" });
+  const items = within(steps).getAllByRole("listitem");
+  const names = items.map((one) => one.querySelector("p")!.firstChild!.textContent);
+  // Neither the draft, which has a page of its own, nor the ends an order leaves its
+  // path for; the owner's own state in its place, by the name the owner gave it.
+  assert.deepEqual(names, [
+    "Pending payment",
+    "Paid",
+    "At the workshop",
+    "Handed to courier",
+    "Shipped",
+    "Out for delivery",
+    "Delivered",
+  ]);
+  assert.equal(items[1]!.getAttribute("aria-current"), "step");
+  assert.match(items[0]!.textContent!, /Dec 19, 2026/);
+  assert.doesNotMatch(items[3]!.textContent!, /2026/);
+});
+
+test("a cancelled order shows the states it went through, then where it stopped", async () => {
+  renderScreen(detail("ord_5"), {
+    ...as,
+    answer: orderSaying("ord_5", (body) => {
+      (body.order as Record<string, unknown>).events = [
+        { type: "pending_payment", message: null, createdAt: "2026-12-12T08:00:00.000Z" },
+        { type: "cancelled", message: null, createdAt: "2026-12-14T08:00:00.000Z" },
+      ];
+    }),
+  });
+  const steps = await screen.findByRole("list", { name: "The order’s steps" });
+  const items = within(steps).getAllByRole("listitem");
+  assert.deepEqual(
+    items.map((one) => one.querySelector("p")!.firstChild!.textContent),
+    ["Pending payment", "Cancelled"],
+  );
+  assert.equal(items[1]!.getAttribute("aria-current"), null);
+});
+
+test("an order whose workflow cannot be read draws no path, and the rest of its page", async () => {
+  renderScreen(detail("ord_1"), {
+    ...as,
+    answer: ({ method, path }) =>
+      method === "GET" && path === "/admin/order-workflow/"
+        ? refusal(403, "FORBIDDEN", "Not yours.")
+        : null,
+  });
+  assert.ok(await screen.findByText("Walnut side table"));
+  assert.equal(screen.queryByRole("list", { name: "The order’s steps" }), null);
+});
+
+test("what is still owed is the server's settlement, beside the order's own amounts", async () => {
+  const real = createScreenFixtures();
+  const { sent } = renderScreen(detail("ord_2"), {
+    ...as,
+    // Not the total less what was paid: whatever the server settles on.
+    answer: (spec) => {
+      if (!spec.path.endsWith("/edit-policy")) return null;
+      const answer = real(spec, "en")!;
+      (answer.body as { settlement: { owedCents: number } }).settlement.owedCents = 990_000;
+      return answer;
+    },
+  });
+  const owed = await screen.findByText("Owed");
+  await waitFor(() => assert.match(owed.parentElement!.textContent!, /990,000/));
+  assert.doesNotMatch(owed.parentElement!.textContent!, /1,300,000/);
+  assert.ok(sent.some(({ path }) => path === "/admin/orders/ord_2/edit-policy"));
+});
+
+test("where the settlement cannot be read, what is owed is left out and nothing worked out", async () => {
+  renderScreen(detail("ord_2"), {
+    ...as,
+    answer: ({ path }) =>
+      path.endsWith("/edit-policy") ? refusal(403, "FORBIDDEN", "Not yours.") : null,
+  });
+  assert.ok(await screen.findByText("Oak bookshelf"));
+  await waitFor(() => assert.equal(screen.queryByText("Owed"), null));
+});
+
+test("an address is corrected from the order's page while the server still allows it", async () => {
+  const { sent } = renderScreen(detail("ord_1"), as);
+  fireEvent.click(await screen.findByRole("button", { name: "Correct address" }));
+  const dialog = await screen.findByRole("dialog");
+  type(dialog, /^Postcode/, "1111111111");
+  fireEvent.click(await within(dialog).findByRole("button", { name: "Save" }));
+  await waitFor(() => assert.equal(writes(sent).length, 1));
+  assert.equal(call(writes(sent)[0]!), "PUT /admin/orders/ord_1/address");
+});
+
+test("an address that may no longer change says why, and offers no form", async () => {
+  const { sent } = renderScreen(detail("ord_3"), as);
+  fireEvent.click(await screen.findByRole("button", { name: "Correct address" }));
+  const dialog = await screen.findByRole("dialog");
+  assert.ok(await within(dialog).findByText("The order has ended and can no longer be edited."));
+  assert.equal(within(dialog).queryByRole("button", { name: "Save" }), null);
+  assert.equal(writes(sent).length, 0);
+});
+
+test("a cancelled order offers no address to correct", async () => {
+  renderScreen(detail("ord_5"), as);
+  await screen.findByRole("heading", { level: 1, name: /QK-10440/ });
+  assert.equal(screen.queryByRole("button", { name: "Correct address" }), null);
 });
