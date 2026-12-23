@@ -12,6 +12,7 @@ import { MOBILE_QUERY } from "../../src/hooks/useMediaQuery.ts";
 import { useShellTitle } from "../../src/hooks/useShellTitle.ts";
 import { BroadcastsScreen } from "../../src/screens/broadcasts/BroadcastsScreen.tsx";
 import { CampaignsScreen } from "../../src/screens/campaigns/CampaignsScreen.tsx";
+import { RolesScreen } from "../../src/screens/roles/RolesScreen.tsx";
 import { setMediaQuery } from "../support/dom.ts";
 import { renderScreen } from "../support/screen.tsx";
 
@@ -66,4 +67,13 @@ test("a changed form says so in the save bar, beside a marker", async () => {
   fireEvent.change(await screen.findByLabelText(/^Name/), { target: { value: "Summer" } });
   await waitFor(() => assert.ok(status(), "no unsaved marker"));
   assert.ok(status()!.querySelector('[aria-hidden="true"]'), "no dot beside the words");
+});
+
+test("a role's ⋯ stays on its title's line, not under the subtitle", async () => {
+  renderScreen(<RolesScreen view="detail" params={{ id: "role_support" }} />, {
+    permissions: ["roles.*"],
+  });
+  const heading = await screen.findByRole("heading", { level: 1 });
+  const menu = await screen.findByRole("button", { name: "More actions" });
+  assert.ok(heading.closest("header > div > div")?.contains(menu));
 });

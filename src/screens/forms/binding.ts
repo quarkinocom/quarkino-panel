@@ -99,7 +99,8 @@ const edit: FormBinding<Form> = {
     ackHeadline: { name: "ackHeadline" },
     ackSubject: { name: "ackSubject" },
     ackBody: { name: "ackBody" },
-    notifyEmails: { name: "notifyEmails" },
+    // A list of addresses: the design draws the chips with a `+ Add` at the end.
+    notifyEmails: { name: "notifyEmails", config: () => ({ addButton: true }) },
     honeypotKey: { name: "honeypotKey", rules: { maxLength: 80 } },
   },
   request: () => {

@@ -1371,7 +1371,8 @@
     "full": "No more than {max, number} tags.",
     "count": "{count, number} of {max, number}",
     "hint": "Enter or a comma adds a tag. Backspace removes the last one.",
-    "list-separator": ", "
+    "list-separator": ", ",
+    "add": "Add"
   },
   "connection": {
     "offline": "You may be offline. What you change now may not be saved until the connection is back.",

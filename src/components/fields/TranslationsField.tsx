@@ -1,5 +1,7 @@
 "use client";
 
+import { useLocale } from "next-intl";
+
 import { TranslationsInput, type TranslationLocale } from "@/components/ui/translations-input";
 import { localeDirection, localeNames, locales } from "@/i18n/config";
 import type { FieldControlProps } from "@/lib/forms/registry";
@@ -36,6 +38,18 @@ export function translationLocalesOf(field: FieldMetadata): TranslationLocale[] 
   }));
 }
 
+/**
+ * The reader's own language first, the rest as they came: a Persian page opens
+ * on the Persian box, which is the one most often written first.
+ */
+export function readerFirst(
+  list: readonly TranslationLocale[],
+  reader: string,
+): TranslationLocale[] {
+  const own = list.filter(({ code }) => code === reader);
+  return [...own, ...list.filter(({ code }) => code !== reader)];
+}
+
 /** One box per language. `config.multiline` makes each a paragraph. */
 export function TranslationsField({
   field,
@@ -43,11 +57,12 @@ export function TranslationsField({
   onChange,
   disabled,
 }: FieldControlProps<TranslationValues>) {
+  const reader = useLocale();
   return (
     <TranslationsInput
       value={toTranslations(value)}
       onChange={onChange}
-      locales={translationLocalesOf(field)}
+      locales={readerFirst(translationLocalesOf(field), reader)}
       multiline={field.config?.multiline === true}
       flagMissing
       disabled={disabled}

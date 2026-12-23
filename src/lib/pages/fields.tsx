@@ -72,6 +72,7 @@ function TagsField({ field, value, onChange, disabled }: FieldControlProps<strin
       onValueChange={onChange}
       max={configNumber(field, "max")}
       placeholder={asText(field.config?.placeholder) || undefined}
+      addButton={field.config?.addButton === true}
       disabled={disabled}
       readOnly={field.readOnly}
     />

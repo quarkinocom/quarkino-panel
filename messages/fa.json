@@ -1371,7 +1371,8 @@
     "full": "بیش از {max, number} برچسب نمی‌شود.",
     "count": "{count, number} از {max, number}",
     "hint": "برای افزودن برچسب، Enter یا ویرگول را بزنید. Backspace آخرین برچسب را حذف می‌کند.",
-    "list-separator": "، "
+    "list-separator": "، ",
+    "add": "افزودن"
   },
   "connection": {
     "offline": "ممکن است اتصال شما قطع باشد. تا اتصال برنگردد، ممکن است تغییرهایتان ذخیره نشود.",
