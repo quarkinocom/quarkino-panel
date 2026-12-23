@@ -213,7 +213,7 @@ const create: FormBinding<Org> = {
   kind: "form",
   fields: {
     ...identity,
-    key: { name: "key", rules: KEY },
+    key: { name: "key", rules: KEY, errors: ["organization.key_already_exists"] },
     status: { name: "status", values: STATUSES },
     vatc: { name: "vatIdCountry", rules: { minLength: 2, maxLength: 2 } },
   },
@@ -242,7 +242,7 @@ const edit: FormBinding<Org> = {
   kind: "form",
   fields: {
     ...identity,
-    key: { name: "key", rules: KEY },
+    key: { name: "key", rules: KEY, errors: ["organization.key_already_exists"] },
     status: { name: "status", values: STATUSES },
   },
   request: () => {

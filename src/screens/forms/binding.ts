@@ -74,7 +74,7 @@ const list: ListBinding<Listed> = {
 
 const settings = {
   title: { name: "title", rules: { maxLength: 200 } },
-  slug: { name: "slug", rules: SLUG },
+  slug: { name: "slug", rules: SLUG, errors: ["form.a_form_with_that_slug_already"] },
   description: { name: "description" },
 } satisfies FieldBindings;
 
@@ -201,7 +201,7 @@ const policies: ChoiceSource = {
 
 const fieldFields: FieldBindings = {
   label: { name: "label" },
-  key: { name: "key", rules: KEY },
+  key: { name: "key", rules: KEY, errors: ["form.field_key_in_use"] },
   type: {
     name: "type",
     options: (reading) => TYPES.map((type) => ({ value: type, label: typeName(type, reading)! })),

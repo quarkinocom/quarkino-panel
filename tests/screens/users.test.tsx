@@ -77,6 +77,36 @@ test("a new person is sent as the server wants them", async () => {
   ]);
 });
 
+test("an address somebody else has is said on the email field", async () => {
+  show(<UsersScreen view="form" />, {
+    answer: ({ method }) =>
+      method === "POST"
+        ? {
+            ok: false,
+            status: 409,
+            body: {
+              error: {
+                code: "CONFLICT",
+                key: "account.email_in_use",
+                message: "This email address is already in use.",
+              },
+            },
+          }
+        : null,
+  });
+  const type = (name: RegExp, value: string) =>
+    fireEvent.change(screen.getByLabelText(name), { target: { value } });
+  await screen.findByLabelText(/^First name/);
+  type(/^First name/, "Ali");
+  type(/^Last name/, "Nouri");
+  type(/^Email/, "taken@example.com");
+  fireEvent.submit(document.querySelector("form")!);
+  await waitFor(() =>
+    assert.equal(screen.getByLabelText(/^Email/).getAttribute("aria-invalid"), "true"),
+  );
+  assert.ok(screen.getByText("This email address is already in use."));
+});
+
 test("an edit shows the email and does not send it", async () => {
   const { sent } = show(<UsersScreen view="edit" params={negar} />);
   await screen.findByDisplayValue("negar@example.com");

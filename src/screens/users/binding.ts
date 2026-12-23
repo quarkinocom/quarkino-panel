@@ -236,7 +236,11 @@ const detail: RecordBinding<User> = {
 const fields = {
   first: { name: "firstName", rules: { maxLength: 100 } },
   last: { name: "lastName", rules: { maxLength: 100 } },
-  phone: { name: "phone", rules: { pattern: "^\\+[1-9]\\d{6,14}$" } },
+  phone: {
+    name: "phone",
+    rules: { pattern: "^\\+[1-9]\\d{6,14}$" },
+    errors: ["account.phone_in_use"],
+  },
   consent: { name: "marketingConsent" },
 } satisfies FieldBindings;
 
@@ -254,7 +258,7 @@ const form: FormBinding<User> = {
   kind: "form",
   fields: {
     ...fields,
-    email: { name: "email" },
+    email: { name: "email", errors: ["account.email_in_use"] },
     // The form asks whether to send the link; the server, whether it is needed.
     verify: { name: "verify", errors: ["emailVerified"] },
   },
@@ -329,7 +333,10 @@ const roles: FormDialogBinding<HeldRoles> = {
 
 const email: FormDialogBinding<User> = {
   kind: "form",
-  fields: { cur: { name: "current" }, new: { name: "email" } },
+  fields: {
+    cur: { name: "current" },
+    new: { name: "email", errors: ["account.email_in_use"] },
+  },
   initial: (user) => ({ current: user.email ?? "", email: "" }),
   request: (values, _page, { id }) => ({
     params: { id },

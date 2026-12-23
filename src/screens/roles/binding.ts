@@ -101,7 +101,11 @@ const form: FormBinding<Role> = {
   kind: "form",
   fields: {
     ...fields,
-    key: { name: "key", rules: { maxLength: 64, pattern: "^[a-z][a-z0-9_]*$" } },
+    key: {
+      name: "key",
+      rules: { maxLength: 64, pattern: "^[a-z][a-z0-9_]*$" },
+      errors: ["role.key_already_exists"],
+    },
   },
   request: (values) => ({
     body: { ...changes(values), key: String(values.key).trim() } satisfies Body<"createRole">,

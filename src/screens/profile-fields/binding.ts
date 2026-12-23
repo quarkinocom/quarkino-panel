@@ -269,7 +269,11 @@ const create: FormBinding<Field> = {
   kind: "form",
   fields: {
     ...shared,
-    key: { name: "key", rules: { pattern: "^[a-z][a-z0-9_]{0,50}$", maxLength: 51 } },
+    key: {
+      name: "key",
+      rules: { pattern: "^[a-z][a-z0-9_]{0,50}$", maxLength: 51 },
+      errors: ["profile_field.key_taken"],
+    },
     ph: { name: "placeholder", rules: { maxLength: 200 } },
     ...settingsFields,
   },
