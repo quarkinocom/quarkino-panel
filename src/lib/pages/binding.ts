@@ -126,8 +126,18 @@ export interface ChoiceSource {
   query?(page: PageParams, about: never): Pick<ListQuery, "filters" | "sort">;
   /** For an operation that answers every row at once. */
   pick?(answer: never): readonly unknown[];
-  /** `null` leaves the row out. `about` is the record the form is about, if any. */
-  choice(row: never, page: PageParams, about: never, reading: Reading): FieldChoice | null;
+  /**
+   * `null` leaves the row out. `about` is the record the form is about, if any;
+   * `values` are what the form holds now, by request property, for a field that
+   * `follows` them, and empty everywhere else.
+   */
+  choice(
+    row: never,
+    page: PageParams,
+    about: never,
+    reading: Reading,
+    values: FormValues,
+  ): FieldChoice | null;
 }
 
 /** One column of a `repeater`. */
@@ -203,6 +213,11 @@ export interface FieldBinding {
   errors?: readonly string[];
   /** Drawn, checked and sent only while the rest of the form, by request property, says so. */
   when?(values: FormValues): boolean;
+  /**
+   * Its `choices` follow the rest of the form: each `choice` is given what the
+   * form holds now, so the options of one field can be those of another's pick.
+   */
+  follows?: true;
   /** Shown and not sent when the form edits a record. */
   createOnly?: true;
 }

@@ -5,10 +5,14 @@ import { emptyListQuery } from "@/lib/api/list-query";
 import { queryKeys } from "@/lib/api/query-keys";
 import { useApi } from "@/lib/api/react/hooks";
 import { useKeyRoot } from "@/lib/api/react/useKeyRoot";
+import type { FormValues } from "@/lib/forms/types";
 
 import type { ChoiceSource, FieldChoice } from "./binding";
 import { resourceOf, usePage } from "./PageProvider";
 import { fillPath } from "./schema";
+
+/** What a choice is told the form holds, outside a form or before anything is typed. */
+const NOTHING: FormValues = {};
 
 /** Options are asked for a page at a time, and this is the largest one. */
 const CHOICES = 100;
@@ -19,6 +23,7 @@ const PAGES = 10;
 export function useChoices(
   asked: readonly { id: string; choices: ChoiceSource }[],
   about?: unknown,
+  values: FormValues = NOTHING,
 ): { byId: Record<string, FieldChoice[]>; failed: boolean } {
   const { config, params, reading } = usePage();
   const api = useApi();
@@ -65,7 +70,7 @@ export function useChoices(
           ? choices.pick(answer as never)
           : ((answer as { items?: readonly unknown[] }).items ?? []);
     byId[id] = rows.flatMap(
-      (row) => choices.choice(row as never, params, about as never, reading) ?? [],
+      (row) => choices.choice(row as never, params, about as never, reading, values) ?? [],
     );
   });
   return { byId, failed: answers.some((answer) => answer.isError) };
