@@ -30,6 +30,12 @@ export const detailShellEntry: CatalogMeta = {
         "Each id goes in the URL, so a tab is linkable and survives a reload. Selection uses replace, not push — a tab is not a place to walk back through.",
     },
     {
+      name: "links",
+      type: "DetailLink[]",
+      description:
+        "Other pages drawn after the tabs, on the same line, as links with an arrow. Outside the tab list on purpose: a tab shows something here, a link goes somewhere else, and a link inside a tablist is a role it may not own. The caller leaves out any page the person could not open.",
+    },
+    {
       name: "breadcrumb",
       type: "DetailCrumb[]",
       description:

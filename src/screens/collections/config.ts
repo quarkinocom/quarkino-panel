@@ -246,7 +246,7 @@ export const config: PageConfig = {
                 {
                   id: "order-version",
                   label: "views.detail.tabs.members.side.collection.rows.order-version.label",
-                  kind: "code",
+                  kind: "text",
                 },
                 {
                   id: "created",
@@ -411,6 +411,18 @@ export const config: PageConfig = {
               description: "dialogs.add.fields.memberType.options.person.description",
             },
           ],
+        },
+        {
+          id: "entry",
+          label: "dialogs.add.fields.entry.label",
+          kind: "select",
+          required: true,
+        },
+        {
+          id: "person",
+          label: "dialogs.add.fields.person.label",
+          kind: "select",
+          required: true,
         },
         {
           id: "memberId",

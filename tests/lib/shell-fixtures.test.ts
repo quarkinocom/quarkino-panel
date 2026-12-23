@@ -44,3 +44,26 @@ test("a path that is not the shell's is left to the next fixture", () => {
   assert.ok(ask(getNavigation));
   assert.equal(ask({ method: "GET", path: "/somewhere/else" }), null);
 });
+
+test("a pin kept by the fixture moves the entry to the pinned group, and none leaves no group", () => {
+  const save = (pinned: string[]) =>
+    answerShell(
+      { method: "PUT", path: "/admin/navigation/preferences", body: { pinned } } as RequestSpec,
+      "en",
+    );
+  try {
+    save(["people.users"]);
+    const groups = fixtureNavigation("en").groups;
+    assert.deepEqual(
+      groups[0]!.items.map(({ key }) => key),
+      ["people.users"],
+    );
+    assert.ok(
+      !groups.slice(1).some((group) => group.items.some(({ key }) => key === "people.users")),
+    );
+    save([]);
+    assert.notEqual(fixtureNavigation("en").groups[0]!.key, "pinned");
+  } finally {
+    save(["commerce.orders", "content.entries", "people.users"]);
+  }
+});

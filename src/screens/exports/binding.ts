@@ -1,5 +1,4 @@
 import {
-  getExportQuota,
   getExportSchedule,
   listExportDestinations,
   listExportJobs,
@@ -20,13 +19,32 @@ import type {
   FormDialogBinding,
   ListBinding,
   PageBinding,
+  PageParams,
   Reading,
   RecordBinding,
   TableBlockBinding,
 } from "@/lib/pages/binding";
 
-import { collectable, directionChip, nameOf, running, stateChip, type Listed } from "./jobs";
+import {
+  collectable,
+  directionChip,
+  exporterWords,
+  nameOf,
+  running,
+  stateChip,
+  type Listed,
+} from "./jobs";
 import { JobPage } from "./JobPage";
+import {
+  BeforeYouOpenIt,
+  columnsOfChosen,
+  EachPress,
+  EXPORT_COLUMNS,
+  EXPORT_FILTERS,
+  filtersOfChosen,
+  filtersToSend,
+  Quota,
+} from "./new-export";
 
 type Preset = Row<"listExportPresets", "presets">;
 type ScheduleRow = Row<"listExportSchedules", "schedules">;
@@ -76,8 +94,10 @@ const jobs: ListBinding<Listed> = {
 const exporters = {
   operation: listExporters,
   pick: (answer: Answer<"listExporters">) => answer.exporters ?? [],
-  choice: (exporter: Exporter) =>
-    exporter.key ? { value: exporter.key, label: exporter.label ?? exporter.key } : null,
+  choice: (exporter: Exporter, _page: PageParams, _about: never, { words }: Reading) =>
+    exporter.key
+      ? { value: exporter.key, label: exporterWords.label(exporter.key, exporter.label, words) }
+      : null,
 };
 
 const presets = {
@@ -97,31 +117,46 @@ const create: FormBinding<unknown> = {
     definitionKey: { name: "definitionKey", choices: exporters },
     format: { name: "format", values: FORMATS, required: false },
     presetId: { name: "presetId", choices: presets },
+    // Both follow the list chosen above them: its own columns, its own filters.
+    columns: {
+      name: "columns",
+      control: EXPORT_COLUMNS,
+      follows: true,
+      choices: columnsOfChosen,
+      config: ({ words }) => ({ prompt: words("pick-list-first") }),
+    },
+    filters: {
+      name: "filters",
+      control: EXPORT_FILTERS,
+      follows: true,
+      choices: filtersOfChosen,
+      config: ({ words }) => ({ prompt: words("pick-list-first-rows") }),
+    },
     reason: { name: "reason", rules: { minLength: 3, maxLength: 500 }, required: false },
   },
   initial: { format: "csv" },
-  request: (values: FormValues) => ({
-    body: {
-      definitionKey: text(values.definitionKey),
-      ...(values.format ? { format: values.format as Requested["format"] } : {}),
-      ...(text(values.presetId) ? { presetId: text(values.presetId) } : {}),
-      ...(text(values.reason) ? { reason: text(values.reason) } : {}),
-    } satisfies Requested,
-  }),
+  request: (values: FormValues) => {
+    // None ticked is every column this operator may take, which is what the server does unasked.
+    const columns = Array.isArray(values.columns) ? (values.columns as string[]) : [];
+    const filters = filtersToSend(values.filters);
+    return {
+      body: {
+        definitionKey: text(values.definitionKey),
+        ...(values.format ? { format: values.format as Requested["format"] } : {}),
+        ...(text(values.presetId) ? { presetId: text(values.presetId) } : {}),
+        ...(columns.length > 0 ? { columns } : {}),
+        ...(filters ? { filters } : {}),
+        ...(text(values.reason) ? { reason: text(values.reason) } : {}),
+      } satisfies Requested,
+    };
+  },
   after: (answer: Answer<"requestExport">, tools) => tools.go("job", { id: answer.job!.id! }),
   blocks: {
-    "your-quota": {
-      kind: "stats",
-      source: { operation: getExportQuota },
-      items: {
-        "rows-in-30-days": {
-          value: (quota: Answer<"getExportQuota">, { locale }) =>
-            typeof quota.rows === "number" && typeof quota.threshold === "number"
-              ? `${formatNumber(quota.rows, { locale })} / ${formatNumber(quota.threshold, { locale })}`
-              : null,
-        },
-      },
-    },
+    // The quota as the design draws it, a card the column's width per figure, and
+    // the two notes under the triangle the design gives them.
+    "your-quota": { kind: "custom", Component: Quota },
+    "before-you-open-it": { kind: "custom", Component: BeforeYouOpenIt },
+    callout: { kind: "custom", Component: EachPress },
   },
 };
 

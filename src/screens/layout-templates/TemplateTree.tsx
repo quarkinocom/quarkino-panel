@@ -3,10 +3,17 @@ import * as React from "react";
 
 import { Card, CardContent } from "@/components/ui/card";
 import { Item, ItemContent, ItemDescription, ItemGroup, ItemTitle } from "@/components/ui/item";
-import { formatList } from "@/lib/format";
+import { formatList, formatNumber } from "@/lib/format";
 import { usePage } from "@/lib/pages/PageProvider";
 
 import type { Template } from "./layout-templates";
+
+/** A row's column widths out of twelve, `8-4`, in the reader's own digits. */
+export const shapeOf = (shape: string, locale: string) =>
+  shape
+    .split("-")
+    .map((width) => (/^\d+$/.test(width) ? formatNumber(Number(width), { locale }) : width))
+    .join("-");
 
 /** The rows of a template, and in each column the blocks it starts with. */
 export function TemplateTree({ record }: { record: Template }) {
@@ -24,7 +31,9 @@ export function TemplateTree({ record }: { record: Template }) {
             <Item key={row.id} className="flex-wrap">
               <ItemContent>
                 <ItemTitle>
-                  <bdi>{words("row-title", { n: index + 1, shape: row.shape })}</bdi>
+                  <bdi>
+                    {words("row-title", { n: index + 1, shape: shapeOf(row.shape, locale) })}
+                  </bdi>
                 </ItemTitle>
                 {[...row.columns]
                   .sort((a, b) => a.sortOrder - b.sortOrder)

@@ -139,7 +139,6 @@ export const config: PageConfig = {
       title: "title",
       path: "/engagement/broadcasts/[id]",
       back: "list",
-      // A draft is opened to be finished: what the list's row offers, the page offers too.
       actions: [
         {
           id: "edit-draft",
@@ -388,14 +387,14 @@ export const config: PageConfig = {
       ],
       side: [
         {
-          id: "no-channel",
+          id: "no-channel-to-send-on",
           type: "callout",
-          title: "views.form.side.no-channel.title",
+          title: "views.form.side.no-channel-to-send-on.title",
           tone: "warning",
-          body: "views.form.side.no-channel.body",
+          body: "views.form.side.no-channel-to-send-on.body",
           action: {
-            id: "set-up-channel",
-            label: "views.form.side.no-channel.action.label",
+            id: "set-up-a-channel",
+            label: "views.form.side.no-channel-to-send-on.action.label",
             icon: "plus",
           },
         },

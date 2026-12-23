@@ -52,7 +52,7 @@ const seedCollections = (): Collection[] => [
 
 const seedItems = (): Record<string, Item[]> => ({
   col_start: [
-    item("ci_1", "entry", "ent_aaa", 1),
+    item("ci_1", "entry", "ent_1", 1),
     item("ci_2", "term", "term_bbb", 2),
     { ...item("ci_3", "user", "usr_ccc", 3), visible: false },
   ],

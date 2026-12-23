@@ -3,7 +3,7 @@ import type { Body } from "@/lib/api/shapes";
 import type { FormDialogBinding, ListBinding, PageBinding, Reading } from "@/lib/pages/binding";
 
 import { GROUPS, groupName, shown, type Setting } from "./settings";
-import { SettingsPage } from "./SettingsPage";
+import { SettingsPage, SettingsSubtitle } from "./SettingsPage";
 
 type SettingType = Setting["type"];
 
@@ -127,7 +127,7 @@ const define: FormDialogBinding<undefined> = {
 };
 
 export const binding: PageBinding = {
-  views: { page: { kind: "custom", Component: SettingsPage }, keys },
+  views: { page: { kind: "custom", Component: SettingsPage, Subtitle: SettingsSubtitle }, keys },
   actions: {
     "back-to-the-instance-value": { when: ({ overridden }: Setting) => overridden },
   },

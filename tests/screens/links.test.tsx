@@ -104,7 +104,7 @@ test("a check asks for its broken links alone, and one nothing answered says so"
 test("a new short link sends the target that was chosen, and a key only if there is one", async () => {
   const { sent, pushed } = renderScreen(<LinksScreen view="shortLinkForm" />, all);
   fireEvent.click(await screen.findByRole("radio", { name: /^An address/ }));
-  type(screen.getByLabelText(/^Target address/), "/sale");
+  type(await screen.findByLabelText(/^Target address/), "/sale");
   submit();
   await waitFor(() => assert.equal(writes(sent).length, 1));
   assert.deepEqual(writes(sent)[0]!.body, {
@@ -115,6 +115,17 @@ test("a new short link sends the target that was chosen, and a key only if there
     note: null,
   });
   await waitFor(() => assert.deepEqual(pushed, ["/content/links/short/shl_5"]));
+});
+
+test("a link to an entry is not sent without the entry, and only the target asked for is shown", async () => {
+  const { sent } = renderScreen(<LinksScreen view="shortLinkForm" />, all);
+  await screen.findByRole("radio", { name: /^An address/ });
+  assert.ok(screen.queryByLabelText(/^Target address/) === null);
+  submit();
+  await new Promise((resolve) => setTimeout(resolve, 50));
+  assert.equal(writes(sent).length, 0);
+  fireEvent.click(screen.getByRole("radio", { name: /^An address/ }));
+  assert.ok(await screen.findByLabelText(/^Target address/));
 });
 
 test("a new note does not send the target again", async () => {

@@ -83,10 +83,19 @@ function stableSpaces(text: string): string {
 
 const cache = new Map<
   string,
-  Intl.DateTimeFormat | Intl.NumberFormat | Intl.RelativeTimeFormat | Intl.ListFormat
+  | Intl.DateTimeFormat
+  | Intl.NumberFormat
+  | Intl.RelativeTimeFormat
+  | Intl.ListFormat
+  | Intl.DisplayNames
 >();
 function memo<
-  T extends Intl.DateTimeFormat | Intl.NumberFormat | Intl.RelativeTimeFormat | Intl.ListFormat,
+  T extends
+    | Intl.DateTimeFormat
+    | Intl.NumberFormat
+    | Intl.RelativeTimeFormat
+    | Intl.ListFormat
+    | Intl.DisplayNames,
 >(key: string, build: () => T): T {
   let value = cache.get(key) as T | undefined;
   if (!value) {
@@ -455,6 +464,24 @@ export function weekdayName(
  * distance is already known — a record that says "5 minutes ago", a fixture —
  * this formats it without asking what time it is.
  */
+/**
+ * A language named in the reader's own language: «انگلیسی» to a Persian reader,
+ * "Persian" to an English one. A language switcher names each language in
+ * itself; everywhere else a name in another script is a word the reader may not
+ * be able to read. Something that is not a code is given back as it came.
+ */
+export function formatLanguage(code: string, { locale }: Pick<FormatOptions, "locale">): string {
+  try {
+    const names = memo(
+      `lang|${locale}`,
+      () => new Intl.DisplayNames([locale], { type: "language" }),
+    );
+    return names.of(code) ?? code;
+  } catch {
+    return code;
+  }
+}
+
 export function formatRelativeUnit(
   value: number,
   unit: Intl.RelativeTimeFormatUnit,
@@ -485,10 +512,12 @@ export function formatRelativeTime(
     () => new Intl.RelativeTimeFormat(locale, { numeric: "auto" }),
   ) as Intl.RelativeTimeFormat;
 
+  // Whole units, cut and not rounded: 59 and a half minutes is 59 minutes, never
+  // "60 minutes", which the unit above it would have said as an hour.
   for (const [unit, ms] of units) {
-    if (Math.abs(diff) >= ms) return formatter.format(Math.round(diff / ms), unit);
+    if (Math.abs(diff) >= ms) return formatter.format(Math.trunc(diff / ms), unit);
   }
-  return formatter.format(Math.round(diff / 1000), "second");
+  return formatter.format(Math.trunc(diff / 1000), "second");
 }
 
 /**

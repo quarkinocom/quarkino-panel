@@ -33,6 +33,18 @@ export const treeViewEntry: CatalogMeta = {
       description:
         "A node was opened, which is where the children of a `lazy` one are asked for. It is called again when the operator tries a failed one once more, with a click or with Enter on its row.",
     },
+    {
+      name: "renderIcon",
+      type: "(node: TreeNode) => ReactNode",
+      description:
+        "A picture of what the node is, before its name. It is hidden from a reader, so what it shows must also be said in words, in the label or the meta.",
+    },
+    {
+      name: "renderMeta",
+      type: "(node: TreeNode) => ReactNode",
+      description:
+        "A few muted words at the row's end, such as the node's kind, a code or how many are inside. They are read as the node's description, so its name stays its label. Return nothing and the row has none.",
+    },
   ],
   example: `<TreeView\n  nodes={terms}\n  label={t("taxonomy")}\n  onMove={(id, move) => reorder(id, move)}\n/>`,
 };

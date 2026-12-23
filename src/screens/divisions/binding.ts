@@ -20,7 +20,16 @@ import type {
 
 import { Ancestors } from "./Ancestors";
 import { DivisionTree } from "./DivisionTree";
-import { divisionAt, LEVELS, levelName, pathOf, thisDivision } from "./places";
+import {
+  depthOf,
+  divisionAt,
+  isLevel,
+  LEVELS,
+  levelName,
+  pathOf,
+  placeName,
+  thisDivision,
+} from "./places";
 import type { Division, Level, Place } from "./places";
 import { ReorderDialog } from "./ReorderDialog";
 
@@ -31,7 +40,7 @@ const search: ListBinding<Found> = {
   operation: searchDivisions,
   needsSearch: "search-first",
   rowId: (place) => place.id,
-  rowName: (place) => place.name,
+  rowName: (place, { words }) => placeName(place, words),
   rowParams: ({ id }) => ({ id }),
   filters: {
     level: {
@@ -41,7 +50,12 @@ const search: ListBinding<Found> = {
     },
   },
   columns: {
-    name: { value: (place) => ({ title: place.name, subtitle: pathOf(place.ancestors) }) },
+    name: {
+      value: (place, { words }) => ({
+        title: placeName(place, words),
+        subtitle: pathOf(place.ancestors, words),
+      }),
+    },
     lv: { value: (place, reading) => ({ label: levelName(place.level, reading), tone: "info" }) },
     iso: { value: (place) => place.isoCode },
     cc: { value: (place) => place.countryCode },
@@ -53,13 +67,13 @@ const inside: TableBlockBinding<Place> = {
   operation: listDivisions,
   query: ({ id }) => ({ filters: { parentId: id }, sort: [{ field: "sortOrder", dir: "asc" }] }),
   rowId: (place) => place.id,
-  rowName: (place) => place.name,
+  rowName: (place, { words }) => placeName(place, words),
   rowParams: ({ id }) => ({ id }),
   empty: "nothing-inside",
   columns: {
     // The server counts from nought, and a person from one.
     o: { value: (place) => place.sortOrder + 1, sort: "sortOrder" },
-    n: { value: (place) => place.name, sort: "name" },
+    n: { value: (place, { words }) => placeName(place, words), sort: "name" },
     lv: {
       value: (place, reading) => ({ label: levelName(place.level, reading), tone: "neutral" }),
     },
@@ -75,8 +89,8 @@ const coordinate = (value: number | null | undefined, { locale }: Reading) =>
 const detail: RecordBinding<Division> = {
   kind: "record",
   source: thisDivision,
-  title: (division) => division.name,
-  subtitle: (division) => pathOf(division.ancestors),
+  title: (division, { words }) => placeName(division, words),
+  subtitle: (division, { words }) => pathOf(division.ancestors, words),
   chips: (division, reading) => [{ label: levelName(division.level, reading), tone: "info" }],
   blocks: {
     "overview.details": {
@@ -100,8 +114,11 @@ const detail: RecordBinding<Division> = {
 };
 
 const optionOf = (place: Place & { ancestors?: Division["ancestors"] }, reading: Reading) => {
-  const own = reading.words("node", { name: place.name, level: levelName(place.level, reading) });
-  const above = pathOf(place.ancestors ?? []);
+  const own = reading.words("node", {
+    name: placeName(place, reading.words),
+    level: levelName(place.level, reading),
+  });
+  const above = pathOf(place.ancestors ?? [], reading.words);
   return { value: place.id, label: above ? `${own} · ${above}` : own };
 };
 
@@ -180,7 +197,12 @@ const form: FormBinding<Division> = {
   },
   // `?parent=` is how "add a child" says where.
   from: (page) => (page.parent ? divisionAt(page.parent) : undefined),
-  initialFrom: (from) => (from ? { parentId: from.id } : {}),
+  // Inside a place, the level a step below it is the likely one.
+  initialFrom: (from) => {
+    if (!from) return {};
+    const below = isLevel(from.level) ? LEVELS[depthOf(from.level) + 1] : undefined;
+    return below ? { parentId: from.id, level: below } : { parentId: from.id };
+  },
   request: (values) => ({
     body: {
       ...changes(values),
@@ -225,8 +247,12 @@ const move: FormDialogBinding<Place> = {
       errors: [...parent.errors!, "geo.level_not_deeper"],
       choices: {
         ...parent.choices!,
+        // Not itself, nothing inside it, and nothing at its level or below: the
+        // server refuses each (geo.cycle, geo.level_not_deeper).
         choice: (place: Found, _page, about: Place, reading) =>
-          place.id === about.id || (place.ancestors ?? []).some(({ id }) => id === about.id)
+          place.id === about.id ||
+          (place.ancestors ?? []).some(({ id }) => id === about.id) ||
+          depthOf(place.level) >= depthOf(about.level)
             ? null
             : optionOf(place, reading),
       },

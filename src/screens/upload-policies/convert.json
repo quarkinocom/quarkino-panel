@@ -94,7 +94,17 @@
     "format.webp": ["WebP", "WebP"],
     "format.avif": ["AVIF", "AVIF"],
     "format.jpeg": ["JPEG", "JPEG"],
-    "format.png": ["PNG", "PNG"]
+    "format.png": ["PNG", "PNG"],
+    "policy.default": ["پیش‌فرض", "Default"],
+    "policy.form_file": ["بارگذاری فایل فرم", "Form file upload"],
+    "policy.import_file": ["پروندهٔ درون‌ریزی", "Import file"],
+    "policy.claim_evidence": ["مدرک مرجوعی", "Return evidence"],
+    "policy.payment_receipt": ["رسید پرداخت", "Payment receipt"],
+    "policy.ugc_attachment": ["پیوست دیدگاه", "Public-post attachment"],
+    "key-and-count": [
+      "{key} · {count, number} فایل پذیرفته",
+      "{key} · {count, plural, one {# file accepted} other {# files accepted}}"
+    ]
   },
   "add": [
     {

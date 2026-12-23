@@ -46,7 +46,7 @@ export function ReasonsView() {
   const mayDelete = offered(deleteClaimReason);
   const yes = (value: boolean) => words(value ? "yes" : "no");
   return (
-    <TableScroll label={words("reasons")} pinFirstColumn>
+    <TableScroll label={words("reasons")} pinFirstColumn framed>
       <Table>
         <TableCaption visuallyHidden>{words("reasons")}</TableCaption>
         <TableHeader>

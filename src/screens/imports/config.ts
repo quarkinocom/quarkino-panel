@@ -29,6 +29,16 @@ export const config: PageConfig = {
       title: "title",
       subtitle: "views.list.subtitle",
       path: "/data/imports",
+      actions: [
+        {
+          id: "upload-a-file-2",
+          label: "views.list.actions.upload-a-file-2.label",
+          icon: "upload",
+          primary: true,
+          operation: uploadImport,
+          to: "dialog:pick",
+        },
+      ],
       columns: [
         {
           id: "name",
@@ -147,6 +157,25 @@ export const config: PageConfig = {
         operation: applyImportJob,
       },
       toast: "dialogs.apply.toast",
+    },
+    pick: {
+      kind: "form",
+      icon: "upload",
+      title: "dialogs.pick.title",
+      body: "dialogs.pick.body",
+      fields: [
+        {
+          id: "key",
+          label: "dialogs.pick.fields.key.label",
+          kind: "select",
+          required: true,
+        },
+      ],
+      confirm: {
+        id: "confirm",
+        label: "dialogs.pick.confirm.label",
+        operation: uploadImport,
+      },
     },
   },
 };

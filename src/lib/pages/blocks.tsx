@@ -20,14 +20,19 @@ import {
 } from "@/components/ui/item";
 import { RelativeTime } from "@/components/ui/relative-time";
 import { Skeleton, SkeletonText } from "@/components/ui/skeleton";
+import { StatusChip } from "@/components/ui/status-chip";
 import { errorKindOf, type AppError } from "@/lib/api/app-error";
 import { emptyListQuery } from "@/lib/api/list-query";
+import { cn } from "@/lib/cn";
 import type { FormValues } from "@/lib/forms/types";
 
 import { ActionButton, ActionButtons } from "./actions";
 import type {
   BlockBinding,
   CalloutBlockBinding,
+  CellValue,
+  Chip,
+  Fact,
   FormBlockBinding,
   ListBlockBinding,
   RecordSource,
@@ -35,11 +40,12 @@ import type {
   TimelineBlockBinding,
 } from "./binding";
 import { Cell, Chips } from "./cells";
+import { useChoices } from "./choices";
 import { PageIcon } from "./icons";
 import { PageForm } from "./lazy-page-form";
 import { usePage, useRecord, type Subject } from "./PageProvider";
 import { PageTable, useRows } from "./PageTable";
-import type { PageBlock } from "./schema";
+import type { PageBlock, PageFact } from "./schema";
 
 type BlockOf<T extends PageBlock["type"]> = Extract<PageBlock, { type: T }>;
 
@@ -326,6 +332,53 @@ function FormBlock({
 }
 
 /** One block of a page, whatever it is made of. */
+/** A record's facts, each value named where its binding says who knows the names. */
+function Facts({
+  rows,
+  bindings,
+  record,
+}: {
+  rows: readonly PageFact[];
+  bindings: Readonly<Record<string, Fact<unknown>>>;
+  record: unknown;
+}) {
+  const { t, reading } = usePage();
+  const tPages = useTranslations("pages");
+  const { byId } = useChoices(
+    rows.flatMap(({ id }) => {
+      const choices = bindings[id]?.names;
+      return choices ? [{ id, choices }] : [];
+    }),
+    record,
+  );
+  const named = (id: string, value: CellValue): CellValue => {
+    const known = byId[id];
+    if (!known) return value;
+    const nameOf = (raw: unknown) => known.find((one) => one.value === raw)?.label;
+    if (Array.isArray(value)) {
+      return (value as readonly Chip[]).map((chip) => ({
+        ...chip,
+        label: nameOf(chip.label) ?? chip.label,
+      }));
+    }
+    return nameOf(value) ?? value;
+  };
+  return (
+    <FactList
+      items={rows.map((row) => {
+        const value = named(row.id, bindings[row.id]?.value(record, reading));
+        const missing = value === null || value === undefined || value === "";
+        return {
+          id: row.id,
+          label: t(row.label),
+          value: missing ? undefined : <Cell kind={row.kind} value={value} />,
+          missingReason: tPages("not-set"),
+        };
+      })}
+    />
+  );
+}
+
 export function PageBlockView({
   block,
   binding,
@@ -336,7 +389,6 @@ export function PageBlockView({
   subject: Subject;
 }) {
   const { t, reading } = usePage();
-  const tPages = useTranslations("pages");
 
   if (binding?.kind === "custom") {
     return (
@@ -384,18 +436,7 @@ export function PageBlockView({
           {(record) => (
             <Card>
               <CardContent>
-                <FactList
-                  items={block.rows.map((row) => {
-                    const value = binding.rows[row.id]?.value(record, reading);
-                    const missing = value === null || value === undefined || value === "";
-                    return {
-                      id: row.id,
-                      label: t(row.label),
-                      value: missing ? undefined : <Cell kind={row.kind} value={value} />,
-                      missingReason: tPages("not-set"),
-                    };
-                  })}
-                />
+                <Facts rows={block.rows} bindings={binding.rows} record={record} />
               </CardContent>
             </Card>
           )}
@@ -406,24 +447,39 @@ export function PageBlockView({
       return (
         <WithRecord source={binding.source} subject={subject}>
           {(record) => (
-            <div className="grid grid-cols-2 gap-4 lg:grid-cols-3">
-              {block.items.map((item) => (
-                <Card key={item.id}>
-                  <CardHeader>
-                    <CardTitle className="text-foreground-muted font-medium">
-                      {t(item.label)}
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <span className="text-title-sm text-foreground font-semibold">
-                      <Cell
-                        kind={item.kind}
-                        value={binding.items[item.id]?.value(record, reading)}
-                      />
-                    </span>
-                  </CardContent>
-                </Card>
-              ))}
+            // Four share one row where the column is wide enough, measured on
+            // the column and not the screen: a side column of four stays two by two.
+            <div className="@container">
+              <div
+                className={cn(
+                  "grid grid-cols-2 gap-4",
+                  block.items.length === 4 ? "@3xl:grid-cols-4" : "lg:grid-cols-3",
+                )}
+              >
+                {block.items.map((item) => {
+                  const bound = binding.items[item.id];
+                  const chip = bound?.chip?.(record, reading);
+                  return (
+                    <Card key={item.id}>
+                      <CardHeader>
+                        <CardTitle className="text-foreground-muted font-medium">
+                          {t(item.label)}
+                        </CardTitle>
+                      </CardHeader>
+                      <CardContent className="flex flex-col items-start gap-2">
+                        <span className="text-title-sm text-foreground font-semibold">
+                          <Cell kind={item.kind} value={bound?.value(record, reading)} />
+                        </span>
+                        {chip && (
+                          <StatusChip tone={chip.tone} wrap>
+                            {chip.label}
+                          </StatusChip>
+                        )}
+                      </CardContent>
+                    </Card>
+                  );
+                })}
+              </div>
             </div>
           )}
         </WithRecord>

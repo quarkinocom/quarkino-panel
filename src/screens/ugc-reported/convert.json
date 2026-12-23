@@ -9,12 +9,8 @@
       "why": "Saved views would repeat the status filter, which holds each state."
     },
     {
-      "at": "views.list.bulk",
-      "why": "The list has no selection column, so there is nothing to apply a bulk action to; runBulkAction is gated by its target and names no resource for posts."
-    },
-    {
       "at": "dialogs.bulk",
-      "why": "The list has no selection column, so there is nothing to apply a bulk action to."
+      "why": "The bar over the rows asks, and says what came of each one."
     },
     {
       "at": "views.detail.callout",
@@ -112,6 +108,10 @@
     "review-by": ["نقد {name}", "Review by {name}"],
     "detail-sub": ["روی {entry}", "On {entry}"],
     "official-reply": ["پاسخ رسمی", "Official reply"],
-    "likes": ["{likes, number} / {dislikes, number}", "{likes, number} / {dislikes, number}"]
+    "likes": ["{likes, number} / {dislikes, number}", "{likes, number} / {dislikes, number}"],
+    "posts": [
+      "{count, plural, one {یک دیدگاه} other {# دیدگاه}}",
+      "{count, plural, one {one post} other {# posts}}"
+    ]
   }
 }
