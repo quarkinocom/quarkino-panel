@@ -7,7 +7,7 @@ import {
   listNotificationReminders,
 } from "@/lib/api/generated/quarkino-operations";
 import type { Answer, Body, Row } from "@/lib/api/shapes";
-import { formatList, formatNumber, toLatinDigits } from "@/lib/format";
+import { formatList, formatNumber, languageName, toLatinDigits } from "@/lib/format";
 import type { StatusTone } from "@/components/ui/status-chip";
 import type {
   ChoiceSource,
@@ -259,17 +259,17 @@ const texts: TableBlockBinding<TextOf> = {
   operation: getNotificationEvent,
   pick: perAnswer((event: NotificationEvent) => textsOf(event, locales)),
   rowId: ({ kind, audience, locale }) => `${kind}:${audience}:${locale}`,
-  rowName: ({ kind, audience, locale }, { words }) =>
+  rowName: ({ kind, audience, locale }, { words, locale: reader }) =>
     words("text-of", {
       kind: words(`kind.${kind}`),
-      language: locale,
+      language: languageName(locale, { locale: reader }),
       audience: words(`audience.${audience}`),
     }),
   rowParams: ({ kind }) => ({ channelKind: kind }),
   empty: "no-texts",
   columns: {
     k: { value: ({ kind }, reading) => kindChip(kind, reading) },
-    l: { value: ({ locale }) => locale },
+    l: { value: ({ locale }, { locale: reader }) => languageName(locale, { locale: reader }) },
     a: { value: ({ audience }, { words }) => words(`audience.${audience}`) },
   },
 };

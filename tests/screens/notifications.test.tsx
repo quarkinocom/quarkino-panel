@@ -550,6 +550,16 @@ test("the order of a route is sent whole", async () => {
 
 /* ---- Texts --------------------------------------------------------------- */
 
+test("the texts of an event name each language rather than its code", async () => {
+  renderScreen(<NotificationsScreen view="event" params={{ key: "order.placed" }} />, as);
+  const tab = await screen.findByRole("tab", { name: /^Texts/ });
+  fireEvent.mouseDown(tab, { button: 0 });
+  fireEvent.click(tab);
+  assert.ok((await screen.findAllByText("Persian")).length > 0);
+  assert.ok((await screen.findAllByText("English")).length > 0);
+  assert.ok(screen.queryByText("fa") === null);
+});
+
 test("a variable the event does not have is refused on the body", async () => {
   const { sent } = renderScreen(template("sms"), as);
   fireEvent.change(await screen.findByLabelText(/^Body/), {

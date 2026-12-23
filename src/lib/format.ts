@@ -83,10 +83,19 @@ function stableSpaces(text: string): string {
 
 const cache = new Map<
   string,
-  Intl.DateTimeFormat | Intl.NumberFormat | Intl.RelativeTimeFormat | Intl.ListFormat
+  | Intl.DateTimeFormat
+  | Intl.NumberFormat
+  | Intl.RelativeTimeFormat
+  | Intl.ListFormat
+  | Intl.DisplayNames
 >();
 function memo<
-  T extends Intl.DateTimeFormat | Intl.NumberFormat | Intl.RelativeTimeFormat | Intl.ListFormat,
+  T extends
+    | Intl.DateTimeFormat
+    | Intl.NumberFormat
+    | Intl.RelativeTimeFormat
+    | Intl.ListFormat
+    | Intl.DisplayNames,
 >(key: string, build: () => T): T {
   let value = cache.get(key) as T | undefined;
   if (!value) {
@@ -535,6 +544,23 @@ export function formatList(
     `l|${locale}|${type}`,
     () => new Intl.ListFormat(locale, { style: "long", type }),
   ).format(items) as string;
+}
+
+/**
+ * A language's name in the reader's language — "Persian", «انگلیسی» — from its
+ * code. A code the runtime cannot name, or one that is not a language tag at
+ * all, is given back as it came rather than thrown on.
+ */
+export function languageName(code: string, { locale }: Pick<FormatOptions, "locale">): string {
+  try {
+    const names = memo(
+      `n|${locale}`,
+      () => new Intl.DisplayNames(locale, { type: "language", fallback: "code" }),
+    );
+    return names.of(code) ?? code;
+  } catch {
+    return code;
+  }
 }
 
 /* ---- Numbers --------------------------------------------------------- */
