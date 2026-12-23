@@ -48,6 +48,10 @@ test("a key that is taken is said, and the form stays", async () => {
   fireEvent.change(screen.getByLabelText(/^Key/), { target: { value: "books" } });
   submit();
   assert.ok(await screen.findByText("A form with this key exists."));
+  // Said on the key itself, where it is changed, and not in a banner over the form.
+  await waitFor(() =>
+    assert.equal(screen.getByLabelText(/^Key/).getAttribute("aria-invalid"), "true"),
+  );
   assert.deepEqual(writes(sent)[0]!.body, {
     name: "Books",
     description: null,
