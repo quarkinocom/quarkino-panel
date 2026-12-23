@@ -67,6 +67,7 @@ const list: ListBinding<Field> = {
     "switched-off": {
       key: "includeInactive",
       options: ({ words }) => [{ value: "true", label: words("show-switched-off") }],
+      reveals: "true",
     },
     created: { key: "created", range: true },
   },

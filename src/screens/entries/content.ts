@@ -61,16 +61,18 @@ function upperCased<T extends { type: string; config?: Record<string, unknown> |
   field: T,
 ): T {
   const config = field.config;
-  const inner = (key: string) =>
-    Array.isArray(config?.[key])
+  const inner = (key: string) => {
+    const members: unknown = config?.[key];
+    return Array.isArray(members)
       ? {
-          [key]: (config[key] as unknown[]).map((member) =>
+          [key]: members.map((member: unknown) =>
             isObject(member) && typeof member.type === "string"
               ? upperCased(member as Record<string, unknown> & { type: string })
               : member,
           ),
         }
       : {};
+  };
   return {
     ...field,
     type: field.type.toUpperCase(),

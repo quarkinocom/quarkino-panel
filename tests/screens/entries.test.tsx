@@ -196,7 +196,7 @@ test("a type's fields are read in upper case, the way core's registry does not w
         label: "Rows",
         config: { subFields: [{ key: "a", type: "text" }], min: 1 },
       },
-    ] as TypeField[],
+    ] as unknown as TypeField[],
     groups: [],
   } as unknown as Parameters<typeof inOrder>[0]);
   assert.equal(body!.type, "RICHTEXT");

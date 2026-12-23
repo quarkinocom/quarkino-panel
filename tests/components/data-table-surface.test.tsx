@@ -39,6 +39,7 @@ test("a list sits in its own bordered card, under a muted header row", () => {
       result={RESULT}
       rowKey={(row) => row.id}
       label="Records"
+      empty={null}
     />,
   );
   const table = view.getByRole("table", { name: "Records" });
@@ -60,6 +61,7 @@ test("a list that fits on its first page has no page bar, and one with a second 
         result={result}
         rowKey={(row) => row.id}
         label="Records"
+        empty={null}
       />,
     );
   const short = draw(RESULT);

@@ -73,6 +73,7 @@ import { SaleRules } from "./SaleRules";
 const text = (value: unknown) => (typeof value === "string" ? value.trim() : "");
 const showInactive = {
   key: "includeInactive",
+  reveals: "true",
   options: ({ words }: Reading) => [{ value: "true", label: words("show-inactive") }],
 };
 const created = { key: "created", range: true } as const;

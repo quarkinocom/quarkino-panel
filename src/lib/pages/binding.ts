@@ -225,6 +225,12 @@ export interface ListBinding<Row> extends RowSource<Row> {
         choices?: ChoiceSource;
         /** For rows read all at once: whether this one is what was asked for. */
         holds?(row: Row, value: string): boolean;
+        /**
+         * The value that shows rows the list leaves out unless asked: the
+         * switched-off ones, say. An empty list that has not asked for it says
+         * that something may be hidden, and offers to show it.
+         */
+        reveals?: string;
       }
     >
   >;

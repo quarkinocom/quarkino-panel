@@ -346,3 +346,16 @@ test("the screen is Persian for a Persian reader", async () => {
   renderScreen(list, { ...as, locale: "fa" });
   assert.ok(await screen.findByRole("heading", { level: 1, name: "فیلدهای پروفایل" }));
 });
+
+test("an empty list that leaves the switched-off ones out keeps its filters and offers them", async () => {
+  const { sent } = renderScreen(list, {
+    ...as,
+    answer: ({ method, query }) =>
+      method === "GET" && query?.includeInactive !== "true" ? empty() : null,
+  });
+  assert.ok(await screen.findByText("Nothing is shown"));
+  // The toolbar is still there: its filter is what brings the rows back.
+  assert.ok(screen.getByRole("button", { name: "Show the hidden ones too" }));
+  fireEvent.click(screen.getByRole("button", { name: "Show the hidden ones too" }));
+  await waitFor(() => assert.ok(sent.some(({ query }) => query?.includeInactive === "true")));
+});
