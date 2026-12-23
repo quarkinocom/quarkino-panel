@@ -19090,6 +19090,7 @@
         "ip-hint-body": "Bank gateways accept requests only from a server address registered with the bank. If this is a bank gateway, give the bank this server’s outgoing IP address before you switch the method on. The panel cannot do this for you.",
         "gateway-credentials": "Credentials",
         "gateway-settings": "Settings",
+        "gateway-options": "The gateway’s addresses and options",
         "gateway-no-credentials": "This provider needs no credentials.",
         "gateway-silent": "This provider does not say which credentials it needs.",
         "gateway-no-settings": "This provider has no settings.",

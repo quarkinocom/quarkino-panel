@@ -258,7 +258,7 @@ function GatewayParts({
         )}
         {config.settings.length > 0 ? (
           <Group
-            legend={words("gateway-settings")}
+            legend={words("gateway-options")}
             fields={config.settings}
             values={own.settings}
             shown={shown}
