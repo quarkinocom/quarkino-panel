@@ -19912,7 +19912,8 @@
         "unit-DAY": "روز",
         "unit-WEEK": "هفته",
         "unit-MONTH": "ماه",
-        "unit-YEAR": "سال"
+        "unit-YEAR": "سال",
+        "product-by-id": "{id} · عنوانش هنوز خوانده نمی‌شود"
       }
     },
     "customer-groups": {

@@ -19912,7 +19912,8 @@
         "unit-DAY": "Day",
         "unit-WEEK": "Week",
         "unit-MONTH": "Month",
-        "unit-YEAR": "Year"
+        "unit-YEAR": "Year",
+        "product-by-id": "{id} · its title cannot be read yet"
       }
     },
     "customer-groups": {
