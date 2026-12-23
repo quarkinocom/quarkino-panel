@@ -139,3 +139,13 @@ test("the screen is Persian for a Persian reader", async () => {
   assert.ok(await screen.findByRole("heading", { level: 1, name: "Main wallet" }));
   assert.ok(await screen.findByRole("button", { name: "شارژ یا برداشت" }));
 });
+
+test("a role that may not read wallets is told so before it searches", async () => {
+  const { sent } = renderScreen(<WalletsScreen view="list" />, { permissions: ["content.*"] });
+  assert.ok(await screen.findByText("Not permitted"));
+  assert.equal(screen.queryByRole("searchbox"), null);
+  assert.deepEqual(
+    sent.filter(({ path }) => path.startsWith("/admin/wallets")),
+    [],
+  );
+});

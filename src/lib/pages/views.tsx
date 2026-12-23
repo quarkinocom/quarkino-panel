@@ -87,6 +87,7 @@ function PageFrame({
 export function ListView({ view, binding }: { view: PageListView; binding: ListBinding<unknown> }) {
   const { t, reading, params, offered } = usePage();
   const tPages = useTranslations("pages");
+  const { session } = useSession();
   const title = t(view.title, params);
   const [asked, ask] = useListQueryUrl(PAGE);
   const saved = usePageSavedViews(binding.savedViews, asked, ask, PAGE);
@@ -131,11 +132,15 @@ export function ListView({ view, binding }: { view: PageListView; binding: ListB
     />
   );
 
+  // A list that waits for a search asks nothing until then, so nothing refuses
+  // it either: a role that may not read it is told so before it types.
+  const refused =
+    !result && (error?.status === 403 || (session !== null && !offered(binding.operation)));
   // Refused is not failed: a retry would be refused again.
-  if (!result && error?.status === 403) {
+  if (refused) {
     return (
       <PageFrame view={{ ...view, actions: undefined }} title={title}>
-        <ErrorState kind="forbidden" message={error.message} />
+        <ErrorState kind="forbidden" message={error?.message} />
       </PageFrame>
     );
   }
