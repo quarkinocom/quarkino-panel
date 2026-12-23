@@ -2,12 +2,12 @@
 import type { Operation } from "../../operations.ts";
 
 export const createClaimReason = {"id":"createClaimReason","method":"POST","path":"/admin/claims/reasons","access":{"kind":"permission","permission":"claims.config"},"experimental":true} as const satisfies Operation;
-export const decideClaimItem = {"id":"decideClaimItem","method":"POST","path":"/admin/claims/{id}/decide","access":{"kind":"permission","permission":"claims.process"}} as const satisfies Operation;
+export const decideClaimItem = {"id":"decideClaimItem","method":"POST","path":"/admin/claims/{id}/decide","access":{"kind":"permission","permission":"claims.process"},"idempotent":true} as const satisfies Operation;
 export const deleteClaimReason = {"id":"deleteClaimReason","method":"DELETE","path":"/admin/claims/reasons/{key}","access":{"kind":"permission","permission":"claims.config"},"experimental":true} as const satisfies Operation;
 export const getClaim = {"id":"getClaim","method":"GET","path":"/admin/claims/{id}","access":{"kind":"permission","permission":"claims.list"}} as const satisfies Operation;
 export const inspectClaimItem = {"id":"inspectClaimItem","method":"POST","path":"/admin/claims/{id}/inspect","access":{"kind":"permission","permission":"claims.process"}} as const satisfies Operation;
 export const listClaimReasonsForAdmin = {"id":"listClaimReasonsForAdmin","method":"GET","path":"/admin/claims/reasons","access":{"kind":"permission","permission":"claims.list"},"experimental":true} as const satisfies Operation;
 export const listClaims = {"id":"listClaims","method":"GET","path":"/admin/claims/","access":{"kind":"permission","permission":"claims.list"},"list":{"pagination":"page-size","itemsKey":"claims","sortable":["raisedAt","resolvedAt","deadlineAt"],"searchable":true,"range":{"from":"raisedFrom","to":"raisedTo"},"maxPageSize":100}} as const satisfies Operation;
 export const raiseClaimAtDesk = {"id":"raiseClaimAtDesk","method":"POST","path":"/admin/claims/","access":{"kind":"permission","permission":"claims.create"},"experimental":true} as const satisfies Operation;
-export const transitionClaim = {"id":"transitionClaim","method":"POST","path":"/admin/claims/{id}/transition","access":{"kind":"permission","permission":"claims.process"}} as const satisfies Operation;
+export const transitionClaim = {"id":"transitionClaim","method":"POST","path":"/admin/claims/{id}/transition","access":{"kind":"permission","permission":"claims.process"},"idempotent":true} as const satisfies Operation;
 export const updateClaimReason = {"id":"updateClaimReason","method":"PATCH","path":"/admin/claims/reasons/{key}","access":{"kind":"permission","permission":"claims.config"},"experimental":true} as const satisfies Operation;
