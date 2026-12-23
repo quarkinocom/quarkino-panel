@@ -13656,7 +13656,23 @@
         "transfer-same": "مقصد باید انباری غیر از مبدأ باشد.",
         "transfer-short": "انبار مبدأ این تعداد را ندارد.",
         "transfer-no-place": "یکی از این دو انبار پیدا نشد. شناسه‌ها را بررسی کنید.",
-        "transfer-unanswered": "پاسخی نیامد و معلوم نیست جابه‌جا شده است یا نه. همین را دوباره بفرستید؛ فقط یک بار انجام می‌شود."
+        "transfer-unanswered": "پاسخی نیامد و معلوم نیست جابه‌جا شده است یا نه. همین را دوباره بفرستید؛ فقط یک بار انجام می‌شود.",
+        "reason-name": {
+          "reconciliation": "اصلاح مغایرت",
+          "stocktake": "اصلاح پس از شمارش",
+          "cost_correction": "اصلاح بهای تمام‌شده",
+          "correction": "اصلاح دستی",
+          "transfer": "جابه‌جایی میان انبارها",
+          "sale_cancelled": "لغو فروش پیش از ارسال",
+          "customer_return": "مرجوعی مشتری",
+          "faulty_to_supplier": "برگشت معیوب به تأمین‌کننده",
+          "sale": "فروش به مشتری",
+          "opening_balance": "موجودی اول دوره",
+          "delivery": "تحویل از تأمین‌کننده",
+          "damaged": "آسیب‌دیده",
+          "lost": "گم‌شده",
+          "stolen": "سرقت‌شده"
+        }
       }
     },
     "shipping": {
@@ -17718,7 +17734,108 @@
         "state-note": "سفارش تنها با یک حرکت به وضعیت تازه می‌رسد. تا وقتی حرکتی به آن نباشد، میان مشکل‌ها می‌آید.",
         "used-title": "کجا به کار رفته",
         "moves-in": "حرکت‌های ورودی",
-        "moves-out": "حرکت‌های خروجی"
+        "moves-out": "حرکت‌های خروجی",
+        "state": {
+          "draft": "پیش‌نویس",
+          "pending_payment": "در انتظار پرداخت",
+          "paid": "پرداخت‌شده",
+          "handed_to_courier": "تحویل به پیک",
+          "shipped": "ارسال‌شده",
+          "out_for_delivery": "در راه تحویل",
+          "delivered": "تحویل‌شده",
+          "cancelled": "لغوشده",
+          "refunded": "بازپرداخت‌شده"
+        },
+        "move": {
+          "finalise_draft": "نهایی کردن پیش‌نویس",
+          "abandon_draft": "رها کردن پیش‌نویس",
+          "settle_payment": "تسویهٔ پرداخت",
+          "hand_to_courier": "تحویل به پیک",
+          "ship": "ارسال",
+          "out_for_delivery": "در راه تحویل",
+          "deliver": "تحویل",
+          "cancel_unpaid": "لغو سفارش پرداخت‌نشده",
+          "cancel_paid": "لغو سفارش پرداخت‌شده",
+          "refund": "بازپرداخت"
+        },
+        "handler": {
+          "effect-activate_subscription": "فعال کردن عضویت",
+          "effect-cancel_subscription": "پایان دادن به عضویت",
+          "effect-confirm_coupon_redemptions": "قطعی کردن استفاده از کد تخفیف",
+          "effect-count_coupon_usage": "شمردن استفاده از کد تخفیف",
+          "effect-create_shipment": "ساختن مرسوله",
+          "effect-credit_cashback": "واریز بازگشت وجه",
+          "effect-issue_invoice": "صدور فاکتور",
+          "effect-mark_paid": "ثبت پرداخت",
+          "effect-mark_pieces_sold": "فروخته‌شده کردن کالاها",
+          "effect-mark_refunded": "ثبت بازپرداخت",
+          "effect-mark_refunded_if_paid": "ثبت بازپرداخت اگر پرداخت شده بود",
+          "effect-record_cancellation": "ثبت لغو",
+          "effect-refund_to_wallet": "بازگرداندن به کیف پول",
+          "effect-release_coupon_redemptions": "آزاد کردن کد تخفیف",
+          "effect-release_reservations": "آزاد کردن کالاهای رزروشده",
+          "effect-release_slot_booking": "آزاد کردن نوبت ارسال",
+          "effect-release_wallet_hold": "آزاد کردن مبلغ بلوکه‌شدهٔ کیف پول",
+          "effect-restock_pieces": "بازگرداندن کالاها به انبار",
+          "effect-return_stock": "بازگرداندن موجودی",
+          "effect-revoke_downloads": "لغو دسترسی بارگیری",
+          "effect-settle_wallet_hold": "برداشت قطعی از کیف پول",
+          "effect-snapshot_tracking": "ثبت کد رهگیری",
+          "guard-customer_confirmed": "درخواست صریح",
+          "guard-not_dispatched": "هنوز ارسال نشده",
+          "guard-payment_settled": "پرداخت تسویه شده",
+          "guard-payment_unsettled": "پرداختی نرسیده",
+          "post-authorise_mandate": "ذخیرهٔ مجوز کارت",
+          "post-fetch_tracking": "دریافت رهگیری از حمل‌کننده",
+          "post-grant_downloads": "دادن دسترسی بارگیری",
+          "post-notify": "فرستادن اعلان",
+          "post-notify_ops": "اعلان به تیم عملیات",
+          "pre-refund_payment": "بازپرداخت در درگاه"
+        },
+        "handler-help": {
+          "effect-activate_subscription": "عضویتی را که هر قلم طرح در این سفارش خریده، یک بار فعال می‌کند.",
+          "effect-cancel_subscription": "پس از بازپرداخت یا لغو، عضویت‌هایی را که این سفارش خریده به پایان می‌رساند.",
+          "effect-confirm_coupon_redemptions": "پول رسیده است، پس استفاده از کدهای تخفیف سفارش قطعی می‌شود.",
+          "effect-count_coupon_usage": "شمارندهٔ استفادهٔ کد تخفیف را یکی بالا می‌برد.",
+          "effect-create_shipment": "برای اقلام فیزیکی سفارش از طریق حمل‌کننده‌اش مرسوله می‌سازد.",
+          "effect-credit_cashback": "بازگشت وجه را یک بار برای هر سفارش، روی مبلغ پرداخت‌شده بیرون از کیف پول، واریز می‌کند.",
+          "effect-issue_invoice": "فاکتور سفارش را صادر می‌کند و یک بار به آن شماره می‌دهد.",
+          "effect-mark_paid": "پرداخت و زمان آن را روی سفارش ثبت می‌کند.",
+          "effect-mark_pieces_sold": "همهٔ کالاهای سفارش را فروخته‌شده می‌کند و خریدار را از فهرست انتظار آن‌ها برمی‌دارد.",
+          "effect-mark_refunded": "ثبت می‌کند که پول برگشته است.",
+          "effect-mark_refunded_if_paid": "بازگشت پول را فقط وقتی ثبت می‌کند که پرداختی تسویه شده و پولش برگشته باشد.",
+          "effect-record_cancellation": "زمان و دلیل لغو سفارش را ثبت می‌کند.",
+          "effect-refund_to_wallet": "بخشی را که با کیف پول پرداخت شده، اگر فروشگاه اجازه بدهد، به‌صورت اعتبار برمی‌گرداند.",
+          "effect-release_coupon_redemptions": "سفارش انجام نمی‌شود، پس کدهای تخفیف آن آزاد می‌شوند.",
+          "effect-release_reservations": "کالاهای رزروشده و فروخته‌نشده را به انبار برمی‌گرداند.",
+          "effect-release_slot_booking": "نوبت ارسال سفارش را آزاد می‌کند تا دوباره رزروشدنی باشد.",
+          "effect-release_wallet_hold": "مبلغ بلوکه‌شدهٔ کیف پول را در لغو پیش از پرداخت آزاد می‌کند.",
+          "effect-restock_pieces": "پس از برگشت، کالاهای فروخته‌شده را به انبار برمی‌گرداند.",
+          "effect-return_stock": "کالاها را هر طور که نگه داشته شده‌اند، فروخته یا رزرو، برمی‌گرداند.",
+          "effect-revoke_downloads": "پس از بازپرداخت یا لغو، دسترسی‌های بارگیری سفارش را باطل می‌کند.",
+          "effect-settle_wallet_hold": "با تسویهٔ پرداخت، مبلغ بلوکه‌شدهٔ کیف پول را برداشت قطعی می‌کند.",
+          "effect-snapshot_tracking": "کد رهگیری و زمان تقریبی تحویل را روی سفارش می‌نویسد.",
+          "guard-customer_confirmed": "فقط وقتی که صریحاً درخواست شده باشد. لغو یک‌کلیکی رد می‌شود و اپراتور باید دلیل بنویسد.",
+          "guard-not_dispatched": "فقط وقتی که هنوز چیزی از فروشگاه بیرون نرفته باشد.",
+          "guard-payment_settled": "فقط وقتی که پرداخت تسویه شده و هنوز برگشت‌پذیر است.",
+          "guard-payment_unsettled": "فقط وقتی که هیچ پولی، حتی بخشی از آن، نرسیده و رسیدی در انتظار نیست.",
+          "post-authorise_mandate": "کارتی را که خرید عضویت مجوزش را داده ذخیره می‌کند.",
+          "post-fetch_tracking": "آخرین رویدادهای رهگیری مرسوله‌ها را از حمل‌کننده می‌گیرد.",
+          "post-grant_downloads": "برای هر قلم دیجیتال سفارش دسترسی بارگیری می‌دهد.",
+          "post-notify": "اعلانی را که نامش پس از دونقطه آمده می‌فرستد.",
+          "post-notify_ops": "اعلانی را برای تیم عملیات می‌فرستد.",
+          "pre-refund_payment": "پیش از ثبت هر چیز، پرداخت را در درگاهش بازپرداخت می‌کند."
+        },
+        "event": {
+          "order-confirmation": "تأیید سفارش",
+          "order-paid-ops": "سفارش پرداخت شد",
+          "order-handed_to_courier": "تحویل به پیک",
+          "order-shipped": "سفارش ارسال شد",
+          "order-out_for_delivery": "سفارش در راه است",
+          "order-delivered": "سفارش تحویل شد",
+          "order-cancelled": "سفارش لغو شد"
+        },
+        "handler-with-event": "{handler}: {event}"
       }
     },
     "realtime": {
@@ -18762,7 +18879,22 @@
         "raised-on": "ثبت‌شده در {when}",
         "yes": "بله",
         "no": "خیر",
-        "finalise-lost": "پاسخی نرسید. مرجوعی دوباره خوانده شد؛ پیش از تلاش دوباره وضعیت آن را ببینید."
+        "finalise-lost": "پاسخی نرسید. مرجوعی دوباره خوانده شد؛ پیش از تلاش دوباره وضعیت آن را ببینید.",
+        "state-name": {
+          "raised": "ثبت‌شده",
+          "received": "کالا دریافت شد",
+          "inspected": "بازرسی‌شده",
+          "finalised": "نهایی‌شده",
+          "rejected": "ردشده",
+          "cancelled": "لغوشده"
+        },
+        "reason-name": {
+          "withdrawal": "حق انصراف",
+          "damaged": "آسیب‌دیده رسیده",
+          "not_as_described": "مطابق توضیحات نیست",
+          "authenticity": "تردید در اصالت",
+          "wrong_item": "کالای اشتباه ارسال شده"
+        }
       }
     },
     "caseDocuments": {
@@ -20983,7 +21115,15 @@
         "zone-edit-title": "ویرایش «{name}»",
         "save": "ذخیره",
         "rate-saved": "نرخ ذخیره شد",
-        "zone-saved": "منطقه ذخیره شد"
+        "zone-saved": "منطقه ذخیره شد",
+        "class-name": {
+          "standard": "نرخ استاندارد",
+          "zero": "نرخ صفر",
+          "exempt": "معاف"
+        },
+        "zone-name": {
+          "world": "همهٔ مقصدها"
+        }
       }
     },
     "dashboard": {

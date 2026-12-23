@@ -22,8 +22,116 @@ export const movesIn = ({ transitions }: Workflow): Move[] =>
     .filter((one): one is Move => Boolean(one.key && one.fromKey && one.toKey))
     .toSorted(byOrder);
 
-export const nameIn = (states: readonly State[], key: string) =>
-  states.find((one) => one.key === key)?.name || key;
+/** The states, moves and handlers the server ships, which the panel has words for. */
+const SHIPPED_STATES = [
+  "draft",
+  "pending_payment",
+  "paid",
+  "handed_to_courier",
+  "shipped",
+  "out_for_delivery",
+  "delivered",
+  "cancelled",
+  "refunded",
+] as const;
+/**
+ * The moves the server ships, by key, with the label it ships them under. The
+ * server sends no key for a label, so a label still the shipped one is the only
+ * sign nobody renamed the move; any other is the operator's and is shown as is.
+ */
+const SHIPPED_MOVES: Readonly<Record<string, string>> = {
+  finalise_draft: "Order finalised",
+  abandon_draft: "Draft abandoned",
+  settle_payment: "Payment received",
+  hand_to_courier: "Handed to the courier",
+  ship: "Shipped",
+  out_for_delivery: "Out for delivery",
+  deliver: "Delivered",
+  cancel_unpaid: "Order cancelled",
+  cancel_paid: "Order cancelled",
+  refund: "Order refunded",
+};
+const SHIPPED_HANDLERS = [
+  "effect.activate_subscription",
+  "effect.cancel_subscription",
+  "effect.confirm_coupon_redemptions",
+  "effect.count_coupon_usage",
+  "effect.create_shipment",
+  "effect.credit_cashback",
+  "effect.issue_invoice",
+  "effect.mark_paid",
+  "effect.mark_pieces_sold",
+  "effect.mark_refunded",
+  "effect.mark_refunded_if_paid",
+  "effect.record_cancellation",
+  "effect.refund_to_wallet",
+  "effect.release_coupon_redemptions",
+  "effect.release_reservations",
+  "effect.release_slot_booking",
+  "effect.release_wallet_hold",
+  "effect.restock_pieces",
+  "effect.return_stock",
+  "effect.revoke_downloads",
+  "effect.settle_wallet_hold",
+  "effect.snapshot_tracking",
+  "guard.customer_confirmed",
+  "guard.not_dispatched",
+  "guard.payment_settled",
+  "guard.payment_unsettled",
+  "post.authorise_mandate",
+  "post.fetch_tracking",
+  "post.grant_downloads",
+  "post.notify",
+  "post.notify_ops",
+  "pre.refund_payment",
+] as const;
+const SHIPPED_EVENTS = [
+  "order.confirmation",
+  "order.paid.ops",
+  "order.handed_to_courier",
+  "order.shipped",
+  "order.out_for_delivery",
+  "order.delivered",
+  "order.cancelled",
+] as const;
+
+const known = (list: readonly string[], key: string) => list.includes(key);
+/** A message key from a server key: its dots would nest. */
+const slug = (key: string) => key.replaceAll(".", "-");
+
+/**
+ * What a state is called. A state the server ships keeps its `nameKey` until
+ * someone renames it, and then the panel's word for it would hide the new name.
+ */
+export const stateName = (state: Pick<State, "key" | "name" | "nameKey">, { words }: Reading) =>
+  known(SHIPPED_STATES, state.key) && state.nameKey === `order_state.${state.key}`
+    ? words(`state.${state.key}`)
+    : state.name || state.key;
+
+/** What a move is called: the panel's word for a shipped move nobody renamed. */
+export const moveName = (move: Pick<Move, "key" | "label">, { words }: Reading) =>
+  Object.hasOwn(SHIPPED_MOVES, move.key) && SHIPPED_MOVES[move.key] === move.label
+    ? words(`move.${move.key}`)
+    : move.label || move.key;
+
+/** A handler a move names, with the argument after its colon (`post.notify:order.shipped`). */
+export const handlerName = (named: string, { words }: Reading) => {
+  const [key = named, argument] = named.split(/:(.*)/s);
+  if (!known(SHIPPED_HANDLERS, key)) return named;
+  const handler = words(`handler.${slug(key)}`);
+  if (!argument) return handler;
+  const event = known(SHIPPED_EVENTS, argument) ? words(`event.${slug(argument)}`) : argument;
+  return words("handler-with-event", { handler, event });
+};
+
+/** What a handler does, in the panel's words when it is one the server ships. */
+export const handlerHelp = (key: string, description: string | undefined, { words }: Reading) =>
+  known(SHIPPED_HANDLERS, key) ? words(`handler-help.${slug(key)}`) : description;
+
+export const nameIn = (states: readonly State[], key: string, reading: Reading) => {
+  const state = states.find((one) => one.key === key);
+  return state ? stateName(state, reading) : key;
+};
 
 export const CATEGORIES = [
   "PENDING",

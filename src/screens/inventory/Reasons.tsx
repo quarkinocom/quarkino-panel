@@ -18,7 +18,7 @@ import { ReadFailure } from "@/lib/pages/blocks";
 import { Cell, Chips } from "@/lib/pages/cells";
 import { NO_SUBJECT, usePage, useRecord } from "@/lib/pages/PageProvider";
 
-import { everyReason, kindName, reasonActions, type Reason } from "./stock";
+import { everyReason, kindName, reasonActions, reasonName, type Reason } from "./stock";
 
 /** Every reason, the ones that are off among them, so they can be switched on again. */
 export function Reasons() {
@@ -54,7 +54,10 @@ export function Reasons() {
           {record.map((reason) => (
             <TableRow key={reason.id}>
               <TableHead scope="row">
-                <Cell kind="title" value={{ title: reason.name, subtitle: reason.key }} />
+                <Cell
+                  kind="title"
+                  value={{ title: reasonName(reason, reading), subtitle: reason.key }}
+                />
               </TableHead>
               <TableCell>{kindName(reason.kind, reading)}</TableCell>
               <TableCell>

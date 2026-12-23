@@ -13656,7 +13656,23 @@
         "transfer-same": "Choose a location other than the one it leaves.",
         "transfer-short": "The location it leaves does not hold that many.",
         "transfer-no-place": "One of the two locations was not found. Check the ids.",
-        "transfer-unanswered": "No answer came, so it is not known whether it was moved. Send the same again: it is moved once."
+        "transfer-unanswered": "No answer came, so it is not known whether it was moved. Send the same again: it is moved once.",
+        "reason-name": {
+          "reconciliation": "Reconciliation correction",
+          "stocktake": "Stocktake correction",
+          "cost_correction": "Cost correction",
+          "correction": "Manual correction",
+          "transfer": "Transfer between locations",
+          "sale_cancelled": "Sale cancelled before dispatch",
+          "customer_return": "Customer return",
+          "faulty_to_supplier": "Returned to supplier as faulty",
+          "sale": "Sold to a customer",
+          "opening_balance": "Opening balance",
+          "delivery": "Supplier delivery",
+          "damaged": "Damaged",
+          "lost": "Lost",
+          "stolen": "Stolen"
+        }
       }
     },
     "shipping": {
@@ -17718,7 +17734,108 @@
         "state-note": "An order reaches a new state only by a move. Until one leads to it, it stands among the problems.",
         "used-title": "Where it is used",
         "moves-in": "Moves in",
-        "moves-out": "Moves out"
+        "moves-out": "Moves out",
+        "state": {
+          "draft": "Draft",
+          "pending_payment": "Awaiting payment",
+          "paid": "Paid",
+          "handed_to_courier": "Handed to the courier",
+          "shipped": "Shipped",
+          "out_for_delivery": "Out for delivery",
+          "delivered": "Delivered",
+          "cancelled": "Cancelled",
+          "refunded": "Refunded"
+        },
+        "move": {
+          "finalise_draft": "Order finalised",
+          "abandon_draft": "Draft abandoned",
+          "settle_payment": "Payment received",
+          "hand_to_courier": "Handed to the courier",
+          "ship": "Shipped",
+          "out_for_delivery": "Out for delivery",
+          "deliver": "Delivered",
+          "cancel_unpaid": "Order cancelled",
+          "cancel_paid": "Order cancelled",
+          "refund": "Order refunded"
+        },
+        "handler": {
+          "effect-activate_subscription": "Activate the membership",
+          "effect-cancel_subscription": "End the membership",
+          "effect-confirm_coupon_redemptions": "Confirm the coupon redemptions",
+          "effect-count_coupon_usage": "Count the coupon use",
+          "effect-create_shipment": "Create a shipment",
+          "effect-credit_cashback": "Credit the cashback",
+          "effect-issue_invoice": "Issue the invoice",
+          "effect-mark_paid": "Record the payment",
+          "effect-mark_pieces_sold": "Mark the pieces sold",
+          "effect-mark_refunded": "Record the refund",
+          "effect-mark_refunded_if_paid": "Record the refund if it was paid",
+          "effect-record_cancellation": "Record the cancellation",
+          "effect-refund_to_wallet": "Refund to the wallet",
+          "effect-release_coupon_redemptions": "Release the coupon redemptions",
+          "effect-release_reservations": "Release the reserved pieces",
+          "effect-release_slot_booking": "Release the delivery slot",
+          "effect-release_wallet_hold": "Release the wallet hold",
+          "effect-restock_pieces": "Restock the pieces",
+          "effect-return_stock": "Return the stock",
+          "effect-revoke_downloads": "Revoke the downloads",
+          "effect-settle_wallet_hold": "Settle the wallet hold",
+          "effect-snapshot_tracking": "Copy the tracking code",
+          "guard-customer_confirmed": "Asked for explicitly",
+          "guard-not_dispatched": "Not dispatched yet",
+          "guard-payment_settled": "Payment settled",
+          "guard-payment_unsettled": "No payment arrived",
+          "post-authorise_mandate": "Store the card mandate",
+          "post-fetch_tracking": "Fetch the tracking",
+          "post-grant_downloads": "Grant the downloads",
+          "post-notify": "Send a notification",
+          "post-notify_ops": "Notify the operations team",
+          "pre-refund_payment": "Refund at the gateway"
+        },
+        "handler-help": {
+          "effect-activate_subscription": "Activates the membership each plan line on this order bought, once.",
+          "effect-cancel_subscription": "Ends the memberships this order bought, after a refund or a cancellation.",
+          "effect-confirm_coupon_redemptions": "The money arrived, so the order’s coupon claims become spent.",
+          "effect-count_coupon_usage": "Adds one to the coupon’s usage counter.",
+          "effect-create_shipment": "Creates a shipment for the order’s physical lines through its carrier.",
+          "effect-credit_cashback": "Credits cashback once per order, on the amount paid outside the wallet.",
+          "effect-issue_invoice": "Issues the order’s invoice and gives it its number, once.",
+          "effect-mark_paid": "Records the payment and when it arrived on the order.",
+          "effect-mark_pieces_sold": "Marks every piece on the order sold, and takes the buyer off their waiting lists.",
+          "effect-mark_refunded": "Records that the money went back.",
+          "effect-mark_refunded_if_paid": "Records the reversal only when a settled payment was reversed and its money is back.",
+          "effect-record_cancellation": "Records when the order was cancelled and why.",
+          "effect-refund_to_wallet": "Credits the part paid from the wallet back as store credit, when the shop allows it.",
+          "effect-release_coupon_redemptions": "The order is not happening, so its coupon claims go back.",
+          "effect-release_reservations": "Returns the reserved, unsold pieces to stock.",
+          "effect-release_slot_booking": "Frees the order’s delivery slot so it can be booked again.",
+          "effect-release_wallet_hold": "Frees the wallet hold when the order is cancelled before payment.",
+          "effect-restock_pieces": "Returns sold pieces to stock after a reversal.",
+          "effect-return_stock": "Returns the pieces however they are held, sold or reserved.",
+          "effect-revoke_downloads": "Revokes the order’s download grants after a refund or a cancellation.",
+          "effect-settle_wallet_hold": "Turns the wallet hold into a real debit when the payment settles.",
+          "effect-snapshot_tracking": "Copies the tracking code and the delivery estimate onto the order.",
+          "guard-customer_confirmed": "Only when explicitly asked for. A one-click cancel is refused, and an operator gives a reason.",
+          "guard-not_dispatched": "Only when nothing has left the shop yet.",
+          "guard-payment_settled": "Only when the payment has settled and can still be reversed.",
+          "guard-payment_unsettled": "Only when no money, not even part of it, has arrived and no receipt is waiting.",
+          "post-authorise_mandate": "Stores the card a membership purchase authorised.",
+          "post-fetch_tracking": "Fetches the latest tracking events for the shipments from their carriers.",
+          "post-grant_downloads": "Grants a download for every digital line on the order.",
+          "post-notify": "Sends the notification named after the colon.",
+          "post-notify_ops": "Sends a notification to the operations team.",
+          "pre-refund_payment": "Refunds the payment at its gateway before anything is written."
+        },
+        "event": {
+          "order-confirmation": "Order confirmation",
+          "order-paid-ops": "Order paid",
+          "order-handed_to_courier": "Handed to the courier",
+          "order-shipped": "Order shipped",
+          "order-out_for_delivery": "Order out for delivery",
+          "order-delivered": "Order delivered",
+          "order-cancelled": "Order cancelled"
+        },
+        "handler-with-event": "{handler}: {event}"
       }
     },
     "realtime": {
@@ -18762,7 +18879,22 @@
         "raised-on": "raised {when}",
         "yes": "Yes",
         "no": "No",
-        "finalise-lost": "No answer came. The return was read again; check its state before trying again."
+        "finalise-lost": "No answer came. The return was read again; check its state before trying again.",
+        "state-name": {
+          "raised": "Raised",
+          "received": "Goods received",
+          "inspected": "Inspected",
+          "finalised": "Finalised",
+          "rejected": "Rejected",
+          "cancelled": "Cancelled"
+        },
+        "reason-name": {
+          "withdrawal": "Right of withdrawal",
+          "damaged": "Arrived damaged",
+          "not_as_described": "Not as described",
+          "authenticity": "Authenticity in question",
+          "wrong_item": "Wrong item sent"
+        }
       }
     },
     "caseDocuments": {
@@ -20983,7 +21115,15 @@
         "zone-edit-title": "Edit {name}",
         "save": "Save",
         "rate-saved": "Rate saved",
-        "zone-saved": "Zone saved"
+        "zone-saved": "Zone saved",
+        "class-name": {
+          "standard": "Standard rate",
+          "zero": "Zero-rated",
+          "exempt": "Exempt"
+        },
+        "zone-name": {
+          "world": "All destinations"
+        }
       }
     },
     "dashboard": {

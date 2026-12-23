@@ -10,6 +10,7 @@ import type { Answer } from "@/lib/api/shapes";
 import { formatDay, formatNumber, META_SEPARATOR } from "@/lib/format";
 import type { Chip, Reading, RecordSource } from "@/lib/pages/binding";
 import type { PageAction } from "@/lib/pages/schema";
+import { shippedName } from "@/lib/pages/shipped";
 
 export type Units = Answer<"listProductUnits">;
 export type Unit = Units["units"][number];
@@ -104,6 +105,28 @@ const BY_THE_SERVER = new Set(["sold_out", "returned_in"]);
 
 export const kindName = (key: string, { words }: Reading) =>
   KINDS.has(key) ? words(`kind.${key}`) : key;
+
+/** The reasons the server ships, with the names it ships them under. */
+const SHIPPED_REASONS: Readonly<Record<string, string>> = {
+  reconciliation: "Reconciliation correction",
+  stocktake: "Stocktake correction",
+  cost_correction: "Cost correction",
+  correction: "Manual correction",
+  transfer: "Transfer between locations",
+  sale_cancelled: "Sale cancelled before dispatch",
+  customer_return: "Customer return",
+  faulty_to_supplier: "Returned to supplier as faulty",
+  sale: "Sold to a customer",
+  opening_balance: "Opening balance",
+  delivery: "Supplier delivery",
+  damaged: "Damaged",
+  lost: "Lost",
+  stolen: "Stolen",
+};
+
+/** A reason, in the panel's word while it keeps the name it was shipped with. */
+export const reasonName = ({ key, name }: Pick<Reason, "key" | "name">, { words }: Reading) =>
+  shippedName(words, "reason-name", SHIPPED_REASONS, key, name);
 
 export const isOperators = ({ kind }: Pick<Reason, "kind">) => !BY_THE_SERVER.has(kind);
 

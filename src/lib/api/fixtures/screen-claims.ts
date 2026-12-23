@@ -34,6 +34,16 @@ const line = (id: string, more: Partial<Item> = {}): Item => ({
   ...more,
 });
 
+/** What the server calls its shipped states. */
+const STATE_NAMES: Record<string, string> = {
+  raised: "Raised",
+  received: "Goods received",
+  inspected: "Inspected",
+  finalised: "Finalised",
+  rejected: "Rejected",
+  cancelled: "Cancelled",
+};
+
 const claim = (id: string, stateKey: string, more: Partial<Claim> = {}): Claim => ({
   id,
   claimNumber: `RT-${id.slice(-4)}`,
@@ -42,8 +52,8 @@ const claim = (id: string, stateKey: string, more: Partial<Claim> = {}): Claim =
   reasonKey: "damaged",
   reasonName: "Damaged",
   stateKey,
-  stateName: stateKey,
-  stateNameKey: null,
+  stateName: STATE_NAMES[stateKey] ?? stateKey,
+  stateNameKey: `claim.state.${stateKey}`,
   raisedAt: "2026-12-15T08:00:00.000Z",
   receivedAt: null,
   resolvedAt: null,
@@ -169,7 +179,8 @@ export function claimAnswers(): FixtureAnswer[] {
         return keep({
           ...found,
           stateKey: to,
-          stateName: to,
+          stateName: STATE_NAMES[to] ?? to,
+          stateNameKey: `claim.state.${to}`,
           ...(to === "received" ? { receivedAt: now } : {}),
           ...(["finalised", "rejected", "cancelled"].includes(to) ? { resolvedAt: now } : {}),
         });
