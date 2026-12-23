@@ -124,3 +124,18 @@ test("the screen is Persian for a Persian reader", async () => {
   renderScreen(list, { ...as, locale: "fa" });
   assert.ok(await screen.findByRole("heading", { level: 1, name: "دیدگاه‌ها" }));
 });
+
+test("the reported-only filter is a button that says it is on, and asks for the reported ones", async () => {
+  const { sent } = renderScreen(list, as);
+  const only = await screen.findByRole("button", { name: "Reported only" });
+  assert.equal(only.getAttribute("aria-pressed"), "false");
+  assert.ok(screen.queryByRole("combobox", { name: "Reported only" }) === null);
+  fireEvent.click(only);
+  await waitFor(() => assert.ok(sent.some(({ query }) => query?.reportedOnly === "true")));
+  await waitFor(() =>
+    assert.equal(
+      screen.getByRole("button", { name: "Reported only" }).getAttribute("aria-pressed"),
+      "true",
+    ),
+  );
+});

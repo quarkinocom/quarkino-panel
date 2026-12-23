@@ -110,16 +110,11 @@ export function ListView({ view, binding }: { view: PageListView; binding: ListB
   const filters = (view.filters ?? []).flatMap((filter): FilterDefinition[] => {
     const own = binding.filters?.[filter.id];
     if (own?.range) return [{ key: own.key, kind: "date-range", label: t(filter.label) }];
-    return own
-      ? [
-          {
-            key: own.key,
-            kind: "select",
-            label: t(filter.label),
-            options: [...(own.options?.(reading, rows.every) ?? []), ...(byId[filter.id] ?? [])],
-          },
-        ]
-      : [];
+    if (!own) return [];
+    const options = [...(own.options?.(reading, rows.every) ?? []), ...(byId[filter.id] ?? [])];
+    // One way to be on is a toggle: a select of one option says it twice.
+    const toggle = options.length === 1 && !own.choices;
+    return [{ key: own.key, kind: toggle ? "toggle" : "select", label: t(filter.label), options }];
   });
 
   const empty = (
