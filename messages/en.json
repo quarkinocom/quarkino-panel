@@ -6469,6 +6469,15 @@
                   "label": "Slug",
                   "help": "Changing it retires the old address without a redirect."
                 },
+                "desc": {
+                  "label": "Description"
+                },
+                "icon": {
+                  "label": "Icon"
+                },
+                "meta": {
+                  "label": "Custom data for the storefront"
+                },
                 "spec": {
                   "label": "Spec form"
                 },
