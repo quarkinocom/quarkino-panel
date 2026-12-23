@@ -337,6 +337,12 @@ export const config: PageConfig = {
               items: [],
             },
             {
+              id: "customer-groups",
+              type: "list",
+              title: "views.detail.tabs.overview.side.customer-groups.title",
+              items: [],
+            },
+            {
               id: "outside-identities",
               type: "list",
               title: "views.detail.tabs.overview.side.outside-identities.title",

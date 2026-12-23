@@ -4448,6 +4448,9 @@
                 "roles": {
                   "title": "Roles"
                 },
+                "customer-groups": {
+                  "title": "Customer groups"
+                },
                 "outside-identities": {
                   "title": "Outside identities",
                   "note": "An operator can unlink one, never link one."
@@ -4847,7 +4850,10 @@
           "cancelled": "Cancelled",
           "refunded": "Refunded"
         },
-        "no-orders": "No orders yet"
+        "no-orders": "No orders yet",
+        "no-groups": "In no customer group",
+        "default-group": "Default group",
+        "tax-exempt": "Tax exempt"
       }
     },
     "profile-fields": {

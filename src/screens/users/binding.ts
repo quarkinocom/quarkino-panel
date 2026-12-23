@@ -35,6 +35,7 @@ import { savedViewsFor } from "../saved-views";
 
 import { AddressBook } from "./AddressBook";
 import { DeleteUserDialog } from "./DeleteUserDialog";
+import { CustomerGroups } from "./CustomerGroups";
 import { Identities } from "./Identities";
 import { MakeAdminDialog } from "./MakeAdminDialog";
 import { PrivacyRequests } from "./PrivacyRequests";
@@ -272,6 +273,7 @@ const detail: RecordBinding<User> = {
     },
     "overview.recent-orders": recentOrders,
     "overview.roles": { kind: "custom", Component: UserRoles },
+    "overview.customer-groups": { kind: "custom", Component: CustomerGroups },
     "overview.outside-identities": { kind: "custom", Component: Identities },
     "overview.remarks": remarks,
     "sessions.where-this-account-is-signed-in": sessions,

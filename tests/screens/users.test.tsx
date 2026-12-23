@@ -283,3 +283,14 @@ test("a person's page lists their latest orders, and leads to the rest", async (
   const all = await screen.findByRole("link", { name: "All in Orders" });
   assert.match(all.getAttribute("href") ?? "", /^\/commerce\/orders\?q=negar%40example\.com/);
 });
+
+test("a person's page names the customer groups they are in, each leading to its own", async () => {
+  show(<UsersScreen view="detail" params={negar} />);
+  const group = await screen.findByRole("link", { name: "Loyal customers" });
+  assert.equal(group.getAttribute("href"), "/commerce/customer-groups/grp_loyal");
+});
+
+test("a person in no customer group is said to be in none", async () => {
+  show(<UsersScreen view="detail" params={{ id: "usr_reza" }} />);
+  assert.ok(await screen.findByText("In no customer group"));
+});

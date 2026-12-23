@@ -9,6 +9,7 @@ import {
   exportUsers,
   getRecordHistory,
   getUser,
+  listCustomerGroupMemberships,
   listPrivacyRequests,
   listRemarks,
   listUserActivity,
@@ -378,6 +379,31 @@ export function userAnswers(): FixtureAnswer[] {
             lastSeenAt,
           })),
         });
+      },
+    ],
+    [
+      listCustomerGroupMemberships,
+      ({ params }) => {
+        const found = find(params.userId);
+        if (!found) return missing();
+        // One invented group, for one person: everybody else is in none.
+        return ok({
+          groups:
+            found.id === "usr_negar"
+              ? [
+                  {
+                    id: "grp_loyal",
+                    key: "loyal",
+                    name: "Loyal customers",
+                    isDefault: false,
+                    taxExempt: false,
+                    priceDisplayMode: "INCLUSIVE",
+                    memberCount: 12,
+                    sortOrder: 0,
+                  },
+                ]
+              : [],
+        } satisfies Answer<"listCustomerGroupMemberships">);
       },
     ],
     [
