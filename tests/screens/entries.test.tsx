@@ -846,3 +846,19 @@ test("a label is put on many entries at once, sent by its key", async () => {
     params: { label: "vip" },
   });
 });
+
+test("the entries an editor keeps as views are tabs above the list, each with its count", async () => {
+  const { sent } = renderScreen(<EntriesScreen view="list" />, all);
+  const tabs = await screen.findByRole("group", { name: "Saved views" });
+  const drafts = await within(tabs).findByRole("button", { name: "Drafts 3" });
+  fireEvent.click(drafts);
+  await waitFor(() =>
+    assert.ok(
+      sent.some(
+        ({ method, path, query }) =>
+          method === "GET" && /^\/admin\/entries\/?$/.test(path) && query?.status === "DRAFT",
+      ),
+    ),
+  );
+  assert.equal(drafts.getAttribute("aria-pressed"), "true");
+});

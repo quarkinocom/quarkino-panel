@@ -79,6 +79,7 @@ import { EffectiveDialog, JobDialog, VersionDialog } from "./read-dialogs";
 import { SpecsDialog } from "./lazy";
 import { SpecSheet } from "./SpecSheet";
 import { CoverageList, LastJob } from "./entry-translations";
+import { savedViewsFor } from "../saved-views";
 
 const text = (value: unknown) => (typeof value === "string" ? value.trim() : "");
 const time = (value: unknown) => text(value) || null;
@@ -160,6 +161,8 @@ const list: ListBinding<EntryRow> = {
     subject: "entries",
     asks: { "apply-label": [labelAsk], "remove-label": [labelAsk] },
   },
+  // The views an editor keeps over the list, as tabs, each with its count.
+  savedViews: savedViewsFor("entries", listEntries.list),
 };
 
 const trash: ListBinding<EntryRow> = {
