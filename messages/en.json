@@ -12245,7 +12245,11 @@
         "send-summary": "{channel} · {audience} · {class} · {when}",
         "at-once": "as soon as it is sent",
         "not-ready": "This audience is no longer available, so it cannot be sent.",
-        "test-failed": "The test could not be sent"
+        "test-failed": "The test could not be sent",
+        "audience-name": {
+          "all_users": "Every customer",
+          "with_identity": "Accounts known at an identity provider"
+        }
       }
     },
     "ugc": {
@@ -21681,7 +21685,41 @@
         "last-run-why": "{line}. {reason}",
         "run-why-failed": "Nobody received it.",
         "run-why-partial": "Not every recipient received it.",
-        "run-why-skipped": "It was not sent."
+        "run-why-skipped": "It was not sent.",
+        "report-name": {
+          "commerce": {
+            "sales_by_period": "Sales report",
+            "best_sellers": "Best sellers",
+            "revenue_over_time": "Revenue over time",
+            "returns_by_reason": "Returns by reason",
+            "returns_by_product": "Returns by product",
+            "margin": "Margin"
+          },
+          "catalog": {
+            "block_usage": "Block type usage",
+            "unsold_stock": "Unsold and slow-moving stock",
+            "unmet_demand": "Unmet demand",
+            "price_history": "Price history"
+          },
+          "people": {
+            "customer_value": "Customer value",
+            "cohort_retention": "Cohort retention",
+            "membership": "Membership"
+          },
+          "tax": {
+            "vat_by_period": "Tax report"
+          },
+          "notifications": {
+            "provider_cost": "Notification provider cost",
+            "delivery_analytics": "Notification delivery analytics"
+          },
+          "content": {
+            "reading_depth": "Reading depth"
+          },
+          "links": {
+            "short_link_campaigns": "Short-link campaigns"
+          }
+        }
       }
     },
     "platform": {
@@ -23651,7 +23689,35 @@
         "run-delivered": "Delivered",
         "no-runs": "No runs yet",
         "live-title": "Live data",
-        "personal-column": "{name} · personal"
+        "personal-column": "{name} · personal",
+        "exporter-name": {
+          "system": {
+            "audit_logs": "Audit log"
+          },
+          "content": {
+            "entries": "Content entries"
+          },
+          "seo": {
+            "redirects": "Redirects"
+          },
+          "catalog": {
+            "prices": "Prices",
+            "units": "Product variants"
+          },
+          "people": {
+            "customers": "Customers"
+          },
+          "commerce": {
+            "orders": "Orders",
+            "order_lines": "Order lines"
+          },
+          "inventory": {
+            "stock_movements": "Stock movements"
+          },
+          "engagement": {
+            "form_submissions": "Form submissions"
+          }
+        }
       }
     },
     "audit": {

@@ -20,6 +20,7 @@ import type {
   FormDialogBinding,
   ListBinding,
   PageBinding,
+  PageParams,
   Reading,
   RecordBinding,
   TableBlockBinding,
@@ -73,11 +74,38 @@ const jobs: ListBinding<Listed> = {
 
 /* ---- The new export ----------------------------------------------------- */
 
+/**
+ * The exporters core declares, named in the reader's language. Core sends each
+ * name in English whatever the request's language; one this list does not
+ * know keeps the name core gave it.
+ */
+const EXPORTER_NAMES = new Set([
+  "system.audit_logs",
+  "content.entries",
+  "seo.redirects",
+  "catalog.prices",
+  "catalog.units",
+  "people.customers",
+  "commerce.orders",
+  "commerce.order_lines",
+  "inventory.stock_movements",
+  "engagement.form_submissions",
+]);
+
+export const exporterName = (
+  key: string | undefined,
+  label: string | undefined,
+  { words }: Pick<Reading, "words">,
+): string =>
+  key && EXPORTER_NAMES.has(key) ? words(`exporter-name.${key}`) : (label ?? key ?? "");
+
 const exporters = {
   operation: listExporters,
   pick: (answer: Answer<"listExporters">) => answer.exporters ?? [],
-  choice: (exporter: Exporter) =>
-    exporter.key ? { value: exporter.key, label: exporter.label ?? exporter.key } : null,
+  choice: (exporter: Exporter, _page: PageParams, _about: never, reading: Reading) =>
+    exporter.key
+      ? { value: exporter.key, label: exporterName(exporter.key, exporter.label, reading) }
+      : null,
 };
 
 const presets = {

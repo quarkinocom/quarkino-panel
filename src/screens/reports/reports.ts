@@ -379,6 +379,37 @@ export function openedBy(
 const CATEGORIES = ["commerce", "catalog", "people", "tax", "operations"];
 
 /** A module may bring a category of its own, and only its key says which. */
+/**
+ * The reports core declares, named in the reader's language. Core sends each
+ * name in English whatever the request's language; a report this list does
+ * not know keeps the name core gave it.
+ */
+const REPORT_NAMES = new Set([
+  "commerce.sales_by_period",
+  "commerce.best_sellers",
+  "commerce.revenue_over_time",
+  "commerce.returns_by_reason",
+  "commerce.returns_by_product",
+  "commerce.margin",
+  "catalog.block_usage",
+  "catalog.unsold_stock",
+  "catalog.unmet_demand",
+  "catalog.price_history",
+  "people.customer_value",
+  "people.cohort_retention",
+  "people.membership",
+  "tax.vat_by_period",
+  "notifications.provider_cost",
+  "notifications.delivery_analytics",
+  "content.reading_depth",
+  "links.short_link_campaigns",
+]);
+
+export const reportName = (
+  { key, label }: { key?: string; label?: string | null },
+  { words }: Pick<Reading, "words">,
+): string => (key && REPORT_NAMES.has(key) ? words(`report-name.${key}`) : (label ?? key ?? ""));
+
 export const categoryName = (category: string, { words }: Reading) =>
   CATEGORIES.includes(category) ? words(`category-${category}`) : category;
 

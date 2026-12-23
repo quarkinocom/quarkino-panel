@@ -12,6 +12,7 @@ import type { NoteSubject } from "./Notes";
 import {
   abilitiesOf,
   categoryName,
+  reportName,
   GRANULARITIES,
   NOTHING_ASKED,
   periodName,
@@ -30,14 +31,15 @@ const list: ListBinding<Report> = {
   operation: listReports,
   pick: ({ reports }: Answer<"listReports">) => reports ?? [],
   rowId: ({ key }) => key ?? "",
-  rowName: ({ key, label }) => label ?? key ?? "",
+  rowName: reportName,
   rowParams: ({ key }) => ({ key: key ?? "" }),
-  searchText: ({ key, label, description }) => [key, label, description].join(" "),
+  searchText: (report, reading) =>
+    [report.key, report.label, reportName(report, reading), report.description].join(" "),
   columns: {
     name: {
-      value: ({ key, label, description }) => ({
-        title: label ?? key ?? "",
-        subtitle: description,
+      value: (report, reading) => ({
+        title: reportName(report, reading),
+        subtitle: report.description,
       }),
     },
     cat: {

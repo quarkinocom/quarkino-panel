@@ -12245,7 +12245,11 @@
         "send-summary": "{channel} · {audience} · {class} · {when}",
         "at-once": "همین که ارسال شود",
         "not-ready": "مخاطبان این پیام دیگر در دسترس نیستند و ارسال نمی‌شود.",
-        "test-failed": "آزمایش فرستاده نشد"
+        "test-failed": "آزمایش فرستاده نشد",
+        "audience-name": {
+          "all_users": "همهٔ مشتری‌ها",
+          "with_identity": "حساب‌های شناخته‌شده نزد یک سرویس ورود"
+        }
       }
     },
     "ugc": {
@@ -21681,7 +21685,41 @@
         "last-run-why": "{line}. {reason}",
         "run-why-failed": "به هیچ‌کس نرسید.",
         "run-why-partial": "به همهٔ گیرندگان نرسید.",
-        "run-why-skipped": "فرستاده نشد."
+        "run-why-skipped": "فرستاده نشد.",
+        "report-name": {
+          "commerce": {
+            "sales_by_period": "گزارش فروش",
+            "best_sellers": "پرفروش‌ها",
+            "revenue_over_time": "درآمد در طول زمان",
+            "returns_by_reason": "مرجوعی‌ها به تفکیک دلیل",
+            "returns_by_product": "مرجوعی‌ها به تفکیک کالا",
+            "margin": "حاشیهٔ سود"
+          },
+          "catalog": {
+            "block_usage": "کاربرد انواع بلوک",
+            "unsold_stock": "موجودی فروش‌نرفته و کُندفروش",
+            "unmet_demand": "تقاضای بی‌پاسخ",
+            "price_history": "تاریخچهٔ قیمت"
+          },
+          "people": {
+            "customer_value": "ارزش مشتری",
+            "cohort_retention": "ماندگاری گروه‌ها",
+            "membership": "عضویت"
+          },
+          "tax": {
+            "vat_by_period": "گزارش مالیات"
+          },
+          "notifications": {
+            "provider_cost": "هزینهٔ سرویس‌دهندهٔ اعلان",
+            "delivery_analytics": "تحلیل تحویل اعلان‌ها"
+          },
+          "content": {
+            "reading_depth": "عمق خواندن"
+          },
+          "links": {
+            "short_link_campaigns": "کمپین‌های لینک کوتاه"
+          }
+        }
       }
     },
     "platform": {
@@ -23651,7 +23689,35 @@
         "run-delivered": "تحویل شد",
         "no-runs": "هنوز اجرایی نبوده",
         "live-title": "دادهٔ زنده",
-        "personal-column": "{name} · شخصی"
+        "personal-column": "{name} · شخصی",
+        "exporter-name": {
+          "system": {
+            "audit_logs": "گزارش ممیزی"
+          },
+          "content": {
+            "entries": "مطالب محتوا"
+          },
+          "seo": {
+            "redirects": "ریدایرکت‌ها"
+          },
+          "catalog": {
+            "prices": "قیمت‌ها",
+            "units": "گونه‌های کالا"
+          },
+          "people": {
+            "customers": "مشتری‌ها"
+          },
+          "commerce": {
+            "orders": "سفارش‌ها",
+            "order_lines": "ردیف‌های سفارش"
+          },
+          "inventory": {
+            "stock_movements": "جابه‌جایی‌های موجودی"
+          },
+          "engagement": {
+            "form_submissions": "پاسخ‌های فرم"
+          }
+        }
       }
     },
     "audit": {

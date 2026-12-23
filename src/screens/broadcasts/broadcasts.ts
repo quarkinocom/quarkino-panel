@@ -36,8 +36,21 @@ export const classChip = ({ class: kind }: Pick<Listed, "class">, { words }: Rea
     : { label: words("service"), tone: "neutral" };
 
 /** The audience as a person names it, and that it can no longer be sent where it is gone. */
-export function audienceText({ audience }: Pick<Listed, "audience">, { words }: Reading): string {
-  const name = audience.label || audience.key;
+/**
+ * The audiences core's modules declare, named in the reader's language. Core
+ * sends each name in English whatever the request's language; one this list
+ * does not know keeps the name core gave it.
+ */
+const AUDIENCE_NAMES = new Set(["all_users", "with_identity"]);
+
+export const audienceName = (
+  { key, label }: { key: string; label?: string | null },
+  { words }: Pick<Reading, "words">,
+): string => (AUDIENCE_NAMES.has(key) ? words(`audience-name.${key}`) : label || key);
+
+export function audienceText({ audience }: Pick<Listed, "audience">, reading: Reading): string {
+  const { words } = reading;
+  const name = audienceName(audience, reading);
   return audience.available ? name : words("unavailable", { label: name });
 }
 

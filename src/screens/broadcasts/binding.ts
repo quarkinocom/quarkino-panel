@@ -13,11 +13,14 @@ import type {
   FormBinding,
   ListBinding,
   PageBinding,
+  PageParams,
+  Reading,
   RecordBinding,
   TableBlockBinding,
 } from "@/lib/pages/binding";
 
 import {
+  audienceName,
   audienceText,
   classChip,
   contentOf,
@@ -145,7 +148,10 @@ const fields: FieldBindings = {
     choices: {
       operation: listBroadcasts,
       pick: (answer: Answer<"listBroadcasts">) => answer.availableAudiences,
-      choice: (audience: Audience) => ({ value: audience.key, label: audience.label }),
+      choice: (audience: Audience, _page: PageParams, _about: never, reading: Reading) => ({
+        value: audience.key,
+        label: audienceName(audience, reading),
+      }),
     },
   },
   scheduledAt: { name: "scheduledAt" },
