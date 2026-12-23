@@ -51,7 +51,14 @@ type Declared = NonNullable<Channel["configFields"]>;
 const at = (key: string) => `notification.config.${key}`;
 const shaped = (key: string) => `notification.config.pattern.${key}`;
 const SMTP: Declared = [
-  { name: "host", labelKey: at("smtp_host"), type: "string", kind: "text", required: true },
+  {
+    name: "host",
+    labelKey: at("smtp_host"),
+    type: "string",
+    kind: "text",
+    required: true,
+    scopesSecret: true,
+  },
   {
     name: "port",
     labelKey: at("smtp_port"),
@@ -61,7 +68,14 @@ const SMTP: Declared = [
     min: 1,
     max: 65535,
   },
-  { name: "user", labelKey: at("smtp_user"), type: "string", kind: "text", required: true },
+  {
+    name: "user",
+    labelKey: at("smtp_user"),
+    type: "string",
+    kind: "text",
+    required: true,
+    scopesSecret: true,
+  },
   {
     name: "password",
     labelKey: at("smtp_password"),
@@ -144,6 +158,7 @@ const TWILIO: Declared = [
     required: true,
     pattern: "^AC[0-9a-fA-F]{32}$",
     patternMessageKey: shaped("twilio_account_sid"),
+    scopesSecret: true,
   },
   {
     name: "authToken",
@@ -275,6 +290,7 @@ const PROVIDERS: Readonly<Record<string, { kind: Channel["kind"]; fields: Declar
         required: true,
         pattern: "^(telegram|bale)$",
         patternMessageKey: "chat_bots.channel.dialect_pattern",
+        scopesSecret: true,
       },
       {
         name: "token",
@@ -834,13 +850,24 @@ export function notificationAnswers(): FixtureAnswer[] {
         const found = channelOf(params.id);
         if (!found) return missing();
         const { config, ...rest } = body as Body<"updateNotificationChannel">;
-        if (
-          config &&
-          config.host !== undefined &&
-          config.host !== found.config.host &&
-          !config.password
-        ) {
-          const message = "Enter the password again for the new host.";
+        // As the server holds it: a field the stored secret is scoped to, changed,
+        // asks for every secret held again, and refuses on each of them.
+        const fields = found.configFields ?? [];
+        const rebound = fields.filter(
+          ({ name, scopesSecret }) =>
+            scopesSecret &&
+            config?.[name] !== undefined &&
+            config[name] !== (found.config[name] ?? null),
+        );
+        const stale = fields.filter(
+          ({ name, secret, systemOwned }) =>
+            secret &&
+            !systemOwned &&
+            found.config[`has${name.charAt(0).toUpperCase()}${name.slice(1)}`] === true &&
+            !(typeof config?.[name] === "string" && config[name] !== ""),
+        );
+        if (rebound.length > 0 && stale.length > 0) {
+          const message = "Enter the secret again for the new destination.";
           return {
             ok: false,
             status: 422,
@@ -849,7 +876,11 @@ export function notificationAnswers(): FixtureAnswer[] {
                 code: "VALIDATION_ERROR",
                 key: "notification.channel_rebind_needs_secret",
                 message,
-                details: { fields: { host: message, password: message } },
+                details: {
+                  fields: Object.fromEntries(
+                    [...rebound, ...stale].map(({ name }) => [name, message]),
+                  ),
+                },
               },
             },
           };

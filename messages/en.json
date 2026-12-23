@@ -15995,7 +15995,7 @@
         "active-help": "The server may refuse to deactivate the only way an event has.",
         "default": "Default for its kind",
         "why-again": "Why the password again?",
-        "why-again-body": "The stored secret belongs to the old address. When you point the channel elsewhere, the server may ask for it again.",
+        "why-again-body": "The stored secret only works where the channel points now. If you change where it points, the server asks for it again.",
         "after-saving": "After saving",
         "after-saving-body": "Check the connection (no message sent), then send yourself a test.",
         "events-search": "Search by event key or name",
@@ -16160,7 +16160,9 @@
         "body-line-help": "Sent as one paragraph of plain text: line breaks become spaces.",
         "buttons-max": "Up to {count, number} buttons.",
         "button-data-max": "A button’s data holds up to {bytes, number} bytes: that many Latin letters, or half as many Persian ones. Data with a variable in it is checked when the message is sent.",
-        "variable-example": "For example {example}"
+        "variable-example": "For example {example}",
+        "rebinds-help": "If you change this, enter the stored secret again too: it is kept only for where it goes now.",
+        "retype-now": "You changed where the channel points. Enter these again before saving: {secrets}."
       }
     },
     "orders": {

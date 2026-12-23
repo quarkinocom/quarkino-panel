@@ -441,8 +441,8 @@
     "default": ["پیش‌فرض این نوع", "Default for its kind"],
     "why-again": ["چرا گذرواژه دوباره؟", "Why the password again?"],
     "why-again-body": [
-      "رازِ ذخیره‌شده به نشانی قبلی تعلق دارد. اگر اتصال را به جای دیگری ببرید، ممکن است سرور آن را دوباره بخواهد.",
-      "The stored secret belongs to the old address. When you point the channel elsewhere, the server may ask for it again."
+      "رازِ ذخیره‌شده فقط برای مقصد فعلی کانال کار می‌کند. اگر مقصد را تغییر دهید، سرور آن را دوباره می‌خواهد.",
+      "The stored secret only works where the channel points now. If you change where it points, the server asks for it again."
     ],
     "after-saving": ["بعد از ذخیره", "After saving"],
     "after-saving-body": [
@@ -752,6 +752,14 @@
       "دادهٔ هر دکمه حداکثر {bytes, number} بایت است: همین تعداد حرف لاتین، یا نصف آن حرف فارسی. داده‌ای که متغیر دارد هنگام ارسال بررسی می‌شود.",
       "A button’s data holds up to {bytes, number} bytes: that many Latin letters, or half as many Persian ones. Data with a variable in it is checked when the message is sent."
     ],
-    "variable-example": ["مثلاً {example}", "For example {example}"]
+    "variable-example": ["مثلاً {example}", "For example {example}"],
+    "rebinds-help": [
+      "اگر این را تغییر دهید، رازِ ذخیره‌شده را هم دوباره وارد کنید؛ آن راز فقط برای مقصد فعلی نگه داشته شده است.",
+      "If you change this, enter the stored secret again too: it is kept only for where it goes now."
+    ],
+    "retype-now": [
+      "مقصد کانال را تغییر داده‌اید. پیش از ذخیره، این‌ها را دوباره وارد کنید: {secrets}.",
+      "You changed where the channel points. Enter these again before saving: {secrets}."
+    ]
   }
 }

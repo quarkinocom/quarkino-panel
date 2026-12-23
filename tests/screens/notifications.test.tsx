@@ -160,6 +160,33 @@ test("a new host is refused without the password, and the form stays", async () 
   assert.deepEqual(pushed, []);
 });
 
+test("moving a channel elsewhere asks for its secret again before the server does", async () => {
+  renderScreen(editing("ntc_mail"), as);
+  const host = await screen.findByLabelText(/^Host/);
+  // The fields the password is tied to say so, and the side says why.
+  assert.ok(
+    screen.getAllByText(/If you change this, enter the stored secret again too/).length >= 2,
+  );
+  assert.ok(screen.getByText(/^The stored secret only works where the channel points now/));
+  fireEvent.change(host, { target: { value: "other.test" } });
+  assert.ok(
+    await screen.findByText(
+      "You changed where the channel points. Enter these again before saving: Password.",
+    ),
+  );
+  fireEvent.change(screen.getByLabelText(/^Password/), { target: { value: "s3cret" } });
+  await waitFor(() =>
+    assert.ok(screen.queryByText(/^You changed where the channel points/) === null),
+  );
+});
+
+test("a channel whose secret is tied to nothing says nothing of it", async () => {
+  renderScreen(editing("ntc_sms"), as);
+  await screen.findByLabelText(/^Name/);
+  assert.ok(screen.queryByText("Why the password again?") === null);
+  assert.ok(screen.queryByText(/If you change this, enter the stored secret again/) === null);
+});
+
 test("a field that was emptied is cleared, and goes alone", async () => {
   const { sent } = renderScreen(editing("ntc_mail"), as);
   fireEvent.change(await screen.findByLabelText(/^Reply to/), { target: { value: "" } });

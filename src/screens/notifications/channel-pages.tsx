@@ -34,6 +34,8 @@ import {
   providersOf,
   routingFields,
   routingOf,
+  scopesHeldSecret,
+  secretsToRetype,
   text,
   useHasWords,
   type ProviderChoice,
@@ -167,6 +169,8 @@ export function EditChannel() {
   const refused = useRefused(updateNotificationChannel);
   const has = useHasWords();
   const read = useRecord(thisChannel);
+  // What is typed, for what it changes about the secrets held.
+  const [typed, setTyped] = React.useState<unknown>(undefined);
   const view = config.views.channelEdit!;
   if (view.kind !== "custom" || !view.submit) return null;
   if (refused) return <ErrorState kind="forbidden" />;
@@ -174,6 +178,7 @@ export function EditChannel() {
   if (!channel) return <Waiting read={read} />;
 
   const { configFields: declared } = channel;
+  const retype = typed === undefined ? [] : secretsToRetype(channel, typed, reading, has);
   const send = async (values: FormValues) => {
     const connected = changedConfig(channel, values.config);
     const { destinationMatch, isActive, isDefault } = routingOf(values);
@@ -217,12 +222,31 @@ export function EditChannel() {
             submitLabel={t(view.submit.label)}
             successMessage={t(view.submit.toast ?? view.submit.label)}
             saveBar={{ onCancel: () => tools.go("channel", { id: channel.id }) }}
+            onChange={(values) => setTyped(values.config)}
             onSubmit={send}
           />
         </div>
       }
       side={
-        <Alert variant="warning" title={words("why-again")} message={words("why-again-body")} />
+        // Only where a held secret is tied to where the channel points, and said
+        // as a warning once that has been changed and the secret not typed again.
+        scopesHeldSecret(channel) ? (
+          <div role="status">
+            <Alert
+              variant={retype.length > 0 ? "warning" : "info"}
+              title={words("why-again")}
+              message={
+                retype.length > 0
+                  ? words("retype-now", {
+                      secrets: new Intl.ListFormat(reading.locale, { type: "conjunction" }).format(
+                        retype,
+                      ),
+                    })
+                  : words("why-again-body")
+              }
+            />
+          </div>
+        ) : undefined
       }
     />
   );
