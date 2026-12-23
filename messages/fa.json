@@ -12571,6 +12571,11 @@
                     "loc": {
                       "label": "زبان"
                     }
+                  },
+                  "rowActions": {
+                    "open-the-account": {
+                      "label": "صفحهٔ کاربر"
+                    }
                   }
                 }
               }

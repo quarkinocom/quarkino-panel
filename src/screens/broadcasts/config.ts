@@ -3,6 +3,7 @@ import {
   cancelBroadcast,
   createBroadcast,
   getBroadcast,
+  getUser,
   listBroadcastDeliveries,
   listBroadcasts,
   previewBroadcast,
@@ -19,6 +20,7 @@ export const config: PageConfig = {
     cancelBroadcast,
     createBroadcast,
     getBroadcast,
+    getUser,
     listBroadcastDeliveries,
     listBroadcasts,
     previewBroadcast,
@@ -295,6 +297,15 @@ export const config: PageConfig = {
                   id: "loc",
                   label: "views.detail.tabs.not-delivered.main.failed.columns.loc.label",
                   kind: "code",
+                },
+              ],
+              rowActions: [
+                {
+                  id: "open-the-account",
+                  label:
+                    "views.detail.tabs.not-delivered.main.failed.rowActions.open-the-account.label",
+                  icon: "user",
+                  operation: getUser,
                 },
               ],
             },
