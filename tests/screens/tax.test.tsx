@@ -202,3 +202,9 @@ test("a rate names its shipped class and zone in Persian, never by their keys", 
   assert.ok(within(row).getByText(/نرخ استاندارد/));
   assert.ok(within(row).queryByText(/standard/) === null);
 });
+
+test("a part the server sends without its kind is an add-on, as the server takes it", async () => {
+  renderScreen(rate("rat_reduced"), as);
+  const row = await screen.findByRole("row", { name: /vat/ });
+  assert.ok(within(row).getByText("Add-on"));
+});
