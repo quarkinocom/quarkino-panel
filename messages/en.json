@@ -11806,8 +11806,20 @@
                   "label": "Scope"
                 },
                 "targets": {
-                  "label": "Targets",
-                  "help": "Type each one and press Enter. Up to 500; a scope with targets needs at least one."
+                  "label": "Term ids",
+                  "help": "Type each term’s id; up to 500."
+                },
+                "target-types": {
+                  "label": "Content types",
+                  "help": "Pick from the list; up to 500."
+                },
+                "target-entries": {
+                  "label": "Entries",
+                  "help": "Find them by title; up to 500."
+                },
+                "target-lists": {
+                  "label": "Price lists",
+                  "help": "Pick from the list; up to 500."
                 }
               }
             },
@@ -11880,7 +11892,19 @@
                   "label": "Scope"
                 },
                 "targets": {
-                  "label": "Targets"
+                  "label": "Term ids"
+                },
+                "target-types": {
+                  "label": "Content types",
+                  "help": "Pick from the list; up to 500."
+                },
+                "target-entries": {
+                  "label": "Entries",
+                  "help": "Find them by title; up to 500."
+                },
+                "target-lists": {
+                  "label": "Price lists",
+                  "help": "Pick from the list; up to 500."
                 }
               }
             },

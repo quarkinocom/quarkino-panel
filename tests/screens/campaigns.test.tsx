@@ -7,7 +7,7 @@ import * as React from "react";
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 
 import type { RequestSpec } from "../../src/lib/api/transport.ts";
-import { changes } from "../../src/screens/campaigns/campaigns.ts";
+import { changes, formValues } from "../../src/screens/campaigns/campaigns.ts";
 import { CampaignsScreen } from "../../src/screens/campaigns/CampaignsScreen.tsx";
 import { refusal, renderScreen } from "../support/screen.tsx";
 
@@ -190,4 +190,48 @@ test("a campaign that is gone says so rather than draw an empty form", async () 
   });
   assert.ok(await screen.findByText("There is no such campaign."));
   assert.ok(screen.queryByLabelText(/^Percent or amount/) === null);
+});
+
+test("each scope sends the targets of its own field, and everything sends none", () => {
+  const values = {
+    name: "A",
+    targets: ["term_1"],
+    targetTypes: ["product"],
+    targetEntries: ["ent_1"],
+    targetLists: ["pl_1"],
+  };
+  assert.deepEqual(changes({ ...values, scope: "CONTENT_TYPE" }).targets, ["product"]);
+  assert.deepEqual(changes({ ...values, scope: "TERM" }).targets, ["term_1"]);
+  assert.deepEqual(changes({ ...values, scope: "ENTRY" }).targets, ["ent_1"]);
+  assert.deepEqual(changes({ ...values, scope: "PRICE_LIST" }).targets, ["pl_1"]);
+  assert.deepEqual(changes({ ...values, scope: "ALL" }).targets, []);
+});
+
+test("a campaign's targets open in the field of its scope", () => {
+  const read = formValues({
+    id: "cmp_1",
+    key: "k",
+    name: "A",
+    discountKind: "PERCENT",
+    value: 1000,
+    scope: "PRICE_LIST",
+    targets: ["pl_1"],
+    isActive: true,
+  } as Parameters<typeof formValues>[0]);
+  assert.deepEqual(read.targetLists, ["pl_1"]);
+  assert.equal(read.targets, undefined);
+});
+
+test("the targets are chosen from the list the scope names, and only for that scope", async () => {
+  renderScreen(<CampaignsScreen view="form" />, {
+    permissions: ["coupons.*", "currencies.list", "customer_groups.list", "content_types.list"],
+  });
+  const scope = await screen.findByLabelText(/^Scope/);
+  assert.equal(screen.queryByLabelText(/^Price lists/), null);
+  fireEvent.change(scope, { target: { value: "PRICE_LIST" } });
+  assert.ok(await screen.findByLabelText(/^Price lists/));
+  assert.equal(screen.queryByLabelText(/^Term ids/), null);
+  fireEvent.change(scope, { target: { value: "CONTENT_TYPE" } });
+  assert.ok(await screen.findByLabelText(/^Content types/));
+  assert.equal(screen.queryByLabelText(/^Price lists/), null);
 });
