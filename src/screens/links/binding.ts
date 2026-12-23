@@ -468,9 +468,10 @@ const shortLink: RecordBinding<ShortLink> = {
   },
 };
 
+/** An entry is asked for only when the link goes to one, and is then required. */
 const entryField: FieldBinding = {
   name: "targetEntryId",
-  required: false,
+  when: ({ targetType }) => targetType !== "URL",
   choices: {
     operation: listEntries,
     choice: ({ id, title, status }: Entry, _page, _about, { words }) =>
@@ -498,7 +499,11 @@ const targetFields = {
     values: { "an-entry-of-the-site": "ENTRY", "an-address": "URL" },
   },
   targetEntryId: entryField,
-  targetUrl: { name: "targetUrl", rules: { maxLength: 2048 } },
+  targetUrl: {
+    name: "targetUrl",
+    rules: { maxLength: 2048 },
+    when: ({ targetType }: FormValues) => targetType === "URL",
+  },
 } satisfies Record<string, FieldBinding>;
 const expiresAt: FieldBinding = { name: "expiresAt" };
 

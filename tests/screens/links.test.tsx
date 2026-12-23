@@ -117,6 +117,17 @@ test("a new short link sends the target that was chosen, and a key only if there
   await waitFor(() => assert.deepEqual(pushed, ["/content/links/short/shl_5"]));
 });
 
+test("a link to an entry is not sent without the entry, and only the target asked for is shown", async () => {
+  const { sent } = renderScreen(<LinksScreen view="shortLinkForm" />, all);
+  await screen.findByRole("radio", { name: /^An address/ });
+  assert.ok(screen.queryByLabelText(/^Target address/) === null);
+  submit();
+  await new Promise((resolve) => setTimeout(resolve, 50));
+  assert.equal(writes(sent).length, 0);
+  fireEvent.click(screen.getByRole("radio", { name: /^An address/ }));
+  assert.ok(await screen.findByLabelText(/^Target address/));
+});
+
 test("a new note does not send the target again", async () => {
   const { sent } = renderScreen(<LinksScreen view="shortLinkEdit" params={{ id: "shl_1" }} />, all);
   type(await screen.findByDisplayValue("Fair poster"), "Spring poster");
