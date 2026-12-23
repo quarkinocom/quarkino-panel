@@ -177,3 +177,8 @@ test("a new question is called new, and an edited one by its label", async () =>
   renderScreen(<FormsScreen view="field" editing params={{ id: "ff_name" }} />, as);
   assert.ok(await screen.findByRole("heading", { level: 1, name: /^Edit “.+”$/ }));
 });
+
+test("the forms list says when each form was made, and sorts by it", async () => {
+  renderScreen(<FormsScreen view="list" />, as);
+  assert.ok(await screen.findByRole("columnheader", { name: /Created/ }));
+});

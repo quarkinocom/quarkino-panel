@@ -68,6 +68,7 @@ const list: ListBinding<Listed> = {
     status: { value: ({ status }, reading) => standing(status, reading) },
     fields: { value: ({ fields }) => fields?.length ?? 0 },
     notify: { value: ({ notifyEmails }) => notifyEmails?.join(", ") },
+    created: { value: ({ createdAt }) => createdAt, sort: "createdAt" },
   },
   filters: { created: { key: "created", range: true } },
 };

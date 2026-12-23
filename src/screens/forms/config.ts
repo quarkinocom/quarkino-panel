@@ -80,6 +80,11 @@ export const config: PageConfig = {
           label: "views.list.columns.notify.label",
           kind: "code",
         },
+        {
+          id: "created",
+          label: "views.list.columns.created.label",
+          kind: "date",
+        },
       ],
       card: {
         title: "title",
