@@ -1,5 +1,7 @@
 "use client";
 
+import * as React from "react";
+
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import type { FieldControlProps } from "@/lib/forms/registry";
 
@@ -28,6 +30,7 @@ export function RadioField({
   disabled,
 }: FieldControlProps<string>) {
   const options = optionsOf(field);
+  const base = React.useId();
   const readOnly = field.readOnly === true;
   return (
     <RadioGroup
@@ -42,13 +45,33 @@ export function RadioField({
         onChange(next);
       }}
       onBlur={onBlur}
-      orientation="vertical"
+      orientation="horizontal"
+      className="gap-3"
     >
-      {options.map((option) => (
-        <label key={option.value} className="flex items-center gap-2">
-          <RadioGroupItem value={option.value} />
-          <span className="text-theme-sm text-foreground-muted">{option.label}</span>
-        </label>
+      {options.map((option, at) => (
+        // An option card, as the design draws a form's radios: the whole card
+        // is the target, its label is its name, and its hint describes it
+        // rather than lengthening the name read on every arrow key.
+        <RadioGroupItem
+          key={option.value}
+          value={option.value}
+          appearance="card"
+          aria-labelledby={`${base}-${at}`}
+          aria-describedby={option.description ? `${base}-${at}-hint` : undefined}
+          className="basis-44"
+        >
+          <span id={`${base}-${at}`} className="text-theme-sm text-foreground block font-medium">
+            {option.label}
+          </span>
+          {option.description && (
+            <span
+              id={`${base}-${at}-hint`}
+              className="text-theme-xs text-foreground-muted mt-0.5 block"
+            >
+              {option.description}
+            </span>
+          )}
+        </RadioGroupItem>
       ))}
     </RadioGroup>
   );

@@ -313,3 +313,37 @@ test("a switch says its state in words beside it, which only the eye reads", asy
   // The switch's own name is its label alone; the words are not read twice.
   assert.equal(control.getAttribute("aria-checked"), "true");
 });
+
+test("a radio is an option card named by its label and described by its hint", async () => {
+  const user = userEvent.setup({ document });
+  const view = renderPanel(
+    <SchemaForm
+      fields={[
+        {
+          key: "kind",
+          type: "RADIO",
+          label: "Kind",
+          required: false,
+          config: {
+            options: [
+              { value: "percent", label: "Percent off", description: "Up to 90%" },
+              { value: "fixed", label: "Fixed amount off" },
+            ],
+          },
+        },
+      ]}
+      onSubmit={() => {}}
+      submitLabel="Save"
+      successMessage="Saved"
+    />,
+  );
+  const percent = view.getByRole("radio", { name: "Percent off" });
+  const hint = document.getElementById(percent.getAttribute("aria-describedby") ?? "");
+  assert.equal(hint?.textContent, "Up to 90%");
+  // The card is the target: the hint is inside the control, not beside it.
+  assert.ok(percent.contains(hint));
+  const fixed = view.getByRole("radio", { name: "Fixed amount off" });
+  assert.ok(fixed.getAttribute("aria-describedby") === null);
+  await user.click(fixed);
+  assert.equal(fixed.getAttribute("aria-checked"), "true");
+});

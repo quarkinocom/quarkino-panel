@@ -251,9 +251,23 @@ export function fieldMetadata(
     describe: (label: string, description: string) => string;
   },
 ): FieldMetadata {
+  const type =
+    binding.control ??
+    (field.kind === "text" && field.ltr ? "PAGE_LATIN" : FIELD_TYPES[field.kind]);
+  // A radio card draws its hint under the label; every other control has room
+  // for one line, so the hint goes beside the label there.
   const own = field.options?.map((option) => ({
     value: binding.values?.[option.id] ?? option.id,
-    label: option.description ? describe(t(option.label), t(option.description)) : t(option.label),
+    ...(type === "RADIO"
+      ? {
+          label: t(option.label),
+          ...(option.description ? { description: t(option.description) } : {}),
+        }
+      : {
+          label: option.description
+            ? describe(t(option.label), t(option.description))
+            : t(option.label),
+        }),
   }));
   const rows: RowsConfig | undefined = field.columns && {
     columns: field.columns.flatMap(({ id, label }) => {
@@ -284,9 +298,7 @@ export function fieldMetadata(
   }
   return {
     key: binding.name,
-    type:
-      binding.control ??
-      (field.kind === "text" && field.ltr ? "PAGE_LATIN" : FIELD_TYPES[field.kind]),
+    type,
     label: t(field.label),
     help: field.help ? t(field.help) : undefined,
     required: binding.required ?? field.required ?? false,
