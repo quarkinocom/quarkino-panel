@@ -411,6 +411,8 @@ export interface ActionBinding<T> {
   /** For an action that calls its operation itself. */
   request?(record: T, page: PageParams, asked?: ListQuery): RequestParts;
   after?(record: T, tools: PageTools): void;
+  /** What sends it back, for an action that is reversible: its toast then offers an undo. */
+  undo?(record: T, page: PageParams): RequestParts;
   /** For an action that leads to a page: what its address carries along. */
   query?(record: T, page: PageParams): Record<string, string>;
   /** Another screen's page, for an action that opens one. `null` where this record has none. */

@@ -1409,7 +1409,10 @@
     "file-later": "The file is being prepared",
     "file-later-body": "It takes longer than a moment. It will be under Exports once it is ready.",
     "toman": "Toman",
-    "minor-units": "{amount} {currency}, in its smallest unit"
+    "minor-units": "{amount} {currency}, in its smallest unit",
+    "undo": "Undo",
+    "undone": "Undone",
+    "undo-failed": "It could not be undone. Look at it again."
   },
   "screens": {
     "currencies": {
@@ -20162,7 +20165,8 @@
               "label": "Edit"
             },
             "switch-off": {
-              "label": "Switch off"
+              "label": "Switch off",
+              "toast": "Code switched off"
             },
             "switch-on": {
               "label": "Switch on",
@@ -20183,7 +20187,8 @@
         "detail": {
           "actions": {
             "switch-off": {
-              "label": "Switch off"
+              "label": "Switch off",
+              "toast": "Code switched off"
             },
             "edit": {
               "label": "Edit"
@@ -20306,14 +20311,6 @@
         }
       },
       "dialogs": {
-        "off": {
-          "title": "Switch {name} off?",
-          "body": "While it is off the code cannot be used. You can switch it on again.",
-          "confirm": {
-            "label": "Switch off"
-          },
-          "toast": "Code switched off"
-        },
         "delete": {
           "title": "Delete the code {name}?",
           "body": "The code is deleted for good and cannot be restored. For a code that leaked, switching it off is safer.",

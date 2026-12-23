@@ -176,6 +176,18 @@
     {
       "at": "dialogs.delete.typed",
       "why": "The dialog is the screen's own and asks for the code itself."
+    },
+    {
+      "at": "views.list.rowActions.switch-off-2",
+      "why": "Switching a code off is undone by switching it on: it is done at once, with an undo in its toast, rather than asked about first."
+    },
+    {
+      "at": "views.detail.actions.switch-off-2",
+      "why": "Switching a code off is undone by switching it on: it is done at once, with an undo in its toast, rather than asked about first."
+    },
+    {
+      "at": "dialogs.off",
+      "why": "Switching a code off is undone by switching it on: it is done at once, with an undo in its toast, rather than asked about first."
     }
   ],
   "kinds": [
@@ -219,12 +231,6 @@
       "Who can use the code, and what it takes off."
     ],
     "views.edit.sections.rules.fields.rules.label": ["قاعده‌های کد", "The code’s rules"],
-    "dialogs.off.title": ["کد «{name}» خاموش شود؟", "Switch {name} off?"],
-    "dialogs.off.body": [
-      "تا وقتی خاموش است کد قابل استفاده نیست. دوباره می‌توانید روشنش کنید.",
-      "While it is off the code cannot be used. You can switch it on again."
-    ],
-    "dialogs.off.confirm.label": ["خاموش کردن", "Switch off"],
     "dialogs.delete.title": ["کد «{name}» حذف شود؟", "Delete the code {name}?"],
     "dialogs.delete.body": [
       "کد برای همیشه حذف می‌شود و بازگردانده نمی‌شود. اگر کدی لو رفته، خاموش کردنش امن‌تر است.",
@@ -610,5 +616,31 @@
       "{count, plural, other {# ردیف}}",
       "{count, plural, one {# row} other {# rows}}"
     ]
-  }
+  },
+  "add": [
+    {
+      "to": "views.list.rowActions",
+      "index": 2,
+      "entry": {
+        "label": ["خاموش کردن", "Switch off"],
+        "icon": "pause",
+        "op": "updateCoupon",
+        "perm": "coupons.edit",
+        "toast": ["کد خاموش شد", "Code switched off"]
+      },
+      "why": "Switching a code off is undone by switching it on: it is done at once, with an undo in its toast, rather than asked about first."
+    },
+    {
+      "to": "views.detail.actions",
+      "index": 0,
+      "entry": {
+        "label": ["خاموش کردن", "Switch off"],
+        "icon": "pause",
+        "op": "updateCoupon",
+        "perm": "coupons.edit",
+        "toast": ["کد خاموش شد", "Code switched off"]
+      },
+      "why": "Switching a code off is undone by switching it on: it is done at once, with an undo in its toast, rather than asked about first."
+    }
+  ]
 }

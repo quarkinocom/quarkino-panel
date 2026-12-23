@@ -5,7 +5,6 @@ import { formatDate } from "@/lib/format";
 import type {
   ActionBinding,
   Chip,
-  ConfirmDialogBinding,
   FieldBindings,
   FormBinding,
   ListBinding,
@@ -170,12 +169,8 @@ const edit: FormBinding<Coupon> = {
 const turned = (isActive: boolean): ActionBinding<Listed> => ({
   when: (coupon) => coupon.isActive !== isActive,
   request: ({ id }) => ({ params: { id }, body: { isActive } satisfies Changes }),
+  undo: ({ id }) => ({ params: { id }, body: { isActive: !isActive } satisfies Changes }),
 });
-
-const off: ConfirmDialogBinding<Listed> = {
-  kind: "confirm",
-  request: ({ id }) => ({ params: { id }, body: { isActive: false } satisfies Changes }),
-};
 
 export const binding: PageBinding = {
   recordName: (coupon: Listed | Coupon) => coupon.code,
@@ -185,7 +180,6 @@ export const binding: PageBinding = {
     "switch-on": turned(true) as ActionBinding<unknown>,
   },
   dialogs: {
-    off,
     delete: { kind: "custom", Component: DeleteCouponDialog },
   },
 };

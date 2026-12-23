@@ -34,6 +34,7 @@ export function usePageActions() {
   const { config, binding, t, params, tools, offered, perform, setOpened, reading, hrefOf } =
     usePage();
   const toast = useToast();
+  const tPages = useTranslations("pages");
 
   const available = (action: PageAction, subject: Subject): boolean =>
     offered(operationOf(config, action)) &&
@@ -50,8 +51,25 @@ export function usePageActions() {
     if (!action.operation) return;
     await perform(action.operation, own?.request?.(subject.record, params, subject.query));
     // The browser says a file has come, and `perform` when it has not yet.
-    if (action.toast && !action.operation.file)
-      toast({ title: t(action.toast), variant: "success" });
+    const operation = action.operation;
+    // A reversible action is done at once and offers its undo, rather than asking first.
+    const undo = own?.undo?.(subject.record, params);
+    if (action.toast && !operation.file)
+      toast({
+        title: t(action.toast),
+        variant: "success",
+        ...(undo && {
+          action: {
+            label: tPages("undo"),
+            onClick: () =>
+              void perform(operation, undo).then(
+                () => toast({ title: tPages("undone"), variant: "info" }),
+                () => toast({ title: tPages("undo-failed"), variant: "error" }),
+              ),
+          },
+          duration: 10_000,
+        }),
+      });
     own?.after?.(subject.record, tools);
   };
 
@@ -114,7 +132,14 @@ export function usePageActions() {
   const start = (action: PageAction, subject: Subject): void => {
     if (action.to) setOpened({ dialog: action.to.slice("dialog:".length), subject });
     else if (isRefresh(action)) tools.refresh();
-    // Every write from a bare button asks first: nothing else on the page does.
+    // One that can be undone is done at once; every other write from a bare button asks first.
+    else if (binding.actions?.[action.id]?.undo)
+      void call(action, subject).catch((error: unknown) =>
+        toast({
+          title: isAppError(error) ? error.message : tPages("not-saved-body"),
+          variant: "error",
+        }),
+      );
     else setOpened({ action, subject });
   };
 
@@ -261,6 +286,8 @@ export function ActionMenu({
         return { ...base, onSelect: () => start(action, subject) };
       }
       if (action.operation?.file) return { ...base, onSelect: () => download(action, subject) };
+      if (binding.actions?.[action.id]?.undo)
+        return { ...base, onSelect: () => call(action, subject) };
       return {
         ...base,
         tone: action.tone === "danger" ? "danger" : "default",

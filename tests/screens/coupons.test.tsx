@@ -314,14 +314,28 @@ test("a currency that cannot be read leaves amounts alone, and says so", async (
   ]);
 });
 
-test("switching a code off asks first and sends only that", async () => {
+test("switching a code off is done at once, and its toast undoes it", async () => {
   const { sent } = renderScreen(list, as);
   await openRowMenu("YALDA20");
   fireEvent.click(await screen.findByRole("menuitem", { name: "Switch off" }));
-  fireEvent.click(await screen.findByRole("button", { name: "Switch off" }));
   await waitFor(() => assert.equal(writes(sent).length, 1));
+  assert.ok(screen.queryByRole("alertdialog") === null);
   assert.equal(writes(sent)[0]!.path, "/admin/coupons/cpn_yalda");
   assert.deepEqual(writes(sent)[0]!.body, { isActive: false });
+  assert.ok(await screen.findByText("Code switched off", { exact: true }));
+  fireEvent.click(await screen.findByRole("button", { name: "Undo" }));
+  await waitFor(() => assert.equal(writes(sent).length, 2));
+  assert.equal(writes(sent)[1]!.path, "/admin/coupons/cpn_yalda");
+  assert.deepEqual(writes(sent)[1]!.body, { isActive: true });
+  assert.ok(await screen.findByText("Undone", { exact: true }));
+});
+
+test("a code is switched off from its own page without a question", async () => {
+  const { sent } = renderScreen(detail("cpn_yalda"), as);
+  fireEvent.click(await screen.findByRole("button", { name: "Switch off" }));
+  await waitFor(() => assert.equal(writes(sent).length, 1));
+  assert.deepEqual(writes(sent)[0]!.body, { isActive: false });
+  assert.ok(await screen.findByRole("button", { name: "Undo" }));
 });
 
 test("a code that is off is switched on at once, and cannot be switched off", async () => {

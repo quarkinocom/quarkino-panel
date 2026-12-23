@@ -94,7 +94,7 @@ export const config: PageConfig = {
           label: "views.list.rowActions.switch-off.label",
           icon: "pause",
           operation: updateCoupon,
-          to: "dialog:off",
+          toast: "views.list.rowActions.switch-off.toast",
         },
         {
           id: "switch-on",
@@ -136,7 +136,7 @@ export const config: PageConfig = {
           label: "views.detail.actions.switch-off.label",
           icon: "pause",
           operation: updateCoupon,
-          to: "dialog:off",
+          toast: "views.detail.actions.switch-off.toast",
         },
         {
           id: "edit",
@@ -326,18 +326,6 @@ export const config: PageConfig = {
     },
   },
   dialogs: {
-    off: {
-      kind: "confirm",
-      icon: "pause",
-      title: "dialogs.off.title",
-      body: "dialogs.off.body",
-      confirm: {
-        id: "confirm",
-        label: "dialogs.off.confirm.label",
-        operation: updateCoupon,
-      },
-      toast: "dialogs.off.toast",
-    },
     delete: {
       kind: "confirm",
       tone: "danger",
