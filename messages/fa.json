@@ -2354,7 +2354,9 @@
         "direction": {
           "rtl": "راست به چپ",
           "ltr": "چپ به راست"
-        }
+        },
+        "channels": "راه‌ها",
+        "mandatory-because": "اجباری: {reason}"
       }
     },
     "features": {

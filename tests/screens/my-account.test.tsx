@@ -112,9 +112,11 @@ test("no heading is more than one level below the one before it", async () => {
 
 test("only what was changed is sent, and a mandatory group cannot be", async () => {
   const { sent } = renderScreen(<MyAccountScreen view="notifications" />);
-  const sms = await screen.findByRole("switch", { name: "Case progress: SMS" });
-  const locked = screen.getByRole("switch", { name: "Account security: Email" });
-  assert.ok((locked as HTMLButtonElement).disabled);
+  const sms = await screen.findByRole("checkbox", { name: "Case progress: SMS" });
+  // A mandatory group lists its channels and says why; it offers nothing to untick.
+  assert.ok(screen.queryByRole("checkbox", { name: /^Account security/ }) === null);
+  assert.ok(screen.getByText("Email and Inbox"));
+  assert.ok(screen.getByText(/^Mandatory: Security notices/));
   fireEvent.click(sms);
   fireEvent.click(screen.getByRole("button", { name: "Save notifications" }));
   assert.ok(await screen.findByText("Notifications saved"));
@@ -129,7 +131,7 @@ test("a failed save keeps what was changed", async () => {
     answer: ({ method }) =>
       method === "PATCH" ? refusal(500, "INTERNAL", "Not this time.") : null,
   });
-  const sms = await screen.findByRole("switch", { name: "Case progress: SMS" });
+  const sms = await screen.findByRole("checkbox", { name: "Case progress: SMS" });
   fireEvent.click(sms);
   fireEvent.click(screen.getByRole("button", { name: "Save notifications" }));
   assert.ok(await screen.findByText("Not this time."));
@@ -138,8 +140,8 @@ test("a failed save keeps what was changed", async () => {
 
 test("the cadence, the tracking and the other preferences each go where they are kept", async () => {
   const { sent } = renderScreen(<MyAccountScreen view="notifications" />);
-  // The first is the mandatory group's; the second is "Case progress".
-  const cadence = (await screen.findAllByLabelText("Email cadence"))[1]!;
+  // A mandatory group has none: only "Case progress" gathers its email.
+  const cadence = await screen.findByLabelText("Email cadence");
   fireEvent.change(cadence, { target: { value: "hourly" } });
   fireEvent.click(screen.getByRole("switch", { name: "Track opens and clicks" }));
   fireEvent.click(screen.getByRole("switch", { name: "News about new features" }));
@@ -255,6 +257,16 @@ test("in Persian, the notification groups are named in Persian even though the s
   assert.ok(await screen.findByText("پیشرفت پرونده"));
   assert.ok(screen.queryByText("Case progress") === null);
   assert.ok(screen.queryByText(/documents we have reviewed/) === null);
+});
+
+test("a cadence is chosen only for a channel that is on", async () => {
+  renderScreen(<MyAccountScreen view="notifications" />);
+  const cadence = (await screen.findByLabelText("Email cadence")) as HTMLSelectElement;
+  assert.equal(cadence.disabled, false);
+  // The inbox gathers nothing, so it has no cadence to choose.
+  assert.ok(screen.queryByLabelText("Inbox cadence") === null);
+  fireEvent.click(screen.getByRole("checkbox", { name: "Case progress: Email" }));
+  await waitFor(() => assert.equal(cadence.disabled, true));
 });
 
 test("the heading names the operator, their roles and whether the app is on", async () => {

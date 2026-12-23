@@ -2354,7 +2354,9 @@
         "direction": {
           "rtl": "Right to left",
           "ltr": "Left to right"
-        }
+        },
+        "channels": "Channels",
+        "mandatory-because": "Mandatory: {reason}"
       }
     },
     "features": {
