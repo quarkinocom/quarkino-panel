@@ -114,8 +114,7 @@
     "today": ["امروز", "Today"],
     "average": ["میانگین روزانه {count, number}", "Daily average {count, number}"],
     "week": ["این هفته", "This week"],
-    "automatic": ["خودکار این هفته", "Automatic this week"],
-    "manual": ["دستی این هفته", "Manual this week"],
+    "auto-manual": ["خودکار / دستی (هفته)", "Automatic / manual (week)"],
     "ending": ["زودتر تمام می‌شوند", "Ending soonest"],
     "no-blocks": ["هیچ نشانی‌ای مسدود نیست", "No address is blocked"],
     "all": ["همه", "All"],
@@ -201,6 +200,17 @@
     "hourly": [
       "شمارنده‌ها ساعتی‌اند؛ پنجرهٔ «۶۰ دقیقه» از ابتدای ساعت حساب می‌شود و ممکن است تا دو ساعت را بگیرد.",
       "Counters are hourly: a “60 minute” window starts at the top of an hour and may span two."
-    ]
+    ],
+    "how.google": ["گوگل", "Google"],
+    "how.otp": ["کد یک‌بارمصرف", "One-time code"],
+    "how.password": ["گذرواژه", "Password"],
+    "sensitive.auth.otp_request": ["درخواست کد یک‌بارمصرف", "Request a one-time code"],
+    "sensitive.auth.otp_verify": ["تأیید کد یک‌بارمصرف", "Verify a one-time code"],
+    "sensitive.auth.password_reset": ["بازنشانی گذرواژه", "Reset a password"],
+    "sensitive.auth.sign_in": ["ورود", "Sign in"],
+    "sensitive.commerce.payment_attempt": ["تلاش برای پرداخت", "Attempt a payment"],
+    "sensitive.engagement.form_submission": ["ارسال فرم", "Submit a form"],
+    "sensitive.engagement.reaction": ["واکنش به محتوا", "React to content"],
+    "sensitive.media.public_upload": ["بارگذاری عمومی فایل", "Upload a file publicly"]
   }
 }

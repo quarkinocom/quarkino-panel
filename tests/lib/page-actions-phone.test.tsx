@@ -85,3 +85,11 @@ test("a heading with nothing to offer draws nothing", () => {
   const view = mount([]);
   assert.equal(view.container.querySelectorAll("button").length, 0);
 });
+
+test("on a phone a main action that only reads the page again stays, drawn quiet", () => {
+  setMediaQuery(MOBILE_QUERY, true);
+  const read = { id: "read", method: "GET", path: "/things" } as unknown as PageAction["operation"];
+  mount([{ id: "reload", label: "Reload", primary: true, operation: read }]);
+  const button = screen.getByRole("button", { name: "Reload" });
+  assert.doesNotMatch(button.className, /bg-primary\b/);
+});

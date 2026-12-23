@@ -5,7 +5,7 @@ import * as React from "react";
 import { Item, ItemContent, ItemDescription, ItemGroup, ItemTitle } from "@/components/ui/item";
 import { usePage } from "@/lib/pages/PageProvider";
 
-import { levelName, type Division } from "./places";
+import { levelName, placeName, type Division } from "./places";
 
 /** What a place is inside of, from the top down, each a link to its own page. */
 export function Ancestors({ record }: { record: Division }) {
@@ -20,7 +20,7 @@ export function Ancestors({ record }: { record: Division }) {
           <ItemContent>
             <ItemTitle>
               <Link href={viewHref("detail", { id })} dir="auto" className="hover:underline">
-                {name}
+                {placeName({ name, level }, reading.words)}
               </Link>
             </ItemTitle>
             <ItemDescription>{levelName(level, reading)}</ItemDescription>

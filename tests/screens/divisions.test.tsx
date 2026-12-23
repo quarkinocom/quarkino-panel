@@ -14,6 +14,9 @@ import { refusal, renderScreen } from "../support/screen.tsx";
 const all = { permissions: ["divisions.*"] };
 const writes = (sent: readonly RequestSpec[]) => sent.filter(({ method }) => method !== "GET");
 const node = (name: string) => screen.findByRole("treeitem", { name });
+/** The levels the tree asked for, leaving out the counts above it. */
+const levels = (sent: readonly RequestSpec[]) =>
+  sent.flatMap(({ query }) => (query?.parentId === undefined ? [] : [query.parentId]));
 /** Opens it the way a mouse does, by the arrow beside its name. */
 const open = async (name: string) =>
   fireEvent.click((await node(name)).querySelector("button") as HTMLButtonElement);
@@ -23,23 +26,64 @@ const province = { id: "div_3" };
 
 test("the tree reads a level when it is opened, and shows what is chosen", async () => {
   const { sent } = renderScreen(<DivisionsScreen view="tree" />, all);
-  assert.ok(await node("Asia (Continent)"));
-  assert.ok(screen.queryByText("Iran (Country)") === null);
-  assert.deepEqual(
-    sent.map(({ query }) => query?.parentId),
-    [""],
-  );
+  assert.ok(await node("Asia"));
+  assert.ok(screen.queryByText("Iran") === null);
+  assert.deepEqual(levels(sent), [""]);
 
-  await open("Asia (Continent)");
-  fireEvent.click(await node("Iran (Country)"));
-  assert.deepEqual(
-    sent.map(({ query }) => query?.parentId),
-    ["", "div_1"],
-  );
+  await open("Asia");
+  fireEvent.click(await node("Iran"));
+  assert.deepEqual(levels(sent), ["", "div_1"]);
   const link = await screen.findByRole("link", { name: "Open" });
   assert.equal(link.getAttribute("href"), "/system/divisions/div_2");
   const add = screen.getByRole("link", { name: "Add a child" });
   assert.equal(add.getAttribute("href"), "/system/divisions/new?parent=div_2");
+});
+
+test("above the tree each level is counted by the server, and each place says what it is", async () => {
+  const { sent } = renderScreen(<DivisionsScreen view="tree" />, all);
+  const counts = await screen.findByRole("region", { name: "Places at each level" });
+  // The fixture has three countries, four provinces, five cities and no neighbourhood.
+  await within(counts).findByText("3");
+  for (const [label, value] of [
+    ["Countries", "3"],
+    ["Provinces", "4"],
+    ["Cities", "5"],
+    ["Neighbourhoods", "0"],
+  ]) {
+    assert.ok(within(counts).getByText(label));
+    assert.ok(within(counts).getByText(value));
+  }
+  assert.deepEqual(
+    sent.filter(({ query }) => query?.level).map(({ query }) => [query!.level, query!.pageSize]),
+    [
+      ["COUNTRY", "1"],
+      ["PROVINCE", "1"],
+      ["CITY", "1"],
+      ["NEIGHBOURHOOD", "1"],
+    ],
+  );
+
+  // A level is said in words beside the name, with a code and what is inside once read.
+  await open("Asia");
+  const iran = await node("Iran");
+  const meta = () => document.getElementById(iran.getAttribute("aria-describedby")!)!.textContent;
+  assert.equal(meta(), "Country · IR");
+  await open("Iran");
+  await node("Tehran");
+  await waitFor(() => assert.equal(meta(), "Country · IR · 4 inside"));
+  // The note is under the tree.
+  assert.ok(screen.getByText(/Moving a place takes everything inside it along/));
+});
+
+test("the tree's roots are read again on asking, and a child is added under the chosen place", async () => {
+  const { sent } = renderScreen(<DivisionsScreen view="tree" />, all);
+  await node("Asia");
+  assert.ok(screen.queryByRole("link", { name: "Add a child" }) === null);
+  fireEvent.click(screen.getByRole("button", { name: "Reload roots" }));
+  await waitFor(() => assert.deepEqual(levels(sent), ["", ""]));
+  fireEvent.click(await node("Asia"));
+  const add = await screen.findByRole("link", { name: "Add a child" });
+  assert.equal(add.getAttribute("href"), "/system/divisions/new?parent=div_1");
 });
 
 test("a branch that cannot be read says so, and the rest of the tree stays", async () => {
@@ -49,12 +93,12 @@ test("a branch that cannot be read says so, and the rest of the tree stays", asy
     answer: ({ query }) =>
       fail && query?.parentId === "div_1" ? refusal(500, "INTERNAL", "Not now.") : null,
   });
-  await open("Asia (Continent)");
+  await open("Asia");
   const again = await screen.findByRole("treeitem", { name: "Not now. Try again" });
-  assert.ok(await node("Asia (Continent)"));
+  assert.ok(await node("Asia"));
   fail = false;
   fireEvent.click(again);
-  assert.ok(await node("Iran (Country)"));
+  assert.ok(await node("Iran"));
 });
 
 test("a search asks nothing until there is something to look for", async () => {
@@ -143,6 +187,12 @@ test("a place with something inside is not deleted, and the dialog says why", as
   fireEvent.click(within(dialog).getByRole("button", { name: "Delete" }));
   assert.ok(await within(dialog).findByText("Something is still inside this place."));
   assert.deepEqual(pushed, []);
+});
+
+test("in Persian a seeded continent is named in Persian", async () => {
+  renderScreen(<DivisionsScreen view="tree" />, { ...all, locale: "fa" });
+  assert.ok(await node("آسیا"));
+  assert.equal(screen.queryByText("Asia"), null);
 });
 
 test("a place added inside another starts a level below it", async () => {

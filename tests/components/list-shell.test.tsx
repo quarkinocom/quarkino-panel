@@ -253,3 +253,14 @@ test("the primary action is outside the group the others share", () => {
   const secondary = within(header).getByRole("button", { name: "Import" }).parentElement!;
   assert.equal(within(secondary).queryByRole("button", { name: "New" }), null);
 });
+
+test("an empty list does not float its create button over the empty state's own", () => {
+  const { container: empty } = renderPanel(
+    shell({ status: "empty", primaryAction: <button type="button">New</button> }),
+  );
+  assert.equal(empty.querySelector(".page-action"), null);
+  const { container: rows } = renderPanel(
+    shell({ status: "ready", primaryAction: <button type="button">New</button> }),
+  );
+  assert.ok(rows.querySelector(".page-action"));
+});

@@ -9,7 +9,13 @@ import {
   DropdownMenuRadioItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { localeNames, locales, showLocaleSwitcher, type Locale } from "@/i18n/config";
+import {
+  localeNames,
+  locales,
+  localeShortNames,
+  showLocaleSwitcher,
+  type Locale,
+} from "@/i18n/config";
 import { useSwitchLocale } from "@/i18n/useSwitchLocale";
 
 /**
@@ -27,6 +33,24 @@ export default function LocaleSwitcher() {
   const { switchLocale, pending } = useSwitchLocale();
 
   if (!showLocaleSwitcher || locales.length < 2) return null;
+
+  // Two languages: the button names the one it switches to, as the design
+  // draws it, and one press switches. A list is for a fork with more.
+  if (locales.length === 2) {
+    const other = locales.find((locale) => locale !== active)!;
+    return (
+      <button
+        type="button"
+        lang={other}
+        aria-label={localeNames[other]}
+        disabled={pending}
+        onClick={() => switchLocale(other)}
+        className="text-foreground-muted hover:bg-surface-raised focus-visible:outline-ring rounded-control flex h-11 min-w-11 items-center justify-center px-3 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-50"
+      >
+        {localeShortNames[other]}
+      </button>
+    );
+  }
 
   return (
     <DropdownMenu>

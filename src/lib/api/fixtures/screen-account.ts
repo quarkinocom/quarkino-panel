@@ -6,6 +6,7 @@ import {
   enableMyTwoFactor,
   finishMyPasskeyRegistration,
   getAdminAccount,
+  getMyAccountSecurity,
   getMyTwoFactorStatus,
   listMyLoginHistory,
   listMyNotificationPreferences,
@@ -227,6 +228,10 @@ export function accountAnswers(): FixtureAnswer[] {
 
   return [
     [getAdminAccount, ({ locale }) => ok({ admin: { ...account, effectiveLocale: locale } })],
+    [
+      getMyAccountSecurity,
+      () => ok({ hasPassword: true } satisfies Answer<"getMyAccountSecurity">),
+    ],
     [
       updateAdminAccount,
       ({ body, locale }) => {

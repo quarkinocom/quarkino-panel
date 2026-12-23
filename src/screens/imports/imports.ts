@@ -1,3 +1,4 @@
+import { knownWords } from "@/lib/pages/known-words";
 import type { Answer, Row } from "@/lib/api/shapes";
 
 export type Importer = Row<"listImporters", "importers">;
@@ -22,3 +23,13 @@ export interface ApplyRequest {
   counts: ReturnType<typeof countsOf>;
   done: (answer: Applied) => void;
 }
+
+/** The importers the panel names in both languages. */
+export const importerWords = knownWords("importer", [
+  "content.entries",
+  "seo.redirects",
+  "catalog.prices",
+  "people.customers",
+  "inventory.stock_movements",
+  "catalog.units",
+]);

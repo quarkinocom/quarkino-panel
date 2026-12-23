@@ -1,3 +1,4 @@
+import { knownWords } from "@/lib/pages/known-words";
 import type { Answer, Row } from "@/lib/api/shapes";
 import type { Chip, Reading } from "@/lib/pages/binding";
 
@@ -59,3 +60,17 @@ export const nameOf = (job: Pick<Job, "fileName" | "definitionKey">) =>
 
 /** Whether a file can still be collected. */
 export const collectable = (job: Standing) => stateOf(job) === "ready";
+
+/** The exporters the panel names in both languages. */
+export const exporterWords = knownWords("exporter", [
+  "system.audit_logs",
+  "content.entries",
+  "seo.redirects",
+  "catalog.prices",
+  "people.customers",
+  "commerce.orders",
+  "commerce.order_lines",
+  "inventory.stock_movements",
+  "catalog.units",
+  "engagement.form_submissions",
+]);

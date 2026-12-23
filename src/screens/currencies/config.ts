@@ -62,7 +62,7 @@ export const config: PageConfig = {
         {
           id: "r",
           label: "views.list.columns.r.label",
-          kind: "code",
+          kind: "text",
         },
         {
           id: "s",
@@ -233,7 +233,7 @@ export const config: PageConfig = {
                 {
                   id: "rounding",
                   label: "views.detail.tabs.format.main.fields.rows.rounding.label",
-                  kind: "code",
+                  kind: "text",
                 },
               ],
             },
