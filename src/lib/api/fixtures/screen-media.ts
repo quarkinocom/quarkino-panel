@@ -8,6 +8,7 @@ import {
   setMediaFocalPoint,
   setMediaPoster,
   updateMediaMetadata,
+  uploadEditorMedia,
   uploadMedia,
 } from "../generated/quarkino-operations.ts";
 import type { Answer, Body, Row } from "../shapes.ts";
@@ -132,6 +133,20 @@ export function mediaAnswers(): FixtureAnswer[] {
         );
         assets.push(made);
         return ok({ asset: made }, 201);
+      },
+    ],
+    [
+      uploadEditorMedia,
+      ({ body }) => {
+        // The same file in the library, answered with only the address to embed.
+        const sent = body instanceof FormData ? body.get("file") : null;
+        const made = asset(
+          `med_${assets.length + 1}`,
+          sent instanceof File ? sent.name : "upload.jpg",
+          sent instanceof File ? { sizeBytes: sent.size } : {},
+        );
+        assets.push(made);
+        return ok({ assetId: made.id, kind: made.kind, url: made.url });
       },
     ],
     // These two before the file: "folders" is no id.

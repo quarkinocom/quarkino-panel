@@ -200,6 +200,67 @@ test("a picture is chosen from the library, with its description offered", async
   assert.deepEqual(asked, ["image:"]);
 });
 
+/** Puts a file in the dialog's hidden input, as the browser does when one is picked. */
+async function uploadIn(dialog: HTMLElement, name: string) {
+  const input = dialog.querySelector<HTMLInputElement>("input[type='file']");
+  assert.ok(input, "the dialog takes a file");
+  const file = new File(["x"], name, { type: "image/png" });
+  Object.defineProperty(input, "files", { value: [file], configurable: true });
+  fireEvent.change(input);
+}
+
+test("an uploaded picture is put in at the address the server gave, which names the file", async () => {
+  const seen: string[] = [];
+  const embedded: string[] = [];
+  renderPanel(
+    <Harness
+      seen={seen}
+      initial="<p>Before</p>"
+      services={{
+        embed: async (file) => {
+          embedded.push(file.name);
+          return "https://cdn.example.test/media/med_42/webp";
+        },
+        // Never asked while there is `embed`: its answer is the library's, not the document's.
+        upload: async () => {
+          throw new Error("the ordinary upload is not the editor's");
+        },
+      }}
+    />,
+  );
+  await editorOf();
+  fireEvent.click(screen.getByRole("button", { name: "Insert image" }));
+  const dialog = await screen.findByRole("dialog", { name: "Insert a picture" });
+  await uploadIn(dialog, "dock.png");
+  const alt = (await within(dialog).findByRole("textbox", {
+    name: /^Description/,
+  })) as HTMLInputElement;
+  fireEvent.change(alt, { target: { value: "The dock" } });
+  fireEvent.click(within(dialog).getByRole("button", { name: "Insert" }));
+  await waitFor(() =>
+    assert.match(last(seen), /<img src="https:\/\/cdn\.example\.test\/media\/med_42\/webp"/),
+  );
+  assert.deepEqual(embedded, ["dock.png"]);
+  // What is stored carries the id, which is how a server finds the file in use.
+  assert.ok(last(seen).includes("med_42"));
+});
+
+test("without an editor upload, the ordinary one is used, at the address of its largest rendition", async () => {
+  const seen: string[] = [];
+  renderPanel(
+    <Harness seen={seen} initial="<p>Before</p>" services={{ upload: async () => PICTURE }} />,
+  );
+  await editorOf();
+  fireEvent.click(screen.getByRole("button", { name: "Insert image" }));
+  const dialog = await screen.findByRole("dialog", { name: "Insert a picture" });
+  await uploadIn(dialog, "harbour.jpg");
+  await within(dialog).findByRole("textbox", { name: /^Description/ });
+  fireEvent.click(within(dialog).getByRole("button", { name: "Insert" }));
+  await waitFor(() =>
+    assert.match(last(seen), /<img src="https:\/\/cdn\.example\.test\/media\/med_9\/full"/),
+  );
+});
+
 test("with nowhere to get a picture from, there is no picture control", async () => {
   renderPanel(<Harness seen={[]} />);
   await editorOf();
