@@ -4482,6 +4482,28 @@
                       "label": "خبرنامه"
                     }
                   }
+                },
+                "recent-orders": {
+                  "title": "آخرین سفارش‌ها",
+                  "actions": {
+                    "all-in-orders": {
+                      "label": "همه در لیست سفارش‌ها"
+                    }
+                  },
+                  "columns": {
+                    "n": {
+                      "label": "سفارش"
+                    },
+                    "d": {
+                      "label": "تاریخ"
+                    },
+                    "t": {
+                      "label": "مبلغ"
+                    },
+                    "s": {
+                      "label": "وضعیت"
+                    }
+                  }
                 }
               }
             },
@@ -4570,8 +4592,7 @@
                   "placeholder": "+989120000000"
                 },
                 "locale": {
-                  "label": "زبان",
-                  "help": "زبانی که ایمیل‌ها و سایت با او حرف می‌زنند. خالی یعنی زبان پیش‌فرض."
+                  "label": "زبان"
                 }
               }
             },
@@ -4614,11 +4635,11 @@
                   "label": "تلفن همراه",
                   "help": "با کد کشور و بی‌فاصله، مثل +989120000000."
                 },
-                "consent": {
-                  "label": "رضایت خبرنامه"
-                },
                 "locale": {
                   "label": "زبان"
+                },
+                "consent": {
+                  "label": "رضایت خبرنامه"
                 }
               }
             }
@@ -4810,7 +4831,20 @@
           "support": {
             "name": "پشتیبانی"
           }
-        }
+        },
+        "delete-word": "حذف",
+        "order-state": {
+          "draft": "پیش‌نویس",
+          "pending_payment": "در انتظار پرداخت",
+          "paid": "پرداخت‌شده",
+          "handed_to_courier": "تحویل به پیک",
+          "shipped": "ارسال‌شده",
+          "out_for_delivery": "در راه تحویل",
+          "delivered": "تحویل‌شده",
+          "cancelled": "لغوشده",
+          "refunded": "بازپرداخت‌شده"
+        },
+        "no-orders": "هنوز سفارشی ثبت نکرده است"
       }
     },
     "profile-fields": {
@@ -12406,9 +12440,6 @@
         },
         "detail": {
           "actions": {
-            "stop-sending": {
-              "label": "توقف ارسال"
-            },
             "edit-draft": {
               "label": "ویرایش پیش‌نویس"
             },
@@ -12417,6 +12448,9 @@
             },
             "send": {
               "label": "ارسال"
+            },
+            "stop-sending": {
+              "label": "توقف ارسال"
             }
           },
           "more": {
@@ -12508,16 +12542,16 @@
           "title": "پیام انبوه جدید",
           "subtitle": "پیش‌نویس به کسی نمی‌رسد. بعد از ذخیره، آزمایش و ارسال.",
           "side": {
-            "before-sending": {
-              "title": "پیش از ارسال",
-              "body": "با «آزمایش و برآورد» یک پیام واقعی (و شاید پولی) به خودتان می‌رسد و تعداد مخاطبان و هزینه نشان داده می‌شود."
-            },
-            "no-channel": {
+            "no-channel-to-send-on": {
               "title": "کانالی برای ارسال نیست",
               "body": "پیام انبوه از راه یک کانال اعلان فرستاده می‌شود و هیچ کانالی روشن نیست. اول یک کانال راه بیندازید؛ بعد در فیلد «کانال» دیده می‌شود.",
               "action": {
                 "label": "راه‌اندازی کانال"
               }
+            },
+            "before-sending": {
+              "title": "پیش از ارسال",
+              "body": "با «آزمایش و برآورد» یک پیام واقعی (و شاید پولی) به خودتان می‌رسد و تعداد مخاطبان و هزینه نشان داده می‌شود."
             }
           },
           "sections": {
@@ -12719,6 +12753,17 @@
             },
             "make-private": {
               "label": "پنهان کردن"
+            }
+          },
+          "bulk": {
+            "approve": {
+              "label": "تأیید"
+            },
+            "reject": {
+              "label": "رد"
+            },
+            "spam": {
+              "label": "هرزنامه"
             }
           },
           "empty": {
@@ -12961,7 +13006,8 @@
         "review-by": "نقد {name}",
         "detail-sub": "روی {entry}",
         "official-reply": "پاسخ رسمی",
-        "likes": "{likes, number} / {dislikes, number}"
+        "likes": "{likes, number} / {dislikes, number}",
+        "posts": "{count, plural, one {یک دیدگاه} other {# دیدگاه}}"
       }
     },
     "ugc-reported": {
@@ -13013,6 +13059,17 @@
             },
             "make-private": {
               "label": "پنهان کردن"
+            }
+          },
+          "bulk": {
+            "approve": {
+              "label": "تأیید"
+            },
+            "reject": {
+              "label": "رد"
+            },
+            "spam": {
+              "label": "هرزنامه"
             }
           },
           "empty": {
@@ -13189,7 +13246,8 @@
         "review-by": "نقد {name}",
         "detail-sub": "روی {entry}",
         "official-reply": "پاسخ رسمی",
-        "likes": "{likes, number} / {dislikes, number}"
+        "likes": "{likes, number} / {dislikes, number}",
+        "posts": "{count, plural, one {یک دیدگاه} other {# دیدگاه}}"
       }
     },
     "inventory": {

@@ -4,6 +4,8 @@ import {
   listUgcProfiles,
   moderateUgcPost,
   moderateUgcProfile,
+  listBulkActions,
+  runBulkAction,
   replyToUgcPost,
   setUgcPostPrivate,
 } from "@/lib/api/generated/quarkino-operations";
@@ -20,6 +22,7 @@ import type {
   TimelineBlockBinding,
 } from "@/lib/pages/binding";
 
+import { savedViewsFor } from "../saved-views";
 import {
   called,
   flags,
@@ -61,6 +64,7 @@ export const list: ListBinding<Post> = {
   rowId: idOf,
   rowName: called,
   rowParams: (post) => ({ id: idOf(post) }),
+  savedViews: savedViewsFor("ugc", listUgcPosts.list),
   columns: {
     post: { value: (post) => ({ title: called(post), subtitle: post.entryTitle }) },
     kind: { value: (post, reading) => kindChip(post, reading) },
@@ -76,10 +80,20 @@ export const list: ListBinding<Post> = {
       options: ({ words }) => [{ value: "true", label: words("reported-only") }],
     },
   },
+  // Core's bulk resource for posts: each id is decided on its own, and answered for.
+  bulk: {
+    operation: runBulkAction,
+    offered: listBulkActions,
+    params: { resource: "ugc" },
+    acts: { approve: "approve", reject: "reject", spam: "spam" },
+    most: 200,
+    subject: "posts",
+  },
 };
 
 const profiles: ListBinding<Profile> = {
   kind: "list",
+  savedViews: savedViewsFor("public_profiles", listUgcProfiles.list),
   operation: listUgcProfiles,
   rowId: ({ userId }) => userId ?? "",
   rowName: ({ handle }) => handle ?? "",

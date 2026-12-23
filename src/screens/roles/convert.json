@@ -57,7 +57,11 @@
       "0 to 1000; below your own level."
     ],
     "dialogs.delete.title": ["حذف «{name}»؟", "Delete “{name}”?"],
-    "dialogs.reassign.title": ["کسانی «{name}» را دارند", "People hold “{name}”"]
+    "dialogs.reassign.title": ["کسانی «{name}» را دارند", "People hold “{name}”"],
+    "dialogs.explain.fields.who.help": [
+      "خالی یعنی خودتان. برای پرسیدن دربارهٔ دیگران، دسترسی دیدن کاربران هم لازم است.",
+      "Empty means you. Asking about someone else also needs the permission to see users."
+    ]
   },
   "words": {
     "system": ["سیستمی", "System"],
@@ -215,6 +219,84 @@
     "cap.content-report": ["گزارش محتوا", "Content reports"],
     "cap.subscriptions-report": ["گزارش اشتراک‌ها", "Subscription reports"],
     "cap.instance-manage": ["مدیریت نمونه", "Manage the instance"],
-    "cap.locales-manage": ["زبان‌ها", "Languages"]
+    "cap.locales-manage": ["زبان‌ها", "Languages"],
+    "cap.media-private_link": ["پیوند خصوصی رسانه", "Private media links"],
+    "cap.second_factor_reset-manage": ["بازنشانی ورود دومرحله‌ای", "Reset two-factor sign-in"],
+    "cap.storage-configure": ["پیکربندی محل نگهداری فایل‌ها", "Configure file storage"],
+    "cap.storage-migrate": ["انتقال فایل‌ها بین محل‌های نگهداری", "Move files between storages"],
+    "cap.storage-status": ["دیدن وضعیت محل نگهداری فایل‌ها", "See file storage status"],
+    "system-roles.developer.name": ["توسعه‌دهنده", "Developer"],
+    "system-roles.developer.description": [
+      "سطح نصب و مالک: همه‌چیز، حتی تنظیمات ریشه که مدیر ارشد به آن‌ها دسترسی ندارد.",
+      "The install/owner tier: everything, including the root settings a super-admin cannot reach."
+    ],
+    "system-roles.super_admin.name": ["مدیر ارشد", "Super admin"],
+    "system-roles.super_admin.description": [
+      "همهٔ توانایی‌های مدیریتی، جز آنچه فقط برای توسعه‌دهنده است.",
+      "Every administrative capability except the developer-only tier."
+    ],
+    "system-roles.editor.name": ["ویراستار", "Editor"],
+    "system-roles.editor.description": [
+      "محتوا، رسانه، فرم‌ها، منوها، دسته‌بندی و مشخصات.",
+      "Content, media, forms, menus, taxonomy and specs."
+    ],
+    "system-roles.fulfillment.name": ["پردازش سفارش", "Fulfillment"],
+    "system-roles.fulfillment.description": [
+      "سفارش‌ها، میز سفارش، ارسال و کوپن‌ها.",
+      "Orders, the order desk, shipping and coupons."
+    ],
+    "system-roles.support.name": ["پشتیبانی", "Support"],
+    "system-roles.support.description": [
+      "سرنخ‌ها، خبرنامه، پرونده‌های کاربران و بررسی دیدگاه‌ها.",
+      "Leads, newsletter, user cases and community moderation."
+    ],
+    "resource.layout_templates": ["قالب‌های چیدمان", "Layout templates"],
+    "resource.links": ["پیوندها و تغییر مسیرها", "Links and redirects"],
+    "resource.translation_review": ["بازبینی ترجمه", "Translation review"],
+    "resource.collections": ["مجموعه‌ها", "Collections"],
+    "resource.private_links": ["پیوندهای خصوصی رسانه", "Private media links"],
+    "resource.submissions-personal": [
+      "دادهٔ شخصی پیام‌های دریافتی",
+      "Personal data in submissions"
+    ],
+    "resource.orders-reopen": ["بازگشایی سفارش", "Reopen orders"],
+    "resource.orders-refund_resolve": ["رسیدگی به بازپرداخت", "Resolve refunds"],
+    "resource.payments": ["بررسی پرداخت‌ها", "Payment review"],
+    "resource.order_desk": ["میز سفارش", "Order desk"],
+    "resource.order_desk-discounts": ["تخفیف در میز سفارش", "Discounts on the order desk"],
+    "resource.order_desk-payments": ["پرداخت در میز سفارش", "Payments on the order desk"],
+    "resource.order_desk-unpublished": [
+      "کالاهای منتشرنشده در میز سفارش",
+      "Unpublished items on the order desk"
+    ],
+    "resource.coupons-release": ["آزادسازی کوپن", "Release coupons"],
+    "resource.coupons-publish": ["انتشار کوپن", "Publish coupons"],
+    "resource.inventory": ["موجودی انبار", "Inventory"],
+    "resource.inventory_cost": ["بهای تمام‌شدهٔ موجودی", "Inventory cost"],
+    "resource.stocktake": ["انبارگردانی", "Stocktakes"],
+    "resource.claims": ["مرجوعی‌ها و شکایت‌ها", "Returns and claims"],
+    "resource.membership_plans": ["طرح‌های عضویت", "Membership plans"],
+    "resource.subscriptions": ["اشتراک‌ها", "Subscriptions"],
+    "resource.users-tax_confirm": ["تأیید مشخصات مالیاتی", "Confirm tax details"],
+    "resource.users-second_factor": ["بازنشانی ورود دومرحله‌ای", "Reset two-factor sign-in"],
+    "resource.users-wallet_adjust": ["اصلاح موجودی کیف پول", "Adjust wallets"],
+    "resource.wallet_deposits": ["واریزها", "Deposits"],
+    "resource.user_merges": ["ادغام حساب‌ها", "Merge accounts"],
+    "resource.users-personal": ["دادهٔ شخصی", "Personal data"],
+    "resource.profile_fields": ["فیلدهای پروفایل", "Profile fields"],
+    "resource.organizations": ["سازمان‌ها", "Organisations"],
+    "resource.memberships": ["عضویت‌ها", "Memberships"],
+    "resource.impersonation-readonly": ["دیدن از چشم کاربر", "Read-only support visit"],
+    "resource.supervision": ["نظارت", "Supervision"],
+    "resource.history": ["جست‌وجوی تاریخچه", "History search"],
+    "resource.divisions": ["کشورها و استان‌ها", "Countries and provinces"],
+    "resource.export_destinations": ["مقصدهای خروجی", "Export destinations"],
+    "resource.storage": ["محل نگهداری فایل‌ها", "File storage"],
+    "resource.terms_documents": ["قوانین و سیاست‌ها", "Terms and policies"],
+    "resource.wallet_top_up_products": ["بسته‌های شارژ", "Top-up products"],
+    "resource.service_clients": ["کلاینت‌های سرویس", "Service clients"],
+    "resource.webhooks": ["وب‌هوک‌ها", "Webhooks"],
+    "resource.realtime": ["اتصال‌های زنده", "Live connections"],
+    "resource.broadcasts": ["پیام‌های انبوه", "Broadcasts"]
   }
 }

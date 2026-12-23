@@ -87,7 +87,12 @@
     "edit-title": ["ویرایش «{name}»", "Edit “{name}”"],
     "edit-submit": ["ذخیره", "Save"],
     "edit-toast": ["تغییرات ذخیره شد", "Changes saved"],
-    "back-on": ["فیلد دوباره پرسیده می‌شود", "The field is asked again"]
+    "back-on": ["فیلد دوباره پرسیده می‌شود", "The field is asked again"],
+    "system-roles.developer.name": ["توسعه‌دهنده", "Developer"],
+    "system-roles.super_admin.name": ["مدیر ارشد", "Super admin"],
+    "system-roles.editor.name": ["ویراستار", "Editor"],
+    "system-roles.fulfillment.name": ["پردازش سفارش", "Fulfillment"],
+    "system-roles.support.name": ["پشتیبانی", "Support"]
   },
   "add": [
     {
