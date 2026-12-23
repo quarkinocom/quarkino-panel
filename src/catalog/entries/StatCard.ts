@@ -29,6 +29,30 @@ export const statCardEntry: CatalogMeta = {
         'The change in the same unit, and the server\'s word for it. deltaLabel "new" makes it a count of new things, signed and with no arrow. Never coloured by sign.',
     },
     {
+      name: "second",
+      type: "number | null",
+      description:
+        "A second count drawn after the first as value / second, left to right in either direction so the first stays first: two halves of one total. null is a dash.",
+    },
+    {
+      name: "chip",
+      type: "{ label: string; tone: StatusTone }",
+      description:
+        "A word under the figure as a StatusChip: what it means, or why it wants a look. Show it when it says something; a warning chip over a zero is a false alarm.",
+    },
+    {
+      name: "figure",
+      type: "ReactNode",
+      description:
+        "A figure that is not a number — a time, a name — drawn instead of value, which then only sizes the row.",
+    },
+    {
+      name: "deltaPercent · deltaTone",
+      type: "number · StatusTone",
+      description:
+        "The change as a fraction the server sent (0.124 is +12.4%), drawn as a signed chip in place of delta. Never derived from delta and value. The tone is neutral unless the caller knows from the server which way is good.",
+    },
+    {
       name: "StatFigure",
       type: "component",
       description: "The same body without the card, for a box that already has one.",

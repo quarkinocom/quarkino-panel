@@ -183,6 +183,9 @@ export function verbOf(action: string): string | null {
   return VERBS.has(verb) ? verb : null;
 }
 
+/** Every record type the panel has a word for. */
+export const knownTypes = (): readonly string[] => [...TYPES];
+
 /** A record type the panel has a word for, or null. */
 export const knownType = (type: string | null | undefined): string | null =>
   type && TYPES.has(type) ? type : null;

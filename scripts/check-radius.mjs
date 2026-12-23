@@ -94,6 +94,8 @@ const PILLS = {
     "the count bubble on a glyph and the rail's dot, the same marker the bell carries",
   "src/components/header/UserDropdown.tsx": "the button is the avatar, so its focus ring is round",
   "src/components/ui/audit-timeline.tsx": "the timeline dot, and the skeleton of an avatar",
+  "src/screens/dashboard/widget-kinds.tsx":
+    "the tone dot beside a status, and the rail of a count by status whose fill meets its ends",
   "src/components/ui/carousel.tsx": "the position dots",
   "src/components/ui/pagination.tsx": "the underline marking the current page",
   "src/components/ui/one-time-code-input.tsx": "the blinking caret",

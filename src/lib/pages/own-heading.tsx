@@ -1,0 +1,64 @@
+"use client";
+import * as React from "react";
+import { createPortal } from "react-dom";
+
+/**
+ * What a view drawn by hand says about its own page's heading, once it knows:
+ * the name of the record it shows in place of the config's title, the line
+ * under it, and buttons beside the config's own.
+ *
+ * The heading is drawn above the view, so the view cannot draw into it
+ * directly; it names itself here and the frame reads it.
+ */
+export interface OwnHeading {
+  title?: string;
+  subtitle?: string;
+}
+
+interface Slots {
+  name(heading: OwnHeading | null): void;
+  actions: HTMLElement | null;
+}
+
+const Context = React.createContext<Slots | null>(null);
+
+/** Held by the frame of a view drawn by hand. */
+export function useOwnHeadingSlots() {
+  const [heading, setHeading] = React.useState<OwnHeading | null>(null);
+  const [actions, setActions] = React.useState<HTMLElement | null>(null);
+  const slots = React.useMemo<Slots>(() => ({ name: setHeading, actions }), [actions]);
+  return { heading, slots, actionsRef: setActions };
+}
+
+export function OwnHeadingProvider({
+  slots,
+  children,
+}: {
+  slots: Slots;
+  children: React.ReactNode;
+}) {
+  return <Context.Provider value={slots}>{children}</Context.Provider>;
+}
+
+/**
+ * Names the page a view drawn by hand is on, or only the line under its name.
+ * Nothing, while it is still reading, leaves the config's own; leaving the page
+ * takes them away.
+ */
+export function usePageHeading(title: string | null | undefined, subtitle?: string | null) {
+  const slots = React.useContext(Context);
+  const name = slots?.name;
+  React.useEffect(() => {
+    if (!name) return;
+    name(
+      title || subtitle ? { ...(title ? { title } : {}), ...(subtitle ? { subtitle } : {}) } : null,
+    );
+    return () => name(null);
+  }, [name, title, subtitle]);
+}
+
+/** Buttons a view drawn by hand puts in its page's header, after the config's own. */
+export function PageHeaderActions({ children }: { children: React.ReactNode }) {
+  const slots = React.useContext(Context);
+  return slots?.actions ? createPortal(children, slots.actions) : null;
+}

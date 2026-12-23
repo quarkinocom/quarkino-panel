@@ -1,11 +1,15 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import * as React from "react";
+
+import { useToast } from "@/components/ui/toast";
 
 import { localSections, navSections } from "@/config/navigation";
 import { navigationIcons } from "@/config/navigation-icons";
 import { useSession } from "@/lib/api/react/SessionProvider";
-import { useServerNavigation } from "@/lib/api/react/shell";
+import { isAppError } from "@/lib/api/app-error";
+import { useNavigationPins, useServerNavigation } from "@/lib/api/react/shell";
 import { NavigationProvider, type NavigationStatus } from "@/lib/navigation/NavigationProvider";
 import { fromServerNavigation, quickCreateFrom, type NavSection } from "@/lib/navigation/registry";
 import { useWorkspace } from "@/lib/workspace/WorkspaceProvider";
@@ -26,16 +30,30 @@ export function ShellNavigation({ children }: { children: React.ReactNode }) {
   const { state } = useWorkspace();
   const asks = session !== null && state.kind !== "not-a-member";
 
-  const { navigation, failed, retry } = useServerNavigation(asks);
+  const { navigation, answer, failed, retry, refetch } = useServerNavigation(asks);
+  const t = useTranslations("nav");
+  const toast = useToast();
+  const onPinFailure = React.useCallback(
+    (error: unknown) =>
+      toast({
+        variant: "error",
+        title: t("pin-failed"),
+        requestId: isAppError(error) ? error.requestId : undefined,
+      }),
+    [toast, t],
+  );
+  const pin = useNavigationPins(answer, refetch, onPinFailure);
 
   const served = React.useMemo(
     () => (navigation ? fromServerNavigation(navigation) : NONE),
     [navigation],
   );
   const quickCreate = React.useMemo(() => quickCreateFrom(navigation), [navigation]);
+  // Until the server's menu is here, the sidebar draws skeleton rows and
+  // nothing else: the panel's own pages alone would be a menu of one wrong entry.
   const sections = React.useMemo(
-    () => (session === null ? navSections : [...served, ...localSections]),
-    [session, served],
+    () => (session === null ? navSections : navigation ? [...served, ...localSections] : NONE),
+    [session, served, navigation],
   );
 
   // A tree already here outlives a refresh that failed: yesterday's menu still
@@ -57,6 +75,7 @@ export function ShellNavigation({ children }: { children: React.ReactNode }) {
       icons={navigationIcons}
       status={status}
       retry={retry}
+      pin={session === null ? undefined : pin}
     >
       {children}
     </NavigationProvider>

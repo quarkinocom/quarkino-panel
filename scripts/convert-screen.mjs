@@ -27,6 +27,9 @@
  *   add        what the contract needs and the spec forgot, each with the reason: `entry`
  *              in the spec's own spelling, put at `index` of the list `to` names, or
  *              under `key` where `to` is `dialogs`
+ *   links      tabs that are another page of the panel, each with the reason: `at` the
+ *              tab, `href` the page and `op` the operation that page reads, so a person
+ *              it would refuse is not offered the tab
  *
  * It refuses rather than guesses. An operation the contract does not have, a
  * permission the contract does not agree with, a control nothing here draws, a
@@ -123,6 +126,7 @@ export function convertScreen(drawing, recipe, { operations, icons }) {
   const usedKinds = new Set();
   const usedPerms = new Set();
   const usedOperations = new Set();
+  const usedLinks = new Set();
   const targets = [];
 
   const omitted = (at) => {
@@ -312,6 +316,8 @@ export function convertScreen(drawing, recipe, { operations, icons }) {
     const base = {
       title: optional(`${at}.title`, entry.title),
       note: optional(`${at}.note`, entry.note),
+      // The design's grid is twelve wide: six or fewer is half of the column.
+      width: typeof entry.span === "number" && entry.span <= 6 ? "half" : undefined,
     };
     const own = [...(entry.add ? [entry.add] : []), ...(entry.actions ?? [])];
     if (!DRAWN_BLOCKS.has(entry.type)) {
@@ -483,6 +489,23 @@ export function convertScreen(drawing, recipe, { operations, icons }) {
             entry.tabs ?? [{ label: ["همه", "All"], main: entry.blocks }],
             (tab) => slug(english(tab.label)),
             (tab, here) => {
+              const link = (recipe.links ?? []).find((one) => one.at === here);
+              if (link) {
+                usedLinks.add(here);
+                if (!link.why?.trim())
+                  errors.push(`convert.json: "${here}" leads elsewhere without a reason`);
+                if (!link.href?.startsWith("/"))
+                  errors.push(`convert.json: "${here}" needs an "href" in the panel`);
+                if (!link.op || !Object.hasOwn(operations, link.op))
+                  errors.push(`convert.json: "${here}" needs the "op" its page reads`);
+                // What the spec drew under it is that page's, which says it better.
+                return {
+                  label: text(`${here}.label`, tab.label),
+                  href: link.href,
+                  operation: operation(link.op),
+                  main: [],
+                };
+              }
               const side = blocks(`${here}.side`, tab.side);
               return {
                 label: text(`${here}.label`, tab.label),
@@ -631,6 +654,11 @@ export function convertScreen(drawing, recipe, { operations, icons }) {
     "perms",
     (recipe.perms ?? []).map((entry) => entry.at),
     usedPerms,
+  );
+  stale(
+    "links",
+    (recipe.links ?? []).map((entry) => entry.at),
+    usedLinks,
   );
   stale("text", Object.keys(recipe.text ?? {}), usedText);
   stale("ids", Object.keys(recipe.ids ?? {}), usedIds);

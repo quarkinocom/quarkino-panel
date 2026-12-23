@@ -4,7 +4,8 @@ import type { FormDialogBinding, ListBinding, PageBinding } from "@/lib/pages/bi
 
 import { ApplyDialog } from "./ApplyDialog";
 import { ImportPage } from "./ImportPage";
-import type { Importer } from "./imports";
+import { importerWords, type Importer } from "./imports";
+import { PickDialog } from "./PickDialog";
 import { UploadPage } from "./UploadPage";
 
 const list: ListBinding<Importer> = {
@@ -13,11 +14,16 @@ const list: ListBinding<Importer> = {
   // The server answers every importer the caller may write, at once.
   pick: (answer: Answer<"listImporters">) => answer.importers ?? [],
   rowId: (importer) => importer.key!,
-  rowName: (importer) => importer.label ?? importer.key!,
+  rowName: (importer, { words }) => importerWords.label(importer.key, importer.label, words),
   rowParams: (importer) => ({ key: importer.key! }),
-  searchText: (importer) => `${importer.label ?? ""} ${importer.key ?? ""}`,
+  searchText: (importer, { words }) =>
+    [importerWords.label(importer.key, importer.label, words), importer.label, importer.key].join(
+      " ",
+    ),
   columns: {
-    name: { value: (importer) => importer.label },
+    name: {
+      value: (importer, { words }) => importerWords.label(importer.key, importer.label, words),
+    },
     key: { value: (importer) => importer.key },
     match: { value: (importer) => importer.matchColumns?.join(", ") },
     cols: { value: (importer) => importer.columns?.length ?? 0 },
@@ -43,5 +49,6 @@ export const binding: PageBinding = {
   dialogs: {
     template: template as FormDialogBinding<unknown>,
     apply: { kind: "custom", Component: ApplyDialog },
+    pick: { kind: "custom", Component: PickDialog },
   },
 };

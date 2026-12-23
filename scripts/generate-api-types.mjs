@@ -55,7 +55,12 @@ const SPECS = [
     // hand every route the areas those operations are in.
     shell: {
       out: "src/lib/api/generated/quarkino-shell-operations.ts",
-      ids: ["getNavigation", "listMyNotifications", "markMyNotificationsRead"],
+      ids: [
+        "getNavigation",
+        "listMyNotifications",
+        "markMyNotificationsRead",
+        "saveNavigationPreferences",
+      ],
     },
   },
 ];

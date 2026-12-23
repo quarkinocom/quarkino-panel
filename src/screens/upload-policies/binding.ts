@@ -32,7 +32,25 @@ const thisPolicy = {
   pick: (answer: Answer<"getUploadPolicy">) => answer.policy,
 };
 
-const nameOf = (policy: Policy) => policy.displayTitle || policy.name || policy.key || "";
+/**
+ * The policies every install is seeded with, by key and the English name the seed
+ * gives them. One an operator renamed, or added, keeps the name it was given.
+ */
+const SEEDED: Readonly<Record<string, string>> = {
+  default: "Default",
+  form_file: "Form file upload",
+  import_file: "Import file",
+  claim_evidence: "Return evidence",
+  payment_receipt: "Payment receipt",
+  ugc_attachment: "Public-post attachment",
+};
+
+/** Its name, in the operator's language where the panel knows the seeded one. */
+const nameOf = (policy: Policy, reading?: Reading) => {
+  const seeded = policy.key && SEEDED[policy.key] === policy.name;
+  if (seeded && reading) return reading.words(`policy.${policy.key}`);
+  return policy.displayTitle || policy.name || policy.key || "";
+};
 const kinds = (policy: Policy, { words }: Reading): Chip[] =>
   (policy.allowedKinds ?? []).map((kind) => ({ label: words(`kind.${kind}`), tone: "info" }));
 /** An empty list of rules refuses nothing. */
@@ -47,9 +65,9 @@ const list: ListBinding<Policy> = {
   rowParams: ({ id }) => ({ id: id! }),
   columns: {
     n: {
-      value: (policy, { words }) => ({
-        title: nameOf(policy),
-        subtitle: policy.isSystem ? words("system") : null,
+      value: (policy, reading) => ({
+        title: nameOf(policy, reading),
+        subtitle: policy.isSystem ? reading.words("system") : null,
       }),
     },
     k: { value: (policy) => policy.key },
@@ -98,7 +116,11 @@ const detail: RecordBinding<Policy> = {
   kind: "record",
   source: thisPolicy,
   title: nameOf,
-  subtitle: (policy) => policy.key ?? "",
+  // How many files it took, where the server counted them.
+  subtitle: ({ key, assetCount }, { words }) =>
+    assetCount === undefined
+      ? (key ?? "")
+      : words("key-and-count", { key: key ?? "", count: assetCount }),
   chips: ({ isSystem, isPrivate }, { words }) => [
     ...(isSystem ? [{ label: words("system"), tone: "neutral" as const }] : []),
     isPrivate

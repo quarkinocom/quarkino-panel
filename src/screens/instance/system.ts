@@ -45,3 +45,18 @@ export const isStuck = ({
   counts.waiting > 0 &&
   oldestWaitingAt !== null &&
   Date.now() - Date.parse(oldestWaitingAt) > PATIENCE;
+
+/** The modules the panel has a name for; another keeps its key. */
+const NAMED_MODULES = new Set([
+  "kernel",
+  "content",
+  "wallet",
+  "payments",
+  "commerce",
+  "engagement",
+  "chat_bots",
+]);
+
+/** A module's name in the operator's language, with its key under it where they differ. */
+export const moduleTitle = (id: string, words: (key: string) => string) =>
+  NAMED_MODULES.has(id) ? { title: words(`module.${id}`), subtitle: id } : { title: id };

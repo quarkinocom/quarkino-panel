@@ -17,6 +17,7 @@ import AppSidebar from "../../src/layout/AppSidebar.tsx";
 import {
   NavigationProvider,
   type NavigationStatus,
+  type NavPin,
 } from "../../src/lib/navigation/NavigationProvider.tsx";
 import type { NavSection } from "../../src/lib/navigation/registry.ts";
 
@@ -40,7 +41,12 @@ const tree: NavSection[] = [
 
 function render(
   locale: "en" | "fa" = "en",
-  state: { sections?: NavSection[]; status?: NavigationStatus; retry?: () => void } = {},
+  state: {
+    sections?: NavSection[];
+    status?: NavigationStatus;
+    retry?: () => void;
+    pin?: NavPin;
+  } = {},
 ) {
   const { sections = tree, ...rest } = state;
   return renderPanel(
@@ -136,4 +142,25 @@ test("an empty menu is an answer, not a failure", () => {
   render("en", { sections: [], status: "empty" });
   assert.match(screen.getByRole("status").textContent ?? "", /Nothing in this workspace/);
   assert.equal(screen.queryByRole("button", { name: "Try again" }), null);
+});
+
+test("a row pins and unpins, and says which it will do", async () => {
+  const asked: string[] = [];
+  const pin: NavPin = {
+    busy: false,
+    isPinned: (key) => key === "inbox",
+    toggle: (key) => void asked.push(key),
+  };
+  render("en", { pin });
+  await userEvent.click(screen.getByRole("button", { name: "Unpin Inbox" }));
+  await userEvent.click(screen.getByRole("button", { name: /^Work/ }));
+  const drafts = screen.getByRole("button", { name: "Pin Drafts to the top" });
+  assert.equal(drafts.getAttribute("aria-pressed"), "false");
+  await userEvent.click(drafts);
+  assert.deepEqual(asked, ["inbox", "drafts"]);
+});
+
+test("where the source cannot keep pins, no row offers them", () => {
+  render();
+  assert.equal(screen.queryByRole("button", { name: /^Pin |^Unpin / }), null);
 });

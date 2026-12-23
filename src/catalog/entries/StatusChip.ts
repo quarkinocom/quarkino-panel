@@ -41,6 +41,13 @@ export const statusChipEntry: CatalogMeta = {
       description:
         "Cross-fade the word and glyph over 150ms when the status changes in place, holding the wider word's width so nothing beside it moves. Never on the first render, never announced — a chip in a table that announced itself would speak on every poll — and opacity only, so reduced motion loses nothing. The word must be text for a change of word alone to count.",
     },
+    {
+      name: "wrap",
+      type: "boolean",
+      default: "false",
+      description:
+        "A phrase rather than a word — a note under a figure — wraps onto a second line instead of being cut with an ellipsis. Not with animateChanges.",
+    },
   ],
   example: `<StatusChip tone="progress">{t("status.running")}</StatusChip>`,
 };

@@ -75,7 +75,11 @@ export function Cell({ kind, value }: { kind: ColumnKind; value: CellValue }) {
           {one.title}
         </span>
         {one.subtitle && (
-          <span dir="auto" className="text-theme-xs text-foreground-muted">
+          <span
+            dir="auto"
+            title={one.brief ? one.subtitle : undefined}
+            className={cn("text-theme-xs text-foreground-muted", one.brief && "line-clamp-1")}
+          >
             {one.subtitle}
           </span>
         )}
