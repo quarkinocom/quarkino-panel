@@ -210,8 +210,9 @@ test("the rate dialog offers the other currencies and keeps the rate as text", a
   const dialog = await screen.findByRole("dialog");
   assert.ok(within(dialog).getByText("Record a Euro rate"));
   fireEvent.change(within(dialog).getByLabelText(/^Rate/), { target: { value: "1.0800" } });
-  await within(dialog).findByText("US dollar (USD)");
-  assert.ok(within(dialog).queryByText("Euro (EUR)") === null);
+  // Named by the reader's language, as `Intl` has it, not by the server's English.
+  await within(dialog).findByText("US Dollar");
+  assert.ok(within(dialog).queryByText("Euro") === null);
   const select = dialog.querySelector("select");
   assert.ok(select, "the options are a native list");
   fireEvent.change(select, { target: { value: "USD" } });

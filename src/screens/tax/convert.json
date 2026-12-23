@@ -229,7 +229,11 @@
     "exempt": ["معاف", "Exempt"],
     "source-format": ["شکل", "Format"],
     "source-vies": ["سامانهٔ VIES", "VIES registry"],
-    "source-manual": ["دستی", "By hand"]
+    "source-manual": ["دستی", "By hand"],
+    "class-name.standard": ["نرخ استاندارد", "Standard rate"],
+    "class-name.zero": ["نرخ صفر", "Zero-rated"],
+    "class-name.exempt": ["معاف", "Exempt"],
+    "zone-name.world": ["همهٔ مقصدها", "All destinations"]
   },
   "add": [
     {

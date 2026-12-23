@@ -213,10 +213,17 @@ const events: TimelineBlockBinding<Event & { id: string }> = {
   ),
   rowId: ({ id }) => id,
   rowName: ({ type }) => type,
-  entry: ({ type, message, createdAt }, reading) => ({
-    title: message?.trim() || stateChip(type, reading).label,
-    at: createdAt,
-  }),
+  // The state it reached, in the panel's words; the server's line, or the note the
+  // operator wrote with the move, under it.
+  entry: ({ type, message, createdAt }, reading) => {
+    const said = message?.trim() || null;
+    // `created` is the one event that is not a state reached.
+    const label =
+      type === "created" ? reading.words("event-created") : stateChip(type, reading).label;
+    return label === type && said
+      ? { title: said, at: createdAt }
+      : { title: label, detail: said, at: createdAt };
+  },
   empty: "no-events",
 };
 

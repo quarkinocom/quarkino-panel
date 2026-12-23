@@ -61,6 +61,12 @@ export interface RequestParts {
    * that also names the attempt in its body, the two have to be the same.
    */
   idempotencyKey?: string;
+  /**
+   * The write ends the record the page shows (a draft that becomes an order, say),
+   * and the caller goes elsewhere: what the page read is marked old but not read
+   * again, since asking for it now is refused.
+   */
+  leaves?: boolean;
 }
 
 /** What a screen may do once a write has worked. */

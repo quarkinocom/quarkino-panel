@@ -32,6 +32,13 @@ test("credit and price are each in the currency that came with them", async () =
   assert.ok(screen.getAllByText("100,000 Toman").length >= 2);
 });
 
+test("a product names its currencies, not their codes", async () => {
+  renderScreen(one("eur-10"), { ...as, locale: "fa" });
+  assert.ok(await screen.findByText(/اعتبار به یورو/));
+  assert.ok(screen.getByText(/^دلار/));
+  assert.ok(screen.queryByText("USD") === null);
+});
+
 test("a product that is on and cannot be sold says so", async () => {
   renderScreen(one("credit-1m"), as);
   assert.ok(await screen.findByRole("heading", { level: 1, name: "1,000,000 credit" }));

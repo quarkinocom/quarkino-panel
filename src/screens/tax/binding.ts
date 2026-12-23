@@ -27,9 +27,12 @@ import type {
   TableBlockBinding,
 } from "@/lib/pages/binding";
 
+import { shippedName } from "@/lib/pages/shipped";
+
 import { pickUser } from "../users/pick";
 import { nameOf } from "../users/users";
 import { ComponentsBlock } from "./ComponentsBlock";
+import { SHIPPED_CLASSES, SHIPPED_ZONES } from "./shipped";
 import { percent } from "./percent";
 
 type Rate = Row<"listTaxRates", "rates">;
@@ -100,15 +103,30 @@ const kindOptions = ({ words }: Reading): FieldChoice[] =>
 const partKindOptions = ({ words }: Reading): FieldChoice[] =>
   PART_KINDS.map((kind) => ({ value: kind, label: words(`component.${kind}`) }));
 
+/**
+ * A class or a zone, in the panel's word while it keeps its shipped name. A rate
+ * carries only their keys, so there a shipped key is named and another is shown as it is.
+ */
+export const className = (key: string, name: string | undefined, { words }: Reading) =>
+  shippedName(words, "class-name", SHIPPED_CLASSES, key, name);
+export const zoneName = (key: string, name: string | undefined, { words }: Reading) =>
+  shippedName(words, "zone-name", SHIPPED_ZONES, key, name);
+
 const classes: ChoiceSource = {
   operation: listTaxClasses,
   pick: (answer: Answer<"listTaxClasses">) => answer.classes,
-  choice: (one: TaxClass) => ({ value: one.key, label: one.name }),
+  choice: (one: TaxClass, _page, _about, reading) => ({
+    value: one.key,
+    label: className(one.key, one.name, reading),
+  }),
 };
 const zones: ChoiceSource = {
   operation: listTaxZones,
   pick: (answer: Answer<"listTaxZones">) => answer.zones,
-  choice: (one: Zone) => ({ value: one.key, label: one.name }),
+  choice: (one: Zone, _page, _about, reading) => ({
+    value: one.key,
+    label: zoneName(one.key, one.name, reading),
+  }),
 };
 
 const places = (zone: Zone, { words }: Reading) => {
@@ -130,9 +148,12 @@ const rates: TableBlockBinding<Rate> = {
   empty: "no-rates",
   columns: {
     n: {
-      value: (rate, { words }) => ({
+      value: (rate, reading) => ({
         title: rate.name,
-        subtitle: words("rate-sub", { class: rate.taxClassKey, zone: rate.taxZoneKey }),
+        subtitle: reading.words("rate-sub", {
+          class: className(rate.taxClassKey, undefined, reading),
+          zone: zoneName(rate.taxZoneKey, undefined, reading),
+        }),
       }),
     },
     p: { value: effective },
@@ -149,7 +170,12 @@ const taxClasses: TableBlockBinding<TaxClass> = {
   rowParams: ({ id }) => ({ id }),
   empty: "no-classes",
   columns: {
-    n: { value: (one) => ({ title: one.name, subtitle: one.key }) },
+    n: {
+      value: (one, reading) => ({
+        title: className(one.key, one.name, reading),
+        subtitle: one.key,
+      }),
+    },
     k: { value: (one, { words }) => ({ label: words(`kind.${one.kind}`), tone: "info" }) },
     d: { value: (one) => one.isDefault },
     o: { value: (one) => one.sortOrder },
@@ -164,7 +190,12 @@ const taxZones: TableBlockBinding<Zone> = {
   rowParams: ({ id }) => ({ id }),
   empty: "no-zones",
   columns: {
-    n: { value: (zone) => ({ title: zone.name, subtitle: zone.key }) },
+    n: {
+      value: (zone, reading) => ({
+        title: zoneName(zone.key, zone.name, reading),
+        subtitle: zone.key,
+      }),
+    },
     pl: { value: places },
     p: { value: (zone) => zone.priority },
     d: { value: (zone) => zone.isDefault },
@@ -202,8 +233,8 @@ const detail: RecordBinding<Rate> = {
   title: (rate) => rate.name,
   subtitle: (rate, reading) =>
     reading.words("detail-sub", {
-      class: rate.taxClassKey,
-      zone: rate.taxZoneKey,
+      class: className(rate.taxClassKey, undefined, reading),
+      zone: zoneName(rate.taxZoneKey, undefined, reading),
       period: period(rate, reading),
     }),
   chips: (rate, reading) => {
@@ -218,8 +249,12 @@ const detail: RecordBinding<Rate> = {
     "overview.period-and-choice": {
       kind: "fields",
       rows: {
-        class: { value: (rate: Rate) => rate.taxClassKey },
-        zone: { value: (rate: Rate) => rate.taxZoneKey },
+        class: {
+          value: (rate: Rate, reading: Reading) => className(rate.taxClassKey, undefined, reading),
+        },
+        zone: {
+          value: (rate: Rate, reading: Reading) => zoneName(rate.taxZoneKey, undefined, reading),
+        },
         from: { value: (rate: Rate, reading: Reading) => day(rate.validFrom, reading) },
         "until-not-included": {
           value: (rate: Rate, reading: Reading) =>

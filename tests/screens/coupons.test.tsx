@@ -278,7 +278,7 @@ test("an amount is typed in the shop's currency and sent in its smallest unit", 
   fireEvent.click(await screen.findByRole("button", { name: "Add a condition" }));
   fireEvent.change(screen.getByLabelText(/^What to check/), { target: { value: "MIN_TOTAL" } });
   fireEvent.change(await screen.findByLabelText(/^At least/), { target: { value: "12.5" } });
-  assert.ok(screen.getByText(/You type them here in units of the shop’s main currency \(EUR\)/));
+  assert.ok(screen.getByText(/You type them here in units of the shop’s main currency \(Euro\)/));
   fireEvent.click(screen.getByRole("button", { name: "Add a discount" }));
   fireEvent.change(screen.getByLabelText(/^What it takes off/), { target: { value: "FIXED" } });
   fireEvent.change(await screen.findByLabelText(/^Amount/), { target: { value: "5" } });
