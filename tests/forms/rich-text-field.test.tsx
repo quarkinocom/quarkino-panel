@@ -441,3 +441,24 @@ test("an email body holds nothing the email sanitiser would drop", async () => {
     assert.ok(last(seen).includes(kept), kept);
   }
 });
+
+test("an email body keeps a phone link, as the email sanitiser now does", async () => {
+  const { EMAIL_FEATURES } = await import("../../src/screens/notifications/template-form.ts");
+  const seen: string[] = [];
+  renderPanel(
+    <Harness
+      seen={seen}
+      initial="<p>x</p>"
+      field={{ ...BODY, config: { features: EMAIL_FEATURES, alignments: ["center"] } }}
+    />,
+  );
+  const { editor } = await editorOf();
+  act(() => {
+    editor.commands.setContent(
+      '<p>Call <a href="tel:+982112345678">021 1234 5678</a> or <a href="mailto:care@example.test">write</a>.</p>',
+      { emitUpdate: true },
+    );
+  });
+  await waitFor(() => assert.match(last(seen), /href="tel:\+982112345678"/));
+  assert.match(last(seen), /href="mailto:care@example\.test"/);
+});

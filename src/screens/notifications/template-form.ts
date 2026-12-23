@@ -36,9 +36,10 @@ const PLACEHOLDER = "\\{\\{\\s*[a-zA-Z0-9_]+\\s*\\}\\}";
 
 /**
  * What an email's body may hold: the backend's template sanitiser keeps
- * paragraphs, headings, lists, quotes, rules, preformatted text, links and
- * bold and italic, and `text-align` only as left, right, centre or justify —
- * so no pictures, no tables, no direction, and of the alignments only the
+ * paragraphs, headings, lists, quotes, rules, preformatted text, links (web,
+ * `mailto:` and `tel:`, as the rich-text sanitiser keeps) and bold and
+ * italic, and `text-align` only as left, right, centre or justify — so no
+ * pictures, no tables, no direction, and of the alignments only the
  * centre, the one both lists share. Anything else the editor could write
  * would be dropped on save.
  */
