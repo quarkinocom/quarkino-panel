@@ -37,7 +37,7 @@ export function Reasons() {
   }
   const label = t("views.reasons.title");
   return (
-    <TableScroll label={label} pinFirstColumn>
+    <TableScroll label={label} pinFirstColumn framed>
       <Table>
         <TableCaption visuallyHidden>{label}</TableCaption>
         <TableHeader>

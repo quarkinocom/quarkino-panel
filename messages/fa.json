@@ -118,6 +118,7 @@
       "previous": "صفحهٔ قبل",
       "next": "صفحهٔ بعد",
       "page-of": "صفحهٔ {page, number} از {pages, number}",
+      "go-to-page": "صفحهٔ {page, number}",
       "record-count": "{count, number} رکورد",
       "page-size": "ردیف در هر صفحه",
       "sort-asc": "مرتب‌سازی صعودی",

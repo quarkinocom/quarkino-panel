@@ -10,7 +10,14 @@ import test from "node:test";
 import * as React from "react";
 
 import { renderPanel } from "../support/render.tsx";
-import { DataTable, type DataColumn } from "../../src/components/ui/data-table.tsx";
+import { DataTable, pagesAround, type DataColumn } from "../../src/components/ui/data-table.tsx";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableRow,
+  TableScroll,
+} from "../../src/components/ui/table.tsx";
 import type { ListResult } from "../../src/lib/api/list-query.ts";
 
 interface Row {
@@ -77,4 +84,32 @@ test("a list that fits on its first page has no page bar, and one with a second 
   const long = draw({ ...RESULT, total: 30 });
   assert.ok(long.getByRole("button", { name: "Next page" }));
   assert.ok(long.getByLabelText("Rows per page"));
+  assert.equal(long.getByRole("button", { name: "Page 1" }).getAttribute("aria-current"), "page");
+  assert.ok(long.getByRole("button", { name: "Page 3" }).getAttribute("aria-current") === null);
+});
+
+test("a table that stands on the page is drawn on the same card as a list", () => {
+  const view = renderPanel(
+    <TableScroll label="Reasons" framed>
+      <Table>
+        <TableBody>
+          <TableRow>
+            <TableCell>Damaged</TableCell>
+          </TableRow>
+        </TableBody>
+      </Table>
+    </TableScroll>,
+  );
+  const frame = view.getByRole("table").parentElement!;
+  for (const name of ["bg-surface", "border", "border-border", "rounded-surface"]) {
+    assert.ok(frame.classList.contains(name), `the frame has no ${name}`);
+  }
+});
+
+test("a long list numbers its pages, with gaps, and marks the one it is on", () => {
+  assert.deepEqual(pagesAround(1, 1), []);
+  assert.deepEqual(pagesAround(2, 4), [1, 2, 3, 4]);
+  assert.deepEqual(pagesAround(1, 20), [1, 2, 3, 4, 5, null, 20]);
+  assert.deepEqual(pagesAround(10, 20), [1, null, 9, 10, 11, null, 20]);
+  assert.deepEqual(pagesAround(20, 20), [1, null, 16, 17, 18, 19, 20]);
 });

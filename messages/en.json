@@ -118,6 +118,7 @@
       "previous": "Previous page",
       "next": "Next page",
       "page-of": "Page {page, number} of {pages, number}",
+      "go-to-page": "Page {page, number}",
       "record-count": "{count, number} records",
       "page-size": "Rows per page",
       "sort-asc": "Sort ascending",

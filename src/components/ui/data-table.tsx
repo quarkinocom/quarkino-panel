@@ -795,6 +795,7 @@ export function DataTable<T>({
         </>
       ) : (
         <TableScroll
+          framed
           pinFirstColumn
           label={label}
           // Focusable so the window can be scrolled from the keyboard. Windowing
@@ -809,9 +810,6 @@ export function DataTable<T>({
           }
           style={virtualise ? { maxHeight: viewportRows * rowHeight } : undefined}
           className={cn(
-            // The list is one surface: a card with its own edge, so its rows do
-            // not sit on the page's ground with only the pinned cells filled in.
-            "border-border bg-surface rounded-surface border",
             // A pinned cell is filled so the rows scrolling under it do not show
             // through; a selected row's pinned cell takes the selection's fill.
             "[&_tbody_tr[data-selected]>*:first-child]:bg-primary-subtle",
@@ -1297,6 +1295,31 @@ function Pager({
             <Chevron back />
             <span className="sr-only">{t("previous")}</span>
           </PageButton>
+          {pagesAround(page, pageCount).map((number, index) =>
+            number === null ? (
+              <span
+                key={`gap-${index}`}
+                aria-hidden="true"
+                className="text-foreground-subtle w-4 text-center"
+              >
+                …
+              </span>
+            ) : (
+              <PageButton
+                key={number}
+                aria-current={number === page ? "page" : undefined}
+                aria-label={t("go-to-page", { page: number })}
+                disabled={busy}
+                onClick={() => number !== page && onPage(number)}
+                className={cn(
+                  "text-theme-xs tabular-nums",
+                  number === page && "border-primary bg-primary-subtle text-primary",
+                )}
+              >
+                {formatNumber(number, { locale })}
+              </PageButton>
+            ),
+          )}
           <PageButton
             ref={next}
             disabled={atEnd || busy}
@@ -1319,6 +1342,26 @@ function Pager({
       </p>
     </div>
   );
+}
+
+/**
+ * The page numbers a pager offers: the first and the last, and the ones either
+ * side of this page, with a gap (`null`) for those it leaves out. Seven at most,
+ * so the bar keeps its width on any page of any list.
+ */
+export function pagesAround(page: number, pageCount: number): (number | null)[] {
+  if (pageCount <= 1) return [];
+  if (pageCount <= 7) return Array.from({ length: pageCount }, (_, index) => index + 1);
+  const from = Math.max(2, Math.min(page - 1, pageCount - 4));
+  const to = Math.min(pageCount - 1, Math.max(page + 1, 5));
+  const middle = Array.from({ length: to - from + 1 }, (_, index) => from + index);
+  return [
+    1,
+    ...(from > 2 ? [null] : []),
+    ...middle,
+    ...(to < pageCount - 1 ? [null] : []),
+    pageCount,
+  ];
 }
 
 const PageButton = React.forwardRef<HTMLButtonElement, React.ComponentPropsWithoutRef<"button">>(
