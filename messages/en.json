@@ -12245,6 +12245,13 @@
             "before-sending": {
               "title": "Before sending",
               "body": "“Test and estimate” sends one real, possibly billed, message to you and shows the audience size and the cost."
+            },
+            "no-channel": {
+              "title": "No channel to send on",
+              "body": "A broadcast goes out on a notification channel, and none is switched on. Set one up first; the Channel field lists it after that.",
+              "action": {
+                "label": "Set up a channel"
+              }
             }
           },
           "sections": {

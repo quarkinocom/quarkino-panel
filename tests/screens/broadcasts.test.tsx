@@ -172,3 +172,22 @@ test("a new broadcast offers the audiences it can fill in, named in the panel's 
   // It takes a provider, which this form cannot ask for.
   assert.ok(screen.queryByRole("option", { name: /identity provider|sign-in provider/ }) === null);
 });
+
+test("with no channel switched on, the new broadcast says so and leads to setting one up", async () => {
+  renderScreen(<BroadcastsScreen view="form" />, {
+    ...as,
+    answer: ({ method, path }) =>
+      method === "GET" && /^\/admin\/notifications\/channels\/?$/.test(path)
+        ? { ok: true, status: 200, body: { channels: [] } }
+        : null,
+  });
+  const link = await screen.findByRole("link", { name: /Set up a channel/ });
+  assert.equal(link.getAttribute("href"), "/system/notifications/channels");
+  assert.ok(screen.getByText("No channel to send on"));
+});
+
+test("with a channel to send on, the new broadcast asks nothing about channels", async () => {
+  renderScreen(<BroadcastsScreen view="form" />, as);
+  await screen.findByRole("option", { name: "Every customer" });
+  await waitFor(() => assert.equal(screen.queryByText("No channel to send on"), null));
+});

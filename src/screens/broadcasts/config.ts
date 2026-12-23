@@ -365,6 +365,18 @@ export const config: PageConfig = {
       ],
       side: [
         {
+          id: "no-channel",
+          type: "callout",
+          title: "views.form.side.no-channel.title",
+          tone: "warning",
+          body: "views.form.side.no-channel.body",
+          action: {
+            id: "set-up-channel",
+            label: "views.form.side.no-channel.action.label",
+            icon: "plus",
+          },
+        },
+        {
           id: "before-sending",
           type: "callout",
           title: "views.form.side.before-sending.title",

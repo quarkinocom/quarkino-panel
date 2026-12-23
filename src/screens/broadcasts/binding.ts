@@ -177,9 +177,24 @@ const fields: FieldBindings = {
  */
 const serviceAnswer = (kind: unknown) => (kind === "service" ? { confirmService: true } : {});
 
+/** Where the channels a broadcast goes out on are set up. */
+const CHANNELS = "/system/notifications/channels";
+
 const create: FormBinding<Broadcast> = {
   kind: "form",
   fields,
+  blocks: {
+    // An empty Channel field says nothing about why: this does, and leads to the fix.
+    "no-channel": {
+      kind: "callout",
+      source: {
+        operation: listNotificationChannels,
+        pick: (answer: Answer<"listNotificationChannels">) => answer.channels,
+      },
+      when: (channels: readonly Channel[] | undefined) =>
+        !(channels ?? []).some(({ isActive }) => isActive),
+    },
+  },
   request: (values) => ({
     body: {
       title: String(values.title ?? "").trim(),
@@ -239,6 +254,7 @@ export const binding: PageBinding = {
   views: { list, detail, form: create },
   actions: {
     "edit-draft": { when: isDraft },
+    "set-up-channel": { href: () => CHANNELS },
     "test-and-estimate": { when: isDraft },
     send: { when: (broadcast: Listed) => isDraft(broadcast) && broadcast.audience.available },
     stop: { when: isUnderway },
