@@ -144,3 +144,9 @@ test("a place with something inside is not deleted, and the dialog says why", as
   assert.ok(await within(dialog).findByText("Something is still inside this place."));
   assert.deepEqual(pushed, []);
 });
+
+test("in Persian a seeded continent is named in Persian", async () => {
+  renderScreen(<DivisionsScreen view="tree" />, { ...all, locale: "fa" });
+  assert.ok(await node("آسیا (قاره)"));
+  assert.equal(screen.queryByText("Asia"), null);
+});

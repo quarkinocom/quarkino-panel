@@ -34,8 +34,33 @@ export const divisionAt = (id: string) => ({
 });
 
 export const levelName = (level: string, { words }: Reading) => words(`level.${level}`);
-export const pathOf = (above: readonly { name: string }[]) =>
-  above.map(({ name }) => name).join(" › ");
+/**
+ * The continents every install is seeded with, by the English name the seed
+ * gives them. One an operator renamed, or added, keeps the name they gave it.
+ */
+const SEEDED_CONTINENTS: Readonly<Record<string, string>> = {
+  Africa: "africa",
+  Antarctica: "antarctica",
+  Asia: "asia",
+  Europe: "europe",
+  "North America": "north-america",
+  Oceania: "oceania",
+  "South America": "south-america",
+};
+
+/** A place's name as the operator reads it. */
+export function placeName(
+  place: { name: string; level?: string | null },
+  words: (key: string) => string,
+): string {
+  const seeded = place.level === "CONTINENT" ? SEEDED_CONTINENTS[place.name] : undefined;
+  return seeded ? words(`continent.${seeded}`) : place.name;
+}
+
+export const pathOf = (
+  above: readonly { name: string; level?: string | null }[],
+  words?: (key: string) => string,
+) => above.map((place) => (words ? placeName(place, words) : place.name)).join(" › ");
 
 /** The most that `reorderDivisions` takes at once, and so the most worth reading. */
 export const MOST = 500;

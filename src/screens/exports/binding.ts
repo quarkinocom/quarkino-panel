@@ -20,12 +20,21 @@ import type {
   FormDialogBinding,
   ListBinding,
   PageBinding,
+  PageParams,
   Reading,
   RecordBinding,
   TableBlockBinding,
 } from "@/lib/pages/binding";
 
-import { collectable, directionChip, nameOf, running, stateChip, type Listed } from "./jobs";
+import {
+  collectable,
+  directionChip,
+  exporterWords,
+  nameOf,
+  running,
+  stateChip,
+  type Listed,
+} from "./jobs";
 import { JobPage } from "./JobPage";
 
 type Preset = Row<"listExportPresets", "presets">;
@@ -76,8 +85,10 @@ const jobs: ListBinding<Listed> = {
 const exporters = {
   operation: listExporters,
   pick: (answer: Answer<"listExporters">) => answer.exporters ?? [],
-  choice: (exporter: Exporter) =>
-    exporter.key ? { value: exporter.key, label: exporter.label ?? exporter.key } : null,
+  choice: (exporter: Exporter, _page: PageParams, _about: never, { words }: Reading) =>
+    exporter.key
+      ? { value: exporter.key, label: exporterWords.label(exporter.key, exporter.label, words) }
+      : null,
 };
 
 const presets = {

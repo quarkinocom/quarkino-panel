@@ -340,3 +340,11 @@ test("a schedule's page names its last run, a skipped one too, with what it deli
   assert.ok(await screen.findByText("Last run: Skipped"));
   assert.ok(screen.getByText(/Skipped · 0 delivered, 1 refused\. It was not sent\. its creator/));
 });
+
+test("in Persian a report the panel knows is named and described in Persian", async () => {
+  show(<ReportsScreen view="list" />, { locale: "fa" });
+  const row = await screen.findByRole("row", { name: /پرفروش‌ها/ });
+  assert.ok(within(row).getByText(/سفارش‌های لغوشده حساب نمی‌شوند/));
+  assert.equal(screen.queryByText("Best sellers"), null);
+  assert.equal(screen.queryByText("What sold most in the window."), null);
+});

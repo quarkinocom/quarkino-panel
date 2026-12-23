@@ -18,7 +18,7 @@ import type { Answer } from "@/lib/api/shapes";
 import { ReadFailure } from "@/lib/pages/blocks";
 import { usePage, useRecord } from "@/lib/pages/PageProvider";
 
-import type { Importer } from "./imports";
+import { importerWords, type Importer } from "./imports";
 
 /**
  * One import: what its file must hold, the values it asks for, the file, and
@@ -81,7 +81,7 @@ export function UploadPage() {
       <Card>
         <CardHeader>
           <CardTitle>
-            <span dir="auto">{importer.label}</span>
+            <span dir="auto">{importerWords.label(importer.key, importer.label, words)}</span>
           </CardTitle>
         </CardHeader>
         <CardContent className="flex flex-col gap-4">
@@ -93,12 +93,12 @@ export function UploadPage() {
                 value: <code dir="ltr">{importer.key}</code>,
                 missingReason: tPages("not-set"),
               },
-              ...(importer.description
+              ...(importerWords.description(importer.key, importer.description, words)
                 ? [
                     {
                       id: "f-about",
                       label: words("f-about"),
-                      value: importer.description,
+                      value: importerWords.description(importer.key, importer.description, words),
                       missingReason: tPages("not-set"),
                     },
                   ]
@@ -115,7 +115,13 @@ export function UploadPage() {
             <Button
               type="button"
               variant="outline"
-              onClick={() => tools.open("template", importer, importer.label)}
+              onClick={() =>
+                tools.open(
+                  "template",
+                  importer,
+                  importerWords.label(importer.key, importer.label, words),
+                )
+              }
             >
               {words("template")}
             </Button>

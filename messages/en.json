@@ -2932,7 +2932,16 @@
         "nothing-inside": "Nothing is inside this place",
         "top": "This is the top level",
         "too-many": "There are more than {max, number} places here, and the server cannot take the order of so many.",
-        "nothing-to-order": "There are fewer than two places here"
+        "nothing-to-order": "There are fewer than two places here",
+        "continent": {
+          "africa": "Africa",
+          "antarctica": "Antarctica",
+          "asia": "Asia",
+          "europe": "Europe",
+          "north-america": "North America",
+          "oceania": "Oceania",
+          "south-america": "South America"
+        }
       }
     },
     "settings": {
@@ -22139,7 +22148,95 @@
         "last-run-why": "{line}. {reason}",
         "run-why-failed": "Nobody received it.",
         "run-why-partial": "Not every recipient received it.",
-        "run-why-skipped": "It was not sent."
+        "run-why-skipped": "It was not sent.",
+        "report": {
+          "commerce": {
+            "sales_by_period": {
+              "label": "Sales by period",
+              "description": "Net, tax and gross with order counts, per period, currency, customer group and kind of supply. Each currency stays as it was paid."
+            },
+            "best_sellers": {
+              "label": "Best sellers",
+              "description": "Products ranked by revenue or by units sold in the period. Cancelled orders are left out."
+            },
+            "revenue_over_time": {
+              "label": "Revenue over time",
+              "description": "Revenue per period, broken into gross, discounts, refunds and net, per currency. Matches the tax report for the same period."
+            },
+            "returns_by_reason": {
+              "label": "Returns by reason",
+              "description": "Returns and claims raised in the period, by reason and outcome, with the value actually credited."
+            },
+            "returns_by_product": {
+              "label": "Returns by product",
+              "description": "Units returned, accepted and rejected per product, against units sold in the same period, with the return rate."
+            },
+            "margin": {
+              "label": "Margin",
+              "description": "Revenue minus the cost of goods sold, in the store's base currency, with the costing method it was worked out under."
+            }
+          },
+          "catalog": {
+            "block_usage": {
+              "label": "Block usage",
+              "description": "Every block type on offer, with how often it is placed and in how many entries, including the ones placed nowhere."
+            },
+            "unsold_stock": {
+              "label": "Unsold and slow-moving stock",
+              "description": "Items with no sale in the period, how long they have been in stock and what they cost to acquire."
+            },
+            "unmet_demand": {
+              "label": "Unmet demand",
+              "description": "Reservations that ran out and waitlist sign-ups per item: people who wanted something and could not have it."
+            },
+            "price_history": {
+              "label": "Price history",
+              "description": "Each product's price per currency over the period, before and after campaigns. A gap means no price was seen, not a price of zero."
+            }
+          },
+          "people": {
+            "customer_value": {
+              "label": "Customer value",
+              "description": "Orders, total and average value, refunds and first and last order per customer, per currency."
+            },
+            "cohort_retention": {
+              "label": "Cohort retention",
+              "description": "Customers grouped by when they first ordered, and the share of each group that ordered again in each period since."
+            },
+            "membership": {
+              "label": "Membership",
+              "description": "Active members, churn, lifetime value and renewals after the grace period, per plan and currency."
+            }
+          },
+          "tax": {
+            "vat_by_period": {
+              "label": "Tax by period",
+              "description": "Net, tax and gross per period, jurisdiction and tax bucket, with the tax split by component. Past periods never change."
+            }
+          },
+          "notifications": {
+            "provider_cost": {
+              "label": "Notification provider cost",
+              "description": "What notification providers cost in the period, per channel and provider, in their own currency and converted."
+            },
+            "delivery_analytics": {
+              "label": "Notification delivery",
+              "description": "Per event and channel: messages sent, accepted, failed and why, and how many were opened and clicked."
+            }
+          },
+          "content": {
+            "reading_depth": {
+              "label": "Reading depth",
+              "description": "The share of readers who reach the end of each entry, per language."
+            }
+          },
+          "links": {
+            "short_link_campaigns": {
+              "label": "Short-link campaigns",
+              "description": "Clicks per short link and campaign, from the daily counts."
+            }
+          }
+        }
       }
     },
     "platform": {
@@ -24109,7 +24206,65 @@
         "run-delivered": "Delivered",
         "no-runs": "No runs yet",
         "live-title": "Live data",
-        "personal-column": "{name} · personal"
+        "personal-column": "{name} · personal",
+        "exporter": {
+          "system": {
+            "audit_logs": {
+              "label": "Audit log",
+              "description": "The audit trail, one row per entry, oldest first, narrowed like the list. The person who acted and the details are personal columns."
+            }
+          },
+          "content": {
+            "entries": {
+              "label": "Content entries",
+              "description": "Entries of one content type, with that type's own fields as columns."
+            }
+          },
+          "seo": {
+            "redirects": {
+              "label": "Redirects",
+              "description": "Every redirect, with where it goes and how often it was used. Import the file again to edit them in bulk."
+            }
+          },
+          "catalog": {
+            "prices": {
+              "label": "Prices",
+              "description": "Every price, one row per product, variant, price list and currency. Amounts are in the smallest unit of the currency."
+            },
+            "units": {
+              "label": "Product variants",
+              "description": "Every variant of every product, with its code, options, whether its stock is counted and its position."
+            }
+          },
+          "people": {
+            "customers": {
+              "label": "Customers",
+              "description": "Customer accounts with their consent and order totals. Columns that identify a person need the personal-data permission."
+            }
+          },
+          "commerce": {
+            "orders": {
+              "label": "Orders",
+              "description": "One row per paid order, with its totals and the tax split, by the date it was paid."
+            },
+            "order_lines": {
+              "label": "Order lines",
+              "description": "One row per line of a paid order, with the same columns as the orders file."
+            }
+          },
+          "inventory": {
+            "stock_movements": {
+              "label": "Stock movements",
+              "description": "The stock ledger, one row per movement, with its cost where one was recorded."
+            }
+          },
+          "engagement": {
+            "form_submissions": {
+              "label": "Form submissions",
+              "description": "Every submission of one form, with a column per field."
+            }
+          }
+        }
       }
     },
     "audit": {
@@ -24751,7 +24906,43 @@
         "e-row-service_failed": "Row {value} could not be processed.",
         "e-row-write_failed": "Row {value} could not be saved.",
         "apply-nothing-title": "Nothing would be written",
-        "apply-warn-title": "There is no undo"
+        "apply-warn-title": "There is no undo",
+        "importer": {
+          "content": {
+            "entries": {
+              "label": "Content entries",
+              "description": "Entries of one content type, matched on type, language and address. Status and publishing are set in the panel."
+            }
+          },
+          "seo": {
+            "redirects": {
+              "label": "Redirects",
+              "description": "Create and edit redirects in bulk. A row that would make a loop is refused."
+            }
+          },
+          "catalog": {
+            "prices": {
+              "label": "Prices",
+              "description": "Reprice the catalogue from a spreadsheet. Amounts are in the smallest unit of each row's currency."
+            },
+            "units": {
+              "label": "Product variants",
+              "description": "Create variants, or set their position and whether their stock is counted. Matched by code within each product."
+            }
+          },
+          "people": {
+            "customers": {
+              "label": "Customers",
+              "description": "Correct names, phone numbers and language, and bring in new customers. The email identifies the account and is never changed."
+            }
+          },
+          "inventory": {
+            "stock_movements": {
+              "label": "Stock movements",
+              "description": "Record stock movements with their cost. A movement already recorded is skipped."
+            }
+          }
+        }
       }
     }
   }

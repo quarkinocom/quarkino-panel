@@ -382,7 +382,13 @@ function Answered({ report, ask, onAsk }: { report: Report; ask: Ask; onAsk: (as
             type="button"
             size="sm"
             variant="outline"
-            onClick={() => tools.open("export", { report, ask }, report.label)}
+            onClick={() =>
+              tools.open(
+                "export",
+                { report, ask },
+                reportWords.label(report.key, report.label, words),
+              )
+            }
           >
             {words("export")}
           </Button>
@@ -427,11 +433,11 @@ export function ReportView() {
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-1">
         <Heading className="text-foreground text-xl font-semibold">
-          <bdi>{record.label ?? record.key}</bdi>
+          <bdi>{reportWords.label(record.key, record.label, words)}</bdi>
         </Heading>
-        {record.description && (
+        {reportWords.description(record.key, record.description, words) && (
           <p dir="auto" className="text-theme-sm text-foreground-muted leading-prose">
-            {record.description}
+            {reportWords.description(record.key, record.description, words)}
           </p>
         )}
       </div>

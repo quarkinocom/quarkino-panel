@@ -21,7 +21,7 @@ import { Note } from "@/lib/pages/PageDialogs";
 import { usePage } from "@/lib/pages/PageProvider";
 import type { TreeNode } from "@/lib/tree/model";
 
-import { levelName, pathOf, useChildren, type Place } from "./places";
+import { levelName, pathOf, placeName, useChildren, type Place } from "./places";
 
 /** The tree, one level read at a time, and what is chosen in it beside it. */
 export function DivisionTree() {
@@ -63,7 +63,10 @@ export function DivisionTree() {
     const reason = failed.get(place.id);
     return {
       id: place.id,
-      label: words("node", { name: place.name, level: levelName(place.level, reading) }),
+      label: words("node", {
+        name: placeName(place, words),
+        level: levelName(place.level, reading),
+      }),
       ...(children && { children: children.map(nodeOf) }),
       ...(reason !== undefined && { failed: reason }),
       // Nothing is below a neighbourhood. Anything else may have more inside.
@@ -122,7 +125,7 @@ function Chosen({ place, above }: { place: Place; above: readonly Place[] }) {
     <Card>
       <CardHeader>
         <CardTitle>
-          <span dir="auto">{place.name}</span>
+          <span dir="auto">{placeName(place, words)}</span>
         </CardTitle>
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
@@ -137,7 +140,7 @@ function Chosen({ place, above }: { place: Place; above: readonly Place[] }) {
             {
               id: "path",
               label: words("path"),
-              value: pathOf(above) || words("root"),
+              value: pathOf(above, words) || words("root"),
               missingReason: tPages("not-set"),
             },
             {
@@ -171,7 +174,7 @@ function Chosen({ place, above }: { place: Place; above: readonly Place[] }) {
               size="sm"
               variant="outline"
               startIcon={<PageIcon name="sort" />}
-              onClick={() => tools.open("reorder", place, place.name)}
+              onClick={() => tools.open("reorder", place, placeName(place, words))}
             >
               {words("order-inside")}
             </Button>

@@ -16,7 +16,7 @@ import { ReadFailure } from "@/lib/pages/blocks";
 import { DialogHeading } from "@/lib/pages/PageDialogs";
 import { usePage } from "@/lib/pages/PageProvider";
 
-import { MOST, useChildren, type Place } from "./places";
+import { MOST, placeName, useChildren, type Place } from "./places";
 
 /** The order of what is inside one place, or of the top level where none is given. */
 export function ReorderDialog({ record, onClose }: CustomDialogProps) {
@@ -73,7 +73,13 @@ export function ReorderDialog({ record, onClose }: CustomDialogProps) {
         items={ids.flatMap((id) => {
           const place = byId.get(id);
           return place
-            ? [{ id, name: place.name, content: <span dir="auto">{place.name}</span> }]
+            ? [
+                {
+                  id,
+                  name: placeName(place, words),
+                  content: <span dir="auto">{placeName(place, words)}</span>,
+                },
+              ]
             : [];
         })}
         onReorder={setOrder}
