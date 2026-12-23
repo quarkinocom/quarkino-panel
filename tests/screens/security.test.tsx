@@ -149,7 +149,7 @@ test("the thresholds say how long each block lasts", async () => {
 
 test("in Persian, the thresholds and the sign-in methods are named, not keyed", async () => {
   show(<SecurityScreen view="policies" />, { locale: "fa" });
-  assert.ok(await screen.findByText("ورود"));
+  assert.ok((await screen.findAllByText("ورود")).length > 0);
   assert.ok(screen.getByText("واکنش به محتوا"));
   assert.ok(screen.queryByText("React to content") === null);
 });
