@@ -4568,6 +4568,10 @@
                   "label": "تلفن همراه",
                   "help": "با کد کشور و بی‌فاصله، مثل +989120000000.",
                   "placeholder": "+989120000000"
+                },
+                "locale": {
+                  "label": "زبان",
+                  "help": "زبانی که ایمیل‌ها و سایت با او حرف می‌زنند. خالی یعنی زبان پیش‌فرض."
                 }
               }
             },
@@ -4612,6 +4616,9 @@
                 },
                 "consent": {
                   "label": "رضایت خبرنامه"
+                },
+                "locale": {
+                  "label": "زبان"
                 }
               }
             }
@@ -4786,6 +4793,23 @@
           "FAILED": "ناموفق",
           "EXPIRED": "منقضی",
           "DISCHARGED": "انجام شد"
+        },
+        "system-roles": {
+          "developer": {
+            "name": "توسعه‌دهنده"
+          },
+          "super_admin": {
+            "name": "مدیر ارشد"
+          },
+          "editor": {
+            "name": "ویراستار"
+          },
+          "fulfillment": {
+            "name": "پردازش سفارش"
+          },
+          "support": {
+            "name": "پشتیبانی"
+          }
         }
       }
     },
@@ -5184,7 +5208,24 @@
         "edit-title": "ویرایش «{name}»",
         "edit-submit": "ذخیره",
         "edit-toast": "تغییرات ذخیره شد",
-        "back-on": "فیلد دوباره پرسیده می‌شود"
+        "back-on": "فیلد دوباره پرسیده می‌شود",
+        "system-roles": {
+          "developer": {
+            "name": "توسعه‌دهنده"
+          },
+          "super_admin": {
+            "name": "مدیر ارشد"
+          },
+          "editor": {
+            "name": "ویراستار"
+          },
+          "fulfillment": {
+            "name": "پردازش سفارش"
+          },
+          "support": {
+            "name": "پشتیبانی"
+          }
+        }
       }
     },
     "security": {
@@ -6051,7 +6092,24 @@
         "edit-title": "ویرایش «{name}»",
         "edit-submit": "ذخیره",
         "edit-toast": "تغییرات ذخیره شد",
-        "erased": "{count, plural, =0 {عضویتی ندارد} other {# عضویت}} پاک می‌شود، همراه سفارش‌ها، نوشته‌ها، سبدها، پرونده‌ها، کدهای تخفیف، دعوت‌ها و کلیدهای فروشگاه."
+        "erased": "{count, plural, =0 {عضویتی ندارد} other {# عضویت}} پاک می‌شود، همراه سفارش‌ها، نوشته‌ها، سبدها، پرونده‌ها، کدهای تخفیف، دعوت‌ها و کلیدهای فروشگاه.",
+        "system-roles": {
+          "developer": {
+            "name": "توسعه‌دهنده"
+          },
+          "super_admin": {
+            "name": "مدیر ارشد"
+          },
+          "editor": {
+            "name": "ویراستار"
+          },
+          "fulfillment": {
+            "name": "پردازش سفارش"
+          },
+          "support": {
+            "name": "پشتیبانی"
+          }
+        }
       }
     },
     "roles": {
@@ -6309,7 +6367,7 @@
           "fields": {
             "who": {
               "label": "شخص",
-              "help": "خالی یعنی خودتان. دربارهٔ دیگران دسترسی users.view هم لازم است."
+              "help": "خالی یعنی خودتان. برای پرسیدن دربارهٔ دیگران، دسترسی دیدن کاربران هم لازم است."
             },
             "perm": {
               "label": "دسترسی"
@@ -6487,7 +6545,78 @@
           "content-report": "گزارش محتوا",
           "subscriptions-report": "گزارش اشتراک‌ها",
           "instance-manage": "مدیریت نمونه",
-          "locales-manage": "زبان‌ها"
+          "locales-manage": "زبان‌ها",
+          "media-private_link": "پیوند خصوصی رسانه",
+          "second_factor_reset-manage": "بازنشانی ورود دومرحله‌ای",
+          "storage-configure": "پیکربندی محل نگهداری فایل‌ها",
+          "storage-migrate": "انتقال فایل‌ها بین محل‌های نگهداری",
+          "storage-status": "دیدن وضعیت محل نگهداری فایل‌ها"
+        },
+        "system-roles": {
+          "developer": {
+            "name": "توسعه‌دهنده",
+            "description": "سطح نصب و مالک: همه‌چیز، حتی تنظیمات ریشه که مدیر ارشد به آن‌ها دسترسی ندارد."
+          },
+          "super_admin": {
+            "name": "مدیر ارشد",
+            "description": "همهٔ توانایی‌های مدیریتی، جز آنچه فقط برای توسعه‌دهنده است."
+          },
+          "editor": {
+            "name": "ویراستار",
+            "description": "محتوا، رسانه، فرم‌ها، منوها، دسته‌بندی و مشخصات."
+          },
+          "fulfillment": {
+            "name": "پردازش سفارش",
+            "description": "سفارش‌ها، میز سفارش، ارسال و کوپن‌ها."
+          },
+          "support": {
+            "name": "پشتیبانی",
+            "description": "سرنخ‌ها، خبرنامه، پرونده‌های کاربران و بررسی دیدگاه‌ها."
+          }
+        },
+        "resource": {
+          "layout_templates": "قالب‌های چیدمان",
+          "links": "پیوندها و تغییر مسیرها",
+          "translation_review": "بازبینی ترجمه",
+          "collections": "مجموعه‌ها",
+          "private_links": "پیوندهای خصوصی رسانه",
+          "submissions-personal": "دادهٔ شخصی پیام‌های دریافتی",
+          "orders-reopen": "بازگشایی سفارش",
+          "orders-refund_resolve": "رسیدگی به بازپرداخت",
+          "payments": "بررسی پرداخت‌ها",
+          "order_desk": "میز سفارش",
+          "order_desk-discounts": "تخفیف در میز سفارش",
+          "order_desk-payments": "پرداخت در میز سفارش",
+          "order_desk-unpublished": "کالاهای منتشرنشده در میز سفارش",
+          "coupons-release": "آزادسازی کوپن",
+          "coupons-publish": "انتشار کوپن",
+          "inventory": "موجودی انبار",
+          "inventory_cost": "بهای تمام‌شدهٔ موجودی",
+          "stocktake": "انبارگردانی",
+          "claims": "مرجوعی‌ها و شکایت‌ها",
+          "membership_plans": "طرح‌های عضویت",
+          "subscriptions": "اشتراک‌ها",
+          "users-tax_confirm": "تأیید مشخصات مالیاتی",
+          "users-second_factor": "بازنشانی ورود دومرحله‌ای",
+          "users-wallet_adjust": "اصلاح موجودی کیف پول",
+          "wallet_deposits": "واریزها",
+          "user_merges": "ادغام حساب‌ها",
+          "users-personal": "دادهٔ شخصی",
+          "profile_fields": "فیلدهای پروفایل",
+          "organizations": "سازمان‌ها",
+          "memberships": "عضویت‌ها",
+          "impersonation-readonly": "دیدن از چشم کاربر",
+          "supervision": "نظارت",
+          "history": "جست‌وجوی تاریخچه",
+          "divisions": "کشورها و استان‌ها",
+          "export_destinations": "مقصدهای خروجی",
+          "storage": "محل نگهداری فایل‌ها",
+          "terms_documents": "قوانین و سیاست‌ها",
+          "wallet_top_up_products": "بسته‌های شارژ",
+          "service_clients": "کلاینت‌های سرویس",
+          "webhooks": "وب‌هوک‌ها",
+          "realtime": "اتصال‌های زنده",
+          "broadcasts": "پیام‌های انبوه"
         }
       }
     },
@@ -7648,7 +7777,7 @@
           }
         },
         "field": {
-          "title": "ویرایش «{name}»",
+          "title": "پرسش جدید",
           "side": {
             "an-edit-reaches-everywhere": {
               "title": "ویرایش همه‌جا اثر می‌کند",
@@ -7811,7 +7940,8 @@
         "used-in-more": "و {count, plural, other {# فرم دیگر}}",
         "used-in-first": "پیش از حذف، آن را از این فرم‌ها بردارید.",
         "used-in-unread": "نتوانستیم بخوانیم کدام فرم‌ها این پرسش را دارند. اگر فرمی آن را داشته باشد، حذف رد می‌شود.",
-        "required-here": "اجباری"
+        "required-here": "اجباری",
+        "field-edit-title": "ویرایش «{name}»"
       }
     },
     "layout-templates": {
@@ -12278,6 +12408,15 @@
           "actions": {
             "stop-sending": {
               "label": "توقف ارسال"
+            },
+            "edit-draft": {
+              "label": "ویرایش پیش‌نویس"
+            },
+            "test-and-estimate": {
+              "label": "آزمایش و برآورد"
+            },
+            "send": {
+              "label": "ارسال"
             }
           },
           "more": {
@@ -12372,6 +12511,13 @@
             "before-sending": {
               "title": "پیش از ارسال",
               "body": "با «آزمایش و برآورد» یک پیام واقعی (و شاید پولی) به خودتان می‌رسد و تعداد مخاطبان و هزینه نشان داده می‌شود."
+            },
+            "no-channel": {
+              "title": "کانالی برای ارسال نیست",
+              "body": "پیام انبوه از راه یک کانال اعلان فرستاده می‌شود و هیچ کانالی روشن نیست. اول یک کانال راه بیندازید؛ بعد در فیلد «کانال» دیده می‌شود.",
+              "action": {
+                "label": "راه‌اندازی کانال"
+              }
             }
           },
           "sections": {
@@ -12502,7 +12648,19 @@
         "send-summary": "{channel} · {audience} · {class} · {when}",
         "at-once": "همین که ارسال شود",
         "not-ready": "مخاطبان این پیام دیگر در دسترس نیستند و ارسال نمی‌شود.",
-        "test-failed": "آزمایش فرستاده نشد"
+        "test-failed": "آزمایش فرستاده نشد",
+        "kind": {
+          "email": "ایمیل",
+          "sms": "پیامک",
+          "inbox": "صندوق",
+          "push": "پوش",
+          "chat": "گفتگو"
+        },
+        "audience": {
+          "all_users": "همهٔ مشتریان",
+          "with_identity": "حساب‌های شناخته‌شده نزد یک سرویس ورود"
+        },
+        "channel-choice": "{name} ({kind})"
       }
     },
     "ugc": {

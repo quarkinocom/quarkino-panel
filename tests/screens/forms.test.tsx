@@ -5,6 +5,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import * as React from "react";
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 
 import type { RequestSpec } from "../../src/lib/api/transport.ts";
 import { FormsScreen } from "../../src/screens/forms/FormsScreen.tsx";
@@ -159,4 +160,20 @@ test("forms that could not be read leave the delete to the server, and say so", 
     ),
   );
   assert.ok(dialog.getByRole("textbox"));
+});
+
+test("each question offered from the bank carries its key, since two may share a label", async () => {
+  renderScreen(<FormsScreen view="edit" editing params={{ id: "form_quote" }} />, as);
+  const add = await screen.findByRole("combobox", { name: "Add a question from the bank" });
+  await userEvent.setup().click(add);
+  const drawing = await screen.findByRole("option", { name: /Drawing/ });
+  assert.match(drawing.textContent ?? "", /drawing/);
+});
+
+test("a new question is called new, and an edited one by its label", async () => {
+  const first = renderScreen(<FormsScreen view="field" />, as);
+  assert.ok(await screen.findByRole("heading", { level: 1, name: "New question" }));
+  first.unmount();
+  renderScreen(<FormsScreen view="field" editing params={{ id: "ff_name" }} />, as);
+  assert.ok(await screen.findByRole("heading", { level: 1, name: /^Edit “.+”$/ }));
 });

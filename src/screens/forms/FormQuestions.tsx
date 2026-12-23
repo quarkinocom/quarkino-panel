@@ -223,7 +223,17 @@ export function FormQuestions() {
               <SelectContent>
                 {available.map((one) => (
                   <SelectItem key={one.id} value={one.id ?? ""}>
-                    {one.label}
+                    {/* Two questions may share a label; the key tells them apart. */}
+                    <span className="flex flex-col">
+                      <span>{one.label}</span>
+                      <span
+                        dir="ltr"
+                        translate="no"
+                        className="text-theme-xs text-foreground-muted text-start"
+                      >
+                        {one.key}
+                      </span>
+                    </span>
                   </SelectItem>
                 ))}
               </SelectContent>

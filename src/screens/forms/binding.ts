@@ -74,7 +74,7 @@ const list: ListBinding<Listed> = {
 
 const settings = {
   title: { name: "title", rules: { maxLength: 200 } },
-  slug: { name: "slug", rules: SLUG },
+  slug: { name: "slug", rules: SLUG, errors: ["form.a_form_with_that_slug_already"] },
   description: { name: "description" },
 } satisfies FieldBindings;
 
@@ -201,7 +201,7 @@ const policies: ChoiceSource = {
 
 const fieldFields: FieldBindings = {
   label: { name: "label" },
-  key: { name: "key", rules: KEY },
+  key: { name: "key", rules: KEY, errors: ["form.field_key_in_use"] },
   type: {
     name: "type",
     options: (reading) => TYPES.map((type) => ({ value: type, label: typeName(type, reading)! })),
@@ -254,6 +254,8 @@ const field: FormBinding<BankField> = {
     source: fieldSource,
     operation: updateFormField,
     name: ({ label }) => label ?? "",
+    // The view's own title is the new question's: an edit says which one it is.
+    title: "field-edit-title",
     initial: (one) => ({
       label: one.label ?? "",
       key: one.key ?? "",
