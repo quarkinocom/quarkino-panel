@@ -20,7 +20,7 @@ import {
 } from "@/components/ui/item";
 import { RelativeTime } from "@/components/ui/relative-time";
 import { Skeleton, SkeletonText } from "@/components/ui/skeleton";
-import type { AppError } from "@/lib/api/app-error";
+import { errorKindOf, type AppError } from "@/lib/api/app-error";
 import { emptyListQuery } from "@/lib/api/list-query";
 import type { FormValues } from "@/lib/forms/types";
 
@@ -47,8 +47,10 @@ const TABLE_ROWS = 10;
 
 /** A read that failed: what it said, and a retry where one could help. */
 export function ReadFailure({ error, onRetry }: { error: AppError; onRetry: () => void }) {
-  if (error.status === 403) return <ErrorState kind="forbidden" message={error.message} />;
-  if (error.status === 404) return <ErrorState kind="not-found" message={error.message} />;
+  const kind = errorKindOf(error);
+  if (kind === "switched-off") return <ErrorState kind="switched-off" />;
+  if (kind === "forbidden") return <ErrorState kind="forbidden" message={error.message} />;
+  if (kind === "not-found") return <ErrorState kind="not-found" message={error.message} />;
   return <ErrorState message={error.message} requestId={error.requestId} onRetry={onRetry} />;
 }
 

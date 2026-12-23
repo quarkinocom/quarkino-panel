@@ -95,3 +95,17 @@ test("the screen is Persian for a Persian reader", async () => {
   renderScreen(list, { ...as, locale: "fa" });
   assert.ok(await screen.findByRole("heading", { level: 1, name: "گزارش رویدادها" }));
 });
+
+test("a part switched off on this install says so, and offers no retry", async () => {
+  renderScreen(list, {
+    ...as,
+    answer: () => ({
+      ok: false,
+      status: 404,
+      body: { error: { code: "NOT_FOUND", key: "feature.not_found", message: "Not found." } },
+    }),
+  });
+  assert.ok(await screen.findByText("This part is switched off"));
+  assert.ok(screen.queryByText("Not found.") === null);
+  assert.ok(screen.queryByRole("button", { name: "Try again" }) === null);
+});

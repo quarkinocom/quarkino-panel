@@ -352,6 +352,8 @@
     "not-found-body": "This record does not exist, or it has been removed.",
     "forbidden-title": "Not permitted",
     "forbidden-body": "Your account does not have access to this.",
+    "switched-off-title": "This part is switched off",
+    "switched-off-body": "It is turned off on this installation. Whoever manages the features can switch it on.",
     "step-done": "done",
     "step-current": "in progress",
     "step-upcoming": "not started",
