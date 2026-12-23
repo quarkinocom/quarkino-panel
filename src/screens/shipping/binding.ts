@@ -22,7 +22,7 @@ import type {
   TableBlockBinding,
 } from "@/lib/pages/binding";
 
-import { asRules } from "./rules";
+import { rulesOf } from "./rules";
 import { REGIONS, RULES } from "./rules-field";
 import { SETTINGS, settingRows, settingsOf } from "./settings-field";
 import {
@@ -172,7 +172,7 @@ const methodBody = (values: FormValues): Body<"createShippingMethod"> => ({
   requiresSlot: values.requiresSlot === true,
   producesShipment: values.producesShipment === true,
   chargesRate: values.chargesRate === true,
-  rules: asRules(values.rules).map((rule) => ({ ...rule })),
+  rules: rulesOf(values.rules).map((rule) => ({ ...rule })),
   taxClassKey: text(values.taxClassKey) || null,
   formId: text(values.formId) || null,
   mediaAssetId: text(values.mediaAssetId) || null,

@@ -1,5 +1,6 @@
 "use client";
 import { ArrowDown, ArrowUp, Plus, Trash2 } from "lucide-react";
+import { useTranslations } from "next-intl";
 import * as React from "react";
 
 import { Button } from "@/components/ui/button";
@@ -11,10 +12,12 @@ import {
   useFormField,
   useFormFieldLabelId,
 } from "@/components/ui/form-field";
+import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
 import { NumberInput } from "@/components/ui/number-input";
 import { RepeaterInput } from "@/components/ui/repeater-input";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Switch } from "@/components/ui/switch";
 import { TagsInput } from "@/components/ui/tags-input";
 import { majorToMinorUnits, minorToMajorUnits } from "@/lib/format";
 import { registerField, type FieldControlProps } from "@/lib/forms/registry";
@@ -25,29 +28,38 @@ import { usePage } from "@/lib/pages/PageProvider";
 import {
   useCarriers,
   useCountries,
+  useDescriptors,
   useGroups,
-  useOrderCurrencyKeys,
   useProductKinds,
   useProvinces,
   useShopCurrency,
 } from "./lists";
 import {
-  asRules,
+  boundOf,
+  controlOf,
   currencyOf,
+  fieldName,
+  fieldsOf,
   integer,
-  kindOfRule,
-  newRule,
+  namesCurrency,
+  offeredTypes,
   problemsOf,
+  rowFieldsOf,
   rowsOf,
-  RULE_TYPES,
+  ruleListOf,
   rulesAreValid,
+  rulesOf,
   strings,
   summaryOf,
-  typesOf,
-  type Bound,
+  typeName,
+  typeOf,
+  type Control,
   type Rule,
-  type RuleInput,
+  type RuleField,
+  type RuleList,
   type RuleNames,
+  type RuleType,
+  type RuleWords,
 } from "./rules";
 
 export const RULES = "SHIPPING_RULES";
@@ -197,65 +209,237 @@ export function RegionPicker({
   );
 }
 
-function Tiers({
-  rule,
-  bound,
-  currency,
-  set,
-  disabled,
-}: {
-  rule: Rule;
-  bound: Bound;
+/** The screen's own words for the core's rule types, and whether it has one under a key. */
+export function useRuleWords(): RuleWords {
+  const t = useTranslations("screens.shipping");
+  return { has: (key) => t.has(`words.${key}`) };
+}
+
+/** The rule types the server describes, a module's included. */
+export function useRuleTypes() {
+  const descriptors = useDescriptors();
+  return {
+    types: descriptors.data?.ruleTypes ?? null,
+    loading: descriptors.loading,
+    failed: descriptors.failed,
+  };
+}
+
+/** What an input needs beside its own value. */
+interface Drawing {
+  /** The currency the amounts are written in, once it is known. */
   currency: string | null;
-  set: Patch;
+  /** The shop's currency is still being read. */
+  waiting: boolean;
+  /** The countries the rule names, for the provinces offered. */
+  countries: string[];
+  label?: string;
+  /** Said in an empty box, such as a band left open. */
+  placeholder?: string;
   disabled?: boolean;
+}
+
+/** One described value as a control, in the units a person reads. */
+function FieldInput({
+  field,
+  value,
+  put,
+  drawing,
+}: {
+  field: RuleField;
+  value: unknown;
+  put: (next: unknown) => void;
+  drawing: Drawing;
 }) {
   const { words } = usePage().reading;
-  const rows = Array.isArray(rule.config?.tiers) ? rowsOf(rule.config?.tiers) : [];
-  const money = currency ? moneyIn(currency) : null;
-  const upTo = bound === "upToMinor" ? money : KG;
+  const { currency, waiting, disabled, label, placeholder } = drawing;
+  // Bounds the server holds a plain number to; a scaled one starts at nothing.
+  const bounds = { min: field.minimum ?? 0, max: field.maximum ?? undefined };
+  switch (controlOf(field)) {
+    case "money":
+      return currency ? (
+        <Amount
+          label={label}
+          value={value}
+          scale={moneyIn(currency)}
+          unit={currency}
+          money
+          placeholder={placeholder}
+          disabled={disabled}
+          onChange={put}
+        />
+      ) : waiting ? (
+        <Skeleton className="h-11 w-full" />
+      ) : (
+        <p className="text-theme-sm text-foreground-muted">{words("no-currency")}</p>
+      );
+    case "weight":
+      return (
+        <Amount
+          label={label}
+          value={value}
+          scale={KG}
+          unit={words("unit-kg")}
+          placeholder={placeholder}
+          disabled={disabled}
+          onChange={put}
+        />
+      );
+    case "length":
+      return (
+        <Amount
+          label={label}
+          value={value}
+          scale={CM}
+          unit={words("unit-cm")}
+          min={1}
+          disabled={disabled}
+          onChange={put}
+        />
+      );
+    case "percent":
+      return (
+        <Amount
+          label={label}
+          value={value}
+          scale={PERCENT}
+          unit={words("unit-percent")}
+          disabled={disabled}
+          onChange={put}
+        />
+      );
+    case "count":
+    case "integer":
+      return (
+        <Amount
+          label={label}
+          value={value}
+          scale={ONE}
+          {...bounds}
+          disabled={disabled}
+          onChange={put}
+        />
+      );
+    case "yes-no":
+      return (
+        <Switch
+          aria-label={label}
+          checked={value === true}
+          disabled={disabled}
+          onCheckedChange={(next) => put(next === true)}
+        />
+      );
+    case "choice":
+      return (
+        <NativeSelect
+          aria-label={label}
+          value={typeof value === "string" ? value : ""}
+          disabled={disabled}
+          onChange={(event) => put(event.target.value || null)}
+        >
+          <option value="" />
+          {(field.options ?? []).map((one) => (
+            <option key={one} value={one}>
+              {one}
+            </option>
+          ))}
+        </NativeSelect>
+      );
+    case "text":
+      return (
+        <Input
+          aria-label={label}
+          dir="ltr"
+          spellCheck={false}
+          value={typeof value === "string" ? value : ""}
+          disabled={disabled}
+          onChange={(event) => put(event.target.value || null)}
+        />
+      );
+    case "countries":
+      return <Countries value={strings(value)} onChange={put} disabled={disabled} />;
+    case "regions":
+      return (
+        <RegionPicker
+          value={strings(value)}
+          countries={drawing.countries}
+          onChange={put}
+          disabled={disabled}
+        />
+      );
+    case "kinds":
+      return <Kinds value={strings(value)} onChange={put} disabled={disabled} />;
+    case "groups":
+      return <Groups value={strings(value)} onChange={put} disabled={disabled} />;
+    case "carrier":
+      return (
+        <Carrier
+          value={typeof value === "string" ? value : ""}
+          onChange={(next) => put(next || null)}
+          disabled={disabled}
+        />
+      );
+    case "entries":
+    case "tags":
+      return <TagsInput value={strings(value)} onValueChange={put} disabled={disabled} />;
+    // Set beside an amount, and a list is drawn by its rule.
+    case "currency":
+    case "rows":
+      return null;
+  }
+}
+
+/**
+ * The rows of a list setting, each a row of its own fields: the bands of a
+ * tiered rate are its rows. A row names its currency where the list does, as
+ * the rest of the rule does.
+ */
+function Rows({
+  rule,
+  field,
+  set,
+  drawing,
+}: {
+  rule: Rule;
+  field: RuleField;
+  set: Patch;
+  drawing: Drawing;
+}) {
+  const { reading } = usePage();
+  const { words } = reading;
+  const has = useRuleWords();
+  const inner = rowFieldsOf(field);
+  const drawn = inner.filter((one) => controlOf(one) !== "currency");
+  const { currency } = drawing;
+  const money = drawn.some((one) => controlOf(one) === "money");
+  const bound = boundOf(field);
+  const rows = rowsOf(rule.config?.[field.key]);
   return (
     <RepeaterInput<Config>
       value={rows}
-      onChange={(next) => set({ tiers: next })}
-      createRow={() => (currency && rule.config?.currency === undefined ? { currency } : {})}
-      addLabel={words("tier-add")}
-      disabled={disabled || !money}
-      columns={[
-        {
-          key: "bound",
-          header: words(bound === "upToMinor" ? "tier-up-to-amount" : "tier-up-to-weight"),
-          render: (cell) =>
-            upTo && (
-              <Amount
-                label={cell.label}
-                value={cell.row[bound]}
-                scale={upTo}
-                unit={bound === "upToMinor" ? (currency ?? undefined) : words("unit-kg")}
-                placeholder={words("tier-open-placeholder")}
-                money={bound === "upToMinor"}
-                disabled={cell.disabled}
-                onChange={(next) => cell.update(withKey(cell.row, bound, next))}
-              />
-            ),
-        },
-        {
-          key: "fee",
-          header: words("tier-fee"),
-          render: (cell) =>
-            money && (
-              <Amount
-                label={cell.label}
-                value={cell.row.amountMinor}
-                scale={money}
-                unit={currency ?? undefined}
-                money
-                disabled={cell.disabled}
-                onChange={(next) => cell.update(withKey(cell.row, "amountMinor", next))}
-              />
-            ),
-        },
-      ]}
+      onChange={(next) => set({ [field.key]: next })}
+      createRow={() =>
+        currency && namesCurrency(inner) && rule.config?.currency === undefined ? { currency } : {}
+      }
+      addLabel={words(bound ? "tier-add" : "row-add")}
+      disabled={drawing.disabled || (money && !currency)}
+      columns={drawn.map((one) => ({
+        key: one.key,
+        header: fieldName(rule.type, one, `${field.key}-${one.key}`, reading, has),
+        render: (cell) => (
+          <FieldInput
+            field={one}
+            value={cell.row[one.key]}
+            put={(next) => cell.update(withKey(cell.row, one.key, next))}
+            drawing={{
+              ...drawing,
+              label: cell.label,
+              placeholder: one === bound ? words("tier-open-placeholder") : undefined,
+              disabled: cell.disabled,
+            }}
+          />
+        ),
+      }))}
     />
   );
 }
@@ -263,145 +447,68 @@ function Tiers({
 /** One input of a rule, under its own label. */
 function RuleInputField({
   rule,
-  input,
+  type,
+  field,
   set,
   shop,
   waiting,
   disabled,
 }: {
   rule: Rule;
-  input: RuleInput;
+  type: RuleType;
+  field: RuleField;
   set: Patch;
   shop: string | null;
-  /** The shop's currency is still being read. */
   waiting: boolean;
   disabled?: boolean;
 }) {
-  const { words } = usePage().reading;
+  const { reading } = usePage();
+  const { words } = reading;
+  const has = useRuleWords();
   const config = rule.config ?? {};
-  const value = config[input.key];
+  const fields = fieldsOf(type) ?? [];
   const currency = currencyOf(rule, shop);
-  const label = words(`label.${rule.type}.${input.key}`);
-  const inOrders = useOrderCurrencyKeys(rule.type);
-  // The server reads such an amount in the currency the cart is priced in.
+  const control = controlOf(field);
+  const pinned = namesCurrency(fields);
+  const bound = boundOf(field);
+  // An amount the rule names no currency for is read in the currency the cart
+  // is priced in, and a band's top always is.
   const help =
-    input.as === "collections"
+    control === "entries"
       ? words("help.collections")
-      : [...inOrders].some((key) => key === input.key || key.startsWith(`${input.key}.`))
+      : control === "money" && field.currency === "order" && !pinned
         ? words("help.order-currency")
-        : undefined;
-  const type = RULE_TYPES[rule.type]!;
-  const put = (next: unknown) => set({ [input.key]: next });
-
-  const control = (() => {
-    switch (input.as) {
-      case "money":
-        return currency ? (
-          <Amount
-            value={value}
-            scale={moneyIn(currency)}
-            unit={currency}
-            money
-            disabled={disabled}
-            onChange={(next) =>
-              // An amount typed where the rule may name its currency is pinned
-              // to the shop's, so a basket in another currency is converted
-              // rather than misread.
-              set({
-                [input.key]: next,
-                ...(type.currency && next !== null && config.currency === undefined
-                  ? { currency }
-                  : {}),
-              })
-            }
-          />
-        ) : waiting ? (
-          <Skeleton className="h-11 w-full" />
-        ) : (
-          <p className="text-theme-sm text-foreground-muted">{words("no-currency")}</p>
-        );
-      case "weight":
-        return (
-          <Amount
-            value={value}
-            scale={KG}
-            unit={words("unit-kg")}
-            disabled={disabled}
-            onChange={put}
-          />
-        );
-      case "length":
-        return (
-          <Amount
-            value={value}
-            scale={CM}
-            unit={words("unit-cm")}
-            min={1}
-            disabled={disabled}
-            onChange={put}
-          />
-        );
-      case "count":
-        return <Amount value={value} scale={ONE} disabled={disabled} onChange={put} />;
-      case "divisor":
-        return <Amount value={value} scale={ONE} min={1} disabled={disabled} onChange={put} />;
-      case "percent":
-        return (
-          <Amount
-            value={value}
-            scale={PERCENT}
-            unit={words("unit-percent")}
-            max={100}
-            disabled={disabled}
-            onChange={put}
-          />
-        );
-      case "countries":
-        return <Countries value={strings(value)} onChange={put} disabled={disabled} />;
-      case "regions":
-        return (
-          <RegionPicker
-            value={strings(value)}
-            countries={strings(config.countries)}
-            onChange={put}
-            disabled={disabled}
-          />
-        );
-      case "collections":
-        return <TagsInput value={strings(value)} onValueChange={put} disabled={disabled} />;
-      case "kinds":
-        return <Kinds value={strings(value)} onChange={put} disabled={disabled} />;
-      case "groups":
-        return <Groups value={strings(value)} onChange={put} disabled={disabled} />;
-      case "carrier":
-        return (
-          <Carrier
-            value={typeof value === "string" ? value : ""}
-            onChange={(next) => put(next || null)}
-            disabled={disabled}
-          />
-        );
-      case "tiers":
-        return (
-          <Tiers
-            rule={rule}
-            bound={input.bound}
-            currency={currency}
-            set={set}
-            disabled={disabled}
-          />
-        );
-    }
-  })();
-
+        : bound && bound.currency === "order"
+          ? words("help.order-currency-bounds")
+          : undefined;
+  const drawing: Drawing = {
+    currency,
+    waiting,
+    countries: strings(config.countries),
+    disabled,
+  };
+  const put = (next: unknown) =>
+    // An amount typed where the rule may name its currency is pinned to the
+    // shop's, so a basket in another currency is converted rather than misread.
+    set({
+      [field.key]: next,
+      ...(control === "money" && pinned && next !== null && config.currency === undefined
+        ? { currency }
+        : {}),
+    });
+  const wide = control === "rows" || control === "regions";
   return (
     <FormField
-      label={label}
+      label={fieldName(rule.type, field, field.key, reading, has)}
       description={help}
-      required={type.required?.includes(input.key) || input.as === "tiers"}
-      className={input.as === "tiers" || input.as === "regions" ? "sm:col-span-2" : undefined}
+      required={field.required}
+      className={wide ? "sm:col-span-2" : undefined}
     >
-      {control}
+      {control === "rows" ? (
+        <Rows rule={rule} field={field} set={set} drawing={drawing} />
+      ) : (
+        <FieldInput field={field} value={config[field.key]} put={put} drawing={drawing} />
+      )}
     </FormField>
   );
 }
@@ -507,18 +614,17 @@ function Carrier({
 }
 
 /** The names a summary reads codes by, from the lists the rules need. */
-function useNames(rules: readonly Rule[]): RuleNames {
-  const uses = (type: string) => rules.some((rule) => rule.type === type);
-  const countries = useCountries(uses("destination"));
+function useNames(rules: readonly Rule[], types: readonly RuleType[]): RuleNames {
+  const uses = (wanted: Control) =>
+    rules.some((rule) =>
+      (fieldsOf(typeOf(types, rule.type)) ?? []).some((field) => controlOf(field) === wanted),
+    );
+  const countries = useCountries(uses("countries"));
   const regions = useProvinces(
-    rules.flatMap((rule) =>
-      rule.type === "destination"
-        ? strings(rule.config?.regions).map((code) => code.split("-")[0]!)
-        : [],
-    ),
+    rules.flatMap((rule) => strings(rule.config?.regions).map((code) => code.split("-")[0]!)),
   );
-  const groups = useGroups(uses("customer_group"));
-  const carriers = useCarriers(uses("provider_quote"));
+  const groups = useGroups(uses("groups"));
+  const carriers = useCarriers(uses("carrier"));
   const kinds = useProductKinds();
   return {
     country: countries.name,
@@ -532,41 +638,75 @@ function useNames(rules: readonly Rule[]): RuleNames {
 /** What the rules of a method say, in their order, read from their codes' names. */
 export function useRuleSummaries(rules: readonly Rule[]): string[] {
   const { reading } = usePage();
+  const words = useRuleWords();
+  const described = useRuleTypes();
+  const types = described.types ?? [];
   const shop = useShopCurrency().code;
-  const names = useNames(rules);
-  return rules.map((rule) => summaryOf(rule, { reading, shop, names }));
+  const names = useNames(rules, types);
+  return rules.map((rule) =>
+    summaryOf(rule, { reading, types, shop, names, words, unread: described.failed }),
+  );
+}
+
+/** The words for a rule's side: a gate keeps a method from being offered, a rate prices it. */
+export const sideOf = (type: RuleType | undefined): "gate" | "price" | null =>
+  type ? (type.kind === "gate" ? "gate" : "price") : null;
+
+/** A rule's name and the chip that says which side it is on. */
+export function RuleHeading({ rule, type }: { rule: Rule; type: RuleType | undefined }) {
+  const { reading } = usePage();
+  const words = useRuleWords();
+  const side = sideOf(type);
+  // A type the screen has no words of its own for was brought by an add-on.
+  const chips = [
+    ...(side ? [{ label: reading.words(side), tone: "neutral" as const }] : []),
+    ...(!words.has(`rule.${rule.type}`)
+      ? [{ label: reading.words("module-rule"), tone: "neutral" as const }]
+      : []),
+  ];
+  return (
+    <>
+      <bdi className="text-foreground font-medium">{typeName(type, rule.type, reading, words)}</bdi>
+      <Chips chips={chips} />
+    </>
+  );
 }
 
 function RuleCard({
   rule,
+  type,
   index,
   count,
   summary,
   shop,
   waiting,
   checked,
+  unread,
   disabled,
   onChange,
   onMove,
   onRemove,
 }: {
   rule: Rule;
+  type: RuleType | undefined;
   index: number;
   count: number;
   summary: string;
   shop: string | null;
   waiting: boolean;
   checked: boolean;
+  /** The types could not be read. */
+  unread: boolean;
   disabled?: boolean;
   onChange: (next: Rule) => void;
   onMove: (by: -1 | 1) => void;
   onRemove: () => void;
 }) {
-  const { words } = usePage().reading;
-  const kind = kindOfRule(rule.type);
-  const type = RULE_TYPES[rule.type];
-  const name = kind ? words(`rule.${rule.type}`) : rule.type;
-  const problems = checked ? problemsOf(rule) : [];
+  const { reading } = usePage();
+  const { words } = reading;
+  const has = useRuleWords();
+  const fields = fieldsOf(type);
+  const problems = checked ? problemsOf(rule, type) : [];
   const set: Patch = (patch) => onChange({ ...rule, config: withKeys(rule.config ?? {}, patch) });
   const n = index + 1;
   return (
@@ -581,8 +721,7 @@ function RuleCard({
             <span className="text-foreground-muted tabular-nums">
               {words("rule-number", { n })}
             </span>
-            <bdi className="text-foreground font-medium">{name}</bdi>
-            <Chips chips={[{ label: words(kind ?? "module-rule"), tone: "neutral" }]} />
+            <RuleHeading rule={rule} type={type} />
           </span>
           <p className="text-theme-sm text-foreground-muted">{summary}</p>
         </div>
@@ -625,32 +764,42 @@ function RuleCard({
           </Button>
         </div>
       </div>
-      {type ? (
+      {type && fields ? (
         <>
-          <p className="text-theme-xs text-foreground-muted">{words(`about.${rule.type}`)}</p>
+          {has.has(`about.${rule.type}`) && (
+            <p className="text-theme-xs text-foreground-muted">{words(`about.${rule.type}`)}</p>
+          )}
           <div className="grid gap-4 sm:grid-cols-2">
-            {type.inputs.map((input) => (
-              <RuleInputField
-                key={input.key}
-                rule={rule}
-                input={input}
-                set={set}
-                shop={shop}
-                waiting={waiting}
-                disabled={disabled}
-              />
-            ))}
+            {fields
+              .filter((field) => controlOf(field) !== "currency")
+              .map((field) => (
+                <RuleInputField
+                  key={field.key}
+                  rule={rule}
+                  type={type}
+                  field={field}
+                  set={set}
+                  shop={shop}
+                  waiting={waiting}
+                  disabled={disabled}
+                />
+              ))}
           </div>
         </>
       ) : (
-        <p className="text-theme-xs text-foreground-muted">{words("about.module")}</p>
+        <p className="text-theme-xs text-foreground-muted">
+          {words(unread && !type ? "sum.unread" : "about.module")}
+        </p>
       )}
       {problems.length > 0 && (
         <ul className="text-theme-sm text-danger flex flex-col gap-1">
           {problems.map((problem, at) => (
             <li key={at}>
               {words(problem.key, {
-                field: problem.values?.key ? words(`label.${rule.type}.${problem.values.key}`) : "",
+                ...problem.values,
+                field: problem.field
+                  ? fieldName(rule.type, problem.field, problem.field.key, reading, has)
+                  : "",
               })}
             </li>
           ))}
@@ -663,12 +812,17 @@ function RuleCard({
 /**
  * The rules of a method, each with its own inputs and a line that says what it
  * does. The order is the order the server runs them in, so it can be changed.
+ * The types and their inputs are the server's: a module's come with it.
  */
-function RulesField({ value, onChange, disabled }: FieldControlProps<Rule[]>) {
-  const { words } = usePage().reading;
+function RulesField({ value, onChange, disabled }: FieldControlProps<RuleList>) {
+  const { reading } = usePage();
+  const { words } = reading;
+  const has = useRuleWords();
   const field = useFormField({ role: "group" });
   const labelId = useFormFieldLabelId();
-  const rules = asRules(value);
+  const rules = rulesOf(value);
+  const described = useRuleTypes();
+  const types = described.types ?? [];
   const { code: shop, loading: waiting } = useShopCurrency();
   const summaries = useRuleSummaries(rules);
   const [adding, setAdding] = React.useState("");
@@ -683,11 +837,12 @@ function RulesField({ value, onChange, disabled }: FieldControlProps<Rule[]>) {
   }, [moved]);
   const isDisabled = disabled ?? Boolean(field.disabled);
   const checked = field["aria-invalid"] === true;
+  const put = (next: Rule[]) => onChange({ rules: next, types });
 
   const move = (index: number, by: -1 | 1) => {
     const next = [...rules];
     [next[index], next[index + by]] = [next[index + by]!, next[index]!];
-    onChange(next);
+    put(next);
     setMoved({ at: index + by, by });
   };
 
@@ -700,7 +855,12 @@ function RulesField({ value, onChange, disabled }: FieldControlProps<Rule[]>) {
       className="flex w-full min-w-0 flex-col gap-4"
     >
       <FormFieldBoundary>
-        {rules.length === 0 ? (
+        {described.failed && (
+          <p className="text-theme-sm text-foreground-muted">{words("rule-types-failed")}</p>
+        )}
+        {described.loading ? (
+          <Skeleton className="h-24 w-full" />
+        ) : rules.length === 0 ? (
           <p className="text-theme-sm text-foreground-muted">{words("no-rules-yet")}</p>
         ) : (
           <ol ref={list} className="flex flex-col gap-3">
@@ -708,52 +868,56 @@ function RulesField({ value, onChange, disabled }: FieldControlProps<Rule[]>) {
               <RuleCard
                 key={index}
                 rule={rule}
+                type={typeOf(types, rule.type)}
                 index={index}
                 count={rules.length}
                 summary={summaries[index]!}
                 shop={shop}
                 waiting={waiting}
                 checked={checked}
+                unread={described.failed}
                 disabled={isDisabled}
-                onChange={(next) => onChange(rules.map((one, at) => (at === index ? next : one)))}
+                onChange={(next) => put(rules.map((one, at) => (at === index ? next : one)))}
                 onMove={(by) => move(index, by)}
-                onRemove={() => onChange(rules.filter((_, at) => at !== index))}
+                onRemove={() => put(rules.filter((_, at) => at !== index))}
               />
             ))}
           </ol>
         )}
-        <div className="flex flex-wrap items-end gap-3">
-          <FormField label={words("rule-to-add")} className="min-w-0 flex-1">
-            <NativeSelect
-              value={adding}
-              disabled={isDisabled}
-              onChange={(event) => setAdding(event.target.value)}
+        {types.length > 0 && (
+          <div className="flex flex-wrap items-end gap-3">
+            <FormField label={words("rule-to-add")} className="min-w-0 flex-1">
+              <NativeSelect
+                value={adding}
+                disabled={isDisabled}
+                onChange={(event) => setAdding(event.target.value)}
+              >
+                <option value="" />
+                {(["gate", "rate"] as const).map((kind) => (
+                  <optgroup key={kind} label={words(`kind-${kind === "gate" ? "gate" : "price"}`)}>
+                    {offeredTypes(types, kind).map((one) => (
+                      <option key={one.type} value={one.type}>
+                        {typeName(one, one.type, reading, has)}
+                      </option>
+                    ))}
+                  </optgroup>
+                ))}
+              </NativeSelect>
+            </FormField>
+            <Button
+              type="button"
+              variant="outline"
+              disabled={isDisabled || !adding}
+              onClick={() => {
+                put([...rules, { type: adding, config: {} }]);
+                setAdding("");
+              }}
             >
-              <option value="" />
-              {(["gate", "price"] as const).map((kind) => (
-                <optgroup key={kind} label={words(`kind-${kind}`)}>
-                  {typesOf(kind).map((type) => (
-                    <option key={type} value={type}>
-                      {words(`rule.${type}`)}
-                    </option>
-                  ))}
-                </optgroup>
-              ))}
-            </NativeSelect>
-          </FormField>
-          <Button
-            type="button"
-            variant="outline"
-            disabled={isDisabled || !adding}
-            onClick={() => {
-              onChange([...rules, newRule(adding)]);
-              setAdding("");
-            }}
-          >
-            <Plus className="size-4" aria-hidden="true" />
-            {words("add-rule")}
-          </Button>
-        </div>
+              <Plus className="size-4" aria-hidden="true" />
+              {words("add-rule")}
+            </Button>
+          </div>
+        )}
       </FormFieldBoundary>
     </div>
   );
@@ -763,14 +927,19 @@ function RegionsField({ value, onChange, disabled }: FieldControlProps<string[]>
   return <RegionPicker value={strings(value)} onChange={onChange} disabled={disabled} />;
 }
 
-registerField<Rule[]>(
+registerField<RuleList>(
   RULES,
   {
     control: RulesField,
-    empty: () => [],
-    parse: asRules,
-    isEmpty: (value) => asRules(value).length === 0,
-    validate: (value) => (rulesAreValid(asRules(value)) ? null : { key: "rows-invalid" }),
+    empty: () => ({ rules: [] }),
+    parse: ruleListOf,
+    isEmpty: (value) => rulesOf(value).length === 0,
+    // Rules nobody changed are sent back as they came; the ones changed are
+    // checked against the types they were edited with.
+    validate: (value) => {
+      const { rules, types } = ruleListOf(value);
+      return !types || rulesAreValid(rules, types) ? null : { key: "rows-invalid" };
+    },
   },
   // A reload while developing runs this module again.
   { replace: true },

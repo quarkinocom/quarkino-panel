@@ -127,20 +127,13 @@ export function useDescriptors(enabled = true) {
   return { data: read.data, loading: read.isPending && !read.isError, failed: read.isError };
 }
 
-/** The kinds commerce sells without a module, where the server's own list is not read. */
-export const CORE_KINDS = ["PHYSICAL", "DIGITAL", "SERVICE"] as const;
-
-/**
- * The product kinds a rule may name, with the server's own words for them. Until
- * they are read, or where they cannot be, the three commerce has, in the panel's.
- */
+/** The product kinds a rule may name, a module's included, with the server's own words for them. */
 export function useProductKinds(): Picked {
-  const { words } = usePage().reading;
   const descriptors = useDescriptors();
-  const options =
-    descriptors.data?.lists.productKinds ??
-    CORE_KINDS.map((kind) => ({ value: kind, label: words(`product-kind.${kind}`) }));
-  return picked(options, { isPending: descriptors.loading, isError: descriptors.failed });
+  return picked(descriptors.data?.lists.productKinds, {
+    isPending: descriptors.loading,
+    isError: descriptors.failed,
+  });
 }
 
 /** The time zones a window may be read in, as the server lists them. */
@@ -149,21 +142,6 @@ export function useTimeZones(): Picked {
   return picked(
     descriptors.data?.lists.timeZones.map((zone) => ({ value: zone, label: zone })),
     { isPending: descriptors.loading, isError: descriptors.failed },
-  );
-}
-
-/**
- * The keys of a rule type's amounts that are in the currency of the order being
- * quoted, the tiers' own among them.
- */
-export function useOrderCurrencyKeys(type: string): ReadonlySet<string> {
-  const descriptors = useDescriptors();
-  const fields = descriptors.data?.ruleTypes.find((one) => one.type === type)?.fields ?? [];
-  return new Set(
-    fields.flatMap(({ key, currency, fields: inner }) => [
-      ...(currency === "order" ? [key] : []),
-      ...(inner ?? []).flatMap((one) => (one.currency === "order" ? [`${key}.${one.key}`] : [])),
-    ]),
   );
 }
 
