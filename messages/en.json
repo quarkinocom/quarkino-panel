@@ -236,7 +236,7 @@
     },
     "save-bar": {
       "cancel": "Cancel",
-      "unsaved": "You have unsaved changes",
+      "unsaved": "Unsaved changes",
       "conflict-title": "Someone else saved this first",
       "conflict-body": "Your changes are still here and were not saved. Look at the new version before you save again.",
       "conflict-reload": "See the new version"

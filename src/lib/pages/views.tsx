@@ -13,9 +13,12 @@ import { HeadingLevelProvider } from "@/components/ui/heading-level";
 import { ListShell } from "@/components/ui/list-shell";
 import { SkeletonText } from "@/components/ui/skeleton";
 import { useListQueryUrl } from "@/hooks/useListQueryUrl";
+import { useIsMobile } from "@/hooks/useMediaQuery";
+import { usePublishShellTitle } from "@/hooks/useShellTitle";
 import { isAppError } from "@/lib/api/app-error";
 import { clearedQuery, isFiltered } from "@/lib/api/list-query";
 import { useSession } from "@/lib/api/react/SessionProvider";
+import { cn } from "@/lib/cn";
 import type { FormValues } from "@/lib/forms/types";
 
 import { ActionButton, ActionButtons, PageActions } from "./actions";
@@ -70,23 +73,55 @@ function PageFrame({
 }) {
   const { t } = usePage();
   const trail = useTrail(view, title);
+  const phone = useIsMobile();
+  // A page under a list lends its title to the phone's top bar, which is then
+  // the one header there: a form's own heading steps back from the eye.
+  usePublishShellTitle(trail.length > 0 ? title : undefined);
+  const more = "more" in view ? view.more : undefined;
   return (
     <HeadingLevelProvider level={2}>
       <div className="flex flex-col gap-6">
-        {trail.length > 0 && <Breadcrumb items={trail} />}
-        <header className="flex flex-wrap items-start justify-between gap-4">
-          <div className="flex min-w-0 flex-col gap-1">
-            <h1 className="text-title-sm text-foreground font-semibold text-balance">{title}</h1>
+        {trail.length > 0 && (
+          // The phone's top bar is the way back below `lg`.
+          <div className="max-lg:hidden">
+            <Breadcrumb items={trail} />
+          </div>
+        )}
+        <header className="flex flex-col gap-4 md:flex-row md:flex-wrap md:items-start md:justify-between">
+          <div className="flex min-w-0 flex-col gap-1 md:flex-1">
+            <div className="flex items-start justify-between gap-2">
+              <h1
+                className={cn(
+                  "text-title-sm text-foreground font-semibold text-balance",
+                  view.kind === "form" && "max-lg:[[data-shell-title]_&]:sr-only",
+                )}
+              >
+                {title}
+              </h1>
+              {phone && (
+                <PageActions
+                  actions={view.actions}
+                  more={more}
+                  subject={subject}
+                  title={title}
+                  part="menu"
+                />
+              )}
+            </div>
             {view.subtitle && (
-              <p className="text-theme-sm text-foreground-muted max-w-prose">{t(view.subtitle)}</p>
+              // The whole width on a phone: a narrow column strands its last word.
+              <p className="text-theme-sm text-foreground-muted md:max-w-prose">
+                {t(view.subtitle)}
+              </p>
             )}
           </div>
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2 empty:hidden">
             <PageActions
               actions={view.actions}
-              more={"more" in view ? view.more : undefined}
+              more={more}
               subject={subject}
               title={title}
+              part={phone ? "buttons" : "all"}
             />
           </div>
         </header>
@@ -257,9 +292,12 @@ export function RecordView({
   const { binding: page, params, reading, t, viewHref } = usePage();
   const tPages = useTranslations("pages");
   const { record, data, error, refetch } = useRecord(binding.source);
+  const phone = useIsMobile();
 
   const ready = record !== undefined && record !== null;
   const title = ready && binding.title ? binding.title(record, reading) : t(view.title);
+  // The record's name in the phone's top bar, once it is known.
+  usePublishShellTitle(ready && view.back ? title : undefined);
   const trail = useTrail(view, title);
   const subject: Subject = {
     record,
@@ -316,7 +354,24 @@ export function RecordView({
         )
       }
       actions={
-        <PageActions actions={view.actions} more={view.more} subject={subject} title={title} />
+        <PageActions
+          actions={view.actions}
+          more={view.more}
+          subject={subject}
+          title={title}
+          part={phone ? "buttons" : "all"}
+        />
+      }
+      menu={
+        phone && (
+          <PageActions
+            actions={view.actions}
+            more={view.more}
+            subject={subject}
+            title={title}
+            part="menu"
+          />
+        )
       }
       tabs={
         ready

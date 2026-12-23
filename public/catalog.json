@@ -1,6 +1,6 @@
 {
   "formatVersion": 1,
-  "generatedAt": "2026-12-22T20:29:52.401Z",
+  "generatedAt": "2026-12-23T16:29:55.333Z",
   "entries": [
     {
       "name": "Button",
@@ -6823,7 +6823,7 @@
           "name": "dirty",
           "type": "boolean",
           "default": "false",
-          "description": "Says there are unsaved changes, unless status has something else to say."
+          "description": "Says there are unsaved changes, with a marker dot, unless status has something else to say. From md the bar is an inset card over the end of the form; on a phone a strip."
         },
         {
           "name": "conflict",
@@ -9748,6 +9748,11 @@
           "name": "actions",
           "type": "ReactNode",
           "description": "Capability-filtered by the caller, because client RBAC is UX and the caller holds the session. Destructive ones use ConfirmDialog."
+        },
+        {
+          "name": "menu",
+          "type": "ReactNode",
+          "description": "Drawn beside the title rather than with actions: a phone's ⋯ menu, which belongs on the title's line."
         },
         {
           "name": "metadata",

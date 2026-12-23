@@ -61,7 +61,9 @@ export function SaveBar({
       ref={publishHeight}
       {...props}
       className={cn(
-        "save-bar border-border bg-surface z-raised -mx-4 flex flex-col gap-3 border-t px-4 py-3 md:-mx-6 md:px-6 print:hidden",
+        // A strip across a phone, its two buttons sharing the width; from `md` an
+        // inset card that floats over the end of the form, as the design draws it.
+        "save-bar border-border bg-surface z-raised md:rounded-surface md:shadow-theme-lg -mx-4 flex flex-col gap-3 border-t px-4 py-3 md:mx-0 md:mb-4 md:border md:px-5 print:hidden",
         className,
       )}
     >
@@ -75,7 +77,14 @@ export function SaveBar({
       )}
       <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
         <div role="status" className="text-theme-sm text-foreground-muted min-w-0 empty:hidden">
-          {status ?? (dirty && !saving ? t("unsaved") : null)}
+          {status ??
+            (dirty && !saving ? (
+              <span className="inline-flex items-center gap-2">
+                {/* The dot is the marker the eye finds; the words are what is read. */}
+                <span aria-hidden="true" className="bg-warning size-2 shrink-0 rounded-full" />
+                {t("unsaved")}
+              </span>
+            ) : null)}
         </div>
         <div className={cn(DIALOG_ACTIONS_CLASS, "flex md:ms-auto")}>
           {onCancel && (
