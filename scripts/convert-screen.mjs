@@ -362,12 +362,17 @@ export function convertScreen(drawing, recipe, { operations, icons }) {
         return { type: "stats", ...shared, items: facts("items", entry.items) };
       case "table": {
         const drawn = columns(`${at}.columns`, entry.cols);
+        // The design's `add` is the link at the foot of the table's card. It is
+        // the first of the block's actions, under the id `each` gave it there.
+        const added = entry.add && (slug(english(entry.add.label)) || "item");
+        const footId = added && (recipe.ids?.[`${at}.actions.${added}`] ?? added);
         return {
           type: "table",
           ...shared,
           columns: drawn,
           card: card(at, entry, drawn),
           rowActions: actions(`${at}.rowActions`, entry.rowActions),
+          foot: footId && shared.actions?.[0]?.id === footId ? footId : undefined,
         };
       }
       case "timeline":

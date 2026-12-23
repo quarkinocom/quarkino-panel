@@ -136,6 +136,8 @@ export function PageTable({
   emptyFiltered,
   selection,
   columnPreferences,
+  header,
+  footer,
 }: {
   source: RowSource<unknown>;
   columns: readonly PageColumn[];
@@ -153,6 +155,10 @@ export function PageTable({
   selection?: DataTableSelection;
   /** The columns an operator chose, when the page draws their picker in its toolbar. */
   columnPreferences?: { value: ColumnPreferences; onChange: (next: ColumnPreferences) => void };
+  /** Inside the table's card: its title and what narrows it. */
+  header?: React.ReactNode;
+  /** At the card's foot: the link that adds one more. */
+  footer?: React.ReactNode;
 }) {
   const { config, offered, t, reading, viewHref, tools } = usePage();
   const tPages = useTranslations("pages");
@@ -315,6 +321,8 @@ export function PageTable({
       selection={selection}
       columnPreferences={columnPreferences && { ...columnPreferences, picker: "elsewhere" }}
       onRetry={() => void rows.refetch()}
+      header={header}
+      footer={footer}
     />
   );
 }

@@ -51,6 +51,8 @@ interface DataTableCardsProps<T> {
     /** The table's own disclosure button, so both renderings share it. */
     control: (id: string, open: boolean) => React.ReactNode;
   };
+  /** Its own border and corners; off where the list already sits in a card. */
+  framed?: boolean;
 }
 
 /** The table's rows as a phone reads them: one card each, down the page. */
@@ -66,6 +68,7 @@ export function DataTableCards<T>({
   dimmed,
   selection,
   expansion,
+  framed = true,
 }: DataTableCardsProps<T>) {
   const t = useTranslations("tables.data");
   const byId = (id: string | undefined) =>
@@ -89,7 +92,8 @@ export function DataTableCards<T>({
     <ul
       aria-label={label}
       className={cn(
-        "border-border bg-surface rounded-surface divide-border divide-y overflow-hidden border transition-opacity",
+        "divide-border divide-y transition-opacity",
+        framed && "border-border bg-surface rounded-surface overflow-hidden border",
         dimmed && "opacity-60",
       )}
     >

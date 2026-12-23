@@ -222,7 +222,22 @@ export interface DataTableProps<T> extends Omit<
   card?: DataTableCard;
   /** How tall the window is when virtualisation engages, in rows. */
   viewportRows?: number;
+  /**
+   * Drawn inside the table's card, above its rows: what the table is called and
+   * what narrows it. With it (or `footer`) the table is one card, the way a
+   * board draws a table in a page of blocks; without both it is the bare frame
+   * a list page puts under its own toolbar.
+   */
+  header?: React.ReactNode;
+  /**
+   * Drawn inside the card, under the rows and the pager: the link that adds one
+   * more. Left out while the table is empty, whose own state offers the same.
+   */
+  footer?: React.ReactNode;
 }
+
+/** The one card a table with a header or a footer is drawn in. */
+const CARD_FRAME = "border-border bg-surface rounded-surface overflow-hidden border";
 
 /**
  * Which records are selected, held **above** the query.
@@ -369,6 +384,8 @@ export function DataTable<T>({
   columnPreferences,
   card,
   viewportRows = DEFAULT_VIEWPORT_ROWS,
+  header,
+  footer,
   className,
   ...props
 }: DataTableProps<T>) {
@@ -680,9 +697,20 @@ export function DataTable<T>({
   const coarse = useMediaQuery("(pointer: coarse)");
   const disclosureSlop = coarse ? hitSlop(DISCLOSURE_CONTROL_SIZE) : 0;
 
+  const carded = header !== undefined || footer !== undefined;
+  /** Inside the card, what is not rows keeps off its edges. */
+  const inset = (node: React.ReactNode, edge = "px-4 py-3") =>
+    carded ? <div className={edge}>{node}</div> : node;
+  const cardHead = header !== undefined && (
+    <div className="border-border flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3">
+      {header}
+    </div>
+  );
+
   if (state === "error" && error) {
     return (
-      <section {...props} className={className}>
+      <section {...props} className={cn(carded && CARD_FRAME, className)}>
+        {cardHead}
         {error.switchedOff ? (
           // A part switched off on this install: asking again changes nothing.
           <ErrorState kind="switched-off" requestId={error.requestId} />
@@ -698,7 +726,8 @@ export function DataTable<T>({
 
   if (state === "empty") {
     return (
-      <section {...props} className={className}>
+      <section {...props} className={cn(carded && CARD_FRAME, className)}>
+        {cardHead}
         {isFiltered(query) ? (emptyFiltered ?? empty) : empty}
       </section>
     );
@@ -747,33 +776,41 @@ export function DataTable<T>({
     <section
       aria-busy={loading || undefined}
       {...props}
-      className={cn("flex flex-col gap-4", className)}
+      className={cn("flex flex-col", carded ? CARD_FRAME : "gap-4", className)}
     >
-      {!mobile && columnPreferences && columnPreferences.picker !== "elsewhere" && (
-        <ColumnPicker
-          columns={columns}
-          preferences={columnPreferences.value}
-          onChange={columnPreferences.onChange}
-          lockedId={columns[0]?.id}
-        />
-      )}
+      {cardHead}
+      {!mobile &&
+        columnPreferences &&
+        columnPreferences.picker !== "elsewhere" &&
+        inset(
+          <ColumnPicker
+            columns={columns}
+            preferences={columnPreferences.value}
+            onChange={columnPreferences.onChange}
+            lockedId={columns[0]?.id}
+          />,
+        )}
 
       {mobile ? (
         <>
-          <CardControls
-            columns={shown.filter(canSort)}
-            query={query}
-            disabled={state === "loading"}
-            onQueryChange={onQueryChange}
-            selectPage={
-              selection && {
-                checked: headerChecked,
-                disabled: state === "loading" || selectableIds.length === 0,
-                onChange: togglePage,
-              }
-            }
-          />
+          {(shown.some(canSort) || selection) &&
+            inset(
+              <CardControls
+                columns={shown.filter(canSort)}
+                query={query}
+                disabled={state === "loading"}
+                onQueryChange={onQueryChange}
+                selectPage={
+                  selection && {
+                    checked: headerChecked,
+                    disabled: state === "loading" || selectableIds.length === 0,
+                    onChange: togglePage,
+                  }
+                }
+              />,
+            )}
           <DataTableCards<T>
+            framed={!carded}
             columns={shown}
             headerIndex={headerIndex}
             rows={rows}
@@ -812,7 +849,7 @@ export function DataTable<T>({
         </>
       ) : (
         <TableScroll
-          framed
+          framed={!carded}
           pinFirstColumn
           label={label}
           // Focusable so the window can be scrolled from the keyboard. Windowing
@@ -1044,25 +1081,30 @@ export function DataTable<T>({
         </TableScroll>
       )}
 
-      {!fitsOnOnePage && (
-        <Pager
-          page={page}
-          pageCount={pageCount}
-          pageSize={pageSize}
-          total={total}
-          pageSizes={pageSizes}
-          busy={state === "loading"}
-          refreshing={showRefreshing}
-          counted={endpoint.pagination !== "cursor"}
-          onNext={
-            // A cursor list goes on only with the cursor its last answer gave.
-            result?.nextCursor
-              ? () => onQueryChange({ ...query, page: page + 1, cursor: result.nextCursor! })
-              : undefined
-          }
-          onPage={(next) => onQueryChange(withPage(query, next))}
-          onPageSize={(next) => onQueryChange(withPageSize(query, next))}
-        />
+      {!fitsOnOnePage &&
+        inset(
+          <Pager
+            page={page}
+            pageCount={pageCount}
+            pageSize={pageSize}
+            total={total}
+            pageSizes={pageSizes}
+            busy={state === "loading"}
+            refreshing={showRefreshing}
+            counted={endpoint.pagination !== "cursor"}
+            onNext={
+              // A cursor list goes on only with the cursor its last answer gave.
+              result?.nextCursor
+                ? () => onQueryChange({ ...query, page: page + 1, cursor: result.nextCursor! })
+                : undefined
+            }
+            onPage={(next) => onQueryChange(withPage(query, next))}
+            onPageSize={(next) => onQueryChange(withPageSize(query, next))}
+          />,
+          "border-border border-t px-4 py-3",
+        )}
+      {footer !== undefined && (
+        <div className="border-border flex justify-center border-t px-4 py-2">{footer}</div>
       )}
     </section>
   );

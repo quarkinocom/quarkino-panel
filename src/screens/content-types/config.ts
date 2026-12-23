@@ -289,6 +289,7 @@ export const config: PageConfig = {
                   to: "dialog:detach",
                 },
               ],
+              foot: "attach-a-field",
             },
           ],
           side: [

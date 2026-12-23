@@ -702,6 +702,7 @@ export const config: PageConfig = {
                   to: "dialog:deletePrice",
                 },
               ],
+              foot: "add-a-price",
             },
           ],
         },
@@ -772,6 +773,7 @@ export const config: PageConfig = {
                   to: "dialog:unlink",
                 },
               ],
+              foot: "add-a-translation",
             },
             {
               id: "stats",
