@@ -92,9 +92,30 @@ export function paymentMethodAnswers(): FixtureAnswer[] {
         return ok({
           methods: found,
           providers: [
-            { key: "offline", label: "Offline" },
-            { key: "redirect", label: "Redirect gateway" },
-            { key: "card", label: "Card" },
+            {
+              key: "offline",
+              label: "Offline",
+              labelKey: "payment.provider.offline",
+              localizedLabel: "Offline",
+              credentialFields: [],
+              settingFields: null,
+            },
+            {
+              key: "redirect",
+              label: "Redirect gateway",
+              labelKey: "payment.provider.redirect",
+              localizedLabel: "Redirect gateway",
+              credentialFields: null,
+              settingFields: null,
+            },
+            {
+              key: "card",
+              label: "Card",
+              labelKey: "payment.provider.card",
+              localizedLabel: "Card",
+              credentialFields: null,
+              settingFields: null,
+            },
           ],
           total: found.length,
           page: 1,
