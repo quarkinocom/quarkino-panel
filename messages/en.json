@@ -21913,7 +21913,9 @@
             "all": "Everyone"
           }
         }
-      }
+      },
+      "browser-on": "{browser} on {system}",
+      "nothing": "—"
     },
     "reports": {
       "title": "Reports",

@@ -21913,7 +21913,9 @@
             "all": "همه"
           }
         }
-      }
+      },
+      "browser-on": "{browser} روی {system}",
+      "nothing": "—"
     },
     "reports": {
       "title": "گزارش‌ها",
