@@ -169,7 +169,7 @@ export function NotificationSettings() {
                   <span className="text-theme-sm text-foreground font-medium">
                     {words("channels")}
                   </span>
-                  <p className="bg-surface-raised text-theme-sm text-foreground rounded-lg px-4 py-3">
+                  <p className="bg-surface-raised text-theme-sm text-foreground rounded-panel px-4 py-3">
                     {formatList(
                       group.channels
                         .filter((channel) => channel.enabled)
