@@ -1,9 +1,14 @@
+import type { StatusTone } from "@/components/ui/status-chip";
 import type { Body } from "@/lib/api/shapes";
 import type { ConfirmDialogBinding, ListBinding, PageBinding, Reading } from "@/lib/pages/binding";
 
 import { descriptionOf, everyFeature, groupOf, labelOf, type Feature } from "./features";
 import { BulkDialog } from "./BulkDialog";
 import { RefusedDialog } from "./RefusedDialog";
+
+/** The design's tint for a group: the core in the brand's, the shop in the information one. */
+const toneOf = (group: string, core: boolean | undefined): StatusTone =>
+  core || group === "core" ? "progress" : group === "commerce" ? "info" : "neutral";
 
 /** The server refuses these; the row says why instead of asking it. */
 const held = (feature: Feature) => feature.core || feature.inUseBy.length > 0;
@@ -50,7 +55,7 @@ const list: ListBinding<Feature> = {
     key: { value: (feature) => feature.key },
     group: {
       value: ({ group, core }, { words }) =>
-        group && { label: groupOf(group, words), tone: core ? "info" : "neutral" },
+        group && { label: groupOf(group, words), tone: toneOf(group, core) },
     },
     deps: {
       value: (feature, { words }) =>
@@ -80,7 +85,12 @@ const turned = (enabled: boolean): ConfirmDialogBinding<Feature> => ({
 export const binding: PageBinding = {
   views: { list },
   actions: {
-    "switch-off": { when: (feature: Feature) => feature.enabled && !held(feature) },
+    "switch-off": {
+      when: (feature: Feature) => feature.enabled && !held(feature),
+      // A core feature, or one others need, is drawn on at full strength, and says why it stays.
+      held: (feature: Feature, { words }: Reading) =>
+        feature.enabled && held(feature) ? words(feature.core ? "core" : "needed") : null,
+    },
     "switch-on": { when: (feature: Feature) => !feature.enabled },
     "why-can-t-it-go-off": { when: (feature: Feature) => feature.enabled && held(feature) },
   },
