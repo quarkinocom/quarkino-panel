@@ -9995,7 +9995,7 @@
                 },
                 "type": {
                   "label": "گونه",
-                  "help": "TEXT · TEXTAREA · RICHTEXT · NUMBER · BOOLEAN · DATE · SELECT · MULTISELECT · IMAGE · GALLERY · ALBUM · VIDEO · URL · REFERENCE · GROUP · TAXONOMY"
+                  "help": "چه نوع مقداری در این فیلد نگه داشته می‌شود."
                 },
                 "ref": {
                   "label": "نوع مقصد"
@@ -10414,7 +10414,23 @@
         "not-set": "بدون مقدار",
         "on": "روشن",
         "nothing-changed": "هنوز چیزی را تغییر نداده‌اید.",
-        "source-line-kind": "انواع ردیف سفارش"
+        "source-line-kind": "انواع ردیف سفارش",
+        "type-TEXT": "متن کوتاه",
+        "type-TEXTAREA": "متن چندخطی",
+        "type-RICHTEXT": "متن قالب‌دار",
+        "type-NUMBER": "عدد",
+        "type-BOOLEAN": "بله/خیر",
+        "type-DATE": "تاریخ",
+        "type-SELECT": "یک انتخاب",
+        "type-MULTISELECT": "چند انتخاب",
+        "type-IMAGE": "تصویر",
+        "type-GALLERY": "گالری",
+        "type-ALBUM": "آلبوم",
+        "type-VIDEO": "ویدیو",
+        "type-URL": "نشانی وب",
+        "type-REFERENCE": "ارجاع به نوشته",
+        "type-GROUP": "گروه فیلد",
+        "type-TAXONOMY": "طبقه‌بندی"
       }
     },
     "entries": {

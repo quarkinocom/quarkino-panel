@@ -9995,7 +9995,7 @@
                 },
                 "type": {
                   "label": "Type",
-                  "help": "TEXT · TEXTAREA · RICHTEXT · NUMBER · BOOLEAN · DATE · SELECT · MULTISELECT · IMAGE · GALLERY · ALBUM · VIDEO · URL · REFERENCE · GROUP · TAXONOMY"
+                  "help": "What kind of value this field holds."
                 },
                 "ref": {
                   "label": "Target type"
@@ -10414,7 +10414,23 @@
         "not-set": "Not set",
         "on": "On",
         "nothing-changed": "You have not changed anything yet.",
-        "source-line-kind": "Kinds of order line"
+        "source-line-kind": "Kinds of order line",
+        "type-TEXT": "Short text",
+        "type-TEXTAREA": "Long text",
+        "type-RICHTEXT": "Formatted text",
+        "type-NUMBER": "Number",
+        "type-BOOLEAN": "Yes/no",
+        "type-DATE": "Date",
+        "type-SELECT": "Single choice",
+        "type-MULTISELECT": "Multiple choice",
+        "type-IMAGE": "Image",
+        "type-GALLERY": "Gallery",
+        "type-ALBUM": "Album",
+        "type-VIDEO": "Video",
+        "type-URL": "Web address",
+        "type-REFERENCE": "Reference to an entry",
+        "type-GROUP": "Field group",
+        "type-TAXONOMY": "Taxonomy"
       }
     },
     "entries": {
