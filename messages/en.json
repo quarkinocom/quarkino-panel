@@ -23061,7 +23061,7 @@
                 },
                 "prov": {
                   "label": "App store key",
-                  "help": "Together with the product’s id there, or neither."
+                  "help": "The key the server knows the store by; for Cafe Bazaar: cafebazaar. Together with the product’s id there, or neither."
                 },
                 "pid": {
                   "label": "Product id at the store",
