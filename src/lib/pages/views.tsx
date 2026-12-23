@@ -260,11 +260,18 @@ export function RecordView({
   view: PageRecordView;
   binding: RecordBinding<unknown>;
 }) {
-  const { binding: page, params, reading, t, viewHref } = usePage();
+  const { binding: page, offered, params, reading, t, viewHref } = usePage();
   const tPages = useTranslations("pages");
   const { record, data, error, refetch } = useRecord(binding.source);
 
   const ready = record !== undefined && record !== null;
+  const counted = useRecord(ready ? binding.counts : undefined).record;
+  // A tab that is another page is a link to it, for whoever that page would let in.
+  const shown = view.tabs.filter((tab) => !tab.href || offered(tab.operation));
+  const own = shown.filter((tab) => !tab.href);
+  const links = shown.flatMap((tab) =>
+    tab.href ? [{ id: tab.id, label: t(tab.label), href: tab.href }] : [],
+  );
   const title = ready && binding.title ? binding.title(record, reading) : t(view.title);
   const trail = useTrail(view, title);
   const subject: Subject = {
@@ -290,15 +297,32 @@ export function RecordView({
       ? binding.subtitle(record, reading)
       : view.subtitle && t(view.subtitle);
 
-  const blocks = (tab: string, list: readonly PageBlock[]) =>
-    list.map((block) => (
-      <PageBlockView
-        key={block.id}
-        block={block}
-        binding={binding.blocks[`${tab}.${block.id}`]}
-        subject={subject}
-      />
-    ));
+  const one = (tab: string, block: PageBlock) => (
+    <PageBlockView
+      key={block.id}
+      block={block}
+      binding={binding.blocks[`${tab}.${block.id}`]}
+      subject={subject}
+    />
+  );
+  // Two halves in a row share it on a wide screen; a half alone keeps the whole.
+  const blocks = (tab: string, list: readonly PageBlock[]) => {
+    const drawn: React.ReactNode[] = [];
+    for (let index = 0; index < list.length; index++) {
+      const block = list[index]!;
+      const next = list[index + 1];
+      if (block.width === "half" && next?.width === "half") {
+        drawn.push(
+          <div key={block.id} className="grid gap-8 lg:grid-cols-2">
+            {one(tab, block)}
+            {one(tab, next)}
+          </div>,
+        );
+        index++;
+      } else drawn.push(one(tab, block));
+    }
+    return drawn;
+  };
 
   const shell = (
     <DetailShell
@@ -326,11 +350,13 @@ export function RecordView({
       actions={
         <PageActions actions={view.actions} more={view.more} subject={subject} title={title} />
       }
+      links={ready ? links : []}
       tabs={
         ready
-          ? view.tabs.map((tab) => ({
+          ? own.map((tab) => ({
               id: tab.id,
               label: t(tab.label),
+              badge: counted?.[tab.id] ?? undefined,
               content: (
                 <PageColumns
                   main={blocks(tab.id, tab.main)}
@@ -343,8 +369,8 @@ export function RecordView({
     />
   );
   // A page of blocks is one page: a single tab would lead only to itself.
-  if (ready && view.kind === "blocks" && view.tabs.length === 1) {
-    const [only] = view.tabs;
+  if (ready && view.kind === "blocks" && own.length === 1 && links.length === 0) {
+    const [only] = own;
     return (
       <PageFrame view={view} title={title} subject={subject}>
         <PageColumns

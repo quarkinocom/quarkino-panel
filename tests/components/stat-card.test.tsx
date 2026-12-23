@@ -63,3 +63,27 @@ test("a money change is minor units too, like the value it changes", () => {
   assert.match(container.textContent ?? "", /\$120/);
   assert.doesNotMatch(container.textContent ?? "", /\$12K/);
 });
+
+test("two figures read together stay in their order, left to right, and a missing one is a dash", () => {
+  const { container } = renderPanel(<StatCard label="SSE / WebSocket" value={24} second={118} />);
+  const pair = container.querySelector("[dir=ltr]")!;
+  assert.match(pair.textContent ?? "", /^24 \/ 118$/);
+  const { container: half } = renderPanel(
+    <StatCard label="Auto / manual" value={2} second={null} />,
+  );
+  assert.match(half.textContent ?? "", /2 \/ —/);
+  assert.doesNotMatch(half.textContent ?? "", /\/ 0/);
+});
+
+test("a chip under the figure, and a figure that is not a number", () => {
+  const { getByText } = renderPanel(
+    <StatCard
+      label="Last run"
+      value={null}
+      figure={<time>last night</time>}
+      chip={{ label: "slow readers", tone: "warning" }}
+    />,
+  );
+  assert.ok(getByText("last night"));
+  assert.ok(getByText("slow readers"));
+});

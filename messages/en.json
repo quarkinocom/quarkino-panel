@@ -3163,7 +3163,6 @@
               "label": "Build and modules",
               "main": {
                 "stats": {
-                  "note": "Unknown migrations above zero mean the database is newer than the code.",
                   "items": {
                     "version": {
                       "label": "Version"
@@ -3318,6 +3317,12 @@
                   }
                 }
               }
+            },
+            "data-retention": {
+              "label": "Data retention"
+            },
+            "live-connections": {
+              "label": "Live connections"
             }
           }
         },
@@ -3381,6 +3386,16 @@
         "no-modules": "No modules",
         "no-queues": "No queues",
         "no-points": "No extension points",
+        "unknown-note": "Above 0: the database is newer than the code",
+        "module": {
+          "kernel": "Kernel",
+          "content": "Content",
+          "wallet": "Wallet",
+          "payments": "Payments",
+          "commerce": "Commerce",
+          "engagement": "Engagement",
+          "chat_bots": "Chat bots"
+        },
         "upgrade": {
           "RUNNING": "Running",
           "COMPLETED": "Completed",
@@ -5402,8 +5417,7 @@
         "today": "Today",
         "average": "Daily average {count, number}",
         "week": "This week",
-        "automatic": "Automatic this week",
-        "manual": "Manual this week",
+        "auto-manual": "Automatic / manual (week)",
         "ending": "Ending soonest",
         "no-blocks": "No address is blocked",
         "all": "All",
@@ -18012,8 +18026,7 @@
         "partial-title": "Only one process reported",
         "partial-body": "The store of the counts could not be read, so only the process that answered is listed.",
         "connections": "Connections",
-        "sse": "SSE",
-        "websocket": "WebSocket",
+        "transport": "SSE / WebSocket",
         "published": "Published last hour",
         "dropped": "Dropped last hour",
         "slow-readers": "Slow readers: {count, number}",
@@ -18026,6 +18039,8 @@
         "refused": "Refused",
         "reported": "Reported",
         "this-process": "This process",
+        "connections-count": "Connections: {count, number}",
+        "topics-count": "Topics: {count, number}",
         "role-api": "api",
         "role-worker": "worker",
         "queue-empty": "Empty",

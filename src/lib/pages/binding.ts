@@ -296,6 +296,11 @@ export interface RecordBinding<T> {
   chips?(record: T, reading: Reading): Chip[];
   /** By `<tab>.<block>`, and `callout` for the one above the tabs. */
   blocks: Readonly<Record<string, BlockBinding>>;
+  /**
+   * How many each tab holds, by the tab's id, drawn beside its name. Read on its
+   * own, so a tab whose count failed is still a tab. `null` shows no number.
+   */
+  counts?: RecordSource<Readonly<Record<string, number | null>>>;
 }
 
 /** What a dialog is opened with when the server wants to be told twice. */
@@ -357,9 +362,13 @@ export interface FieldsBlockBinding<T> extends Sourced<T> {
   kind: "fields";
   rows: Readonly<Record<string, Fact<T>>>;
 }
+export interface StatFact<T> extends Fact<T> {
+  /** A word under the figure, as a chip: what the figure means, or why it is worth a look. */
+  chip?(record: T, reading: Reading): Chip | null | undefined;
+}
 export interface StatsBlockBinding<T> extends Sourced<T> {
   kind: "stats";
-  items: Readonly<Record<string, Fact<T>>>;
+  items: Readonly<Record<string, StatFact<T>>>;
 }
 export interface TableBlockBinding<Row> extends RowSource<Row> {
   kind: "table";
