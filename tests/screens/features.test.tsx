@@ -43,7 +43,7 @@ test("a feature something else needs, or a core one, does not switch off", async
   renderScreen(<FeaturesScreen />, all);
   assert.equal(((await switchOf("Catalogue")) as HTMLButtonElement).disabled, true);
   assert.equal(((await switchOf("Settings")) as HTMLButtonElement).disabled, true);
-  assert.equal(((await switchOf("Checkout")) as HTMLButtonElement).disabled, false);
+  assert.equal(((await switchOf("Checkout and orders")) as HTMLButtonElement).disabled, false);
 });
 
 test("who may only read sees the state and no way to change it", async () => {
