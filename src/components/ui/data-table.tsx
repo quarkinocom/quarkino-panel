@@ -10,6 +10,7 @@ import { DataTableCards, type DataTableCard } from "@/components/ui/data-table-c
 import { rowWindow, type OpenPanel } from "@/components/ui/data-table-window";
 import { DISCLOSURE_CONTROL_SIZE, hitSlop } from "@/components/ui/hit-slop";
 import { ErrorState } from "@/components/ui/error-state";
+import { Pagination } from "@/components/ui/pagination";
 import { NativeSelect } from "@/components/ui/native-select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/spinner";
@@ -383,6 +384,17 @@ export function DataTable<T>({
   const total = result?.total ?? 0;
   const page = result?.page ?? query.page;
   const pageCount = pageCountFor(total, pageSize);
+  /**
+   * Nothing to page through and no smaller size to choose: every row is here.
+   * A list that has every row in hand (`capped`) has no pages at all, and a
+   * short one on its first page would offer a bar whose every control does
+   * nothing. The bar comes back as soon as there is a second page.
+   */
+  const fitsOnOnePage =
+    result !== undefined &&
+    page === 1 &&
+    !result.hasMore &&
+    (endpoint.pagination === "capped" || total <= Math.min(...pageSizes));
 
   const sortOf = React.useCallback(
     (column: DataColumn<T>) => sortDirectionFor(query, column.sortField ?? column.id),
@@ -787,6 +799,7 @@ export function DataTable<T>({
         </>
       ) : (
         <TableScroll
+          framed
           pinFirstColumn
           label={label}
           // Focusable so the window can be scrolled from the keyboard. Windowing
@@ -801,6 +814,9 @@ export function DataTable<T>({
           }
           style={virtualise ? { maxHeight: viewportRows * rowHeight } : undefined}
           className={cn(
+            // A pinned cell is filled so the rows scrolling under it do not show
+            // through; a selected row's pinned cell takes the selection's fill.
+            "[&_tbody_tr[data-selected]>*:first-child]:bg-primary-subtle",
             virtualise && "focus-visible:outline-ring overflow-y-auto focus-visible:outline-2",
           )}
         >
@@ -845,7 +861,7 @@ export function DataTable<T>({
               </colgroup>
             )}
 
-            <TableHeader className={cn(virtualise && "bg-surface z-raised sticky top-0")}>
+            <TableHeader className={cn("bg-surface-raised", virtualise && "z-raised sticky top-0")}>
               <TableRow
                 ref={head}
                 aria-rowindex={virtualise ? 1 : undefined}
@@ -1015,17 +1031,19 @@ export function DataTable<T>({
         </TableScroll>
       )}
 
-      <Pager
-        page={page}
-        pageCount={pageCount}
-        pageSize={pageSize}
-        total={total}
-        pageSizes={pageSizes}
-        busy={state === "loading"}
-        refreshing={showRefreshing}
-        onPage={(next) => onQueryChange(withPage(query, next))}
-        onPageSize={(next) => onQueryChange(withPageSize(query, next))}
-      />
+      {!fitsOnOnePage && (
+        <Pager
+          page={page}
+          pageCount={pageCount}
+          pageSize={pageSize}
+          total={total}
+          pageSizes={pageSizes}
+          busy={state === "loading"}
+          refreshing={showRefreshing}
+          onPage={(next) => onQueryChange(withPage(query, next))}
+          onPageSize={(next) => onQueryChange(withPageSize(query, next))}
+        />
+      )}
     </section>
   );
 }
@@ -1184,14 +1202,10 @@ interface PagerProps {
 }
 
 /**
- * The pager, and the focus problem it exists to solve.
- *
- * Paging with the keyboard normally loses focus at the ends: you press Next
- * until the button disables itself, and the browser drops focus to the top of
- * the document — so the operator's next Tab starts the page again. So when the
- * control that had focus becomes disabled, focus moves to its sibling, and the
- * new page is announced through a polite live region rather than by moving the
- * keyboard into the table.
+ * The pager: how many rows a page holds, how many there are, and the page
+ * numbers. The numbers are `Pagination`'s, the one numbered pager every list
+ * and every other paged surface draws, which also keeps focus on an arrow that
+ * disables itself and announces the page it lands on.
  */
 function Pager({
   page,
@@ -1206,37 +1220,6 @@ function Pager({
 }: PagerProps) {
   const t = useTranslations("tables.data");
   const locale = useLocale();
-  const previous = React.useRef<HTMLButtonElement>(null);
-  const next = React.useRef<HTMLButtonElement>(null);
-
-  const atStart = page <= 1;
-  const atEnd = page >= pageCount;
-
-  /**
-   * Which control to rescue focus to, decided **at click time**.
-   *
-   * The obvious version — look at `document.activeElement` in an effect and
-   * see whether it is now disabled — cannot work, and it took watching it fail
-   * to see why: the browser blurs a focused element the instant it becomes
-   * disabled, which happens during the commit, so by the time an effect runs
-   * `activeElement` is already `body` and there is nothing left to recognise.
-   *
-   * At click time we already know: pressing Next on the second-to-last page
-   * will disable Next. So the decision is made there and carried out when the
-   * page actually lands.
-   */
-  const rescue = React.useRef<"previous" | "next" | null>(null);
-
-  React.useEffect(() => {
-    const target = rescue.current;
-    if (!target) return;
-    rescue.current = null;
-    // A one-page list disables both; `.focus()` on a disabled button is a
-    // no-op and focus stays where the browser put it. There is no better
-    // target to invent.
-    (target === "previous" ? previous : next).current?.focus();
-  }, [page, atStart, atEnd]);
-
   const sizeId = React.useId();
 
   return (
@@ -1265,78 +1248,19 @@ function Pager({
         {refreshing && <Spinner size="sm" className="text-foreground-subtle" />}
       </div>
 
-      <div className="flex items-center gap-3">
+      <div className="flex flex-wrap items-center gap-3">
         <p className="text-theme-xs text-foreground-subtle tabular-nums">
-          {t("page-of", { page, pages: pageCount })} · {t("record-count", { count: total })}
+          {t("record-count", { count: total })}
         </p>
-        <div className="flex items-center gap-2">
-          <PageButton
-            ref={previous}
-            disabled={atStart || busy}
-            onClick={() => {
-              if (page - 1 <= 1) rescue.current = "next";
-              onPage(page - 1);
-            }}
-          >
-            <Chevron back />
-            <span className="sr-only">{t("previous")}</span>
-          </PageButton>
-          <PageButton
-            ref={next}
-            disabled={atEnd || busy}
-            onClick={() => {
-              if (page + 1 >= pageCount) rescue.current = "previous";
-              onPage(page + 1);
-            }}
-          >
-            <Chevron />
-            <span className="sr-only">{t("next")}</span>
-          </PageButton>
-        </div>
+        <Pagination
+          page={page}
+          pageCount={Math.max(1, pageCount)}
+          onPageChange={onPage}
+          busy={busy}
+          variant="pill"
+        />
       </div>
-
-      {/* Politely: the operator asked for the page, so they are not surprised
-          by it arriving — but a keyboard user who never moved focus needs to
-          be told that anything happened at all. */}
-      <p aria-live="polite" className="sr-only">
-        {t("page-of", { page, pages: pageCount })}
-      </p>
     </div>
-  );
-}
-
-const PageButton = React.forwardRef<HTMLButtonElement, React.ComponentPropsWithoutRef<"button">>(
-  function PageButton({ className, ...props }, ref) {
-    return (
-      <button
-        ref={ref}
-        type="button"
-        {...props}
-        className={cn(
-          "border-border-strong bg-surface text-foreground-muted hover:text-foreground focus-visible:outline-ring rounded-control flex h-9 w-9 items-center justify-center border transition-colors focus-visible:outline-2 focus-visible:outline-offset-2",
-          "disabled:cursor-not-allowed disabled:opacity-40",
-          className,
-        )}
-      />
-    );
-  },
-);
-
-/** Direction-encoding, so it mirrors — `a11y-rtl`'s own example of one that must. */
-function Chevron({ back }: { back?: boolean }) {
-  return (
-    <svg
-      className={cn("h-4 w-4 rtl:-scale-x-100", back && "-scale-x-100 rtl:scale-x-100")}
-      viewBox="0 0 16 16"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="m6 3 5 5-5 5" />
-    </svg>
   );
 }
 

@@ -193,7 +193,7 @@ const create: FormBinding<Broadcast> = {
   fields,
   blocks: {
     // An empty Channel field says nothing about why: this does, and leads to the fix.
-    "no-channel": {
+    "no-channel-to-send-on": {
       kind: "callout",
       source: {
         operation: listNotificationChannels,
@@ -262,7 +262,7 @@ export const binding: PageBinding = {
   views: { list, detail, form: create },
   actions: {
     "edit-draft": { when: isDraft },
-    "set-up-channel": { href: () => CHANNELS },
+    "set-up-a-channel": { href: () => CHANNELS },
     "test-and-estimate": { when: isDraft },
     send: { when: (broadcast: Listed) => isDraft(broadcast) && broadcast.audience.available },
     stop: { when: isUnderway },

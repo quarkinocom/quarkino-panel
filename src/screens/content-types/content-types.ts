@@ -47,10 +47,14 @@ export const MEMBER_TYPES = [
 ] as const satisfies readonly FieldType[];
 
 const POINTS = ["SELECT", "MULTISELECT", "REFERENCE", "TAXONOMY"];
-export const typeChip = (type: string | undefined): Chip | null =>
+/** A type the panel knows by its own word; one it does not is shown as the server names it. */
+export const typeName = (type: string, { words }: Pick<Reading, "words">) =>
+  (FIELD_TYPES as readonly string[]).includes(type) ? words(`type-${type}`) : type;
+
+export const typeChip = (type: string | undefined, reading: Pick<Reading, "words">): Chip | null =>
   type
     ? {
-        label: type,
+        label: typeName(type, reading),
         tone: type === "GROUP" ? "progress" : POINTS.includes(type) ? "info" : "neutral",
       }
     : null;

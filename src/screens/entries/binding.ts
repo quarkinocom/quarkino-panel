@@ -107,7 +107,7 @@ const list: ListBinding<EntryRow> = {
     title: { value: named, sort: "title" },
     type: typeColumn,
     status: { value: chipsOf },
-    loc: { value: ({ locale }) => locale },
+    loc: { value: ({ locale }, reading) => locale && languageName(locale, reading) },
     author: { value: ({ author }) => author?.displayName },
     updated: { value: ({ updatedAt }) => updatedAt, sort: "updatedAt" },
   },
@@ -197,7 +197,7 @@ const group: TableBlockBinding<Sister> = {
   rowParams: ({ id }) => ({ id: id! }),
   empty: "no-sisters",
   columns: {
-    loc: { value: ({ locale }) => locale },
+    loc: { value: ({ locale }, reading) => locale && languageName(locale, reading) },
     t: { value: named },
     s: { value: ({ status }, reading) => statusChip(status, reading) },
   },

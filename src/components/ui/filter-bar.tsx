@@ -1,6 +1,6 @@
 "use client";
 
-import { SlidersHorizontal } from "lucide-react";
+import { Check, SlidersHorizontal } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import * as React from "react";
 
@@ -45,7 +45,13 @@ export interface FilterOption {
   count?: number;
 }
 
-export type FilterKind = "select" | "multiselect" | "date-range" | "boolean";
+/**
+ * `toggle` is a filter with one way to be on — "only the reported ones", "the
+ * switched-off ones too" — drawn as a button that shows it is pressed and sends
+ * its one option's value, or nothing. A select of one option offers the same
+ * words twice and never says whether it is on.
+ */
+export type FilterKind = "select" | "multiselect" | "date-range" | "boolean" | "toggle";
 
 /**
  * Where the controls live.
@@ -422,6 +428,24 @@ function FilterControl({
         onValueChange={(next) => onQueryChange(withFilter(query, filter.key, next))}
         className="w-52"
       />
+    );
+  }
+
+  if (filter.kind === "toggle") {
+    const on = options[0]?.value ?? "true";
+    const pressed = value !== undefined && value !== null && String(value) === on;
+    return (
+      <Button
+        type="button"
+        size="sm"
+        variant="outline"
+        aria-pressed={pressed}
+        onClick={() => onQueryChange(withFilter(query, filter.key, pressed ? undefined : on))}
+        className={cn("h-10", pressed && "border-primary bg-primary-subtle text-primary")}
+      >
+        {pressed && <Check aria-hidden="true" className="size-4" />}
+        {options[0] ? label(options[0]) : filter.label}
+      </Button>
     );
   }
 

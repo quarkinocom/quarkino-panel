@@ -169,7 +169,12 @@ export function specFormAnswers(): FixtureAnswer[] {
       createSpecForm,
       ({ body }) => {
         if (forms.some((one) => one.key === body.key)) {
-          return refuse(409, "CONFLICT", "spec.form_key_taken", "A form with this key exists.");
+          return refuse(
+            409,
+            "CONFLICT",
+            "spec.a_spec_form_with_that_key",
+            "A form with this key exists.",
+          );
         }
         made += 1;
         const created = form(`spf_new_${made}`, String(body.key), String(body.name), [], {
@@ -263,7 +268,12 @@ export function specFormAnswers(): FixtureAnswer[] {
           one.keys.some((other) => other.key === body.key),
         );
         if (taken) {
-          return refuse(409, "CONFLICT", "spec.key_taken", "This key exists in this form.");
+          return refuse(
+            409,
+            "CONFLICT",
+            "spec.a_key_with_that_machine_key",
+            "This key exists in this form.",
+          );
         }
         made += 1;
         const added = key(

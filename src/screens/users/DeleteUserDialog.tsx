@@ -27,7 +27,9 @@ export function DeleteUserDialog({ record, onClose }: CustomDialogProps) {
       description={t("dialogs.delete.body")}
       confirmLabel={t("dialogs.delete.confirm.label")}
       cancelLabel={tPages("cancel")}
-      typed="DELETE"
+      // The operator's own word, and the Latin one that every panel has asked for.
+      typed={reading.words("delete-word")}
+      typedAlso={["DELETE"]}
       onConfirm={async () => {
         await perform(deleteUser, { params: { id: user.id } });
         toast({ title: t("dialogs.delete.toast"), variant: "success" });

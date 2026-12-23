@@ -23,6 +23,13 @@ export const LEVELS: readonly Level[] = [
   "NEIGHBOURHOOD",
 ];
 
+/** A level the contract names; a read answers it as a plain string. */
+export const isLevel = (value: string): value is Level =>
+  (LEVELS as readonly string[]).includes(value);
+
+/** How deep a level is, from the top; one the panel does not know counts as the top. */
+export const depthOf = (level: string): number => (isLevel(level) ? LEVELS.indexOf(level) : -1);
+
 /** The one the address names. */
 export const thisDivision = {
   operation: getDivision,
