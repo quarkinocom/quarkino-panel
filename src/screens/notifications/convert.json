@@ -751,6 +751,7 @@
     "button-data-max": [
       "دادهٔ هر دکمه حداکثر {bytes, number} بایت است: همین تعداد حرف لاتین، یا نصف آن حرف فارسی. داده‌ای که متغیر دارد هنگام ارسال بررسی می‌شود.",
       "A button’s data holds up to {bytes, number} bytes: that many Latin letters, or half as many Persian ones. Data with a variable in it is checked when the message is sent."
-    ]
+    ],
+    "variable-example": ["مثلاً {example}", "For example {example}"]
   }
 }

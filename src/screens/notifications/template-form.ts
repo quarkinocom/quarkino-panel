@@ -5,6 +5,8 @@ import type { Chip, Reading } from "@/lib/pages/binding";
 import { FIELD_TYPES } from "@/lib/pages/field-types";
 import type { RowsConfig } from "@/lib/pages/rows-field";
 
+import { placeholderOf, variablesOf } from "./notifications";
+
 type Saved = Answer<"getNotificationTemplate">;
 type Buttons = NonNullable<Body<"saveNotificationTemplate">["buttons"]>;
 
@@ -52,9 +54,6 @@ export const EMAIL_FEATURES: readonly EditorFeature[] = [
   "align",
 ];
 
-/** A variable as a template names it. */
-const placeholder = (name: string) => `{{${name}}}`;
-
 /**
  * The form for one text, drawn for the channel it goes out on — because each
  * renders its body differently, and a form that let somebody write what the
@@ -73,14 +72,16 @@ export const templateFields = (
     supportsButtons,
     channelKind,
     variables,
-  }: Pick<Saved, "supportsButtons" | "channelKind" | "variables">,
+    variableInfo,
+  }: Pick<Saved, "supportsButtons" | "channelKind" | "variables" | "variableInfo">,
   { words }: Reading,
   limits?: ChannelLimits,
 ): FieldMetadata[] => {
-  const insert = variables.map((name) => ({
+  const insert = variablesOf({ variables, variableInfo }).map(({ name, example }) => ({
     key: name,
-    label: placeholder(name),
-    text: placeholder(name),
+    label: placeholderOf(name),
+    text: placeholderOf(name),
+    ...(example ? { description: words("variable-example", { example }) } : {}),
   }));
   const offered = insert.length > 0 ? { insert, insertLabel: words("insert-variable") } : {};
   const titled = channelKind === "push" || channelKind === "inbox";

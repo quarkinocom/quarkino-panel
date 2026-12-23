@@ -16159,7 +16159,8 @@
         "body-chat-help": "Plain text. *bold*, _italic_ and links (the label in square brackets, then the address in round brackets) are formatted by the messenger; put \\ before one of these marks to show it as it is.",
         "body-line-help": "Sent as one paragraph of plain text: line breaks become spaces.",
         "buttons-max": "Up to {count, number} buttons.",
-        "button-data-max": "A button’s data holds up to {bytes, number} bytes: that many Latin letters, or half as many Persian ones. Data with a variable in it is checked when the message is sent."
+        "button-data-max": "A button’s data holds up to {bytes, number} bytes: that many Latin letters, or half as many Persian ones. Data with a variable in it is checked when the message is sent.",
+        "variable-example": "For example {example}"
       }
     },
     "orders": {

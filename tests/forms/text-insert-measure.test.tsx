@@ -95,6 +95,38 @@ test(
   },
 );
 
+test(
+  "a piece of text with a description is still called by its label",
+  { timeout: LIMIT },
+  async () => {
+    renderPanel(
+      <Harness
+        field={{
+          key: "body",
+          type: "TEXTAREA",
+          label: "Body",
+          required: false,
+          config: {
+            insert: [
+              { key: "total", label: "{{total}}", text: "{{total}}", description: "e.g. 120" },
+            ],
+            insertLabel: "Insert a variable",
+          },
+        }}
+      />,
+    );
+    fireEvent.keyDown(await screen.findByRole("button", { name: "Insert a variable" }), {
+      key: "Enter",
+    });
+    const item = await screen.findByRole("menuitem", { name: "{{total}}" });
+    const about = document.getElementById(item.getAttribute("aria-describedby") ?? "");
+    assert.equal(about?.textContent, "e.g. 120");
+    fireEvent.click(item);
+    const box = screen.getByRole("textbox", { name: "Body" }) as HTMLTextAreaElement;
+    assert.equal(box.value, "{{total}}");
+  },
+);
+
 test("read-only offers nothing to insert", { timeout: LIMIT }, () => {
   renderPanel(
     <Harness

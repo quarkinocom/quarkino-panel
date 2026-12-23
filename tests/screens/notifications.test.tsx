@@ -655,6 +655,21 @@ test(
   },
 );
 
+test(
+  "a variable is offered by the name a text writes, with what a value looks like",
+  { timeout: 30_000 },
+  async () => {
+    renderScreen(template("sms"), as);
+    // Beside the text: each one the event has, and an example where the server has one.
+    assert.ok(await screen.findByText("For example Q-10482"));
+    const menus = await screen.findAllByRole("button", { name: "Insert a variable" });
+    fireEvent.keyDown(menus.at(-1)!, { key: "Enter" });
+    const item = await screen.findByRole("menuitem", { name: "{{orderTotal}}" });
+    const about = document.getElementById(item.getAttribute("aria-describedby") ?? "");
+    assert.equal(about?.textContent, "For example 1,250,000");
+  },
+);
+
 test("a push is a title and one plain paragraph, counted", { timeout: 30_000 }, async () => {
   renderScreen(template("push"), as);
   assert.equal(

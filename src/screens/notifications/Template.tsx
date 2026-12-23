@@ -127,7 +127,7 @@ export function Template() {
                 <CardTitle>{words("allowed-variables")}</CardTitle>
               </CardHeader>
               <CardContent>
-                <VariableList names={saved.variables} />
+                <VariableList declared={saved} />
               </CardContent>
             </Card>
             {event.record && <OtherTexts texts={textsOf(event.record, locales)} open={open} />}
