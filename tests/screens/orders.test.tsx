@@ -167,6 +167,8 @@ test("the timeline has the events and the remarks, each with who wrote it", asyn
   renderScreen(detail("ord_1"), as);
   await tab("Timeline");
   assert.ok(await screen.findByText("Order placed."));
+  // Each event is named by the state it reached, the server's line under it.
+  assert.ok(screen.getAllByText("Pending payment").length > 0);
   assert.ok(await screen.findByText("The customer asked us to call before sending."));
   assert.ok(screen.getByText("Sara Mohammadi"));
 });
@@ -231,6 +233,24 @@ test("the moves are the ones the server offers this operator, not every move the
   const dialog = await screen.findByRole("dialog");
   await within(dialog).findByRole("radio", { name: "Send to the workshop" });
   assert.equal(within(dialog).getAllByRole("radio").length, 1);
+});
+
+test("a move the server shipped is named in Persian, and a renamed one as it was named", async () => {
+  renderScreen(detail("ord_1"), {
+    ...as,
+    locale: "fa",
+    answer: orderSaying("ord_1", (body) => {
+      body.availableMoves = [
+        { key: "cancel_paid", label: "Order cancelled", status: "cancelled" },
+        { key: "ship", label: "Off to the depot", status: "shipped" },
+      ];
+    }),
+  });
+  fireEvent.click(await screen.findByRole("button", { name: "تغییر وضعیت" }));
+  const dialog = await screen.findByRole("dialog");
+  await within(dialog).findByRole("radio", { name: "لغو سفارش پرداخت‌شده" });
+  assert.ok(within(dialog).getByRole("radio", { name: "Off to the depot" }));
+  assert.ok(within(dialog).queryByRole("radio", { name: "Order cancelled" }) === null);
 });
 
 test("a move the server does not offer this operator is not among them", async () => {

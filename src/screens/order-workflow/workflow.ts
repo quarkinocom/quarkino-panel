@@ -39,7 +39,8 @@ const SHIPPED_STATES = [
  * server sends no key for a label, so a label still the shipped one is the only
  * sign nobody renamed the move; any other is the operator's and is shown as is.
  */
-const SHIPPED_MOVES: Readonly<Record<string, string>> = {
+/** The moves the server ships, by key, with the label it ships each under. */
+export const SHIPPED_MOVES: Readonly<Record<string, string>> = {
   finalise_draft: "Order finalised",
   abandon_draft: "Draft abandoned",
   settle_payment: "Payment received",

@@ -17485,6 +17485,19 @@
           "standard": "Standard rate",
           "zero": "Zero-rated",
           "exempt": "Exempt"
+        },
+        "event-created": "Order placed",
+        "move": {
+          "finalise_draft": "Order finalised",
+          "abandon_draft": "Draft abandoned",
+          "settle_payment": "Payment received",
+          "hand_to_courier": "Handed to the courier",
+          "ship": "Shipped",
+          "out_for_delivery": "Out for delivery",
+          "deliver": "Delivered",
+          "cancel_unpaid": "Order cancelled",
+          "cancel_paid": "Order cancelled",
+          "refund": "Order refunded"
         }
       }
     },

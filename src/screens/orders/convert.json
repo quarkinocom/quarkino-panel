@@ -748,7 +748,18 @@
     "draft-for": ["پیش‌نویس برای {who}", "Draft for {who}"],
     "class-name.standard": ["نرخ استاندارد", "Standard rate"],
     "class-name.zero": ["نرخ صفر", "Zero-rated"],
-    "class-name.exempt": ["معاف", "Exempt"]
+    "class-name.exempt": ["معاف", "Exempt"],
+    "event-created": ["سفارش ثبت شد", "Order placed"],
+    "move.finalise_draft": ["نهایی کردن پیش‌نویس", "Order finalised"],
+    "move.abandon_draft": ["رها کردن پیش‌نویس", "Draft abandoned"],
+    "move.settle_payment": ["تسویهٔ پرداخت", "Payment received"],
+    "move.hand_to_courier": ["تحویل به پیک", "Handed to the courier"],
+    "move.ship": ["ارسال", "Shipped"],
+    "move.out_for_delivery": ["در راه تحویل", "Out for delivery"],
+    "move.deliver": ["تحویل", "Delivered"],
+    "move.cancel_unpaid": ["لغو سفارش پرداخت‌نشده", "Order cancelled"],
+    "move.cancel_paid": ["لغو سفارش پرداخت‌شده", "Order cancelled"],
+    "move.refund": ["بازپرداخت", "Order refunded"]
   },
   "ids": {
     "views.detail.tabs.overview.main.money.rows.code-welcome": "discount",
