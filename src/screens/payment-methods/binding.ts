@@ -277,3 +277,6 @@ export const bindingFor = (read: ProvidersRead): PageBinding => ({
     credentials: { kind: "custom", Component: CredentialsDialog },
   },
 });
+
+/** The page before any provider is read: the shape every screen's check reads. */
+export const binding: PageBinding = bindingFor({ loading: false, failed: false });
