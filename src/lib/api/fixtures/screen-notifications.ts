@@ -852,19 +852,20 @@ export function notificationAnswers(): FixtureAnswer[] {
         const { config, ...rest } = body as Body<"updateNotificationChannel">;
         // As the server holds it: a field the stored secret is scoped to, changed,
         // asks for every secret held again, and refuses on each of them.
-        const fields = found.configFields ?? [];
+        const sent: Record<string, unknown> = config ?? {};
+        const fields = (found.configFields ?? []).flatMap((field) =>
+          field.name ? [{ ...field, name: field.name }] : [],
+        );
         const rebound = fields.filter(
           ({ name, scopesSecret }) =>
-            scopesSecret &&
-            config?.[name] !== undefined &&
-            config[name] !== (found.config[name] ?? null),
+            scopesSecret && sent[name] !== undefined && sent[name] !== (found.config[name] ?? null),
         );
         const stale = fields.filter(
           ({ name, secret, systemOwned }) =>
             secret &&
             !systemOwned &&
             found.config[`has${name.charAt(0).toUpperCase()}${name.slice(1)}`] === true &&
-            !(typeof config?.[name] === "string" && config[name] !== ""),
+            !(typeof sent[name] === "string" && sent[name] !== ""),
         );
         if (rebound.length > 0 && stale.length > 0) {
           const message = "Enter the secret again for the new destination.";
