@@ -147,6 +147,15 @@ test("the thresholds say how long each block lasts", async () => {
   assert.ok(within(row).getByText("Refuses"));
 });
 
+test("a role that may not read security is refused once, before anything is asked", async () => {
+  const { sent } = renderScreen(<SecurityScreen view="overview" />, { permissions: ["content.*"] });
+  assert.ok(await screen.findByText("Not permitted"));
+  assert.deepEqual(
+    sent.filter(({ path }) => path.startsWith("/admin/security")),
+    [],
+  );
+});
+
 test("in Persian, the thresholds and the sign-in methods are named, not keyed", async () => {
   show(<SecurityScreen view="policies" />, { locale: "fa" });
   assert.ok((await screen.findAllByText("ورود")).length > 0);

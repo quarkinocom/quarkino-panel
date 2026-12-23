@@ -101,9 +101,16 @@ function PageFrame({
 export function ListView({ view, binding }: { view: PageListView; binding: ListBinding<unknown> }) {
   const { t, reading, params, offered } = usePage();
   const tPages = useTranslations("pages");
+  const { session } = useSession();
   const title = t(view.title, params);
   const [asked, ask] = useListQueryUrl(PAGE);
-  const saved = usePageSavedViews(binding.savedViews, asked, ask, PAGE);
+  // Views of a list this role may not read would be refused with it.
+  const saved = usePageSavedViews(
+    offered(binding.operation) ? binding.savedViews : undefined,
+    asked,
+    ask,
+    PAGE,
+  );
   const { query, setQuery } = saved;
   const rows = useRows(binding, query);
   const { result, error, endpoint } = rows;
@@ -116,8 +123,13 @@ export function ListView({ view, binding }: { view: PageListView; binding: ListB
     setTicked((now) => new Map([...ids].map((id) => [id, here.get(id) ?? now.get(id) ?? id])));
   const { bulk } = binding;
 
-  const offers = (view.filters ?? []).flatMap(({ id }) => {
+  // Choices this role may not read are not asked for: the answer would be a refusal.
+  const readable = (id: string) => {
     const choices = binding.filters?.[id]?.choices;
+    return choices !== undefined && offered(choices.operation) ? choices : undefined;
+  };
+  const offers = (view.filters ?? []).flatMap(({ id }) => {
+    const choices = readable(id);
     return choices ? [{ id, choices }] : [];
   });
   const { byId } = useChoices(offers);
@@ -125,6 +137,8 @@ export function ListView({ view, binding }: { view: PageListView; binding: ListB
     const own = binding.filters?.[filter.id];
     if (own?.range) return [{ key: own.key, kind: "date-range", label: t(filter.label) }];
     if (!own) return [];
+    // A filter made only of choices that cannot be read has nothing to offer.
+    if (own.choices && !own.options && !readable(filter.id)) return [];
     const options = [...(own.options?.(reading, rows.every) ?? []), ...(byId[filter.id] ?? [])];
     // One way to be on is a toggle: a select of one option says it twice.
     const toggle = options.length === 1 && !own.choices;
@@ -140,6 +154,10 @@ export function ListView({ view, binding }: { view: PageListView; binding: ListB
     />
   );
 
+  // A list that waits for a search asks nothing until then, so nothing refuses
+  // it either: a role that may not read it is told so before it types.
+  const refused =
+    !result && (error?.status === 403 || (session !== null && !offered(binding.operation)));
   // A filter that shows what the list leaves out by default, not yet asked for.
   const hidden = Object.values(binding.filters ?? {}).find(
     (filter) => filter.reveals !== undefined && query.filters?.[filter.key] === undefined,
@@ -166,10 +184,10 @@ export function ListView({ view, binding }: { view: PageListView; binding: ListB
     );
 
   // Refused is not failed: a retry would be refused again.
-  if (!result && error?.status === 403) {
+  if (refused) {
     return (
       <PageFrame view={{ ...view, actions: undefined }} title={title}>
-        <ErrorState kind="forbidden" message={error.message} />
+        <ErrorState kind="forbidden" message={error?.message} />
       </PageFrame>
     );
   }

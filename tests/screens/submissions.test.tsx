@@ -84,7 +84,10 @@ test("the export asks for the form picked and is saved under the server's name",
   t.mock.method(window.HTMLAnchorElement.prototype, "click", function (this: HTMLAnchorElement) {
     saved.push(this.download);
   });
-  const { sent } = renderScreen(<SubmissionsScreen view="list" />, as);
+  // The forms to pick from are read with their own permission.
+  const { sent } = renderScreen(<SubmissionsScreen view="list" />, {
+    permissions: [...as.permissions, "forms.list"],
+  });
   fireEvent.click(await screen.findByRole("button", { name: "Export a form’s leads" }));
   const dialog = await screen.findByRole("dialog");
   await within(dialog).findByRole("option", { name: "Request a quote" });
@@ -102,4 +105,18 @@ test("the list is asked for a form by its slug", async () => {
   await screen.findByRole("link", { name: /^Old Sender/ });
   const asked = sent.find(({ path }) => path === "/admin/submissions/");
   assert.equal(asked?.query?.formSlug, "contact");
+});
+
+test("the form filter is offered only to a role that may read the forms", async () => {
+  const first = renderScreen(<SubmissionsScreen view="list" />, {
+    permissions: ["submissions.*", "forms.list"],
+  });
+  await waitFor(() => assert.ok(first.sent.some(({ path }) => path.startsWith("/admin/forms"))));
+  first.unmount();
+  const { sent } = renderScreen(<SubmissionsScreen view="list" />, as);
+  await waitFor(() => assert.ok(sent.some(({ path }) => path.startsWith("/admin/submissions"))));
+  assert.deepEqual(
+    sent.filter(({ path }) => path.startsWith("/admin/forms")),
+    [],
+  );
 });

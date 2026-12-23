@@ -625,7 +625,6 @@ export const binding: PageBinding = {
     publish: { when: canPublish },
     "publish-drafts": { when: canPublish },
     unpublish: { when: ({ status }: Entry) => status === "PUBLISHED" },
-    unpin: { request: () => ({}) },
     "move-up": {
       when: ({ number }: PlacedRow) => number > 1,
       request: (row: PlacedRow) => ({ body: rowUp(row) }),

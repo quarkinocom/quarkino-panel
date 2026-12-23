@@ -93,7 +93,7 @@ test("an action is drawn only for whoever may do it", async () => {
 });
 
 test("the members are read as the contract has them, by type and id", async () => {
-  renderScreen(detail("col_start"), { permissions: ["collections.*", "entries.list"] });
+  renderScreen(detail("col_start"), { permissions: ["collections.*", "content.*.list"] });
   // An entry member is named by the entry it is, never by its id.
   assert.ok((await screen.findAllByText("Spring collection")).length > 0);
   assert.ok(screen.queryByText("ent_1") === null);

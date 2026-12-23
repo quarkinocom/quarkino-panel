@@ -409,13 +409,6 @@ export const config: PageConfig = {
           to: "dialog:pin",
         },
         {
-          id: "unpin",
-          label: "views.detail.more.unpin.label",
-          icon: "x",
-          operation: unpinEntry,
-          toast: "views.detail.more.unpin.toast",
-        },
-        {
           id: "move-in-the-page-tree",
           label: "views.detail.more.move-in-the-page-tree.label",
           icon: "workflow",
