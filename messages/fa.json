@@ -6281,7 +6281,12 @@
           "content-report": "گزارش محتوا",
           "subscriptions-report": "گزارش اشتراک‌ها",
           "instance-manage": "مدیریت نمونه",
-          "locales-manage": "زبان‌ها"
+          "locales-manage": "زبان‌ها",
+          "media-private_link": "پیوند خصوصی رسانه",
+          "second_factor_reset-manage": "بازنشانی ورود دومرحله‌ای",
+          "storage-configure": "پیکربندی محل نگهداری فایل‌ها",
+          "storage-migrate": "انتقال فایل‌ها بین محل‌های نگهداری",
+          "storage-status": "دیدن وضعیت محل نگهداری فایل‌ها"
         },
         "system-roles": {
           "developer": {

@@ -2,6 +2,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
+import type { Reading } from "../../src/lib/pages/binding.ts";
+import { nameOf } from "../../src/screens/roles/capabilities.ts";
 import { resourceName } from "../../src/screens/roles/resources.ts";
 import { roleDescription, roleKeyName, roleName } from "../../src/screens/roles/system-roles.ts";
 
@@ -44,4 +46,16 @@ test("a resource core sends with its key for a label is named; one with a real l
   assert.equal(resourceName("orders.reopen", "orders.reopen", words), "«resource.orders-reopen»");
   assert.equal(resourceName("orders.reopen", "بازگشایی", words), "بازگشایی");
   assert.equal(resourceName("content.faq", "content.faq", words), "content.faq");
+});
+
+test("the capabilities stage grants beyond the first set are named too", () => {
+  const reading = { words } as unknown as Reading;
+  for (const key of [
+    "media:private_link",
+    "second_factor_reset:manage",
+    "storage:configure",
+    "storage:migrate",
+    "storage:status",
+  ])
+    assert.equal(nameOf(key, reading), `«cap.${key.replace(":", "-")}»`);
 });

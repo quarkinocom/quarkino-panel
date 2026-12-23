@@ -6281,7 +6281,12 @@
           "content-report": "Content reports",
           "subscriptions-report": "Subscription reports",
           "instance-manage": "Manage the instance",
-          "locales-manage": "Languages"
+          "locales-manage": "Languages",
+          "media-private_link": "Private media links",
+          "second_factor_reset-manage": "Reset two-factor sign-in",
+          "storage-configure": "Configure file storage",
+          "storage-migrate": "Move files between storages",
+          "storage-status": "See file storage status"
         },
         "system-roles": {
           "developer": {
