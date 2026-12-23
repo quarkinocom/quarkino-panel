@@ -7,11 +7,11 @@
   "omit": [
     {
       "at": "views.list.views",
-      "why": "Saved views would repeat the status filter, which holds each state."
+      "why": "The design's fixed tabs would repeat the status filter; the operator's own saved views are offered instead."
     },
     {
       "at": "views.profiles.views",
-      "why": "Saved views would repeat the status filter, which holds each state."
+      "why": "The design's fixed tabs would repeat the status filter; the operator's own saved views are offered instead."
     },
     {
       "at": "dialogs.bulk",

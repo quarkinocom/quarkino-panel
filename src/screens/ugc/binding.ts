@@ -22,6 +22,7 @@ import type {
   TimelineBlockBinding,
 } from "@/lib/pages/binding";
 
+import { savedViewsFor } from "../saved-views";
 import {
   called,
   flags,
@@ -63,6 +64,7 @@ export const list: ListBinding<Post> = {
   rowId: idOf,
   rowName: called,
   rowParams: (post) => ({ id: idOf(post) }),
+  savedViews: savedViewsFor("ugc", listUgcPosts.list),
   columns: {
     post: { value: (post) => ({ title: called(post), subtitle: post.entryTitle }) },
     kind: { value: (post, reading) => kindChip(post, reading) },
@@ -91,6 +93,7 @@ export const list: ListBinding<Post> = {
 
 const profiles: ListBinding<Profile> = {
   kind: "list",
+  savedViews: savedViewsFor("public_profiles", listUgcProfiles.list),
   operation: listUgcProfiles,
   rowId: ({ userId }) => userId ?? "",
   rowName: ({ handle }) => handle ?? "",

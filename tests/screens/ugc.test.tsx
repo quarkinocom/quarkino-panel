@@ -165,3 +165,13 @@ test("posts are decided many at once through core's bulk resource for them", asy
   assert.equal(call(run!), "POST /admin/bulk/ugc");
   assert.equal((run!.body as { action: string }).action, "approve");
 });
+
+test("the queue and the profiles keep the operator's saved views", async () => {
+  const { sent } = renderScreen(list, as);
+  assert.ok(await screen.findByRole("button", { name: /Save as/ }));
+  await waitFor(() =>
+    assert.ok(
+      sent.some(({ path, query }) => /saved-views/.test(path) && String(query?.resource) === "ugc"),
+    ),
+  );
+});
