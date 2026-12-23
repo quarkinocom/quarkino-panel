@@ -12468,6 +12468,17 @@
               "label": "پنهان کردن"
             }
           },
+          "bulk": {
+            "approve": {
+              "label": "تأیید"
+            },
+            "reject": {
+              "label": "رد"
+            },
+            "spam": {
+              "label": "هرزنامه"
+            }
+          },
           "empty": {
             "title": "صف خالی است",
             "body": "دیدگاه‌ها و نقدهای تازه، و هر چه خوانندگان گزارش کنند، اینجا منتظر می‌مانند."
@@ -12708,7 +12719,8 @@
         "review-by": "نقد {name}",
         "detail-sub": "روی {entry}",
         "official-reply": "پاسخ رسمی",
-        "likes": "{likes, number} / {dislikes, number}"
+        "likes": "{likes, number} / {dislikes, number}",
+        "posts": "{count, plural, one {یک دیدگاه} other {# دیدگاه}}"
       }
     },
     "ugc-reported": {

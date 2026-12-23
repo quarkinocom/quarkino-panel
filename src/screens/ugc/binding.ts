@@ -4,6 +4,8 @@ import {
   listUgcProfiles,
   moderateUgcPost,
   moderateUgcProfile,
+  listBulkActions,
+  runBulkAction,
   replyToUgcPost,
   setUgcPostPrivate,
 } from "@/lib/api/generated/quarkino-operations";
@@ -75,6 +77,15 @@ export const list: ListBinding<Post> = {
       key: "reportedOnly",
       options: ({ words }) => [{ value: "true", label: words("reported-only") }],
     },
+  },
+  // Core's bulk resource for posts: each id is decided on its own, and answered for.
+  bulk: {
+    operation: runBulkAction,
+    offered: listBulkActions,
+    params: { resource: "ugc" },
+    acts: { approve: "approve", reject: "reject", spam: "spam" },
+    most: 200,
+    subject: "posts",
   },
 };
 

@@ -14,12 +14,8 @@
       "why": "Saved views would repeat the status filter, which holds each state."
     },
     {
-      "at": "views.list.bulk",
-      "why": "The list has no selection column, so there is nothing to apply a bulk action to; runBulkAction is gated by its target and names no resource for posts."
-    },
-    {
       "at": "dialogs.bulk",
-      "why": "The list has no selection column, so there is nothing to apply a bulk action to."
+      "why": "The bar over the rows asks, and says what came of each one."
     },
     {
       "at": "views.list.filters.entry",
