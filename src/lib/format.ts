@@ -485,10 +485,12 @@ export function formatRelativeTime(
     () => new Intl.RelativeTimeFormat(locale, { numeric: "auto" }),
   ) as Intl.RelativeTimeFormat;
 
+  // Whole units, cut and not rounded: 59 and a half minutes is 59 minutes, never
+  // "60 minutes", which the unit above it would have said as an hour.
   for (const [unit, ms] of units) {
-    if (Math.abs(diff) >= ms) return formatter.format(Math.round(diff / ms), unit);
+    if (Math.abs(diff) >= ms) return formatter.format(Math.trunc(diff / ms), unit);
   }
-  return formatter.format(Math.round(diff / 1000), "second");
+  return formatter.format(Math.trunc(diff / 1000), "second");
 }
 
 /**
