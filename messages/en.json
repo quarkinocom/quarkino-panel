@@ -12151,6 +12151,15 @@
           "actions": {
             "stop-sending": {
               "label": "Stop sending"
+            },
+            "edit-draft": {
+              "label": "Edit draft"
+            },
+            "test-and-estimate": {
+              "label": "Test and estimate"
+            },
+            "send": {
+              "label": "Send"
             }
           },
           "more": {

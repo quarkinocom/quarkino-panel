@@ -12151,6 +12151,15 @@
           "actions": {
             "stop-sending": {
               "label": "توقف ارسال"
+            },
+            "edit-draft": {
+              "label": "ویرایش پیش‌نویس"
+            },
+            "test-and-estimate": {
+              "label": "آزمایش و برآورد"
+            },
+            "send": {
+              "label": "ارسال"
             }
           },
           "more": {

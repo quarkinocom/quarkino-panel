@@ -191,3 +191,15 @@ test("with a channel to send on, the new broadcast asks nothing about channels",
   await screen.findByRole("option", { name: "Every customer" });
   await waitFor(() => assert.equal(screen.queryByText("No channel to send on"), null));
 });
+
+test("a draft's own page offers what finishes it, and a broadcast underway does not", async () => {
+  const draft = renderScreen(<BroadcastsScreen view="detail" params={{ id: "bc_holiday" }} />, as);
+  assert.ok(await screen.findByRole("link", { name: "Edit draft" }));
+  assert.ok(screen.getByRole("button", { name: "Test and estimate" }));
+  assert.ok(screen.getByRole("button", { name: "Send" }));
+  draft.unmount();
+  renderScreen(<BroadcastsScreen view="detail" params={{ id: "bc_hours" }} />, as);
+  await screen.findByRole("heading", { level: 1, name: "New opening hours" });
+  assert.equal(screen.queryByRole("button", { name: "Send" }), null);
+  assert.equal(screen.queryByRole("link", { name: "Edit draft" }), null);
+});
