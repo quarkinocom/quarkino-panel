@@ -104,6 +104,12 @@ export const config: PageConfig = {
                   label: "views.account.tabs.profile-and-sign-in.main.you.rows.roles.label",
                   kind: "text",
                 },
+                {
+                  id: "acting-organisation",
+                  label:
+                    "views.account.tabs.profile-and-sign-in.main.you.rows.acting-organisation.label",
+                  kind: "text",
+                },
               ],
             },
             {

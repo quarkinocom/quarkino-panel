@@ -1720,6 +1720,9 @@
                     },
                     "roles": {
                       "label": "Roles"
+                    },
+                    "acting-organisation": {
+                      "label": "Acting organisation"
                     }
                   }
                 },
@@ -2342,6 +2345,15 @@
             "label": "Offers and reminders",
             "description": "Messages inviting you back. Off unless you switch them on."
           }
+        },
+        "name-and-email": "{name} • {email}",
+        "app-mark": {
+          "on": "Authenticator app: on",
+          "off": "Authenticator app: off"
+        },
+        "direction": {
+          "rtl": "Right to left",
+          "ltr": "Left to right"
         }
       }
     },

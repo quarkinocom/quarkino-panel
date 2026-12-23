@@ -10,13 +10,15 @@ import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import type { RequestSpec } from "../../src/lib/api/transport.ts";
 import { MyAccountScreen } from "../../src/screens/my-account/MyAccountScreen.tsx";
 import { readUserAgent } from "../../src/screens/my-account/user-agent.ts";
+import { WorkspaceStateProvider } from "../../src/lib/workspace/WorkspaceProvider.tsx";
 import { refusal, renderScreen } from "../support/screen.tsx";
 
 const account = <MyAccountScreen view="account" />;
 const writes = (sent: readonly RequestSpec[]) => sent.filter(({ method }) => method !== "GET");
 
+/** A tab by its name, whatever count is beside it. */
 const tab = async (name: string) => {
-  const target = await screen.findByRole("tab", { name });
+  const target = await screen.findByRole("tab", { name: new RegExp(`^${name}`) });
   fireEvent.mouseDown(target, { button: 0 });
   fireEvent.focus(target);
 };
@@ -31,9 +33,10 @@ test("the page says who it is for, and what was asked for and is not confirmed",
 
 test("an installation's own roles are named, and an operator's own role keeps its key", async () => {
   renderScreen(account, { locale: "fa" });
-  assert.ok(await screen.findByText(/مدیر کل/));
+  // In the row of roles, and beside the page's name.
+  assert.ok((await screen.findAllByText(/مدیر کل/)).length > 1);
   assert.ok(screen.queryByText(/super_admin/) === null);
-  assert.ok(screen.getByText(/custom_desk/));
+  assert.ok(screen.getAllByText(/custom_desk/).length > 0);
 });
 
 test("an email change without a password is sent without one", async () => {
@@ -252,4 +255,56 @@ test("in Persian, the notification groups are named in Persian even though the s
   assert.ok(await screen.findByText("پیشرفت پرونده"));
   assert.ok(screen.queryByText("Case progress") === null);
   assert.ok(screen.queryByText(/documents we have reviewed/) === null);
+});
+
+test("the heading names the operator, their roles and whether the app is on", async () => {
+  renderScreen(account);
+  assert.ok(await screen.findByText("Fixture Operator • operator@example.test"));
+  // A role the installation has is named; one an operator made keeps its key.
+  assert.ok(screen.getByText("Super admin"));
+  assert.ok(screen.getByText("custom_desk"));
+  assert.ok(screen.getByText("Authenticator app: off"));
+});
+
+test("the sessions tab counts the sessions", async () => {
+  renderScreen(account);
+  const sessions = await screen.findByRole("tab", { name: /^Sessions/ });
+  await waitFor(() => assert.match(sessions.textContent ?? "", /\d/));
+});
+
+test("the organisation the panel works in is named, and left out when there is none", async () => {
+  const sample = { id: "org_1", name: "Sample Store" };
+  renderScreen(
+    <WorkspaceStateProvider
+      value={{ workspaces: [sample], state: { kind: "one", current: sample }, select: () => {} }}
+    >
+      {account}
+    </WorkspaceStateProvider>,
+  );
+  assert.ok(await screen.findByText("Acting organisation"));
+  assert.ok(screen.getByText("Sample Store"));
+});
+
+test("a panel in no organisation draws no row for one", async () => {
+  renderScreen(account);
+  await screen.findByText("Fixture Operator • operator@example.test");
+  assert.ok(screen.queryByText("Acting organisation") === null);
+});
+
+test("the panel's language is one card per language, saved by its own button", async () => {
+  const { sent } = renderScreen(account);
+  const english = await screen.findByRole("radio", { name: /^English/ });
+  assert.ok(screen.getByRole("radio", { name: /^فارسی/ }));
+  const browser = screen.getByRole("radio", { name: /^Like the browser/ });
+  // Nobody chose one, so the browser decides.
+  assert.equal(browser.getAttribute("aria-checked"), "true");
+  const save = screen.getByRole("button", { name: "Save" });
+  assert.ok((save as HTMLButtonElement).disabled);
+  fireEvent.click(english);
+  fireEvent.click(save);
+  assert.ok(await screen.findByText("Panel language saved"));
+  assert.deepEqual(
+    writes(sent).map(({ method, path, body }) => [method, path, body]),
+    [["PATCH", "/admin/auth/me", { panelLocale: "en" }]],
+  );
 });

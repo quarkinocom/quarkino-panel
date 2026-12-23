@@ -29,10 +29,6 @@
       "why": "It is the sample person's name; the binding writes the operator's own."
     },
     {
-      "at": "views.account.tabs.profile-and-sign-in.main.you.rows.acting-organisation",
-      "why": "getAdminAccount does not name the organisation; the workspace switcher in the shell shows it."
-    },
-    {
       "at": "views.account.tabs.profile-and-sign-in.main.you.rows.password",
       "why": "getAdminAccount does not say whether a password is set."
     },
