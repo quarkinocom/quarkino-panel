@@ -7355,9 +7355,6 @@
             },
             "notify": {
               "label": "خبر به"
-            },
-            "created": {
-              "label": "ساخته‌شده"
             }
           },
           "rowActions": {

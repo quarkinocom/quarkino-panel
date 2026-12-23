@@ -7355,9 +7355,6 @@
             },
             "notify": {
               "label": "Notifies"
-            },
-            "created": {
-              "label": "Created"
             }
           },
           "rowActions": {
