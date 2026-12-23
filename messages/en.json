@@ -45,7 +45,9 @@
       "forgot-password": "Forgot your password?",
       "use-passkey": "Use a passkey",
       "no-passkeys": "This account has no passkey. Use a code.",
-      "passkey-failed": "The passkey was not accepted. Try again, or use a code."
+      "passkey-failed": "The passkey was not accepted. Try again, or use a code.",
+      "session-ended-title": "Your session ended",
+      "session-ended-body": "Sign in again to carry on. Nothing you had already saved is lost."
     },
     "password": {
       "must-title": "Change your password",

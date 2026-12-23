@@ -16,6 +16,7 @@ import { renderPanel } from "../support/render.tsx";
 import { AppApiProvider } from "../../src/lib/api/react/AppApiProvider.tsx";
 import { useApi } from "../../src/lib/api/react/ApiProvider.tsx";
 import { createSessionRefresh } from "../../src/lib/api/react/session-refresh.ts";
+import { takeSessionEnded } from "../../src/lib/api/react/session-ended.ts";
 import { holdUnsavedWork } from "../../src/lib/api/react/unsaved-work.ts";
 import { ApiClient, DATA_ROUTE, fetchTransport } from "../../src/lib/api/transport.ts";
 import { quarkinoAdapter } from "../../src/lib/api/adapters/quarkino.ts";
@@ -151,6 +152,9 @@ test("a refresh that fails ends the session: cache cleared, cookies cleared, bac
   // Reloading the current page is what lets `proxy.ts` record it as the
   // return-to target on its way to `/signin`.
   assert.deepEqual(navigations, ["/users?status=active"]);
+  // The sign-in page is left a note, so the operator is told why they are there.
+  assert.equal(takeSessionEnded(), true);
+  assert.equal(takeSessionEnded(), false, "the note is read once");
 });
 
 test("a second 401 after a successful refresh ends the session instead of looping", async () => {

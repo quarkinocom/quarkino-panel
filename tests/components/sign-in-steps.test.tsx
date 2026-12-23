@@ -9,6 +9,7 @@ import * as React from "react";
 import { fireEvent, waitFor } from "@testing-library/react";
 
 import SignInForm from "../../src/components/auth/SignInForm.tsx";
+import { markSessionEnded } from "../../src/lib/api/react/session-ended.ts";
 import { provesWork } from "../../src/lib/api/session/proof-of-work.ts";
 import { renderPanel } from "../support/render.tsx";
 
@@ -228,4 +229,22 @@ test("closing the passkey prompt is not a failure, and a refused passkey is not 
     net.restore();
     restoreBrowser();
   }
+});
+
+test("after a session ended, the form says so once, and a refusal takes its place", async () => {
+  markSessionEnded();
+  const net = server(refusal("UNAUTHORIZED", "auth.invalid_credentials"));
+  try {
+    const { container } = renderPanel(<SignInForm />);
+    await waitFor(() => assert.match(container.textContent ?? "", /Your session ended/));
+    signIn(container);
+    await waitFor(() => assert.ok(alertOf(container)));
+    assert.doesNotMatch(container.textContent ?? "", /Your session ended/);
+  } finally {
+    net.restore();
+  }
+  // A second visit to the page is an ordinary one.
+  const { container } = renderPanel(<SignInForm />);
+  await new Promise((resolve) => setTimeout(resolve, 10));
+  assert.doesNotMatch(container.textContent ?? "", /Your session ended/);
 });
