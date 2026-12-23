@@ -1051,7 +1051,12 @@ export function DataTable<T>({
           busy={state === "loading"}
           refreshing={showRefreshing}
           counted={endpoint.pagination !== "cursor"}
-          hasMore={result?.hasMore ?? false}
+          onNext={
+            // A cursor list goes on only with the cursor its last answer gave.
+            result?.nextCursor
+              ? () => onQueryChange({ ...query, page: page + 1, cursor: result.nextCursor! })
+              : undefined
+          }
           onPage={(next) => onQueryChange(withPage(query, next))}
           onPageSize={(next) => onQueryChange(withPageSize(query, next))}
         />
@@ -1181,7 +1186,8 @@ interface PagerProps {
   refreshing: boolean;
   /** Whether `total` is a count. A cursor list counts nothing, and is not given one. */
   counted: boolean;
-  hasMore: boolean;
+  /** The next page of a list that is not counted, when there is one. */
+  onNext?: () => void;
   onPage: (page: number) => void;
   onPageSize: (size: number) => void;
 }
@@ -1201,7 +1207,7 @@ function Pager({
   busy,
   refreshing,
   counted,
-  hasMore,
+  onNext,
   onPage,
   onPageSize,
 }: PagerProps) {
@@ -1254,22 +1260,18 @@ function Pager({
           variant="pill"
         />
       ) : (
-        // Counted nothing, so no numbers to offer: only the way back and on.
+        // Counted nothing, so no numbers to offer. It goes forward only, by
+        // the cursor each answer gives, so the way back is to the start.
         <nav aria-label={tPages("label")} className="flex items-center gap-2">
           <Button
             size="sm"
             variant="outline"
             disabled={busy || page <= 1}
-            onClick={() => onPage(page - 1)}
+            onClick={() => onPage(1)}
           >
-            {tPages("previous")}
+            {tPages("first")}
           </Button>
-          <Button
-            size="sm"
-            variant="outline"
-            disabled={busy || !hasMore}
-            onClick={() => onPage(page + 1)}
-          >
+          <Button size="sm" variant="outline" disabled={busy || !onNext} onClick={onNext}>
             {tPages("next")}
           </Button>
         </nav>

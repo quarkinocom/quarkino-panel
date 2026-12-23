@@ -1150,6 +1150,7 @@
   },
   "pagination": {
     "label": "Pagination",
+    "first": "First page",
     "previous": "Previous page",
     "next": "Next page",
     "page": "Page {page, number}",

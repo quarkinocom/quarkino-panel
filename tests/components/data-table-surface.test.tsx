@@ -8,6 +8,7 @@ import test from "node:test";
  * nothing.
  */
 import * as React from "react";
+import { fireEvent } from "@testing-library/react";
 
 import { renderPanel } from "../support/render.tsx";
 import { DataTable, type DataColumn } from "../../src/components/ui/data-table.tsx";
@@ -18,7 +19,7 @@ import {
   TableRow,
   TableScroll,
 } from "../../src/components/ui/table.tsx";
-import type { ListResult } from "../../src/lib/api/list-query.ts";
+import type { ListQuery, ListResult } from "../../src/lib/api/list-query.ts";
 
 interface Row {
   id: string;
@@ -127,10 +128,26 @@ test("a counted list says where the page stands, beside its size, with numbered 
   assert.ok(view.getByRole("button", { name: "Page 35" }));
 });
 
-test("a cursor list counts nothing, so it claims no total and offers only back and on", () => {
-  const view = pager("cursor", { ...RESULT, total: 20, page: 2, hasMore: true }, 2);
+test("a cursor list counts nothing: no total, no numbers, on by its cursor and back to the start", () => {
+  const asked: ListQuery[] = [];
+  const view = renderPanel(
+    <DataTable<Row>
+      columns={COLUMNS}
+      endpoint={{ pagination: "cursor" }}
+      query={{ page: 2, pageSize: 10, cursor: "c1" }}
+      onQueryChange={(query) => asked.push(query)}
+      result={{ ...RESULT, total: 20, page: 2, hasMore: true, nextCursor: "c2" }}
+      rowKey={(row) => row.id}
+      label="Records"
+      empty={null}
+    />,
+  );
   assert.ok(view.queryByText(/^Showing/) === null);
   assert.ok(view.queryByRole("button", { name: /^Page \d/ }) === null);
-  assert.ok(!(view.getByRole("button", { name: "Previous page" }) as HTMLButtonElement).disabled);
-  assert.ok(!(view.getByRole("button", { name: "Next page" }) as HTMLButtonElement).disabled);
+  fireEvent.click(view.getByRole("button", { name: "Next page" }));
+  assert.equal(asked[0]?.page, 3);
+  assert.equal(asked[0]?.cursor, "c2");
+  fireEvent.click(view.getByRole("button", { name: "First page" }));
+  assert.equal(asked[1]?.page, 1);
+  assert.equal(asked[1]?.cursor, undefined);
 });

@@ -1150,6 +1150,7 @@
   },
   "pagination": {
     "label": "صفحه‌بندی",
+    "first": "صفحهٔ اول",
     "previous": "صفحهٔ قبل",
     "next": "صفحهٔ بعد",
     "page": "صفحهٔ {page, number}",
