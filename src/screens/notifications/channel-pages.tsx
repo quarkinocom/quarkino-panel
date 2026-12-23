@@ -74,7 +74,7 @@ function Waiting({
  * drawn from that list and from nothing the panel keeps.
  */
 export function NewChannel() {
-  const { config, perform, reading, t, tools } = usePage();
+  const { config, leaving, perform, reading, t, tools } = usePage();
   const { words } = reading;
   const has = useHasWords();
   const [chosen, setChosen] = React.useState<string | null>(null);
@@ -121,7 +121,11 @@ export function NewChannel() {
       main={
         <div className="flex flex-col gap-5">
           <FormField label={words("provider")} description={about ?? words("provider-help")}>
-            <NativeSelect value={provider.type} onChange={(event) => setChosen(event.target.value)}>
+            <NativeSelect
+              value={provider.type}
+              disabled={leaving}
+              onChange={(event) => setChosen(event.target.value)}
+            >
               {kinds.map((kind) => (
                 <optgroup
                   key={kind}
@@ -150,6 +154,7 @@ export function NewChannel() {
             submitLabel={t(view.submit.label)}
             successMessage={t(view.submit.toast ?? view.submit.label)}
             saveBar={{ onCancel: () => tools.go("channels") }}
+            disabled={leaving}
             onSubmit={send}
           />
         </div>
@@ -164,7 +169,7 @@ export function NewChannel() {
 const same = (one: unknown, other: unknown) => JSON.stringify(one) === JSON.stringify(other);
 
 export function EditChannel() {
-  const { config, perform, reading, t, tools } = usePage();
+  const { config, leaving, perform, reading, t, tools } = usePage();
   const { words } = reading;
   const refused = useRefused(updateNotificationChannel);
   const has = useHasWords();
@@ -223,6 +228,7 @@ export function EditChannel() {
             successMessage={t(view.submit.toast ?? view.submit.label)}
             saveBar={{ onCancel: () => tools.go("channel", { id: channel.id }) }}
             onChange={(values) => setTyped(values.config)}
+            disabled={leaving}
             onSubmit={send}
           />
         </div>

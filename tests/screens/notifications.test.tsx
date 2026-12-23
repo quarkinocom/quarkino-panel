@@ -250,6 +250,29 @@ test("a new channel asks for what its provider declares", async () => {
   });
 });
 
+test("a created channel is not made twice while its page is on the way", async () => {
+  const { sent, pushed } = renderScreen(<NotificationsScreen view="channelNew" />, as);
+  fireEvent.change(await screen.findByLabelText(/^Name/), { target: { value: "Second email" } });
+  fireEvent.change(screen.getByLabelText(/^Host/), { target: { value: "a.test" } });
+  fireEvent.change(screen.getByLabelText(/^Port/), { target: { value: "25" } });
+  fireEvent.change(screen.getByLabelText(/^Username/), { target: { value: "shop" } });
+  fireEvent.change(screen.getByLabelText(/^From address/), { target: { value: "s@a.test" } });
+  fireEvent.change(screen.getByLabelText(/^Password/), { target: { value: "s3cret" } });
+  submit();
+  await waitFor(() => assert.equal(pushed.length, 1));
+  // The test's address never moves, as a slow next page does not: the form is held.
+  await waitFor(() =>
+    assert.equal(
+      (screen.getByRole("button", { name: "Create channel" }) as HTMLButtonElement).disabled,
+      true,
+    ),
+  );
+  assert.equal((screen.getByLabelText(/^Name/) as HTMLInputElement).disabled, true);
+  submit();
+  await new Promise((resolve) => setTimeout(resolve, 50));
+  assert.equal(writes(sent).length, 1);
+});
+
 test("every provider is offered by name, and nothing asks for JSON", async () => {
   renderScreen(<NotificationsScreen view="channelNew" />, as);
   const provider = (await screen.findByLabelText(/^Provider/)) as HTMLSelectElement;
