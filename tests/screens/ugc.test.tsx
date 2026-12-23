@@ -34,6 +34,8 @@ test("the queue says what each post is, who wrote it and how often it was report
   renderScreen(list, as);
   const row = await screen.findByRole("row", { name: /Lovely and fresh/ });
   assert.ok(within(row).getByText("Amir Kazemi"));
+  assert.ok(within(row).getByText("amir@example.test"));
+  assert.ok(within(row).getByText("On Walnut kernels"));
   assert.ok(within(row).getByText("Comment"));
   assert.ok(within(row).getByText("3 reports"));
   const review = await screen.findByRole("row", { name: /Worth it/ });
