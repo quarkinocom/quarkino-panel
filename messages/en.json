@@ -18556,20 +18556,21 @@
               "label": "Assign to…"
             }
           },
-          "empty": {
-            "title": "Nothing is waiting",
-            "body": "Cases are opened by people from an entry’s page. Drafts appear in the list too."
-          },
           "bulk": {
             "set-status": {
               "label": "Set the status"
             },
-            "apply-label": {
-              "label": "Apply a label"
+            "label": {
+              "label": "Apply a label",
+              "toast": "Label applied"
             },
-            "remove-label": {
+            "remove-a-label": {
               "label": "Remove a label"
             }
+          },
+          "empty": {
+            "title": "Nothing is waiting",
+            "body": "Cases are opened by people from an entry’s page. Drafts appear in the list too."
           }
         },
         "detail": {

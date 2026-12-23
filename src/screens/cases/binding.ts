@@ -107,8 +107,8 @@ const list: ListBinding<Item> = {
     params: { resource: "cases" },
     acts: {
       "set-status": "set_status",
-      "apply-label": "apply_label",
-      "remove-label": "remove_label",
+      label: "apply_label",
+      "remove-a-label": "remove_label",
     },
     most: 200,
     subject: "cases",
@@ -128,8 +128,8 @@ const list: ListBinding<Item> = {
         },
         { key: "note", label: "bulk-note", kind: "text", optional: true },
       ],
-      "apply-label": [labelAsk],
-      "remove-label": [labelAsk],
+      label: [labelAsk],
+      "remove-a-label": [labelAsk],
     },
   },
 };
