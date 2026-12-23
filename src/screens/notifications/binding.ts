@@ -38,6 +38,7 @@ import {
 } from "./lazy";
 import { Configuration } from "./Configuration";
 import { deliveries } from "./deliveries";
+import { EventAbout } from "./EventAbout";
 import { Events } from "./Events";
 import {
   audienceChip,
@@ -295,10 +296,7 @@ const event: RecordBinding<NotificationEvent> = {
     "routes.routes": { kind: "custom", Component: Routes },
     "routes.variables": { kind: "custom", Component: Variables },
     // The server has a name for the group only in the list of events.
-    "routes.about": {
-      kind: "fields",
-      rows: { group: { value: (one: NotificationEvent) => one.group } },
-    },
+    "routes.about": { kind: "custom", Component: EventAbout },
     "texts.texts": texts,
   },
 };

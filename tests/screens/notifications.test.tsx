@@ -427,6 +427,17 @@ test("somebody who may only look is offered no change and no test", async () => 
 
 /* ---- Events -------------------------------------------------------------- */
 
+test("an event's group is named in the reader's language, not by its key", async () => {
+  renderScreen(event("auth.otp"), as);
+  assert.ok(await screen.findByText("Account security"));
+  assert.ok(screen.queryByText("account_security") === null);
+});
+
+test("an event's group is named in Persian for a Persian reader", async () => {
+  renderScreen(event("auth.otp"), { ...as, locale: "fa" });
+  assert.ok(await screen.findByText("امنیت حساب"));
+});
+
 test("the events of every group are drawn, with what their group says", async () => {
   renderScreen(<NotificationsScreen view="events" />, as);
   const code = await screen.findByRole("row", { name: /Sign-in code/ });
