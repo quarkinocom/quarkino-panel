@@ -158,9 +158,9 @@ function Tree({ sections, place }: { sections: NavSection[]; place: NavPlace | n
 /**
  * Pins an entry to the top of the tree, or takes it off.
  *
- * Shown when the row is pointed at or focused, and always on a touch screen,
- * where there is no pointing. A sibling of the link, never inside it: a button
- * in a link is two controls a screen reader announces as one.
+ * Shown when the row is pointed at or reached by keyboard, over the row's
+ * count, which comes back when the pointer leaves. A sibling of the link, never
+ * inside it: a button in a link is two controls a screen reader announces as one.
  */
 function PinToggle({ entry }: { entry: NavEntry }) {
   const t = useTranslations("nav");
@@ -175,7 +175,7 @@ function PinToggle({ entry }: { entry: NavEntry }) {
       aria-pressed={pinned}
       aria-label={t(pinned ? "unpin" : "pin", { entry: name })}
       onClick={() => pin.toggle(entry.key)}
-      className="text-foreground-subtle hover:text-foreground bg-sidebar hover:bg-surface-raised focus-visible:outline-ring rounded-item absolute inset-y-0 end-1 my-auto flex size-7 items-center justify-center opacity-0 transition-opacity group-focus-within/row:opacity-100 group-hover/row:opacity-100 focus-visible:opacity-100 focus-visible:outline-2 disabled:opacity-50 pointer-coarse:opacity-100"
+      className="text-foreground-subtle hover:text-foreground bg-sidebar hover:bg-surface-raised focus-visible:outline-ring rounded-item absolute inset-y-0 end-1 my-auto flex size-7 items-center justify-center opacity-0 transition-opacity group-focus-within/row:opacity-100 group-hover/row:opacity-100 focus-visible:opacity-100 focus-visible:outline-2 disabled:opacity-50"
     >
       {pinned ? (
         <PinOff aria-hidden="true" className="size-3.5" />
