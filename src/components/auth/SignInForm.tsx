@@ -30,7 +30,11 @@ export default function SignInForm() {
   const signIn = useSignIn();
   // Read after mounting: the server cannot know, and the first paint must match it.
   const [ended, setEnded] = React.useState(false);
-  React.useEffect(() => setEnded(takeSessionEnded()), []);
+  // Deferred and cancelled on unmount, so a double-run effect reads the note once.
+  React.useEffect(() => {
+    const timer = window.setTimeout(() => setEnded(takeSessionEnded()));
+    return () => window.clearTimeout(timer);
+  }, []);
   const {
     step,
     pending,

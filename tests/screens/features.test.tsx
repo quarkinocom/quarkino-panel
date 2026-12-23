@@ -41,7 +41,7 @@ test("the switch asks first, and moves once the server has", async () => {
 
 test("a feature something else needs, or a core one, does not switch off", async () => {
   renderScreen(<FeaturesScreen />, all);
-  assert.equal(((await switchOf("Catalog")) as HTMLButtonElement).disabled, true);
+  assert.equal(((await switchOf("Catalogue")) as HTMLButtonElement).disabled, true);
   assert.equal(((await switchOf("Settings")) as HTMLButtonElement).disabled, true);
   assert.equal(((await switchOf("Checkout")) as HTMLButtonElement).disabled, false);
 });

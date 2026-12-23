@@ -80,7 +80,9 @@ test("a visit's page says that reads are not recorded, and lists its acts oldest
   renderScreen(visit("vis_1"), as);
   assert.ok(await screen.findByText("Acts recorded: 3; reads are not recorded"));
   assert.ok(screen.getByText(/This visit read 56 records, 20 of them personal/));
-  assert.ok(await screen.findByText("address.delete"));
+  // The act is named, never keyed: "address.delete" reads as a deletion of a record.
+  assert.ok((await screen.findAllByText("Deleted")).length > 0);
+  assert.ok(screen.queryByText("address.delete") === null);
   assert.ok(screen.getByText("Not asked for"));
 });
 

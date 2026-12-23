@@ -151,7 +151,9 @@ test("another window is asked for, and the figures of the last one are not left 
   fireEvent.click(screen.getByRole("button", { name: "Last 90 days" }));
   await waitFor(() => assert.ok(screen.queryByText(/12,845/) === null));
   assert.ok(within(await card("Revenue")).getByText(/38,535/));
-  assert.equal(sent.at(-1)?.query?.range, "90");
+  // The board's own call; the catalogue and the names in the feed are asked for beside it.
+  const boards = sent.filter(({ path }) => /\/admin\/dashboard\/?$/.test(path));
+  assert.equal(boards.at(-1)?.query?.range, "90");
 });
 
 test("a dashboard that is refused is refused whole", async () => {
