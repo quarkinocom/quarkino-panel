@@ -8,6 +8,7 @@ import { setMediaPoster } from "@/lib/api/generated/quarkino-operations";
 import { usePage, useRecord } from "@/lib/pages/PageProvider";
 
 import { thisAsset, type Asset } from "./media";
+import { OpenPrivately } from "./OpenPrivately";
 
 /** The file itself, as large as the column. An SVG too goes through `<img>`, never inline. */
 function Picture({ asset }: { asset: Asset }) {
@@ -69,7 +70,10 @@ export function Preview({ record }: { record: Asset }) {
               {words("open-original")}
             </a>
           </Button>
+          {/* The record does not say whether a file is private, so each one offers it. */}
+          <OpenPrivately asset={record} />
         </div>
+        <p className="text-theme-sm text-foreground-muted">{words("private-help")}</p>
       </CardContent>
     </Card>
   );

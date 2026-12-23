@@ -465,6 +465,7 @@ function fixtureAccess(requested: string | null): Response {
           "divisions.*",
           "settings.*",
           "media.*",
+          "private_links.create",
           "links.*",
           "content_types.*",
           "taxonomy.list",

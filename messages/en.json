@@ -3364,8 +3364,8 @@
               "title": "Storage and renditions",
               "fields": {
                 "priv": {
-                  "label": "Private",
-                  "help": "A private file is reached only by a signed link."
+                  "label": "Keep the files private",
+                  "help": "A private file has no public address, so no page can show it. It opens only through a link that lasts a few minutes, which someone allowed to see it asks for in the panel."
                 },
                 "store": {
                   "label": "Storage target",
@@ -8241,7 +8241,12 @@
         "pictures": "Pictures",
         "no-pictures": "No pictures were found.",
         "remove-poster": "Remove the poster",
-        "poster-removed": "Poster removed"
+        "poster-removed": "Poster removed",
+        "private-open": "Open private file",
+        "private-help": "A private file has no public address. “Open private file” opens it in a new tab through a link that lasts a few minutes. Open a public file by its own address.",
+        "private-refused": "This file was not opened",
+        "private-blocked": "The browser did not open a new tab. Allow this panel to open windows, then try again.",
+        "private-unopenable": "The link the server gave cannot be opened."
       }
     },
     "links": {
@@ -18917,8 +18922,8 @@
               "label": "Credentials",
               "main": {
                 "plain-settings": {
-                  "title": "Stored credentials",
-                  "note": "Only the field name shows, never the value. A stored field cannot be removed.",
+                  "title": "Gateway",
+                  "note": "A credential shows only whether it is set, never its value.",
                   "rows": {
                     "sandbox": {
                       "label": "Field names"
@@ -18980,11 +18985,11 @@
               }
             },
             "settings-and-credentials": {
-              "title": "Settings",
-              "description": "The provider’s options, stored as written. Credentials are not set here: replace them from the method’s own page.",
+              "title": "Credentials and settings",
+              "description": "What the chosen provider asks for, in its own words. A stored credential is never shown again: leave its box empty to keep it.",
               "fields": {
                 "settings": {
-                  "label": "Settings"
+                  "label": "What the provider needs"
                 }
               }
             }
@@ -19057,7 +19062,29 @@
         "detail-sub": "{key} · provider {provider} · order {order}",
         "credentials-intro": "Only what you type is replaced. The old value cannot be read.",
         "credentials-empty": "This method stores no credential fields yet.",
-        "credentials-keep": "Leave empty to keep what is stored"
+        "credential-kept": "Leave empty to keep it",
+        "credential-set": "Set. Leave the box empty to keep it.",
+        "credential-not-set": "Not set yet.",
+        "gateway-unchosen": "Choose a provider first: its credentials and settings appear here.",
+        "gateway-loading": "Reading what this provider needs…",
+        "gateway-unknown": "This instance does not describe this provider, so nothing is asked here. Stored settings and credentials are kept as they are.",
+        "gateway-unread": "What the providers need could not be read",
+        "gateway-unread-body": "Saving now keeps the stored settings and credentials as they are. Reload the page to try again.",
+        "summary-unread": "The names below are the server’s own keys.",
+        "ip-hint": "Register this server with the bank",
+        "ip-hint-body": "Bank gateways accept requests only from a server address registered with the bank. If this is a bank gateway, give the bank this server’s outgoing IP address before you switch the method on. The panel cannot do this for you.",
+        "gateway-credentials": "Credentials",
+        "gateway-settings": "Settings",
+        "gateway-no-credentials": "This provider needs no credentials.",
+        "gateway-silent": "This provider does not say which credentials it needs.",
+        "gateway-no-settings": "This provider has no settings.",
+        "gateway-silent-settings": "This provider does not say which settings it reads. Any stored ones are kept as they are.",
+        "secret-set": "Set",
+        "secret-not-set": "Not set",
+        "setting-yes": "Yes",
+        "setting-no": "No",
+        "setting-kept": "A group of values, kept as it is",
+        "no-settings": "No settings stored."
       }
     },
     "collections": {

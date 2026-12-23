@@ -61,3 +61,31 @@ export const sizeOf = ({ width, height }: { width?: number | null; height?: numb
 /** The languages a text is written in. A blank one is none. */
 export const writtenIn = (text: Readonly<Record<string, string>>): string[] =>
   Object.keys(text).filter((code) => text[code]!.trim() !== "");
+
+/**
+ * Where a private file's link is opened.
+ *
+ * The server answers a path on its own API (`/media/private/…`), to be opened
+ * without a session. A file's own `url` is that API's public address followed
+ * by `/media/{id}`, so the link is put after the same address: the browser goes
+ * straight to the API, as it does for every picture here, and carries no
+ * credential of the operator's, which stays on the panel's server. The panel's
+ * data route is not used for it: it would attach the operator's credential to
+ * a request that needs none, and a new tab cannot name the workspace it acts in.
+ * Only a path is taken, and only a web address comes out.
+ */
+export function privateLinkHref(
+  path: string,
+  { id, url }: Pick<Asset, "id" | "url">,
+  origin: string,
+): string | null {
+  if (!path.startsWith("/") || path.startsWith("//") || path.includes("\\")) return null;
+  const at = url.indexOf(`/media/${id}`);
+  const base = at >= 0 ? url.slice(0, at) : "";
+  try {
+    const href = new URL(`${base}${path}`, origin);
+    return href.protocol === "https:" || href.protocol === "http:" ? href.href : null;
+  } catch {
+    return null;
+  }
+}

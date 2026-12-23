@@ -30,7 +30,7 @@ export const describedFieldsEntry: CatalogMeta = {
       type: "FieldMetadata[]",
       required: true,
       description:
-        "The fields as a SchemaForm draws them. A secret is a password box, one held already is not required and says leaving it keeps it; a pattern is held to, and said in the sentence `wording.shape` gives. What the server fills in itself is not drawn.",
+        "The fields as a SchemaForm draws them. A secret is a password box, one held already is not required and says leaving it keeps it; a pattern is held to, and said in the sentence `wording.shape` gives. A `url` kind is a web-address box, and `multiline` gives a text or a secret (a key file) room for its lines. What the server fills in itself is not drawn.",
     },
     {
       name: "describedValues(fields, stored)",

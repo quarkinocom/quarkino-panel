@@ -131,8 +131,8 @@ export function PageForm({
   const services = useSearch(groups, bindings, about);
 
   // The form holds its values itself. They are followed here only where a field
-  // comes and goes with them.
-  const follows = Object.values(bindings).some((binding) => binding.when);
+  // comes and goes with them, or its control reads them.
+  const follows = Object.values(bindings).some((binding) => binding.when || binding.follows);
   const [typed, setTyped] = React.useState<FormValues | null>(null);
   const now = typed ? flattened(typed) : (initial ?? {});
 
@@ -151,6 +151,7 @@ export function PageForm({
         chosen: binding.choices?.search?.chosen?.(about as never, reading),
         reading,
         about,
+        values: now,
         describe: (label, description) => tPages("option", { label, description }),
       });
     });

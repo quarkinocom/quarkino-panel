@@ -3,9 +3,8 @@ import {
   listPaymentMethods,
   updatePaymentMethod,
 } from "@/lib/api/generated/quarkino-operations";
-import type { Answer, Body, Row } from "@/lib/api/shapes";
+import type { Answer, Body } from "@/lib/api/shapes";
 import { formatDate, formatList } from "@/lib/format";
-import { fromPairs, toPairs } from "@/lib/forms/key-value";
 import type { FormValues } from "@/lib/forms/types";
 import type {
   Chip,
@@ -18,15 +17,15 @@ import type {
   RecordBinding,
 } from "@/lib/pages/binding";
 
-import { CredentialsDialog } from "./CredentialsDialog";
+import { GATEWAY, gatewayRequest, providerOf, type Method, type Provider } from "./gateway";
+import { gatewayConfig, type ProvidersRead } from "./gateway-field";
+import { CredentialsDialog, GatewaySummary } from "./lazy";
 
-type Method = Row<"listPaymentMethods", "methods">;
 type Changes = Body<"updatePaymentMethod">;
 type Created = Body<"createPaymentMethod">;
 
 const live = (method: Method) => !method.deletedAt;
 const text = (value: unknown) => (typeof value === "string" ? value.trim() : "");
-type Provider = NonNullable<Answer<"listPaymentMethods">["providers"]>[number];
 
 /** The codes the operator typed, in capitals, once each. */
 const codes = (value: unknown): string[] =>
@@ -138,21 +137,11 @@ const detail: RecordBinding<Method> = {
       },
     },
     "overview.one-language-for-all": { kind: "callout" },
-    "credentials.plain-settings": {
-      kind: "fields",
-      rows: {
-        sandbox: {
-          value: (method: Method, { locale, words }: Reading) =>
-            method.credentialFields?.length
-              ? formatList(method.credentialFields, { locale })
-              : words("none-stored"),
-        },
-      },
-    },
+    "credentials.plain-settings": { kind: "custom", Component: GatewaySummary },
   },
 };
 
-const fields: FieldBindings = {
+const fieldsFor = (read: ProvidersRead): FieldBindings => ({
   provider: {
     name: "providerKey",
     rules: { maxLength: 64 },
@@ -160,8 +149,14 @@ const fields: FieldBindings = {
       operation: listPaymentMethods,
       // The providers this instance knows come in the answer beside the methods.
       pick: (answer: Answer<"listPaymentMethods">) => answer.providers ?? [],
+      // In the operator's language, as the server words it.
       choice: (provider: Provider) =>
-        provider.key ? { value: provider.key, label: provider.label || provider.key } : null,
+        provider.key
+          ? {
+              value: provider.key,
+              label: provider.localizedLabel || provider.label || provider.key,
+            }
+          : null,
     },
   },
   offline: { name: "isOffline" },
@@ -172,10 +167,18 @@ const fields: FieldBindings = {
   order: { name: "sortOrder" },
   on: { name: "enabled" },
   cur: { name: "currencyCodes" },
-  settings: { name: "settings" },
-};
+  // The credentials and settings the chosen provider declares, each its own control.
+  settings: {
+    name: "gateway",
+    control: GATEWAY,
+    follows: true,
+    errors: ["settings", "credentials"],
+    config: (reading, about: Method | undefined, values) =>
+      gatewayConfig(read, reading, about, values) as unknown as Readonly<Record<string, unknown>>,
+  },
+});
 
-/** What the form holds that both writes send. The logo and the credentials are never in it: a save leaves them as they are. */
+/** What the form holds that both writes send. The logo is never in it: a save leaves it as it is. */
 function shared(values: FormValues) {
   return {
     currencyCodes: codes(values.currencyCodes),
@@ -187,14 +190,9 @@ function shared(values: FormValues) {
   };
 }
 
-/** Whether the pairs in the form say something other than the settings that were read. */
-function changed(pairs: unknown, stored: unknown): boolean {
-  return JSON.stringify(fromPairs(toPairs(pairs))) !== JSON.stringify(fromPairs(toPairs(stored)));
-}
-
-const create: FormBinding<Method> = {
+const formFor = (read: ProvidersRead): FormBinding<Method> => ({
   kind: "form",
-  fields,
+  fields: fieldsFor(read),
   initial: { enabled: true },
   request: (values) => ({
     body: {
@@ -202,9 +200,7 @@ const create: FormBinding<Method> = {
       key: text(values.key),
       ...(text(values.displayTitle) ? { displayTitle: text(values.displayTitle) } : {}),
       ...(text(values.description) ? { description: text(values.description) } : {}),
-      ...(Object.keys(fromPairs(toPairs(values.settings))).length > 0
-        ? { settings: fromPairs(toPairs(values.settings)) }
-        : {}),
+      ...gatewayRequest(providerOf(read.providers, text(values.providerKey)), values),
     } satisfies Created,
   }),
   after: (created: Answer<"createPaymentMethod">, tools) =>
@@ -226,7 +222,8 @@ const create: FormBinding<Method> = {
       sortOrder: method.sortOrder,
       enabled: method.enabled,
       currencyCodes: method.currencyCodes ?? [],
-      settings: toPairs(method.settings),
+      // A credential is never read back: its box opens empty, which keeps it.
+      gateway: { settings: method.settings ?? {}, credentials: {} },
     }),
     request: (values, params, method) => ({
       params: { id: params.id ?? method.id },
@@ -236,18 +233,18 @@ const create: FormBinding<Method> = {
         ...(text(values.key) && text(values.key) !== method.key ? { key: text(values.key) } : {}),
         displayTitle: text(values.displayTitle) || null,
         description: text(values.description) || null,
-        // Sent only when changed: the contract's settings are an open object, and
-        // pairs of text would turn a value that is not text into text.
-        ...(changed(values.settings, method.settings)
-          ? { settings: fromPairs(toPairs(values.settings)) }
-          : {}),
+        ...gatewayRequest(
+          providerOf(read.providers, text(values.providerKey) || method.providerKey),
+          values,
+          method,
+        ),
       } satisfies Changes,
     }),
     title: "edit-title",
     submit: "edit-submit",
     toast: "edit-toast",
   },
-};
+});
 
 const only = (request: ConfirmDialogBinding<Method>["request"]): ConfirmDialogBinding<Method> => ({
   kind: "confirm",
@@ -262,9 +259,10 @@ const trash: ConfirmDialogBinding<Method> = {
   },
 };
 
-export const binding: PageBinding = {
+/** The page, over the providers the server has answered so far. */
+export const bindingFor = (read: ProvidersRead): PageBinding => ({
   recordName: (method: Method) => method.title,
-  views: { list, detail, form: create },
+  views: { list, detail, form: formFor(read) },
   actions: {
     edit: { when: live },
     "switch-off": { when: (method: Method) => live(method) && method.enabled },
@@ -278,4 +276,7 @@ export const binding: PageBinding = {
     restore: only(({ id }) => ({ params: { id } })),
     credentials: { kind: "custom", Component: CredentialsDialog },
   },
-};
+});
+
+/** The page before any provider is read: the shape every screen's check reads. */
+export const binding: PageBinding = bindingFor({ loading: false, failed: false });

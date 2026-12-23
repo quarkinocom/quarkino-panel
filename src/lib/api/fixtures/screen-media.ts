@@ -5,6 +5,7 @@ import {
   listMediaFolders,
   listMediaUsages,
   listOrphanMedia,
+  mintMediaPrivateLink,
   setMediaFocalPoint,
   setMediaPoster,
   updateMediaMetadata,
@@ -79,7 +80,22 @@ const ASSETS: Asset[] = [
     folder: "Documents",
     url: "/media/med_4",
   }),
+  // Accepted under a private rule: its own address answers nobody.
+  asset("med_5", "signed-contract.pdf", {
+    ...file,
+    kind: "RAW",
+    mimeType: "application/pdf",
+    sizeBytes: 210 * KILOBYTE,
+    folder: "Documents",
+    url: "/media/med_5",
+  }),
 ];
+
+/**
+ * Which files are private. The record does not say (the contract's asset has no
+ * such field); the server knows it from the upload rule the file came under.
+ */
+const PRIVATE = new Set(["med_5"]);
 
 const USAGES: Record<string, Usage[]> = {
   med_1: [
@@ -209,6 +225,31 @@ export function mediaAnswers(): FixtureAnswer[] {
         return change(params.id, {
           poster: picture ? { id: picture.id, url: picture.url, variants: picture.variants } : null,
         });
+      },
+    ],
+    [
+      mintMediaPrivateLink,
+      ({ params, body }) => {
+        const found = find(params.id);
+        if (!found) return missing();
+        if (!PRIVATE.has(found.id)) {
+          return refuse(
+            409,
+            "CONFLICT",
+            "media.private_link_public_file",
+            "This file is public: use its ordinary address.",
+          );
+        }
+        const variant = (body as Body<"mintMediaPrivateLink"> | undefined)?.variant ?? "original";
+        return ok(
+          {
+            url: `/media/private/fixture.${found.id}.${variant}`,
+            expiresAt: "2026-12-23T10:02:00.000Z",
+            expiresInSeconds: 120,
+            variant,
+          },
+          201,
+        );
       },
     ],
     [
