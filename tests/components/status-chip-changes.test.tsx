@@ -62,3 +62,18 @@ test("without animateChanges the chip swaps in one render, as it always has", ()
   assert.equal(container.querySelector(".animate-chip-in, .animate-chip-out") === null, true);
   assert.equal(container.querySelector(".inline-grid") === null, true);
 });
+
+test("a phrase that wraps is not cut short, and a word still is", () => {
+  const { getByText } = renderPanel(
+    <>
+      <StatusChip tone="neutral" wrap>
+        Above 0: the database is newer than the code
+      </StatusChip>
+      <StatusChip tone="neutral">Paused</StatusChip>
+    </>,
+  );
+  const phrase = getByText("Above 0: the database is newer than the code");
+  assert.doesNotMatch(phrase.className, /truncate/);
+  assert.match(phrase.parentElement!.className, /whitespace-normal/);
+  assert.match(getByText("Paused").className, /truncate/);
+});

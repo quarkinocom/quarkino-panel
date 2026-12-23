@@ -27,7 +27,7 @@ test("the four figures share a row, and the unknown migrations say what above ze
   renderScreen(<InstanceScreen view="overview" />, developer);
   const label = await screen.findByText("Unknown migrations");
   const row = label.closest(".grid")!;
-  assert.match(row.className, /lg:grid-cols-4/);
+  assert.match(row.className, /@3xl:grid-cols-4/);
   const card = [...row.children].find((one) => one.contains(label)) as HTMLElement;
   assert.ok(within(card).getByText("Above 0: the database is newer than the code"));
 });

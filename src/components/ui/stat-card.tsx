@@ -174,7 +174,9 @@ export const StatFigure = React.forwardRef<HTMLDivElement, StatFigureProps>(func
       )}
       {chip && (
         <span>
-          <StatusChip tone={chip.tone}>{chip.label}</StatusChip>
+          <StatusChip tone={chip.tone} wrap>
+            {chip.label}
+          </StatusChip>
         </span>
       )}
     </div>
