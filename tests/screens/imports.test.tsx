@@ -28,6 +28,27 @@ test("the list names each import and how a row of it is matched", async () => {
   assert.equal(link.getAttribute("href"), "/data/imports/catalog.prices");
 });
 
+test("the list's header uploads a file: it asks which import, then opens that import's page", async () => {
+  const { pushed } = renderScreen(list, as);
+  // There before the list has come, as the design draws it.
+  fireEvent.click(screen.getByRole("button", { name: "Upload a file" }));
+  const dialog = await screen.findByRole("dialog");
+  await within(dialog).findByRole("option", { name: "Prices" });
+  const go = within(dialog).getByRole("button", { name: "Continue" }) as HTMLButtonElement;
+  assert.equal(go.disabled, true);
+  fireEvent.change(within(dialog).getByLabelText(/^Import/), {
+    target: { value: "catalog.prices" },
+  });
+  fireEvent.click(go);
+  await waitFor(() => assert.deepEqual(pushed, ["/data/imports/catalog.prices"]));
+});
+
+test("the upload page says which import it is under its name", async () => {
+  renderScreen(upload("catalog.prices"), as);
+  assert.ok(await screen.findByText("Prices · catalog.prices"));
+  assert.ok(screen.getByRole("heading", { level: 1, name: "Upload a file" }));
+});
+
 const choose = (name: string) => {
   const input = document.querySelector<HTMLInputElement>("input[type=file]")!;
   fireEvent.change(input, { target: { files: [new File(["a,b\n1,2\n"], name)] } });

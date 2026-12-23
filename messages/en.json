@@ -24815,6 +24815,11 @@
       "views": {
         "list": {
           "subtitle": "Every import is three steps: upload, preview, apply. The preview is never skipped.",
+          "actions": {
+            "upload-a-file-2": {
+              "label": "Upload a file"
+            }
+          },
           "columns": {
             "name": {
               "label": "Import"
@@ -24888,6 +24893,18 @@
             "label": "Apply"
           },
           "toast": "The file was applied"
+        },
+        "pick": {
+          "fields": {
+            "key": {
+              "label": "Import"
+            }
+          },
+          "title": "Upload a file",
+          "body": "Each import takes its own file and template.",
+          "confirm": {
+            "label": "Continue"
+          }
         }
       },
       "words": {
@@ -25053,6 +25070,7 @@
         "e-row-write_failed": "Row {value} could not be saved.",
         "apply-nothing-title": "Nothing would be written",
         "apply-warn-title": "There is no undo",
+        "upload-of": "{name} · {key}",
         "importer": {
           "content": {
             "entries": {

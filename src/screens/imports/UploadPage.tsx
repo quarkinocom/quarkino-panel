@@ -16,6 +16,7 @@ import { listImporters, uploadImport } from "@/lib/api/generated/quarkino-operat
 import { isAppError } from "@/lib/api/app-error";
 import type { Answer } from "@/lib/api/shapes";
 import { ReadFailure } from "@/lib/pages/blocks";
+import { usePageHeading } from "@/lib/pages/own-heading";
 import { usePage, useRecord } from "@/lib/pages/PageProvider";
 
 import { importerWords, type Importer } from "./imports";
@@ -39,6 +40,14 @@ export function UploadPage() {
   const [values, setValues] = React.useState<Record<string, string>>({});
   const [busy, setBusy] = React.useState(false);
   const [refusal, setRefusal] = React.useState<string | null>(null);
+  const named = all.record?.find((one) => one.key === key);
+  // Which import this is, under the page's name: «قیمت‌ها · catalog.prices».
+  usePageHeading(
+    null,
+    named
+      ? words("upload-of", { name: importerWords.label(named.key, named.label, words), key })
+      : null,
+  );
 
   if (all.error && !all.record) {
     return <ReadFailure error={all.error} onRetry={() => tools.refresh()} />;

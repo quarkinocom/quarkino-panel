@@ -412,7 +412,8 @@
     "e-row-service_failed": ["سطر {value} پردازش نشد.", "Row {value} could not be processed."],
     "e-row-write_failed": ["سطر {value} ذخیره نشد.", "Row {value} could not be saved."],
     "apply-nothing-title": ["چیزی نوشته نمی‌شود", "Nothing would be written"],
-    "apply-warn-title": ["بازگشتی در کار نیست", "There is no undo"]
+    "apply-warn-title": ["بازگشتی در کار نیست", "There is no undo"],
+    "upload-of": ["{name} · {key}", "{name} · {key}"]
   },
   "ids": {},
   "kinds": [],
@@ -424,10 +425,6 @@
     {
       "at": "views.aborted",
       "why": "The same page as preview, drawn once the job is applied."
-    },
-    {
-      "at": "views.list.actions.upload-a-file",
-      "why": "An upload is for one import, and the list has none chosen: each row opens its own."
     },
     {
       "at": "views.list.columns.perm",
@@ -464,6 +461,49 @@
     {
       "at": "dialogs.template.fields.typeKey",
       "why": "The content types an entries template is for are listed by another operation this page does not read, and a field that is only drawn for one importer cannot be drawn."
+    },
+    {
+      "at": "views.list.actions.upload-a-file",
+      "why": "An upload is for one import: the header's button asks which, in the pick dialog added beside it."
+    }
+  ],
+  "add": [
+    {
+      "to": "views.list.actions",
+      "index": 1,
+      "entry": {
+        "label": ["بارگذاری فایل", "Upload a file"],
+        "icon": "upload",
+        "to": "dialog:pick",
+        "op": "uploadImport",
+        "primary": true
+      },
+      "why": "The design's header button, which first has to ask which import the file is for."
+    },
+    {
+      "to": "dialogs",
+      "key": "pick",
+      "entry": {
+        "icon": "upload",
+        "title": ["بارگذاری فایل", "Upload a file"],
+        "body": [
+          "هر ورودی فایل و قالب خودش را دارد.",
+          "Each import takes its own file and template."
+        ],
+        "fields": [
+          {
+            "k": "key",
+            "label": ["نوع ورودی", "Import"],
+            "type": "select",
+            "req": true
+          }
+        ],
+        "confirm": {
+          "label": ["ادامه", "Continue"],
+          "op": "uploadImport"
+        }
+      },
+      "why": "The header's upload has to know which import the file is for before its page can open."
     }
   ]
 }

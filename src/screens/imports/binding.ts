@@ -5,6 +5,7 @@ import type { FormDialogBinding, ListBinding, PageBinding } from "@/lib/pages/bi
 import { ApplyDialog } from "./ApplyDialog";
 import { ImportPage } from "./ImportPage";
 import { importerWords, type Importer } from "./imports";
+import { PickDialog } from "./PickDialog";
 import { UploadPage } from "./UploadPage";
 
 const list: ListBinding<Importer> = {
@@ -48,5 +49,6 @@ export const binding: PageBinding = {
   dialogs: {
     template: template as FormDialogBinding<unknown>,
     apply: { kind: "custom", Component: ApplyDialog },
+    pick: { kind: "custom", Component: PickDialog },
   },
 };
