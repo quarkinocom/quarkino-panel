@@ -139,7 +139,10 @@ const taxonomyFields: FieldBindings = {
 
 const create: FormBinding<Taxonomy> = {
   kind: "form",
-  fields: { ...taxonomyFields, key: { name: "key", rules: KEY } },
+  fields: {
+    ...taxonomyFields,
+    key: { name: "key", rules: KEY, errors: ["taxonomy.key_exists"] },
+  },
   initial: { hierarchical: true, isActive: true },
   request: (values) => ({
     body: {
@@ -194,7 +197,7 @@ const edit: FormBinding<Taxonomy> = {
 
 const termFields: FieldBindings = {
   name: { name: "name", rules: { maxLength: 160 } },
-  slug: { name: "slug", rules: SLUG },
+  slug: { name: "slug", rules: SLUG, errors: ["term.slug_exists"] },
   spec: { name: "specFormId", choices: specForms },
   active: { name: "isActive" },
 };

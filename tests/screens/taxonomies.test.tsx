@@ -117,3 +117,13 @@ test("a term is made with its address, under the taxonomy it was opened in", asy
   assert.equal(call(made!), "POST /admin/taxonomies/tax_cat/terms");
   assert.deepEqual(made!.body, { name: "Kettles", slug: "kettles", isActive: true });
 });
+
+test("a slug that is taken is said on the slug itself", async () => {
+  renderScreen(<TaxonomiesScreen view="termForm" params={{ id: "tax_cat" }} />, as);
+  fireEvent.change(await screen.findByLabelText(/^Name/), { target: { value: "Pans again" } });
+  const slug = screen.getByLabelText(/^Slug/);
+  fireEvent.change(slug, { target: { value: "pans" } });
+  fireEvent.submit(document.querySelector("form")!);
+  await waitFor(() => assert.equal(slug.getAttribute("aria-invalid"), "true"));
+  assert.ok((await screen.findAllByText("This slug is taken here.")).length > 0);
+});
