@@ -412,7 +412,8 @@ test("the categories are tabs with how many reports each holds, and a tab narrow
 test("a report's description is cut to one line, and kept whole for a hover", async () => {
   show(<ReportsScreen view="list" />);
   const row = await screen.findByRole("row", { name: /Best sellers/ });
-  const description = within(row).getByText(/Cancelled orders are left out/);
+  // The words are isolated in their own direction; the line around them is what is cut.
+  const description = within(row).getByText(/Cancelled orders are left out/).parentElement!;
   assert.ok(description.className.includes("line-clamp-1"));
   assert.equal(description.getAttribute("title"), description.textContent);
 });

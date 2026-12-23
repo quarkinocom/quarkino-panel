@@ -86,18 +86,23 @@ export function Cell({ kind, value }: { kind: ColumnKind; value: CellValue }) {
     }
     const one = value as Chip | Titled;
     if (isChip(one)) return <Chips chips={[one]} />;
+    // Each line keeps the row's side, and only its words take their own
+    // direction: a line that were `dir="auto"` itself would put "VAT 22%" on
+    // the left of a Persian row, since `start` is then its own.
     const words = (
       <span className="flex min-w-0 flex-col">
-        <span dir="auto" className="text-foreground font-medium">
-          {one.title}
+        <span className="text-foreground text-start font-medium">
+          <bdi>{one.title}</bdi>
         </span>
         {one.subtitle && (
           <span
-            dir="auto"
             title={one.brief ? one.subtitle : undefined}
-            className={cn("text-theme-xs text-foreground-muted", one.brief && "line-clamp-1")}
+            className={cn(
+              "text-theme-xs text-foreground-muted text-start",
+              one.brief && "line-clamp-1",
+            )}
           >
-            {one.subtitle}
+            <bdi>{one.subtitle}</bdi>
           </span>
         )}
       </span>
