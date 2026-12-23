@@ -336,14 +336,20 @@ const carrier: RecordBinding<Carrier> = {
   source: oneCarrier,
   title: ({ name }) => name,
   subtitle: ({ key: own, providerKey }, { words }) =>
-    [own, words("carrier-connection", { key: providerKey })].join(META_SEPARATOR),
+    [
+      own,
+      words("carrier-connection", { name: words("carrier-provider", { key: providerKey }) }),
+    ].join(META_SEPARATOR),
   chips: (one, reading) => [state(one, reading)],
   blocks: {
     "overview.account": {
       kind: "fields",
       rows: {
         key: { value: ({ key: own }: Carrier) => own },
-        connection: { value: ({ providerKey }: Carrier) => providerKey },
+        connection: {
+          value: ({ providerKey }: Carrier, { words }: Reading) =>
+            words("carrier-provider", { key: providerKey }),
+        },
         order: { value: ({ sortOrder }: Carrier) => sortOrder },
         on: { value: ({ enabled }: Carrier) => enabled },
       },
@@ -381,7 +387,10 @@ const carrierForm: FormBinding<Carrier> = {
       choices: {
         operation: listShippingCarriers,
         pick: (answer: Answer<"listShippingCarriers">) => answer.providers,
-        choice: (provider: string) => ({ value: provider, label: provider }),
+        choice: (provider: string, _page: unknown, _about: unknown, { words }: Reading) => ({
+          value: provider,
+          label: words("carrier-provider", { key: provider }),
+        }),
       },
     },
     order: { name: "sortOrder" },

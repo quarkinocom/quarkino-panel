@@ -14563,7 +14563,7 @@
         "price": "قیمت",
         "not-a-day": "تاریخ درستی نیست",
         "manual-secrets": "اتصال دستی رمزی نمی‌خواهد.",
-        "carrier-connection": "اتصال {key}",
+        "carrier-connection": "اتصال: {name}",
         "weekday": {
           "0": "یکشنبه",
           "1": "دوشنبه",
@@ -14768,7 +14768,8 @@
           "5": "جمعه",
           "6": "شنبه",
           "7": "یکشنبه"
-        }
+        },
+        "carrier-provider": "{key, select, manual {دستی، بدون اتصال به شرکت حمل} other {{key}}}"
       }
     },
     "spec-forms": {

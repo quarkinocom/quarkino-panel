@@ -14563,7 +14563,7 @@
         "price": "Price",
         "not-a-day": "Not a date",
         "manual-secrets": "The manual connection takes no secrets.",
-        "carrier-connection": "{key} connection",
+        "carrier-connection": "Connection: {name}",
         "weekday": {
           "0": "Sunday",
           "1": "Monday",
@@ -14768,7 +14768,8 @@
           "5": "Fri",
           "6": "Sat",
           "7": "Sun"
-        }
+        },
+        "carrier-provider": "{key, select, manual {Manual, with no carrier connection} other {{key}}}"
       }
     },
     "spec-forms": {
