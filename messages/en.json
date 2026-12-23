@@ -1723,6 +1723,9 @@
                     },
                     "acting-organisation": {
                       "label": "Acting organisation"
+                    },
+                    "password": {
+                      "label": "Password"
                     }
                   }
                 },
@@ -2356,7 +2359,11 @@
           "ltr": "Left to right"
         },
         "channels": "Channels",
-        "mandatory-because": "Mandatory: {reason}"
+        "mandatory-because": "Mandatory: {reason}",
+        "password": {
+          "set": "Set",
+          "not-set": "None"
+        }
       }
     },
     "features": {

@@ -190,4 +190,7 @@ export const experimentalOperations: readonly string[] = [
   // first or does the second.
   "listLabelsOnRecord",
   "updateLabel",
+  // Whether the signed-in account has a password: the account page says so beside
+  // the roles. Nothing promised answers it.
+  "getMyAccountSecurity",
 ];

@@ -286,6 +286,7 @@ const EXCHANGES: Exchange[] = [
   { operation: operations.listLoginAttempts, query: { success: "false" } },
   { operation: operations.listSensitiveActions },
   { operation: operations.getAdminAccount },
+  { operation: operations.getMyAccountSecurity },
   { operation: operations.updateAdminAccount, body: { panelLocale: "fa" } },
   {
     operation: operations.updateAdminAccount,

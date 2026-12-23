@@ -1723,6 +1723,9 @@
                     },
                     "acting-organisation": {
                       "label": "سازمان فعلی"
+                    },
+                    "password": {
+                      "label": "رمز عبور"
                     }
                   }
                 },
@@ -2356,7 +2359,11 @@
           "ltr": "چپ به راست"
         },
         "channels": "راه‌ها",
-        "mandatory-because": "اجباری: {reason}"
+        "mandatory-because": "اجباری: {reason}",
+        "password": {
+          "set": "تعیین شده",
+          "not-set": "ندارد"
+        }
       }
     },
     "features": {

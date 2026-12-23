@@ -320,3 +320,19 @@ test("the panel's language is one card per language, saved by its own button", a
     [["PATCH", "/admin/auth/me", { panelLocale: "en" }]],
   );
 });
+
+test("whether the account has a password is said beside the roles", async () => {
+  renderScreen(account);
+  // The row, beside the way to change it further down.
+  await waitFor(() => assert.ok(screen.getAllByText("Password").length > 1));
+  assert.ok((await screen.findAllByText("Set", { exact: true })).length > 0);
+});
+
+test("an account with no password says so", async () => {
+  renderScreen(account, {
+    answer: ({ path }) =>
+      path === "/me/security/" ? { ok: true, status: 200, body: { hasPassword: false } } : null,
+  });
+  assert.ok((await screen.findAllByText("None", { exact: true })).length > 0);
+  assert.ok(screen.queryByText("Set", { exact: true }) === null);
+});

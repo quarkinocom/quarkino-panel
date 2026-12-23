@@ -17,20 +17,12 @@
   ],
   "omit": [
     {
-      "at": "ops.getMyAccountSecurity",
-      "why": "Experimental in the contract, so its shape may change in a minor release."
-    },
-    {
       "at": "views.forced",
       "why": "The panel already asks for a first password before any page is drawn (PasswordChangeGate)."
     },
     {
       "at": "views.account.subtitle",
       "why": "It is the sample person's name; the binding writes the operator's own."
-    },
-    {
-      "at": "views.account.tabs.profile-and-sign-in.main.you.rows.password",
-      "why": "getAdminAccount does not say whether a password is set."
     },
     {
       "at": "views.account.tabs.security.main.stats.items.remembered-browsers",
