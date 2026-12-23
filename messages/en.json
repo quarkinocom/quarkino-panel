@@ -16180,6 +16180,10 @@
         "button-data-max": "A button’s data holds up to {bytes, number} bytes: that many Latin letters, or half as many Persian ones. Data with a variable in it is checked when the message is sent.",
         "variable-example": "For example {example}",
         "rebinds-help": "If you change this, enter the stored secret again too: it is kept only for where it goes now.",
+        "no-channel-of-kind": "No active {kind} channel",
+        "no-channel-of-kind-body": "Nothing goes out on this route until a channel of this kind is set up and switched on.",
+        "no-steps": "This route has no steps",
+        "no-steps-body": "Add a step to say which channel this message goes out through.",
         "retype-now": "You changed where the channel points. Enter these again before saving: {secrets}."
       }
     },

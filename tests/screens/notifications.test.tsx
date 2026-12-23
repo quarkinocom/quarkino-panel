@@ -486,6 +486,26 @@ test("the events are paged by the event, though the server pages its groups", as
   assert.equal(sent.length, 1);
 });
 
+test("a route no active channel can carry says so under its name", async () => {
+  renderScreen(event(), {
+    ...as,
+    answer: ({ method, path }) =>
+      method === "GET" && /\/notifications\/channels\/?$/.test(path)
+        ? { ok: true, status: 200, body: { channels: [] } }
+        : null,
+  });
+  assert.ok((await screen.findAllByText("No active SMS channel")).length > 0);
+  assert.ok(
+    screen.getAllByText(/^Nothing goes out on this route until a channel of this kind/).length > 0,
+  );
+});
+
+test("a route a channel can carry says nothing of it", async () => {
+  renderScreen(event(), as);
+  assert.ok((await screen.findAllByRole("heading", { name: /^SMS · / })).length > 0);
+  assert.ok(screen.queryByText("No active SMS channel") === null);
+});
+
 test("switching an event off asks for its key", async () => {
   const { sent } = renderScreen(<NotificationsScreen view="events" />, as);
   await chooseIn(/Sign-in code/, "Switch the event off");

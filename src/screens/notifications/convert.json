@@ -757,6 +757,16 @@
       "اگر این را تغییر دهید، رازِ ذخیره‌شده را هم دوباره وارد کنید؛ آن راز فقط برای مقصد فعلی نگه داشته شده است.",
       "If you change this, enter the stored secret again too: it is kept only for where it goes now."
     ],
+    "no-channel-of-kind": ["هیچ کانال {kind} فعالی ندارید", "No active {kind} channel"],
+    "no-channel-of-kind-body": [
+      "تا یک کانال از این نوع نسازید و فعال نکنید، از این مسیر چیزی فرستاده نمی‌شود.",
+      "Nothing goes out on this route until a channel of this kind is set up and switched on."
+    ],
+    "no-steps": ["این مسیر قدمی ندارد", "This route has no steps"],
+    "no-steps-body": [
+      "یک قدم اضافه کنید تا مشخص شود این پیام از کدام کانال برود.",
+      "Add a step to say which channel this message goes out through."
+    ],
     "retype-now": [
       "مقصد کانال را تغییر داده‌اید. پیش از ذخیره، این‌ها را دوباره وارد کنید: {secrets}.",
       "You changed where the channel points. Enter these again before saving: {secrets}."
