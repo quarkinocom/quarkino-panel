@@ -36,6 +36,7 @@ import {
   type Scope,
 } from "./capabilities";
 import { CapabilityName } from "./CapabilityName";
+import { roleName } from "./system-roles";
 
 /** One capability as the editor lists it. */
 type Row = Pick<Grantable, "key" | "developerOnly"> & { owner: string | null };
@@ -210,7 +211,7 @@ export function CapabilityEditor() {
           <>
             <Card>
               <CardHeader>
-                <CardTitle>{words("for-role", { name: role.name })}</CardTitle>
+                <CardTitle>{words("for-role", { name: roleName(role, words) })}</CardTitle>
               </CardHeader>
               <CardContent>
                 <p className="text-theme-sm text-foreground-muted">

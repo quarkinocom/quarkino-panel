@@ -596,6 +596,7 @@ function StatWidget({ widget }: WidgetProps) {
       percent={data.percent === true}
       delta={typeof data.delta === "number" ? data.delta : undefined}
       deltaLabel={typeof data.deltaLabel === "string" ? data.deltaLabel : undefined}
+      deltaIsCount={typeof data.deltaIsCount === "boolean" ? data.deltaIsCount : undefined}
       caption={typeof data.caption === "string" ? data.caption : undefined}
     />
   );

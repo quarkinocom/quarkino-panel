@@ -19,7 +19,9 @@ import { ReadFailure } from "@/lib/pages/blocks";
 import { instantOf } from "@/lib/pages/instant";
 import { Note } from "@/lib/pages/PageDialogs";
 import { usePage, useRecord } from "@/lib/pages/PageProvider";
+import { shippedName } from "@/lib/pages/shipped";
 
+import { SHIPPED_MOVES } from "../order-workflow/workflow";
 import { statusFields } from "./dialog-fields";
 import { DialogForm, takenOver } from "./DialogForm";
 import { amount, stateChip, text, type ListedOrder } from "./orders";
@@ -88,6 +90,9 @@ export function StatusDialog({ record, onClose }: CustomDialogProps) {
     params: () => ({ id: order.id }),
   });
 
+  // A move the server shipped and nobody renamed is said in the panel's words.
+  const moveLabel = (key: string | undefined, label: string | null | undefined) =>
+    shippedName(reading.words, "move", SHIPPED_MOVES, key, label);
   const edgeOf = (key: string) => workflow?.transitions.find((one) => one.key === key);
   const fromWorkflow = (workflow?.transitions ?? [])
     .filter(
@@ -98,12 +103,16 @@ export function StatusDialog({ record, onClose }: CustomDialogProps) {
         (!requiredCapability || can(requiredCapability)),
     )
     .toSorted((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0))
-    .map((edge): Move => ({ to: edge.toKey!, label: edge.label ?? "", edge }));
+    .map((edge): Move => ({ to: edge.toKey!, label: moveLabel(edge.key, edge.label), edge }));
   // The server's own answer, when it is about the state the operator was shown.
   const served =
     now.record && now.record.order.status === order.status ? now.record.availableMoves : null;
   const moves: Move[] = served
-    ? served.map(({ key, status, label }) => ({ to: status, label, edge: edgeOf(key) }))
+    ? served.map(({ key, status, label }) => ({
+        to: status,
+        label: moveLabel(key, label),
+        edge: edgeOf(key),
+      }))
     : fromWorkflow;
   const stateOf = (key: string) => workflow?.states.find((state) => state.key === key);
   const nameOf = (key: string) => {

@@ -92,3 +92,15 @@ test("the screen is Persian for a Persian reader", async () => {
   assert.ok(await screen.findByRole("table", { name: "فرایندها" }));
   assert.ok(screen.getByText("قواعد اتصال تازه"));
 });
+
+test("in Persian, every count and limit is in Persian digits", async () => {
+  renderScreen(page, { ...as, locale: "fa" });
+  await screen.findByRole("table");
+  const text = document.body.textContent ?? "";
+  // The rules' limits came out as bare Latin numbers beside Persian labels.
+  assert.ok(
+    text.includes("۲۰۰۰") || text.includes("۲٬۰۰۰"),
+    "the process limit is not in Persian digits",
+  );
+  assert.ok(!/\b2000\b/.test(text), "a limit shows in Latin digits");
+});

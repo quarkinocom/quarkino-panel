@@ -20,7 +20,7 @@ import { cn } from "@/lib/cn";
  *   question and gets the same answer; what is needed is a different account
  *   or a capability grant, neither of which is a button on this screen.
  */
-export type ErrorStateKind = "error" | "not-found" | "forbidden";
+export type ErrorStateKind = "error" | "not-found" | "forbidden" | "switched-off";
 
 interface ErrorStateBase extends Omit<React.ComponentPropsWithoutRef<"div">, "title"> {
   /** Overrides the default wording for the kind. */
@@ -51,7 +51,10 @@ interface ErrorStateBase extends Omit<React.ComponentPropsWithoutRef<"div">, "ti
  * nothing, and they carry that lesson to the buttons that do work.
  */
 export type ErrorStateProps = ErrorStateBase &
-  ({ kind?: "error"; onRetry?: () => void } | { kind: "not-found" | "forbidden"; onRetry?: never });
+  (
+    | { kind?: "error"; onRetry?: () => void }
+    | { kind: "not-found" | "forbidden" | "switched-off"; onRetry?: never }
+  );
 
 /**
  * A refusal, rendered so the operator knows which of the three it is.
@@ -75,9 +78,18 @@ export const ErrorState = React.forwardRef<HTMLDivElement, ErrorStateProps>(func
     error: { title: t("error-title"), body: undefined },
     "not-found": { title: t("not-found-title"), body: t("not-found-body") },
     forbidden: { title: t("forbidden-title"), body: t("forbidden-body") },
+    "switched-off": { title: t("switched-off-title"), body: t("switched-off-body") },
   } as const;
 
-  const body = message ?? defaults[kind].body;
+  // The server's message for a switched-off part is a bare "not found", which
+  // is the opposite of what the operator should conclude; the kind says more.
+  const body = kind === "switched-off" ? defaults[kind].body : (message ?? defaults[kind].body);
+  const tone =
+    kind === "forbidden"
+      ? { box: "border-warning/40 bg-warning-subtle", halo: "text-warning-strong bg-warning/10" }
+      : kind === "switched-off"
+        ? { box: "border-border bg-surface-sunken", halo: "text-foreground-muted bg-surface" }
+        : { box: "border-danger/40 bg-danger-subtle", halo: "text-danger-strong bg-danger/10" };
 
   return (
     <div
@@ -92,21 +104,11 @@ export const ErrorState = React.forwardRef<HTMLDivElement, ErrorStateProps>(func
         // changed: at `surface` it drew a 12px corner 12 to 16px inside
         // another 12px corner in `Popover`, `NotificationCentre` and `Card`.
         "rounded-panel flex flex-col items-center gap-3 border px-6 py-10 text-center",
-        kind === "forbidden"
-          ? "border-warning/40 bg-warning-subtle"
-          : "border-danger/40 bg-danger-subtle",
+        tone.box,
         className,
       )}
     >
-      <span
-        className={cn(
-          ICON_HALO,
-          "h-12 w-12",
-          kind === "forbidden"
-            ? "text-warning-strong bg-warning/10"
-            : "text-danger-strong bg-danger/10",
-        )}
-      >
+      <span className={cn(ICON_HALO, "h-12 w-12", tone.halo)}>
         <KindGlyph kind={kind} />
       </span>
 
@@ -176,6 +178,15 @@ function KindGlyph({ kind }: { kind: ErrorStateKind }) {
       <svg {...shared}>
         <rect x="4" y="10" width="16" height="10" rx="2" />
         <path d="M8 10V7a4 4 0 0 1 8 0v3" />
+      </svg>
+    );
+  }
+  if (kind === "switched-off") {
+    // A power switch: off on purpose, not broken.
+    return (
+      <svg {...shared}>
+        <path d="M12 3v8" />
+        <path d="M6.3 6.8a8 8 0 1 0 11.4 0" />
       </svg>
     );
   }

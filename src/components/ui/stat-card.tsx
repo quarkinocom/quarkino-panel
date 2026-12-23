@@ -35,6 +35,12 @@ export interface StatFigureProps extends Omit<React.ComponentPropsWithoutRef<"di
    * arrow.
    */
   deltaLabel?: string;
+  /**
+   * The delta counts new things rather than comparing with a period: drawn
+   * signed and without an arrow. Defaults to a `deltaLabel` of `"new"`, which
+   * is how the server says it; a caller that translates the label says it here.
+   */
+  deltaIsCount?: boolean;
   /** A line under the figure, in the server's words. */
   caption?: string;
   /**
@@ -68,6 +74,7 @@ export const StatFigure = React.forwardRef<HTMLDivElement, StatFigureProps>(func
     percent = false,
     delta,
     deltaLabel,
+    deltaIsCount,
     caption,
     size = "base",
     className,
@@ -84,7 +91,7 @@ export const StatFigure = React.forwardRef<HTMLDivElement, StatFigureProps>(func
   // grid's own copy converted the value and not the change, and drew a change
   // of 12,000 cents as $12K — a hundred times the $120 it was.
   const change = delta === undefined ? undefined : major(delta);
-  const isCount = deltaLabel === "new";
+  const isCount = deltaIsCount ?? deltaLabel === "new";
 
   return (
     // A container, not a breakpoint. The same tile is narrow on a wide screen

@@ -14,8 +14,10 @@ import type {
   FormBinding,
   ListBinding,
   PageBinding,
+  PageParams,
   Reading,
 } from "@/lib/pages/binding";
+import { roleName } from "@/screens/roles/system-roles";
 
 import { DeleteFieldDialog } from "./DeleteFieldDialog";
 
@@ -97,7 +99,10 @@ const SURFACES = {
 /** Roles are read from the roles list: a role is its id to the server. */
 const roles = {
   operation: listRoles,
-  choice: (role: Role) => ({ value: role.id, label: role.name }),
+  choice: (role: Role, _page: PageParams, _about: unknown, { words }: Reading) => ({
+    value: role.id,
+    label: roleName(role, words),
+  }),
 };
 
 const shared: FieldBindings = {
@@ -270,10 +275,16 @@ const create: FormBinding<Field> = {
   kind: "form",
   fields: {
     ...shared,
-    key: { name: "key", rules: { pattern: "^[a-z][a-z0-9_]{0,50}$", maxLength: 51 } },
+    key: {
+      name: "key",
+      rules: { pattern: "^[a-z][a-z0-9_]{0,50}$", maxLength: 51 },
+      errors: ["profile_field.key_taken"],
+    },
     ph: { name: "placeholder", rules: { maxLength: 200 } },
     ...settingsFields,
   },
+  // Most questions are a line of text: the form starts there rather than at nothing.
+  initial: { type: TYPES.text },
   request: (values: FormValues) => {
     const config = settingsFor(values);
     return {

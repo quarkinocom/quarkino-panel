@@ -15,7 +15,9 @@ import {
   effectsOf,
   flagChips,
   movesIn,
+  moveName,
   nameIn,
+  stateName,
   statesIn,
   timerWords,
   whoChips,
@@ -25,7 +27,7 @@ import {
 } from "./workflow";
 
 type DrawnState = State & { in: number; out: number };
-type DrawnMove = Move & { from: string; to: string };
+type DrawnMove = Move & { states: readonly State[] };
 
 const states: TableBlockBinding<DrawnState> = {
   kind: "table",
@@ -42,7 +44,9 @@ const states: TableBlockBinding<DrawnState> = {
   rowName: ({ key, name }) => name || key,
   empty: "no-states",
   columns: {
-    name: { value: ({ key, name }) => ({ title: name || key, subtitle: key }) },
+    name: {
+      value: (state, reading) => ({ title: stateName(state, reading), subtitle: state.key }),
+    },
     cat: { value: categoryChip },
     flags: { value: flagChips },
     vis: { value: ({ customerVisible }) => customerVisible ?? null },
@@ -54,19 +58,21 @@ const moves: TableBlockBinding<DrawnMove> = {
   kind: "table",
   operation: getOrderWorkflow,
   pick: perAnswer((workflow: Workflow) => {
-    const known = statesIn(workflow);
-    return movesIn(workflow).map((move) => ({
-      ...move,
-      from: nameIn(known, move.fromKey),
-      to: nameIn(known, move.toKey),
-    }));
+    const states = statesIn(workflow);
+    return movesIn(workflow).map((move) => ({ ...move, states }));
   }),
   rowId: ({ key }) => key,
   rowName: ({ key, label }) => label || key,
   empty: "no-moves",
   columns: {
-    label: { value: ({ key, label }) => ({ title: label || key, subtitle: key }) },
-    path: { value: ({ from, to }, { words }) => words("path", { from, to }) },
+    label: { value: (move, reading) => ({ title: moveName(move, reading), subtitle: move.key }) },
+    path: {
+      value: ({ states, fromKey, toKey }, reading) =>
+        reading.words("path", {
+          from: nameIn(states, fromKey, reading),
+          to: nameIn(states, toKey, reading),
+        }),
+    },
     who: { value: whoChips },
     fx: { value: (move) => effectsOf(move).length },
     timer: { value: timerWords },

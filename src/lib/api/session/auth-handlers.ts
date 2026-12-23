@@ -24,6 +24,7 @@ import {
 
 import { backendConfig, type BackendConfig } from "./backend";
 import { isFinalRefusal } from "./refresh";
+import { sharedCall } from "./shared-refresh";
 import {
   TWO_FACTOR_EXPIRED,
   isRecord,
@@ -125,7 +126,11 @@ async function login(request: NextRequest, config: BackendConfig) {
   const credentials = pickStrings(await readJson(request), CREDENTIALS);
   if (!credentials.email || !credentials.password) return badRequest();
 
-  const upstream = await callUpstream(config, config.loginPath, jsonPost(credentials));
+  const upstream = await callUpstream(
+    config,
+    config.loginPath,
+    jsonPost(credentials, deviceOf(request)),
+  );
   if (!upstream.ok) return await failure(upstream);
 
   // The upstream body is *not* forwarded: `readUpstreamSignIn` reads which of
@@ -179,6 +184,7 @@ async function twoFactor(request: NextRequest, config: BackendConfig) {
       passkey
         ? { challengeToken, webauthn: { authToken, response: passkey } }
         : { challengeToken, code },
+      deviceOf(request),
     ),
   );
   if (!upstream.ok) return await failure(upstream);
@@ -228,6 +234,9 @@ function signedIn(request: NextRequest, config: BackendConfig, upstream: Respons
   return response;
 }
 
+/** Kept only when it worked: a refusal or a 429 is asked again by the next caller. */
+const sharedRefresh = sharedCall<Response>({ keep: (upstream) => upstream.ok });
+
 const answer = (body: SignInAnswer) => NextResponse.json(body, { status: 200 });
 
 async function refresh(request: NextRequest, config: BackendConfig) {
@@ -240,7 +249,15 @@ async function refresh(request: NextRequest, config: BackendConfig) {
     return response;
   }
 
-  const upstream = await callUpstream(config, config.refreshPath, refreshRequestInit(config, held));
+  // One upstream call per refresh token, however many tabs asked with it: a
+  // second rotation of the same token reads as theft and ends the session.
+  // Each caller reads its own copy of the one answer.
+  const refreshToken = held.refresh;
+  const upstream = (
+    await sharedRefresh(refreshToken, () =>
+      callUpstream(config, config.refreshPath, refreshRequestInit(config, held, deviceOf(request))),
+    )
+  ).clone();
 
   if (!upstream.ok) {
     // A refresh that is refused is a session that is over. Clearing here rather
@@ -463,6 +480,22 @@ async function access(request: NextRequest, config: BackendConfig) {
 }
 
 /* ---- Plumbing ----------------------------------------------------------- */
+
+/** Longer than any browser's, and short enough that a header cannot carry a payload. */
+const DEVICE_LENGTH = 512;
+
+/**
+ * The browser a session is opened or renewed from, for the backend to label it.
+ *
+ * Sent to the calls that make a session and to nothing else. Without it every
+ * session was recorded as the panel's own server ("node"): an operator's list
+ * of devices showed the same unnamed row six times, and one could not be told
+ * from another before ending it.
+ */
+export function deviceOf(request: Pick<NextRequest, "headers">): Record<string, string> {
+  const agent = request.headers.get("user-agent")?.slice(0, DEVICE_LENGTH);
+  return agent ? { "user-agent": agent } : {};
+}
 
 export async function callUpstream(
   config: BackendConfig,

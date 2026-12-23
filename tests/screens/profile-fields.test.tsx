@@ -81,6 +81,33 @@ test("a key the server refuses is said beside the key, and the form keeps what w
   assert.equal(writes(sent)[0]!.path, "/admin/profile-fields/");
 });
 
+test("a new question starts as a line of text, and a taken key is said beside the key", async () => {
+  const { sent } = renderScreen(<ProfileFieldsScreen view="form" />, {
+    ...as,
+    answer: ({ method }) =>
+      method === "POST"
+        ? {
+            ok: false,
+            status: 409,
+            body: {
+              error: {
+                code: "CONFLICT",
+                key: "profile_field.key_taken",
+                message: "A field with this key already exists.",
+              },
+            },
+          }
+        : null,
+  });
+  fireEvent.change(await screen.findByLabelText(/^Label/), { target: { value: "Passport" } });
+  fireEvent.change(screen.getByLabelText(/^Key/), { target: { value: "national_id" } });
+  fireEvent.submit(document.querySelector("form")!);
+  await waitFor(() =>
+    assert.equal(screen.getByLabelText(/^Key/).getAttribute("aria-invalid"), "true"),
+  );
+  assert.equal((writes(sent)[0]!.body as { type: string }).type, "text");
+});
+
 const newField = async (type: string) => {
   fireEvent.change(await screen.findByLabelText(/^Label/), { target: { value: "Shirt size" } });
   fireEvent.change(screen.getByLabelText(/^Key/), { target: { value: "shirt_size" } });

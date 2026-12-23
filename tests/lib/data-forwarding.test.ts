@@ -163,6 +163,17 @@ test("the refresh presents the refresh cookie alone, with no body", () => {
   assert.equal(new Headers(init.headers).get("authorization"), null);
 });
 
+test("the refresh names the browser it renews, and a browser cannot replace the token with it", () => {
+  const init = refreshRequestInit(
+    QUARKINO,
+    { refresh: "R" },
+    { "user-agent": "Firefox/140", cookie: "refresh_token=stolen" },
+  );
+  const headers = new Headers(init.headers);
+  assert.equal(headers.get("user-agent"), "Firefox/140");
+  assert.equal(headers.get("cookie"), "refresh_token=R");
+});
+
 test("the backend's Set-Cookie lines yield its own values and nothing else", () => {
   const values = upstreamCookieValues(
     [

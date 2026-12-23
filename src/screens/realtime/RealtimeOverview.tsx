@@ -138,13 +138,17 @@ function Kinds({ kinds }: { kinds: Overview["totals"]["byKind"] }) {
   );
 }
 
+/** A count in the operator's digits; nothing when the server reported none. */
+const count = (value: number | null | undefined) =>
+  typeof value === "number" ? <NumberValue value={value} /> : undefined;
+
 function Rules({ settings }: { settings: Overview["settings"] }) {
   const { words } = usePage().reading;
   const seconds = (count: number) => words("seconds", { count });
   const facts: Fact[] = [
-    { id: "person", label: words("max-person"), value: settings.maxConnectionsPerUser },
-    { id: "process", label: words("max-process"), value: settings.maxConnectionsPerProcess },
-    { id: "topics", label: words("max-topics"), value: settings.maxTopicsPerConnection },
+    { id: "person", label: words("max-person"), value: count(settings.maxConnectionsPerUser) },
+    { id: "process", label: words("max-process"), value: count(settings.maxConnectionsPerProcess) },
+    { id: "topics", label: words("max-topics"), value: count(settings.maxTopicsPerConnection) },
     { id: "heartbeat", label: words("heartbeat"), value: seconds(settings.heartbeatSeconds) },
     {
       id: "life",
@@ -171,12 +175,12 @@ export function RealtimeOverview() {
   const { totals, settings } = record;
   const hour = totals.lastHour;
   const last: Fact[] = [
-    { id: "off", label: words("dropped-feature-off"), value: hour.droppedFeatureOff },
-    { id: "slow", label: words("dropped-slow-reader"), value: hour.droppedSlowReader },
-    { id: "store", label: words("dropped-store"), value: hour.droppedStoreUnreachable },
-    { id: "lag", label: words("lagging"), value: hour.laggingDisconnects },
-    { id: "person", label: words("refused-person"), value: hour.refusedPerPerson },
-    { id: "process", label: words("refused-process"), value: hour.refusedPerProcess },
+    { id: "off", label: words("dropped-feature-off"), value: count(hour.droppedFeatureOff) },
+    { id: "slow", label: words("dropped-slow-reader"), value: count(hour.droppedSlowReader) },
+    { id: "store", label: words("dropped-store"), value: count(hour.droppedStoreUnreachable) },
+    { id: "lag", label: words("lagging"), value: count(hour.laggingDisconnects) },
+    { id: "person", label: words("refused-person"), value: count(hour.refusedPerPerson) },
+    { id: "process", label: words("refused-process"), value: count(hour.refusedPerProcess) },
   ].map((fact) => ({ ...fact, missingReason: words("not-reported") }));
 
   return (

@@ -160,8 +160,9 @@ export function PageProvider({
    * Reads this page's answers again. After a delete, what was read of the record
    * that is gone — itself, and anything under its path — is left alone: read
    * again it could only answer 404, in the console, while the page moves on.
+   * An action that leaves the page marks the answers stale without reading them.
    */
-  const refresh = (gone?: string) =>
+  const refresh = (gone?: string, reread = true) =>
     void queryClient.invalidateQueries({
       predicate: ({ queryKey }) => {
         const [backend, workspace, resource] = queryKey;
@@ -172,6 +173,7 @@ export function PageProvider({
           !(gone && queryKey.some((part) => typeof part === "string" && reads(part, gone)))
         );
       },
+      refetchType: reread ? "active" : "none",
     });
 
   const state: PageState = {
@@ -239,6 +241,7 @@ export function PageProvider({
         operation.method === "DELETE"
           ? fillPath(operation.path, { ...params, ...parts?.params })
           : undefined,
+        !parts?.leaves,
       );
       return answer;
     },

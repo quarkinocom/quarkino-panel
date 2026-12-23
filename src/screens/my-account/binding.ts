@@ -54,6 +54,15 @@ const factor: RecordSource<Factor> = { operation: getMyTwoFactorStatus };
 /** What the server calls a wrong current password. */
 const WRONG_PASSWORD = "auth.current_password_incorrect";
 
+/** The roles every installation has, which the panel names; a role an operator made keeps its key. */
+const SYSTEM_ROLES: ReadonlySet<string> = new Set([
+  "developer",
+  "super_admin",
+  "editor",
+  "fulfillment",
+  "support",
+]);
+
 /** The value of the choice that hands the language back to the browser. */
 const BROWSER = "browser";
 
@@ -65,7 +74,14 @@ const you: RecordBinding<Account>["blocks"] = {
       "sign-in-email": { value: (account: Account) => account.email },
       roles: {
         value: (account: Account, { locale, words }: Reading) =>
-          account.roles?.length ? formatList(account.roles, { locale }) : words("no-roles"),
+          account.roles?.length
+            ? formatList(
+                account.roles.map((role) =>
+                  SYSTEM_ROLES.has(role) ? words(`role.${role}`) : role,
+                ),
+                { locale },
+              )
+            : words("no-roles"),
       },
     },
   },

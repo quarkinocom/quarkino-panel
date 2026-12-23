@@ -8,6 +8,7 @@ import {
   updatePriceList,
 } from "@/lib/api/generated/quarkino-operations";
 import type { Answer, Body, Row } from "@/lib/api/shapes";
+import { currencyName } from "@/lib/format";
 import type { FormValues } from "@/lib/forms/types";
 import type {
   ActionBinding,
@@ -74,10 +75,10 @@ const groups: ChoiceSource = {
 
 const currencies: ChoiceSource = {
   operation: listCurrencies,
-  choice: (currency: Currency) =>
+  choice: (currency: Currency, _page, _about, reading) =>
     currency.isActive === false
       ? null
-      : { value: currency.code, label: `${currency.code} · ${currency.name}` },
+      : { value: currency.code, label: currencyName(currency.code, currency.name, reading) },
 };
 
 const list: ListBinding<Group> = {
