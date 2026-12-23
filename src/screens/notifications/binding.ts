@@ -47,6 +47,7 @@ import {
   kindChip,
   KINDS,
   offset,
+  readableDescription,
   stepName,
   textsOf,
   thisChannel,
@@ -278,7 +279,7 @@ const event: RecordBinding<NotificationEvent> = {
   kind: "record",
   source: thisEvent,
   title: (one) => one.label,
-  subtitle: (one) => (one.description ? `${one.key} · ${one.description}` : one.key),
+  subtitle: (one) => [one.key, readableDescription(one.description)].filter(Boolean).join(" · "),
   chips: (one, { words }) => [
     one.isEnabled
       ? { label: words("on"), tone: "success" }
@@ -408,7 +409,7 @@ const reminders: ListBinding<Reminder> = {
   rowName: (one) => one.label,
   rowParams: ({ key }) => ({ key }),
   columns: {
-    r: { value: (one) => ({ title: one.label, subtitle: one.description }) },
+    r: { value: (one) => ({ title: one.label, subtitle: readableDescription(one.description) }) },
     ev: { value: (one) => one.eventKey },
     off: {
       value: (one, reading) =>
@@ -451,7 +452,8 @@ const reminder: RecordBinding<Reminder> = {
   kind: "record",
   source: thisReminder,
   title: (one) => one.label,
-  subtitle: (one) => [one.key, one.eventKey, one.description].filter(Boolean).join(" · "),
+  subtitle: (one) =>
+    [one.key, one.eventKey, readableDescription(one.description)].filter(Boolean).join(" · "),
   chips: (one, { words }) => [
     one.isEnabled
       ? { label: words("on"), tone: "success" }
