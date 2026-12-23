@@ -298,3 +298,102 @@ test("a group that is gone is said to be gone", async () => {
   });
   assert.ok(await screen.findByText("Not found"));
 });
+
+const staff = {
+  permissions: ["customer_groups.*", "users.*", "subscriptions.*", "membership_plans.*"],
+};
+const customer = <CustomerGroupsScreen view="customer" params={{ userId: "usr_negar" }} />;
+
+test("a customer is found by name, and their groups and memberships open", async () => {
+  const { pushed } = renderScreen(list, staff);
+  fireEvent.click(
+    await screen.findByRole("button", { name: "A customer’s groups and memberships" }),
+  );
+  const dialog = await screen.findByRole("dialog");
+  const box = await within(dialog).findByRole("combobox", { name: /^Customer/ });
+  fireEvent.focus(box);
+  fireEvent.change(box, { target: { value: "neg" } });
+  fireEvent.pointerDown(await screen.findByRole("option", { name: /^Negar Rezaei/ }));
+  fireEvent.submit(dialog.querySelector("form")!);
+  await waitFor(() => assert.deepEqual(pushed, ["/commerce/customer-groups/customers/usr_negar"]));
+});
+
+test("a customer's groups say which one decides the prices, strongest first", async () => {
+  renderScreen(customer, staff);
+  assert.ok(await screen.findByRole("heading", { level: 1, name: "Negar Rezaei" }));
+  const first = await screen.findByRole("row", { name: /Wholesale/ });
+  assert.ok(within(first).getByText("In force"));
+  assert.ok(within(first).getByText("Tax-free"));
+  const second = screen.getByRole("row", { name: /Gold members/ });
+  assert.ok(within(second).getByText("Weaker"));
+});
+
+test("adding a customer to a group sends the group's key", async () => {
+  const { sent } = renderScreen(customer, staff);
+  fireEvent.click(await screen.findByRole("button", { name: "Add to a group" }));
+  const dialog = await screen.findByRole("dialog");
+  fireEvent.change(await within(dialog).findByLabelText(/^Group/), { target: { value: "staff" } });
+  fireEvent.submit(dialog.querySelector("form")!);
+  await waitFor(() => assert.equal(writes(sent).length, 1));
+  assert.equal(writes(sent)[0]!.path, "/admin/commerce/customers/usr_negar/groups");
+  assert.deepEqual(writes(sent)[0]!.body, { groupKey: "staff", member: true });
+});
+
+test("removing a customer from a group asks first, by its name", async () => {
+  const { sent } = renderScreen(customer, staff);
+  await openRowMenu("Gold members");
+  fireEvent.click(await screen.findByRole("menuitem", { name: "Remove from the group" }));
+  const dialog = await screen.findByRole("alertdialog");
+  assert.ok(within(dialog).getByText("Remove from “Gold members”?"));
+  fireEvent.click(within(dialog).getByRole("button", { name: "Remove" }));
+  await waitFor(() => assert.equal(writes(sent).length, 1));
+  assert.deepEqual(writes(sent)[0]!.body, { groupKey: "gold", member: false });
+});
+
+test("memberships say where they came from and where they stand, and only live ones are revoked", async () => {
+  const { sent } = renderScreen(customer, staff);
+  fireEvent.mouseDown(await screen.findByRole("tab", { name: /Memberships/ }), { button: 0 });
+  const late = await screen.findByRole("row", { name: /Supporter/ });
+  assert.ok(within(late).getByText("Bought"));
+  assert.ok(within(late).getByText("In grace"));
+  const over = screen.getByRole("row", { name: /Gold, yearly/ });
+  assert.ok(within(over).getByText("Ended"));
+  assert.equal(
+    within(over)
+      .queryAllByRole("button")
+      .find((one) => one.getAttribute("aria-haspopup")),
+    undefined,
+  );
+  await openRowMenu("Supporter");
+  fireEvent.click(await screen.findByRole("menuitem", { name: "Revoke" }));
+  const dialog = await screen.findByRole("dialog");
+  fireEvent.change(within(dialog).getByLabelText(/^Reason/), {
+    target: { value: "Asked to stop" },
+  });
+  fireEvent.submit(dialog.querySelector("form")!);
+  await waitFor(() => assert.equal(writes(sent).length, 1));
+  assert.equal(
+    writes(sent)[0]!.path,
+    "/admin/commerce/customers/usr_negar/memberships/sub_supporter/revoke",
+  );
+  assert.deepEqual(writes(sent)[0]!.body, { reason: "Asked to stop" });
+});
+
+test("a membership is given with a plan and a reason, and without an end unless one is picked", async () => {
+  const { sent } = renderScreen(customer, staff);
+  fireEvent.click(await screen.findByRole("button", { name: "Give a membership" }));
+  const dialog = await screen.findByRole("dialog");
+  const plan = await within(dialog).findByLabelText(/^Plan/);
+  await waitFor(() => assert.ok(within(plan).queryByRole("option", { name: "Gold, monthly" })));
+  fireEvent.change(plan, { target: { value: "plan_gold" } });
+  fireEvent.change(within(dialog).getByLabelText(/^Reason/), { target: { value: "Thank you" } });
+  fireEvent.submit(dialog.querySelector("form")!);
+  await waitFor(() => assert.equal(writes(sent).length, 1));
+  assert.deepEqual(writes(sent)[0]!.body, { planId: "plan_gold", reason: "Thank you" });
+});
+
+test("a customer's page is in Persian for a Persian reader", async () => {
+  renderScreen(customer, { ...staff, locale: "fa" });
+  assert.ok(await screen.findByText("در اختیار"));
+  assert.ok(screen.getByText("بدون مالیات"));
+});

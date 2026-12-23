@@ -4,8 +4,13 @@ import {
   createPriceList,
   deleteCustomerGroup,
   deletePriceList,
+  grantCustomerMembership,
+  listCustomerGroupMemberships,
   listCustomerGroups,
+  listCustomerMemberships,
   listPriceLists,
+  revokeCustomerMembership,
+  setCustomerGroupMembership,
   updateCustomerGroup,
   updatePriceList,
 } from "@/lib/api/generated/quarkino-operations";
@@ -20,8 +25,13 @@ export const config: PageConfig = {
     createPriceList,
     deleteCustomerGroup,
     deletePriceList,
+    grantCustomerMembership,
+    listCustomerGroupMemberships,
     listCustomerGroups,
+    listCustomerMemberships,
     listPriceLists,
+    revokeCustomerMembership,
+    setCustomerGroupMembership,
     updateCustomerGroup,
     updatePriceList,
   ],
@@ -32,6 +42,13 @@ export const config: PageConfig = {
       subtitle: "views.list.subtitle",
       path: "/commerce/customer-groups",
       actions: [
+        {
+          id: "a-customer-s-groups-and-memberships",
+          label: "views.list.actions.a-customer-s-groups-and-memberships.label",
+          icon: "user",
+          operation: listCustomerGroupMemberships,
+          to: "dialog:lookup",
+        },
         {
           id: "price-lists",
           label: "views.list.actions.price-lists.label",
@@ -695,6 +712,134 @@ export const config: PageConfig = {
         toast: "views.priceListEdit.submit.toast",
       },
     },
+    customer: {
+      kind: "detail",
+      title: "title",
+      path: "/commerce/customer-groups/customers/[userId]",
+      back: "list",
+      actions: [
+        {
+          id: "add-to-a-group",
+          label: "views.customer.actions.add-to-a-group.label",
+          icon: "users",
+          operation: setCustomerGroupMembership,
+          to: "dialog:addGroup",
+        },
+        {
+          id: "give-a-membership",
+          label: "views.customer.actions.give-a-membership.label",
+          icon: "badge",
+          primary: true,
+          operation: grantCustomerMembership,
+          to: "dialog:grant",
+        },
+      ],
+      tabs: [
+        {
+          id: "groups",
+          label: "views.customer.tabs.groups.label",
+          main: [
+            {
+              id: "groups-strongest-first",
+              type: "table",
+              title: "views.customer.tabs.groups.main.groups-strongest-first.title",
+              note: "views.customer.tabs.groups.main.groups-strongest-first.note",
+              columns: [
+                {
+                  id: "g",
+                  label: "views.customer.tabs.groups.main.groups-strongest-first.columns.g.label",
+                  kind: "title",
+                },
+                {
+                  id: "s",
+                  label: "views.customer.tabs.groups.main.groups-strongest-first.columns.s.label",
+                  kind: "chip",
+                },
+                {
+                  id: "tax",
+                  label: "views.customer.tabs.groups.main.groups-strongest-first.columns.tax.label",
+                  kind: "text",
+                },
+              ],
+              rowActions: [
+                {
+                  id: "remove-from-the-group",
+                  label:
+                    "views.customer.tabs.groups.main.groups-strongest-first.rowActions.remove-from-the-group.label",
+                  icon: "x",
+                  tone: "danger",
+                  operation: setCustomerGroupMembership,
+                  to: "dialog:removeGroup",
+                },
+              ],
+            },
+          ],
+          side: [
+            {
+              id: "callout",
+              type: "callout",
+              tone: "info",
+              body: "views.customer.tabs.groups.side.callout.body",
+            },
+          ],
+        },
+        {
+          id: "memberships",
+          label: "views.customer.tabs.memberships.label",
+          main: [
+            {
+              id: "bought-and-given-newest-first",
+              type: "table",
+              title: "views.customer.tabs.memberships.main.bought-and-given-newest-first.title",
+              note: "views.customer.tabs.memberships.main.bought-and-given-newest-first.note",
+              columns: [
+                {
+                  id: "p",
+                  label:
+                    "views.customer.tabs.memberships.main.bought-and-given-newest-first.columns.p.label",
+                  kind: "title",
+                },
+                {
+                  id: "src",
+                  label:
+                    "views.customer.tabs.memberships.main.bought-and-given-newest-first.columns.src.label",
+                  kind: "chip",
+                },
+                {
+                  id: "st",
+                  label:
+                    "views.customer.tabs.memberships.main.bought-and-given-newest-first.columns.st.label",
+                  kind: "chip",
+                },
+                {
+                  id: "from",
+                  label:
+                    "views.customer.tabs.memberships.main.bought-and-given-newest-first.columns.from.label",
+                  kind: "date",
+                },
+                {
+                  id: "to",
+                  label:
+                    "views.customer.tabs.memberships.main.bought-and-given-newest-first.columns.to.label",
+                  kind: "date",
+                },
+              ],
+              rowActions: [
+                {
+                  id: "revoke",
+                  label:
+                    "views.customer.tabs.memberships.main.bought-and-given-newest-first.rowActions.revoke.label",
+                  icon: "x",
+                  tone: "danger",
+                  operation: revokeCustomerMembership,
+                  to: "dialog:revoke",
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    },
   },
   dialogs: {
     makeDefault: {
@@ -749,6 +894,122 @@ export const config: PageConfig = {
         operation: deletePriceList,
       },
       toast: "dialogs.deletePriceList.toast",
+    },
+    addGroup: {
+      kind: "form",
+      icon: "users",
+      title: "dialogs.addGroup.title",
+      callout: {
+        tone: "info",
+        body: "dialogs.addGroup.callout.body",
+      },
+      fields: [
+        {
+          id: "g",
+          label: "dialogs.addGroup.fields.g.label",
+          kind: "select",
+        },
+      ],
+      confirm: {
+        id: "confirm",
+        label: "dialogs.addGroup.confirm.label",
+        operation: setCustomerGroupMembership,
+      },
+      toast: "dialogs.addGroup.toast",
+    },
+    removeGroup: {
+      kind: "confirm",
+      tone: "danger",
+      title: "dialogs.removeGroup.title",
+      body: "dialogs.removeGroup.body",
+      confirm: {
+        id: "confirm",
+        label: "dialogs.removeGroup.confirm.label",
+        operation: setCustomerGroupMembership,
+      },
+      toast: "dialogs.removeGroup.toast",
+    },
+    grant: {
+      kind: "form",
+      icon: "badge",
+      title: "dialogs.grant.title",
+      callout: {
+        tone: "info",
+        body: "dialogs.grant.callout.body",
+      },
+      fields: [
+        {
+          id: "plan",
+          label: "dialogs.grant.fields.plan.label",
+          kind: "select",
+          required: true,
+          help: "dialogs.grant.fields.plan.help",
+        },
+        {
+          id: "end",
+          label: "dialogs.grant.fields.end.label",
+          kind: "date",
+          help: "dialogs.grant.fields.end.help",
+          placeholder: "dialogs.grant.fields.end.placeholder",
+        },
+        {
+          id: "reason",
+          label: "dialogs.grant.fields.reason.label",
+          kind: "textarea",
+          required: true,
+          help: "dialogs.grant.fields.reason.help",
+        },
+      ],
+      confirm: {
+        id: "confirm",
+        label: "dialogs.grant.confirm.label",
+        operation: grantCustomerMembership,
+      },
+      toast: "dialogs.grant.toast",
+    },
+    revoke: {
+      kind: "form",
+      tone: "danger",
+      title: "dialogs.revoke.title",
+      body: "dialogs.revoke.body",
+      callout: {
+        tone: "warning",
+        body: "dialogs.revoke.callout.body",
+      },
+      fields: [
+        {
+          id: "reason",
+          label: "dialogs.revoke.fields.reason.label",
+          kind: "textarea",
+          required: true,
+          placeholder: "dialogs.revoke.fields.reason.placeholder",
+        },
+      ],
+      confirm: {
+        id: "confirm",
+        label: "dialogs.revoke.confirm.label",
+        operation: revokeCustomerMembership,
+      },
+      toast: "dialogs.revoke.toast",
+    },
+    lookup: {
+      kind: "form",
+      icon: "user",
+      title: "dialogs.lookup.title",
+      fields: [
+        {
+          id: "who",
+          label: "dialogs.lookup.fields.who.label",
+          kind: "select",
+          required: true,
+          help: "dialogs.lookup.fields.who.help",
+        },
+      ],
+      confirm: {
+        id: "confirm",
+        label: "dialogs.lookup.confirm.label",
+        operation: listCustomerGroupMemberships,
+      },
     },
   },
 };

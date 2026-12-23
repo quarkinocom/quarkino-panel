@@ -6,7 +6,8 @@
     "groupEdit": "/commerce/customer-groups/[id]/edit",
     "priceLists": "/commerce/customer-groups/price-lists",
     "priceListForm": "/commerce/customer-groups/price-lists/new",
-    "priceListEdit": "/commerce/customer-groups/price-lists/[id]"
+    "priceListEdit": "/commerce/customer-groups/price-lists/[id]",
+    "customer": "/commerce/customer-groups/customers/[userId]"
   },
   "editPaths": {
     "groupEdit": "/commerce/customer-groups/[id]/edit",
@@ -14,52 +15,8 @@
   },
   "omit": [
     {
-      "at": "views.customer",
-      "why": "Acting on one customer belongs on that customer's own page, and no operation here lists customers to pick one from."
-    },
-    {
-      "at": "views.list.actions.a-customer-s-groups-and-memberships",
-      "why": "Acting on one customer belongs on that customer's own page, and no operation here lists customers to pick one from."
-    },
-    {
       "at": "views.group.tabs.members",
       "why": "No operation lists who is in a group. Only the count is known, and it is a stat on the overview."
-    },
-    {
-      "at": "dialogs.addGroup",
-      "why": "Acting on one customer belongs on that customer's own page, and no operation here lists customers to pick one from."
-    },
-    {
-      "at": "dialogs.removeGroup",
-      "why": "Acting on one customer belongs on that customer's own page, and no operation here lists customers to pick one from."
-    },
-    {
-      "at": "dialogs.grant",
-      "why": "Acting on one customer belongs on that customer's own page, and no operation here lists customers to pick one from."
-    },
-    {
-      "at": "dialogs.revoke",
-      "why": "Acting on one customer belongs on that customer's own page, and no operation here lists customers to pick one from."
-    },
-    {
-      "at": "ops.listCustomerGroupMemberships",
-      "why": "Acting on one customer belongs on that customer's own page, and no operation here lists customers to pick one from."
-    },
-    {
-      "at": "ops.setCustomerGroupMembership",
-      "why": "Acting on one customer belongs on that customer's own page, and no operation here lists customers to pick one from."
-    },
-    {
-      "at": "ops.listCustomerMemberships",
-      "why": "Acting on one customer belongs on that customer's own page, and no operation here lists customers to pick one from."
-    },
-    {
-      "at": "ops.grantCustomerMembership",
-      "why": "Acting on one customer belongs on that customer's own page, and no operation here lists customers to pick one from."
-    },
-    {
-      "at": "ops.revokeCustomerMembership",
-      "why": "Acting on one customer belongs on that customer's own page, and no operation here lists customers to pick one from."
     },
     {
       "at": "views.list.filters.updated",
@@ -112,6 +69,10 @@
     {
       "at": "views.priceListForm.side.next",
       "why": "It points at the product editor, which is another screen, and nothing here links to it."
+    },
+    {
+      "at": "views.list.actions.a-customer-s-groups-and-memberships-2",
+      "why": "A customer is found first, in a dialog that searches the users; the page then opens on the one chosen."
     }
   ],
   "text": {
@@ -222,6 +183,38 @@
     "views.groupEdit.sections.group.fields.def.help": [
       "روشن کردنش این گروه را پیش‌فرض می‌کند و پیش‌فرضِ فعلی دیگر پیش‌فرض نیست. پیش‌فرض با پیش‌فرض کردن گروه دیگری برداشته می‌شود.",
       "Switching it on makes this the default group, and the current one stops being it. The default is taken away by making another group the default."
+    ],
+    "views.customer.tabs.groups.main.groups-strongest-first.columns.s.label": [
+      "جایگاه",
+      "Standing"
+    ],
+    "dialogs.addGroup.title": ["افزودن {name} به گروه", "Add {name} to a group"],
+    "dialogs.addGroup.callout.body": [
+      "اگر گروه قوی‌تر از گروهی باشد که اکنون در اختیار است، قیمت‌ها و مالیات از همین حالا عوض می‌شود؛ وگرنه چیزی عوض نمی‌شود.",
+      "If the group is stronger than the one in force, prices and tax change now; otherwise nothing changes."
+    ],
+    "dialogs.removeGroup.title": ["بیرون آوردن از «{name}»؟", "Remove from “{name}”?"],
+    "dialogs.removeGroup.body": [
+      "اگر این گروه را عضویتی داده، بیرون آوردن گروه را می‌گیرد هرچند عضویت ادامه دارد، و چیزی آن را برنمی‌گرداند.",
+      "If a membership gave this group, removing it takes the group away although the membership lasts, and nothing puts it back."
+    ],
+    "dialogs.grant.title": ["دادن عضویت به {name}", "Give {name} a membership"],
+    "dialogs.grant.fields.plan.help": [
+      "فقط طرح‌های فعال. اگر در همین دسته عضویت فعالی دارد، داده نمی‌شود.",
+      "Active plans only. Refused if they hold an active one in the same category."
+    ],
+    "dialogs.grant.callout.body": [
+      "بدون پرداخت داده می‌شود؛ دسترسی‌ها و گروه طرح همان لحظه اعمال می‌شوند. دورهٔ آزمایشی مشتری مصرف نمی‌شود.",
+      "Given without payment; the plan’s entitlements and group apply at once. The customer’s one trial is not used up."
+    ],
+    "dialogs.revoke.title": ["پس گرفتن عضویت «{name}»؟", "Revoke the “{name}” membership?"],
+    "dialogs.revoke.body": [
+      "دسترسی‌ها از درخواست بعدی بسته می‌شود و گروهی که این عضویت داده بود گرفته می‌شود (حتی اگر عضویت دیگری همان گروه را بدهد). ردیف عضویت می‌ماند.",
+      "Access closes at the next request and the group this membership gave is taken away (even if another membership gives the same group). The row stays."
+    ],
+    "dialogs.revoke.callout.body": [
+      "برای عضویت خریده‌شده پولی برنمی‌گردد. بازپرداخت کار جداگانه‌ای از صفحهٔ سفارش است.",
+      "Nothing is refunded for a bought membership. A refund is a separate job, from the order."
     ]
   },
   "words": {
@@ -242,13 +235,62 @@
     "list-off": ["خاموش", "Off"],
     "scheduled": ["زمان‌بندی‌شده", "Scheduled"],
     "ended": ["پایان‌یافته", "Ended"],
-    "no-lists": ["لیست قیمتی نیست", "No price lists"]
+    "no-lists": ["لیست قیمتی نیست", "No price lists"],
+    "in-force": ["در اختیار", "In force"],
+    "weaker": ["ضعیف‌تر", "Weaker"],
+    "taxed": ["با مالیات", "Taxed"],
+    "given": ["داده‌شده", "Given"],
+    "bought": ["خریده‌شده", "Bought"],
+    "sub-active": ["فعال", "Active"],
+    "sub-grace": ["در مهلت پرداخت", "In grace"],
+    "sub-ended": ["تمام‌شده", "Ended"],
+    "sub-cancelled": ["لغوشده", "Cancelled"],
+    "no-groups": ["در هیچ گروهی نیست", "In no group"],
+    "no-memberships": ["عضویتی ندارد", "No memberships"],
+    "sub-pending": ["در انتظار", "Pending"],
+    "sub-suspended": ["معلق", "Suspended"]
   },
   "kinds": [
     {
       "at": "views.groupEdit.sections.group.fields.mode",
       "kind": "radio",
       "why": "The same choice as on the new group's form, drawn the same way: two options read better side by side than behind a select."
+    }
+  ],
+  "add": [
+    {
+      "to": "views.list.actions",
+      "index": 0,
+      "entry": {
+        "label": ["گروه‌ها و عضویت‌های یک مشتری", "A customer’s groups and memberships"],
+        "icon": "user",
+        "to": "dialog:lookup",
+        "op": "listCustomerGroupMemberships",
+        "perm": "users.view"
+      },
+      "why": "The design opens one customer's groups and memberships from here; the customer is found by name or email first."
+    },
+    {
+      "to": "dialogs",
+      "key": "lookup",
+      "entry": {
+        "icon": "user",
+        "title": ["گروه‌ها و عضویت‌های یک مشتری", "A customer’s groups and memberships"],
+        "fields": [
+          {
+            "k": "who",
+            "label": ["مشتری", "Customer"],
+            "type": "select",
+            "req": true,
+            "help": ["با نام یا ایمیل پیدا کنید.", "Find them by name or email."]
+          }
+        ],
+        "confirm": {
+          "label": ["باز کردن", "Open"],
+          "op": "listCustomerGroupMemberships"
+        }
+      },
+      "why": "A customer's groups are reached by finding the customer first."
     }
   ]
 }
