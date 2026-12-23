@@ -22,6 +22,8 @@ import "../../src/screens/shipping/MethodRates.tsx";
 import "../../src/screens/shipping/MethodRules.tsx";
 import "../../src/screens/shipping/SeatsLeft.tsx";
 import "../../src/screens/shipping/carrier-parts.tsx";
+import "../../src/screens/shipping/rules-field.tsx";
+import "../../src/screens/shipping/settings-field.tsx";
 import { changedOnly } from "../../src/screens/shipping/shipping.ts";
 import { refusal, renderScreen } from "../support/screen.tsx";
 

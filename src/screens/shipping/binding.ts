@@ -22,9 +22,9 @@ import type {
   TableBlockBinding,
 } from "@/lib/pages/binding";
 
+import { REGIONS, RULES, SETTINGS } from "./controls";
 import { rulesOf } from "./rules";
-import { REGIONS, RULES } from "./rules-field";
-import { SETTINGS, settingRows, settingsOf } from "./settings-field";
+import { settingRows, settingsOf } from "./settings";
 import {
   changedOnly,
   hoursOf,
