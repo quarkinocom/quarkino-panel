@@ -7636,6 +7636,9 @@
             "export-leads": {
               "label": "Export leads"
             },
+            "see-its-leads": {
+              "label": "See its leads"
+            },
             "delete": {
               "label": "Delete"
             }
