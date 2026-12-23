@@ -19294,8 +19294,14 @@
               },
               "label": "Type"
             },
+            "entry": {
+              "label": "Entry"
+            },
+            "person": {
+              "label": "Person"
+            },
             "memberId": {
-              "label": "Member id"
+              "label": "Term id"
             }
           },
           "title": "Add a member",

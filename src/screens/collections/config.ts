@@ -413,6 +413,18 @@ export const config: PageConfig = {
           ],
         },
         {
+          id: "entry",
+          label: "dialogs.add.fields.entry.label",
+          kind: "select",
+          required: true,
+        },
+        {
+          id: "person",
+          label: "dialogs.add.fields.person.label",
+          kind: "select",
+          required: true,
+        },
+        {
           id: "memberId",
           label: "dialogs.add.fields.memberId.label",
           kind: "text",
