@@ -172,3 +172,29 @@ test("a list page's one action floats on a phone, and a refused page has none", 
   const refused = renderPanel(shell("forbidden"));
   assert.equal(button(refused.container, "New"), undefined);
 });
+
+test("a card's meta line leaves an empty value out, with its separator", () => {
+  const columns: DataColumn<Row>[] = [
+    COLUMNS[0]!,
+    { id: "state", header: "State", cell: (row) => row.state || "—", blank: (row) => !row.state },
+    { id: "uses", header: "Uses", cell: (row) => row.uses },
+  ];
+  const view = renderPanel(
+    <Table
+      columns={columns}
+      card={{ meta: ["state", "uses"] }}
+      result={{
+        items: [{ id: "a", name: "Alpha", state: "", uses: "12" }],
+        total: 1,
+        page: 1,
+        pageSize: 10,
+        hasMore: false,
+      }}
+    />,
+  );
+  const card = view.container.querySelector("ul")!.children[0]!;
+  assert.doesNotMatch(card.textContent ?? "", /—/);
+  assert.doesNotMatch(card.textContent ?? "", /State/);
+  assert.match(card.textContent ?? "", /Uses 12/);
+  assert.equal(card.querySelectorAll('[aria-hidden="true"]').length, 0);
+});

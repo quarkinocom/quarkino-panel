@@ -219,6 +219,15 @@ export function PageTable({
         rowHeader: column === naming || undefined,
         sortable: binding.sort !== undefined,
         sortField: binding.sort,
+        blank: (row: unknown) => {
+          const value = binding.value(row, reading);
+          return (
+            value === null ||
+            value === undefined ||
+            value === "" ||
+            (Array.isArray(value) && value.length === 0)
+          );
+        },
         cell: (row: unknown) => {
           const read = binding.value(row, reading);
           const value = binding.names ? named(column, read) : read;

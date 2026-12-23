@@ -114,6 +114,12 @@ export interface DataColumn<T> {
   /** For an actions column: the header exists for screen readers only. */
   headerHidden?: boolean;
   /**
+   * Whether this row has nothing in the column. A table still draws its cell,
+   * which says "not set"; a phone card's meta line leaves it out instead of
+   * drawing a separator and a dash.
+   */
+  blank?: (row: T) => boolean;
+  /**
    * The column arrives switched off, and an operator who wants it turns it on
    * once.
    *
