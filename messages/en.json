@@ -4367,6 +4367,9 @@
             },
             "status": {
               "label": "Status"
+            },
+            "joined": {
+              "label": "Joined"
             }
           },
           "search": "Search by name, email or phone",

@@ -203,6 +203,22 @@ test("the export asks for what the list shows, and is saved under the server's n
   assert.deepEqual(asked?.query, { q: "neg", role: "ADMIN" });
 });
 
+test("the list and its export ask for the days a person joined between", async (t) => {
+  t.mock.method(URL, "createObjectURL", () => "blob:test");
+  t.mock.method(window.HTMLAnchorElement.prototype, "click", () => undefined);
+  const { sent } = show(<UsersScreen view="list" />, { search: "from=2026-11-01&to=2026-11-30" });
+  assert.ok((await screen.findAllByRole("button", { name: /Joined/ })).length > 0);
+  const listed = sent.find(({ method, path }) => method === "GET" && path === "/admin/users/");
+  assert.equal(listed?.query?.createdFrom, "2026-11-01");
+  fireEvent.click(await screen.findByRole("button", { name: "Export CSV" }));
+  const dialog = await screen.findByRole("alertdialog");
+  fireEvent.click(within(dialog).getByRole("button", { name: "Download the file" }));
+  await waitFor(() => assert.ok(sent.some(({ path }) => path === "/admin/users/export")));
+  const asked = sent.find(({ path }) => path === "/admin/users/export");
+  assert.equal(asked?.query?.createdFrom, "2026-11-01");
+  assert.equal(asked?.query?.createdTo, "2026-11-30");
+});
+
 test("a new person can be given the language they are written to in", async () => {
   const { sent } = show(<UsersScreen view="form" />);
   const type = (name: RegExp, value: string) =>

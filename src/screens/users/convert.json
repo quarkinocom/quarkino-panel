@@ -19,10 +19,6 @@
       "why": "Saved views come with their own control; the role and status filters reach the same rows until then."
     },
     {
-      "at": "views.list.filters.joined",
-      "why": "exportUsers takes no dates, and its file would hold people the filtered list does not show."
-    },
-    {
       "at": "views.list.columns.orders",
       "why": "listUsers does not count orders."
     },

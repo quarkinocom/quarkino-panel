@@ -132,6 +132,7 @@ const list: ListBinding<Row> = {
         { value: "DISABLED", label: words("disabled") },
       ],
     },
+    joined: { key: "created", range: true },
   },
 };
 
@@ -433,6 +434,9 @@ const exportList: ConfirmDialogBinding<undefined> = {
         ...(asked?.search ? { q: asked.search } : {}),
         ...(role ? { role: String(role) } : {}),
         ...(status ? { status: String(status) } : {}),
+        // The file holds the people the list shows, so it is asked with the same dates.
+        ...(asked?.range?.from ? { createdFrom: asked.range.from } : {}),
+        ...(asked?.range?.to ? { createdTo: asked.range.to } : {}),
       },
     };
   },

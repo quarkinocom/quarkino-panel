@@ -96,6 +96,10 @@ export const config: PageConfig = {
           id: "status",
           label: "views.list.filters.status.label",
         },
+        {
+          id: "joined",
+          label: "views.list.filters.joined.label",
+        },
       ],
       columns: [
         {
