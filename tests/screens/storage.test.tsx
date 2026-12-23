@@ -319,16 +319,14 @@ test("a migration counts first, switches nothing while counting, and opens its p
 });
 
 test("a move that the server refuses says why, and stays on the form", async () => {
-  const { pushed } = renderScreen(
-    <StorageScreen view="start" search="source=s3&target=archive&count=0" />,
-    {
-      ...as,
-      answer: ({ method }) =>
-        method === "POST"
-          ? refused(409, "storage.migration_in_progress", "A migration is already running.")
-          : null,
-    },
-  );
+  const { pushed } = renderScreen(<StorageScreen view="start" />, {
+    ...as,
+    search: "source=s3&target=archive&count=0",
+    answer: ({ method }) =>
+      method === "POST"
+        ? refused(409, "storage.migration_in_progress", "A migration is already running.")
+        : null,
+  });
   const count = (await screen.findByRole("switch", { name: /Count only/ })) as HTMLButtonElement;
   assert.equal(count.getAttribute("aria-checked"), "false");
   fireEvent.click(screen.getByRole("switch", { name: /Switch to the target/ }));
