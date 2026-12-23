@@ -1,8 +1,10 @@
 "use client";
 
 import Image from "next/image";
+import * as React from "react";
 
 import { useBranding } from "@/components/common/BrandingProvider";
+import { fallbackBrand } from "@/config/brand";
 
 /** The Arabic script, which Persian is written in: cursive, so never letter-spaced. */
 const CURSIVE = /\p{Script=Arabic}/u;
@@ -35,23 +37,33 @@ export default function BrandLogo({
   // A mark supplied at runtime lives on a host `next/image` has not been told
   // about, and next.config cannot list a host that is only known at boot. A
   // bundled mark still goes through the optimiser.
-  const isRemote = /^https?:/.test(brand.logo.mark);
+  // A mark that will not load (missing, refused, or blocked by the host's
+  // resource policy) gives way to the bundled one, never to a broken image.
+  const [failed, setFailed] = React.useState<string | null>(null);
+  const mark = failed === brand.logo.mark ? fallbackBrand.logo.mark : brand.logo.mark;
+  const isRemote = /^https?:/.test(mark);
 
   return (
     <span className={`inline-flex items-center gap-2.5 ${className}`}>
       {isRemote ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img
-          src={brand.logo.mark}
+          src={mark}
           alt={markOnly ? brand.name : ""}
           width={markSize}
           height={markSize}
+          onError={() => setFailed(brand.logo.mark)}
+          // An image in the server's HTML can fail before React listens for
+          // its error, so a mark that has already failed is caught on mount.
+          ref={(img) => {
+            if (img?.complete && img.naturalWidth === 0) setFailed(brand.logo.mark);
+          }}
           loading={priority ? "eager" : "lazy"}
           className="shrink-0"
         />
       ) : (
         <Image
-          src={brand.logo.mark}
+          src={mark}
           alt={markOnly ? brand.name : ""}
           width={markSize}
           height={markSize}
