@@ -9,7 +9,7 @@ import type {
   Reading,
 } from "@/lib/pages/binding";
 
-import { ConvertDialog } from "./ConvertDialog";
+import { ConvertDialog } from "./lazy";
 import { HoldDialog } from "./HoldDialog";
 import { holderOf, movable, pieceOf, running, type Hold } from "./hold";
 
