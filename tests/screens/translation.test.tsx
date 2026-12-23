@@ -124,6 +124,8 @@ test("a kind is opened, and its records lead to their forms", async () => {
     "/content/translation/records/orderState/ost_2?language=en",
   );
   assert.ok(screen.queryByRole("link", { name: "Translate: cpn_81A" }) === null);
+  // A kind is named in words; its key is not shown under the name.
+  assert.ok(screen.queryByText("orderState") === null);
 });
 
 test("a language the instance does not have is said once, not on every row", async () => {

@@ -8,6 +8,7 @@ import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 
 import type { RequestSpec } from "../../src/lib/api/transport.ts";
 import { LayoutTemplatesScreen } from "../../src/screens/layout-templates/LayoutTemplatesScreen.tsx";
+import { shapeOf } from "../../src/screens/layout-templates/TemplateTree.tsx";
 import { refusal, renderScreen } from "../support/screen.tsx";
 
 const as = { permissions: ["layout_templates.*", "content_types.*", "content.*"] };
@@ -64,4 +65,9 @@ test("who may only view is offered no new template", async () => {
 test("the screen is Persian for a Persian reader", async () => {
   renderScreen(<LayoutTemplatesScreen view="list" />, { ...as, locale: "fa" });
   assert.ok(await screen.findByRole("heading", { level: 1 }));
+});
+
+test("a row's shape is said in the reader's own digits", () => {
+  assert.equal(shapeOf("8-4", "fa"), "۸-۴");
+  assert.equal(shapeOf("12", "en"), "12");
 });

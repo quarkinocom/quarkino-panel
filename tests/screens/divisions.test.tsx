@@ -144,3 +144,24 @@ test("a place with something inside is not deleted, and the dialog says why", as
   assert.ok(await within(dialog).findByText("Something is still inside this place."));
   assert.deepEqual(pushed, []);
 });
+
+test("a place added inside another starts a level below it", async () => {
+  renderScreen(<DivisionsScreen view="form" params={{ parent: "div_3" }} />, all);
+  await screen.findByDisplayValue(/^Tehran \(Province\)/);
+  await waitFor(() =>
+    assert.equal((screen.getByLabelText(/^Level/) as HTMLSelectElement).value, "CITY"),
+  );
+});
+
+test("a place is offered only parents above its own level", async () => {
+  renderScreen(<DivisionsScreen view="detail" params={province} />, all);
+  await screen.findByRole("heading", { level: 1, name: "Tehran" });
+  fireEvent.click(await screen.findByRole("button", { name: "Move" }));
+  const dialog = await screen.findByRole("dialog");
+  const box = within(dialog).getByRole("combobox");
+  fireEvent.focus(box);
+  fireEvent.keyDown(box, { key: "ArrowDown" });
+  assert.ok(await screen.findByRole("option", { name: /^Iran \(Country\)/ }));
+  assert.equal(screen.queryByRole("option", { name: /^Isfahan \(Province\)/ }), null);
+  assert.equal(screen.queryByRole("option", { name: /\(City\)/ }), null);
+});

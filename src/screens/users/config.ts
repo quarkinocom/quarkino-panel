@@ -121,7 +121,7 @@ export const config: PageConfig = {
         {
           id: "joined",
           label: "views.list.columns.joined.label",
-          kind: "date",
+          kind: "text",
         },
         {
           id: "last",
@@ -289,6 +289,41 @@ export const config: PageConfig = {
                 },
               ],
             },
+            {
+              id: "recent-orders",
+              type: "table",
+              title: "views.detail.tabs.overview.main.recent-orders.title",
+              actions: [
+                {
+                  id: "all-in-orders",
+                  label:
+                    "views.detail.tabs.overview.main.recent-orders.actions.all-in-orders.label",
+                  icon: "external",
+                },
+              ],
+              columns: [
+                {
+                  id: "n",
+                  label: "views.detail.tabs.overview.main.recent-orders.columns.n.label",
+                  kind: "code",
+                },
+                {
+                  id: "d",
+                  label: "views.detail.tabs.overview.main.recent-orders.columns.d.label",
+                  kind: "date",
+                },
+                {
+                  id: "t",
+                  label: "views.detail.tabs.overview.main.recent-orders.columns.t.label",
+                  kind: "money",
+                },
+                {
+                  id: "s",
+                  label: "views.detail.tabs.overview.main.recent-orders.columns.s.label",
+                  kind: "chip",
+                },
+              ],
+            },
           ],
           side: [
             {
@@ -447,7 +482,6 @@ export const config: PageConfig = {
               label: "views.form.sections.identity.fields.locale.label",
               kind: "select",
               width: "half",
-              help: "views.form.sections.identity.fields.locale.help",
             },
           ],
         },

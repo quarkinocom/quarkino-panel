@@ -24,6 +24,7 @@ import {
   readChoices,
   ruleOf,
   typeChanges,
+  typeName,
   typeValues,
   type ContentType,
   type Field,
@@ -394,6 +395,14 @@ test("a changed key is refused, asked about, and saved with the second yes", asy
   assert.deepEqual(writes(sent)[0]!.body, { key: "color" });
   assert.deepEqual(writes(sent)[1]!.body, { key: "color", force: true });
   await waitFor(() => assert.deepEqual(pushed, ["/content/types/fields"]));
+});
+
+test("the field library names each type in words, not by the server's code", async () => {
+  renderScreen(<ContentTypesScreen view="fields" />, all);
+  assert.ok((await screen.findAllByText("Short text")).length > 0);
+  assert.ok(screen.queryByText("TEXT") === null);
+  assert.equal(typeName("TEXT", reading), "type-TEXT");
+  assert.equal(typeName("SOMETHING_NEW", reading), "SOMETHING_NEW");
 });
 
 test("a source with no name of its own is called by its key, read as words", () => {

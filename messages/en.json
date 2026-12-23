@@ -118,9 +118,6 @@
   },
   "tables": {
     "data": {
-      "previous": "Previous page",
-      "next": "Next page",
-      "page-of": "Page {page, number} of {pages, number}",
       "record-count": "{count, number} records",
       "page-size": "Rows per page",
       "sort-asc": "Sort ascending",
@@ -1400,6 +1397,9 @@
     "clear": "Clear search and filters",
     "no-results": "Nothing matches",
     "no-results-body": "Change the search or clear it to see everything.",
+    "none-shown": "Nothing is shown",
+    "none-shown-body": "Some records may be left out by default, such as the switched-off ones.",
+    "show-hidden": "Show the hidden ones too",
     "confirm-title": "{action}?",
     "confirm-body": "This is about “{name}”.",
     "not-saved": "This was not saved",
@@ -4482,6 +4482,28 @@
                       "label": "Newsletter consent"
                     }
                   }
+                },
+                "recent-orders": {
+                  "title": "Recent orders",
+                  "actions": {
+                    "all-in-orders": {
+                      "label": "All in Orders"
+                    }
+                  },
+                  "columns": {
+                    "n": {
+                      "label": "Order"
+                    },
+                    "d": {
+                      "label": "Date"
+                    },
+                    "t": {
+                      "label": "Total"
+                    },
+                    "s": {
+                      "label": "Status"
+                    }
+                  }
                 }
               }
             },
@@ -4570,8 +4592,7 @@
                   "placeholder": "+989120000000"
                 },
                 "locale": {
-                  "label": "Language",
-                  "help": "The language their emails and the site speak to them in. Left empty, the instance default."
+                  "label": "Language"
                 }
               }
             },
@@ -4614,11 +4635,11 @@
                   "label": "Mobile",
                   "help": "With the country code and no spaces, like +989120000000."
                 },
-                "consent": {
-                  "label": "Newsletter consent"
-                },
                 "locale": {
                   "label": "Language"
+                },
+                "consent": {
+                  "label": "Newsletter consent"
                 }
               }
             }
@@ -4810,7 +4831,20 @@
           "support": {
             "name": "Support"
           }
-        }
+        },
+        "delete-word": "DELETE",
+        "order-state": {
+          "draft": "Draft",
+          "pending_payment": "Pending payment",
+          "paid": "Paid",
+          "handed_to_courier": "Handed to courier",
+          "shipped": "Shipped",
+          "out_for_delivery": "Out for delivery",
+          "delivered": "Delivered",
+          "cancelled": "Cancelled",
+          "refunded": "Refunded"
+        },
+        "no-orders": "No orders yet"
       }
     },
     "profile-fields": {
@@ -6855,6 +6889,15 @@
                   "label": "Slug",
                   "help": "Changing it retires the old address without a redirect."
                 },
+                "desc": {
+                  "label": "Description"
+                },
+                "icon": {
+                  "label": "Icon"
+                },
+                "meta": {
+                  "label": "Custom data for the storefront"
+                },
                 "spec": {
                   "label": "Spec form"
                 },
@@ -8610,6 +8653,8 @@
         "no-usages": "No record is attached to this file",
         "no-orphans": "No unused files",
         "no-preview": "This kind of file has no preview.",
+        "focal-at": "{x} from the left, {y} from the top",
+        "preview-failed": "The picture of this file could not be loaded. The file itself is still there.",
         "open-original": "Open the original",
         "poster-choose": "Choose poster",
         "poster-change": "Change poster",
@@ -10382,7 +10427,7 @@
                 },
                 "type": {
                   "label": "Type",
-                  "help": "TEXT · TEXTAREA · RICHTEXT · NUMBER · BOOLEAN · DATE · SELECT · MULTISELECT · IMAGE · GALLERY · ALBUM · VIDEO · URL · REFERENCE · GROUP · TAXONOMY"
+                  "help": "What kind of value this field holds."
                 },
                 "ref": {
                   "label": "Target type"
@@ -10801,7 +10846,23 @@
         "not-set": "Not set",
         "on": "On",
         "nothing-changed": "You have not changed anything yet.",
-        "source-line-kind": "Kinds of order line"
+        "source-line-kind": "Kinds of order line",
+        "type-TEXT": "Short text",
+        "type-TEXTAREA": "Long text",
+        "type-RICHTEXT": "Formatted text",
+        "type-NUMBER": "Number",
+        "type-BOOLEAN": "Yes/no",
+        "type-DATE": "Date",
+        "type-SELECT": "Single choice",
+        "type-MULTISELECT": "Multiple choice",
+        "type-IMAGE": "Image",
+        "type-GALLERY": "Gallery",
+        "type-ALBUM": "Album",
+        "type-VIDEO": "Video",
+        "type-URL": "Web address",
+        "type-REFERENCE": "Reference to an entry",
+        "type-GROUP": "Field group",
+        "type-TAXONOMY": "Taxonomy"
       }
     },
     "entries": {
@@ -10957,10 +11018,6 @@
             },
             "change-pin": {
               "label": "Pin to the top"
-            },
-            "unpin": {
-              "label": "Unpin",
-              "toast": "Unpinned in every language"
             },
             "move-in-the-page-tree": {
               "label": "Move in the page tree"
@@ -12406,9 +12463,6 @@
         },
         "detail": {
           "actions": {
-            "stop-sending": {
-              "label": "Stop sending"
-            },
             "edit-draft": {
               "label": "Edit draft"
             },
@@ -12417,6 +12471,9 @@
             },
             "send": {
               "label": "Send"
+            },
+            "stop-sending": {
+              "label": "Stop sending"
             }
           },
           "more": {
@@ -12508,16 +12565,16 @@
           "title": "New broadcast",
           "subtitle": "A draft reaches nobody. Save, then test and send.",
           "side": {
-            "before-sending": {
-              "title": "Before sending",
-              "body": "“Test and estimate” sends one real, possibly billed, message to you and shows the audience size and the cost."
-            },
-            "no-channel": {
+            "no-channel-to-send-on": {
               "title": "No channel to send on",
               "body": "A broadcast goes out on a notification channel, and none is switched on. Set one up first; the Channel field lists it after that.",
               "action": {
                 "label": "Set up a channel"
               }
+            },
+            "before-sending": {
+              "title": "Before sending",
+              "body": "“Test and estimate” sends one real, possibly billed, message to you and shows the audience size and the cost."
             }
           },
           "sections": {
@@ -12719,6 +12776,17 @@
             },
             "make-private": {
               "label": "Make private"
+            }
+          },
+          "bulk": {
+            "approve": {
+              "label": "Approve"
+            },
+            "reject": {
+              "label": "Reject"
+            },
+            "spam": {
+              "label": "Spam"
             }
           },
           "empty": {
@@ -12961,7 +13029,8 @@
         "review-by": "Review by {name}",
         "detail-sub": "On {entry}",
         "official-reply": "Official reply",
-        "likes": "{likes, number} / {dislikes, number}"
+        "likes": "{likes, number} / {dislikes, number}",
+        "posts": "{count, plural, one {one post} other {# posts}}"
       }
     },
     "ugc-reported": {
@@ -13013,6 +13082,17 @@
             },
             "make-private": {
               "label": "Make private"
+            }
+          },
+          "bulk": {
+            "approve": {
+              "label": "Approve"
+            },
+            "reject": {
+              "label": "Reject"
+            },
+            "spam": {
+              "label": "Spam"
             }
           },
           "empty": {
@@ -13189,7 +13269,8 @@
         "review-by": "Review by {name}",
         "detail-sub": "On {entry}",
         "official-reply": "Official reply",
-        "likes": "{likes, number} / {dislikes, number}"
+        "likes": "{likes, number} / {dislikes, number}",
+        "posts": "{count, plural, one {one post} other {# posts}}"
       }
     },
     "inventory": {
@@ -19706,7 +19787,7 @@
                       "label": "Purpose"
                     },
                     "order-version": {
-                      "label": "Order version"
+                      "label": "Order last changed"
                     },
                     "created": {
                       "label": "Created"
@@ -19845,8 +19926,14 @@
               },
               "label": "Type"
             },
+            "entry": {
+              "label": "Entry"
+            },
+            "person": {
+              "label": "Person"
+            },
             "memberId": {
-              "label": "Member id"
+              "label": "Term id"
             }
           },
           "title": "Add a member",
@@ -21859,7 +21946,9 @@
             "all": "Everyone"
           }
         }
-      }
+      },
+      "browser-on": "{browser} on {system}",
+      "nothing": "—"
     },
     "reports": {
       "title": "Reports",

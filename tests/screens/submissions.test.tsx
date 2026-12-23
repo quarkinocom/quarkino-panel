@@ -84,7 +84,10 @@ test("the export asks for the form picked and is saved under the server's name",
   t.mock.method(window.HTMLAnchorElement.prototype, "click", function (this: HTMLAnchorElement) {
     saved.push(this.download);
   });
-  const { sent } = renderScreen(<SubmissionsScreen view="list" />, as);
+  // The forms to pick from are read with their own permission.
+  const { sent } = renderScreen(<SubmissionsScreen view="list" />, {
+    permissions: [...as.permissions, "forms.list"],
+  });
   fireEvent.click(await screen.findByRole("button", { name: "Export a form’s leads" }));
   const dialog = await screen.findByRole("dialog");
   await within(dialog).findByRole("option", { name: "Request a quote" });

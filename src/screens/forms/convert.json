@@ -86,7 +86,7 @@
   ],
   "text": {
     "views.edit.title": ["ویرایش «{name}»", "Edit “{name}”"],
-    "views.field.title": ["ویرایش «{name}»", "Edit “{name}”"],
+    "views.field.title": ["پرسش جدید", "New question"],
     "views.edit.sections.basics.fields.slug.help": [
       "حروف کوچک لاتین، رقم و خط تیره. هر فرم نشانی خودش را دارد.",
       "Lower-case letters, digits and hyphens. Each form has an address of its own."
@@ -197,6 +197,7 @@
       "نتوانستیم بخوانیم کدام فرم‌ها این پرسش را دارند. اگر فرمی آن را داشته باشد، حذف رد می‌شود.",
       "Which forms hold this question could not be read. If one does, the delete is refused."
     ],
-    "required-here": ["اجباری", "Required"]
+    "required-here": ["اجباری", "Required"],
+    "field-edit-title": ["ویرایش «{name}»", "Edit “{name}”"]
   }
 }

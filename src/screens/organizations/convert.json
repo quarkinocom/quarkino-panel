@@ -167,6 +167,11 @@
     "erased": [
       "{count, plural, =0 {عضویتی ندارد} other {# عضویت}} پاک می‌شود، همراه سفارش‌ها، نوشته‌ها، سبدها، پرونده‌ها، کدهای تخفیف، دعوت‌ها و کلیدهای فروشگاه.",
       "{count, plural, =0 {No memberships} one {# membership} other {# memberships}} will be erased, with its orders, entries, carts, cases, coupons, invitations and storefront keys."
-    ]
+    ],
+    "system-roles.developer.name": ["توسعه‌دهنده", "Developer"],
+    "system-roles.super_admin.name": ["مدیر ارشد", "Super admin"],
+    "system-roles.editor.name": ["ویراستار", "Editor"],
+    "system-roles.fulfillment.name": ["پردازش سفارش", "Fulfillment"],
+    "system-roles.support.name": ["پشتیبانی", "Support"]
   }
 }

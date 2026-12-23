@@ -93,19 +93,29 @@ test("an action is drawn only for whoever may do it", async () => {
 });
 
 test("the members are read as the contract has them, by type and id", async () => {
-  renderScreen(detail("col_start"), as);
-  assert.ok(await screen.findByText("ent_aaa"));
+  renderScreen(detail("col_start"), { permissions: ["collections.*", "entries.list"] });
+  // An entry member is named by the entry it is, never by its id.
+  assert.ok((await screen.findAllByText("Spring collection")).length > 0);
+  assert.ok(screen.queryByText("ent_1") === null);
   assert.ok(screen.getByText("Hidden from visitors"));
+  // The order's version is said as a time, not as the token it is.
+  assert.ok(screen.queryByText("2026-12-19T08:41:02.000Z") === null);
 });
 
-test("a member is added from its type and id", async () => {
-  const { sent } = renderScreen(detail("col_rail"), as);
+test("an entry is found by a search and added by its id, which nobody types", async () => {
+  const { sent } = renderScreen(detail("col_rail"), {
+    permissions: ["collections.*", "entries.list", "users.list"],
+  });
   await screen.findByRole("heading", { level: 1, name: "Homepage rail" });
   fireEvent.click(screen.getAllByRole("button", { name: "Add member" })[0]!);
-  fireEvent.change(await screen.findByLabelText(/^Member id/), { target: { value: "ent_x" } });
+  assert.ok(screen.queryByLabelText(/^Term id/) === null);
+  const box = await screen.findByRole("combobox", { name: /^Entry/ });
+  fireEvent.focus(box);
+  fireEvent.change(box, { target: { value: "Spring" } });
+  fireEvent.pointerDown(await screen.findByRole("option", { name: /Spring collection/ }));
   fireEvent.click(screen.getByRole("button", { name: "Add at the end" }));
   await waitFor(() => assert.equal(writes(sent).length, 1));
-  assert.deepEqual(writes(sent)[0]!.body, { memberType: "entry", memberId: "ent_x" });
+  assert.deepEqual(writes(sent)[0]!.body, { memberType: "entry", memberId: "ent_1" });
 });
 
 test("deleting asks for the key before it sends anything", async () => {

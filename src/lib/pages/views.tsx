@@ -14,7 +14,7 @@ import { ListShell } from "@/components/ui/list-shell";
 import { SkeletonText } from "@/components/ui/skeleton";
 import { useListQueryUrl } from "@/hooks/useListQueryUrl";
 import { isAppError } from "@/lib/api/app-error";
-import { clearedQuery, isFiltered } from "@/lib/api/list-query";
+import { clearedQuery, isFiltered, withFilter } from "@/lib/api/list-query";
 import { useSession } from "@/lib/api/react/SessionProvider";
 import type { FormValues } from "@/lib/forms/types";
 
@@ -90,7 +90,13 @@ export function ListView({ view, binding }: { view: PageListView; binding: ListB
   const { session } = useSession();
   const title = t(view.title, params);
   const [asked, ask] = useListQueryUrl(PAGE);
-  const saved = usePageSavedViews(binding.savedViews, asked, ask, PAGE);
+  // Views of a list this role may not read would be refused with it.
+  const saved = usePageSavedViews(
+    offered(binding.operation) ? binding.savedViews : undefined,
+    asked,
+    ask,
+    PAGE,
+  );
   const { query, setQuery } = saved;
   const rows = useRows(binding, query);
   const { result, error, endpoint } = rows;
@@ -116,18 +122,13 @@ export function ListView({ view, binding }: { view: PageListView; binding: ListB
   const filters = (view.filters ?? []).flatMap((filter): FilterDefinition[] => {
     const own = binding.filters?.[filter.id];
     if (own?.range) return [{ key: own.key, kind: "date-range", label: t(filter.label) }];
+    if (!own) return [];
     // A filter made only of choices that cannot be read has nothing to offer.
-    if (own?.choices && !own.options && !readable(filter.id)) return [];
-    return own
-      ? [
-          {
-            key: own.key,
-            kind: "select",
-            label: t(filter.label),
-            options: [...(own.options?.(reading, rows.every) ?? []), ...(byId[filter.id] ?? [])],
-          },
-        ]
-      : [];
+    if (own.choices && !own.options && !readable(filter.id)) return [];
+    const options = [...(own.options?.(reading, rows.every) ?? []), ...(byId[filter.id] ?? [])];
+    // One way to be on is a toggle: a select of one option says it twice.
+    const toggle = options.length === 1 && !own.choices;
+    return [{ key: own.key, kind: toggle ? "toggle" : "select", label: t(filter.label), options }];
   });
 
   const empty = (
@@ -143,6 +144,31 @@ export function ListView({ view, binding }: { view: PageListView; binding: ListB
   // it either: a role that may not read it is told so before it types.
   const refused =
     !result && (error?.status === 403 || (session !== null && !offered(binding.operation)));
+  // A filter that shows what the list leaves out by default, not yet asked for.
+  const hidden = Object.values(binding.filters ?? {}).find(
+    (filter) => filter.reveals !== undefined && query.filters?.[filter.key] === undefined,
+  );
+  const emptyHere =
+    hidden && !isFiltered(query) ? (
+      <EmptyState
+        icon={view.empty.icon && <PageIcon name={view.empty.icon} className="size-6" />}
+        title={tPages("none-shown")}
+        description={tPages("none-shown-body")}
+        action={
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            onClick={() => setQuery(withFilter(query, hidden.key, hidden.reveals))}
+          >
+            {tPages("show-hidden")}
+          </Button>
+        }
+      />
+    ) : (
+      empty
+    );
+
   // Refused is not failed: a retry would be refused again.
   if (refused) {
     return (
@@ -161,6 +187,12 @@ export function ListView({ view, binding }: { view: PageListView; binding: ListB
   }
 
   const waiting = unasked(binding, query);
+  // A list with tabs, filters or a search keeps them on an empty page: one of
+  // them may be what shows the rows a default leaves out — the inactive ones,
+  // another tab — and the empty state is then drawn under them, in the table's
+  // place. Only a list with nothing to change stands alone as "nothing yet".
+  const searchable = endpoint.searchable === true || filters.length > 0;
+  const hasToolbar = Boolean(saved.bar) || searchable;
   const above = { ...NO_SUBJECT, query };
   const primary = view.actions?.filter((action) => action.primary);
   const others = view.actions?.filter((action) => !action.primary);
@@ -177,7 +209,7 @@ export function ListView({ view, binding }: { view: PageListView; binding: ListB
               : "loading"
             : // A search that matched nothing keeps its box on the page: that is
               // the thing to change. The table says so instead of the shell.
-              result.total === 0 && !isFiltered(query)
+              result.total === 0 && !isFiltered(query) && !hasToolbar
               ? "empty"
               : "ready"
       }
@@ -192,7 +224,7 @@ export function ListView({ view, binding }: { view: PageListView; binding: ListB
     >
       <div className="flex flex-col gap-4">
         {saved.bar}
-        {(endpoint.searchable || filters.length > 0) && (
+        {searchable && (
           <FilterBar
             filters={filters}
             endpoint={endpoint}
@@ -231,7 +263,7 @@ export function ListView({ view, binding }: { view: PageListView; binding: ListB
             rows={rows}
             query={query}
             onQueryChange={setQuery}
-            empty={empty}
+            empty={emptyHere}
             emptyFiltered={
               <EmptyState
                 title={tPages("no-results")}
