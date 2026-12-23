@@ -233,6 +233,12 @@ export interface ListBinding<Row> extends RowSource<Row> {
   /** For an operation that only searches: what to say before it is asked, under `words`. */
   needsSearch?: string;
   bulk?: BulkBinding;
+  /**
+   * Beside the list's title, as a record's chips are beside its own. Hidden from
+   * a reader, so the heading stays the page's name: what they say has to be said
+   * in the subtitle too.
+   */
+  chips?(reading: Reading): Chip[];
   /** The views an operator saves over this list, kept by the server and shown as tabs. */
   savedViews?: SavedViewsBinding;
 }

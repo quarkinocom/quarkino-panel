@@ -152,9 +152,21 @@ export function ListView({ view, binding }: { view: PageListView; binding: ListB
   const above = { ...NO_SUBJECT, query };
   const primary = view.actions?.filter((action) => action.primary);
   const others = view.actions?.filter((action) => !action.primary);
+  const badges = binding.chips?.(reading) ?? [];
   return (
     <ListShell
-      title={title}
+      title={
+        badges.length > 0 ? (
+          <>
+            {title}
+            <span aria-hidden="true" className="ms-2 inline-flex align-middle">
+              <Chips chips={badges} />
+            </span>
+          </>
+        ) : (
+          title
+        )
+      }
       description={view.subtitle && t(view.subtitle)}
       status={
         waiting
