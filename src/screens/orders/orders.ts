@@ -1,5 +1,6 @@
 import type { Answer, Row } from "@/lib/api/shapes";
 import {
+  currencyName,
   formatDate,
   formatDateTime,
   majorToMinorUnits,
@@ -113,8 +114,9 @@ export const fromMajor = (major: number, currency: string) =>
   majorToMinorUnits(major, currency, digitsOf(currency));
 
 /** The currency beside a money box, in the word the panel has for it. */
-export const moneyUnit = (currency: string, { words }: Reading) =>
-  currency === "IRT" ? words("toman") : currency;
+/** The unit beside an amount being typed: the currency's name in the reader's language. */
+export const moneyUnit = (currency: string, reading: Reading) =>
+  currency === "IRT" ? reading.words("toman") : currencyName(currency, null, reading);
 
 export const text = (value: unknown) => (typeof value === "string" ? value.trim() : "");
 

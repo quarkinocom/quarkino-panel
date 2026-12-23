@@ -28,6 +28,7 @@ import type {
 import { shippedName } from "@/lib/pages/shipped";
 
 import { ComponentsBlock } from "./ComponentsBlock";
+import { SHIPPED_CLASSES, SHIPPED_ZONES } from "./shipped";
 import { percent } from "./percent";
 
 type Rate = Row<"listTaxRates", "rates">;
@@ -95,14 +96,6 @@ const kindOptions = ({ words }: Reading): FieldChoice[] =>
   KINDS.map((kind) => ({ value: kind, label: words(`kind.${kind}`) }));
 const partKindOptions = ({ words }: Reading): FieldChoice[] =>
   PART_KINDS.map((kind) => ({ value: kind, label: words(`component.${kind}`) }));
-
-/** The classes and the zone the server ships, with the names it ships them under. */
-const SHIPPED_CLASSES: Readonly<Record<string, string>> = {
-  standard: "Standard rate",
-  zero: "Zero-rated",
-  exempt: "Exempt",
-};
-const SHIPPED_ZONES: Readonly<Record<string, string>> = { world: "All destinations" };
 
 /**
  * A class or a zone, in the panel's word while it keeps its shipped name. A rate

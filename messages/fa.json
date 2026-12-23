@@ -17480,7 +17480,12 @@
         "payment-CANCELLED": "لغوشده",
         "guest-email-invalid": "این ایمیل درست نیست. نشانی کامل مثل name@example.com بنویسید.",
         "guest-off": "این فروشگاه سفارش مهمان نمی‌پذیرد. یک مشتری انتخاب کنید یا برایش حساب بسازید.",
-        "draft-for": "پیش‌نویس برای {who}"
+        "draft-for": "پیش‌نویس برای {who}",
+        "class-name": {
+          "standard": "نرخ استاندارد",
+          "zero": "نرخ صفر",
+          "exempt": "معاف"
+        }
       }
     },
     "order-workflow": {

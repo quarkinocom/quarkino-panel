@@ -17480,7 +17480,12 @@
         "payment-CANCELLED": "Cancelled",
         "guest-email-invalid": "That is not an email address. Write a whole one, like name@example.com.",
         "guest-off": "This shop takes no guest orders. Choose a customer, or make them an account.",
-        "draft-for": "Draft for {who}"
+        "draft-for": "Draft for {who}",
+        "class-name": {
+          "standard": "Standard rate",
+          "zero": "Zero-rated",
+          "exempt": "Exempt"
+        }
       }
     },
     "order-workflow": {
