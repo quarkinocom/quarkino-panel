@@ -19,6 +19,7 @@ import {
   heldIn,
   idsIn,
   inheritedRows,
+  inOrder,
   NOTHING_KNOWN,
   placed,
   shownValue,
@@ -183,6 +184,26 @@ test("a refusal is put where the form has the field", () => {
     "data.faqs.0.question": "Too long.",
     slug: "Taken.",
   });
+});
+
+test("a type's fields are read in upper case, the way core's registry does not write them", () => {
+  const [body, group] = inOrder({
+    fields: [
+      { key: "body", type: "richtext", label: "Body" },
+      {
+        key: "rows",
+        type: "group",
+        label: "Rows",
+        config: { subFields: [{ key: "a", type: "text" }], min: 1 },
+      },
+    ] as TypeField[],
+    groups: [],
+  } as unknown as Parameters<typeof inOrder>[0]);
+  assert.equal(body!.type, "RICHTEXT");
+  assert.equal(group!.type, "GROUP");
+  assert.deepEqual(group!.config, { subFields: [{ key: "a", type: "TEXT" }], min: 1 });
+  // A rich text read this way is shown without its markup.
+  assert.equal(shownValue(body, "<p>Light</p>", reading), "Light");
 });
 
 test("a value is said in a line, whatever it is", () => {
