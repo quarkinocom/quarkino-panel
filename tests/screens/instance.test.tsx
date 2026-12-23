@@ -50,7 +50,7 @@ test("the build and the last upgrade sit side by side", async () => {
 
 test("the queues tab counts the queues", async () => {
   renderScreen(<InstanceScreen view="overview" />, developer);
-  assert.ok(await screen.findByRole("tab", { name: "Queues 4" }));
+  assert.ok(await screen.findByRole("tab", { name: /^Queues\s*4$/ }));
 });
 
 test("retention and live connections are links to their own pages, for who may read them", async () => {

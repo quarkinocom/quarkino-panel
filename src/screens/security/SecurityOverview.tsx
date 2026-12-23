@@ -1,5 +1,6 @@
 "use client";
 import { Shield } from "lucide-react";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import * as React from "react";
 
@@ -19,12 +20,25 @@ import {
 import { RelativeTime } from "@/components/ui/relative-time";
 import { SkeletonText } from "@/components/ui/skeleton";
 import { StatRow } from "@/components/ui/stat-row";
+import {
+  Table,
+  TableBody,
+  TableCaption,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+  TableScroll,
+} from "@/components/ui/table";
+import { useIsMobile } from "@/hooks/useMediaQuery";
 import { getIpBlockOverview } from "@/lib/api/generated/quarkino-operations";
 import { emptyListQuery } from "@/lib/api/list-query";
-import type { ColumnBindings, RowSource } from "@/lib/pages/binding";
-import { PageColumns, ReadFailure } from "@/lib/pages/blocks";
+import type { RowSource } from "@/lib/pages/binding";
+import { ActionMenu } from "@/lib/pages/actions";
+import { ReadFailure } from "@/lib/pages/blocks";
+import { Cell } from "@/lib/pages/cells";
 import { usePage, useRecord } from "@/lib/pages/PageProvider";
-import { PageTable, useRows } from "@/lib/pages/PageTable";
+import { useRows } from "@/lib/pages/PageTable";
 
 import { CountersDegraded } from "./CountersDegraded";
 import {
@@ -36,11 +50,13 @@ import {
   isSurge,
   makerChip,
   targetOf,
+  type Attempt,
   type Block,
   type Overview,
 } from "./security";
 
 const SOONEST = emptyListQuery(5);
+const LATEST = emptyListQuery(5);
 
 function Part({
   title,
@@ -95,15 +111,19 @@ function Figures() {
               id: "today",
               label: words("today"),
               value: record?.createdToday ?? null,
-              caption: words("average", { count: average }),
+              chip: {
+                label: words("average", { count: average }),
+                tone: record && isSurge(record) ? "warning" : "neutral",
+              },
             },
             { id: "week", label: words("week"), value: record?.createdThisWeek ?? null },
             {
-              id: "automatic",
-              label: words("automatic"),
+              id: "auto-manual",
+              label: words("auto-manual"),
+              // The contract may leave either out: a dash, not a zero.
               value: record?.automaticThisWeek ?? null,
+              second: record?.manualThisWeek ?? null,
             },
-            { id: "manual", label: words("manual"), value: record?.manualThisWeek ?? null },
           ]}
         />
       </Part>
@@ -155,34 +175,94 @@ function EndingSoonest() {
   );
 }
 
+/** The five latest, and the way to the rest: a glance, so no pager. */
 function LatestFailed() {
-  const { config, reading } = usePage();
+  const { config, reading, t } = usePage();
+  const tPages = useTranslations("pages");
+  const phone = useIsMobile();
   const { words } = reading;
-  const [query, setQuery] = React.useState(() => emptyListQuery(5));
-  const source = FAILED as RowSource<unknown>;
-  const rows = useRows(source, query);
+  const rows = useRows(FAILED as RowSource<unknown>, LATEST);
   const { attempts } = config.views;
-  return (
-    <PageTable
-      source={source}
-      columns={FAILED_COLUMNS}
-      bindings={FAILED_CELLS as ColumnBindings<unknown>}
-      rowActions={attemptActions(attempts?.kind === "list" ? attempts.rowActions : [])}
-      label={words("latest")}
-      rows={rows}
-      query={query}
-      onQueryChange={setQuery}
-      empty={
-        <EmptyState
-          title={words("no-failed")}
-          action={
-            <Button type="button" size="sm" variant="outline" onClick={() => void rows.refetch()}>
-              {words("refresh")}
-            </Button>
-          }
-        />
-      }
+  const actions = attemptActions(attempts?.kind === "list" ? attempts.rowActions : []);
+  if (!rows.result) {
+    return rows.error ? (
+      <ReadFailure error={rows.error} onRetry={() => void rows.refetch()} />
+    ) : (
+      <SkeletonText lines={5} />
+    );
+  }
+  const items = rows.result.items as Attempt[];
+  if (items.length === 0) {
+    return (
+      <EmptyState
+        title={words("no-failed")}
+        action={
+          <Button type="button" size="sm" variant="outline" onClick={() => void rows.refetch()}>
+            {words("refresh")}
+          </Button>
+        }
+      />
+    );
+  }
+  const subjectOf = (row: Attempt) => ({
+    record: row,
+    name: FAILED.rowName(row, reading),
+  });
+  const cell = (row: Attempt, id: string) => (
+    <Cell
+      kind={FAILED_COLUMNS.find((column) => column.id === id)!.kind}
+      value={FAILED_CELLS[id]!.value(row, reading)}
     />
+  );
+  if (phone) {
+    return (
+      <ItemGroup separated aria-label={words("latest")}>
+        {items.map((row) => (
+          <Item key={FAILED.rowId(row)} className="flex-wrap">
+            <ItemContent>
+              <ItemTitle>{cell(row, "e")}</ItemTitle>
+              <ItemDescription className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                {cell(row, "r")}
+                {cell(row, "ip")}
+                {cell(row, "at")}
+              </ItemDescription>
+            </ItemContent>
+            <ItemActions>
+              <ActionMenu actions={actions} subject={subjectOf(row)} />
+            </ItemActions>
+          </Item>
+        ))}
+      </ItemGroup>
+    );
+  }
+  return (
+    <TableScroll label={words("latest")}>
+      <Table>
+        <TableCaption visuallyHidden>{words("latest")}</TableCaption>
+        <TableHeader>
+          <TableRow>
+            {FAILED_COLUMNS.map((column) => (
+              <TableHead key={column.id}>{t(column.label)}</TableHead>
+            ))}
+            <TableHead>
+              <span className="sr-only">{tPages("actions")}</span>
+            </TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {items.map((row) => (
+            <TableRow key={FAILED.rowId(row)}>
+              {FAILED_COLUMNS.map((column) => (
+                <TableCell key={column.id}>{cell(row, column.id)}</TableCell>
+              ))}
+              <TableCell>
+                <ActionMenu actions={actions} subject={subjectOf(row)} />
+              </TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    </TableScroll>
   );
 }
 
@@ -194,24 +274,26 @@ export function SecurityOverview() {
     <div className="flex flex-col gap-8">
       <CountersDegraded />
       <Figures />
-      <PageColumns
-        main={
-          <Part
-            title={words("latest")}
-            more={{ href: viewHref("attempts"), label: words("all-attempts") }}
-          >
-            <LatestFailed />
-          </Part>
-        }
-        side={
+      {/* What ends soonest is read first, and sits at the end of a wide row
+          beside the failed sign-ins, as the board has it. */}
+      <div className="flex flex-col gap-8 xl:flex-row-reverse xl:items-start">
+        <div className="flex min-w-0 flex-col gap-6 xl:w-80 xl:shrink-0">
           <Part
             title={words("ending")}
             more={{ href: viewHref("blocks"), label: words("all-blocks") }}
           >
             <EndingSoonest />
           </Part>
-        }
-      />
+        </div>
+        <div className="flex min-w-0 flex-1 flex-col gap-8">
+          <Part
+            title={words("latest")}
+            more={{ href: viewHref("attempts"), label: words("all-attempts") }}
+          >
+            <LatestFailed />
+          </Part>
+        </div>
+      </div>
     </div>
   );
 }
