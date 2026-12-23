@@ -2911,7 +2911,6 @@
           "TOWN": "Town",
           "NEIGHBOURHOOD": "Neighbourhood"
         },
-        "node": "{name} ({level})",
         "places": "Places",
         "empty-tree": "The tree is empty",
         "empty-tree-body": "Countries and provinces usually come from the installation seed.",
@@ -2929,7 +2928,9 @@
         "nothing-inside": "Nothing is inside this place",
         "top": "This is the top level",
         "too-many": "There are more than {max, number} places here, and the server cannot take the order of so many.",
-        "nothing-to-order": "There are fewer than two places here"
+        "nothing-to-order": "There are fewer than two places here",
+        "inside": "{count, plural, =0 {nothing inside} other {# inside}}",
+        "node": "{name} ({level})"
       }
     },
     "settings": {

@@ -17,11 +17,19 @@
  * The same body appears on menus, blocks, content-type fields and spec-form
  * groups: five endpoints, one shape.
  */
+import type { ReactNode } from "react";
 
 export interface TreeNode {
   id: string;
   /** Already translated, or the record's own name. The base names nothing. */
   label: string;
+  /** Drawn before the label, and hidden from a screen reader: the label says it. */
+  icon?: ReactNode;
+  /**
+   * A muted line about the node, already translated: its kind, a code, how much
+   * is inside. Read after the name, never as part of it.
+   */
+  description?: string;
   children?: TreeNode[];
   /**
    * Its children are read when it is opened, and `onExpand` says when. Until

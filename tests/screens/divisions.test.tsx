@@ -23,15 +23,15 @@ const province = { id: "div_3" };
 
 test("the tree reads a level when it is opened, and shows what is chosen", async () => {
   const { sent } = renderScreen(<DivisionsScreen view="tree" />, all);
-  assert.ok(await node("Asia (Continent)"));
-  assert.ok(screen.queryByText("Iran (Country)") === null);
+  assert.ok(await node("Asia"));
+  assert.ok(screen.queryByText("Iran") === null);
   assert.deepEqual(
     sent.map(({ query }) => query?.parentId),
     [""],
   );
 
-  await open("Asia (Continent)");
-  fireEvent.click(await node("Iran (Country)"));
+  await open("Asia");
+  fireEvent.click(await node("Iran"));
   assert.deepEqual(
     sent.map(({ query }) => query?.parentId),
     ["", "div_1"],
@@ -42,6 +42,19 @@ test("the tree reads a level when it is opened, and shows what is chosen", async
   assert.equal(add.getAttribute("href"), "/system/divisions/new?parent=div_2");
 });
 
+test("each place says its level, its code and, once opened, how much is inside", async () => {
+  renderScreen(<DivisionsScreen view="tree" />, all);
+  const asia = await node("Asia");
+  const about = () => document.getElementById(asia.getAttribute("aria-describedby")!)?.textContent;
+  assert.equal(about(), "Continent");
+  assert.ok(asia.querySelector("svg"), "a continent is drawn with its level's icon");
+  await open("Asia");
+  const iran = await node("Iran");
+  await waitFor(() => assert.match(about() ?? "", /^Continent • \d+ inside$/));
+  const code = document.getElementById(iran.getAttribute("aria-describedby")!)?.textContent;
+  assert.equal(code, "Country • IR");
+});
+
 test("a branch that cannot be read says so, and the rest of the tree stays", async () => {
   let fail = true;
   renderScreen(<DivisionsScreen view="tree" />, {
@@ -49,12 +62,12 @@ test("a branch that cannot be read says so, and the rest of the tree stays", asy
     answer: ({ query }) =>
       fail && query?.parentId === "div_1" ? refusal(500, "INTERNAL", "Not now.") : null,
   });
-  await open("Asia (Continent)");
+  await open("Asia");
   const again = await screen.findByRole("treeitem", { name: "Not now. Try again" });
-  assert.ok(await node("Asia (Continent)"));
+  assert.ok(await node("Asia"));
   fail = false;
   fireEvent.click(again);
-  assert.ok(await node("Iran (Country)"));
+  assert.ok(await node("Iran"));
 });
 
 test("a search asks nothing until there is something to look for", async () => {

@@ -14,14 +14,25 @@ import {
   getDivision,
   reorderDivisions,
 } from "@/lib/api/generated/quarkino-operations";
+import { metaLine } from "@/lib/format";
 import { PageColumns, ReadFailure } from "@/lib/pages/blocks";
 import { Cell } from "@/lib/pages/cells";
-import { PageIcon } from "@/lib/pages/icons";
+import { PageIcon, type PageIconName } from "@/lib/pages/icons";
 import { Note } from "@/lib/pages/PageDialogs";
 import { usePage } from "@/lib/pages/PageProvider";
 import type { TreeNode } from "@/lib/tree/model";
 
 import { levelName, pathOf, useChildren, type Place } from "./places";
+
+/** What each level is drawn with in the tree. */
+const LEVEL_ICONS: Readonly<Record<string, PageIconName>> = {
+  CONTINENT: "globe",
+  COUNTRY: "flag",
+  PROVINCE: "map",
+  CITY: "pin",
+  TOWN: "pin",
+  NEIGHBOURHOOD: "home",
+};
 
 /** The tree, one level read at a time, and what is chosen in it beside it. */
 export function DivisionTree() {
@@ -63,7 +74,17 @@ export function DivisionTree() {
     const reason = failed.get(place.id);
     return {
       id: place.id,
-      label: words("node", { name: place.name, level: levelName(place.level, reading) }),
+      label: place.name,
+      icon: <PageIcon name={LEVEL_ICONS[place.level] ?? "pin"} className="size-4" />,
+      // Its level, its code, and how much is inside once that has been read.
+      description: metaLine(
+        [
+          levelName(place.level, reading),
+          place.isoCode ?? place.countryCode,
+          children && words("inside", { count: children.length }),
+        ],
+        reading,
+      ),
       ...(children && { children: children.map(nodeOf) }),
       ...(reason !== undefined && { failed: reason }),
       // Nothing is below a neighbourhood. Anything else may have more inside.

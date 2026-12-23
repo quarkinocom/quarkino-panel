@@ -250,6 +250,11 @@ export function TreeView({
             aria-expanded={row.hasChildren ? row.expanded : undefined}
             aria-busy={(!row.about && row.status === "loading") || undefined}
             aria-selected={selectedId === row.node.id}
+            // The name is the label alone; the muted line is its description.
+            aria-label={!row.about && row.node.description ? row.node.label : undefined}
+            aria-describedby={
+              !row.about && row.node.description ? `tree-${row.node.id}-about` : undefined
+            }
             onClick={() => {
               setFocusId(row.node.id);
               if (!row.about) onSelect?.(row.node.id);
@@ -298,9 +303,27 @@ export function TreeView({
                 )}
               </span>
             ) : (
-              <span dir="auto" className="truncate">
-                {row.node.label}
-              </span>
+              <>
+                {row.node.icon && (
+                  <span
+                    aria-hidden="true"
+                    className="text-foreground-subtle me-1 flex size-4 shrink-0 items-center justify-center"
+                  >
+                    {row.node.icon}
+                  </span>
+                )}
+                <span dir="auto" className="truncate">
+                  {row.node.label}
+                </span>
+                {row.node.description && (
+                  <span
+                    id={`tree-${row.node.id}-about`}
+                    className="text-theme-xs text-foreground-muted ms-auto truncate ps-3"
+                  >
+                    {row.node.description}
+                  </span>
+                )}
+              </>
             )}
             {row.node.locked && (
               <span className="text-theme-xs text-foreground-subtle ms-2">{t("locked")}</span>

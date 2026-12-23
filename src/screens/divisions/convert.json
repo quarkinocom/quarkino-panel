@@ -77,7 +77,6 @@
     "level.CITY": ["شهر", "City"],
     "level.TOWN": ["شهرک", "Town"],
     "level.NEIGHBOURHOOD": ["محله", "Neighbourhood"],
-    "node": ["{name} ({level})", "{name} ({level})"],
     "places": ["درخت مکان‌ها", "Places"],
     "empty-tree": ["درخت خالی است", "The tree is empty"],
     "empty-tree-body": [
@@ -104,6 +103,11 @@
       "بیشتر از {max, number} مکان در این سطح هست و سرور ترتیب این تعداد را نمی‌پذیرد.",
       "There are more than {max, number} places here, and the server cannot take the order of so many."
     ],
-    "nothing-to-order": ["کمتر از دو مکان اینجاست", "There are fewer than two places here"]
+    "nothing-to-order": ["کمتر از دو مکان اینجاست", "There are fewer than two places here"],
+    "inside": [
+      "{count, plural, =0 {بدون زیرمجموعه} other {# زیرمجموعه}}",
+      "{count, plural, =0 {nothing inside} other {# inside}}"
+    ],
+    "node": ["{name} ({level})", "{name} ({level})"]
   }
 }

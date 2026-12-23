@@ -102,3 +102,29 @@ test("the row that says so is not something to select", () => {
   press("Enter");
   assert.deepEqual(chosen, []);
 });
+
+test("a node may carry an icon and a muted line, and is still named by its label alone", () => {
+  renderPanel(
+    <TreeView
+      nodes={[
+        {
+          id: "ir",
+          label: "Iran",
+          icon: <svg data-testid="flag" />,
+          description: "Country • IR • 31 inside",
+        },
+        { id: "eu", label: "Europe" },
+      ]}
+      label="Places"
+    />,
+  );
+  const iran = item("Iran");
+  assert.equal(iran.getAttribute("aria-label"), "Iran");
+  const about = document.getElementById(iran.getAttribute("aria-describedby")!);
+  assert.equal(about?.textContent, "Country • IR • 31 inside");
+  assert.equal(screen.getByTestId("flag").parentElement?.getAttribute("aria-hidden"), "true");
+  // A node without either is drawn as before.
+  const europe = item("Europe");
+  assert.equal(europe.getAttribute("aria-label"), null);
+  assert.equal(europe.getAttribute("aria-describedby"), null);
+});
