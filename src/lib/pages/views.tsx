@@ -93,6 +93,11 @@ export function ListView({ view, binding }: { view: PageListView; binding: ListB
   const { query, setQuery } = saved;
   const rows = useRows(binding, query);
   const { result, error, endpoint } = rows;
+  // The whole list's count, for the "all" tab: read whenever the list shows
+  // all of it, and kept while a view narrows it.
+  const [whole, setWhole] = React.useState<number>();
+  const counted = saved.everything ? result?.total : undefined;
+  if (counted !== undefined && counted !== whole) setWhole(counted);
 
   const [ticked, setTicked] = React.useState<Ticked>(new Map());
   const here = new Map(
@@ -205,7 +210,7 @@ export function ListView({ view, binding }: { view: PageListView; binding: ListB
       onRetry={() => void rows.refetch()}
     >
       <div className="flex flex-col gap-4">
-        {saved.bar}
+        {saved.bar?.(whole)}
         {searchable && (
           <FilterBar
             filters={filters}

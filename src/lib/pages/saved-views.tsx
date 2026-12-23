@@ -3,7 +3,12 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import * as React from "react";
 
 import { SavedViews, defaultViewFor } from "@/components/ui/saved-views";
-import { isListQueryParam, listQueryToParams, type ListQuery } from "@/lib/api/list-query";
+import {
+  isFiltered,
+  isListQueryParam,
+  listQueryToParams,
+  type ListQuery,
+} from "@/lib/api/list-query";
 import { restoreView, type SavedView } from "@/lib/views/saved-view";
 
 import type { SavedViewsBinding } from "./binding";
@@ -27,7 +32,14 @@ export function usePageSavedViews(
   query: ListQuery,
   setQuery: (next: ListQuery) => void,
   defaults: { pageSize: number },
-): { query: ListQuery; setQuery: (next: ListQuery) => void; bar: React.ReactNode } {
+): {
+  query: ListQuery;
+  setQuery: (next: ListQuery) => void;
+  /** The tabs, given how many rows the whole list has, when that is known. */
+  bar: ((total?: number) => React.ReactNode) | null;
+  /** No view is chosen and nothing narrows the list: its count is the whole list's. */
+  everything: boolean;
+} {
   const { perform } = usePage();
   const read = useRecord(binding?.source);
   // Asked only once the views are drawn: counting runs each view's list, and
@@ -54,6 +66,7 @@ export function usePageSavedViews(
         ? null
         : (views.find((view) => view.id === named) ?? null);
   const asked = fallback ? restoreView(fallback, defaults).query : query;
+  const everything = active === null && !isFiltered(asked);
 
   /** The list's question and the chosen view, in one change of address. */
   const write = (next: ListQuery, view: string | null) => {
@@ -66,17 +79,18 @@ export function usePageSavedViews(
     router.replace(search ? `${pathname}?${search}` : pathname, { scroll: false });
   };
 
-  if (!binding) return { query, setQuery, bar: null };
+  if (!binding) return { query, setQuery, bar: null, everything };
   // A default view the address did not name stays chosen once the list is changed.
   const ask = fallback ? (next: ListQuery) => write(next, fallback.id) : setQuery;
 
   // Not this operator's to see: the list is, so it goes on without them.
-  if (read.error?.status === 403) return { query: asked, setQuery: ask, bar: null };
+  if (read.error?.status === 403) return { query: asked, setQuery: ask, bar: null, everything };
   const status = read.record ? "ready" : read.error ? "error" : "loading";
   return {
     query: asked,
     setQuery: ask,
-    bar: (
+    everything,
+    bar: (total) => (
       <SavedViews
         layout="tabs"
         resource={binding.resource}
@@ -91,6 +105,7 @@ export function usePageSavedViews(
         }
         store={binding.store(perform)}
         counts={counted.record}
+        total={total}
         onChanged={() => {
           void read.refetch();
           if (binding.counts) void counted.refetch();

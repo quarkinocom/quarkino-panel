@@ -932,11 +932,13 @@
   },
   "views": {
     "no-view": "All records",
+    "all": "All",
     "none-saved": "No saved views yet",
     "modified": "Modified",
     "save-changes": "Save changes",
     "discard": "Discard",
     "save-as": "Save as…",
+    "save-this": "Save this view",
     "save": "Save view",
     "name": "View name",
     "scope": "Who can see it",

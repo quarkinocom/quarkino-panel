@@ -51,7 +51,7 @@ test("each view is a button that says whether it is chosen", () => {
   const group = screen.getByRole("group", { name: "Saved views" });
   assert.equal(group.querySelectorAll("button[aria-pressed]").length, 3);
   assert.equal(screen.getByRole("button", { name: "Open" }).getAttribute("aria-pressed"), "true");
-  fireEvent.click(screen.getByRole("button", { name: "All records" }));
+  fireEvent.click(screen.getByRole("button", { name: "All" }));
   fireEvent.click(screen.getByRole("button", { name: "Mine Only me Default" }));
   assert.deepEqual(applied, [null, "v2"]);
 });
@@ -78,4 +78,20 @@ test("the menu layout is still the default", () => {
   mount({ layout: undefined });
   assert.ok(screen.queryByRole("group", { name: "Saved views" }) === null);
   assert.ok(screen.getByRole("button", { name: "All records" }));
+});
+
+test("the all tab shows the whole list's count when it is given, and none when it is not", () => {
+  const { unmount } = mount({ total: 342 });
+  assert.ok(screen.getByRole("button", { name: "All 342" }));
+  unmount();
+  mount();
+  assert.ok(screen.getByRole("button", { name: "All" }));
+});
+
+test("saving the list as a view is a chip at the end of the strip", () => {
+  mount();
+  const group = screen.getByRole("group", { name: "Saved views" });
+  const last = [...group.querySelectorAll("button")].at(-1)!;
+  assert.equal(last.textContent, "Save this view");
+  assert.equal(last.getAttribute("aria-pressed"), null);
 });
