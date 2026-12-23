@@ -103,3 +103,17 @@ test("the list is asked for a form by its slug", async () => {
   const asked = sent.find(({ path }) => path === "/admin/submissions/");
   assert.equal(asked?.query?.formSlug, "contact");
 });
+
+test("the form filter is offered only to a role that may read the forms", async () => {
+  const first = renderScreen(<SubmissionsScreen view="list" />, {
+    permissions: ["submissions.*", "forms.list"],
+  });
+  await waitFor(() => assert.ok(first.sent.some(({ path }) => path.startsWith("/admin/forms"))));
+  first.unmount();
+  const { sent } = renderScreen(<SubmissionsScreen view="list" />, as);
+  await waitFor(() => assert.ok(sent.some(({ path }) => path.startsWith("/admin/submissions"))));
+  assert.deepEqual(
+    sent.filter(({ path }) => path.startsWith("/admin/forms")),
+    [],
+  );
+});

@@ -103,14 +103,21 @@ export function ListView({ view, binding }: { view: PageListView; binding: ListB
     setTicked((now) => new Map([...ids].map((id) => [id, here.get(id) ?? now.get(id) ?? id])));
   const { bulk } = binding;
 
-  const offers = (view.filters ?? []).flatMap(({ id }) => {
+  // Choices this role may not read are not asked for: the answer would be a refusal.
+  const readable = (id: string) => {
     const choices = binding.filters?.[id]?.choices;
+    return choices !== undefined && offered(choices.operation) ? choices : undefined;
+  };
+  const offers = (view.filters ?? []).flatMap(({ id }) => {
+    const choices = readable(id);
     return choices ? [{ id, choices }] : [];
   });
   const { byId } = useChoices(offers);
   const filters = (view.filters ?? []).flatMap((filter): FilterDefinition[] => {
     const own = binding.filters?.[filter.id];
     if (own?.range) return [{ key: own.key, kind: "date-range", label: t(filter.label) }];
+    // A filter made only of choices that cannot be read has nothing to offer.
+    if (own?.choices && !own.options && !readable(filter.id)) return [];
     return own
       ? [
           {
