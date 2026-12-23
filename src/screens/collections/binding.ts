@@ -60,6 +60,12 @@ const list: ListBinding<Listed> = {
   },
 };
 
+const entryNames = {
+  operation: listEntries,
+  choice: (row: Row<"listEntries", "entries">) =>
+    row.id ? { value: row.id, label: row.title ?? row.slug ?? row.id } : null,
+};
+
 const members: TableBlockBinding<Member> = {
   kind: "table",
   operation: listCollectionItems,
@@ -68,7 +74,9 @@ const members: TableBlockBinding<Member> = {
   empty: "no-members",
   columns: {
     p: { value: (member) => member.position },
-    m: { value: (member) => member.memberId },
+    // The contract gives a member by its id alone. An entry is named from the
+    // entries; another kind of member has no name to be found, and is left out.
+    m: { value: (member) => member.memberId, names: entryNames },
     t: {
       value: (member, reading): Chip => ({
         label: typeWord(member, reading),
