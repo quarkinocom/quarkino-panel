@@ -1,7 +1,7 @@
 import "server-only";
 import type { NextRequest } from "next/server";
 
-import { LOCALE_COOKIE, isLocale } from "@/i18n/config";
+import { LOCALE_COOKIE, panelLocale } from "@/i18n/config";
 
 import { usingFixtures } from "../fixtures";
 import { fixtureFetch } from "../fixtures/upstream";
@@ -24,7 +24,6 @@ export async function handleDataRequest(
   segments: readonly string[],
 ): Promise<Response> {
   const config = backendConfig();
-  const chosen = request.cookies.get(LOCALE_COOKIE)?.value;
   return forwardData(
     {
       method: request.method,
@@ -33,7 +32,11 @@ export async function handleDataRequest(
       headers: request.headers,
       body: request.body,
       ownOrigin: request.nextUrl.origin,
-      language: isLocale(chosen) ? chosen : undefined,
+      // The page's own language, so what the server words matches what is around it.
+      language: panelLocale(
+        request.cookies.get(LOCALE_COOKIE)?.value,
+        request.headers.get("accept-language"),
+      ),
       held: heldCredentials(request),
     },
     config,

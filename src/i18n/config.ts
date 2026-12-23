@@ -49,6 +49,20 @@ export function isLocale(value: string | undefined): value is Locale {
 }
 
 /**
+ * The language the panel is drawn in: the operator's choice, else the first of
+ * the browser's languages the panel has, else the default. The data route asks
+ * the server in the same one, so a menu the server words matches the page.
+ */
+export function panelLocale(chosen: string | undefined, accepted: string | null): Locale {
+  if (isLocale(chosen)) return chosen;
+  const preferred = (accepted ?? "")
+    .split(",")
+    .map((part) => part.split(";")[0]?.trim().split("-")[0]?.toLowerCase())
+    .find((tag) => isLocale(tag));
+  return isLocale(preferred) ? preferred : defaultLocale;
+}
+
+/**
  * Top-level message namespaces that reach the browser only on the routes that
  * read them.
  *
