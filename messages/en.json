@@ -22816,6 +22816,9 @@
             "extend": {
               "label": "Extend"
             },
+            "move-onto-a-draft-order": {
+              "label": "Move onto a draft order"
+            },
             "release": {
               "label": "Release"
             }
@@ -22869,6 +22872,20 @@
             "label": "Release"
           },
           "toast": "Piece released"
+        },
+        "convert": {
+          "fields": {
+            "draft": {
+              "label": "Draft",
+              "help": "Open drafts only. If somebody changes the draft before you send, you are told."
+            }
+          },
+          "title": "Move {name} onto a draft order",
+          "body": "The hold moves from the cart to the draft; the piece is never free in between. The price is today’s, not the cart’s.",
+          "confirm": {
+            "label": "Move"
+          },
+          "toast": "Piece moved onto the draft"
         }
       },
       "words": {
@@ -22892,7 +22909,13 @@
         "no-holder": "Unknown",
         "hours-left": "Time left",
         "release": "Release",
-        "extend": "Extend"
+        "extend": "Extend",
+        "convert": "Move onto a draft",
+        "draft-option": "{number} · {customer}",
+        "no-drafts": "There is no open draft order. Open one on the order desk first.",
+        "drafts-hidden": "You may not see the orders, so there is no draft to choose.",
+        "convert-stale": "Somebody changed this draft after it was read, and the hold was not moved. The drafts have been read again: choose it again and send.",
+        "convert-version-required": "The draft’s version did not go with the request, and the hold was not moved. The drafts have been read again: send it again."
       }
     },
     "export-destinations": {

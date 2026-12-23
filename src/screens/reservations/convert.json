@@ -20,12 +20,8 @@
       "why": "A hold does not answer how many times it has been extended."
     },
     {
-      "at": "views.list.rowActions.move-onto-a-draft-order",
-      "why": "Moving a hold needs the id of an open draft order, and nothing this screen reads can offer one; the operation takes only that id."
-    },
-    {
-      "at": "dialogs.convert",
-      "why": "See the row action that opens it."
+      "at": "dialogs.convert.callout",
+      "why": "A sample: the hold's own time left is on its row, and the server says when the draft is shortened."
     }
   ],
   "text": {
@@ -50,7 +46,16 @@
       "The piece is free at once. This cannot be undone."
     ],
     "dialogs.release.confirm.label": ["آزاد کردن", "Release"],
-    "dialogs.release.fields.reason.placeholder": ["برای گزارش رویدادها", "For the audit log"]
+    "dialogs.release.fields.reason.placeholder": ["برای گزارش رویدادها", "For the audit log"],
+    "dialogs.convert.title": ["انتقال {name} به پیش‌نویس سفارش", "Move {name} onto a draft order"],
+    "dialogs.convert.body": [
+      "رزرو از سبد به پیش‌نویس منتقل می‌شود و قطعه حتی لحظه‌ای آزاد نمی‌ماند. قیمت، قیمت امروز است نه قیمت سبد.",
+      "The hold moves from the cart to the draft; the piece is never free in between. The price is today’s, not the cart’s."
+    ],
+    "dialogs.convert.fields.draft.help": [
+      "فقط پیش‌نویس‌های باز. اگر پیش از فرستادن کسی پیش‌نویس را تغییر دهد، به شما گفته می‌شود.",
+      "Open drafts only. If somebody changes the draft before you send, you are told."
+    ]
   },
   "words": {
     "customer": ["مشتری", "Customer"],
@@ -73,6 +78,24 @@
     "no-holder": ["نامشخص", "Unknown"],
     "hours-left": ["مانده", "Time left"],
     "release": ["آزاد کردن", "Release"],
-    "extend": ["تمدید", "Extend"]
+    "extend": ["تمدید", "Extend"],
+    "convert": ["انتقال به پیش‌نویس", "Move onto a draft"],
+    "draft-option": ["{number} · {customer}", "{number} · {customer}"],
+    "no-drafts": [
+      "پیش‌نویس سفارش بازی نیست. اول در میز سفارش یک پیش‌نویس باز کنید.",
+      "There is no open draft order. Open one on the order desk first."
+    ],
+    "drafts-hidden": [
+      "شما اجازه‌ی دیدن سفارش‌ها را ندارید، پس پیش‌نویسی برای انتخاب نیست.",
+      "You may not see the orders, so there is no draft to choose."
+    ],
+    "convert-stale": [
+      "کسی پس از خواندن، این پیش‌نویس را تغییر داده است و انتقال انجام نشد. پیش‌نویس‌ها دوباره خوانده شدند؛ دوباره انتخاب کنید و بفرستید.",
+      "Somebody changed this draft after it was read, and the hold was not moved. The drafts have been read again: choose it again and send."
+    ],
+    "convert-version-required": [
+      "نسخه‌ی پیش‌نویس همراه درخواست نرفت و انتقال انجام نشد. پیش‌نویس‌ها دوباره خوانده شدند؛ دوباره بفرستید.",
+      "The draft’s version did not go with the request, and the hold was not moved. The drafts have been read again: send it again."
+    ]
   }
 }
