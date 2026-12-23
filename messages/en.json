@@ -5466,7 +5466,30 @@
         "store-down": "If the counter store is down",
         "refuses": "Refuses",
         "lets-through": "Lets through",
-        "hourly": "Counters are hourly: a “60 minute” window starts at the top of an hour and may span two."
+        "hourly": "Counters are hourly: a “60 minute” window starts at the top of an hour and may span two.",
+        "sensitive": {
+          "auth": {
+            "sign_in": "Sign in",
+            "otp_request": "Request a one-time code",
+            "otp_verify": "Verify a one-time code",
+            "password_reset": "Reset a password"
+          },
+          "commerce": {
+            "payment_attempt": "Attempt a payment"
+          },
+          "media": {
+            "public_upload": "Upload a file publicly"
+          },
+          "engagement": {
+            "form_submission": "Submit a form",
+            "reaction": "React to content"
+          }
+        },
+        "how": {
+          "password": "Password",
+          "otp": "One-time code",
+          "google": "Google"
+        }
       }
     },
     "organizations": {
