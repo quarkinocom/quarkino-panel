@@ -35,6 +35,7 @@ import { useNavigationState } from "@/lib/navigation/NavigationProvider";
 import { ReadFailure } from "@/lib/pages/blocks";
 import { fillPath } from "@/lib/pages/schema";
 import { NeedsAction } from "./NeedsAction";
+import { useWidgetWords } from "./words";
 import { registerDashboardKinds } from "./widget-kinds";
 import { layoutBody, toWidget, withFigures, type Board, type Entry } from "./widgets";
 
@@ -95,9 +96,12 @@ export function DashboardScreen() {
     "dashboard-widgets",
     listDashboardWidgets.path,
     "all",
-    { enabled: draft !== null },
+    // Read with the board: it says which titles are still the server's own,
+    // which is what lets the panel put them in the operator's language.
+    { staleTime: 5 * 60_000 },
   );
   const entries = catalogue.data?.widgets ?? NO_ENTRIES;
+  const words = useWidgetWords(catalogue.data?.widgets);
   const save = useApiMutation<Answer<"saveDashboardLayout">, Body<"saveDashboardLayout">>(
     { resource: "dashboard", invalidate: "none" },
     (body) =>
@@ -130,7 +134,7 @@ export function DashboardScreen() {
       setResolved((all) => ({ ...all, [widget.key]: toWidget(tile) }));
     } catch (error) {
       toast({
-        title: t("refresh-failed", { widget: displayTitle(widget) }),
+        title: t("refresh-failed", { widget: displayTitle(words.tile(widget)) }),
         description: (error as AppError).message,
         variant: "error",
       });
@@ -233,7 +237,9 @@ export function DashboardScreen() {
           variant="info"
           title={t("unavailable-title", { count: unavailable.length })}
           message={t(draft ? "unavailable-save" : "unavailable-body", {
-            names: unavailable.map(({ key, title }) => title ?? key).join(t("separator")),
+            names: unavailable
+              .map(({ key, title }) => title ?? words.serverTitle(key, key))
+              .join(t("separator")),
           })}
         />
       )}
@@ -242,6 +248,7 @@ export function DashboardScreen() {
         <ArrangeTiles
           widgets={draft}
           entries={entries}
+          words={words}
           loading={catalogue.isPending}
           failed={catalogue.isError}
           onRetry={() => void catalogue.refetch()}
@@ -254,7 +261,7 @@ export function DashboardScreen() {
       )}
 
       <DashboardGrid
-        widgets={shown}
+        widgets={shown.map(words.tile)}
         loading={waiting && !draft}
         range={range}
         onRangeChange={

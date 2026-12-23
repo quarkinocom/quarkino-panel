@@ -211,8 +211,9 @@ export function credentialHeaders(
 export function refreshRequestInit(
   config: Pick<BackendConfig, "cookieNames">,
   held: HeldCredentials,
+  device: Record<string, string> = {},
 ): RequestInit {
-  return { method: "POST", headers: credentialHeaders(config, held, "refresh") };
+  return { method: "POST", headers: { ...device, ...credentialHeaders(config, held, "refresh") } };
 }
 
 /**

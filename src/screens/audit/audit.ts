@@ -1,6 +1,8 @@
 import type { Answer, Row } from "@/lib/api/shapes";
 import type { Chip, Reading } from "@/lib/pages/binding";
 
+import { knownType, subjectOf, verbOf } from "./activity";
+
 export type Entry = Row<"listAuditLogs", "logs">;
 export type Visit = Row<"listSupportVisits", "visits">;
 export type Act = Row<"getSupportVisit", "actions">;
@@ -10,7 +12,26 @@ type Who = Entry["actor"];
 
 /** A person as a cell: who they are, or what stands where a person would. */
 export const whoIs = (actor: Who, id: string | null | undefined, { words }: Reading) =>
-  actor ? actor.displayName : id ? id : words("system");
+  actor
+    ? // An erased account's name is the server's English stand-in; the panel says it.
+      actor.deleted
+      ? words("erased")
+      : actor.displayName
+    : id
+      ? id
+      : words("system");
+
+/** What was done, as a word: the verb's name, or "change" for one the panel has none for. */
+export const actOf = (action: string, { words }: Reading) => {
+  const verb = verbOf(action);
+  return verb ? words(`activity.act.${verb}`) : words("activity.change");
+};
+
+/** What it was done to, as a word: the record type's, or "a record". */
+export const kindOf = (type: string | null | undefined, action: string, { words }: Reading) => {
+  const known = knownType(type ?? subjectOf(action));
+  return known ? words(`activity.target.${known}`) : words("activity.thing");
+};
 
 /** The marks a row carries. Only an erased account is told by the list itself. */
 export const marksOf = (entry: Entry, { words }: Reading): Chip[] =>

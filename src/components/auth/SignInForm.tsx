@@ -5,11 +5,13 @@ import * as React from "react";
 
 import { TwoFactorForm } from "@/components/auth/TwoFactorForm";
 import { AuthBackLink, AuthFailure, AuthForm, AuthHeading } from "@/components/auth/auth-chrome";
+import { Alert } from "@/components/ui/alert";
 import Button from "@/components/ui/button";
 import { FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
 import { PasswordInput } from "@/components/ui/password-input";
 import { supportsPasskeys } from "@/lib/api/react/passkey";
+import { takeSessionEnded } from "@/lib/api/react/session-ended";
 import { signInFailureMessage, signInWaitLabel, useSignIn } from "@/lib/api/react/useSignIn";
 
 /**
@@ -26,6 +28,13 @@ export default function SignInForm() {
   const [password, setPassword] = React.useState("");
   const [localErrors, setLocalErrors] = React.useState<Record<string, string>>({});
   const signIn = useSignIn();
+  // Read after mounting: the server cannot know, and the first paint must match it.
+  const [ended, setEnded] = React.useState(false);
+  // Deferred and cancelled on unmount, so a double-run effect reads the note once.
+  React.useEffect(() => {
+    const timer = window.setTimeout(() => setEnded(takeSessionEnded()));
+    return () => window.clearTimeout(timer);
+  }, []);
   const {
     step,
     pending,
@@ -101,7 +110,14 @@ export default function SignInForm() {
       <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center">
         <AuthHeading title={t("sign-in")} description={t("enter-your-email-and-password-to")} />
         <AuthForm onSubmit={onSubmit}>
-          {failure}
+          {failure ||
+            (ended && (
+              <Alert
+                variant="info"
+                title={t("session-ended-title")}
+                message={t("session-ended-body")}
+              />
+            ))}
           {/* FormField owns the label, the error association and aria-invalid,
                 so a red border always comes with an announced message rather
                 than being decoration. */}

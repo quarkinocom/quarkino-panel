@@ -15,6 +15,7 @@ import {
   targetOf,
   type Attempt,
   type Block,
+  methodLabel,
 } from "./security";
 import { SecurityOverview } from "./SecurityOverview";
 import { Thresholds } from "./Thresholds";
@@ -59,7 +60,7 @@ const attempts: ListBinding<Attempt> = {
     at: { value: ({ at }) => at, sort: "createdAt" },
     e: { value: ({ email }) => email },
     r: { value: resultChip },
-    m: { value: ({ method }) => method },
+    m: { value: ({ method }, { words }) => methodLabel(method, words) },
     ip: { value: ({ ipAddress }) => ipAddress },
     ua: { value: ({ userAgent }) => readUserAgent(userAgent).browser },
     sig: { value: signalChips },

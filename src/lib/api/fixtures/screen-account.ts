@@ -79,8 +79,9 @@ const groups = (fa: boolean): Group[] => [
   },
   {
     key: "case_progress",
-    label: fa ? "پرونده‌های من" : "My cases",
-    description: fa ? "پاسخ و تغییر وضعیت." : "Replies and status changes.",
+    // As stage answers: in English, whatever language was asked for.
+    label: "Case progress",
+    description: "Your case moving forward, and documents we have reviewed.",
     mandatory: false,
     marketing: false,
     channels: [channel("email", true, "daily"), channel("inbox", true), channel("sms", false)],
@@ -105,7 +106,8 @@ export function accountAnswers(): FixtureAnswer[] {
     firstName: "Fixture",
     lastName: "Operator",
     role: "ADMIN",
-    roles: ["ADMIN"],
+    // As stage has them: role keys, which the page names.
+    roles: ["super_admin", "custom_desk"],
     panelLocale: null,
     capabilities: ["content:manage", "media:manage", "users:manage"],
     passwordChangeRequired: false,

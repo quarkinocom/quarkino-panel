@@ -29,6 +29,13 @@ test("the page says who it is for, and what was asked for and is not confirmed",
   assert.ok(screen.queryByText("Email change waiting for confirmation") === null);
 });
 
+test("an installation's own roles are named, and an operator's own role keeps its key", async () => {
+  renderScreen(account, { locale: "fa" });
+  assert.ok(await screen.findByText(/مدیر کل/));
+  assert.ok(screen.queryByText(/super_admin/) === null);
+  assert.ok(screen.getByText(/custom_desk/));
+});
+
 test("an email change without a password is sent without one", async () => {
   const { sent } = renderScreen(account);
   fireEvent.click((await screen.findAllByRole("button", { name: "Change" }))[0]!);
@@ -102,7 +109,7 @@ test("no heading is more than one level below the one before it", async () => {
 
 test("only what was changed is sent, and a mandatory group cannot be", async () => {
   const { sent } = renderScreen(<MyAccountScreen view="notifications" />);
-  const sms = await screen.findByRole("switch", { name: "My cases: SMS" });
+  const sms = await screen.findByRole("switch", { name: "Case progress: SMS" });
   const locked = screen.getByRole("switch", { name: "Account security: Email" });
   assert.ok((locked as HTMLButtonElement).disabled);
   fireEvent.click(sms);
@@ -119,7 +126,7 @@ test("a failed save keeps what was changed", async () => {
     answer: ({ method }) =>
       method === "PATCH" ? refusal(500, "INTERNAL", "Not this time.") : null,
   });
-  const sms = await screen.findByRole("switch", { name: "My cases: SMS" });
+  const sms = await screen.findByRole("switch", { name: "Case progress: SMS" });
   fireEvent.click(sms);
   fireEvent.click(screen.getByRole("button", { name: "Save notifications" }));
   assert.ok(await screen.findByText("Not this time."));
@@ -128,7 +135,7 @@ test("a failed save keeps what was changed", async () => {
 
 test("the cadence, the tracking and the other preferences each go where they are kept", async () => {
   const { sent } = renderScreen(<MyAccountScreen view="notifications" />);
-  // The first is the mandatory group's; the second is "My cases".
+  // The first is the mandatory group's; the second is "Case progress".
   const cadence = (await screen.findAllByLabelText("Email cadence"))[1]!;
   fireEvent.change(cadence, { target: { value: "hourly" } });
   fireEvent.click(screen.getByRole("switch", { name: "Track opens and clicks" }));
@@ -238,4 +245,11 @@ test("the device is read off what the browser calls itself", () => {
     system: "macOS",
   });
   assert.deepEqual(readUserAgent(null), { browser: null, system: null });
+});
+
+test("in Persian, the notification groups are named in Persian even though the server writes them in English", async () => {
+  renderScreen(<MyAccountScreen view="notifications" />, { locale: "fa" });
+  assert.ok(await screen.findByText("پیشرفت پرونده"));
+  assert.ok(screen.queryByText("Case progress") === null);
+  assert.ok(screen.queryByText(/documents we have reviewed/) === null);
 });
