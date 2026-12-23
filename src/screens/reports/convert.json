@@ -338,6 +338,7 @@
     "last-run-why": ["{line}. {reason}", "{line}. {reason}"],
     "run-why-failed": ["به هیچ‌کس نرسید.", "Nobody received it."],
     "run-why-partial": ["به همهٔ گیرندگان نرسید.", "Not every recipient received it."],
-    "run-why-skipped": ["فرستاده نشد.", "It was not sent."]
+    "run-why-skipped": ["فرستاده نشد.", "It was not sent."],
+    "schedules-of-report": ["دیدن ارسال‌های این گزارش", "Schedules of this report"]
   }
 }

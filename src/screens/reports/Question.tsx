@@ -7,6 +7,9 @@ import { DatePicker, type DateRangeValue } from "@/components/ui/date-picker";
 import { FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
+import { useNow } from "@/hooks/useNow";
+import { lastDays } from "@/lib/calendar";
+import { isoDayIn } from "@/lib/format";
 import { usePage } from "@/lib/pages/PageProvider";
 
 import {
@@ -103,7 +106,16 @@ export function Question({
     if (refused) setWrong(true);
   }
   const change = (part: Partial<Ask>) => setDraft((current) => ({ ...current, ...part }));
-  const window: DateRangeValue = { from: draft.from ?? null, to: draft.to ?? null };
+  // The window opens on the report's own default, and a window always ends: a
+  // start alone runs to today, so what is sent is the window that is shown.
+  const now = useNow();
+  const today = now === null ? null : isoDayIn(now);
+  const fallback =
+    today && !draft.from && !draft.to ? lastDays(today, report.defaultRangeDays ?? 30) : null;
+  const window: DateRangeValue = {
+    from: draft.from ?? fallback?.from ?? null,
+    to: draft.to ?? fallback?.to ?? (draft.from ? today : null),
+  };
   const granularities = report.granularities ?? [];
 
   return (
@@ -112,9 +124,16 @@ export function Question({
         aria-label={words("question")}
         onSubmit={(event) => {
           event.preventDefault();
-          const backwards = Boolean(draft.from && draft.to && draft.from > draft.to);
+          const backwards = Boolean(window.from && window.to && window.from > window.to);
           setWrong(backwards);
-          if (!backwards) onAsk({ ...draft, page: NOTHING_ASKED.page });
+          if (!backwards) {
+            onAsk({
+              ...draft,
+              from: window.from ?? undefined,
+              to: window.to ?? undefined,
+              page: NOTHING_ASKED.page,
+            });
+          }
         }}
       >
         <CardContent className="flex flex-col gap-4">

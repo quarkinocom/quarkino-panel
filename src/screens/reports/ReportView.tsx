@@ -1,5 +1,6 @@
 "use client";
 import { keepPreviousData, useQueryClient } from "@tanstack/react-query";
+import { Clock, Download, RefreshCw } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import * as React from "react";
 
@@ -10,6 +11,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { ErrorState } from "@/components/ui/error-state";
 import { Heading } from "@/components/ui/heading-level";
 import { Pagination } from "@/components/ui/pagination";
+import { RecordActions } from "@/components/ui/record-actions";
 import { SkeletonText } from "@/components/ui/skeleton";
 import { StatRow } from "@/components/ui/stat-row";
 import { StatusChip } from "@/components/ui/status-chip";
@@ -18,6 +20,7 @@ import { isAppError } from "@/lib/api/app-error";
 import {
   createReportSchedule,
   exportReport,
+  listReportSchedules,
   listReports,
   runReport,
 } from "@/lib/api/generated/quarkino-operations";
@@ -28,6 +31,7 @@ import { useKeyRoot } from "@/lib/api/react/useKeyRoot";
 import type { Answer } from "@/lib/api/shapes";
 import { formatDateTime, formatDayRange, formatNumber } from "@/lib/format";
 import { ReadFailure } from "@/lib/pages/blocks";
+import { PageHeaderActions, usePageHeading } from "@/lib/pages/own-heading";
 import { resourceOf, usePage, useRecord } from "@/lib/pages/PageProvider";
 import { fillPath } from "@/lib/pages/schema";
 
@@ -43,6 +47,7 @@ import {
   openedBy,
   queryOf,
   remarksOf,
+  reportWords,
   ROWS,
   type Ask,
   type Opened,
@@ -353,11 +358,12 @@ function Answered({ report, ask, onAsk }: { report: Report; ask: Ask; onAsk: (as
         onAsk={onAsk}
         refused={rangeRefused}
       />
-      <div className="flex flex-wrap gap-2">
+      {/* The report's own acts, in its page's header beside its name. */}
+      <PageHeaderActions>
         <Button
           type="button"
-          size="sm"
           variant="outline"
+          startIcon={<RefreshCw />}
           loading={busy}
           onClick={() => void computeAgain()}
         >
@@ -366,8 +372,8 @@ function Answered({ report, ask, onAsk }: { report: Report; ask: Ask; onAsk: (as
         {offered(createReportSchedule) && (
           <Button
             type="button"
-            size="sm"
             variant="outline"
+            startIcon={<Clock />}
             onClick={() =>
               router.push(
                 `${viewHref("schedForm")}?${new URLSearchParams({ report: report.key ?? "" })}`,
@@ -380,8 +386,7 @@ function Answered({ report, ask, onAsk }: { report: Report; ask: Ask; onAsk: (as
         {offered(exportReport) && (
           <Button
             type="button"
-            size="sm"
-            variant="outline"
+            startIcon={<Download />}
             onClick={() =>
               tools.open(
                 "export",
@@ -393,7 +398,20 @@ function Answered({ report, ask, onAsk }: { report: Report; ask: Ask; onAsk: (as
             {words("export")}
           </Button>
         )}
-      </div>
+        {offered(listReportSchedules) && (
+          <RecordActions
+            record={reportWords.label(report.key, report.label, words)}
+            actions={[
+              {
+                id: "schedules",
+                label: words("schedules-of-report"),
+                icon: <Clock />,
+                onSelect: () => router.push(viewHref("schedules")),
+              },
+            ]}
+          />
+        )}
+      </PageHeaderActions>
       {body()}
     </>
   );
@@ -415,6 +433,8 @@ export function ReportView() {
     pick: ({ reports }: Answer<"listReports">) => reports?.find(({ key }) => key === params.key),
   });
   const ask = askOf(new URLSearchParams(address.toString()));
+  // The report's own name is the page's, once it is read.
+  usePageHeading(record ? reportWords.label(record.key, record.label, words) : null);
 
   if (!record) {
     if (error) return <ReadFailure error={error} onRetry={() => void refetch()} />;
@@ -431,16 +451,11 @@ export function ReportView() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-1">
-        <Heading className="text-foreground text-xl font-semibold">
-          <bdi>{reportWords.label(record.key, record.label, words)}</bdi>
-        </Heading>
-        {reportWords.description(record.key, record.description, words) && (
-          <p dir="auto" className="text-theme-sm text-foreground-muted leading-prose">
-            {reportWords.description(record.key, record.description, words)}
-          </p>
-        )}
-      </div>
+      {reportWords.description(record.key, record.description, words) && (
+        <p dir="auto" className="text-theme-sm text-foreground-muted leading-prose max-w-prose">
+          {reportWords.description(record.key, record.description, words)}
+        </p>
+      )}
       <Answered report={record} ask={ask} onAsk={put} />
     </div>
   );

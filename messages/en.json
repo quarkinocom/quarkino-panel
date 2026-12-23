@@ -22149,6 +22149,7 @@
         "run-why-failed": "Nobody received it.",
         "run-why-partial": "Not every recipient received it.",
         "run-why-skipped": "It was not sent.",
+        "schedules-of-report": "Schedules of this report",
         "report": {
           "commerce": {
             "sales_by_period": {

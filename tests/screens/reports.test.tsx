@@ -26,6 +26,7 @@ import { ReportsScreen } from "../../src/screens/reports/ReportsScreen.tsx";
 // the server's answer and not on the module being compiled.
 import "../../src/screens/reports/ReportView.tsx";
 import "../../src/screens/reports/ScheduleEdit.tsx";
+import { ClockProvider } from "../../src/hooks/useNow.tsx";
 import { refusal, renderScreen, type ScreenOptions } from "../support/screen.tsx";
 
 const REVENUE = "commerce.revenue_over_time";
@@ -194,8 +195,18 @@ test("a report draws the server's figures, its table and how old they are", asyn
   assert.ok(screen.getByText("Yalda sale from 16 December."));
 });
 
+/** Noon in Tehran on 20 December 2026: the window's default ends that day. */
+const NOON = Date.UTC(2026, 11, 20, 8, 30);
+const pinned = (key: string, options?: ScreenOptions) =>
+  show(
+    <ClockProvider now={NOON}>
+      <ReportsScreen view="report" params={{ key }} />
+    </ClockProvider>,
+    options,
+  );
+
 test("running it asks what the form says", async () => {
-  const { sent } = report(REVENUE);
+  const { sent } = pinned(REVENUE);
   await screen.findByRole("table", { name: "Revenue over time" });
   fireEvent.change(screen.getByLabelText("Compare with"), {
     target: { value: "previous_period" },
@@ -204,13 +215,39 @@ test("running it asks what the form says", async () => {
   assert.equal(runs(sent).length, 1);
   fireEvent.click(screen.getByRole("button", { name: "Run" }));
   await waitFor(() => assert.equal(runs(sent).length, 2));
+  // The window the form showed is the one sent, its end included.
   assert.deepEqual(runs(sent)[1], {
     currency: "EUR",
+    from: "2026-09-22",
+    to: "2026-12-20",
+    windowCalendar: "gregory",
     compare: "previous_period",
     page: "1",
     pageSize: "50",
   });
   assert.ok(await screen.findByText(/Before: 0/));
+});
+
+test("the report is the page's name, and its acts are in the header", async () => {
+  const { pushed } = pinned(REVENUE);
+  assert.ok(await screen.findByRole("heading", { level: 1, name: "Revenue over time" }));
+  const header = screen.getByRole("heading", { level: 1 }).closest("header")!;
+  assert.ok(within(header).getByRole("button", { name: "Compute again" }));
+  assert.ok(within(header).getByRole("button", { name: "Export" }));
+  fireEvent.keyDown(within(header).getByRole("button", { name: /Revenue over time/ }), {
+    key: "Enter",
+  });
+  fireEvent.click(await screen.findByRole("menuitem", { name: "Schedules of this report" }));
+  assert.deepEqual(pushed, ["/data/reports/schedules"]);
+});
+
+test("a window with only a start runs to today", async () => {
+  const { sent } = pinned(REVENUE, { search: "from=2026-12-01" });
+  await screen.findByRole("table", { name: "Revenue over time" });
+  fireEvent.click(screen.getByRole("button", { name: "Run" }));
+  await waitFor(() => assert.equal(runs(sent).length, 2));
+  assert.equal(runs(sent)[1]!.from, "2026-12-01");
+  assert.equal(runs(sent)[1]!.to, "2026-12-20");
 });
 
 test("computing it again says so to the server", async () => {
