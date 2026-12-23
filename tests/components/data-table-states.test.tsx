@@ -34,7 +34,7 @@ function Failed({ error, onRetry }: { error: AppError; onRetry?: () => void }) {
       onRetry={onRetry}
       rowKey={(row) => row.id}
       label="Records"
-      empty={<EmptyState title="None" />}
+      empty={<EmptyState title="None" action={null} />}
     />
   );
 }
