@@ -59,7 +59,13 @@ export function YouBlock({ record }: { record: Account }) {
             return {
               id: row.id,
               label: t(row.label),
-              value: missing ? undefined : <Cell kind={row.kind} value={value} />,
+              // An address is one long word: on a phone it breaks where it
+              // must rather than pushing the page sideways.
+              value: missing ? undefined : (
+                <span className="block max-w-full min-w-0 wrap-anywhere">
+                  <Cell kind={row.kind} value={value} />
+                </span>
+              ),
               missingReason: tPages("not-set"),
             };
           })}

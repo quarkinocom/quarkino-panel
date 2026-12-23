@@ -336,3 +336,9 @@ test("an account with no password says so", async () => {
   assert.ok((await screen.findAllByText("None", { exact: true })).length > 0);
   assert.ok(screen.queryByText("Set", { exact: true }) === null);
 });
+
+test("the sign-in address may break anywhere, so a phone never scrolls sideways for it", async () => {
+  renderScreen(account);
+  const address = await screen.findByText("operator@example.test", { selector: "span" });
+  assert.ok(address.closest(".wrap-anywhere"));
+});
