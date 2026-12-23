@@ -19,7 +19,7 @@ const PAGES = 10;
 export function useChoices(
   asked: readonly { id: string; choices: ChoiceSource }[],
   about?: unknown,
-): { byId: Record<string, FieldChoice[]>; failed: boolean } {
+): { byId: Record<string, FieldChoice[]>; failed: boolean; pending: boolean } {
   const { config, params, reading } = usePage();
   const api = useApi();
   const root = useKeyRoot();
@@ -68,5 +68,9 @@ export function useChoices(
       (row) => choices.choice(row as never, params, about as never, reading) ?? [],
     );
   });
-  return { byId, failed: answers.some((answer) => answer.isError) };
+  return {
+    byId,
+    failed: answers.some((answer) => answer.isError),
+    pending: answers.some((answer) => answer.isPending),
+  };
 }

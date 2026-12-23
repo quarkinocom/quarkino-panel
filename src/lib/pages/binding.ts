@@ -285,6 +285,26 @@ export interface BulkBinding {
   most: number;
   /** The word that counts the rows, under `words`: it is given `count`. */
   subject: string;
+  /** What an act asks for before it runs, by the act's id; sent as `params`. */
+  asks?: Readonly<Record<string, readonly BulkAskBinding[]>>;
+}
+
+/** One value a bulk act needs: a status to set, a label to apply. */
+export interface BulkAskBinding {
+  /** Its name in `params`. */
+  key: string;
+  /** What it is called, under `words`. */
+  label: string;
+  /** A choice by default; `text` is typed. */
+  kind?: "select" | "text";
+  /** Where a choice's options come from. */
+  choices?: ChoiceSource;
+  /**
+   * The options are those of the first ticked row: its id fills the
+   * operation's `{id}`. The others may not have them, and say so row by row.
+   */
+  ofFirst?: true;
+  optional?: true;
 }
 
 export interface RecordBinding<T> {

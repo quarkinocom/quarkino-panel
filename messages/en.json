@@ -841,6 +841,8 @@
     "not-ok": "Failed",
     "no-reason": "The server gave no reason.",
     "dismiss": "Dismiss",
+    "choose": "Choose…",
+    "loading": "Reading the choices…",
     "results": "Result for each record"
   },
   "forms": {
@@ -10954,6 +10956,12 @@
             },
             "move-to-trash": {
               "label": "Move to trash"
+            },
+            "apply-label": {
+              "label": "Apply a label"
+            },
+            "remove-label": {
+              "label": "Remove a label"
             }
           },
           "empty": {
@@ -12013,7 +12021,8 @@
         "shape-8-4": "Wide, then narrow",
         "shape-4-8": "Narrow, then wide",
         "shape-9-3": "Very wide, then narrow",
-        "shape-3-9": "Narrow, then very wide"
+        "shape-3-9": "Narrow, then very wide",
+        "bulk-label": "Label"
       }
     },
     "newsletter": {
@@ -18534,6 +18543,17 @@
           "empty": {
             "title": "Nothing is waiting",
             "body": "Cases are opened by people from an entry’s page. Drafts appear in the list too."
+          },
+          "bulk": {
+            "set-status": {
+              "label": "Set the status"
+            },
+            "apply-label": {
+              "label": "Apply a label"
+            },
+            "remove-label": {
+              "label": "Remove a label"
+            }
           }
         },
         "detail": {
@@ -18696,7 +18716,11 @@
         "doc-rejected": "Rejected",
         "moved": "moved it from {from} to {to}",
         "no-timeline": "Nothing has happened yet",
-        "by": "by {name}"
+        "by": "by {name}",
+        "cases": "{count, plural, one {one case} other {# cases}}",
+        "bulk-status": "New status",
+        "bulk-note": "Note",
+        "bulk-label": "Label"
       }
     },
     "webhooks": {
