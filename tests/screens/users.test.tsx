@@ -217,3 +217,13 @@ test("a new person can be given the language they are written to in", async () =
   await waitFor(() => assert.equal(writes(sent).length, 1));
   assert.equal((writes(sent)[0]!.body as { locale?: string }).locale, "fa");
 });
+
+test("a person's language is sent only when it is changed", async () => {
+  const { sent } = show(<UsersScreen view="edit" params={negar} />);
+  const language = (await screen.findByLabelText(/^Language/)) as HTMLSelectElement;
+  const other = language.value === "en" ? "fa" : "en";
+  fireEvent.change(language, { target: { value: other } });
+  fireEvent.submit(document.querySelector("form")!);
+  await waitFor(() => assert.equal(writes(sent).length, 1));
+  assert.equal((writes(sent)[0]!.body as { preferredLocale?: string }).preferredLocale, other);
+});

@@ -301,12 +301,16 @@ const edit: FormBinding<User> = {
       preferredLocale: locale ?? "",
     }),
     // The email is shown and never sent: the server refuses it here.
-    request: (values) => ({
-      body: {
-        ...changes(values),
-        ...(text(values.preferredLocale) && { preferredLocale: text(values.preferredLocale)! }),
-      } satisfies Body<"updateUser">,
-    }),
+    // The language is sent only when it is changed, so a save leaves it where it was.
+    request: (values, _page, user) => {
+      const language = text(values.preferredLocale);
+      return {
+        body: {
+          ...changes(values),
+          ...(language && language !== user.locale && { preferredLocale: language }),
+        } satisfies Body<"updateUser">,
+      };
+    },
   },
 };
 
