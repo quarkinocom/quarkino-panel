@@ -10,12 +10,17 @@ import { FIELD_TYPES } from "./field-types";
  */
 export interface DescribedField {
   name?: string;
-  /** Which control. Absent, it is worked out from `type`, `secret` and `options`. */
-  kind?: "text" | "secret" | "number" | "boolean" | "select";
+  /**
+   * Which control. Absent, it is worked out from `type`, `secret` and `options`.
+   * `url` is a text that must be a web address.
+   */
+  kind?: "text" | "url" | "secret" | "number" | "boolean" | "select";
   type?: "string" | "number" | "boolean";
   required?: boolean;
   /** Written and never read back: the server says only whether it holds one. */
   secret?: boolean;
+  /** A text or a secret that runs over many lines, such as a key file, which one line would flatten. */
+  multiline?: boolean;
   /** The server fills it in itself, so the form does not show it. */
   systemOwned?: boolean;
   min?: number;
@@ -92,7 +97,7 @@ function controlOf(field: NamedField, words: DescribedWording, state: DescribedS
     const kept = state.holds?.(field.name) === true;
     return {
       ...base,
-      type: state.multiline?.(field) ? FIELD_TYPES.code : FIELD_TYPES.password,
+      type: field.multiline || state.multiline?.(field) ? FIELD_TYPES.code : FIELD_TYPES.password,
       // One held is kept by leaving the box empty, so it is not asked for again.
       required: base.required && !kept,
       config: { autocomplete: "new-password", placeholder: kept ? words.kept : undefined, rows: 6 },
@@ -112,6 +117,16 @@ function controlOf(field: NamedField, words: DescribedWording, state: DescribedS
           label: words.option?.(field, value) ?? value,
         })),
       },
+    };
+  }
+  if (kind === "url") {
+    return { ...base, type: "URL", config: { placeholder: words.placeholder?.(field) } };
+  }
+  if (field.multiline) {
+    return {
+      ...base,
+      type: FIELD_TYPES.textarea,
+      config: { placeholder: words.placeholder?.(field), rows: 6 },
     };
   }
   return {

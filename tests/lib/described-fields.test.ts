@@ -127,3 +127,33 @@ test("a name with no words of its own is made readable", () => {
   assert.equal(humanised("api_key"), "Api key");
   assert.equal(humanised("sender-line"), "Sender line");
 });
+
+test("an address is a web address box, and a long text or a key file has room for its lines", () => {
+  const [hook, notes, key, plain] = describedFields(
+    [
+      { name: "hook", kind: "url" },
+      { name: "notes", kind: "text", multiline: true },
+      { name: "key", kind: "secret", multiline: true, required: true },
+      { name: "token", kind: "secret" },
+    ],
+    words,
+    { holds: (name) => name === "key" },
+  );
+  assert.equal(hook!.type, "URL");
+  assert.equal(notes!.type, "TEXTAREA");
+  assert.equal(key!.type, "PAGE_CODE");
+  // Held already, so leaving it empty keeps it.
+  assert.equal(key!.required, false);
+  assert.equal(plain!.type, "PAGE_PASSWORD");
+});
+
+test("an address and a long text are sent like any text, and a blank one clears what was stored", () => {
+  const fields: DescribedField[] = [
+    { name: "hook", kind: "url" },
+    { name: "notes", multiline: true },
+  ];
+  assert.deepEqual(
+    describedChanges(fields, { hook: " https://a.example/x ", notes: "" }, { notes: "old" }),
+    { hook: "https://a.example/x", notes: null },
+  );
+});
