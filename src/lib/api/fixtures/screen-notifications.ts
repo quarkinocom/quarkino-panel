@@ -313,12 +313,32 @@ const PROVIDERS: Readonly<Record<string, { kind: Channel["kind"]; fields: Declar
   },
 };
 
+type Limits = Answer<"listNotificationProviders">["channels"][number]["limits"];
+
+/** What each kind holds a message to, as the server's render path enforces it. */
+const LIMITS: Partial<Record<string, Limits>> = {
+  sms: {
+    bodyMaxChars: 480,
+    smsParts: { gsm7: { single: 160, each: 153 }, ucs2: { single: 70, each: 67 } },
+    buttonsMax: null,
+    buttonDataMaxBytes: null,
+  },
+  chat: { bodyMaxChars: null, smsParts: null, buttonsMax: 8, buttonDataMaxBytes: 64 },
+};
+const NO_LIMITS: Limits = {
+  bodyMaxChars: null,
+  smsParts: null,
+  buttonsMax: null,
+  buttonDataMaxBytes: null,
+};
+
 /** Every provider, by the kind of channel it carries, as `GET /admin/notifications/providers/` answers. */
 const catalogue = (): Answer<"listNotificationProviders"> => {
   const kinds = [...new Set(Object.values(PROVIDERS).map(({ kind }) => kind))];
   return {
     channels: kinds.map((kind) => ({
       kind,
+      limits: LIMITS[kind] ?? NO_LIMITS,
       providers: Object.entries(PROVIDERS)
         .filter(([, provider]) => provider.kind === kind)
         .map(([type, provider]) => ({ type, kind, configFields: provider.fields })),
@@ -437,7 +457,23 @@ const event = (
   audienceAdmin: false,
   variables: [],
   ...more,
+  variableInfo: infoOf(more.variables ?? []),
 });
+
+/** What the server says of each variable: its label's key and what a value looks like. */
+const EXAMPLES: Record<string, string> = {
+  code: "482913",
+  customerName: "Sara",
+  orderNumber: "Q-10482",
+  orderTotal: "1,250,000",
+};
+function infoOf(names: readonly string[]): NotificationEvent["variableInfo"] {
+  return names.map((name) => ({
+    name,
+    labelKey: `notification.variable.${name}`,
+    example: EXAMPLES[name] ?? null,
+  }));
+}
 
 const EVENTS: readonly NotificationEvent[] = [
   event(
@@ -742,6 +778,7 @@ export function notificationAnswers(): FixtureAnswer[] {
     isCustomized: false,
     fallsBack: false,
     variables: eventOf(params.key)?.variables ?? [],
+    variableInfo: infoOf(eventOf(params.key)?.variables ?? []),
     supportsButtons: params.channelKind === "chat" || params.channelKind === "push",
     supportsPattern: params.channelKind === "sms",
   });

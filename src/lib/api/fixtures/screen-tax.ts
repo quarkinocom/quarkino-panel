@@ -24,6 +24,7 @@ const seedClasses = (): TaxClass[] => [
     name: "Standard",
     kind: "STANDARD",
     isDefault: true,
+    isActive: true,
     sortOrder: 0,
   },
   {
@@ -32,6 +33,7 @@ const seedClasses = (): TaxClass[] => [
     name: "Reduced",
     kind: "REDUCED",
     isDefault: false,
+    isActive: true,
     sortOrder: 1,
   },
 ];
@@ -134,6 +136,7 @@ export function taxAnswers(): FixtureAnswer[] {
           name: String(body.name),
           kind: body.kind ?? "STANDARD",
           isDefault: body.isDefault === true,
+          isActive: true,
           sortOrder: body.sortOrder ?? 0,
         };
         classes = [
