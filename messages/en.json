@@ -4334,6 +4334,10 @@
                   "label": "Mobile",
                   "help": "With the country code and no spaces, like +989120000000.",
                   "placeholder": "+989120000000"
+                },
+                "locale": {
+                  "label": "Language",
+                  "help": "The language their emails and the site speak to them in. Left empty, the instance default."
                 }
               }
             },
@@ -4378,6 +4382,9 @@
                 },
                 "consent": {
                   "label": "Newsletter consent"
+                },
+                "locale": {
+                  "label": "Language"
                 }
               }
             }

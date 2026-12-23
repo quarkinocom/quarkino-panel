@@ -8,6 +8,7 @@ import {
   listUserSessions,
   updateUser,
 } from "@/lib/api/generated/quarkino-operations";
+import { localeNames, locales } from "@/i18n/config";
 import type { Answer, Body } from "@/lib/api/shapes";
 import { formatDate, formatList, isoDayIn, metaLine } from "@/lib/format";
 import type { FormValues } from "@/lib/forms/types";
@@ -248,6 +249,9 @@ const fields = {
 
 const text = (value: unknown) => String(value ?? "").trim() || null;
 
+/** The languages the panel speaks, which are the ones a person can be written to in. */
+const languages = () => locales.map((locale) => ({ value: locale, label: localeNames[locale] }));
+
 /** What both forms hold. */
 const changes = ({ firstName, lastName, phone, marketingConsent }: FormValues) => ({
   firstName: text(firstName),
@@ -261,6 +265,7 @@ const form: FormBinding<User> = {
   fields: {
     ...fields,
     email: { name: "email", errors: ["account.email_in_use"] },
+    locale: { name: "locale", options: languages },
     // The form asks whether to send the link; the server, whether it is needed.
     verify: { name: "verify", errors: ["emailVerified"] },
   },
@@ -269,6 +274,7 @@ const form: FormBinding<User> = {
     body: {
       ...changes(values),
       email: text(values.email),
+      ...(text(values.locale) && { locale: text(values.locale)! }),
       ...(values.verify !== true && { emailVerified: true }),
     } satisfies Body<"createUser">,
   }),
@@ -277,20 +283,30 @@ const form: FormBinding<User> = {
 
 const edit: FormBinding<User> = {
   kind: "form",
-  fields: { ...fields, email: { name: "email" } },
+  fields: {
+    ...fields,
+    email: { name: "email" },
+    locale: { name: "preferredLocale", options: languages },
+  },
   edit: {
     source,
     operation: updateUser,
     name: nameOf,
-    initial: ({ firstName, lastName, email, phone, marketingConsent }) => ({
+    initial: ({ firstName, lastName, email, phone, marketingConsent, locale }) => ({
       firstName: firstName ?? "",
       lastName: lastName ?? "",
       email: email ?? "",
       phone: phone ?? "",
       marketingConsent,
+      preferredLocale: locale ?? "",
     }),
     // The email is shown and never sent: the server refuses it here.
-    request: (values) => ({ body: changes(values) satisfies Body<"updateUser"> }),
+    request: (values) => ({
+      body: {
+        ...changes(values),
+        ...(text(values.preferredLocale) && { preferredLocale: text(values.preferredLocale)! }),
+      } satisfies Body<"updateUser">,
+    }),
   },
 };
 
