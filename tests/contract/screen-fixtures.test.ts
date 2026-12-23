@@ -1398,6 +1398,7 @@ const EXCHANGES: Exchange[] = [
     body: { quantity: -100, reasonKey: "damaged" },
     status: 422,
   },
+  { operation: operations.listStockLocations },
   {
     operation: operations.transferProductUnitStock,
     body: {

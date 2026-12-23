@@ -198,4 +198,7 @@ export const experimentalOperations: readonly string[] = [
   // first or does the second.
   "listLabelsOnRecord",
   "updateLabel",
+  // The stock locations a transfer moves between: without the list, the move of
+  // stock asks for raw location ids. It does not yet say what each one holds.
+  "listStockLocations",
 ];

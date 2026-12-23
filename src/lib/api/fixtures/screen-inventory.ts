@@ -11,6 +11,7 @@ import {
   listProductOptionImages,
   listProductUnits,
   listStock,
+  listStockLocations,
   listStockReasons,
   listStocktakeLines,
   listStocktakes,
@@ -277,7 +278,11 @@ export function inventoryAnswers(): FixtureAnswer[] {
    * at first, and the shop floor nothing: no read says either, so only a
    * transfer's answer shows them.
    */
-  const LOCATIONS = ["loc_main", "loc_shop"];
+  const PLACES = [
+    { id: "loc_main", key: "main", name: "Main warehouse", isDefault: true },
+    { id: "loc_shop", key: "shop", name: "Shop floor", isDefault: false },
+  ].map((place) => ({ ...place, organizationId: "org_root" }));
+  const LOCATIONS = PLACES.map(({ id }) => id);
   const held = new Map<string, Record<string, number>>();
   const holding = (unit: Listed) => {
     const known = held.get(unit.id) ?? { loc_main: unit.quantity, loc_shop: 0 };
@@ -311,6 +316,8 @@ export function inventoryAnswers(): FixtureAnswer[] {
   };
 
   return [
+    // The default first, as the server orders them.
+    [listStockLocations, () => ok({ locations: PLACES })],
     [
       listStock,
       (request) => {

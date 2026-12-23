@@ -13527,11 +13527,11 @@
           "fields": {
             "from": {
               "label": "From location",
-              "help": "The id of the location the stock leaves."
+              "help": "The location the stock leaves."
             },
             "to": {
               "label": "To location",
-              "help": "The id of the location it goes to; not the same as the first."
+              "help": "The location it goes to; not the same as the first."
             },
             "qty": {
               "label": "How many",
@@ -13655,7 +13655,12 @@
         "piece-WITHDRAWN": "Withdrawn",
         "transfer-same": "Choose a location other than the one it leaves.",
         "transfer-short": "The location it leaves does not hold that many.",
-        "transfer-no-place": "One of the two locations was not found. Check the ids.",
+        "transfer-no-place": "One of the two locations was not found for this unit. The locations have been read again: choose again.",
+        "location-default": "{name} (default)",
+        "location-unlisted": "{id} (no longer listed)",
+        "no-locations": "There are no stock locations yet, so there is nowhere to move stock.",
+        "one-location": "There is only one stock location, so there is nowhere else to move stock to.",
+        "locations-hidden": "You may not see the stock locations, so you cannot move stock between them.",
         "transfer-unanswered": "No answer came, so it is not known whether it was moved. Send the same again: it is moved once."
       }
     },
