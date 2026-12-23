@@ -20950,8 +20950,8 @@
             "move-down": "Move condition {n, number} down",
             "remove": "Remove condition {n, number}",
             "what": "What to check",
-            "legend": "Who can use it",
-            "description": "The code works only when every condition below is met.",
+            "legend": "Who and when",
+            "description": "The code works only when every condition here and in the next part holds.",
             "empty": "No conditions: the code works on every order.",
             "add": "Add a condition"
           },
@@ -20961,8 +20961,8 @@
             "move-down": "Move discount {n, number} down",
             "remove": "Remove discount {n, number}",
             "what": "What it takes off",
-            "legend": "What it takes off",
-            "description": "The discounts are added together and taken off the items the conditions allow. Where a cap is set, the smallest one wins.",
+            "legend": "What for",
+            "description": "Discounts add up, are capped, and never exceed the things they apply to.",
             "empty": "No discount yet.",
             "add": "Add a discount"
           },
@@ -21143,6 +21143,17 @@
             "tiered": "a tiered discount: {tiers}",
             "plain": "{rule} ({settings})",
             "setting": "{setting}: {value}"
+          },
+          "cart": {
+            "item": "Cart condition {n, number}",
+            "move-up": "Move cart condition {n, number} up",
+            "move-down": "Move cart condition {n, number} down",
+            "remove": "Remove cart condition {n, number}",
+            "what": "What to check",
+            "legend": "On what",
+            "description": "The items, total and currency of the cart the code works on.",
+            "empty": "Nothing about the cart: the code works on the whole cart.",
+            "add": "Add a cart condition"
           }
         },
         "rb-version": "Version {version, number}",

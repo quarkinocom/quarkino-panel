@@ -109,7 +109,7 @@ test("saving the draft sends its audience, and its rules only when they changed"
 test("half a rule is saved in a draft: it is checked when it is published", async () => {
   const { sent } = renderScreen(editing("rb_fair"), as);
   await screen.findByDisplayValue("December fair");
-  fireEvent.click(await screen.findByRole("button", { name: "Add a condition" }));
+  fireEvent.click(await screen.findByRole("button", { name: "Add a cart condition" }));
   // A minimum total with no amount yet: a code's form would hold it back.
   fireEvent.change(screen.getByLabelText(/^What to check/), { target: { value: "MIN_TOTAL" } });
   fireEvent.submit(document.querySelector("form")!);

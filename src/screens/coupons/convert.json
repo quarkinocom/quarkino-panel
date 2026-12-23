@@ -94,11 +94,11 @@
     },
     {
       "at": "views.form.sections.who-and-when",
-      "why": "The rules are one field, drawn by the screen's own control, which has these parts in it."
+      "why": "The rules are one field, drawn by the screen's own control, whose parts carry this section's title: who and when, on what, and what for."
     },
     {
       "at": "views.form.sections.on-what",
-      "why": "The rules are one field, drawn by the screen's own control, which has these parts in it."
+      "why": "The rules are one field, drawn by the screen's own control, whose parts carry this section's title: who and when, on what, and what for."
     },
     {
       "at": "views.form.side.no-limit",
@@ -334,20 +334,20 @@
     "rules.effects.remove": ["حذف تخفیف {n, number}", "Remove discount {n, number}"],
     "rules.conditions.what": ["چه چیزی بررسی شود", "What to check"],
     "rules.effects.what": ["چه چیزی کم شود", "What it takes off"],
-    "rules.conditions.legend": ["چه کسانی می‌توانند استفاده کنند", "Who can use it"],
+    "rules.conditions.legend": ["چه کسی و کِی", "Who and when"],
     "rules.conditions.description": [
-      "کد فقط وقتی کار می‌کند که همهٔ شرط‌های زیر برقرار باشند.",
-      "The code works only when every condition below is met."
+      "کد فقط وقتی کار می‌کند که همهٔ شرط‌های این بخش و بخش بعد برقرار باشند.",
+      "The code works only when every condition here and in the next part holds."
     ],
     "rules.conditions.empty": [
       "شرطی ندارد: کد روی هر سفارشی کار می‌کند.",
       "No conditions: the code works on every order."
     ],
     "rules.conditions.add": ["افزودن شرط", "Add a condition"],
-    "rules.effects.legend": ["چه مقدار کم می‌کند", "What it takes off"],
+    "rules.effects.legend": ["چقدر", "What for"],
     "rules.effects.description": [
-      "تخفیف‌ها با هم جمع می‌شوند و از کالاهایی کم می‌شوند که شرط‌ها اجازه می‌دهند. اگر سقفی گذاشته شود، کمترین سقف به کار می‌رود.",
-      "The discounts are added together and taken off the items the conditions allow. Where a cap is set, the smallest one wins."
+      "تخفیف‌ها جمع می‌شوند، سقف می‌خورند و از قیمت کالاهای مشمول بیشتر نمی‌شوند.",
+      "Discounts add up, are capped, and never exceed the things they apply to."
     ],
     "rules.effects.empty": ["هنوز تخفیفی ندارد.", "No discount yet."],
     "rules.effects.add": ["افزودن تخفیف", "Add a discount"],
@@ -693,7 +693,28 @@
     "rb-subtitle": ["پیشنهاد · ساخته‌شده {created}", "Promotion · created {created}"],
     "rb-published-as": ["نسخهٔ {version, number} · {at}", "Version {version, number} · {at}"],
     "rb-saved-view": ["نمای ذخیره‌شده", "Saved view"],
-    "rb-audience-unread": ["نمایی که شما نمی‌بینید", "A view you cannot see"]
+    "rb-audience-unread": ["نمایی که شما نمی‌بینید", "A view you cannot see"],
+    "rules.cart.item": ["شرط سبد {n, number}", "Cart condition {n, number}"],
+    "rules.cart.move-up": [
+      "بردن شرط سبد {n, number} به بالا",
+      "Move cart condition {n, number} up"
+    ],
+    "rules.cart.move-down": [
+      "بردن شرط سبد {n, number} به پایین",
+      "Move cart condition {n, number} down"
+    ],
+    "rules.cart.remove": ["حذف شرط سبد {n, number}", "Remove cart condition {n, number}"],
+    "rules.cart.what": ["چه چیزی بررسی شود", "What to check"],
+    "rules.cart.legend": ["روی چه", "On what"],
+    "rules.cart.description": [
+      "کالاها، مبلغ و ارز سبدی که کد روی آن کار می‌کند.",
+      "The items, total and currency of the cart the code works on."
+    ],
+    "rules.cart.empty": [
+      "شرطی روی سبد ندارد: کد روی همهٔ سبد کار می‌کند.",
+      "Nothing about the cart: the code works on the whole cart."
+    ],
+    "rules.cart.add": ["افزودن شرط سبد", "Add a cart condition"]
   },
   "add": [
     {
