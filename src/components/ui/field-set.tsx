@@ -4,6 +4,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 import * as React from "react";
 
 import { cn } from "@/lib/cn";
+import { isolateLatin, scriptDirection } from "@/lib/format";
 
 /**
  * Whether the group around a field is switched off.
@@ -114,7 +115,7 @@ export const FieldSet = React.forwardRef<HTMLFieldSetElement, FieldSetProps>(fun
             disabled ? "text-foreground-subtle" : "text-foreground",
           )}
         >
-          <span dir="auto">{legend}</span>
+          <ForeignText text={legend} />
         </legend>
         {description && (
           <p
@@ -124,7 +125,7 @@ export const FieldSet = React.forwardRef<HTMLFieldSetElement, FieldSetProps>(fun
               card && "text-theme-sm text-foreground-muted clear-both pt-3",
             )}
           >
-            <span dir="auto">{description}</span>
+            <ForeignText text={description} />
           </p>
         )}
         <div className={cn("mt-4 flex flex-col gap-4", card && "clear-both pt-1")}>{children}</div>
@@ -157,3 +158,14 @@ export const FieldRow = React.forwardRef<HTMLDivElement, React.ComponentPropsWit
     return <div ref={ref} {...props} className={cn("field-row", className)} />;
   },
 );
+
+/**
+ * Text a backend may have named, in its own direction: right to left when it
+ * holds any Persian, with its Latin runs isolated, and decided by its first
+ * letter otherwise. On an inline span, so the column keeps the page's alignment.
+ */
+export function ForeignText({ text }: { text: React.ReactNode }) {
+  return (
+    <span dir={scriptDirection(text)}>{typeof text === "string" ? isolateLatin(text) : text}</span>
+  );
+}

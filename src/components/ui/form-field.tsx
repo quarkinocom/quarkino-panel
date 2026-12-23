@@ -5,7 +5,7 @@ import { Lock } from "lucide-react";
 import { useTranslations } from "next-intl";
 import * as React from "react";
 
-import { useFieldSetDisabled } from "@/components/ui/field-set";
+import { ForeignText, useFieldSetDisabled } from "@/components/ui/field-set";
 import { cn } from "@/lib/cn";
 
 interface FormFieldContextValue {
@@ -510,7 +510,7 @@ export function FormField({
           The isolation is the attribute's, not something added here: the HTML
           rendering rules give `[dir]` `unicode-bidi: isolate`, so a Latin
           label inside a Persian legend cannot reorder its neighbours either. */}
-      <span dir="auto">{label}</span>
+      <ForeignText text={label} />
       {required && (
         <span className="text-danger-strong" aria-hidden="true">
           {" *"}
@@ -621,12 +621,12 @@ export function FormField({
           `auto` is the answer for exactly that case. */}
       {description && !error && (
         <p id={value.descriptionId} className="text-foreground-subtle leading-prose mt-1.5 text-xs">
-          <span dir="auto">{description}</span>
+          <ForeignText text={description} />
         </p>
       )}
       {error && (
         <p id={value.errorId} className="text-danger-strong leading-prose mt-1.5 text-xs">
-          <span dir="auto">{error}</span>
+          <ForeignText text={error} />
         </p>
       )}
     </>

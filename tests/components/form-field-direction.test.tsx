@@ -144,3 +144,29 @@ for (const [locale, page, sameScript, otherScript, sameSentence, otherSentence] 
     view.unmount();
   });
 }
+
+for (const locale of ["fa", "en"] as const) {
+  test(`a ${locale} form reads a Persian line that opens on a Latin word right to left`, () => {
+    // «JSONL …» opens on a Latin letter, so `dir="auto"` laid the whole Persian
+    // sentence out left to right and it read backwards. Any Persian in the text
+    // makes it Persian; the Latin run is isolated inside it.
+    const help = "JSONL برای خروجی شبانه نیست.";
+    const view = renderPanel(
+      <FieldSet legend="API کلید">
+        <FormField label="SKU کالا" description={help}>
+          <Input />
+        </FormField>
+      </FieldSet>,
+      { locale },
+    );
+    for (const text of [help, "API کلید", "SKU کالا"]) {
+      const span = [...view.container.querySelectorAll("span[dir]")].find(
+        (el) => el.textContent?.replace(/[⁦⁩]/g, "") === text,
+      );
+      assert.ok(span, `no direction-bearing element holds ${JSON.stringify(text)}`);
+      assert.equal(resolved(span), "rtl");
+      assert.ok(span.textContent!.includes("⁦"), "the Latin run is isolated");
+    }
+    view.unmount();
+  });
+}
