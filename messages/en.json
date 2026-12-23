@@ -913,7 +913,11 @@
       "sms-gsm7": "Latin letters only: one message holds {single, number} characters, or {each, number} each when it is split.",
       "sms-ucs2": "With Persian letters or emoji, one message holds {single, number} characters, or {each, number} each when it is split.",
       "cut": "Longer than {max, number} characters: the rest is cut off when it is sent."
-    }
+    },
+    "leave-title": "Leave without saving?",
+    "leave-body": "What you changed on this page is not saved yet and would be lost.",
+    "leave-confirm": "Leave without saving",
+    "leave-stay": "Stay on the page"
   },
   "filters": {
     "search": "Search",

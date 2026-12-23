@@ -197,6 +197,9 @@ export function PageForm({
           successMessage={successMessage}
           cancel={cancel}
           saveBar={saveBar}
+          // A form that is the page opens on what was wrong, as the design
+          // draws it: the field names at the top, each one a link to its field.
+          errorSummary={saveBar !== undefined}
           // Later, because the form says it while it is being drawn.
           onChange={follows ? (values) => queueMicrotask(() => setTyped(values)) : undefined}
           onSubmit={submit}

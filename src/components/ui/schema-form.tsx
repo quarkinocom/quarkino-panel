@@ -5,11 +5,13 @@ import * as React from "react";
 import { flushSync } from "react-dom";
 
 import { Alert } from "@/components/ui/alert";
+import { ConfirmDialog } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { SaveBar, type SaveBarProps } from "@/components/ui/save-bar";
 import { FieldRow, FieldSet } from "@/components/ui/field-set";
 import { FormField } from "@/components/ui/form-field";
 import { useToast } from "@/components/ui/toast";
+import { useLeaveGuard } from "@/hooks/useLeaveGuard";
 import { useUnsavedWork } from "@/lib/api/react/unsaved-work";
 import { isAppError } from "@/lib/api/app-error";
 import { cn } from "@/lib/cn";
@@ -108,6 +110,12 @@ export function SchemaForm({
    */
   const [dirty, setDirty] = React.useState(false);
   useUnsavedWork(dirty);
+  /**
+   * A form that is the page asks before a link takes the operator away from
+   * what they typed, and the browser asks before a reload. Where it was going,
+   * while the question is open.
+   */
+  const [leaving, setLeaving] = React.useState<(() => void) | null>(null);
   /** Already-worded messages from the server, keyed by the same dotted paths. */
   const [serverIssues, setServerIssues] = React.useState<Record<string, string>>({});
 
@@ -250,6 +258,29 @@ export function SchemaForm({
         onFieldBlur={markTouched}
       />
 
+      {saveBar && (
+        <LeaveGuard dirty={dirty && !pending} onAttempt={(proceed) => setLeaving(() => proceed)} />
+      )}
+      {saveBar && (
+        <ConfirmDialog
+          tone="danger"
+          open={leaving !== null}
+          onOpenChange={(open) => {
+            if (!open) setLeaving(null);
+          }}
+          title={t("leave-title")}
+          description={t("leave-body")}
+          confirmLabel={t("leave-confirm")}
+          cancelLabel={t("leave-stay")}
+          onConfirm={() => {
+            const proceed = leaving;
+            setDirty(false);
+            setLeaving(null);
+            proceed?.();
+          }}
+        />
+      )}
+
       {saveBar ? (
         <SaveBar
           {...saveBar}
@@ -281,6 +312,22 @@ export function SchemaForm({
       )}
     </form>
   );
+}
+
+/**
+ * The guard as a component of its own, drawn only for a form that is the page:
+ * it reads the router, which a form inside a dialog or a catalogue cell need
+ * not have.
+ */
+function LeaveGuard({
+  dirty,
+  onAttempt,
+}: {
+  dirty: boolean;
+  onAttempt: (proceed: () => void) => void;
+}) {
+  useLeaveGuard(dirty, onAttempt);
+  return null;
 }
 
 interface SchemaFieldsProps {
