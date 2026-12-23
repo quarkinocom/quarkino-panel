@@ -22758,7 +22758,7 @@
         "frozen": "Frozen",
         "default": "Default",
         "detail-sub": "{code} · {currency}",
-        "search-first": "Type a customer’s id",
+        "search-first": "Find the customer by name or email",
         "no-entries": "No entries yet",
         "credit": "Credit",
         "debit": "Debit",
@@ -22767,7 +22767,9 @@
         "adjust-credit": "Credit {amount} to “{name}”?",
         "adjust-debit": "Debit {amount} from “{name}”?",
         "adjust-recorded": "It is recorded and cannot be removed; to undo, record the opposite.",
-        "drifted": "Ledger drift"
+        "drifted": "Ledger drift",
+        "owner": "Customer",
+        "owner-help": "The wallets of this one person are shown."
       }
     },
     "transactions": {

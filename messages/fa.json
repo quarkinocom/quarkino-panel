@@ -22758,7 +22758,7 @@
         "frozen": "مسدود",
         "default": "پیش‌فرض",
         "detail-sub": "{code} · {currency}",
-        "search-first": "شناسهٔ یک مشتری را بنویسید",
+        "search-first": "مشتری را با نام یا ایمیل پیدا کنید",
         "no-entries": "هنوز گردشی نیست",
         "credit": "واریز",
         "debit": "برداشت",
@@ -22767,7 +22767,9 @@
         "adjust-credit": "واریز {amount} به «{name}»؟",
         "adjust-debit": "برداشت {amount} از «{name}»؟",
         "adjust-recorded": "ثبت می‌شود و قابل حذف نیست؛ برای جبران، عکسش را ثبت کنید.",
-        "drifted": "اختلاف دفتر"
+        "drifted": "اختلاف دفتر",
+        "owner": "مشتری",
+        "owner-help": "کیف پول‌های همین یک نفر نشان داده می‌شود."
       }
     },
     "transactions": {

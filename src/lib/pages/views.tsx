@@ -171,6 +171,7 @@ export function ListView({ view, binding }: { view: PageListView; binding: ListB
       onRetry={() => void rows.refetch()}
     >
       <div className="flex flex-col gap-4">
+        {binding.Above && <binding.Above query={query} onQueryChange={setQuery} />}
         {saved.bar}
         {(endpoint.searchable || filters.length > 0) && (
           <FilterBar

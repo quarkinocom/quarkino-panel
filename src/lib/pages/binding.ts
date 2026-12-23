@@ -235,6 +235,11 @@ export interface ListBinding<Row> extends RowSource<Row> {
   bulk?: BulkBinding;
   /** The views an operator saves over this list, kept by the server and shown as tabs. */
   savedViews?: SavedViewsBinding;
+  /**
+   * Drawn above the list and its filters: a control of the screen's own that sets
+   * what the list asks for, such as the one person an operation needs.
+   */
+  Above?: ComponentType<{ query: ListQuery; onQueryChange: (next: ListQuery) => void }>;
 }
 
 /**

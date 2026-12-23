@@ -64,7 +64,7 @@
     "frozen": ["مسدود", "Frozen"],
     "default": ["پیش‌فرض", "Default"],
     "detail-sub": ["{code} · {currency}", "{code} · {currency}"],
-    "search-first": ["شناسهٔ یک مشتری را بنویسید", "Type a customer’s id"],
+    "search-first": ["مشتری را با نام یا ایمیل پیدا کنید", "Find the customer by name or email"],
     "no-entries": ["هنوز گردشی نیست", "No entries yet"],
     "credit": ["واریز", "Credit"],
     "debit": ["برداشت", "Debit"],
@@ -76,6 +76,11 @@
       "ثبت می‌شود و قابل حذف نیست؛ برای جبران، عکسش را ثبت کنید.",
       "It is recorded and cannot be removed; to undo, record the opposite."
     ],
-    "drifted": ["اختلاف دفتر", "Ledger drift"]
+    "drifted": ["اختلاف دفتر", "Ledger drift"],
+    "owner": ["مشتری", "Customer"],
+    "owner-help": [
+      "کیف پول‌های همین یک نفر نشان داده می‌شود.",
+      "The wallets of this one person are shown."
+    ]
   }
 }

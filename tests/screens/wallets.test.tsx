@@ -36,8 +36,23 @@ test("the list asks for a customer first, then draws what the server answers", a
 
 test("with no customer named nothing is asked of the server", async () => {
   const { sent } = renderScreen(list, as);
-  assert.ok(await screen.findByText("Type a customer’s id"));
+  assert.ok(await screen.findByText("Find the customer by name or email"));
   assert.equal(sent.filter(({ path }) => path === "/admin/wallets/").length, 0);
+});
+
+test("the customer is found by name, and the list asks for their wallets by id", async () => {
+  const { sent } = renderScreen(list, as);
+  const box = await screen.findByRole("combobox", { name: /^Customer/ });
+  fireEvent.focus(box);
+  fireEvent.change(box, { target: { value: "negar" } });
+  fireEvent.pointerDown(await screen.findByRole("option", { name: /^Negar Rezaei/ }));
+  assert.ok(await screen.findByRole("link", { name: /^Main wallet/ }));
+  assert.equal(sent.find(({ path }) => path === "/admin/wallets/")!.query?.userId, "usr_negar");
+});
+
+test("a customer the address already names is shown by name, not by id", async () => {
+  renderScreen(list, { ...as, search: "q=usr_negar" });
+  assert.ok(await screen.findByDisplayValue("Negar Rezaei"));
 });
 
 test("a wallet shows its balance and its entries in its own currency", async () => {
