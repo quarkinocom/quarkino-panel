@@ -218,7 +218,11 @@
       "Every price of this list goes with it. This cannot be undone: the prices must be typed again."
     ],
     "dialogs.deletePriceList.confirm.label": ["حذف لیست و قیمت‌ها", "Delete list and prices"],
-    "dialogs.deletePriceList.toast": ["لیست و قیمت‌هایش حذف شد", "List and its prices deleted"]
+    "dialogs.deletePriceList.toast": ["لیست و قیمت‌هایش حذف شد", "List and its prices deleted"],
+    "views.groupEdit.sections.group.fields.def.help": [
+      "روشن کردنش این گروه را پیش‌فرض می‌کند و پیش‌فرضِ فعلی دیگر پیش‌فرض نیست. پیش‌فرض با پیش‌فرض کردن گروه دیگری برداشته می‌شود.",
+      "Switching it on makes this the default group, and the current one stops being it. The default is taken away by making another group the default."
+    ]
   },
   "words": {
     "default": ["پیش‌فرض", "Default"],
@@ -239,5 +243,12 @@
     "scheduled": ["زمان‌بندی‌شده", "Scheduled"],
     "ended": ["پایان‌یافته", "Ended"],
     "no-lists": ["لیست قیمتی نیست", "No price lists"]
-  }
+  },
+  "kinds": [
+    {
+      "at": "views.groupEdit.sections.group.fields.mode",
+      "kind": "radio",
+      "why": "The same choice as on the new group's form, drawn the same way: two options read better side by side than behind a select."
+    }
+  ]
 }

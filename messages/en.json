@@ -19891,7 +19891,7 @@
                 },
                 "def": {
                   "label": "Default",
-                  "help": "To take the default away, make another group the default."
+                  "help": "Switching it on makes this the default group, and the current one stops being it. The default is taken away by making another group the default."
                 }
               }
             }

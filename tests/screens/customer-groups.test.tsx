@@ -128,6 +128,26 @@ test("editing a group never sends its key", async () => {
   });
 });
 
+test("the edit page offers the price display as the new form does, two radios", async () => {
+  const { sent } = renderScreen(
+    <CustomerGroupsScreen view="groupEdit" editing params={{ id: "grp_wholesale" }} />,
+    as,
+  );
+  await screen.findByDisplayValue("Wholesale");
+  const including = await screen.findByRole("radio", { name: "Including tax" });
+  await waitFor(() =>
+    assert.equal(
+      screen.getByRole("radio", { name: "Excluding tax" }).getAttribute("aria-checked"),
+      "true",
+    ),
+  );
+  assert.ok(screen.queryByRole("combobox", { name: /^Price display/ }) === null);
+  fireEvent.click(including);
+  fireEvent.submit(document.querySelector("form")!);
+  await waitFor(() => assert.equal(writes(sent).length, 1));
+  assert.equal((writes(sent)[0]!.body as Record<string, unknown>).priceDisplayMode, "INCLUSIVE");
+});
+
 test("a new group says a taken key beside the key", async () => {
   const { sent, pushed } = renderScreen(<CustomerGroupsScreen view="groupForm" />, {
     ...as,

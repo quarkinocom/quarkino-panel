@@ -395,7 +395,7 @@ export const config: PageConfig = {
             {
               id: "mode",
               label: "views.groupEdit.sections.group.fields.mode.label",
-              kind: "select",
+              kind: "radio",
               width: "half",
             },
             {
