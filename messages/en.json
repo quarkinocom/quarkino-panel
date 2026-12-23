@@ -18548,6 +18548,9 @@
       "views": {
         "list": {
           "actions": {
+            "open-a-return-for-a-customer": {
+              "label": "Open a return for a customer"
+            },
             "return-reasons": {
               "label": "Return reasons"
             }
@@ -18673,6 +18676,55 @@
                 }
               }
             }
+          }
+        },
+        "raise": {
+          "title": "Open a return for a customer",
+          "subtitle": "The customer’s own rules, except that no evidence is asked. The customer is told the return was raised.",
+          "side": {
+            "outside-the-window": {
+              "title": "Outside the window?",
+              "body": "There is no exception for one late parcel; only by changing the reason’s window for everybody."
+            }
+          },
+          "sections": {
+            "order": {
+              "title": "Order",
+              "fields": {
+                "order": {
+                  "label": "Order",
+                  "help": "The return is opened on this order."
+                },
+                "reason": {
+                  "label": "Reason"
+                }
+              }
+            },
+            "items": {
+              "title": "Items",
+              "description": "Each quantity up to what has not come back yet.",
+              "fields": {
+                "items": {
+                  "columns": {
+                    "item": {
+                      "label": "Item"
+                    },
+                    "returning": {
+                      "label": "Returning"
+                    }
+                  },
+                  "label": "Items and quantities",
+                  "add": "Add item"
+                },
+                "note": {
+                  "label": "Note"
+                }
+              }
+            }
+          },
+          "submit": {
+            "label": "Open the return",
+            "toast": "Return opened"
           }
         },
         "reasons": {
@@ -18871,6 +18923,18 @@
             "label": "Delete"
           },
           "toast": "Reason deleted"
+        },
+        "pickOrder": {
+          "fields": {
+            "order": {
+              "label": "Order",
+              "help": "Find it by its number or the customer’s name or email. A draft cannot be returned."
+            }
+          },
+          "title": "Open a return for a customer",
+          "confirm": {
+            "label": "Continue"
+          }
         }
       },
       "words": {
@@ -18921,7 +18985,8 @@
           "authenticity": "Authenticity in question",
           "wrong_item": "Wrong item sent"
         },
-        "window-days": "{count, plural, one {# day} other {# days}}"
+        "window-days": "{count, plural, one {# day} other {# days}}",
+        "line-bought": "{title} · {count, number} bought"
       }
     },
     "caseDocuments": {

@@ -18548,6 +18548,9 @@
       "views": {
         "list": {
           "actions": {
+            "open-a-return-for-a-customer": {
+              "label": "ثبت مرجوعی برای مشتری"
+            },
             "return-reasons": {
               "label": "دلیل‌های مرجوعی"
             }
@@ -18673,6 +18676,55 @@
                 }
               }
             }
+          }
+        },
+        "raise": {
+          "title": "ثبت مرجوعی برای مشتری",
+          "subtitle": "همان قاعده‌های مشتری، جز اینکه مدرک خواسته نمی‌شود. به مشتری پیام «مرجوعی ثبت شد» می‌رود.",
+          "side": {
+            "outside-the-window": {
+              "title": "بیرون از مهلت؟",
+              "body": "برای یک بستهٔ دیرکرده راه استثنایی نیست؛ فقط با تغییر مهلت دلیل برای همه."
+            }
+          },
+          "sections": {
+            "order": {
+              "title": "سفارش",
+              "fields": {
+                "order": {
+                  "label": "سفارش",
+                  "help": "مرجوعی برای همین سفارش ثبت می‌شود."
+                },
+                "reason": {
+                  "label": "دلیل"
+                }
+              }
+            },
+            "items": {
+              "title": "قطعه‌ها",
+              "description": "تعداد هر قطعه تا آنچه هنوز برنگشته.",
+              "fields": {
+                "items": {
+                  "columns": {
+                    "item": {
+                      "label": "قطعه"
+                    },
+                    "returning": {
+                      "label": "برمی‌گردد"
+                    }
+                  },
+                  "label": "قطعه‌ها و تعداد",
+                  "add": "افزودن قطعه"
+                },
+                "note": {
+                  "label": "یادداشت"
+                }
+              }
+            }
+          },
+          "submit": {
+            "label": "ثبت مرجوعی",
+            "toast": "مرجوعی ثبت شد"
           }
         },
         "reasons": {
@@ -18871,6 +18923,18 @@
             "label": "حذف"
           },
           "toast": "دلیل حذف شد"
+        },
+        "pickOrder": {
+          "fields": {
+            "order": {
+              "label": "سفارش",
+              "help": "با شماره، نام یا ایمیل مشتری پیدا کنید. پیش‌نویس پذیرفته نیست."
+            }
+          },
+          "title": "ثبت مرجوعی برای مشتری",
+          "confirm": {
+            "label": "ادامه"
+          }
         }
       },
       "words": {
@@ -18921,7 +18985,8 @@
           "authenticity": "تردید در اصالت",
           "wrong_item": "کالای اشتباه ارسال شده"
         },
-        "window-days": "{count, plural, other {# روز}}"
+        "window-days": "{count, plural, other {# روز}}",
+        "line-bought": "{title} · {count, number} خریده"
       }
     },
     "caseDocuments": {
