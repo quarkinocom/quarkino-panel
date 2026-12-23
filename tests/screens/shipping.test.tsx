@@ -543,6 +543,46 @@ test("a carrier's declared settings are drawn as their own controls, and held to
   });
 });
 
+test("a new carrier is given its provider's settings as soon as the provider is chosen", async () => {
+  const { sent } = renderScreen(<ShippingScreen view="carrierForm" />, as);
+  const page = within(document.body);
+  await screen.findByLabelText(/^Name/);
+  fill(page, /^Name/, "Lockers");
+  fill(page, /^Key/, "lockers");
+  // Before a provider is chosen, a setting is a name and a value.
+  assert.ok(await screen.findByRole("button", { name: /Add a setting/ }));
+  fireEvent.click(screen.getByRole("button", { name: /Add a setting/ }));
+  fill(page, /^Setting, row 1/, "colour");
+  const provider = await screen.findByRole("option", { name: "parcel_example" });
+  fireEvent.change(provider.closest("select")!, { target: { value: "parcel_example" } });
+  const level = (await screen.findByLabelText(/^Service level/)) as HTMLSelectElement;
+  assert.ok(screen.queryByRole("button", { name: /Add a setting/ }) === null);
+  fireEvent.change(level, { target: { value: "express" } });
+  fireEvent.submit(document.querySelector("form")!);
+  await waitFor(() => assert.equal(writes(sent).length, 1));
+  assert.equal(call(writes(sent)[0]!), "POST /admin/shipping/carriers");
+  // The row typed before the provider was chosen is not one it takes.
+  assert.deepEqual((writes(sent)[0]!.body as { settings: unknown }).settings, {
+    serviceLevel: "express",
+  });
+});
+
+test("a setting a carrier held before its provider declared any is kept, and saving still works", async () => {
+  const { sent } = renderScreen(
+    <ShippingScreen view="carrierForm" editing params={{ id: "car_lockers_old" }} />,
+    as,
+  );
+  const level = (await screen.findByLabelText(/^Service level/)) as HTMLSelectElement;
+  assert.equal(level.value, "standard");
+  fireEvent.change(level, { target: { value: "express" } });
+  fireEvent.submit(document.querySelector("form")!);
+  await waitFor(() => assert.equal(writes(sent).length, 1));
+  assert.deepEqual(writes(sent)[0]!.body, {
+    settings: { serviceLevel: "express", region: "north" },
+  });
+  assert.ok(document.querySelector('[aria-invalid="true"]') === null);
+});
+
 test("whoever may only look is offered nothing that changes shipping", async () => {
   renderScreen(hub, { permissions: ["shipping.list", "shipping.view"] });
   assert.ok(await screen.findByRole("row", { name: /Store courier/ }));

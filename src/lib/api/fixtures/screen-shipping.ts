@@ -168,6 +168,12 @@ const seedCarriers = (): Carrier[] => [
     sortOrder: 2,
     settings: { serviceLevel: "express", maxParcels: 3 },
   }),
+  // Its region was set before the provider declared its settings.
+  carrier("car_lockers_old", "Old lockers", {
+    providerKey: "parcel_example",
+    sortOrder: 3,
+    settings: { serviceLevel: "standard", region: "north" },
+  }),
 ];
 
 /** What a field of a rule type is described with, as the server answers it. */
@@ -313,17 +319,24 @@ const DESCRIPTORS: Answer<"getShippingDescriptors"> = {
   ],
 };
 
-/** A carrier's settings against what its provider declares: a key it does not name is refused. */
+/**
+ * A carrier's settings against what its provider declares: a key it does not
+ * name is refused, unless the carrier already held it, which an edit takes and
+ * drops.
+ */
 const settingsFit = (
   providerKey: string | undefined,
   settings: Carrier["settings"],
+  stored?: Carrier["settings"],
 ): RawResponse | null => {
   const declared = DESCRIPTORS.carrierProviders.find(
     ({ key }) => key === providerKey,
   )?.configFields;
   if (!declared || !settings) return null;
   const names = new Set(declared.map(({ name }) => name));
-  const unknown = Object.keys(settings).filter((key) => !names.has(key));
+  const unknown = Object.keys(settings).filter(
+    (key) => !names.has(key) && !(stored && Object.hasOwn(stored, key)),
+  );
   const missing = declared.filter(
     ({ name, required }) => required && [undefined, null, ""].includes(settings[name] as never),
   );
@@ -606,8 +619,19 @@ export function shippingAnswers(): FixtureAnswer[] {
         };
         const refused =
           secretInSettings(own.settings) ??
-          settingsFit(own.providerKey ?? found.providerKey, own.settings);
+          settingsFit(own.providerKey ?? found.providerKey, own.settings, found.settings);
         if (refused) return refused;
+        // What the provider does not declare is let go.
+        const declared = DESCRIPTORS.carrierProviders.find(
+          ({ key }) => key === (own.providerKey ?? found.providerKey),
+        )?.configFields;
+        if (declared && own.settings) {
+          own.settings = Object.fromEntries(
+            Object.entries(own.settings).filter(([key]) =>
+              declared.some(({ name }) => name === key),
+            ),
+          );
+        }
         // `null` takes one away, an empty text leaves it, and what is not named stays.
         const fields = new Set(found.credentialFields);
         for (const [name, secret] of Object.entries(credentials)) {

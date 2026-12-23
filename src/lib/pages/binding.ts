@@ -183,8 +183,14 @@ export interface FieldBinding {
   autocomplete?: string;
   /** The design asks for it always, and the request only sometimes. */
   required?: false;
-  /** What else its control reads: a range's unit, the languages of a translation. */
-  config?(reading: Reading, about: never): Readonly<Record<string, unknown>>;
+  /**
+   * What else its control reads: a range's unit, the languages of a translation.
+   * `values` is the rest of the form by request property, as it stands, where
+   * `follows` asks for it; otherwise what the form opened on.
+   */
+  config?(reading: Reading, about: never, values: FormValues): Readonly<Record<string, unknown>>;
+  /** Its `config` reads the rest of the form, so the form is followed as it is typed. */
+  follows?: true;
   /**
    * A control registered by name (`registerField`) that draws this field in place of
    * its kind's own: a setting whose shape no kind of field has. `PAGE_TIME` is the

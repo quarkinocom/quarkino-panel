@@ -723,6 +723,10 @@
     "setting-kept": ["جای دیگری تنظیم شده و همان‌طور می‌ماند", "Set elsewhere and kept as it is"],
     "setting-yes": ["بله", "Yes"],
     "setting-no": ["خیر", "No"],
+    "settings-unread": [
+      "تنظیم‌های این اتصال خوانده نشد. هر تنظیم را با نام و مقدارش بنویسید.",
+      "This connection’s settings could not be read. Type each one as a name and a value."
+    ],
     "sum.weight-between": [
       "فقط برای بسته‌های {from, number} تا {to, number} کیلوگرم",
       "Only for parcels of {from, number} to {to, number} kg"

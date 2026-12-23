@@ -14307,12 +14307,7 @@
               "label": "To",
               "help": "Before midnight."
             },
-            "on": {
-              "label": "On"
-            },
             "days": {
-              "label": "Days offered",
-              "help": "None ticked means every day the method delivers.",
               "options": {
                 "saturday": {
                   "label": "Saturday"
@@ -14335,7 +14330,12 @@
                 "friday": {
                   "label": "Friday"
                 }
-              }
+              },
+              "label": "Days offered",
+              "help": "None ticked means every day the method delivers."
+            },
+            "on": {
+              "label": "On"
             }
           },
           "title": "New slot",
@@ -14360,12 +14360,7 @@
               "label": "To",
               "help": "Before midnight."
             },
-            "on": {
-              "label": "On"
-            },
             "days": {
-              "label": "Days offered",
-              "help": "None ticked means every day the method delivers.",
               "options": {
                 "saturday": {
                   "label": "Saturday"
@@ -14388,7 +14383,12 @@
                 "friday": {
                   "label": "Friday"
                 }
-              }
+              },
+              "label": "Days offered",
+              "help": "None ticked means every day the method delivers."
+            },
+            "on": {
+              "label": "On"
             }
           },
           "title": "Slot {name}",
@@ -14740,7 +14740,9 @@
         "setting-kept": "Set elsewhere and kept as it is",
         "setting-yes": "Yes",
         "setting-no": "No",
+        "settings-unread": "This connection’s settings could not be read. Type each one as a name and a value.",
         "places-failed": "The list of countries and provinces could not be read. What is chosen stays; try again later.",
+        "every-day": "Every day",
         "iso-day": {
           "1": "Mon",
           "2": "Tue",
@@ -14749,8 +14751,7 @@
           "5": "Fri",
           "6": "Sat",
           "7": "Sun"
-        },
-        "every-day": "Every day"
+        }
       }
     },
     "spec-forms": {

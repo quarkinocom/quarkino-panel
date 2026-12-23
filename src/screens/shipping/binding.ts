@@ -389,9 +389,14 @@ const carrierForm: FormBinding<Carrier> = {
     settings: {
       name: "settings",
       control: SETTINGS,
-      // Its provider's declared settings are drawn as their own controls. A new
-      // carrier's provider is not chosen yet when the form is drawn.
-      config: (_reading, about: Carrier | undefined) => ({ provider: about?.providerKey }),
+      // The provider chosen, new or not, draws its declared settings as their own
+      // controls. What the carrier already holds is kept even where the provider
+      // does not declare it, so a save sends it back as it was.
+      follows: true,
+      config: (_reading, about: Carrier | undefined, values) => ({
+        provider: text(values.providerKey) || about?.providerKey,
+        held: Object.keys(about?.settings ?? {}),
+      }),
     },
   },
   initial: { settings: [], enabled: true },

@@ -171,11 +171,13 @@ export function useOrderCurrencyKeys(type: string): ReadonlySet<string> {
 export function useCarrierFields(provider: string | undefined): {
   fields: readonly CarrierField[] | null;
   loading: boolean;
+  failed: boolean;
 } {
   const descriptors = useDescriptors(Boolean(provider));
   const declared = descriptors.data?.carrierProviders.find(({ key }) => key === provider);
   return {
     fields: declared?.configFields ?? null,
     loading: Boolean(provider) && descriptors.loading,
+    failed: Boolean(provider) && descriptors.failed,
   };
 }
