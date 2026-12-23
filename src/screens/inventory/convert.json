@@ -517,8 +517,8 @@
       "There are no stock locations yet, so there is nowhere to move stock."
     ],
     "one-location": [
-      "فقط یک انبار هست، پس جای دیگری برای جابه‌جایی نیست.",
-      "There is only one stock location, so there is nowhere else to move stock to."
+      "هر سازمان فقط یک انبار دارد، پس جای دیگری برای جابه‌جایی نیست.",
+      "Each organisation has only one stock location, so there is nowhere else to move stock to."
     ],
     "locations-hidden": [
       "شما اجازه‌ی دیدن انبارها را ندارید، پس نمی‌توانید موجودی را جابه‌جا کنید.",

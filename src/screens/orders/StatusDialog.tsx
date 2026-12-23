@@ -158,7 +158,9 @@ export function StatusDialog({ record, onClose }: CustomDialogProps) {
           try {
             await save(asked, reason);
           } catch (error) {
-            setSilent(isUnanswered(error));
+            const unanswered = isUnanswered(error);
+            setSilent(unanswered);
+            if (unanswered) tools.refresh();
             throw error;
           }
           toast({ title: t("dialogs.status.toast"), variant: "success" });

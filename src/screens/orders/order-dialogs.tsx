@@ -44,7 +44,7 @@ export function AddressDialog({ record, onClose }: CustomDialogProps) {
  */
 export function LineDialog({ record, onClose }: CustomDialogProps) {
   const { id, currency = "" } = record as Order;
-  const { perform, reading } = usePage();
+  const { perform, reading, tools } = usePage();
   const [silent, setSilent] = React.useState(false);
   const [piece, setPiece] = React.useState<FoundPiece | null>(null);
   // Its catalogue price is an answer only in the money the order was made in.
@@ -80,7 +80,10 @@ export function LineDialog({ record, onClose }: CustomDialogProps) {
         try {
           await perform(addOrderLine, { params: { id }, body });
         } catch (error) {
-          setSilent(isUnanswered(error));
+          const unanswered = isUnanswered(error);
+          setSilent(unanswered);
+          // The order's lines are read again, so the page says what became of it.
+          if (unanswered) tools.refresh();
           throw error;
         }
         onClose();

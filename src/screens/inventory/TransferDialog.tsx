@@ -84,7 +84,13 @@ export function TransferDialog({ record, onClose }: CustomDialogProps) {
       .filter((id, at) => named.indexOf(id) === at && !listed.some((one) => one.id === id))
       .map((id) => ({ value: id, label: words("location-unlisted", { id }) })),
   ];
-  const [first, second] = listed;
+  // Both ends are in the unit's own organisation. A unit does not say which that
+  // is, so the first location of an organisation with somewhere else to move to
+  // is the default pair; the server refuses any other pair it cannot make.
+  const sameOrganisation = (one: Location) =>
+    listed.find((other) => other.id !== one.id && other.organizationId === one.organizationId);
+  const first = listed.find(sameOrganisation);
+  const second = first && sameOrganisation(first);
 
   /** A refusal, said in the panel's words where it names what it is about. */
   const explained = (failure: AppError): AppError => {
@@ -107,7 +113,7 @@ export function TransferDialog({ record, onClose }: CustomDialogProps) {
     <SkeletonText lines={4} />
   ) : listed.length === 0 && named.length === 0 ? (
     <Note tone="info">{words("no-locations")}</Note>
-  ) : listed.length === 1 && named.length === 0 ? (
+  ) : first === undefined && named.length === 0 ? (
     <Note tone="info">{words("one-location")}</Note>
   ) : undefined;
 

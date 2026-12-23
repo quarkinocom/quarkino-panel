@@ -19,7 +19,7 @@ import { isUnanswered } from "./sent-once";
  */
 export function RefundDialog({ record, onClose }: CustomDialogProps) {
   const order = record as Order;
-  const { perform, reading, t } = usePage();
+  const { perform, reading, t, tools } = usePage();
   const tPages = useTranslations("pages");
   const toast = useToast();
   const [silent, setSilent] = React.useState(false);
@@ -49,7 +49,10 @@ export function RefundDialog({ record, onClose }: CustomDialogProps) {
         try {
           await perform(refundOrder, { params: { id: order.id } });
         } catch (error) {
-          setSilent(isUnanswered(error));
+          const unanswered = isUnanswered(error);
+          setSilent(unanswered);
+          // The order is read again, so the page says what became of it.
+          if (unanswered) tools.refresh();
           throw error;
         }
         toast({ title: t("dialogs.refund.toast"), variant: "success" });

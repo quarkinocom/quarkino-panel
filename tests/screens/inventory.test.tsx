@@ -247,7 +247,7 @@ test("with no location, or only one, there is nowhere to move stock and nothing 
     [[], /There are no stock locations yet/],
     [
       [{ id: "loc_main", organizationId: "org_root", key: "main", name: "Main", isDefault: true }],
-      /There is only one stock location/,
+      /has only one stock location/,
     ],
   ] as const) {
     const { sent, unmount } = renderScreen(stock, { ...as, answer: noPlaces([...locations]) });
@@ -259,6 +259,30 @@ test("with no location, or only one, there is nowhere to move stock and nothing 
     assert.equal(writes(sent).length, 0);
     unmount();
   }
+});
+
+test("the default pair is two locations of one organisation, never two organisations' defaults", async () => {
+  const place = (id: string, organizationId: string, isDefault: boolean) => ({
+    id,
+    organizationId,
+    key: id,
+    name: id.toUpperCase(),
+    isDefault,
+  });
+  renderScreen(stock, {
+    ...as,
+    answer: noPlaces([
+      place("north_main", "org_north", true),
+      place("south_main", "org_south", true),
+      place("south_shop", "org_south", false),
+    ]),
+  });
+  await openRowMenu(/TS-BLK-S/);
+  await choose("Move between locations");
+  const dialog = within(await screen.findByRole("dialog"));
+  const from = await dialog.findByLabelText<HTMLSelectElement>(/^From location/);
+  assert.equal(from.value, "south_main");
+  assert.equal(dialog.getByLabelText<HTMLSelectElement>(/^To location/).value, "south_shop");
 });
 
 test("locations that cannot be read are said so", async () => {

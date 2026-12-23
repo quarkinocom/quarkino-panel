@@ -44,7 +44,10 @@ export function FinaliseDialog({ record, onClose }: CustomDialogProps) {
             body: { toStateKey: MOVES.finalised, notifyUser: notify },
           });
         } catch (error) {
-          setSilent(!isAppError(error) || error.status === 0 || error.status >= 500);
+          const unanswered = !isAppError(error) || error.status === 0 || error.status >= 500;
+          setSilent(unanswered);
+          // The return is read again, so the page says what became of it.
+          if (unanswered) tools.refresh();
           throw error;
         }
         toast({ title: t("dialogs.finalise.toast"), variant: "success" });

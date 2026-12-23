@@ -306,6 +306,41 @@ test("a cancellation names the amount and is sent once the order's number is typ
   });
 });
 
+test("a move with no answer is pressed again under the same key, and the order is read again", async () => {
+  let moves = 0;
+  const { sent } = renderScreen(detail("ord_2"), {
+    ...as,
+    answer: ({ method }) =>
+      method === "PATCH" && (moves += 1) === 1 ? refusal(504, "UNAVAILABLE", "No answer.") : null,
+  });
+  fireEvent.click(await screen.findByRole("button", { name: "Move to…" }));
+  const form = await screen.findByRole("dialog");
+  fireEvent.click(await within(form).findByRole("radio", { name: "Cancel the order" }));
+  fireEvent.submit(form.querySelector("form")!);
+  const dialog = await screen.findByRole("alertdialog");
+  const [why, typed] = within(dialog).getAllByRole("textbox");
+  fireEvent.change(typed!, { target: { value: "QK-10481" } });
+  fireEvent.change(why!, { target: { value: "The customer called to cancel" } });
+  const before = sent.filter(
+    ({ method, path }) => method === "GET" && path === "/admin/orders/ord_2",
+  ).length;
+  confirm(dialog, "Move");
+  assert.ok(await within(dialog).findByText(/it asks about this same move/));
+  await waitFor(() =>
+    assert.ok(
+      sent.filter(({ method, path }) => method === "GET" && path === "/admin/orders/ord_2").length >
+        before,
+      "the order is read again",
+    ),
+  );
+  confirm(dialog, "Move");
+  await waitFor(() => assert.equal(writes(sent).length, 2));
+  const [first, second] = writes(sent);
+  assert.ok(first!.idempotencyKey && first!.idempotencyKey.length >= 16);
+  assert.equal(second!.idempotencyKey, first!.idempotencyKey);
+  assert.deepEqual(second!.body, first!.body);
+});
+
 test("a refund is offered only where the server says it is possible", async () => {
   renderScreen(detail("ord_2"), as);
   await screen.findByRole("heading", { level: 1, name: "Order QK-10481" });
