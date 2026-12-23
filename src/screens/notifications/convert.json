@@ -604,6 +604,7 @@
     "provider-name.WEB_PUSH": ["اعلان مرورگر (Web Push)", "Browser notifications (Web Push)"],
     "provider-name.PUSH_FCM": ["اعلان اپ موبایل (Firebase)", "App notifications (Firebase)"],
     "provider-name.CHAT_BOT_API": ["ربات تلگرام یا بله", "Telegram or Bale bot"],
+    "provider-name.INBOX": ["صندوق پیام در حساب کاربری", "Inbox in the account"],
     "provider-about.EMAIL_SMTP": [
       "ایمیل‌ها از سرور ایمیل خودتان فرستاده می‌شوند؛ نشانی و حساب آن را از میزبان ایمیلتان بگیرید.",
       "Email goes out through your own mail server; your mail host gives you its address and account."
@@ -627,6 +628,10 @@
     "provider-about.CHAT_BOT_API": [
       "پیام در تلگرام یا بله، از طرف ربات خودتان.",
       "Messages in Telegram or Bale, from your own bot."
+    ],
+    "provider-about.INBOX": [
+      "پیام در صندوق پیام حساب کاربری فرد، در سایت یا اپ، نشان داده می‌شود و تنظیمی لازم ندارد.",
+      "Messages appear in the person’s inbox on the site or in the app; there is nothing to set up."
     ],
     "hint.port": [
       "معمولاً ۵۸۷. اگر میزبان ایمیل ۴۶۵ گفته، همان را بنویسید.",

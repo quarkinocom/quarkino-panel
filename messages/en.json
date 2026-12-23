@@ -16125,7 +16125,8 @@
           "SMS_TWILIO": "SMS through Twilio",
           "WEB_PUSH": "Browser notifications (Web Push)",
           "PUSH_FCM": "App notifications (Firebase)",
-          "CHAT_BOT_API": "Telegram or Bale bot"
+          "CHAT_BOT_API": "Telegram or Bale bot",
+          "INBOX": "Inbox in the account"
         },
         "provider-about": {
           "EMAIL_SMTP": "Email goes out through your own mail server; your mail host gives you its address and account.",
@@ -16133,7 +16134,8 @@
           "SMS_TWILIO": "SMS through your Twilio account, for international numbers.",
           "WEB_PUSH": "Notifications in the browsers of people who allowed them.",
           "PUSH_FCM": "Notifications in your mobile app, through your Firebase project.",
-          "CHAT_BOT_API": "Messages in Telegram or Bale, from your own bot."
+          "CHAT_BOT_API": "Messages in Telegram or Bale, from your own bot.",
+          "INBOX": "Messages appear in the person’s inbox on the site or in the app; there is nothing to set up."
         },
         "hint": {
           "port": "Usually 587. If your mail host says 465, use that.",

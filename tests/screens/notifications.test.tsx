@@ -286,6 +286,7 @@ test("every provider is offered by name, and nothing asks for JSON", async () =>
     "Browser notifications (Web Push)",
     "App notifications (Firebase)",
     "Telegram or Bale bot",
+    "Inbox in the account",
   ]);
   assert.ok(screen.queryByText(/JSON/) === null);
   assert.ok(screen.queryByText("Another provider") === null);
