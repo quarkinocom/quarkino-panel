@@ -7225,7 +7225,7 @@
               "label": "Opens in"
             },
             "rel": {
-              "label": "rel",
+              "label": "Link relation (rel)",
               "placeholder": "noopener"
             },
             "config": {

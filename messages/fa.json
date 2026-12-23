@@ -7225,7 +7225,7 @@
               "label": "باز شدن در"
             },
             "rel": {
-              "label": "rel",
+              "label": "رابطهٔ پیوند (rel)",
               "placeholder": "noopener"
             },
             "config": {
