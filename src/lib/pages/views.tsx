@@ -1,5 +1,5 @@
 "use client";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import * as React from "react";
 
@@ -14,6 +14,7 @@ import { ListShell } from "@/components/ui/list-shell";
 import { SkeletonText } from "@/components/ui/skeleton";
 import { useListQueryUrl } from "@/hooks/useListQueryUrl";
 import { isAppError } from "@/lib/api/app-error";
+import { displayText } from "@/lib/format";
 import { clearedQuery, isFiltered } from "@/lib/api/list-query";
 import { useSession } from "@/lib/api/react/SessionProvider";
 import type { FormValues } from "@/lib/forms/types";
@@ -244,6 +245,7 @@ export function RecordView({
 }) {
   const { binding: page, params, reading, t, viewHref } = usePage();
   const tPages = useTranslations("pages");
+  const locale = useLocale();
   const { record, data, error, refetch } = useRecord(binding.source);
 
   const ready = record !== undefined && record !== null;
@@ -287,7 +289,9 @@ export function RecordView({
       subtitle={
         (words || rest.length > 0) && (
           <span className="flex flex-wrap items-center gap-2">
-            {words && <span dir="auto">{words}</span>}
+            {/* The page's direction, not the first letter's: a line that opens
+                on a Latin key is still a Persian line, and the key is isolated. */}
+            {words && <span>{displayText(words, { locale })}</span>}
             <Chips chips={rest} />
           </span>
         )

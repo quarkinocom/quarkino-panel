@@ -6,7 +6,7 @@ import { MissingValue } from "@/components/ui/missing-value";
 import { RelativeTime } from "@/components/ui/relative-time";
 import { StatusChip } from "@/components/ui/status-chip";
 import { cn } from "@/lib/cn";
-import { formatNumber, identifierProps } from "@/lib/format";
+import { displayText, formatNumber, identifierProps } from "@/lib/format";
 
 import type { CellValue, Chip, Titled } from "./binding";
 import { PageIcon } from "./icons";
@@ -53,8 +53,8 @@ export function Cell({ kind, value }: { kind: ColumnKind; value: CellValue }) {
           {one.title}
         </span>
         {one.subtitle && (
-          <span dir="auto" className="text-theme-xs text-foreground-muted">
-            {one.subtitle}
+          <span className="text-theme-xs text-foreground-muted">
+            {displayText(one.subtitle, { locale })}
           </span>
         )}
       </span>
