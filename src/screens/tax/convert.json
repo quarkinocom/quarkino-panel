@@ -59,14 +59,6 @@
       "why": "A table block has no search."
     },
     {
-      "at": "views.hub.tabs.zones.main.tax-zones.rowActions.delete",
-      "why": "deleteTaxZone is experimental, and the screen is not useless without it."
-    },
-    {
-      "at": "dialogs.deleteZone",
-      "why": "deleteTaxZone is experimental, and the screen is not useless without it."
-    },
-    {
       "at": "views.rate.tabs.periods-of-this-class-and-zone",
       "why": "Reading the other rates of this class and zone needs filters from the record, which a block cannot take; the design says the periods come from the rates themselves."
     },
@@ -109,6 +101,10 @@
     {
       "at": "views.customer.tabs.tax-details.side.callout",
       "why": "Whether the instance has a registry service is not in the contract; the source row of the number says where its form was checked."
+    },
+    {
+      "at": "dialogs.deleteZone.callout",
+      "why": "It counts the rates that name the zone, which the zone list does not carry; the server refuses a zone a rate names and says so."
     }
   ],
   "text": {
@@ -180,7 +176,12 @@
       "فقط برای تغییر شماره بنویسید",
       "Type only to change the number"
     ],
-    "dialogs.profile.title": ["ویرایش اطلاعات مالیاتی", "Edit the tax details"]
+    "dialogs.profile.title": ["ویرایش اطلاعات مالیاتی", "Edit the tax details"],
+    "dialogs.deleteZone.title": ["حذف منطقهٔ «{name}»؟", "Delete the “{name}” zone?"],
+    "dialogs.deleteZone.body": [
+      "منطقه‌ای که نرخی (حتی خاموش یا پایان‌یافته) نامش را ببرد حذف نمی‌شود، و منطقهٔ پیش‌فرض هم. حذف فقط از جانب کل نمونه مجاز است، نه یک سازمان.",
+      "A zone any rate names, even one switched off or lapsed, cannot be deleted, and nor can the default zone. Only the whole instance may delete a zone, not one organisation."
+    ]
   },
   "words": {
     "in-force": ["در جریان", "In force"],

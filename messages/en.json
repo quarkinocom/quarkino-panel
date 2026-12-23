@@ -21865,6 +21865,9 @@
                   "rowActions": {
                     "edit": {
                       "label": "Edit"
+                    },
+                    "delete": {
+                      "label": "Delete"
                     }
                   }
                 }
@@ -22224,6 +22227,14 @@
             "label": "Create zone"
           },
           "toast": "Zone created"
+        },
+        "deleteZone": {
+          "title": "Delete the “{name}” zone?",
+          "body": "A zone any rate names, even one switched off or lapsed, cannot be deleted, and nor can the default zone. Only the whole instance may delete a zone, not one organisation.",
+          "confirm": {
+            "label": "Delete zone"
+          },
+          "toast": "Zone deleted"
         },
         "endRate": {
           "fields": {
