@@ -29,12 +29,24 @@ function Picture({ asset }: { asset: Asset }) {
   if (asset.kind === "RAW") {
     return <p className="text-theme-sm text-foreground-muted">{reading.words("no-preview")}</p>;
   }
+  return <Still asset={asset} className={frame} />;
+}
+
+/** A picture, or a line saying there is none to show where the file cannot be had. */
+function Still({ asset, className }: { asset: Asset; className: string }) {
+  const { reading } = usePage();
+  const src = asset.variants.full?.url ?? asset.url;
+  const [failed, setFailed] = React.useState<string | null>(null);
+  if (failed === src) {
+    return <p className="text-theme-sm text-foreground-muted">{reading.words("preview-failed")}</p>;
+  }
   return (
     // eslint-disable-next-line @next/next/no-img-element -- the backend's own address, at no size known beforehand
     <img
-      src={asset.variants.full?.url ?? asset.url}
+      src={src}
       alt={asset.altText[reading.locale] ?? asset.originalName}
-      className={frame}
+      onError={() => setFailed(src)}
+      className={className}
     />
   );
 }

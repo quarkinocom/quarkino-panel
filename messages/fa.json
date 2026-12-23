@@ -118,9 +118,6 @@
   },
   "tables": {
     "data": {
-      "previous": "صفحهٔ قبل",
-      "next": "صفحهٔ بعد",
-      "page-of": "صفحهٔ {page, number} از {pages, number}",
       "record-count": "{count, number} رکورد",
       "page-size": "ردیف در هر صفحه",
       "sort-asc": "مرتب‌سازی صعودی",
@@ -1400,6 +1397,9 @@
     "clear": "پاک کردن جست‌وجو و فیلترها",
     "no-results": "چیزی پیدا نشد",
     "no-results-body": "جست‌وجو را عوض کنید یا پاک کنید تا همه را ببینید.",
+    "none-shown": "چیزی نشان داده نمی‌شود",
+    "none-shown-body": "بعضی موردها، مثل خاموش‌ها، به‌طور پیش‌فرض نشان داده نمی‌شوند.",
+    "show-hidden": "نمایش موارد پنهان",
     "confirm-title": "{action}؟",
     "confirm-body": "این کار دربارهٔ «{name}» است.",
     "not-saved": "ذخیره نشد",
@@ -6889,6 +6889,15 @@
                   "label": "نشانی",
                   "help": "تغییر نشانی، نشانی قبلی را بدون تغییرمسیر از کار می‌اندازد."
                 },
+                "desc": {
+                  "label": "توضیح"
+                },
+                "icon": {
+                  "label": "نماد"
+                },
+                "meta": {
+                  "label": "دادهٔ دلخواه برای فروشگاه"
+                },
                 "spec": {
                   "label": "فرم مشخصات"
                 },
@@ -8644,6 +8653,8 @@
         "no-usages": "هیچ رکوردی به این فایل وصل نیست",
         "no-orphans": "فایل بدون استفاده‌ای نیست",
         "no-preview": "این نوع فایل پیش‌نمایش ندارد.",
+        "focal-at": "{x} از چپ، {y} از بالا",
+        "preview-failed": "تصویر این فایل بارگیری نشد. خود فایل سر جایش است.",
         "open-original": "باز کردن اصل فایل",
         "poster-choose": "انتخاب کاور",
         "poster-change": "تغییر کاور",
@@ -10416,7 +10427,7 @@
                 },
                 "type": {
                   "label": "گونه",
-                  "help": "TEXT · TEXTAREA · RICHTEXT · NUMBER · BOOLEAN · DATE · SELECT · MULTISELECT · IMAGE · GALLERY · ALBUM · VIDEO · URL · REFERENCE · GROUP · TAXONOMY"
+                  "help": "چه نوع مقداری در این فیلد نگه داشته می‌شود."
                 },
                 "ref": {
                   "label": "نوع مقصد"
@@ -10835,7 +10846,23 @@
         "not-set": "بدون مقدار",
         "on": "روشن",
         "nothing-changed": "هنوز چیزی را تغییر نداده‌اید.",
-        "source-line-kind": "انواع ردیف سفارش"
+        "source-line-kind": "انواع ردیف سفارش",
+        "type-TEXT": "متن کوتاه",
+        "type-TEXTAREA": "متن چندخطی",
+        "type-RICHTEXT": "متن قالب‌دار",
+        "type-NUMBER": "عدد",
+        "type-BOOLEAN": "بله/خیر",
+        "type-DATE": "تاریخ",
+        "type-SELECT": "یک انتخاب",
+        "type-MULTISELECT": "چند انتخاب",
+        "type-IMAGE": "تصویر",
+        "type-GALLERY": "گالری",
+        "type-ALBUM": "آلبوم",
+        "type-VIDEO": "ویدیو",
+        "type-URL": "نشانی وب",
+        "type-REFERENCE": "ارجاع به نوشته",
+        "type-GROUP": "گروه فیلد",
+        "type-TAXONOMY": "طبقه‌بندی"
       }
     },
     "entries": {
@@ -19764,7 +19791,7 @@
                       "label": "هدف"
                     },
                     "order-version": {
-                      "label": "نسخهٔ ترتیب"
+                      "label": "آخرین تغییر ترتیب"
                     },
                     "created": {
                       "label": "ساخته‌شده"
@@ -19903,8 +19930,14 @@
               },
               "label": "نوع"
             },
+            "entry": {
+              "label": "مطلب"
+            },
+            "person": {
+              "label": "شخص"
+            },
             "memberId": {
-              "label": "شناسهٔ عضو"
+              "label": "شناسهٔ اصطلاح"
             }
           },
           "title": "افزودن عضو",

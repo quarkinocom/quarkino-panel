@@ -108,7 +108,7 @@ export function taxonomyAnswers(): FixtureAnswer[] {
       createTaxonomy,
       ({ body }) => {
         if (all.some((one) => one.key === body.key)) {
-          return refuse(409, "CONFLICT", "taxonomies.key_taken", "This key is taken.");
+          return refuse(409, "CONFLICT", "taxonomy.key_exists", "This key is taken.");
         }
         made += 1;
         const created = taxonomy(`tax_new_${made}`, String(body.key), String(body.name), {
@@ -141,7 +141,7 @@ export function taxonomyAnswers(): FixtureAnswer[] {
         const found = find(params.id);
         if (!found) return missing();
         if (flat(found.terms).some((one) => one.slug === body.slug)) {
-          return refuse(409, "CONFLICT", "taxonomies.slug_taken", "This slug is taken here.");
+          return refuse(409, "CONFLICT", "term.slug_exists", "This slug is taken here.");
         }
         made += 1;
         const created = term(`term_new_${made}`, String(body.name), String(body.slug), [], {

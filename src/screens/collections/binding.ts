@@ -2,10 +2,13 @@ import {
   getCollection,
   listCollectionItems,
   listCollections,
+  listEntries,
+  listUsers,
   updateCollection,
 } from "@/lib/api/generated/quarkino-operations";
 import type { Answer, Body, Row } from "@/lib/api/shapes";
-import { formatDate } from "@/lib/format";
+import { formatDate, formatDateTime } from "@/lib/format";
+import type { FormValues } from "@/lib/forms/types";
 import type {
   Chip,
   FieldBindings,
@@ -18,6 +21,7 @@ import type {
   TableBlockBinding,
 } from "@/lib/pages/binding";
 
+import { nameOf } from "../users/users";
 import { Address } from "./Address";
 import { DeleteCollectionDialog } from "./DeleteCollectionDialog";
 import { ReorderDialog } from "./ReorderDialog";
@@ -56,6 +60,12 @@ const list: ListBinding<Listed> = {
   },
 };
 
+const entryNames = {
+  operation: listEntries,
+  choice: (row: Row<"listEntries", "entries">) =>
+    row.id ? { value: row.id, label: row.title ?? row.slug ?? row.id } : null,
+};
+
 const members: TableBlockBinding<Member> = {
   kind: "table",
   operation: listCollectionItems,
@@ -64,7 +74,9 @@ const members: TableBlockBinding<Member> = {
   empty: "no-members",
   columns: {
     p: { value: (member) => member.position },
-    m: { value: (member) => member.memberId },
+    // The contract gives a member by its id alone. An entry is named from the
+    // entries; another kind of member has no name to be found, and is left out.
+    m: { value: (member) => member.memberId, names: entryNames },
     t: {
       value: (member, reading): Chip => ({
         label: typeWord(member, reading),
@@ -95,7 +107,12 @@ const detail: RecordBinding<Collection> = {
         key: { value: (collection: Collection) => collection.key },
         title: { value: (collection: Collection) => collection.title },
         purpose: { value: (collection: Collection) => collection.purpose },
-        "order-version": { value: (collection: Collection) => collection.version },
+        // The version is the time the order was last saved: said as a time,
+        // never as the token it is sent back as.
+        "order-version": {
+          value: (collection: Collection, { locale }: Reading) =>
+            collection.version ? formatDateTime(collection.version, { locale }) : null,
+        },
         created: {
           value: (collection: Collection, { locale }: Reading) =>
             collection.createdAt ? formatDate(collection.createdAt, { locale }) : null,
@@ -158,18 +175,46 @@ const edit: FormBinding<Collection> = {
 
 const MEMBER_TYPES = { entry: "entry", term: "term", person: "user" } as const;
 
+const of = (memberType: string) => (values: FormValues) => values.memberType === memberType;
+
+/**
+ * An entry or a person is found by a search and sent by its id; nobody types an
+ * id. A term has no search of its own in the contract, so it is still given by
+ * its id.
+ */
 const add: FormDialogBinding<Collection> = {
   kind: "form",
   fields: {
     memberType: { name: "memberType", values: MEMBER_TYPES },
-    memberId: { name: "memberId", rules: { maxLength: 64 } },
+    entry: {
+      name: "entryId",
+      when: of("entry"),
+      errors: ["memberId"],
+      choices: {
+        operation: listEntries,
+        choice: (row: Row<"listEntries", "entries">) =>
+          row.id ? { value: row.id, label: row.title ?? row.slug ?? row.id } : null,
+        search: { first: { operation: listEntries } },
+      },
+    },
+    person: {
+      name: "userId",
+      when: of("user"),
+      errors: ["memberId"],
+      choices: {
+        operation: listUsers,
+        choice: (user: Row<"listUsers", "users">) => ({ value: user.id, label: nameOf(user) }),
+        search: { first: { operation: listUsers } },
+      },
+    },
+    memberId: { name: "memberId", rules: { maxLength: 64 }, when: of("term") },
   },
   initial: () => ({ memberType: "entry" }),
-  request: ({ memberType, memberId }, _page, collection) => ({
+  request: ({ memberType, entryId, userId, memberId }, _page, collection) => ({
     params: { id: collection.id },
     body: {
       memberType: memberType as Body<"addCollectionItem">["memberType"],
-      memberId: text(memberId),
+      memberId: text(memberType === "entry" ? entryId : memberType === "user" ? userId : memberId),
     } satisfies Body<"addCollectionItem">,
   }),
 };

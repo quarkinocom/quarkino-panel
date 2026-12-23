@@ -5,9 +5,10 @@ import * as React from "react";
 import { Button } from "@/components/ui/button";
 import { Modal, ModalBody } from "@/components/ui/modal";
 import { SchemaForm } from "@/components/ui/schema-form";
-import { localeNames, locales } from "@/i18n/config";
+import { locales } from "@/i18n/config";
 import { setSpecFormKeyTranslation } from "@/lib/api/generated/quarkino-operations";
 import type { Body } from "@/lib/api/shapes";
+import { formatLanguage } from "@/lib/format";
 import type { FieldMetadata, FormValues } from "@/lib/forms/types";
 import type { CustomDialogProps } from "@/lib/pages/binding";
 import { registerPageFields } from "@/lib/pages/fields";
@@ -37,7 +38,10 @@ export function TranslateKeyDialog({ record, onClose }: CustomDialogProps) {
       label: t("dialogs.translateKey.fields.loc.label"),
       required: true,
       config: {
-        options: locales.map((locale) => ({ value: locale, label: localeNames[locale] })),
+        options: locales.map((locale) => ({
+          value: locale,
+          label: formatLanguage(locale, reading),
+        })),
       },
     },
     {

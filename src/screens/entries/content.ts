@@ -51,11 +51,43 @@ const assetId = (value: unknown): string | null =>
       ? value.assetId
       : null;
 
+/**
+ * A field with its type, and the types of the fields inside it, in the one case
+ * the panel reads them in. Core's field registry names a type `richtext`, while
+ * its content-type records say `RICHTEXT`; the form's controls and every check
+ * here are keyed by the second.
+ */
+function upperCased<T extends { type: string; config?: Record<string, unknown> | null }>(
+  field: T,
+): T {
+  const config = field.config;
+  const inner = (key: string) => {
+    const members: unknown = config?.[key];
+    return Array.isArray(members)
+      ? {
+          [key]: members.map((member: unknown) =>
+            isObject(member) && typeof member.type === "string"
+              ? upperCased(member as Record<string, unknown> & { type: string })
+              : member,
+          ),
+        }
+      : {};
+  };
+  return {
+    ...field,
+    type: field.type.toUpperCase(),
+    ...(config && { config: { ...config, ...inner("subFields"), ...inner("itemFields") } }),
+  };
+}
+
 /** The fields in the order their groups stand in. */
 export function inOrder({ fields, groups }: TypeForm): TypeField[] {
   const place = new Map(groups.map(({ key, order }) => [key, order]));
   const of = ({ group }: TypeField) => place.get(group ?? "") ?? groups.length;
-  return fields.filter(({ unavailable }) => !unavailable).toSorted((a, b) => of(a) - of(b));
+  return fields
+    .filter(({ unavailable }) => !unavailable)
+    .map(upperCased)
+    .toSorted((a, b) => of(a) - of(b));
 }
 
 /** Worked out by the server, or not this operator's to write: a value sent is refused. */
