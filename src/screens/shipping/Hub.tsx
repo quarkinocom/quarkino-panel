@@ -35,10 +35,7 @@ function List<T>({
   const add = list.add && <ActionButton action={list.add} subject={NO_SUBJECT} />;
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <Heading className="text-foreground text-lg font-semibold">{words(list.id)}</Heading>
-        {add}
-      </div>
+      <Heading className="text-foreground text-lg font-semibold">{words(list.id)}</Heading>
       {list.search && (
         <FilterBar
           filters={[]}
@@ -68,6 +65,8 @@ function List<T>({
           />
         }
       />
+      {/* What adds to the list, at its foot, where the last row leaves off. */}
+      {add && <div className="flex justify-center">{add}</div>}
     </div>
   );
 }

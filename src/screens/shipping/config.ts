@@ -93,6 +93,13 @@ export const config: PageConfig = {
       ],
       more: [
         {
+          id: "switch-on",
+          label: "views.method.more.switch-on.label",
+          icon: "play",
+          operation: updateShippingMethod,
+          toast: "views.method.more.switch-on.toast",
+        },
+        {
           id: "switch-off",
           label: "views.method.more.switch-off.label",
           icon: "pause",

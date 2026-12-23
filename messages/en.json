@@ -14300,6 +14300,10 @@
             }
           },
           "more": {
+            "switch-on": {
+              "label": "Switch on",
+              "toast": "Method switched on"
+            },
             "switch-off": {
               "label": "Switch off"
             },
@@ -14928,12 +14932,7 @@
               "label": "To",
               "help": "Before midnight."
             },
-            "on": {
-              "label": "On"
-            },
             "days": {
-              "label": "Days offered",
-              "help": "None ticked means every day the method delivers.",
               "options": {
                 "saturday": {
                   "label": "Saturday"
@@ -14956,7 +14955,12 @@
                 "friday": {
                   "label": "Friday"
                 }
-              }
+              },
+              "label": "Days offered",
+              "help": "None ticked means every day the method delivers."
+            },
+            "on": {
+              "label": "On"
             }
           },
           "title": "New slot",
@@ -14981,12 +14985,7 @@
               "label": "To",
               "help": "Before midnight."
             },
-            "on": {
-              "label": "On"
-            },
             "days": {
-              "label": "Days offered",
-              "help": "None ticked means every day the method delivers.",
               "options": {
                 "saturday": {
                   "label": "Saturday"
@@ -15009,7 +15008,12 @@
                 "friday": {
                   "label": "Friday"
                 }
-              }
+              },
+              "label": "Days offered",
+              "help": "None ticked means every day the method delivers."
+            },
+            "on": {
+              "label": "On"
             }
           },
           "title": "Slot {name}",
@@ -15112,6 +15116,10 @@
         "new-carrier": "New carrier",
         "edit": "Edit",
         "switch-off": "Switch off",
+        "switch-on": "Switch on",
+        "switched-off": "Method switched off",
+        "switched-on": "Method switched on",
+        "new-method": "New method",
         "delete": "Delete",
         "change-fee": "Change fee",
         "edit-method": "Edit {name}",
@@ -15362,6 +15370,7 @@
         "setting-yes": "Yes",
         "setting-no": "No",
         "places-failed": "The list of countries and provinces could not be read. What is chosen stays; try again later.",
+        "every-day": "Every day",
         "iso-day": {
           "1": "Mon",
           "2": "Tue",
@@ -15370,8 +15379,7 @@
           "5": "Fri",
           "6": "Sat",
           "7": "Sun"
-        },
-        "every-day": "Every day"
+        }
       }
     },
     "spec-forms": {
