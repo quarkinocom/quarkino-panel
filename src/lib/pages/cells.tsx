@@ -2,6 +2,7 @@
 import { useLocale, useTranslations } from "next-intl";
 import * as React from "react";
 
+import { Avatar } from "@/components/ui/avatar";
 import { MissingValue } from "@/components/ui/missing-value";
 import { RelativeTime } from "@/components/ui/relative-time";
 import { StatusChip } from "@/components/ui/status-chip";
@@ -49,6 +50,22 @@ function Thumbnail({ src }: { src: string }) {
   );
 }
 
+/**
+ * A person's initial before their name, as the board draws a list's author.
+ * Beside the name it says nothing more, so it is silent; a phone's card,
+ * which the board draws without it, leaves it out.
+ */
+function Person({ name, children }: { name: string; children: React.ReactNode }) {
+  return (
+    <span className="flex min-w-0 items-center gap-2.5">
+      {/* Initials only: a server's picture would go through `next/image`,
+          which draws no host it was not told about. */}
+      <Avatar name={name} size="small" decorative className="shrink-0 max-md:hidden" />
+      {children}
+    </span>
+  );
+}
+
 /** One value, the way its column asks for it. */
 export function Cell({ kind, value }: { kind: ColumnKind; value: CellValue }) {
   const t = useTranslations("pages");
@@ -81,6 +98,9 @@ export function Cell({ kind, value }: { kind: ColumnKind; value: CellValue }) {
         )}
       </span>
     );
+    if (kind === "person") {
+      return <Person name={one.title}>{words}</Person>;
+    }
     if (kind !== "thumb") return words;
     return (
       <span className="flex min-w-0 items-center gap-3">
@@ -105,9 +125,10 @@ export function Cell({ kind, value }: { kind: ColumnKind; value: CellValue }) {
       </span>
     );
   }
-  return (
+  const text = (
     <span dir="auto" className={cn(kind === "title" && "text-foreground font-medium")}>
       {value}
     </span>
   );
+  return kind === "person" ? <Person name={value}>{text}</Person> : text;
 }
