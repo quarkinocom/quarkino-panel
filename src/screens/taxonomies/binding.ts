@@ -57,6 +57,12 @@ const standing = (active: boolean | undefined, { words }: Reading): Chip =>
 const types = (keys: readonly string[] | undefined, { words }: Reading) =>
   keys && keys.length > 0 ? keys.join(", ") : words("all-types");
 
+/** The keys as chips, each named by the type it stands for; none means every type. */
+const typeChips = (keys: readonly string[] | undefined, reading: Reading) =>
+  keys && keys.length > 0
+    ? keys.map((key) => ({ label: key, tone: "neutral" as const }))
+    : types(keys, reading);
+
 const count = (terms: readonly Term[]): number =>
   terms.reduce((sum, term) => sum + 1 + count(term.children), 0);
 
@@ -85,10 +91,7 @@ const listing: ListBinding<Listed> = {
     s: { value: (taxonomy, reading) => structure(taxonomy, reading) },
     t: {
       // The keys are named by the types they stand for; none means every type.
-      value: ({ contentTypeKeys }, reading) =>
-        contentTypeKeys && contentTypeKeys.length > 0
-          ? contentTypeKeys.map((key) => ({ label: key, tone: "neutral" as const }))
-          : types(contentTypeKeys, reading),
+      value: ({ contentTypeKeys }, reading) => typeChips(contentTypeKeys, reading),
       names: contentTypes,
     },
     a: { value: (taxonomy, reading) => standing(taxonomy.isActive, reading) },
@@ -121,7 +124,8 @@ const detail: RecordBinding<Taxonomy> = {
         key: { value: (taxonomy: Taxonomy) => taxonomy.key },
         structure: { value: (taxonomy: Taxonomy, reading) => structure(taxonomy, reading).label },
         "for-types": {
-          value: (taxonomy: Taxonomy, reading) => types(taxonomy.contentTypeKeys, reading),
+          value: ({ contentTypeKeys }: Taxonomy, reading) => typeChips(contentTypeKeys, reading),
+          names: contentTypes,
         },
         description: { value: (taxonomy: Taxonomy) => taxonomy.description },
         "active-on-the-site": { value: (taxonomy: Taxonomy) => taxonomy.isActive !== false },

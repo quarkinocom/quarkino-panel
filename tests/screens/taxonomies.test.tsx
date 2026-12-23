@@ -127,3 +127,10 @@ test("a slug that is taken is said on the slug itself", async () => {
   await waitFor(() => assert.equal(slug.getAttribute("aria-invalid"), "true"));
   assert.ok((await screen.findAllByText("This slug is taken here.")).length > 0);
 });
+
+test("a taxonomy's settings name the types it is used on, not their keys", async () => {
+  renderScreen(<TaxonomiesScreen view="detail" params={{ id: "tax_cat" }} />, as);
+  fireEvent.click(await screen.findByRole("tab", { name: "Settings" }));
+  assert.ok((await screen.findAllByText("Product")).length > 0);
+  assert.ok(screen.queryByText("product") === null);
+});

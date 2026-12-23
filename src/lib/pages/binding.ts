@@ -46,6 +46,11 @@ export type CellValue =
 
 export interface Fact<T> {
   value(record: T, reading: Reading): CellValue;
+  /**
+   * For a value that is an id, or chips that carry ids: the operation that
+   * knows what each is called. One nobody can name keeps what it says.
+   */
+  names?: ChoiceSource;
 }
 
 /** The pieces of a request that depend on the record. */
@@ -108,8 +113,6 @@ export interface ColumnBinding<Row> extends Fact<Row> {
   sort?: string;
   /** For a `toggle`: the row actions that switch it on and off. */
   toggle?: { on: string; off: string };
-  /** For a value that is an id: the operation that knows what it is called. */
-  names?: ChoiceSource;
 }
 export type ColumnBindings<Row> = Readonly<Record<string, ColumnBinding<Row>>>;
 

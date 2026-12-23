@@ -28,6 +28,9 @@ import { ActionButton, ActionButtons } from "./actions";
 import type {
   BlockBinding,
   CalloutBlockBinding,
+  CellValue,
+  Chip,
+  Fact,
   FormBlockBinding,
   ListBlockBinding,
   RecordSource,
@@ -35,11 +38,12 @@ import type {
   TimelineBlockBinding,
 } from "./binding";
 import { Cell, Chips } from "./cells";
+import { useChoices } from "./choices";
 import { PageIcon } from "./icons";
 import { PageForm } from "./lazy-page-form";
 import { usePage, useRecord, type Subject } from "./PageProvider";
 import { PageTable, useRows } from "./PageTable";
-import type { PageBlock } from "./schema";
+import type { PageBlock, PageFact } from "./schema";
 
 type BlockOf<T extends PageBlock["type"]> = Extract<PageBlock, { type: T }>;
 
@@ -324,6 +328,53 @@ function FormBlock({
 }
 
 /** One block of a page, whatever it is made of. */
+/** A record's facts, each value named where its binding says who knows the names. */
+function Facts({
+  rows,
+  bindings,
+  record,
+}: {
+  rows: readonly PageFact[];
+  bindings: Readonly<Record<string, Fact<unknown>>>;
+  record: unknown;
+}) {
+  const { t, reading } = usePage();
+  const tPages = useTranslations("pages");
+  const { byId } = useChoices(
+    rows.flatMap(({ id }) => {
+      const choices = bindings[id]?.names;
+      return choices ? [{ id, choices }] : [];
+    }),
+    record,
+  );
+  const named = (id: string, value: CellValue): CellValue => {
+    const known = byId[id];
+    if (!known) return value;
+    const nameOf = (raw: unknown) => known.find((one) => one.value === raw)?.label;
+    if (Array.isArray(value)) {
+      return (value as readonly Chip[]).map((chip) => ({
+        ...chip,
+        label: nameOf(chip.label) ?? chip.label,
+      }));
+    }
+    return nameOf(value) ?? value;
+  };
+  return (
+    <FactList
+      items={rows.map((row) => {
+        const value = named(row.id, bindings[row.id]?.value(record, reading));
+        const missing = value === null || value === undefined || value === "";
+        return {
+          id: row.id,
+          label: t(row.label),
+          value: missing ? undefined : <Cell kind={row.kind} value={value} />,
+          missingReason: tPages("not-set"),
+        };
+      })}
+    />
+  );
+}
+
 export function PageBlockView({
   block,
   binding,
@@ -334,7 +385,6 @@ export function PageBlockView({
   subject: Subject;
 }) {
   const { t, reading } = usePage();
-  const tPages = useTranslations("pages");
 
   if (binding?.kind === "custom") {
     return (
@@ -382,18 +432,7 @@ export function PageBlockView({
           {(record) => (
             <Card>
               <CardContent>
-                <FactList
-                  items={block.rows.map((row) => {
-                    const value = binding.rows[row.id]?.value(record, reading);
-                    const missing = value === null || value === undefined || value === "";
-                    return {
-                      id: row.id,
-                      label: t(row.label),
-                      value: missing ? undefined : <Cell kind={row.kind} value={value} />,
-                      missingReason: tPages("not-set"),
-                    };
-                  })}
-                />
+                <Facts rows={block.rows} bindings={binding.rows} record={record} />
               </CardContent>
             </Card>
           )}
