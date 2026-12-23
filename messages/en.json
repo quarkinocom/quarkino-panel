@@ -3745,7 +3745,16 @@
           "avif": "AVIF",
           "jpeg": "JPEG",
           "png": "PNG"
-        }
+        },
+        "policy": {
+          "default": "Default",
+          "form_file": "Form file upload",
+          "import_file": "Import file",
+          "claim_evidence": "Return evidence",
+          "payment_receipt": "Payment receipt",
+          "ugc_attachment": "Public-post attachment"
+        },
+        "key-and-count": "{key} · {count, plural, one {# file accepted} other {# files accepted}}"
       }
     },
     "documents": {

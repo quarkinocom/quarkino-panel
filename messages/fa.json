@@ -3745,7 +3745,16 @@
           "avif": "AVIF",
           "jpeg": "JPEG",
           "png": "PNG"
-        }
+        },
+        "policy": {
+          "default": "پیش‌فرض",
+          "form_file": "بارگذاری فایل فرم",
+          "import_file": "پروندهٔ درون‌ریزی",
+          "claim_evidence": "مدرک مرجوعی",
+          "payment_receipt": "رسید پرداخت",
+          "ugc_attachment": "پیوست دیدگاه"
+        },
+        "key-and-count": "{key} · {count, number} فایل پذیرفته"
       }
     },
     "documents": {
