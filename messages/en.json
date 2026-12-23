@@ -12362,7 +12362,19 @@
         "send-summary": "{channel} · {audience} · {class} · {when}",
         "at-once": "as soon as it is sent",
         "not-ready": "This audience is no longer available, so it cannot be sent.",
-        "test-failed": "The test could not be sent"
+        "test-failed": "The test could not be sent",
+        "kind": {
+          "email": "Email",
+          "sms": "SMS",
+          "inbox": "Inbox",
+          "push": "Push",
+          "chat": "Chat"
+        },
+        "audience": {
+          "all_users": "Every customer",
+          "with_identity": "Accounts known at an identity provider"
+        },
+        "channel-choice": "{name} ({kind})"
       }
     },
     "ugc": {

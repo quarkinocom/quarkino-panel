@@ -12362,7 +12362,19 @@
         "send-summary": "{channel} · {audience} · {class} · {when}",
         "at-once": "همین که ارسال شود",
         "not-ready": "مخاطبان این پیام دیگر در دسترس نیستند و ارسال نمی‌شود.",
-        "test-failed": "آزمایش فرستاده نشد"
+        "test-failed": "آزمایش فرستاده نشد",
+        "kind": {
+          "email": "ایمیل",
+          "sms": "پیامک",
+          "inbox": "صندوق",
+          "push": "پوش",
+          "chat": "گفتگو"
+        },
+        "audience": {
+          "all_users": "همهٔ مشتریان",
+          "with_identity": "حساب‌های شناخته‌شده نزد یک سرویس ورود"
+        },
+        "channel-choice": "{name} ({kind})"
       }
     },
     "ugc": {
