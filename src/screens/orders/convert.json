@@ -737,7 +737,15 @@
     "payment-CLAIMED": ["رسید در انتظار بررسی", "Receipt to check"],
     "payment-CONFIRMED": ["تأییدشده", "Confirmed"],
     "payment-FAILED": ["ناموفق", "Failed"],
-    "payment-CANCELLED": ["لغوشده", "Cancelled"]
+    "payment-CANCELLED": ["لغوشده", "Cancelled"],
+    "guest-email-invalid": [
+      "این ایمیل درست نیست. نشانی کامل مثل name@example.com بنویسید.",
+      "That is not an email address. Write a whole one, like name@example.com."
+    ],
+    "guest-off": [
+      "این فروشگاه سفارش مهمان نمی‌پذیرد. یک مشتری انتخاب کنید یا برایش حساب بسازید.",
+      "This shop takes no guest orders. Choose a customer, or make them an account."
+    ]
   },
   "ids": {
     "views.detail.tabs.overview.main.money.rows.code-welcome": "discount",

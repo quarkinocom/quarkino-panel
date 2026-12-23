@@ -266,6 +266,44 @@ test("nothing is sent for nobody, or with nothing on it", async () => {
   assert.equal(writes(sent).length, 0);
 });
 
+test("a guest's email that is not one is said before anything is sent", async () => {
+  const { sent } = renderScreen(fresh, as);
+  fireEvent.change(await screen.findByLabelText(/^Or a guest/), {
+    target: { value: "not-an-email" },
+  });
+  await press("Open the draft");
+  assert.ok(await screen.findByText(/^That is not an email address/));
+  assert.equal(writes(sent).length, 0);
+});
+
+test("a shop that takes no guests says so to the operator, not to a shopper", async () => {
+  renderScreen(fresh, {
+    ...as,
+    answer: ({ method, path }) =>
+      method === "POST" && path === "/admin/orders/drafts"
+        ? {
+            ok: false,
+            status: 403,
+            body: {
+              error: {
+                code: "FORBIDDEN",
+                key: "checkout.signin_required",
+                message: "Please sign in to complete your order.",
+              },
+            },
+          }
+        : null,
+  });
+  fireEvent.change(await screen.findByLabelText(/^Or a guest/), {
+    target: { value: "guest@example.test" },
+  });
+  await find(/^Find a piece/, "lamp", /Brass desk lamp/);
+  await screen.findByLabelText("Quantity of Brass desk lamp");
+  await press("Open the draft");
+  assert.ok(await screen.findByText(/^This shop takes no guest orders/));
+  assert.ok(screen.queryByText("Please sign in to complete your order.") === null);
+});
+
 test("a draft that got no answer may be opened again, under the same key", async () => {
   let posts = 0;
   const { sent, pushed } = renderScreen(fresh, {
