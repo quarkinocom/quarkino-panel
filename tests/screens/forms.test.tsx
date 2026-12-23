@@ -169,3 +169,11 @@ test("each question offered from the bank carries its key, since two may share a
   const drawing = await screen.findByRole("option", { name: /Drawing/ });
   assert.match(drawing.textContent ?? "", /drawing/);
 });
+
+test("a new question is called new, and an edited one by its label", async () => {
+  const first = renderScreen(<FormsScreen view="field" />, as);
+  assert.ok(await screen.findByRole("heading", { level: 1, name: "New question" }));
+  first.unmount();
+  renderScreen(<FormsScreen view="field" editing params={{ id: "ff_name" }} />, as);
+  assert.ok(await screen.findByRole("heading", { level: 1, name: /^Edit “.+”$/ }));
+});

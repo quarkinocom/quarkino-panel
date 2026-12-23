@@ -7508,7 +7508,7 @@
           }
         },
         "field": {
-          "title": "Edit “{name}”",
+          "title": "New question",
           "side": {
             "an-edit-reaches-everywhere": {
               "title": "An edit reaches everywhere",
@@ -7671,7 +7671,8 @@
         "used-in-more": "and {count, plural, one {# more form} other {# more forms}}",
         "used-in-first": "Take it out of these forms before deleting it.",
         "used-in-unread": "Which forms hold this question could not be read. If one does, the delete is refused.",
-        "required-here": "Required"
+        "required-here": "Required",
+        "field-edit-title": "Edit “{name}”"
       }
     },
     "layout-templates": {

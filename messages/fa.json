@@ -7508,7 +7508,7 @@
           }
         },
         "field": {
-          "title": "ویرایش «{name}»",
+          "title": "پرسش جدید",
           "side": {
             "an-edit-reaches-everywhere": {
               "title": "ویرایش همه‌جا اثر می‌کند",
@@ -7671,7 +7671,8 @@
         "used-in-more": "و {count, plural, other {# فرم دیگر}}",
         "used-in-first": "پیش از حذف، آن را از این فرم‌ها بردارید.",
         "used-in-unread": "نتوانستیم بخوانیم کدام فرم‌ها این پرسش را دارند. اگر فرمی آن را داشته باشد، حذف رد می‌شود.",
-        "required-here": "اجباری"
+        "required-here": "اجباری",
+        "field-edit-title": "ویرایش «{name}»"
       }
     },
     "layout-templates": {

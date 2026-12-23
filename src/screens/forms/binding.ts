@@ -254,6 +254,8 @@ const field: FormBinding<BankField> = {
     source: fieldSource,
     operation: updateFormField,
     name: ({ label }) => label ?? "",
+    // The view's own title is the new question's: an edit says which one it is.
+    title: "field-edit-title",
     initial: (one) => ({
       label: one.label ?? "",
       key: one.key ?? "",
