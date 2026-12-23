@@ -1,6 +1,8 @@
 "use client";
 import * as React from "react";
 
+import { Skeleton } from "@/components/ui/skeleton";
+import { useHydrated } from "@/hooks/useHydrated";
 import { registerField, type FieldControlProps } from "@/lib/forms/registry";
 
 import { ruleListOf, rulesAreValid, rulesOf, strings, type RuleList } from "./rules";
@@ -14,7 +16,7 @@ export { SETTINGS };
 /*
  * The controls are drawn only on a method's, a zone's or a carrier's form, so
  * the pages that only read do not carry them, and each form carries only its
- * own: they are fetched when the form draws them. What a value is, and what is
+ * own: they are fetched when the form is live in the browser. What a value is, and what is
  * wrong with it, stays here, since a form is checked without its control.
  */
 const Rules = React.lazy(() =>
@@ -27,10 +29,18 @@ const Settings = React.lazy(() =>
   import("./settings-field").then(({ SettingsField }) => ({ default: SettingsField })),
 );
 
+/**
+ * A control fetched once the page is live. Drawn in the server's HTML, its
+ * chunk would be asked for with the route; a placeholder stands there instead,
+ * and the control cannot be typed in before it works anyway.
+ */
 function later<T>(Control: React.ComponentType<FieldControlProps<T>>) {
+  const waiting = <Skeleton className="rounded-control h-11 w-full" />;
   return function Later(props: FieldControlProps<T>) {
+    const live = useHydrated();
+    if (!live) return waiting;
     return (
-      <React.Suspense fallback={null}>
+      <React.Suspense fallback={waiting}>
         <Control {...props} />
       </React.Suspense>
     );
