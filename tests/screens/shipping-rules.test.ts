@@ -14,10 +14,10 @@ import {
   problemsOf,
   rulesAreValid,
   rulesOf,
-  summaryOf,
   typeOf,
   type Rule,
 } from "../../src/screens/shipping/rules.ts";
+import { summaryOf } from "../../src/screens/shipping/summary.ts";
 
 const types = DESCRIPTORS.ruleTypes;
 

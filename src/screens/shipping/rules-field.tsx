@@ -38,7 +38,6 @@ import {
   boundOf,
   controlOf,
   currencyOf,
-  fieldName,
   fieldsOf,
   integer,
   namesCurrency,
@@ -48,17 +47,14 @@ import {
   rowsOf,
   rulesOf,
   strings,
-  summaryOf,
-  typeName,
   typeOf,
   type Control,
   type Rule,
   type RuleField,
   type RuleList,
-  type RuleNames,
   type RuleType,
-  type RuleWords,
 } from "./rules";
+import { fieldName, summaryOf, typeName, type RuleNames, type RuleWords } from "./summary";
 
 type Config = Record<string, unknown>;
 

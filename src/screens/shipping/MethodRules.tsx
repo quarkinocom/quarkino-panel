@@ -4,9 +4,10 @@ import * as React from "react";
 import { Skeleton, SkeletonText } from "@/components/ui/skeleton";
 import { usePage } from "@/lib/pages/PageProvider";
 
-import { asRules, offeredTypes, typeName, typeOf } from "./rules";
+import { asRules, offeredTypes, typeOf } from "./rules";
 import { RuleHeading, useRuleSummaries, useRuleTypes, useRuleWords } from "./rules-field";
 import type { Method } from "./shipping";
+import { typeName } from "./summary";
 
 /** The rules of a method in their order, each with a line that says what it does. */
 export function MethodRules({ record }: { record: Method }) {
