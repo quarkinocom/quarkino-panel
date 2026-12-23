@@ -1,0 +1,354 @@
+{
+  "paths": {
+    "overview": "/system/storage",
+    "migrations": "/system/storage/migrations",
+    "start": "/system/storage/migrations/new",
+    "migration": "/system/storage/migrations/[id]"
+  },
+  "custom": [
+    {
+      "at": "views.overview",
+      "why": "Two reads drawn together: the pointers with the controls that move them, every location with its test, form and removal, and the latest migration."
+    },
+    {
+      "at": "views.start",
+      "why": "Its choices are the locations the status read answers, and switching to the target is offered only for a move, not for a count."
+    },
+    {
+      "at": "views.migration",
+      "why": "A migration that is queued or moving is read again every few seconds until it ends, and the one page draws whatever its status says, with the step that removes the source's copies."
+    }
+  ],
+  "words": {
+    "instance-only-title": [
+      "ذخیره‌سازی مال کل سامانه است",
+      "Storage belongs to the whole instance"
+    ],
+    "instance-only-body": [
+      "شما اکنون از طرف یک سازمان کار می‌کنید. محل‌های ذخیره را فقط کسی می‌بیند و تغییر می‌دهد که از طرف کل سامانه کار کند. از بالای صفحه به فضای کاری اصلی بروید.",
+      "You are acting for one organisation. Storage locations are read and changed only by someone acting for the whole instance. Switch to the main workspace from the top of the page."
+    ],
+    "kinds.assets": ["فایل‌های رسانه", "Media files"],
+    "kinds.upload_grants": ["بارگذاری‌های نیمه‌کاره", "Uploads in progress"],
+    "kinds.transfer_jobs": ["فایل‌های خروجی و ورودی", "Export and import files"],
+    "kinds.data_export_requests": ["بسته‌های داده‌های شخصی", "Personal-data exports"],
+    "kinds.legal_document_renders": ["فاکتورها و اسناد حقوقی", "Invoices and legal documents"],
+    "status.QUEUED": ["در صف", "Queued"],
+    "status.RUNNING": ["در حال انتقال", "Moving"],
+    "status.COMPLETED": ["تمام‌شده", "Completed"],
+    "status.FAILED": ["ناموفق", "Failed"],
+    "status.CANCELLED": ["متوقف‌شده", "Cancelled"],
+    "purpose.count": ["فقط شمارش", "Count only"],
+    "purpose.move": ["انتقال", "Move"],
+    "purpose.switch": ["انتقال و جابه‌جایی محل فعال", "Move and switch"],
+    "save": ["ذخیره", "Save"],
+    "create": ["ساختن", "Create"],
+    "none": ["هیچ‌کدام", "None"],
+    "choose": ["یک محل را برگزینید", "Choose a location"],
+    "role-saved": ["«{role}» ذخیره شد", "{role} saved"],
+    "role-not-saved": ["ذخیره نشد. دوباره تلاش کنید.", "It was not saved. Try again."],
+    "where-files-go": ["فایل‌ها کجا می‌روند", "Where files go"],
+    "where-files-go-body": [
+      "هر فایل محلی را که در آن نوشته شده به خاطر دارد. تغییر این‌ها فقط فایل‌های تازه را جای دیگری می‌فرستد و هیچ فایلی را جابه‌جا نمی‌کند.",
+      "Every file remembers the location it was written to. Changing these sends new files elsewhere and moves no file."
+    ],
+    "active": ["محل فعال", "Active location"],
+    "active-help": [
+      "فایل‌های عمومی تازه اینجا نوشته می‌شوند. این محل فقط وقتی عوض می‌شود که انتقالی با گزینهٔ «پس از پایان، محل فعال شود» تمام شود.",
+      "New public files are written here. It changes only when a migration set to switch to its target completes."
+    ],
+    "environment-help": [
+      "فایل‌هایی که هنوز محلی برایشان ثبت نشده، در «{name}» هستند که تنظیمات سرور نام می‌برد.",
+      "Files that record no location yet are at “{name}”, the one the server’s settings name."
+    ],
+    "private": ["محل فایل‌های خصوصی", "Private location"],
+    "private-help": [
+      "فایل‌های خصوصی و هر فاکتور، خروجی و بستهٔ داده‌های شخصی اینجا نوشته می‌شوند. فقط محلی که عمومی نیست. فایل‌های قبلی همان‌جا که هستند می‌مانند.",
+      "Private uploads, and every invoice, export and personal-data export, are written here. Only a location that is not public. Files already written stay where they are."
+    ],
+    "private-follows": ["همان محل فعال ({name})", "Follow the active location ({name})"],
+    "fallback": ["محل جایگزین برای خواندن", "Fallback location"],
+    "fallback-help": [
+      "وقتی فایلی در محل خودش پیدا نشود، از اینجا خوانده می‌شود. فقط برای دورهٔ انتقال: آن را روی مبدأ انتقال بگذارید و وقتی دیگر خوانده نشد، خاموشش کنید. محلی که پاسخ ندهد را پنهان نمی‌کند.",
+      "When a file is missing at its own location, it is read from here instead. For a migration’s window: set it to the migration’s source, and turn it off once nothing is read from it. A location that does not answer is not hidden behind it."
+    ],
+    "mirror": ["محل آینه", "Mirror location"],
+    "mirror-help": [
+      "هر فایلی که از این پس نوشته یا پاک شود، اینجا هم نوشته یا پاک می‌شود. فایل‌های قبلی را کپی نمی‌کند و هرگز محل عمومی نیست، چون فایل‌های خصوصی هم به آن می‌رسد. تا وقتی روشن است، بارگذاری‌ها کمی کندتر می‌شوند.",
+      "Every file written or deleted from now on is written or deleted here too. It copies nothing written before, and it is never a public location, because private files reach it as well. While it is set, uploads are a little slower."
+    ],
+    "locations": ["محل‌ها", "Locations"],
+    "locations-body": [
+      "محل‌هایی که در پنل تنظیم شده‌اند و آن‌هایی که از تنظیمات سرور می‌آیند. «آزمودن» یک فایل آزمایشی می‌نویسد، پیدا می‌کند و پاک می‌کند.",
+      "The locations set in the panel and those that come from the server’s settings. Test writes, finds and deletes a test file."
+    ],
+    "configured-failed": [
+      "تنظیمات محل‌های پنل خوانده نشد، پس فعلاً نمی‌توان آن‌ها را ویرایش کرد. بقیهٔ صفحه درست است.",
+      "The panel’s own location settings could not be read, so they cannot be edited for now. The rest of the page is current."
+    ],
+    "column.name": ["نام", "Name"],
+    "column.kind": ["نوع", "Kind"],
+    "column.source": ["تنظیم در", "Set in"],
+    "column.readable": ["دسترسی", "Access"],
+    "column.answers": ["پاسخ", "Answers"],
+    "column.files": ["فایل‌ها", "Files"],
+    "column.actions": ["کارها", "Actions"],
+    "column.kind-of-file": ["نوع فایل", "Kind of file"],
+    "column.rows": ["ردیف‌ها", "Rows"],
+    "column.private-rows": ["خصوصی", "Private"],
+    "kind.disk": ["دیسک سرور", "Server disk"],
+    "kind.s3": ["باکت S3", "S3 bucket"],
+    "source.panel": ["پنل", "The panel"],
+    "source.environment": ["تنظیمات سرور", "Server settings"],
+    "role.active": ["فعال", "Active"],
+    "role.private": ["خصوصی", "Private"],
+    "role.fallback": ["جایگزین", "Fallback"],
+    "role.mirror": ["آینه", "Mirror"],
+    "public": ["عمومی", "Public"],
+    "private-bucket": ["خصوصی", "Private"],
+    "reachable": ["پاسخ داد", "Answered"],
+    "unreachable": ["پاسخ نداد", "No answer"],
+    "no-files": ["بدون فایل", "No files"],
+    "new-location": ["محل تازه", "New location"],
+    "test": ["آزمودن", "Test"],
+    "test-name": ["آزمودن {name}", "Test {name}"],
+    "edit": ["ویرایش", "Edit"],
+    "edit-name": ["ویرایش {name}", "Edit {name}"],
+    "remove": ["حذف", "Remove"],
+    "remove-name": ["حذف {name}", "Remove {name}"],
+    "kept-holds": [
+      "محلی که فایلی در آن است حذف نمی‌شود. اول فایل‌ها را با یک انتقال جابه‌جا کنید.",
+      "A location that holds files cannot be removed. Move its files with a migration first."
+    ],
+    "kept-points": [
+      "محلی که فعال، خصوصی، جایگزین یا آینه است حذف نمی‌شود. اول آن را از این نقش بردارید.",
+      "A location that is the active, private, fallback or mirror location cannot be removed. Take it out of that role first."
+    ],
+    "remove-title": ["«{name}» حذف شود؟", "Remove “{name}”?"],
+    "remove-body": [
+      "تنظیمات و کلیدهای دسترسی این محل از پنل پاک می‌شوند. هیچ فایلی در باکت پاک نمی‌شود.",
+      "Its settings and access keys are removed from the panel. No file in the bucket is deleted."
+    ],
+    "test-unreached": [
+      "آزمون به جایی نرسید. اتصال را بررسی کنید و دوباره بیازمایید.",
+      "The test got no answer. Check the connection and try again."
+    ],
+    "test-passed": ["«{name}» کار می‌کند", "“{name}” works"],
+    "test-failed": ["آزمون «{name}» ناموفق بود", "The test of “{name}” failed"],
+    "step.put": ["نوشتن فایل آزمایشی", "Write a test file"],
+    "step.head": ["پیدا کردن دوبارهٔ آن", "Find it again"],
+    "step.delete": ["پاک کردن آن", "Delete it"],
+    "step-ok": ["انجام شد", "Worked"],
+    "step-failed": ["ناموفق", "Failed"],
+    "step-skipped": ["انجام نشد", "Not tried"],
+    "location-body": [
+      "یک باکت سازگار با S3 که پنل تنظیماتش را نگه می‌دارد.",
+      "An S3-compatible bucket whose settings the panel keeps."
+    ],
+    "edit-title": ["ویرایش «{name}»", "Edit “{name}”"],
+    "location-created": ["«{name}» ساخته شد", "“{name}” created"],
+    "location-saved": ["«{name}» ذخیره شد", "“{name}” saved"],
+    "nothing-to-save": ["چیزی تغییر نکرده است.", "Nothing has changed."],
+    "name-invalid": [
+      "از حروف کوچک انگلیسی، رقم و زیرخط استفاده کنید، با یک حرف شروع کنید و تا ۳۱ نویسه. «local» گرفته شده است.",
+      "Use lower-case letters, digits and underscores, starting with a letter, up to 31 characters. “local” is taken."
+    ],
+    "address-invalid": [
+      "یک نشانی کامل که با http:// یا https:// شروع شود.",
+      "A full address starting with http:// or https://."
+    ],
+    "bucket-required": ["نام باکت لازم است.", "The bucket’s name is needed."],
+    "credential-required": ["لازم است.", "Required."],
+    "credential-pair": [
+      "شناسهٔ کلید و کلید محرمانه با هم عوض می‌شوند. هر دو را بنویسید یا هر دو را خالی بگذارید.",
+      "The access key id and the secret change together. Fill in both, or leave both empty."
+    ],
+    "field.name": ["نام", "Name"],
+    "field.name-help": [
+      "نامی که هر فایل با آن به این محل اشاره می‌کند و بعداً عوض نمی‌شود.",
+      "What every file calls this location. It never changes."
+    ],
+    "field.endpoint": ["نشانی سرویس", "Endpoint"],
+    "field.endpoint-help": [
+      "نشانی سرویس ذخیره‌سازی، برای نمونه https://s3.example.com",
+      "The storage service’s address, for example https://s3.example.com"
+    ],
+    "field.bucket": ["باکت", "Bucket"],
+    "field.region": ["منطقه", "Region"],
+    "field.region-help": ["خالی بماند، «auto» فرستاده می‌شود.", "Left empty, it is “auto”."],
+    "field.path-style": ["نشانی به شکل مسیر", "Path-style addresses"],
+    "field.path-style-help": [
+      "نام باکت در مسیر نشانی می‌آید، نه در نام دامنه. بیشتر سرویس‌های غیر از AWS این را می‌خواهند.",
+      "The bucket goes in the address’s path, not its host name. Most services other than AWS want this."
+    ],
+    "field.public-base-url": ["نشانی عمومی فایل‌ها", "Public address of files"],
+    "field.public-base-url-help": [
+      "اگر فایل‌ها مستقیم از این نشانی خوانده می‌شوند، مثلاً یک CDN. وگرنه خالی بگذارید.",
+      "Where files are read from directly, such as a CDN. Otherwise leave it empty."
+    ],
+    "field.upload-url": ["نشانی بارگذاری مستقیم", "Direct upload address"],
+    "field.upload-url-help": [
+      "اگر مرورگر باید به نشانی دیگری بارگذاری کند. خالی بماند، همان نشانی سرویس است.",
+      "Where a browser uploads to, if not the endpoint. Left empty, it is the endpoint."
+    ],
+    "field.public": [
+      "عمومی: هر کسی با نشانی فایل می‌تواند آن را بخواند",
+      "Public: anyone with a file’s address can read it"
+    ],
+    "field.public-help": [
+      "فقط اگر باکت واقعاً این‌طور تنظیم شده است. محل عمومی هرگز فایل خصوصی نمی‌گیرد.",
+      "Only if the bucket really is set up that way. A public location never receives a private file."
+    ],
+    "field.access-key": ["شناسهٔ کلید دسترسی", "Access key id"],
+    "field.secret-key": ["کلید محرمانه", "Secret access key"],
+    "field.source": ["از محل", "From"],
+    "field.source-help": [
+      "فایل‌هایی که اکنون اینجا هستند منتقل می‌شوند.",
+      "The files that are here now are moved."
+    ],
+    "field.target": ["به محل", "To"],
+    "field.target-help": [
+      "محل عمومی فایل خصوصی نمی‌گیرد. اگر در مبدأ فایل خصوصی باشد، سرور نمی‌پذیرد.",
+      "A public location never receives private files: if the source holds any, the server refuses."
+    ],
+    "field.dry-run": ["فقط بشمار، چیزی منتقل نکن", "Count only, move nothing"],
+    "field.dry-run-help": [
+      "می‌شمارد از هر نوع چند ردیف و چندتا خصوصی منتقل می‌شوند. پیشنهاد می‌شود اول همین را اجرا کنید.",
+      "Counts how many rows of each kind would move, and how many are private. Run this first."
+    ],
+    "field.activate": ["پس از پایان، این محل فعال شود", "Switch to the target when done"],
+    "field.activate-help": [
+      "وقتی چیزی در مبدأ نماند، محل مقصد فعال می‌شود و محل خصوصی و قانون‌های بارگذاری که به مبدأ اشاره داشتند هم به آن می‌روند. فقط وقتی مبدأ، محل فعال است.",
+      "Once nothing is left at the source, the target becomes the active location, and so do the private location and the upload rules that named the source. Only from the active location."
+    ],
+    "field.activate-counting": [
+      "شمارش چیزی را جابه‌جا نمی‌کند، پس محل فعال هم عوض نمی‌شود.",
+      "A count moves nothing, so it switches nothing either."
+    ],
+    "credentials": ["کلیدهای دسترسی", "Access keys"],
+    "credentials-new": [
+      "پس از ذخیره دیگر نشان داده نمی‌شوند.",
+      "They are never shown again once saved."
+    ],
+    "credentials-set": [
+      "کلیدها تنظیم شده‌اند (اثر انگشت کلید: {fingerprint}). خالی بمانند، همان‌ها می‌مانند. برای عوض کردن، هر دو را بنویسید.",
+      "Keys are set (key fingerprint: {fingerprint}). Left empty, they stay. To change them, fill in both."
+    ],
+    "unrecorded-title": [
+      "{count, number} ردیف هنوز محلی ثبت نکرده‌اند",
+      "{count, plural, one {# row records} other {# rows record}} no location yet"
+    ],
+    "unrecorded-body": [
+      "تا به‌روزرسانی سرور (quarkino upgrade) یک بار اجرا نشود، هیچ انتقالی شروع نمی‌شود و نسخه‌های مبدأ پاک نمی‌شوند.",
+      "Until the server’s upgrade (quarkino upgrade) has run once, no migration starts and no source is cleared."
+    ],
+    "latest": ["آخرین انتقال", "Latest migration"],
+    "route": ["{source} به {target}", "{source} to {target}"],
+    "rows-moved": ["{moved} از {total} ردیف منتقل شد", "{moved} of {total} rows moved"],
+    "rows-moved-short": [
+      "{moved, number} از {total, number}",
+      "{moved, number} of {total, number}"
+    ],
+    "rows-counted": ["{total, number} شمرده شد", "{total, number} counted"],
+    "open-migration": ["باز کردن", "Open"],
+    "all-migrations": ["همهٔ انتقال‌ها", "All migrations"],
+    "no-migration": ["هنوز انتقالی درخواست نشده است.", "No migration has been asked for yet."],
+    "start-migration": ["انتقال تازه", "New migration"],
+    "target-required": [
+      "محل مقصد را برگزینید، جز مبدأ.",
+      "Choose where the files go, other than the source."
+    ],
+    "not-started": ["انتقال شروع نشد", "The migration did not start"],
+    "count-now": ["شمارش", "Count"],
+    "move-now": ["شروع انتقال", "Start moving"],
+    "per-kind": ["از هر نوع", "Per kind"],
+    "nothing-to-move": [
+      "در مبدأ چیزی برای انتقال نبود.",
+      "There was nothing at the source to move."
+    ],
+    "progress": ["پیشرفت", "Progress"],
+    "f-source": ["از", "From"],
+    "f-target": ["به", "To"],
+    "f-rows-total": ["ردیف‌ها در آغاز", "Rows at the start"],
+    "f-rows-moved": ["ردیف‌های منتقل‌شده", "Rows moved"],
+    "f-rows-skipped": ["دوباره برداشته‌شده", "Taken again"],
+    "f-rows-failed": ["ناموفق (در مبدأ ماندند)", "Failed (stayed at the source)"],
+    "f-objects": ["فایل‌های کپی‌شده", "Files copied"],
+    "f-bytes": ["حجم کپی‌شده", "Size copied"],
+    "f-asked": ["درخواست", "Asked"],
+    "f-started": ["شروع", "Started"],
+    "f-finished": ["پایان", "Finished"],
+    "f-last-error": ["آخرین خطا", "Last error"],
+    "moving-title": ["در حال انتقال", "Moving"],
+    "moving-body": [
+      "این صفحه هر چند ثانیه خودش به‌روز می‌شود. می‌توانید آن را ببندید؛ کار روی سرور ادامه دارد.",
+      "This page updates itself every few seconds. You can close it: the work goes on at the server."
+    ],
+    "stopping-title": ["در حال توقف", "Stopping"],
+    "stopping-body": [
+      "پیش از ردیف بعدی می‌ایستد. ردیف‌هایی که منتقل شده‌اند منتقل‌شده می‌مانند.",
+      "It stops before the next row. Rows already moved stay moved."
+    ],
+    "gave-up": [
+      "یک ساعت گذشت و این صفحه دیگر خودش نمی‌پرسد. برای دیدن وضعیت تازه، صفحه را دوباره باز کنید.",
+      "An hour has passed and this page has stopped asking. Open it again to see where it has got to."
+    ],
+    "counted-title": ["شمارش تمام شد", "Counted"],
+    "counted-body": [
+      "چیزی منتقل نشد. اگر شمارش درست است، همین انتقال را از {source} به {target} شروع کنید.",
+      "Nothing was moved. If the counts are right, start the same migration from {source} to {target}."
+    ],
+    "moved-title": ["انتقال تمام شد", "Moved"],
+    "moved-body": [
+      "فایل‌ها اکنون در {target} هستند و نسخه‌هایشان در {source} هم مانده است.",
+      "The files are at {target} now, and their copies are still at {source}."
+    ],
+    "moved-switched": [
+      "فایل‌ها اکنون در {target} هستند و {target} محل فعال است. نسخه‌هایشان در {source} هم مانده است.",
+      "The files are at {target} now, and {target} is the active location. Their copies are still at {source}."
+    ],
+    "failed-title": ["انتقال ناموفق بود", "The migration failed"],
+    "failed-body": [
+      "ردیف‌های ناموفق در مبدأ ماندند. یک انتقال تازه آنچه را مانده برمی‌دارد.",
+      "Rows that failed stayed at the source. A new migration takes what is left."
+    ],
+    "cancelled-title": ["متوقف شد", "Cancelled"],
+    "cancelled-body": [
+      "ردیف‌هایی که منتقل شده بودند منتقل‌شده ماندند و فایل‌هایشان در هر دو محل است.",
+      "Rows already moved stayed moved, and their files are at both locations."
+    ],
+    "cancel": ["توقف انتقال", "Stop the migration"],
+    "keep-going": ["ادامه بدهد", "Keep going"],
+    "cancel-title": ["انتقال متوقف شود؟", "Stop this migration?"],
+    "cancel-body": [
+      "پیش از ردیف بعدی می‌ایستد. {rows, number} ردیفی که منتقل شده‌اند منتقل‌شده می‌مانند و فایل‌هایشان در هر دو محل است.",
+      "It stops before the next row. The {rows, plural, one {# row} other {# rows}} already moved stay moved, and their files stay at both locations."
+    ],
+    "move-these": ["انتقال همین فایل‌ها", "Move these files"],
+    "clear": ["پاک کردن نسخه‌های مبدأ", "Remove the source’s copies"],
+    "clear-title": ["نسخه‌های مانده در «{name}»", "The copies left at “{name}”"],
+    "clear-help": [
+      "این انتقال چیزی را از {source} پاک نکرد. این گام جداگانه فقط فایل‌هایی را پاک می‌کند که این انتقال کپی کرد، هیچ ردیفی دیگر به آن‌ها اشاره نمی‌کند و {target} هنوز آن‌ها را دارد.",
+      "This migration deleted nothing at {source}. This separate step removes only the files this migration copied, that no row still names, and that {target} still holds."
+    ],
+    "clear-confirm-title": ["نسخه‌های «{name}» پاک شوند؟", "Remove the copies at “{name}”?"],
+    "clear-confirm-body": [
+      "فایل‌هایی که به {target} منتقل شدند از {source} برای همیشه پاک می‌شوند و برنمی‌گردند. اگر {source} هنوز محل فعال، خصوصی، جایگزین یا آینه است، یا قانون بارگذاری به آن اشاره دارد، سرور نمی‌پذیرد.",
+      "The files moved to {target} are deleted from {source} for good. If {source} is still the active, private, fallback or mirror location, or an upload rule names it, the server refuses."
+    ],
+    "clearing-title": ["در حال پاک کردن نسخه‌های «{name}»", "Removing the copies at “{name}”"],
+    "clearing-body": [
+      "این صفحه وقتی کار تمام شود خبر می‌دهد.",
+      "This page says so when it is done."
+    ],
+    "cleared-title": ["نسخه‌های «{name}» پاک شدند", "The copies at “{name}” are removed"],
+    "cleared-body": [
+      "{count, number} فایل در {when} پاک شد.",
+      "{count, plural, one {# file was} other {# files were}} deleted at {when}."
+    ],
+    "kept-endpoint": [
+      "فایل‌هایی در این محل نگه داشته می‌شوند، پس نشانی سرویس و باکت آن عوض نمی‌شود. برای عوض کردنشان، اول فایل‌ها را با یک انتقال جابه‌جا کنید.",
+      "Files are stored here, so its endpoint and bucket cannot change. To change them, move its files with a migration first."
+    ]
+  }
+}
