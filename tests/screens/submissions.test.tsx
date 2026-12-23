@@ -103,3 +103,51 @@ test("the list is asked for a form by its slug", async () => {
   const asked = sent.find(({ path }) => path === "/admin/submissions/");
   assert.equal(asked?.query?.formSlug, "contact");
 });
+
+test("leads are marked read many at once through core's bulk resource for them", async () => {
+  const { sent } = renderScreen(<SubmissionsScreen view="list" />, {
+    ...as,
+    answer: ({ method, path, body }) => {
+      if (method === "GET" && /^\/admin\/bulk\/submissions\/actions\/?$/.test(path))
+        return {
+          ok: true,
+          status: 200,
+          body: {
+            actions: ["mark_read", "mark_unread", "set_status"].map((action) => ({
+              action,
+              label: action,
+            })),
+          },
+        };
+      if (method === "POST" && /^\/admin\/bulk\/submissions\/?$/.test(path)) {
+        const { ids, action } = body as { ids: string[]; action: string };
+        return {
+          ok: true,
+          status: 200,
+          body: {
+            action,
+            processed: ids.length,
+            succeeded: ids.length,
+            failed: 0,
+            dryRun: false,
+            results: ids.map((id) => ({ id, ok: true })),
+          },
+        };
+      }
+      return null;
+    },
+  });
+  const rows = await screen.findAllByRole("checkbox", { name: /Select/ });
+  fireEvent.click(rows.at(-1)!);
+  assert.equal(screen.queryByRole("button", { name: "Set status" }), null);
+  fireEvent.click(await screen.findByRole("button", { name: "Mark read" }));
+  const confirm = screen.queryByRole("alertdialog");
+  if (confirm) fireEvent.click(within(confirm).getByRole("button", { name: "Mark read" }));
+  await waitFor(() =>
+    assert.ok(
+      sent.some(({ method, path }) => method === "POST" && /\/admin\/bulk\/submissions/.test(path)),
+    ),
+  );
+  const run = sent.find(({ method }) => method === "POST")!;
+  assert.equal((run.body as { action: string }).action, "mark_read");
+});

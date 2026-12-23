@@ -1,4 +1,10 @@
-import { getSubmission, listForms, listSubmissions } from "@/lib/api/generated/quarkino-operations";
+import {
+  getSubmission,
+  listBulkActions,
+  listForms,
+  listSubmissions,
+  runBulkAction,
+} from "@/lib/api/generated/quarkino-operations";
 import type { Answer, Body, Row } from "@/lib/api/shapes";
 import { formatDateTime, metaLine } from "@/lib/format";
 import type {
@@ -109,6 +115,15 @@ const list: ListBinding<Listed> = {
         { value: "true", label: words("read") },
       ],
     },
+  },
+  // Core's bulk resource for leads: read and unread take nothing more, each id answered for.
+  bulk: {
+    operation: runBulkAction,
+    offered: listBulkActions,
+    params: { resource: "submissions" },
+    acts: { "mark-read": "mark_read", "mark-unread": "mark_unread" },
+    most: 200,
+    subject: "leads",
   },
 };
 
