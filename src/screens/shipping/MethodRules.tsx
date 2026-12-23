@@ -1,38 +1,39 @@
 "use client";
 import * as React from "react";
 
-import { Chips } from "@/lib/pages/cells";
+import { Skeleton, SkeletonText } from "@/components/ui/skeleton";
 import { usePage } from "@/lib/pages/PageProvider";
 
-import { asRules, kindOfRule, typesOf } from "./rules";
-import { useRuleSummaries } from "./rules-field";
+import { asRules, offeredTypes, typeName, typeOf } from "./rules";
+import { RuleHeading, useRuleSummaries, useRuleTypes, useRuleWords } from "./rules-field";
 import type { Method } from "./shipping";
 
 /** The rules of a method in their order, each with a line that says what it does. */
 export function MethodRules({ record }: { record: Method }) {
   const { words } = usePage().reading;
   const rules = asRules(record.rules);
+  const described = useRuleTypes();
   const summaries = useRuleSummaries(rules);
   if (rules.length === 0) {
     return <p className="text-theme-sm text-foreground-muted">{words("no-rules")}</p>;
   }
+  if (described.loading) return <SkeletonText lines={rules.length} />;
   return (
-    <ol className="flex flex-col gap-4">
-      {rules.map(({ type }, index) => {
-        const kind = kindOfRule(type);
-        return (
+    <div className="flex flex-col gap-4">
+      {described.failed && (
+        <p className="text-theme-sm text-foreground-muted">{words("rule-types-failed")}</p>
+      )}
+      <ol className="flex flex-col gap-4">
+        {rules.map((rule, index) => (
           <li key={index} className="flex flex-col gap-1">
             <span className="flex flex-wrap items-center gap-2">
-              <bdi className="text-foreground font-medium">
-                {kind ? words(`rule.${type}`) : type}
-              </bdi>
-              <Chips chips={[{ label: words(kind ?? "module-rule"), tone: "neutral" }]} />
+              <RuleHeading rule={rule} type={typeOf(described.types ?? [], rule.type)} />
             </span>
             <p className="text-theme-sm text-foreground-muted">{summaries[index]}</p>
           </li>
-        );
-      })}
-    </ol>
+        ))}
+      </ol>
+    </div>
   );
 }
 
@@ -40,24 +41,39 @@ export function MethodRules({ record }: { record: Method }) {
 export function RuleTypes() {
   const { reading, t } = usePage();
   const { words } = reading;
+  const has = useRuleWords();
+  const described = useRuleTypes();
+  const types = described.types ?? [];
   return (
     <div className="flex flex-col gap-4">
       <p className="text-theme-sm text-foreground-muted">
         {t("views.methodForm.side.rule-types.body")}
       </p>
-      {(["gate", "price"] as const).map((kind) => (
-        <div key={kind} className="flex flex-col gap-2">
-          <p className="text-theme-sm text-foreground font-medium">{words(`kind-${kind}`)}</p>
-          <ul className="flex flex-col gap-2">
-            {typesOf(kind).map((type) => (
-              <li key={type} className="text-theme-xs text-foreground-muted">
-                <span className="text-foreground block">{words(`rule.${type}`)}</span>
-                {words(`about.${type}`)}
-              </li>
-            ))}
-          </ul>
-        </div>
-      ))}
+      {described.loading && <Skeleton className="h-24 w-full" />}
+      {described.failed && (
+        <p className="text-theme-sm text-foreground-muted">{words("rule-types-failed")}</p>
+      )}
+      {(["gate", "rate"] as const).map((kind) => {
+        const offered = offeredTypes(types, kind);
+        if (offered.length === 0) return null;
+        return (
+          <div key={kind} className="flex flex-col gap-2">
+            <p className="text-theme-sm text-foreground font-medium">
+              {words(`kind-${kind === "gate" ? "gate" : "price"}`)}
+            </p>
+            <ul className="flex flex-col gap-2">
+              {offered.map((one) => (
+                <li key={one.type} className="text-theme-xs text-foreground-muted">
+                  <span className="text-foreground block">
+                    {typeName(one, one.type, reading, has)}
+                  </span>
+                  {has.has(`about.${one.type}`) && words(`about.${one.type}`)}
+                </li>
+              ))}
+            </ul>
+          </div>
+        );
+      })}
     </div>
   );
 }

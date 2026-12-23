@@ -199,8 +199,8 @@
       "A condition says whether the method is offered, a price rule what it costs. With no price rule, the zone’s rate is used."
     ],
     "views.methodForm.sections.pricing-and-gate-rules.fields.rules.help": [
-      "قاعده‌های قیمت به همین ترتیب اجرا می‌شوند؛ با پیکان‌ها جابه‌جایشان کنید. مبلغ‌ها به ارز اصلی فروشگاه است.",
-      "Price rules run in this order; move them with the arrows. Amounts are in the shop’s main currency."
+      "قاعده‌های قیمت به همین ترتیب اجرا می‌شوند؛ با پیکان‌ها جابه‌جایشان کنید. مبلغ‌ها با واحد ارز اصلی فروشگاه نوشته می‌شوند؛ هر مبلغی که به ارز سفارش خوانده می‌شود، کنارش گفته شده است.",
+      "Price rules run in this order; move them with the arrows. Amounts are typed in the shop’s main currency; one read in the order’s currency says so beside it."
     ],
     "views.methodForm.sections.more.fields.tax.help": [
       "خالی: بدون کلاس مالیاتی.",
@@ -527,10 +527,8 @@
     "unit-percent": ["درصد", "%"],
     "weight": ["{kg, number} کیلوگرم", "{kg, number} kg"],
     "tier-add": ["افزودن پله", "Add a band"],
-    "tier-up-to-amount": ["تا مبلغ سفارش", "Order value up to"],
-    "tier-up-to-weight": ["تا وزن", "Weight up to"],
     "tier-open-placeholder": ["و بیشتر", "and above"],
-    "tier-fee": ["هزینه", "Fee"],
+    "row-add": ["افزودن ردیف", "Add a row"],
     "tier-up-to": ["تا {bound}: {fee}", "up to {bound}: {fee}"],
     "tier-open": ["بیشتر از آن: {fee}", "above that: {fee}"],
     "tier-separator": ["، ", "; "],
@@ -540,14 +538,23 @@
       "شناسهٔ هر مجموعه را بنویسید و Enter بزنید.",
       "Type each collection’s id and press Enter."
     ],
-    "product-kind.PHYSICAL": ["کالای فیزیکی", "Physical goods"],
-    "product-kind.DIGITAL": ["کالای دیجیتال", "Digital goods"],
-    "product-kind.SERVICE": ["خدمت", "Service"],
     "sum.module": [
       "افزونه‌ای این قاعده را گذاشته است؛ همان‌طور که هست نگه داشته می‌شود.",
       "Set by an add-on; it is kept as it is."
     ],
     "sum.unfinished": ["هنوز کامل نشده است.", "Not finished yet."],
+    "sum.unread": [
+      "جزئیاتش خوانده نشد؛ همان‌طور که هست نگه داشته می‌شود.",
+      "Its details could not be read; it is kept as it is."
+    ],
+    "sum.plain": ["{rule}: {settings}", "{rule}: {settings}"],
+    "sum.setting": ["{setting} {value}", "{setting} {value}"],
+    "sum.rows": ["{count, plural, other {# ردیف}}", "{count, plural, one {# row} other {# rows}}"],
+    "length": ["{cm, number} سانتی‌متر", "{cm, number} cm"],
+    "rule-types-failed": [
+      "فهرست نوع قاعده‌ها خوانده نشد. قاعده‌های فعلی همان‌طور که هستند می‌مانند؛ بعداً دوباره امتحان کنید.",
+      "The kinds of rule could not be read. The rules there are stay as they are; try again later."
+    ],
     "sum.destination": ["فقط برای ارسال به {places}", "Only for delivery to {places}"],
     "sum.dimension_limit": [
       "نه برای کالایی که ضلعی بلندتر از {cm, number} سانتی‌متر دارد",
@@ -592,7 +599,16 @@
       "مقدار کمینه از بیشینه بزرگ‌تر است.",
       "The lower end is above the upper end."
     ],
-    "problem.divisor": ["تقسیم‌کننده باید ۱ یا بیشتر باشد.", "The divisor must be 1 or more."],
+    "problem.at-least": [
+      "«{field}» باید {min, number} یا بیشتر باشد.",
+      "“{field}” must be {min, number} or more."
+    ],
+    "problem.at-most": [
+      "«{field}» باید {max, number} یا کمتر باشد.",
+      "“{field}” must be {max, number} or less."
+    ],
+    "problem.no-rows": ["دست‌کم یک ردیف اضافه کنید.", "Add at least one row."],
+    "problem.row-required": ["در هر ردیف «{field}» را پر کنید.", "Fill in “{field}” on every row."],
     "problem.no-tiers": ["دست‌کم یک پله اضافه کنید.", "Add at least one band."],
     "problem.tier-fee": ["هر پله هزینه لازم دارد.", "Every band needs a fee."],
     "problem.open-tier": [
@@ -703,6 +719,10 @@
     "label.flat.amountMinor": ["هزینه", "Fee"],
     "label.tiered_by_price.tiers": ["پله‌ها", "Bands"],
     "label.tiered_by_weight.tiers": ["پله‌ها", "Bands"],
+    "label.tiered_by_price.tiers-upToMinor": ["تا مبلغ سفارش", "Order value up to"],
+    "label.tiered_by_price.tiers-amountMinor": ["هزینه", "Fee"],
+    "label.tiered_by_weight.tiers-upToGrams": ["تا وزن", "Weight up to"],
+    "label.tiered_by_weight.tiers-amountMinor": ["هزینه", "Fee"],
     "label.per_item.amountMinor": ["هزینهٔ هر کالا", "Fee for each item"],
     "label.per_kg.amountMinor": ["هزینهٔ هر کیلوگرم", "Fee for each kilogram"],
     "label.free_over_threshold.thresholdMinor": ["رایگان از مبلغ", "Free from"],
@@ -723,6 +743,10 @@
     "setting-kept": ["جای دیگری تنظیم شده و همان‌طور می‌ماند", "Set elsewhere and kept as it is"],
     "setting-yes": ["بله", "Yes"],
     "setting-no": ["خیر", "No"],
+    "settings-unread": [
+      "تنظیم‌های این اتصال خوانده نشد. هر تنظیم را با نام و مقدارش بنویسید.",
+      "This connection’s settings could not be read. Type each one as a name and a value."
+    ],
     "sum.weight-between": [
       "فقط برای بسته‌های {from, number} تا {to, number} کیلوگرم",
       "Only for parcels of {from, number} to {to, number} kg"
@@ -758,6 +782,10 @@
     "help.order-currency": [
       "به ارزِ سفارشی که قیمت‌گذاری می‌شود؛ اینجا با واحدهای ارز اصلی فروشگاه نوشته می‌شود.",
       "In the currency of the order being priced, counted here in the shop’s currency’s units."
+    ],
+    "help.order-currency-bounds": [
+      "سقف هر پله به ارزِ سفارشی که قیمت‌گذاری می‌شود خوانده می‌شود؛ اینجا با واحدهای ارز اصلی فروشگاه نوشته می‌شود.",
+      "Each band’s top is read in the currency of the order being priced, counted here in the shop’s currency’s units."
     ],
     "iso-day.1": ["دوشنبه", "Mon"],
     "iso-day.2": ["سه‌شنبه", "Tue"],

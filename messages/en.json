@@ -13953,7 +13953,7 @@
               "fields": {
                 "rules": {
                   "label": "Rules",
-                  "help": "Price rules run in this order; move them with the arrows. Amounts are in the shop’s main currency."
+                  "help": "Price rules run in this order; move them with the arrows. Amounts are typed in the shop’s main currency; one read in the order’s currency says so beside it."
                 }
               }
             },
@@ -14317,12 +14317,7 @@
               "label": "To",
               "help": "Before midnight."
             },
-            "on": {
-              "label": "On"
-            },
             "days": {
-              "label": "Days offered",
-              "help": "None ticked means every day the method delivers.",
               "options": {
                 "saturday": {
                   "label": "Saturday"
@@ -14345,7 +14340,12 @@
                 "friday": {
                   "label": "Friday"
                 }
-              }
+              },
+              "label": "Days offered",
+              "help": "None ticked means every day the method delivers."
+            },
+            "on": {
+              "label": "On"
             }
           },
           "title": "New slot",
@@ -14370,12 +14370,7 @@
               "label": "To",
               "help": "Before midnight."
             },
-            "on": {
-              "label": "On"
-            },
             "days": {
-              "label": "Days offered",
-              "help": "None ticked means every day the method delivers.",
               "options": {
                 "saturday": {
                   "label": "Saturday"
@@ -14398,7 +14393,12 @@
                 "friday": {
                   "label": "Friday"
                 }
-              }
+              },
+              "label": "Days offered",
+              "help": "None ticked means every day the method delivers."
+            },
+            "on": {
+              "label": "On"
             }
           },
           "title": "Slot {name}",
@@ -14589,10 +14589,8 @@
         "unit-percent": "%",
         "weight": "{kg, number} kg",
         "tier-add": "Add a band",
-        "tier-up-to-amount": "Order value up to",
-        "tier-up-to-weight": "Weight up to",
         "tier-open-placeholder": "and above",
-        "tier-fee": "Fee",
+        "row-add": "Add a row",
         "tier-up-to": "up to {bound}: {fee}",
         "tier-open": "above that: {fee}",
         "tier-separator": "; ",
@@ -14600,16 +14598,16 @@
         "regions-of-country": "Show the provinces of…",
         "help": {
           "collections": "Type each collection’s id and press Enter.",
-          "order-currency": "In the currency of the order being priced, counted here in the shop’s currency’s units."
-        },
-        "product-kind": {
-          "PHYSICAL": "Physical goods",
-          "DIGITAL": "Digital goods",
-          "SERVICE": "Service"
+          "order-currency": "In the currency of the order being priced, counted here in the shop’s currency’s units.",
+          "order-currency-bounds": "Each band’s top is read in the currency of the order being priced, counted here in the shop’s currency’s units."
         },
         "sum": {
           "module": "Set by an add-on; it is kept as it is.",
           "unfinished": "Not finished yet.",
+          "unread": "Its details could not be read; it is kept as it is.",
+          "plain": "{rule}: {settings}",
+          "setting": "{setting} {value}",
+          "rows": "{count, plural, one {# row} other {# rows}}",
           "destination": "Only for delivery to {places}",
           "dimension_limit": "Not for an item with a side longer than {cm, number} cm",
           "category_allow": "{count, plural, one {Only when every item is in the chosen collection} other {Only when every item is in one of # chosen collections}}",
@@ -14637,11 +14635,16 @@
           "items-from": "Only for orders of {from, number} items or more",
           "items-to": "Only for orders of up to {to, number} items"
         },
+        "length": "{cm, number} cm",
+        "rule-types-failed": "The kinds of rule could not be read. The rules there are stay as they are; try again later.",
         "problem": {
           "required": "Fill in “{field}”.",
           "one-of": "Give at least one of the two.",
           "range": "The lower end is above the upper end.",
-          "divisor": "The divisor must be 1 or more.",
+          "at-least": "“{field}” must be {min, number} or more.",
+          "at-most": "“{field}” must be {max, number} or less.",
+          "no-rows": "Add at least one row.",
+          "row-required": "Fill in “{field}” on every row.",
           "no-tiers": "Add at least one band.",
           "tier-fee": "Every band needs a fee.",
           "open-tier": "Only the last band can be left open.",
@@ -14706,10 +14709,14 @@
             "amountMinor": "Fee"
           },
           "tiered_by_price": {
-            "tiers": "Bands"
+            "tiers": "Bands",
+            "tiers-upToMinor": "Order value up to",
+            "tiers-amountMinor": "Fee"
           },
           "tiered_by_weight": {
-            "tiers": "Bands"
+            "tiers": "Bands",
+            "tiers-upToGrams": "Weight up to",
+            "tiers-amountMinor": "Fee"
           },
           "per_item": {
             "amountMinor": "Fee for each item"
@@ -14750,7 +14757,9 @@
         "setting-kept": "Set elsewhere and kept as it is",
         "setting-yes": "Yes",
         "setting-no": "No",
+        "settings-unread": "This connection’s settings could not be read. Type each one as a name and a value.",
         "places-failed": "The list of countries and provinces could not be read. What is chosen stays; try again later.",
+        "every-day": "Every day",
         "iso-day": {
           "1": "Mon",
           "2": "Tue",
@@ -14759,8 +14768,7 @@
           "5": "Fri",
           "6": "Sat",
           "7": "Sun"
-        },
-        "every-day": "Every day"
+        }
       }
     },
     "spec-forms": {

@@ -1608,6 +1608,21 @@ const EXCHANGES: Exchange[] = [
   },
   {
     operation: operations.updateShippingCarrier,
+    params: { id: "car_lockers_old" },
+    body: { settings: { serviceLevel: "express", region: "north" } },
+  },
+  {
+    operation: operations.createShippingCarrier,
+    body: {
+      key: "lockers",
+      name: "Lockers",
+      providerKey: "parcel_example",
+      settings: { serviceLevel: "express" },
+    },
+    status: 201,
+  },
+  {
+    operation: operations.updateShippingCarrier,
     params: { id: "car_sample" },
     body: { credentials: { accountId: "x", apiKey: null } },
   },
