@@ -25,6 +25,9 @@ const DRAFTS: RecordSource<ListedOrder[]> = {
 const STALE = "order_desk.version_stale";
 const MISSING = "order_desk.version_required";
 
+/** The request's own name for the draft, where a refusal about it lands. */
+const DRAFT: keyof Body<"convertReservation"> = "orderId";
+
 const text = (value: unknown) => (typeof value === "string" ? value.trim() : "");
 
 /**
@@ -43,7 +46,7 @@ export function ConvertDialog({ record, onClose }: CustomDialogProps) {
 
   const bindings: FieldBindings = {
     draft: {
-      name: "orderId",
+      name: DRAFT,
       options: () =>
         drafts.map((draft) => ({
           value: draft.id,
@@ -81,11 +84,11 @@ export function ConvertDialog({ record, onClose }: CustomDialogProps) {
       id="convert"
       values={{ name: pieceOf(hold) }}
       bindings={bindings}
-      initial={{ orderId: drafts[0]?.id }}
+      initial={{ [DRAFT]: drafts[0]?.id }}
       onClose={onClose}
       instead={instead}
       onSubmit={async (values) => {
-        const orderId = text(values.orderId);
+        const orderId = text(values[DRAFT]);
         const draft = drafts.find(({ id }) => id === orderId);
         const body: Body<"convertReservation"> = { orderId };
         try {
