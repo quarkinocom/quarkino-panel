@@ -498,6 +498,8 @@ export function convertScreen(drawing, recipe, { operations, icons }) {
         return {
           ...base,
           editPath: recipe.editPaths?.[id],
+          // What an edit does besides saving: disable, back to draft, delete.
+          more: actions(`${at}.more`, entry.more),
           sections: each(
             `${at}.sections`,
             entry.sections,

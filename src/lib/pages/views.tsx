@@ -22,7 +22,7 @@ import { cn } from "@/lib/cn";
 import type { FormValues } from "@/lib/forms/types";
 
 import { ActionButton, ActionButtons, PageActions } from "./actions";
-import type { AskedAgain, FormBinding, ListBinding, RecordBinding } from "./binding";
+import type { AskedAgain, Chip, FormBinding, ListBinding, RecordBinding } from "./binding";
 import { Chips } from "./cells";
 import { useChoices } from "./choices";
 import { PageBulk, type Ticked } from "./bulk";
@@ -64,11 +64,14 @@ function PageFrame({
   view,
   title,
   subject = NO_SUBJECT,
+  chips = [],
   children,
 }: {
   view: PageView;
   title: string;
   subject?: Subject;
+  /** Beside the title: the record's state, or that what the page makes is experimental. */
+  chips?: readonly Chip[];
   children: React.ReactNode;
 }) {
   const { t } = usePage();
@@ -90,14 +93,17 @@ function PageFrame({
         <header className="flex flex-col gap-4 md:flex-row md:flex-wrap md:items-start md:justify-between">
           <div className="flex min-w-0 flex-col gap-1 md:flex-1">
             <div className="flex items-start justify-between gap-2">
-              <h1
-                className={cn(
-                  "text-title-sm text-foreground font-semibold text-balance",
-                  view.kind === "form" && "max-lg:[[data-shell-title]_&]:sr-only",
-                )}
-              >
-                {title}
-              </h1>
+              <div className="flex min-w-0 flex-wrap items-center gap-3">
+                <h1
+                  className={cn(
+                    "text-title-sm text-foreground font-semibold text-balance",
+                    view.kind === "form" && "max-lg:[[data-shell-title]_&]:sr-only",
+                  )}
+                >
+                  {title}
+                </h1>
+                {chips.length > 0 && <Chips chips={chips} />}
+              </div>
               {phone && (
                 <PageActions
                   actions={view.actions}
@@ -429,6 +435,7 @@ export function FormView({
   editing: boolean;
 }) {
   const { config, params, offered, perform, reading, t, tools } = usePage();
+  const tPages = useTranslations("pages");
   const { session } = useSession();
   const edit = editing ? binding.edit : undefined;
   const start = editing ? undefined : binding.from?.(params);
@@ -521,8 +528,24 @@ export function FormView({
     );
   };
 
+  // What the form is about, for the actions behind `⋯`, which only an edit has.
+  const subject: Subject =
+    edit && loaded ? { record, name: edit.name(record), params } : NO_SUBJECT;
+  const chips: Chip[] = [
+    ...(edit && loaded ? (edit.chips?.(record, reading) ?? []) : []),
+    // A resource the backend still calls experimental says so where it is made.
+    ...(operation?.experimental
+      ? [{ label: tPages("experimental"), tone: "warning" as const }]
+      : []),
+  ];
+
   return (
-    <PageFrame view={edit ? { ...view, subtitle: undefined } : view} title={title}>
+    <PageFrame
+      view={edit ? { ...view, subtitle: undefined } : { ...view, more: undefined }}
+      title={title}
+      subject={subject}
+      chips={chips}
+    >
       {body()}
     </PageFrame>
   );

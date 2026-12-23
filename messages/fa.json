@@ -1409,7 +1409,8 @@
     "file-later": "فایل در حال آماده‌سازی است",
     "file-later-body": "کمی زمان می‌برد. وقتی آماده شد، در بخش خروجی‌ها می‌بینید.",
     "toman": "تومان",
-    "minor-units": "{amount} {currency}، به کوچک‌ترین واحد"
+    "minor-units": "{amount} {currency}، به کوچک‌ترین واحد",
+    "experimental": "آزمایشی"
   },
   "screens": {
     "currencies": {
@@ -7220,7 +7221,7 @@
           }
         },
         "edit": {
-          "title": "ویرایش «{name}»",
+          "title": "{name}",
           "actions": {
             "export-leads": {
               "label": "خروجی پیام‌ها"
@@ -7230,6 +7231,18 @@
             "where-this-form-is-used": {
               "title": "پرسش‌های این فرم",
               "note": "هر بار ذخیرهٔ پرسش‌ها، کل مجموعه را جایگزین می‌کند."
+            }
+          },
+          "more": {
+            "disable": {
+              "label": "غیرفعال کردن"
+            },
+            "back-to-draft": {
+              "label": "برگرداندن به پیش‌نویس",
+              "toast": "فرم پیش‌نویس شد؛ نشانی عمومی بسته شد"
+            },
+            "delete-form": {
+              "label": "حذف"
             }
           },
           "sections": {
@@ -7396,6 +7409,11 @@
             "an-edit-reaches-everywhere": {
               "title": "ویرایش همه‌جا اثر می‌کند",
               "body": "این پرسش میان همهٔ فرم‌هایی که از آن استفاده می‌کنند مشترک است و هر تغییرش به همه می‌رسد."
+            }
+          },
+          "more": {
+            "delete": {
+              "label": "حذف"
             }
           },
           "sections": {

@@ -110,6 +110,7 @@ const edit: FormBinding<Form> = {
     source: formSource,
     operation: updateForm,
     name: ({ title }) => title ?? "",
+    chips: (form, reading) => [standing(form.status, reading)],
     initial: (form) => ({
       title: form.title ?? "",
       slug: form.slug ?? "",
@@ -280,6 +281,14 @@ export const binding: PageBinding = {
   actions: {
     publish: { when: ({ status }: Listed) => status !== "PUBLISHED" },
     disable: { when: ({ status }: Listed) => status === "PUBLISHED" },
+    // On the form's own page: no longer taken, and its public address closes.
+    "back-to-draft": {
+      when: ({ status }: Listed) => status !== undefined && status !== "DRAFT",
+      request: ({ id }: Listed) => ({
+        params: { id: id ?? "" },
+        body: { status: "DRAFT" } satisfies Body<"updateForm">,
+      }),
+    },
     retire: {
       when: ({ isActive }: Bank) => isActive !== false,
       request: ({ id }: Bank) => ({
