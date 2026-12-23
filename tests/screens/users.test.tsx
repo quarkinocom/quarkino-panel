@@ -250,3 +250,20 @@ test("the list says the day somebody joined, not how long ago", async () => {
   // The last sign-in stays relative; the day joined is a date with its year.
   assert.match(row.textContent ?? "", /[A-Z][a-z]{2} \d{1,2}, 20\d\d/);
 });
+
+test("a person's page lists their latest orders, and leads to the rest", async () => {
+  const { sent } = show(<UsersScreen view="detail" params={negar} />, {
+    permissions: ["users.*", "roles.*", "orders.list"],
+  });
+  assert.ok((await screen.findAllByText("Recent orders")).length > 0);
+  await waitFor(() =>
+    assert.ok(
+      sent.some(
+        ({ method, path, query }) =>
+          method === "GET" && /^\/admin\/orders\/?$/.test(path) && query?.ownerId === "usr_negar",
+      ),
+    ),
+  );
+  const all = await screen.findByRole("link", { name: "All in Orders" });
+  assert.match(all.getAttribute("href") ?? "", /^\/commerce\/orders\?q=negar%40example\.com/);
+});

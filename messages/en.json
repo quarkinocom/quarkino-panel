@@ -4248,6 +4248,28 @@
                       "label": "Newsletter consent"
                     }
                   }
+                },
+                "recent-orders": {
+                  "title": "Recent orders",
+                  "actions": {
+                    "all-in-orders": {
+                      "label": "All in Orders"
+                    }
+                  },
+                  "columns": {
+                    "n": {
+                      "label": "Order"
+                    },
+                    "d": {
+                      "label": "Date"
+                    },
+                    "t": {
+                      "label": "Total"
+                    },
+                    "s": {
+                      "label": "Status"
+                    }
+                  }
                 }
               }
             },
@@ -4336,8 +4358,7 @@
                   "placeholder": "+989120000000"
                 },
                 "locale": {
-                  "label": "Language",
-                  "help": "The language their emails and the site speak to them in. Left empty, the instance default."
+                  "label": "Language"
                 }
               }
             },
@@ -4380,11 +4401,11 @@
                   "label": "Mobile",
                   "help": "With the country code and no spaces, like +989120000000."
                 },
-                "consent": {
-                  "label": "Newsletter consent"
-                },
                 "locale": {
                   "label": "Language"
+                },
+                "consent": {
+                  "label": "Newsletter consent"
                 }
               }
             }
@@ -4577,7 +4598,19 @@
             "name": "Support"
           }
         },
-        "delete-word": "DELETE"
+        "delete-word": "DELETE",
+        "order-state": {
+          "draft": "Draft",
+          "pending_payment": "Pending payment",
+          "paid": "Paid",
+          "handed_to_courier": "Handed to courier",
+          "shipped": "Shipped",
+          "out_for_delivery": "Out for delivery",
+          "delivered": "Delivered",
+          "cancelled": "Cancelled",
+          "refunded": "Refunded"
+        },
+        "no-orders": "No orders yet"
       }
     },
     "profile-fields": {
