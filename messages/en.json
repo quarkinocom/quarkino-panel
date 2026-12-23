@@ -1730,6 +1730,12 @@
                     },
                     "roles": {
                       "label": "Roles"
+                    },
+                    "acting-organisation": {
+                      "label": "Acting organisation"
+                    },
+                    "password": {
+                      "label": "Password"
                     }
                   }
                 },
@@ -2352,6 +2358,21 @@
             "label": "Offers and reminders",
             "description": "Messages inviting you back. Off unless you switch them on."
           }
+        },
+        "name-and-email": "{name} • {email}",
+        "app-mark": {
+          "on": "Authenticator app: on",
+          "off": "Authenticator app: off"
+        },
+        "direction": {
+          "rtl": "Right to left",
+          "ltr": "Left to right"
+        },
+        "channels": "Channels",
+        "mandatory-because": "Mandatory: {reason}",
+        "password": {
+          "set": "Set",
+          "not-set": "None"
         }
       }
     },
@@ -24474,6 +24495,12 @@
             }
           },
           "filters": {
+            "actor": {
+              "label": "Actor"
+            },
+            "target-type": {
+              "label": "Target type"
+            },
             "when": {
               "label": "When"
             }
@@ -24501,6 +24528,14 @@
           "empty": {
             "title": "Nothing recorded yet",
             "body": "Operators’ acts, such as a role or setting change, are recorded here. Reads are not."
+          },
+          "rowActions": {
+            "entry-details": {
+              "label": "Entry details"
+            },
+            "everything-by-this-actor": {
+              "label": "Everything by this actor"
+            }
           }
         },
         "visits": {

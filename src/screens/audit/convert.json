@@ -67,24 +67,8 @@
       "why": "Saved views come with their own control, and the contract has no catalogue of action codes to build them from."
     },
     {
-      "at": "views.list.filters.actor",
-      "why": "It needs a person's id, and no picker is drawn for the people list."
-    },
-    {
       "at": "views.list.filters.action",
-      "why": "The contract has no catalogue of action codes to offer."
-    },
-    {
-      "at": "views.list.filters.target-type",
-      "why": "The contract has no catalogue of target types to offer."
-    },
-    {
-      "at": "views.list.rowActions.entry-details",
-      "why": "The row already opens the entry, and the by-id read is experimental."
-    },
-    {
-      "at": "views.list.rowActions.everything-by-this-actor",
-      "why": "It needs the actor filter, which no picker draws."
+      "why": "The contract has no catalogue of action codes to offer, and the filter matches a code exactly."
     },
     {
       "at": "views.list.rowActions.target-s-change-history",
@@ -137,6 +121,13 @@
     {
       "at": "dialogs.export.callout",
       "why": "It claims what the operator does not hold; the server refuses what is not allowed."
+    }
+  ],
+  "ops": [
+    {
+      "at": "views.list.rowActions.0",
+      "op": "listAuditLogs",
+      "why": "getAuditLog is experimental, so a menu entry asking for it is offered to nobody; the entry is read out of the list, which asks for the same audit permission family."
     }
   ]
 }

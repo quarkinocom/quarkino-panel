@@ -122,7 +122,7 @@ export interface FieldChoice {
 export interface ChoiceSource {
   operation: Operation;
   params?(page: PageParams): PageParams;
-  /** For a search: what the operation is always asked for, by the record the form is about. */
+  /** What the operation is always asked for, by the record the form is about, if any. */
   query?(page: PageParams, about: never): Pick<ListQuery, "filters" | "sort">;
   /** For an operation that answers every row at once. */
   pick?(answer: never): readonly unknown[];
@@ -307,6 +307,8 @@ export interface RecordBinding<T> {
    * own, so a tab whose count failed is still a tab. `null` shows no number.
    */
   counts?: RecordSource<Readonly<Record<string, number | null>>>;
+  /** A count beside a tab's name, by the tab's id, read on its own. `null` shows none. */
+  tabCounts?: Readonly<Record<string, RecordSource<number | null>>>;
 }
 
 /** What a dialog is opened with when the server wants to be told twice. */
