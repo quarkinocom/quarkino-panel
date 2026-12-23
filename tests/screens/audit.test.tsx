@@ -17,13 +17,16 @@ const visit = (visitId: string) => <AuditScreen view="visit" params={{ visitId }
 
 test("the list draws who did what, and an erased account is marked", async () => {
   renderScreen(list, as);
-  const row = await screen.findByRole("row", { name: /role\.capabilities_change/ });
-  assert.ok(within(row).getByText("Negar Rezaei"));
-  assert.ok(within(row).getByText("role"));
-  const erased = screen.getByRole("row", { name: /setting\.update/ });
-  assert.ok(within(erased).getByText("Erased account"));
+  const row = await screen.findByRole("row", { name: /Negar Rezaei/ });
+  // The action and the record's type are words, never the server's keys.
+  assert.ok(within(row).getByText("a role"));
+  assert.ok(!(row.textContent ?? "").includes("capabilities_change"));
+  const erased = screen.getByRole("row", { name: /a setting/ });
+  // The server's English stand-in for an erased account's name is not shown.
+  assert.ok(within(erased).getAllByText("Erased account").length > 0);
+  assert.ok(within(erased).queryByText("Former member") === null);
   // Nobody is named for an act of the system, and a service client is only its id.
-  assert.ok(within(screen.getByRole("row", { name: /export\.request/ })).getByText("svc_ledger"));
+  assert.ok(within(screen.getByRole("row", { name: /svc_ledger/ })).getByText("svc_ledger"));
 });
 
 test("a refused list is refused, and the log offers nothing to delete or edit", async () => {
@@ -45,7 +48,7 @@ test("an entry opens from its row, shows what was recorded, and sends nothing", 
 
 test("the log offers no row action that writes", async () => {
   renderScreen(list, as);
-  const row = await screen.findByRole("row", { name: /role\.capabilities_change/ });
+  const row = await screen.findByRole("row", { name: /Negar Rezaei/ });
   assert.ok(within(row).queryAllByRole("button", { name: /delete|remove|edit/i }).length === 0);
 });
 

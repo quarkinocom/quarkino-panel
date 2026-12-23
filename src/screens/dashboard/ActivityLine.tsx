@@ -7,63 +7,10 @@ import { getUser } from "@/lib/api/generated/quarkino-operations";
 import { useDetail } from "@/lib/api/react/hooks";
 import type { Answer } from "@/lib/api/shapes";
 import { fillPath } from "@/lib/pages/schema";
+import { knownType, subjectOf, targetOf, verbOf } from "@/screens/audit/activity";
 
-const WORD = /^[a-z0-9_]+$/;
 /** The server's actor when nobody did it. */
 const SYSTEM = "system";
-
-/**
- * The verb an action ends in, under the one name the messages keep for it.
- * An audit action is `<subject>.<verb>`, and the verbs were written in two
- * tenses and a few synonyms over the years.
- */
-const VERB: Readonly<Record<string, string>> = {
-  created: "create",
-  add: "create",
-  added: "create",
-  updated: "update",
-  edited: "update",
-  change: "update",
-  deleted: "delete",
-  force_deleted: "delete",
-  restored: "restore",
-  published: "publish",
-  status_changed: "status_change",
-  enabled: "enable",
-  activate: "enable",
-  disabled: "disable",
-  deactivate: "disable",
-  applied: "apply",
-  moderated: "moderate",
-  revoked: "revoke",
-  removed: "remove",
-  approved: "approve",
-  rejected: "reject",
-  cancelled: "cancel",
-  completed: "complete",
-  confirmed: "confirm",
-  opened: "open",
-  uploaded: "upload",
-  downloaded: "download",
-  sent: "send",
-  assigned: "assign",
-  tested: "test",
-  started: "start",
-  reported: "report",
-};
-
-const verbOf = (action: string) => {
-  const last = action.split(".").at(-1) ?? "";
-  return VERB[last] ?? last;
-};
-
-/** `type:id`, or a bare type for an act on something with no id of its own. */
-export function targetOf(target: string): { type: string; id: string | null } {
-  const at = target.indexOf(":");
-  return at < 0
-    ? { type: target, id: null }
-    : { type: target.slice(0, at), id: target.slice(at + 1) || null };
-}
 
 type Person = Answer<"getUser">["user"];
 
@@ -103,16 +50,16 @@ export function ActivityLine({
   action: string;
   target: string;
 }) {
-  const t = useTranslations("screens.dashboard.activity");
+  const t = useTranslations("screens.audit.words.activity");
   const person = actor && actor !== SYSTEM ? actor : null;
   const name = useActorName(person);
-  // With no target the action's own subject says what it was done to.
-  const { type, id } = target ? targetOf(target) : { type: action.split(".")[0] ?? "", id: null };
+  const { type, id } = target ? targetOf(target) : { type: subjectOf(action), id: null };
 
   const who = person ? (name ?? t("someone")) : t("system");
-  const what = WORD.test(type) && t.has(`target.${type}`) ? t(`target.${type}`) : t("thing");
+  const known = knownType(type);
+  const what = known ? t(`target.${known}`) : t("thing");
   const verb = verbOf(action);
-  const key = WORD.test(verb) && t.has(`verb.${verb}`) ? `verb.${verb}` : "fallback";
+  const key = verb ? `verb.${verb}` : "fallback";
 
   return (
     <>
@@ -131,7 +78,7 @@ export function ActivityLine({
             <span className="font-medium">{chunks}</span>
           ),
         target: (chunks) =>
-          id && WORD.test(type) ? (
+          id && known ? (
             <Link
               href={`/system/records/${encodeURIComponent(type)}/${encodeURIComponent(id)}`}
               className="text-primary-strong focus-visible:outline-ring rounded-mark hover:underline focus-visible:outline-2 focus-visible:outline-offset-2"
