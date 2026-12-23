@@ -83,10 +83,19 @@ function stableSpaces(text: string): string {
 
 const cache = new Map<
   string,
-  Intl.DateTimeFormat | Intl.NumberFormat | Intl.RelativeTimeFormat | Intl.ListFormat
+  | Intl.DateTimeFormat
+  | Intl.NumberFormat
+  | Intl.RelativeTimeFormat
+  | Intl.ListFormat
+  | Intl.DisplayNames
 >();
 function memo<
-  T extends Intl.DateTimeFormat | Intl.NumberFormat | Intl.RelativeTimeFormat | Intl.ListFormat,
+  T extends
+    | Intl.DateTimeFormat
+    | Intl.NumberFormat
+    | Intl.RelativeTimeFormat
+    | Intl.ListFormat
+    | Intl.DisplayNames,
 >(key: string, build: () => T): T {
   let value = cache.get(key) as T | undefined;
   if (!value) {
@@ -466,7 +475,7 @@ export function formatLanguage(code: string, { locale }: Pick<FormatOptions, "lo
     const names = memo(
       `lang|${locale}`,
       () => new Intl.DisplayNames([locale], { type: "language" }),
-    ) as Intl.DisplayNames;
+    );
     return names.of(code) ?? code;
   } catch {
     return code;
