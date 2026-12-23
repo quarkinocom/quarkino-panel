@@ -213,6 +213,13 @@ test("a draft is finalised with how the customer agreed, and leads to the order"
   assert.deepEqual(writes(sent)[0]!.body, { consent: { channel: "in_person", docVersion: "3" } });
   assert.equal(writes(sent)[0]!.ifMatch, "5");
   assert.ok(await screen.findByText("Order QK-10483 was made"));
+  // What was a draft is not asked for again as one: the server refuses that.
+  const after = sent.slice(sent.indexOf(writes(sent)[0]!) + 1);
+  assert.ok(
+    after.every(
+      ({ method, path }) => !(method === "GET" && path.startsWith("/admin/orders/drafts/")),
+    ),
+  );
 });
 
 test("what the server will not finalise stays a draft, and it says why", async () => {
