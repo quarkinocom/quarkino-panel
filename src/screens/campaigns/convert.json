@@ -45,12 +45,12 @@
     {
       "at": "views.form.sections.on-what.fields.targets",
       "kind": "tags",
-      "why": "Targets are free strings the contract never checks, and nothing looks them up to pick from."
+      "why": "Terms live inside their taxonomies and nothing searches them across taxonomies, so a term is named by its id."
     },
     {
       "at": "views.edit.sections.how-much-on-what.fields.targets",
       "kind": "tags",
-      "why": "Targets are free strings the contract never checks, and nothing looks them up to pick from."
+      "why": "Terms live inside their taxonomies and nothing searches them across taxonomies, so a term is named by its id."
     }
   ],
   "text": {
@@ -71,8 +71,8 @@
       "Not needed for percent off; a fixed amount or a price override must name its currency."
     ],
     "views.form.sections.on-what.fields.targets.help": [
-      "هر مورد را بنویسید و Enter بزنید. تا ۵۰۰ مورد؛ برای دامنهٔ هدف‌دار دست‌کم یکی لازم است.",
-      "Type each one and press Enter. Up to 500; a scope with targets needs at least one."
+      "شناسهٔ هر دسته را بنویسید؛ تا ۵۰۰ مورد.",
+      "Type each term's id; up to 500."
     ],
     "views.form.sections.priority-and-stacking.fields.stack.help": [
       "اجازه می‌دهد با کمپین‌های ترکیب‌پذیر دیگر با هم اعمال شود.",
@@ -108,7 +108,9 @@
     ],
     "dialogs.delete.confirm.label": ["حذف", "Delete"],
     "dialogs.delete.toast": ["کمپین حذف شد", "Campaign deleted"],
-    "views.list.rowActions.switch-on.toast": ["کمپین روشن شد", "Campaign switched on"]
+    "views.list.rowActions.switch-on.toast": ["کمپین روشن شد", "Campaign switched on"],
+    "views.form.sections.on-what.fields.targets.label": ["شناسهٔ دسته‌ها", "Term ids"],
+    "views.edit.sections.how-much-on-what.fields.targets.label": ["شناسهٔ دسته‌ها", "Term ids"]
   },
   "ids": {},
   "words": {
@@ -138,5 +140,85 @@
     "kind-percent": ["تخفیف درصدی", "Percent off"],
     "kind-fixed": ["مبلغ ثابت کمتر", "Fixed amount off"],
     "kind-override": ["قیمت جایگزین", "Price override"]
-  }
+  },
+  "add": [
+    {
+      "to": "views.form.sections.2.fields",
+      "index": 2,
+      "entry": {
+        "k": "target-types",
+        "label": ["نوع‌های محتوا", "Content types"],
+        "type": "multiselect",
+        "w": "half",
+        "req": true,
+        "help": ["از لیست انتخاب کنید؛ تا ۵۰۰ مورد.", "Pick from the list; up to 500."]
+      },
+      "why": "Each scope names its own kind of target, so each is chosen from its own list; the field shows only for its scope."
+    },
+    {
+      "to": "views.form.sections.2.fields",
+      "index": 3,
+      "entry": {
+        "k": "target-entries",
+        "label": ["کالاها", "Entries"],
+        "type": "multiselect",
+        "w": "half",
+        "req": true,
+        "help": ["با عنوان پیدا کنید؛ تا ۵۰۰ مورد.", "Find them by title; up to 500."]
+      },
+      "why": "Each scope names its own kind of target, so each is chosen from its own list; the field shows only for its scope."
+    },
+    {
+      "to": "views.form.sections.2.fields",
+      "index": 4,
+      "entry": {
+        "k": "target-lists",
+        "label": ["لیست‌های قیمت", "Price lists"],
+        "type": "multiselect",
+        "w": "half",
+        "req": true,
+        "help": ["از لیست انتخاب کنید؛ تا ۵۰۰ مورد.", "Pick from the list; up to 500."]
+      },
+      "why": "Each scope names its own kind of target, so each is chosen from its own list; the field shows only for its scope."
+    },
+    {
+      "to": "views.edit.sections.1.fields",
+      "index": 4,
+      "entry": {
+        "k": "target-types",
+        "label": ["نوع‌های محتوا", "Content types"],
+        "type": "multiselect",
+        "w": "half",
+        "req": true,
+        "help": ["از لیست انتخاب کنید؛ تا ۵۰۰ مورد.", "Pick from the list; up to 500."]
+      },
+      "why": "Each scope names its own kind of target, so each is chosen from its own list; the field shows only for its scope."
+    },
+    {
+      "to": "views.edit.sections.1.fields",
+      "index": 5,
+      "entry": {
+        "k": "target-entries",
+        "label": ["کالاها", "Entries"],
+        "type": "multiselect",
+        "w": "half",
+        "req": true,
+        "help": ["با عنوان پیدا کنید؛ تا ۵۰۰ مورد.", "Find them by title; up to 500."]
+      },
+      "why": "Each scope names its own kind of target, so each is chosen from its own list; the field shows only for its scope."
+    },
+    {
+      "to": "views.edit.sections.1.fields",
+      "index": 6,
+      "entry": {
+        "k": "target-lists",
+        "label": ["لیست‌های قیمت", "Price lists"],
+        "type": "multiselect",
+        "w": "half",
+        "req": true,
+        "help": ["از لیست انتخاب کنید؛ تا ۵۰۰ مورد.", "Pick from the list; up to 500."]
+      },
+      "why": "Each scope names its own kind of target, so each is chosen from its own list; the field shows only for its scope."
+    }
+  ]
 }

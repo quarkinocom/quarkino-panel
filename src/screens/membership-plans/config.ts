@@ -346,8 +346,7 @@ export const config: PageConfig = {
             {
               id: "product",
               label: "views.form.sections.selling-and-benefits.fields.product.label",
-              kind: "text",
-              ltr: true,
+              kind: "select",
               help: "views.form.sections.selling-and-benefits.fields.product.help",
             },
             {

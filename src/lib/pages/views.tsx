@@ -257,6 +257,7 @@ export function ListView({ view, binding }: { view: PageListView; binding: ListB
       }
     >
       <div className="flex flex-col gap-4">
+        {binding.Above && <binding.Above query={query} onQueryChange={setQuery} />}
         {saved.bar}
         {searchable && (
           <FilterBar

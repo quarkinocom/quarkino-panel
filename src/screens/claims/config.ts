@@ -4,6 +4,7 @@ import {
   decideClaimItem,
   deleteClaimReason,
   getClaim,
+  getOrder,
   getUser,
   inspectClaimItem,
   listClaimReasonsForAdmin,
@@ -23,6 +24,7 @@ export const config: PageConfig = {
     decideClaimItem,
     deleteClaimReason,
     getClaim,
+    getOrder,
     getUser,
     inspectClaimItem,
     listClaimReasonsForAdmin,
@@ -37,6 +39,13 @@ export const config: PageConfig = {
       title: "title",
       path: "/commerce/claims",
       actions: [
+        {
+          id: "open-a-return-for-a-customer",
+          label: "views.list.actions.open-a-return-for-a-customer.label",
+          icon: "plus",
+          operation: raiseClaimAtDesk,
+          to: "dialog:pickOrder",
+        },
         {
           id: "return-reasons",
           label: "views.list.actions.return-reasons.label",
@@ -267,6 +276,77 @@ export const config: PageConfig = {
           ],
         },
       ],
+    },
+    raise: {
+      kind: "form",
+      title: "views.raise.title",
+      subtitle: "views.raise.subtitle",
+      path: "/commerce/claims/raise/[order]",
+      back: "list",
+      sections: [
+        {
+          id: "order",
+          title: "views.raise.sections.order.title",
+          fields: [
+            {
+              id: "order",
+              label: "views.raise.sections.order.fields.order.label",
+              kind: "readonly",
+              required: true,
+              help: "views.raise.sections.order.fields.order.help",
+            },
+            {
+              id: "reason",
+              label: "views.raise.sections.order.fields.reason.label",
+              kind: "select",
+              required: true,
+            },
+          ],
+        },
+        {
+          id: "items",
+          title: "views.raise.sections.items.title",
+          description: "views.raise.sections.items.description",
+          fields: [
+            {
+              id: "items",
+              label: "views.raise.sections.items.fields.items.label",
+              kind: "repeater",
+              columns: [
+                {
+                  id: "item",
+                  label: "views.raise.sections.items.fields.items.columns.item.label",
+                },
+                {
+                  id: "returning",
+                  label: "views.raise.sections.items.fields.items.columns.returning.label",
+                },
+              ],
+              add: "views.raise.sections.items.fields.items.add",
+            },
+            {
+              id: "note",
+              label: "views.raise.sections.items.fields.note.label",
+              kind: "textarea",
+            },
+          ],
+        },
+      ],
+      side: [
+        {
+          id: "outside-the-window",
+          type: "callout",
+          title: "views.raise.side.outside-the-window.title",
+          tone: "warning",
+          body: "views.raise.side.outside-the-window.body",
+        },
+      ],
+      submit: {
+        id: "submit",
+        label: "views.raise.submit.label",
+        operation: raiseClaimAtDesk,
+        toast: "views.raise.submit.toast",
+      },
     },
     reasons: {
       kind: "custom",
@@ -579,6 +659,25 @@ export const config: PageConfig = {
         operation: deleteClaimReason,
       },
       toast: "dialogs.reasonDelete.toast",
+    },
+    pickOrder: {
+      kind: "form",
+      icon: "search",
+      title: "dialogs.pickOrder.title",
+      fields: [
+        {
+          id: "order",
+          label: "dialogs.pickOrder.fields.order.label",
+          kind: "select",
+          required: true,
+          help: "dialogs.pickOrder.fields.order.help",
+        },
+      ],
+      confirm: {
+        id: "confirm",
+        label: "dialogs.pickOrder.confirm.label",
+        operation: getOrder,
+      },
     },
   },
 };

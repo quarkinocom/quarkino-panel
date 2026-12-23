@@ -292,6 +292,7 @@ export const config: PageConfig = {
               id: "prov",
               label: "views.form.sections.how-it-is-sold.fields.prov.label",
               kind: "text",
+              ltr: true,
               width: "half",
               help: "views.form.sections.how-it-is-sold.fields.prov.help",
             },

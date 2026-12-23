@@ -1418,6 +1418,9 @@
     "file-later-body": "It takes longer than a moment. It will be under Exports once it is ready.",
     "toman": "Toman",
     "minor-units": "{amount} {currency}, in its smallest unit",
+    "undo": "Undo",
+    "undone": "Undone",
+    "undo-failed": "It could not be undone. Look at it again.",
     "all": "All"
   },
   "screens": {
@@ -12329,8 +12332,20 @@
                   "label": "Scope"
                 },
                 "targets": {
-                  "label": "Targets",
-                  "help": "Type each one and press Enter. Up to 500; a scope with targets needs at least one."
+                  "label": "Term ids",
+                  "help": "Type each term’s id; up to 500."
+                },
+                "target-types": {
+                  "label": "Content types",
+                  "help": "Pick from the list; up to 500."
+                },
+                "target-entries": {
+                  "label": "Entries",
+                  "help": "Find them by title; up to 500."
+                },
+                "target-lists": {
+                  "label": "Price lists",
+                  "help": "Pick from the list; up to 500."
                 }
               }
             },
@@ -12403,7 +12418,19 @@
                   "label": "Scope"
                 },
                 "targets": {
-                  "label": "Targets"
+                  "label": "Term ids"
+                },
+                "target-types": {
+                  "label": "Content types",
+                  "help": "Pick from the list; up to 500."
+                },
+                "target-entries": {
+                  "label": "Entries",
+                  "help": "Find them by title; up to 500."
+                },
+                "target-lists": {
+                  "label": "Price lists",
+                  "help": "Pick from the list; up to 500."
                 }
               }
             },
@@ -18098,7 +18125,7 @@
           },
           "tabs": {
             "graph": {
-              "label": "Path",
+              "label": "Graph",
               "main": {
                 "stats": {
                   "items": {
@@ -18117,7 +18144,7 @@
                   }
                 },
                 "the-order-s-path": {
-                  "title": "The states, and the moves out of each"
+                  "title": "The order’s path"
                 },
                 "callout": {
                   "title": "The flags decide",
@@ -18433,7 +18460,10 @@
           "order-delivered": "Order delivered",
           "order-cancelled": "Order cancelled"
         },
-        "handler-with-event": "{handler}: {event}"
+        "handler-with-event": "{handler}: {event}",
+        "states-in-order": "The states, in order",
+        "moves-between": "The moves from one state to another",
+        "subtitle-version": "The states of an order and the moves between them. There is one workflow for the whole instance. Version {version, number}"
       }
     },
     "realtime": {
@@ -19121,6 +19151,9 @@
       "views": {
         "list": {
           "actions": {
+            "open-a-return-for-a-customer": {
+              "label": "Open a return for a customer"
+            },
             "return-reasons": {
               "label": "Return reasons"
             }
@@ -19246,6 +19279,55 @@
                 }
               }
             }
+          }
+        },
+        "raise": {
+          "title": "Open a return for a customer",
+          "subtitle": "The customer’s own rules, except that no evidence is asked. The customer is told the return was raised.",
+          "side": {
+            "outside-the-window": {
+              "title": "Outside the window?",
+              "body": "There is no exception for one late parcel; only by changing the reason’s window for everybody."
+            }
+          },
+          "sections": {
+            "order": {
+              "title": "Order",
+              "fields": {
+                "order": {
+                  "label": "Order",
+                  "help": "The return is opened on this order."
+                },
+                "reason": {
+                  "label": "Reason"
+                }
+              }
+            },
+            "items": {
+              "title": "Items",
+              "description": "Each quantity up to what has not come back yet.",
+              "fields": {
+                "items": {
+                  "columns": {
+                    "item": {
+                      "label": "Item"
+                    },
+                    "returning": {
+                      "label": "Returning"
+                    }
+                  },
+                  "label": "Items and quantities",
+                  "add": "Add item"
+                },
+                "note": {
+                  "label": "Note"
+                }
+              }
+            }
+          },
+          "submit": {
+            "label": "Open the return",
+            "toast": "Return opened"
           }
         },
         "reasons": {
@@ -19444,6 +19526,18 @@
             "label": "Delete"
           },
           "toast": "Reason deleted"
+        },
+        "pickOrder": {
+          "fields": {
+            "order": {
+              "label": "Order",
+              "help": "Find it by its number or the customer’s name or email. A draft cannot be returned."
+            }
+          },
+          "title": "Open a return for a customer",
+          "confirm": {
+            "label": "Continue"
+          }
         }
       },
       "words": {
@@ -19494,7 +19588,8 @@
           "authenticity": "Authenticity in question",
           "wrong_item": "Wrong item sent"
         },
-        "window-days": "{count, plural, one {# day} other {# days}}"
+        "window-days": "{count, plural, one {# day} other {# days}}",
+        "line-bought": "{title} · {count, number} bought"
       }
     },
     "caseDocuments": {
@@ -20402,7 +20497,8 @@
         "unit-DAY": "Day",
         "unit-WEEK": "Week",
         "unit-MONTH": "Month",
-        "unit-YEAR": "Year"
+        "unit-YEAR": "Year",
+        "product-by-id": "{id} · its title cannot be read yet"
       }
     },
     "customer-groups": {
@@ -20412,6 +20508,9 @@
           "title": "Customer groups",
           "subtitle": "A group decides which price list a person buys from, whether they pay tax, and whether prices are shown with tax or without.",
           "actions": {
+            "a-customer-s-groups-and-memberships": {
+              "label": "A customer’s groups and memberships"
+            },
             "price-lists": {
               "label": "Price lists"
             },
@@ -20626,7 +20725,7 @@
                 },
                 "def": {
                   "label": "Default",
-                  "help": "To take the default away, make another group the default."
+                  "help": "Switching it on makes this the default group, and the current one stops being it. The default is taken away by making another group the default."
                 }
               }
             }
@@ -20798,6 +20897,79 @@
             "label": "Save",
             "toast": "Saved"
           }
+        },
+        "customer": {
+          "actions": {
+            "add-to-a-group": {
+              "label": "Add to a group"
+            },
+            "give-a-membership": {
+              "label": "Give a membership"
+            }
+          },
+          "tabs": {
+            "groups": {
+              "side": {
+                "callout": {
+                  "body": "Nobody tells the customer; they see the other price the next time they open the shop."
+                }
+              },
+              "label": "Groups",
+              "main": {
+                "groups-strongest-first": {
+                  "title": "Groups, strongest first",
+                  "note": "The first one decides the prices. Adding a weaker group changes no price.",
+                  "columns": {
+                    "g": {
+                      "label": "Group"
+                    },
+                    "s": {
+                      "label": "Standing"
+                    },
+                    "tax": {
+                      "label": "Tax"
+                    }
+                  },
+                  "rowActions": {
+                    "remove-from-the-group": {
+                      "label": "Remove from the group"
+                    }
+                  }
+                }
+              }
+            },
+            "memberships": {
+              "label": "Memberships",
+              "main": {
+                "bought-and-given-newest-first": {
+                  "title": "Bought and given, newest first",
+                  "note": "Up to 200. The reason a membership was given is not here; it is in the audit log.",
+                  "columns": {
+                    "p": {
+                      "label": "Plan"
+                    },
+                    "src": {
+                      "label": "Source"
+                    },
+                    "st": {
+                      "label": "Status"
+                    },
+                    "from": {
+                      "label": "From"
+                    },
+                    "to": {
+                      "label": "Until"
+                    }
+                  },
+                  "rowActions": {
+                    "revoke": {
+                      "label": "Revoke"
+                    }
+                  }
+                }
+              }
+            }
+          }
         }
       },
       "dialogs": {
@@ -20835,6 +21007,83 @@
             "label": "Delete list and prices"
           },
           "toast": "List and its prices deleted"
+        },
+        "addGroup": {
+          "fields": {
+            "g": {
+              "label": "Group"
+            }
+          },
+          "title": "Add {name} to a group",
+          "callout": {
+            "body": "If the group is stronger than the one in force, prices and tax change now; otherwise nothing changes."
+          },
+          "confirm": {
+            "label": "Add"
+          },
+          "toast": "Added to the group"
+        },
+        "removeGroup": {
+          "title": "Remove from “{name}”?",
+          "body": "If a membership gave this group, removing it takes the group away although the membership lasts, and nothing puts it back.",
+          "confirm": {
+            "label": "Remove"
+          },
+          "toast": "Removed from the group"
+        },
+        "grant": {
+          "fields": {
+            "plan": {
+              "label": "Plan",
+              "help": "Active plans only. Refused if they hold an active one in the same category."
+            },
+            "end": {
+              "label": "Ends (optional)",
+              "help": "A plan with no term, or “no end”: it never ends. Do not pick a past date.",
+              "placeholder": "The plan’s term from today"
+            },
+            "reason": {
+              "label": "Reason",
+              "help": "Up to 500 characters. This text is emailed to the customer exactly as typed."
+            }
+          },
+          "title": "Give {name} a membership",
+          "callout": {
+            "body": "Given without payment; the plan’s entitlements and group apply at once. The customer’s one trial is not used up."
+          },
+          "confirm": {
+            "label": "Give membership"
+          },
+          "toast": "Membership given; the email is on its way"
+        },
+        "revoke": {
+          "fields": {
+            "reason": {
+              "label": "Reason",
+              "placeholder": "Emailed to the customer"
+            }
+          },
+          "title": "Revoke the “{name}” membership?",
+          "body": "Access closes at the next request and the group this membership gave is taken away (even if another membership gives the same group). The row stays.",
+          "callout": {
+            "body": "Nothing is refunded for a bought membership. A refund is a separate job, from the order."
+          },
+          "confirm": {
+            "label": "Revoke"
+          },
+          "toast": "Membership revoked"
+        },
+        "lookup": {
+          "fields": {
+            "who": {
+              "label": "Customer",
+              "help": "Find them by name or email."
+            }
+          },
+          "title": "A customer’s groups and memberships",
+          "confirm": {
+            "label": "Open"
+          }
         }
       },
       "words": {
@@ -20852,7 +21101,20 @@
         "list-off": "Off",
         "scheduled": "Scheduled",
         "ended": "Ended",
-        "no-lists": "No price lists"
+        "no-lists": "No price lists",
+        "in-force": "In force",
+        "weaker": "Weaker",
+        "taxed": "Taxed",
+        "given": "Given",
+        "bought": "Bought",
+        "sub-active": "Active",
+        "sub-grace": "In grace",
+        "sub-ended": "Ended",
+        "sub-cancelled": "Cancelled",
+        "no-groups": "In no group",
+        "no-memberships": "No memberships",
+        "sub-pending": "Pending",
+        "sub-suspended": "Suspended"
       }
     },
     "coupons": {
@@ -20862,6 +21124,9 @@
           "title": "Coupon codes",
           "subtitle": "A word the buyer types in the cart.",
           "actions": {
+            "promotions": {
+              "label": "Promotions"
+            },
             "new-code": {
               "label": "New code"
             }
@@ -20900,7 +21165,8 @@
               "label": "Edit"
             },
             "switch-off": {
-              "label": "Switch off"
+              "label": "Switch off",
+              "toast": "Code switched off"
             },
             "switch-on": {
               "label": "Switch on",
@@ -20921,13 +21187,17 @@
         "detail": {
           "actions": {
             "switch-off": {
-              "label": "Switch off"
+              "label": "Switch off",
+              "toast": "Code switched off"
             },
             "edit": {
               "label": "Edit"
             }
           },
           "more": {
+            "open-the-promotion": {
+              "label": "Open the promotion"
+            },
             "delete": {
               "label": "Delete"
             }
@@ -21041,17 +21311,161 @@
             "label": "Save",
             "toast": "Code saved"
           }
+        },
+        "rulebooks": {
+          "title": "Promotions",
+          "subtitle": "Rules written as a draft, tried and published; one code or hundreds behind each.",
+          "actions": {
+            "codes": {
+              "label": "Codes"
+            },
+            "new-promotion": {
+              "label": "New promotion"
+            }
+          },
+          "filters": {
+            "created": {
+              "label": "Created"
+            }
+          },
+          "search": "Search by name",
+          "columns": {
+            "name": {
+              "label": "Promotion"
+            },
+            "state": {
+              "label": "State"
+            },
+            "rules": {
+              "label": "Draft rules"
+            },
+            "aud": {
+              "label": "Audience"
+            },
+            "pub": {
+              "label": "Last published"
+            },
+            "upd": {
+              "label": "Draft changed"
+            }
+          },
+          "rowActions": {
+            "open": {
+              "label": "Open"
+            },
+            "edit-the-draft": {
+              "label": "Edit the draft"
+            },
+            "publish": {
+              "label": "Publish"
+            }
+          },
+          "empty": {
+            "title": "No promotions yet",
+            "body": "Every code you make gets a promotion of its own. For a campaign with many codes, write a promotion first.",
+            "action": {
+              "label": "New promotion"
+            }
+          }
+        },
+        "rulebook": {
+          "actions": {
+            "edit-the-draft": {
+              "label": "Edit the draft"
+            },
+            "publish-version-4": {
+              "label": "Publish the draft"
+            }
+          },
+          "more": {
+            "rename": {
+              "label": "Rename"
+            }
+          },
+          "tabs": {
+            "draft": {
+              "side": {
+                "audience": {
+                  "title": "Audience",
+                  "note": "An Audience rule needs a saved view of the publisher’s own; only its role, status and dates count.",
+                  "rows": {
+                    "saved-view": {
+                      "label": "Saved view"
+                    }
+                  }
+                },
+                "who-publishes": {
+                  "title": "Who publishes",
+                  "body": "Publishing needs a permission of its own. One person writes, another may publish."
+                }
+              },
+              "label": "Draft",
+              "main": {
+                "draft-rules": {
+                  "title": "Draft rules",
+                  "actions": {
+                    "edit": {
+                      "label": "Edit"
+                    }
+                  }
+                }
+              }
+            },
+            "published-version": {
+              "label": "Published version",
+              "main": {
+                "version-3": {
+                  "title": "The published version",
+                  "rows": {
+                    "published": {
+                      "label": "Published"
+                    },
+                    "audience": {
+                      "label": "Audience"
+                    }
+                  }
+                },
+                "rules-of-this-version-immutable": {
+                  "title": "Rules of this version (cannot change)",
+                  "note": "Only the newest version can be read; there is no going back to an older one."
+                }
+              }
+            }
+          }
+        },
+        "rulebookEdit": {
+          "title": "Draft of “{name}”",
+          "sections": {
+            "promotion": {
+              "title": "Promotion",
+              "fields": {
+                "name": {
+                  "label": "Name",
+                  "help": "Up to 200 characters."
+                },
+                "aud": {
+                  "label": "Audience (saved view)",
+                  "help": "Only your own views of the users list. The publisher must own it too."
+                }
+              }
+            },
+            "rules": {
+              "title": "Rules",
+              "description": "Up to 100 rules. Order: conditions, scope, discounts.",
+              "fields": {
+                "rules": {
+                  "label": "Draft rules"
+                }
+              }
+            }
+          },
+          "submit": {
+            "label": "Save the draft",
+            "toast": "Draft saved; nothing was published"
+          }
         }
       },
       "dialogs": {
-        "off": {
-          "title": "Switch {name} off?",
-          "body": "While it is off the code cannot be used. You can switch it on again.",
-          "confirm": {
-            "label": "Switch off"
-          },
-          "toast": "Code switched off"
-        },
         "delete": {
           "title": "Delete the code {name}?",
           "body": "The code is deleted for good and cannot be restored. For a code that leaked, switching it off is safer.",
@@ -21059,6 +21473,42 @@
             "label": "Delete forever"
           },
           "toast": "Code deleted"
+        },
+        "newRulebook": {
+          "fields": {
+            "name": {
+              "label": "Name",
+              "help": "You write the rules next. A promotion cannot be deleted; choose the name well."
+            }
+          },
+          "title": "New promotion",
+          "confirm": {
+            "label": "Create draft"
+          },
+          "toast": "Promotion created; now write its rules"
+        },
+        "rename": {
+          "fields": {
+            "name": {
+              "label": "Name"
+            }
+          },
+          "title": "Rename the promotion",
+          "confirm": {
+            "label": "Save"
+          },
+          "toast": "Name saved"
+        },
+        "publish": {
+          "title": "Publish “{name}”?",
+          "body": "The draft is checked and copied into a new version, which never changes. From now every newly typed code of this promotion is judged by it. Carts that already hold a code keep the previous version until it is removed and typed again.",
+          "callout": {
+            "body": "Publishing cannot be undone: there is no unpublish and no going back. To correct it, put the right rules in the draft and publish again."
+          },
+          "confirm": {
+            "label": "Publish"
+          },
+          "toast": "A new version is published"
         }
       },
       "words": {
@@ -21076,8 +21526,8 @@
             "move-down": "Move condition {n, number} down",
             "remove": "Remove condition {n, number}",
             "what": "What to check",
-            "legend": "Who can use it",
-            "description": "The code works only when every condition below is met.",
+            "legend": "Who and when",
+            "description": "The code works only when every condition here and in the next part holds.",
             "empty": "No conditions: the code works on every order.",
             "add": "Add a condition"
           },
@@ -21087,8 +21537,8 @@
             "move-down": "Move discount {n, number} down",
             "remove": "Remove discount {n, number}",
             "what": "What it takes off",
-            "legend": "What it takes off",
-            "description": "The discounts are added together and taken off the items the conditions allow. Where a cap is set, the smallest one wins.",
+            "legend": "What for",
+            "description": "Discounts add up, are capped, and never exceed the things they apply to.",
             "empty": "No discount yet.",
             "add": "Add a discount"
           },
@@ -21269,8 +21719,29 @@
             "tiered": "a tiered discount: {tiers}",
             "plain": "{rule} ({settings})",
             "setting": "{setting}: {value}"
+          },
+          "cart": {
+            "item": "Cart condition {n, number}",
+            "move-up": "Move cart condition {n, number} up",
+            "move-down": "Move cart condition {n, number} down",
+            "remove": "Remove cart condition {n, number}",
+            "what": "What to check",
+            "legend": "On what",
+            "description": "The items, total and currency of the cart the code works on.",
+            "empty": "Nothing about the cart: the code works on the whole cart.",
+            "add": "Add a cart condition"
           }
-        }
+        },
+        "rb-version": "Version {version, number}",
+        "rb-draft-changed": "Draft changed",
+        "rb-draft-only": "Draft only",
+        "rb-no-audience": "No audience",
+        "rb-no-rules": "No rules",
+        "rb-not-published": "Not published yet",
+        "rb-subtitle": "Promotion · created {created}",
+        "rb-published-as": "Version {version, number} · {at}",
+        "rb-saved-view": "Saved view",
+        "rb-audience-unread": "A view you cannot see"
       }
     },
     "tax": {
@@ -21280,6 +21751,9 @@
           "title": "Tax",
           "subtitle": "A class says what kind of goods, a zone says where, a rate says how much and from when.",
           "actions": {
+            "look-up-a-customer": {
+              "label": "Look up a customer"
+            },
             "new-rate": {
               "label": "New rate"
             }
@@ -21582,6 +22056,92 @@
             "label": "Save",
             "toast": "Zone saved"
           }
+        },
+        "customer": {
+          "actions": {
+            "confirm-the-number": {
+              "label": "Confirm the number"
+            },
+            "edit-tax-details": {
+              "label": "Edit tax details"
+            }
+          },
+          "more": {
+            "user-page": {
+              "label": "User page"
+            }
+          },
+          "tabs": {
+            "tax-details": {
+              "side": {
+                "customer": {
+                  "title": "Customer",
+                  "rows": {
+                    "name": {
+                      "label": "Name"
+                    },
+                    "email": {
+                      "label": "Email"
+                    }
+                  }
+                },
+                "a-manual-confirmation-is-fragile": {
+                  "title": "A manual confirmation is fragile",
+                  "body": "If the customer or a colleague saves the number again, the confirmation is cleared and the next basket is taxed; nobody is told."
+                }
+              },
+              "label": "Tax details",
+              "main": {
+                "vat-number": {
+                  "title": "VAT number",
+                  "note": "Only a confirmed number, for a business in another country, takes the tax off. Only someone allowed to confirm sees the number in full.",
+                  "actions": {
+                    "refresh": {
+                      "label": "Refresh"
+                    }
+                  },
+                  "rows": {
+                    "number": {
+                      "label": "Number"
+                    },
+                    "country-of-the-number": {
+                      "label": "Country of the number"
+                    },
+                    "form-valid": {
+                      "label": "Form valid"
+                    },
+                    "confirmed": {
+                      "label": "Confirmed"
+                    },
+                    "source": {
+                      "label": "Source"
+                    },
+                    "checked-on": {
+                      "label": "Checked on"
+                    }
+                  }
+                },
+                "exemption": {
+                  "title": "Exemption",
+                  "note": "A lapsed certificate stops exempting by itself, even with Exempt still ticked.",
+                  "rows": {
+                    "exempt": {
+                      "label": "Exempt"
+                    },
+                    "certificate-reference": {
+                      "label": "Certificate reference"
+                    },
+                    "valid-until": {
+                      "label": "Valid until"
+                    },
+                    "note": {
+                      "label": "Note"
+                    }
+                  }
+                }
+              }
+            }
+          }
         }
       },
       "dialogs": {
@@ -21687,6 +22247,86 @@
             "label": "Switch off"
           },
           "toast": "Rate switched off"
+        },
+        "profile": {
+          "fields": {
+            "biz": {
+              "label": "Is a business",
+              "help": "Without it, even a confirmed number takes no tax off."
+            },
+            "bname": {
+              "label": "Business name"
+            },
+            "vat": {
+              "label": "VAT number",
+              "help": "Changing or saving it again clears the confirmation.",
+              "placeholder": "Type only to change the number"
+            },
+            "exempt": {
+              "label": "Tax exempt"
+            },
+            "ref": {
+              "label": "Exemption certificate",
+              "help": "Required for an exemption."
+            },
+            "until": {
+              "label": "Valid until",
+              "help": "Through the end of that day."
+            },
+            "note": {
+              "label": "Exemption note"
+            },
+            "reval": {
+              "label": "Re-check the number",
+              "help": "Replaces a manual confirmation with “form only”."
+            }
+          },
+          "title": "Edit the tax details",
+          "confirm": {
+            "label": "Save"
+          },
+          "toast": "Tax details saved"
+        },
+        "confirmVat": {
+          "fields": {
+            "valid": {
+              "options": {
+                "it-is-valid": {
+                  "label": "It is valid",
+                  "description": "Cross-border sales to this business become tax-free"
+                },
+                "it-is-not-valid": {
+                  "label": "It is not valid",
+                  "description": "Tax is charged"
+                }
+              },
+              "label": "What you found"
+            },
+            "note": {
+              "label": "Note",
+              "help": "Up to 200 characters."
+            }
+          },
+          "title": "Confirm the VAT number",
+          "callout": {
+            "body": "Look the number up yourself in the official registry, outside this panel. If it is wrong, the seller owes the tax. The confirmation is audited on its own."
+          },
+          "confirm": {
+            "label": "Record confirmation"
+          },
+          "toast": "Number confirmed"
+        },
+        "lookup": {
+          "fields": {
+            "who": {
+              "label": "Customer",
+              "help": "Find them by name or email."
+            }
+          },
+          "title": "Look up a customer",
+          "confirm": {
+            "label": "Open"
+          }
         }
       },
       "words": {
@@ -21722,6 +22362,16 @@
         "save": "Save",
         "rate-saved": "Rate saved",
         "zone-saved": "Zone saved",
+        "customer-title": "A customer’s tax details",
+        "customer-title-of": "Tax details of {name}",
+        "business": "Business",
+        "number-confirmed": "Number confirmed",
+        "number-form-only": "Number: form only",
+        "number-not-valid": "Number not valid",
+        "exempt": "Exempt",
+        "source-format": "Format",
+        "source-vies": "VIES registry",
+        "source-manual": "By hand",
         "class-name": {
           "standard": "Standard rate",
           "zero": "Zero-rated",
@@ -23398,7 +24048,7 @@
                 },
                 "prov": {
                   "label": "App store key",
-                  "help": "Together with the product’s id there, or neither."
+                  "help": "The key the server knows the store by; for Cafe Bazaar: cafebazaar. Together with the product’s id there, or neither."
                 },
                 "pid": {
                   "label": "Product id at the store",
@@ -23511,7 +24161,7 @@
               "label": "Created"
             }
           },
-          "search": "The customer’s id",
+          "search": "Find the customer by name, email or phone",
           "columns": {
             "title": {
               "label": "Wallet"
@@ -23728,7 +24378,7 @@
         "frozen": "Frozen",
         "default": "Default",
         "detail-sub": "{code} · {currency}",
-        "search-first": "Type a customer’s id",
+        "search-first": "Find the customer by name or email",
         "no-entries": "No entries yet",
         "credit": "Credit",
         "debit": "Debit",
@@ -23737,7 +24387,9 @@
         "adjust-credit": "Credit {amount} to “{name}”?",
         "adjust-debit": "Debit {amount} from “{name}”?",
         "adjust-recorded": "It is recorded and cannot be removed; to undo, record the opposite.",
-        "drifted": "Ledger drift"
+        "drifted": "Ledger drift",
+        "owner": "Customer",
+        "owner-help": "The wallets of this one person are shown."
       }
     },
     "transactions": {

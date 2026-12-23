@@ -1,15 +1,21 @@
 import {
   createCoupon,
+  createCouponRulebook,
   deleteCoupon,
   getCoupon,
+  getCouponRulebook,
+  listCouponRulebooks,
   listCouponRuleTypes,
   listCoupons,
+  publishCouponRulebook,
   updateCoupon,
+  updateCouponRulebook,
 } from "../generated/quarkino-operations.ts";
 import type { Answer } from "../shapes.ts";
 import { ok, paged, refuse, type FixtureAnswer } from "./screen-answers.ts";
 
 type Coupon = Answer<"getCoupon">["coupon"];
+type Rulebook = Answer<"getCouponRulebook">["rulebook"];
 type RuleType = Answer<"listCouponRuleTypes">["items"][number];
 type Setting = RuleType["settings"][number];
 
@@ -248,6 +254,127 @@ export function couponAnswers(): FixtureAnswer[] {
         if (!find(params.id)) return missing();
         coupons = coupons.filter((one) => one.id !== params.id);
         return ok(null, 204);
+      },
+    ],
+  ];
+}
+
+/* ---- Promotions --------------------------------------------------------- */
+
+const rulebook = (id: string, name: string, more: Partial<Rulebook> = {}): Rulebook => ({
+  id,
+  name,
+  audienceViewId: null,
+  draftRules: [],
+  publishedVersion: null,
+  createdAt: "2026-12-11T08:00:00.000Z",
+  updatedAt: "2026-12-19T08:00:00.000Z",
+  ...more,
+});
+
+const YALDA_RULES = [
+  { type: "MIN_TOTAL", config: { cents: 500_000 } },
+  { type: "PERCENTAGE", config: { percent: 20 } },
+];
+
+/** Invented promotions: one published whose draft has moved on, one never published. */
+const rulebookSeed = (): Rulebook[] => [
+  rulebook("rb_yalda", "Yalda", {
+    audienceViewId: "svw_customers",
+    draftRules: [...YALDA_RULES, { type: "ONE_PER_CUSTOMER", config: {} }],
+    publishedVersion: {
+      id: "rbv_yalda_3",
+      version: 3,
+      rules: YALDA_RULES,
+      audience: { name: "My customers", query: { filters: { role: "CUSTOMER" } } },
+      publishedAt: "2026-12-17T10:12:00.000Z",
+      publishedByUserId: "usr_sara",
+    },
+  }),
+  rulebook("rb_fair", "December fair", {
+    draftRules: [{ type: "PERCENTAGE", config: {} }],
+  }),
+];
+
+/** As core does: a draft is saved half written and checked only when it is published. */
+export function rulebookAnswers(): FixtureAnswer[] {
+  let books = rulebookSeed();
+  let made = 0;
+  const find = (id: string | undefined) => books.find((one) => one.id === id);
+  const missing = () =>
+    refuse(404, "NOT_FOUND", "coupon.rulebook_not_found", "There is no such promotion.");
+  const keep = (next: Rulebook): Rulebook => {
+    books = books.map((one) => (one.id === next.id ? next : one));
+    return next;
+  };
+  /** What core's own check finds first: a rule with a setting it needs left empty. */
+  const unfinished = (rules: Rulebook["draftRules"]) =>
+    rules.some((rule) => rule.type === "PERCENTAGE" && typeof rule.config?.percent !== "number");
+
+  return [
+    [listCouponRulebooks, (request) => paged("rulebooks", books, request)],
+    [
+      getCouponRulebook,
+      ({ params }) => {
+        const found = find(params.id);
+        return found ? ok({ rulebook: found }) : missing();
+      },
+    ],
+    [
+      createCouponRulebook,
+      ({ body }) => {
+        made += 1;
+        const created = rulebook(`rb_new_${made}`, String(body.name), {
+          createdAt: "2026-12-23T08:00:00.000Z",
+          updatedAt: "2026-12-23T08:00:00.000Z",
+        });
+        books = [created, ...books];
+        return ok({ rulebook: created }, 201);
+      },
+    ],
+    [
+      updateCouponRulebook,
+      ({ params, body }) => {
+        const found = find(params.id);
+        if (!found) return missing();
+        const audience = (body as { audienceViewId?: string | null }).audienceViewId;
+        if (audience && audience !== "svw_customers")
+          return refuse(
+            404,
+            "NOT_FOUND",
+            "coupon.audience_view_not_found",
+            "This view was not found.",
+          );
+        return ok({ rulebook: keep({ ...found, ...(body as Partial<Rulebook>) }) });
+      },
+    ],
+    [
+      publishCouponRulebook,
+      ({ params }) => {
+        const found = find(params.id);
+        if (!found) return missing();
+        if (unfinished(found.draftRules))
+          return refuse(
+            400,
+            "BAD_REQUEST",
+            "coupon.rulebook_draft_invalid",
+            "The draft cannot be published as it is.",
+          );
+        const version = (found.publishedVersion?.version ?? 0) + 1;
+        const next = keep({
+          ...found,
+          publishedVersion: {
+            id: `rbv_${found.id}_${version}`,
+            version,
+            rules: found.draftRules,
+            audience: found.audienceViewId
+              ? { name: "My customers", query: { filters: { role: "CUSTOMER" } } }
+              : null,
+            publishedAt: "2026-12-23T09:00:00.000Z",
+            publishedByUserId: "usr_admin",
+          },
+        });
+        return ok({ rulebook: next, version: next.publishedVersion }, 201);
       },
     ],
   ];

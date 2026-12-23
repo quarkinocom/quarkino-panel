@@ -8,7 +8,7 @@ import type {
 } from "@/lib/pages/binding";
 import { perAnswer } from "@/lib/pages/per-answer";
 
-import { EffectList, StateList } from "./StateList";
+import { EffectList, PathGraph } from "./PathGraph";
 import { MoveForm, StateForm } from "./workflow-forms";
 import {
   categoryChip,
@@ -82,6 +82,7 @@ const moves: TableBlockBinding<DrawnMove> = {
 const graph: RecordBinding<Workflow> = {
   kind: "record",
   source: { operation: getOrderWorkflow },
+  subtitle: ({ version }, { words }) => words("subtitle-version", { version }),
   blocks: {
     "graph.stats": {
       kind: "stats",
@@ -95,7 +96,7 @@ const graph: RecordBinding<Workflow> = {
         problems: { value: ({ problems }: Workflow) => problems?.length ?? 0 },
       },
     },
-    "graph.the-order-s-path": { kind: "custom", Component: StateList },
+    "graph.the-order-s-path": { kind: "custom", Component: PathGraph },
     "states.states": states,
     "moves.moves": moves,
     "effects.effect-registry-from-the-code": { kind: "custom", Component: EffectList },

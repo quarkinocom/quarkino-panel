@@ -13,23 +13,47 @@ import { summaryOf } from "./summary";
 
 type Coupon = Answer<"getCoupon">["coupon"];
 
+type Rulebook = Answer<"getCouponRulebook">["rulebook"];
+type Rules = Coupon["rules"];
+
 /**
  * A code's rules on its own page, in one sentence. What a list it names cannot
  * be read for is counted rather than named.
  */
 export function RulesSummary({ record }: { record: Coupon }) {
   const { t } = usePage();
+  if (governed(record)) return <Note tone="warning">{t("words.rules.governed")}</Note>;
+  return <RulesSentence rules={record.rules} />;
+}
+
+/** A promotion's draft rules, in the same sentence a code's are said in. */
+export function DraftRules({ record }: { record: Rulebook }) {
+  return <RulesSentence rules={record.draftRules} sayNone />;
+}
+
+/** The rules of the promotion's published version, which never change. */
+export function PublishedRules({ record }: { record: Rulebook }) {
+  const { reading } = usePage();
+  const published = record.publishedVersion;
+  if (!published) return <Note tone="info">{reading.words("rb-not-published")}</Note>;
+  return <RulesSentence rules={published.rules} sayNone />;
+}
+
+/** Rules as one sentence, read with the rule types the server describes. */
+function RulesSentence({ rules, sayNone }: { rules: Rules | undefined; sayNone?: boolean }) {
+  const { reading } = usePage();
   const { currency, loading } = useShopCurrency();
   const money = useMoney(currency);
   const described = useRuleTypes();
   const types = described.types ?? [];
   const words = useRuleWords();
-  const model = readRules(record.rules);
+  const model = readRules(rules);
   const names = usePickedNamesOf(usePickSources(), model.rows, types);
   const saying = useSaying(money, names, words);
-  if (governed(record)) return <Note tone="warning">{t("words.rules.governed")}</Note>;
   if (described.error) return <ReadFailure error={described.error} onRetry={described.retry} />;
   if (loading || described.loading) return <SkeletonText lines={2} />;
+  if (sayNone && model.rows.length === 0)
+    return <p className="text-theme-sm text-foreground-muted">{reading.words("rb-no-rules")}</p>;
   return (
     <div className="flex flex-col gap-3">
       <p className="text-theme-sm text-foreground leading-prose">
