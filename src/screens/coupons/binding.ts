@@ -5,6 +5,7 @@ import { formatDate } from "@/lib/format";
 import type {
   ActionBinding,
   Chip,
+  DialogBinding,
   FieldBindings,
   FormBinding,
   ListBinding,
@@ -16,6 +17,7 @@ import type {
 import { DeleteCouponDialog } from "./DeleteCouponDialog";
 import { modelOf, readRules, writeRules } from "./rules";
 import { governed } from "./governed";
+import { newRulebook, publish, rename, rulebook, rulebookEdit, rulebooks } from "./promotions";
 import { COUPON_RULES } from "./rules-control";
 
 type Listed = Row<"listCoupons", "coupons">;
@@ -173,13 +175,18 @@ const turned = (isActive: boolean): ActionBinding<Listed> => ({
 });
 
 export const binding: PageBinding = {
-  recordName: (coupon: Listed | Coupon) => coupon.code,
-  views: { list, detail, form: create, edit },
+  // A code is named by itself, a promotion by its name.
+  recordName: (record: Listed | Coupon | { name: string }) =>
+    "code" in record ? record.code : record.name,
+  views: { list, detail, form: create, edit, rulebooks, rulebook, rulebookEdit },
   actions: {
     "switch-off": turned(false) as ActionBinding<unknown>,
     "switch-on": turned(true) as ActionBinding<unknown>,
   },
   dialogs: {
     delete: { kind: "custom", Component: DeleteCouponDialog },
+    newRulebook,
+    rename: rename as DialogBinding,
+    publish: publish as DialogBinding,
   },
 };

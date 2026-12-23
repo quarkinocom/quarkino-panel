@@ -3,79 +3,30 @@
     "list": "/commerce/coupons",
     "detail": "/commerce/coupons/[id]",
     "form": "/commerce/coupons/new",
-    "edit": "/commerce/coupons/[id]/edit"
+    "edit": "/commerce/coupons/[id]/edit",
+    "rulebooks": "/commerce/coupons/promotions",
+    "rulebook": "/commerce/coupons/promotions/[id]",
+    "rulebookEdit": "/commerce/coupons/promotions/[id]/edit"
   },
   "editPaths": {
     "edit": "/commerce/coupons/[id]/edit"
   },
   "omit": [
     {
-      "at": "views.rulebooks",
-      "why": "Promotions are rule sets with a draft, a preview, a publish and minting. Every part of them is drawn from rule types and config keys the contract does not document, and the codes come first."
-    },
-    {
-      "at": "views.rulebook",
-      "why": "Promotions are rule sets with a draft, a preview, a publish and minting. Every part of them is drawn from rule types and config keys the contract does not document, and the codes come first."
-    },
-    {
-      "at": "views.rulebookEdit",
-      "why": "Promotions are rule sets with a draft, a preview, a publish and minting. Every part of them is drawn from rule types and config keys the contract does not document, and the codes come first."
-    },
-    {
-      "at": "views.list.actions.promotions",
-      "why": "Promotions are rule sets with a draft, a preview, a publish and minting. Every part of them is drawn from rule types and config keys the contract does not document, and the codes come first."
-    },
-    {
-      "at": "views.detail.more.open-the-promotion",
-      "why": "Promotions are rule sets with a draft, a preview, a publish and minting. Every part of them is drawn from rule types and config keys the contract does not document, and the codes come first."
-    },
-    {
-      "at": "dialogs.newRulebook",
-      "why": "Promotions are rule sets with a draft, a preview, a publish and minting. Every part of them is drawn from rule types and config keys the contract does not document, and the codes come first."
-    },
-    {
-      "at": "dialogs.rename",
-      "why": "Promotions are rule sets with a draft, a preview, a publish and minting. Every part of them is drawn from rule types and config keys the contract does not document, and the codes come first."
-    },
-    {
       "at": "dialogs.preview",
-      "why": "Promotions are rule sets with a draft, a preview, a publish and minting. Every part of them is drawn from rule types and config keys the contract does not document, and the codes come first."
-    },
-    {
-      "at": "dialogs.publish",
-      "why": "Promotions are rule sets with a draft, a preview, a publish and minting. Every part of them is drawn from rule types and config keys the contract does not document, and the codes come first."
+      "why": "Trying a draft needs a sample cart described in the rules' own terms, and minting needs a code list generated on the page; the list, the draft, its rules and publishing come first."
     },
     {
       "at": "dialogs.mint",
-      "why": "Promotions are rule sets with a draft, a preview, a publish and minting. Every part of them is drawn from rule types and config keys the contract does not document, and the codes come first."
-    },
-    {
-      "at": "ops.listCouponRulebooks",
-      "why": "Promotions are rule sets with a draft, a preview, a publish and minting. Every part of them is drawn from rule types and config keys the contract does not document, and the codes come first."
-    },
-    {
-      "at": "ops.createCouponRulebook",
-      "why": "Promotions are rule sets with a draft, a preview, a publish and minting. Every part of them is drawn from rule types and config keys the contract does not document, and the codes come first."
-    },
-    {
-      "at": "ops.getCouponRulebook",
-      "why": "Promotions are rule sets with a draft, a preview, a publish and minting. Every part of them is drawn from rule types and config keys the contract does not document, and the codes come first."
-    },
-    {
-      "at": "ops.updateCouponRulebook",
-      "why": "Promotions are rule sets with a draft, a preview, a publish and minting. Every part of them is drawn from rule types and config keys the contract does not document, and the codes come first."
+      "why": "Trying a draft needs a sample cart described in the rules' own terms, and minting needs a code list generated on the page; the list, the draft, its rules and publishing come first."
     },
     {
       "at": "ops.mintRulebookCoupons",
-      "why": "Promotions are rule sets with a draft, a preview, a publish and minting. Every part of them is drawn from rule types and config keys the contract does not document, and the codes come first."
+      "why": "Trying a draft needs a sample cart described in the rules' own terms, and minting needs a code list generated on the page; the list, the draft, its rules and publishing come first."
     },
     {
       "at": "ops.previewCouponRulebook",
-      "why": "Promotions are rule sets with a draft, a preview, a publish and minting. Every part of them is drawn from rule types and config keys the contract does not document, and the codes come first."
-    },
-    {
-      "at": "ops.publishCouponRulebook",
-      "why": "Promotions are rule sets with a draft, a preview, a publish and minting. Every part of them is drawn from rule types and config keys the contract does not document, and the codes come first."
+      "why": "Trying a draft needs a sample cart described in the rules' own terms, and minting needs a code list generated on the page; the list, the draft, its rules and publishing come first."
     },
     {
       "at": "views.list.bulk",
@@ -188,6 +139,106 @@
     {
       "at": "dialogs.off",
       "why": "Switching a code off is undone by switching it on: it is done at once, with an undo in its toast, rather than asked about first."
+    },
+    {
+      "at": "views.rulebookEdit.callout",
+      "why": "Nothing draws a callout above a form; the page's subtitle says a saved draft changes nobody."
+    },
+    {
+      "at": "views.rulebookEdit.secondary",
+      "why": "Trying a draft on a sample cart is left out with its dialog: see dialogs.preview."
+    },
+    {
+      "at": "views.rulebookEdit.side.after-saving",
+      "why": "Both of its steps are on the promotion's own page, where saving leads back to."
+    },
+    {
+      "at": "dialogs.publish.dry",
+      "why": "The contract does not say how a draft differs from the published version, and a difference worked out here would be the panel's guess."
+    },
+    {
+      "at": "views.rulebooks.rowActions.try-on-a-sample-cart",
+      "why": "Trying a draft on a sample cart is left out with its dialog: see dialogs.preview."
+    },
+    {
+      "at": "views.rulebooks.rowActions.mint-codes",
+      "why": "Minting is left out with its dialog: see dialogs.mint."
+    },
+    {
+      "at": "views.rulebook.actions.try-it",
+      "why": "Trying a draft on a sample cart is left out with its dialog: see dialogs.preview."
+    },
+    {
+      "at": "views.rulebook.more.mint-codes",
+      "why": "Minting is left out with its dialog: see dialogs.mint."
+    },
+    {
+      "at": "views.rulebook.callout",
+      "why": "Nothing draws a callout above the tabs; the chips say whether the draft differs."
+    },
+    {
+      "at": "views.rulebook.tabs.codes",
+      "why": "It shows only the codes minted on the page, and minting is left out: see dialogs.mint."
+    },
+    {
+      "at": "views.rulebook.tabs.draft.main.draft-rules.items.window",
+      "why": "A sample. The rules are the server's, said in a sentence from the rule types it describes."
+    },
+    {
+      "at": "views.rulebook.tabs.draft.main.draft-rules.items.usage-limit",
+      "why": "A sample. The rules are the server's, said in a sentence from the rule types it describes."
+    },
+    {
+      "at": "views.rulebook.tabs.draft.main.draft-rules.items.customer-group",
+      "why": "A sample. The rules are the server's, said in a sentence from the rule types it describes."
+    },
+    {
+      "at": "views.rulebook.tabs.draft.main.draft-rules.items.scope",
+      "why": "A sample. The rules are the server's, said in a sentence from the rule types it describes."
+    },
+    {
+      "at": "views.rulebook.tabs.draft.main.draft-rules.items.minimum-total",
+      "why": "A sample. The rules are the server's, said in a sentence from the rule types it describes."
+    },
+    {
+      "at": "views.rulebook.tabs.draft.main.draft-rules.items.percent-off",
+      "why": "A sample. The rules are the server's, said in a sentence from the rule types it describes."
+    },
+    {
+      "at": "views.rulebook.tabs.draft.main.draft-rules.items.cap",
+      "why": "A sample. The rules are the server's, said in a sentence from the rule types it describes."
+    },
+    {
+      "at": "views.rulebook.tabs.published-version.main.rules-of-this-version-immutable.items.window",
+      "why": "A sample. The rules are the server's, said in a sentence from the rule types it describes."
+    },
+    {
+      "at": "views.rulebook.tabs.published-version.main.rules-of-this-version-immutable.items.usage-limit",
+      "why": "A sample. The rules are the server's, said in a sentence from the rule types it describes."
+    },
+    {
+      "at": "views.rulebook.tabs.published-version.main.rules-of-this-version-immutable.items.scope",
+      "why": "A sample. The rules are the server's, said in a sentence from the rule types it describes."
+    },
+    {
+      "at": "views.rulebook.tabs.published-version.main.rules-of-this-version-immutable.items.minimum-total",
+      "why": "A sample. The rules are the server's, said in a sentence from the rule types it describes."
+    },
+    {
+      "at": "views.rulebook.tabs.published-version.main.rules-of-this-version-immutable.items.percent-off",
+      "why": "A sample. The rules are the server's, said in a sentence from the rule types it describes."
+    },
+    {
+      "at": "views.rulebook.tabs.published-version.main.rules-of-this-version-immutable.items.cap",
+      "why": "A sample. The rules are the server's, said in a sentence from the rule types it describes."
+    },
+    {
+      "at": "views.rulebook.tabs.published-version.main.version-3.rows.published-by",
+      "why": "The version carries only the publisher's id, which is not a name to show."
+    },
+    {
+      "at": "views.rulebooks.filters.updated",
+      "why": "The list is filtered by when a promotion was made only; the server takes no range over its last change."
     }
   ],
   "kinds": [
@@ -237,7 +288,24 @@
       "The code is deleted for good and cannot be restored. For a code that leaked, switching it off is safer."
     ],
     "dialogs.delete.confirm.label": ["حذف برای همیشه", "Delete forever"],
-    "dialogs.delete.toast": ["کد حذف شد", "Code deleted"]
+    "dialogs.delete.toast": ["کد حذف شد", "Code deleted"],
+    "views.rulebook.actions.publish-version-4.label": ["انتشار پیش‌نویس", "Publish the draft"],
+    "views.rulebook.tabs.published-version.main.version-3.title": [
+      "نسخهٔ منتشرشده",
+      "The published version"
+    ],
+    "views.rulebook.tabs.published-version.main.rules-of-this-version-immutable.title": [
+      "قواعد این نسخه (تغییرناپذیر)",
+      "Rules of this version (cannot change)"
+    ],
+    "views.rulebookEdit.title": ["پیش‌نویس «{name}»", "Draft of “{name}”"],
+    "dialogs.publish.title": ["انتشار «{name}»؟", "Publish “{name}”?"],
+    "dialogs.publish.body": [
+      "پیش‌نویس بررسی و به نسخه‌ای تازه و تغییرناپذیر کپی می‌شود. از این لحظه هر کدی از این پیشنهاد که تازه وارد شود با آن سنجیده می‌شود. سبدهایی که کد را از قبل دارند، نسخهٔ قبلی را نگه می‌دارند تا کد را بردارند و دوباره وارد کنند.",
+      "The draft is checked and copied into a new version, which never changes. From now every newly typed code of this promotion is judged by it. Carts that already hold a code keep the previous version until it is removed and typed again."
+    ],
+    "dialogs.publish.confirm.label": ["انتشار", "Publish"],
+    "dialogs.publish.toast": ["نسخهٔ تازه منتشر شد", "A new version is published"]
   },
   "words": {
     "on": ["روشن", "On"],
@@ -615,7 +683,17 @@
     "rules.summary.count.rows": [
       "{count, plural, other {# ردیف}}",
       "{count, plural, one {# row} other {# rows}}"
-    ]
+    ],
+    "rb-version": ["نسخهٔ {version, number}", "Version {version, number}"],
+    "rb-draft-changed": ["پیش‌نویس تغییر کرده", "Draft changed"],
+    "rb-draft-only": ["فقط پیش‌نویس", "Draft only"],
+    "rb-no-audience": ["بدون مخاطبان", "No audience"],
+    "rb-no-rules": ["قاعده‌ای ندارد", "No rules"],
+    "rb-not-published": ["هنوز منتشر نشده", "Not published yet"],
+    "rb-subtitle": ["پیشنهاد · ساخته‌شده {created}", "Promotion · created {created}"],
+    "rb-published-as": ["نسخهٔ {version, number} · {at}", "Version {version, number} · {at}"],
+    "rb-saved-view": ["نمای ذخیره‌شده", "Saved view"],
+    "rb-audience-unread": ["نمایی که شما نمی‌بینید", "A view you cannot see"]
   },
   "add": [
     {

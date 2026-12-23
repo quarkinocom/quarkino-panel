@@ -25,7 +25,7 @@ export function useChoices(
   const root = useKeyRoot();
 
   const answers = useQueries({
-    queries: asked.map(({ choices: { operation, params: own, pick } }) => {
+    queries: asked.map(({ choices: { operation, params: own, pick, query: always } }) => {
       const path = fillPath(operation.path, own?.(params) ?? params);
       const resource = resourceOf(config, operation);
       if (pick || !operation.list) {
@@ -37,7 +37,11 @@ export function useChoices(
         };
       }
       const list = operation.list;
-      const query = emptyListQuery(Math.min(CHOICES, list.maxPageSize ?? CHOICES));
+      // What the operation is always asked for, such as the list a saved view belongs to.
+      const query = {
+        ...emptyListQuery(Math.min(CHOICES, list.maxPageSize ?? CHOICES)),
+        ...always?.(params, about as never),
+      };
       return {
         // Not the name of the first page alone, which a table may have read.
         queryKey: queryKeys.list(root, `${resource}#${path}#choices`, query),

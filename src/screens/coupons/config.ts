@@ -1,10 +1,15 @@
 /** Written by scripts/convert-screen.mjs. Change convert.json and run it again. */
 import {
   createCoupon,
+  createCouponRulebook,
   deleteCoupon,
   getCoupon,
+  getCouponRulebook,
+  listCouponRulebooks,
   listCoupons,
+  publishCouponRulebook,
   updateCoupon,
+  updateCouponRulebook,
 } from "@/lib/api/generated/quarkino-operations";
 import type { PageConfig } from "@/lib/pages/schema";
 
@@ -12,7 +17,18 @@ export const config: PageConfig = {
   id: "coupons",
   nav: "commerce.coupons",
   title: "title",
-  operations: [createCoupon, deleteCoupon, getCoupon, listCoupons, updateCoupon],
+  operations: [
+    createCoupon,
+    createCouponRulebook,
+    deleteCoupon,
+    getCoupon,
+    getCouponRulebook,
+    listCouponRulebooks,
+    listCoupons,
+    publishCouponRulebook,
+    updateCoupon,
+    updateCouponRulebook,
+  ],
   views: {
     list: {
       kind: "list",
@@ -20,6 +36,13 @@ export const config: PageConfig = {
       subtitle: "views.list.subtitle",
       path: "/commerce/coupons",
       actions: [
+        {
+          id: "promotions",
+          label: "views.list.actions.promotions.label",
+          icon: "layers",
+          operation: listCouponRulebooks,
+          to: "view:rulebooks",
+        },
         {
           id: "new-code",
           label: "views.list.actions.new-code.label",
@@ -148,6 +171,13 @@ export const config: PageConfig = {
         },
       ],
       more: [
+        {
+          id: "open-the-promotion",
+          label: "views.detail.more.open-the-promotion.label",
+          icon: "layers",
+          operation: getCouponRulebook,
+          to: "view:rulebook",
+        },
         {
           id: "delete",
           label: "views.detail.more.delete.label",
@@ -324,6 +354,275 @@ export const config: PageConfig = {
         toast: "views.edit.submit.toast",
       },
     },
+    rulebooks: {
+      kind: "list",
+      title: "views.rulebooks.title",
+      subtitle: "views.rulebooks.subtitle",
+      path: "/commerce/coupons/promotions",
+      back: "list",
+      actions: [
+        {
+          id: "codes",
+          label: "views.rulebooks.actions.codes.label",
+          icon: "ticket",
+          operation: listCoupons,
+          to: "view:list",
+        },
+        {
+          id: "new-promotion",
+          label: "views.rulebooks.actions.new-promotion.label",
+          icon: "plus",
+          primary: true,
+          operation: createCouponRulebook,
+          to: "dialog:newRulebook",
+        },
+      ],
+      search: "views.rulebooks.search",
+      filters: [
+        {
+          id: "created",
+          label: "views.rulebooks.filters.created.label",
+        },
+      ],
+      columns: [
+        {
+          id: "name",
+          label: "views.rulebooks.columns.name.label",
+          kind: "title",
+        },
+        {
+          id: "state",
+          label: "views.rulebooks.columns.state.label",
+          kind: "chips",
+        },
+        {
+          id: "rules",
+          label: "views.rulebooks.columns.rules.label",
+          kind: "num",
+        },
+        {
+          id: "aud",
+          label: "views.rulebooks.columns.aud.label",
+          kind: "text",
+        },
+        {
+          id: "pub",
+          label: "views.rulebooks.columns.pub.label",
+          kind: "date",
+        },
+        {
+          id: "upd",
+          label: "views.rulebooks.columns.upd.label",
+          kind: "date",
+        },
+      ],
+      card: {
+        title: "name",
+        chips: ["state"],
+        meta: ["pub"],
+        end: "rules",
+      },
+      rowActions: [
+        {
+          id: "open",
+          label: "views.rulebooks.rowActions.open.label",
+          icon: "eye",
+          operation: getCouponRulebook,
+          to: "view:rulebook",
+        },
+        {
+          id: "edit-the-draft",
+          label: "views.rulebooks.rowActions.edit-the-draft.label",
+          icon: "edit",
+          operation: updateCouponRulebook,
+          to: "view:rulebookEdit",
+        },
+        {
+          id: "publish",
+          label: "views.rulebooks.rowActions.publish.label",
+          icon: "send",
+          operation: publishCouponRulebook,
+          to: "dialog:publish",
+        },
+      ],
+      open: "view:rulebook",
+      empty: {
+        title: "views.rulebooks.empty.title",
+        body: "views.rulebooks.empty.body",
+        icon: "layers",
+        action: {
+          id: "new-promotion",
+          label: "views.rulebooks.empty.action.label",
+          icon: "plus",
+          to: "dialog:newRulebook",
+        },
+      },
+    },
+    rulebook: {
+      kind: "detail",
+      title: "title",
+      path: "/commerce/coupons/promotions/[id]",
+      back: "rulebooks",
+      actions: [
+        {
+          id: "edit-the-draft",
+          label: "views.rulebook.actions.edit-the-draft.label",
+          icon: "edit",
+          operation: updateCouponRulebook,
+          to: "view:rulebookEdit",
+        },
+        {
+          id: "publish-version-4",
+          label: "views.rulebook.actions.publish-version-4.label",
+          icon: "send",
+          primary: true,
+          operation: publishCouponRulebook,
+          to: "dialog:publish",
+        },
+      ],
+      more: [
+        {
+          id: "rename",
+          label: "views.rulebook.more.rename.label",
+          icon: "edit",
+          operation: updateCouponRulebook,
+          to: "dialog:rename",
+        },
+      ],
+      tabs: [
+        {
+          id: "draft",
+          label: "views.rulebook.tabs.draft.label",
+          main: [
+            {
+              id: "draft-rules",
+              type: "list",
+              title: "views.rulebook.tabs.draft.main.draft-rules.title",
+              actions: [
+                {
+                  id: "edit",
+                  label: "views.rulebook.tabs.draft.main.draft-rules.actions.edit.label",
+                  icon: "edit",
+                  operation: updateCouponRulebook,
+                  to: "view:rulebookEdit",
+                },
+              ],
+              items: [],
+            },
+          ],
+          side: [
+            {
+              id: "audience",
+              type: "fields",
+              title: "views.rulebook.tabs.draft.side.audience.title",
+              note: "views.rulebook.tabs.draft.side.audience.note",
+              rows: [
+                {
+                  id: "saved-view",
+                  label: "views.rulebook.tabs.draft.side.audience.rows.saved-view.label",
+                  kind: "text",
+                },
+              ],
+            },
+            {
+              id: "who-publishes",
+              type: "callout",
+              title: "views.rulebook.tabs.draft.side.who-publishes.title",
+              tone: "info",
+              body: "views.rulebook.tabs.draft.side.who-publishes.body",
+            },
+          ],
+        },
+        {
+          id: "published-version",
+          label: "views.rulebook.tabs.published-version.label",
+          main: [
+            {
+              id: "version-3",
+              type: "fields",
+              title: "views.rulebook.tabs.published-version.main.version-3.title",
+              rows: [
+                {
+                  id: "published",
+                  label:
+                    "views.rulebook.tabs.published-version.main.version-3.rows.published.label",
+                  kind: "text",
+                },
+                {
+                  id: "audience",
+                  label: "views.rulebook.tabs.published-version.main.version-3.rows.audience.label",
+                  kind: "text",
+                },
+              ],
+            },
+            {
+              id: "rules-of-this-version-immutable",
+              type: "list",
+              title:
+                "views.rulebook.tabs.published-version.main.rules-of-this-version-immutable.title",
+              note: "views.rulebook.tabs.published-version.main.rules-of-this-version-immutable.note",
+              items: [],
+            },
+          ],
+        },
+      ],
+    },
+    rulebookEdit: {
+      kind: "form",
+      title: "views.rulebookEdit.title",
+      path: "/commerce/coupons/promotions/[id]/edit",
+      back: "rulebook",
+      sections: [
+        {
+          id: "promotion",
+          title: "views.rulebookEdit.sections.promotion.title",
+          fields: [
+            {
+              id: "name",
+              label: "views.rulebookEdit.sections.promotion.fields.name.label",
+              kind: "text",
+              required: true,
+              help: "views.rulebookEdit.sections.promotion.fields.name.help",
+            },
+            {
+              id: "aud",
+              label: "views.rulebookEdit.sections.promotion.fields.aud.label",
+              kind: "select",
+              help: "views.rulebookEdit.sections.promotion.fields.aud.help",
+            },
+          ],
+        },
+        {
+          id: "rules",
+          title: "views.rulebookEdit.sections.rules.title",
+          description: "views.rulebookEdit.sections.rules.description",
+          fields: [
+            {
+              id: "rules",
+              label: "views.rulebookEdit.sections.rules.fields.rules.label",
+              kind: "repeater",
+              columns: [
+                {
+                  id: "rule",
+                  label: "views.rulebookEdit.sections.rules.fields.rules.columns.rule.label",
+                },
+                {
+                  id: "setting",
+                  label: "views.rulebookEdit.sections.rules.fields.rules.columns.setting.label",
+                },
+              ],
+              add: "views.rulebookEdit.sections.rules.fields.rules.add",
+            },
+          ],
+        },
+      ],
+      submit: {
+        id: "submit",
+        label: "views.rulebookEdit.submit.label",
+        operation: updateCouponRulebook,
+        toast: "views.rulebookEdit.submit.toast",
+      },
+    },
   },
   dialogs: {
     delete: {
@@ -337,6 +636,61 @@ export const config: PageConfig = {
         operation: deleteCoupon,
       },
       toast: "dialogs.delete.toast",
+    },
+    newRulebook: {
+      kind: "form",
+      icon: "layers",
+      title: "dialogs.newRulebook.title",
+      fields: [
+        {
+          id: "name",
+          label: "dialogs.newRulebook.fields.name.label",
+          kind: "text",
+          required: true,
+          help: "dialogs.newRulebook.fields.name.help",
+        },
+      ],
+      confirm: {
+        id: "confirm",
+        label: "dialogs.newRulebook.confirm.label",
+        operation: createCouponRulebook,
+      },
+      toast: "dialogs.newRulebook.toast",
+    },
+    rename: {
+      kind: "form",
+      icon: "edit",
+      title: "dialogs.rename.title",
+      fields: [
+        {
+          id: "name",
+          label: "dialogs.rename.fields.name.label",
+          kind: "text",
+          required: true,
+        },
+      ],
+      confirm: {
+        id: "confirm",
+        label: "dialogs.rename.confirm.label",
+        operation: updateCouponRulebook,
+      },
+      toast: "dialogs.rename.toast",
+    },
+    publish: {
+      kind: "confirm",
+      icon: "send",
+      title: "dialogs.publish.title",
+      body: "dialogs.publish.body",
+      callout: {
+        tone: "danger",
+        body: "dialogs.publish.callout.body",
+      },
+      confirm: {
+        id: "confirm",
+        label: "dialogs.publish.confirm.label",
+        operation: publishCouponRulebook,
+      },
+      toast: "dialogs.publish.toast",
     },
   },
 };

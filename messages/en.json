@@ -20538,6 +20538,9 @@
           "title": "Coupon codes",
           "subtitle": "A word the buyer types in the cart.",
           "actions": {
+            "promotions": {
+              "label": "Promotions"
+            },
             "new-code": {
               "label": "New code"
             }
@@ -20606,6 +20609,9 @@
             }
           },
           "more": {
+            "open-the-promotion": {
+              "label": "Open the promotion"
+            },
             "delete": {
               "label": "Delete"
             }
@@ -20719,6 +20725,167 @@
             "label": "Save",
             "toast": "Code saved"
           }
+        },
+        "rulebooks": {
+          "title": "Promotions",
+          "subtitle": "Rules written as a draft, tried and published; one code or hundreds behind each.",
+          "actions": {
+            "codes": {
+              "label": "Codes"
+            },
+            "new-promotion": {
+              "label": "New promotion"
+            }
+          },
+          "filters": {
+            "created": {
+              "label": "Created"
+            }
+          },
+          "search": "Search by name",
+          "columns": {
+            "name": {
+              "label": "Promotion"
+            },
+            "state": {
+              "label": "State"
+            },
+            "rules": {
+              "label": "Draft rules"
+            },
+            "aud": {
+              "label": "Audience"
+            },
+            "pub": {
+              "label": "Last published"
+            },
+            "upd": {
+              "label": "Draft changed"
+            }
+          },
+          "rowActions": {
+            "open": {
+              "label": "Open"
+            },
+            "edit-the-draft": {
+              "label": "Edit the draft"
+            },
+            "publish": {
+              "label": "Publish"
+            }
+          },
+          "empty": {
+            "title": "No promotions yet",
+            "body": "Every code you make gets a promotion of its own. For a campaign with many codes, write a promotion first.",
+            "action": {
+              "label": "New promotion"
+            }
+          }
+        },
+        "rulebook": {
+          "actions": {
+            "edit-the-draft": {
+              "label": "Edit the draft"
+            },
+            "publish-version-4": {
+              "label": "Publish the draft"
+            }
+          },
+          "more": {
+            "rename": {
+              "label": "Rename"
+            }
+          },
+          "tabs": {
+            "draft": {
+              "side": {
+                "audience": {
+                  "title": "Audience",
+                  "note": "An Audience rule needs a saved view of the publisher’s own; only its role, status and dates count.",
+                  "rows": {
+                    "saved-view": {
+                      "label": "Saved view"
+                    }
+                  }
+                },
+                "who-publishes": {
+                  "title": "Who publishes",
+                  "body": "Publishing needs its own permission, coupons.publish.create. One person writes, another may publish."
+                }
+              },
+              "label": "Draft",
+              "main": {
+                "draft-rules": {
+                  "title": "Draft rules",
+                  "actions": {
+                    "edit": {
+                      "label": "Edit"
+                    }
+                  }
+                }
+              }
+            },
+            "published-version": {
+              "label": "Published version",
+              "main": {
+                "version-3": {
+                  "title": "The published version",
+                  "rows": {
+                    "published": {
+                      "label": "Published"
+                    },
+                    "audience": {
+                      "label": "Audience"
+                    }
+                  }
+                },
+                "rules-of-this-version-immutable": {
+                  "title": "Rules of this version (cannot change)",
+                  "note": "Only the newest version can be read; there is no going back to an older one."
+                }
+              }
+            }
+          }
+        },
+        "rulebookEdit": {
+          "title": "Draft of “{name}”",
+          "sections": {
+            "promotion": {
+              "title": "Promotion",
+              "fields": {
+                "name": {
+                  "label": "Name",
+                  "help": "Up to 200 characters."
+                },
+                "aud": {
+                  "label": "Audience (saved view)",
+                  "help": "Only your own views of the users list. The publisher must own it too."
+                }
+              }
+            },
+            "rules": {
+              "title": "Rules",
+              "description": "Up to 100 rules. Order: conditions, scope, discounts.",
+              "fields": {
+                "rules": {
+                  "columns": {
+                    "rule": {
+                      "label": "Rule"
+                    },
+                    "setting": {
+                      "label": "Setting"
+                    }
+                  },
+                  "label": "Draft rules",
+                  "add": "Another rule"
+                }
+              }
+            }
+          },
+          "submit": {
+            "label": "Save the draft",
+            "toast": "Draft saved; nothing was published"
+          }
         }
       },
       "dialogs": {
@@ -20729,6 +20896,42 @@
             "label": "Delete forever"
           },
           "toast": "Code deleted"
+        },
+        "newRulebook": {
+          "fields": {
+            "name": {
+              "label": "Name",
+              "help": "You write the rules next. A promotion cannot be deleted; choose the name well."
+            }
+          },
+          "title": "New promotion",
+          "confirm": {
+            "label": "Create draft"
+          },
+          "toast": "Promotion created; now write its rules"
+        },
+        "rename": {
+          "fields": {
+            "name": {
+              "label": "Name"
+            }
+          },
+          "title": "Rename the promotion",
+          "confirm": {
+            "label": "Save"
+          },
+          "toast": "Name saved"
+        },
+        "publish": {
+          "title": "Publish “{name}”?",
+          "body": "The draft is checked and copied into a new version, which never changes. From now every newly typed code of this promotion is judged by it. Carts that already hold a code keep the previous version until it is removed and typed again.",
+          "callout": {
+            "body": "Publishing cannot be undone: there is no unpublish and no going back. To correct it, put the right rules in the draft and publish again."
+          },
+          "confirm": {
+            "label": "Publish"
+          },
+          "toast": "A new version is published"
         }
       },
       "words": {
@@ -20940,7 +21143,17 @@
             "plain": "{rule} ({settings})",
             "setting": "{setting}: {value}"
           }
-        }
+        },
+        "rb-version": "Version {version, number}",
+        "rb-draft-changed": "Draft changed",
+        "rb-draft-only": "Draft only",
+        "rb-no-audience": "No audience",
+        "rb-no-rules": "No rules",
+        "rb-not-published": "Not published yet",
+        "rb-subtitle": "Promotion · created {created}",
+        "rb-published-as": "Version {version, number} · {at}",
+        "rb-saved-view": "Saved view",
+        "rb-audience-unread": "A view you cannot see"
       }
     },
     "tax": {

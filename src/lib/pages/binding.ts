@@ -128,7 +128,7 @@ export interface FieldChoice {
 export interface ChoiceSource {
   operation: Operation;
   params?(page: PageParams): PageParams;
-  /** For a search: what the operation is always asked for, by the record the form is about. */
+  /** What the operation is always asked for, by the record the form is about. */
   query?(page: PageParams, about: never): Pick<ListQuery, "filters" | "sort">;
   /** For an operation that answers every row at once. */
   pick?(answer: never): readonly unknown[];
