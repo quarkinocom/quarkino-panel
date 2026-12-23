@@ -78,6 +78,19 @@ export function usePage(): PageState {
 export const resourceOf = (config: PageConfig, operation: Operation) =>
   `${config.id}/${operation.id}`;
 
+/**
+ * Whether a part of a query's key reads this path or something under it: a
+ * record's read is keyed by its path (and query), a list's by `resource#path`.
+ */
+export const reads = (part: string, path: string) => {
+  const at = part.lastIndexOf("#");
+  const own =
+    at >= 0 && part.indexOf("#") !== at
+      ? part.slice(part.indexOf("#") + 1, at)
+      : part.slice(at + 1);
+  return own === path || own.startsWith(`${path}/`) || own.startsWith(`${path}?`);
+};
+
 export function PageProvider({
   config,
   binding,
@@ -143,12 +156,22 @@ export function PageProvider({
     [locale, t, tPages],
   );
 
-  const refresh = () =>
+  /**
+   * Reads this page's answers again. After a delete, what was read of the record
+   * that is gone — itself, and anything under its path — is left alone: read
+   * again it could only answer 404, in the console, while the page moves on.
+   */
+  const refresh = (gone?: string) =>
     void queryClient.invalidateQueries({
-      predicate: ({ queryKey: [backend, workspace, resource] }) =>
-        backend === root.backend &&
-        workspace === root.workspace &&
-        String(resource).startsWith(`${config.id}/`),
+      predicate: ({ queryKey }) => {
+        const [backend, workspace, resource] = queryKey;
+        return (
+          backend === root.backend &&
+          workspace === root.workspace &&
+          String(resource).startsWith(`${config.id}/`) &&
+          !(gone && queryKey.some((part) => typeof part === "string" && reads(part, gone)))
+        );
+      },
     });
 
   const state: PageState = {
@@ -164,7 +187,7 @@ export function PageProvider({
       go: (view, own) => router.push(viewHref(view, own)),
       open: (dialog, record, name = NO_SUBJECT.name) =>
         setOpened({ dialog, subject: { ...NO_SUBJECT, record, name } }),
-      refresh,
+      refresh: () => refresh(),
       switchLocale: (next) => {
         if (isLocale(next)) switchLocale(next);
       },
@@ -212,7 +235,11 @@ export function PageProvider({
           description: tPages("file-later-body"),
           variant: "info",
         });
-      refresh();
+      refresh(
+        operation.method === "DELETE"
+          ? fillPath(operation.path, { ...params, ...parts?.params })
+          : undefined,
+      );
       return answer;
     },
   };

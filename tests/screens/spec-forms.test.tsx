@@ -175,3 +175,27 @@ test("the screen is Persian for a Persian reader", async () => {
   renderScreen(list, { ...as, locale: "fa" });
   assert.ok(await screen.findByRole("heading", { level: 1, name: "فرم‌های مشخصات" }));
 });
+
+test("a form deleted from its own page is not read again, so nothing answers 404", async () => {
+  const { sent } = renderScreen(detail("spf_old"), as);
+  await screen.findByRole("heading", { level: 1, name: "Electronics (old)" });
+  const more = screen
+    .getAllByRole("button")
+    .find(
+      (one) =>
+        one.getAttribute("aria-haspopup") &&
+        /Electronics/.test(one.textContent + (one.getAttribute("aria-label") ?? "")),
+    )!;
+  fireEvent.keyDown(more, { key: "Enter" });
+  fireEvent.click(await screen.findByRole("menuitem", { name: "Delete form" }));
+  const confirm = await screen.findByRole("button", { name: "Delete forever" });
+  fireEvent.change(screen.getByRole("textbox"), { target: { value: "electronics-v1" } });
+  fireEvent.click(confirm);
+  await waitFor(() => assert.ok(sent.some(({ method }) => method === "DELETE")));
+  const at = sent.findIndex(({ method }) => method === "DELETE");
+  await new Promise((resolve) => setTimeout(resolve, 50));
+  assert.ok(
+    sent.slice(at + 1).every(({ path }) => !path.endsWith("/admin/spec-forms/spf_old")),
+    "the deleted form was read again",
+  );
+});
