@@ -33,6 +33,18 @@ import type { PageBlock, PageFormView, PageListView, PageRecordView, PageView } 
 
 const PAGE = { pageSize: 25 };
 
+/** The view whose address is an edit address without its last step, if there is one. */
+export function recordViewOf(
+  views: Readonly<Record<string, PageView>>,
+  editPath: string | undefined,
+): string | undefined {
+  const own = editPath?.replace(/\/edit$/, "");
+  if (!own || own === editPath) return undefined;
+  return Object.entries(views).find(
+    ([, other]) => other.kind === "detail" && other.path === own,
+  )?.[0];
+}
+
 /** The way up from a view, in the words of the views above it. */
 function useTrail(view: PageView, here: string): BreadcrumbCrumb[] {
   const { config, t, viewHref } = usePage();
@@ -361,7 +373,7 @@ export function FormView({
   binding: FormBinding<unknown>;
   editing: boolean;
 }) {
-  const { params, offered, perform, reading, t, tools } = usePage();
+  const { config, params, offered, perform, reading, t, tools } = usePage();
   const { session } = useSession();
   const edit = editing ? binding.edit : undefined;
   const start = editing ? undefined : binding.from?.(params);
@@ -378,6 +390,10 @@ export function FormView({
       : t(view.title, { ...params, name: "" });
 
   const back = view.back;
+  // A saved edit goes back to the record it changed, when the page has one:
+  // the view at the edit's own address without its last step. A form that is
+  // new and edit at once is backed by the list, where an edit was not begun.
+  const opened = editing ? recordViewOf(config.views, view.editPath) : undefined;
 
   const send = async (values: FormValues) => {
     const parts = edit ? edit.request(values, params, record) : binding.request?.(values, params);
@@ -393,6 +409,7 @@ export function FormView({
       throw error;
     }
     if (!edit && binding.after) binding.after(answer as never, tools);
+    else if (edit && opened) tools.go(opened, params);
     else if (back) tools.go(back);
   };
 

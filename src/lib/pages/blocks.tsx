@@ -39,7 +39,7 @@ import { PageIcon } from "./icons";
 import { PageForm } from "./lazy-page-form";
 import { usePage, useRecord, type Subject } from "./PageProvider";
 import { PageTable, useRows } from "./PageTable";
-import type { PageBlock } from "./schema";
+import type { PageAction, PageBlock, PageConfig } from "./schema";
 
 type BlockOf<T extends PageBlock["type"]> = Extract<PageBlock, { type: T }>;
 
@@ -324,6 +324,20 @@ function FormBlock({
 }
 
 /** One block of a page, whatever it is made of. */
+/**
+ * Whether an action puts rows in a table: a page that makes one, or a form
+ * dialog that adds one. A dialog that acts on the rows already there —
+ * reordering them, ending them all, anything confirmed — has nothing to act on
+ * in an empty table.
+ */
+export function fillsTable(action: PageAction, config: Pick<PageConfig, "dialogs">): boolean {
+  if (action.to?.startsWith("view:")) return true;
+  if (!action.to?.startsWith("dialog:")) return false;
+  const dialog = config.dialogs[action.to.slice("dialog:".length)];
+  const method = (action.operation ?? dialog?.confirm.operation)?.method;
+  return dialog?.kind === "form" && dialog.tone === undefined && method === "POST";
+}
+
 export function PageBlockView({
   block,
   binding,
@@ -333,7 +347,7 @@ export function PageBlockView({
   binding: BlockBinding | undefined;
   subject: Subject;
 }) {
-  const { t, reading } = usePage();
+  const { config, t, reading } = usePage();
   const tPages = useTranslations("pages");
 
   if (binding?.kind === "custom") {
@@ -362,7 +376,7 @@ export function PageBlockView({
       title={reading.words(word)}
       action={
         <ActionButtons
-          actions={block.actions?.filter((action) => action.to !== undefined)}
+          actions={block.actions?.filter((action) => fillsTable(action, config))}
           subject={subject}
         />
       }
