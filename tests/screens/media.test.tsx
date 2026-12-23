@@ -10,6 +10,7 @@ import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 
 import type { RequestSpec } from "../../src/lib/api/transport.ts";
 import { MediaScreen } from "../../src/screens/media/MediaScreen.tsx";
+import { sizeOf } from "../../src/screens/media/media.ts";
 import { refusal, renderScreen } from "../support/screen.tsx";
 
 const all = { permissions: ["media.*"] };
@@ -148,4 +149,10 @@ test("a picture the server will not give is a file sign, not a broken image", as
   await waitFor(() =>
     assert.ok(table.getByText("product-01.png").closest("tr")!.querySelector("img") === null),
   );
+});
+
+test("a picture's size is said in the reader's own digits, with no grouping", () => {
+  assert.equal(sizeOf({ width: 1200, height: 1500 }, { locale: "fa" }), "۱۲۰۰×۱۵۰۰");
+  assert.equal(sizeOf({ width: 1200, height: 1500 }, { locale: "en" }), "1200×1500");
+  assert.ok(sizeOf({ width: null, height: 10 }, { locale: "en" }) === null);
 });
