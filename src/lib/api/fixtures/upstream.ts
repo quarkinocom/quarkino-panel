@@ -49,7 +49,7 @@ export const FIXTURE_OPERATOR = {
     "order_desk:manage",
     "history:search",
   ],
-  twoFactor: { enabled: false, policy: "optional" },
+  twoFactor: { enabled: false, hasPasskey: false, policy: "optional" },
   passwordChangeRequired: false,
 };
 
