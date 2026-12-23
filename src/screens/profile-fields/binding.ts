@@ -282,6 +282,8 @@ const create: FormBinding<Field> = {
     ph: { name: "placeholder", rules: { maxLength: 200 } },
     ...settingsFields,
   },
+  // Most questions are a line of text: the form starts there rather than at nothing.
+  initial: { type: TYPES.text },
   request: (values: FormValues) => {
     const config = settingsFor(values);
     return {
