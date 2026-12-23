@@ -275,6 +275,7 @@ export const ROUTE_EXCLUSIONS: RouteExclusion[] = [
     "data/export-destinations/[id]",
     "data/export-destinations/[id]/edit",
     "data/exports/jobs/[id]",
+    "system/storage/migrations/[id]",
     "data/exports/schedules/[id]",
     "system/audit/visits/[visitId]",
     "data/imports/[key]",

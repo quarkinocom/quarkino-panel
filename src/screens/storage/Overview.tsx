@@ -1,0 +1,126 @@
+"use client";
+import Link from "next/link";
+import * as React from "react";
+
+import { Alert } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { SkeletonText } from "@/components/ui/skeleton";
+import {
+  getStorageStatus,
+  listStorageLocations,
+  startStorageMigration,
+} from "@/lib/api/generated/quarkino-operations";
+import type { Answer } from "@/lib/api/shapes";
+import { formatNumber } from "@/lib/format";
+import { Chips } from "@/lib/pages/cells";
+import { usePage, useRecord } from "@/lib/pages/PageProvider";
+
+import { Locations } from "./Locations";
+import { Refusal } from "./Refusal";
+import { Roles } from "./Roles";
+import {
+  kindName,
+  purposeChip,
+  statusChip,
+  unrecordedRows,
+  type Migration,
+  type Status,
+} from "./storage";
+
+function Unrecorded({ status }: { status: Status }) {
+  const { reading } = usePage();
+  const { words, locale } = reading;
+  const count = unrecordedRows(status);
+  if (count === 0) return null;
+  const kinds = Object.entries(status.unrecorded)
+    .filter(([, rows]) => rows > 0)
+    .map(([kind, rows]) => `${kindName(kind, reading)} ${formatNumber(rows, { locale })}`)
+    .join(" · ");
+  return (
+    <Alert
+      variant="warning"
+      title={words("unrecorded-title", { count })}
+      message={`${words("unrecorded-body")} ${kinds}`}
+    />
+  );
+}
+
+function Latest({ migration }: { migration: Migration | null }) {
+  const { offered, reading, viewHref } = usePage();
+  const { words } = reading;
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>{words("latest")}</CardTitle>
+      </CardHeader>
+      <CardContent className="flex flex-col gap-3">
+        {migration ? (
+          <>
+            <p className="text-theme-sm text-foreground flex flex-wrap items-center gap-2">
+              <span>{words("route", { source: migration.source, target: migration.target })}</span>
+              <Chips chips={[statusChip(migration, reading), purposeChip(migration, reading)]} />
+            </p>
+            {!migration.dryRun && (
+              <p className="text-theme-sm text-foreground-muted">
+                {words("rows-moved", { moved: migration.rowsMoved, total: migration.rowsTotal })}
+              </p>
+            )}
+            <div className="flex flex-wrap gap-2">
+              <Button asChild size="sm" variant="outline">
+                <Link href={viewHref("migration", { id: migration.id })}>
+                  {words("open-migration")}
+                </Link>
+              </Button>
+              <Button asChild size="sm" variant="ghost">
+                <Link href={viewHref("migrations")}>{words("all-migrations")}</Link>
+              </Button>
+            </div>
+          </>
+        ) : (
+          <>
+            <p className="text-theme-sm text-foreground-muted">{words("no-migration")}</p>
+            {offered(startStorageMigration) && (
+              <div>
+                <Button asChild size="sm" variant="outline">
+                  <Link href={viewHref("start")}>{words("start-migration")}</Link>
+                </Button>
+              </div>
+            )}
+          </>
+        )}
+      </CardContent>
+    </Card>
+  );
+}
+
+/**
+ * Where files are stored: the active and private locations, the window's
+ * fallback and mirror, every location with whether it answered and how many
+ * stored objects name it, and the latest migration between two of them.
+ */
+export function Overview() {
+  const status = useRecord<Status>({ operation: getStorageStatus });
+  const configured = useRecord<Answer<"listStorageLocations">>({
+    operation: listStorageLocations,
+  });
+  if (!status.record) {
+    return status.error ? (
+      <Refusal error={status.error} onRetry={() => void status.refetch()} />
+    ) : (
+      <SkeletonText lines={10} />
+    );
+  }
+  return (
+    <div className="flex flex-col gap-8">
+      <Unrecorded status={status.record} />
+      <Roles status={status.record} />
+      <Locations
+        status={status.record}
+        configured={configured.record?.locations}
+        configuredFailed={Boolean(configured.error)}
+      />
+      <Latest migration={status.record.migration} />
+    </div>
+  );
+}

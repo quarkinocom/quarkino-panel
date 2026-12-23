@@ -1103,6 +1103,32 @@ test("an export is followed from its list to its page, and a schedule is opened"
   expect(consoleErrors).toEqual([]);
 });
 
+test("storage is read, a location tested and a migration followed", async ({
+  page,
+  consoleErrors,
+}) => {
+  await page.goto("/system/storage");
+  await expect(page.getByRole("table", { name: "Locations" })).toBeVisible();
+  await page.getByRole("button", { name: "Test cdn" }).click();
+  await expect(page.getByText("AccessDenied (403): Access Denied")).toBeVisible();
+  await passesAxe(page);
+
+  await page.goto("/system/storage/migrations");
+  await page.getByRole("link", { name: "s3 to archive" }).click();
+  await expect(page).toHaveURL(/\/system\/storage\/migrations\/smg_count(\?.*)?$/);
+  await expect(page.getByRole("table", { name: "Per kind" })).toBeVisible();
+  await passesAxe(page);
+
+  await page.goto("/system/storage/migrations/smg_disk");
+  await expect(page.getByRole("button", { name: "Remove the source’s copies" })).toBeVisible();
+  await passesAxe(page);
+
+  await page.goto("/system/storage/migrations/new");
+  await expect(page.getByRole("switch", { name: /Count only/ })).toBeVisible();
+  await passesAxe(page);
+  expect(consoleErrors).toEqual([]);
+});
+
 test("an audit entry is opened, and a support visit is read", async ({ page, consoleErrors }) => {
   await page.goto("/system/audit");
   await page.getByRole("button", { name: "Negar Rezaei" }).click();

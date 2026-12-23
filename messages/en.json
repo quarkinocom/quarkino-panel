@@ -24162,6 +24162,257 @@
         "apply-nothing-title": "Nothing would be written",
         "apply-warn-title": "There is no undo"
       }
+    },
+    "storage": {
+      "title": "Storage",
+      "views": {
+        "overview": {
+          "title": "File storage",
+          "subtitle": "Where files are kept, whether each location answers, and moving files from one location to another.",
+          "actions": {
+            "migrations": {
+              "label": "Migrations"
+            }
+          }
+        },
+        "migrations": {
+          "title": "Migrations",
+          "subtitle": "Every migration and every count, newest first. Until a migration ends, its files stay at both locations.",
+          "actions": {
+            "new-migration": {
+              "label": "New migration"
+            }
+          },
+          "columns": {
+            "route": {
+              "label": "From and to"
+            },
+            "purpose": {
+              "label": "What it does"
+            },
+            "status": {
+              "label": "Status"
+            },
+            "moved": {
+              "label": "Rows"
+            },
+            "asked": {
+              "label": "Asked"
+            }
+          },
+          "empty": {
+            "title": "No migration yet",
+            "body": "Before moving anything, count once to see what would move.",
+            "action": {
+              "label": "New migration"
+            }
+          }
+        },
+        "start": {
+          "title": "Move files to another location",
+          "subtitle": "Each file is copied, read back and compared, and only then does its row point at the new location. The old location is never emptied by this step."
+        },
+        "migration": {
+          "title": "Migration"
+        }
+      },
+      "words": {
+        "instance-only-title": "Storage belongs to the whole instance",
+        "instance-only-body": "You are acting for one organisation. Storage locations are read and changed only by someone acting for the whole instance. Switch to the main workspace from the top of the page.",
+        "kinds": {
+          "assets": "Media files",
+          "upload_grants": "Uploads in progress",
+          "transfer_jobs": "Export and import files",
+          "data_export_requests": "Personal-data exports",
+          "legal_document_renders": "Invoices and legal documents"
+        },
+        "status": {
+          "QUEUED": "Queued",
+          "RUNNING": "Moving",
+          "COMPLETED": "Completed",
+          "FAILED": "Failed",
+          "CANCELLED": "Cancelled"
+        },
+        "purpose": {
+          "count": "Count only",
+          "move": "Move",
+          "switch": "Move and switch"
+        },
+        "save": "Save",
+        "create": "Create",
+        "none": "None",
+        "choose": "Choose a location",
+        "role-saved": "{role} saved",
+        "role-not-saved": "It was not saved. Try again.",
+        "where-files-go": "Where files go",
+        "where-files-go-body": "Every file remembers the location it was written to. Changing these sends new files elsewhere and moves no file.",
+        "active": "Active location",
+        "active-help": "New public files are written here. It changes only when a migration set to switch to its target completes.",
+        "environment-help": "Files that record no location yet are at “{name}”, the one the server’s settings name.",
+        "private": "Private location",
+        "private-help": "Private uploads, and every invoice, export and personal-data export, are written here. Only a location that is not public. Files already written stay where they are.",
+        "private-follows": "Follow the active location ({name})",
+        "fallback": "Fallback location",
+        "fallback-help": "When a file is missing at its own location, it is read from here instead. For a migration’s window: set it to the migration’s source, and turn it off once nothing is read from it. A location that does not answer is not hidden behind it.",
+        "mirror": "Mirror location",
+        "mirror-help": "Every file written or deleted from now on is written or deleted here too. It copies nothing written before, and it is never a public location, because private files reach it as well. While it is set, uploads are a little slower.",
+        "locations": "Locations",
+        "locations-body": "The locations set in the panel and those that come from the server’s settings. Test writes, finds and deletes a test file.",
+        "configured-failed": "The panel’s own location settings could not be read, so they cannot be edited for now. The rest of the page is current.",
+        "column": {
+          "name": "Name",
+          "kind": "Kind",
+          "source": "Set in",
+          "readable": "Access",
+          "answers": "Answers",
+          "files": "Files",
+          "actions": "Actions",
+          "kind-of-file": "Kind of file",
+          "rows": "Rows",
+          "private-rows": "Private"
+        },
+        "kind": {
+          "disk": "Server disk",
+          "s3": "S3 bucket"
+        },
+        "source": {
+          "panel": "The panel",
+          "environment": "Server settings"
+        },
+        "role": {
+          "active": "Active",
+          "private": "Private",
+          "fallback": "Fallback",
+          "mirror": "Mirror"
+        },
+        "public": "Public",
+        "private-bucket": "Private",
+        "reachable": "Answered",
+        "unreachable": "No answer",
+        "no-files": "No files",
+        "new-location": "New location",
+        "test": "Test",
+        "test-name": "Test {name}",
+        "edit": "Edit",
+        "edit-name": "Edit {name}",
+        "remove": "Remove",
+        "remove-name": "Remove {name}",
+        "kept-holds": "A location that holds files cannot be removed. Move its files with a migration first.",
+        "kept-points": "A location that is the active, private, fallback or mirror location cannot be removed. Take it out of that role first.",
+        "remove-title": "Remove “{name}”?",
+        "remove-body": "Its settings and access keys are removed from the panel. No file in the bucket is deleted.",
+        "test-unreached": "The test got no answer. Check the connection and try again.",
+        "test-passed": "“{name}” works",
+        "test-failed": "The test of “{name}” failed",
+        "step": {
+          "put": "Write a test file",
+          "head": "Find it again",
+          "delete": "Delete it"
+        },
+        "step-ok": "Worked",
+        "step-failed": "Failed",
+        "step-skipped": "Not tried",
+        "location-body": "An S3-compatible bucket whose settings the panel keeps.",
+        "edit-title": "Edit “{name}”",
+        "location-created": "“{name}” created",
+        "location-saved": "“{name}” saved",
+        "nothing-to-save": "Nothing has changed.",
+        "name-invalid": "Use lower-case letters, digits and underscores, starting with a letter, up to 31 characters. “local” is taken.",
+        "address-invalid": "A full address starting with http:// or https://.",
+        "bucket-required": "The bucket’s name is needed.",
+        "credential-required": "Required.",
+        "credential-pair": "The access key id and the secret change together. Fill in both, or leave both empty.",
+        "field": {
+          "name": "Name",
+          "name-help": "What every file calls this location. It never changes.",
+          "endpoint": "Endpoint",
+          "endpoint-help": "The storage service’s address, for example https://s3.example.com",
+          "bucket": "Bucket",
+          "region": "Region",
+          "region-help": "Left empty, it is “auto”.",
+          "path-style": "Path-style addresses",
+          "path-style-help": "The bucket goes in the address’s path, not its host name. Most services other than AWS want this.",
+          "public-base-url": "Public address of files",
+          "public-base-url-help": "Where files are read from directly, such as a CDN. Otherwise leave it empty.",
+          "upload-url": "Direct upload address",
+          "upload-url-help": "Where a browser uploads to, if not the endpoint. Left empty, it is the endpoint.",
+          "public": "Public: anyone with a file’s address can read it",
+          "public-help": "Only if the bucket really is set up that way. A public location never receives a private file.",
+          "access-key": "Access key id",
+          "secret-key": "Secret access key",
+          "source": "From",
+          "source-help": "The files that are here now are moved.",
+          "target": "To",
+          "target-help": "A public location never receives private files: if the source holds any, the server refuses.",
+          "dry-run": "Count only, move nothing",
+          "dry-run-help": "Counts how many rows of each kind would move, and how many are private. Run this first.",
+          "activate": "Switch to the target when done",
+          "activate-help": "Once nothing is left at the source, the target becomes the active location, and so do the private location and the upload rules that named the source. Only from the active location.",
+          "activate-counting": "A count moves nothing, so it switches nothing either."
+        },
+        "credentials": "Access keys",
+        "credentials-new": "They are never shown again once saved.",
+        "credentials-set": "Keys are set (key fingerprint: {fingerprint}). Left empty, they stay. To change them, fill in both.",
+        "unrecorded-title": "{count, plural, one {# row records} other {# rows record}} no location yet",
+        "unrecorded-body": "Until the server’s upgrade (quarkino upgrade) has run once, no migration starts and no source is cleared.",
+        "latest": "Latest migration",
+        "route": "{source} to {target}",
+        "rows-moved": "{moved, number} of {total, number} rows moved",
+        "rows-moved-short": "{moved, number} of {total, number}",
+        "rows-counted": "{total, number} counted",
+        "open-migration": "Open",
+        "all-migrations": "All migrations",
+        "no-migration": "No migration has been asked for yet.",
+        "start-migration": "New migration",
+        "target-required": "Choose where the files go, other than the source.",
+        "not-started": "The migration did not start",
+        "count-now": "Count",
+        "move-now": "Start moving",
+        "per-kind": "Per kind",
+        "nothing-to-move": "There was nothing at the source to move.",
+        "progress": "Progress",
+        "f-source": "From",
+        "f-target": "To",
+        "f-rows-total": "Rows at the start",
+        "f-rows-moved": "Rows moved",
+        "f-rows-skipped": "Taken again",
+        "f-rows-failed": "Failed (stayed at the source)",
+        "f-objects": "Files copied",
+        "f-bytes": "Size copied",
+        "f-asked": "Asked",
+        "f-started": "Started",
+        "f-finished": "Finished",
+        "f-last-error": "Last error",
+        "moving-title": "Moving",
+        "moving-body": "This page updates itself every few seconds. You can close it: the work goes on at the server.",
+        "stopping-title": "Stopping",
+        "stopping-body": "It stops before the next row. Rows already moved stay moved.",
+        "gave-up": "An hour has passed and this page has stopped asking. Open it again to see where it has got to.",
+        "counted-title": "Counted",
+        "counted-body": "Nothing was moved. If the counts are right, start the same migration from {source} to {target}.",
+        "moved-title": "Moved",
+        "moved-body": "The files are at {target} now, and their copies are still at {source}.",
+        "moved-switched": "The files are at {target} now, and {target} is the active location. Their copies are still at {source}.",
+        "failed-title": "The migration failed",
+        "failed-body": "Rows that failed stayed at the source. A new migration takes what is left.",
+        "cancelled-title": "Cancelled",
+        "cancelled-body": "Rows already moved stayed moved, and their files are at both locations.",
+        "cancel": "Stop the migration",
+        "keep-going": "Keep going",
+        "cancel-title": "Stop this migration?",
+        "cancel-body": "It stops before the next row. The {rows, plural, one {# row} other {# rows}} already moved stay moved, and their files stay at both locations.",
+        "move-these": "Move these files",
+        "clear": "Remove the source’s copies",
+        "clear-title": "The copies left at “{name}”",
+        "clear-help": "This migration deleted nothing at {source}. This separate step removes only the files this migration copied, that no row still names, and that {target} still holds.",
+        "clear-confirm-title": "Remove the copies at “{name}”?",
+        "clear-confirm-body": "The files moved to {target} are deleted from {source} for good. If {source} is still the active, private, fallback or mirror location, or an upload rule names it, the server refuses.",
+        "clearing-title": "Removing the copies at “{name}”",
+        "clearing-body": "This page says so when it is done.",
+        "cleared-title": "The copies at “{name}” are removed",
+        "cleared-body": "{count, plural, one {# file was} other {# files were}} deleted at {when}.",
+        "kept-endpoint": "Files are stored here, so its endpoint and bucket cannot change. To change them, move its files with a migration first."
+      }
     }
   }
 }
