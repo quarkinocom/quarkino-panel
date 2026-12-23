@@ -43,8 +43,8 @@ const standing = (
 const list: ListBinding<Listed> = {
   kind: "list",
   operation: listWallets,
-  searchAs: "userId",
   needsSearch: "search-first",
+  waitsFor: "userId",
   Above: WalletOwner,
   rowId: ({ id }) => id,
   rowName: ({ title }) => title,

@@ -14,7 +14,7 @@
     },
     {
       "at": "views.list.filters.customer",
-      "why": "The customer is what the search box says: the operation needs a person's id and has no other way to find one."
+      "why": "The customer is chosen in the person field above the list and sent as the `userId` the operation needs; a filter of the toolbar would say it twice."
     },
     {
       "at": "dialogs.entry",
@@ -38,7 +38,6 @@
     }
   ],
   "text": {
-    "views.list.search": ["شناسهٔ مشتری", "The customer’s id"],
     "views.list.empty.title": ["شناسهٔ یک مشتری را بنویسید", "Type a customer’s id"],
     "dialogs.adjust.title": ["شارژ یا برداشت دستی «{name}»", "Credit or debit “{name}” by hand"],
     "dialogs.adjust.fields.dir.options.debit.description": [

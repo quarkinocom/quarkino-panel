@@ -22871,7 +22871,7 @@
               "label": "Created"
             }
           },
-          "search": "The customer’s id",
+          "search": "Find the customer by name, email or phone",
           "columns": {
             "title": {
               "label": "Wallet"

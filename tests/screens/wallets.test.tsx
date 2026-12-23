@@ -26,7 +26,7 @@ async function adjust(id: string, direction: "Credit" | "Debit", value: string, 
 }
 
 test("the list asks for a customer first, then draws what the server answers", async () => {
-  const { sent } = renderScreen(list, { ...as, search: "q=usr_negar" });
+  const { sent } = renderScreen(list, { ...as, search: "f.userId=usr_negar" });
   const link = await screen.findByRole("link", { name: /^Main wallet/ });
   assert.equal(link.getAttribute("href"), "/commerce/wallets/wal_main");
   assert.ok(screen.getByText("350,000 Toman"));
@@ -51,8 +51,10 @@ test("the customer is found by name, and the list asks for their wallets by id",
 });
 
 test("a customer the address already names is shown by name, not by id", async () => {
-  renderScreen(list, { ...as, search: "q=usr_negar" });
+  renderScreen(list, { ...as, search: "f.userId=usr_negar" });
   assert.ok(await screen.findByDisplayValue("Negar Rezaei"));
+  // The person is a filter of its own: the list has no search box to mean it.
+  assert.equal(screen.queryByRole("searchbox"), null);
 });
 
 test("a wallet shows its balance and its entries in its own currency", async () => {
@@ -142,7 +144,7 @@ test("a wallet that is not there says so, and leads back", async () => {
 test("a refused list is refused, with no way to try again", async () => {
   renderScreen(list, {
     ...as,
-    search: "q=usr_negar",
+    search: "f.userId=usr_negar",
     answer: () => refusal(403, "FORBIDDEN", "Not yours."),
   });
   assert.ok(await screen.findByText("Not yours."));

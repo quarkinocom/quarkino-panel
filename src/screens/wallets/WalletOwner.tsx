@@ -21,8 +21,16 @@ export function WalletOwner({
       <UserPicker
         label={reading.words("owner")}
         description={reading.words("owner-help")}
-        value={query.search?.trim() || null}
-        onChange={(userId) => onQueryChange({ ...query, search: userId ?? undefined, page: 1 })}
+        value={typeof query.filters?.userId === "string" ? query.filters.userId : null}
+        onChange={(userId) => {
+          const others = { ...query.filters };
+          delete others.userId;
+          onQueryChange({
+            ...query,
+            filters: userId ? { ...others, userId } : others,
+            page: 1,
+          });
+        }}
       />
     </div>
   );

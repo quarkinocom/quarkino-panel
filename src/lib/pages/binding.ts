@@ -238,6 +238,8 @@ export interface ListBinding<Row> extends RowSource<Row> {
   searchText?(row: Row, reading: Reading): string;
   /** For an operation that only searches: what to say before it is asked, under `words`. */
   needsSearch?: string;
+  /** The filter `needsSearch` waits for, where it is not the search box: a key of `ListQuery.filters`. */
+  waitsFor?: string;
   bulk?: BulkBinding;
   /** The views an operator saves over this list, kept by the server and shown as tabs. */
   savedViews?: SavedViewsBinding;
