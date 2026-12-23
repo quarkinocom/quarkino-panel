@@ -5,6 +5,7 @@ import * as React from "react";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Checkbox } from "@/components/ui/checkbox";
 import {
   Item,
   ItemActions,
@@ -26,7 +27,7 @@ import {
 } from "@/lib/api/generated/quarkino-operations";
 import { useUnsavedWork } from "@/lib/api/react/unsaved-work";
 import type { Answer, NotificationChanges } from "@/lib/api/shapes";
-import { Chips } from "@/lib/pages/cells";
+import { formatList } from "@/lib/format";
 import { ReadFailure } from "@/lib/pages/blocks";
 import { usePage, useRecord } from "@/lib/pages/PageProvider";
 
@@ -80,6 +81,7 @@ export function NotificationSettings() {
   const [edits, setEdits] = React.useState<Edits>(NONE);
   const [saving, setSaving] = React.useState(false);
   const [failure, setFailure] = React.useState<string | null>(null);
+  const prefix = React.useId();
 
   const channels = Object.values(edits.channels);
   const news = channels.length > 0 || edits.tracking !== undefined;
@@ -134,19 +136,13 @@ export function NotificationSettings() {
   const named = (key: string) => NAMED_GROUPS.has(key);
   const groupLabel = (group: { key: string; label: string }) =>
     named(group.key) ? words(`group.${group.key}.label`) : group.label;
-  const groupNote = (group: {
-    key: string;
-    mandatory: boolean;
-    mandatoryReason?: string | null;
-    description?: string | null;
-  }) => {
-    if (!named(group.key)) {
-      return group.mandatory && group.mandatoryReason ? group.mandatoryReason : group.description;
-    }
-    return group.mandatory && MANDATORY_REASONS.has(group.key)
+  const groupNote = (group: { key: string; description?: string | null }) =>
+    named(group.key) ? words(`group.${group.key}.description`) : group.description;
+  /** Why a group always reaches the person: the panel's words where it has them. */
+  const reasonOf = (group: { key: string; mandatoryReason?: string | null }) =>
+    named(group.key) && MANDATORY_REASONS.has(group.key)
       ? words(`group.${group.key}.reason`)
-      : words(`group.${group.key}.description`);
-  };
+      : group.mandatoryReason;
   const canSave = offered(updateMyNotificationPreferences);
 
   return (
@@ -156,34 +152,90 @@ export function NotificationSettings() {
           <Alert variant="danger" title={words("save-failed")} message={failure} />
         </div>
       )}
-      {settings.record.groups.map((group) => (
-        <Card key={group.key}>
-          <CardHeader className="flex-wrap items-center justify-between">
-            <CardTitle>{groupLabel(group)}</CardTitle>
-            {group.mandatory && <Chips chips={[{ tone: "info", label: words("mandatory") }]} />}
-          </CardHeader>
-          <CardContent className="flex flex-col gap-3">
-            <p className="text-theme-sm text-foreground-muted">{groupNote(group)}</p>
-            <ItemGroup separated>
-              {group.channels.map((channel) => {
-                const edit = edits.channels[`${group.key} ${channel.channelKind}`];
-                const enabled = edit?.enabled ?? channel.enabled;
-                const cadence = edit?.cadence ?? channel.cadence;
-                const target = { groupKey: group.key, channelKind: channel.channelKind };
-                const name = words(`channel.${channel.channelKind}`);
-                return (
-                  <Item key={channel.channelKind} className="flex-wrap">
-                    <ItemContent className="min-w-40">
-                      <ItemTitle>{name}</ItemTitle>
-                    </ItemContent>
-                    <ItemActions>
-                      {enabled && cadence && (
+      {settings.record.groups.map((group) => {
+        const label = groupLabel(group);
+        const reason = group.mandatory ? reasonOf(group) : null;
+        const note = groupNote(group);
+        return (
+          <Card key={group.key}>
+            <CardHeader>
+              <CardTitle>{label}</CardTitle>
+            </CardHeader>
+            <CardContent className="flex flex-col gap-4">
+              {note && <p className="text-theme-sm text-foreground-muted">{note}</p>}
+              {group.mandatory ? (
+                // Nothing here can be changed, so nothing here is a control.
+                <div className="flex flex-col gap-2">
+                  <span className="text-theme-sm text-foreground font-medium">
+                    {words("channels")}
+                  </span>
+                  <p className="bg-surface-raised text-theme-sm text-foreground rounded-panel px-4 py-3">
+                    {formatList(
+                      group.channels
+                        .filter((channel) => channel.enabled)
+                        .map((channel) => words(`channel.${channel.channelKind}`)),
+                      { locale: reading.locale },
+                    )}
+                  </p>
+                  <p className="text-theme-xs text-foreground-muted">
+                    {reason ? words("mandatory-because", { reason }) : words("mandatory")}
+                  </p>
+                </div>
+              ) : (
+                <>
+                  <fieldset className="flex flex-col gap-2">
+                    <legend className="text-theme-sm text-foreground mb-2 font-medium">
+                      {words("channels")}
+                    </legend>
+                    <div className="flex flex-wrap gap-x-6 gap-y-3">
+                      {group.channels.map((channel) => {
+                        const edit = edits.channels[`${group.key} ${channel.channelKind}`];
+                        const name = words(`channel.${channel.channelKind}`);
+                        return (
+                          <label
+                            key={channel.channelKind}
+                            className="text-theme-sm text-foreground flex items-center gap-2"
+                          >
+                            <Checkbox
+                              aria-label={`${label}: ${name}`}
+                              checked={edit?.enabled ?? channel.enabled}
+                              disabled={!canSave || saving}
+                              onCheckedChange={(next) =>
+                                change({
+                                  groupKey: group.key,
+                                  channelKind: channel.channelKind,
+                                  enabled: next === true,
+                                })
+                              }
+                            />
+                            <span aria-hidden="true">{name}</span>
+                          </label>
+                        );
+                      })}
+                    </div>
+                  </fieldset>
+                  {group.channels.map((channel) => {
+                    // Only a channel that gathers what it sends has a cadence to choose.
+                    if (channel.cadence === null) return null;
+                    const edit = edits.channels[`${group.key} ${channel.channelKind}`];
+                    const enabled = edit?.enabled ?? channel.enabled;
+                    const id = `${prefix}-${group.key}-${channel.channelKind}`;
+                    const name = words(`channel.${channel.channelKind}`);
+                    return (
+                      <div key={channel.channelKind} className="flex flex-col gap-2">
+                        <label htmlFor={id} className="text-theme-sm text-foreground font-medium">
+                          {words("cadence-label", { channel: name })}
+                        </label>
                         <NativeSelect
-                          aria-label={words("cadence-label", { channel: name })}
-                          value={cadence}
-                          disabled={!canSave || saving}
+                          id={id}
+                          value={edit?.cadence ?? channel.cadence}
+                          disabled={!enabled || !canSave || saving}
                           onChange={(event) =>
-                            change({ ...target, cadence: event.target.value as Cadence })
+                            change({
+                              groupKey: group.key,
+                              channelKind: channel.channelKind,
+                              cadence: event.target.value as Cadence,
+                            })
                           }
                         >
                           {CADENCES.map((one) => (
@@ -192,21 +244,15 @@ export function NotificationSettings() {
                             </option>
                           ))}
                         </NativeSelect>
-                      )}
-                      <Switch
-                        aria-label={`${groupLabel(group)}: ${name}`}
-                        checked={enabled}
-                        disabled={group.mandatory || !canSave || saving}
-                        onCheckedChange={(next) => change({ ...target, enabled: next })}
-                      />
-                    </ItemActions>
-                  </Item>
-                );
-              })}
-            </ItemGroup>
-          </CardContent>
-        </Card>
-      ))}
+                      </div>
+                    );
+                  })}
+                </>
+              )}
+            </CardContent>
+          </Card>
+        );
+      })}
 
       <Card>
         <CardHeader>

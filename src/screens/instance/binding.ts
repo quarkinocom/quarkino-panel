@@ -16,7 +16,7 @@ import type {
 
 import { JobDialog } from "./JobDialog";
 import { PointDialog } from "./PointDialog";
-import { everyPoint, isStuck, KINDS, type Job, type Point } from "./system";
+import { everyPoint, isStuck, KINDS, moduleTitle, type Job, type Point } from "./system";
 
 type Info = Answer<"getSystemInfo">;
 type Upgrade = NonNullable<Info["lastUpgrade"]>;
@@ -50,7 +50,7 @@ const modules: TableBlockBinding<Info["modules"][number]> = {
   rowName: (one) => one.id,
   empty: "no-modules",
   columns: {
-    m: { value: (one) => one.id },
+    m: { value: (one, { words }) => moduleTitle(one.id, words) },
     f: { value: (one) => one.features.map((key) => ({ label: key, tone: "neutral" as const })) },
   },
 };
@@ -98,6 +98,10 @@ const points: TableBlockBinding<Point> = {
 const overview: RecordBinding<Info> = {
   kind: "record",
   source: { operation: getSystemInfo },
+  counts: {
+    operation: listSystemQueues,
+    pick: (answer: Answer<"listSystemQueues">) => ({ queues: answer.queues.length }),
+  },
   // The page’s heading takes a string, so the version is isolated by hand:
   // right-to-left would read `2.0.0+trial.7` as `trial.7+2.0.0`.
   chips: ({ version }) => [{ label: `\u2068${version}\u2069`, tone: "info" }],
@@ -107,7 +111,14 @@ const overview: RecordBinding<Info> = {
       items: {
         version: { value: (info: Info) => info.version },
         "pending-migrations": { value: (info: Info) => info.migrations.pending },
-        "unknown-migrations": { value: (info: Info) => info.migrations.unknown },
+        "unknown-migrations": {
+          value: (info: Info) => info.migrations.unknown,
+          // What the figure means is said in its card, and warns once it is above zero.
+          chip: (info: Info, { words }): Chip => ({
+            label: words("unknown-note"),
+            tone: info.migrations.unknown > 0 ? "warning" : "neutral",
+          }),
+        },
         "enabled-modules": { value: (info: Info) => info.modules.length },
       },
     },

@@ -1,27 +1,39 @@
 {
-  "paths": { "overview": "/system/instance", "failed": "/system/instance/queues/[queue]" },
+  "paths": {
+    "overview": "/system/instance",
+    "failed": "/system/instance/queues/[queue]"
+  },
   "ids": {
     "views.overview.tabs.build-and-modules.main.deprecated-extension-points-in-use": "deprecated"
   },
-  "omit": [
+  "links": [
     {
       "at": "views.overview.tabs.data-retention",
-      "why": "Data retention has a page of its own in the menu. A summary here would ask for another capability than this page does."
+      "href": "/system/retention",
+      "op": "getRetentionReport",
+      "why": "Data retention has a page of its own. A copy of it here would ask for another capability than this page does, so the tab leads there."
     },
     {
       "at": "views.overview.tabs.live-connections",
-      "why": "Live connections has a page of its own in the menu. A summary here would ask for another permission than this page does."
-    },
+      "href": "/system/realtime",
+      "op": "getRealtimeOverview",
+      "why": "Live connections has a page of its own. A copy of it here would ask for another permission than this page does, so the tab leads there."
+    }
+  ],
+  "kinds": [
+    {
+      "at": "views.overview.tabs.build-and-modules.main.modules-and-their-features.columns.m",
+      "kind": "title",
+      "why": "A module the panel knows is named in the operator's language, with its key under the name."
+    }
+  ],
+  "omit": [
     {
       "at": "views.overview.tabs.build-and-modules.main.deprecated.action",
       "why": "It leads to another tab of the same page, which is one press away already."
     }
   ],
   "text": {
-    "views.overview.tabs.build-and-modules.main.stats.note": [
-      "مهاجرت ناشناخته بالای صفر یعنی پایگاه داده از کد جدیدتر است.",
-      "Unknown migrations above zero mean the database is newer than the code."
-    ],
     "views.overview.tabs.build-and-modules.main.deprecated.body": [
       "این نقطه‌ها در نسخه‌های بعدی برداشته می‌شوند: {points}",
       "These go away in a later version: {points}"
@@ -40,6 +52,17 @@
     "no-modules": ["ماژولی نیست", "No modules"],
     "no-queues": ["صفی نیست", "No queues"],
     "no-points": ["نقطهٔ توسعه‌ای نیست", "No extension points"],
+    "unknown-note": [
+      "بالای صفر یعنی پایگاه داده از کد جدیدتر است",
+      "Above 0: the database is newer than the code"
+    ],
+    "module.kernel": ["هسته", "Kernel"],
+    "module.content": ["محتوا", "Content"],
+    "module.wallet": ["کیف پول", "Wallet"],
+    "module.payments": ["پرداخت‌ها", "Payments"],
+    "module.commerce": ["فروشگاه", "Commerce"],
+    "module.engagement": ["تعامل", "Engagement"],
+    "module.chat_bots": ["ربات‌های گفت‌وگو", "Chat bots"],
     "upgrade.RUNNING": ["در حال اجرا", "Running"],
     "upgrade.COMPLETED": ["کامل شد", "Completed"],
     "upgrade.FAILED": ["ناموفق", "Failed"],

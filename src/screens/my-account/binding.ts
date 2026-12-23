@@ -12,7 +12,6 @@ import { formatDate, formatDateTime, formatList } from "@/lib/format";
 import type {
   CalloutBlockBinding,
   FieldBindings,
-  FormBlockBinding,
   ListBlockBinding,
   PageBinding,
   Reading,
@@ -23,15 +22,17 @@ import type {
   TimelineBlockBinding,
 } from "@/lib/pages/binding";
 
+import { identityOf, marksOf, type Account } from "./account";
 import { AddPasskeyDialog } from "./AddPasskeyDialog";
+import { LanguageBlock } from "./LanguageBlock";
 import { NotificationSettings } from "./NotificationSettings";
 import { NotificationSummary } from "./NotificationSummary";
 import { RecoveryCodesDialog } from "./RecoveryCodesDialog";
 import { SetUpAppDialog } from "./SetUpAppDialog";
 import { StepUpNow } from "./StepUpNow";
 import { readUserAgent } from "./user-agent";
+import { YouBlock } from "./YouBlock";
 
-type Account = NonNullable<Answer<"getAdminAccount">["admin"]>;
 type Changes = Body<"updateAdminAccount">;
 type Factor = Answer<"getMyTwoFactorStatus">;
 type Passkey = Row<"listMyPasskeys", "credentials">;
@@ -46,45 +47,13 @@ const device = (agent: string | null | undefined, { words }: Reading): string =>
   return browser ?? system ?? words("unknown-browser");
 };
 
-const fullName = (account: Account) =>
-  [account.firstName, account.lastName].filter(Boolean).join(" ");
-
 const factor: RecordSource<Factor> = { operation: getMyTwoFactorStatus };
 
 /** What the server calls a wrong current password. */
 const WRONG_PASSWORD = "auth.current_password_incorrect";
 
-/** The roles every installation has, which the panel names; a role an operator made keeps its key. */
-const SYSTEM_ROLES: ReadonlySet<string> = new Set([
-  "developer",
-  "super_admin",
-  "editor",
-  "fulfillment",
-  "support",
-]);
-
-/** The value of the choice that hands the language back to the browser. */
-const BROWSER = "browser";
-
 const you: RecordBinding<Account>["blocks"] = {
-  "profile-and-sign-in.you": {
-    kind: "fields",
-    rows: {
-      name: { value: fullName },
-      "sign-in-email": { value: (account: Account) => account.email },
-      roles: {
-        value: (account: Account, { locale, words }: Reading) =>
-          account.roles?.length
-            ? formatList(
-                account.roles.map((role) =>
-                  SYSTEM_ROLES.has(role) ? words(`role.${role}`) : role,
-                ),
-                { locale },
-              )
-            : words("no-roles"),
-      },
-    },
-  },
+  "profile-and-sign-in.you": { kind: "custom", Component: YouBlock },
   "profile-and-sign-in.email-change-waiting-for-confirmation": {
     kind: "callout",
     when: (account) => Boolean(account.pendingEmail),
@@ -95,25 +64,7 @@ const you: RecordBinding<Account>["blocks"] = {
         : "",
     }),
   } satisfies CalloutBlockBinding<Account>,
-  "profile-and-sign-in.panel-language": {
-    kind: "form",
-    fields: {
-      locale: {
-        name: "panelLocale",
-        values: { persian: "fa", english: "en", "like-the-browser": BROWSER },
-      },
-    },
-    initial: (account) => ({ panelLocale: account.panelLocale ?? BROWSER }),
-    request: ({ panelLocale }) => ({
-      body: {
-        panelLocale: panelLocale === BROWSER ? null : (panelLocale as string),
-      } satisfies Changes,
-    }),
-    after: ({ panelLocale }, tools) =>
-      tools.switchLocale(
-        panelLocale === BROWSER ? navigator.language.slice(0, 2) : (panelLocale as string),
-      ),
-  } satisfies FormBlockBinding<Account>,
+  "profile-and-sign-in.panel-language": { kind: "custom", Component: LanguageBlock },
   "profile-and-sign-in.access": {
     kind: "stats",
     items: {
@@ -282,7 +233,14 @@ export const binding: PageBinding = {
         operation: getAdminAccount,
         pick: (answer: Answer<"getAdminAccount">) => answer.admin,
       },
-      subtitle: (account: Account) => fullName(account) || (account.email ?? ""),
+      subtitle: identityOf,
+      chips: marksOf,
+      tabCounts: {
+        sessions: {
+          operation: listMySessions,
+          pick: (answer: Answer<"listMySessions">) => answer.total,
+        },
+      },
       blocks: {
         ...you,
         ...security,

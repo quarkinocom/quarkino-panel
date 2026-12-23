@@ -4,6 +4,14 @@ import * as React from "react";
 
 import { Button } from "@/components/ui/button";
 import { Heading } from "@/components/ui/heading-level";
+import {
+  Item,
+  ItemActions,
+  ItemContent,
+  ItemDescription,
+  ItemGroup,
+  ItemTitle,
+} from "@/components/ui/item";
 import { RelativeTime } from "@/components/ui/relative-time";
 import { SkeletonText } from "@/components/ui/skeleton";
 import { StatRow } from "@/components/ui/stat-row";
@@ -17,6 +25,7 @@ import {
   TableRow,
   TableScroll,
 } from "@/components/ui/table";
+import { useIsMobile } from "@/hooks/useMediaQuery";
 import { getRetentionReport } from "@/lib/api/generated/quarkino-operations";
 import { ReadFailure } from "@/lib/pages/blocks";
 import { Cell, Chips } from "@/lib/pages/cells";
@@ -43,9 +52,60 @@ function LastRun({ row }: { row: Row }) {
   );
 }
 
+function Job({ row }: { row: Row }) {
+  const { words } = usePage().reading;
+  return row.job ? (
+    <Cell kind="code" value={row.job} />
+  ) : (
+    <Chips chips={[{ label: words("no-job"), tone: "warning" }]} />
+  );
+}
+
+function KeptFor({ row }: { row: Row }) {
+  const { words } = usePage().reading;
+  return (
+    <>{row.windowDays === null ? words("no-window") : words("days", { count: row.windowDays })}</>
+  );
+}
+
+/** A phone has no room for five columns: each table is a card. */
+function Cards({ rows }: { rows: readonly Row[] }) {
+  const { words } = usePage().reading;
+  return (
+    <ItemGroup
+      separated
+      aria-label={words("tables")}
+      className="border-border bg-surface rounded-panel border"
+    >
+      {rows.map((row) => (
+        <Item key={`${row.owner}/${row.model}`} className="flex-wrap">
+          <ItemContent>
+            <ItemTitle>
+              <bdi>{row.model}</bdi>
+            </ItemTitle>
+            <ItemDescription>
+              <bdi>{row.owner}</bdi>
+            </ItemDescription>
+            <ItemDescription className="flex flex-wrap items-center gap-x-3 gap-y-1">
+              <Job row={row} />
+              <span>
+                <KeptFor row={row} />
+              </span>
+            </ItemDescription>
+          </ItemContent>
+          <ItemActions className="text-theme-xs text-foreground-muted">
+            <LastRun row={row} />
+          </ItemActions>
+        </Item>
+      ))}
+    </ItemGroup>
+  );
+}
+
 /** Tables purged by age, the job that purges each, and its window. Read only. */
 export function RetentionReport() {
   const { reading, tools } = usePage();
+  const phone = useIsMobile();
   const { words } = reading;
   const { record, error, refetch } = useRecord<Report>({ operation: getRetentionReport });
   if (!record) {
@@ -67,11 +127,14 @@ export function RetentionReport() {
         items={[
           { id: "tables", label: words("purgeable"), value: rows.length },
           { id: "no-job", label: words("no-job"), value: rows.filter((row) => !row.job).length },
+          {
+            id: "last-run",
+            label: words("last-run"),
+            value: null,
+            figure: latest ? <RelativeTime value={latest} /> : words("never"),
+          },
         ]}
       />
-      <p className="text-theme-sm text-foreground-muted">
-        {words("last-run")}: {latest ? <RelativeTime value={latest} /> : words("never")}
-      </p>
       <section className="flex min-w-0 flex-col gap-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <Heading className="text-foreground text-lg font-semibold">{words("tables")}</Heading>
@@ -86,6 +149,8 @@ export function RetentionReport() {
         </div>
         {rows.length === 0 ? (
           <p className="text-theme-sm text-foreground-muted">{words("no-rows")}</p>
+        ) : phone ? (
+          <Cards rows={rows} />
         ) : (
           <TableScroll label={words("tables")} pinFirstColumn>
             <Table>
@@ -107,16 +172,10 @@ export function RetentionReport() {
                       <Cell kind="code" value={row.owner} />
                     </TableCell>
                     <TableCell>
-                      {row.job ? (
-                        <Cell kind="code" value={row.job} />
-                      ) : (
-                        <Chips chips={[{ label: words("no-job"), tone: "warning" }]} />
-                      )}
+                      <Job row={row} />
                     </TableCell>
                     <TableCell>
-                      {row.windowDays === null
-                        ? words("no-window")
-                        : words("days", { count: row.windowDays })}
+                      <KeptFor row={row} />
                     </TableCell>
                     <TableCell>
                       <LastRun row={row} />

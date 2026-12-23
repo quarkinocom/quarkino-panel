@@ -1,6 +1,6 @@
 {
   "formatVersion": 1,
-  "generatedAt": "2026-12-23T17:47:41.591Z",
+  "generatedAt": "2026-12-23T18:55:57.099Z",
   "entries": [
     {
       "name": "Button",
@@ -2337,6 +2337,26 @@
           "name": "delta · deltaLabel",
           "type": "number · string",
           "description": "The change in the same unit, and the server's word for it. deltaLabel \"new\" makes it a count of new things, signed and with no arrow. Never coloured by sign."
+        },
+        {
+          "name": "second",
+          "type": "number | null",
+          "description": "A second count drawn after the first as value / second, left to right in either direction so the first stays first: two halves of one total. null is a dash."
+        },
+        {
+          "name": "chip",
+          "type": "{ label: string; tone: StatusTone }",
+          "description": "A word under the figure as a StatusChip: what it means, or why it wants a look. Show it when it says something; a warning chip over a zero is a false alarm."
+        },
+        {
+          "name": "figure",
+          "type": "ReactNode",
+          "description": "A figure that is not a number — a time, a name — drawn instead of value, which then only sizes the row."
+        },
+        {
+          "name": "deltaPercent · deltaTone",
+          "type": "number · StatusTone",
+          "description": "The change as a fraction the server sent (0.124 is +12.4%), drawn as a signed chip in place of delta. Never derived from delta and value. The tone is neutral unless the caller knows from the server which way is good."
         },
         {
           "name": "StatFigure",
@@ -8043,6 +8063,12 @@
           "type": "boolean",
           "default": "false",
           "description": "Cross-fade the word and glyph over 150ms when the status changes in place, holding the wider word's width so nothing beside it moves. Never on the first render, never announced — a chip in a table that announced itself would speak on every poll — and opacity only, so reduced motion loses nothing. The word must be text for a change of word alone to count."
+        },
+        {
+          "name": "wrap",
+          "type": "boolean",
+          "default": "false",
+          "description": "A phrase rather than a word — a note under a figure — wraps onto a second line instead of being cut with an ellipsis. Not with animateChanges."
         }
       ],
       "example": "<StatusChip tone=\"progress\">{t(\"status.running\")}</StatusChip>"
@@ -9740,6 +9766,11 @@
           "description": "Each id goes in the URL, so a tab is linkable and survives a reload. Selection uses replace, not push — a tab is not a place to walk back through."
         },
         {
+          "name": "links",
+          "type": "DetailLink[]",
+          "description": "Other pages drawn after the tabs, on the same line, as links with an arrow. Outside the tab list on purpose: a tab shows something here, a link goes somewhere else, and a link inside a tablist is a role it may not own. The caller leaves out any page the person could not open."
+        },
+        {
           "name": "breadcrumb",
           "type": "DetailCrumb[]",
           "description": "Real links, so the browser restores the list's scroll on the way back. Give the list crumb the list's own query with listHref and its filters come back too."
@@ -10252,6 +10283,11 @@
           "name": "onRangeChange",
           "type": "(range: DashboardRange) => void",
           "description": "Omit and the window is stated but not offered, which is the fork whose backend has no range parameter — the same rule the notification bell and the arrange controls follow."
+        },
+        {
+          "name": "freshness",
+          "type": "\"card\" | \"board\"",
+          "description": "Where a figure's age and its refresh are said. \"card\" (the default) gives each card its own; \"board\" leaves both to the caller, who says them once above the grid. A failed card still offers to try again either way."
         }
       ],
       "example": "registerBaseWidgetKinds();\n\n<DashboardGrid\n  widgets={dashboard.widgets}\n  range={dashboard.range}\n  onRangeChange={setRange}\n  onChange={(next) => saveLayout(layoutOf(next))}\n  onRefresh={(key, mode) => resolveWidget(key, { range, refresh: mode })}\n/>"
@@ -10950,6 +10986,16 @@
           "name": "onExpand",
           "type": "(id: string) => void",
           "description": "A node was opened, which is where the children of a `lazy` one are asked for. It is called again when the operator tries a failed one once more, with a click or with Enter on its row."
+        },
+        {
+          "name": "renderIcon",
+          "type": "(node: TreeNode) => ReactNode",
+          "description": "A picture of what the node is, before its name. It is hidden from a reader, so what it shows must also be said in words, in the label or the meta."
+        },
+        {
+          "name": "renderMeta",
+          "type": "(node: TreeNode) => ReactNode",
+          "description": "A few muted words at the row's end, such as the node's kind, a code or how many are inside. They are read as the node's description, so its name stays its label. Return nothing and the row has none."
         }
       ],
       "example": "<TreeView\n  nodes={terms}\n  label={t(\"taxonomy\")}\n  onMove={(id, move) => reorder(id, move)}\n/>"

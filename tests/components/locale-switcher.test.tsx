@@ -75,10 +75,10 @@ async function switchToPersian(online: boolean) {
         <LocaleSwitcher />
       </AppRouterContext.Provider>,
     );
-    const trigger = screen.getByRole("button", { name: "English" });
-    fireEvent.keyDown(trigger, { key: "Enter" });
-    await settle();
-    fireEvent.click(screen.getByRole("menuitemradio", { name: "فارسی" }));
+    // The button names the language it switches to, and one press switches.
+    const trigger = screen.getByRole("button", { name: "فارسی" });
+    assert.equal(trigger.textContent, "فا");
+    fireEvent.click(trigger);
     await settle();
     return { view, reports, rejections, refreshed };
   } finally {
@@ -103,7 +103,7 @@ test("a failed switch leaves the screen as it was, says so, and is usable again"
   assert.ok(screen.getByText("The language was not changed"));
   assert.equal(refreshed.length, 0, "a failed switch must not refresh into anything");
   // 2: not stuck pending.
-  const trigger = screen.getByRole("button", { name: "English" });
+  const trigger = screen.getByRole("button", { name: "فارسی" });
   assert.equal((trigger as HTMLButtonElement).disabled, false);
   // 3: nothing escaped.
   assert.deepEqual(rejections, []);

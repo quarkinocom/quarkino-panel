@@ -103,28 +103,29 @@ test("the row that says so is not something to select", () => {
   assert.deepEqual(chosen, []);
 });
 
-test("a node may carry an icon and a muted line, and is still named by its label alone", () => {
+test("a node's icon is hidden, and its meta sits at the end and is read as its description", () => {
   renderPanel(
     <TreeView
       nodes={[
-        {
-          id: "ir",
-          label: "Iran",
-          icon: <svg data-testid="flag" />,
-          description: "Country • IR • 31 inside",
-        },
-        { id: "eu", label: "Europe" },
+        { id: "a", label: "Asia" },
+        { id: "b", label: "Europe" },
       ]}
       label="Places"
+      renderIcon={(node) => <svg data-testid={`icon-${node.id}`} />}
+      renderMeta={(node) => (node.id === "a" ? "Continent · 48 inside" : null)}
     />,
   );
-  const iran = item("Iran");
-  assert.equal(iran.getAttribute("aria-label"), "Iran");
-  const about = document.getElementById(iran.getAttribute("aria-describedby")!);
-  assert.equal(about?.textContent, "Country • IR • 31 inside");
-  assert.equal(screen.getByTestId("flag").parentElement?.getAttribute("aria-hidden"), "true");
-  // A node without either is drawn as before.
+  const asia = item("Asia");
+  assert.equal(screen.getByTestId("icon-a").parentElement!.getAttribute("aria-hidden"), "true");
+  const meta = document.getElementById(asia.getAttribute("aria-describedby")!)!;
+  assert.equal(meta.textContent, "Continent · 48 inside");
+  assert.ok(asia.contains(meta));
+  // The name is what the row shows: the meta is kept out of it, not a label
+  // that leaves visible words out.
+  assert.equal(meta.getAttribute("aria-hidden"), "true");
+  assert.equal(asia.getAttribute("aria-label"), null);
+  // A node with no meta has no description, and its name is its own words.
   const europe = item("Europe");
-  assert.equal(europe.getAttribute("aria-label"), null);
   assert.equal(europe.getAttribute("aria-describedby"), null);
+  assert.equal(europe.getAttribute("aria-label"), null);
 });

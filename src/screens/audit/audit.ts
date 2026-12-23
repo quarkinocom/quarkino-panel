@@ -1,7 +1,7 @@
 import type { Answer, Row } from "@/lib/api/shapes";
-import type { Chip, Reading } from "@/lib/pages/binding";
+import type { Chip, FieldChoice, Reading } from "@/lib/pages/binding";
 
-import { knownType, subjectOf, verbOf } from "./activity";
+import { knownType, knownTypes, subjectOf, verbOf } from "./activity";
 
 export type Entry = Row<"listAuditLogs", "logs">;
 export type Visit = Row<"listSupportVisits", "visits">;
@@ -43,3 +43,12 @@ export function detailsOf(metadata: unknown): string | null {
   if (typeof metadata === "object" && Object.keys(metadata as object).length === 0) return null;
   return JSON.stringify(metadata, null, 2);
 }
+
+/** The record types the panel names, as a filter offers them: by their words, in order. */
+export const typeChoices = ({ words, locale }: Reading): FieldChoice[] =>
+  knownTypes()
+    .map((type) => ({ value: type, label: words(`activity.target.${type}`) }))
+    .toSorted((a, b) => a.label.localeCompare(b.label, locale));
+
+/** Whether a row names who did it, so the log can be narrowed to them. */
+export const hasActor = (entry: Entry): boolean => Boolean(entry.actorId);

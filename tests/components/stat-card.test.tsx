@@ -63,3 +63,53 @@ test("a money change is minor units too, like the value it changes", () => {
   assert.match(container.textContent ?? "", /\$120/);
   assert.doesNotMatch(container.textContent ?? "", /\$12K/);
 });
+
+test("two figures read together stay in their order, left to right, and a missing one is a dash", () => {
+  const { container } = renderPanel(<StatCard label="SSE / WebSocket" value={24} second={118} />);
+  const pair = container.querySelector("span[dir=ltr]")!;
+  assert.match(pair.textContent ?? "", /^24 \/ 118$/);
+  const { container: half } = renderPanel(
+    <StatCard label="Auto / manual" value={2} second={null} />,
+  );
+  assert.match(half.textContent ?? "", /2 \/ —/);
+  assert.doesNotMatch(half.textContent ?? "", /\/ 0/);
+});
+
+test("a chip under the figure, and a figure that is not a number", () => {
+  const { getByText } = renderPanel(
+    <StatCard
+      label="Last run"
+      value={null}
+      figure={<time>last night</time>}
+      chip={{ label: "slow readers", tone: "warning" }}
+    />,
+  );
+  assert.ok(getByText("last night"));
+  assert.ok(getByText("slow readers"));
+});
+
+test("a change the server sends as a share is a signed chip, in the tone the caller says", () => {
+  const { container } = renderPanel(
+    <StatCard
+      label="Revenue"
+      value={18_420}
+      delta={1_204}
+      deltaPercent={0.124}
+      deltaTone="success"
+      deltaLabel="vs last month"
+    />,
+  );
+  assert.match(container.textContent ?? "", /\+12\.4%/);
+  assert.match(container.textContent ?? "", /vs last month/);
+  // The chip stands in for the count, rather than beside it.
+  assert.doesNotMatch(container.textContent ?? "", /↑|1,204/);
+  assert.match(container.innerHTML, /bg-success-subtle/);
+});
+
+test("a share with no tone is neutral, because up is not good", () => {
+  const { container } = renderPanel(
+    <StatCard label="Refunds" value={40} deltaPercent={-0.05} deltaLabel="vs last month" />,
+  );
+  assert.match(container.textContent ?? "", /-5%|−5%/);
+  assert.doesNotMatch(container.innerHTML, /text-(success|danger)/);
+});

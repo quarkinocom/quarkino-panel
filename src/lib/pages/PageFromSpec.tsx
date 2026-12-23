@@ -44,7 +44,7 @@ export function PageFromSpec({
   const body = () => {
     if (own.kind === "custom") {
       return (
-        <CustomView view={view}>
+        <CustomView view={view} subtitle={own.Subtitle && <own.Subtitle />}>
           <own.Component />
         </CustomView>
       );

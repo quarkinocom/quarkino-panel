@@ -4,6 +4,14 @@ import * as React from "react";
 import { Alert } from "@/components/ui/alert";
 import { FactList, type Fact } from "@/components/ui/fact-list";
 import { Heading } from "@/components/ui/heading-level";
+import {
+  Item,
+  ItemActions,
+  ItemContent,
+  ItemDescription,
+  ItemGroup,
+  ItemTitle,
+} from "@/components/ui/item";
 import { NumberValue } from "@/components/ui/number-value";
 import { Progress } from "@/components/ui/progress";
 import { RelativeTime } from "@/components/ui/relative-time";
@@ -20,8 +28,10 @@ import {
   TableRow,
   TableScroll,
 } from "@/components/ui/table";
+import { useIsMobile } from "@/hooks/useMediaQuery";
 import { getRealtimeOverview } from "@/lib/api/generated/quarkino-operations";
-import { formatBytes } from "@/lib/format";
+import { formatBytes, formatNumber } from "@/lib/format";
+import type { Reading } from "@/lib/pages/binding";
 import { ReadFailure } from "@/lib/pages/blocks";
 import { Cell, Chips } from "@/lib/pages/cells";
 import { Note } from "@/lib/pages/PageDialogs";
@@ -47,12 +57,55 @@ function Part({
   );
 }
 
+/** Where a process runs, its id in the reader's digits: an id, so never grouped. */
+const nameOf = (one: Process, { locale }: Reading) =>
+  `${one.host} · pid ${formatNumber(one.pid, { locale, useGrouping: false })}`;
+
+const roleChip = (one: Process, { words }: Reading) => ({
+  label: words(`role-${one.role}`),
+  tone: one.role === "api" ? ("info" as const) : ("neutral" as const),
+});
+
+/** A phone has no room for seven columns: each process is a card of what it holds. */
+function ProcessCards({ processes }: { processes: readonly Process[] }) {
+  const { reading } = usePage();
+  const { words } = reading;
+  return (
+    <ItemGroup
+      separated
+      aria-label={words("processes")}
+      className="border-border bg-surface rounded-panel border"
+    >
+      {processes.map((one) => (
+        <Item key={one.id} className="flex-wrap">
+          <ItemContent>
+            <ItemTitle>
+              <bdi>{nameOf(one, reading)}</bdi>
+            </ItemTitle>
+            {one.current && <ItemDescription>{words("this-process")}</ItemDescription>}
+            <ItemDescription className="flex flex-wrap items-center gap-x-3 gap-y-1">
+              <Chips chips={[roleChip(one, reading)]} />
+              <span>{words("connections-count", { count: one.connections })}</span>
+              <span>{words("topics-count", { count: one.topics })}</span>
+            </ItemDescription>
+          </ItemContent>
+          <ItemActions>
+            <RelativeTime value={one.reportedAt} absent={words("not-reported")} />
+          </ItemActions>
+        </Item>
+      ))}
+    </ItemGroup>
+  );
+}
+
 function Processes({ processes }: { processes: readonly Process[] }) {
   const { reading } = usePage();
+  const phone = useIsMobile();
   const { locale, words } = reading;
   const columns = ["process", "role", "connections", "topics", "queue", "refused", "reported"];
   if (processes.length === 0)
     return <p className="text-theme-sm text-foreground-muted">{words("no-processes")}</p>;
+  if (phone) return <ProcessCards processes={processes} />;
   return (
     <TableScroll label={words("processes")} pinFirstColumn>
       <Table>
@@ -71,20 +124,13 @@ function Processes({ processes }: { processes: readonly Process[] }) {
                 <Cell
                   kind="title"
                   value={{
-                    title: `${one.host} · pid ${one.pid}`,
+                    title: nameOf(one, reading),
                     subtitle: one.current ? words("this-process") : null,
                   }}
                 />
               </TableHead>
               <TableCell>
-                <Chips
-                  chips={[
-                    {
-                      label: words(`role-${one.role}`),
-                      tone: one.role === "api" ? "info" : "neutral",
-                    },
-                  ]}
-                />
+                <Chips chips={[roleChip(one, reading)]} />
               </TableCell>
               <TableCell>
                 <NumberValue value={one.connections} />
@@ -200,14 +246,25 @@ export function RealtimeOverview() {
       <StatRow
         items={[
           { id: "connections", label: words("connections"), value: totals.connections },
-          { id: "sse", label: words("sse"), value: totals.byTransport.sse },
-          { id: "ws", label: words("websocket"), value: totals.byTransport.ws },
+          {
+            id: "transport",
+            label: words("transport"),
+            value: totals.byTransport.sse,
+            second: totals.byTransport.ws,
+          },
           { id: "published", label: words("published"), value: hour.published },
           {
             id: "dropped",
             label: words("dropped"),
             value: droppedIn(hour),
-            caption: words("slow-readers", { count: hour.droppedSlowReader }),
+            // Only when there is one: a warning over a zero is a false alarm.
+            chip:
+              hour.droppedSlowReader > 0
+                ? {
+                    label: words("slow-readers", { count: hour.droppedSlowReader }),
+                    tone: "warning",
+                  }
+                : undefined,
           },
         ]}
       />

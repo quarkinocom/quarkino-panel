@@ -27,6 +27,8 @@ import type { FormValues } from "@/lib/forms/types";
 import { PageColumns, ReadFailure } from "@/lib/pages/blocks";
 import { registerPageFields } from "@/lib/pages/fields";
 import { usePage } from "@/lib/pages/PageProvider";
+import { currentOf } from "@/lib/workspace/resolve";
+import { useWorkspace } from "@/lib/workspace/WorkspaceProvider";
 
 import {
   byGroup,
@@ -245,4 +247,11 @@ function GroupForm({
       </CardContent>
     </Card>
   );
+}
+
+/** The page's subtitle, naming the organisation an override is saved in. */
+export function SettingsSubtitle() {
+  const { reading, t } = usePage();
+  const current = currentOf(useWorkspace().state);
+  return current ? reading.words("acting-in", { name: current.name }) : t("views.page.subtitle");
 }

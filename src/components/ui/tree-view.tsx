@@ -43,6 +43,17 @@ export interface TreeViewProps extends Omit<
   onExpand?: (id: string) => void;
   /** Open at first render. After that the tree remembers what was opened. */
   defaultExpanded?: readonly string[];
+  /**
+   * A picture of what the node is, before its name. Hidden from a reader, so
+   * whatever it shows has to be said in words too, in the label or the meta.
+   */
+  renderIcon?: (node: TreeNode) => React.ReactNode;
+  /**
+   * A few muted words at the row's end: what kind of node, a code, how many
+   * are inside. Read as the node's description, so its name stays its label.
+   * Nothing, and the row has none.
+   */
+  renderMeta?: (node: TreeNode) => React.ReactNode;
 }
 
 /**
@@ -77,6 +88,8 @@ export function TreeView({
   onSelect,
   onExpand,
   defaultExpanded = [],
+  renderIcon,
+  renderMeta,
   className,
   ...props
 }: TreeViewProps) {
@@ -239,97 +252,98 @@ export function TreeView({
         onKeyDown={onKeyDown}
         className="focus-visible:outline-ring rounded-control focus-visible:outline-2 focus-visible:outline-offset-2"
       >
-        {rows.map((row) => (
-          <div
-            key={row.node.id}
-            id={`tree-${row.node.id}`}
-            role="treeitem"
-            aria-level={row.depth + 1}
-            aria-posinset={row.index + 1}
-            aria-setsize={row.siblingCount}
-            aria-expanded={row.hasChildren ? row.expanded : undefined}
-            aria-busy={(!row.about && row.status === "loading") || undefined}
-            aria-selected={selectedId === row.node.id}
-            // The name is the label alone; the muted line is its description.
-            aria-label={!row.about && row.node.description ? row.node.label : undefined}
-            aria-describedby={
-              !row.about && row.node.description ? `tree-${row.node.id}-about` : undefined
-            }
-            onClick={() => {
-              setFocusId(row.node.id);
-              if (!row.about) onSelect?.(row.node.id);
-              else if (row.status === "failed") retry(row.about.id);
-            }}
-            className={cn(
-              "text-theme-sm rounded-item flex min-h-11 cursor-default items-center gap-1 py-1 pe-2",
-              row.node.id === activeId && "bg-surface-raised",
-              selectedId === row.node.id && "bg-primary-subtle text-primary-strong font-medium",
-            )}
-            // Depth reads from the inline start in both directions, which is
-            // what makes a logical property the only correct one here.
-            style={{ paddingInlineStart: `${row.depth * 1.25 + 0.5}rem` }}
-          >
-            {row.hasChildren ? (
-              <button
-                type="button"
-                tabIndex={-1}
-                aria-hidden="true"
-                data-state={row.expanded ? "open" : "closed"}
-                onClick={(event) => {
-                  event.stopPropagation();
-                  toggle(row.node.id);
-                }}
-                className="text-foreground-subtle flex h-6 w-6 shrink-0 items-center justify-center"
-              >
-                {/* `data-state` rather than a class picked from `row.expanded`:
+        {rows.map((row) => {
+          const meta = row.about ? undefined : renderMeta?.(row.node);
+          const icon = row.about ? undefined : renderIcon?.(row.node);
+          const described = meta !== undefined && meta !== null && meta !== false;
+          return (
+            <div
+              key={row.node.id}
+              id={`tree-${row.node.id}`}
+              role="treeitem"
+              // The meta is hidden from the name, which stays what the row
+              // shows, and read after it as the description.
+              aria-describedby={described ? `tree-${row.node.id}-meta` : undefined}
+              aria-level={row.depth + 1}
+              aria-posinset={row.index + 1}
+              aria-setsize={row.siblingCount}
+              aria-expanded={row.hasChildren ? row.expanded : undefined}
+              aria-busy={(!row.about && row.status === "loading") || undefined}
+              aria-selected={selectedId === row.node.id}
+              onClick={() => {
+                setFocusId(row.node.id);
+                if (!row.about) onSelect?.(row.node.id);
+                else if (row.status === "failed") retry(row.about.id);
+              }}
+              className={cn(
+                "text-theme-sm rounded-item flex min-h-11 cursor-default items-center gap-1 py-1 pe-2",
+                row.node.id === activeId && "bg-surface-raised",
+                selectedId === row.node.id && "bg-primary-subtle text-primary-strong font-medium",
+              )}
+              // Depth reads from the inline start in both directions, which is
+              // what makes a logical property the only correct one here.
+              style={{ paddingInlineStart: `${row.depth * 1.25 + 0.5}rem` }}
+            >
+              {row.hasChildren ? (
+                <button
+                  type="button"
+                  tabIndex={-1}
+                  aria-hidden="true"
+                  data-state={row.expanded ? "open" : "closed"}
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    toggle(row.node.id);
+                  }}
+                  className="text-foreground-subtle flex h-6 w-6 shrink-0 items-center justify-center"
+                >
+                  {/* `data-state` rather than a class picked from `row.expanded`:
                     the row keeps the state for its keyboard model, and the
                     marker stops being a second reader of it. */}
-                <DisclosureMarker axis="inline" className="size-3" />
-              </button>
-            ) : (
-              <span aria-hidden="true" className="h-6 w-6 shrink-0" />
-            )}
-            {row.about ? (
-              <span className="text-foreground-muted">
-                {row.status === "failed" ? (
-                  <>
-                    <span dir="auto" className="text-danger-strong">
-                      {row.about.failed}
-                    </span>{" "}
-                    <span className="text-foreground underline">{t("retry")}</span>
-                  </>
-                ) : (
-                  t(row.status === "loading" ? "loading" : "empty")
-                )}
-              </span>
-            ) : (
-              <>
-                {row.node.icon && (
-                  <span
-                    aria-hidden="true"
-                    className="text-foreground-subtle me-1 flex size-4 shrink-0 items-center justify-center"
-                  >
-                    {row.node.icon}
-                  </span>
-                )}
-                <span dir="auto" className="truncate">
-                  {row.node.label}
+                  <DisclosureMarker axis="inline" className="size-3" />
+                </button>
+              ) : (
+                <span aria-hidden="true" className="h-6 w-6 shrink-0" />
+              )}
+              {row.about ? (
+                <span className="text-foreground-muted">
+                  {row.status === "failed" ? (
+                    <>
+                      <span dir="auto" className="text-danger-strong">
+                        {row.about.failed}
+                      </span>{" "}
+                      <span className="text-foreground underline">{t("retry")}</span>
+                    </>
+                  ) : (
+                    t(row.status === "loading" ? "loading" : "empty")
+                  )}
                 </span>
-                {row.node.description && (
-                  <span
-                    id={`tree-${row.node.id}-about`}
-                    className="text-theme-xs text-foreground-muted ms-auto truncate ps-3"
-                  >
-                    {row.node.description}
+              ) : (
+                <>
+                  {icon && (
+                    <span aria-hidden="true" className="text-foreground-subtle me-1 flex shrink-0">
+                      {icon}
+                    </span>
+                  )}
+                  <span dir="auto" className="truncate">
+                    {row.node.label}
                   </span>
-                )}
-              </>
-            )}
-            {row.node.locked && (
-              <span className="text-theme-xs text-foreground-subtle ms-2">{t("locked")}</span>
-            )}
-          </div>
-        ))}
+                </>
+              )}
+              {row.node.locked && (
+                <span className="text-theme-xs text-foreground-subtle ms-2">{t("locked")}</span>
+              )}
+              {described && (
+                <span
+                  id={`tree-${row.node.id}-meta`}
+                  aria-hidden="true"
+                  className="text-theme-xs text-foreground-muted ms-auto truncate ps-3"
+                >
+                  {meta}
+                </span>
+              )}
+            </div>
+          );
+        })}
       </div>
 
       {onMove && <p className="text-theme-xs text-foreground-subtle mt-2">{t("reorder-hint")}</p>}

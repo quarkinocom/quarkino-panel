@@ -1,5 +1,8 @@
 {
-  "paths": { "page": "/system/settings", "keys": "/system/settings/keys" },
+  "paths": {
+    "page": "/system/settings",
+    "keys": "/system/settings/keys"
+  },
   "ids": {},
   "custom": [
     {
@@ -133,6 +136,10 @@
       "تغییرهای این گروه هنوز ذخیره نشده‌اند و از دست می‌روند.",
       "The changes in this group are not saved yet and would be lost."
     ],
-    "leave-anyway": ["رفتن", "Leave"]
+    "leave-anyway": ["رفتن", "Leave"],
+    "acting-in": [
+      "هر مقدار جداگانه ذخیره می‌شود. در سازمان «{name}» کار می‌کنید: مقدارهای قابل بازنویسی فقط برای این سازمان عوض می‌شوند.",
+      "Each value is saved on its own. You are acting in “{name}”: overridable values change for this organisation only."
+    ]
   }
 }
