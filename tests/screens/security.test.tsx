@@ -172,14 +172,13 @@ test("automatic and manual blocks this week are one card, the automatic first", 
   assert.ok(screen.getByText("Daily average 2"));
 });
 
-test("the latest failed sign-ins are a glance with no pager, after what ends soonest", async () => {
+test("the latest failed sign-ins are a glance with no pager, below what ends soonest", async () => {
   show(<SecurityScreen view="overview" />);
   const table = await screen.findByRole("table", { name: "Latest failed sign-ins" });
   assert.ok(await within(table).findByText("Unknown account"));
   assert.equal(screen.queryByRole("button", { name: "Next page" }), null);
   assert.equal(screen.queryByText(/Rows per page/), null);
+  // Stacked, what ends soonest is drawn on top; side by side, at the end of the row.
   const ending = screen.getByRole("heading", { name: "Ending soonest" });
-  const latest = screen.getByRole("heading", { name: "Latest failed sign-ins" });
-  // 4 is DOCUMENT_POSITION_FOLLOWING: the failed sign-ins come after.
-  assert.ok(ending.compareDocumentPosition(latest) & 4);
+  assert.ok(ending.closest(".max-xl\\:order-first"), "what ends soonest is not lifted");
 });

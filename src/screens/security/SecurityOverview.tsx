@@ -274,23 +274,24 @@ export function SecurityOverview() {
     <div className="flex flex-col gap-8">
       <CountersDegraded />
       <Figures />
-      {/* What ends soonest is read first, and sits at the end of a wide row
-          beside the failed sign-ins, as the board has it. */}
-      <div className="flex flex-col gap-8 xl:flex-row-reverse xl:items-start">
-        <div className="flex min-w-0 flex-col gap-6 xl:w-80 xl:shrink-0">
-          <Part
-            title={words("ending")}
-            more={{ href: viewHref("blocks"), label: words("all-blocks") }}
-          >
-            <EndingSoonest />
-          </Part>
-        </div>
+      {/* As the board has it: the failed sign-ins, and what ends soonest at the
+          end of the row. Where they stack, what ends soonest is on top: a
+          visual move only, so the document keeps the failed sign-ins first. */}
+      <div className="flex flex-col gap-8 xl:flex-row xl:items-start">
         <div className="flex min-w-0 flex-1 flex-col gap-8">
           <Part
             title={words("latest")}
             more={{ href: viewHref("attempts"), label: words("all-attempts") }}
           >
             <LatestFailed />
+          </Part>
+        </div>
+        <div className="flex min-w-0 flex-col gap-6 max-xl:order-first xl:w-80 xl:shrink-0">
+          <Part
+            title={words("ending")}
+            more={{ href: viewHref("blocks"), label: words("all-blocks") }}
+          >
+            <EndingSoonest />
           </Part>
         </div>
       </div>
