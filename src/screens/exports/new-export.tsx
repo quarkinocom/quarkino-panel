@@ -155,7 +155,9 @@ function useKeptTo(offeredKeys: readonly string[], prune: (keep: ReadonlySet<str
   const run = React.useEffectEvent((keys: string) =>
     prune(new Set(keys ? keys.split("\u0000") : [])),
   );
-  React.useEffect(() => run(signature), [signature]);
+  React.useEffect(() => {
+    run(signature);
+  }, [signature]);
 }
 
 function ColumnsField({ field, value, onChange, disabled }: FieldControlProps<string[]>) {
