@@ -118,7 +118,11 @@ test("a text message is counted in the messages it is sent as", { timeout: LIMIT
     type: "TEXTAREA",
     label: "Body",
     required: false,
-    config: { measure: "sms", cutAt: 480 },
+    config: {
+      measure: "sms",
+      cutAt: 480,
+      smsParts: { gsm7: { single: 160, each: 153 }, ucs2: { single: 70, each: 67 } },
+    },
   };
   renderPanel(<Harness field={field} initial={"a".repeat(161)} />);
   assert.ok(await screen.findByText("161 characters · 2 text messages"));
@@ -135,6 +139,37 @@ test("a text message is counted in the messages it is sent as", { timeout: LIMIT
   fireEvent.change(box, { target: { value: "س".repeat(481) } });
   assert.ok(screen.getByText("Longer than 480 characters: the rest is cut off when it is sent."));
 });
+
+test(
+  "a text message whose part sizes are not known is counted in characters, and still cut",
+  { timeout: LIMIT },
+  async () => {
+    renderPanel(
+      <Harness
+        initial={"a".repeat(161)}
+        field={{
+          key: "body",
+          type: "TEXTAREA",
+          label: "Body",
+          required: false,
+          config: { measure: "sms", cutAt: 170 },
+        }}
+      />,
+    );
+    // No count of messages from figures nobody gave.
+    assert.ok(await screen.findByText("161 characters"));
+    assert.ok(screen.queryByText(/text messages?$/) === null);
+    assert.ok(screen.queryByText(/^Latin letters only/) === null);
+    const box = screen.getByRole("textbox", { name: "Body" });
+    fireEvent.change(box, { target: { value: "a".repeat(171) } });
+    // Shown under the box, and said once as it happens.
+    assert.equal(
+      screen.getAllByText("Longer than 170 characters: the rest is cut off when it is sent.")
+        .length,
+      2,
+    );
+  },
+);
 
 test(
   "a destination with no stated limit is counted in characters",

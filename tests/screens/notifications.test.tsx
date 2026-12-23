@@ -574,6 +574,87 @@ test(
   },
 );
 
+test(
+  "a text message whose channel limits cannot be read is counted in characters, with no warning",
+  { timeout: 30_000 },
+  async () => {
+    renderScreen(template("sms"), {
+      ...as,
+      answer: ({ path }) =>
+        /\/notifications\/providers\/?$/.test(path) ? refusal(503, "UNAVAILABLE") : null,
+    });
+    const box = (await screen.findByLabelText(/^Body/)) as HTMLTextAreaElement;
+    assert.ok(await screen.findByText("45 characters"));
+    fireEvent.change(box, { target: { value: "a".repeat(600) } });
+    assert.ok(await screen.findByText("600 characters"));
+    // Neither a count of messages nor a cut from figures the server did not give.
+    assert.ok(screen.queryByText(/text messages?$/) === null);
+    assert.ok(screen.queryByText(/cut off when it is sent/) === null);
+  },
+);
+
+test(
+  "a text message is cut where its channel says, and counted by what one holds",
+  { timeout: 30_000 },
+  async () => {
+    renderScreen(template("sms"), {
+      ...as,
+      answer: ({ path }) =>
+        /\/notifications\/providers\/?$/.test(path)
+          ? {
+              ok: true,
+              status: 200,
+              body: {
+                channels: [
+                  {
+                    kind: "sms",
+                    limits: {
+                      bodyMaxChars: 50,
+                      smsParts: { gsm7: { single: 40, each: 30 }, ucs2: { single: 20, each: 15 } },
+                      buttonsMax: null,
+                      buttonDataMaxBytes: null,
+                    },
+                    providers: [],
+                  },
+                ],
+              },
+            }
+          : null,
+    });
+    assert.ok(await screen.findByText("45 characters · 2 text messages"));
+    assert.ok(screen.getByText(/^Latin letters only: one message holds 40 characters, or 30/));
+    fireEvent.change(screen.getByLabelText(/^Body/), { target: { value: "a".repeat(51) } });
+    assert.ok(screen.getByText("Longer than 50 characters: the rest is cut off when it is sent."));
+  },
+);
+
+test(
+  "a chat button is held to the channel's count and to its data's bytes",
+  { timeout: 30_000 },
+  async () => {
+    const { sent } = renderScreen(template("chat"), as);
+    assert.ok(await screen.findByText(/^Up to 8 buttons\. A button’s data holds up to 64 bytes/));
+    fireEvent.click(screen.getByRole("button", { name: "Add a button" }));
+    fireEvent.change(await screen.findByRole("textbox", { name: "Text, row 1" }), {
+      target: { value: "Track" },
+    });
+    const data = screen.getByRole("textbox", { name: "Data, row 1" });
+    // Thirty-three Persian letters are sixty-six bytes.
+    fireEvent.change(data, { target: { value: "س".repeat(33) } });
+    submit();
+    assert.ok(
+      await screen.findByText(
+        "A row is incomplete or holds a value that is not allowed. Check the rows.",
+      ),
+    );
+    assert.equal(writes(sent).length, 0);
+    // A variable's value is known only when the message is made, and is held to it then.
+    fireEvent.change(data, { target: { value: `track:{{orderNumber}}${"x".repeat(60)}` } });
+    submit();
+    await waitFor(() => assert.equal(writes(sent).length, 1));
+  },
+);
+
 test("a push is a title and one plain paragraph, counted", { timeout: 30_000 }, async () => {
   renderScreen(template("push"), as);
   assert.equal(
