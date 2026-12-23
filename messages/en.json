@@ -12049,6 +12049,9 @@
             },
             "source": {
               "label": "Source"
+            },
+            "joined": {
+              "label": "Joined"
             }
           },
           "search": "Search email addresses",
