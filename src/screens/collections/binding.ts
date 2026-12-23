@@ -5,7 +5,7 @@ import {
   updateCollection,
 } from "@/lib/api/generated/quarkino-operations";
 import type { Answer, Body, Row } from "@/lib/api/shapes";
-import { formatDate } from "@/lib/format";
+import { formatDate, formatDateTime } from "@/lib/format";
 import type {
   Chip,
   FieldBindings,
@@ -95,7 +95,12 @@ const detail: RecordBinding<Collection> = {
         key: { value: (collection: Collection) => collection.key },
         title: { value: (collection: Collection) => collection.title },
         purpose: { value: (collection: Collection) => collection.purpose },
-        "order-version": { value: (collection: Collection) => collection.version },
+        // The version is the time the order was last saved: said as a time,
+        // never as the token it is sent back as.
+        "order-version": {
+          value: (collection: Collection, { locale }: Reading) =>
+            collection.version ? formatDateTime(collection.version, { locale }) : null,
+        },
         created: {
           value: (collection: Collection, { locale }: Reading) =>
             collection.createdAt ? formatDate(collection.createdAt, { locale }) : null,

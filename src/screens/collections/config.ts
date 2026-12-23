@@ -246,7 +246,7 @@ export const config: PageConfig = {
                 {
                   id: "order-version",
                   label: "views.detail.tabs.members.side.collection.rows.order-version.label",
-                  kind: "code",
+                  kind: "text",
                 },
                 {
                   id: "created",

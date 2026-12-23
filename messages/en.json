@@ -19155,7 +19155,7 @@
                       "label": "Purpose"
                     },
                     "order-version": {
-                      "label": "Order version"
+                      "label": "Order last changed"
                     },
                     "created": {
                       "label": "Created"

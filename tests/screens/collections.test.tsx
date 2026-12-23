@@ -96,6 +96,8 @@ test("the members are read as the contract has them, by type and id", async () =
   renderScreen(detail("col_start"), as);
   assert.ok(await screen.findByText("ent_aaa"));
   assert.ok(screen.getByText("Hidden from visitors"));
+  // The order's version is said as a time, not as the token it is.
+  assert.ok(screen.queryByText("2026-12-19T08:41:02.000Z") === null);
 });
 
 test("a member is added from its type and id", async () => {
