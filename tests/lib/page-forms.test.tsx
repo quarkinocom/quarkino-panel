@@ -86,7 +86,8 @@ test("a value that misses its pattern is told the field's own shape, before the 
   const bare = { id: "key", label: "Key", kind: "text" as const };
   const field = { ...bare, help: "key-help" };
   const said = (rules: Record<string, unknown>, own: typeof bare = field) =>
-    fieldMetadata(own, { name: "key", rules }, options).config?.patternMessage;
+    fieldMetadata(own, { name: "key", rules: rules as { pattern?: string } }, options).config
+      ?.patternMessage;
   assert.equal(said({ pattern: "^[a-z-]+$", patternMessage: "key-shape" }), "w:key-shape");
   assert.equal(said({ pattern: "^[a-z-]+$" }), "t:key-help");
   assert.equal(said({ pattern: "^[a-z-]+$" }, bare), undefined);
