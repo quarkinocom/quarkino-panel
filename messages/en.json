@@ -21261,6 +21261,8 @@
       "refresh-failed": "“{widget}” was not refreshed",
       "refresh-all-failed": "The dashboard was not refreshed",
       "needs-action": "Needs action",
+      "all-well": "Everything is working",
+      "trouble": "Needs attention: {names}",
       "unavailable-title": "{count, plural, one {A card cannot be shown} other {# cards cannot be shown}}",
       "unavailable-body": "You no longer have access to these, or they are switched off: {names}",
       "unavailable-save": "Saving drops these from your dashboard: {names}",

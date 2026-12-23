@@ -301,3 +301,80 @@ test("a setting's choices read as words, and still save their value", async () =
     "ADMIN",
   );
 });
+
+const contentByStatus = tile({
+  key: "content.by_status",
+  title: "Content by status",
+  kind: "list",
+  data: {
+    kind: "list",
+    items: [
+      { label: "Draft", value: 0 },
+      { label: "Published", value: 45 },
+    ],
+  },
+});
+
+test("counts by status are rows with a colour and a bar, read by their number", async () => {
+  show({
+    answer: ({ path }) => (path === "/admin/dashboard/" ? board([contentByStatus]) : null),
+  });
+  const rows = within(await card("Content by status")).getAllByRole("listitem");
+  assert.equal(rows.length, 2);
+  assert.match(rows[1]!.textContent ?? "", /Published\s*45/);
+  assert.ok(rows[1]!.querySelector(".bg-success"), "a published row is not green");
+  assert.ok(rows[0]!.querySelector(".bg-foreground-subtle"), "a draft row is not neutral");
+});
+
+test("in Persian, the status rows use the panel's words", async () => {
+  show({
+    locale: "fa",
+    answer: ({ path }) => (path === "/admin/dashboard/" ? board([contentByStatus]) : null),
+  });
+  const rows = within(await card("محتوا بر اساس وضعیت")).getAllByRole("listitem");
+  assert.match(rows[1]!.textContent ?? "", /منتشرشده\s*۴۵/);
+});
+
+const readiness = (data: Record<string, unknown>) =>
+  tile({ key: "system.readiness", title: "System readiness", kind: "status", data });
+
+test("readiness says all is well in one line, and otherwise which check is not", async () => {
+  const ok = show({
+    answer: ({ path }) =>
+      path === "/admin/dashboard/"
+        ? board([
+            readiness({
+              kind: "status",
+              state: "ok",
+              checks: [
+                { name: "Database", state: "ok" },
+                { name: "Redis", state: "ok" },
+              ],
+            }),
+          ])
+        : null,
+  });
+  assert.ok(within(await card("System readiness")).getByText("Everything is working"));
+  ok.unmount();
+
+  show({
+    answer: ({ path }) =>
+      path === "/admin/dashboard/"
+        ? board([
+            readiness({
+              kind: "status",
+              state: "down",
+              checks: [
+                { name: "Database", state: "ok" },
+                { name: "Redis", state: "down", detail: "timeout" },
+              ],
+            }),
+          ])
+        : null,
+  });
+  const card2 = await card("System readiness");
+  assert.ok(within(card2).getByText("Needs attention: Cache"));
+  assert.ok(within(card2).getByText("Down"));
+  assert.ok(within(card2).getByText("timeout"));
+  assert.equal(within(card2).queryByText("Everything is working"), null);
+});
