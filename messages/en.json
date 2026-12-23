@@ -118,9 +118,6 @@
   },
   "tables": {
     "data": {
-      "previous": "Previous page",
-      "next": "Next page",
-      "page-of": "Page {page, number} of {pages, number}",
       "record-count": "{count, number} records",
       "page-size": "Rows per page",
       "sort-asc": "Sort ascending",
@@ -1400,6 +1397,9 @@
     "clear": "Clear search and filters",
     "no-results": "Nothing matches",
     "no-results-body": "Change the search or clear it to see everything.",
+    "none-shown": "Nothing is shown",
+    "none-shown-body": "Some records may be left out by default, such as the switched-off ones.",
+    "show-hidden": "Show the hidden ones too",
     "confirm-title": "{action}?",
     "confirm-body": "This is about “{name}”.",
     "not-saved": "This was not saved",
@@ -6889,6 +6889,15 @@
                   "label": "Slug",
                   "help": "Changing it retires the old address without a redirect."
                 },
+                "desc": {
+                  "label": "Description"
+                },
+                "icon": {
+                  "label": "Icon"
+                },
+                "meta": {
+                  "label": "Custom data for the storefront"
+                },
                 "spec": {
                   "label": "Spec form"
                 },
@@ -8644,6 +8653,8 @@
         "no-usages": "No record is attached to this file",
         "no-orphans": "No unused files",
         "no-preview": "This kind of file has no preview.",
+        "focal-at": "{x} from the left, {y} from the top",
+        "preview-failed": "The picture of this file could not be loaded. The file itself is still there.",
         "open-original": "Open the original",
         "poster-choose": "Choose poster",
         "poster-change": "Change poster",
@@ -10416,7 +10427,7 @@
                 },
                 "type": {
                   "label": "Type",
-                  "help": "TEXT · TEXTAREA · RICHTEXT · NUMBER · BOOLEAN · DATE · SELECT · MULTISELECT · IMAGE · GALLERY · ALBUM · VIDEO · URL · REFERENCE · GROUP · TAXONOMY"
+                  "help": "What kind of value this field holds."
                 },
                 "ref": {
                   "label": "Target type"
@@ -10835,7 +10846,23 @@
         "not-set": "Not set",
         "on": "On",
         "nothing-changed": "You have not changed anything yet.",
-        "source-line-kind": "Kinds of order line"
+        "source-line-kind": "Kinds of order line",
+        "type-TEXT": "Short text",
+        "type-TEXTAREA": "Long text",
+        "type-RICHTEXT": "Formatted text",
+        "type-NUMBER": "Number",
+        "type-BOOLEAN": "Yes/no",
+        "type-DATE": "Date",
+        "type-SELECT": "Single choice",
+        "type-MULTISELECT": "Multiple choice",
+        "type-IMAGE": "Image",
+        "type-GALLERY": "Gallery",
+        "type-ALBUM": "Album",
+        "type-VIDEO": "Video",
+        "type-URL": "Web address",
+        "type-REFERENCE": "Reference to an entry",
+        "type-GROUP": "Field group",
+        "type-TAXONOMY": "Taxonomy"
       }
     },
     "entries": {
@@ -19760,7 +19787,7 @@
                       "label": "Purpose"
                     },
                     "order-version": {
-                      "label": "Order version"
+                      "label": "Order last changed"
                     },
                     "created": {
                       "label": "Created"
@@ -19899,8 +19926,14 @@
               },
               "label": "Type"
             },
+            "entry": {
+              "label": "Entry"
+            },
+            "person": {
+              "label": "Person"
+            },
             "memberId": {
-              "label": "Member id"
+              "label": "Term id"
             }
           },
           "title": "Add a member",

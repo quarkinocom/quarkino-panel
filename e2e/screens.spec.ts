@@ -815,7 +815,7 @@ test("a collection is opened, its members read and its details edited", async ({
   await page.getByRole("link", { name: /^Start here/ }).click();
   await expect(page).toHaveURL(/\/content\/collections\/col_start(\?.*)?$/);
   await expect(page.getByRole("heading", { level: 1, name: "Start here" })).toBeVisible();
-  await expect(page.getByText("ent_aaa")).toBeVisible();
+  await expect(page.getByText("Spring collection").first()).toBeVisible();
   await passesAxe(page);
 
   await page.goto("/content/collections/col_start/edit");

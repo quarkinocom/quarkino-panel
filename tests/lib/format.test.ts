@@ -36,6 +36,7 @@ import {
   formatDateTime,
   formatMoney,
   formatNumber,
+  formatLanguage,
   formatRelativeTime,
   monthNames,
   parseNumber,
@@ -224,6 +225,9 @@ test("a relative time takes the largest whole unit, from the exact boundary", ()
   assert.equal(at(-30_000), "30 seconds ago");
   assert.equal(at(-59_000), "59 seconds ago");
   assert.equal(at(86_400_000), "tomorrow");
+  // Just under the next unit stays in its own, and is never rounded up into it.
+  assert.equal(at(-3_599_000), "59 minutes ago");
+  assert.equal(at(-86_399_000), "23 hours ago");
 });
 
 test("a field that holds only a sign or a point is not a number yet", () => {
@@ -442,4 +446,10 @@ test("a meta line joins with a bullet, drops what is empty and isolates each par
     `سفارش ${LRI}QK-10471${PDI} \u2022 ۳ کالا`,
   );
   assert.equal(metaLine([null, undefined, " "], { locale: "fa" }), "");
+});
+
+test("a language is named in the reader's language, and a non-code is left as it is", () => {
+  assert.equal(formatLanguage("en", { locale: "fa" }), "انگلیسی");
+  assert.equal(formatLanguage("fa", { locale: "en" }), "Persian");
+  assert.equal(formatLanguage("not a code", { locale: "en" }), "not a code");
 });

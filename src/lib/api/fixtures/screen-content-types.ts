@@ -298,7 +298,8 @@ const VALUE_KINDS: Record<string, Described["kind"]> = {
 /** One field of a type, as a form reads it. */
 const described = (from: Attached): Described => ({
   key: from.key!,
-  type: from.type!,
+  // Core's registry names a type in lower case here, as stage answers it.
+  type: from.type!.toLowerCase(),
   kind: VALUE_KINDS[from.type!] ?? "string",
   label: from.labelOverride ?? from.label!,
   help: from.helpText,

@@ -9,7 +9,7 @@ import type { ListEndpoint, ListQuery, ListResult } from "@/lib/api/list-query";
 import { useList } from "@/lib/api/react/hooks";
 
 import { ActionMenu, ActionSwitch } from "./actions";
-import type { CellValue, ColumnBindings, ListBinding, Reading, RowSource } from "./binding";
+import type { CellValue, Chip, ColumnBindings, ListBinding, Reading, RowSource } from "./binding";
 import { Cell } from "./cells";
 import { useChoices } from "./choices";
 import { resourceOf, usePage, useRecord, type Subject } from "./PageProvider";
@@ -195,6 +195,14 @@ export function PageTable({
     const names = JSON.parse(known) as typeof byId;
     /** An id nobody can name is left out: it says nothing to a reader. */
     const named = (column: PageColumn, value: CellValue): CellValue => {
+      // Several ids come as chips that carry them: each is named, and one nobody
+      // can name keeps what it says.
+      if (Array.isArray(value)) {
+        return (value as readonly Chip[]).map((chip) => ({
+          ...chip,
+          label: names[column.id]?.find((known) => known.value === chip.label)?.label ?? chip.label,
+        }));
+      }
       const found = names[column.id]?.find((one) => one.value === value)?.label;
       return found && column.kind === "chip" ? { label: found, tone: "neutral" } : found;
     };

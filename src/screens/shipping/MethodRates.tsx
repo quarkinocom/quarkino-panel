@@ -42,7 +42,7 @@ export function MethodRates({ record: { id } }: { record: Method }) {
       {rates.length === 0 ? (
         <p className="text-theme-sm text-foreground-muted">{words("no-method-rates")}</p>
       ) : (
-        <TableScroll label={label} pinFirstColumn>
+        <TableScroll label={label} pinFirstColumn framed>
           <Table>
             <TableCaption visuallyHidden>{label}</TableCaption>
             <TableHeader>

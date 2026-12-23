@@ -6,7 +6,7 @@ import {
   updateMediaMetadata,
 } from "@/lib/api/generated/quarkino-operations";
 import type { Answer, Body } from "@/lib/api/shapes";
-import { formatBytes, formatDateTime, formatNumber, metaLine } from "@/lib/format";
+import { formatBytes, formatDateTime, formatNumber, formatPercent, metaLine } from "@/lib/format";
 import { toTranslations } from "@/lib/forms/translations";
 import type { FormValues } from "@/lib/forms/types";
 import type {
@@ -138,7 +138,7 @@ const detail: RecordBinding<Asset> = {
     metaLine(
       [
         mimeType,
-        sizeOf(asset),
+        sizeOf(asset, { locale }),
         durationSec ? words("seconds", { count: durationSec }) : null,
         formatBytes(sizeBytes, { locale }),
       ],
@@ -157,7 +157,12 @@ const detail: RecordBinding<Asset> = {
         size: { value: ({ sizeBytes }: Asset, { locale }) => formatBytes(sizeBytes, { locale }) },
         folder: { value: ({ folder }: Asset) => folder },
         "focal-point": {
-          value: ({ focalPoint }: Asset) => focalPoint && `x ${focalPoint.x} · y ${focalPoint.y}`,
+          value: ({ focalPoint }: Asset, { locale, words }) =>
+            focalPoint &&
+            words("focal-at", {
+              x: formatPercent(focalPoint.x, { locale }),
+              y: formatPercent(focalPoint.y, { locale }),
+            }),
         },
         uploaded: {
           value: ({ createdAt }: Asset, { locale }) => formatDateTime(createdAt, { locale }),

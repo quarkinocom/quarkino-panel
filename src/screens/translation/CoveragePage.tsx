@@ -18,7 +18,6 @@ import {
   TableScroll,
 } from "@/components/ui/table";
 import { locales } from "@/i18n/config";
-import { cn } from "@/lib/cn";
 import type { AppError } from "@/lib/api/app-error";
 import {
   getTranslationCoverage,
@@ -217,7 +216,6 @@ function KindRow({ state, open, href }: { state: KindState; open: boolean; href:
   const { reading } = usePage();
   const { words, locale } = reading;
   const { kind, report, error, retry } = state;
-  const identifier = identifierProps();
 
   const figure = () => {
     if (error?.status === 403) return words("no-access");
@@ -247,12 +245,6 @@ function KindRow({ state, open, href }: { state: KindState; open: boolean; href:
           ) : (
             <span className="text-foreground font-medium">{words(`kind.${kind}`)}</span>
           )}
-          <span
-            dir={identifier.dir}
-            className={cn("text-theme-xs text-foreground-muted", identifier.className)}
-          >
-            {kind}
-          </span>
         </span>
       </TableHead>
       <TableCell>{figure()}</TableCell>
