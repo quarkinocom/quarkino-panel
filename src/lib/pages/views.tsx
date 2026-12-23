@@ -251,11 +251,7 @@ export function ListView({ view, binding }: { view: PageListView; binding: ListB
  * else the total of the one table the tab holds. A tab of several tables, or
  * of none, is not counted, since nothing says which of them it would be.
  */
-function badgeOf(
-  tab: PageTab,
-  binding: RecordBinding<unknown>,
-  record: unknown,
-): React.ReactNode {
+function badgeOf(tab: PageTab, binding: RecordBinding<unknown>, record: unknown): React.ReactNode {
   const own = binding.badges?.[tab.id];
   if (own === false) return undefined;
   if (own) return own(record as never) ?? undefined;
