@@ -23,7 +23,7 @@ async function passesAxe(page: Page) {
 
 test("a currency is found, opened and edited", async ({ page, consoleErrors }) => {
   await page.goto("/system/currencies");
-  await page.getByRole("link", { name: "Euro", exact: true }).click();
+  await page.getByRole("link", { name: /^Euro\b/ }).click();
   await expect(page).toHaveURL(/\/system\/currencies\/EUR/);
   await expect(page.getByRole("heading", { level: 1, name: "Euro" })).toBeVisible();
   await expect(page.getByRole("cell", { name: "66480.00" })).toBeVisible();
@@ -45,7 +45,7 @@ test("a currency is found, opened and edited", async ({ page, consoleErrors }) =
 
 test("a place is found in the tree, opened and edited", async ({ page, consoleErrors }) => {
   await page.goto("/system/divisions");
-  await page.getByRole("treeitem", { name: "Asia (Continent)" }).click();
+  await page.getByRole("treeitem", { name: "Asia", exact: true }).click();
   await page.getByRole("link", { name: "Open", exact: true }).click();
   await expect(page).toHaveURL(/\/system\/divisions\/div_1(\?|$)/);
   await expect(page.getByRole("heading", { level: 1, name: "Asia" })).toBeVisible();

@@ -102,3 +102,26 @@ test("the row that says so is not something to select", () => {
   press("Enter");
   assert.deepEqual(chosen, []);
 });
+
+test("a node's icon is hidden, and its meta sits at the end and is read as its description", () => {
+  renderPanel(
+    <TreeView
+      nodes={[
+        { id: "a", label: "Asia" },
+        { id: "b", label: "Europe" },
+      ]}
+      label="Places"
+      renderIcon={(node) => <svg data-testid={`icon-${node.id}`} />}
+      renderMeta={(node) => (node.id === "a" ? "Continent · 48 inside" : null)}
+    />,
+  );
+  const asia = item("Asia");
+  assert.equal(screen.getByTestId("icon-a").parentElement!.getAttribute("aria-hidden"), "true");
+  const meta = document.getElementById(asia.getAttribute("aria-describedby")!)!;
+  assert.equal(meta.textContent, "Continent · 48 inside");
+  assert.ok(asia.contains(meta));
+  // A node with no meta has no description, and its name is its own words.
+  const europe = item("Europe");
+  assert.equal(europe.getAttribute("aria-describedby"), null);
+  assert.equal(europe.getAttribute("aria-label"), null);
+});

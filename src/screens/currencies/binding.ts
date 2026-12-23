@@ -18,6 +18,8 @@ import type {
   TableBlockBinding,
 } from "@/lib/pages/binding";
 
+import { samplePrice } from "./sample";
+
 type Currency = Answer<"getCurrency">;
 type Rate = Row<"listCurrencyRates", "rates">;
 type Changes = Body<"updateCurrency">;
@@ -35,6 +37,26 @@ const states = (currency: Currency, { words }: Reading): Chip[] => [
 const position = (currency: Currency, { words }: Reading) =>
   currency.symbolPosition && words(currency.symbolPosition === "BEFORE" ? "before" : "after");
 
+const ROUNDING = {
+  HALF_UP: "half-up",
+  HALF_EVEN: "half-even",
+  DOWN: "down",
+  UP: "up",
+} as const satisfies Record<NonNullable<Currency["roundingMode"]>, string>;
+
+/** The rounding mode by its name; one the contract has since added, by its own code. */
+const rounding = ({ roundingMode }: Currency, { words }: Reading) => {
+  if (!roundingMode) return roundingMode;
+  const name = (ROUNDING as Readonly<Record<string, string | undefined>>)[roundingMode];
+  return name ? words(`rounding.${name}`) : roundingMode;
+};
+
+/** The symbol, and on which side of the amount it is written. */
+const symbolSide = ({ symbol, symbolPosition }: Currency, { words }: Reading) =>
+  symbol && symbolPosition
+    ? words(symbolPosition === "BEFORE" ? "symbol-before" : "symbol-after", { symbol })
+    : symbol;
+
 const list: ListBinding<Currency> = {
   kind: "list",
   operation: listCurrencies,
@@ -43,10 +65,15 @@ const list: ListBinding<Currency> = {
   rowParams: ({ code }) => ({ code }),
   columns: {
     c: { value: (currency) => currency.code, sort: "code" },
-    n: { value: (currency) => currency.name },
-    sym: { value: (currency) => currency.symbol },
+    n: {
+      value: (currency, reading) => ({
+        title: currency.name,
+        subtitle: samplePrice(currency, reading),
+      }),
+    },
+    sym: { value: symbolSide },
     mu: { value: (currency) => currency.minorUnit },
-    r: { value: (currency) => currency.roundingMode },
+    r: { value: rounding },
     s: { value: states },
   },
 };
@@ -81,7 +108,7 @@ const detail: RecordBinding<Currency> = {
         "thousand-separator": { value: (currency: Currency) => currency.thousandSeparator },
         "decimal-separator": { value: (currency: Currency) => currency.decimalSeparator },
         "minor-unit": { value: (currency: Currency) => currency.minorUnit },
-        rounding: { value: (currency: Currency) => currency.roundingMode },
+        rounding: { value: rounding },
       },
     },
   },

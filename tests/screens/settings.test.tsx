@@ -8,6 +8,7 @@ import * as React from "react";
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 
 import type { RequestSpec } from "../../src/lib/api/transport.ts";
+import { WorkspaceStateProvider } from "../../src/lib/workspace/WorkspaceProvider.tsx";
 import { SettingsScreen } from "../../src/screens/settings/SettingsScreen.tsx";
 import { renderScreen, type ScreenOptions } from "../support/screen.tsx";
 
@@ -34,6 +35,28 @@ test("one group is open, and only what changed is sent", async () => {
     assert.deepEqual(writes(sent), [["PATCH", "site_name", { value: "New shop" }]]),
   );
   assert.ok(await screen.findByText("Settings saved"));
+});
+
+test("the subtitle names the organisation an override is saved in, and says so in general outside one", async () => {
+  const sample = { id: "org_sample", name: "Sample Store" };
+  renderScreen(
+    <WorkspaceStateProvider
+      value={{ workspaces: [sample], state: { kind: "one", current: sample }, select: () => {} }}
+    >
+      <SettingsScreen view="page" />
+    </WorkspaceStateProvider>,
+    { permissions: ["settings.*"] },
+  );
+  assert.ok(
+    await screen.findByText(
+      "Each value is saved on its own. You are acting in “Sample Store”: overridable values change for this organisation only.",
+    ),
+  );
+});
+
+test("outside an organisation the subtitle speaks of one in general", async () => {
+  show("page");
+  assert.ok(await screen.findByText(/^Each value is saved on its own\. Inside an organisation/));
 });
 
 test("an emptied value with a format is cleared with null, never sent empty", async () => {

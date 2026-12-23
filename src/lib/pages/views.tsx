@@ -57,7 +57,7 @@ function PageFrame({
   view: PageView;
   title: string;
   /** In place of the config's own line, already in words. */
-  subtitle?: string;
+  subtitle?: React.ReactNode;
   subject?: Subject;
   /** Where a view drawn by hand puts buttons of its own. */
   actionsRef?: (element: HTMLElement | null) => void;
@@ -72,9 +72,9 @@ function PageFrame({
         <header className="flex flex-wrap items-start justify-between gap-4">
           <div className="flex min-w-0 flex-col gap-1">
             <h1 className="text-title-sm text-foreground font-semibold text-balance">{title}</h1>
-            {(subtitle ?? view.subtitle) && (
+            {(subtitle || view.subtitle) && (
               <p className="text-theme-sm text-foreground-muted max-w-prose">
-                {subtitle ?? t(view.subtitle!)}
+                {subtitle || (view.subtitle && t(view.subtitle))}
               </p>
             )}
           </div>
@@ -162,9 +162,21 @@ export function ListView({ view, binding }: { view: PageListView; binding: ListB
   const above = { ...NO_SUBJECT, query };
   const primary = view.actions?.filter((action) => action.primary);
   const others = view.actions?.filter((action) => !action.primary);
+  const badges = binding.chips?.(reading) ?? [];
   return (
     <ListShell
-      title={title}
+      title={
+        badges.length > 0 ? (
+          <>
+            {title}
+            <span aria-hidden="true" className="ms-2 inline-flex align-middle">
+              <Chips chips={badges} />
+            </span>
+          </>
+        ) : (
+          title
+        )
+      }
       description={view.subtitle && t(view.subtitle)}
       status={
         waiting
@@ -503,7 +515,16 @@ export function FormView({
 }
 
 /** A view drawn by hand, under the heading its config gives it. */
-export function CustomView({ view, children }: { view: PageView; children: React.ReactNode }) {
+export function CustomView({
+  view,
+  subtitle,
+  children,
+}: {
+  view: PageView;
+  /** In place of the config's own. */
+  subtitle?: React.ReactNode;
+  children: React.ReactNode;
+}) {
   const { params, t } = usePage();
   // The view may name the page once it has read what it shows.
   const { heading, slots, actionsRef } = useOwnHeadingSlots();
@@ -511,7 +532,7 @@ export function CustomView({ view, children }: { view: PageView; children: React
     <PageFrame
       view={view}
       title={heading?.title ?? t(view.title, params)}
-      subtitle={heading?.subtitle}
+      subtitle={heading?.subtitle ?? subtitle}
       actionsRef={actionsRef}
     >
       <OwnHeadingProvider slots={slots}>{children}</OwnHeadingProvider>

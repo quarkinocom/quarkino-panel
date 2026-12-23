@@ -1566,16 +1566,16 @@
                 "round": {
                   "options": {
                     "half-up-half-up": {
-                      "label": "نیم به بالا · HALF_UP"
+                      "label": "نیم به بالا"
                     },
                     "half-even-half-even": {
-                      "label": "نیم به زوج · HALF_EVEN"
+                      "label": "نیم به زوج"
                     },
                     "down-down": {
-                      "label": "پایین · DOWN"
+                      "label": "رو به پایین"
                     },
                     "up-up": {
-                      "label": "بالا · UP"
+                      "label": "رو به بالا"
                     }
                   },
                   "label": "گرد کردن"
@@ -1670,7 +1670,17 @@
         "edit-title": "ویرایش {name}",
         "edit-submit": "ذخیره",
         "edit-toast": "ارز ذخیره شد",
-        "no-rates": "هنوز نرخی ثبت نشده"
+        "no-rates": "هنوز نرخی ثبت نشده",
+        "rounding": {
+          "half-up": "نیم به بالا",
+          "half-even": "نیم به زوج",
+          "down": "رو به پایین",
+          "up": "رو به بالا"
+        },
+        "symbol-before": "{symbol} (قبل)",
+        "symbol-after": "{symbol} (بعد)",
+        "sample-before": "{symbol}{amount}",
+        "sample-after": "{amount} {symbol}"
       }
     },
     "my-account": {
@@ -2941,7 +2951,17 @@
           "north-america": "آمریکای شمالی",
           "oceania": "اقیانوسیه",
           "south-america": "آمریکای جنوبی"
-        }
+        },
+        "count": {
+          "COUNTRY": "کشور",
+          "PROVINCE": "استان",
+          "CITY": "شهر",
+          "NEIGHBOURHOOD": "محله"
+        },
+        "counts": "شمار مکان‌ها در هر سطح",
+        "reload-roots": "بازخوانی ریشه‌ها",
+        "children": "زیرمجموعه",
+        "inside-count": "{count, number} زیرمجموعه"
       }
     },
     "settings": {
@@ -3144,7 +3164,8 @@
         "partial-body": "{saved, number} از {total, number} ذخیره شد. بقیه رد شدند و باز مانده‌اند.",
         "leave": "رفتن بدون ذخیره؟",
         "leave-body": "تغییرهای این گروه هنوز ذخیره نشده‌اند و از دست می‌روند.",
-        "leave-anyway": "رفتن"
+        "leave-anyway": "رفتن",
+        "acting-in": "هر مقدار جداگانه ذخیره می‌شود. در سازمان «{name}» کار می‌کنید: مقدارهای قابل بازنویسی فقط برای این سازمان عوض می‌شوند."
       }
     },
     "instance": {
@@ -3740,7 +3761,16 @@
           "avif": "AVIF",
           "jpeg": "JPEG",
           "png": "PNG"
-        }
+        },
+        "policy": {
+          "default": "پیش‌فرض",
+          "form_file": "بارگذاری فایل فرم",
+          "import_file": "پروندهٔ درون‌ریزی",
+          "claim_evidence": "مدرک مرجوعی",
+          "payment_receipt": "رسید پرداخت",
+          "ugc_attachment": "پیوست دیدگاه"
+        },
+        "key-and-count": "{key} · {count, number} فایل پذیرفته"
       }
     },
     "documents": {
