@@ -21256,11 +21256,16 @@
       }
     },
     "dashboard": {
-      "arrange": "سفارشی کردن",
+      "arrange": "شخصی‌سازی",
       "refresh-all": "تازه کردن همه",
       "refresh-failed": "«{widget}» تازه نشد",
       "refresh-all-failed": "داشبورد تازه نشد",
       "needs-action": "نیاز به اقدام",
+      "greeting": "سلام، {name}",
+      "range-legend": "بازهٔ زمانی",
+      "range-days": "{days, number} روز",
+      "updated": "به‌روزشده <when></when>",
+      "needs-action-source": "از شمارنده‌های منو",
       "all-well": "همه‌چیز سالم است",
       "trouble": "نیازمند توجه: {names}",
       "unavailable-title": "{count, plural, one {یک کارت نمایش داده نمی‌شود} other {# کارت نمایش داده نمی‌شود}}",

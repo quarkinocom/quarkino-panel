@@ -5,6 +5,7 @@ import * as React from "react";
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 
 import type { RawResponse } from "../../src/lib/api/transport.ts";
+import { NavigationProvider } from "../../src/lib/navigation/NavigationProvider.tsx";
 import { DashboardScreen } from "../../src/screens/dashboard/DashboardScreen.tsx";
 import {
   factsOf,
@@ -16,7 +17,8 @@ import {
 } from "../../src/screens/dashboard/widgets.ts";
 import { refusal, renderScreen, type ScreenOptions } from "../support/screen.tsx";
 
-const show = (options: ScreenOptions = {}) => renderScreen(<DashboardScreen />, options);
+const show = (options: ScreenOptions = {}, wrap = (ui: React.ReactNode) => ui) =>
+  renderScreen(wrap(<DashboardScreen title="Dashboard" />), options);
 const tile = (more: Partial<Tile>): Tile => ({
   key: "leads.unread",
   title: "Unread leads",
@@ -148,7 +150,7 @@ test("a failed widget fails alone, and is asked for again alone", async () => {
 test("another window is asked for, and the figures of the last one are not left under it", async () => {
   const { sent } = show();
   assert.ok(within(await card("Revenue")).getByText(/12,845/));
-  fireEvent.click(screen.getByRole("button", { name: "Last 90 days" }));
+  fireEvent.click(screen.getByRole("radio", { name: "90 days" }));
   await waitFor(() => assert.ok(screen.queryByText(/12,845/) === null));
   assert.ok(within(await card("Revenue")).getByText(/38,535/));
   // The board's own call; the catalogue and the names in the feed are asked for beside it.
@@ -227,7 +229,7 @@ test("a saved tile that is no longer allowed is named", async () => {
 
 test("it reads in Persian", async () => {
   show({ locale: "fa" });
-  assert.ok(await screen.findByRole("button", { name: "سفارشی کردن" }));
+  assert.ok(await screen.findByRole("button", { name: "شخصی‌سازی" }));
   assert.ok((await screen.findAllByText("سالم")).length > 0);
 });
 
@@ -273,7 +275,7 @@ test("in Persian, the server's English titles and labels are the panel's words",
 test("in Persian, a save still sends no title for a tile nobody renamed", async () => {
   const { sent } = show({ locale: "fa" });
   await card("درآمد");
-  fireEvent.click(screen.getByRole("button", { name: "سفارشی کردن" }));
+  fireEvent.click(screen.getByRole("button", { name: "شخصی‌سازی" }));
   await screen.findByRole("button", { name: "افزودن «ثبت‌نام‌های جدید»" });
   assert.ok(screen.getByText("کاربران"), "the picker's heading is not in Persian");
   const sizes = screen.getByRole("radiogroup", { name: "اندازهٔ درآمد" });
@@ -300,6 +302,62 @@ test("a setting's choices read as words, and still save their value", async () =
     (within(select).getByRole("option", { name: "Admins" }) as HTMLOptionElement).value,
     "ADMIN",
   );
+});
+
+test("the title says who it is for and what day it is, in the operator's calendar", async () => {
+  show();
+  assert.ok(await screen.findByRole("heading", { level: 1, name: "Dashboard" }));
+  await waitFor(() => assert.ok(screen.getByText(/^Hello, Op\s•\s\w+day,\s/)));
+});
+
+test("in Persian, the greeting and the date are Persian", async () => {
+  show({ locale: "fa" });
+  await waitFor(() => assert.ok(screen.getByText(/^سلام،\s\u2066?Op\u2069?\s•\s.+\s[۰-۹]{4}$/)));
+});
+
+test("the window is one choice beside the title, and the board has one age and one refresh", async () => {
+  const { sent } = show();
+  await card("Revenue");
+  const windows = screen.getByRole("radiogroup", { name: "Time window" });
+  assert.equal(
+    within(windows).getByRole("radio", { name: "30 days" }).getAttribute("aria-checked"),
+    "true",
+  );
+  // No card has its own refresh or its own age.
+  assert.equal(screen.queryByRole("button", { name: /^Refresh Revenue/ }), null);
+  assert.equal(screen.queryByText(/^Cached/), null);
+  const refresh = await screen.findByRole("button", { name: /^Refresh all\s*Updated .+/ });
+  fireEvent.click(refresh);
+  await waitFor(() =>
+    assert.ok(
+      sent.some(
+        ({ path, query }) => /\/admin\/dashboard\/?$/.test(path) && query?.refresh === "hard",
+      ),
+    ),
+  );
+});
+
+test("the menu's counters are tiles with their number on top, and say where they come from", async () => {
+  show({}, (ui) => (
+    <NavigationProvider
+      sections={[
+        {
+          key: "shop",
+          items: [
+            { key: "orders", label: "Orders waiting", path: "/orders", badge: 12 },
+            { key: "posts", label: "Posts", path: "/posts" },
+          ],
+        },
+      ]}
+    >
+      {ui}
+    </NavigationProvider>
+  ));
+  const waiting = await screen.findByRole("region", { name: "Needs action" });
+  assert.ok(within(waiting).getByText("From the menu's counters"));
+  const counter = within(waiting).getByRole("link", { name: /12\s*Orders waiting/ });
+  assert.equal(counter.getAttribute("href"), "/orders");
+  assert.equal(within(waiting).queryByText("Posts"), null);
 });
 
 const contentByStatus = tile({

@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import React from "react";
 
-import PageBreadcrumb from "@/components/common/PageBreadcrumb";
 import { DashboardScreen } from "@/screens/dashboard/DashboardScreen";
 import { RouteMessages } from "@/i18n/RouteMessages";
 
@@ -18,14 +17,12 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function DashboardPage() {
   const t = await getTranslations("page-title");
-  // The page's title is its `<h1>`, and the widgets are `<h2>` under it
-  //. No trail: this is the page "Home" would lead to.
+  // The page's title is its `<h1>`, and the widgets are `<h2>` under it. The
+  // screen draws it, because the board's window, age and arranging sit on the
+  // same row. No trail: this is the page "Home" would lead to.
   return (
-    <>
-      <PageBreadcrumb pageTitle={t("dashboard")} trail={false} />
-      <RouteMessages namespaces={["screens.audit", "screens.dashboard"]}>
-        <DashboardScreen />
-      </RouteMessages>
-    </>
+    <RouteMessages namespaces={["screens.audit", "screens.dashboard"]}>
+      <DashboardScreen title={t("dashboard")} />
+    </RouteMessages>
   );
 }
