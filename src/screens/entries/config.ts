@@ -962,6 +962,7 @@ export const config: PageConfig = {
               id: "rows",
               type: "table",
               title: "views.layout.tabs.all.main.rows.title",
+              width: "half",
               columns: [
                 {
                   id: "r",
