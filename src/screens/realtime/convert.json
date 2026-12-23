@@ -60,8 +60,8 @@
     "refused-process": ["رد: سقف هر فرایند", "Refused: per process"],
     "rules": ["قواعد اتصال تازه", "Rules for a new connection"],
     "rules-note": [
-      "این‌ها تنظیمات گروه realtime هستند.",
-      "These are the settings of the realtime group."
+      "این‌ها را در تنظیمات، گروه «اتصال‌های زنده» تغییر دهید.",
+      "Change these in Settings, under Live connections."
     ],
     "max-person": ["حداکثر برای هر شخص", "Max per person"],
     "max-process": ["حداکثر برای هر فرایند", "Max per process"],

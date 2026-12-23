@@ -212,7 +212,7 @@ const visit: RecordBinding<Detail> = {
 export const binding: PageBinding = {
   views: { list, visits, visit },
   actions: {
-    "everything-by-this-actor": {
+    "everything-this-actor-did": {
       when: hasActor,
       // The list's own filter, in the address the list reads it from.
       query: ({ actorId }: Entry) => ({ [`f.${ACTOR}`]: actorId ?? "" }),

@@ -119,9 +119,6 @@
     "counts": ["شمار مکان‌ها در هر سطح", "Places at each level"],
     "reload-roots": ["بازخوانی ریشه‌ها", "Reload roots"],
     "children": ["زیرمجموعه", "Children"],
-    "inside-count": [
-      "{count, number} زیرمجموعه",
-      "{count, number} inside"
-    ]
+    "inside-count": ["{count, number} زیرمجموعه", "{count, number} inside"]
   }
 }

@@ -94,8 +94,8 @@ export const config: PageConfig = {
           to: "dialog:entry",
         },
         {
-          id: "everything-by-this-actor",
-          label: "views.list.rowActions.everything-by-this-actor.label",
+          id: "everything-this-actor-did",
+          label: "views.list.rowActions.everything-this-actor-did.label",
           icon: "user",
           operation: listAuditLogs,
           to: "view:list",

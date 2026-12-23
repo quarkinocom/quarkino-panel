@@ -180,7 +180,57 @@
     "row-filter-location": ["انبار", "Location"],
     "row-filter-productUnit": ["واحد کالا", "Product unit"],
     "row-filter-retired": ["کنارگذاشته", "Retired"],
-    "row-filter-formId": ["فرم", "Form"]
+    "row-filter-formId": ["فرم", "Form"],
+    "exporter.catalog.prices.description": [
+      "همهٔ قیمت‌ها، هر ردیف برای یک محصول، گونه، فهرست قیمت و ارز. مبالغ به کوچک‌ترین واحد ارز است.",
+      "Every price, one row per product, variant, price list and currency. Amounts are in the smallest unit of the currency."
+    ],
+    "exporter.catalog.prices.label": ["قیمت‌ها", "Prices"],
+    "exporter.catalog.units.description": [
+      "همهٔ گونه‌های همهٔ محصولات، با کد، گزینه‌ها، شمارش موجودی و جایگاه.",
+      "Every variant of every product, with its code, options, whether its stock is counted and its position."
+    ],
+    "exporter.catalog.units.label": ["گونه‌های محصول", "Product variants"],
+    "exporter.commerce.order_lines.description": [
+      "هر ردیف یک قلم از سفارش پرداخت‌شده، با همان ستون‌های فایل سفارش‌ها.",
+      "One row per line of a paid order, with the same columns as the orders file."
+    ],
+    "exporter.commerce.order_lines.label": ["اقلام سفارش", "Order lines"],
+    "exporter.commerce.orders.description": [
+      "هر ردیف یک سفارش پرداخت‌شده، با جمع‌ها و تفکیک مالیات، بر اساس تاریخ پرداخت.",
+      "One row per paid order, with its totals and the tax split, by the date it was paid."
+    ],
+    "exporter.commerce.orders.label": ["سفارش‌ها", "Orders"],
+    "exporter.content.entries.description": [
+      "محتواهای یک نوع محتوا، با فیلدهای همان نوع به‌عنوان ستون.",
+      "Entries of one content type, with that type's own fields as columns."
+    ],
+    "exporter.content.entries.label": ["محتواها", "Content entries"],
+    "exporter.engagement.form_submissions.description": [
+      "همهٔ پاسخ‌های یک فرم، با یک ستون برای هر فیلد.",
+      "Every submission of one form, with a column per field."
+    ],
+    "exporter.engagement.form_submissions.label": ["پاسخ‌های فرم", "Form submissions"],
+    "exporter.inventory.stock_movements.description": [
+      "دفتر موجودی، هر ردیف یک جابه‌جایی، با بها در جایی که ثبت شده است.",
+      "The stock ledger, one row per movement, with its cost where one was recorded."
+    ],
+    "exporter.inventory.stock_movements.label": ["جابه‌جایی‌های موجودی", "Stock movements"],
+    "exporter.people.customers.description": [
+      "حساب‌های مشتری با وضعیت رضایت و جمع سفارش‌ها. ستون‌هایی که شخص را مشخص می‌کنند مجوز دادهٔ شخصی می‌خواهند.",
+      "Customer accounts with their consent and order totals. Columns that identify a person need the personal-data permission."
+    ],
+    "exporter.people.customers.label": ["مشتریان", "Customers"],
+    "exporter.seo.redirects.description": [
+      "همهٔ ریدایرکت‌ها، با مقصد و شمار استفاده. برای ویرایش گروهی، فایل را دوباره درون‌ریزی کنید.",
+      "Every redirect, with where it goes and how often it was used. Import the file again to edit them in bulk."
+    ],
+    "exporter.seo.redirects.label": ["ریدایرکت‌ها", "Redirects"],
+    "exporter.system.audit_logs.description": [
+      "سابقهٔ رویدادها، هر ردیف یک رویداد، از قدیمی‌ترین، با همان فیلترهای فهرست. انجام‌دهنده و جزئیات، ستون‌های شخصی‌اند.",
+      "The audit trail, one row per entry, oldest first, narrowed like the list. The person who acted and the details are personal columns."
+    ],
+    "exporter.system.audit_logs.label": ["گزارش رویدادها", "Audit log"]
   },
   "ids": {},
   "kinds": [],

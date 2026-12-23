@@ -122,7 +122,7 @@
       "1 to 120 characters"
     ],
     "views.schedForm.sections.when.fields.sendAt.help": [
-      "به وقت گزارش‌های فروشگاه، مثل 06:00",
+      "به وقت گزارش‌های فروشگاه، مثل ۰۶:۰۰",
       "In the shop’s reporting time, like 06:00"
     ],
     "views.schedForm.sections.when.fields.dayOfWeek.help": ["فقط برای هفتگی", "Weekly only"],
@@ -339,6 +339,199 @@
     "run-why-failed": ["به هیچ‌کس نرسید.", "Nobody received it."],
     "run-why-partial": ["به همهٔ گیرندگان نرسید.", "Not every recipient received it."],
     "run-why-skipped": ["فرستاده نشد.", "It was not sent."],
-    "schedules-of-report": ["دیدن ارسال‌های این گزارش", "Schedules of this report"]
+    "schedules-of-report": ["دیدن ارسال‌های این گزارش", "Schedules of this report"],
+    "filter.brandTermId.help": ["فقط یک برند.", "Narrow to one brand."],
+    "filter.brandTermId.label": ["برند", "Brand"],
+    "filter.campaign.help": [
+      "فقط یک کمپین. خالی یعنی لینک‌هایی که بدون کمپین باز شده‌اند.",
+      "Only one campaign. Left empty, it is the links followed with no campaign."
+    ],
+    "filter.campaign.label": ["کمپین", "Campaign"],
+    "filter.categoryTermId.help": ["فقط یک دسته.", "Narrow to one category."],
+    "filter.categoryTermId.label": ["دسته", "Category"],
+    "filter.channelKind.help": [
+      "فقط یک نوع کانال، مثلاً پیامک.",
+      "Only one kind of channel, such as SMS."
+    ],
+    "filter.channelKind.label": ["نوع کانال", "Channel kind"],
+    "filter.currency.help": [
+      "فقط یک ارز؛ اگر خالی بماند هر ارز جدا نشان داده می‌شود.",
+      "One currency only; left empty, every currency is shown separately."
+    ],
+    "filter.currency.label": ["ارز", "Currency"],
+    "filter.currencyCode.help": [
+      "فقط یک ارز. ارقام هرگز تبدیل نمی‌شوند.",
+      "One currency only. Figures are never converted."
+    ],
+    "filter.currencyCode.label": ["ارز", "Currency"],
+    "filter.customerGroupKey.help": [
+      "فقط سفارش‌های یک گروه مشتری.",
+      "Only orders placed under one customer group."
+    ],
+    "filter.customerGroupKey.label": ["گروه مشتری", "Customer group"],
+    "filter.entryId.help": ["فقط یک محصول.", "Only one product."],
+    "filter.entryId.label": ["محصول", "Product"],
+    "filter.eventKey.help": ["فقط یک رویداد.", "Only one event."],
+    "filter.eventKey.label": ["رویداد", "Event"],
+    "filter.key.help": ["فقط یک لینک کوتاه.", "Only one short link."],
+    "filter.key.label": ["لینک کوتاه", "Short link"],
+    "filter.limit.help": ["حداکثر چند ردیف نشان داده شود.", "How many rows to show at most."],
+    "filter.limit.label": ["تعداد ردیف", "Rows"],
+    "filter.locale.help": ["فقط یک زبان.", "Only one language."],
+    "filter.locale.label": ["زبان", "Language"],
+    "filter.maxDaysInStock.help": [
+      "کالاهایی که حداکثر این تعداد روز در انبار مانده‌اند.",
+      "Items in stock at most this many days."
+    ],
+    "filter.maxDaysInStock.label": ["بیشترین روز در انبار", "At most, days in stock"],
+    "filter.maxPeriods.help": [
+      "جدول تا چند دوره پس از نخستین دوره ادامه یابد.",
+      "How many periods after the first the table runs across."
+    ],
+    "filter.maxPeriods.label": ["تعداد دوره‌ها", "Periods across"],
+    "filter.maxTotalMinor.help": [
+      "مشتریانی که حداکثر این مبلغ خرید کرده‌اند، به کوچک‌ترین واحد ارز.",
+      "Customers who spent at most this much, in the currency's smallest unit."
+    ],
+    "filter.maxTotalMinor.label": ["بیشترین مجموع خرید", "Highest total spend"],
+    "filter.maxUnitPriceMinor.help": [
+      "بالای بازهٔ قیمت، به کوچک‌ترین واحد ارز.",
+      "The top of the price band, in the currency's smallest unit."
+    ],
+    "filter.maxUnitPriceMinor.label": ["بیشترین قیمت واحد", "Highest unit price"],
+    "filter.measure.help": [
+      "رتبه‌بندی بر چه اساسی باشد. هر دو رقم همیشه نشان داده می‌شوند.",
+      "What the ranking is by. Both figures are always shown."
+    ],
+    "filter.measure.label": ["رتبه بر اساس", "Ranked by"],
+    "filter.measure.option.revenue": ["درآمد", "Revenue"],
+    "filter.measure.option.units": ["تعداد فروش", "Units sold"],
+    "filter.minDaysInStock.help": [
+      "کالاهایی که دست‌کم این تعداد روز در انبار مانده‌اند.",
+      "Items in stock at least this many days."
+    ],
+    "filter.minDaysInStock.label": ["کمترین روز در انبار", "At least, days in stock"],
+    "filter.minTotalMinor.help": [
+      "مشتریانی که دست‌کم این مبلغ خرید کرده‌اند، به کوچک‌ترین واحد ارز.",
+      "Customers who spent at least this much, in the currency's smallest unit."
+    ],
+    "filter.minTotalMinor.label": ["کمترین مجموع خرید", "Lowest total spend"],
+    "filter.minUnitPriceMinor.help": [
+      "پایین بازهٔ قیمت، به کوچک‌ترین واحد ارز.",
+      "The bottom of the price band, in the currency's smallest unit."
+    ],
+    "filter.minUnitPriceMinor.label": ["کمترین قیمت واحد", "Lowest unit price"],
+    "filter.planKey.help": ["فقط یک طرح.", "Only one plan."],
+    "filter.planKey.label": ["طرح", "Plan"],
+    "filter.productUnitId.help": [
+      "بهای تمام‌شده فقط برای یک کالای انبار.",
+      "Narrow the cost side to one stock item."
+    ],
+    "filter.productUnitId.label": ["کالای انبار", "Stock item"],
+    "filter.provider.help": ["فقط یک ارائه‌دهنده.", "Only one provider."],
+    "filter.provider.label": ["ارائه‌دهنده", "Provider"],
+    "filter.reasonKey.help": ["فقط یک دلیل مرجوعی.", "Only one return reason."],
+    "filter.reasonKey.label": ["دلیل مرجوعی", "Return reason"],
+    "filter.unusedOnly.help": [
+      "فقط نوع‌های بلوکی که هیچ‌جا استفاده نشده‌اند.",
+      "Only the block types nobody has placed."
+    ],
+    "filter.unusedOnly.label": ["فقط استفاده‌نشده‌ها", "Unused only"],
+    "report.catalog.block_usage.description": [
+      "همهٔ نوع‌های بلوک، با شمار استفاده و تعداد محتواهایی که در آن‌ها آمده‌اند، از جمله آن‌هایی که هیچ‌جا استفاده نشده‌اند.",
+      "Every block type on offer, with how often it is placed and in how many entries, including the ones placed nowhere."
+    ],
+    "report.catalog.block_usage.label": ["کاربرد بلوک‌ها", "Block usage"],
+    "report.catalog.price_history.description": [
+      "قیمت هر محصول به هر ارز در این بازه، پیش و پس از کمپین‌ها. جای خالی یعنی قیمتی دیده نشده، نه قیمت صفر.",
+      "Each product's price per currency over the period, before and after campaigns. A gap means no price was seen, not a price of zero."
+    ],
+    "report.catalog.price_history.label": ["تاریخچهٔ قیمت", "Price history"],
+    "report.catalog.unmet_demand.description": [
+      "رزروهای منقضی‌شده و ثبت‌نام‌های فهرست انتظار برای هر کالا: کسانی که چیزی خواستند و به دستش نیاوردند.",
+      "Reservations that ran out and waitlist sign-ups per item: people who wanted something and could not have it."
+    ],
+    "report.catalog.unmet_demand.label": ["تقاضای پاسخ‌داده‌نشده", "Unmet demand"],
+    "report.catalog.unsold_stock.description": [
+      "کالاهایی که در این بازه فروش نداشته‌اند، مدت ماندن در انبار و بهای خرید آن‌ها.",
+      "Items with no sale in the period, how long they have been in stock and what they cost to acquire."
+    ],
+    "report.catalog.unsold_stock.label": [
+      "موجودی فروش‌نرفته و کندفروش",
+      "Unsold and slow-moving stock"
+    ],
+    "report.commerce.best_sellers.description": [
+      "محصولات به ترتیب درآمد یا تعداد فروش در این بازه. سفارش‌های لغوشده حساب نمی‌شوند.",
+      "Products ranked by revenue or by units sold in the period. Cancelled orders are left out."
+    ],
+    "report.commerce.best_sellers.label": ["پرفروش‌ها", "Best sellers"],
+    "report.commerce.margin.description": [
+      "درآمد منهای بهای تمام‌شدهٔ کالا به ارز پایهٔ فروشگاه، همراه با روش محاسبهٔ بها.",
+      "Revenue minus the cost of goods sold, in the store's base currency, with the costing method it was worked out under."
+    ],
+    "report.commerce.margin.label": ["حاشیهٔ سود", "Margin"],
+    "report.commerce.returns_by_product.description": [
+      "تعداد مرجوعی، پذیرفته و ردشده برای هر محصول در برابر فروش همان بازه، با نرخ مرجوعی.",
+      "Units returned, accepted and rejected per product, against units sold in the same period, with the return rate."
+    ],
+    "report.commerce.returns_by_product.label": ["مرجوعی‌ها بر اساس محصول", "Returns by product"],
+    "report.commerce.returns_by_reason.description": [
+      "مرجوعی‌ها و شکایت‌های ثبت‌شده در این بازه، بر اساس دلیل و نتیجه، با مبلغی که واقعاً برگشت داده شد.",
+      "Returns and claims raised in the period, by reason and outcome, with the value actually credited."
+    ],
+    "report.commerce.returns_by_reason.label": ["مرجوعی‌ها بر اساس دلیل", "Returns by reason"],
+    "report.commerce.revenue_over_time.description": [
+      "درآمد هر دوره به تفکیک ناخالص، تخفیف، بازپرداخت و خالص، برای هر ارز. با گزارش مالیات همان بازه می‌خواند.",
+      "Revenue per period, broken into gross, discounts, refunds and net, per currency. Matches the tax report for the same period."
+    ],
+    "report.commerce.revenue_over_time.label": ["روند درآمد", "Revenue over time"],
+    "report.commerce.sales_by_period.description": [
+      "خالص، مالیات و ناخالص با تعداد سفارش، بر اساس دوره، ارز، گروه مشتری و نوع عرضه. هر ارز همان‌طور که پرداخت شده می‌ماند.",
+      "Net, tax and gross with order counts, per period, currency, customer group and kind of supply. Each currency stays as it was paid."
+    ],
+    "report.commerce.sales_by_period.label": ["فروش بر اساس دوره", "Sales by period"],
+    "report.content.reading_depth.description": [
+      "سهم خوانندگانی که تا پایان هر محتوا می‌خوانند، برای هر زبان.",
+      "The share of readers who reach the end of each entry, per language."
+    ],
+    "report.content.reading_depth.label": ["عمق خواندن", "Reading depth"],
+    "report.links.short_link_campaigns.description": [
+      "کلیک‌ها برای هر لینک کوتاه و کمپین، از شمارش‌های روزانه.",
+      "Clicks per short link and campaign, from the daily counts."
+    ],
+    "report.links.short_link_campaigns.label": ["کمپین‌های لینک کوتاه", "Short-link campaigns"],
+    "report.notifications.delivery_analytics.description": [
+      "برای هر رویداد و کانال: پیام‌های فرستاده، پذیرفته، ناموفق و دلیل آن، و شمار باز و کلیک‌شده‌ها.",
+      "Per event and channel: messages sent, accepted, failed and why, and how many were opened and clicked."
+    ],
+    "report.notifications.delivery_analytics.label": ["تحویل اعلان‌ها", "Notification delivery"],
+    "report.notifications.provider_cost.description": [
+      "هزینهٔ ارائه‌دهندگان اعلان در این بازه، برای هر کانال و ارائه‌دهنده، به ارز خودشان و تبدیل‌شده.",
+      "What notification providers cost in the period, per channel and provider, in their own currency and converted."
+    ],
+    "report.notifications.provider_cost.label": [
+      "هزینهٔ ارائه‌دهندگان اعلان",
+      "Notification provider cost"
+    ],
+    "report.people.cohort_retention.description": [
+      "مشتریان بر اساس زمان نخستین سفارش گروه‌بندی می‌شوند، با سهم هر گروه که در دوره‌های بعد دوباره سفارش داده است.",
+      "Customers grouped by when they first ordered, and the share of each group that ordered again in each period since."
+    ],
+    "report.people.cohort_retention.label": ["ماندگاری گروه‌ها", "Cohort retention"],
+    "report.people.customer_value.description": [
+      "سفارش‌ها، ارزش کل و میانگین، بازپرداخت‌ها و نخستین و آخرین سفارش هر مشتری، برای هر ارز.",
+      "Orders, total and average value, refunds and first and last order per customer, per currency."
+    ],
+    "report.people.customer_value.label": ["ارزش مشتری", "Customer value"],
+    "report.people.membership.description": [
+      "اعضای فعال، ریزش، ارزش طول عمر و تمدید پس از مهلت، برای هر طرح و هر ارز.",
+      "Active members, churn, lifetime value and renewals after the grace period, per plan and currency."
+    ],
+    "report.people.membership.label": ["عضویت", "Membership"],
+    "report.tax.vat_by_period.description": [
+      "خالص، مالیات و ناخالص بر اساس دوره، حوزهٔ مالیاتی و دستهٔ مالیاتی، با تفکیک اجزای مالیات. دوره‌های گذشته تغییر نمی‌کنند.",
+      "Net, tax and gross per period, jurisdiction and tax bucket, with the tax split by component. Past periods never change."
+    ],
+    "report.tax.vat_by_period.label": ["مالیات بر اساس دوره", "Tax by period"]
   }
 }

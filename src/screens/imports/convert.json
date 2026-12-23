@@ -413,7 +413,37 @@
     "e-row-write_failed": ["سطر {value} ذخیره نشد.", "Row {value} could not be saved."],
     "apply-nothing-title": ["چیزی نوشته نمی‌شود", "Nothing would be written"],
     "apply-warn-title": ["بازگشتی در کار نیست", "There is no undo"],
-    "upload-of": ["{name} · {key}", "{name} · {key}"]
+    "upload-of": ["{name} · {key}", "{name} · {key}"],
+    "importer.catalog.prices.description": [
+      "قیمت‌گذاری دوبارهٔ کاتالوگ از یک صفحه‌گسترده. مبالغ به کوچک‌ترین واحد ارز هر ردیف است.",
+      "Reprice the catalogue from a spreadsheet. Amounts are in the smallest unit of each row's currency."
+    ],
+    "importer.catalog.prices.label": ["قیمت‌ها", "Prices"],
+    "importer.catalog.units.description": [
+      "ساخت گونه‌ها، یا تعیین جایگاه و شمارش موجودی آن‌ها. تطبیق با کد در هر محصول.",
+      "Create variants, or set their position and whether their stock is counted. Matched by code within each product."
+    ],
+    "importer.catalog.units.label": ["گونه‌های محصول", "Product variants"],
+    "importer.content.entries.description": [
+      "محتواهای یک نوع محتوا، تطبیق‌شده بر اساس نوع، زبان و نشانی. وضعیت و انتشار در پنل تعیین می‌شود.",
+      "Entries of one content type, matched on type, language and address. Status and publishing are set in the panel."
+    ],
+    "importer.content.entries.label": ["محتواها", "Content entries"],
+    "importer.inventory.stock_movements.description": [
+      "ثبت جابه‌جایی‌های موجودی با بها. جابه‌جایی‌ای که پیش‌تر ثبت شده رد می‌شود.",
+      "Record stock movements with their cost. A movement already recorded is skipped."
+    ],
+    "importer.inventory.stock_movements.label": ["جابه‌جایی‌های موجودی", "Stock movements"],
+    "importer.people.customers.description": [
+      "اصلاح نام، شمارهٔ تلفن و زبان، و افزودن مشتریان تازه. ایمیل شناسهٔ حساب است و تغییر نمی‌کند.",
+      "Correct names, phone numbers and language, and bring in new customers. The email identifies the account and is never changed."
+    ],
+    "importer.people.customers.label": ["مشتریان", "Customers"],
+    "importer.seo.redirects.description": [
+      "ساخت و ویرایش گروهی ریدایرکت‌ها. ردیفی که حلقه بسازد پذیرفته نمی‌شود.",
+      "Create and edit redirects in bulk. A row that would make a loop is refused."
+    ],
+    "importer.seo.redirects.label": ["ریدایرکت‌ها", "Redirects"]
   },
   "ids": {},
   "kinds": [],

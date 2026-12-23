@@ -188,6 +188,113 @@
     "by": ["توسط {name}", "by {name}"],
     "codes-list": ["کدهای بازیابی", "Recovery codes"],
     "save-failed": ["ذخیره نشد", "This was not saved"],
-    "passkey-failed": ["کلید عبور اضافه نشد", "The passkey was not added"]
+    "passkey-failed": ["کلید عبور اضافه نشد", "The passkey was not added"],
+    "app-mark.off": ["برنامهٔ احراز هویت: خاموش", "Authenticator app: off"],
+    "app-mark.on": ["برنامهٔ احراز هویت: روشن", "Authenticator app: on"],
+    "channels": ["راه‌ها", "Channels"],
+    "direction.ltr": ["چپ به راست", "Left to right"],
+    "direction.rtl": ["راست به چپ", "Right to left"],
+    "group.account_security.description": [
+      "کدهای ورود، دستگاه تازه روی حساب شما و تغییر در روش ورود. این‌ها همیشه به شما می‌رسند.",
+      "Sign-in codes, a new device on your account, and changes to how you sign in. These always reach you."
+    ],
+    "group.account_security.label": ["امنیت حساب", "Account security"],
+    "group.account_security.reason": [
+      "هشدارهای امنیتی: کد ورود، دستگاه تازه، تغییر مرحلهٔ دوم ورود. کسی که بتواند این‌ها را خاموش کند، نخستین کسی است که مهاجم خاموشش می‌کند.",
+      "Security notices: a sign-in code, a new device, a changed second factor. Whoever can silence these is the first person an attacker would silence."
+    ],
+    "group.account_updates.description": [
+      "پیام خوشامد، و گام‌هایی که کسی روی رکوردی دربارهٔ شما تأیید کرده است.",
+      "Your welcome message, and steps someone confirmed on a record about you."
+    ],
+    "group.account_updates.label": ["به‌روزرسانی حساب", "Account updates"],
+    "group.case_progress.description": [
+      "پیشرفت پرونده و مدارکی که بررسی شده‌اند.",
+      "Your case moving forward, and documents that have been reviewed."
+    ],
+    "group.case_progress.label": ["پیشرفت پرونده", "Case progress"],
+    "group.claim_progress.description": [
+      "روند مرجوعی یا شکایتی که ثبت کرده‌اید. بازپرداخت‌ها زیر پرداخت‌ها هستند.",
+      "A return or claim you raised, as it moves. Refunds are under payments."
+    ],
+    "group.claim_progress.label": ["پیشرفت مرجوعی و شکایت", "Return and claim progress"],
+    "group.community.description": [
+      "پاسخ به نوشته‌های شما، و منتشر شدن یا نشدن نظر یا تغییر نمایه.",
+      "Replies to what you posted, and whether a review or a profile change was published."
+    ],
+    "group.community.label": ["پاسخ‌ها و بررسی", "Replies and moderation"],
+    "group.enquiries.description": [
+      "تأیید رسیدن فرمی که فرستاده‌اید، و پاسخ‌ها به آن.",
+      "Confirmation that a form you sent arrived, and replies to it."
+    ],
+    "group.enquiries.label": ["پرسش‌ها", "Enquiries"],
+    "group.essential_delivery.description": [
+      "پیام‌هایی که خودِ چیز را می‌رسانند، مثل فایلی که خریده‌اید یا یک دعوت‌نامه. خاموش کردنشان کارشان را متوقف می‌کند، پس همیشه می‌رسند.",
+      "Messages that carry the thing itself, such as a download you paid for or an invitation. Switching them off would stop them working, so they always reach you."
+    ],
+    "group.essential_delivery.label": ["چیزهایی که حق شماست", "Things you are owed"],
+    "group.essential_delivery.reason": [
+      "این پیام خودِ چیز است، نه خبری دربارهٔ آن. خاموش کردنش یک قابلیت را آرام نمی‌کند، متوقفش می‌کند.",
+      "The message is the thing itself, not news about it. Switching it off would not quieten a feature; it would stop one."
+    ],
+    "group.marketing.description": [
+      "پیام‌هایی که شما را دوباره دعوت می‌کنند. تا روشنشان نکنید خاموش‌اند.",
+      "Messages inviting you back. Off unless you switch them on."
+    ],
+    "group.marketing.label": ["پیشنهادها و یادآوری‌ها", "Offers and reminders"],
+    "group.membership_lifecycle.description": [
+      "آغاز، تمدید، انقضا یا پایان عضویت شما.",
+      "Your membership starting, renewing, lapsing or ending."
+    ],
+    "group.membership_lifecycle.label": ["عضویت", "Membership"],
+    "group.membership_reminders.description": [
+      "یادآوری پیش از پایان عضویت، یا وقتی سهمیه رو به پایان است.",
+      "A reminder before your membership expires, or when an allowance is running low."
+    ],
+    "group.membership_reminders.label": ["یادآوری عضویت", "Membership reminders"],
+    "group.money.description": [
+      "پولی که از حساب شما برداشت یا به آن برگردانده می‌شود، و پرداختی که انجام نشد. این‌ها همیشه به شما می‌رسند.",
+      "Money leaving or coming back to your account, and a payment that did not go through. These always reach you."
+    ],
+    "group.money.label": ["پرداخت‌ها و بازپرداخت‌ها", "Payments and refunds"],
+    "group.money.reason": [
+      "جابه‌جایی پول یا ناکامی آن. برداشتی که توضیحی ندارد نخستین نشانهٔ نفوذ به حساب است.",
+      "Money moving, or failing to. An unexplained charge is the first sign of a compromised account."
+    ],
+    "group.order_lifecycle.description": [
+      "تأیید، ارسال، در راه و تحویل سفارش شما.",
+      "Your order confirmed, dispatched, out for delivery and delivered."
+    ],
+    "group.order_lifecycle.label": ["وضعیت سفارش", "Order updates"],
+    "group.organization_membership.description": [
+      "نقش و عضویت شما، و پذیرفته شدن دعوت‌هایی که فرستاده‌اید.",
+      "Your role, your membership, and invitations you sent being accepted."
+    ],
+    "group.organization_membership.label": ["سازمان شما", "Your organisation"],
+    "group.stock_and_holds.description": [
+      "چیزی که منتظرش بودید موجود شد، یا رزروی رو به پایان است.",
+      "Something you were waiting for is back, or a reservation is about to expire."
+    ],
+    "group.stock_and_holds.label": ["موجودی و رزرو", "Stock and reservations"],
+    "group.watchlist.description": [
+      "وقتی چیزی که نشان کرده‌اید ارزان‌تر یا دوباره موجود می‌شود.",
+      "When something you favourited gets cheaper, or comes back in stock."
+    ],
+    "group.watchlist.label": ["فهرست‌های شما", "Your lists"],
+    "mandatory-because": ["اجباری: {reason}", "Mandatory: {reason}"],
+    "name-and-email": ["{name} • {email}", "{name} • {email}"],
+    "or-type": ["یا این کلید را وارد کنید", "Or type this key"],
+    "password.not-set": ["ندارد", "None"],
+    "password.set": ["تعیین شده", "Set"],
+    "qr-label": ["کد QR برای برنامهٔ احراز هویت", "QR code for your authenticator app"],
+    "role.developer": ["توسعه‌دهنده", "Developer"],
+    "role.editor": ["ویراستار", "Editor"],
+    "role.fulfillment": ["انجام سفارش", "Fulfilment"],
+    "role.super_admin": ["مدیر کل", "Super admin"],
+    "role.support": ["پشتیبانی", "Support"],
+    "scan-caption": [
+      "این کد را با برنامهٔ احراز هویت اسکن کنید",
+      "Scan this with your authenticator app"
+    ]
   }
 }

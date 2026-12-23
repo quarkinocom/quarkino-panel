@@ -1,5 +1,7 @@
 {
-  "paths": { "list": "/system/features" },
+  "paths": {
+    "list": "/system/features"
+  },
   "ids": {},
   "omit": [
     {
@@ -66,6 +68,195 @@
     "partial-body": [
       "این‌ها رد شدند. هر کدام را جداگانه امتحان کنید تا دلیلش را ببینید.",
       "These were refused. Try each alone to see why."
-    ]
+    ],
+    "feature.admin_search.description": [
+      "جست‌وجو در رکوردهای پنل (جدا از جست‌وجوی سایت).",
+      "Search across the panel's records (not the public site search)."
+    ],
+    "feature.admin_search.label": ["جست‌وجوی پنل", "Panel search"],
+    "feature.albums.description": [
+      "فیلدهای آلبوم با بارگیری عمومی، فقط برای اعضا یا پس از پر کردن فرم.",
+      "Album fields with public, members-only or lead-gated downloads."
+    ],
+    "feature.albums.label": ["آلبوم‌ها", "Albums"],
+    "feature.auth.description": [
+      "ورود، نشست‌ها، نمایه و دفترچهٔ نشانی؛ ستون همهٔ حساب‌ها.",
+      "Sign-in, sessions, profiles and address books: the spine of every account."
+    ],
+    "feature.auth.label": ["ورود و حساب‌ها", "Authentication and accounts"],
+    "feature.bulk_actions.description": [
+      "یک کار مجاز روی چند رکورد با هم.",
+      "One permitted action over many records at once."
+    ],
+    "feature.bulk_actions.label": ["کارهای گروهی", "Bulk actions"],
+    "feature.cart.description": [
+      "سبد خرید مهمان و مشتری، رزرو و هدیه.",
+      "Carts for guests and customers, reservations and gifts."
+    ],
+    "feature.cart.label": ["سبد خرید", "Cart"],
+    "feature.cases.description": [
+      "پرونده‌های هر شخص، مدارک آن‌ها و صف کار کارشناسان.",
+      "Per-person case records, their documents and the officers' queue."
+    ],
+    "feature.cases.label": ["پرونده‌ها", "Cases"],
+    "feature.catalog.description": [
+      "مرور محصولات، مجموعه‌ها و برندها با فیلتر.",
+      "Browsing products, collections and brands, with filters."
+    ],
+    "feature.catalog.label": ["کاتالوگ", "Catalogue"],
+    "feature.chat_notifications.description": [
+      "ارسال اعلان به‌صورت پیام یک ربات در پیام‌رسان.",
+      "Notifications delivered as messages from a bot in a messenger."
+    ],
+    "feature.chat_notifications.label": ["اعلان پیام‌رسان", "Chat notifications"],
+    "feature.checkout.description": [
+      "تسویه، چرخهٔ سفارش، پیگیری و صفحه‌های سفارش مشتری.",
+      "Checkout, the order lifecycle, tracking and customers' order pages."
+    ],
+    "feature.checkout.label": ["پرداخت و سفارش", "Checkout and orders"],
+    "feature.comments.description": [
+      "دیدگاه‌های رشته‌ای و بررسی‌شده روی محتواها.",
+      "Threaded, moderated comments on entries."
+    ],
+    "feature.comments.label": ["دیدگاه‌ها", "Comments"],
+    "feature.content.description": [
+      "نوع‌های محتوا، محتواها، بلوک‌ها، دسته‌بندی و خواندن عمومی محتوا.",
+      "Content types, entries, blocks, taxonomy and public content reads."
+    ],
+    "feature.content.label": ["موتور محتوا", "Content engine"],
+    "feature.content_automation.description": [
+      "ترجمهٔ ماشینی به زبان‌های دیگر و دستیار نوشتن در پنل.",
+      "Machine translation into other languages and writing assistance in the panel."
+    ],
+    "feature.content_automation.label": ["خودکارسازی محتوا", "Content automation"],
+    "feature.coupons.description": [
+      "قواعد و اثرهای تخفیف روی سبد خرید.",
+      "Discount rules and effects applied to the cart."
+    ],
+    "feature.coupons.label": ["کدهای تخفیف", "Coupons"],
+    "feature.dashboard_widgets.description": [
+      "داشبوردی که هر مدیر خودش می‌چیند.",
+      "The dashboard each admin arranges."
+    ],
+    "feature.dashboard_widgets.label": ["کارت‌های داشبورد", "Dashboard cards"],
+    "feature.forms.description": [
+      "فرم‌ها، پیام‌های رسیده و گفت‌وگوی پاسخ.",
+      "Forms, their submissions and reply threads."
+    ],
+    "feature.forms.label": ["فرم‌ها", "Forms"],
+    "feature.image_description.description": [
+      "پیش‌نویس متن جایگزین تصویر، با فرستادن هر تصویر به سرویس بینایی تنظیم‌شده.",
+      "Drafts alt text by sending each image to the configured vision service."
+    ],
+    "feature.image_description.label": ["توضیح تصویر", "Image descriptions"],
+    "feature.media.description": [
+      "بارگذاری فایل، پردازش تصویر و رساندن رسانه.",
+      "Uploads, the image pipeline and the media proxy."
+    ],
+    "feature.media.label": ["کتابخانهٔ رسانه", "Media library"],
+    "feature.menus.description": [
+      "منوهای فروشگاه: سربرگ، پابرگ و منوی بزرگ.",
+      "Storefront menus: header, footer and mega menus."
+    ],
+    "feature.menus.label": ["منوها", "Menus"],
+    "feature.newsletter.description": [
+      "عضویت با تأیید، لغو عضویت و فهرست مشترکان.",
+      "Confirmed sign-up, unsubscribe and the subscriber list."
+    ],
+    "feature.newsletter.label": ["خبرنامه", "Newsletter"],
+    "feature.notifications.description": [
+      "موتور رویدادها، قالب‌ها و کانال‌ها که ایمیل و پیام‌های درون‌پنلی را می‌رساند.",
+      "The engine of events, templates and channels that delivers email and in-panel messages."
+    ],
+    "feature.notifications.label": ["اعلان‌ها", "Notifications"],
+    "feature.payments.description": [
+      "پرداخت برای یک رکورد با درگاه یا با واریز و رسید.",
+      "Paying for a record by a gateway or by a transfer and a receipt."
+    ],
+    "feature.payments.label": ["پرداخت‌ها", "Payments"],
+    "feature.public_profiles.description": [
+      "صفحه‌های عمومی اختیاری و بررسی‌شده برای نوشته‌های تأییدشدهٔ هر شخص.",
+      "Opt-in, moderated public pages for a person's approved posts."
+    ],
+    "feature.public_profiles.label": ["نمایه‌های عمومی", "Public profiles"],
+    "feature.realtime.description": [
+      "فرستادن رویدادها به کاربران متصل، همان لحظه که رخ می‌دهند.",
+      "Events pushed to connected clients as they happen."
+    ],
+    "feature.realtime.label": ["اتصال‌های زنده", "Live connections"],
+    "feature.reviews.description": [
+      "امتیاز ستاره‌ای و نظرهای بررسی‌شده روی محتواها.",
+      "Star ratings and moderated reviews on entries."
+    ],
+    "feature.reviews.label": ["نظرها", "Reviews"],
+    "feature.saved_views.description": [
+      "پیش‌تنظیم‌های فهرست برای هر مدیر و هر فهرست، با امکان اشتراک.",
+      "List presets per admin and per list, which can be shared."
+    ],
+    "feature.saved_views.label": ["نماهای ذخیره‌شده", "Saved views"],
+    "feature.scheduled_exports.description": [
+      "خروجی‌های تکرارشونده که به فضای ذخیره‌سازی بیرون از این سامانه فرستاده می‌شوند.",
+      "Recurring exports delivered to storage outside this system."
+    ],
+    "feature.scheduled_exports.label": ["خروجی‌های زمان‌بندی‌شده", "Scheduled exports"],
+    "feature.search.description": [
+      "جست‌وجوی عمومی در محتواها و اصطلاح‌های دسته‌بندی.",
+      "The public search across entries and taxonomy terms."
+    ],
+    "feature.search.label": ["جست‌وجوی سایت", "Site search"],
+    "feature.settings.description": [
+      "تنظیمات نصب، نشان تجاری و پیکربندی عمومی.",
+      "Installation settings, branding and the public configuration."
+    ],
+    "feature.settings.label": ["تنظیمات", "Settings"],
+    "feature.shipping.description": [
+      "منطقه‌ها، روش‌ها و نرخ‌های ارسال.",
+      "Shipping zones, methods and rates."
+    ],
+    "feature.shipping.label": ["ارسال", "Shipping"],
+    "feature.sms_notifications.description": [
+      "ارسال اعلان با پیامک از راه درگاه تنظیم‌شده. هر پیام هزینه دارد.",
+      "Notifications delivered by text message through a configured gateway. Every message is charged."
+    ],
+    "feature.sms_notifications.label": ["اعلان پیامکی", "SMS notifications"],
+    "feature.specs.description": [
+      "فرم‌های مشخصات، مقدارهای هر محتوا و مقایسه.",
+      "Structured specification forms, their values per entry, and comparison."
+    ],
+    "feature.specs.label": ["مشخصات", "Specifications"],
+    "feature.two_factor.description": [
+      "برنامهٔ تأیید هویت، کلید عبور، کدهای بازیابی، دستگاه‌های مورد اعتماد و تأیید دوباره پیش از کارهای حساس.",
+      "Authenticator apps, passkeys, recovery codes, trusted devices and asking again before sensitive work."
+    ],
+    "feature.two_factor.label": ["ورود دومرحله‌ای", "Two-factor sign-in"],
+    "feature.users.description": [
+      "فهرست کاربران، نقش‌ها و ابزارهای داده‌های شخصی.",
+      "The user directory, roles and personal-data tools."
+    ],
+    "feature.users.label": ["مدیریت کاربران", "User management"],
+    "feature.wallet.description": [
+      "موجودی هر مشتری به هر ارز، با دفتر واریز، برداشت، مسدودی و شارژ.",
+      "A balance per customer and currency, with a ledger of credits, charges, holds and top-ups."
+    ],
+    "feature.wallet.label": ["کیف پول", "Wallet"],
+    "feature.web_push_notifications.description": [
+      "ارسال اعلان به مرورگرها و برنامه‌های تلفن همراه ثبت‌شدهٔ هر شخص.",
+      "Notifications delivered to a person's registered browsers and phone apps."
+    ],
+    "feature.web_push_notifications.label": ["اعلان مرورگر", "Web push notifications"],
+    "feature.webhooks.description": [
+      "خبر دادن رویدادهای این نصب به سامانه‌های بیرونی.",
+      "Tell outside systems about this installation's events."
+    ],
+    "feature.webhooks.label": ["وب‌هوک‌ها", "Webhooks"],
+    "group.commerce": ["فروشگاه", "Commerce"],
+    "group.content": ["محتوا", "Content"],
+    "group.core": ["هسته", "Core"],
+    "group.engagement": ["تعامل", "Engagement"],
+    "group.notifications": ["اعلان‌ها", "Notifications"],
+    "group.payments": ["پرداخت‌ها", "Payments"],
+    "group.platform": ["سکو", "Platform"],
+    "group.security": ["امنیت", "Security"],
+    "group.wallet": ["کیف پول", "Wallet"]
   }
 }

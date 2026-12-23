@@ -58,7 +58,251 @@
       "فایل به‌صورت یک کار خروجی ساخته می‌شود.",
       "The file is built as an export job."
     ],
-    "no-acts": ["کاری ثبت نشده", "No act was recorded"]
+    "no-acts": ["کاری ثبت نشده", "No act was recorded"],
+    "activity.act.apply": ["اعمال", "Applied"],
+    "activity.act.approve": ["تأیید", "Approved"],
+    "activity.act.assign": ["واگذاری", "Assigned"],
+    "activity.act.cancel": ["لغو", "Cancelled"],
+    "activity.act.complete": ["تکمیل", "Completed"],
+    "activity.act.confirm": ["تأیید", "Confirmed"],
+    "activity.act.create": ["ساخت", "Created"],
+    "activity.act.delete": ["حذف", "Deleted"],
+    "activity.act.disable": ["خاموش کردن", "Switched off"],
+    "activity.act.download": ["بارگیری", "Downloaded"],
+    "activity.act.enable": ["روشن کردن", "Switched on"],
+    "activity.act.import": ["ورود داده", "Imported"],
+    "activity.act.moderate": ["بررسی", "Moderated"],
+    "activity.act.open": ["باز کردن", "Opened"],
+    "activity.act.publish": ["انتشار", "Published"],
+    "activity.act.reject": ["رد", "Rejected"],
+    "activity.act.remove": ["برداشتن", "Removed"],
+    "activity.act.reorder": ["تغییر ترتیب", "Reordered"],
+    "activity.act.report": ["گزارش تخلف", "Reported"],
+    "activity.act.restore": ["بازگردانی", "Restored"],
+    "activity.act.revoke": ["ابطال", "Revoked"],
+    "activity.act.send": ["ارسال", "Sent"],
+    "activity.act.start": ["آغاز", "Started"],
+    "activity.act.status_change": ["تغییر وضعیت", "Status changed"],
+    "activity.act.test": ["آزمایش", "Tested"],
+    "activity.act.trash": ["انتقال به سطل زباله", "Moved to the trash"],
+    "activity.act.update": ["ویرایش", "Changed"],
+    "activity.act.upload": ["بارگذاری", "Uploaded"],
+    "activity.act.write": ["ذخیره", "Saved"],
+    "activity.change": ["تغییر", "Change"],
+    "activity.fallback": [
+      "<actor>{who}</actor> تغییری در <target>{what}</target> ثبت کرد",
+      "<actor>{who}</actor> recorded a change to <target>{what}</target>"
+    ],
+    "activity.someone": ["یک مدیر", "An admin"],
+    "activity.system": ["سامانه", "The system"],
+    "activity.target.asset": ["فایل رسانه", "a media file"],
+    "activity.target.automation_provider": ["ارائه‌دهندهٔ خودکارسازی", "an automation provider"],
+    "activity.target.broadcast": ["پیام همگانی", "a broadcast"],
+    "activity.target.bulk_export": ["خروجی", "an export"],
+    "activity.target.bulk_translation_run": ["ترجمهٔ گروهی", "a bulk translation"],
+    "activity.target.campaign": ["کمپین", "a campaign"],
+    "activity.target.case": ["پرونده", "a case"],
+    "activity.target.case_document": ["مدرک پرونده", "a case document"],
+    "activity.target.chat_bot_update": ["پیام ربات گفت‌وگو", "a chat bot message"],
+    "activity.target.claim": ["درخواست مرجوعی", "a claim"],
+    "activity.target.claim_reason": ["دلیل مرجوعی", "a claim reason"],
+    "activity.target.collection": ["مجموعه", "a collection"],
+    "activity.target.content_field": ["فیلد محتوا", "a content field"],
+    "activity.target.content_type": ["نوع محتوا", "a content type"],
+    "activity.target.coupon": ["کد تخفیف", "a coupon"],
+    "activity.target.coupon_rulebook": ["طرح تخفیف", "a promotion"],
+    "activity.target.currency": ["ارز", "a currency"],
+    "activity.target.customer_group": ["گروه مشتری", "a customer group"],
+    "activity.target.customer_tax_profile": ["پروفایل مالیاتی مشتری", "a customer tax profile"],
+    "activity.target.division": ["مکان", "a place"],
+    "activity.target.entry": ["محتوا", "an entry"],
+    "activity.target.entry_spec": ["مشخصات محتوا", "an entry's specifications"],
+    "activity.target.exchange_rate": ["نرخ تبدیل", "an exchange rate"],
+    "activity.target.export_destination": ["مقصد خروجی", "an export destination"],
+    "activity.target.export_schedule": ["زمان‌بندی خروجی", "an export schedule"],
+    "activity.target.feature": ["قابلیت", "a feature"],
+    "activity.target.field_set": ["مجموعه فیلد", "a field set"],
+    "activity.target.form": ["فرم", "a form"],
+    "activity.target.form_field": ["فیلد فرم", "a form field"],
+    "activity.target.form_submission": ["ارسال فرم", "a form submission"],
+    "activity.target.glossary_term": ["واژهٔ واژه‌نامه", "a glossary term"],
+    "activity.target.history": ["سابقه", "a history record"],
+    "activity.target.ip_block": ["مسدودی IP", "an IP block"],
+    "activity.target.label": ["برچسب", "a label"],
+    "activity.target.legal_document": ["سند حقوقی", "a legal document"],
+    "activity.target.link_check_run": ["بررسی پیوندها", "a link check"],
+    "activity.target.membership_plan": ["طرح عضویت", "a membership plan"],
+    "activity.target.membership_plan_category": ["دستهٔ طرح عضویت", "a membership plan category"],
+    "activity.target.menu": ["منو", "a menu"],
+    "activity.target.menu_item": ["مورد منو", "a menu item"],
+    "activity.target.not_found_path": ["نشانی یافت‌نشده", "a missing page"],
+    "activity.target.notification_channel": ["کانال اعلان", "a notification channel"],
+    "activity.target.notification_event": ["رویداد اعلان", "a notification event"],
+    "activity.target.notification_reminder": ["یادآور", "a reminder"],
+    "activity.target.order": ["سفارش", "an order"],
+    "activity.target.organization": ["سازمان", "an organisation"],
+    "activity.target.payment_method": ["روش پرداخت", "a payment method"],
+    "activity.target.payment_transaction": ["پرداخت", "a payment"],
+    "activity.target.price_list": ["فهرست قیمت", "a price list"],
+    "activity.target.product_option_media": ["تصاویر گزینهٔ محصول", "a product option's images"],
+    "activity.target.product_unit": ["واحد محصول", "a product unit"],
+    "activity.target.public_profile": ["نمایهٔ عمومی", "a public profile"],
+    "activity.target.queue": ["صف", "a queue"],
+    "activity.target.recipe": ["بستهٔ آماده", "a ready-made setup"],
+    "activity.target.recipe_application": ["بستهٔ آماده", "a ready-made setup"],
+    "activity.target.redirect": ["تغییر مسیر", "a redirect"],
+    "activity.target.refund_attempt": ["بازپرداخت", "a refund"],
+    "activity.target.remark": ["یادداشت", "a remark"],
+    "activity.target.report": ["گزارش", "a report"],
+    "activity.target.retention": ["قاعدهٔ نگه‌داری", "a retention rule"],
+    "activity.target.role": ["نقش", "a role"],
+    "activity.target.service_client": ["کلاینت سرویس", "a service client"],
+    "activity.target.setting": ["تنظیم", "a setting"],
+    "activity.target.shipping": ["تنظیمات ارسال", "shipping"],
+    "activity.target.short_link": ["پیوند کوتاه", "a short link"],
+    "activity.target.spec_form": ["فرم مشخصات", "a specification form"],
+    "activity.target.spec_group": ["گروه مشخصات", "a specification group"],
+    "activity.target.spec_key": ["مشخصه", "a specification"],
+    "activity.target.stock_reason": ["دلیل جابه‌جایی موجودی", "a stock reason"],
+    "activity.target.stocktake": ["انبارگردانی", "a stocktake"],
+    "activity.target.storage": ["فضای ذخیره‌سازی", "storage"],
+    "activity.target.storage_location": ["محل ذخیره‌سازی", "a storage location"],
+    "activity.target.storage_migration": ["انتقال فضای ذخیره‌سازی", "a storage move"],
+    "activity.target.submission": ["ارسال فرم", "a form submission"],
+    "activity.target.subscription": ["اشتراک", "a subscription"],
+    "activity.target.tax_class": ["ردهٔ مالیاتی", "a tax class"],
+    "activity.target.tax_rate": ["نرخ مالیات", "a tax rate"],
+    "activity.target.tax_zone": ["منطقهٔ مالیاتی", "a tax zone"],
+    "activity.target.taxonomy": ["دسته‌بندی", "a taxonomy"],
+    "activity.target.term": ["اصطلاح دسته‌بندی", "a term"],
+    "activity.target.terms_document": ["سند شرایط", "a terms document"],
+    "activity.target.timeline_node": ["مرحلهٔ خط زمانی", "a timeline step"],
+    "activity.target.transfer": ["انتقال", "a transfer"],
+    "activity.target.transfer_job": ["انتقال", "a transfer"],
+    "activity.target.translation": ["ترجمه", "a translation"],
+    "activity.target.ugc_post": ["نوشتهٔ کاربر", "a post"],
+    "activity.target.upload_policy": ["سیاست بارگذاری", "an upload policy"],
+    "activity.target.user": ["کاربر", "a user"],
+    "activity.target.wallet": ["کیف پول", "a wallet"],
+    "activity.target.wallet_top_up_product": ["بستهٔ شارژ کیف پول", "a wallet top-up"],
+    "activity.target.webhook_subscription": ["وب‌هوک", "a webhook"],
+    "activity.thing": ["یک مورد", "a record"],
+    "activity.verb.apply": [
+      "<actor>{who}</actor> <target>{what}</target> را اعمال کرد",
+      "<actor>{who}</actor> applied <target>{what}</target>"
+    ],
+    "activity.verb.approve": [
+      "<actor>{who}</actor> <target>{what}</target> را تأیید کرد",
+      "<actor>{who}</actor> approved <target>{what}</target>"
+    ],
+    "activity.verb.assign": [
+      "<actor>{who}</actor> <target>{what}</target> را واگذار کرد",
+      "<actor>{who}</actor> assigned <target>{what}</target>"
+    ],
+    "activity.verb.cancel": [
+      "<actor>{who}</actor> <target>{what}</target> را لغو کرد",
+      "<actor>{who}</actor> cancelled <target>{what}</target>"
+    ],
+    "activity.verb.complete": [
+      "<actor>{who}</actor> <target>{what}</target> را کامل کرد",
+      "<actor>{who}</actor> completed <target>{what}</target>"
+    ],
+    "activity.verb.confirm": [
+      "<actor>{who}</actor> <target>{what}</target> را تأیید کرد",
+      "<actor>{who}</actor> confirmed <target>{what}</target>"
+    ],
+    "activity.verb.create": [
+      "<actor>{who}</actor> <target>{what}</target> را ساخت",
+      "<actor>{who}</actor> created <target>{what}</target>"
+    ],
+    "activity.verb.delete": [
+      "<actor>{who}</actor> <target>{what}</target> را حذف کرد",
+      "<actor>{who}</actor> deleted <target>{what}</target>"
+    ],
+    "activity.verb.disable": [
+      "<actor>{who}</actor> <target>{what}</target> را خاموش کرد",
+      "<actor>{who}</actor> switched off <target>{what}</target>"
+    ],
+    "activity.verb.download": [
+      "<actor>{who}</actor> <target>{what}</target> را بارگیری کرد",
+      "<actor>{who}</actor> downloaded <target>{what}</target>"
+    ],
+    "activity.verb.enable": [
+      "<actor>{who}</actor> <target>{what}</target> را روشن کرد",
+      "<actor>{who}</actor> switched on <target>{what}</target>"
+    ],
+    "activity.verb.import": [
+      "<actor>{who}</actor> <target>{what}</target> را وارد کرد",
+      "<actor>{who}</actor> imported <target>{what}</target>"
+    ],
+    "activity.verb.moderate": [
+      "<actor>{who}</actor> <target>{what}</target> را بررسی کرد",
+      "<actor>{who}</actor> moderated <target>{what}</target>"
+    ],
+    "activity.verb.open": [
+      "<actor>{who}</actor> <target>{what}</target> را باز کرد",
+      "<actor>{who}</actor> opened <target>{what}</target>"
+    ],
+    "activity.verb.publish": [
+      "<actor>{who}</actor> <target>{what}</target> را منتشر کرد",
+      "<actor>{who}</actor> published <target>{what}</target>"
+    ],
+    "activity.verb.reject": [
+      "<actor>{who}</actor> <target>{what}</target> را رد کرد",
+      "<actor>{who}</actor> rejected <target>{what}</target>"
+    ],
+    "activity.verb.remove": [
+      "<actor>{who}</actor> <target>{what}</target> را برداشت",
+      "<actor>{who}</actor> removed <target>{what}</target>"
+    ],
+    "activity.verb.reorder": [
+      "<actor>{who}</actor> ترتیب <target>{what}</target> را عوض کرد",
+      "<actor>{who}</actor> reordered <target>{what}</target>"
+    ],
+    "activity.verb.report": [
+      "<actor>{who}</actor> <target>{what}</target> را گزارش کرد",
+      "<actor>{who}</actor> reported <target>{what}</target>"
+    ],
+    "activity.verb.restore": [
+      "<actor>{who}</actor> <target>{what}</target> را بازگرداند",
+      "<actor>{who}</actor> restored <target>{what}</target>"
+    ],
+    "activity.verb.revoke": [
+      "<actor>{who}</actor> <target>{what}</target> را باطل کرد",
+      "<actor>{who}</actor> revoked <target>{what}</target>"
+    ],
+    "activity.verb.send": [
+      "<actor>{who}</actor> <target>{what}</target> را فرستاد",
+      "<actor>{who}</actor> sent <target>{what}</target>"
+    ],
+    "activity.verb.start": [
+      "<actor>{who}</actor> <target>{what}</target> را آغاز کرد",
+      "<actor>{who}</actor> started <target>{what}</target>"
+    ],
+    "activity.verb.status_change": [
+      "<actor>{who}</actor> وضعیت <target>{what}</target> را تغییر داد",
+      "<actor>{who}</actor> changed the status of <target>{what}</target>"
+    ],
+    "activity.verb.test": [
+      "<actor>{who}</actor> <target>{what}</target> را آزمود",
+      "<actor>{who}</actor> tested <target>{what}</target>"
+    ],
+    "activity.verb.trash": [
+      "<actor>{who}</actor> <target>{what}</target> را به سطل زباله برد",
+      "<actor>{who}</actor> moved <target>{what}</target> to the trash"
+    ],
+    "activity.verb.update": [
+      "<actor>{who}</actor> <target>{what}</target> را تغییر داد",
+      "<actor>{who}</actor> changed <target>{what}</target>"
+    ],
+    "activity.verb.upload": [
+      "<actor>{who}</actor> <target>{what}</target> را بارگذاری کرد",
+      "<actor>{who}</actor> uploaded <target>{what}</target>"
+    ],
+    "activity.verb.write": [
+      "<actor>{who}</actor> <target>{what}</target> را ذخیره کرد",
+      "<actor>{who}</actor> saved <target>{what}</target>"
+    ]
   },
   "ids": {},
   "omit": [
@@ -121,6 +365,10 @@
     {
       "at": "dialogs.export.callout",
       "why": "It claims what the operator does not hold; the server refuses what is not allowed."
+    },
+    {
+      "at": "views.list.rowActions.everything-by-this-actor",
+      "why": "The spec's entry leads nowhere; the one added in its place goes to the list, which the binding narrows to the actor."
     }
   ],
   "ops": [
@@ -128,6 +376,25 @@
       "at": "views.list.rowActions.0",
       "op": "listAuditLogs",
       "why": "getAuditLog is experimental, so a menu entry asking for it is offered to nobody; the entry is read out of the list, which asks for the same audit permission family."
+    }
+  ],
+  "perms": [
+    {
+      "at": "views.list.rowActions.0",
+      "why": "The entry dialog reads the row the list already holds, so it needs only the right to list; getAuditLog is experimental."
+    }
+  ],
+  "add": [
+    {
+      "to": "views.list.rowActions",
+      "index": 1,
+      "entry": {
+        "label": ["همه‌ی کارهای این شخص", "Everything this actor did"],
+        "icon": "user",
+        "op": "listAuditLogs",
+        "to": "view:list"
+      },
+      "why": "It goes to the list itself, narrowed to the row's actor by the binding."
     }
   ]
 }

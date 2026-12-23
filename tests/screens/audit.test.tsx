@@ -86,7 +86,7 @@ test("a row's menu opens the entry and leads to everything its actor did", async
   const { pushed, sent } = renderScreen(list, as);
   const row = await screen.findByRole("row", { name: /Negar Rezaei/ });
   fireEvent.keyDown(within(row).getByRole("button", { name: /^Actions for / }), { key: "Enter" });
-  fireEvent.click(await screen.findByRole("menuitem", { name: "Everything by this actor" }));
+  fireEvent.click(await screen.findByRole("menuitem", { name: "Everything this actor did" }));
   await waitFor(() => assert.deepEqual(pushed, ["/system/audit?f.actorId=usr_negar"]));
   fireEvent.keyDown(within(row).getByRole("button", { name: /^Actions for / }), { key: "Enter" });
   fireEvent.click(await screen.findByRole("menuitem", { name: "Entry details" }));
