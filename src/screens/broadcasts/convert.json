@@ -163,6 +163,11 @@
       "مخاطبان این پیام دیگر در دسترس نیستند و ارسال نمی‌شود.",
       "This audience is no longer available, so it cannot be sent."
     ],
-    "test-failed": ["آزمایش فرستاده نشد", "The test could not be sent"]
+    "test-failed": ["آزمایش فرستاده نشد", "The test could not be sent"],
+    "audience-name.all_users": ["همهٔ مشتری‌ها", "Every customer"],
+    "audience-name.with_identity": [
+      "حساب‌های شناخته‌شده نزد یک سرویس ورود",
+      "Accounts known at an identity provider"
+    ]
   }
 }

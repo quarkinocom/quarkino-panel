@@ -135,7 +135,17 @@
     "run-delivered": ["تحویل شد", "Delivered"],
     "no-runs": ["هنوز اجرایی نبوده", "No runs yet"],
     "live-title": ["داده‌ی زنده", "Live data"],
-    "personal-column": ["{name} · شخصی", "{name} · personal"]
+    "personal-column": ["{name} · شخصی", "{name} · personal"],
+    "exporter-name.system.audit_logs": ["گزارش ممیزی", "Audit log"],
+    "exporter-name.content.entries": ["مطالب محتوا", "Content entries"],
+    "exporter-name.seo.redirects": ["ریدایرکت‌ها", "Redirects"],
+    "exporter-name.catalog.prices": ["قیمت‌ها", "Prices"],
+    "exporter-name.catalog.units": ["گونه‌های کالا", "Product variants"],
+    "exporter-name.people.customers": ["مشتری‌ها", "Customers"],
+    "exporter-name.commerce.orders": ["سفارش‌ها", "Orders"],
+    "exporter-name.commerce.order_lines": ["ردیف‌های سفارش", "Order lines"],
+    "exporter-name.inventory.stock_movements": ["جابه‌جایی‌های موجودی", "Stock movements"],
+    "exporter-name.engagement.form_submissions": ["پاسخ‌های فرم", "Form submissions"]
   },
   "ids": {},
   "kinds": [],

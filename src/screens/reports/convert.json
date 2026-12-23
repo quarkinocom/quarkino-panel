@@ -338,6 +338,33 @@
     "last-run-why": ["{line}. {reason}", "{line}. {reason}"],
     "run-why-failed": ["به هیچ‌کس نرسید.", "Nobody received it."],
     "run-why-partial": ["به همهٔ گیرندگان نرسید.", "Not every recipient received it."],
-    "run-why-skipped": ["فرستاده نشد.", "It was not sent."]
+    "run-why-skipped": ["فرستاده نشد.", "It was not sent."],
+    "report-name.commerce.sales_by_period": ["گزارش فروش", "Sales report"],
+    "report-name.commerce.best_sellers": ["پرفروش‌ها", "Best sellers"],
+    "report-name.commerce.revenue_over_time": ["درآمد در طول زمان", "Revenue over time"],
+    "report-name.commerce.returns_by_reason": ["مرجوعی‌ها به تفکیک دلیل", "Returns by reason"],
+    "report-name.commerce.returns_by_product": ["مرجوعی‌ها به تفکیک کالا", "Returns by product"],
+    "report-name.commerce.margin": ["حاشیهٔ سود", "Margin"],
+    "report-name.catalog.block_usage": ["کاربرد انواع بلوک", "Block type usage"],
+    "report-name.catalog.unsold_stock": [
+      "موجودی فروش‌نرفته و کُندفروش",
+      "Unsold and slow-moving stock"
+    ],
+    "report-name.catalog.unmet_demand": ["تقاضای بی‌پاسخ", "Unmet demand"],
+    "report-name.catalog.price_history": ["تاریخچهٔ قیمت", "Price history"],
+    "report-name.people.customer_value": ["ارزش مشتری", "Customer value"],
+    "report-name.people.cohort_retention": ["ماندگاری گروه‌ها", "Cohort retention"],
+    "report-name.people.membership": ["عضویت", "Membership"],
+    "report-name.tax.vat_by_period": ["گزارش مالیات", "Tax report"],
+    "report-name.notifications.provider_cost": [
+      "هزینهٔ سرویس‌دهندهٔ اعلان",
+      "Notification provider cost"
+    ],
+    "report-name.notifications.delivery_analytics": [
+      "تحلیل تحویل اعلان‌ها",
+      "Notification delivery analytics"
+    ],
+    "report-name.content.reading_depth": ["عمق خواندن", "Reading depth"],
+    "report-name.links.short_link_campaigns": ["کمپین‌های لینک کوتاه", "Short-link campaigns"]
   }
 }
