@@ -17782,7 +17782,7 @@
         "refused-person": "Refused: per person",
         "refused-process": "Refused: per process",
         "rules": "Rules for a new connection",
-        "rules-note": "These are the settings of the realtime group.",
+        "rules-note": "Change these in Settings, under Live connections.",
         "max-person": "Max per person",
         "max-process": "Max per process",
         "max-topics": "Max topics per connection",
