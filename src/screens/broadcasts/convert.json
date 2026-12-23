@@ -163,6 +163,74 @@
       "مخاطبان این پیام دیگر در دسترس نیستند و ارسال نمی‌شود.",
       "This audience is no longer available, so it cannot be sent."
     ],
-    "test-failed": ["آزمایش فرستاده نشد", "The test could not be sent"]
-  }
+    "test-failed": ["آزمایش فرستاده نشد", "The test could not be sent"],
+    "kind.email": ["ایمیل", "Email"],
+    "kind.sms": ["پیامک", "SMS"],
+    "kind.inbox": ["صندوق", "Inbox"],
+    "kind.push": ["پوش", "Push"],
+    "kind.chat": ["گفتگو", "Chat"],
+    "audience.all_users": ["همهٔ مشتریان", "Every customer"],
+    "audience.with_identity": [
+      "حساب‌های شناخته‌شده نزد یک سرویس ورود",
+      "Accounts known at an identity provider"
+    ],
+    "channel-choice": ["{name} ({kind})", "{name} ({kind})"]
+  },
+  "add": [
+    {
+      "to": "views.detail.actions",
+      "index": 0,
+      "entry": {
+        "label": ["ویرایش پیش‌نویس", "Edit draft"],
+        "icon": "edit",
+        "to": "view:form",
+        "op": "updateBroadcast",
+        "perm": "broadcasts.edit"
+      },
+      "why": "A draft is opened to be finished, so its page offers what the list's row offers."
+    },
+    {
+      "to": "views.detail.actions",
+      "index": 1,
+      "entry": {
+        "label": ["آزمایش و برآورد", "Test and estimate"],
+        "icon": "eye",
+        "to": "dialog:preview",
+        "op": "previewBroadcast",
+        "perm": "broadcasts.edit"
+      },
+      "why": "A draft is opened to be finished, so its page offers what the list's row offers."
+    },
+    {
+      "to": "views.detail.actions",
+      "index": 2,
+      "entry": {
+        "label": ["ارسال", "Send"],
+        "icon": "send",
+        "to": "dialog:send",
+        "op": "sendBroadcast",
+        "perm": "broadcasts.process",
+        "primary": true
+      },
+      "why": "A draft is opened to be finished, so its page offers what the list's row offers."
+    },
+    {
+      "to": "views.form.side",
+      "index": 0,
+      "entry": {
+        "type": "callout",
+        "tone": "warn",
+        "title": ["کانالی برای ارسال نیست", "No channel to send on"],
+        "body": [
+          "پیام انبوه از راه یک کانال اعلان فرستاده می‌شود و هیچ کانالی روشن نیست. اول یک کانال راه بیندازید؛ بعد در فیلد «کانال» دیده می‌شود.",
+          "A broadcast goes out on a notification channel, and none is switched on. Set one up first; the Channel field lists it after that."
+        ],
+        "action": {
+          "label": ["راه‌اندازی کانال", "Set up a channel"],
+          "icon": "plus"
+        }
+      },
+      "why": "An empty Channel field says nothing about why; this says so and leads to where channels are set up."
+    }
+  ]
 }

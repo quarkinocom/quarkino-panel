@@ -6,6 +6,7 @@ import {
   listUserActivity,
   listUsers,
   listUserSessions,
+  listOrders,
   updateUser,
 } from "@/lib/api/generated/quarkino-operations";
 import { localeNames, locales } from "@/i18n/config";
@@ -49,6 +50,20 @@ import {
 } from "./users";
 
 type Row = Answer<"listUsers">["users"][number];
+type Order = Answer<"listOrders">["orders"][number];
+
+/** The states every store starts with; one of the owner's own is drawn by its key. */
+const ORDER_STATES: Readonly<Record<string, Chip["tone"]>> = {
+  draft: "neutral",
+  pending_payment: "warning",
+  paid: "info",
+  handed_to_courier: "info",
+  shipped: "info",
+  out_for_delivery: "info",
+  delivered: "success",
+  cancelled: "danger",
+  refunded: "neutral",
+};
 type Session = Answer<"listUserSessions">["sessions"][number];
 type Activity = Answer<"listUserActivity">["items"][number];
 type Change = Answer<"getRecordHistory">["changes"][number];
@@ -95,7 +110,11 @@ const list: ListBinding<Row> = {
         ...(user.emailVerifiedAt ? [] : verified(user, reading)),
       ],
     },
-    joined: { value: ({ createdAt }) => createdAt, sort: "createdAt" },
+    // A day, as the design has it: when somebody joined is not news.
+    joined: {
+      value: ({ createdAt }, { locale }) => formatDate(createdAt, { locale }),
+      sort: "createdAt",
+    },
     last: { value: ({ lastLoginAt }) => lastLoginAt, sort: "lastLoginAt" },
   },
   filters: {
@@ -198,6 +217,30 @@ const remarks: TimelineBlockBinding<Remark> = {
   }),
 };
 
+/** Their latest orders, newest first: the orders list is where the rest are. */
+const recentOrders: TableBlockBinding<Order> = {
+  kind: "table",
+  operation: listOrders,
+  query: ({ id }) => ({
+    filters: { ownerId: id ?? "" },
+    sort: [{ field: "createdAt", dir: "desc" }],
+  }),
+  rowId: ({ id }) => id,
+  rowName: ({ orderNumber }) => orderNumber,
+  empty: "no-orders",
+  columns: {
+    n: { value: ({ orderNumber }) => orderNumber },
+    d: { value: ({ createdAt }) => createdAt },
+    t: { value: ({ totalCents, currency }, { money }) => money(totalCents, currency ?? "") },
+    s: {
+      value: ({ status }, { words }): Chip =>
+        Object.hasOwn(ORDER_STATES, status)
+          ? { label: words(`order-state.${status}`), tone: ORDER_STATES[status]! }
+          : { label: status, tone: "neutral" },
+    },
+  },
+};
+
 const detail: RecordBinding<User> = {
   kind: "record",
   source,
@@ -226,6 +269,7 @@ const detail: RecordBinding<User> = {
         "newsletter-consent": { value: ({ marketingConsent }: User) => marketingConsent },
       },
     },
+    "overview.recent-orders": recentOrders,
     "overview.roles": { kind: "custom", Component: UserRoles },
     "overview.outside-identities": { kind: "custom", Component: Identities },
     "overview.remarks": remarks,
@@ -398,6 +442,10 @@ export const binding: PageBinding = {
   recordName: nameOf,
   views: { list, detail, form, edit, privacy: { kind: "custom", Component: PrivacyRequests } },
   actions: {
+    // The orders list has no filter by customer; their address finds their orders.
+    "all-in-orders": {
+      href: ({ email }: User) => (email ? `/commerce/orders?q=${encodeURIComponent(email)}` : null),
+    },
     "make-admin": { when: ({ role }: User) => role === "CUSTOMER" },
     deactivate: { when: ({ status }: User) => status === "ACTIVE" },
     "reactivate-disabled-accounts": {

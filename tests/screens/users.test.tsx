@@ -242,3 +242,43 @@ test("a role that may not read people is refused the list once, not its saved vi
     [],
   );
 });
+
+test("a Persian reader erases somebody with the Persian word, and the Latin one still works", async () => {
+  for (const word of ["حذف", "DELETE"]) {
+    const view = show(<UsersScreen view="detail" params={negar} />, { locale: "fa" });
+    await screen.findByRole("heading", { level: 1 });
+    fireEvent.keyDown(await screen.findByRole("button", { name: /کنش|more|actions/i }), {
+      key: "Enter",
+    });
+    fireEvent.click(await screen.findByRole("menuitem", { name: "حذف و پاک کردن داده" }));
+    const dialog = await screen.findByRole("alertdialog");
+    const go = within(dialog).getByRole("button", { name: "حذف برای همیشه" }) as HTMLButtonElement;
+    fireEvent.change(within(dialog).getByRole("textbox"), { target: { value: word } });
+    assert.equal(go.disabled, false, word);
+    view.unmount();
+  }
+});
+
+test("the list says the day somebody joined, not how long ago", async () => {
+  show(<UsersScreen view="list" />);
+  const row = await screen.findByRole("row", { name: /Negar/ });
+  // The last sign-in stays relative; the day joined is a date with its year.
+  assert.match(row.textContent ?? "", /[A-Z][a-z]{2} \d{1,2}, 20\d\d/);
+});
+
+test("a person's page lists their latest orders, and leads to the rest", async () => {
+  const { sent } = show(<UsersScreen view="detail" params={negar} />, {
+    permissions: ["users.*", "roles.*", "orders.list"],
+  });
+  assert.ok((await screen.findAllByText("Recent orders")).length > 0);
+  await waitFor(() =>
+    assert.ok(
+      sent.some(
+        ({ method, path, query }) =>
+          method === "GET" && /^\/admin\/orders\/?$/.test(path) && query?.ownerId === "usr_negar",
+      ),
+    ),
+  );
+  const all = await screen.findByRole("link", { name: "All in Orders" });
+  assert.match(all.getAttribute("href") ?? "", /^\/commerce\/orders\?q=negar%40example\.com/);
+});
