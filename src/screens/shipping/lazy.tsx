@@ -52,8 +52,9 @@ export const MethodRates = drawn(
 export const MethodRules = drawn(
   dynamic(() => import("./MethodRules").then((module) => module.MethodRules)),
 );
+// Its list comes from the server's answer, so it is not drawn before one.
 export const RuleTypes = drawn(
-  dynamic(() => import("./MethodRules").then((module) => module.RuleTypes)),
+  dynamic(() => import("./MethodRules").then((module) => module.RuleTypes), { ssr: false }),
 );
 export const SeatsLeft = drawn(
   dynamic(() => import("./SeatsLeft").then((module) => module.SeatsLeft)),

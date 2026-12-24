@@ -1,7 +1,5 @@
 "use client";
 
-import * as React from "react";
-
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import type { FieldControlProps } from "@/lib/forms/registry";
 
@@ -30,7 +28,6 @@ export function RadioField({
   disabled,
 }: FieldControlProps<string>) {
   const options = optionsOf(field);
-  const base = React.useId();
   const readOnly = field.readOnly === true;
   return (
     <RadioGroup
@@ -48,28 +45,25 @@ export function RadioField({
       orientation="horizontal"
       className="gap-3"
     >
-      {options.map((option, at) => (
+      {options.map((option) => (
         // An option card, as the design draws a form's radios: the whole card
-        // is the target, its label is its name, and its hint describes it
-        // rather than lengthening the name read on every arrow key.
+        // is the target, and all it says is its name. Naming it by the label
+        // alone left the hint out, and what is seen on a control has to be in
+        // its name for somebody who works by voice (WCAG 2.5.3).
         <RadioGroupItem
           key={option.value}
           value={option.value}
           appearance="card"
-          aria-labelledby={`${base}-${at}`}
-          aria-describedby={option.description ? `${base}-${at}-hint` : undefined}
           className="basis-44"
         >
-          <span id={`${base}-${at}`} className="text-theme-sm text-foreground block font-medium">
-            {option.label}
-          </span>
+          <span className="text-theme-sm text-foreground block font-medium">{option.label}</span>
           {option.description && (
-            <span
-              id={`${base}-${at}-hint`}
-              className="text-theme-xs text-foreground-muted mt-0.5 block"
-            >
-              {option.description}
-            </span>
+            <>
+              {/* Between the two in the name; on screen they are two lines. */}{" "}
+              <span className="text-theme-xs text-foreground-muted mt-0.5 block">
+                {option.description}
+              </span>
+            </>
           )}
         </RadioGroupItem>
       ))}

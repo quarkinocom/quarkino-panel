@@ -76,7 +76,7 @@ test("a queue's failed job is opened and tried again", async ({ page, consoleErr
     ["Queues", "media-renditions"],
   ] as const) {
     await page.getByRole("tab", { name: tab }).click();
-    await expect(page.getByText(seen).first()).toBeVisible();
+    await expect(page.getByText(seen).filter({ visible: true }).first()).toBeVisible();
     await passesAxe(page);
   }
   await page.goto("/system/instance/queues/exports");
@@ -98,7 +98,7 @@ test("the account page opens every tab", async ({ page, consoleErrors }) => {
     ["Notifications", "Case progress"],
   ] as const) {
     await page.getByRole("tab", { name: tab }).click();
-    await expect(page.getByText(seen).first()).toBeVisible();
+    await expect(page.getByText(seen).filter({ visible: true }).first()).toBeVisible();
     await passesAxe(page);
   }
   expect(consoleErrors).toEqual([]);
@@ -283,7 +283,9 @@ test("a file of the library is opened, described and looked for among the unused
     await passesAxe(page);
   }
   await page.goto("/content/media/med_1/edit");
-  await expect(page.getByText("Describe banner-home.jpg").first()).toBeVisible();
+  await expect(
+    page.getByText("Describe banner-home.jpg").filter({ visible: true }).first(),
+  ).toBeVisible();
   await passesAxe(page);
   await page.goto("/content/media/unused");
   await expect(page.getByText("The text search was not complete")).toBeVisible();
@@ -306,7 +308,7 @@ test("the pages of redirects, broken addresses, checks and short links open", as
     ["short/shl_1/edit", "Edit /s/spring"],
   ] as const) {
     await page.goto(`/content/links/${address}`);
-    await expect(page.getByText(seen).first()).toBeVisible();
+    await expect(page.getByText(seen).filter({ visible: true }).first()).toBeVisible();
     await passesAxe(page);
   }
   await page.goto("/content/links/not-found");
@@ -334,7 +336,7 @@ test("the pages of a content type, its fields and its sale rules open", async ({
     ["field-sets/fst_1/edit", "Edit set “Address”"],
   ] as const) {
     await page.goto(`/content/types/${address}`);
-    await expect(page.getByText(seen).first()).toBeVisible();
+    await expect(page.getByText(seen).filter({ visible: true }).first()).toBeVisible();
     await passesAxe(page);
   }
   expect(consoleErrors).toEqual([]);
@@ -365,7 +367,7 @@ test("a missing translation is written, and the pages of the machine's text open
     ["runs/blk_1", "Quoted at start"],
   ] as const) {
     await page.goto(`/content/translation/${address}`);
-    await expect(page.getByText(seen).first()).toBeVisible();
+    await expect(page.getByText(seen).filter({ visible: true }).first()).toBeVisible();
     await passesAxe(page);
   }
   expect(consoleErrors).toEqual([]);
@@ -385,7 +387,7 @@ test("an entry is found, read, edited, laid out and compared", async ({ page, co
     ["References", "Summer plans"],
   ] as const) {
     await page.getByRole("tab", { name: tab, exact: true }).click();
-    await expect(page.getByText(seen).first()).toBeVisible();
+    await expect(page.getByText(seen).filter({ visible: true }).first()).toBeVisible();
     await passesAxe(page);
   }
   for (const [address, seen] of [
@@ -394,7 +396,7 @@ test("an entry is found, read, edited, laid out and compared", async ({ page, co
     ["trash", "Winter sale"],
   ] as const) {
     await page.goto(`/content/entries/${address}`);
-    await expect(page.getByText(seen).first()).toBeVisible();
+    await expect(page.getByText(seen).filter({ visible: true }).first()).toBeVisible();
     await passesAxe(page);
   }
 
@@ -544,7 +546,7 @@ test("a method, a zone and a carrier are opened, and a fee is changed", async ({
     ["Next days", "3 of 8"],
   ] as const) {
     await page.getByRole("tab", { name: tab, exact: true }).click();
-    await expect(page.getByText(seen).first()).toBeVisible();
+    await expect(page.getByText(seen).filter({ visible: true }).first()).toBeVisible();
     await passesAxe(page);
   }
 

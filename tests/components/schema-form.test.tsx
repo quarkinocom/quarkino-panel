@@ -314,7 +314,7 @@ test("a switch says its state in words beside it, which only the eye reads", asy
   assert.equal(control.getAttribute("aria-checked"), "true");
 });
 
-test("a radio is an option card named by its label and described by its hint", async () => {
+test("a radio is an option card named by all it says, its hint included", async () => {
   const user = userEvent.setup({ document });
   const view = renderPanel(
     <SchemaForm
@@ -337,13 +337,10 @@ test("a radio is an option card named by its label and described by its hint", a
       successMessage="Saved"
     />,
   );
-  const percent = view.getByRole("radio", { name: "Percent off" });
-  const hint = document.getElementById(percent.getAttribute("aria-describedby") ?? "");
-  assert.equal(hint?.textContent, "Up to 90%");
-  // The card is the target: the hint is inside the control, not beside it.
-  assert.ok(percent.contains(hint));
+  // The card is the target, and what it shows is its name: the hint is inside
+  // the control, so somebody who works by voice can say either line.
+  assert.ok(view.getByRole("radio", { name: "Percent off Up to 90%" }));
   const fixed = view.getByRole("radio", { name: "Fixed amount off" });
-  assert.ok(fixed.getAttribute("aria-describedby") === null);
   await user.click(fixed);
   assert.equal(fixed.getAttribute("aria-checked"), "true");
 });

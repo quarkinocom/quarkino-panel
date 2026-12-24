@@ -134,10 +134,10 @@ test("the edit page offers the price display as the new form does, two radios", 
     as,
   );
   await screen.findByDisplayValue("Wholesale");
-  const including = await screen.findByRole("radio", { name: "Including tax" });
+  const including = await screen.findByRole("radio", { name: /^Including tax/ });
   await waitFor(() =>
     assert.equal(
-      screen.getByRole("radio", { name: "Excluding tax" }).getAttribute("aria-checked"),
+      screen.getByRole("radio", { name: /^Excluding tax/ }).getAttribute("aria-checked"),
       "true",
     ),
   );
