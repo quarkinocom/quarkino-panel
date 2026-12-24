@@ -79,6 +79,8 @@ const listing: ListBinding<Listed> = {
     locale: { value: (menu) => menu.locale },
     updated: { value: (menu) => menu.updatedAt },
   },
+  // The server's range over when a menu was made, as the board's one filter.
+  filters: { created: { key: "created", range: true } },
 };
 
 const detail: RecordBinding<Menu> = {

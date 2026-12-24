@@ -7086,6 +7086,11 @@
               "label": "منوی جدید"
             }
           },
+          "filters": {
+            "created": {
+              "label": "ساخت"
+            }
+          },
           "columns": {
             "name": {
               "label": "نام"

@@ -7086,6 +7086,11 @@
               "label": "New menu"
             }
           },
+          "filters": {
+            "created": {
+              "label": "Created"
+            }
+          },
           "columns": {
             "name": {
               "label": "Name"

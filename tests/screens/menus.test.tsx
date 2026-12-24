@@ -82,3 +82,16 @@ test("a menu is made with its slug and its settings", async () => {
   });
   await waitFor(() => assert.deepEqual(pushed, ["/content/menus/menu_new_1"]));
 });
+
+test("the created filter asks the server for the days between", async () => {
+  const { sent } = renderScreen(<MenusScreen view="list" />, {
+    ...as,
+    search: "from=2026-11-01&to=2026-11-30",
+  });
+  await screen.findByRole("link", { name: "Main menu" });
+  const asked = sent.find(
+    ({ method, path }) => method === "GET" && /^\/admin\/menus\/?$/.test(path),
+  );
+  assert.equal(asked?.query?.createdFrom, "2026-11-01");
+  assert.equal(asked?.query?.createdTo, "2026-11-30");
+});
