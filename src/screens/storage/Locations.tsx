@@ -250,7 +250,7 @@ export function Locations({
         </Table>
       </TableScroll>
       {offered(deleteStorageLocation) && (
-        <ul className="text-theme-sm text-foreground-muted leading-prose flex list-none flex-col gap-1">
+        <ul className="text-theme-sm text-foreground-muted leading-prose flex list-none flex-col gap-1 px-4">
           <li id={`${noteId}-holds`}>{words("kept-holds")}</li>
           <li id={`${noteId}-points`}>{words("kept-points")}</li>
         </ul>
