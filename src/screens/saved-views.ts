@@ -139,7 +139,10 @@ export function countOf(wire: Wire): number | null {
 }
 
 /** Saved views for the list the server calls `resource`, which `list` asks. */
-export function savedViewsFor(resource: string, list?: ListEndpoint): SavedViewsBinding {
+export function savedViewsFor(
+  resource: string,
+  list?: ListEndpoint,
+): SavedViewsBinding & Required<Pick<SavedViewsBinding, "source" | "store">> {
   const read = (wire: Wire) => viewOf(wire, list);
   return {
     resource,

@@ -216,3 +216,17 @@ test("the figures are the locale's digits", async () => {
     ["نتیجه‌ها", "۱۲۸"],
   ]);
 });
+
+test("the count is said and not drawn until a filter narrows the list, then drawn", async () => {
+  // The whole count is the "All" tab's and the pager's to show, as the boards
+  // draw it; the line stays the region a filter's answer is announced in.
+  const whole = renderPanel(<Harness resultCount={45} />);
+  const said = whole.getByText("45 results");
+  assert.ok(said.classList.contains("sr-only"));
+  assert.equal(said.getAttribute("aria-live"), "polite");
+  whole.unmount();
+
+  const narrowed = renderPanel(<Harness initial={FILTERED} resultCount={3} />);
+  assert.ok(!narrowed.getByText("3 results").classList.contains("sr-only"));
+  narrowed.unmount();
+});

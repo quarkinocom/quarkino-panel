@@ -4,7 +4,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import * as React from "react";
-import { fireEvent, screen, waitFor } from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 
 import type { RequestSpec } from "../../src/lib/api/transport.ts";
 import { TaxonomiesScreen } from "../../src/screens/taxonomies/TaxonomiesScreen.tsx";
@@ -25,6 +25,12 @@ test("the list draws each taxonomy and leads to its page", async () => {
   // The types it is used on are named, not shown by their keys.
   assert.ok((await screen.findAllByText("Product")).length > 0);
   assert.ok(screen.queryByText("product") === null);
+  // Said as words, as the board does, not drawn as chips; none is every type.
+  const row = (name: string) => screen.getByRole("row", { name: new RegExp(name) });
+  const product = within(row("Store categories")).getByText("Product");
+  assert.equal(product.tagName, "BDI");
+  assert.equal(product.closest(".rounded-chip"), null);
+  assert.ok(within(row("Seasons")).getByText("All types"));
 });
 
 test("a refused list is refused and offers nothing to create", async () => {

@@ -8,7 +8,7 @@
   "omit": [
     {
       "at": "views.list.views",
-      "why": "The page has no saved views. Kind and folder are filters, and nothing in the contract finds a file by its missing alt text."
+      "why": "The tabs are the binding's: each kind and the unfiled files, counted by the server. Nothing in the contract finds a file by its missing alt text."
     },
     {
       "at": "views.list.bulk",
@@ -204,6 +204,11 @@
     "count-total": [
       "{count, plural, other {# فایل}}",
       "{count, plural, one {# file} other {# files}}"
-    ]
+    ],
+    "tab.IMAGE": ["تصویر", "Images"],
+    "tab.VIDEO": ["ویدیو", "Videos"],
+    "tab.SVG": ["SVG", "SVG"],
+    "tab.RAW": ["فایل", "Files"],
+    "tab.unfiled": ["بدون پوشه", "Unfiled"]
   }
 }

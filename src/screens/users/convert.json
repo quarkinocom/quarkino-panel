@@ -285,6 +285,16 @@
       "at": "views.list.columns.joined",
       "kind": "text",
       "why": "The day somebody joined is written by the binding as a date; the date kind would say how long ago."
+    },
+    {
+      "at": "views.list.columns.email",
+      "kind": "text",
+      "why": "An email address is read as words, as the board draws it: the code look (monospace) is for ids and keys."
+    },
+    {
+      "at": "views.detail.tabs.overview.main.profile.rows.email",
+      "kind": "text",
+      "why": "An email address is read as words, as the board draws it: the code look (monospace) is for ids and keys."
     }
   ]
 }

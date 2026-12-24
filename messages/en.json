@@ -7152,6 +7152,11 @@
             "action": {
               "label": "New menu"
             }
+          },
+          "filters": {
+            "created": {
+              "label": "Created"
+            }
           }
         },
         "detail": {
@@ -8845,7 +8850,14 @@
         "private-help": "A private file has no public address. “Open private file” opens it in a new tab through a link that lasts a few minutes. Open a public file by its own address.",
         "private-refused": "This file was not opened",
         "private-blocked": "The browser did not open a new tab. Allow this panel to open windows, then try again.",
-        "private-unopenable": "The link the server gave cannot be opened."
+        "private-unopenable": "The link the server gave cannot be opened.",
+        "tab": {
+          "IMAGE": "Images",
+          "VIDEO": "Videos",
+          "SVG": "SVG",
+          "RAW": "Files",
+          "unfiled": "Unfiled"
+        }
       }
     },
     "links": {
@@ -11044,7 +11056,10 @@
         "count-total": "{count, plural, one {# type} other {# types}}",
         "count-blocks": "{count, plural, one {# block} other {# blocks}}",
         "count-fields": "{count, plural, one {# active field} other {# active fields}}",
-        "count-sets": "{count, plural, one {# set} other {# sets}}"
+        "count-sets": "{count, plural, one {# set} other {# sets}}",
+        "tab-COLLECTION": "Collections",
+        "tab-SINGLETON": "Singletons",
+        "tab-BLOCK": "Blocks"
       }
     },
     "entries": {

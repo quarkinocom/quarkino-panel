@@ -1,6 +1,6 @@
 {
   "formatVersion": 1,
-  "generatedAt": "2026-12-24T08:56:30.478Z",
+  "generatedAt": "2026-12-24T08:58:34.114Z",
   "entries": [
     {
       "name": "Button",
@@ -6625,7 +6625,7 @@
       "importPath": "@/components/ui/table",
       "sourcePath": "src/components/ui/table.tsx",
       "kind": "primitive",
-      "summary": "Rows and columns, styled from the tokens by default — a raised header, row rules, hover and a selected row — with a scroll container and a card fallback.",
+      "summary": "Rows and columns, styled from the tokens by default — a header on the card's own fill, row rules, hover and a selected row — with a scroll container and a card fallback.",
       "whenNotToUse": "A list of one thing per row is a list. A table earns its columns by inviting comparison across them.",
       "keywords": [
         "grid",

@@ -185,7 +185,7 @@ export const config: PageConfig = {
         {
           id: "loc",
           label: "views.list.columns.loc.label",
-          kind: "code",
+          kind: "text",
         },
         {
           id: "author",
@@ -736,7 +736,7 @@ export const config: PageConfig = {
                 {
                   id: "loc",
                   label: "views.detail.tabs.translations.main.translation-group.columns.loc.label",
-                  kind: "code",
+                  kind: "text",
                 },
                 {
                   id: "t",

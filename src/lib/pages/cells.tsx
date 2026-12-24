@@ -78,11 +78,23 @@ export function Cell({ kind, value }: { kind: ColumnKind; value: CellValue }) {
   if (typeof value === "boolean") return <>{t(value ? "yes" : "no")}</>;
   if (typeof value === "object") {
     if (Array.isArray(value)) {
-      return value.length === 0 ? (
-        <MissingValue reason={t("not-set")} />
-      ) : (
-        <Chips chips={value as readonly Chip[]} />
-      );
+      if (value.length === 0) return <MissingValue reason={t("not-set")} />;
+      const chips = value as readonly Chip[];
+      // A text column says several names as a line of words, joined the way
+      // the reader's language joins a list; each name keeps its own direction.
+      if (kind === "text") {
+        const parts = new Intl.ListFormat(locale, { type: "unit", style: "short" }).formatToParts(
+          chips.map(({ label }) => label),
+        );
+        return (
+          <span>
+            {parts.map((part, at) =>
+              part.type === "element" ? <bdi key={at}>{part.value}</bdi> : part.value,
+            )}
+          </span>
+        );
+      }
+      return <Chips chips={chips} />;
     }
     const one = value as Chip | Titled;
     if (isChip(one)) return <Chips chips={[one]} />;

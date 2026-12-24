@@ -57,11 +57,15 @@ const standing = (active: boolean | undefined, { words }: Reading): Chip =>
 const types = (keys: readonly string[] | undefined, { words }: Reading) =>
   keys && keys.length > 0 ? keys.join(", ") : words("all-types");
 
-/** The keys as chips, each named by the type it stands for; none means every type. */
+/**
+ * The keys, each named by the type it stands for; none means every type, said
+ * as one name of its own so a lookup that cannot name it keeps it.
+ */
 const typeChips = (keys: readonly string[] | undefined, reading: Reading) =>
-  keys && keys.length > 0
-    ? keys.map((key) => ({ label: key, tone: "neutral" as const }))
-    : types(keys, reading);
+  (keys && keys.length > 0 ? keys : [types(keys, reading)]).map((label) => ({
+    label,
+    tone: "neutral" as const,
+  }));
 
 const count = (terms: readonly Term[]): number =>
   terms.reduce((sum, term) => sum + 1 + count(term.children), 0);

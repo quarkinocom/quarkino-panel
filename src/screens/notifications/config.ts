@@ -855,7 +855,7 @@ export const config: PageConfig = {
         {
           id: "to",
           label: "views.deliveries.columns.to.label",
-          kind: "code",
+          kind: "text",
         },
         {
           id: "kind",

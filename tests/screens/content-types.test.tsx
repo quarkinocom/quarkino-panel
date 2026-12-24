@@ -478,3 +478,31 @@ test("settings open on the type's own, and send its other sections back", async 
   assert.deepEqual(config.layout, { enabled: true, container: "wide" });
   assert.ok(!Object.hasOwn(config, "sale"));
 });
+
+test("the list's tabs are its kinds, each counted, and nothing offers to save one", async () => {
+  const { sent } = renderScreen(<ContentTypesScreen view="list" />, all);
+  const tabs = await screen.findByRole("group", { name: "Saved views" });
+  await within(tabs).findByRole("button", { name: /^Blocks \d+$/ });
+  const drawn = [...tabs.querySelectorAll("button[aria-pressed]")].map((one) => one.textContent);
+  assert.match(drawn[0]!, /^All/);
+  assert.match(drawn[1]!, /^Collections \d+$/);
+  assert.match(drawn[2]!, /^Singletons \d+$/);
+  assert.match(drawn[3]!, /^Blocks \d+$/);
+  // The server keeps no views of types: there is nothing to save one to.
+  assert.equal(within(tabs).queryByRole("button", { name: "Save this view" }), null);
+  // Each kind is counted by the server, asked for one row.
+  for (const kind of ["COLLECTION", "SINGLETON", "BLOCK"]) {
+    assert.ok(
+      sent.some(({ path, query }) => /content-types\/?$/.test(path) && query?.kind === kind),
+    );
+  }
+  fireEvent.click(within(tabs).getByRole("button", { name: /^Blocks/ }));
+  await waitFor(() =>
+    assert.ok(
+      sent.some(
+        ({ path, query }) =>
+          /content-types\/?$/.test(path) && query?.kind === "BLOCK" && query?.pageSize !== "1",
+      ),
+    ),
+  );
+});

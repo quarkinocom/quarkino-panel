@@ -69,10 +69,11 @@ type Occurrence = Row<"listNotificationReminderOccurrences", "occurrences">;
 
 /* ---- Channels ----------------------------------------------------------- */
 
+// In the board's order: the ones that need someone first.
 const STATES: Record<string, (channel: Channel) => boolean> = {
-  active: (channel) => channel.isActive,
-  inactive: (channel) => !channel.isActive,
   trouble: inTrouble,
+  inactive: (channel) => !channel.isActive,
+  active: (channel) => channel.isActive,
 };
 
 const destinations = (channel: Channel, { words, locale }: Reading) => {
@@ -93,6 +94,8 @@ const channels: ListBinding<Channel> = {
   rowParams: ({ id }) => ({ id }),
   counts: [{ words: "count-total" }, { words: "count-active", filters: { state: "active" } }],
   searchText: (channel) => `${channel.name} ${channel.type}`,
+  // The states as the board's tabs, each with how many channels it holds.
+  tabsFrom: "state",
   filters: {
     kind: {
       key: "kind",

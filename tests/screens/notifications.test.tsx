@@ -862,3 +862,17 @@ test("the screen is Persian for a Persian reader", async () => {
   renderScreen(list, { ...as, locale: "fa" });
   assert.ok(await screen.findByRole("heading", { level: 1, name: "اعلان‌ها · کانال‌ها" }));
 });
+
+test("the channels' states are tabs, each counted, the troubled ones first", async () => {
+  renderScreen(list, as);
+  await screen.findByRole("link", { name: /^Pattern SMS/ });
+  const tabs = screen.getAllByRole("tab").map((tab) => tab.textContent);
+  assert.match(tabs[0]!, /^All\s*\d+$/);
+  assert.match(tabs[1]!, /^Having trouble\s*\d+$/);
+  assert.match(tabs[2]!, /^Inactive\s*\d+$/);
+  const trouble = screen.getByRole("tab", { name: /^Having trouble/ });
+  fireEvent.mouseDown(trouble, { button: 0 });
+  fireEvent.click(trouble);
+  await waitFor(() => assert.equal(screen.queryByRole("row", { name: /Main email/ }), null));
+  assert.ok(screen.getByRole("row", { name: /International SMS/ }));
+});

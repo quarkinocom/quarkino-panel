@@ -55,7 +55,15 @@ test("a list sits in its own bordered card, under a muted header row", () => {
   for (const name of ["bg-surface", "border", "border-border", "rounded-surface"]) {
     assert.ok(frame.classList.contains(name), `the frame has no ${name}`);
   }
-  assert.ok(table.querySelector("thead")!.classList.contains("bg-surface-raised"));
+  // The header row is the card's own fill, as on the boards, through the token
+  // alone: no fixed colour, and no dark-only class that would part the themes.
+  const head = table.querySelector("thead")!;
+  assert.ok(head.classList.contains("bg-surface"), head.outerHTML.slice(0, 200));
+  assert.ok(!head.classList.contains("bg-surface-raised"));
+  assert.ok(![...head.classList].some((name) => name.startsWith("dark:")));
+  for (const cell of table.querySelectorAll("thead th")) {
+    assert.ok(!cell.className.includes("bg-surface-raised"), cell.outerHTML.slice(0, 200));
+  }
 });
 
 test("a list that fits on its first page has no page bar, and one with a second page has", () => {

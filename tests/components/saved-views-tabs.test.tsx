@@ -107,3 +107,29 @@ test("a private view's hidden words are held inside the scrolling strip", () => 
   assert.ok(hidden.classList.contains("sr-only"));
   assert.ok(hidden.closest("button")!.classList.contains("relative"));
 });
+
+test("saving the list is a small dashed chip, not a button's height", () => {
+  mount();
+  const chip = screen.getByRole("button", { name: "Save this view" });
+  for (const name of ["border-dashed", "text-theme-xs", "py-1"]) {
+    assert.ok(chip.classList.contains(name), `the chip has no ${name}`);
+  }
+  assert.ok(!chip.classList.contains("py-3"));
+});
+
+test("with nowhere to keep views, the tabs are only chosen: none is saved, changed or managed", () => {
+  const applied: (string | null)[] = [];
+  mount({
+    store: undefined,
+    activeId: "v1",
+    // Narrowed past the view, so it reads as changed.
+    query: { page: 1, pageSize: 25, filters: { status: "closed" } },
+    onApply: (view) => void applied.push(view?.id ?? null),
+  });
+  assert.equal(screen.queryByRole("button", { name: "Save this view" }), null);
+  assert.equal(screen.queryByRole("button", { name: "Save changes" }), null);
+  assert.equal(screen.queryByRole("button", { name: /^Manage/ }), null);
+  // Going back to the view is still offered: it only asks the list again.
+  fireEvent.click(screen.getByRole("button", { name: "Discard" }));
+  assert.deepEqual(applied, ["v1"]);
+});

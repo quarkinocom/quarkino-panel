@@ -7152,6 +7152,11 @@
             "action": {
               "label": "منوی جدید"
             }
+          },
+          "filters": {
+            "created": {
+              "label": "ساخت"
+            }
           }
         },
         "detail": {
@@ -8845,7 +8850,14 @@
         "private-help": "فایل خصوصی نشانی عمومی ندارد. «باز کردن فایل خصوصی» آن را با پیوندی که چند دقیقه کار می‌کند در زبانهٔ تازه باز می‌کند. فایل عمومی را با نشانی خودش باز کنید.",
         "private-refused": "این فایل باز نشد",
         "private-blocked": "مرورگر زبانهٔ تازه را باز نکرد. اجازهٔ باز شدن پنجره را برای این پنل بدهید و دوباره امتحان کنید.",
-        "private-unopenable": "پیوندی که سرور داد قابل باز کردن نیست."
+        "private-unopenable": "پیوندی که سرور داد قابل باز کردن نیست.",
+        "tab": {
+          "IMAGE": "تصویر",
+          "VIDEO": "ویدیو",
+          "SVG": "SVG",
+          "RAW": "فایل",
+          "unfiled": "بدون پوشه"
+        }
       }
     },
     "links": {
@@ -11044,7 +11056,10 @@
         "count-total": "{count, plural, other {# نوع}}",
         "count-blocks": "{count, plural, other {# بلوک}}",
         "count-fields": "{count, plural, other {# فیلد فعال}}",
-        "count-sets": "{count, plural, other {# مجموعه}}"
+        "count-sets": "{count, plural, other {# مجموعه}}",
+        "tab-COLLECTION": "مجموعه",
+        "tab-SINGLETON": "تک‌صفحه",
+        "tab-BLOCK": "بلوک"
       }
     },
     "entries": {

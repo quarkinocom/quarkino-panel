@@ -133,7 +133,8 @@ export function usePageSavedViews(
 
   // Not this operator's to see: the list is, so it goes on without them.
   if (read.error?.status === 403) return { query: asked, setQuery: ask, bar: null, everything };
-  const status = read.record ? "ready" : read.error ? "error" : "loading";
+  // Without a source there is nothing to wait for: the tabs are the screen's.
+  const status = !binding.source || read.record ? "ready" : read.error ? "error" : "loading";
   return {
     query: asked,
     setQuery: ask,
@@ -151,7 +152,7 @@ export function usePageSavedViews(
             view ? view.id : NO_VIEW,
           )
         }
-        store={binding.store(perform)}
+        store={binding.store?.(perform)}
         counts={counts}
         total={total}
         onChanged={() => {

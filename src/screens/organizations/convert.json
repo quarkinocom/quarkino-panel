@@ -180,5 +180,12 @@
       "{count, plural, other {# سازمان}}",
       "{count, plural, one {# organisation} other {# organisations}}"
     ]
-  }
+  },
+  "kinds": [
+    {
+      "at": "views.detail.tabs.invitations.main.invitations.columns.email",
+      "kind": "text",
+      "why": "An email address is read as words, as the board draws it: the code look (monospace) is for ids and keys."
+    }
+  ]
 }

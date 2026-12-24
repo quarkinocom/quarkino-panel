@@ -14,10 +14,6 @@
       "why": "The only saved views are filters on the active state, which the list does not offer."
     },
     {
-      "at": "views.list.filters.created",
-      "why": "The server's date range is not drawn by the list yet."
-    },
-    {
       "at": "views.list.columns.active",
       "why": "A toggle column needs a row action that switches a menu on and one that switches it off; the list has only Switch off, which is drawn as a row action."
     },
