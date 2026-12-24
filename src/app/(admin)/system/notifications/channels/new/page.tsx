@@ -11,7 +11,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default function Page() {
   return (
-    <RouteMessages namespaces={["screens.notifications"]}>
+    <RouteMessages namespaces={["screens.notification-groups", "screens.notifications"]}>
       <NotificationsScreen view="channelNew" />
     </RouteMessages>
   );

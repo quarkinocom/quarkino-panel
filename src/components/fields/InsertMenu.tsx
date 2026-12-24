@@ -2,6 +2,7 @@
 
 import { Plus } from "lucide-react";
 import { useTranslations } from "next-intl";
+import * as React from "react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -59,11 +60,32 @@ export default function InsertMenu({
         }}
       >
         {items.map((item) => (
-          <DropdownMenuItem key={item.key} onSelect={() => onInsert(item.text)}>
-            <bdi>{item.label}</bdi>
-          </DropdownMenuItem>
+          <InsertItem key={item.key} item={item} onSelect={() => onInsert(item.text)} />
         ))}
       </DropdownMenuContent>
     </DropdownMenu>
+  );
+}
+
+/** One piece of text, called by its label; its description is read after it. */
+function InsertItem({ item, onSelect }: { item: FieldInsertion; onSelect: () => void }) {
+  const id = React.useId();
+  // Named by the label alone, or the example would be read as part of the name.
+  return (
+    <DropdownMenuItem
+      onSelect={onSelect}
+      {...(item.description
+        ? { "aria-labelledby": `${id}-label`, "aria-describedby": `${id}-about` }
+        : {})}
+    >
+      <span className="flex min-w-0 flex-col">
+        <bdi id={`${id}-label`}>{item.label}</bdi>
+        {item.description && (
+          <span id={`${id}-about`} dir="auto" className="text-theme-xs text-foreground-subtle">
+            {item.description}
+          </span>
+        )}
+      </span>
+    </DropdownMenuItem>
   );
 }

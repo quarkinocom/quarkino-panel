@@ -441,8 +441,8 @@
     "default": ["پیش‌فرض این نوع", "Default for its kind"],
     "why-again": ["چرا گذرواژه دوباره؟", "Why the password again?"],
     "why-again-body": [
-      "رازِ ذخیره‌شده به نشانی قبلی تعلق دارد. اگر اتصال را به جای دیگری ببرید، ممکن است سرور آن را دوباره بخواهد.",
-      "The stored secret belongs to the old address. When you point the channel elsewhere, the server may ask for it again."
+      "رازِ ذخیره‌شده فقط برای مقصد فعلی کانال کار می‌کند. اگر مقصد را تغییر دهید، سرور آن را دوباره می‌خواهد.",
+      "The stored secret only works where the channel points now. If you change where it points, the server asks for it again."
     ],
     "after-saving": ["بعد از ذخیره", "After saving"],
     "after-saving-body": [
@@ -726,8 +726,8 @@
     ],
     "shape.dialect_pattern": ["telegram یا bale بنویسید.", "Write telegram or bale."],
     "body-chat-help": [
-      "متن ساده. *درشت*، _کج_ و [عنوان](https://نشانی) را پیام‌رسان قالب‌بندی می‌کند؛ برای نمایش خود این نشانه‌ها، پیش از آن‌ها \\ بگذارید.",
-      "Plain text. *bold*, _italic_ and [label](https://address) are formatted by the messenger; put \\ before one of these marks to show it as it is."
+      "متن ساده. *درشت*، _کج_ و پیوند (عنوان در کروشه و پس از آن نشانی در پرانتز) را پیام‌رسان قالب‌بندی می‌کند؛ برای نمایش خود این نشانه‌ها، پیش از آن‌ها \\ بگذارید.",
+      "Plain text. *bold*, _italic_ and links (the label in square brackets, then the address in round brackets) are formatted by the messenger; put \\ before one of these marks to show it as it is."
     ],
     "body-email-help": [
       "تصویر، جدول و رنگ در ایمیل نگه داشته نمی‌شوند، برای همین اینجا ارائه نشده‌اند.",
@@ -759,6 +759,35 @@
     "count-deliveries": [
       "{count, plural, other {# ارسال}}",
       "{count, plural, one {# delivery} other {# deliveries}}"
+    ],
+    "provider-name.INBOX": ["صندوق پیام در حساب کاربری", "Inbox in the account"],
+    "provider-about.INBOX": [
+      "پیام در صندوق پیام حساب کاربری فرد، در سایت یا اپ، نشان داده می‌شود و تنظیمی لازم ندارد.",
+      "Messages appear in the person’s inbox on the site or in the app; there is nothing to set up."
+    ],
+    "buttons-max": ["حداکثر {count, number} دکمه.", "Up to {count, number} buttons."],
+    "button-data-max": [
+      "دادهٔ هر دکمه حداکثر {bytes, number} بایت است: همین تعداد حرف لاتین، یا نصف آن حرف فارسی. داده‌ای که متغیر دارد هنگام ارسال بررسی می‌شود.",
+      "A button’s data holds up to {bytes, number} bytes: that many Latin letters, or half as many Persian ones. Data with a variable in it is checked when the message is sent."
+    ],
+    "variable-example": ["مثلاً {example}", "For example {example}"],
+    "rebinds-help": [
+      "اگر این را تغییر دهید، رازِ ذخیره‌شده را هم دوباره وارد کنید؛ آن راز فقط برای مقصد فعلی نگه داشته شده است.",
+      "If you change this, enter the stored secret again too: it is kept only for where it goes now."
+    ],
+    "no-channel-of-kind": ["هیچ کانال {kind} فعالی ندارید", "No active {kind} channel"],
+    "no-channel-of-kind-body": [
+      "تا یک کانال از این نوع نسازید و فعال نکنید، از این مسیر چیزی فرستاده نمی‌شود.",
+      "Nothing goes out on this route until a channel of this kind is set up and switched on."
+    ],
+    "no-steps": ["این مسیر قدمی ندارد", "This route has no steps"],
+    "no-steps-body": [
+      "یک قدم اضافه کنید تا مشخص شود این پیام از کدام کانال برود.",
+      "Add a step to say which channel this message goes out through."
+    ],
+    "retype-now": [
+      "مقصد کانال را تغییر داده‌اید. پیش از ذخیره، این‌ها را دوباره وارد کنید: {secrets}.",
+      "You changed where the channel points. Enter these again before saving: {secrets}."
     ]
   }
 }

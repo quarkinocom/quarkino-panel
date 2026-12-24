@@ -26,6 +26,14 @@ export const config: PageConfig = {
       kind: "list",
       title: "title",
       path: "/commerce/payment-transactions",
+      actions: [
+        {
+          id: "refund-attempts",
+          label: "views.list.actions.refund-attempts.label",
+          icon: "refresh",
+          operation: listRefundAttempts,
+        },
+      ],
       search: "views.list.search",
       filters: [
         {

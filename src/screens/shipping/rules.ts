@@ -1,14 +1,16 @@
 import { formatList, formatNumber } from "@/lib/format";
+import type { Answer } from "@/lib/api/shapes";
 import type { Reading } from "@/lib/pages/binding";
 
 /**
  * The rules of a method, as the server reads them.
  *
- * The contract leaves a rule's `config` open; what each type takes is read from
- * the server's own rule files (`services/shipping/rules/gates.ts` and
- * `rates.ts`). A gate decides whether a method is offered, a price rule what it
- * costs. A module may add types this table does not have: those are kept
- * exactly as they came, and so is any key of a known type that is not listed.
+ * Which rule types there are, whether each is a gate or a rate, and which keys
+ * of its `config` it reads, is the server's to say (`GET
+ * /admin/shipping/descriptors`, `ruleTypes`): a module's types come with their
+ * own fields. A gate decides whether a method is offered, a rate what it costs.
+ * A type the server does not describe, or describes with no fields, is kept
+ * exactly as it came, and so is any key of a described type it does not list.
  *
  * The form holds the rules as the server does, `{ type, config }`, and each
  * input reads and writes its own key of `config`, in the server's units. A rule
@@ -19,139 +21,29 @@ export interface Rule {
   config?: Record<string, unknown>;
 }
 
-export type Bound = "upToMinor" | "upToGrams";
+type Descriptors = Answer<"getShippingDescriptors">;
+/** One rule type, as the server describes it. */
+export type RuleType = Descriptors["ruleTypes"][number];
+type TopField = NonNullable<RuleType["fields"]>[number];
+type RowField = NonNullable<TopField["fields"]>[number];
+/** One key of a rule's config, or of one row of a list it holds. */
+export type RuleField = TopField | RowField;
 
-/** How an input reads its key. Amounts are in the smallest unit, weights in grams, sizes in mm. */
-export type RuleInput =
-  | { key: string; as: "money" | "weight" | "length" | "count" | "percent" | "divisor" }
-  | { key: string; as: "countries" | "regions" | "collections" | "kinds" | "groups" | "carrier" }
-  | { key: "tiers"; as: "tiers"; bound: Bound };
+/** The type a rule names, where the server describes it. */
+export const typeOf = (types: readonly RuleType[], type: string) =>
+  types.find((one) => one.type === type);
 
-export interface RuleType {
-  kind: "gate" | "price";
-  inputs: readonly RuleInput[];
-  /** Keys that must have a value. */
-  required?: readonly string[];
-  /** At least one of these must have a value. */
-  oneOf?: readonly string[];
-  /** A lower and an upper end, which must not cross. */
-  range?: readonly [string, string];
-  /** Its amounts may name their currency; absent, they are in the order's. */
-  currency?: true;
-}
+/** The fields a form draws for a type: `null` where it describes none, so the rule is kept. */
+export const fieldsOf = (type: RuleType | undefined): readonly TopField[] | null =>
+  type?.fields && type.fields.length > 0 ? type.fields : null;
 
-const AMOUNT: RuleType = {
-  kind: "price",
-  inputs: [{ key: "amountMinor", as: "money" }],
-  required: ["amountMinor"],
-  currency: true,
-};
+/** The fields of each row of a `list`. */
+export const rowFieldsOf = (field: RuleField): readonly RowField[] =>
+  "fields" in field && Array.isArray(field.fields) ? field.fields : [];
 
-export const RULE_TYPES: Readonly<Record<string, RuleType>> = {
-  destination: {
-    kind: "gate",
-    inputs: [
-      { key: "countries", as: "countries" },
-      { key: "regions", as: "regions" },
-    ],
-    oneOf: ["countries", "regions"],
-  },
-  weight_range: {
-    kind: "gate",
-    inputs: [
-      { key: "minGrams", as: "weight" },
-      { key: "maxGrams", as: "weight" },
-    ],
-    oneOf: ["minGrams", "maxGrams"],
-    range: ["minGrams", "maxGrams"],
-  },
-  dimension_limit: {
-    kind: "gate",
-    inputs: [{ key: "maxMm", as: "length" }],
-    required: ["maxMm"],
-  },
-  order_value_range: {
-    kind: "gate",
-    inputs: [
-      { key: "minMinor", as: "money" },
-      { key: "maxMinor", as: "money" },
-    ],
-    oneOf: ["minMinor", "maxMinor"],
-    range: ["minMinor", "maxMinor"],
-  },
-  item_count: {
-    kind: "gate",
-    inputs: [
-      { key: "min", as: "count" },
-      { key: "max", as: "count" },
-    ],
-    oneOf: ["min", "max"],
-    range: ["min", "max"],
-  },
-  category_allow: {
-    kind: "gate",
-    inputs: [{ key: "collections", as: "collections" }],
-    required: ["collections"],
-  },
-  category_deny: {
-    kind: "gate",
-    inputs: [{ key: "collections", as: "collections" }],
-    required: ["collections"],
-  },
-  product_kind: { kind: "gate", inputs: [{ key: "kinds", as: "kinds" }], required: ["kinds"] },
-  customer_group: {
-    kind: "gate",
-    inputs: [{ key: "groups", as: "groups" }],
-    required: ["groups"],
-  },
-  flat: AMOUNT,
-  tiered_by_price: {
-    kind: "price",
-    inputs: [{ key: "tiers", as: "tiers", bound: "upToMinor" }],
-    currency: true,
-  },
-  tiered_by_weight: {
-    kind: "price",
-    inputs: [{ key: "tiers", as: "tiers", bound: "upToGrams" }],
-    currency: true,
-  },
-  per_item: AMOUNT,
-  per_kg: AMOUNT,
-  free_over_threshold: {
-    kind: "price",
-    inputs: [{ key: "thresholdMinor", as: "money" }],
-    required: ["thresholdMinor"],
-  },
-  handling_fee: AMOUNT,
-  percent_of_subtotal: {
-    kind: "price",
-    inputs: [{ key: "basisPoints", as: "percent" }],
-    required: ["basisPoints"],
-  },
-  provider_quote: {
-    kind: "price",
-    inputs: [{ key: "carrierKey", as: "carrier" }],
-    required: ["carrierKey"],
-  },
-  volumetric_weight: {
-    kind: "price",
-    inputs: [
-      { key: "amountMinorPerKg", as: "money" },
-      { key: "divisor", as: "divisor" },
-    ],
-    required: ["amountMinorPerKg", "divisor"],
-    currency: true,
-  },
-  fragile_surcharge: AMOUNT,
-};
-
-/** What a new rule of a type starts with. A divisor has a usual value; nothing else does. */
-export const newRule = (type: string): Rule =>
-  type === "volumetric_weight" ? { type, config: { divisor: 5000 } } : { type, config: {} };
-
-/** `null` for a type a module added. */
-export const kindOfRule = (type: string): "gate" | "price" | null =>
-  Object.hasOwn(RULE_TYPES, type) ? RULE_TYPES[type]!.kind : null;
+/** The types an operator may add on one side, in the order the server lists them. */
+export const offeredTypes = (types: readonly RuleType[], kind: RuleType["kind"]) =>
+  types.filter((one) => one.kind === kind && fieldsOf(one) !== null);
 
 /** The rules a form holds, read defensively: anything without a type is not a rule. */
 export const asRules = (value: unknown): Rule[] =>
@@ -162,18 +54,132 @@ export const asRules = (value: unknown): Rule[] =>
       )
     : [];
 
+/**
+ * What the rules field holds: the rules, and the types they were edited with,
+ * so a rule the operator changed can be checked where the types are not read.
+ */
+export interface RuleList {
+  rules: Rule[];
+  types?: readonly RuleType[];
+}
+
+/** The rules, whatever shape the form hands them back in. */
+export const rulesOf = (value: unknown): Rule[] =>
+  Array.isArray(value)
+    ? asRules(value)
+    : value && typeof value === "object"
+      ? asRules((value as RuleList).rules)
+      : [];
+
+/** The field's value, whatever it was given. */
+export const ruleListOf = (value: unknown): RuleList =>
+  value && typeof value === "object" && !Array.isArray(value)
+    ? { rules: rulesOf(value), types: (value as RuleList).types }
+    : { rules: rulesOf(value) };
+
+/* ---- How a field is drawn ----------------------------------------------- */
+
+/**
+ * The control a field takes. Most follow from its `type`, `unit` and `list`.
+ *
+ * The descriptor names no list for a few keys the core's rules share, so those
+ * are picked by their key: a module's rule with a `countries` key gets the same
+ * picker. A `currency` beside an amount is the currency the rule's amounts are
+ * written in; it is not typed but set to the shop's when an amount is.
+ */
+export type Control =
+  | "money"
+  | "weight"
+  | "length"
+  | "percent"
+  | "count"
+  | "integer"
+  | "currency"
+  | "countries"
+  | "regions"
+  | "groups"
+  | "carrier"
+  | "kinds"
+  | "entries"
+  | "tags"
+  | "choice"
+  | "text"
+  | "yes-no"
+  | "rows";
+
+const BY_KEY: Readonly<Record<string, Control>> = {
+  countries: "countries",
+  regions: "regions",
+  groups: "groups",
+  carrierKey: "carrier",
+};
+
+export function controlOf(field: RuleField): Control {
+  switch (field.type) {
+    case "integer":
+      switch (field.unit) {
+        case "minor":
+        case "minor_per_kg":
+          return "money";
+        case "grams":
+          return "weight";
+        case "mm":
+          return "length";
+        case "basis_points":
+          return "percent";
+        case "items":
+          return "count";
+        default:
+          return "integer";
+      }
+    case "boolean":
+      return "yes-no";
+    case "list":
+      return "rows";
+    case "string_list":
+      if (field.list === "productKinds") return "kinds";
+      if (field.list === "entries") return "entries";
+      return BY_KEY[field.key] && BY_KEY[field.key] !== "carrier" ? BY_KEY[field.key]! : "tags";
+    case "string":
+      if (field.options && field.options.length > 0) return "choice";
+      if (field.key === "currency") return "currency";
+      return BY_KEY[field.key] === "carrier" ? "carrier" : "text";
+  }
+}
+
+/** Whether the fields name the currency their amounts are written in. */
+export const namesCurrency = (fields: readonly RuleField[]) =>
+  fields.some((field) => controlOf(field) === "currency");
+
+/**
+ * The upper end of each band of a `list`: a bound that is not required, beside
+ * a fee that is. The first band whose end covers the basket wins.
+ */
+export const boundOf = (field: RuleField): RowField | undefined =>
+  rowFieldsOf(field).find((one) => one.key.startsWith("upTo") && !one.required);
+
+/** The fields that make a range: `minX` with its `maxX`, or `min` with `max`. */
+export function rangesOf(fields: readonly RuleField[]): [RuleField, RuleField][] {
+  return fields.flatMap((low): [RuleField, RuleField][] => {
+    const rest = /^min(.*)$/.exec(low.key)?.[1];
+    if (rest === undefined) return [];
+    const high = fields.find((one) => one.key === `max${rest}` && one.unit === low.unit);
+    return high ? [[low, high]] : [];
+  });
+}
+
 /* ---- Reading a config ---------------------------------------------------- */
 
 export const integer = (value: unknown): number | null =>
   typeof value === "number" && Number.isFinite(value) ? value : null;
 export const strings = (value: unknown): string[] =>
   Array.isArray(value) ? value.filter((one): one is string => typeof one === "string") : [];
-const filled = (value: unknown) =>
+export const filled = (value: unknown) =>
   Array.isArray(value)
     ? value.length > 0
     : typeof value === "string"
       ? value.trim() !== ""
-      : integer(value) !== null;
+      : typeof value === "boolean" || integer(value) !== null;
 
 /** A list of rows, each an object; anything else in it reads as an empty one. */
 export const rowsOf = (value: unknown): Record<string, unknown>[] =>
@@ -181,24 +187,14 @@ export const rowsOf = (value: unknown): Record<string, unknown>[] =>
     row && typeof row === "object" ? (row as Record<string, unknown>) : {},
   );
 
-export interface Tier {
-  bound: number | null;
-  amountMinor: number | null;
-}
-
-/** The bands of a tiered rule, each by its upper end. */
-export const tiersOf = (config: Record<string, unknown> | undefined, bound: Bound): Tier[] =>
-  rowsOf(config?.tiers).map((row) => {
-    const one = (row && typeof row === "object" ? row : {}) as Record<string, unknown>;
-    return { bound: integer(one[bound]), amountMinor: integer(one.amountMinor) };
-  });
-
 /** The currency a rule's amounts are in: its own where it names one, else the shop's. */
 export function currencyOf(rule: Rule, shop: string | null): string | null {
   const own = rule.config?.currency;
   if (typeof own === "string" && own) return own;
-  const tier = rowsOf(rule.config?.tiers).find(({ currency }) => typeof currency === "string");
-  return (tier?.currency as string | undefined) ?? shop;
+  const row = Object.values(rule.config ?? {})
+    .flatMap(rowsOf)
+    .find(({ currency }) => typeof currency === "string" && currency);
+  return (row?.currency as string | undefined) ?? shop;
 }
 
 /* ---- What is wrong with one ---------------------------------------------- */
@@ -206,51 +202,85 @@ export function currencyOf(rule: Rule, shop: string | null): string | null {
 export interface Problem {
   key: string;
   values?: Record<string, string | number>;
+  /** The field it is about, for its name. */
+  field?: RuleField;
+}
+
+function boundsProblem(field: RuleField, value: unknown): Problem | null {
+  const n = integer(value);
+  if (n === null) return null;
+  if (field.minimum != null && n < field.minimum)
+    return { key: "problem.at-least", values: { min: field.minimum }, field };
+  if (field.maximum != null && n > field.maximum)
+    return { key: "problem.at-most", values: { max: field.maximum }, field };
+  return null;
 }
 
 /** What keeps the server from taking a rule, in the order it would say it. */
-export function problemsOf(rule: Rule): Problem[] {
-  const type = RULE_TYPES[rule.type];
-  if (!type) return [];
+export function problemsOf(rule: Rule, type: RuleType | undefined): Problem[] {
+  const fields = fieldsOf(type);
+  if (!type || !fields) return [];
   const config = rule.config ?? {};
   const problems: Problem[] = [];
-  for (const key of type.required ?? []) {
-    if (!filled(config[key])) problems.push({ key: "problem.required", values: { key } });
+  for (const field of fields) {
+    const value = config[field.key];
+    if (controlOf(field) === "rows") {
+      const rows = rowsOf(value);
+      const bound = boundOf(field);
+      if (rows.length === 0) {
+        if (field.required) problems.push({ key: bound ? "problem.no-tiers" : "problem.no-rows" });
+        continue;
+      }
+      const inner = rowFieldsOf(field);
+      const missing = inner.filter(
+        (one) => one.required && rows.some((row) => !filled(row[one.key])),
+      );
+      if (missing.length > 0) {
+        problems.push(
+          bound
+            ? { key: "problem.tier-fee" }
+            : { key: "problem.row-required", values: {}, field: missing[0]! },
+        );
+      }
+      for (const row of rows) {
+        for (const one of inner) {
+          const wrong = boundsProblem(one, row[one.key]);
+          if (wrong) problems.push(wrong);
+        }
+      }
+      if (bound) {
+        const ends = rows.map((row) => integer(row[bound.key]));
+        // An open band before the last hides the rest, and the ends must climb.
+        if (ends.slice(0, -1).some((end) => end === null)) {
+          problems.push({ key: "problem.open-tier" });
+        }
+        const set = ends.flatMap((end) => (end === null ? [] : [end]));
+        if (set.some((end, at) => at > 0 && end <= set[at - 1]!)) {
+          problems.push({ key: "problem.tier-order" });
+        }
+      }
+      continue;
+    }
+    if (field.required && !filled(value)) {
+      problems.push({ key: "problem.required", field });
+      continue;
+    }
+    const wrong = boundsProblem(field, value);
+    if (wrong) problems.push(wrong);
   }
-  if (type.oneOf && !type.oneOf.some((key) => filled(config[key]))) {
+  if (type.atLeastOneOf.length > 0 && !type.atLeastOneOf.some((key) => filled(config[key]))) {
     problems.push({ key: "problem.one-of" });
   }
-  if (type.range) {
-    const [low, high] = type.range.map((key) => integer(config[key]));
-    if (low != null && high != null && low > high) problems.push({ key: "problem.range" });
-  }
-  if (rule.type === "volumetric_weight") {
-    const divisor = integer(config.divisor);
-    if (divisor !== null && divisor < 1) problems.push({ key: "problem.divisor" });
-  }
-  const tiered = type.inputs.find((input) => input.as === "tiers");
-  if (tiered && tiered.as === "tiers") {
-    const tiers = tiersOf(config, tiered.bound);
-    if (tiers.length === 0) problems.push({ key: "problem.no-tiers" });
-    if (tiers.some(({ amountMinor }) => amountMinor === null)) {
-      problems.push({ key: "problem.tier-fee" });
-    }
-    // The first band whose upper end covers the basket wins, so an open band
-    // before the last hides the rest, and the ends must climb.
-    if (tiers.slice(0, -1).some(({ bound }) => bound === null)) {
-      problems.push({ key: "problem.open-tier" });
-    }
-    const bounds = tiers.flatMap(({ bound }) => (bound === null ? [] : [bound]));
-    if (bounds.some((bound, at) => at > 0 && bound <= bounds[at - 1]!)) {
-      problems.push({ key: "problem.tier-order" });
-    }
+  for (const [low, high] of rangesOf(fields)) {
+    const [from, to] = [integer(config[low.key]), integer(config[high.key])];
+    if (from !== null && to !== null && from > to) problems.push({ key: "problem.range" });
   }
   return problems;
 }
 
-/** Whether every rule the form knows is one the server would take. */
-export const rulesAreValid = (rules: readonly Rule[]) =>
-  rules.every((rule) => problemsOf(rule).length === 0);
+/** Whether every rule the form can check is one the server would take. */
+export const rulesAreValid = (rules: readonly Rule[], types: readonly RuleType[]) =>
+  rules.every((rule) => problemsOf(rule, typeOf(types, rule.type)).length === 0);
 
 /* ---- What one does, in a line -------------------------------------------- */
 
@@ -263,27 +293,66 @@ export interface RuleNames {
   kind?(value: string): string;
 }
 
+/**
+ * A rule's words. The panel has its own for the types the core ships; a type a
+ * module adds is called what the server calls it, in the reader's language.
+ */
+export interface RuleWords {
+  /** Whether the screen has words of its own under this key. */
+  has(key: string): boolean;
+}
+
+/** A type's name: the panel's own where it has one, else the server's. */
+export function typeName(
+  type: RuleType | undefined,
+  code: string,
+  reading: Reading,
+  words: RuleWords,
+) {
+  if (words.has(`rule.${code}`)) return reading.words(`rule.${code}`);
+  return type?.label || code;
+}
+
+/** A field's name: the panel's own where it has one, else the server's. */
+export function fieldName(
+  code: string,
+  field: RuleField,
+  path: string,
+  reading: Reading,
+  words: RuleWords,
+) {
+  const key = `label.${code}.${path}`;
+  return words.has(key) ? reading.words(key) : field.label || field.key;
+}
+
 export interface Summing {
   reading: Reading;
+  /** The types the server describes. */
+  types: readonly RuleType[];
   /** The shop's own currency, once it is read. */
   shop: string | null;
   names?: RuleNames;
+  words: RuleWords;
+  /** The types could not be read, so a rule's own is not known to be a module's. */
+  unread?: boolean;
 }
 
 /** One line that says what a rule does, or what it still needs. */
-export function summaryOf(rule: Rule, { reading, shop, names = {} }: Summing): string {
+export function summaryOf(rule: Rule, summing: Summing): string {
+  const { reading, shop, names = {}, words: has } = summing;
   const { words, locale } = reading;
-  const type = RULE_TYPES[rule.type];
-  if (!type) return words("sum.module");
-  const problems = problemsOf(rule);
-  if (problems.length > 0) return words("sum.unfinished");
+  const type = typeOf(summing.types, rule.type);
+  const fields = fieldsOf(type);
+  if (!type && summing.unread) return words("sum.unread");
+  if (!type || !fields) return words("sum.module");
+  if (problemsOf(rule, type).length > 0) return words("sum.unfinished");
   const config = rule.config ?? {};
   const currency = currencyOf(rule, shop);
   const money = (minor: number) =>
     currency ? reading.money(minor, currency) : formatNumber(minor, { locale });
   const weight = (grams: number) => words("weight", { kg: grams / 1000 });
-  const list = (items: string[]) => formatList(items, { locale });
   const either = (items: string[]) => formatList(items, { locale, type: "disjunction" });
+  const name = (of: keyof RuleNames, code: string) => names[of]?.(code) ?? code;
   /** A whole sentence for each shape of a range: both ends, the lower, or the upper alone. */
   const range = (
     sentence: string,
@@ -298,9 +367,9 @@ export function summaryOf(rule: Rule, { reading, shop, names = {} }: Summing): s
     return words(`${sentence}-to`, { to: say(to ?? 0) });
   };
   const kg = (grams: number) => grams / 1000;
-  const amount = money(integer(config.amountMinor) ?? 0);
-  const name = (of: keyof RuleNames, code: string) => names[of]?.(code) ?? code;
+  const own = (key: string) => has.has(key);
 
+  // The core's types, in the panel's own sentences.
   switch (rule.type) {
     case "destination":
       return words("sum.destination", {
@@ -328,20 +397,6 @@ export function summaryOf(rule: Rule, { reading, shop, names = {} }: Summing): s
       return words("sum.customer_group", {
         groups: either(strings(config.groups).map((key) => name("group", key))),
       });
-    case "tiered_by_price":
-    case "tiered_by_weight": {
-      const by = rule.type === "tiered_by_price" ? money : weight;
-      const bands = tiersOf(config, rule.type === "tiered_by_price" ? "upToMinor" : "upToGrams");
-      return words(`sum.${rule.type}`, {
-        tiers: bands
-          .map(({ bound, amountMinor }) =>
-            bound === null
-              ? words("tier-open", { fee: money(amountMinor ?? 0) })
-              : words("tier-up-to", { bound: by(bound), fee: money(amountMinor ?? 0) }),
-          )
-          .join(words("tier-separator")),
-      });
-    }
     case "free_over_threshold":
       return words("sum.free_over_threshold", { amount: money(integer(config.thresholdMinor)!) });
     case "percent_of_subtotal":
@@ -359,11 +414,107 @@ export function summaryOf(rule: Rule, { reading, shop, names = {} }: Summing): s
         amount: money(integer(config.amountMinorPerKg)!),
         divisor: integer(config.divisor)!,
       });
-    default:
-      return words(`sum.${rule.type}`, { amount });
   }
+  if (rule.type === "tiered_by_price" || rule.type === "tiered_by_weight") {
+    const by = rule.type === "tiered_by_price" ? money : weight;
+    const bound = rule.type === "tiered_by_price" ? "upToMinor" : "upToGrams";
+    return words(`sum.${rule.type}`, {
+      tiers: rowsOf(config.tiers)
+        .map((row) => {
+          const end = integer(row[bound]);
+          const fee = money(integer(row.amountMinor) ?? 0);
+          return end === null
+            ? words("tier-open", { fee })
+            : words("tier-up-to", { bound: by(end), fee });
+        })
+        .join(words("tier-separator")),
+    });
+  }
+  // A fee of one amount, which most of the core's rates are.
+  if (own(`sum.${rule.type}`) && integer(config.amountMinor) !== null) {
+    return words(`sum.${rule.type}`, { amount: money(integer(config.amountMinor)!) });
+  }
+  return plainly(rule, type, fields, summing, money);
 }
 
-/** Every rule type, conditions first, in the order the server lists them. */
-export const typesOf = (kind: "gate" | "price") =>
-  Object.entries(RULE_TYPES).flatMap(([type, one]) => (one.kind === kind ? [type] : []));
+/** A rule of any type: its name and what each of its settings holds. */
+function plainly(
+  rule: Rule,
+  type: RuleType,
+  fields: readonly TopField[],
+  { reading, names = {}, words: has }: Summing,
+  money: (minor: number) => string,
+): string {
+  const { words, locale } = reading;
+  const config = rule.config ?? {};
+  const number = (n: number) => formatNumber(n, { locale });
+  const valueText = (field: RuleField, value: unknown): string | null => {
+    if (!filled(value)) return null;
+    const n = integer(value);
+    const list = strings(value);
+    switch (controlOf(field)) {
+      case "money":
+        return n === null ? null : money(n);
+      case "weight":
+        return n === null ? null : words("weight", { kg: n / 1000 });
+      case "length":
+        return n === null ? null : words("length", { cm: n / 10 });
+      case "percent":
+        return n === null
+          ? null
+          : formatNumber(n / 10_000, { locale, style: "percent", maximumFractionDigits: 2 });
+      case "count":
+      case "integer":
+        return n === null ? null : number(n);
+      case "yes-no":
+        return words(value === true ? "setting-yes" : "setting-no");
+      case "currency":
+        return null;
+      case "countries":
+        return formatList(
+          list.map((code) => names.country?.(code) ?? code),
+          { locale },
+        );
+      case "regions":
+        return formatList(
+          list.map((code) => names.region?.(code) ?? code),
+          { locale },
+        );
+      case "groups":
+        return formatList(
+          list.map((code) => names.group?.(code) ?? code),
+          { locale },
+        );
+      case "kinds":
+        return formatList(
+          list.map((code) => names.kind?.(code) ?? code),
+          { locale },
+        );
+      case "carrier":
+        return typeof value === "string" ? (names.carrier?.(value) ?? value) : null;
+      case "entries":
+      case "tags":
+        return formatList(list, { locale });
+      case "rows":
+        return words("sum.rows", { count: rowsOf(value).length });
+      case "choice":
+      case "text":
+        return typeof value === "string" ? value : null;
+    }
+  };
+  const parts = fields.flatMap((field) => {
+    const value = valueText(field, config[field.key]);
+    return value === null
+      ? []
+      : [
+          words("sum.setting", {
+            setting: fieldName(rule.type, field, field.key, reading, has),
+            value,
+          }),
+        ];
+  });
+  const label = typeName(type, rule.type, reading, has);
+  return parts.length > 0
+    ? words("sum.plain", { rule: label, settings: formatList(parts, { locale }) })
+    : label;
+}

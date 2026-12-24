@@ -30,6 +30,34 @@ export const thisReminder: RecordSource<Reminder> = {
   pick: (answer: Answer<"getNotificationReminder">) => answer.reminder,
 };
 
+/* ---- Variables ---------------------------------------------------------- */
+
+export type VariableInfo = NotificationEvent["variableInfo"][number];
+
+/**
+ * An event's variables, in its own order, with what the server says of each.
+ *
+ * The server names each one's label by a key of its own catalogue
+ * (`notification.variable.<name>`) and serves the words nowhere the panel can
+ * read them, so a variable is called by its name, `{{name}}` — which is also
+ * what is written into the text — and shown with an example where the server
+ * has an honest one.
+ */
+export const variablesOf = ({
+  variables,
+  variableInfo,
+}: {
+  variables: readonly string[];
+  variableInfo?: readonly VariableInfo[] | null;
+}): { name: string; example: string | null }[] =>
+  variables.map((name) => ({
+    name,
+    example: variableInfo?.find((info) => info.name === name)?.example ?? null,
+  }));
+
+/** A variable as a text names it. */
+export const placeholderOf = (name: string) => `{{${name}}}`;
+
 export const when = (at: string | null | undefined, { locale }: Reading) =>
   at ? formatDateTime(at, { locale }) : null;
 
@@ -338,4 +366,24 @@ export function offset(minutes: number, { words }: Reading): string {
   if (minutes % DAY === 0) return words("days", { n: minutes / DAY });
   if (minutes % HOUR === 0) return words("hours", { n: minutes / HOUR });
   return words("minutes", { n: minutes });
+}
+
+/**
+ * The server's description of an event or reminder, as words to read.
+ *
+ * Core writes these as notes to its own developers: an issue number in front,
+ * `code` in backticks. Neither is for an operator, so the issue references are
+ * dropped and the code is said as the plain words it is. Nothing is rendered as
+ * markup. Empty once that is done, it is not said at all.
+ */
+export function readableDescription(description: string | null | undefined): string | undefined {
+  if (!description) return undefined;
+  const words = description
+    .replace(/\(\s*#\d+(?:\s*[,;]\s*#?\d+)*\s*\)/g, "")
+    .replace(/`+([^`]*)`+/g, "$1")
+    .replace(/`/g, "")
+    .replace(/\s+([.,;:])/g, "$1")
+    .replace(/\s{2,}/g, " ")
+    .trim();
+  return words || undefined;
 }

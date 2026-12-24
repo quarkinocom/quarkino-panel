@@ -1,12 +1,22 @@
 "use client";
 import * as React from "react";
 
+import { SkeletonText } from "@/components/ui/skeleton";
 import { isAppError, type AppError } from "@/lib/api/app-error";
-import { transferProductUnitStock } from "@/lib/api/generated/quarkino-operations";
-import type { Body } from "@/lib/api/shapes";
-import type { CustomDialogProps, FieldBindings } from "@/lib/pages/binding";
+import {
+  listStockLocations,
+  transferProductUnitStock,
+} from "@/lib/api/generated/quarkino-operations";
+import type { Answer, Body } from "@/lib/api/shapes";
+import type {
+  CustomDialogProps,
+  FieldBindings,
+  FieldChoice,
+  RecordSource,
+} from "@/lib/pages/binding";
+import { ReadFailure } from "@/lib/pages/blocks";
 import { Note } from "@/lib/pages/PageDialogs";
-import { usePage } from "@/lib/pages/PageProvider";
+import { usePage, useRecord } from "@/lib/pages/PageProvider";
 
 import { DialogForm, unsent } from "../orders/DialogForm";
 import { useProductTitle } from "./ProductName";
@@ -21,12 +31,20 @@ type Sent = keyof Body<"transferProductUnitStock">;
 const FROM: Sent = "fromLocationId";
 const TO: Sent = "toLocationId";
 
-const fields: FieldBindings = {
-  from: { name: FROM, rules: { minLength: 1, maxLength: 64 } },
-  to: { name: TO, rules: { minLength: 1, maxLength: 64 } },
+type Location = Answer<"listStockLocations">["locations"][number];
+
+/** The operator's organisations' locations, the default first, as the server orders them. */
+const LOCATIONS: RecordSource<Location[]> = {
+  operation: listStockLocations,
+  pick: ({ locations }: Answer<"listStockLocations">) => locations,
+};
+
+const fieldsFor = (choices: FieldChoice[]): FieldBindings => ({
+  from: { name: FROM, options: () => choices },
+  to: { name: TO, options: () => choices },
   qty: { name: "quantity", rules: { min: 1, max: MOST } },
   note: { name: "note", required: false, rules: { maxLength: NOTE } },
-};
+});
 
 const text = (value: unknown) => (typeof value === "string" ? value.trim() : "");
 
@@ -38,34 +56,75 @@ const wasRefused = (error: unknown) =>
  * One unit's stock, moved from one location to another. The unit's total does
  * not change: one location gives and the other takes, in one write.
  *
- * No read lists the locations or what each holds, so they are named by id and
- * the server alone knows whether the first holds enough. Each attempt carries a
- * key, so the same move sent again after no answer is made once.
+ * The locations are the server's list, the default first; what each holds is
+ * not listed, so the server alone knows whether the first holds enough. Each
+ * attempt carries a key, so the same move sent again after no answer is made
+ * once, and a location it already named stays offered even if the list no
+ * longer has it.
  */
 export function TransferDialog({ record, onClose }: CustomDialogProps) {
   const unit = record as Unit | Listed;
-  const { perform, reading } = usePage();
+  const { offered, perform, reading } = usePage();
   const { words } = reading;
   const title = useProductTitle();
   const [silent, setSilent] = React.useState(false);
+  /** The locations the last attempt named, kept for the same one sent again. */
+  const [named, setNamed] = React.useState<string[]>([]);
   const name = unitName(unit, reading, "product" in unit ? unit.product?.title : title);
+  const mayList = offered(listStockLocations);
+  const { record: locations, error, refetch } = useRecord(mayList ? LOCATIONS : undefined);
+
+  const listed = locations ?? [];
+  const choices: FieldChoice[] = [
+    ...listed.map(({ id, name: called, isDefault }) => ({
+      value: id,
+      label: isDefault ? words("location-default", { name: called }) : called,
+    })),
+    ...named
+      .filter((id, at) => named.indexOf(id) === at && !listed.some((one) => one.id === id))
+      .map((id) => ({ value: id, label: words("location-unlisted", { id }) })),
+  ];
+  // Both ends are in the unit's own organisation. A unit does not say which that
+  // is, so the first location of an organisation with somewhere else to move to
+  // is the default pair; the server refuses any other pair it cannot make.
+  const sameOrganisation = (one: Location) =>
+    listed.find((other) => other.id !== one.id && other.organizationId === one.organizationId);
+  const first = listed.find(sameOrganisation);
+  const second = first && sameOrganisation(first);
 
   /** A refusal, said in the panel's words where it names what it is about. */
-  const explained = (error: AppError): AppError => {
-    if (error.fields?.toLocationId)
-      return { ...error, fields: { toLocationId: words("transfer-same") } };
-    if (error.fields?.quantity) return { ...error, fields: { quantity: words("transfer-short") } };
-    if (error.key === "inventory.location_not_found")
-      return { ...error, message: words("transfer-no-place") };
-    return error;
+  const explained = (failure: AppError): AppError => {
+    if (failure.fields?.toLocationId)
+      return { ...failure, fields: { toLocationId: words("transfer-same") } };
+    if (failure.fields?.quantity)
+      return { ...failure, fields: { quantity: words("transfer-short") } };
+    if (failure.key === "inventory.location_not_found") {
+      void refetch();
+      return { ...failure, message: words("transfer-no-place") };
+    }
+    return failure;
   };
+
+  const instead = !mayList ? (
+    <Note tone="info">{words("locations-hidden")}</Note>
+  ) : error ? (
+    <ReadFailure error={error} onRetry={() => void refetch()} />
+  ) : locations === undefined ? (
+    <SkeletonText lines={4} />
+  ) : listed.length === 0 && named.length === 0 ? (
+    <Note tone="info">{words("no-locations")}</Note>
+  ) : first === undefined && named.length === 0 ? (
+    <Note tone="info">{words("one-location")}</Note>
+  ) : undefined;
 
   return (
     <DialogForm
       id="transfer"
       values={{ name }}
-      bindings={fields}
+      bindings={fieldsFor(choices)}
+      initial={{ [FROM]: first?.id, [TO]: second?.id }}
       onClose={onClose}
+      instead={instead}
       // The values come under the request's names, as the bindings give them.
       onSubmit={async (values) => {
         const from = text(values[FROM]);
@@ -85,11 +144,12 @@ export function TransferDialog({ record, onClose }: CustomDialogProps) {
           quantity,
           ...(note && { note }),
         };
+        setNamed([from, to]);
         try {
           await perform(transferProductUnitStock, { body });
-        } catch (error) {
-          setSilent(!wasRefused(error));
-          throw isAppError(error) ? explained(error) : error;
+        } catch (failure) {
+          setSilent(!wasRefused(failure));
+          throw isAppError(failure) ? explained(failure) : failure;
         }
         onClose();
       }}

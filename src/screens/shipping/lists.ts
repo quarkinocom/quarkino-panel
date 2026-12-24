@@ -14,7 +14,7 @@ import { queryKeys } from "@/lib/api/query-keys";
 import { useApi, useDetail } from "@/lib/api/react/hooks";
 import { useKeyRoot } from "@/lib/api/react/useKeyRoot";
 import type { Answer } from "@/lib/api/shapes";
-import { minorUnitDigits } from "@/lib/format";
+import { minorUnitDigits, regionName } from "@/lib/format";
 import type { FieldChoice } from "@/lib/pages/binding";
 import { resourceOf, usePage } from "@/lib/pages/PageProvider";
 import { fillPath } from "@/lib/pages/schema";
@@ -63,9 +63,14 @@ export function useShopCurrency(): { code: string | null; loading: boolean } {
 }
 
 export function useCountries(enabled = true): Picked {
+  const { reading } = usePage();
   const read = useRead<Answer<"listCountries">>(listCountries, undefined, enabled);
   return picked(
-    read.data?.countries.map(({ code, name }) => ({ value: code, label: name })),
+    // Named in the reader's language: the server names every country in one.
+    read.data?.countries.map(({ code, name }) => ({
+      value: code,
+      label: regionName(code, name, reading),
+    })),
     read,
   );
 }
@@ -127,20 +132,13 @@ export function useDescriptors(enabled = true) {
   return { data: read.data, loading: read.isPending && !read.isError, failed: read.isError };
 }
 
-/** The kinds commerce sells without a module, where the server's own list is not read. */
-export const CORE_KINDS = ["PHYSICAL", "DIGITAL", "SERVICE"] as const;
-
-/**
- * The product kinds a rule may name, with the server's own words for them. Until
- * they are read, or where they cannot be, the three commerce has, in the panel's.
- */
+/** The product kinds a rule may name, a module's included, with the server's own words for them. */
 export function useProductKinds(): Picked {
-  const { words } = usePage().reading;
   const descriptors = useDescriptors();
-  const options =
-    descriptors.data?.lists.productKinds ??
-    CORE_KINDS.map((kind) => ({ value: kind, label: words(`product-kind.${kind}`) }));
-  return picked(options, { isPending: descriptors.loading, isError: descriptors.failed });
+  return picked(descriptors.data?.lists.productKinds, {
+    isPending: descriptors.loading,
+    isError: descriptors.failed,
+  });
 }
 
 /** The time zones a window may be read in, as the server lists them. */
@@ -152,30 +150,17 @@ export function useTimeZones(): Picked {
   );
 }
 
-/**
- * The keys of a rule type's amounts that are in the currency of the order being
- * quoted, the tiers' own among them.
- */
-export function useOrderCurrencyKeys(type: string): ReadonlySet<string> {
-  const descriptors = useDescriptors();
-  const fields = descriptors.data?.ruleTypes.find((one) => one.type === type)?.fields ?? [];
-  return new Set(
-    fields.flatMap(({ key, currency, fields: inner }) => [
-      ...(currency === "order" ? [key] : []),
-      ...(inner ?? []).flatMap((one) => (one.currency === "order" ? [`${key}.${one.key}`] : [])),
-    ]),
-  );
-}
-
 /** What a carrier provider declares of its settings; `null` where it declares nothing. */
 export function useCarrierFields(provider: string | undefined): {
   fields: readonly CarrierField[] | null;
   loading: boolean;
+  failed: boolean;
 } {
   const descriptors = useDescriptors(Boolean(provider));
   const declared = descriptors.data?.carrierProviders.find(({ key }) => key === provider);
   return {
     fields: declared?.configFields ?? null,
     loading: Boolean(provider) && descriptors.loading,
+    failed: Boolean(provider) && descriptors.failed,
   };
 }

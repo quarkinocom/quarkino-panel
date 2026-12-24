@@ -5,14 +5,18 @@ import * as React from "react";
 import { Button } from "@/components/ui/button";
 import { FactList } from "@/components/ui/fact-list";
 import { Modal, ModalBody, ModalFooter } from "@/components/ui/modal";
-import { extendReservation, releaseReservation } from "@/lib/api/generated/quarkino-operations";
+import {
+  convertReservation,
+  extendReservation,
+  releaseReservation,
+} from "@/lib/api/generated/quarkino-operations";
 import type { CellValue, CustomDialogProps } from "@/lib/pages/binding";
 import { Cell } from "@/lib/pages/cells";
 import { DialogHeading } from "@/lib/pages/PageDialogs";
 import { usePage } from "@/lib/pages/PageProvider";
 import type { ColumnKind } from "@/lib/pages/schema";
 
-import { holderOf, pieceOf, type Hold } from "./hold";
+import { holderOf, movable, pieceOf, running as isRunning, type Hold } from "./hold";
 
 /** What the server says of one hold. There is no read of a single one: this is its row. */
 export function HoldDialog({ record, onClose }: CustomDialogProps) {
@@ -20,7 +24,7 @@ export function HoldDialog({ record, onClose }: CustomDialogProps) {
   const { config, offered, reading, tools } = usePage();
   const tPages = useTranslations("pages");
   const { words } = reading;
-  const running = hold.status === "active" || hold.status === "expiring";
+  const running = isRunning(hold);
   const facts: [id: string, kind: ColumnKind, value: CellValue][] = [
     ["piece", "text", hold.title],
     ["reference", "code", hold.reference],
@@ -57,6 +61,15 @@ export function HoldDialog({ record, onClose }: CustomDialogProps) {
             onClick={() => tools.open("release", hold, pieceOf(hold))}
           >
             {words("release")}
+          </Button>
+        )}
+        {movable(hold) && offered(convertReservation) && (
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => tools.open("convert", hold, pieceOf(hold))}
+          >
+            {words("convert")}
           </Button>
         )}
         {running && offered(extendReservation) && (

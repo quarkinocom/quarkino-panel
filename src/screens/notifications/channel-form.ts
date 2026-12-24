@@ -6,6 +6,7 @@ import type { Reading } from "@/lib/pages/binding";
 import {
   describedChanges,
   describedFields,
+  describedRebinds,
   describedValues,
   humanised,
   type DescribedWording,
@@ -94,8 +95,13 @@ export function wordingOf({ words }: Reading, has: HasWords): DescribedWording {
       return key ? own(`shape.${key}`) : undefined;
     },
     kept: words("keep-secret"),
+    rebinds: () => words("rebinds-help"),
   };
 }
+
+/** What the server holds of a secret on this channel: only that there is one. */
+const holdsOn = (stored: Channel | undefined) => (name: string) =>
+  stored !== undefined && holdsSecret(stored.config, name);
 
 /** What drawing a provider's fields needs past the fields themselves. */
 export interface ConnectionContext {
@@ -115,7 +121,7 @@ export function connectionFields(
 ): FieldMetadata[] {
   const fields = describedFields(declared, wordingOf(reading, has), {
     stored: stored?.config,
-    holds: (name) => stored !== undefined && holdsSecret(stored.config, name),
+    holds: holdsOn(stored),
     multiline: ({ name }) => MANY_LINES.has(name),
   });
   return fields.length === 0
@@ -130,6 +136,29 @@ export function connectionFields(
         },
       ];
 }
+
+/** Whether a secret held here is only good for where some field says. */
+export const scopesHeldSecret = (channel: Channel) =>
+  (channel.configFields ?? []).some(({ scopesSecret }) => scopesSecret) &&
+  (channel.configFields ?? []).some(
+    ({ name, secret, kind, systemOwned }) =>
+      (secret || kind === "secret") && !systemOwned && holdsOn(channel)(name ?? ""),
+  );
+
+/**
+ * The secrets to type again before the server takes these values: the held
+ * ones, once a field they are scoped to is changed. Its labels, in words.
+ */
+export const secretsToRetype = (
+  channel: Channel,
+  values: unknown,
+  reading: Reading,
+  has: HasWords,
+): string[] =>
+  describedRebinds(channel.configFields, values, {
+    stored: channel.config,
+    holds: holdsOn(channel),
+  }).map((field) => wordingOf(reading, has).label(field));
 
 /** What the form opens on. A secret is never among it. */
 export const connectionOf = ({ configFields, config }: Channel): FormValues =>

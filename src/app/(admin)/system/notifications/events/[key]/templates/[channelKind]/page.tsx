@@ -19,7 +19,7 @@ export default async function Page({
   const { key, channelKind } = await params;
   const { audience, locale } = await searchParams;
   return (
-    <RouteMessages namespaces={["screens.notifications"]}>
+    <RouteMessages namespaces={["screens.notification-groups", "screens.notifications"]}>
       <NotificationsScreen
         view="template"
         params={{

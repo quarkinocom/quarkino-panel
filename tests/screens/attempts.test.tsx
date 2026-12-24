@@ -6,6 +6,7 @@ import { act } from "@testing-library/react";
 
 import type { Operation } from "../../src/lib/api/operations.ts";
 import type { RawResponse } from "../../src/lib/api/transport.ts";
+import { StepUpGateProvider, type StepUpGate } from "../../src/lib/api/react/step-up.ts";
 import { PageProvider, usePage } from "../../src/lib/pages/PageProvider.tsx";
 import type { PageConfig } from "../../src/lib/pages/schema.ts";
 import { refusal, renderScreen } from "../support/screen.tsx";
@@ -44,6 +45,110 @@ test("a send nobody heard the end of is asked for again under the same name", as
   assert.equal(keys[0], keys[1], "after no answer");
   assert.notEqual(keys[1], keys[2], "after it was done");
   assert.notEqual(keys[3], keys[4], "after a refusal");
+});
+
+const running = (): RawResponse => ({
+  ok: false,
+  status: 409,
+  body: {
+    error: { code: "CONFLICT", key: "idempotency.in_progress", message: "Still running." },
+  },
+});
+
+test("an attempt still running, unread or turned away keeps its key; a refusal does not", async () => {
+  const { sent, perform } = mount([
+    running,
+    () => refusal(429, "RATE_LIMITED"),
+    () => refusal(408, "TIMEOUT"),
+    () => refusal(503, "UNAVAILABLE"),
+    () => refusal(422, "VALIDATION_FAILED"),
+    done,
+  ]);
+  for (let at = 0; at < 6; at += 1) await perform(send, { body: { to: "all" } });
+  const keys = sent.map(({ idempotencyKey }) => idempotencyKey!);
+  assert.deepEqual(keys.slice(0, 5), Array(5).fill(keys[0]), "the same attempt until it is read");
+  assert.notEqual(keys[5], keys[4], "a refusal on the merits ends it");
+});
+
+test("another input is another attempt, and each keeps its own key", async () => {
+  const { sent, perform } = mount([lost, lost, lost]);
+  await perform(send, { body: { to: "all" } });
+  await perform(send, { body: { to: "some" } });
+  await perform(send, { body: { to: "all" } });
+  const [all, some, again] = sent.map(({ idempotencyKey }) => idempotencyKey);
+  assert.notEqual(some, all);
+  assert.equal(again, all);
+});
+
+test("an attempt nobody heard the end of outlives the page that sent it", async () => {
+  const held: { page?: ReturnType<typeof usePage>; show?: (shown: boolean) => void } = {};
+  function Take() {
+    held.page = usePage();
+    return null;
+  }
+  function Toggle() {
+    const [shown, setShown] = React.useState(true);
+    held.show = setShown;
+    return shown ? (
+      <PageProvider
+        config={config}
+        binding={{ views: {} } as never}
+        t={String}
+        params={{ id: "1" }}
+      >
+        <Take />
+      </PageProvider>
+    ) : null;
+  }
+  const answers = [lost, done];
+  const { sent } = renderScreen(<Toggle />, { answer: () => answers.shift()!() });
+  await act(() => held.page!.perform(send, { body: { to: "all" } }).catch(() => undefined));
+  await act(async () => held.show!(false));
+  await act(async () => held.show!(true));
+  await act(() => held.page!.perform(send, { body: { to: "all" } }).catch(() => undefined));
+  assert.equal(sent.length, 2);
+  assert.equal(sent[1]!.idempotencyKey, sent[0]!.idempotencyKey);
+});
+
+test("a step-up asked for on the way is the same attempt, cancelled or granted", async () => {
+  const stepUp = (): RawResponse => refusal(403, "STEP_UP_REQUIRED", "Prove it again.");
+  const grants = [false, true];
+  const gate: StepUpGate = {
+    adapter: {
+      factor: "password",
+      required: (error) => (error as { code?: string }).code === "STEP_UP_REQUIRED",
+      exchange: async () => ({ granted: true }),
+    },
+    ask: async () => grants.shift()!,
+  };
+  const held: { page?: ReturnType<typeof usePage> } = {};
+  function Take() {
+    held.page = usePage();
+    return null;
+  }
+  const answers = [stepUp, stepUp, done];
+  const { sent } = renderScreen(
+    <StepUpGateProvider value={gate}>
+      <PageProvider
+        config={config}
+        binding={{ views: {} } as never}
+        t={String}
+        params={{ id: "1" }}
+      >
+        <Take />
+      </PageProvider>
+    </StepUpGateProvider>,
+    { answer: () => answers.shift()!() },
+  );
+  // Cancelled: the refusal comes back, and the key is kept for the next press.
+  await act(() => held.page!.perform(send, { body: { to: "all" } }).catch(() => undefined));
+  // Granted: sent again from inside, as it was.
+  await act(() => held.page!.perform(send, { body: { to: "all" } }).catch(() => undefined));
+  assert.equal(sent.length, 3);
+  assert.deepEqual(
+    sent.map(({ idempotencyKey }) => idempotencyKey),
+    Array(3).fill(sent[0]!.idempotencyKey),
+  );
 });
 
 test("an attempt the caller names keeps that name, however often it is sent", async () => {

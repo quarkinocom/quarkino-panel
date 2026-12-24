@@ -15,6 +15,7 @@ import {
   readAccess,
   readSession,
   readWorkspaces,
+  restoreSession,
 } from "../../src/lib/api/session/capabilities.ts";
 import { cookiesOverHttp, safeReturnPath } from "../../src/lib/api/session/cookies.ts";
 import { ApiClient, type RawResponse, type Transport } from "../../src/lib/api/transport.ts";
@@ -320,6 +321,23 @@ test("Quarkino's flat identity response becomes a session", () => {
   assert.deepEqual([...(session?.capabilities ?? [])], ["records.read", "records.write"]);
 });
 
+test("whether a passkey is enrolled is read from the second factor, and kept on the way back", () => {
+  const read = (twoFactor: unknown) =>
+    readSession({ id: "adm_1", email: "op@example.com", twoFactor }, "quarkino");
+  const withPasskey = read({ enabled: true, hasPasskey: true, policy: "optional" });
+  assert.equal(withPasskey?.twoFactor, true);
+  assert.equal(withPasskey?.hasPasskey, true);
+  const codeOnly = read({ enabled: true, hasPasskey: false, policy: "optional" });
+  assert.equal(codeOnly?.hasPasskey, false);
+  // A backend that does not say is one with no passkey to offer.
+  assert.equal(read({ enabled: true, policy: "optional" })?.hasPasskey, false);
+  assert.equal(read("yes")?.hasPasskey, false);
+
+  const back = restoreSession(JSON.parse(JSON.stringify(withPasskey)));
+  assert.equal(back?.hasPasskey, true);
+  assert.equal(restoreSession({ ...withPasskey, hasPasskey: "true" })?.hasPasskey, false);
+});
+
 test("an identity wrapped under `data`, with no name, becomes the same shape", () => {
   // Read defensively, like the earlier `details`: the record is found under a
   // wrapper, and `permissions` counts as capabilities.
@@ -394,6 +412,7 @@ test("what the sign-in route returns to the browser carries no token", () => {
     "capabilities",
     "displayName",
     "email",
+    "hasPasskey",
     "id",
     "passwordChangeRequired",
     "twoFactor",

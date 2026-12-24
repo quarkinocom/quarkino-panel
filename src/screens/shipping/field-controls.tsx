@@ -5,7 +5,7 @@ import dynamic from "next/dynamic";
 import { Skeleton } from "@/components/ui/skeleton";
 import { registerField } from "@/lib/forms/registry";
 
-import { asRules, rulesAreValid, strings, type Rule } from "./rules";
+import { ruleListOf, rulesAreValid, rulesOf, strings, type RuleList } from "./rules";
 import { asSettings, validateSettings, type Setting } from "./settings";
 
 /** The registry's names for the screen's own controls. */
@@ -35,14 +35,19 @@ const SettingsField = dynamic(
   { loading: ControlPlaceholder },
 );
 
-registerField<Rule[]>(
+registerField<RuleList>(
   RULES,
   {
     control: RulesField,
-    empty: () => [],
-    parse: asRules,
-    isEmpty: (value) => asRules(value).length === 0,
-    validate: (value) => (rulesAreValid(asRules(value)) ? null : { key: "rows-invalid" }),
+    empty: () => ({ rules: [] }),
+    parse: ruleListOf,
+    isEmpty: (value) => rulesOf(value).length === 0,
+    // Rules nobody changed are sent back as they came; the ones changed are
+    // checked against the types they were edited with.
+    validate: (value) => {
+      const { rules, types } = ruleListOf(value);
+      return !types || rulesAreValid(rules, types) ? null : { key: "rows-invalid" };
+    },
   },
   // A reload while developing runs this module again.
   { replace: true },

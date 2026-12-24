@@ -10,15 +10,19 @@ import { Note } from "@/lib/pages/PageDialogs";
 import { usePage } from "@/lib/pages/PageProvider";
 
 import { amount, customerName, type Order } from "./orders";
-import { useSentOnce } from "./sent-once";
+import { isUnanswered } from "./sent-once";
 
-/** All that was paid, sent back once: a second press is not a second try. */
+/**
+ * All that was paid, sent back once. A press that got no answer may be made
+ * again: it goes under the same key, and the server answers with what became of
+ * the first.
+ */
 export function RefundDialog({ record, onClose }: CustomDialogProps) {
   const order = record as Order;
-  const { perform, reading, t } = usePage();
+  const { perform, reading, t, tools } = usePage();
   const tPages = useTranslations("pages");
   const toast = useToast();
-  const { locked, send } = useSentOnce(`order/${order.id}`);
+  const [silent, setSilent] = React.useState(false);
   const values = {
     name: order.orderNumber,
     customer: customerName(order),
@@ -39,15 +43,22 @@ export function RefundDialog({ record, onClose }: CustomDialogProps) {
         </>
       }
       typed={order.orderNumber}
-      disabled={locked}
       confirmLabel={t("dialogs.refund.confirm.label")}
       cancelLabel={tPages("cancel")}
       onConfirm={async () => {
-        await send(() => perform(refundOrder, { params: { id: order.id } }));
+        try {
+          await perform(refundOrder, { params: { id: order.id } });
+        } catch (error) {
+          const unanswered = isUnanswered(error);
+          setSilent(unanswered);
+          // The order is read again, so the page says what became of it.
+          if (unanswered) tools.refresh();
+          throw error;
+        }
         toast({ title: t("dialogs.refund.toast"), variant: "success" });
       }}
     >
-      {locked && <Note tone="danger">{reading.words("unanswered")}</Note>}
+      {silent && <Note tone="warning">{reading.words("unanswered")}</Note>}
     </ConfirmDialog>
   );
 }

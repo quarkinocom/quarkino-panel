@@ -210,6 +210,31 @@ test("a part the server sends without its kind is an add-on, as the server takes
   assert.ok(within(row).getByText("Add-on"));
 });
 
+test("a zone no rate names is deleted after asking, and the default one is not offered", async () => {
+  const { sent } = renderScreen(hub, as);
+  fireEvent.mouseDown(await screen.findByRole("tab", { name: /Zones/ }), { button: 0 });
+  await openRowMenu("Rest of the world");
+  assert.equal(screen.queryByRole("menuitem", { name: "Delete" }), null);
+  fireEvent.keyDown(document.activeElement ?? document.body, { key: "Escape" });
+  await openRowMenu("Free port");
+  fireEvent.click(await screen.findByRole("menuitem", { name: "Delete" }));
+  assert.ok(await screen.findByText("Delete the “Free port” zone?"));
+  assert.equal(writes(sent).length, 0);
+  fireEvent.click(screen.getByRole("button", { name: "Delete zone" }));
+  await waitFor(() => assert.equal(writes(sent).length, 1));
+  assert.equal(writes(sent)[0]!.method, "DELETE");
+  assert.equal(writes(sent)[0]!.path, "/admin/tax/zones/zon_free_port");
+});
+
+test("a zone a rate names is refused with the server's reason", async () => {
+  renderScreen(hub, as);
+  fireEvent.mouseDown(await screen.findByRole("tab", { name: /Zones/ }), { button: 0 });
+  await openRowMenu("Home");
+  fireEvent.click(await screen.findByRole("menuitem", { name: "Delete" }));
+  fireEvent.click(await screen.findByRole("button", { name: "Delete zone" }));
+  assert.ok(await screen.findByText("1 rate still names this zone."));
+});
+
 test("the rates sit in one card: their title at its head and a new rate at its foot", async () => {
   renderScreen(hub, as);
   const table = await screen.findByRole("table", { name: "Rates" });

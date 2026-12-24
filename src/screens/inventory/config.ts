@@ -1337,7 +1337,7 @@ export const config: PageConfig = {
         {
           id: "from",
           label: "dialogs.transfer.fields.from.label",
-          kind: "text",
+          kind: "select",
           required: true,
           width: "half",
           help: "dialogs.transfer.fields.from.help",
@@ -1345,7 +1345,7 @@ export const config: PageConfig = {
         {
           id: "to",
           label: "dialogs.transfer.fields.to.label",
-          kind: "text",
+          kind: "select",
           required: true,
           width: "half",
           help: "dialogs.transfer.fields.to.help",

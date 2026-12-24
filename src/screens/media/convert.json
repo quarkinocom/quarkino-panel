@@ -182,6 +182,20 @@
     "no-pictures": ["تصویری پیدا نشد.", "No pictures were found."],
     "remove-poster": ["برداشتن کاور", "Remove the poster"],
     "poster-removed": ["کاور برداشته شد", "Poster removed"],
+    "private-open": ["باز کردن فایل خصوصی", "Open private file"],
+    "private-help": [
+      "فایل خصوصی نشانی عمومی ندارد. «باز کردن فایل خصوصی» آن را با پیوندی که چند دقیقه کار می‌کند در زبانهٔ تازه باز می‌کند. فایل عمومی را با نشانی خودش باز کنید.",
+      "A private file has no public address. “Open private file” opens it in a new tab through a link that lasts a few minutes. Open a public file by its own address."
+    ],
+    "private-refused": ["این فایل باز نشد", "This file was not opened"],
+    "private-blocked": [
+      "مرورگر زبانهٔ تازه را باز نکرد. اجازهٔ باز شدن پنجره را برای این پنل بدهید و دوباره امتحان کنید.",
+      "The browser did not open a new tab. Allow this panel to open windows, then try again."
+    ],
+    "private-unopenable": [
+      "پیوندی که سرور داد قابل باز کردن نیست.",
+      "The link the server gave cannot be opened."
+    ],
     "focal-at": ["{x} از چپ، {y} از بالا", "{x} from the left, {y} from the top"],
     "preview-failed": [
       "تصویر این فایل بارگیری نشد. خود فایل سر جایش است.",

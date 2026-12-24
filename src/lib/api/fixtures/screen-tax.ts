@@ -11,6 +11,7 @@ import {
   updateTaxClass,
   updateTaxRate,
   updateTaxZone,
+  deleteTaxZone,
 } from "../generated/quarkino-operations.ts";
 import type { Answer } from "../shapes.ts";
 import { ok, paged, refuse, type FixtureAnswer } from "./screen-answers.ts";
@@ -48,6 +49,7 @@ const seedClasses = (): TaxClass[] => [
     name: "Standard",
     kind: "STANDARD",
     isDefault: true,
+    isActive: true,
     sortOrder: 0,
   },
   {
@@ -56,6 +58,7 @@ const seedClasses = (): TaxClass[] => [
     name: "Reduced",
     kind: "REDUCED",
     isDefault: false,
+    isActive: true,
     sortOrder: 1,
   },
 ];
@@ -85,6 +88,16 @@ const seedZones = (): Zone[] => [
     postcodePrefixes: ["11", "12"],
     priority: 5,
     isDefault: true,
+  },
+  // Made and never used: no rate names it, so it can go.
+  {
+    id: "zon_free_port",
+    key: "free_port",
+    name: "Free port",
+    countryCodes: ["IR"],
+    postcodePrefixes: ["79"],
+    priority: 10,
+    isDefault: false,
   },
 ];
 
@@ -208,6 +221,7 @@ export function taxAnswers(): FixtureAnswer[] {
           name: String(body.name),
           kind: body.kind ?? "STANDARD",
           isDefault: body.isDefault === true,
+          isActive: true,
           sortOrder: body.sortOrder ?? 0,
         };
         classes = [
@@ -256,6 +270,24 @@ export function taxAnswers(): FixtureAnswer[] {
         const next = { ...found, ...(body as Partial<Zone>) };
         zones = zones.map((one) => (one.id === found.id ? next : one));
         return ok(receipt(next.id, next.key, next.name));
+      },
+    ],
+    [
+      deleteTaxZone,
+      ({ params }) => {
+        const found = zones.find((one) => one.id === params.id);
+        if (!found) return missing("zone");
+        if (found.isDefault)
+          return refuse(
+            409,
+            "CONFLICT",
+            "tax.default_zone_required",
+            "The default zone cannot be deleted.",
+          );
+        if (rates.some((rate) => rate.taxZoneKey === found.key))
+          return refuse(409, "CONFLICT", "tax.still_referenced", "1 rate still names this zone.");
+        zones = zones.filter((one) => one.id !== found.id);
+        return ok(null, 204);
       },
     ],
     [

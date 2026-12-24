@@ -150,6 +150,8 @@ export function SchemaForm({
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    // Enter in a field submits as the button does: neither sends twice, or while held.
+    if (disabled || pending) return;
     // Rendered now rather than at the end of the handler, so the summary
     // exists to take focus in the lines below.
     flushSync(() => setSubmitted(true));

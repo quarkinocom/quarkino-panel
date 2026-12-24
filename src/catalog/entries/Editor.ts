@@ -92,7 +92,7 @@ export const editorEntry: CatalogMeta = {
       name: "insertions",
       type: "EditorInsertion[]",
       description:
-        "Fixed pieces of text put in at the caret from a menu — a template's placeholders, a signature. `insertLabel` names the menu.",
+        "Fixed pieces of text put in at the caret from a menu — a template's placeholders, a signature. Each is `{ key, label, text, description? }`: the item is named by its label, and the description (what a value looks like, say) is a quieter line read after it. `insertLabel` names the menu.",
     },
     {
       name: "readOnly",
