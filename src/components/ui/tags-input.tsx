@@ -239,7 +239,7 @@ export const TagsInput = React.forwardRef<HTMLInputElement, TagsInputProps>(func
               commitDraft();
               inner.current?.focus();
             }}
-            className="text-primary hover:bg-primary-subtle focus-visible:outline-ring rounded-item text-theme-xs inline-flex min-h-(--target-min) shrink-0 items-center gap-1 px-2 font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-50 pointer-coarse:min-h-(--tap-target)"
+            className="text-primary-strong hover:bg-primary-subtle focus-visible:outline-ring rounded-item text-theme-xs inline-flex min-h-(--target-min) shrink-0 items-center gap-1 px-2 font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-50 pointer-coarse:min-h-(--tap-target)"
           >
             <Plus aria-hidden="true" className="size-3.5" />
             {t("add")}

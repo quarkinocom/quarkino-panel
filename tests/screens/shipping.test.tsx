@@ -517,7 +517,8 @@ test("editing a method sends only what was changed", async () => {
   const title = await screen.findByLabelText(/^Title/);
   fireEvent.change(title, { target: { value: "Post" } });
   fireEvent.submit(document.querySelector("form")!);
-  await waitFor(() => assert.deepEqual(pushed, ["/commerce/shipping"]));
+  // A saved edit goes back to the record it changed.
+  await waitFor(() => assert.deepEqual(pushed, ["/commerce/shipping/methods/mth_post"]));
   assert.equal(call(writes(sent)[0]!), "PATCH /admin/shipping/methods/mth_post");
   assert.deepEqual(writes(sent)[0]!.body, { title: "Post" });
 });
