@@ -162,7 +162,7 @@ test("a job somebody else tried again first is said, and the list is read again"
 
 for (const [what, broken] of [
   ["refused", refusal(500, "INTERNAL", "Not now.")],
-  ["in a shape nobody expected", { ok: true, status: 200, body: { queues: [{}] } }],
+  ["in a shape nobody expected", { ok: true, status: 200, body: { queues: [null] } }],
 ] as const) {
   test(`queues that come back ${what} cost only their own block`, async () => {
     renderScreen(<InstanceScreen view="overview" />, {
@@ -176,6 +176,19 @@ for (const [what, broken] of [
     assert.ok(await screen.findByText("kernel.navItems"));
   });
 }
+
+test("a queue that says nothing of itself is a row of dashes that leads nowhere", async () => {
+  renderScreen(<InstanceScreen view="overview" />, {
+    ...developer,
+    answer: ({ path }) =>
+      path.endsWith("/queues") ? { ok: true, status: 200, body: { queues: [{}] } } : null,
+  });
+  await openTab("Queues");
+  const panel = within(await screen.findByRole("tabpanel"));
+  await waitFor(() => assert.ok(panel.getAllByText("—").length > 0));
+  assert.deepEqual(panel.queryAllByRole("link"), []);
+  assert.ok(screen.getByRole("heading", { level: 1 }));
+});
 
 test("without the developer's capability the page asks for nothing", async () => {
   const { sent } = renderScreen(<InstanceScreen view="overview" />, { permissions: ["*"] });

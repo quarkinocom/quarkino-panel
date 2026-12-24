@@ -799,7 +799,7 @@ test("a row is added in the shape that is chosen", async () => {
   const { sent } = renderScreen(<EntriesScreen view="layout" params={spring} />, all);
   fireEvent.click(await screen.findByRole("button", { name: "Add a row" }));
   const dialog = within(await screen.findByRole("dialog"));
-  fireEvent.click(await dialog.findByLabelText(/^Wide, then narrow/));
+  fireEvent.click(await dialog.findByRole("radio", { name: /^Wide, then narrow/ }));
   fireEvent.click(dialog.getByRole("button", { name: "Add" }));
   await waitFor(() => assert.equal(writes(sent).length, 1));
   assert.deepEqual(writes(sent)[0]!.body, { shape: "8-4" });

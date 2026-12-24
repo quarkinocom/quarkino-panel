@@ -340,6 +340,6 @@ test("an account with no password says so", async () => {
 
 test("the sign-in address may break anywhere, so a phone never scrolls sideways for it", async () => {
   renderScreen(account);
-  const address = await screen.findByText("operator@example.test", { selector: "span" });
+  const address = await screen.findByText("operator@example.test", { selector: "bdi" });
   assert.ok(address.closest(".wrap-anywhere"));
 });
