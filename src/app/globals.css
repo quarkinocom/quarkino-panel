@@ -1910,10 +1910,10 @@
   }
 
   /* Radix draws an unseen native input after each radio, switch and checkbox,
-     as wide as the control, and pulls it back over the control by its own
-     width. Always leftwards, by an inline style: in Persian that is away from
-     it, and beside a radio as wide as its card it put the whole card's width
-     past the edge of a phone. */
+     as wide as the control, and shifts it left by its own width in an inline
+     style. A left-to-right page cannot scroll to what hangs off its left; a
+     Persian one can, and a radio as wide as its card widened every form on a
+     phone. So the shift is mirrored with the page. */
   [dir="rtl"] :is([role="radio"], [role="switch"], [role="checkbox"]) + input[aria-hidden="true"] {
     transform: translateX(100%) !important;
   }
