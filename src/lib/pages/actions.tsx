@@ -348,6 +348,7 @@ export function PageActions({
   more = [],
   subject,
   title,
+  part = "all",
 }: {
   actions?: readonly PageAction[];
   /** The ones that are behind `⋯` on every screen. */
@@ -355,6 +356,11 @@ export function PageActions({
   subject: Subject;
   /** The page's title, which names the sheet. */
   title: string;
+  /**
+   * Which of the two to draw: a phone's header puts `⋯` beside the title and
+   * the buttons under it, so it asks for each where it goes.
+   */
+  part?: "all" | "buttons" | "menu";
 }) {
   const phone = useIsMobile();
   // Reading the page again is never the main job on a phone: it stays in the
@@ -367,8 +373,8 @@ export function PageActions({
   const folded = phone ? [...actions.filter((action) => !action.primary), ...more] : more;
   return (
     <>
-      <ActionButtons actions={kept} subject={subject} />
-      <ActionMenu actions={folded} subject={subject} title={title} />
+      {part !== "menu" && <ActionButtons actions={kept} subject={subject} />}
+      {part !== "buttons" && <ActionMenu actions={folded} subject={subject} title={title} />}
     </>
   );
 }

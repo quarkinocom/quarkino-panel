@@ -452,6 +452,8 @@ export interface FormBinding<T> {
     name(record: T): string;
     initial(record: T): FormValues;
     request(values: FormValues, page: PageParams, record: T): RequestParts;
+    /** Beside the title: where the record has got to, as its own page says it. */
+    chips?(record: T, reading: Reading): Chip[];
     /** Left out, the view is only ever an edit and has the words itself. */
     title?: string;
     submit?: string;

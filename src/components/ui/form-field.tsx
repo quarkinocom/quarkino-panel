@@ -420,7 +420,7 @@ export function FormField({
   description,
   error,
   status,
-  required = false,
+  required: asked = false,
   disabled = false,
   readOnly = false,
   orientation = "vertical",
@@ -429,6 +429,9 @@ export function FormField({
   children,
 }: FormFieldProps) {
   const base = React.useId();
+  // A value nobody can change here is not one anybody has to give: no `*`, and
+  // no "required" said over a field that only shows what is there.
+  const required = asked && !readOnly;
   const t = useTranslations("form");
 
   // A `<fieldset disabled>` already switches off every control inside it, but
@@ -516,30 +519,6 @@ export function FormField({
           {" *"}
         </span>
       )}
-      {/* The mark, and it is the half of the treatment that reaches all
-          eighteen controls.
-
-          A switch, a radio group, a taxonomy tree and a media strip have no
-          field box to paint, and painting the two
-          toggles alone would have implied the other sixteen were editable.
-          A word beside the label is the only signal every control can carry
-          from one place — and it is not a colour, which is what AC 1 asks
-          for.
-
-          `aria-hidden`, on the same terms as the `*` above: the control
-          announces its own state where its role allows the attribute, and
-          the `sr-only` note below covers the ones whose role does not.
-          Announcing it from all three would be the noise this file already
-          refuses for `required`. */}
-      {readOnly && (
-        <span
-          aria-hidden="true"
-          className="text-foreground-subtle ms-1.5 inline-flex items-center gap-1 align-middle text-xs font-normal"
-        >
-          <Lock className="size-3" />
-          {t("read-only")}
-        </span>
-      )}
     </LabelPrimitive.Root>
   );
 
@@ -557,16 +536,41 @@ export function FormField({
      `min-w-0` on the label so a long name shortens rather than pushing the
      status out of the row, and `items-baseline` so a badge sits on the label's
      baseline instead of centring against its box. */
-  const labelRow = status ? (
-    <div className="flex min-w-0 items-baseline gap-2">
-      <span className="min-w-0">{labelElement}</span>
-      <span id={value.statusId} className="shrink-0">
-        {status}
-      </span>
-    </div>
-  ) : (
-    labelElement
+  /* The read-only mark, the half of the treatment that reaches every control.
+
+     A switch, a radio group, a taxonomy tree and a media strip have no field
+     box to paint, so a word beside the label is the one signal every control
+     can carry from one place, and it is not a colour.
+
+     Beside the label rather than inside it, and drawn once. Inside, it had to
+     be `aria-hidden` to stay out of the control's name, and so a second,
+     `sr-only` copy carried it to the controls whose role refuses
+     `aria-readonly`: the page's text then read "Read only" twice. Beside it,
+     the one copy is what those controls' `aria-describedby` names. */
+  const readOnlyMark = readOnly && (
+    <span
+      id={value.readOnlyId}
+      className="text-foreground-subtle inline-flex shrink-0 items-center gap-1 text-xs font-normal"
+    >
+      <Lock aria-hidden="true" className="size-3" />
+      {t("read-only")}
+    </span>
   );
+
+  const labelRow =
+    status || readOnlyMark ? (
+      <div className={cn("flex min-w-0 items-baseline gap-2", horizontal ? undefined : "mb-1.5")}>
+        <span className="min-w-0 [&>label]:mb-0">{labelElement}</span>
+        {readOnlyMark}
+        {status && (
+          <span id={value.statusId} className="shrink-0">
+            {status}
+          </span>
+        )}
+      </div>
+    ) : (
+      labelElement
+    );
 
   const notes = (
     <>
@@ -577,21 +581,6 @@ export function FormField({
       {required && (
         <span id={value.requiredId} className="sr-only">
           {t("required")}
-        </span>
-      )}
-
-      {/* And the same for read-only, referenced only by the controls whose
-          role refuses `aria-readonly`.
-
-          Now those are the ones that render their *value* instead of a
-          control — a chip strip, an asset strip, a sanitised document — and
-          two of the three have nothing left to hang an attribute on at all.
-          The note still reaches them, because it is an ordinary node: a
-          screen reader reading the field linearly meets it right after the
-          value, which is where the visible mark is too. */}
-      {readOnly && (
-        <span id={value.readOnlyId} className="sr-only">
-          {t("read-only")}
         </span>
       )}
     </>

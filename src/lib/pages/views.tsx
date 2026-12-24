@@ -17,15 +17,19 @@ import { ListSort } from "@/components/ui/list-sort";
 import { SkeletonText } from "@/components/ui/skeleton";
 import { useListQueryUrl } from "@/hooks/useListQueryUrl";
 import { useTablePreferences } from "@/hooks/useTablePreferences";
+import { useIsMobile } from "@/hooks/useMediaQuery";
+import { usePublishShellTitle } from "@/hooks/useShellTitle";
 import { isAppError } from "@/lib/api/app-error";
 import { clearedQuery, isFiltered, withFilter } from "@/lib/api/list-query";
 import { useSession } from "@/lib/api/react/SessionProvider";
+import { cn } from "@/lib/cn";
 import { displayText, formatNumber } from "@/lib/format";
 import type { FormValues } from "@/lib/forms/types";
 
 import { ActionButton, ActionButtons, PageActions } from "./actions";
 import type {
   AskedAgain,
+  Chip,
   FormBinding,
   ListBinding,
   Reading,
@@ -56,6 +60,18 @@ const PAGE = { pageSize: 25 };
 /** The tab that narrows nothing, where a list draws tabs from a filter. */
 const ALL_TABS = "all";
 
+/** The view whose address is an edit address without its last step, if there is one. */
+export function recordViewOf(
+  views: Readonly<Record<string, PageView>>,
+  editPath: string | undefined,
+): string | undefined {
+  const own = editPath?.replace(/\/edit$/, "");
+  if (!own || own === editPath) return undefined;
+  return Object.entries(views).find(
+    ([, other]) => other.kind === "detail" && other.path === own,
+  )?.[0];
+}
+
 /** The way up from a view, in the words of the views above it. */
 function useTrail(view: PageView, here: string): BreadcrumbCrumb[] {
   const { config, t, viewHref } = usePage();
@@ -74,6 +90,7 @@ function PageFrame({
   subtitle,
   subject = NO_SUBJECT,
   actionsRef,
+  chips = [],
   children,
 }: {
   view: PageView;
@@ -83,29 +100,64 @@ function PageFrame({
   subject?: Subject;
   /** Where a view drawn by hand puts buttons of its own. */
   actionsRef?: (element: HTMLElement | null) => void;
+  /** Beside the title: the record's state, or that what the page makes is experimental. */
+  chips?: readonly Chip[];
   children: React.ReactNode;
 }) {
   const { t } = usePage();
   const trail = useTrail(view, title);
+  const phone = useIsMobile();
+  // A page under a list lends its title to the phone's top bar, which is then
+  // the one header there: a form's own heading steps back from the eye.
+  usePublishShellTitle(trail.length > 0 ? title : undefined);
+  const more = "more" in view ? view.more : undefined;
   return (
     <HeadingLevelProvider level={2}>
       <div className="flex flex-col gap-6">
-        {trail.length > 0 && <Breadcrumb items={trail} />}
-        <header className="flex flex-wrap items-start justify-between gap-4">
-          <div className="flex min-w-0 flex-col gap-1">
-            <h1 className="text-title-sm text-foreground font-semibold text-balance">{title}</h1>
+        {trail.length > 0 && (
+          // The phone's top bar is the way back below `lg`.
+          <div className="max-lg:hidden">
+            <Breadcrumb items={trail} />
+          </div>
+        )}
+        <header className="flex flex-col gap-4 md:flex-row md:flex-wrap md:items-start md:justify-between">
+          <div className="flex min-w-0 flex-col gap-1 md:flex-1">
+            <div className="flex items-start justify-between gap-2">
+              <div className="flex min-w-0 flex-wrap items-center gap-3">
+                <h1
+                  className={cn(
+                    "text-title-sm text-foreground font-semibold text-balance",
+                    view.kind === "form" && "max-lg:[[data-shell-title]_&]:sr-only",
+                  )}
+                >
+                  {title}
+                </h1>
+                {chips.length > 0 && <Chips chips={chips} />}
+              </div>
+              {phone && (
+                <PageActions
+                  actions={view.actions}
+                  more={more}
+                  subject={subject}
+                  title={title}
+                  part="menu"
+                />
+              )}
+            </div>
             {(subtitle || view.subtitle) && (
-              <p className="text-theme-sm text-foreground-muted max-w-prose">
+              // The whole width on a phone: a narrow column strands its last word.
+              <p className="text-theme-sm text-foreground-muted md:max-w-prose">
                 {subtitle || (view.subtitle && t(view.subtitle))}
               </p>
             )}
           </div>
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2 empty:hidden">
             <PageActions
               actions={view.actions}
-              more={"more" in view ? view.more : undefined}
+              more={more}
               subject={subject}
               title={title}
+              part={phone ? "buttons" : "all"}
             />
             {actionsRef && <div ref={actionsRef} className="contents" />}
           </div>
@@ -439,6 +491,7 @@ export function RecordView({
   const tPages = useTranslations("pages");
   const locale = useLocale();
   const { record, data, error, refetch } = useRecord(binding.source);
+  const phone = useIsMobile();
 
   const ready = record !== undefined && record !== null;
   const counted = useRecord(ready ? binding.counts : undefined).record;
@@ -449,6 +502,8 @@ export function RecordView({
     tab.href ? [{ id: tab.id, label: t(tab.label), href: tab.href }] : [],
   );
   const title = ready && binding.title ? binding.title(record, reading) : t(view.title);
+  // The record's name in the phone's top bar, once it is known.
+  usePublishShellTitle(ready && view.back ? title : undefined);
   const trail = useTrail(view, title);
   const subject: Subject = {
     record,
@@ -526,7 +581,24 @@ export function RecordView({
         )
       }
       actions={
-        <PageActions actions={view.actions} more={view.more} subject={subject} title={title} />
+        <PageActions
+          actions={view.actions}
+          more={view.more}
+          subject={subject}
+          title={title}
+          part={phone ? "buttons" : "all"}
+        />
+      }
+      menu={
+        phone && (
+          <PageActions
+            actions={view.actions}
+            more={view.more}
+            subject={subject}
+            title={title}
+            part="menu"
+          />
+        )
       }
       links={ready ? links : []}
       tabs={
@@ -611,7 +683,8 @@ export function FormView({
   binding: FormBinding<unknown>;
   editing: boolean;
 }) {
-  const { params, offered, perform, reading, t, tools } = usePage();
+  const { config, params, offered, perform, reading, t, tools } = usePage();
+  const tPages = useTranslations("pages");
   const { session } = useSession();
   const edit = editing ? binding.edit : undefined;
   const start = editing ? undefined : binding.from?.(params);
@@ -628,6 +701,10 @@ export function FormView({
       : t(view.title, { ...params, name: "" });
 
   const back = view.back;
+  // A saved edit goes back to the record it changed, when the page has one:
+  // the view at the edit's own address without its last step. A form that is
+  // new and edit at once is backed by the list, where an edit was not begun.
+  const opened = editing ? recordViewOf(config.views, view.editPath) : undefined;
 
   const send = async (values: FormValues) => {
     const parts = edit ? edit.request(values, params, record) : binding.request?.(values, params);
@@ -643,6 +720,7 @@ export function FormView({
       throw error;
     }
     if (!edit && binding.after) binding.after(answer as never, tools);
+    else if (edit && opened) tools.go(opened, params);
     else if (back) tools.go(back);
   };
 
@@ -699,8 +777,24 @@ export function FormView({
     );
   };
 
+  // What the form is about, for the actions behind `⋯`, which only an edit has.
+  const subject: Subject =
+    edit && loaded ? { record, name: edit.name(record), params } : NO_SUBJECT;
+  const chips: Chip[] = [
+    ...(edit && loaded ? (edit.chips?.(record, reading) ?? []) : []),
+    // A resource the backend still calls experimental says so where it is made.
+    ...(operation?.experimental
+      ? [{ label: tPages("experimental"), tone: "warning" as const }]
+      : []),
+  ];
+
   return (
-    <PageFrame view={edit ? { ...view, subtitle: undefined } : view} title={title}>
+    <PageFrame
+      view={edit ? { ...view, subtitle: undefined } : { ...view, more: undefined }}
+      title={title}
+      subject={subject}
+      chips={chips}
+    >
       {body()}
     </PageFrame>
   );

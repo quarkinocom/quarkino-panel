@@ -236,7 +236,7 @@
     },
     "save-bar": {
       "cancel": "Cancel",
-      "unsaved": "You have unsaved changes",
+      "unsaved": "Unsaved changes",
       "conflict-title": "Someone else saved this first",
       "conflict-body": "Your changes are still here and were not saved. Look at the new version before you save again.",
       "conflict-reload": "See the new version"
@@ -1387,7 +1387,8 @@
     "full": "No more than {max, number} tags.",
     "count": "{count, number} of {max, number}",
     "hint": "Enter or a comma adds a tag. Backspace removes the last one.",
-    "list-separator": ", "
+    "list-separator": ", ",
+    "add": "Add"
   },
   "connection": {
     "offline": "You may be offline. What you change now may not be saved until the connection is back.",
@@ -1432,7 +1433,8 @@
     "undo": "Undo",
     "undone": "Undone",
     "undo-failed": "It could not be undone. Look at it again.",
-    "all": "All"
+    "all": "All",
+    "experimental": "Experimental"
   },
   "screens": {
     "currencies": {
@@ -7793,7 +7795,7 @@
           }
         },
         "edit": {
-          "title": "Edit “{name}”",
+          "title": "{name}",
           "actions": {
             "export-leads": {
               "label": "Export leads"
@@ -7875,6 +7877,18 @@
           "submit": {
             "label": "Save",
             "toast": "Form saved"
+          },
+          "more": {
+            "disable": {
+              "label": "Disable"
+            },
+            "back-to-draft": {
+              "label": "Back to draft",
+              "toast": "Back to draft; the public address is closed"
+            },
+            "delete-form": {
+              "label": "Delete"
+            }
           }
         },
         "form": {
@@ -8038,6 +8052,11 @@
           "submit": {
             "label": "Save question",
             "toast": "Question saved"
+          },
+          "more": {
+            "delete": {
+              "label": "Delete"
+            }
           }
         }
       },

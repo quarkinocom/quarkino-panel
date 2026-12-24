@@ -82,10 +82,14 @@
     {
       "at": "views.list.rowActions.see-its-leads-2",
       "why": "The design's own entry names no operation; the one added above leads to the same leads with listSubmissions."
+    },
+    {
+      "at": "views.edit.more.delete",
+      "why": "It leads to the dialog about leads, which is left out; the delete added after it leads to the delete dialog."
     }
   ],
   "text": {
-    "views.edit.title": ["ویرایش «{name}»", "Edit “{name}”"],
+    "views.edit.title": ["{name}", "{name}"],
     "views.field.title": ["پرسش جدید", "New question"],
     "views.edit.sections.basics.fields.slug.help": [
       "حروف کوچک لاتین، رقم و خط تیره. هر فرم نشانی خودش را دارد.",
@@ -144,7 +148,8 @@
       "Every lead of this form comes in one CSV file, with the contact columns and one column for each question. If the file takes a while, it is prepared in Exports."
     ],
     "dialogs.export.confirm.label": ["ساخت فایل", "Build the file"],
-    "dialogs.export.toast": ["فایل ذخیره شد", "The file was saved"]
+    "dialogs.export.toast": ["فایل ذخیره شد", "The file was saved"],
+    "views.edit.more.delete-form.label": ["حذف", "Delete"]
   },
   "words": {
     "type.TEXT": ["متن کوتاه", "Short text"],
@@ -211,6 +216,18 @@
         "perm": "submissions.list"
       },
       "why": "The design's row action names no operation; it opens the leads list filtered to this form, which listSubmissions answers, so a role that may not read leads is not offered it."
+    },
+    {
+      "to": "views.edit.more",
+      "index": 3,
+      "entry": {
+        "label": ["حذف فرم", "Delete form"],
+        "icon": "trash",
+        "tone": "bad",
+        "to": "dialog:delete",
+        "op": "deleteForm"
+      },
+      "why": "The design's delete leads to the dialog about leads, which is left out; this one leads to the delete dialog, which refuses a form with leads and says why."
     }
   ]
 }

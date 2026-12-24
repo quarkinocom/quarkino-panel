@@ -12,6 +12,7 @@ import type {
   FieldBindings,
   FormBinding,
   ListBinding,
+  PageParams,
   Reading,
   RecordBinding,
   RecordSource,
@@ -25,6 +26,7 @@ import {
   filtersText,
   GRANULARITIES,
   repeats,
+  reportWords,
   scheduleBody,
   scheduleValues,
   type Report,
@@ -47,7 +49,10 @@ export const FIELDS: FieldBindings = {
       operation: listReports,
       params: () => ({}),
       pick: reportsOf,
-      choice: ({ key, label }: Report) => (key ? { value: key, label: label ?? key } : null),
+      choice: (report: Report, _page: PageParams, _about: never, reading: Reading) =>
+        report.key
+          ? { value: report.key, label: reportWords.label(report.key, report.label, reading.words) }
+          : null,
     },
     errors: ["report.unknown_report"],
   },

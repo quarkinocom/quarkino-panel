@@ -106,7 +106,8 @@ const edit: FormBinding<Form> = {
     ackHeadline: { name: "ackHeadline" },
     ackSubject: { name: "ackSubject" },
     ackBody: { name: "ackBody" },
-    notifyEmails: { name: "notifyEmails" },
+    // A list of addresses: the design draws the chips with a `+ Add` at the end.
+    notifyEmails: { name: "notifyEmails", config: () => ({ addButton: true }) },
     honeypotKey: { name: "honeypotKey", rules: { maxLength: 80 } },
   },
   request: () => {
@@ -117,6 +118,7 @@ const edit: FormBinding<Form> = {
     source: formSource,
     operation: updateForm,
     name: ({ title }) => title ?? "",
+    chips: (form, reading) => [standing(form.status, reading)],
     initial: (form) => ({
       title: form.title ?? "",
       slug: form.slug ?? "",
@@ -294,6 +296,14 @@ export const binding: PageBinding = {
     "see-its-leads": {
       href: ({ slug }: Listed) =>
         slug ? `/engagement/submissions?${new URLSearchParams({ "f.formSlug": slug })}` : null,
+    },
+    // On the form's own page: no longer taken, and its public address closes.
+    "back-to-draft": {
+      when: ({ status }: Listed) => status !== undefined && status !== "DRAFT",
+      request: ({ id }: Listed) => ({
+        params: { id: id ?? "" },
+        body: { status: "DRAFT" } satisfies Body<"updateForm">,
+      }),
     },
     retire: {
       when: ({ isActive }: Bank) => isActive !== false,

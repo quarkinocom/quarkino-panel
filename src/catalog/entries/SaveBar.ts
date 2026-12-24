@@ -35,7 +35,8 @@ export const saveBarEntry: CatalogMeta = {
       name: "dirty",
       type: "boolean",
       default: "false",
-      description: "Says there are unsaved changes, unless status has something else to say.",
+      description:
+        "Says there are unsaved changes, with a marker dot, unless status has something else to say. From md the bar is an inset card over the end of the form; on a phone a strip.",
     },
     {
       name: "conflict",

@@ -1,5 +1,6 @@
 "use client";
 
+import { Plus } from "lucide-react";
 import { useTranslations } from "next-intl";
 import * as React from "react";
 
@@ -28,6 +29,12 @@ export interface TagsInputProps {
   invalid?: boolean;
   /** The name, when there is no `FormField` label to take it from. */
   "aria-label"?: string;
+  /**
+   * A `+ Add` button at the end of the box, which takes what is typed. Enter
+   * and a comma still do; the button is what a phone keyboard and a person
+   * who has never met a chip input can see. A list of addresses asks for it.
+   */
+  addButton?: boolean;
   className?: string;
 }
 
@@ -68,6 +75,7 @@ export const TagsInput = React.forwardRef<HTMLInputElement, TagsInputProps>(func
     readOnly,
     invalid,
     "aria-label": ariaLabel,
+    addButton = false,
     className,
   },
   forwarded,
@@ -216,6 +224,27 @@ export const TagsInput = React.forwardRef<HTMLInputElement, TagsInputProps>(func
           onBlur={commitDraft}
           className="text-foreground placeholder:text-foreground-subtle min-w-20 flex-1 bg-transparent py-1 outline-hidden disabled:cursor-not-allowed"
         />
+        {addButton && !isReadOnly && (
+          <button
+            type="button"
+            disabled={isDisabled}
+            // Keeps the caret where it is: the press takes the typed word, and
+            // the field is still where the next one goes.
+            onPointerDown={(event) => event.preventDefault()}
+            onClick={() => {
+              if (draft.trim() === "") {
+                inner.current?.focus();
+                return;
+              }
+              commitDraft();
+              inner.current?.focus();
+            }}
+            className="text-primary hover:bg-primary-subtle focus-visible:outline-ring rounded-item text-theme-xs inline-flex min-h-(--target-min) shrink-0 items-center gap-1 px-2 font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-50 pointer-coarse:min-h-(--tap-target)"
+          >
+            <Plus aria-hidden="true" className="size-3.5" />
+            {t("add")}
+          </button>
+        )}
       </div>
 
       {!isReadOnly && (
