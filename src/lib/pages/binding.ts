@@ -265,6 +265,11 @@ export interface ListBinding<Row> extends RowSource<Row> {
          * that something may be hidden, and offers to show it.
          */
         reveals?: string;
+        /**
+         * The `ListQuery.filters` keys the server refuses beside this one:
+         * choosing this clears them.
+         */
+        excludes?: readonly string[];
       }
     >
   >;

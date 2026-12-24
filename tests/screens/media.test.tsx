@@ -194,3 +194,29 @@ test("the library's tabs are its kinds and the unfiled files, each counted by th
     ),
   );
 });
+
+test("choosing a folder clears the unfiled files: the server takes one or the other", async () => {
+  const { sent } = renderScreen(<MediaScreen view="list" />, { ...all, search: "?f.unfiled=true" });
+  await waitFor(() =>
+    assert.ok(
+      sent.some(({ path, query }) => /^\/admin\/media\/?$/.test(path) && query?.unfiled === "true"),
+    ),
+  );
+  const folder = (await screen.findByLabelText("Folder")) as HTMLSelectElement;
+  await waitFor(() => assert.ok([...folder.options].some(({ value }) => value === "Banners")));
+  fireEvent.change(folder, { target: { value: "Banners" } });
+  await waitFor(() =>
+    assert.ok(
+      sent.some(
+        ({ path, query }) =>
+          /^\/admin\/media\/?$/.test(path) &&
+          query?.folder === "Banners" &&
+          query?.pageSize !== "1",
+      ),
+    ),
+  );
+  const asked = sent.filter(
+    ({ path, query }) => /^\/admin\/media\/?$/.test(path) && query?.folder === "Banners",
+  );
+  assert.ok(asked.every(({ query }) => query?.unfiled === undefined));
+});

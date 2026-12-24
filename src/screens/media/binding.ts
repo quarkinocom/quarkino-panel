@@ -75,6 +75,8 @@ const list: ListBinding<Asset> = {
     },
     folder: {
       key: "folder",
+      // The server takes a folder or the files in none, never both.
+      excludes: ["unfiled"],
       choices: {
         operation: listMediaFolders,
         choice: ({ name }: Folder) => ({ value: name, label: name }),

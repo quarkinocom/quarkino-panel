@@ -11,6 +11,7 @@ import assert from "node:assert/strict";
 import { UnsupportedQueryError, setUnsupportedHandler } from "../../src/lib/api/adapter.ts";
 import { quarkinoAdapter } from "../../src/lib/api/adapters/quarkino.ts";
 import type { ListEndpoint, ListQuery } from "../../src/lib/api/list-query.ts";
+import { withFilter, withoutExcluded } from "../../src/lib/api/list-query.ts";
 
 const page2 = (over: Partial<ListQuery> = {}): ListQuery => ({ page: 2, pageSize: 25, ...over });
 
@@ -335,4 +336,17 @@ test("a refusal throws by default, so a mistake surfaces while it is cheap", () 
       }),
     UnsupportedQueryError,
   );
+});
+
+test("a filter just chosen clears the ones it excludes, and one already set does not", () => {
+  const excludes = { folder: ["unfiled"] };
+  const before = { page: 2, pageSize: 25, filters: { unfiled: "true" } };
+  assert.deepEqual(
+    withoutExcluded(before, withFilter(before, "folder", "Banners"), excludes).filters,
+    { folder: "Banners" },
+  );
+  // A tab that sets "unfiled" beside a folder already chosen is the tab's to settle.
+  const chosen = { page: 1, pageSize: 25, filters: { folder: "Banners" } };
+  const next = withFilter(chosen, "unfiled", "true");
+  assert.equal(withoutExcluded(chosen, next, excludes), next);
 });
