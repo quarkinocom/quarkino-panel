@@ -1,6 +1,7 @@
 "use client";
 import * as React from "react";
 
+import { Alert } from "@/components/ui/alert";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Heading } from "@/components/ui/heading-level";
 import {
@@ -50,13 +51,31 @@ export function Routes({ record: event }: { record: NotificationEvent }) {
   return (
     <div className="flex flex-col gap-8">
       {routes.map((route) => (
-        <RouteSteps key={`${route.kind}:${route.audience}`} route={route} channels={channels} />
+        <RouteSteps
+          key={`${route.kind}:${route.audience}`}
+          route={route}
+          channels={channels}
+          // Said only once the channels are read: before that, none is not known.
+          unserved={
+            read.record !== undefined &&
+            !channels.some((channel) => channel.kind === route.kind && channel.isActive)
+          }
+        />
       ))}
     </div>
   );
 }
 
-function RouteSteps({ route, channels }: { route: Route; channels: readonly Channel[] }) {
+function RouteSteps({
+  route,
+  channels,
+  unserved,
+}: {
+  route: Route;
+  channels: readonly Channel[];
+  /** No active channel of the route's kind exists, so nothing goes out on it. */
+  unserved: boolean;
+}) {
   const { config, reading } = usePage();
   const [query, setQuery] = React.useState(() => emptyListQuery());
   const { kind, audience } = route;
@@ -94,6 +113,13 @@ function RouteSteps({ route, channels }: { route: Route; channels: readonly Chan
           />
         </div>
       </div>
+      {unserved && (
+        <Alert
+          variant="warning"
+          title={reading.words("no-channel-of-kind", { kind: reading.words(`kind.${kind}`) })}
+          message={reading.words("no-channel-of-kind-body")}
+        />
+      )}
       <PageTable
         source={source as RowSource<unknown>}
         columns={block.columns}
@@ -103,7 +129,13 @@ function RouteSteps({ route, channels }: { route: Route; channels: readonly Chan
         rows={rows}
         query={query}
         onQueryChange={setQuery}
-        empty={<EmptyState title={reading.words("no-routes")} action={null} />}
+        empty={
+          <EmptyState
+            title={reading.words("no-steps")}
+            description={reading.words("no-steps-body")}
+            action={null}
+          />
+        }
       />
     </div>
   );

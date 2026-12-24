@@ -76,6 +76,8 @@ const list: ListBinding<Asset> = {
     },
     folder: {
       key: "folder",
+      // The server takes a folder or the files in none, never both.
+      excludes: ["unfiled"],
       choices: {
         operation: listMediaFolders,
         choice: ({ name }: Folder) => ({ value: name, label: name }),
@@ -90,6 +92,23 @@ const list: ListBinding<Asset> = {
         })),
     },
     uploaded: { key: "uploaded", range: true },
+  },
+  // The board's tabs: each kind, and the files in no folder, each counted by
+  // the server. It keeps no saved views of files, and has no filter for a
+  // missing alt text, so the board's last tab is not among them.
+  savedViews: {
+    resource: "media",
+    presets: {
+      operation: listMedia,
+      items: [
+        ...["IMAGE", "VIDEO", "SVG", "RAW"].map((kind) => ({
+          id: kind.toLowerCase(),
+          label: `tab.${kind}`,
+          filters: () => ({ kind }),
+        })),
+        { id: "unfiled", label: "tab.unfiled", filters: () => ({ unfiled: "true" }) },
+      ],
+    },
   },
 };
 

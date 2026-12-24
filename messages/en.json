@@ -2303,8 +2303,8 @@
         "save-failed": "This was not saved",
         "passkey-failed": "The passkey was not added",
         "app-mark": {
-          "off": "Authenticator app: off",
-          "on": "Authenticator app: on"
+          "off": "Second step: off",
+          "on": "Second step: on"
         },
         "channels": "Channels",
         "direction": {
@@ -3697,8 +3697,8 @@
               "title": "Storage and renditions",
               "fields": {
                 "priv": {
-                  "label": "Private",
-                  "help": "A private file is reached only by a signed link."
+                  "label": "Keep the files private",
+                  "help": "A private file has no public address, so no page can show it. It opens only through a link that lasts a few minutes, which someone allowed to see it asks for in the panel."
                 },
                 "store": {
                   "label": "Storage target",
@@ -7120,6 +7120,11 @@
               "label": "New menu"
             }
           },
+          "filters": {
+            "created": {
+              "label": "Created"
+            }
+          },
           "columns": {
             "name": {
               "label": "Name"
@@ -8846,9 +8851,21 @@
         "no-pictures": "No pictures were found.",
         "remove-poster": "Remove the poster",
         "poster-removed": "Poster removed",
+        "private-open": "Open private file",
+        "private-help": "A private file has no public address. “Open private file” opens it in a new tab through a link that lasts a few minutes. Open a public file by its own address.",
+        "private-refused": "This file was not opened",
+        "private-blocked": "The browser did not open a new tab. Allow this panel to open windows, then try again.",
+        "private-unopenable": "The link the server gave cannot be opened.",
         "focal-at": "{x} from the left, {y} from the top",
         "preview-failed": "The picture of this file could not be loaded. The file itself is still there.",
-        "count-total": "{count, plural, one {# file} other {# files}}"
+        "count-total": "{count, plural, one {# file} other {# files}}",
+        "tab": {
+          "IMAGE": "Images",
+          "VIDEO": "Videos",
+          "SVG": "SVG",
+          "RAW": "Files",
+          "unfiled": "Unfiled"
+        }
       }
     },
     "links": {
@@ -11047,7 +11064,10 @@
         "count-total": "{count, plural, one {# type} other {# types}}",
         "count-blocks": "{count, plural, one {# block} other {# blocks}}",
         "count-fields": "{count, plural, one {# active field} other {# active fields}}",
-        "count-sets": "{count, plural, one {# set} other {# sets}}"
+        "count-sets": "{count, plural, one {# set} other {# sets}}",
+        "tab-COLLECTION": "Collections",
+        "tab-SINGLETON": "Singletons",
+        "tab-BLOCK": "Blocks"
       }
     },
     "entries": {
@@ -14265,11 +14285,11 @@
           "fields": {
             "from": {
               "label": "From location",
-              "help": "The id of the location the stock leaves."
+              "help": "The location the stock leaves."
             },
             "to": {
               "label": "To location",
-              "help": "The id of the location it goes to; not the same as the first."
+              "help": "The location it goes to; not the same as the first."
             },
             "qty": {
               "label": "How many",
@@ -14393,7 +14413,12 @@
         "piece-WITHDRAWN": "Withdrawn",
         "transfer-same": "Choose a location other than the one it leaves.",
         "transfer-short": "The location it leaves does not hold that many.",
-        "transfer-no-place": "One of the two locations was not found. Check the ids.",
+        "transfer-no-place": "One of the two locations was not found for this unit. The locations have been read again: choose again.",
+        "location-default": "{name} (default)",
+        "location-unlisted": "{id} (no longer listed)",
+        "no-locations": "There are no stock locations yet, so there is nowhere to move stock.",
+        "one-location": "Each organisation has only one stock location, so there is nowhere else to move stock to.",
+        "locations-hidden": "You may not see the stock locations, so you cannot move stock between them.",
         "transfer-unanswered": "No answer came, so it is not known whether it was moved. Send the same again: it is moved once.",
         "reason-name": {
           "reconciliation": "Reconciliation correction",
@@ -14438,6 +14463,10 @@
             }
           },
           "more": {
+            "switch-on": {
+              "label": "Switch on",
+              "toast": "Method switched on"
+            },
             "switch-off": {
               "label": "Switch off"
             },
@@ -14702,7 +14731,7 @@
               "fields": {
                 "rules": {
                   "label": "Rules",
-                  "help": "Price rules run in this order; move them with the arrows. Amounts are in the shop’s main currency."
+                  "help": "Price rules run in this order; move them with the arrows. Amounts are typed in the shop’s main currency; one read in the order’s currency says so beside it."
                 }
               }
             },
@@ -15250,6 +15279,10 @@
         "new-carrier": "New carrier",
         "edit": "Edit",
         "switch-off": "Switch off",
+        "switch-on": "Switch on",
+        "switched-off": "Method switched off",
+        "switched-on": "Method switched on",
+        "new-method": "New method",
         "delete": "Delete",
         "change-fee": "Change fee",
         "edit-method": "Edit {name}",
@@ -15312,7 +15345,7 @@
         "price": "Price",
         "not-a-day": "Not a date",
         "manual-secrets": "The manual connection takes no secrets.",
-        "carrier-connection": "{key} connection",
+        "carrier-connection": "Connection: {name}",
         "weekday": {
           "0": "Sunday",
           "1": "Monday",
@@ -15338,10 +15371,8 @@
         "unit-percent": "%",
         "weight": "{kg, number} kg",
         "tier-add": "Add a band",
-        "tier-up-to-amount": "Order value up to",
-        "tier-up-to-weight": "Weight up to",
         "tier-open-placeholder": "and above",
-        "tier-fee": "Fee",
+        "row-add": "Add a row",
         "tier-up-to": "up to {bound}: {fee}",
         "tier-open": "above that: {fee}",
         "tier-separator": "; ",
@@ -15349,16 +15380,16 @@
         "regions-of-country": "Show the provinces of…",
         "help": {
           "collections": "Type each collection’s id and press Enter.",
-          "order-currency": "In the currency of the order being priced, counted here in the shop’s currency’s units."
-        },
-        "product-kind": {
-          "PHYSICAL": "Physical goods",
-          "DIGITAL": "Digital goods",
-          "SERVICE": "Service"
+          "order-currency": "In the currency of the order being priced, counted here in the shop’s currency’s units.",
+          "order-currency-bounds": "Each band’s top is read in the currency of the order being priced, counted here in the shop’s currency’s units."
         },
         "sum": {
           "module": "Set by an add-on; it is kept as it is.",
           "unfinished": "Not finished yet.",
+          "unread": "Its details could not be read; it is kept as it is.",
+          "plain": "{rule}: {settings}",
+          "setting": "{setting} {value}",
+          "rows": "{count, plural, one {# row} other {# rows}}",
           "destination": "Only for delivery to {places}",
           "dimension_limit": "Not for an item with a side longer than {cm, number} cm",
           "category_allow": "{count, plural, one {Only when every item is in the chosen collection} other {Only when every item is in one of # chosen collections}}",
@@ -15386,11 +15417,16 @@
           "items-from": "Only for orders of {from, number} items or more",
           "items-to": "Only for orders of up to {to, number} items"
         },
+        "length": "{cm, number} cm",
+        "rule-types-failed": "The kinds of rule could not be read. The rules there are stay as they are; try again later.",
         "problem": {
           "required": "Fill in “{field}”.",
           "one-of": "Give at least one of the two.",
           "range": "The lower end is above the upper end.",
-          "divisor": "The divisor must be 1 or more.",
+          "at-least": "“{field}” must be {min, number} or more.",
+          "at-most": "“{field}” must be {max, number} or less.",
+          "no-rows": "Add at least one row.",
+          "row-required": "Fill in “{field}” on every row.",
           "no-tiers": "Add at least one band.",
           "tier-fee": "Every band needs a fee.",
           "open-tier": "Only the last band can be left open.",
@@ -15455,10 +15491,14 @@
             "amountMinor": "Fee"
           },
           "tiered_by_price": {
-            "tiers": "Bands"
+            "tiers": "Bands",
+            "tiers-upToMinor": "Order value up to",
+            "tiers-amountMinor": "Fee"
           },
           "tiered_by_weight": {
-            "tiers": "Bands"
+            "tiers": "Bands",
+            "tiers-upToGrams": "Weight up to",
+            "tiers-amountMinor": "Fee"
           },
           "per_item": {
             "amountMinor": "Fee for each item"
@@ -15499,6 +15539,7 @@
         "setting-kept": "Set elsewhere and kept as it is",
         "setting-yes": "Yes",
         "setting-no": "No",
+        "settings-unread": "This connection’s settings could not be read. Type each one as a name and a value.",
         "places-failed": "The list of countries and provinces could not be read. What is chosen stays; try again later.",
         "every-day": "Every day",
         "iso-day": {
@@ -15509,6 +15550,12 @@
           "5": "Fri",
           "6": "Sat",
           "7": "Sun"
+        },
+        "carrier-provider": "{key, select, manual {Manual with no carrier connection} other {{key}}}",
+        "class-name": {
+          "standard": "Standard rate",
+          "zero": "Zero-rated",
+          "exempt": "Exempt"
         }
       }
     },
@@ -16755,7 +16802,7 @@
         "active-help": "The server may refuse to deactivate the only way an event has.",
         "default": "Default for its kind",
         "why-again": "Why the password again?",
-        "why-again-body": "The stored secret belongs to the old address. When you point the channel elsewhere, the server may ask for it again.",
+        "why-again-body": "The stored secret only works where the channel points now. If you change where it points, the server asks for it again.",
         "after-saving": "After saving",
         "after-saving-body": "Check the connection (no message sent), then send yourself a test.",
         "events-search": "Search by event key or name",
@@ -16867,7 +16914,8 @@
           "SMS_TWILIO": "SMS through Twilio",
           "WEB_PUSH": "Browser notifications (Web Push)",
           "PUSH_FCM": "App notifications (Firebase)",
-          "CHAT_BOT_API": "Telegram or Bale bot"
+          "CHAT_BOT_API": "Telegram or Bale bot",
+          "INBOX": "Inbox in the account"
         },
         "provider-about": {
           "EMAIL_SMTP": "Email goes out through your own mail server; your mail host gives you its address and account.",
@@ -16875,7 +16923,8 @@
           "SMS_TWILIO": "SMS through your Twilio account, for international numbers.",
           "WEB_PUSH": "Notifications in the browsers of people who allowed them.",
           "PUSH_FCM": "Notifications in your mobile app, through your Firebase project.",
-          "CHAT_BOT_API": "Messages in Telegram or Bale, from your own bot."
+          "CHAT_BOT_API": "Messages in Telegram or Bale, from your own bot.",
+          "INBOX": "Messages appear in the person’s inbox on the site or in the app; there is nothing to set up."
         },
         "hint": {
           "port": "Usually 587. If your mail host says 465, use that.",
@@ -16911,7 +16960,7 @@
           "fcm_client_email": "A service account address ending in .iam.gserviceaccount.com.",
           "dialect_pattern": "Write telegram or bale."
         },
-        "body-chat-help": "Plain text. *bold*, _italic_ and [label](https://address) are formatted by the messenger; put \\ before one of these marks to show it as it is.",
+        "body-chat-help": "Plain text. *bold*, _italic_ and links (the label in square brackets, then the address in round brackets) are formatted by the messenger; put \\ before one of these marks to show it as it is.",
         "body-email-help": "Pictures, tables and colours are not kept in emails, so they are not offered here.",
         "body-line-help": "Sent as one paragraph of plain text: line breaks become spaces.",
         "body-sms-help": "Sent as one paragraph of plain text: line breaks become spaces. Variables are counted as written; the values that replace them change the length.",
@@ -16921,7 +16970,16 @@
         "count-total": "{count, plural, one {# channel} other {# channels}}",
         "count-active": "{count, plural, other {# active}}",
         "count-reminders": "{count, plural, one {# reminder} other {# reminders}}",
-        "count-deliveries": "{count, plural, one {# delivery} other {# deliveries}}"
+        "count-deliveries": "{count, plural, one {# delivery} other {# deliveries}}",
+        "buttons-max": "Up to {count, number} buttons.",
+        "button-data-max": "A button’s data holds up to {bytes, number} bytes: that many Latin letters, or half as many Persian ones. Data with a variable in it is checked when the message is sent.",
+        "variable-example": "For example {example}",
+        "rebinds-help": "If you change this, enter the stored secret again too: it is kept only for where it goes now.",
+        "no-channel-of-kind": "No active {kind} channel",
+        "no-channel-of-kind-body": "Nothing goes out on this route until a channel of this kind is set up and switched on.",
+        "no-steps": "This route has no steps",
+        "no-steps-body": "Add a step to say which channel this message goes out through.",
+        "retype-now": "You changed where the channel points. Enter these again before saving: {secrets}."
       }
     },
     "orders": {
@@ -17047,6 +17105,11 @@
                 },
                 "delivery": {
                   "title": "Delivery",
+                  "actions": {
+                    "correct-address": {
+                      "label": "Correct address"
+                    }
+                  },
                   "rows": {
                     "address": {
                       "label": "Address"
@@ -17128,6 +17191,9 @@
                     },
                     "paid": {
                       "label": "Paid"
+                    },
+                    "owed": {
+                      "label": "Owed"
                     }
                   }
                 }
@@ -18084,7 +18150,7 @@
         "move-money-title": "Move order {number} to “{state}”?",
         "move-money-body": "This order is worth {amount}. The move ends it, and may send its money back.",
         "no-moves": "There is no move from this state for you to make.",
-        "unanswered": "No answer came, and the money may have gone back. Do not send it again: look in the refund attempts first.",
+        "unanswered": "No answer came, so it is not known whether the money went back. Press again: it asks about this same refund, and the money goes back once at most.",
         "payment-title": "Record {amount} on order {number}?",
         "payment-body": "Method: {method}. It cannot be undone from the panel.",
         "payment-confirm": "Record the payment",
@@ -18214,7 +18280,7 @@
         "draft-unanswered-title": "The draft may have been opened",
         "draft-unanswered": "No answer came, and the draft may have been opened. Open it again as it is: it is opened once, however often it is sent. Change it first, and it is another draft.",
         "see-drafts": "See the drafts",
-        "line-unanswered": "No answer came, and the line may have been added. The order has been read again: look at its lines before you add it again.",
+        "line-unanswered": "No answer came, and the line may have been added. Send the same again: it asks about this same line, and it is added once.",
         "moved-since": "Somebody moved this order after you opened it, and your move was not made. It has been read again: look at where it is now, and choose again.",
         "cancel-reason": "Why is it cancelled? It is kept on the order.",
         "no-payments": "Nobody has tried to pay this order yet.",
@@ -18247,7 +18313,9 @@
         "not-shipped": "Not shipped yet",
         "count-total": "{count, plural, one {# order} other {# orders}}",
         "count-drafts": "{count, plural, one {# open draft} other {# open drafts}}",
-        "count-documents": "{count, plural, one {# document} other {# documents}}"
+        "count-documents": "{count, plural, one {# document} other {# documents}}",
+        "move-unanswered": "No answer came, so it is not known whether the order moved. Press again: it asks about this same move, and it is made once.",
+        "steps": "The order’s steps"
       }
     },
     "order-workflow": {
@@ -19589,7 +19657,7 @@
           },
           "title": "Finalise {name} and refund?",
           "callout": {
-            "body": "It cannot be undone. Press once and wait for the answer."
+            "body": "It cannot be undone. If no answer comes, pressing again asks about the same request, and the customer is refunded once."
           },
           "confirm": {
             "label": "Finalise"
@@ -19734,7 +19802,7 @@
         "raised-on": "raised {when}",
         "yes": "Yes",
         "no": "No",
-        "finalise-lost": "No answer came. The return was read again; check its state before trying again.",
+        "finalise-unanswered": "No answer came, so it is not known whether the return was finalised. Press again: it asks about this same request, and it is done once.",
         "state-name": {
           "raised": "Raised",
           "received": "Goods received",
@@ -19900,8 +19968,8 @@
               "label": "Credentials",
               "main": {
                 "plain-settings": {
-                  "title": "Stored credentials",
-                  "note": "Only the field name shows, never the value. A stored field cannot be removed.",
+                  "title": "Gateway",
+                  "note": "A credential shows only whether it is set, never its value.",
                   "rows": {
                     "sandbox": {
                       "label": "Field names"
@@ -19963,11 +20031,11 @@
               }
             },
             "settings-and-credentials": {
-              "title": "Settings",
-              "description": "The provider’s options, stored as written. Credentials are not set here: replace them from the method’s own page.",
+              "title": "Credentials and settings",
+              "description": "What the chosen provider asks for, in its own words. A stored credential is never shown again: leave its box empty to keep it.",
               "fields": {
                 "settings": {
-                  "label": "Settings"
+                  "label": "What the provider needs"
                 }
               }
             }
@@ -20040,7 +20108,31 @@
         "detail-sub": "{key} · provider {provider} · order {order}",
         "credentials-intro": "Only what you type is replaced. The old value cannot be read.",
         "credentials-empty": "This method stores no credential fields yet.",
-        "credentials-keep": "Leave empty to keep what is stored"
+        "credential-kept": "Leave empty to keep it",
+        "credential-set": "Set. Leave the box empty to keep it.",
+        "credential-not-set": "Not set yet.",
+        "gateway-unchosen": "Choose a provider first: its credentials and settings appear here.",
+        "gateway-loading": "Reading what this provider needs…",
+        "gateway-unknown": "This instance does not describe this provider, so nothing is asked here. Stored settings and credentials are kept as they are.",
+        "gateway-unread": "What the providers need could not be read",
+        "gateway-unread-body": "Saving now keeps the stored settings and credentials as they are. Reload the page to try again.",
+        "summary-unread": "The names below are the server’s own keys.",
+        "ip-hint": "Register this server with the bank",
+        "ip-hint-body": "Bank gateways accept requests only from a server address registered with the bank. If this is a bank gateway, give the bank this server’s outgoing IP address before you switch the method on. The panel cannot do this for you.",
+        "gateway-credentials": "Credentials",
+        "gateway-settings": "Settings",
+        "gateway-options": "The gateway’s addresses and options",
+        "gateway-no-credentials": "This provider needs no credentials.",
+        "gateway-silent": "This provider does not say which credentials it needs.",
+        "gateway-no-settings": "This provider has no settings.",
+        "gateway-silent-settings": "This provider does not say which settings it reads. Any stored ones are kept as they are.",
+        "secret-set": "Set",
+        "secret-not-set": "Not set",
+        "setting-yes": "Yes",
+        "setting-no": "No",
+        "setting-kept": "A group of values, kept as it is",
+        "no-settings": "No settings stored.",
+        "count-total": "{count, plural, one {# method} other {# methods}}"
       }
     },
     "collections": {
@@ -22035,6 +22127,9 @@
                   "rowActions": {
                     "edit": {
                       "label": "Edit"
+                    },
+                    "delete": {
+                      "label": "Delete"
                     }
                   }
                 }
@@ -22394,6 +22489,14 @@
             "label": "Create zone"
           },
           "toast": "Zone created"
+        },
+        "deleteZone": {
+          "title": "Delete the “{name}” zone?",
+          "body": "A zone any rate names, even one switched off or lapsed, cannot be deleted, and nor can the default zone. Only the whole instance may delete a zone, not one organisation.",
+          "confirm": {
+            "label": "Delete zone"
+          },
+          "toast": "Zone deleted"
         },
         "endRate": {
           "fields": {
@@ -24572,6 +24675,11 @@
       "title": "Payments to review",
       "views": {
         "list": {
+          "actions": {
+            "refund-attempts": {
+              "label": "Refund attempts"
+            }
+          },
           "filters": {
             "status": {
               "label": "Status"
@@ -24791,6 +24899,9 @@
             "extend": {
               "label": "Extend"
             },
+            "move-onto-a-draft-order": {
+              "label": "Move onto a draft order"
+            },
             "release": {
               "label": "Release"
             }
@@ -24844,6 +24955,20 @@
             "label": "Release"
           },
           "toast": "Piece released"
+        },
+        "convert": {
+          "fields": {
+            "draft": {
+              "label": "Draft",
+              "help": "Open drafts only. If somebody changes the draft before you send, you are told."
+            }
+          },
+          "title": "Move {name} onto a draft order",
+          "body": "The hold moves from the cart to the draft; the piece is never free in between. The price is today’s, not the cart’s.",
+          "confirm": {
+            "label": "Move"
+          },
+          "toast": "Piece moved onto the draft"
         }
       },
       "words": {
@@ -24868,7 +24993,13 @@
         "hours-left": "Time left",
         "release": "Release",
         "extend": "Extend",
-        "count-total": "{count, plural, one {# piece held} other {# pieces held}}"
+        "count-total": "{count, plural, one {# piece held} other {# pieces held}}",
+        "convert": "Move onto a draft",
+        "draft-option": "{number} · {customer}",
+        "no-drafts": "There is no open draft order. Open one on the order desk first.",
+        "drafts-hidden": "You may not see the orders, so there is no draft to choose.",
+        "convert-stale": "Somebody changed this draft after it was read, and the hold was not moved. The drafts have been read again: choose it again and send.",
+        "convert-version-required": "The draft’s version did not go with the request, and the hold was not moved. The drafts have been read again: send it again."
       }
     },
     "export-destinations": {
@@ -26445,6 +26576,322 @@
           }
         },
         "count-total": "{count, plural, one {# kind of import} other {# kinds of import}}"
+      }
+    },
+    "storage": {
+      "title": "Storage",
+      "views": {
+        "overview": {
+          "title": "File storage",
+          "subtitle": "Where files are kept, whether each location answers, and moving files from one location to another.",
+          "actions": {
+            "migrations": {
+              "label": "Migrations"
+            }
+          }
+        },
+        "migrations": {
+          "title": "Migrations",
+          "subtitle": "Every migration and every count, newest first. Until a migration ends, its files stay at both locations.",
+          "actions": {
+            "new-migration": {
+              "label": "New migration"
+            }
+          },
+          "columns": {
+            "route": {
+              "label": "From and to"
+            },
+            "purpose": {
+              "label": "What it does"
+            },
+            "status": {
+              "label": "Status"
+            },
+            "moved": {
+              "label": "Rows"
+            },
+            "asked": {
+              "label": "Asked"
+            }
+          },
+          "empty": {
+            "title": "No migration yet",
+            "body": "Before moving anything, count once to see what would move.",
+            "action": {
+              "label": "New migration"
+            }
+          }
+        },
+        "start": {
+          "title": "Move files to another location",
+          "subtitle": "Each file is copied, read back and compared, and only then does its row point at the new location. The old location is never emptied by this step."
+        },
+        "migration": {
+          "title": "Migration"
+        }
+      },
+      "words": {
+        "instance-only-title": "Storage belongs to the whole instance",
+        "instance-only-body": "You are acting for one organisation. Storage locations are read and changed only by someone acting for the whole instance. Switch to the main workspace from the top of the page.",
+        "kinds": {
+          "assets": "Media files",
+          "upload_grants": "Uploads in progress",
+          "transfer_jobs": "Export and import files",
+          "data_export_requests": "Personal-data exports",
+          "legal_document_renders": "Invoices and legal documents"
+        },
+        "status": {
+          "QUEUED": "Queued",
+          "RUNNING": "Moving",
+          "COMPLETED": "Completed",
+          "FAILED": "Failed",
+          "CANCELLED": "Cancelled"
+        },
+        "purpose": {
+          "count": "Count only",
+          "move": "Move",
+          "switch": "Move and switch"
+        },
+        "save": "Save",
+        "create": "Create",
+        "none": "None",
+        "choose": "Choose a location",
+        "role-saved": "{role} saved",
+        "role-not-saved": "It was not saved. Try again.",
+        "where-files-go": "Where files go",
+        "where-files-go-body": "Every file remembers the location it was written to. Changing these sends new files elsewhere and moves no file.",
+        "active": "Active location",
+        "active-help": "New public files are written here. It changes only when a migration set to switch to its target completes.",
+        "environment-help": "Files that record no location yet are at “{name}”, the one the server’s settings name.",
+        "private": "Private location",
+        "private-help": "Private uploads, and every invoice, export and personal-data export, are written here. Only a location that is not public. Files already written stay where they are.",
+        "private-follows": "Follow the active location ({name})",
+        "fallback": "Fallback location",
+        "fallback-help": "When a file is missing at its own location, it is read from here instead. For a migration’s window: set it to the migration’s source, and turn it off once nothing is read from it. A location that does not answer is not hidden behind it.",
+        "mirror": "Mirror location",
+        "mirror-help": "Every file written or deleted from now on is written or deleted here too. It copies nothing written before, and it is never a public location, because private files reach it as well. While it is set, uploads are a little slower.",
+        "locations": "Locations",
+        "locations-body": "The locations set in the panel and those that come from the server’s settings. Test writes, finds and deletes a test file.",
+        "configured-failed": "The panel’s own location settings could not be read, so they cannot be edited for now. The rest of the page is current.",
+        "column": {
+          "name": "Name",
+          "kind": "Kind",
+          "source": "Set in",
+          "readable": "Access",
+          "answers": "Answers",
+          "files": "Files",
+          "actions": "Actions",
+          "kind-of-file": "Kind of file",
+          "rows": "Rows",
+          "private-rows": "Private"
+        },
+        "kind": {
+          "disk": "Server disk",
+          "s3": "S3 bucket"
+        },
+        "source": {
+          "panel": "The panel",
+          "environment": "Server settings"
+        },
+        "role": {
+          "active": "Active",
+          "private": "Private",
+          "fallback": "Fallback",
+          "mirror": "Mirror"
+        },
+        "public": "Public",
+        "private-bucket": "Private",
+        "reachable": "Answered",
+        "unreachable": "No answer",
+        "no-files": "No files",
+        "new-location": "New location",
+        "test": "Test",
+        "test-name": "Test {name}",
+        "edit": "Edit",
+        "edit-name": "Edit {name}",
+        "remove": "Remove",
+        "remove-name": "Remove {name}",
+        "kept-holds": "A location that holds files cannot be removed. Move its files with a migration first.",
+        "kept-points": "A location that is the active, private, fallback or mirror location cannot be removed. Take it out of that role first.",
+        "remove-title": "Remove “{name}”?",
+        "remove-body": "Its settings and access keys are removed from the panel. No file in the bucket is deleted.",
+        "test-unreached": "The test got no answer. Check the connection and try again.",
+        "test-passed": "“{name}” works",
+        "test-failed": "The test of “{name}” failed",
+        "step": {
+          "put": "Write a test file",
+          "head": "Find it again",
+          "delete": "Delete it"
+        },
+        "step-ok": "Worked",
+        "step-failed": "Failed",
+        "step-skipped": "Not tried",
+        "location-body": "An S3-compatible bucket whose settings the panel keeps.",
+        "edit-title": "Edit “{name}”",
+        "location-created": "“{name}” created",
+        "location-saved": "“{name}” saved",
+        "nothing-to-save": "Nothing has changed.",
+        "name-invalid": "Use lower-case letters, digits and underscores, starting with a letter, up to 31 characters. “local” is taken.",
+        "address-invalid": "A full address starting with http:// or https://.",
+        "bucket-required": "The bucket’s name is needed.",
+        "credential-required": "Required.",
+        "credential-pair": "The access key id and the secret change together. Fill in both, or leave both empty.",
+        "field": {
+          "name": "Name",
+          "name-help": "What every file calls this location. It never changes.",
+          "endpoint": "Endpoint",
+          "endpoint-help": "The storage service’s address, for example https://s3.example.com",
+          "bucket": "Bucket",
+          "region": "Region",
+          "region-help": "Left empty, it is “auto”.",
+          "path-style": "Path-style addresses",
+          "path-style-help": "The bucket goes in the address’s path, not its host name. Most services other than AWS want this.",
+          "public-base-url": "Public address of files",
+          "public-base-url-help": "Where files are read from directly, such as a CDN. Otherwise leave it empty.",
+          "upload-url": "Direct upload address",
+          "upload-url-help": "Where a browser uploads to, if not the endpoint. Left empty, it is the endpoint.",
+          "public": "Public: anyone with a file’s address can read it",
+          "public-help": "Only if the bucket really is set up that way. A public location never receives a private file.",
+          "access-key": "Access key id",
+          "secret-key": "Secret access key",
+          "source": "From",
+          "source-help": "The files that are here now are moved.",
+          "target": "To",
+          "target-help": "A public location never receives private files: if the source holds any, the server refuses.",
+          "dry-run": "Count only, move nothing",
+          "dry-run-help": "Counts how many rows of each kind would move, and how many are private. Run this first.",
+          "activate": "Switch to the target when done",
+          "activate-help": "Once nothing is left at the source, the target becomes the active location, and so do the private location and the upload rules that named the source. Only from the active location.",
+          "activate-counting": "A count moves nothing, so it switches nothing either."
+        },
+        "credentials": "Access keys",
+        "credentials-new": "They are never shown again once saved.",
+        "credentials-set": "Keys are set (key fingerprint: {fingerprint}). Left empty, they stay. To change them, fill in both.",
+        "unrecorded-title": "{count, plural, one {# row records} other {# rows record}} no location yet",
+        "unrecorded-body": "Until the server’s upgrade (quarkino upgrade) has run once, no migration starts and no source is cleared.",
+        "latest": "Latest migration",
+        "route": "{source} to {target}",
+        "rows-moved": "{moved, number} of {total, number} rows moved",
+        "rows-moved-short": "{moved, number} of {total, number}",
+        "rows-counted": "{total, number} counted",
+        "open-migration": "Open",
+        "all-migrations": "All migrations",
+        "no-migration": "No migration has been asked for yet.",
+        "start-migration": "New migration",
+        "target-required": "Choose where the files go, other than the source.",
+        "not-started": "The migration did not start",
+        "count-now": "Count",
+        "move-now": "Start moving",
+        "per-kind": "Per kind",
+        "nothing-to-move": "There was nothing at the source to move.",
+        "progress": "Progress",
+        "f-source": "From",
+        "f-target": "To",
+        "f-rows-total": "Rows at the start",
+        "f-rows-moved": "Rows moved",
+        "f-rows-skipped": "Taken again",
+        "f-rows-failed": "Failed (stayed at the source)",
+        "f-objects": "Files copied",
+        "f-bytes": "Size copied",
+        "f-asked": "Asked",
+        "f-started": "Started",
+        "f-finished": "Finished",
+        "f-last-error": "Last error",
+        "moving-title": "Moving",
+        "moving-body": "This page updates itself every few seconds. You can close it: the work goes on at the server.",
+        "stopping-title": "Stopping",
+        "stopping-body": "It stops before the next row. Rows already moved stay moved.",
+        "gave-up": "An hour has passed and this page has stopped asking. Open it again to see where it has got to.",
+        "counted-title": "Counted",
+        "counted-body": "Nothing was moved. If the counts are right, start the same migration from {source} to {target}.",
+        "moved-title": "Moved",
+        "moved-body": "The files are at {target} now, and their copies are still at {source}.",
+        "moved-switched": "The files are at {target} now, and {target} is the active location. Their copies are still at {source}.",
+        "failed-title": "The migration failed",
+        "failed-body": "Rows that failed stayed at the source. A new migration takes what is left.",
+        "cancelled-title": "Cancelled",
+        "cancelled-body": "Rows already moved stayed moved, and their files are at both locations.",
+        "cancel": "Stop the migration",
+        "keep-going": "Keep going",
+        "cancel-title": "Stop this migration?",
+        "cancel-body": "It stops before the next row. The {rows, plural, one {# row} other {# rows}} already moved stay moved, and their files stay at both locations.",
+        "move-these": "Move these files",
+        "clear": "Remove the source’s copies",
+        "clear-title": "The copies left at “{name}”",
+        "clear-help": "This migration deleted nothing at {source}. This separate step removes only the files this migration copied, that no row still names, and that {target} still holds.",
+        "clear-confirm-title": "Remove the copies at “{name}”?",
+        "clear-confirm-body": "The files moved to {target} are deleted from {source} for good. If {source} is still the active, private, fallback or mirror location, or an upload rule names it, the server refuses.",
+        "clearing-title": "Removing the copies at “{name}”",
+        "clearing-body": "This page says so when it is done.",
+        "cleared-title": "The copies at “{name}” are removed",
+        "cleared-body": "{count, plural, one {# file was} other {# files were}} deleted at {when}.",
+        "kept-endpoint": "Files are stored here, so its endpoint and bucket cannot change. To change them, move its files with a migration first."
+      }
+    },
+    "notification-groups": {
+      "account_security": {
+        "label": "Account security",
+        "description": "Sign-in codes, a new device on your account, and changes to how you sign in. These always reach you.",
+        "reason": "Security notices: a sign-in code, a new device, a changed second factor. Whoever can silence these is the first person an attacker would silence."
+      },
+      "money": {
+        "label": "Payments and refunds",
+        "description": "Money leaving or coming back to your account, and a payment that did not go through. These always reach you.",
+        "reason": "Money moving, or failing to. An unexplained charge is the first sign of a compromised account."
+      },
+      "essential_delivery": {
+        "label": "Things you are owed",
+        "description": "Messages that carry the thing itself, such as a download you paid for or an invitation. Switching them off would stop them working, so they always reach you.",
+        "reason": "The message is the thing itself, not news about it. Switching it off would not quieten a feature; it would stop one."
+      },
+      "order_lifecycle": {
+        "label": "Order updates",
+        "description": "Your order confirmed, dispatched, out for delivery and delivered."
+      },
+      "case_progress": {
+        "label": "Case progress",
+        "description": "Your case moving forward, and documents that have been reviewed."
+      },
+      "claim_progress": {
+        "label": "Return and claim progress",
+        "description": "A return or claim you raised, as it moves. Refunds are under payments."
+      },
+      "community": {
+        "label": "Replies and moderation",
+        "description": "Replies to what you posted, and whether a review or a profile change was published."
+      },
+      "membership_lifecycle": {
+        "label": "Membership",
+        "description": "Your membership starting, renewing, lapsing or ending."
+      },
+      "membership_reminders": {
+        "label": "Membership reminders",
+        "description": "A reminder before your membership expires, or when an allowance is running low."
+      },
+      "organization_membership": {
+        "label": "Your organisation",
+        "description": "Your role, your membership, and invitations you sent being accepted."
+      },
+      "enquiries": {
+        "label": "Enquiries",
+        "description": "Confirmation that a form you sent arrived, and replies to it."
+      },
+      "stock_and_holds": {
+        "label": "Stock and reservations",
+        "description": "Something you were waiting for is back, or a reservation is about to expire."
+      },
+      "watchlist": {
+        "label": "Your lists",
+        "description": "When something you favourited gets cheaper, or comes back in stock."
+      },
+      "account_updates": {
+        "label": "Account updates",
+        "description": "Your welcome message, and steps someone confirmed on a record about you."
+      },
+      "marketing": {
+        "label": "Offers and reminders",
+        "description": "Messages inviting you back. Off unless you switch them on."
       }
     }
   }

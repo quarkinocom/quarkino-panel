@@ -7,7 +7,7 @@ import { MissingValue } from "@/components/ui/missing-value";
 import { RelativeTime } from "@/components/ui/relative-time";
 import { StatusChip } from "@/components/ui/status-chip";
 import { cn } from "@/lib/cn";
-import { displayText, formatNumber, identifierProps } from "@/lib/format";
+import { displayText, formatNumber, identifierProps, scriptDirection } from "@/lib/format";
 
 import type { CellValue, Chip, Titled } from "./binding";
 import { PageIcon } from "./icons";
@@ -78,11 +78,23 @@ export function Cell({ kind, value }: { kind: ColumnKind; value: CellValue }) {
   if (typeof value === "boolean") return <>{t(value ? "yes" : "no")}</>;
   if (typeof value === "object") {
     if (Array.isArray(value)) {
-      return value.length === 0 ? (
-        <MissingValue reason={t("not-set")} />
-      ) : (
-        <Chips chips={value as readonly Chip[]} />
-      );
+      if (value.length === 0) return <MissingValue reason={t("not-set")} />;
+      const chips = value as readonly Chip[];
+      // A text column says several names as a line of words, joined the way
+      // the reader's language joins a list; each name keeps its own direction.
+      if (kind === "text") {
+        const parts = new Intl.ListFormat(locale, { type: "unit", style: "short" }).formatToParts(
+          chips.map(({ label }) => label),
+        );
+        return (
+          <span>
+            {parts.map((part, at) =>
+              part.type === "element" ? <bdi key={at}>{part.value}</bdi> : part.value,
+            )}
+          </span>
+        );
+      }
+      return <Chips chips={chips} />;
     }
     const one = value as Chip | Titled;
     if (isChip(one)) return <Chips chips={[one]} />;
@@ -102,9 +114,14 @@ export function Cell({ kind, value }: { kind: ColumnKind; value: CellValue }) {
               one.brief && "line-clamp-1",
             )}
           >
-            {/* In the page's direction, a Latin key in it isolated: `<bdi>` would
-                turn a Persian line that opens on one left to right. */}
-            <span>{displayText(one.subtitle, { locale })}</span>
+            {/* A Persian line keeps the page's direction, a Latin key in it isolated:
+                `<bdi>` would turn one that opens on a key left to right. Any other
+                line is as it came: a currency's sample price keeps its own marks. */}
+            {locale.startsWith("fa") && scriptDirection(one.subtitle) === "rtl" ? (
+              <span>{displayText(one.subtitle, { locale })}</span>
+            ) : (
+              <bdi>{one.subtitle}</bdi>
+            )}
           </span>
         )}
       </span>

@@ -7,7 +7,7 @@ import {
   listNotificationReminders,
 } from "@/lib/api/generated/quarkino-operations";
 import type { Answer, Body, Row } from "@/lib/api/shapes";
-import { formatList, formatNumber, toLatinDigits } from "@/lib/format";
+import { formatList, formatNumber, formatLanguage, toLatinDigits } from "@/lib/format";
 import type { StatusTone } from "@/components/ui/status-chip";
 import type {
   ChoiceSource,
@@ -38,6 +38,7 @@ import {
 } from "./lazy";
 import { Configuration } from "./Configuration";
 import { deliveries } from "./deliveries";
+import { EventAbout } from "./EventAbout";
 import { Events } from "./Events";
 import {
   audienceChip,
@@ -46,6 +47,7 @@ import {
   kindChip,
   KINDS,
   offset,
+  readableDescription,
   stepName,
   textsOf,
   thisChannel,
@@ -67,10 +69,11 @@ type Occurrence = Row<"listNotificationReminderOccurrences", "occurrences">;
 
 /* ---- Channels ----------------------------------------------------------- */
 
+// In the board's order: the ones that need someone first.
 const STATES: Record<string, (channel: Channel) => boolean> = {
-  active: (channel) => channel.isActive,
-  inactive: (channel) => !channel.isActive,
   trouble: inTrouble,
+  inactive: (channel) => !channel.isActive,
+  active: (channel) => channel.isActive,
 };
 
 const destinations = (channel: Channel, { words, locale }: Reading) => {
@@ -91,6 +94,8 @@ const channels: ListBinding<Channel> = {
   rowParams: ({ id }) => ({ id }),
   counts: [{ words: "count-total" }, { words: "count-active", filters: { state: "active" } }],
   searchText: (channel) => `${channel.name} ${channel.type}`,
+  // The states as the board's tabs, each with how many channels it holds.
+  tabsFrom: "state",
   filters: {
     kind: {
       key: "kind",
@@ -259,17 +264,17 @@ const texts: TableBlockBinding<TextOf> = {
   operation: getNotificationEvent,
   pick: perAnswer((event: NotificationEvent) => textsOf(event, locales)),
   rowId: ({ kind, audience, locale }) => `${kind}:${audience}:${locale}`,
-  rowName: ({ kind, audience, locale }, { words }) =>
+  rowName: ({ kind, audience, locale }, { words, locale: reader }) =>
     words("text-of", {
       kind: words(`kind.${kind}`),
-      language: locale,
+      language: formatLanguage(locale, { locale: reader }),
       audience: words(`audience.${audience}`),
     }),
   rowParams: ({ kind }) => ({ channelKind: kind }),
   empty: "no-texts",
   columns: {
     k: { value: ({ kind }, reading) => kindChip(kind, reading) },
-    l: { value: ({ locale }) => locale },
+    l: { value: ({ locale }, { locale: reader }) => formatLanguage(locale, { locale: reader }) },
     a: { value: ({ audience }, { words }) => words(`audience.${audience}`) },
   },
 };
@@ -278,7 +283,7 @@ const event: RecordBinding<NotificationEvent> = {
   kind: "record",
   source: thisEvent,
   title: (one) => one.label,
-  subtitle: (one) => (one.description ? `${one.key} · ${one.description}` : one.key),
+  subtitle: (one) => [one.key, readableDescription(one.description)].filter(Boolean).join(" · "),
   chips: (one, { words }) => [
     one.isEnabled
       ? { label: words("on"), tone: "success" }
@@ -296,10 +301,7 @@ const event: RecordBinding<NotificationEvent> = {
     "routes.routes": { kind: "custom", Component: Routes },
     "routes.variables": { kind: "custom", Component: Variables },
     // The server has a name for the group only in the list of events.
-    "routes.about": {
-      kind: "fields",
-      rows: { group: { value: (one: NotificationEvent) => one.group } },
-    },
+    "routes.about": { kind: "custom", Component: EventAbout },
     "texts.texts": texts,
   },
 };
@@ -412,7 +414,7 @@ const reminders: ListBinding<Reminder> = {
   rowParams: ({ key }) => ({ key }),
   counts: [{ words: "count-reminders" }],
   columns: {
-    r: { value: (one) => ({ title: one.label, subtitle: one.description }) },
+    r: { value: (one) => ({ title: one.label, subtitle: readableDescription(one.description) }) },
     ev: { value: (one) => one.eventKey },
     off: {
       value: (one, reading) =>
@@ -455,7 +457,8 @@ const reminder: RecordBinding<Reminder> = {
   kind: "record",
   source: thisReminder,
   title: (one) => one.label,
-  subtitle: (one) => [one.key, one.eventKey, one.description].filter(Boolean).join(" · "),
+  subtitle: (one) =>
+    [one.key, one.eventKey, readableDescription(one.description)].filter(Boolean).join(" · "),
   chips: (one, { words }) => [
     one.isEnabled
       ? { label: words("on"), tone: "success" }

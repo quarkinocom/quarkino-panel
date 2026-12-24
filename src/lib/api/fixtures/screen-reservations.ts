@@ -1,4 +1,5 @@
 import {
+  convertReservation,
   extendReservation,
   listReservations,
   releaseReservation,
@@ -82,6 +83,36 @@ export function reservationAnswers(): FixtureAnswer[] {
             : one,
         );
         return ok({ ok: true, expiresAt, overridden: false });
+      },
+    ],
+    [
+      convertReservation,
+      ({ params, body }) => {
+        const found = holds.find(({ id }) => id === params.id);
+        if (!found)
+          return refuse(404, "NOT_FOUND", "order_desk.hold_not_found", "There is no such hold.");
+        if (found.status !== "active" && found.status !== "expiring")
+          return refuse(409, "CONFLICT", "order_desk.hold_not_active", "This hold is not on.");
+        if (found.holder.kind === "draft")
+          return refuse(409, "CONFLICT", "order_desk.piece_already_on_draft", "It is on a draft.");
+        const orderId = String(body.orderId);
+        holds = holds.map((one) =>
+          one.id === found.id ? { ...one, holder: { kind: "draft", orderId } } : one,
+        );
+        // The draft as far as these holds know it: the order desk's own fixtures
+        // answer what it holds and costs when it is read.
+        return ok({
+          order: {
+            id: orderId,
+            orderNumber: orderId,
+            status: "draft",
+            paymentStatus: "PENDING",
+            totalCents: 0,
+            lines: [],
+          },
+          couponsDropped: [],
+          problems: [],
+        });
       },
     ],
     [

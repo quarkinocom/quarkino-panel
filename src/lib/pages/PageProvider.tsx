@@ -1,18 +1,18 @@
 "use client";
 import { useQueryClient } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import * as React from "react";
 
 import { useToast } from "@/components/ui/toast";
 import { isLocale } from "@/i18n/config";
 import { useSwitchLocale } from "@/i18n/useSwitchLocale";
-import { isAppError } from "@/lib/api/app-error";
 import { isFileAnswer, saveFile } from "@/lib/api/file-answer";
 import type { ListQuery } from "@/lib/api/list-query";
 import type { Operation } from "@/lib/api/operations";
 import { useApi, useApiMutation, useDetail } from "@/lib/api/react/hooks";
 import { useSession } from "@/lib/api/react/SessionProvider";
+import { useStepUpGate } from "@/lib/api/react/step-up";
 import { useKeyRoot } from "@/lib/api/react/useKeyRoot";
 import { formatMoney, formatNumber } from "@/lib/format";
 
@@ -24,6 +24,7 @@ import type {
   RecordSource,
   RequestParts,
 } from "./binding";
+import { attemptsOf, endsTheAttempt } from "./attempts";
 import { fillPath, type PageAction, type PageConfig } from "./schema";
 
 /** The screen's own words, by the keys its config holds. */
@@ -63,6 +64,12 @@ interface PageState {
   viewHref: (view: string, params?: PageParams) => string;
   /** Calls a write, then reads the page again. An answer that is a file is saved. */
   perform: (operation: Operation, parts?: RequestParts) => Promise<unknown>;
+  /**
+   * The page has been sent to another address and is still drawn here. A form
+   * is held still until it goes: the next page can take seconds, and a save
+   * pressed again meanwhile is the same record made twice.
+   */
+  leaving: boolean;
 }
 
 const PageContext = React.createContext<PageState | null>(null);
@@ -110,11 +117,17 @@ export function PageProvider({
   const root = useKeyRoot();
   const locale = useLocale();
   const router = useRouter();
+  const pathname = usePathname();
+  // Where the page was when it was sent away. Once the address moves, it is not
+  // leaving any more, whatever stays drawn.
+  const [leavingFrom, setLeavingFrom] = React.useState<string | null>(null);
+  const leaving = leavingFrom !== null && leavingFrom === pathname;
   const queryClient = useQueryClient();
   const { offers, signOut } = useSession();
   const { switchLocale } = useSwitchLocale();
   /** The keys of the attempts nobody has heard the end of, by what they ask. */
-  const attempts = React.useRef(new Map<string, string>());
+  const attempts = attemptsOf(queryClient);
+  const stepUp = useStepUpGate();
   const [opened, setOpened] = React.useState<OpenDialog | null>(null);
 
   // `none`: the page's reads are several resources, and `refresh` names them all.
@@ -185,8 +198,14 @@ export function PageProvider({
     opened,
     setOpened,
     viewHref,
+    leaving,
     tools: {
-      go: (view, own) => router.push(viewHref(view, own)),
+      go: (view, own) => {
+        const href = viewHref(view, own);
+        // Only for another address: one that only changes the query never leaves.
+        if (href.split(/[?#]/)[0] !== pathname) setLeavingFrom(pathname);
+        router.push(href);
+      },
       open: (dialog, record, name = NO_SUBJECT.name) =>
         setOpened({ dialog, subject: { ...NO_SUBJECT, record, name } }),
       refresh: () => refresh(),
@@ -210,20 +229,22 @@ export function PageProvider({
       return query ? `${href}?${new URLSearchParams(query)}` : href;
     },
     perform: async (operation, parts) => {
-      const asked = JSON.stringify([operation.id, params, parts]);
+      // One intent is one request: the same operation, on the same record, with
+      // the same input, in the same workspace. Input that changes is another.
+      const asked = JSON.stringify([root.backend, root.workspace, operation.id, params, parts]);
       const key = operation.idempotent
-        ? (parts?.idempotencyKey ?? attempts.current.get(asked) ?? crypto.randomUUID())
+        ? (parts?.idempotencyKey ?? attempts.get(asked) ?? crypto.randomUUID())
         : undefined;
-      if (key) attempts.current.set(asked, key);
+      if (key) attempts.set(asked, key);
       let answer: unknown;
       try {
+        // A step-up runs it again inside, with the same key.
         answer = await mutateAsync({ operation, parts, key });
-        attempts.current.delete(asked);
+        attempts.delete(asked);
       } catch (error) {
-        // A refusal ends the attempt. Without an answer it may have happened, and
-        // pressing the button again has to ask about the same one.
-        if (isAppError(error) && error.status > 0 && error.status < 500)
-          attempts.current.delete(asked);
+        // An answer on the merits ends the attempt. Without one it may have
+        // happened, and pressing again has to ask about the same one.
+        if (endsTheAttempt(error, stepUp?.adapter.required)) attempts.delete(asked);
         throw error;
       }
       if (isFileAnswer(answer)) {

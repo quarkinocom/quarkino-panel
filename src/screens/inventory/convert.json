@@ -507,8 +507,22 @@
       "The location it leaves does not hold that many."
     ],
     "transfer-no-place": [
-      "یکی از این دو انبار پیدا نشد. شناسه‌ها را بررسی کنید.",
-      "One of the two locations was not found. Check the ids."
+      "یکی از این دو انبار برای این کالا پیدا نشد. انبارها دوباره خوانده شدند؛ دوباره انتخاب کنید.",
+      "One of the two locations was not found for this unit. The locations have been read again: choose again."
+    ],
+    "location-default": ["{name} (پیش‌فرض)", "{name} (default)"],
+    "location-unlisted": ["{id} (دیگر فهرست نمی‌شود)", "{id} (no longer listed)"],
+    "no-locations": [
+      "هنوز هیچ انباری تعریف نشده است، پس جایی برای جابه‌جایی نیست.",
+      "There are no stock locations yet, so there is nowhere to move stock."
+    ],
+    "one-location": [
+      "هر سازمان فقط یک انبار دارد، پس جای دیگری برای جابه‌جایی نیست.",
+      "Each organisation has only one stock location, so there is nowhere else to move stock to."
+    ],
+    "locations-hidden": [
+      "شما اجازه‌ی دیدن انبارها را ندارید، پس نمی‌توانید موجودی را جابه‌جا کنید.",
+      "You may not see the stock locations, so you cannot move stock between them."
     ],
     "transfer-unanswered": [
       "پاسخی نیامد و معلوم نیست جابه‌جا شده است یا نه. همین را دوباره بفرستید؛ فقط یک بار انجام می‌شود.",
@@ -577,23 +591,20 @@
           {
             "k": "from",
             "label": ["از انبار", "From location"],
-            "type": "text",
+            "type": "select",
             "req": true,
             "w": "half",
-            "help": [
-              "شناسهٔ انباری که موجودی از آن برداشته می‌شود.",
-              "The id of the location the stock leaves."
-            ]
+            "help": ["انباری که موجودی از آن برداشته می‌شود.", "The location the stock leaves."]
           },
           {
             "k": "to",
             "label": ["به انبار", "To location"],
-            "type": "text",
+            "type": "select",
             "req": true,
             "w": "half",
             "help": [
-              "شناسهٔ انباری که موجودی به آن می‌رود؛ با مبدأ یکی نباشد.",
-              "The id of the location it goes to; not the same as the first."
+              "انباری که موجودی به آن می‌رود؛ با مبدأ یکی نباشد.",
+              "The location it goes to; not the same as the first."
             ]
           },
           {

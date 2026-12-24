@@ -497,6 +497,16 @@
       "at": "dialogs.price.fields.cmp",
       "kind": "money",
       "why": "An amount."
+    },
+    {
+      "at": "views.list.columns.loc",
+      "kind": "text",
+      "why": "A language is named in the reader's words, not shown as its code, so it is drawn as words: the code look (monospace, left to right) is for identifiers."
+    },
+    {
+      "at": "views.detail.tabs.translations.main.translation-group.columns.loc",
+      "kind": "text",
+      "why": "A language is named in the reader's words, not shown as its code, so it is drawn as words: the code look (monospace, left to right) is for identifiers."
     }
   ],
   "text": {

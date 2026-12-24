@@ -1562,6 +1562,8 @@ export const sampleDescribedFields: DescribedField[] = [
   },
   { name: "tier", kind: "select", type: "string", options: ["basic", "priority"] },
   { name: "sandbox", kind: "boolean", type: "boolean" },
+  { name: "status_page", kind: "url", type: "string" },
+  { name: "signing_key", kind: "secret", type: "string", secret: true, multiline: true },
   { name: "callback_url", kind: "text", type: "string", systemOwned: true },
 ];
 

@@ -28,6 +28,8 @@ test("the list draws each address with its consent and where it came from", asyn
   assert.ok(within(row).getByText("Subscribed"));
   assert.ok(within(row).getByText("Checkout"));
   assert.ok(within(row).getByText("Negar Rezaei"));
+  // An address is read as words, not drawn as an identifier.
+  assert.equal(within(row).getByText("negar@example.test").closest(".font-mono"), null);
   const left = await screen.findByRole("row", { name: /reza@example\.test/ });
   assert.ok(within(left).getByText("Unsubscribed"));
   assert.deepEqual(

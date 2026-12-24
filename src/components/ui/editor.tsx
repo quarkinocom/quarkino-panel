@@ -74,6 +74,8 @@ export interface EditorInsertion {
   label: string;
   /** What lands at the caret. */
   text: string;
+  /** A quieter second line, read after the label: what a value looks like, say. */
+  description?: string;
 }
 
 export interface EditorProps extends Omit<React.ComponentPropsWithoutRef<"div">, "onChange"> {

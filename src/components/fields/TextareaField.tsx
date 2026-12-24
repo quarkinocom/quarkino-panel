@@ -38,8 +38,10 @@ const TextMeasure = dynamic(() => import("./TextMeasure"), {
  * - `insert` (with `insertLabel`): pieces of text offered from a menu and put
  *   in at the caret, so a placeholder is chosen rather than typed from memory.
  * - `measure`: `"length"` counts characters for a destination with no stated
- *   limit; `"sms"` counts the text messages it is sent as, GSM-7 or UCS-2.
- *   `cutAt` says where the destination stops reading.
+ *   limit; `"sms"` counts the text messages it is sent as, GSM-7 or UCS-2,
+ *   by the part sizes in `smsParts` (`{ gsm7: { single, each }, ucs2: … }`),
+ *   and in characters only without them. `cutAt` says where the destination
+ *   stops reading.
  */
 export function TextareaField({
   field,
@@ -98,6 +100,8 @@ export function TextareaField({
             text={current}
             kind={measure}
             cutAt={typeof config.cutAt === "number" ? config.cutAt : undefined}
+            // Read where it is used, so the alphabet tables load only with the count.
+            parts={config.smsParts}
           />
         )}
       </div>

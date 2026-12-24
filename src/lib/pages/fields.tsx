@@ -11,7 +11,7 @@ import { PasswordInput } from "@/components/ui/password-input";
 import { TagsInput } from "@/components/ui/tags-input";
 import { Textarea } from "@/components/ui/textarea";
 import { registerField, type FieldControlProps } from "@/lib/forms/registry";
-import type { FieldMetadata } from "@/lib/forms/types";
+import type { FieldMetadata, FormValues } from "@/lib/forms/types";
 
 import type { FieldBinding, FieldChoice, Reading } from "./binding";
 import { instantOf } from "./instant";
@@ -199,6 +199,7 @@ export function fieldMetadata(
     chosen,
     reading,
     about,
+    values = {},
     describe,
   }: {
     t: PageText;
@@ -210,6 +211,8 @@ export function fieldMetadata(
     reading: Reading;
     /** The record the form is about. */
     about?: unknown;
+    /** The form's values as they stand, by request property. */
+    values?: FormValues;
     /** Puts an option's description beside its label. */
     describe: (label: string, description: string) => string;
   },
@@ -285,7 +288,7 @@ export function fieldMetadata(
       autocomplete: binding.autocomplete,
       prefix: field.prefix,
       rows,
-      ...binding.config?.(reading, about as never),
+      ...binding.config?.(reading, about as never, values),
     },
   };
 }

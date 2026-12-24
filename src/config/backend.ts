@@ -23,6 +23,7 @@
  *   3. Nothing else. The base wires the rest.
  */
 import { quarkinoAdapter } from "@/lib/api/adapters/quarkino";
+import { quarkinoStillRunning } from "@/lib/api/adapters/quarkino-attempts";
 import { quarkinoBranding } from "@/lib/api/adapters/quarkino-config";
 import { quarkinoStepUp } from "@/lib/api/adapters/quarkino-step-up";
 import type { ListAdapter } from "@/lib/api/adapter";
@@ -80,6 +81,13 @@ export const extendFixtures: FixtureExtension | undefined = (base) => async (spe
  * `null` where a backend has none; then such a refusal is an action's own error.
  */
 export const stepUp: StepUpFactory | null = quarkinoStepUp;
+
+/**
+ * Whether a refusal says the same attempt is still running on the server. The
+ * key it went under is kept, so pressing again asks about that attempt and does
+ * not make a second one.
+ */
+export const stillRunning: (error: unknown) => boolean = quarkinoStillRunning;
 
 /**
  * The backend's public configuration, as the payload `parseBranding` reads.
@@ -190,9 +198,15 @@ export const experimentalOperations: readonly string[] = [
   // first or does the second.
   "listLabelsOnRecord",
   "updateLabel",
+  // The stock locations a transfer moves between: without the list, the move of
+  // stock asks for raw location ids. It does not yet say what each one holds.
+  "listStockLocations",
   // Opening a return for a customer at the desk: the customer's own way is the
   // only promised one, and a phoned-in return has nowhere else to go.
   "raiseClaimAtDesk",
+  // Deleting a tax zone no rate names: without it a zone made by mistake stays
+  // in every zone list for good. The server refuses a named or default zone.
+  "deleteTaxZone",
   // Whether the signed-in account has a password: the account page says so beside
   // the roles. Nothing promised answers it.
   "getMyAccountSecurity",

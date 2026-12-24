@@ -141,6 +141,12 @@ export interface FieldInsertion {
   label: string;
   /** What lands in the value. */
   text: string;
+  /**
+   * A second, quieter line under the label: what a value looks like, say. It
+   * describes the item rather than naming it, so the item is still called by
+   * its label alone.
+   */
+  description?: string;
 }
 
 /**
@@ -157,13 +163,14 @@ export function insertionsOf(field: FieldMetadata): FieldInsertion[] {
   return raw.flatMap((entry, index): FieldInsertion[] => {
     if (typeof entry === "string") return entry ? [{ key: entry, label: entry, text: entry }] : [];
     if (!entry || typeof entry !== "object") return [];
-    const { text, label, key } = entry as Record<string, unknown>;
+    const { text, label, key, description } = entry as Record<string, unknown>;
     if (typeof text !== "string" || !text) return [];
     return [
       {
         key: typeof key === "string" && key ? key : `${index}:${text}`,
         label: typeof label === "string" && label ? label : text,
         text,
+        ...(typeof description === "string" && description ? { description } : {}),
       },
     ];
   });

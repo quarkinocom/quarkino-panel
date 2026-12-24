@@ -183,7 +183,7 @@ export const config: PageConfig = {
         {
           id: "e",
           label: "views.attempts.columns.e.label",
-          kind: "code",
+          kind: "text",
         },
         {
           id: "r",

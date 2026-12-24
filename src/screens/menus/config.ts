@@ -42,6 +42,12 @@ export const config: PageConfig = {
           to: "view:form",
         },
       ],
+      filters: [
+        {
+          id: "created",
+          label: "views.list.filters.created.label",
+        },
+      ],
       columns: [
         {
           id: "name",

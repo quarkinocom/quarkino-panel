@@ -30,6 +30,8 @@ export interface Session {
    * first guess at what to ask for: the backend has the last word.
    */
   twoFactor: boolean;
+  /** A passkey is enrolled, so a passkey may be offered where the operator proves it again. */
+  hasPasskey: boolean;
   /** Nothing but replacing the password is allowed until it is replaced. */
   passwordChangeRequired: boolean;
   /** The backend that answered. */
@@ -66,6 +68,7 @@ export function readSession(body: unknown, backend: string): Session | null {
     displayName: displayNameOf(record) || (asString(record.email) ?? ""),
     capabilities: readCapabilities(record),
     twoFactor: asRecord(record.twoFactor)?.enabled === true,
+    hasPasskey: asRecord(record.twoFactor)?.hasPasskey === true,
     passwordChangeRequired: record.passwordChangeRequired === true,
     backend,
   };
@@ -94,6 +97,7 @@ export function restoreSession(value: unknown): Session | null {
     displayName: asString(record.displayName) ?? asString(record.email) ?? "",
     capabilities: Object.freeze([...new Set(capabilities)]),
     twoFactor: record.twoFactor === true,
+    hasPasskey: record.hasPasskey === true,
     passwordChangeRequired: record.passwordChangeRequired === true,
     backend,
   };

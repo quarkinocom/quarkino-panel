@@ -136,7 +136,8 @@ test("the same form edits a record, and never sends the code", async () => {
   assert.equal(name.value, "Euro");
   fireEvent.change(name, { target: { value: "The euro" } });
   fireEvent.submit(document.querySelector("form")!);
-  await waitFor(() => assert.deepEqual(pushed, ["/system/currencies"]));
+  // A saved edit goes back to the record it changed.
+  await waitFor(() => assert.deepEqual(pushed, ["/system/currencies/EUR"]));
   const [saved] = writes(sent);
   assert.equal(`${saved!.method} ${saved!.path}`, "PATCH /admin/currencies/EUR");
   const body = saved!.body as Record<string, unknown>;

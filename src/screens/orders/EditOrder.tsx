@@ -46,10 +46,10 @@ const REASONS: Readonly<Record<string, string>> = {
   "order_desk.edit_address_frozen": "gone",
 };
 /** What the server means where it names no reason of its own. */
-const FROZEN_ADDRESS = "order_desk.edit_address_frozen";
+export const FROZEN_ADDRESS = "order_desk.edit_address_frozen";
 const FROZEN_LINES = "order_desk.edit_lines_frozen";
 
-const because = (key: string | null | undefined, words: Words) =>
+export const because = (key: string | null | undefined, words: Words) =>
   words(`frozen.${(key && REASONS[key]) || "other"}`);
 
 /** What the server still lets change of a placed order, and why the rest is frozen. */

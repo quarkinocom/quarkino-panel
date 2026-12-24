@@ -1,5 +1,6 @@
 import {
   createShippingCarrier,
+  createShippingMethod,
   createShippingRate,
   createShippingZone,
   deleteShippingCarrier,
@@ -17,7 +18,7 @@ import {
   updateShippingZone,
 } from "@/lib/api/generated/quarkino-operations";
 import type { Answer, Row } from "@/lib/api/shapes";
-import { formatList, META_SEPARATOR, minorUnitDigits } from "@/lib/format";
+import { currencyName, formatList, META_SEPARATOR, minorUnitDigits } from "@/lib/format";
 import type {
   Chip,
   ColumnBindings,
@@ -152,16 +153,17 @@ export const METHODS: HubList<Method> = {
     { id: "p", label: "words.priced", kind: "text" },
     { id: "n", label: "words.needs", kind: "chips" },
     { id: "w", label: "words.warning", kind: "chips" },
-    { id: "e", label: "words.on", kind: "chip" },
+    { id: "e", label: "words.on", kind: "toggle" },
   ],
-  card: { title: "m", chips: ["e"], meta: ["t", "p"] },
+  card: { title: "m", chips: ["t"], meta: ["p"], end: "e" },
   cells: {
     m: { value: ({ key, title }) => ({ title, subtitle: key }), sort: "title" },
     t: { value: kindOf },
     p: { value: pricedBy },
     n: { value: needsOf },
     w: { value: warningsOf },
-    e: { value: state },
+    // Switched at once, either way, with an undo in its toast.
+    e: { value: isOn, toggle: { on: "switch-on", off: "switch-off" } },
   },
   rowActions: [
     { id: "edit", ...EDIT, operation: updateShippingMethod, to: "view:methodForm" },
@@ -170,11 +172,25 @@ export const METHODS: HubList<Method> = {
       label: "words.switch-off",
       icon: "pause",
       operation: updateShippingMethod,
-      to: "dialog:disableMethod",
+      toast: "words.switched-off",
+    },
+    {
+      id: "switch-on",
+      label: "words.switch-on",
+      icon: "play",
+      operation: updateShippingMethod,
+      toast: "words.switched-on",
     },
     { id: "delete-method", ...DELETE, operation: deleteShippingMethod, to: "dialog:deleteMethod" },
   ],
   open: "view:method",
+  add: {
+    id: "new-method",
+    label: "words.new-method",
+    icon: "plus",
+    operation: createShippingMethod,
+    to: "view:methodForm",
+  },
   empty: "no-methods",
   search: "search-methods",
 };
@@ -416,9 +432,14 @@ export const newRateFields: FieldBindings = {
       operation: listCurrencies,
       // One whose smallest unit the panel would count otherwise is not offered:
       // its fee would be saved ten or a hundred times too large.
-      choice: ({ code, isActive, minorUnit, name }: Row<"listCurrencies", "currencies">) =>
+      choice: (
+        { code, isActive, minorUnit, name }: Row<"listCurrencies", "currencies">,
+        _page: unknown,
+        _about: unknown,
+        reading: Reading,
+      ) =>
         isActive !== false && minorUnitDigits(code) === minorUnit
-          ? { value: code, label: `${name} (${code})` }
+          ? { value: code, label: `${currencyName(code, name, reading)} (${code})` }
           : null,
     },
   },

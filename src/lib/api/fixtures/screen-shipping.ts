@@ -168,6 +168,12 @@ const seedCarriers = (): Carrier[] => [
     sortOrder: 2,
     settings: { serviceLevel: "express", maxParcels: 3 },
   }),
+  // Its region was set before the provider declared its settings.
+  carrier("car_lockers_old", "Old lockers", {
+    providerKey: "parcel_example",
+    sortOrder: 3,
+    settings: { serviceLevel: "standard", region: "north" },
+  }),
 ];
 
 /** What a field of a rule type is described with, as the server answers it. */
@@ -196,9 +202,44 @@ const ruleField = (
   ...own,
 });
 const minor = { unit: "minor", currency: "order" } as const;
+const grams = { unit: "grams" } as const;
+
+type RuleType = Answer<"getShippingDescriptors">["ruleTypes"][number];
+const described = (
+  kind: RuleType["kind"],
+  type: string,
+  label: string,
+  fields: RuleField[],
+  atLeastOneOf: string[] = [],
+): RuleType => ({
+  type,
+  kind,
+  labelKey: `shipping.rule_type.${type}`,
+  label,
+  atLeastOneOf,
+  fields,
+});
+const gate = (type: string, label: string, fields: RuleField[], oneOf?: string[]) =>
+  described("gate", type, label, fields, oneOf);
+const rateRule = (type: string, label: string, fields: RuleField[]) =>
+  described("rate", type, label, fields);
+const fee = (type: string) => ruleField(type, "amountMinor", "Fee", { ...minor, required: true });
+/** A rate's own currency: absent, its amounts are in the order's. */
+const currency = (type: string) => ruleField(type, "currency", "Currency", { type: "string" });
+/** The bands of a tiered rate, each up to its bound, with its fee. */
+const tiers = (type: string, bound: RuleField): RuleField =>
+  ruleField(type, "tiers", "Tiers", {
+    type: "list",
+    required: true,
+    fields: [
+      bound,
+      ruleField(type, "tiers.amountMinor", "Fee", { ...minor, required: true }),
+      ruleField(type, "tiers.currency", "Currency", { type: "string" }),
+    ].map((one) => ({ ...one, key: one.key.replace("tiers.", ""), fields: null })),
+  });
 
 /** What the server's registries hold, as `GET /admin/shipping/descriptors` answers. */
-const DESCRIPTORS: Answer<"getShippingDescriptors"> = {
+export const DESCRIPTORS: Answer<"getShippingDescriptors"> = {
   lists: {
     productKinds: [
       { value: "PHYSICAL", label: "Physical goods" },
@@ -210,61 +251,107 @@ const DESCRIPTORS: Answer<"getShippingDescriptors"> = {
     timeZones: ["UTC", "Asia/Dubai", "Asia/Tehran", "Europe/Berlin"],
   },
   ruleTypes: [
-    {
-      type: "product_kind",
-      kind: "gate",
-      labelKey: "shipping.rule_type.product_kind",
-      label: "Product kind",
-      atLeastOneOf: [],
-      fields: [
-        ruleField("product_kind", "kinds", "Kinds", {
+    gate(
+      "destination",
+      "Destination",
+      [
+        ruleField("destination", "countries", "Countries", { type: "string_list" }),
+        ruleField("destination", "regions", "Regions", { type: "string_list" }),
+      ],
+      ["countries", "regions"],
+    ),
+    gate(
+      "weight_range",
+      "Weight range",
+      [
+        ruleField("weight_range", "minGrams", "Minimum weight", grams),
+        ruleField("weight_range", "maxGrams", "Maximum weight", grams),
+      ],
+      ["minGrams", "maxGrams"],
+    ),
+    gate("dimension_limit", "Size limit", [
+      ruleField("dimension_limit", "maxMm", "Longest side", { unit: "mm", required: true }),
+    ]),
+    gate(
+      "order_value_range",
+      "Order value range",
+      [
+        ruleField("order_value_range", "minMinor", "Minimum order value", minor),
+        ruleField("order_value_range", "maxMinor", "Maximum order value", minor),
+      ],
+      ["minMinor", "maxMinor"],
+    ),
+    gate(
+      "item_count",
+      "Item count",
+      [
+        ruleField("item_count", "min", "Fewest items", { unit: "items" }),
+        ruleField("item_count", "max", "Most items", { unit: "items" }),
+      ],
+      ["min", "max"],
+    ),
+    ...(["category_allow", "category_deny"] as const).map((type) =>
+      gate(type, type === "category_allow" ? "Only these collections" : "Not these collections", [
+        ruleField(type, "collections", "Collections", {
           type: "string_list",
-          list: "productKinds",
+          list: "entries",
           required: true,
         }),
-      ],
-    },
-    {
-      type: "flat",
-      kind: "rate",
-      labelKey: "shipping.rule_type.flat",
-      label: "Flat fee",
-      atLeastOneOf: [],
-      fields: [
-        ruleField("flat", "amountMinor", "Fee", { ...minor, required: true }),
-        ruleField("flat", "currency", "Currency", { type: "string" }),
-      ],
-    },
-    {
-      type: "free_over_threshold",
-      kind: "rate",
-      labelKey: "shipping.rule_type.free_over_threshold",
-      label: "Free over an amount",
-      atLeastOneOf: [],
-      fields: [
-        ruleField("free_over_threshold", "thresholdMinor", "Threshold", {
-          ...minor,
-          required: true,
-        }),
-      ],
-    },
-    {
-      type: "tiered_by_price",
-      kind: "rate",
-      labelKey: "shipping.rule_type.tiered_by_price",
-      label: "Tiers by order value",
-      atLeastOneOf: [],
-      fields: [
-        ruleField("tiered_by_price", "tiers", "Tiers", {
-          type: "list",
-          required: true,
-          fields: [
-            ruleField("tiered_by_price", "tiers.upToMinor", "Up to", minor),
-            ruleField("tiered_by_price", "tiers.amountMinor", "Fee", { ...minor, required: true }),
-          ].map((one) => ({ ...one, key: one.key.replace("tiers.", ""), fields: null })),
-        }),
-      ],
-    },
+      ]),
+    ),
+    gate("product_kind", "Product kind", [
+      ruleField("product_kind", "kinds", "Kinds", {
+        type: "string_list",
+        list: "productKinds",
+        required: true,
+      }),
+    ]),
+    gate("customer_group", "Customer group", [
+      ruleField("customer_group", "groups", "Groups", { type: "string_list", required: true }),
+    ]),
+    rateRule("flat", "Flat fee", [fee("flat"), currency("flat")]),
+    rateRule("tiered_by_price", "Tiers by order value", [
+      tiers("tiered_by_price", ruleField("tiered_by_price", "tiers.upToMinor", "Up to", minor)),
+    ]),
+    rateRule("tiered_by_weight", "Tiers by weight", [
+      tiers("tiered_by_weight", ruleField("tiered_by_weight", "tiers.upToGrams", "Up to", grams)),
+    ]),
+    rateRule("per_item", "Per item", [fee("per_item"), currency("per_item")]),
+    rateRule("per_kg", "Per kilogram", [fee("per_kg"), currency("per_kg")]),
+    rateRule("free_over_threshold", "Free over an amount", [
+      ruleField("free_over_threshold", "thresholdMinor", "Threshold", { ...minor, required: true }),
+    ]),
+    rateRule("handling_fee", "Handling fee", [fee("handling_fee"), currency("handling_fee")]),
+    rateRule("percent_of_subtotal", "Share of the order value", [
+      ruleField("percent_of_subtotal", "basisPoints", "Share", {
+        unit: "basis_points",
+        required: true,
+      }),
+    ]),
+    rateRule("provider_quote", "Carrier quote", [
+      ruleField("provider_quote", "carrierKey", "Carrier", { type: "string", required: true }),
+    ]),
+    rateRule("volumetric_weight", "Volumetric weight", [
+      ruleField("volumetric_weight", "amountMinorPerKg", "Fee per kilogram", {
+        unit: "minor_per_kg",
+        currency: "order",
+        required: true,
+      }),
+      ruleField("volumetric_weight", "divisor", "Divisor", { required: true, minimum: 1 }),
+      currency("volumetric_weight"),
+    ]),
+    rateRule("fragile_surcharge", "Fragile surcharge", [
+      fee("fragile_surcharge"),
+      currency("fragile_surcharge"),
+    ]),
+    // A module's own: drawn from what it declares, words and all.
+    rateRule("pallet_surcharge", "Pallet surcharge", [
+      ruleField("pallet_surcharge", "amountMinor", "Fee per pallet", { ...minor, required: true }),
+      ruleField("pallet_surcharge", "pallets", "Pallets", { unit: "items", maximum: 40 }),
+      ruleField("pallet_surcharge", "lift", "Tail lift", { type: "boolean" }),
+    ]),
+    // A module's own that declares nothing: it is kept as it came.
+    { ...rateRule("lottery", "Lucky draw", []), fields: null },
   ],
   carrierProviders: [
     {
@@ -313,17 +400,24 @@ const DESCRIPTORS: Answer<"getShippingDescriptors"> = {
   ],
 };
 
-/** A carrier's settings against what its provider declares: a key it does not name is refused. */
+/**
+ * A carrier's settings against what its provider declares: a key it does not
+ * name is refused, unless the carrier already held it, which an edit takes and
+ * drops.
+ */
 const settingsFit = (
   providerKey: string | undefined,
   settings: Carrier["settings"],
+  stored?: Carrier["settings"],
 ): RawResponse | null => {
   const declared = DESCRIPTORS.carrierProviders.find(
     ({ key }) => key === providerKey,
   )?.configFields;
   if (!declared || !settings) return null;
   const names = new Set(declared.map(({ name }) => name));
-  const unknown = Object.keys(settings).filter((key) => !names.has(key));
+  const unknown = Object.keys(settings).filter(
+    (key) => !names.has(key) && !(stored && Object.hasOwn(stored, key)),
+  );
   const missing = declared.filter(
     ({ name, required }) => required && [undefined, null, ""].includes(settings[name] as never),
   );
@@ -606,8 +700,19 @@ export function shippingAnswers(): FixtureAnswer[] {
         };
         const refused =
           secretInSettings(own.settings) ??
-          settingsFit(own.providerKey ?? found.providerKey, own.settings);
+          settingsFit(own.providerKey ?? found.providerKey, own.settings, found.settings);
         if (refused) return refused;
+        // What the provider does not declare is let go.
+        const declared = DESCRIPTORS.carrierProviders.find(
+          ({ key }) => key === (own.providerKey ?? found.providerKey),
+        )?.configFields;
+        if (declared && own.settings) {
+          own.settings = Object.fromEntries(
+            Object.entries(own.settings).filter(([key]) =>
+              declared.some(({ name }) => name === key),
+            ),
+          );
+        }
         // `null` takes one away, an empty text leaves it, and what is not named stays.
         const fields = new Set(found.credentialFields);
         for (const [name, secret] of Object.entries(credentials)) {

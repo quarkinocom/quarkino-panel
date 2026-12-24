@@ -14,9 +14,9 @@ export function quarkinoStepUp({ session, auth }: StepUpContext): StepUpAdapter 
     return {
       granted: false,
       error,
-      // An operator whose only second factor is a passkey is not reported
-      // as having one, and is refused a password all the same. The refusal
-      // names a code, so a code is what the dialog asks for next.
+      // The backend asks a code of an operator with a second factor and
+      // refuses a password. Where the session was read before it said so,
+      // the refusal names a code, and a code is what the dialog asks next.
       ...(error.key === "security.code_invalid" ? { factor: "code" as const } : {}),
     };
   };
@@ -33,10 +33,9 @@ export function quarkinoStepUp({ session, auth }: StepUpContext): StepUpAdapter 
       }
     },
     passkey: {
-      // The contract does not say whether the operator has a passkey, only
-      // that they have a second factor, which a passkey counts as. One without
-      // is told so by the server's own refusal, and the code is still there.
-      offered: () => session?.twoFactor === true && supportsPasskeys(),
+      // Only to an operator the backend says has a passkey enrolled
+      // (`twoFactor.hasPasskey`), in a browser that can answer with one.
+      offered: () => session?.hasPasskey === true && supportsPasskeys(),
       prove: async (signal) => {
         let options: unknown;
         try {

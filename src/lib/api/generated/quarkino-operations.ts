@@ -342,6 +342,7 @@ export {
   listProductUnitMovements,
   listProductUnits,
   listStock,
+  listStockLocations,
   listStockReasons,
   listStocktakeLines,
   listStocktakes,
@@ -538,6 +539,7 @@ export {
   listMediaFolders,
   listMediaUsages,
   listOrphanMedia,
+  mintMediaPrivateLink,
   mintMediaUploadGrant,
   setMediaFocalPoint,
   setMediaPoster,
@@ -576,6 +578,7 @@ export {
 } from "./operations/navigation.ts";
 export {
   exportNewsletterSubscribers,
+  getNewsletterSubscriber,
   listNewsletterSubscribers,
 } from "./operations/newsletter.ts";
 export {
@@ -842,6 +845,22 @@ export {
   updateSpecFormKey,
 } from "./operations/spec-forms.ts";
 export {
+  cancelStorageMigration,
+  clearStorageMigrationSource,
+  createStorageLocation,
+  deleteStorageLocation,
+  getStorageMigration,
+  getStorageStatus,
+  listStorageLocations,
+  listStorageMigrations,
+  setStorageFallbackLocation,
+  setStorageMirrorLocation,
+  setStoragePrivateLocation,
+  startStorageMigration,
+  testStorageLocation,
+  updateStorageLocation,
+} from "./operations/storage.ts";
+export {
   downloadSubmissionFile,
   getSubmission,
   listSubmissions,
@@ -865,6 +884,7 @@ export {
   createTaxClass,
   createTaxRate,
   createTaxZone,
+  deleteTaxClass,
   deleteTaxRate,
   deleteTaxZone,
   getCustomerTaxProfile,

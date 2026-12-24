@@ -225,5 +225,12 @@
       "{count, plural, other {# in the admin panel}}"
     ],
     "count-failed": ["{count, plural, other {# ناموفق}}", "{count, plural, other {# failed}}"]
-  }
+  },
+  "kinds": [
+    {
+      "at": "views.attempts.columns.e",
+      "kind": "text",
+      "why": "An email address is read as words, as the board draws it: the code look (monospace) is for ids and keys."
+    }
+  ]
 }

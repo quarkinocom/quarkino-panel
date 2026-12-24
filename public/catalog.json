@@ -1,6 +1,6 @@
 {
   "formatVersion": 1,
-  "generatedAt": "2026-12-24T08:39:46.306Z",
+  "generatedAt": "2026-12-24T08:58:34.114Z",
   "entries": [
     {
       "name": "Button",
@@ -6625,7 +6625,7 @@
       "importPath": "@/components/ui/table",
       "sourcePath": "src/components/ui/table.tsx",
       "kind": "primitive",
-      "summary": "Rows and columns, styled from the tokens by default — a raised header, row rules, hover and a selected row — with a scroll container and a card fallback.",
+      "summary": "Rows and columns, styled from the tokens by default — a header on the card's own fill, row rules, hover and a selected row — with a scroll container and a card fallback.",
       "whenNotToUse": "A list of one thing per row is a list. A table earns its columns by inviting comparison across them.",
       "keywords": [
         "grid",
@@ -9316,10 +9316,10 @@
           "name": "field",
           "type": "FieldMetadata",
           "required": true,
-          "description": "The server's description. `config.features` narrows what the editor offers (and what the document may hold), `config.alignments` the alignments, `config.insert` and `config.insertLabel` add a menu of fixed text, `config.maxLength` is counted on the stored markup and shown, and `config.minHeight` sets where it starts. Pictures come from the `library` and `upload` field services; with neither, the picture control is absent."
+          "description": "The server's description. `config.features` narrows what the editor offers (and what the document may hold), `config.alignments` the alignments, `config.insert` and `config.insertLabel` add a menu of fixed text, `config.maxLength` is counted on the stored markup and shown, and `config.minHeight` sets where it starts. Pictures come from the `library` field service, and new ones go up through `embed` (the address the server gives a document, which is what it finds the file in use by) or, without it, `upload`; with none, the picture control is absent."
         }
       ],
-      "example": "<FieldServicesProvider services={{ upload, library }}>\n  <SchemaForm\n    fields={[{ key: \"body\", type: \"RICHTEXT\", label, required: true, config: { maxLength: 20000 } }]}\n    …\n  />\n</FieldServicesProvider>"
+      "example": "<FieldServicesProvider services={{ embed, upload, library }}>\n  <SchemaForm\n    fields={[{ key: \"body\", type: \"RICHTEXT\", label, required: true, config: { maxLength: 20000 } }]}\n    …\n  />\n</FieldServicesProvider>"
     },
     {
       "name": "MediaField",
@@ -9670,7 +9670,7 @@
           "name": "describedFields(fields, wording, state?)",
           "type": "FieldMetadata[]",
           "required": true,
-          "description": "The fields as a SchemaForm draws them. A secret is a password box, one held already is not required and says leaving it keeps it; a pattern is held to, and said in the sentence `wording.shape` gives. What the server fills in itself is not drawn."
+          "description": "The fields as a SchemaForm draws them. A secret is a password box, one held already is not required and says leaving it keeps it; a pattern is held to, and said in the sentence `wording.shape` gives. A `url` kind is a web-address box, and `multiline` gives a text or a secret (a key file) room for its lines. What the server fills in itself is not drawn."
         },
         {
           "name": "describedValues(fields, stored)",
@@ -9688,6 +9688,11 @@
           "name": "describedWhole(fields, values, stored)",
           "type": "Record<string, unknown>",
           "description": "For a server that replaces the whole object: what the form does not draw is kept as it was, and what was emptied is taken out."
+        },
+        {
+          "name": "describedRebinds(fields, values, state)",
+          "type": "NamedField[]",
+          "description": "The held secrets a server asks for again before it saves: every one not typed anew, once a field marked `scopesSecret` differs from what is stored. Such a field also says `wording.rebinds` under it while a secret is held."
         }
       ],
       "example": "const fields = describedFields(answer.configFields, {\n  label: ({ name }) => (has(`field.${name}`) ? words(`field.${name}`) : humanised(name)),\n  shape: ({ patternMessageKey }) => wordsFor(patternMessageKey),\n  kept: words(\"keep-secret\"),\n}, { stored: channel.config, holds: (name) => holdsSecret(channel.config, name) });\n\n<SchemaForm fields={fields} defaultValues={describedValues(answer.configFields, channel.config)}\n  onSubmit={(values) => save({ config: describedChanges(answer.configFields, values, channel.config) })} />"
@@ -10655,7 +10660,7 @@
         {
           "name": "insertions",
           "type": "EditorInsertion[]",
-          "description": "Fixed pieces of text put in at the caret from a menu — a template's placeholders, a signature. `insertLabel` names the menu."
+          "description": "Fixed pieces of text put in at the caret from a menu — a template's placeholders, a signature. Each is `{ key, label, text, description? }`: the item is named by its label, and the description (what a value looks like, say) is a quieter line read after it. `insertLabel` names the menu."
         },
         {
           "name": "readOnly",

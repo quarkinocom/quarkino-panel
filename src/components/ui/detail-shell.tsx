@@ -151,12 +151,9 @@ export function DetailShell({
           // Below `lg` the shell's top bar is the way back, and a trail under
           // it would be a second header saying the same.
           <div className="max-lg:hidden">
-            // Through `Breadcrumb` rather than a trail of its own. This was a // private copy — one
-            of three in the repo — and it carried two defects // that only a second reader would
-            find: the landmark was named after // the *record* ("Invoice 4821, navigation") and went
-            unnamed entirely // whenever `title` was a node rather than a string, on a page that
-            also // has a sidebar nav and a bottom nav; and its links had no // `focus-visible`
-            ring, alone among the link-like controls in `ui/`.
+            {/* Through `Breadcrumb` rather than a trail of its own: a private copy
+                named its landmark after the record, or not at all when `title` was a
+                node, and its links had no `focus-visible` ring. */}
             <Breadcrumb
               items={breadcrumb.map((crumb, index) => ({
                 key: `${crumb.label}-${index}`,

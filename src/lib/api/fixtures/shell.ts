@@ -285,6 +285,7 @@ const GROUPS: [key: string, icon: string, en: string, fa: string, items: Row[]][
         "Upload policies",
         "سیاست‌های بارگذاری",
       ],
+      ["system.storage", "database", "/system/storage", "Storage", "ذخیره‌سازی"],
       [
         "system.notifications",
         "bell",

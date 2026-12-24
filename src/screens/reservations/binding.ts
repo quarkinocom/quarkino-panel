@@ -9,8 +9,9 @@ import type {
   Reading,
 } from "@/lib/pages/binding";
 
+import { ConvertDialog } from "./lazy";
 import { HoldDialog } from "./HoldDialog";
-import { holderOf, pieceOf, type Hold } from "./hold";
+import { holderOf, movable, pieceOf, running, type Hold } from "./hold";
 
 const STATUSES = ["active", "expiring", "released", "consumed", "all"] as const;
 
@@ -61,9 +62,6 @@ const list: ListBinding<Hold> = {
   },
 };
 
-/** Only a hold that is still on can be extended or released. */
-const running = ({ status }: Pick<Hold, "status">) => status === "active" || status === "expiring";
-
 const values = (hold: Hold, reading: Reading) => ({
   holder: holderOf(hold, reading),
 });
@@ -98,6 +96,15 @@ const release: FormDialogBinding<Hold> = {
 export const binding: PageBinding = {
   recordName: pieceOf,
   views: { list },
-  actions: { extend: { when: running }, release: { when: running } },
-  dialogs: { hold: { kind: "custom", Component: HoldDialog }, extend, release },
+  actions: {
+    extend: { when: running },
+    release: { when: running },
+    "move-onto-a-draft-order": { when: movable },
+  },
+  dialogs: {
+    hold: { kind: "custom", Component: HoldDialog },
+    convert: { kind: "custom", Component: ConvertDialog },
+    extend,
+    release,
+  },
 };

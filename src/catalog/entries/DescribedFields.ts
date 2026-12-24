@@ -30,7 +30,7 @@ export const describedFieldsEntry: CatalogMeta = {
       type: "FieldMetadata[]",
       required: true,
       description:
-        "The fields as a SchemaForm draws them. A secret is a password box, one held already is not required and says leaving it keeps it; a pattern is held to, and said in the sentence `wording.shape` gives. What the server fills in itself is not drawn.",
+        "The fields as a SchemaForm draws them. A secret is a password box, one held already is not required and says leaving it keeps it; a pattern is held to, and said in the sentence `wording.shape` gives. A `url` kind is a web-address box, and `multiline` gives a text or a secret (a key file) room for its lines. What the server fills in itself is not drawn.",
     },
     {
       name: "describedValues(fields, stored)",
@@ -50,6 +50,12 @@ export const describedFieldsEntry: CatalogMeta = {
       type: "Record<string, unknown>",
       description:
         "For a server that replaces the whole object: what the form does not draw is kept as it was, and what was emptied is taken out.",
+    },
+    {
+      name: "describedRebinds(fields, values, state)",
+      type: "NamedField[]",
+      description:
+        "The held secrets a server asks for again before it saves: every one not typed anew, once a field marked `scopesSecret` differs from what is stored. Such a field also says `wording.rebinds` under it while a secret is held.",
     },
   ],
   example: `const fields = describedFields(answer.configFields, {

@@ -114,7 +114,7 @@ export function PageForm({
   /** The values flat, by request property, whatever the sections were. */
   onSubmit: (values: FormValues) => Promise<void>;
 }) {
-  const { t, reading } = usePage();
+  const { t, reading, leaving } = usePage();
   const flattened = (values: FormValues): FormValues =>
     Object.assign(
       {},
@@ -128,7 +128,8 @@ export function PageForm({
       return choices && !choices.search ? [{ id, choices }] : [];
     });
   // The form holds its values itself. They are followed here only where a field
-  // comes and goes with them, or offers what another field's pick has.
+  // comes and goes with them, its control reads them, or it offers what
+  // another field's pick has.
   const follows = Object.values(bindings).some((binding) => binding.when || binding.follows);
   const [typed, setTyped] = React.useState<FormValues | null>(null);
   const now = typed ? flattened(typed) : (initial ?? {});
@@ -150,6 +151,7 @@ export function PageForm({
         chosen: binding.choices?.search?.chosen?.(about as never, reading),
         reading,
         about,
+        values: now,
         describe: (label, description) => tPages("option", { label, description }),
       });
     });
@@ -199,6 +201,8 @@ export function PageForm({
           // A form that is the page opens on what was wrong, as the design
           // draws it: the field names at the top, each one a link to its field.
           errorSummary={saveBar !== undefined}
+          // Held still once the page is sent away, until it has gone.
+          disabled={leaving}
           // Later, because the form says it while it is being drawn.
           onChange={follows ? (values) => queueMicrotask(() => setTyped(values)) : undefined}
           onSubmit={submit}

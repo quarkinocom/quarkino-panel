@@ -27,9 +27,9 @@ export function identityOf(account: Account, { words }: Reading): string {
 }
 
 /**
- * The marks beside the page's name: each role, and whether the authenticator
- * app is on. The account says no more than that about a second step: a passkey
- * is counted on the security tab, which reads it from its own operation.
+ * The marks beside the page's name: each role, and whether sign-in asks for a
+ * second step. The account says one is on for an authenticator app or a passkey
+ * alike, so the mark names neither; the security tab tells them apart.
  */
 export function marksOf(account: Account, reading: Reading): Chip[] {
   const roles = roleNames(account, reading).map((label): Chip => ({ label, tone: "info" }));

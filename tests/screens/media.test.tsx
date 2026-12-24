@@ -9,8 +9,8 @@ import * as React from "react";
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 
 import type { RequestSpec } from "../../src/lib/api/transport.ts";
+import { privateLinkHref, sizeOf } from "../../src/screens/media/media.ts";
 import { MediaScreen } from "../../src/screens/media/MediaScreen.tsx";
-import { sizeOf } from "../../src/screens/media/media.ts";
 import { refusal, renderScreen } from "../support/screen.tsx";
 
 const all = { permissions: ["media.*"] };
@@ -139,6 +139,141 @@ test("the unused files say how many they are, and that the search was cut short"
   assert.ok(screen.queryByRole("tab") === null);
 });
 
+/** A tab as `window.open` hands one back, which a test can look into. */
+function fakeTab() {
+  const tab = {
+    opener: {} as unknown,
+    closed: false,
+    href: "",
+    location: {
+      replace(url: string) {
+        tab.href = url;
+      },
+    },
+    close() {
+      tab.closed = true;
+    },
+  };
+  return tab;
+}
+
+const linking = { permissions: ["media.*", "private_links.create"] };
+
+/** Stands in for `window.open` while `run` runs, saying how many writes were out at each call. */
+async function withOpen(
+  sent: readonly RequestSpec[],
+  tab: ReturnType<typeof fakeTab>,
+  run: (calls: { writes: number; url?: string; target?: string }[]) => Promise<void>,
+) {
+  const calls: { writes: number; url?: string; target?: string }[] = [];
+  const original = window.open;
+  window.open = ((url?: string, target?: string) => {
+    calls.push({ writes: writes(sent).length, url, target });
+    return tab as unknown as Window;
+  }) as typeof window.open;
+  try {
+    await run(calls);
+  } finally {
+    window.open = original;
+  }
+}
+
+test("a private file opens in a tab made in the click, pointed at its link, which is kept nowhere", async () => {
+  const { sent, queryClient } = renderScreen(file("med_5"), linking);
+  const tab = fakeTab();
+  await withOpen(sent, tab, async (calls) => {
+    fireEvent.click(await screen.findByRole("button", { name: "Open private file" }));
+    // Inside the click, before anything is asked, or a browser blocks it as a pop-up.
+    assert.equal(calls.length, 1);
+    assert.equal(calls[0]!.writes, 0);
+    assert.equal(calls[0]!.target, "_blank");
+    assert.ok(tab.opener === null);
+    await waitFor(() => assert.match(tab.href, /\/media\/private\/fixture\.med_5\.original$/));
+    assert.equal(tab.closed, false);
+  });
+  const [mint] = writes(sent);
+  assert.equal(mint!.method, "POST");
+  assert.equal(mint!.path, "/admin/media/med_5/private-link");
+  // Not cached, not written on the page.
+  const kept = JSON.stringify([
+    queryClient
+      .getQueryCache()
+      .getAll()
+      .map(({ state }) => state.data),
+    queryClient
+      .getMutationCache()
+      .getAll()
+      .map(({ state }) => state.data),
+  ]);
+  assert.ok(!kept.includes("fixture.med_5"));
+  assert.ok(!document.body.textContent!.includes("fixture.med_5"));
+});
+
+test("a public file is refused a link: the tab is closed and the server's words are shown", async () => {
+  const { sent } = renderScreen(file("med_1"), linking);
+  const tab = fakeTab();
+  await withOpen(sent, tab, async () => {
+    fireEvent.click(await screen.findByRole("button", { name: "Open private file" }));
+    assert.ok(await screen.findByText("This file is public: use its ordinary address."));
+  });
+  assert.equal(tab.closed, true);
+  assert.equal(tab.href, "");
+});
+
+test("a file opened from its own record says so, as the server words it", async () => {
+  const { sent } = renderScreen(file("med_5"), {
+    ...linking,
+    answer: ({ method }) =>
+      method === "POST"
+        ? {
+            ok: false,
+            status: 409,
+            body: {
+              error: {
+                code: "CONFLICT",
+                key: "media.private_link_opened_elsewhere",
+                message: "This file is opened from the record it belongs to.",
+              },
+            },
+          }
+        : null,
+  });
+  const tab = fakeTab();
+  await withOpen(sent, tab, async () => {
+    fireEvent.click(await screen.findByRole("button", { name: "Open private file" }));
+    assert.ok(await screen.findByText("This file is opened from the record it belongs to."));
+  });
+  assert.equal(tab.closed, true);
+});
+
+test("without the right to make a link, a file offers none", async () => {
+  renderScreen(file("med_5"), all);
+  assert.ok(await screen.findByRole("button", { name: "Copy address" }));
+  assert.ok(screen.queryByRole("button", { name: "Open private file" }) === null);
+});
+
+test("a link is put after the API's own address, and nothing but a path is taken", () => {
+  const asset = { id: "med_5", url: "https://api.example.test/v1/media/med_5" };
+  const origin = "https://panel.example.test";
+  assert.equal(
+    privateLinkHref("/media/private/abc.def", asset, origin),
+    "https://api.example.test/v1/media/private/abc.def",
+  );
+  // A file the server answers by a path alone is opened beside the panel.
+  assert.equal(
+    privateLinkHref("/media/private/t", { id: "med_5", url: "/media/med_5" }, origin),
+    "https://panel.example.test/media/private/t",
+  );
+  for (const wrong of [
+    "//evil.example/x",
+    "javascript:alert(1)",
+    "https://evil.example/x",
+    "\\evil",
+  ]) {
+    assert.ok(privateLinkHref(wrong, asset, origin) === null, wrong);
+  }
+});
+
 test("a picture the server will not give is a file sign, not a broken image", async () => {
   renderScreen(<MediaScreen view="list" />, all);
   assert.ok((await screen.findAllByText("product-01.png")).length > 0);
@@ -170,4 +305,53 @@ test("a picture that cannot be drawn says so, and leaves the numbers as the way 
   );
   assert.ok(picture.closest("div")!.classList.contains("hidden"));
   assert.equal(within(dialog).getAllByRole("textbox").length, 2);
+});
+
+test("the library's tabs are its kinds and the unfiled files, each counted by the server", async () => {
+  const { sent } = renderScreen(<MediaScreen view="list" />, all);
+  const tabs = await screen.findByRole("group", { name: "Saved views" });
+  await within(tabs).findByRole("button", { name: /^Unfiled \d+$/ });
+  const drawn = [...tabs.querySelectorAll("button[aria-pressed]")].map((one) => one.textContent);
+  assert.match(drawn[0]!, /^All/);
+  assert.deepEqual(
+    drawn.slice(1).map((one) => one!.replace(/\s*[\d,]+$/, "")),
+    ["Images", "Videos", "SVG", "Files", "Unfiled"],
+  );
+  // Nowhere keeps a view of files, so none is offered to be saved.
+  assert.equal(within(tabs).queryByRole("button", { name: "Save this view" }), null);
+  fireEvent.click(within(tabs).getByRole("button", { name: /^Unfiled/ }));
+  await waitFor(() =>
+    assert.ok(
+      sent.some(
+        ({ path, query }) =>
+          /^\/admin\/media\/?$/.test(path) && query?.unfiled === "true" && query?.pageSize !== "1",
+      ),
+    ),
+  );
+});
+
+test("choosing a folder clears the unfiled files: the server takes one or the other", async () => {
+  const { sent } = renderScreen(<MediaScreen view="list" />, { ...all, search: "?f.unfiled=true" });
+  await waitFor(() =>
+    assert.ok(
+      sent.some(({ path, query }) => /^\/admin\/media\/?$/.test(path) && query?.unfiled === "true"),
+    ),
+  );
+  const folder = (await screen.findByLabelText("Folder")) as HTMLSelectElement;
+  await waitFor(() => assert.ok([...folder.options].some(({ value }) => value === "Banners")));
+  fireEvent.change(folder, { target: { value: "Banners" } });
+  await waitFor(() =>
+    assert.ok(
+      sent.some(
+        ({ path, query }) =>
+          /^\/admin\/media\/?$/.test(path) &&
+          query?.folder === "Banners" &&
+          query?.pageSize !== "1",
+      ),
+    ),
+  );
+  const asked = sent.filter(
+    ({ path, query }) => /^\/admin\/media\/?$/.test(path) && query?.folder === "Banners",
+  );
+  assert.ok(asked.every(({ query }) => query?.unfiled === undefined));
 });

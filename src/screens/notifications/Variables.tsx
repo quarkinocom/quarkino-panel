@@ -3,31 +3,44 @@ import { Card, CardContent } from "@/components/ui/card";
 import { identifierProps } from "@/lib/format";
 import { usePage } from "@/lib/pages/PageProvider";
 
-/** What an event's texts may name, written the way a text names it. */
-export function VariableList({ names }: { names: readonly string[] }) {
+import { placeholderOf, variablesOf, type VariableInfo } from "./notifications";
+
+interface Declared {
+  variables: readonly string[];
+  variableInfo?: readonly VariableInfo[] | null;
+}
+
+/** What an event's texts may name, written the way a text names it, with an example of each. */
+export function VariableList({ declared }: { declared: Declared }) {
   const { words } = usePage().reading;
   const identifier = identifierProps();
-  if (names.length === 0) {
+  const variables = variablesOf(declared);
+  if (variables.length === 0) {
     return <p className="text-theme-sm text-foreground-muted">{words("no-variables")}</p>;
   }
   return (
     <ul className="flex flex-col gap-2">
-      {names.map((name) => (
-        <li key={name}>
+      {variables.map(({ name, example }) => (
+        <li key={name} className="flex flex-col gap-0.5">
           <code dir={identifier.dir} className="text-theme-sm text-foreground wrap-anywhere">
-            {`{{${name}}}`}
+            {placeholderOf(name)}
           </code>
+          {example && (
+            <span dir="auto" className="text-theme-xs text-foreground-subtle wrap-anywhere">
+              {words("variable-example", { example })}
+            </span>
+          )}
         </li>
       ))}
     </ul>
   );
 }
 
-export function Variables({ record: { variables } }: { record: { variables: readonly string[] } }) {
+export function Variables({ record }: { record: Declared }) {
   return (
     <Card>
       <CardContent>
-        <VariableList names={variables} />
+        <VariableList declared={record} />
       </CardContent>
     </Card>
   );

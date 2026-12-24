@@ -265,6 +265,35 @@ export function withFilter(query: ListQuery, key: string, value: unknown): ListQ
   return next;
 }
 
+/**
+ * A filter just set clears the ones the server will not take with it, by key:
+ * `{ folder: ["unfiled"] }` drops "unfiled" once a folder is chosen. Only a
+ * filter that changed wins; one already set is left as it was.
+ */
+export function withoutExcluded(
+  before: ListQuery,
+  next: ListQuery,
+  excludes: Readonly<Record<string, readonly string[]>>,
+): ListQuery {
+  const filters = { ...(next.filters ?? {}) };
+  let dropped = false;
+  for (const [key, others] of Object.entries(excludes)) {
+    const value = filters[key];
+    if (value === undefined || value === "" || value === before.filters?.[key]) continue;
+    for (const other of others) {
+      if (other in filters) {
+        delete filters[other];
+        dropped = true;
+      }
+    }
+  }
+  if (!dropped) return next;
+  const out = { ...next };
+  if (Object.keys(filters).length) out.filters = filters;
+  else delete out.filters;
+  return out;
+}
+
 /** Set or clear the date range. */
 export function withRange(query: ListQuery, range: { from?: string; to?: string }): ListQuery {
   const next = fromStart(query);

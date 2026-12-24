@@ -10,14 +10,25 @@ import { FIELD_TYPES } from "./field-types";
  */
 export interface DescribedField {
   name?: string;
-  /** Which control. Absent, it is worked out from `type`, `secret` and `options`. */
-  kind?: "text" | "secret" | "number" | "boolean" | "select";
+  /**
+   * Which control. Absent, it is worked out from `type`, `secret` and `options`.
+   * `url` is a text that must be a web address.
+   */
+  kind?: "text" | "url" | "secret" | "number" | "boolean" | "select";
   type?: "string" | "number" | "boolean";
   required?: boolean;
   /** Written and never read back: the server says only whether it holds one. */
   secret?: boolean;
+  /** A text or a secret that runs over many lines, such as a key file, which one line would flatten. */
+  multiline?: boolean;
   /** The server fills it in itself, so the form does not show it. */
   systemOwned?: boolean;
+  /**
+   * A stored secret is only good for where this says: change it, and the
+   * server asks for every secret it holds again rather than send one to the
+   * new place. A secret never scopes itself.
+   */
+  scopesSecret?: boolean;
   min?: number;
   max?: number;
   options?: readonly string[];
@@ -45,6 +56,11 @@ export interface DescribedWording {
   shape?(field: NamedField): string | undefined;
   /** Said in a secret's box when one is held: leaving it empty keeps it. */
   kept: string;
+  /**
+   * Said under a field a held secret is scoped to: changing it means typing
+   * the secret again. Absent, nothing is added.
+   */
+  rebinds?(field: NamedField): string | undefined;
 }
 
 /** What the form is drawn over. */
@@ -79,12 +95,25 @@ const isSecret = (field: DescribedField) => field.secret === true || kindOf(fiel
 
 const absent = (value: unknown) => value === undefined || value === null || value === "";
 
+/** The secrets a form may type, which the server holds now. */
+const heldSecrets = (drawn: readonly NamedField[], state: DescribedState) =>
+  drawn.filter((field) => isSecret(field) && state.holds?.(field.name) === true);
+
 /** One setting as a control, with the rules its server holds it to. */
-function controlOf(field: NamedField, words: DescribedWording, state: DescribedState) {
+function controlOf(
+  field: NamedField,
+  words: DescribedWording,
+  state: DescribedState,
+  holdsAny: boolean,
+) {
+  const said = [
+    words.help?.(field),
+    field.scopesSecret && !isSecret(field) && holdsAny ? words.rebinds?.(field) : undefined,
+  ].filter((part): part is string => Boolean(part));
   const base = {
     key: field.name,
     label: words.label(field),
-    help: words.help?.(field),
+    help: said.length > 0 ? said.join(" ") : undefined,
     required: field.required === true,
   };
   const kind = kindOf(field);
@@ -92,7 +121,7 @@ function controlOf(field: NamedField, words: DescribedWording, state: DescribedS
     const kept = state.holds?.(field.name) === true;
     return {
       ...base,
-      type: state.multiline?.(field) ? FIELD_TYPES.code : FIELD_TYPES.password,
+      type: field.multiline || state.multiline?.(field) ? FIELD_TYPES.code : FIELD_TYPES.password,
       // One held is kept by leaving the box empty, so it is not asked for again.
       required: base.required && !kept,
       config: { autocomplete: "new-password", placeholder: kept ? words.kept : undefined, rows: 6 },
@@ -114,6 +143,16 @@ function controlOf(field: NamedField, words: DescribedWording, state: DescribedS
       },
     };
   }
+  if (kind === "url") {
+    return { ...base, type: "URL", config: { placeholder: words.placeholder?.(field) } };
+  }
+  if (field.multiline) {
+    return {
+      ...base,
+      type: FIELD_TYPES.textarea,
+      config: { placeholder: words.placeholder?.(field), rows: 6 },
+    };
+  }
   return {
     ...base,
     // A value with a shape is a code, an address or a key: it reads left to right.
@@ -132,7 +171,37 @@ export function describedFields(
   words: DescribedWording,
   state: DescribedState = {},
 ): FieldMetadata[] {
-  return drawnFields(fields).map((field) => controlOf(field, words, state));
+  const drawn = drawnFields(fields);
+  const holdsAny = heldSecrets(drawn, state).length > 0;
+  return drawn.map((field) => controlOf(field, words, state, holdsAny));
+}
+
+const nothing = (value: unknown) => (absent(value) ? null : value);
+
+/**
+ * The held secrets the server will ask for again before it saves these values:
+ * every one not typed anew, once a field they are scoped to is not what it
+ * was. None while those fields are as stored, and none where no secret is held.
+ * What the form says before the server has to.
+ */
+export function describedRebinds(
+  fields: readonly DescribedField[] | null | undefined,
+  values: unknown,
+  state: DescribedState,
+): NamedField[] {
+  const drawn = drawnFields(fields);
+  const changes = describedChanges(fields, values, state.stored);
+  const moved = drawn.some(
+    (field) =>
+      field.scopesSecret === true &&
+      !isSecret(field) &&
+      field.name in changes &&
+      (kindOf(field) === "boolean"
+        ? changes[field.name] !== (state.stored?.[field.name] === true)
+        : nothing(changes[field.name]) !== nothing(state.stored?.[field.name])),
+  );
+  if (!moved) return [];
+  return heldSecrets(drawn, state).filter((field) => !(field.name in changes));
 }
 
 /** What a form opens on: the stored values it draws. A secret is never among them. */

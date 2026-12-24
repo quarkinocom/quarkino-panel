@@ -5,6 +5,7 @@ import { validateField } from "../../src/lib/forms/validate.ts";
 import {
   describedChanges,
   describedFields,
+  describedRebinds,
   describedValues,
   describedWhole,
   drawnFields,
@@ -126,4 +127,72 @@ test("a name with no words of its own is made readable", () => {
   assert.equal(humanised("fromEmail"), "From email");
   assert.equal(humanised("api_key"), "Api key");
   assert.equal(humanised("sender-line"), "Sender line");
+});
+
+/** A destination the stored secret is good for alone, and a second secret beside it. */
+const SCOPED: DescribedField[] = [
+  { name: "host", kind: "text", type: "string", required: true, scopesSecret: true },
+  { name: "port", kind: "number", type: "number" },
+  { name: "secure", type: "boolean", scopesSecret: true },
+  { name: "password", kind: "secret", type: "string", secret: true },
+  { name: "apiKey", kind: "secret", type: "string", secret: true },
+  { name: "hook", kind: "secret", type: "string", secret: true, systemOwned: true },
+];
+const STORED = { stored: { host: "a.test", port: 25 }, holds: (name: string) => name !== "apiKey" };
+
+test("a field a held secret is scoped to says that changing it asks for the secret again", () => {
+  const scoped = { ...words, rebinds: () => "Changing this asks for the secret again." };
+  const [host, port] = describedFields(SCOPED, scoped, STORED);
+  assert.equal(host!.help, "Changing this asks for the secret again.");
+  assert.ok(port!.help === undefined);
+  // With no secret held there is nothing to ask for again, and nothing is said.
+  assert.ok(describedFields(SCOPED, scoped, { stored: STORED.stored })[0]!.help === undefined);
+  // Nor where the screen has no words for it.
+  assert.ok(describedFields(SCOPED, words, STORED)[0]!.help === undefined);
+});
+
+test("a held secret is to be typed again once a field it is scoped to changes", () => {
+  const names = (values: Record<string, unknown>) =>
+    describedRebinds(SCOPED, values, STORED).map(({ name }) => name);
+  // As stored, written again, or with only a field that scopes nothing changed: nothing.
+  assert.deepEqual(names({ host: "a.test", port: 25 }), []);
+  assert.deepEqual(names({ host: " a.test ", port: 26 }), []);
+  // Moved: every secret held and not typed anew, never one the server fills in itself.
+  assert.deepEqual(names({ host: "b.test", port: 25 }), ["password"]);
+  assert.deepEqual(names({ host: "b.test", password: "new" }), []);
+  assert.deepEqual(names({ host: "a.test", secure: true }), ["password"]);
+  // Emptied is changed too.
+  assert.deepEqual(names({ host: "" }), ["password"]);
+  // With nothing held there is nothing to type again.
+  assert.deepEqual(describedRebinds(SCOPED, { host: "b.test" }, { stored: STORED.stored }), []);
+});
+
+test("an address is a web address box, and a long text or a key file has room for its lines", () => {
+  const [hook, notes, key, plain] = describedFields(
+    [
+      { name: "hook", kind: "url" },
+      { name: "notes", kind: "text", multiline: true },
+      { name: "key", kind: "secret", multiline: true, required: true },
+      { name: "token", kind: "secret" },
+    ],
+    words,
+    { holds: (name) => name === "key" },
+  );
+  assert.equal(hook!.type, "URL");
+  assert.equal(notes!.type, "TEXTAREA");
+  assert.equal(key!.type, "PAGE_CODE");
+  // Held already, so leaving it empty keeps it.
+  assert.equal(key!.required, false);
+  assert.equal(plain!.type, "PAGE_PASSWORD");
+});
+
+test("an address and a long text are sent like any text, and a blank one clears what was stored", () => {
+  const fields: DescribedField[] = [
+    { name: "hook", kind: "url" },
+    { name: "notes", multiline: true },
+  ];
+  assert.deepEqual(
+    describedChanges(fields, { hook: " https://a.example/x ", notes: "" }, { notes: "old" }),
+    { hook: "https://a.example/x", notes: null },
+  );
 });

@@ -219,8 +219,19 @@ export interface FieldBinding {
   autocomplete?: string;
   /** The design asks for it always, and the request only sometimes. */
   required?: false;
-  /** What else its control reads: a range's unit, the languages of a translation. */
-  config?(reading: Reading, about: never): Readonly<Record<string, unknown>>;
+  /**
+   * What else its control reads: a range's unit, the languages of a translation.
+   * `values` are the form's own as they stand, by request property; a config
+   * that reads them asks for `follows`.
+   */
+  config?(reading: Reading, about: never, values: FormValues): Readonly<Record<string, unknown>>;
+  /**
+   * It reads the rest of the form, so it is drawn again as that changes: its
+   * `config` and each of its `choice`s are given what the form holds now, so a
+   * control can read another field and the options of one field can be those of
+   * another's pick.
+   */
+  follows?: true;
   /**
    * A control registered by name (`registerField`) that draws this field in place of
    * its kind's own: a setting whose shape no kind of field has. `PAGE_TIME` is the
@@ -239,11 +250,6 @@ export interface FieldBinding {
   errors?: readonly string[];
   /** Drawn, checked and sent only while the rest of the form, by request property, says so. */
   when?(values: FormValues): boolean;
-  /**
-   * Its `choices` follow the rest of the form: each `choice` is given what the
-   * form holds now, so the options of one field can be those of another's pick.
-   */
-  follows?: true;
   /** Shown and not sent when the form edits a record. */
   createOnly?: true;
 }
@@ -272,6 +278,11 @@ export interface ListBinding<Row> extends RowSource<Row> {
          * that something may be hidden, and offers to show it.
          */
         reveals?: string;
+        /**
+         * The `ListQuery.filters` keys the server refuses beside this one:
+         * choosing this clears them.
+         */
+        excludes?: readonly string[];
       }
     >
   >;
@@ -329,15 +340,19 @@ export interface CountBinding {
 export interface SavedViewsBinding {
   /** The list's name on the server. */
   resource: string;
-  /** Reads this list's views; `pick` turns the answer into views. */
-  source: RecordSource<readonly SavedView[]>;
+  /**
+   * Reads this list's views; `pick` turns the answer into views. Left out with
+   * `store`, the list has only its `presets`: tabs the board draws over a list
+   * the server keeps no views for.
+   */
+  source?: RecordSource<readonly SavedView[]>;
   /**
    * How many rows each view answers, by the view's id, read once the views are
    * drawn. `null` is a view the server could not count, and shows no number.
    */
   counts?: RecordSource<Readonly<Record<string, number | null>>>;
   /** Writes them through the page's `perform`, so a write reads the page again. */
-  store(perform: (operation: Operation, parts?: RequestParts) => Promise<unknown>): SavedViewStore;
+  store?(perform: (operation: Operation, parts?: RequestParts) => Promise<unknown>): SavedViewStore;
   /**
    * Views every operator has without saving any, drawn first, as the board
    * draws a list's tabs. Each is counted by asking `operation` for one row.
