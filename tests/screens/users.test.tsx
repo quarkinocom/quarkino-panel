@@ -38,6 +38,12 @@ test("the list names people, leads to each, and flags an unverified email", asyn
   assert.equal(link.getAttribute("href"), "/people/users/usr_negar");
   const maryam = screen.getByRole("row", { name: /Maryam Hosseini/ });
   assert.ok(within(maryam).getByText("Email not verified"));
+  // An email is read as words, as the board draws it; ids and keys are code.
+  const email = within(screen.getByRole("row", { name: /Negar Rezaei/ })).getByText(
+    "negar@example.com",
+  );
+  assert.equal(email.closest(".font-mono"), null);
+  assert.equal(email.getAttribute("dir"), "auto");
 });
 
 test("a refused list is refused", async () => {

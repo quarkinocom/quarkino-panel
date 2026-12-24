@@ -747,5 +747,12 @@
       "همراه پیام فرستاده نمی‌شود و فقط برای شناختن این متن در پنل است. حداکثر ۳۰۰ نویسه.",
       "Not sent with the message: it is how this text is told apart in the panel. Up to 300 characters."
     ]
-  }
+  },
+  "kinds": [
+    {
+      "at": "views.deliveries.columns.to",
+      "kind": "text",
+      "why": "An email address is read as words, as the board draws it: the code look (monospace) is for ids and keys."
+    }
+  ]
 }

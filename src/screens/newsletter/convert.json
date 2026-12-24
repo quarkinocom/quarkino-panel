@@ -64,5 +64,12 @@
       "تاریخچهٔ کامل رضایت در دسترس نیست؛ فقط آخرین زمان‌های تأیید و لغو نگه داشته می‌شود.",
       "No full consent history is available; only the latest times of confirming and leaving are kept."
     ]
-  }
+  },
+  "kinds": [
+    {
+      "at": "views.list.columns.email",
+      "kind": "text",
+      "why": "An email address is read as words, as the board draws it: the code look (monospace) is for ids and keys."
+    }
+  ]
 }

@@ -396,7 +396,7 @@ export const config: PageConfig = {
                 {
                   id: "email",
                   label: "views.detail.tabs.invitations.main.invitations.columns.email.label",
-                  kind: "code",
+                  kind: "text",
                 },
                 {
                   id: "role",
