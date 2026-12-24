@@ -213,7 +213,12 @@ export interface FieldBinding {
    * that reads them asks for `follows`.
    */
   config?(reading: Reading, about: never, values: FormValues): Readonly<Record<string, unknown>>;
-  /** Its `config` reads the rest of the form, so it is drawn again as that changes. */
+  /**
+   * It reads the rest of the form, so it is drawn again as that changes: its
+   * `config` and each of its `choice`s are given what the form holds now, so a
+   * control can read another field and the options of one field can be those of
+   * another's pick.
+   */
   follows?: true;
   /**
    * A control registered by name (`registerField`) that draws this field in place of
@@ -233,11 +238,6 @@ export interface FieldBinding {
   errors?: readonly string[];
   /** Drawn, checked and sent only while the rest of the form, by request property, says so. */
   when?(values: FormValues): boolean;
-  /**
-   * Its `choices` follow the rest of the form: each `choice` is given what the
-   * form holds now, so the options of one field can be those of another's pick.
-   */
-  follows?: true;
   /** Shown and not sent when the form edits a record. */
   createOnly?: true;
 }
