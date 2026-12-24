@@ -65,7 +65,12 @@ const list: ListBinding<Listed> = {
   rowParams: ({ id = "" }) => ({ id }),
   columns: {
     // The slug under the name, as the form is told from its siblings by it.
-    title: { value: ({ title, slug }) => ({ title, subtitle: slug }) },
+    title: {
+      value: ({ title, slug }, { words }) => ({
+        title: title || words("untitled"),
+        subtitle: slug,
+      }),
+    },
     status: { value: ({ status }, reading) => standing(status, reading) },
     fields: { value: ({ fields }) => fields?.length ?? 0 },
     notify: { value: ({ notifyEmails }) => notifyEmails?.join(", ") },
