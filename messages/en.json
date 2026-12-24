@@ -14352,6 +14352,10 @@
             }
           },
           "more": {
+            "switch-on": {
+              "label": "Switch on",
+              "toast": "Method switched on"
+            },
             "switch-off": {
               "label": "Switch off"
             },
@@ -15164,6 +15168,10 @@
         "new-carrier": "New carrier",
         "edit": "Edit",
         "switch-off": "Switch off",
+        "switch-on": "Switch on",
+        "switched-off": "Method switched off",
+        "switched-on": "Method switched on",
+        "new-method": "New method",
         "delete": "Delete",
         "change-fee": "Change fee",
         "edit-method": "Edit {name}",
@@ -16956,6 +16964,11 @@
                 },
                 "delivery": {
                   "title": "Delivery",
+                  "actions": {
+                    "correct-address": {
+                      "label": "Correct address"
+                    }
+                  },
                   "rows": {
                     "address": {
                       "label": "Address"
@@ -17037,6 +17050,9 @@
                     },
                     "paid": {
                       "label": "Paid"
+                    },
+                    "owed": {
+                      "label": "Owed"
                     }
                   }
                 }
@@ -18153,6 +18169,7 @@
           "cancel_paid": "Order cancelled",
           "refund": "Order refunded"
         },
+        "steps": "The order’s steps",
         "not-shipped": "Not shipped yet"
       }
     },
@@ -21931,6 +21948,9 @@
                   "rowActions": {
                     "edit": {
                       "label": "Edit"
+                    },
+                    "delete": {
+                      "label": "Delete"
                     }
                   }
                 }
@@ -22290,6 +22310,14 @@
             "label": "Create zone"
           },
           "toast": "Zone created"
+        },
+        "deleteZone": {
+          "title": "Delete the “{name}” zone?",
+          "body": "A zone any rate names, even one switched off or lapsed, cannot be deleted, and nor can the default zone. Only the whole instance may delete a zone, not one organisation.",
+          "confirm": {
+            "label": "Delete zone"
+          },
+          "toast": "Zone deleted"
         },
         "endRate": {
           "fields": {
@@ -24464,6 +24492,11 @@
       "title": "Payments to review",
       "views": {
         "list": {
+          "actions": {
+            "refund-attempts": {
+              "label": "Refund attempts"
+            }
+          },
           "filters": {
             "status": {
               "label": "Status"

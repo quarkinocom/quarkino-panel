@@ -32,13 +32,13 @@ function List<T>({
   const { reading } = usePage();
   const { words } = reading;
   const tPages = useTranslations("pages");
-  const add = list.add && <ActionButton action={list.add} subject={NO_SUBJECT} />;
-  return (
-    <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <Heading className="text-foreground text-lg font-semibold">{words(list.id)}</Heading>
-        {add}
-      </div>
+  const add = (look: "button" | "link") =>
+    list.add && <ActionButton action={list.add} subject={NO_SUBJECT} look={look} />;
+  // One card, as the board draws it: the list's name and its search at its head,
+  // what adds to it at its foot. An empty list offers the same in its own state.
+  const header = (
+    <>
+      <Heading className="text-theme-sm text-foreground font-semibold">{words(list.id)}</Heading>
       {list.search && (
         <FilterBar
           filters={[]}
@@ -50,25 +50,29 @@ function List<T>({
           searching={rows.isFetching}
         />
       )}
-      <PageTable
-        source={list.source as RowSource<unknown>}
-        columns={list.columns}
-        card={list.card}
-        bindings={list.cells as ColumnBindings<unknown>}
-        rowActions={list.rowActions}
-        open={list.open}
-        label={words(list.id)}
-        rows={rows}
-        query={query}
-        onQueryChange={onQueryChange}
-        empty={
-          <EmptyState
-            title={isFiltered(query) ? tPages("no-results") : words(list.empty)}
-            action={null}
-          />
-        }
-      />
-    </div>
+    </>
+  );
+  return (
+    <PageTable
+      source={list.source as RowSource<unknown>}
+      columns={list.columns}
+      card={list.card}
+      bindings={list.cells as ColumnBindings<unknown>}
+      rowActions={list.rowActions}
+      open={list.open}
+      label={words(list.id)}
+      rows={rows}
+      query={query}
+      onQueryChange={onQueryChange}
+      header={header}
+      footer={add("link")}
+      empty={
+        <EmptyState
+          title={isFiltered(query) ? tPages("no-results") : words(list.empty)}
+          action={isFiltered(query) ? null : add("button")}
+        />
+      }
+    />
   );
 }
 

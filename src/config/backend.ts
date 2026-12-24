@@ -193,6 +193,9 @@ export const experimentalOperations: readonly string[] = [
   // Opening a return for a customer at the desk: the customer's own way is the
   // only promised one, and a phoned-in return has nowhere else to go.
   "raiseClaimAtDesk",
+  // Deleting a tax zone no rate names: without it a zone made by mistake stays
+  // in every zone list for good. The server refuses a named or default zone.
+  "deleteTaxZone",
   // Whether the signed-in account has a password: the account page says so beside
   // the roles. Nothing promised answers it.
   "getMyAccountSecurity",

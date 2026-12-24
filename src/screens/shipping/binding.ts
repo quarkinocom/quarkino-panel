@@ -14,6 +14,7 @@ import type { Answer, Body, Row } from "@/lib/api/shapes";
 import { formatDay, majorToMinorUnits, META_SEPARATOR, minorToMajorUnits } from "@/lib/format";
 import type { FormValues } from "@/lib/forms/types";
 import type {
+  ActionBinding,
   FormBinding,
   FormDialogBinding,
   PageBinding,
@@ -461,6 +462,19 @@ const newSlot: FormDialogBinding<Method> = {
   }),
 };
 
+/** A method switched on or off from its row, with the undo that switches it back. */
+const switched = (enabled: boolean): ActionBinding<Method> => ({
+  when: (one) => isOn(one) !== enabled,
+  request: ({ id }) => ({
+    params: { id },
+    body: { enabled } satisfies Body<"updateShippingMethod">,
+  }),
+  undo: ({ id }) => ({
+    params: { id },
+    body: { enabled: !enabled } satisfies Body<"updateShippingMethod">,
+  }),
+});
+
 export const binding: PageBinding = {
   views: {
     hub: { kind: "custom", Component: Hub },
@@ -471,7 +485,10 @@ export const binding: PageBinding = {
     carrierForm,
   },
   actions: {
-    "switch-off": { when: isOn },
+    // From the list's switch, at once and undone from its toast. The method's own
+    // page asks first, in its dialog, before switching it off.
+    "switch-off": switched(false) as ActionBinding<unknown>,
+    "switch-on": switched(true) as ActionBinding<unknown>,
     "slot-off": {
       when: isOn,
       request: ({ id }: Slot) => ({

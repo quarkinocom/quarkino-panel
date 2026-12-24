@@ -362,10 +362,10 @@
     "no-slots": ["این روش نوبتی ندارد.", "This method has no slots."],
     "method": ["روش", "Method"],
     "kind": ["نوع", "Kind"],
-    "needs": ["نیازها", "Needs"],
+    "needs": ["نیاز دارد به", "Needs"],
     "priced": ["قیمت از", "Priced by"],
     "warning": ["هشدار", "Warning"],
-    "on": ["روشن", "On"],
+    "on": ["فعال", "On"],
     "zone": ["منطقه", "Zone"],
     "places": ["جاها", "Places"],
     "order": ["ترتیب", "Order"],
@@ -419,6 +419,10 @@
     "new-carrier": ["حمل‌کنندهٔ تازه", "New carrier"],
     "edit": ["ویرایش", "Edit"],
     "switch-off": ["خاموش کردن", "Switch off"],
+    "switch-on": ["روشن کردن", "Switch on"],
+    "switched-off": ["روش خاموش شد", "Method switched off"],
+    "switched-on": ["روش روشن شد", "Method switched on"],
+    "new-method": ["روش تازه", "New method"],
     "delete": ["حذف", "Delete"],
     "change-fee": ["تغییر هزینه", "Change fee"],
     "edit-method": ["ویرایش {name}", "Edit {name}"],
@@ -768,6 +772,17 @@
     "iso-day.7": ["یکشنبه", "Sun"]
   },
   "add": [
+    {
+      "to": "views.method.more",
+      "index": 0,
+      "entry": {
+        "label": ["روشن کردن", "Switch on"],
+        "icon": "play",
+        "op": "updateShippingMethod",
+        "toast": ["روش روشن شد", "Method switched on"]
+      },
+      "why": "A method that is off is switched on again where it is read, at once and with an undo, as it is from its row."
+    },
     {
       "to": "dialogs.newSlot.fields",
       "index": 4,

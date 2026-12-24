@@ -182,6 +182,13 @@ const taxClasses: TableBlockBinding<TaxClass> = {
   },
 };
 
+/** A zone no rate names goes; the server says so where one does. */
+const deleteZone: ConfirmDialogBinding<Zone> = {
+  kind: "confirm",
+  values: (zone, reading) => ({ name: zoneName(zone.key, zone.name, reading) }),
+  request: (zone) => ({ params: { id: zone.id } }),
+};
+
 const taxZones: TableBlockBinding<Zone> = {
   kind: "table",
   operation: listTaxZones,
@@ -684,6 +691,8 @@ export const binding: PageBinding = {
     "confirm-the-number": {
       when: ({ vatId }: Profile) => Boolean(vatId),
     } as ActionBinding<unknown>,
+    // The server refuses the default zone, so it is not offered.
+    delete: { when: (zone: Zone) => !zone.isDefault } as ActionBinding<unknown>,
     "user-page": {
       href: (_profile: unknown, { userId }) =>
         userId ? `/people/users/${encodeURIComponent(userId)}` : null,
@@ -698,5 +707,6 @@ export const binding: PageBinding = {
     lookup,
     profile: profileDialog as FormDialogBinding<unknown>,
     confirmVat: confirmVat as FormDialogBinding<unknown>,
+    deleteZone: deleteZone as ConfirmDialogBinding<unknown>,
   },
 };
