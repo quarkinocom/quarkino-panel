@@ -6,7 +6,7 @@ export const tableEntry: CatalogMeta = {
   sourcePath: "src/components/ui/table.tsx",
   kind: "primitive",
   summary:
-    "Rows and columns, styled from the tokens by default — a raised header, row rules, hover and a selected row — with a scroll container and a card fallback.",
+    "Rows and columns, styled from the tokens by default — a header on the card's own fill, row rules, hover and a selected row — with a scroll container and a card fallback.",
   whenNotToUse:
     "A list of one thing per row is a list. A table earns its columns by inviting comparison across them.",
   keywords: ["grid", "rows", "columns", "data", "list", "responsive table"],

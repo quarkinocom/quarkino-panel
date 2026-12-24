@@ -910,7 +910,7 @@ export function DataTable<T>({
               </colgroup>
             )}
 
-            <TableHeader className={cn("bg-surface-raised", virtualise && "z-raised sticky top-0")}>
+            <TableHeader className={cn("bg-surface", virtualise && "z-raised sticky top-0")}>
               <TableRow
                 ref={head}
                 aria-rowindex={virtualise ? 1 : undefined}
@@ -954,7 +954,7 @@ export function DataTable<T>({
                         "text-theme-xs text-foreground-subtle relative px-4 py-2.5 font-medium",
                         alignClass[column.align ?? (column.numeric ? "end" : "start")],
                         column.width === "min" && "w-px whitespace-nowrap",
-                        isPinnedEnd(shown, index) && "bg-surface-raised z-raised sticky end-0",
+                        isPinnedEnd(shown, index) && "bg-surface z-raised sticky end-0",
                         column.width === "grow" && "w-full",
                       )}
                     >
