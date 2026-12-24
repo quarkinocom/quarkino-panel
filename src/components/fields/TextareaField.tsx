@@ -68,6 +68,10 @@ export function TextareaField({
       // Its own: how tall to start. Four lines rather than the platform's two,
       // because this type is chosen when a sentence is expected.
       rows={typeof config.rows === "number" ? config.rows : 4}
+      // Words in either script read in their own direction, so an English
+      // sentence in a Persian form keeps its full stop at its end; an empty
+      // box keeps the page's side, where its placeholder is.
+      dir={current ? "auto" : undefined}
       onChange={(event) => onChange(event.target.value)}
       onBlur={onBlur}
       autoGrow={config.autoGrow !== false}

@@ -53,8 +53,10 @@ export function NotificationSummary() {
             return (
               <Item key={group.key} className="flex-wrap">
                 <ItemContent className="min-w-40">
-                  <ItemTitle>{group.label}</ItemTitle>
-                  <ItemDescription>{group.description}</ItemDescription>
+                  <ItemTitle>
+                    <bdi>{group.label}</bdi>
+                  </ItemTitle>
+                  <ItemDescription dir="auto">{group.description}</ItemDescription>
                 </ItemContent>
                 <ItemActions>
                   <Chips

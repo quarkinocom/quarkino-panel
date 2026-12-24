@@ -43,7 +43,9 @@ export function ComponentsBlock({ record }: { record: Rate }) {
                 <TableCell>
                   <Cell kind="code" value={part.key} />
                 </TableCell>
-                <TableCell>{part.label}</TableCell>
+                <TableCell>
+                  <bdi>{part.label}</bdi>
+                </TableCell>
                 <TableCell>{percent(part.percent, reading.locale)}</TableCell>
                 <TableCell>
                   <Cell
