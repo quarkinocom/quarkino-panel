@@ -124,25 +124,35 @@ export function SchemaForm({
 
   const clientIssues = React.useMemo(() => validateForm(fields, values), [fields, values]);
 
-  const update = React.useCallback(
-    (path: string, value: unknown) => {
-      setDirty(true);
-      setValues((current) => {
-        const next = setAtPath(current, path, value);
-        onChange?.(next);
-        return next;
-      });
-      // A server complaint is about the value that was sent. The moment the
-      // operator changes it, the complaint is about nothing.
-      setServerIssues((current) => {
-        if (!(path in current)) return current;
-        const next = { ...current };
-        delete next[path];
-        return next;
-      });
-    },
-    [onChange],
-  );
+  /**
+   * Told once the change is drawn, not from inside the update: a caller that
+   * sets its own state from `onChange` would otherwise be setting it while
+   * this form renders, which React refuses with a warning.
+   */
+  const told = React.useRef(true);
+  const onChangeRef = React.useRef(onChange);
+  React.useEffect(() => {
+    onChangeRef.current = onChange;
+  }, [onChange]);
+  React.useEffect(() => {
+    if (told.current) return;
+    told.current = true;
+    onChangeRef.current?.(values);
+  }, [values]);
+
+  const update = React.useCallback((path: string, value: unknown) => {
+    setDirty(true);
+    told.current = false;
+    setValues((current) => setAtPath(current, path, value));
+    // A server complaint is about the value that was sent. The moment the
+    // operator changes it, the complaint is about nothing.
+    setServerIssues((current) => {
+      if (!(path in current)) return current;
+      const next = { ...current };
+      delete next[path];
+      return next;
+    });
+  }, []);
 
   const markTouched = React.useCallback((path: string) => {
     setTouched((current) => (current.has(path) ? current : new Set(current).add(path)));
