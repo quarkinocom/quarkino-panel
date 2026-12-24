@@ -122,7 +122,7 @@ const detail: RecordBinding<Taxonomy> = {
     structure(taxonomy, reading),
   ],
   blocks: {
-    "terms.term-tree": { kind: "custom", Component: TermTree },
+    "terms.term-tree": { kind: "custom", Component: TermTree, framed: true },
     "settings.fields": {
       kind: "fields",
       rows: {

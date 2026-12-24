@@ -362,6 +362,7 @@ function Answered({ report, ask, onAsk }: { report: Report; ask: Ask; onAsk: (as
       <PageHeaderActions>
         <Button
           type="button"
+          size="sm"
           variant="outline"
           startIcon={<RefreshCw />}
           loading={busy}
@@ -372,6 +373,7 @@ function Answered({ report, ask, onAsk }: { report: Report; ask: Ask; onAsk: (as
         {offered(createReportSchedule) && (
           <Button
             type="button"
+            size="sm"
             variant="outline"
             startIcon={<Clock />}
             onClick={() =>
@@ -386,6 +388,7 @@ function Answered({ report, ask, onAsk }: { report: Report; ask: Ask; onAsk: (as
         {offered(exportReport) && (
           <Button
             type="button"
+            size="sm"
             startIcon={<Download />}
             onClick={() =>
               tools.open(

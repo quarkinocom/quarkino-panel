@@ -99,7 +99,7 @@ const detail: RecordBinding<Menu> = {
     { label: reading.words("items-count", { count: count(menu.items) }), tone: "neutral" },
   ],
   blocks: {
-    "items.menu-tree": { kind: "custom", Component: MenuTree },
+    "items.menu-tree": { kind: "custom", Component: MenuTree, framed: true },
   },
 };
 
