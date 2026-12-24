@@ -15416,7 +15416,12 @@
           "6": "شنبه",
           "7": "یکشنبه"
         },
-        "carrier-provider": "{key, select, manual {دستی، بدون اتصال به شرکت حمل} other {{key}}}"
+        "carrier-provider": "{key, select, manual {دستی، بدون اتصال به شرکت حمل} other {{key}}}",
+        "class-name": {
+          "standard": "نرخ استاندارد",
+          "zero": "نرخ صفر",
+          "exempt": "معاف"
+        }
       }
     },
     "spec-forms": {

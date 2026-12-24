@@ -17,7 +17,7 @@ import {
   updateShippingZone,
 } from "@/lib/api/generated/quarkino-operations";
 import type { Answer, Row } from "@/lib/api/shapes";
-import { formatList, META_SEPARATOR, minorUnitDigits } from "@/lib/format";
+import { currencyName, formatList, META_SEPARATOR, minorUnitDigits } from "@/lib/format";
 import type {
   Chip,
   ColumnBindings,
@@ -416,9 +416,14 @@ export const newRateFields: FieldBindings = {
       operation: listCurrencies,
       // One whose smallest unit the panel would count otherwise is not offered:
       // its fee would be saved ten or a hundred times too large.
-      choice: ({ code, isActive, minorUnit, name }: Row<"listCurrencies", "currencies">) =>
+      choice: (
+        { code, isActive, minorUnit, name }: Row<"listCurrencies", "currencies">,
+        _page: unknown,
+        _about: unknown,
+        reading: Reading,
+      ) =>
         isActive !== false && minorUnitDigits(code) === minorUnit
-          ? { value: code, label: `${name} (${code})` }
+          ? { value: code, label: `${currencyName(code, name, reading)} (${code})` }
           : null,
     },
   },

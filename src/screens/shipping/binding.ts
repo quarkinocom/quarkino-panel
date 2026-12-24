@@ -11,6 +11,7 @@ import {
   updateShippingZone,
 } from "@/lib/api/generated/quarkino-operations";
 import type { Answer, Body, Row } from "@/lib/api/shapes";
+import { shippedName } from "@/lib/pages/shipped";
 import { formatDay, majorToMinorUnits, META_SEPARATOR, minorToMajorUnits } from "@/lib/format";
 import type { FormValues } from "@/lib/forms/types";
 import type {
@@ -22,6 +23,7 @@ import type {
   TableBlockBinding,
 } from "@/lib/pages/binding";
 
+import { SHIPPED_CLASSES } from "../tax/shipped";
 import { rulesOf } from "./rules";
 import { REGIONS, RULES, SETTINGS } from "./field-controls";
 import { settingRows, settingsOf } from "./settings";
@@ -204,7 +206,15 @@ const methodForm: FormBinding<Method> = {
       name: "taxClassKey",
       choices: {
         operation: listTaxClasses,
-        choice: (one: Row<"listTaxClasses", "classes">) => ({ value: one.key, label: one.name }),
+        choice: (
+          { key, name }: Row<"listTaxClasses", "classes">,
+          _page: unknown,
+          _about: unknown,
+          { words }: Reading,
+        ) => ({
+          value: key,
+          label: shippedName(words, "class-name", SHIPPED_CLASSES, key, name),
+        }),
       },
     },
     form: {

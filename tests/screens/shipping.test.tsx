@@ -117,6 +117,65 @@ test("a new rate cannot be sent without its currency", async () => {
   assert.equal(writes(sent).length, 0);
 });
 
+test("a rate's currency is named in the reader's language, with its code", async () => {
+  renderScreen(hub, as);
+  await tab("Rates");
+  fireEvent.click(await screen.findByRole("button", { name: "New rate" }));
+  const dialog = await screen.findByRole("dialog");
+  const select = (await within(dialog).findByLabelText(/^Currency/)) as HTMLSelectElement;
+  // The server calls it "US dollar"; the reader's runtime names it.
+  await waitFor(() =>
+    assert.ok(
+      [...select.options].some(({ value, text }) => value === "USD" && text === "US Dollar (USD)"),
+    ),
+  );
+});
+
+test("a tax class the server shipped is named in the reader's words, one renamed by its own name", async () => {
+  renderScreen(<ShippingScreen view="methodForm" editing params={{ id: "mth_post" }} />, {
+    ...as,
+    locale: "fa",
+    answer: ({ method, path }) =>
+      method === "GET" && path === "/admin/tax/classes"
+        ? {
+            ok: true,
+            status: 200,
+            body: {
+              classes: [
+                {
+                  id: "cls_zero",
+                  key: "zero",
+                  name: "Zero-rated",
+                  kind: "ZERO",
+                  isDefault: false,
+                  isActive: true,
+                  sortOrder: 0,
+                },
+                {
+                  id: "cls_std",
+                  key: "standard",
+                  name: "Our own rate",
+                  kind: "STANDARD",
+                  isDefault: true,
+                  isActive: true,
+                  sortOrder: 1,
+                },
+              ],
+              total: 2,
+              page: 1,
+              pageSize: 100,
+            },
+          }
+        : null,
+  });
+  const select = (await screen.findByLabelText(/^کلاس مالیاتی هزینه/)) as HTMLSelectElement;
+  await waitFor(() => {
+    const named = Object.fromEntries([...select.options].map(({ value, text }) => [value, text]));
+    assert.equal(named.zero, "نرخ صفر");
+    assert.equal(named.standard, "Our own rate");
+  });
+});
+
 test("deleting a method asks for its key, and leads back to the list", async () => {
   const { sent, pushed } = renderScreen(post, as);
   await screen.findByRole("heading", { level: 1, name: "Standard post" });
