@@ -35,7 +35,7 @@ test("a record page lends its name to the top bar, and keeps ⋯ on the title's 
   );
   const heading = await screen.findByRole("heading", { level: 1, name: "New opening hours" });
   await waitFor(() => assert.equal(screen.getByTestId("bar").textContent, "New opening hours"));
-  const menu = await screen.findByRole("button", { name: "More actions" });
+  const menu = await screen.findByRole("button", { name: /^Actions for/ });
   const line = heading.closest("header > div > div");
   assert.ok(line?.contains(menu), "⋯ is not on the title's line");
   const trail = screen.queryByRole("navigation", { name: /breadcrumb/i });
@@ -73,7 +73,8 @@ test("a role's ⋯ stays on its title's line, not under the subtitle", async () 
   renderScreen(<RolesScreen view="detail" params={{ id: "role_support" }} />, {
     permissions: ["roles.*"],
   });
-  const heading = await screen.findByRole("heading", { level: 1 });
-  const menu = await screen.findByRole("button", { name: "More actions" });
+  // The menu comes with the record; the heading is read once it has.
+  const menu = await screen.findByRole("button", { name: /^Actions for/ });
+  const heading = screen.getByRole("heading", { level: 1 });
   assert.ok(heading.closest("header > div > div")?.contains(menu));
 });

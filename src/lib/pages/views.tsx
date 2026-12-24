@@ -790,7 +790,12 @@ export function FormView({
 
   return (
     <PageFrame
-      view={edit ? { ...view, subtitle: undefined } : { ...view, more: undefined }}
+      // `⋯` acts on the record, so it waits for it: a new form has none.
+      view={
+        edit
+          ? { ...view, subtitle: undefined, more: loaded ? view.more : undefined }
+          : { ...view, more: undefined }
+      }
       title={title}
       subject={subject}
       chips={chips}

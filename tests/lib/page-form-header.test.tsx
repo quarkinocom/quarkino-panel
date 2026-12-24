@@ -19,7 +19,7 @@ test("an edit is named by its record, with its status and its other actions besi
   const heading = await screen.findByRole("heading", { level: 1, name: "Request a quote" });
   const header = heading.closest("header")!;
   assert.ok(within(header).getByText("Published"));
-  const more = within(header).getByRole("button", { name: "More actions" });
+  const more = within(header).getByRole("button", { name: /^Actions for/ });
   fireEvent.keyDown(more, { key: "Enter" });
   assert.ok(await screen.findByRole("menuitem", { name: "Disable" }));
   assert.ok(screen.getByRole("menuitem", { name: "Back to draft" }));
@@ -31,7 +31,7 @@ test("a new form has no ⋯: there is nothing yet to disable or delete", async (
   const heading = await screen.findByRole("heading", { level: 1 });
   await waitFor(() =>
     assert.equal(
-      within(heading.closest("header")!).queryByRole("button", { name: "More actions" }),
+      within(heading.closest("header")!).queryByRole("button", { name: /^Actions for/ }),
       null,
     ),
   );
