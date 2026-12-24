@@ -151,19 +151,16 @@ export function Cell({ kind, value }: { kind: ColumnKind; value: CellValue }) {
   // An email address is read as words, as the boards draw it, wherever the
   // spec drew it as code: the code look (monospace) is for ids and keys. It
   // still reads left to right in a Persian page.
-  if (kind === "code" && EMAIL.test(value)) {
-    return (
-      <span dir="ltr" className="inline-block">
-        {value}
-      </span>
-    );
-  }
+  // Inline and isolated, not a box of its own: a box in the other direction
+  // starts its words at its own side, so on a narrow row a Latin name began in
+  // the middle of a Persian one. Isolated words start at the row's side.
+  if (kind === "code" && EMAIL.test(value)) return <bdi dir="ltr">{value}</bdi>;
   if (kind === "code") {
     const identifier = identifierProps();
     return (
-      <span dir={identifier.dir} className={cn("inline-block", identifier.className)}>
+      <bdi dir={identifier.dir} className={cn("wrap-anywhere", identifier.className)}>
         {value}
-      </span>
+      </bdi>
     );
   }
   const text = (
