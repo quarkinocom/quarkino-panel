@@ -301,8 +301,11 @@ test("a person's page lists their latest orders, and leads to the rest", async (
 
 test("a person's page names the customer groups they are in, each leading to its own", async () => {
   show(<UsersScreen view="detail" params={negar} />);
-  const group = await screen.findByRole("link", { name: "Loyal customers" });
-  assert.equal(group.getAttribute("href"), "/commerce/customer-groups/grp_loyal");
+  // The commerce fixture's answer: the same one its customer page reads.
+  const group = await screen.findByRole("link", { name: "Wholesale" });
+  assert.equal(group.getAttribute("href"), "/commerce/customer-groups/grp_wholesale");
+  const gold = screen.getByRole("link", { name: "Gold members" });
+  assert.equal(gold.getAttribute("href"), "/commerce/customer-groups/grp_gold");
 });
 
 test("a person in no customer group is said to be in none", async () => {
