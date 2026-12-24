@@ -51,6 +51,8 @@ interface DataTableCardsProps<T> {
     /** The table's own disclosure button, so both renderings share it. */
     control: (id: string, open: boolean) => React.ReactNode;
   };
+  /** Its own border and corners; off where the list already sits in a card. */
+  framed?: boolean;
 }
 
 /** The table's rows as a phone reads them: one card each, down the page. */
@@ -66,6 +68,7 @@ export function DataTableCards<T>({
   dimmed,
   selection,
   expansion,
+  framed = true,
 }: DataTableCardsProps<T>) {
   const t = useTranslations("tables.data");
   const byId = (id: string | undefined) =>
@@ -89,7 +92,8 @@ export function DataTableCards<T>({
     <ul
       aria-label={label}
       className={cn(
-        "border-border bg-surface rounded-surface divide-border divide-y overflow-hidden border transition-opacity",
+        "divide-border divide-y transition-opacity",
+        framed && "border-border bg-surface rounded-surface overflow-hidden border",
         dimmed && "opacity-60",
       )}
     >
@@ -102,6 +106,8 @@ export function DataTableCards<T>({
           ))
         : rows.map((row) => {
             const id = rowKey(row);
+            // An empty value says nothing on a line of short facts: left out, not «· —».
+            const said = meta.filter((column) => !column.blank?.(row));
             const selected = selection?.selected.has(id) ?? false;
             const canExpand = expansion?.expandable(id, row) ?? false;
             const open = canExpand && (expansion?.expanded.has(id) ?? false);
@@ -150,12 +156,12 @@ export function DataTableCards<T>({
                   ))}
                 </div>
 
-                {(chips.length > 0 || meta.length > 0) && (
+                {(chips.length > 0 || said.length > 0) && (
                   <div className="text-theme-xs text-foreground-muted flex flex-wrap items-center gap-x-2 gap-y-1.5">
                     {chips.map((column) => (
                       <React.Fragment key={column.id}>{column.cell(row)}</React.Fragment>
                     ))}
-                    {meta.map((column, index) => (
+                    {said.map((column, index) => (
                       <React.Fragment key={column.id}>
                         {index > 0 && <span aria-hidden="true">{t("card-separator")}</span>}
                         <span className="min-w-0 break-words">

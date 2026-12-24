@@ -84,6 +84,11 @@ export interface StatusChipProps
    * change of word alone to be seen.
    */
   animateChanges?: boolean;
+  /**
+   * A phrase rather than a word: it wraps onto a second line where the room
+   * ends, instead of being cut short. Not with `animateChanges`.
+   */
+  wrap?: boolean;
 }
 
 /** What a change is compared on. A node that is not text cannot be compared, so only the tone counts. */
@@ -105,7 +110,7 @@ const signatureOf = (tone: StatusTone, children: React.ReactNode) =>
  * region that changed.
  */
 export const StatusChip = React.forwardRef<HTMLSpanElement, StatusChipProps>(function StatusChip(
-  { tone, size, children, animateChanges = false, className, ...props },
+  { tone, size, children, animateChanges = false, wrap = false, className, ...props },
   ref,
 ) {
   // The last status drawn, and the one leaving while the new one arrives.
@@ -124,9 +129,13 @@ export const StatusChip = React.forwardRef<HTMLSpanElement, StatusChipProps>(fun
 
   if (!animateChanges) {
     return (
-      <span ref={ref} {...props} className={cn(statusChipVariants({ tone, size }), className)}>
+      <span
+        ref={ref}
+        {...props}
+        className={cn(statusChipVariants({ tone, size }), wrap && "whitespace-normal", className)}
+      >
         <StatusToneGlyph tone={tone} />
-        <span className="min-w-0 truncate">{children}</span>
+        <span className={wrap ? "min-w-0" : "min-w-0 truncate"}>{children}</span>
       </span>
     );
   }

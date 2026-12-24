@@ -1,5 +1,7 @@
 "use client";
 
+import { ArrowUpRight } from "lucide-react";
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useLocale } from "next-intl";
 import * as React from "react";
@@ -24,13 +26,22 @@ export interface DetailTab {
   badge?: React.ReactNode;
 }
 
+/** Another page, drawn after the tabs as one would be, that leads away rather than switching. */
+export interface DetailLink {
+  id: string;
+  /** Already translated. */
+  label: string;
+  href: string;
+}
+
 export interface DetailCrumb {
   label: string;
   /** Omitted on the last crumb, which is where you already are. */
   href?: string;
 }
 
-export type DetailStatus = "loading" | "ready" | "error" | "not-found" | "forbidden";
+export type DetailStatus =
+  "loading" | "ready" | "error" | "not-found" | "forbidden" | "switched-off";
 
 export interface DetailShellProps extends Omit<React.ComponentPropsWithoutRef<"div">, "title"> {
   status: DetailStatus;
@@ -51,6 +62,11 @@ export interface DetailShellProps extends Omit<React.ComponentPropsWithoutRef<"d
    */
   actions?: React.ReactNode;
   tabs: DetailTab[];
+  /**
+   * Other pages beside the tabs. Links and not tabs, outside the tab list: a
+   * tab shows something here, and these go somewhere else.
+   */
+  links?: DetailLink[];
   /** Facts about the record rather than its content: who, when, which version. */
   metadata?: React.ReactNode;
   error?: AppError | null;
@@ -85,6 +101,7 @@ export function DetailShell({
   breadcrumb,
   actions,
   tabs,
+  links = [],
   metadata,
   error,
   onRetry,
@@ -169,6 +186,7 @@ export function DetailShell({
           <ErrorState message={error?.message} requestId={error?.requestId} onRetry={onRetry} />
         )}
         {status === "not-found" && <ErrorState kind="not-found" action={recovery} />}
+        {status === "switched-off" && <ErrorState kind="switched-off" action={recovery} />}
         {status === "forbidden" && (
           // Not a generic error, and this is the page a 403 actually arrives on.
           // Telling an operator to retry something that will refuse them again
@@ -196,23 +214,46 @@ export function DetailShell({
                 // through the list without loading four tabs on the way past.
                 activationMode="manual"
               >
-                <TabsList variant="page">
-                  {tabs.map((tab) => (
-                    <TabsTrigger key={tab.id} value={tab.id}>
-                      {tab.label}
-                      {tab.badge !== undefined && (
-                        <span className={cn(TAB_COUNT_CLASS, "ms-1.5 tabular-nums")}>
-                          {/* A count is the common badge, and a number has to be
+                <div className={cn(links.length > 0 && "flex flex-wrap items-end gap-2 md:gap-0")}>
+                  <TabsList variant="page" className={cn(links.length > 0 && "min-w-0")}>
+                    {tabs.map((tab) => (
+                      <TabsTrigger key={tab.id} value={tab.id}>
+                        {tab.label}
+                        {tab.badge !== undefined && (
+                          <span className={cn(TAB_COUNT_CLASS, "ms-1.5 tabular-nums")}>
+                            {/* A count is the common badge, and a number has to be
                               written in the reader's digits; anything
                               else a caller hands over is drawn as it is. */}
-                          {typeof tab.badge === "number"
-                            ? formatNumber(tab.badge, { locale })
-                            : tab.badge}
-                        </span>
-                      )}
-                    </TabsTrigger>
-                  ))}
-                </TabsList>
+                            {typeof tab.badge === "number"
+                              ? formatNumber(tab.badge, { locale })
+                              : tab.badge}
+                          </span>
+                        )}
+                      </TabsTrigger>
+                    ))}
+                  </TabsList>
+                  {links.length > 0 && (
+                    // The same line under them as under the tabs, carried to the end.
+                    <ul className="md:border-border-strong flex grow flex-wrap gap-2 md:gap-6 md:border-b md:ps-6">
+                      {links.map((link) => (
+                        <li key={link.id}>
+                          <Link
+                            href={link.href}
+                            className={cn(
+                              "text-theme-sm text-foreground-muted hover:text-foreground inline-flex items-center gap-1.5 font-medium whitespace-nowrap",
+                              "focus-visible:outline-ring focus-visible:outline-2 focus-visible:outline-offset-2",
+                              "max-md:bg-surface max-md:rounded-chip max-md:border-border-strong max-md:min-h-10 max-md:border max-md:px-4",
+                              "md:px-1 md:py-3",
+                            )}
+                          >
+                            {link.label}
+                            <ArrowUpRight aria-hidden className="size-3.5 rtl:-scale-x-100" />
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
                 {tabs.map((tab) => (
                   <TabsContent key={tab.id} value={tab.id} className="pt-5">
                     {tab.content}

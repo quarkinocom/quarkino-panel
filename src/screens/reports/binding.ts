@@ -12,6 +12,7 @@ import type { NoteSubject } from "./Notes";
 import {
   abilitiesOf,
   categoryName,
+  reportWords,
   GRANULARITIES,
   NOTHING_ASKED,
   periodName,
@@ -30,15 +31,17 @@ const list: ListBinding<Report> = {
   operation: listReports,
   pick: ({ reports }: Answer<"listReports">) => reports ?? [],
   rowId: ({ key }) => key ?? "",
-  rowName: ({ key, label }) => label ?? key ?? "",
+  rowName: ({ key, label }, { words }) => reportWords.label(key, label, words),
   rowParams: ({ key }) => ({ key: key ?? "" }),
+  searchText: ({ key, label, description }, { words }) =>
+    [key, label, description, reportWords.label(key, label, words)].join(" "),
   counts: [{ words: "count-total" }],
-  searchText: ({ key, label, description }) => [key, label, description].join(" "),
   columns: {
     name: {
-      value: ({ key, label, description }) => ({
-        title: label ?? key ?? "",
-        subtitle: description,
+      value: ({ key, label, description }, { words }) => ({
+        title: reportWords.label(key, label, words),
+        subtitle: reportWords.description(key, description, words),
+        brief: true,
       }),
     },
     cat: {
@@ -49,6 +52,8 @@ const list: ListBinding<Report> = {
     perm: { value: ({ permission }) => permission },
     can: { value: abilitiesOf },
   },
+  // The categories as tabs, each with how many reports it holds, as the board draws them.
+  tabsFrom: "category",
   filters: {
     category: {
       key: "category",
@@ -78,9 +83,9 @@ const columnsOf = (about: Exported) => exported(about).report.columns ?? [];
 
 const exportDialog: FormDialogBinding<Exported> = {
   kind: "form",
-  values: (about) => {
+  values: (about, { words }) => {
     const { label, key } = exported(about).report;
-    return { name: label ?? key ?? "" };
+    return { name: reportWords.label(key, label, words) };
   },
   fields: {
     format: { name: "format", values: { csv: "csv", xlsx: "xlsx" } },

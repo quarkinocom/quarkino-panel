@@ -4,6 +4,8 @@ import {
   listUgcProfiles,
   moderateUgcPost,
   moderateUgcProfile,
+  listBulkActions,
+  runBulkAction,
   replyToUgcPost,
   setUgcPostPrivate,
 } from "@/lib/api/generated/quarkino-operations";
@@ -20,6 +22,7 @@ import type {
   TimelineBlockBinding,
 } from "@/lib/pages/binding";
 
+import { savedViewsFor } from "../saved-views";
 import {
   called,
   flags,
@@ -61,12 +64,21 @@ export const list: ListBinding<Post> = {
   rowId: idOf,
   rowName: called,
   rowParams: (post) => ({ id: idOf(post) }),
+  savedViews: savedViewsFor("ugc", listUgcPosts.list),
   counts: [{ words: "count-total" }, { words: "count-waiting", filters: { status: "PENDING" } }],
   columns: {
-    post: { value: (post) => ({ title: called(post), subtitle: post.entryTitle }) },
+    // What it is on, said as the board says it, and who wrote it with the address they wrote from.
+    post: {
+      value: (post, { words }) => ({
+        title: called(post),
+        subtitle: post.entryTitle ? words("detail-sub", { entry: post.entryTitle }) : null,
+      }),
+    },
     kind: { value: (post, reading) => kindChip(post, reading) },
     rating: { value: ({ rating }) => rating },
-    author: { value: (post, reading) => whoWrote(post, reading) },
+    author: {
+      value: (post, reading) => ({ title: whoWrote(post, reading), subtitle: post.authorEmail }),
+    },
     flags: { value: (post, reading) => flags(post, reading) },
     at: { value: ({ createdAt }) => createdAt },
   },
@@ -77,10 +89,20 @@ export const list: ListBinding<Post> = {
       options: ({ words }) => [{ value: "true", label: words("reported-only") }],
     },
   },
+  // Core's bulk resource for posts: each id is decided on its own, and answered for.
+  bulk: {
+    operation: runBulkAction,
+    offered: listBulkActions,
+    params: { resource: "ugc" },
+    acts: { approve: "approve", reject: "reject", spam: "spam" },
+    most: 200,
+    subject: "posts",
+  },
 };
 
 const profiles: ListBinding<Profile> = {
   kind: "list",
+  savedViews: savedViewsFor("public_profiles", listUgcProfiles.list),
   operation: listUgcProfiles,
   rowId: ({ userId }) => userId ?? "",
   rowName: ({ handle }) => handle ?? "",

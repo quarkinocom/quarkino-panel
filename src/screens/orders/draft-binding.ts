@@ -22,6 +22,7 @@ import {
   customerName,
   day,
   discountOf,
+  draftNumber,
   languageWord,
   moment,
   orderTitle,
@@ -37,6 +38,7 @@ export const draft: RecordBinding<Order> = {
   title: orderTitle,
   subtitle: (order, reading) =>
     [
+      draftNumber(order),
       customerName(order),
       ...(order.expiresAt
         ? [reading.words("draft-expires", { date: moment(order.expiresAt, reading) ?? "" })]

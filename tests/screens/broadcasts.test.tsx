@@ -6,6 +6,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import * as React from "react";
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 
 import type { RequestSpec } from "../../src/lib/api/transport.ts";
 import { BroadcastsScreen } from "../../src/screens/broadcasts/BroadcastsScreen.tsx";
@@ -35,7 +36,7 @@ test("the list says where each broadcast stands and what it is", async () => {
   const draft = await screen.findByRole("row", { name: /Holiday notice/ });
   assert.ok(within(draft).getByText("Draft"));
   assert.ok(within(draft).getByText("Marketing"));
-  assert.ok(within(draft).getByText("All users"));
+  assert.ok(within(draft).getByText("Every customer"));
   const sending = await screen.findByRole("row", { name: /New opening hours/ });
   assert.ok(within(sending).getByText("Sending"));
 });
@@ -147,6 +148,32 @@ test("a broadcast's page counts what went and lists who it did not reach", async
   assert.ok(screen.getByText("Mailbox full"));
 });
 
+test("a delivery that failed leads to the account it was for", async () => {
+  const shown = renderScreen(<BroadcastsScreen view="detail" params={{ id: "bc_hours" }} />, {
+    permissions: [...as.permissions, "users.view"],
+  });
+  await tab("Not delivered");
+  const row = await screen.findByRole("row", { name: /usr_amir/ });
+  const menu = within(row)
+    .getAllByRole("button")
+    .find((one) => one.getAttribute("aria-haspopup"))!;
+  fireEvent.keyDown(menu, { key: "Enter" });
+  fireEvent.click(await screen.findByRole("menuitem", { name: "Open the account" }));
+  await waitFor(() => assert.deepEqual(shown.pushed, ["/people/users/usr_amir"]));
+});
+
+test("whoever may not read accounts is not offered one from a failed delivery", async () => {
+  renderScreen(<BroadcastsScreen view="detail" params={{ id: "bc_hours" }} />, as);
+  await tab("Not delivered");
+  const row = await screen.findByRole("row", { name: /usr_amir/ });
+  assert.equal(
+    within(row)
+      .queryAllByRole("button")
+      .find((one) => one.getAttribute("aria-haspopup")),
+    undefined,
+  );
+});
+
 test("whoever may only read is offered nothing that changes or sends", async () => {
   renderScreen(list, { permissions: ["broadcasts.list"] });
   await screen.findByRole("row", { name: /Holiday notice/ });
@@ -161,4 +188,51 @@ test("a refused list says so", async () => {
 test("the screen is Persian for a Persian reader", async () => {
   renderScreen(list, { ...as, locale: "fa" });
   assert.ok(await screen.findByRole("heading", { level: 1, name: "پیام‌های انبوه" }));
+});
+
+test("a new broadcast offers the audiences it can fill in, named in the panel's words", async () => {
+  renderScreen(<BroadcastsScreen view="form" />, as);
+  const audience = await screen.findByRole("combobox", { name: /^Audience/ });
+  await userEvent.setup().click(audience);
+  assert.ok(await screen.findByRole("option", { name: "Every customer" }));
+  // It takes a provider, which this form cannot ask for.
+  assert.ok(screen.queryByRole("option", { name: /identity provider|sign-in provider/ }) === null);
+});
+
+test("with no channel switched on, the new broadcast says so and leads to setting one up", async () => {
+  renderScreen(<BroadcastsScreen view="form" />, {
+    ...as,
+    answer: ({ method, path }) =>
+      method === "GET" && /^\/admin\/notifications\/channels\/?$/.test(path)
+        ? { ok: true, status: 200, body: { channels: [] } }
+        : null,
+  });
+  const link = await screen.findByRole("link", { name: /Set up a channel/ });
+  assert.equal(link.getAttribute("href"), "/system/notifications/channels");
+  assert.ok(screen.getByText("No channel to send on"));
+});
+
+test("with a channel to send on, the new broadcast asks nothing about channels", async () => {
+  renderScreen(<BroadcastsScreen view="form" />, as);
+  await screen.findByRole("option", { name: "Every customer" });
+  await waitFor(() => assert.equal(screen.queryByText("No channel to send on"), null));
+});
+
+test("a draft's own page offers what finishes it, and a broadcast underway does not", async () => {
+  const draft = renderScreen(<BroadcastsScreen view="detail" params={{ id: "bc_holiday" }} />, as);
+  assert.ok(await screen.findByRole("link", { name: "Edit draft" }));
+  assert.ok(screen.getByRole("button", { name: "Test and estimate" }));
+  assert.ok(screen.getByRole("button", { name: "Send" }));
+  draft.unmount();
+  renderScreen(<BroadcastsScreen view="detail" params={{ id: "bc_hours" }} />, as);
+  await screen.findByRole("heading", { level: 1, name: "New opening hours" });
+  assert.equal(screen.queryByRole("button", { name: "Send" }), null);
+  assert.equal(screen.queryByRole("link", { name: "Edit draft" }), null);
+});
+
+test("a broadcast's languages are named, not given as codes", async () => {
+  renderScreen(<BroadcastsScreen view="detail" params={{ id: "bc_holiday" }} />, as);
+  await screen.findByRole("heading", { level: 1, name: "Holiday notice" });
+  assert.ok(await screen.findByText(/English/));
+  assert.equal(screen.queryByText(/^en(, fa)?$/), null);
 });

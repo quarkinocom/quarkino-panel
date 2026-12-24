@@ -22,6 +22,12 @@ export const localeNames: Record<Locale, string> = {
   fa: "فارسی",
 };
 
+/** The short form the header's switch shows, written in its own language. */
+export const localeShortNames: Record<Locale, string> = {
+  en: "EN",
+  fa: "فا",
+};
+
 /**
  * A single-locale fork should not ship a switcher. Set this false there rather
  * than deleting the component.

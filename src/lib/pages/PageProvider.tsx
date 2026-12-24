@@ -1,7 +1,7 @@
 "use client";
 import { useQueryClient } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
-import { usePathname, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import * as React from "react";
 
 import { useToast } from "@/components/ui/toast";
@@ -78,6 +78,19 @@ export function usePage(): PageState {
 export const resourceOf = (config: PageConfig, operation: Operation) =>
   `${config.id}/${operation.id}`;
 
+/**
+ * Whether a part of a query's key reads this path or something under it: a
+ * record's read is keyed by its path (and query), a list's by `resource#path`.
+ */
+export const reads = (part: string, path: string) => {
+  const at = part.lastIndexOf("#");
+  const own =
+    at >= 0 && part.indexOf("#") !== at
+      ? part.slice(part.indexOf("#") + 1, at)
+      : part.slice(at + 1);
+  return own === path || own.startsWith(`${path}/`) || own.startsWith(`${path}?`);
+};
+
 export function PageProvider({
   config,
   binding,
@@ -144,50 +157,23 @@ export function PageProvider({
   );
 
   /**
-   * The addresses of records deleted from here. Their reads are never asked
-   * again — the record is gone, and asking is a 404 in the console — and they
-   * are dropped from the cache once the page is left.
+   * Reads this page's answers again. After a delete, what was read of the record
+   * that is gone — itself, and anything under its path — is left alone: read
+   * again it could only answer 404, in the console, while the page moves on.
+   * An action that leaves the page marks the answers stale without reading them.
    */
-  const gone = React.useRef(new Set<string>());
-  /** Set once the page has asked to go elsewhere: what it shows now is not read again. */
-  const leaving = React.useRef(false);
-  const ours = (queryKey: readonly unknown[]) =>
-    queryKey[0] === root.backend &&
-    queryKey[1] === root.workspace &&
-    String(queryKey[2]).startsWith(`${config.id}/`);
-  /** A key that reads a deleted record, or something under it. */
-  const aboutGone = (queryKey: readonly unknown[]) =>
-    queryKey.some((part) => {
-      if (typeof part !== "string") return false;
-      // A record's own read is keyed by its address; a list by `<resource>#<address>`.
-      const address = part.slice(part.lastIndexOf("#") + 1);
-      return [...gone.current].some(
-        (path) =>
-          address === path || address.startsWith(`${path}/`) || address.startsWith(`${path}?`),
-      );
-    });
-  React.useEffect(
-    () => () => {
-      if (gone.current.size > 0)
-        queryClient.removeQueries({ predicate: ({ queryKey }) => aboutGone(queryKey) });
-    },
-    // Once, on the way out: the set is read then, whatever it holds.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [],
-  );
-
-  // Arrived somewhere: what is shown here is read again as usual.
-  const pathname = usePathname();
-  React.useEffect(() => {
-    leaving.current = false;
-  }, [pathname]);
-
-  const refresh = () =>
+  const refresh = (gone?: string, reread = true) =>
     void queryClient.invalidateQueries({
-      predicate: ({ queryKey }) => ours(queryKey) && !aboutGone(queryKey),
-      // On the way to another page, that page reads what it needs as it opens;
-      // reading this one again would ask for what was just deleted.
-      refetchType: leaving.current ? "none" : "active",
+      predicate: ({ queryKey }) => {
+        const [backend, workspace, resource] = queryKey;
+        return (
+          backend === root.backend &&
+          workspace === root.workspace &&
+          String(resource).startsWith(`${config.id}/`) &&
+          !(gone && queryKey.some((part) => typeof part === "string" && reads(part, gone)))
+        );
+      },
+      refetchType: reread ? "active" : "none",
     });
 
   const state: PageState = {
@@ -200,13 +186,10 @@ export function PageProvider({
     setOpened,
     viewHref,
     tools: {
-      go: (view, own) => {
-        leaving.current = true;
-        router.push(viewHref(view, own));
-      },
+      go: (view, own) => router.push(viewHref(view, own)),
       open: (dialog, record, name = NO_SUBJECT.name) =>
         setOpened({ dialog, subject: { ...NO_SUBJECT, record, name } }),
-      refresh,
+      refresh: () => refresh(),
       switchLocale: (next) => {
         if (isLocale(next)) switchLocale(next);
       },
@@ -243,8 +226,6 @@ export function PageProvider({
           attempts.current.delete(asked);
         throw error;
       }
-      if (operation.method === "DELETE")
-        gone.current.add(fillPath(operation.path, { ...params, ...parts?.params }));
       if (isFileAnswer(answer)) {
         saveFile(answer);
         return answer;
@@ -256,7 +237,12 @@ export function PageProvider({
           description: tPages("file-later-body"),
           variant: "info",
         });
-      refresh();
+      refresh(
+        operation.method === "DELETE"
+          ? fillPath(operation.path, { ...params, ...parts?.params })
+          : undefined,
+        !parts?.leaves,
+      );
       return answer;
     },
   };

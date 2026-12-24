@@ -12,7 +12,7 @@ export function TaxScreen({
   editing,
   params,
 }: {
-  view: "hub" | "rate" | "rateForm" | "zoneForm";
+  view: "hub" | "rate" | "rateForm" | "zoneForm" | "customer";
   editing?: boolean;
   params?: PageParams;
 }) {

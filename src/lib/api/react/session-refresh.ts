@@ -5,6 +5,7 @@ import { RefreshCoordinator } from "../session/refresh.ts";
 import type { Session } from "../session/capabilities.ts";
 import { hasUnsavedWork } from "./unsaved-work.ts";
 import { forgetOperator } from "../../browser-storage.ts";
+import { markSessionEnded } from "./session-ended.ts";
 
 export interface SessionRefreshOptions {
   /** How to leave. A full navigation in the browser; a recorder in a test. */
@@ -121,6 +122,8 @@ export async function endSession(
   queryClient.clear();
   forgetOperator();
   await signOutOnServer();
+  // After the operator's data is forgotten, so the note survives it.
+  markSessionEnded();
   navigate(`${window.location.pathname}${window.location.search}`);
 }
 

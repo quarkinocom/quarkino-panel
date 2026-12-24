@@ -84,7 +84,10 @@ test("the export asks for the form picked and is saved under the server's name",
   t.mock.method(window.HTMLAnchorElement.prototype, "click", function (this: HTMLAnchorElement) {
     saved.push(this.download);
   });
-  const { sent } = renderScreen(<SubmissionsScreen view="list" />, as);
+  // The forms to pick from are read with their own permission.
+  const { sent } = renderScreen(<SubmissionsScreen view="list" />, {
+    permissions: [...as.permissions, "forms.list"],
+  });
   fireEvent.click(await screen.findByRole("button", { name: "Export a form’s leads" }));
   const dialog = await screen.findByRole("dialog");
   await within(dialog).findByRole("option", { name: "Request a quote" });
@@ -102,4 +105,69 @@ test("the list is asked for a form by its slug", async () => {
   await screen.findByRole("link", { name: /^Old Sender/ });
   const asked = sent.find(({ path }) => path === "/admin/submissions/");
   assert.equal(asked?.query?.formSlug, "contact");
+});
+
+test("a lead sent while signed in leads to the sender's account", async () => {
+  renderScreen(<SubmissionsScreen view="detail" params={{ id: "lead_open" }} />, {
+    permissions: [...as.permissions, "users.view"],
+  });
+  const account = await screen.findByRole("link", { name: "Open the account" });
+  assert.equal(account.getAttribute("href"), "/people/users/u_1");
+});
+
+test("a lead sent without an account, or to a role that may not read accounts, offers none", async () => {
+  const first = renderScreen(<SubmissionsScreen view="detail" params={{ id: "lead_new" }} />, {
+    permissions: [...as.permissions, "users.view"],
+  });
+  await screen.findByText("Sender");
+  assert.equal(screen.queryByText("Open the account"), null);
+  first.unmount();
+  renderScreen(<SubmissionsScreen view="detail" params={{ id: "lead_open" }} />, as);
+  await screen.findByText("Sender");
+  assert.equal(screen.queryByText("Open the account"), null);
+});
+
+test("leads are set to a status many at once, the status asked for first and sent as params", async () => {
+  const { sent } = renderScreen(<SubmissionsScreen view="list" />, as);
+  const row = await screen.findByRole("row", { name: /Sample Sender/ });
+  fireEvent.click(within(row).getByRole("checkbox"));
+  fireEvent.click(await screen.findByRole("button", { name: "Set status" }));
+  const dialog = await screen.findByRole("dialog");
+  const status = within(dialog).getByLabelText(/^New status/) as HTMLSelectElement;
+  assert.deepEqual(
+    [...status.options].slice(1).map((option) => option.value),
+    ["NEW", "IN_PROGRESS", "CLOSED", "ARCHIVED"],
+  );
+  fireEvent.change(status, { target: { value: "CLOSED" } });
+  fireEvent.submit(status.closest("form")!);
+  await waitFor(() => assert.equal(writes(sent).length, 1));
+  assert.equal(call(writes(sent)[0]!), "POST /admin/bulk/submissions");
+  assert.deepEqual(writes(sent)[0]!.body, {
+    action: "set_status",
+    ids: ["lead_new"],
+    params: { status: "CLOSED" },
+  });
+});
+
+test("marking leads read asks nothing, and sends no params", async () => {
+  const { sent } = renderScreen(<SubmissionsScreen view="list" />, as);
+  const row = await screen.findByRole("row", { name: /Sample Sender/ });
+  fireEvent.click(within(row).getByRole("checkbox"));
+  fireEvent.click(await screen.findByRole("button", { name: "Mark read" }));
+  await waitFor(() => assert.equal(writes(sent).length, 1));
+  assert.deepEqual(writes(sent)[0]!.body, { action: "mark_read", ids: ["lead_new"] });
+});
+
+test("the form filter is offered only to a role that may read the forms", async () => {
+  const first = renderScreen(<SubmissionsScreen view="list" />, {
+    permissions: ["submissions.*", "forms.list"],
+  });
+  await waitFor(() => assert.ok(first.sent.some(({ path }) => path.startsWith("/admin/forms"))));
+  first.unmount();
+  const { sent } = renderScreen(<SubmissionsScreen view="list" />, as);
+  await waitFor(() => assert.ok(sent.some(({ path }) => path.startsWith("/admin/submissions"))));
+  assert.deepEqual(
+    sent.filter(({ path }) => path.startsWith("/admin/forms")),
+    [],
+  );
 });

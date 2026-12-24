@@ -35,6 +35,14 @@ export const config: PageConfig = {
       ],
       filters: [
         {
+          id: "actor",
+          label: "views.list.filters.actor.label",
+        },
+        {
+          id: "target-type",
+          label: "views.list.filters.target-type.label",
+        },
+        {
           id: "when",
           label: "views.list.filters.when.label",
         },
@@ -77,6 +85,22 @@ export const config: PageConfig = {
         chips: ["tag"],
         meta: ["when", "type"],
       },
+      rowActions: [
+        {
+          id: "entry-details",
+          label: "views.list.rowActions.entry-details.label",
+          icon: "eye",
+          operation: listAuditLogs,
+          to: "dialog:entry",
+        },
+        {
+          id: "everything-this-actor-did",
+          label: "views.list.rowActions.everything-this-actor-did.label",
+          icon: "user",
+          operation: listAuditLogs,
+          to: "view:list",
+        },
+      ],
       open: "dialog:entry",
       empty: {
         title: "views.list.empty.title",

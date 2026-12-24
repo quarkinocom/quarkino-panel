@@ -18,15 +18,24 @@ import {
   TableScroll,
 } from "@/components/ui/table";
 import { locales } from "@/i18n/config";
-import { cn } from "@/lib/cn";
 import type { AppError } from "@/lib/api/app-error";
 import {
   getTranslationCoverage,
   getTranslationMemorySavings,
+  listCampaigns,
+  listContentTypes,
+  listCoupons,
+  listCurrencies,
+  listForms,
+  listProfileFields,
+  listSpecForms,
+  listTaxonomies,
   listTranslationReviews,
 } from "@/lib/api/generated/quarkino-operations";
+import { emptyListQuery } from "@/lib/api/list-query";
+import type { Operation } from "@/lib/api/operations";
 import { queryKeys } from "@/lib/api/query-keys";
-import { useApi } from "@/lib/api/react/hooks";
+import { useApi, useList } from "@/lib/api/react/hooks";
 import { useKeyRoot } from "@/lib/api/react/useKeyRoot";
 import { formatPercent, identifierProps } from "@/lib/format";
 import type { RecordSource } from "@/lib/pages/binding";
@@ -217,7 +226,6 @@ function KindRow({ state, open, href }: { state: KindState; open: boolean; href:
   const { reading } = usePage();
   const { words, locale } = reading;
   const { kind, report, error, retry } = state;
-  const identifier = identifierProps();
 
   const figure = () => {
     if (error?.status === 403) return words("no-access");
@@ -247,12 +255,6 @@ function KindRow({ state, open, href }: { state: KindState; open: boolean; href:
           ) : (
             <span className="text-foreground font-medium">{words(`kind.${kind}`)}</span>
           )}
-          <span
-            dir={identifier.dir}
-            className={cn("text-theme-xs text-foreground-muted", identifier.className)}
-          >
-            {kind}
-          </span>
         </span>
       </TableHead>
       <TableCell>{figure()}</TableCell>
@@ -260,7 +262,61 @@ function KindRow({ state, open, href }: { state: KindState; open: boolean; href:
   );
 }
 
-/** The records of one kind that miss something. The answer has their ids alone. */
+/**
+ * Where the records of a kind are listed, for the kinds that have a list of their own. The
+ * coverage answer names a record by its id alone; another kind keeps showing the id.
+ */
+const LISTED: Partial<Record<Kind, Operation>> = {
+  contentType: listContentTypes,
+  taxonomy: listTaxonomies,
+  specForm: listSpecForms,
+  form: listForms,
+  coupon: listCoupons,
+  campaign: listCampaigns,
+  currency: listCurrencies,
+  profileField: listProfileFields,
+};
+
+/** The fields a record is called by, in the order they are tried. */
+const NAME_FIELDS = ["name", "title", "label", "code", "key"] as const;
+
+export function nameOf(row: unknown): string | null {
+  if (typeof row !== "object" || row === null) return null;
+  for (const field of NAME_FIELDS) {
+    const value: unknown = Reflect.get(row, field);
+    if (typeof value === "string" && value.trim()) return value;
+  }
+  return null;
+}
+
+const NAMING_QUERY = emptyListQuery(100);
+
+/** Each record's name by its id, read from the kind's own list where this role may read it. */
+function useNames(kind: Kind): ReadonlyMap<string, string> {
+  const { config, offered } = usePage();
+  const operation = LISTED[kind];
+  const readable = operation !== undefined && operation.list !== undefined && offered(operation);
+  // A hook is called either way; one that is not readable is never asked.
+  const listed = operation ?? listContentTypes;
+  const { data } = useList<unknown>(
+    resourceOf(config, listed),
+    listed.path,
+    listed.list ?? listContentTypes.list,
+    NAMING_QUERY,
+    { enabled: readable },
+  );
+  return React.useMemo(() => {
+    const names = new Map<string, string>();
+    for (const row of data?.items ?? []) {
+      const id: unknown = typeof row === "object" && row !== null ? Reflect.get(row, "id") : null;
+      const name = nameOf(row);
+      if (typeof id === "string" && name) names.set(id, name);
+    }
+    return names;
+  }, [data]);
+}
+
+/** The records of one kind that miss something, by name where the kind's list says it. */
 function Gaps({ report, kind, language }: { report: Coverage; kind: Kind; language: string }) {
   const { reading, viewHref } = usePage();
   const { words } = reading;
@@ -270,6 +326,7 @@ function Gaps({ report, kind, language }: { report: Coverage; kind: Kind; langua
   });
   const identifier = identifierProps();
   const incomplete = missingIn(report);
+  const names = useNames(kind);
   return (
     <Card>
       <CardHeader>
@@ -296,9 +353,13 @@ function Gaps({ report, kind, language }: { report: Coverage; kind: Kind; langua
                 {report.missing.map(({ id, missingFields }) => (
                   <TableRow key={id}>
                     <TableHead scope="row">
-                      <span dir={identifier.dir} className={identifier.className}>
-                        {id}
-                      </span>
+                      {names.has(id) ? (
+                        <bdi className="text-foreground font-medium">{names.get(id)}</bdi>
+                      ) : (
+                        <span dir={identifier.dir} className={identifier.className}>
+                          {id}
+                        </span>
+                      )}
                     </TableHead>
                     <TableCell>
                       {missingFields.map((field) => fieldName(field, reading)).join(" · ")}
@@ -307,7 +368,7 @@ function Gaps({ report, kind, language }: { report: Coverage; kind: Kind; langua
                       <Button asChild size="sm" variant="outline">
                         <Link
                           href={`${viewHref("record", { entityType: kind, id })}?${new URLSearchParams({ language })}`}
-                          aria-label={`${words("translate")}: ${id}`}
+                          aria-label={`${words("translate")}: ${names.get(id) ?? id}`}
                         >
                           {words("translate")}
                         </Link>

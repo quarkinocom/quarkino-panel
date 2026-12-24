@@ -2,7 +2,9 @@ import { listTaxClasses } from "@/lib/api/generated/quarkino-operations";
 import type { Row } from "@/lib/api/shapes";
 import type { FieldBinding, FieldBindings, FieldChoice } from "@/lib/pages/binding";
 import type { PageField } from "@/lib/pages/schema";
+import { shippedName } from "@/lib/pages/shipped";
 
+import { SHIPPED_CLASSES } from "../tax/shipped";
 import { KINDS, kindWord } from "./orders";
 
 /** What the ledger keeps, by the option the operator chose. */
@@ -81,7 +83,10 @@ export const freeLineFields = (unit: string): FieldBindings => ({
     name: "taxClassKey",
     choices: {
       operation: listTaxClasses,
-      choice: ({ key, name }: TaxClass) => ({ value: key, label: name }),
+      choice: ({ key, name }: TaxClass, _page, _about, { words }) => ({
+        value: key,
+        label: shippedName(words, "class-name", SHIPPED_CLASSES, key, name),
+      }),
     },
   },
   reason,

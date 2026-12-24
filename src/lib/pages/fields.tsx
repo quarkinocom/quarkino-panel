@@ -1,17 +1,15 @@
 "use client";
-import { useLocale } from "next-intl";
+import dynamic from "next/dynamic";
 import * as React from "react";
 
 import { registerBasicFields, registerComplexFields } from "@/components/fields";
 import { registerExtendedFields } from "@/components/fields/extended";
 import { asList, asText, configNumber, textConfigOf } from "@/components/fields/options";
-import { DatePicker } from "@/components/ui/date-picker";
 import { Input } from "@/components/ui/input";
+import { Skeleton } from "@/components/ui/skeleton";
 import { PasswordInput } from "@/components/ui/password-input";
 import { TagsInput } from "@/components/ui/tags-input";
 import { Textarea } from "@/components/ui/textarea";
-import { TimePicker } from "@/components/ui/time-picker";
-import { clockIn, formatDateTime, isoDayIn } from "@/lib/format";
 import { registerField, type FieldControlProps } from "@/lib/forms/registry";
 import type { FieldMetadata } from "@/lib/forms/types";
 
@@ -108,55 +106,19 @@ export function validateCode(value: string, field: Pick<FieldMetadata, "config">
   }
 }
 
-/** `HH:mm` on the panel's clock, which is what a time picker holds. */
-function clockText(at: Date): string {
-  const { hour, minute } = clockIn(at);
-  return `${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")}`;
+/** A control's height, until the control arrives. */
+function ControlPlaceholder() {
+  return <Skeleton className="rounded-control h-11 w-full" />;
 }
 
-/** A time of day, `HH:mm` on a 24-hour clock, read in the reader's own clock. */
-function TimeField({ field, value, onChange, disabled }: FieldControlProps<string | null>) {
-  return (
-    <TimePicker
-      value={typeof value === "string" && value ? value : null}
-      onValueChange={onChange}
-      disabled={disabled}
-      readOnly={field.readOnly}
-      placeholder={asText(field.config?.placeholder) || undefined}
-    />
-  );
-}
-
-function DateTimeField({ field, value, onChange, disabled }: FieldControlProps<string | null>) {
-  const locale = useLocale();
-  if (field.readOnly) {
-    return <Input readOnly value={value ? formatDateTime(value, { locale }) : ""} />;
-  }
-  const at = value ? new Date(value) : null;
-  const day = at ? isoDayIn(at) : null;
-  const time = at ? clockText(at) : null;
-  const placeholder = asText(field.config?.placeholder) || undefined;
-  return (
-    <div className="flex flex-wrap items-center gap-2">
-      <div className="min-w-0 flex-1">
-        <DatePicker
-          value={day}
-          disabled={disabled}
-          placeholder={placeholder}
-          onValueChange={(next) => onChange(next ? instantOf(next, time ?? "00:00") : null)}
-        />
-      </div>
-      {day && (
-        <TimePicker
-          aria-label={field.label}
-          value={time}
-          disabled={disabled}
-          onValueChange={(next) => onChange(instantOf(day, next ?? "00:00"))}
-        />
-      )}
-    </div>
-  );
-}
+/** The time picker comes with these two, and few forms draw either. */
+const TimeField = dynamic(() => import("./time-fields").then((module) => module.TimeField), {
+  loading: ControlPlaceholder,
+});
+const DateTimeField = dynamic(
+  () => import("./time-fields").then((module) => module.DateTimeField),
+  { loading: ControlPlaceholder },
+);
 
 let registered = false;
 

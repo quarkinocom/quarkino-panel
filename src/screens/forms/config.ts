@@ -9,6 +9,7 @@ import {
   getFormField,
   listFormFields,
   listForms,
+  listSubmissions,
   updateForm,
   updateFormField,
 } from "@/lib/api/generated/quarkino-operations";
@@ -28,6 +29,7 @@ export const config: PageConfig = {
     getFormField,
     listFormFields,
     listForms,
+    listSubmissions,
     updateForm,
     updateFormField,
   ],
@@ -115,6 +117,12 @@ export const config: PageConfig = {
           icon: "download",
           operation: exportFormSubmissions,
           to: "dialog:export",
+        },
+        {
+          id: "see-its-leads",
+          label: "views.list.rowActions.see-its-leads.label",
+          icon: "inbox",
+          operation: listSubmissions,
         },
         {
           id: "delete",

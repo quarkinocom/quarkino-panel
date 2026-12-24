@@ -56,6 +56,7 @@ import { inlineRefreshEntry } from "./entries/InlineRefresh.ts";
 import { inputEntry } from "./entries/Input.ts";
 import { itemEntry } from "./entries/Item.ts";
 import { kbdEntry } from "./entries/Kbd.ts";
+import { listSortEntry } from "./entries/ListSort.ts";
 import { listShellEntry } from "./entries/ListShell.ts";
 import { logTailEntry } from "./entries/LogTail.ts";
 import { maskedInputEntry } from "./entries/MaskedInput.ts";
@@ -245,6 +246,7 @@ export const catalogMeta: CatalogMeta[] = [
   popoverEntry,
   tooltipEntry,
   kbdEntry,
+  listSortEntry,
   toolbarEntry,
   hoverCardEntry,
   statusReadoutEntry,

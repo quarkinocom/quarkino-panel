@@ -724,6 +724,28 @@
       "نشانی حساب سرویس که به ‎.iam.gserviceaccount.com ختم شود.",
       "A service account address ending in .iam.gserviceaccount.com."
     ],
-    "shape.dialect_pattern": ["telegram یا bale بنویسید.", "Write telegram or bale."]
+    "shape.dialect_pattern": ["telegram یا bale بنویسید.", "Write telegram or bale."],
+    "body-chat-help": [
+      "متن ساده. *درشت*، _کج_ و [عنوان](https://نشانی) را پیام‌رسان قالب‌بندی می‌کند؛ برای نمایش خود این نشانه‌ها، پیش از آن‌ها \\ بگذارید.",
+      "Plain text. *bold*, _italic_ and [label](https://address) are formatted by the messenger; put \\ before one of these marks to show it as it is."
+    ],
+    "body-email-help": [
+      "تصویر، جدول و رنگ در ایمیل نگه داشته نمی‌شوند، برای همین اینجا ارائه نشده‌اند.",
+      "Pictures, tables and colours are not kept in emails, so they are not offered here."
+    ],
+    "body-line-help": [
+      "به‌صورت یک بند متن ساده فرستاده می‌شود و خط‌های جدید به فاصله تبدیل می‌شوند.",
+      "Sent as one paragraph of plain text: line breaks become spaces."
+    ],
+    "body-sms-help": [
+      "به‌صورت یک بند متن ساده فرستاده می‌شود و خط‌های جدید به فاصله تبدیل می‌شوند. متغیرها همان‌طور که نوشته شده‌اند شمرده می‌شوند و مقداری که جایشان می‌نشیند طول متن را تغییر می‌دهد.",
+      "Sent as one paragraph of plain text: line breaks become spaces. Variables are counted as written; the values that replace them change the length."
+    ],
+    "insert-variable": ["درج متغیر", "Insert a variable"],
+    "message-title": ["عنوان", "Title"],
+    "subject-unsent": [
+      "همراه پیام فرستاده نمی‌شود و فقط برای شناختن این متن در پنل است. حداکثر ۳۰۰ نویسه.",
+      "Not sent with the message: it is how this text is told apart in the panel. Up to 300 characters."
+    ]
   }
 }

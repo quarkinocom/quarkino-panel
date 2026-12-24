@@ -45,6 +45,23 @@ export interface AppError {
    * the same as zero.
    */
   retryAfterSeconds?: number;
+  /**
+   * The part of the backend this belongs to is switched off on this
+   * installation. Not a missing record and not a failure: asking again changes
+   * nothing until someone switches it on. The adapter decides it from the
+   * backend's own refusal.
+   */
+  switchedOff?: boolean;
+}
+
+/** Which of `ErrorState`'s kinds an error is. */
+export function errorKindOf(
+  error: Pick<AppError, "status" | "switchedOff">,
+): "error" | "not-found" | "forbidden" | "switched-off" {
+  if (error.switchedOff) return "switched-off";
+  if (error.status === 403) return "forbidden";
+  if (error.status === 404) return "not-found";
+  return "error";
 }
 
 /**

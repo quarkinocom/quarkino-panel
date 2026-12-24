@@ -89,6 +89,21 @@ export const campaignAt = (
 });
 
 /** What the form shows for a campaign: a percent as a percent, an amount as an amount. */
+/** The form's field for each scope's targets; a term is named by its id. */
+const TARGETS_OF: Partial<Record<Scope, string>> = {
+  CONTENT_TYPE: "targetTypes",
+  TERM: "targets",
+  ENTRY: "targetEntries",
+  PRICE_LIST: "targetLists",
+};
+
+/** The targets of the scope chosen, and none for a campaign on everything. */
+const targetsOf = (values: FormValues): string[] => {
+  const field = TARGETS_OF[(text(values.scope) || "ALL") as Scope];
+  const held = field ? values[field] : undefined;
+  return Array.isArray(held) ? held.map(String) : [];
+};
+
 export function formValues(campaign: Campaign): FormValues {
   const amount =
     campaign.discountKind === "PERCENT"
@@ -104,7 +119,8 @@ export function formValues(campaign: Campaign): FormValues {
     value: amount,
     currencyCode: campaign.currencyCode ?? "",
     scope: campaign.scope,
-    targets: campaign.targets ?? [],
+    // The targets stand in the field of their scope's kind.
+    [TARGETS_OF[campaign.scope] ?? "targets"]: campaign.targets ?? [],
     startsAt: campaign.startsAt ?? null,
     endsAt: campaign.endsAt ?? null,
     priority: campaign.priority ?? 0,
@@ -132,7 +148,7 @@ export function changes(values: FormValues) {
     // A currency sent with a percent is not checked, so none is sent.
     currencyCode: currency || null,
     scope: (text(values.scope) || "ALL") as Scope,
-    targets: Array.isArray(values.targets) ? (values.targets as string[]) : [],
+    targets: targetsOf(values),
     startsAt: text(values.startsAt) || null,
     endsAt: text(values.endsAt) || null,
     priority: Number(values.priority) || 0,

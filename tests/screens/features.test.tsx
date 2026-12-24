@@ -39,11 +39,32 @@ test("the switch asks first, and moves once the server has", async () => {
   assert.deepEqual(saved!.body, { enabled: false });
 });
 
-test("a feature something else needs, or a core one, does not switch off", async () => {
+test("a feature something else needs, or a core one, does not switch off, and says why", async () => {
+  const { sent } = renderScreen(<FeaturesScreen />, all);
+  const reason = (one: HTMLElement) =>
+    document.getElementById(one.getAttribute("aria-describedby") ?? "")?.textContent;
+  // Drawn on at full strength, read-only rather than faded, and still reachable.
+  const catalogue = (await switchOf("Catalogue")) as HTMLButtonElement;
+  assert.equal(catalogue.disabled, false);
+  assert.equal(catalogue.getAttribute("aria-readonly"), "true");
+  assert.equal(reason(catalogue), "Other features need it");
+  const settings = (await switchOf("Settings")) as HTMLButtonElement;
+  assert.equal(settings.getAttribute("aria-readonly"), "true");
+  assert.equal(reason(settings), "Core; cannot be switched off");
+  fireEvent.click(settings);
+  assert.equal(settings.getAttribute("aria-checked"), "true");
+  assert.equal(screen.queryByRole("alertdialog"), null);
+  assert.deepEqual(writes(sent), []);
+  const checkout = (await switchOf("Checkout and orders")) as HTMLButtonElement;
+  assert.equal(checkout.disabled, false);
+  assert.equal(checkout.getAttribute("aria-readonly"), null);
+});
+
+test("a feature's group is a tinted chip: the core in the brand's tint", async () => {
   renderScreen(<FeaturesScreen />, all);
-  assert.equal(((await switchOf("Catalog")) as HTMLButtonElement).disabled, true);
-  assert.equal(((await switchOf("Settings")) as HTMLButtonElement).disabled, true);
-  assert.equal(((await switchOf("Checkout")) as HTMLButtonElement).disabled, false);
+  const row = await screen.findByRole("row", { name: /Settings/ });
+  const chip = within(row).getByText("Core").closest("span[class*='rounded-chip']");
+  assert.ok(chip?.className.includes("bg-primary-subtle"));
 });
 
 test("who may only read sees the state and no way to change it", async () => {
@@ -64,4 +85,14 @@ test("several at once sends what changed and names what was refused", async () =
   assert.ok(within(alert).getByText("Shipping"));
   assert.ok(within(alert).queryByText("SMS") === null);
   assert.deepEqual(writes(sent)[0]!.body, { features: { shipping: false, sms: true } });
+});
+
+test("in Persian, the features and their groups are named, and one the panel does not know keeps the server's name", async () => {
+  renderScreen(<FeaturesScreen />, { ...all, locale: "fa" });
+  assert.ok(await screen.findByText("نظرها"));
+  assert.ok(screen.getAllByText("فروشگاه").length > 0);
+  assert.ok(screen.queryByText("Reviews") === null);
+  assert.ok(screen.queryByText("commerce") === null);
+  // The server's own words for a feature it added after this panel was built.
+  assert.ok(screen.getByText("SMS"));
 });

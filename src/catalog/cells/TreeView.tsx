@@ -1,5 +1,7 @@
+import { FileText, Folder } from "lucide-react";
 import * as React from "react";
 import { buildDeepTree, sampleLateTree, sampleTree } from "@/catalog/fixtures";
+import { NumberValue } from "@/components/ui/number-value";
 import { TreeView } from "@/components/ui/tree-view";
 import { applyMove } from "@/lib/tree/model";
 import type { TreeNode } from "@/lib/tree/model";
@@ -39,6 +41,13 @@ function TreeViewCell({ state, t }: RenderArgs) {
         is(state, "read-only")
           ? undefined
           : (id, move) => setNodes((current) => applyMove(current, id, move))
+      }
+      // A folder for a node with something inside, and how many, muted at the end.
+      renderIcon={(node) =>
+        node.children?.length ? <Folder className="size-4" /> : <FileText className="size-4" />
+      }
+      renderMeta={(node) =>
+        node.children?.length ? <NumberValue value={node.children.length} /> : null
       }
       className="w-full"
     />

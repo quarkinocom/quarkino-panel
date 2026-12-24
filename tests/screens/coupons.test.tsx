@@ -48,7 +48,7 @@ test("the created filter asks for the days between", async () => {
 test("a new code is built from rows, said in plain words, and sent as rules", async () => {
   const { sent, pushed } = renderScreen(<CouponsScreen view="form" />, as);
   fireEvent.change(await screen.findByLabelText(/^Code/), { target: { value: "NOWRUZ15" } });
-  fireEvent.click(await screen.findByRole("button", { name: "Add a condition" }));
+  fireEvent.click(await screen.findByRole("button", { name: "Add a cart condition" }));
   fireEvent.change(screen.getByLabelText(/^What to check/), { target: { value: "MIN_TOTAL" } });
   fireEvent.change(await screen.findByLabelText(/^At least/), { target: { value: "50000" } });
   fireEvent.click(screen.getByRole("button", { name: "Add a discount" }));
@@ -146,8 +146,9 @@ test("a code opens on its rules in rows, named, and a moved row is sent in its p
       "20% off on orders of at least 500,000 Toman, for customers in Wholesale, and once per customer.",
     ),
   );
-  fireEvent.click(screen.getByRole("button", { name: "Move condition 3 up" }));
-  fireEvent.click(screen.getByRole("button", { name: "Remove condition 1" }));
+  // The minimum total is on the cart; the group and once per customer are about the buyer.
+  fireEvent.click(screen.getByRole("button", { name: "Move condition 2 up" }));
+  fireEvent.click(screen.getByRole("button", { name: "Remove cart condition 1" }));
   fireEvent.submit(document.querySelector("form")!);
   await waitFor(() => assert.equal(writes(sent).length, 1));
   assert.deepEqual((writes(sent)[0]!.body as { rules: unknown }).rules, [
@@ -216,8 +217,9 @@ test("no rule types offers nothing to add, and says so", async () => {
     ...as,
     answer: (spec) => (ruleTypes(spec) ? { ok: true, status: 200, body: { items: [] } } : null),
   });
-  assert.equal((await screen.findAllByText("There is nothing of this kind to add.")).length, 2);
+  assert.equal((await screen.findAllByText("There is nothing of this kind to add.")).length, 3);
   assert.ok(screen.queryByRole("button", { name: "Add a condition" }) === null);
+  assert.ok(screen.queryByRole("button", { name: "Add a cart condition" }) === null);
   assert.ok(screen.queryByRole("button", { name: "Add a discount" }) === null);
 });
 
@@ -275,10 +277,10 @@ const euro = (spec: RequestSpec) =>
 test("an amount is typed in the shop's currency and sent in its smallest unit", async () => {
   const { sent, pushed } = renderScreen(<CouponsScreen view="form" />, { ...as, answer: euro });
   fireEvent.change(await screen.findByLabelText(/^Code/), { target: { value: "EURO5" } });
-  fireEvent.click(await screen.findByRole("button", { name: "Add a condition" }));
+  fireEvent.click(await screen.findByRole("button", { name: "Add a cart condition" }));
   fireEvent.change(screen.getByLabelText(/^What to check/), { target: { value: "MIN_TOTAL" } });
   fireEvent.change(await screen.findByLabelText(/^At least/), { target: { value: "12.5" } });
-  assert.ok(screen.getByText(/You type them here in units of the shop’s main currency \(EUR\)/));
+  assert.ok(screen.getByText(/You type them here in units of the shop’s main currency \(Euro\)/));
   fireEvent.click(screen.getByRole("button", { name: "Add a discount" }));
   fireEvent.change(screen.getByLabelText(/^What it takes off/), { target: { value: "FIXED" } });
   fireEvent.change(await screen.findByLabelText(/^Amount/), { target: { value: "5" } });
@@ -314,14 +316,28 @@ test("a currency that cannot be read leaves amounts alone, and says so", async (
   ]);
 });
 
-test("switching a code off asks first and sends only that", async () => {
+test("switching a code off is done at once, and its toast undoes it", async () => {
   const { sent } = renderScreen(list, as);
   await openRowMenu("YALDA20");
   fireEvent.click(await screen.findByRole("menuitem", { name: "Switch off" }));
-  fireEvent.click(await screen.findByRole("button", { name: "Switch off" }));
   await waitFor(() => assert.equal(writes(sent).length, 1));
+  assert.ok(screen.queryByRole("alertdialog") === null);
   assert.equal(writes(sent)[0]!.path, "/admin/coupons/cpn_yalda");
   assert.deepEqual(writes(sent)[0]!.body, { isActive: false });
+  assert.ok(await screen.findByText("Code switched off", { exact: true }));
+  fireEvent.click(await screen.findByRole("button", { name: "Undo" }));
+  await waitFor(() => assert.equal(writes(sent).length, 2));
+  assert.equal(writes(sent)[1]!.path, "/admin/coupons/cpn_yalda");
+  assert.deepEqual(writes(sent)[1]!.body, { isActive: true });
+  assert.ok(await screen.findByText("Undone", { exact: true }));
+});
+
+test("a code is switched off from its own page without a question", async () => {
+  const { sent } = renderScreen(detail("cpn_yalda"), as);
+  fireEvent.click(await screen.findByRole("button", { name: "Switch off" }));
+  await waitFor(() => assert.equal(writes(sent).length, 1));
+  assert.deepEqual(writes(sent)[0]!.body, { isActive: false });
+  assert.ok(await screen.findByRole("button", { name: "Undo" }));
 });
 
 test("a code that is off is switched on at once, and cannot be switched off", async () => {
@@ -329,7 +345,6 @@ test("a code that is off is switched on at once, and cannot be switched off", as
   await openRowMenu("OLDONE");
   assert.ok(screen.queryByRole("menuitem", { name: "Switch off" }) === null);
   fireEvent.click(await screen.findByRole("menuitem", { name: "Switch on" }));
-  fireEvent.click(await screen.findByRole("button", { name: "Switch on" }));
   await waitFor(() => assert.equal(writes(sent).length, 1));
   assert.deepEqual(writes(sent)[0]!.body, { isActive: true });
 });
@@ -375,4 +390,20 @@ test("an action is drawn only for whoever may do it", async () => {
 test("the page is drawn in Persian", async () => {
   renderScreen(list, { ...as, locale: "fa" });
   assert.ok(await screen.findByRole("heading", { level: 1, name: "کدهای تخفیف" }));
+});
+
+test("the form is in the design's parts: who and when, on what, and what for", async () => {
+  renderScreen(<CouponsScreen view="form" />, as);
+  assert.ok(await screen.findByRole("group", { name: "Who and when" }));
+  assert.ok(screen.getByRole("group", { name: "On what" }));
+  assert.ok(screen.getByRole("group", { name: "What for" }));
+  // A cart condition is offered on the cart, and a buyer's among the buyer's.
+  fireEvent.click(screen.getByRole("button", { name: "Add a cart condition" }));
+  const cart = within(screen.getByRole("group", { name: "On what" }));
+  assert.ok(cart.getByRole("option", { name: "Minimum order total" }));
+  assert.equal(cart.queryByRole("option", { name: "Customer group" }), null);
+  fireEvent.click(screen.getByRole("button", { name: "Add a condition" }));
+  const who = within(screen.getByRole("group", { name: "Who and when" }));
+  assert.ok(who.getByRole("option", { name: "Customer group" }));
+  assert.equal(who.queryByRole("option", { name: "Minimum order total" }), null);
 });

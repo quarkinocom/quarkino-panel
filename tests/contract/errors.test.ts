@@ -13,7 +13,12 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { quarkinoAdapter } from "../../src/lib/api/adapters/quarkino.ts";
-import { TRANSPORT_ERROR, isAppError, type AppError } from "../../src/lib/api/app-error.ts";
+import {
+  TRANSPORT_ERROR,
+  errorKindOf,
+  isAppError,
+  type AppError,
+} from "../../src/lib/api/app-error.ts";
 import { ApiClient } from "../../src/lib/api/transport.ts";
 import { documentedFailureStatuses, type Backend } from "../support/specs.ts";
 
@@ -144,3 +149,22 @@ for (const backend of Object.keys(ADAPTERS) as Backend[]) {
     }
   });
 }
+
+test("a switched-off feature is told apart from a record that is gone", async () => {
+  const off = quarkinoAdapter.toAppError(
+    { error: { code: "NOT_FOUND", key: "feature.not_found", message: "Not found." } },
+    404,
+    FALLBACK,
+  );
+  assert.equal(off.switchedOff, true);
+  assert.equal(errorKindOf(off), "switched-off");
+  const gone = quarkinoAdapter.toAppError(
+    { error: { code: "NOT_FOUND", key: "order.not_found", message: "Not found." } },
+    404,
+    FALLBACK,
+  );
+  assert.equal(gone.switchedOff, undefined);
+  assert.equal(errorKindOf(gone), "not-found");
+  assert.equal(errorKindOf({ status: 403 }), "forbidden");
+  assert.equal(errorKindOf({ status: 500 }), "error");
+});

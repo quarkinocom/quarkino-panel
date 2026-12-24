@@ -8,6 +8,7 @@ import {
   updateOrganization,
 } from "@/lib/api/generated/quarkino-operations";
 import type { Answer, Body, Row } from "@/lib/api/shapes";
+import { formatDate } from "@/lib/format";
 import type { FormValues } from "@/lib/forms/types";
 import type {
   Chip,
@@ -16,10 +17,12 @@ import type {
   FormDialogBinding,
   ListBinding,
   PageBinding,
+  PageParams,
   Reading,
   RecordBinding,
   TableBlockBinding,
 } from "@/lib/pages/binding";
+import { roleKeyName, roleName } from "@/screens/roles/system-roles";
 
 import { DeleteOrganizationDialog } from "./DeleteOrganizationDialog";
 
@@ -61,7 +64,10 @@ const roleId = (value: unknown) => (text(value) === NO_ROLE ? null : text(value)
 /** A role is its id to the server, and its name to a person. */
 const roles = {
   operation: listRoles,
-  choice: (role: Role) => ({ value: role.id, label: role.name }),
+  choice: (role: Role, _page: PageParams, _about: unknown, { words }: Reading) => ({
+    value: role.id,
+    label: roleName(role, words),
+  }),
 };
 
 const list: ListBinding<Listed> = {
@@ -94,7 +100,9 @@ const whoIs = (member: Member) =>
   member.userId;
 
 const roleOf = (roleKey: string | null | undefined, { words }: Reading): Chip =>
-  roleKey ? { label: roleKey, tone: "neutral" } : { label: words("no-role"), tone: "neutral" };
+  roleKey
+    ? { label: roleKeyName(roleKey, words), tone: "neutral" }
+    : { label: words("no-role"), tone: "neutral" };
 
 const members: TableBlockBinding<Member> = {
   kind: "table",
@@ -171,7 +179,12 @@ const detail: RecordBinding<Org> = {
     pick: (answer: Answer<"getOrganization">) => answer.organization,
   },
   title: (org) => org.name,
-  subtitle: (org, { words }) => words("detail-sub", { key: org.key, count: org.memberCount }),
+  subtitle: (org, { words, locale }) =>
+    words("detail-sub", {
+      key: org.key,
+      count: org.memberCount,
+      date: formatDate(org.createdAt, { locale }),
+    }),
   chips: standing,
   blocks: {
     "overview.particulars": {
@@ -214,7 +227,7 @@ const create: FormBinding<Org> = {
   kind: "form",
   fields: {
     ...identity,
-    key: { name: "key", rules: KEY },
+    key: { name: "key", rules: KEY, errors: ["organization.key_already_exists"] },
     status: { name: "status", values: STATUSES },
     vatc: { name: "vatIdCountry", rules: { minLength: 2, maxLength: 2 } },
   },
@@ -243,7 +256,7 @@ const edit: FormBinding<Org> = {
   kind: "form",
   fields: {
     ...identity,
-    key: { name: "key", rules: KEY },
+    key: { name: "key", rules: KEY, errors: ["organization.key_already_exists"] },
     status: { name: "status", values: STATUSES },
   },
   request: () => {

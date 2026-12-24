@@ -19,6 +19,7 @@ import { DeleteRoleDialog } from "./DeleteRoleDialog";
 import { ExplainDialog } from "./ExplainDialog";
 import { PermissionCatalogue } from "./PermissionCatalogue";
 import { RoleCapabilities } from "./RoleCapabilities";
+import { roleDescription, roleName } from "./system-roles";
 
 const source: RecordSource<Role> = {
   operation: getRole,
@@ -37,23 +38,26 @@ const list: ListBinding<Role> = {
   kind: "list",
   operation: listRoles,
   rowId: ({ id }) => id,
-  rowName: ({ name }) => name,
+  rowName: (role, { words }) => roleName(role, words),
   rowParams: ({ id }) => ({ id }),
   counts: [{ words: "count-total" }],
   columns: {
-    name: { value: ({ name, key }) => ({ title: name, subtitle: key }), sort: "key" },
+    name: {
+      value: (role, { words }) => ({ title: roleName(role, words), subtitle: role.key }),
+      sort: "key",
+    },
     level: { value: ({ level }) => level },
     kind: { value: (role, reading) => [kind(role, reading)] },
     caps: { value: ({ capabilities }) => capabilities.length },
     holders: { value: ({ userCount }) => userCount },
-    desc: { value: ({ description }) => description },
+    desc: { value: (role, { words }) => roleDescription(role, words) },
   },
 };
 
 const detail: RecordBinding<Role> = {
   kind: "record",
   source,
-  title: ({ name }) => name,
+  title: (role, { words }) => roleName(role, words),
   subtitle: ({ key, level, sortOrder }, { words }) =>
     words("about", { key, level, order: sortOrder }),
   chips: (role, reading) => [
@@ -73,8 +77,8 @@ const detail: RecordBinding<Role> = {
       kind: "fields",
       rows: {
         key: { value: ({ key }: Role) => key },
-        name: { value: ({ name }: Role) => name },
-        description: { value: ({ description }: Role) => description },
+        name: { value: (role: Role, { words }) => roleName(role, words) },
+        description: { value: (role: Role, { words }) => roleDescription(role, words) },
         level: { value: ({ level }: Role) => level },
         "display-order": { value: ({ sortOrder }: Role) => sortOrder },
         "system-role": { value: ({ isSystem }: Role) => isSystem },
@@ -102,7 +106,11 @@ const form: FormBinding<Role> = {
   kind: "form",
   fields: {
     ...fields,
-    key: { name: "key", rules: { maxLength: 64, pattern: "^[a-z][a-z0-9_]*$" } },
+    key: {
+      name: "key",
+      rules: { maxLength: 64, pattern: "^[a-z][a-z0-9_]*$" },
+      errors: ["role.key_already_exists"],
+    },
   },
   request: (values) => ({
     body: { ...changes(values), key: String(values.key).trim() } satisfies Body<"createRole">,

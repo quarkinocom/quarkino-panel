@@ -1,4 +1,5 @@
-import { localeNames, locales } from "@/i18n/config";
+import { locales } from "@/i18n/config";
+import { formatLanguage } from "@/lib/format";
 import {
   getSpecForm,
   listFieldSets,
@@ -93,7 +94,10 @@ const KEY = { pattern: "^[a-z0-9]+(?:[_-][a-z0-9]+)*$", maxLength: 80 };
 
 const form: FormBinding<never> = {
   kind: "form",
-  fields: { ...described, key: { name: "key", rules: KEY } },
+  fields: {
+    ...described,
+    key: { name: "key", rules: KEY, errors: ["spec.a_spec_form_with_that_key"] },
+  },
   initial: { isActive: true },
   request: (values) => ({
     body: { ...description(values), key: text(values.key) } satisfies Body<"createSpecForm">,
@@ -168,7 +172,12 @@ const keyForm: FormBinding<Opened> = {
   kind: "form",
   fields: {
     label: { name: "label", rules: { maxLength: 160 } },
-    key: { name: "key", rules: KEY, createOnly: true },
+    key: {
+      name: "key",
+      rules: KEY,
+      createOnly: true,
+      errors: ["spec.a_key_with_that_machine_key"],
+    },
     type: {
       name: "type",
       options: (reading) => typeOptions(KEY_TYPES, reading),
@@ -309,7 +318,8 @@ const editGroup: FormDialogBinding<Group> = {
 const translated: FieldBindings = {
   loc: {
     name: "locale",
-    options: () => locales.map((locale) => ({ value: locale, label: localeNames[locale] })),
+    options: (reading) =>
+      locales.map((locale) => ({ value: locale, label: formatLanguage(locale, reading) })),
   },
   name: { name: "name" },
   desc: { name: "description" },

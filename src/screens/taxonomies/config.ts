@@ -431,6 +431,17 @@ export const config: PageConfig = {
               help: "views.termEdit.sections.term.fields.slug.help",
             },
             {
+              id: "desc",
+              label: "views.termEdit.sections.term.fields.desc.label",
+              kind: "textarea",
+            },
+            {
+              id: "icon",
+              label: "views.termEdit.sections.term.fields.icon.label",
+              kind: "text",
+              ltr: true,
+            },
+            {
               id: "spec",
               label: "views.termEdit.sections.term.fields.spec.label",
               kind: "select",
@@ -440,6 +451,11 @@ export const config: PageConfig = {
               label: "views.termEdit.sections.term.fields.active.label",
               kind: "toggle",
               help: "views.termEdit.sections.term.fields.active.help",
+            },
+            {
+              id: "meta",
+              label: "views.termEdit.sections.term.fields.meta.label",
+              kind: "keyvalue",
             },
           ],
         },

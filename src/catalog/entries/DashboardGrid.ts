@@ -51,6 +51,12 @@ export const dashboardGridEntry: CatalogMeta = {
       description:
         "Omit and the window is stated but not offered, which is the fork whose backend has no range parameter — the same rule the notification bell and the arrange controls follow.",
     },
+    {
+      name: "freshness",
+      type: '"card" | "board"',
+      description:
+        'Where a figure\'s age and its refresh are said. "card" (the default) gives each card its own; "board" leaves both to the caller, who says them once above the grid. A failed card still offers to try again either way.',
+    },
   ],
   example: `registerBaseWidgetKinds();\n\n<DashboardGrid\n  widgets={dashboard.widgets}\n  range={dashboard.range}\n  onRangeChange={setRange}\n  onChange={(next) => saveLayout(layoutOf(next))}\n  onRefresh={(key, mode) => resolveWidget(key, { range, refresh: mode })}\n/>`,
 };

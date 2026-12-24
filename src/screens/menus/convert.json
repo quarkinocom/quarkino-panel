@@ -87,7 +87,8 @@
     "dialogs.off.title": ["«{name}» خاموش شود؟", "Switch off “{name}”?"],
     "dialogs.off.confirm.label": ["خاموش کردن", "Switch off"],
     "dialogs.delete.title": ["«{name}» و آیتم‌هایش حذف شود؟", "Delete “{name}” and its items?"],
-    "dialogs.item.confirm.label": ["افزودن آیتم", "Add item"]
+    "dialogs.item.confirm.label": ["افزودن آیتم", "Add item"],
+    "dialogs.item.fields.rel.label": ["رابطهٔ پیوند (rel)", "Link relation (rel)"]
   },
   "words": {
     "active": ["فعال", "Active"],

@@ -10,13 +10,15 @@ import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import type { RequestSpec } from "../../src/lib/api/transport.ts";
 import { MyAccountScreen } from "../../src/screens/my-account/MyAccountScreen.tsx";
 import { readUserAgent } from "../../src/screens/my-account/user-agent.ts";
+import { WorkspaceStateProvider } from "../../src/lib/workspace/WorkspaceProvider.tsx";
 import { refusal, renderScreen } from "../support/screen.tsx";
 
 const account = <MyAccountScreen view="account" />;
 const writes = (sent: readonly RequestSpec[]) => sent.filter(({ method }) => method !== "GET");
 
+/** A tab by its name, whatever count is beside it. */
 const tab = async (name: string) => {
-  const target = await screen.findByRole("tab", { name });
+  const target = await screen.findByRole("tab", { name: new RegExp(`^${name}`) });
   fireEvent.mouseDown(target, { button: 0 });
   fireEvent.focus(target);
 };
@@ -27,6 +29,14 @@ test("the page says who it is for, and what was asked for and is not confirmed",
   assert.ok(screen.getByRole("heading", { level: 1 }));
   assert.ok((await screen.findAllByText("Fixture Operator")).length > 0);
   assert.ok(screen.queryByText("Email change waiting for confirmation") === null);
+});
+
+test("an installation's own roles are named, and an operator's own role keeps its key", async () => {
+  renderScreen(account, { locale: "fa" });
+  // In the row of roles, and beside the page's name.
+  assert.ok((await screen.findAllByText(/مدیر کل/)).length > 1);
+  assert.ok(screen.queryByText(/super_admin/) === null);
+  assert.ok(screen.getAllByText(/custom_desk/).length > 0);
 });
 
 test("an email change without a password is sent without one", async () => {
@@ -102,9 +112,11 @@ test("no heading is more than one level below the one before it", async () => {
 
 test("only what was changed is sent, and a mandatory group cannot be", async () => {
   const { sent } = renderScreen(<MyAccountScreen view="notifications" />);
-  const sms = await screen.findByRole("switch", { name: "My cases: SMS" });
-  const locked = screen.getByRole("switch", { name: "Account security: Email" });
-  assert.ok((locked as HTMLButtonElement).disabled);
+  const sms = await screen.findByRole("checkbox", { name: "Case progress: SMS" });
+  // A mandatory group lists its channels and says why; it offers nothing to untick.
+  assert.ok(screen.queryByRole("checkbox", { name: /^Account security/ }) === null);
+  assert.ok(screen.getByText("Email and Inbox"));
+  assert.ok(screen.getByText(/^Mandatory: Security notices/));
   fireEvent.click(sms);
   fireEvent.click(screen.getByRole("button", { name: "Save notifications" }));
   assert.ok(await screen.findByText("Notifications saved"));
@@ -119,7 +131,7 @@ test("a failed save keeps what was changed", async () => {
     answer: ({ method }) =>
       method === "PATCH" ? refusal(500, "INTERNAL", "Not this time.") : null,
   });
-  const sms = await screen.findByRole("switch", { name: "My cases: SMS" });
+  const sms = await screen.findByRole("checkbox", { name: "Case progress: SMS" });
   fireEvent.click(sms);
   fireEvent.click(screen.getByRole("button", { name: "Save notifications" }));
   assert.ok(await screen.findByText("Not this time."));
@@ -128,8 +140,8 @@ test("a failed save keeps what was changed", async () => {
 
 test("the cadence, the tracking and the other preferences each go where they are kept", async () => {
   const { sent } = renderScreen(<MyAccountScreen view="notifications" />);
-  // The first is the mandatory group's; the second is "My cases".
-  const cadence = (await screen.findAllByLabelText("Email cadence"))[1]!;
+  // A mandatory group has none: only "Case progress" gathers its email.
+  const cadence = await screen.findByLabelText("Email cadence");
   fireEvent.change(cadence, { target: { value: "hourly" } });
   fireEvent.click(screen.getByRole("switch", { name: "Track opens and clicks" }));
   fireEvent.click(screen.getByRole("switch", { name: "News about new features" }));
@@ -238,4 +250,95 @@ test("the device is read off what the browser calls itself", () => {
     system: "macOS",
   });
   assert.deepEqual(readUserAgent(null), { browser: null, system: null });
+});
+
+test("in Persian, the notification groups are named in Persian even though the server writes them in English", async () => {
+  renderScreen(<MyAccountScreen view="notifications" />, { locale: "fa" });
+  assert.ok(await screen.findByText("پیشرفت پرونده"));
+  assert.ok(screen.queryByText("Case progress") === null);
+  assert.ok(screen.queryByText(/documents we have reviewed/) === null);
+});
+
+test("a cadence is chosen only for a channel that is on", async () => {
+  renderScreen(<MyAccountScreen view="notifications" />);
+  const cadence = (await screen.findByLabelText("Email cadence")) as HTMLSelectElement;
+  assert.equal(cadence.disabled, false);
+  // The inbox gathers nothing, so it has no cadence to choose.
+  assert.ok(screen.queryByLabelText("Inbox cadence") === null);
+  fireEvent.click(screen.getByRole("checkbox", { name: "Case progress: Email" }));
+  await waitFor(() => assert.equal(cadence.disabled, true));
+});
+
+test("the heading names the operator, their roles and whether the app is on", async () => {
+  renderScreen(account);
+  assert.ok(await screen.findByText("Fixture Operator • operator@example.test"));
+  // A role the installation has is named; one an operator made keeps its key.
+  assert.ok(screen.getByText("Super admin"));
+  assert.ok(screen.getByText("custom_desk"));
+  assert.ok(screen.getByText("Authenticator app: off"));
+});
+
+test("the sessions tab counts the sessions", async () => {
+  renderScreen(account);
+  const sessions = await screen.findByRole("tab", { name: /^Sessions/ });
+  await waitFor(() => assert.match(sessions.textContent ?? "", /\d/));
+});
+
+test("the organisation the panel works in is named, and left out when there is none", async () => {
+  const sample = { id: "org_1", name: "Sample Store" };
+  renderScreen(
+    <WorkspaceStateProvider
+      value={{ workspaces: [sample], state: { kind: "one", current: sample }, select: () => {} }}
+    >
+      {account}
+    </WorkspaceStateProvider>,
+  );
+  assert.ok(await screen.findByText("Acting organisation"));
+  assert.ok(screen.getByText("Sample Store"));
+});
+
+test("a panel in no organisation draws no row for one", async () => {
+  renderScreen(account);
+  await screen.findByText("Fixture Operator • operator@example.test");
+  assert.ok(screen.queryByText("Acting organisation") === null);
+});
+
+test("the panel's language is one card per language, saved by its own button", async () => {
+  const { sent } = renderScreen(account);
+  const english = await screen.findByRole("radio", { name: /^English/ });
+  assert.ok(screen.getByRole("radio", { name: /^فارسی/ }));
+  const browser = screen.getByRole("radio", { name: /^Like the browser/ });
+  // Nobody chose one, so the browser decides.
+  assert.equal(browser.getAttribute("aria-checked"), "true");
+  const save = screen.getByRole("button", { name: "Save" });
+  assert.ok((save as HTMLButtonElement).disabled);
+  fireEvent.click(english);
+  fireEvent.click(save);
+  assert.ok(await screen.findByText("Panel language saved"));
+  assert.deepEqual(
+    writes(sent).map(({ method, path, body }) => [method, path, body]),
+    [["PATCH", "/admin/auth/me", { panelLocale: "en" }]],
+  );
+});
+
+test("whether the account has a password is said beside the roles", async () => {
+  renderScreen(account);
+  // The row, beside the way to change it further down.
+  await waitFor(() => assert.ok(screen.getAllByText("Password").length > 1));
+  assert.ok((await screen.findAllByText("Set", { exact: true })).length > 0);
+});
+
+test("an account with no password says so", async () => {
+  renderScreen(account, {
+    answer: ({ path }) =>
+      path === "/me/security/" ? { ok: true, status: 200, body: { hasPassword: false } } : null,
+  });
+  assert.ok((await screen.findAllByText("None", { exact: true })).length > 0);
+  assert.ok(screen.queryByText("Set", { exact: true }) === null);
+});
+
+test("the sign-in address may break anywhere, so a phone never scrolls sideways for it", async () => {
+  renderScreen(account);
+  const address = await screen.findByText("operator@example.test", { selector: "span" });
+  assert.ok(address.closest(".wrap-anywhere"));
 });

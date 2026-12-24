@@ -183,6 +183,13 @@ export interface TableScrollProps extends React.ComponentPropsWithoutRef<"div"> 
    */
   pinFirstColumn?: boolean;
   /**
+   * Draws the table as the list surface: a card with its own edge, so its rows
+   * do not sit on the page's ground with only a pinned column filled in. For a
+   * table that stands on the page; one already inside a card or a dialog has
+   * an edge and leaves it off.
+   */
+  framed?: boolean;
+  /**
    * What the table is — the name its tab stop is announced by, and required
    *. Usually the table's own caption.
    */
@@ -208,7 +215,7 @@ export interface TableScrollProps extends React.ComponentPropsWithoutRef<"div"> 
  * cannot apply it to four rows and forget the fifth.
  */
 export const TableScroll = React.forwardRef<HTMLDivElement, TableScrollProps>(function TableScroll(
-  { className, pinFirstColumn, label, focusable = true, ...props },
+  { className, pinFirstColumn, framed, label, focusable = true, ...props },
   ref,
 ) {
   return (
@@ -233,6 +240,7 @@ export const TableScroll = React.forwardRef<HTMLDivElement, TableScrollProps>(fu
         // which is what lets it clip them. Without it they escape the scroll
         // box and widen the page.
         "custom-scrollbar focus-visible:outline-ring relative max-w-full overflow-x-auto focus-visible:outline-2 focus-visible:outline-offset-2",
+        framed && "border-border bg-surface rounded-surface border",
         pinFirstColumn && [
           "[&_tr>*:first-child]:z-raised [&_tr>*:first-child]:sticky [&_tr>*:first-child]:start-0",
           "[&_thead_tr>*:first-child]:bg-surface-raised [&_tbody_tr>*:first-child]:bg-surface",

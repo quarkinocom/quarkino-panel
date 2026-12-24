@@ -54,7 +54,7 @@ function useSearch(
         signal,
       );
       return items.flatMap(
-        (row) => choices.choice(row as never, params, about as never, reading) ?? [],
+        (row) => choices.choice(row as never, params, about as never, reading, {}) ?? [],
       );
     },
   };
@@ -127,14 +127,13 @@ export function PageForm({
       const choices = bindings[id]?.choices;
       return choices && !choices.search ? [{ id, choices }] : [];
     });
-  const { byId, failed } = useChoices(asked, about);
-  const services = useSearch(groups, bindings, about);
-
   // The form holds its values itself. They are followed here only where a field
-  // comes and goes with them.
-  const follows = Object.values(bindings).some((binding) => binding.when);
+  // comes and goes with them, or offers what another field's pick has.
+  const follows = Object.values(bindings).some((binding) => binding.when || binding.follows);
   const [typed, setTyped] = React.useState<FormValues | null>(null);
   const now = typed ? flattened(typed) : (initial ?? {});
+  const { byId, failed } = useChoices(asked, about, now);
+  const services = useSearch(groups, bindings, about);
 
   const pathOf = new Map<string, string>();
   const drawn: FieldBinding[] = [];

@@ -69,7 +69,10 @@ test("the form sends a plan by term, and says a taken key beside the key", async
 });
 
 test("the unlocks and the group are the ones the server declares", async () => {
-  renderScreen(<MembershipPlansScreen view="form" />, as);
+  // The groups are read with their own permission.
+  renderScreen(<MembershipPlansScreen view="form" />, {
+    permissions: [...as.permissions, "customer_groups.list"],
+  });
   assert.ok(await screen.findByRole("option", { name: "Gold members" }));
   assert.ok(screen.getByLabelText(/^Unlocks/));
 });
@@ -136,4 +139,35 @@ test("the categories page lists them, and a delete asks first", async () => {
 test("the page is drawn in Persian", async () => {
   renderScreen(list, { ...as, locale: "fa" });
   assert.ok(await screen.findByRole("heading", { level: 1, name: "طرح‌های عضویت" }));
+});
+
+test("the product that sells a plan is found by its title and sent as its id", async () => {
+  const { sent } = renderScreen(<MembershipPlansScreen view="form" />, as);
+  fireEvent.change(await screen.findByLabelText(/^Name/), { target: { value: "QA Silver" } });
+  fireEvent.change(screen.getByLabelText(/^Key/), { target: { value: "qa-silver" } });
+  await screen.findByRole("option", { name: "Customer club" });
+  fireEvent.change(screen.getByLabelText(/^Category/), { target: { value: "cat_club" } });
+  const box = await screen.findByRole("combobox", { name: /^Product that sells it/ });
+  fireEvent.focus(box);
+  fireEvent.change(box, { target: { value: "Cotton" } });
+  fireEvent.pointerDown(await screen.findByRole("option", { name: "Cotton shirt" }));
+  fireEvent.submit(document.querySelector("form")!);
+  await waitFor(() => assert.equal(writes(sent).length, 1));
+  assert.equal((writes(sent)[0]!.body as Record<string, unknown>).productEntryId, "ent_21");
+});
+
+test("a plan's saved product is shown by its id, with a note, until its title can be read", async () => {
+  renderScreen(detail("plan_gold_year"), as);
+  assert.ok(await screen.findByText("ent_21 · its title cannot be read yet"));
+});
+
+test("editing a plan opens on its saved product, and keeps it", async () => {
+  const { sent } = renderScreen(
+    <MembershipPlansScreen view="edit" editing params={{ id: "plan_gold_year" }} />,
+    as,
+  );
+  assert.ok(await screen.findByDisplayValue("ent_21 · its title cannot be read yet"));
+  fireEvent.submit(document.querySelector("form")!);
+  await waitFor(() => assert.equal(writes(sent).length, 1));
+  assert.equal((writes(sent)[0]!.body as Record<string, unknown>).productEntryId, "ent_21");
 });

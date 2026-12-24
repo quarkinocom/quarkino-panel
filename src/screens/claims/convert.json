@@ -2,7 +2,8 @@
   "paths": {
     "list": "/commerce/claims",
     "detail": "/commerce/claims/[id]",
-    "reasons": "/commerce/claims/reasons"
+    "reasons": "/commerce/claims/reasons",
+    "raise": "/commerce/claims/raise/[order]"
   },
   "custom": [
     {
@@ -22,18 +23,6 @@
     {
       "at": "views.detail.tabs.items.side.the-return.rows.refund-if-accepted",
       "why": "The server says what was refunded, not what would be: a figure worked out here from the decisions would be the panel's guess. The refunded row shows what was."
-    },
-    {
-      "at": "views.raise",
-      "why": "The items to return depend on the order that is chosen: a row of the form needs that order's lines, and a field can only read options that do not depend on another field. Nothing here is a half-measure: the operation is experimental too."
-    },
-    {
-      "at": "views.list.actions.open-a-return-for-a-customer",
-      "why": "It leads to the form for opening a return, which is left out."
-    },
-    {
-      "at": "views.list.empty.action",
-      "why": "It leads to the form for opening a return, which is left out."
     },
     {
       "at": "views.list.columns.who",
@@ -82,6 +71,38 @@
     {
       "at": "dialogs.finalise.fields.note",
       "why": "The design says the server accepts the note and keeps it nowhere, so a field for it would promise what does not happen."
+    },
+    {
+      "at": "views.list.actions.open-a-return-for-a-customer-2",
+      "why": "The order is chosen first, in a dialog that searches the orders; the form then opens on that order's lines."
+    },
+    {
+      "at": "views.list.empty.action",
+      "why": "The header's button opens the same return; an empty list says it once."
+    },
+    {
+      "at": "views.raise.sections.items.fields.items.columns.bought",
+      "why": "A row's cells are what is sent; how many were bought is said in the item's own name instead."
+    },
+    {
+      "at": "views.raise.sections.order.fields.reason.options.withdrawal-14-days",
+      "why": "A sample. The reasons are the server's, read with their windows."
+    },
+    {
+      "at": "views.raise.sections.order.fields.reason.options.damaged-30-days",
+      "why": "A sample. The reasons are the server's, read with their windows."
+    },
+    {
+      "at": "views.raise.sections.order.fields.reason.options.not-as-described-30-days",
+      "why": "A sample. The reasons are the server's, read with their windows."
+    },
+    {
+      "at": "views.raise.sections.order.fields.reason.options.authenticity-no-deadline",
+      "why": "A sample. The reasons are the server's, read with their windows."
+    },
+    {
+      "at": "views.raise.sections.order.fields.reason.options.wrong-item-30-days",
+      "why": "A sample. The reasons are the server's, read with their windows."
     }
   ],
   "text": {
@@ -145,7 +166,12 @@
     "views.reasons.subtitle": [
       "قواعد هر مرجوعی که با هر دلیل ثبت می‌شود. این‌ها قواعد نمونه‌اند، نه یک سازمان.",
       "The rules of every return raised under each reason. They are the instance’s, not one organisation’s."
-    ]
+    ],
+    "views.raise.sections.order.fields.order.help": [
+      "مرجوعی برای همین سفارش ثبت می‌شود.",
+      "The return is opened on this order."
+    ],
+    "views.raise.submit.toast": ["مرجوعی ثبت شد", "Return opened"]
   },
   "words": {
     "return-title": ["مرجوعی {number}", "Return {number}"],
@@ -185,7 +211,23 @@
     "finalise-lost": [
       "پاسخی نرسید. مرجوعی دوباره خوانده شد؛ پیش از تلاش دوباره وضعیت آن را ببینید.",
       "No answer came. The return was read again; check its state before trying again."
-    ]
+    ],
+    "state-name.raised": ["ثبت‌شده", "Raised"],
+    "state-name.received": ["کالا دریافت شد", "Goods received"],
+    "state-name.inspected": ["بازرسی‌شده", "Inspected"],
+    "state-name.finalised": ["نهایی‌شده", "Finalised"],
+    "state-name.rejected": ["ردشده", "Rejected"],
+    "state-name.cancelled": ["لغوشده", "Cancelled"],
+    "reason-name.withdrawal": ["حق انصراف", "Right of withdrawal"],
+    "reason-name.damaged": ["آسیب‌دیده رسیده", "Arrived damaged"],
+    "reason-name.not_as_described": ["مطابق توضیحات نیست", "Not as described"],
+    "reason-name.authenticity": ["تردید در اصالت", "Authenticity in question"],
+    "reason-name.wrong_item": ["کالای اشتباه ارسال شده", "Wrong item sent"],
+    "window-days": [
+      "{count, plural, other {# روز}}",
+      "{count, plural, one {# day} other {# days}}"
+    ],
+    "line-bought": ["{title} · {count, number} خریده", "{title} · {count, number} bought"]
   },
   "add": [
     {
@@ -201,6 +243,50 @@
       "to": "views.detail.tabs.0.side.0.rows",
       "entry": [["بازپرداخت‌شده", "Refunded"], 0, "money"],
       "why": "What the return has refunded so far, in the order's currency."
+    },
+    {
+      "to": "views.list.actions",
+      "index": 0,
+      "entry": {
+        "label": ["ثبت مرجوعی برای مشتری", "Open a return for a customer"],
+        "icon": "plus",
+        "to": "dialog:pickOrder",
+        "op": "raiseClaimAtDesk",
+        "perm": "claims.create"
+      },
+      "why": "The items to return are the chosen order's lines, so the order is found first."
+    },
+    {
+      "to": "dialogs",
+      "key": "pickOrder",
+      "entry": {
+        "icon": "search",
+        "title": ["ثبت مرجوعی برای مشتری", "Open a return for a customer"],
+        "fields": [
+          {
+            "k": "order",
+            "label": ["سفارش", "Order"],
+            "type": "select",
+            "req": true,
+            "help": [
+              "با شماره، نام یا ایمیل مشتری پیدا کنید. پیش‌نویس پذیرفته نیست.",
+              "Find it by its number or the customer's name or email. A draft cannot be returned."
+            ]
+          }
+        ],
+        "confirm": {
+          "label": ["ادامه", "Continue"],
+          "op": "getOrder"
+        }
+      },
+      "why": "The order is chosen before the form that needs its lines."
+    }
+  ],
+  "kinds": [
+    {
+      "at": "views.raise.sections.order.fields.order",
+      "kind": "readonly",
+      "why": "The order was chosen before the form opened, and its lines fill the items."
     }
   ]
 }

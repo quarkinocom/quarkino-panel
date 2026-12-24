@@ -6,10 +6,11 @@ import {
   inspectClaimItem,
   listClaimReasonsForAdmin,
   listClaims,
+  raiseClaimAtDesk,
   transitionClaim,
   updateClaimReason,
 } from "../generated/quarkino-operations.ts";
-import type { Answer } from "../shapes.ts";
+import type { Answer, Body } from "../shapes.ts";
 import { ok, paged, refuse, type FixtureAnswer } from "./screen-answers.ts";
 
 type Claim = Answer<"getClaim">["claim"];
@@ -34,6 +35,16 @@ const line = (id: string, more: Partial<Item> = {}): Item => ({
   ...more,
 });
 
+/** What the server calls its shipped states. */
+const STATE_NAMES: Record<string, string> = {
+  raised: "Raised",
+  received: "Goods received",
+  inspected: "Inspected",
+  finalised: "Finalised",
+  rejected: "Rejected",
+  cancelled: "Cancelled",
+};
+
 const claim = (id: string, stateKey: string, more: Partial<Claim> = {}): Claim => ({
   id,
   claimNumber: `RT-${id.slice(-4)}`,
@@ -42,8 +53,8 @@ const claim = (id: string, stateKey: string, more: Partial<Claim> = {}): Claim =
   reasonKey: "damaged",
   reasonName: "Damaged",
   stateKey,
-  stateName: stateKey,
-  stateNameKey: null,
+  stateName: STATE_NAMES[stateKey] ?? stateKey,
+  stateNameKey: `claim.state.${stateKey}`,
   raisedAt: "2026-12-15T08:00:00.000Z",
   receivedAt: null,
   resolvedAt: null,
@@ -139,6 +150,37 @@ export function claimAnswers(): FixtureAnswer[] {
         return paged("claims", rows, request);
       },
     ],
+    [
+      raiseClaimAtDesk,
+      ({ body }) => {
+        const asked = body as Body<"raiseClaimAtDesk">;
+        const reason = rules.find(({ key }) => key === asked.reasonKey);
+        if (!reason) return missingReason();
+        // The invented order was delivered long ago: a short window has passed.
+        if (
+          reason.deadlineDays !== null &&
+          reason.deadlineDays !== undefined &&
+          reason.deadlineDays < 30
+        )
+          return refuse(
+            422,
+            "VALIDATION_FAILED",
+            "claim.window_closed",
+            "This reason's window has passed for this order.",
+          );
+        const made = claim(`clm_${3000 + claims.length}`, "raised", {
+          orderId: asked.orderId,
+          reasonKey: reason.key,
+          reasonName: reason.name,
+          note: asked.note ?? null,
+          items: asked.items.map(({ orderLineId, quantity }, at) =>
+            line(`it_new_${at}`, { orderLineId, requestedQty: quantity }),
+          ),
+        });
+        claims = [made, ...claims];
+        return ok({ claim: made }, 201);
+      },
+    ],
     // Before the one-claim route: "reasons" is not a claim id.
     [listClaimReasonsForAdmin, () => ok({ reasons: rules })],
     [
@@ -169,7 +211,8 @@ export function claimAnswers(): FixtureAnswer[] {
         return keep({
           ...found,
           stateKey: to,
-          stateName: to,
+          stateName: STATE_NAMES[to] ?? to,
+          stateNameKey: `claim.state.${to}`,
           ...(to === "received" ? { receivedAt: now } : {}),
           ...(["finalised", "rejected", "cancelled"].includes(to) ? { resolvedAt: now } : {}),
         });

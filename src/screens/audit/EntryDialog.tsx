@@ -12,7 +12,7 @@ import { DialogHeading, Note } from "@/lib/pages/PageDialogs";
 import { usePage } from "@/lib/pages/PageProvider";
 import type { ColumnKind } from "@/lib/pages/schema";
 
-import { detailsOf, whoIs, type Entry } from "./audit";
+import { actOf, detailsOf, kindOf, whoIs, type Entry } from "./audit";
 
 /** One entry, as the list read it. Nothing here can be changed or deleted. */
 export function EntryDialog({ record, onClose }: CustomDialogProps) {
@@ -25,13 +25,18 @@ export function EntryDialog({ record, onClose }: CustomDialogProps) {
     ["f-id", "code", entry.id],
     ["f-when", "date", entry.createdAt],
     ["f-actor", "text", whoIs(entry.actor, entry.actorId, reading)],
-    ["f-action", "code", entry.action],
-    ["f-type", "code", entry.targetType],
+    ["f-action", "text", actOf(entry.action, reading)],
+    ["f-type", "text", kindOf(entry.targetType, entry.action, reading)],
     ["f-target", "code", entry.targetId],
   ];
   return (
     <Modal isOpen onClose={onClose} layout="sections">
-      <DialogHeading dialog={config.dialogs.entry!} values={{ name: entry.action }} />
+      <DialogHeading
+        dialog={config.dialogs.entry!}
+        values={{
+          name: `${actOf(entry.action, reading)} · ${kindOf(entry.targetType, entry.action, reading)}`,
+        }}
+      />
       <ModalBody scroll className="flex flex-col gap-5">
         <FactList
           items={facts.map(([id, kind, value]) => ({

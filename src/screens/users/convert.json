@@ -19,10 +19,6 @@
       "why": "Saved views come with their own control; the role and status filters reach the same rows until then."
     },
     {
-      "at": "views.list.filters.joined",
-      "why": "exportUsers takes no dates, and its file would hold people the filtered list does not show."
-    },
-    {
       "at": "views.list.columns.orders",
       "why": "listUsers does not count orders."
     },
@@ -67,28 +63,12 @@
       "why": "getUser counts addresses and submissions only. Orders, spending and the wallet come with the store's screens."
     },
     {
-      "at": "views.detail.tabs.overview.main.recent-orders",
-      "why": "It comes with the orders screen it links to."
-    },
-    {
-      "at": "views.detail.tabs.overview.side.customer-groups",
-      "why": "It comes with the customer groups screen."
-    },
-    {
       "at": "views.detail.tabs.overview.main.profile.rows.custom-profile-field",
       "why": "getUser does not answer the profile questions."
     },
     {
       "at": "views.detail.tabs.sessions.main.where-this-account-is-signed-in.columns.loc",
       "why": "A session has an address and no place."
-    },
-    {
-      "at": "views.form.sections.identity.fields.locale",
-      "why": "No operation lists the languages of this instance's store."
-    },
-    {
-      "at": "views.edit.sections.profile.fields.locale",
-      "why": "No operation lists the languages of this instance's store."
     },
     {
       "at": "views.edit.sections.profile-questions",
@@ -145,6 +125,10 @@
     {
       "at": "dialogs.roles.fields.roles.options.stock-keeper",
       "why": "The roles are the server's."
+    },
+    {
+      "at": "views.detail.tabs.overview.side.customer-groups.items.loyal-customers",
+      "why": "A sample; the person's groups are read from listCustomerGroupMemberships."
     }
   ],
   "text": {
@@ -266,6 +250,33 @@
     "request.READY": ["آماده", "Ready"],
     "request.FAILED": ["ناموفق", "Failed"],
     "request.EXPIRED": ["منقضی", "Expired"],
-    "request.DISCHARGED": ["انجام شد", "Carried out"]
-  }
+    "request.DISCHARGED": ["انجام شد", "Carried out"],
+    "system-roles.developer.name": ["توسعه‌دهنده", "Developer"],
+    "system-roles.super_admin.name": ["مدیر ارشد", "Super admin"],
+    "system-roles.editor.name": ["ویراستار", "Editor"],
+    "system-roles.fulfillment.name": ["پردازش سفارش", "Fulfillment"],
+    "system-roles.support.name": ["پشتیبانی", "Support"],
+    "delete-word": ["حذف", "DELETE"],
+    "order-state.draft": ["پیش‌نویس", "Draft"],
+    "order-state.pending_payment": ["در انتظار پرداخت", "Pending payment"],
+    "order-state.paid": ["پرداخت‌شده", "Paid"],
+    "order-state.handed_to_courier": ["تحویل به پیک", "Handed to courier"],
+    "order-state.shipped": ["ارسال‌شده", "Shipped"],
+    "order-state.out_for_delivery": ["در راه تحویل", "Out for delivery"],
+    "order-state.delivered": ["تحویل‌شده", "Delivered"],
+    "order-state.cancelled": ["لغوشده", "Cancelled"],
+    "order-state.refunded": ["بازپرداخت‌شده", "Refunded"],
+    "no-orders": ["هنوز سفارشی ثبت نکرده است", "No orders yet"],
+    "no-groups": ["در هیچ گروه مشتری نیست", "In no customer group"],
+    "default-group": ["گروه پیش‌فرض", "Default group"],
+    "tax-exempt": ["معاف از مالیات", "Tax exempt"],
+    "default-role": ["نقش پیش‌فرض", "Default role"]
+  },
+  "kinds": [
+    {
+      "at": "views.list.columns.joined",
+      "kind": "text",
+      "why": "The day somebody joined is written by the binding as a date; the date kind would say how long ago."
+    }
+  ]
 }

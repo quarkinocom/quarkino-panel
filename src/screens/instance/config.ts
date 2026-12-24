@@ -47,7 +47,6 @@ export const config: PageConfig = {
             {
               id: "stats",
               type: "stats",
-              note: "views.overview.tabs.build-and-modules.main.stats.note",
               items: [
                 {
                   id: "version",
@@ -78,6 +77,7 @@ export const config: PageConfig = {
               id: "build",
               type: "fields",
               title: "views.overview.tabs.build-and-modules.main.build.title",
+              width: "half",
               rows: [
                 {
                   id: "core",
@@ -117,6 +117,7 @@ export const config: PageConfig = {
               id: "last-upgrade",
               type: "fields",
               title: "views.overview.tabs.build-and-modules.main.last-upgrade.title",
+              width: "half",
               rows: [
                 {
                   id: "status",
@@ -157,7 +158,7 @@ export const config: PageConfig = {
                   id: "m",
                   label:
                     "views.overview.tabs.build-and-modules.main.modules-and-their-features.columns.m.label",
-                  kind: "code",
+                  kind: "title",
                 },
                 {
                   id: "f",
@@ -310,6 +311,20 @@ export const config: PageConfig = {
               ],
             },
           ],
+        },
+        {
+          id: "data-retention",
+          label: "views.overview.tabs.data-retention.label",
+          href: "/system/retention",
+          operation: getRetentionReport,
+          main: [],
+        },
+        {
+          id: "live-connections",
+          label: "views.overview.tabs.live-connections.label",
+          href: "/system/realtime",
+          operation: getRealtimeOverview,
+          main: [],
         },
       ],
     },

@@ -28,6 +28,7 @@ import { MOVE_GROUPS, moveBindings, STATE_GROUPS, stateBindings } from "./form-f
 import {
   categoryOf,
   movesIn,
+  stateName,
   statesIn,
   type Move,
   type SentMove,
@@ -145,7 +146,11 @@ function StateFields({ workflow, state }: { workflow: Workflow; state: State | u
               isEntry: values.isEntry === true,
               customerVisible: values.customerVisible === true,
               // What the form does not ask would otherwise go back to its default.
-              ...(state?.nameKey !== undefined && { nameKey: state.nameKey }),
+              // A shipped name's key goes with the name: kept, a renamed state
+              // would still be called by the shipped word, to customers too.
+              ...(state?.nameKey !== undefined && {
+                nameKey: text(values.name) === state.name ? state.nameKey : null,
+              }),
               ...(state?.sortOrder !== undefined && { sortOrder: state.sortOrder }),
             };
             return perform(saveOrderWorkflowState, { body });
@@ -201,12 +206,15 @@ export function StateForm() {
 function MoveFields({ workflow, move }: { workflow: Workflow; move: Move | undefined }) {
   const { perform, reading } = usePage();
   const { words } = reading;
-  const states = statesIn(workflow).map(({ key, name }) => ({ value: key, label: name || key }));
+  const states = statesIn(workflow).map((state) => ({
+    value: state.key,
+    label: stateName(state, reading),
+  }));
   return (
     <WorkflowForm
       view="transition"
       groups={MOVE_GROUPS}
-      bindings={moveBindings(workflow, states)}
+      bindings={moveBindings(workflow, states, reading)}
       editing={move !== undefined}
       initial={move ? { ...move } : { allowAdmin: true }}
       onSave={(values) => {

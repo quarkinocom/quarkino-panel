@@ -99,6 +99,15 @@ export interface DashboardGridProps extends Omit<
   onRangeChange?: (range: DashboardRange) => void;
   /** The whole dashboard is still loading. Skeletons keep the arrangement's shape. */
   loading?: boolean;
+  /**
+   * Where a figure's age and its refresh are said. `card`, the default, gives
+   * every card its own reading and its own button. `board` leaves both to the
+   * caller, which says them once above the grid: a board of tiles resolved
+   * together reads one age, and eight identical "just now"s beside eight
+   * identical buttons are noise. A card that failed still offers to try again,
+   * because that is a different fact from its age.
+   */
+  freshness?: "card" | "board";
 }
 
 /**
@@ -123,6 +132,7 @@ export function DashboardGrid({
   range,
   onRangeChange,
   loading,
+  freshness = "card",
   className,
   ...props
 }: DashboardGridProps) {
@@ -158,6 +168,7 @@ export function DashboardGrid({
               widget={widget}
               onRefresh={onRefresh}
               refreshing={refreshing === widget.key}
+              ownFreshness={freshness === "card"}
               arrange={
                 onChange && {
                   first: index === 0,
@@ -258,11 +269,13 @@ function WidgetCard({
   widget,
   onRefresh,
   refreshing,
+  ownFreshness,
   arrange,
 }: {
   widget: DashboardWidget;
   onRefresh?: (key: string, mode: RefreshMode) => void;
   refreshing: boolean;
+  ownFreshness: boolean;
   arrange?: Arrange | false;
 }) {
   const t = useTranslations("dashboard.grid");
@@ -313,7 +326,7 @@ function WidgetCard({
 
         {/* Cached and freshly fetched look different, because a number with no
             age is a claim rather than a reading. */}
-        {cachedAt && state !== "loading" && (
+        {ownFreshness && cachedAt && state !== "loading" && (
           <span className="text-theme-xs text-foreground-subtle">
             {widget.stale
               ? // A tag rather than a `{when}` string, because the reading is a
@@ -337,7 +350,7 @@ function WidgetCard({
           </span>
         )}
 
-        {onRefresh && (
+        {onRefresh && ownFreshness && (
           <Button
             size="sm"
             variant="ghost"
@@ -596,6 +609,7 @@ function StatWidget({ widget }: WidgetProps) {
       percent={data.percent === true}
       delta={typeof data.delta === "number" ? data.delta : undefined}
       deltaLabel={typeof data.deltaLabel === "string" ? data.deltaLabel : undefined}
+      deltaIsCount={typeof data.deltaIsCount === "boolean" ? data.deltaIsCount : undefined}
       caption={typeof data.caption === "string" ? data.caption : undefined}
     />
   );

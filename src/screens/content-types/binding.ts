@@ -56,6 +56,7 @@ import {
   stateChip,
   typeChanges,
   typeChip,
+  typeName,
   typeValues,
   type AttachedRow,
   type Attachment,
@@ -72,6 +73,7 @@ import { SaleRules } from "./SaleRules";
 const text = (value: unknown) => (typeof value === "string" ? value.trim() : "");
 const showInactive = {
   key: "includeInactive",
+  reveals: "true",
   options: ({ words }: Reading) => [{ value: "true", label: words("show-inactive") }],
 };
 const created = { key: "created", range: true } as const;
@@ -127,7 +129,7 @@ const attached: TableBlockBinding<AttachedRow> = {
   empty: "no-fields",
   columns: {
     l: { value: (field) => ({ title: nameOf(field), subtitle: field.key }) },
-    ty: { value: ({ type }) => typeChip(type) },
+    ty: { value: ({ type }, reading) => typeChip(type, reading) },
     g: { value: ({ group }, reading) => groupName(group, reading) },
     r: { value: ({ required }) => required },
     x: { value: ruleOf },
@@ -375,7 +377,7 @@ const fields: ListBinding<Field> = {
   counts: [{ words: "count-fields" }],
   columns: {
     l: { value: ({ label, key }) => ({ title: label ?? "", subtitle: key }) },
-    ty: { value: ({ type }) => typeChip(type) },
+    ty: { value: ({ type }, reading) => typeChip(type, reading) },
     set: { value: ({ fieldSetKey }) => fieldSetKey },
     a: { value: ({ isActive }, reading) => stateChip(isActive, reading) },
   },
@@ -404,7 +406,8 @@ const fieldForm: FormBinding<Field> = {
     type: {
       name: "type",
       errors: ["content.field_type_has_values"],
-      options: () => FIELD_TYPES.map((value) => ({ value, label: value })),
+      options: (reading) =>
+        FIELD_TYPES.map((value) => ({ value, label: typeName(value, reading) })),
     },
     ref: {
       name: "refContentTypeKey",
@@ -575,7 +578,7 @@ const fieldSet: RecordBinding<FieldSet> = {
       empty: "no-members",
       columns: {
         l: { value: ({ label, key }) => ({ title: label, subtitle: key }) },
-        t: { value: ({ type }) => typeChip(type) },
+        t: { value: ({ type }, reading) => typeChip(type, reading) },
         r: { value: ({ required }) => required === true },
       },
     } satisfies TableBlockBinding<Member>,
@@ -627,9 +630,9 @@ const fieldSetForm: FormBinding<FieldSet> = {
           name: "type",
           kind: "select",
           // One that came with another type keeps it, and has it to be read.
-          options: (_reading, about: FieldSet | undefined) =>
+          options: (reading, about: FieldSet | undefined) =>
             [...new Set([...MEMBER_TYPES, ...(about?.members ?? []).map(({ type }) => type)])].map(
-              (value) => ({ value, label: value }),
+              (value) => ({ value, label: typeName(value, reading) }),
             ),
         },
         choices: { name: "choices" },

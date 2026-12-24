@@ -2,6 +2,7 @@
 import { useLocale, useTranslations } from "next-intl";
 import * as React from "react";
 
+import { Avatar } from "@/components/ui/avatar";
 import { MissingValue } from "@/components/ui/missing-value";
 import { RelativeTime } from "@/components/ui/relative-time";
 import { StatusChip } from "@/components/ui/status-chip";
@@ -27,6 +28,44 @@ export function Chips({ chips }: { chips: readonly Chip[] }) {
   );
 }
 
+/**
+ * A row's picture, or the file's sign where the picture cannot be had: a
+ * server that answers with an error, or refuses to be drawn on this page, would
+ * otherwise leave the browser's broken-image mark in every row.
+ */
+function Thumbnail({ src }: { src: string }) {
+  const [failed, setFailed] = React.useState<string | null>(null);
+  if (failed === src) return <PageIcon name="file" className="size-4" />;
+  return (
+    // The name beside it says what it is. Through `<img>` and never inline: an
+    // SVG is a script container.
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={src}
+      alt=""
+      loading="lazy"
+      onError={() => setFailed(src)}
+      className="size-full object-cover"
+    />
+  );
+}
+
+/**
+ * A person's initial before their name, as the board draws a list's author.
+ * Beside the name it says nothing more, so it is silent; a phone's card,
+ * which the board draws without it, leaves it out.
+ */
+function Person({ name, children }: { name: string; children: React.ReactNode }) {
+  return (
+    <span className="flex min-w-0 items-center gap-2.5">
+      {/* Initials only: a server's picture would go through `next/image`,
+          which draws no host it was not told about. */}
+      <Avatar name={name} size="small" decorative className="shrink-0 max-md:hidden" />
+      {children}
+    </span>
+  );
+}
+
 /** One value, the way its column asks for it. */
 export function Cell({ kind, value }: { kind: ColumnKind; value: CellValue }) {
   const t = useTranslations("pages");
@@ -47,30 +86,37 @@ export function Cell({ kind, value }: { kind: ColumnKind; value: CellValue }) {
     }
     const one = value as Chip | Titled;
     if (isChip(one)) return <Chips chips={[one]} />;
+    // Each line keeps the row's side, and only its words take their own
+    // direction: a line that were `dir="auto"` itself would put "VAT 22%" on
+    // the left of a Persian row, since `start` is then its own.
     const words = (
       <span className="flex min-w-0 flex-col">
-        <span dir="auto" className="text-foreground font-medium">
-          {one.title}
+        <span className="text-foreground text-start font-medium">
+          <bdi>{one.title}</bdi>
         </span>
         {one.subtitle && (
-          <span className="text-theme-xs text-foreground-muted">
+          <span
+            title={one.brief ? one.subtitle : undefined}
+            className={cn(
+              "text-theme-xs text-foreground-muted text-start",
+              one.brief && "line-clamp-1",
+            )}
+          >
+            {/* In the page's direction, a Latin key in it isolated: `<bdi>` would
+                turn a Persian line that opens on one left to right. */}
             {displayText(one.subtitle, { locale })}
           </span>
         )}
       </span>
     );
+    if (kind === "person") {
+      return <Person name={one.title}>{words}</Person>;
+    }
     if (kind !== "thumb") return words;
     return (
       <span className="flex min-w-0 items-center gap-3">
         <span className="bg-surface-raised text-foreground-muted rounded-item grid size-10 shrink-0 place-items-center overflow-hidden">
-          {one.image ? (
-            // The name beside it says what it is. Through `<img>` and never
-            // inline: an SVG is a script container.
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={one.image} alt="" loading="lazy" className="size-full object-cover" />
-          ) : (
-            <PageIcon name="file" className="size-4" />
-          )}
+          {one.image ? <Thumbnail src={one.image} /> : <PageIcon name="file" className="size-4" />}
         </span>
         {words}
       </span>
@@ -90,9 +136,10 @@ export function Cell({ kind, value }: { kind: ColumnKind; value: CellValue }) {
       </span>
     );
   }
-  return (
+  const text = (
     <span dir="auto" className={cn(kind === "title" && "text-foreground font-medium")}>
       {value}
     </span>
   );
+  return kind === "person" ? <Person name={value}>{text}</Person> : text;
 }

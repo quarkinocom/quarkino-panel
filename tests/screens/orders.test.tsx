@@ -86,6 +86,11 @@ test("an order shows the server's own totals and the code they come from", async
   assert.ok(screen.queryByText("The customer’s emails are silenced") === null);
 });
 
+test("an order's address names its country, not the code", async () => {
+  renderScreen(detail("ord_1"), as);
+  assert.ok(await screen.findByText(/12 Example Street, Tehran, Tehran, 1234567890, Iran/));
+});
+
 test("an order that sends no email says why", async () => {
   renderScreen(detail("ord_2"), as);
   assert.ok(await screen.findByText(/Reason: The customer asked not to/));
@@ -162,6 +167,8 @@ test("the timeline has the events and the remarks, each with who wrote it", asyn
   renderScreen(detail("ord_1"), as);
   await tab("Timeline");
   assert.ok(await screen.findByText("Order placed."));
+  // Each event is named by the state it reached, the server's line under it.
+  assert.ok(screen.getAllByText("Pending payment").length > 0);
   assert.ok(await screen.findByText("The customer asked us to call before sending."));
   assert.ok(screen.getByText("Sara Mohammadi"));
 });
@@ -226,6 +233,24 @@ test("the moves are the ones the server offers this operator, not every move the
   const dialog = await screen.findByRole("dialog");
   await within(dialog).findByRole("radio", { name: "Send to the workshop" });
   assert.equal(within(dialog).getAllByRole("radio").length, 1);
+});
+
+test("a move the server shipped is named in Persian, and a renamed one as it was named", async () => {
+  renderScreen(detail("ord_1"), {
+    ...as,
+    locale: "fa",
+    answer: orderSaying("ord_1", (body) => {
+      body.availableMoves = [
+        { key: "cancel_paid", label: "Order cancelled", status: "cancelled" },
+        { key: "ship", label: "Off to the depot", status: "shipped" },
+      ];
+    }),
+  });
+  fireEvent.click(await screen.findByRole("button", { name: "تغییر وضعیت" }));
+  const dialog = await screen.findByRole("dialog");
+  await within(dialog).findByRole("radio", { name: "لغو سفارش پرداخت‌شده" });
+  assert.ok(within(dialog).getByRole("radio", { name: "Off to the depot" }));
+  assert.ok(within(dialog).queryByRole("radio", { name: "Order cancelled" }) === null);
 });
 
 test("a move the server does not offer this operator is not among them", async () => {
@@ -404,6 +429,24 @@ test("a code is given back with a reason, and the server says what the total ros
   assert.deepEqual(writes(sent)[0]!.body, { reason: "Asked for it" });
 });
 
+test("a cancelled order offers no handover and keeps no code to give back", async () => {
+  renderScreen(detail("ord_5"), {
+    ...as,
+    answer: orderSaying("ord_5", (body) => {
+      (body.order as Record<string, unknown>).couponCode = "WELCOME";
+    }),
+  });
+  await screen.findByRole("heading", { level: 1, name: "Order QK-10440" });
+  assert.ok(await screen.findByText("Code WELCOME"));
+  assert.ok(screen.queryByRole("button", { name: "Give the code back" }) === null);
+  const menu = screen
+    .getAllByRole("button", { name: /^Actions/ })
+    .find((one) => one.getAttribute("aria-haspopup"))!;
+  fireEvent.keyDown(menu, { key: "Enter" });
+  await screen.findAllByRole("menuitem");
+  assert.ok(screen.queryByRole("menuitem", { name: "Record a handover" }) === null);
+});
+
 test("a handover is recorded with who took it, and now where no time is said", async () => {
   const { sent } = renderScreen(detail("ord_7"), as);
   await choose("Record a handover");
@@ -423,4 +466,21 @@ test("a closed order is reopened with a reason", async () => {
   await waitFor(() => assert.equal(writes(sent).length, 1));
   assert.equal(call(writes(sent)[0]!), "POST /admin/orders/ord_4/reopen");
   assert.deepEqual(writes(sent)[0]!.body, { reason: "A mistake" });
+});
+
+test("an order not yet shipped says so once where its tracking code would be", async () => {
+  renderScreen(detail("ord_1"), as);
+  const label = await screen.findByText("Tracking code", { selector: "dt" });
+  const value = label.nextElementSibling!;
+  assert.equal(value.textContent, "Not shipped yet");
+  assert.equal(value.querySelector('[aria-hidden="true"]'), null);
+});
+
+test("the state filter keeps the states every instance has when the workflow cannot be read", async () => {
+  const { sent } = renderScreen(<OrdersScreen view="list" />, { permissions: ["orders.*"] });
+  await waitFor(() => assert.ok(sent.some(({ path }) => path.startsWith("/admin/orders"))));
+  assert.deepEqual(
+    sent.filter(({ path }) => path.startsWith("/admin/order-workflow")),
+    [],
+  );
 });

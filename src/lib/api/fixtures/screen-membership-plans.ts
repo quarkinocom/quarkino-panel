@@ -51,7 +51,12 @@ const category = (id: string, key: string, name: string): Category => ({
 /** Invented plans: nothing here is on sale anywhere. */
 const seedPlans = (): Plan[] => [
   plan("plan_gold", "gold-monthly", "Gold, monthly"),
-  plan("plan_gold_year", "gold-yearly", "Gold, yearly", { termCount: 1, termUnit: "YEAR" }),
+  plan("plan_gold_year", "gold-yearly", "Gold, yearly", {
+    termCount: 1,
+    termUnit: "YEAR",
+    // Sold by a product: a plan carries only its id.
+    productEntryId: "ent_21",
+  }),
   plan("plan_downloads", "ten-downloads", "10 downloads", {
     categoryId: "cat_media",
     categoryKey: "media",

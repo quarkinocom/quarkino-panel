@@ -45,7 +45,9 @@
       "forgot-password": "Forgot your password?",
       "use-passkey": "Use a passkey",
       "no-passkeys": "This account has no passkey. Use a code.",
-      "passkey-failed": "The passkey was not accepted. Try again, or use a code."
+      "passkey-failed": "The passkey was not accepted. Try again, or use a code.",
+      "session-ended-title": "Your session ended",
+      "session-ended-body": "Sign in again to carry on. Nothing you had already saved is lost."
     },
     "password": {
       "must-title": "Change your password",
@@ -71,7 +73,8 @@
       "new-link": "Get a new link",
       "done-title": "Password changed",
       "done-description": "Sign in with the new password. Your other sessions were ended."
-    }
+    },
+    "brand-tagline": "The admin panel of the Quarkino platform"
   },
   "common": {
     "pagebreadcrumb": {
@@ -115,10 +118,7 @@
   },
   "tables": {
     "data": {
-      "previous": "Previous page",
-      "next": "Next page",
-      "page-of": "Page {page, number} of {pages, number}",
-      "record-count": "{count, number} records",
+      "showing": "Showing {from, number}–{to, number} of {total, number}",
       "page-size": "Rows per page",
       "sort-asc": "Sort ascending",
       "sort-desc": "Sort descending",
@@ -309,7 +309,10 @@
     "empty": "Nothing in this workspace is open to you yet.",
     "create": "Create",
     "create-hint": "Only what you are allowed to create is listed.",
-    "back": "Back to {entry}"
+    "back": "Back to {entry}",
+    "pin": "Pin {entry} to the top",
+    "unpin": "Unpin {entry}",
+    "pin-failed": "The menu could not be changed. Try again."
   },
   "page-title": {
     "dashboard": "Dashboard",
@@ -352,6 +355,8 @@
     "not-found-body": "This record does not exist, or it has been removed.",
     "forbidden-title": "Not permitted",
     "forbidden-body": "Your account does not have access to this.",
+    "switched-off-title": "This part is switched off",
+    "switched-off-body": "It is turned off on this installation. Whoever manages the features can switch it on.",
     "step-done": "done",
     "step-current": "in progress",
     "step-upcoming": "not started",
@@ -839,11 +844,11 @@
     "not-ok": "Failed",
     "no-reason": "The server gave no reason.",
     "dismiss": "Dismiss",
+    "choose": "Choose…",
+    "loading": "Reading the choices…",
     "results": "Result for each record"
   },
   "forms": {
-    "switch-on": "On",
-    "switch-off": "Off",
     "errors": {
       "required": "This is required.",
       "too-short": "Use at least {min, number} characters.",
@@ -914,6 +919,8 @@
       "sms-ucs2": "With Persian letters or emoji, one message holds {single, number} characters, or {each, number} each when it is split.",
       "cut": "Longer than {max, number} characters: the rest is cut off when it is sent."
     },
+    "switch-on": "On",
+    "switch-off": "Off",
     "leave-title": "Leave without saving?",
     "leave-body": "What you changed on this page is not saved yet and would be lost.",
     "leave-confirm": "Leave without saving",
@@ -934,11 +941,13 @@
   },
   "views": {
     "no-view": "All records",
+    "all": "All",
     "none-saved": "No saved views yet",
     "modified": "Modified",
     "save-changes": "Save changes",
     "discard": "Discard",
     "save-as": "Save as…",
+    "save-this": "Save this view",
     "save": "Save view",
     "name": "View name",
     "scope": "Who can see it",
@@ -1150,6 +1159,7 @@
   },
   "pagination": {
     "label": "Pagination",
+    "first": "First page",
     "previous": "Previous page",
     "next": "Next page",
     "page": "Page {page, number}",
@@ -1401,6 +1411,9 @@
     "clear": "Clear search and filters",
     "no-results": "Nothing matches",
     "no-results-body": "Change the search or clear it to see everything.",
+    "none-shown": "Nothing is shown",
+    "none-shown-body": "Some records may be left out by default, such as the switched-off ones.",
+    "show-hidden": "Show the hidden ones too",
     "confirm-title": "{action}?",
     "confirm-body": "This is about “{name}”.",
     "not-saved": "This was not saved",
@@ -1415,7 +1428,11 @@
     "file-later": "The file is being prepared",
     "file-later-body": "It takes longer than a moment. It will be under Exports once it is ready.",
     "toman": "Toman",
-    "minor-units": "{amount} {currency}, in its smallest unit"
+    "minor-units": "{amount} {currency}, in its smallest unit",
+    "undo": "Undo",
+    "undone": "Undone",
+    "undo-failed": "It could not be undone. Look at it again.",
+    "all": "All"
   },
   "screens": {
     "currencies": {
@@ -1564,16 +1581,16 @@
                 "round": {
                   "options": {
                     "half-up-half-up": {
-                      "label": "Half up · HALF_UP"
+                      "label": "Half up"
                     },
                     "half-even-half-even": {
-                      "label": "Half even · HALF_EVEN"
+                      "label": "Half even"
                     },
                     "down-down": {
-                      "label": "Down · DOWN"
+                      "label": "Down"
                     },
                     "up-up": {
-                      "label": "Up · UP"
+                      "label": "Up"
                     }
                   },
                   "label": "Rounding"
@@ -1669,6 +1686,16 @@
         "edit-submit": "Save",
         "edit-toast": "Currency saved",
         "no-rates": "No rates yet",
+        "rounding": {
+          "half-up": "Half up",
+          "half-even": "Half even",
+          "down": "Down",
+          "up": "Up"
+        },
+        "symbol-before": "{symbol} (before)",
+        "symbol-after": "{symbol} (after)",
+        "sample-before": "{symbol}{amount}",
+        "sample-after": "{amount} {symbol}",
         "count-total": "{count, plural, one {# currency} other {# currencies}}"
       }
     },
@@ -1719,6 +1746,12 @@
                     },
                     "roles": {
                       "label": "Roles"
+                    },
+                    "acting-organisation": {
+                      "label": "Acting organisation"
+                    },
+                    "password": {
+                      "label": "Password"
                     }
                   }
                 },
@@ -2251,9 +2284,6 @@
         "tracking": "Track opens and clicks",
         "other-preferences": "Other preferences",
         "scan-or-type": "Enter this key in your authenticator app",
-        "qr-label": "QR code for your authenticator app",
-        "scan-caption": "Scan this with your authenticator app",
-        "or-type": "Or type this key",
         "open-in-app": "Open in the app",
         "setup-key": "Setup key",
         "copy": "Copy",
@@ -2269,7 +2299,97 @@
         "by": "by {name}",
         "codes-list": "Recovery codes",
         "save-failed": "This was not saved",
-        "passkey-failed": "The passkey was not added"
+        "passkey-failed": "The passkey was not added",
+        "app-mark": {
+          "off": "Authenticator app: off",
+          "on": "Authenticator app: on"
+        },
+        "channels": "Channels",
+        "direction": {
+          "ltr": "Left to right",
+          "rtl": "Right to left"
+        },
+        "group": {
+          "account_security": {
+            "description": "Sign-in codes, a new device on your account, and changes to how you sign in. These always reach you.",
+            "label": "Account security",
+            "reason": "Security notices: a sign-in code, a new device, a changed second factor. Whoever can silence these is the first person an attacker would silence."
+          },
+          "account_updates": {
+            "description": "Your welcome message, and steps someone confirmed on a record about you.",
+            "label": "Account updates"
+          },
+          "case_progress": {
+            "description": "Your case moving forward, and documents that have been reviewed.",
+            "label": "Case progress"
+          },
+          "claim_progress": {
+            "description": "A return or claim you raised, as it moves. Refunds are under payments.",
+            "label": "Return and claim progress"
+          },
+          "community": {
+            "description": "Replies to what you posted, and whether a review or a profile change was published.",
+            "label": "Replies and moderation"
+          },
+          "enquiries": {
+            "description": "Confirmation that a form you sent arrived, and replies to it.",
+            "label": "Enquiries"
+          },
+          "essential_delivery": {
+            "description": "Messages that carry the thing itself, such as a download you paid for or an invitation. Switching them off would stop them working, so they always reach you.",
+            "label": "Things you are owed",
+            "reason": "The message is the thing itself, not news about it. Switching it off would not quieten a feature; it would stop one."
+          },
+          "marketing": {
+            "description": "Messages inviting you back. Off unless you switch them on.",
+            "label": "Offers and reminders"
+          },
+          "membership_lifecycle": {
+            "description": "Your membership starting, renewing, lapsing or ending.",
+            "label": "Membership"
+          },
+          "membership_reminders": {
+            "description": "A reminder before your membership expires, or when an allowance is running low.",
+            "label": "Membership reminders"
+          },
+          "money": {
+            "description": "Money leaving or coming back to your account, and a payment that did not go through. These always reach you.",
+            "label": "Payments and refunds",
+            "reason": "Money moving, or failing to. An unexplained charge is the first sign of a compromised account."
+          },
+          "order_lifecycle": {
+            "description": "Your order confirmed, dispatched, out for delivery and delivered.",
+            "label": "Order updates"
+          },
+          "organization_membership": {
+            "description": "Your role, your membership, and invitations you sent being accepted.",
+            "label": "Your organisation"
+          },
+          "stock_and_holds": {
+            "description": "Something you were waiting for is back, or a reservation is about to expire.",
+            "label": "Stock and reservations"
+          },
+          "watchlist": {
+            "description": "When something you favourited gets cheaper, or comes back in stock.",
+            "label": "Your lists"
+          }
+        },
+        "mandatory-because": "Mandatory: {reason}",
+        "name-and-email": "{name} • {email}",
+        "or-type": "Or type this key",
+        "password": {
+          "not-set": "None",
+          "set": "Set"
+        },
+        "qr-label": "QR code for your authenticator app",
+        "role": {
+          "developer": "Developer",
+          "editor": "Editor",
+          "fulfillment": "Fulfilment",
+          "super_admin": "Super admin",
+          "support": "Support"
+        },
+        "scan-caption": "Scan this with your authenticator app"
       }
     },
     "features": {
@@ -2380,6 +2500,163 @@
         "count": "{count, plural, =0 {Nothing changed} one {# change to send} other {# changes to send}}",
         "partial": "Not every change was made",
         "partial-body": "These were refused. Try each alone to see why.",
+        "feature": {
+          "admin_search": {
+            "description": "Search across the panel’s records (not the public site search).",
+            "label": "Panel search"
+          },
+          "albums": {
+            "description": "Album fields with public, members-only or lead-gated downloads.",
+            "label": "Albums"
+          },
+          "auth": {
+            "description": "Sign-in, sessions, profiles and address books: the spine of every account.",
+            "label": "Authentication and accounts"
+          },
+          "bulk_actions": {
+            "description": "One permitted action over many records at once.",
+            "label": "Bulk actions"
+          },
+          "cart": {
+            "description": "Carts for guests and customers, reservations and gifts.",
+            "label": "Cart"
+          },
+          "cases": {
+            "description": "Per-person case records, their documents and the officers’ queue.",
+            "label": "Cases"
+          },
+          "catalog": {
+            "description": "Browsing products, collections and brands, with filters.",
+            "label": "Catalogue"
+          },
+          "chat_notifications": {
+            "description": "Notifications delivered as messages from a bot in a messenger.",
+            "label": "Chat notifications"
+          },
+          "checkout": {
+            "description": "Checkout, the order lifecycle, tracking and customers’ order pages.",
+            "label": "Checkout and orders"
+          },
+          "comments": {
+            "description": "Threaded, moderated comments on entries.",
+            "label": "Comments"
+          },
+          "content": {
+            "description": "Content types, entries, blocks, taxonomy and public content reads.",
+            "label": "Content engine"
+          },
+          "content_automation": {
+            "description": "Machine translation into other languages and writing assistance in the panel.",
+            "label": "Content automation"
+          },
+          "coupons": {
+            "description": "Discount rules and effects applied to the cart.",
+            "label": "Coupons"
+          },
+          "dashboard_widgets": {
+            "description": "The dashboard each admin arranges.",
+            "label": "Dashboard cards"
+          },
+          "forms": {
+            "description": "Forms, their submissions and reply threads.",
+            "label": "Forms"
+          },
+          "image_description": {
+            "description": "Drafts alt text by sending each image to the configured vision service.",
+            "label": "Image descriptions"
+          },
+          "media": {
+            "description": "Uploads, the image pipeline and the media proxy.",
+            "label": "Media library"
+          },
+          "menus": {
+            "description": "Storefront menus: header, footer and mega menus.",
+            "label": "Menus"
+          },
+          "newsletter": {
+            "description": "Confirmed sign-up, unsubscribe and the subscriber list.",
+            "label": "Newsletter"
+          },
+          "notifications": {
+            "description": "The engine of events, templates and channels that delivers email and in-panel messages.",
+            "label": "Notifications"
+          },
+          "payments": {
+            "description": "Paying for a record by a gateway or by a transfer and a receipt.",
+            "label": "Payments"
+          },
+          "public_profiles": {
+            "description": "Opt-in, moderated public pages for a person’s approved posts.",
+            "label": "Public profiles"
+          },
+          "realtime": {
+            "description": "Events pushed to connected clients as they happen.",
+            "label": "Live connections"
+          },
+          "reviews": {
+            "description": "Star ratings and moderated reviews on entries.",
+            "label": "Reviews"
+          },
+          "saved_views": {
+            "description": "List presets per admin and per list, which can be shared.",
+            "label": "Saved views"
+          },
+          "scheduled_exports": {
+            "description": "Recurring exports delivered to storage outside this system.",
+            "label": "Scheduled exports"
+          },
+          "search": {
+            "description": "The public search across entries and taxonomy terms.",
+            "label": "Site search"
+          },
+          "settings": {
+            "description": "Installation settings, branding and the public configuration.",
+            "label": "Settings"
+          },
+          "shipping": {
+            "description": "Shipping zones, methods and rates.",
+            "label": "Shipping"
+          },
+          "sms_notifications": {
+            "description": "Notifications delivered by text message through a configured gateway. Every message is charged.",
+            "label": "SMS notifications"
+          },
+          "specs": {
+            "description": "Structured specification forms, their values per entry, and comparison.",
+            "label": "Specifications"
+          },
+          "two_factor": {
+            "description": "Authenticator apps, passkeys, recovery codes, trusted devices and asking again before sensitive work.",
+            "label": "Two-factor sign-in"
+          },
+          "users": {
+            "description": "The user directory, roles and personal-data tools.",
+            "label": "User management"
+          },
+          "wallet": {
+            "description": "A balance per customer and currency, with a ledger of credits, charges, holds and top-ups.",
+            "label": "Wallet"
+          },
+          "web_push_notifications": {
+            "description": "Notifications delivered to a person’s registered browsers and phone apps.",
+            "label": "Web push notifications"
+          },
+          "webhooks": {
+            "description": "Tell outside systems about this installation’s events.",
+            "label": "Webhooks"
+          }
+        },
+        "group": {
+          "commerce": "Commerce",
+          "content": "Content",
+          "core": "Core",
+          "engagement": "Engagement",
+          "notifications": "Notifications",
+          "payments": "Payments",
+          "platform": "Platform",
+          "security": "Security",
+          "wallet": "Wallet"
+        },
         "count-total": "{count, plural, one {# feature} other {# features}}",
         "count-on": "{count, plural, other {# on}}"
       }
@@ -2704,7 +2981,26 @@
         "nothing-inside": "Nothing is inside this place",
         "top": "This is the top level",
         "too-many": "There are more than {max, number} places here, and the server cannot take the order of so many.",
-        "nothing-to-order": "There are fewer than two places here"
+        "nothing-to-order": "There are fewer than two places here",
+        "continent": {
+          "africa": "Africa",
+          "antarctica": "Antarctica",
+          "asia": "Asia",
+          "europe": "Europe",
+          "north-america": "North America",
+          "oceania": "Oceania",
+          "south-america": "South America"
+        },
+        "count": {
+          "COUNTRY": "Countries",
+          "PROVINCE": "Provinces",
+          "CITY": "Cities",
+          "NEIGHBOURHOOD": "Neighbourhoods"
+        },
+        "counts": "Places at each level",
+        "reload-roots": "Reload roots",
+        "children": "Children",
+        "inside-count": "{count, number} inside"
       }
     },
     "settings": {
@@ -2908,6 +3204,7 @@
         "leave": "Leave without saving?",
         "leave-body": "The changes in this group are not saved yet and would be lost.",
         "leave-anyway": "Leave",
+        "acting-in": "Each value is saved on its own. You are acting in “{name}”: overridable values change for this organisation only.",
         "count-total": "{count, plural, one {# setting} other {# settings}}"
       }
     },
@@ -2927,7 +3224,6 @@
               "label": "Build and modules",
               "main": {
                 "stats": {
-                  "note": "Unknown migrations above zero mean the database is newer than the code.",
                   "items": {
                     "version": {
                       "label": "Version"
@@ -3082,6 +3378,12 @@
                   }
                 }
               }
+            },
+            "data-retention": {
+              "label": "Data retention"
+            },
+            "live-connections": {
+              "label": "Live connections"
             }
           }
         },
@@ -3145,6 +3447,16 @@
         "no-modules": "No modules",
         "no-queues": "No queues",
         "no-points": "No extension points",
+        "unknown-note": "Above 0: the database is newer than the code",
+        "module": {
+          "kernel": "Kernel",
+          "content": "Content",
+          "wallet": "Wallet",
+          "payments": "Payments",
+          "commerce": "Commerce",
+          "engagement": "Engagement",
+          "chat_bots": "Chat bots"
+        },
         "upgrade": {
           "RUNNING": "Running",
           "COMPLETED": "Completed",
@@ -3491,6 +3803,15 @@
           "jpeg": "JPEG",
           "png": "PNG"
         },
+        "policy": {
+          "default": "Default",
+          "form_file": "Form file upload",
+          "import_file": "Import file",
+          "claim_evidence": "Return evidence",
+          "payment_receipt": "Payment receipt",
+          "ugc_attachment": "Public-post attachment"
+        },
+        "key-and-count": "{key} · {count, plural, one {# file accepted} other {# files accepted}}",
         "count-total": "{count, plural, one {# policy} other {# policies}}"
       }
     },
@@ -4147,6 +4468,9 @@
             },
             "status": {
               "label": "Status"
+            },
+            "joined": {
+              "label": "Joined"
             }
           },
           "search": "Search by name, email or phone",
@@ -4225,6 +4549,9 @@
                 "roles": {
                   "title": "Roles"
                 },
+                "customer-groups": {
+                  "title": "Customer groups"
+                },
                 "outside-identities": {
                   "title": "Outside identities",
                   "note": "An operator can unlink one, never link one."
@@ -4260,6 +4587,28 @@
                     },
                     "newsletter-consent": {
                       "label": "Newsletter consent"
+                    }
+                  }
+                },
+                "recent-orders": {
+                  "title": "Recent orders",
+                  "actions": {
+                    "all-in-orders": {
+                      "label": "All in Orders"
+                    }
+                  },
+                  "columns": {
+                    "n": {
+                      "label": "Order"
+                    },
+                    "d": {
+                      "label": "Date"
+                    },
+                    "t": {
+                      "label": "Total"
+                    },
+                    "s": {
+                      "label": "Status"
                     }
                   }
                 }
@@ -4348,6 +4697,9 @@
                   "label": "Mobile",
                   "help": "With the country code and no spaces, like +989120000000.",
                   "placeholder": "+989120000000"
+                },
+                "locale": {
+                  "label": "Language"
                 }
               }
             },
@@ -4389,6 +4741,9 @@
                 "phone": {
                   "label": "Mobile",
                   "help": "With the country code and no spaces, like +989120000000."
+                },
+                "locale": {
+                  "label": "Language"
                 },
                 "consent": {
                   "label": "Newsletter consent"
@@ -4567,6 +4922,40 @@
           "EXPIRED": "Expired",
           "DISCHARGED": "Carried out"
         },
+        "system-roles": {
+          "developer": {
+            "name": "Developer"
+          },
+          "super_admin": {
+            "name": "Super admin"
+          },
+          "editor": {
+            "name": "Editor"
+          },
+          "fulfillment": {
+            "name": "Fulfillment"
+          },
+          "support": {
+            "name": "Support"
+          }
+        },
+        "delete-word": "DELETE",
+        "order-state": {
+          "draft": "Draft",
+          "pending_payment": "Pending payment",
+          "paid": "Paid",
+          "handed_to_courier": "Handed to courier",
+          "shipped": "Shipped",
+          "out_for_delivery": "Out for delivery",
+          "delivered": "Delivered",
+          "cancelled": "Cancelled",
+          "refunded": "Refunded"
+        },
+        "no-orders": "No orders yet",
+        "no-groups": "In no customer group",
+        "default-group": "Default group",
+        "tax-exempt": "Tax exempt",
+        "default-role": "Default role",
         "count-total": "{count, plural, one {# account} other {# accounts}}",
         "count-admins": "{count, plural, one {# admin} other {# admins}}"
       }
@@ -4967,6 +5356,23 @@
         "edit-submit": "Save",
         "edit-toast": "Changes saved",
         "back-on": "The field is asked again",
+        "system-roles": {
+          "developer": {
+            "name": "Developer"
+          },
+          "super_admin": {
+            "name": "Super admin"
+          },
+          "editor": {
+            "name": "Editor"
+          },
+          "fulfillment": {
+            "name": "Fulfillment"
+          },
+          "support": {
+            "name": "Support"
+          }
+        },
         "count-total": "{count, plural, one {# field} other {# fields}}"
       }
     },
@@ -5173,8 +5579,7 @@
         "today": "Today",
         "average": "Daily average {count, number}",
         "week": "This week",
-        "automatic": "Automatic this week",
-        "manual": "Manual this week",
+        "auto-manual": "Automatic / manual (week)",
         "ending": "Ending soonest",
         "no-blocks": "No address is blocked",
         "all": "All",
@@ -5250,6 +5655,29 @@
         "refuses": "Refuses",
         "lets-through": "Lets through",
         "hourly": "Counters are hourly: a “60 minute” window starts at the top of an hour and may span two.",
+        "how": {
+          "google": "Google",
+          "otp": "One-time code",
+          "password": "Password"
+        },
+        "sensitive": {
+          "auth": {
+            "otp_request": "Request a one-time code",
+            "otp_verify": "Verify a one-time code",
+            "password_reset": "Reset a password",
+            "sign_in": "Sign in"
+          },
+          "commerce": {
+            "payment_attempt": "Attempt a payment"
+          },
+          "engagement": {
+            "form_submission": "Submit a form",
+            "reaction": "React to content"
+          },
+          "media": {
+            "public_upload": "Upload a file publicly"
+          }
+        },
         "count-total": "{count, plural, one {# active block} other {# active blocks}}",
         "count-attempts": "{count, plural, one {# sign-in attempt} other {# sign-in attempts}}",
         "count-admin": "{count, plural, other {# in the admin panel}}",
@@ -5808,7 +6236,7 @@
         "accepted": "Accepted",
         "revoked": "Revoked",
         "no-role": "No role",
-        "detail-sub": "Key {key} • {count, number} members",
+        "detail-sub": "Key {key} • {count, number} members • created {date}",
         "no-members": "No members yet",
         "no-invitations": "No invitations have been sent",
         "no-keys": "No keys have been issued yet",
@@ -5816,6 +6244,23 @@
         "edit-submit": "Save",
         "edit-toast": "Changes saved",
         "erased": "{count, plural, =0 {No memberships} one {# membership} other {# memberships}} will be erased, with its orders, entries, carts, cases, coupons, invitations and storefront keys.",
+        "system-roles": {
+          "developer": {
+            "name": "Developer"
+          },
+          "super_admin": {
+            "name": "Super admin"
+          },
+          "editor": {
+            "name": "Editor"
+          },
+          "fulfillment": {
+            "name": "Fulfillment"
+          },
+          "support": {
+            "name": "Support"
+          }
+        },
         "count-total": "{count, plural, one {# organisation} other {# organisations}}"
       }
     },
@@ -6074,7 +6519,7 @@
           "fields": {
             "who": {
               "label": "Person",
-              "help": "Empty means you. Asking about someone else also needs users.view."
+              "help": "Empty means you. Asking about someone else also needs the permission to see users."
             },
             "perm": {
               "label": "Permission"
@@ -6252,7 +6697,78 @@
           "content-report": "Content reports",
           "subscriptions-report": "Subscription reports",
           "instance-manage": "Manage the instance",
-          "locales-manage": "Languages"
+          "locales-manage": "Languages",
+          "media-private_link": "Private media links",
+          "second_factor_reset-manage": "Reset two-factor sign-in",
+          "storage-configure": "Configure file storage",
+          "storage-migrate": "Move files between storages",
+          "storage-status": "See file storage status"
+        },
+        "system-roles": {
+          "developer": {
+            "name": "Developer",
+            "description": "The install/owner tier: everything, including the root settings a super-admin cannot reach."
+          },
+          "super_admin": {
+            "name": "Super admin",
+            "description": "Every administrative capability except the developer-only tier."
+          },
+          "editor": {
+            "name": "Editor",
+            "description": "Content, media, forms, menus, taxonomy and specs."
+          },
+          "fulfillment": {
+            "name": "Fulfillment",
+            "description": "Orders, the order desk, shipping and coupons."
+          },
+          "support": {
+            "name": "Support",
+            "description": "Leads, newsletter, user cases and community moderation."
+          }
+        },
+        "resource": {
+          "layout_templates": "Layout templates",
+          "links": "Links and redirects",
+          "translation_review": "Translation review",
+          "collections": "Collections",
+          "private_links": "Private media links",
+          "submissions-personal": "Personal data in submissions",
+          "orders-reopen": "Reopen orders",
+          "orders-refund_resolve": "Resolve refunds",
+          "payments": "Payment review",
+          "order_desk": "Order desk",
+          "order_desk-discounts": "Discounts on the order desk",
+          "order_desk-payments": "Payments on the order desk",
+          "order_desk-unpublished": "Unpublished items on the order desk",
+          "coupons-release": "Release coupons",
+          "coupons-publish": "Publish coupons",
+          "inventory": "Inventory",
+          "inventory_cost": "Inventory cost",
+          "stocktake": "Stocktakes",
+          "claims": "Returns and claims",
+          "membership_plans": "Membership plans",
+          "subscriptions": "Subscriptions",
+          "users-tax_confirm": "Confirm tax details",
+          "users-second_factor": "Reset two-factor sign-in",
+          "users-wallet_adjust": "Adjust wallets",
+          "wallet_deposits": "Deposits",
+          "user_merges": "Merge accounts",
+          "users-personal": "Personal data",
+          "profile_fields": "Profile fields",
+          "organizations": "Organisations",
+          "memberships": "Memberships",
+          "impersonation-readonly": "Read-only support visit",
+          "supervision": "Supervision",
+          "history": "History search",
+          "divisions": "Countries and provinces",
+          "export_destinations": "Export destinations",
+          "storage": "File storage",
+          "terms_documents": "Terms and policies",
+          "wallet_top_up_products": "Top-up products",
+          "service_clients": "Service clients",
+          "webhooks": "Webhooks",
+          "realtime": "Live connections",
+          "broadcasts": "Broadcasts"
         },
         "count-total": "{count, plural, one {# role} other {# roles}}"
       }
@@ -6492,12 +7008,21 @@
                   "label": "Slug",
                   "help": "Changing it retires the old address without a redirect."
                 },
+                "desc": {
+                  "label": "Description"
+                },
+                "icon": {
+                  "label": "Icon"
+                },
                 "spec": {
                   "label": "Spec form"
                 },
                 "active": {
                   "label": "Active",
                   "help": "Off: the branch is hidden from the site tree."
+                },
+                "meta": {
+                  "label": "Custom data for the storefront"
                 }
               }
             }
@@ -6815,7 +7340,7 @@
               "label": "Opens in"
             },
             "rel": {
-              "label": "rel",
+              "label": "Link relation (rel)",
               "placeholder": "noopener"
             },
             "config": {
@@ -7007,6 +7532,17 @@
               "toast": "Archived"
             }
           },
+          "bulk": {
+            "mark-read": {
+              "label": "Mark read"
+            },
+            "mark-unread": {
+              "label": "Mark unread"
+            },
+            "set-status": {
+              "label": "Set status"
+            }
+          },
           "empty": {
             "title": "No leads yet",
             "body": "When someone sends one of your published forms, it shows up here. Build and publish a form first."
@@ -7043,6 +7579,11 @@
               "side": {
                 "sender": {
                   "title": "Sender",
+                  "actions": {
+                    "open-the-account": {
+                      "label": "Open the account"
+                    }
+                  },
                   "rows": {
                     "account": {
                       "label": "Account"
@@ -7186,6 +7727,8 @@
         "file-answer": "Private file • {id}",
         "received": "Received {date}",
         "file-note": "A file the sender attached cannot be opened in the panel.",
+        "leads": "{count, plural, one {one lead} other {# leads}}",
+        "bulk-status": "New status",
         "count-total": "{count, plural, one {# lead} other {# leads}}",
         "count-unread": "{count, plural, other {# unread}}"
       }
@@ -7233,6 +7776,9 @@
             },
             "export-leads": {
               "label": "Export leads"
+            },
+            "see-its-leads": {
+              "label": "See its leads"
             },
             "delete": {
               "label": "Delete"
@@ -7418,7 +7964,7 @@
           }
         },
         "field": {
-          "title": "Edit “{name}”",
+          "title": "New question",
           "side": {
             "an-edit-reaches-everywhere": {
               "title": "An edit reaches everywhere",
@@ -7582,6 +8128,7 @@
         "used-in-first": "Take it out of these forms before deleting it.",
         "used-in-unread": "Which forms hold this question could not be read. If one does, the delete is refused.",
         "required-here": "Required",
+        "field-edit-title": "Edit “{name}”",
         "count-total": "{count, plural, one {# form} other {# forms}}",
         "count-questions": "{count, plural, one {# question} other {# questions}}"
       }
@@ -8272,6 +8819,8 @@
         "no-pictures": "No pictures were found.",
         "remove-poster": "Remove the poster",
         "poster-removed": "Poster removed",
+        "focal-at": "{x} from the left, {y} from the top",
+        "preview-failed": "The picture of this file could not be loaded. The file itself is still there.",
         "count-total": "{count, plural, one {# file} other {# files}}"
       }
     },
@@ -10032,7 +10581,7 @@
                 },
                 "type": {
                   "label": "Type",
-                  "help": "TEXT · TEXTAREA · RICHTEXT · NUMBER · BOOLEAN · DATE · SELECT · MULTISELECT · IMAGE · GALLERY · ALBUM · VIDEO · URL · REFERENCE · GROUP · TAXONOMY"
+                  "help": "What kind of value this field holds."
                 },
                 "ref": {
                   "label": "Target type"
@@ -10452,6 +11001,22 @@
         "on": "On",
         "nothing-changed": "You have not changed anything yet.",
         "source-line-kind": "Kinds of order line",
+        "type-ALBUM": "Album",
+        "type-BOOLEAN": "Yes/no",
+        "type-DATE": "Date",
+        "type-GALLERY": "Gallery",
+        "type-GROUP": "Field group",
+        "type-IMAGE": "Image",
+        "type-MULTISELECT": "Multiple choice",
+        "type-NUMBER": "Number",
+        "type-REFERENCE": "Reference to an entry",
+        "type-RICHTEXT": "Formatted text",
+        "type-SELECT": "Single choice",
+        "type-TAXONOMY": "Taxonomy",
+        "type-TEXT": "Short text",
+        "type-TEXTAREA": "Long text",
+        "type-URL": "Web address",
+        "type-VIDEO": "Video",
         "count-total": "{count, plural, one {# type} other {# types}}",
         "count-blocks": "{count, plural, one {# block} other {# blocks}}",
         "count-fields": "{count, plural, one {# active field} other {# active fields}}",
@@ -10545,8 +11110,14 @@
             "duplicate": {
               "label": "Duplicate"
             },
+            "label": {
+              "label": "Apply a label"
+            },
             "move-to-trash": {
               "label": "Move to trash"
+            },
+            "remove-a-label": {
+              "label": "Remove a label"
             }
           },
           "empty": {
@@ -10611,10 +11182,6 @@
             },
             "change-pin": {
               "label": "Pin to the top"
-            },
-            "unpin": {
-              "label": "Unpin",
-              "toast": "Unpinned in every language"
             },
             "move-in-the-page-tree": {
               "label": "Move in the page tree"
@@ -11607,6 +12174,12 @@
         "shape-4-8": "Narrow, then wide",
         "shape-9-3": "Very wide, then narrow",
         "shape-3-9": "Narrow, then very wide",
+        "bulk-label": "Label",
+        "preset-drafts": "Drafts",
+        "preset-published": "Published",
+        "preset-templates": "Templates",
+        "preset-mine": "My entries",
+        "layout-closed": "The type “{type}” is not built of rows and columns, so this entry has no layout. Turn the layout on in the type’s settings if it needs one.",
         "count-total": "{count, plural, one {# entry} other {# entries}}",
         "count-drafts": "{count, plural, one {# draft} other {# drafts}}",
         "count-in-trash": "{count, plural, one {# entry in the trash} other {# entries in the trash}}"
@@ -11628,6 +12201,9 @@
             },
             "source": {
               "label": "Source"
+            },
+            "joined": {
+              "label": "Joined"
             }
           },
           "search": "Search email addresses",
@@ -11849,8 +12425,20 @@
                   "label": "Scope"
                 },
                 "targets": {
-                  "label": "Targets",
-                  "help": "Type each one and press Enter. Up to 500; a scope with targets needs at least one."
+                  "label": "Term ids",
+                  "help": "Type each term’s id; up to 500."
+                },
+                "target-types": {
+                  "label": "Content types",
+                  "help": "Pick from the list; up to 500."
+                },
+                "target-entries": {
+                  "label": "Entries",
+                  "help": "Find them by title; up to 500."
+                },
+                "target-lists": {
+                  "label": "Price lists",
+                  "help": "Pick from the list; up to 500."
                 }
               }
             },
@@ -11923,7 +12511,19 @@
                   "label": "Scope"
                 },
                 "targets": {
-                  "label": "Targets"
+                  "label": "Term ids"
+                },
+                "target-types": {
+                  "label": "Content types",
+                  "help": "Pick from the list; up to 500."
+                },
+                "target-entries": {
+                  "label": "Entries",
+                  "help": "Find them by title; up to 500."
+                },
+                "target-lists": {
+                  "label": "Price lists",
+                  "help": "Pick from the list; up to 500."
                 }
               }
             },
@@ -12066,6 +12666,15 @@
         },
         "detail": {
           "actions": {
+            "edit-draft": {
+              "label": "Edit draft"
+            },
+            "test-and-estimate": {
+              "label": "Test and estimate"
+            },
+            "send": {
+              "label": "Send"
+            },
             "stop-sending": {
               "label": "Stop sending"
             }
@@ -12149,6 +12758,11 @@
                     "loc": {
                       "label": "Locale"
                     }
+                  },
+                  "rowActions": {
+                    "open-the-account": {
+                      "label": "Open the account"
+                    }
                   }
                 }
               }
@@ -12159,6 +12773,13 @@
           "title": "New broadcast",
           "subtitle": "A draft reaches nobody. Save, then test and send.",
           "side": {
+            "no-channel-to-send-on": {
+              "title": "No channel to send on",
+              "body": "A broadcast goes out on a notification channel, and none is switched on. Set one up first; the Channel field lists it after that.",
+              "action": {
+                "label": "Set up a channel"
+              }
+            },
             "before-sending": {
               "title": "Before sending",
               "body": "“Test and estimate” sends one real, possibly billed, message to you and shows the audience size and the cost."
@@ -12293,6 +12914,18 @@
         "at-once": "as soon as it is sent",
         "not-ready": "This audience is no longer available, so it cannot be sent.",
         "test-failed": "The test could not be sent",
+        "kind": {
+          "email": "Email",
+          "sms": "SMS",
+          "inbox": "Inbox",
+          "push": "Push",
+          "chat": "Chat"
+        },
+        "audience": {
+          "all_users": "Every customer",
+          "with_identity": "Accounts known at an identity provider"
+        },
+        "channel-choice": "{name} ({kind})",
         "count-total": "{count, plural, one {# broadcast} other {# broadcasts}}"
       }
     },
@@ -12352,6 +12985,17 @@
             },
             "make-private": {
               "label": "Make private"
+            }
+          },
+          "bulk": {
+            "approve": {
+              "label": "Approve"
+            },
+            "reject": {
+              "label": "Reject"
+            },
+            "spam": {
+              "label": "Spam"
             }
           },
           "empty": {
@@ -12595,6 +13239,7 @@
         "detail-sub": "On {entry}",
         "official-reply": "Official reply",
         "likes": "{likes, number} / {dislikes, number}",
+        "posts": "{count, plural, one {one post} other {# posts}}",
         "count-total": "{count, plural, one {# post} other {# posts}}",
         "count-waiting": "{count, plural, other {# waiting for review}}",
         "count-profiles": "{count, plural, one {# profile} other {# profiles}}",
@@ -12650,6 +13295,17 @@
             },
             "make-private": {
               "label": "Make private"
+            }
+          },
+          "bulk": {
+            "approve": {
+              "label": "Approve"
+            },
+            "reject": {
+              "label": "Reject"
+            },
+            "spam": {
+              "label": "Spam"
             }
           },
           "empty": {
@@ -12827,6 +13483,7 @@
         "detail-sub": "On {entry}",
         "official-reply": "Official reply",
         "likes": "{likes, number} / {dislikes, number}",
+        "posts": "{count, plural, one {one post} other {# posts}}",
         "count-total": "{count, plural, one {# reported post} other {# reported posts}}",
         "count-still-shown": "{count, plural, other {# still shown}}"
       }
@@ -13711,6 +14368,22 @@
         "transfer-short": "The location it leaves does not hold that many.",
         "transfer-no-place": "One of the two locations was not found. Check the ids.",
         "transfer-unanswered": "No answer came, so it is not known whether it was moved. Send the same again: it is moved once.",
+        "reason-name": {
+          "reconciliation": "Reconciliation correction",
+          "stocktake": "Stocktake correction",
+          "cost_correction": "Cost correction",
+          "correction": "Manual correction",
+          "transfer": "Transfer between locations",
+          "sale_cancelled": "Sale cancelled before dispatch",
+          "customer_return": "Customer return",
+          "faulty_to_supplier": "Returned to supplier as faulty",
+          "sale": "Sold to a customer",
+          "opening_balance": "Opening balance",
+          "delivery": "Supplier delivery",
+          "damaged": "Damaged",
+          "lost": "Lost",
+          "stolen": "Stolen"
+        },
         "count-total": "{count, plural, one {# unit} other {# units}}",
         "count-low": "{count, plural, other {# low}}",
         "count-out": "{count, plural, other {# out}}",
@@ -14366,12 +15039,7 @@
               "label": "To",
               "help": "Before midnight."
             },
-            "on": {
-              "label": "On"
-            },
             "days": {
-              "label": "Days offered",
-              "help": "None ticked means every day the method delivers.",
               "options": {
                 "saturday": {
                   "label": "Saturday"
@@ -14394,7 +15062,12 @@
                 "friday": {
                   "label": "Friday"
                 }
-              }
+              },
+              "label": "Days offered",
+              "help": "None ticked means every day the method delivers."
+            },
+            "on": {
+              "label": "On"
             }
           },
           "title": "New slot",
@@ -14419,12 +15092,7 @@
               "label": "To",
               "help": "Before midnight."
             },
-            "on": {
-              "label": "On"
-            },
             "days": {
-              "label": "Days offered",
-              "help": "None ticked means every day the method delivers.",
               "options": {
                 "saturday": {
                   "label": "Saturday"
@@ -14447,7 +15115,12 @@
                 "friday": {
                   "label": "Friday"
                 }
-              }
+              },
+              "label": "Days offered",
+              "help": "None ticked means every day the method delivers."
+            },
+            "on": {
+              "label": "On"
             }
           },
           "title": "Slot {name}",
@@ -14800,6 +15473,7 @@
         "setting-yes": "Yes",
         "setting-no": "No",
         "places-failed": "The list of countries and provinces could not be read. What is chosen stays; try again later.",
+        "every-day": "Every day",
         "iso-day": {
           "1": "Mon",
           "2": "Tue",
@@ -14808,8 +15482,7 @@
           "5": "Fri",
           "6": "Sat",
           "7": "Sun"
-        },
-        "every-day": "Every day"
+        }
       }
     },
     "spec-forms": {
@@ -16177,9 +16850,6 @@
           "PUSH_FCM": "Notifications in your mobile app, through your Firebase project.",
           "CHAT_BOT_API": "Messages in Telegram or Bale, from your own bot."
         },
-        "option": {
-          "dialect": {}
-        },
         "hint": {
           "port": "Usually 587. If your mail host says 465, use that.",
           "fromName": "The name people see beside the email, such as your shop’s name.",
@@ -16202,13 +16872,6 @@
           "fromNumber": "+983000505",
           "subject": "mailto:admin@example.com"
         },
-        "insert-variable": "Insert a variable",
-        "message-title": "Title",
-        "subject-unsent": "Not sent with the message: it is how this text is told apart in the panel. Up to 300 characters.",
-        "body-email-help": "Pictures, tables and colours are not kept in emails, so they are not offered here.",
-        "body-sms-help": "Sent as one paragraph of plain text: line breaks become spaces. Variables are counted as written; the values that replace them change the length.",
-        "body-chat-help": "Plain text. *bold*, _italic_ and [label](https://address) are formatted by the messenger; put \\ before one of these marks to show it as it is.",
-        "body-line-help": "Sent as one paragraph of plain text: line breaks become spaces.",
         "no-providers": "No provider is available",
         "no-providers-body": "None of the modules switched on here sends messages. Switch one on in the features to set up a channel.",
         "shape": {
@@ -16221,6 +16884,13 @@
           "fcm_client_email": "A service account address ending in .iam.gserviceaccount.com.",
           "dialect_pattern": "Write telegram or bale."
         },
+        "body-chat-help": "Plain text. *bold*, _italic_ and [label](https://address) are formatted by the messenger; put \\ before one of these marks to show it as it is.",
+        "body-email-help": "Pictures, tables and colours are not kept in emails, so they are not offered here.",
+        "body-line-help": "Sent as one paragraph of plain text: line breaks become spaces.",
+        "body-sms-help": "Sent as one paragraph of plain text: line breaks become spaces. Variables are counted as written; the values that replace them change the length.",
+        "insert-variable": "Insert a variable",
+        "message-title": "Title",
+        "subject-unsent": "Not sent with the message: it is how this text is told apart in the panel. Up to 300 characters.",
         "count-total": "{count, plural, one {# channel} other {# channels}}",
         "count-active": "{count, plural, other {# active}}",
         "count-reminders": "{count, plural, one {# reminder} other {# reminders}}"
@@ -17374,7 +18044,6 @@
         "closed": "Closed",
         "open": "Open",
         "order-title": "Order {number}",
-        "draft-title": "Draft {number}",
         "placed": "placed {date}",
         "code": "Code {code}",
         "no-reason": "not given",
@@ -17526,6 +18195,28 @@
         "payment-CONFIRMED": "Confirmed",
         "payment-FAILED": "Failed",
         "payment-CANCELLED": "Cancelled",
+        "guest-email-invalid": "That is not an email address. Write a whole one, like name@example.com.",
+        "guest-off": "This shop takes no guest orders. Choose a customer, or make them an account.",
+        "draft-for": "Draft for {who}",
+        "class-name": {
+          "standard": "Standard rate",
+          "zero": "Zero-rated",
+          "exempt": "Exempt"
+        },
+        "event-created": "Order placed",
+        "move": {
+          "finalise_draft": "Order finalised",
+          "abandon_draft": "Draft abandoned",
+          "settle_payment": "Payment received",
+          "hand_to_courier": "Handed to the courier",
+          "ship": "Shipped",
+          "out_for_delivery": "Out for delivery",
+          "deliver": "Delivered",
+          "cancel_unpaid": "Order cancelled",
+          "cancel_paid": "Order cancelled",
+          "refund": "Order refunded"
+        },
+        "not-shipped": "Not shipped yet",
         "count-total": "{count, plural, one {# order} other {# orders}}",
         "count-drafts": "{count, plural, one {# open draft} other {# open drafts}}"
       }
@@ -17549,7 +18240,7 @@
           },
           "tabs": {
             "graph": {
-              "label": "Path",
+              "label": "Graph",
               "main": {
                 "stats": {
                   "items": {
@@ -17568,7 +18259,7 @@
                   }
                 },
                 "the-order-s-path": {
-                  "title": "The states, and the moves out of each"
+                  "title": "The order’s path"
                 },
                 "callout": {
                   "title": "The flags decide",
@@ -17783,7 +18474,111 @@
         "state-note": "An order reaches a new state only by a move. Until one leads to it, it stands among the problems.",
         "used-title": "Where it is used",
         "moves-in": "Moves in",
-        "moves-out": "Moves out"
+        "moves-out": "Moves out",
+        "state": {
+          "draft": "Draft",
+          "pending_payment": "Awaiting payment",
+          "paid": "Paid",
+          "handed_to_courier": "Handed to the courier",
+          "shipped": "Shipped",
+          "out_for_delivery": "Out for delivery",
+          "delivered": "Delivered",
+          "cancelled": "Cancelled",
+          "refunded": "Refunded"
+        },
+        "move": {
+          "finalise_draft": "Order finalised",
+          "abandon_draft": "Draft abandoned",
+          "settle_payment": "Payment received",
+          "hand_to_courier": "Handed to the courier",
+          "ship": "Shipped",
+          "out_for_delivery": "Out for delivery",
+          "deliver": "Delivered",
+          "cancel_unpaid": "Order cancelled",
+          "cancel_paid": "Order cancelled",
+          "refund": "Order refunded"
+        },
+        "handler": {
+          "effect-activate_subscription": "Activate the membership",
+          "effect-cancel_subscription": "End the membership",
+          "effect-confirm_coupon_redemptions": "Confirm the coupon redemptions",
+          "effect-count_coupon_usage": "Count the coupon use",
+          "effect-create_shipment": "Create a shipment",
+          "effect-credit_cashback": "Credit the cashback",
+          "effect-issue_invoice": "Issue the invoice",
+          "effect-mark_paid": "Record the payment",
+          "effect-mark_pieces_sold": "Mark the pieces sold",
+          "effect-mark_refunded": "Record the refund",
+          "effect-mark_refunded_if_paid": "Record the refund if it was paid",
+          "effect-record_cancellation": "Record the cancellation",
+          "effect-refund_to_wallet": "Refund to the wallet",
+          "effect-release_coupon_redemptions": "Release the coupon redemptions",
+          "effect-release_reservations": "Release the reserved pieces",
+          "effect-release_slot_booking": "Release the delivery slot",
+          "effect-release_wallet_hold": "Release the wallet hold",
+          "effect-restock_pieces": "Restock the pieces",
+          "effect-return_stock": "Return the stock",
+          "effect-revoke_downloads": "Revoke the downloads",
+          "effect-settle_wallet_hold": "Settle the wallet hold",
+          "effect-snapshot_tracking": "Copy the tracking code",
+          "guard-customer_confirmed": "Asked for explicitly",
+          "guard-not_dispatched": "Not dispatched yet",
+          "guard-payment_settled": "Payment settled",
+          "guard-payment_unsettled": "No payment arrived",
+          "post-authorise_mandate": "Store the card mandate",
+          "post-fetch_tracking": "Fetch the tracking",
+          "post-grant_downloads": "Grant the downloads",
+          "post-notify": "Send a notification",
+          "post-notify_ops": "Notify the operations team",
+          "pre-refund_payment": "Refund at the gateway"
+        },
+        "handler-help": {
+          "effect-activate_subscription": "Activates the membership each plan line on this order bought, once.",
+          "effect-cancel_subscription": "Ends the memberships this order bought, after a refund or a cancellation.",
+          "effect-confirm_coupon_redemptions": "The money arrived, so the order’s coupon claims become spent.",
+          "effect-count_coupon_usage": "Adds one to the coupon’s usage counter.",
+          "effect-create_shipment": "Creates a shipment for the order’s physical lines through its carrier.",
+          "effect-credit_cashback": "Credits cashback once per order, on the amount paid outside the wallet.",
+          "effect-issue_invoice": "Issues the order’s invoice and gives it its number, once.",
+          "effect-mark_paid": "Records the payment and when it arrived on the order.",
+          "effect-mark_pieces_sold": "Marks every piece on the order sold, and takes the buyer off their waiting lists.",
+          "effect-mark_refunded": "Records that the money went back.",
+          "effect-mark_refunded_if_paid": "Records the reversal only when a settled payment was reversed and its money is back.",
+          "effect-record_cancellation": "Records when the order was cancelled and why.",
+          "effect-refund_to_wallet": "Credits the part paid from the wallet back as store credit, when the shop allows it.",
+          "effect-release_coupon_redemptions": "The order is not happening, so its coupon claims go back.",
+          "effect-release_reservations": "Returns the reserved, unsold pieces to stock.",
+          "effect-release_slot_booking": "Frees the order’s delivery slot so it can be booked again.",
+          "effect-release_wallet_hold": "Frees the wallet hold when the order is cancelled before payment.",
+          "effect-restock_pieces": "Returns sold pieces to stock after a reversal.",
+          "effect-return_stock": "Returns the pieces however they are held, sold or reserved.",
+          "effect-revoke_downloads": "Revokes the order’s download grants after a refund or a cancellation.",
+          "effect-settle_wallet_hold": "Turns the wallet hold into a real debit when the payment settles.",
+          "effect-snapshot_tracking": "Copies the tracking code and the delivery estimate onto the order.",
+          "guard-customer_confirmed": "Only when explicitly asked for. A one-click cancel is refused, and an operator gives a reason.",
+          "guard-not_dispatched": "Only when nothing has left the shop yet.",
+          "guard-payment_settled": "Only when the payment has settled and can still be reversed.",
+          "guard-payment_unsettled": "Only when no money, not even part of it, has arrived and no receipt is waiting.",
+          "post-authorise_mandate": "Stores the card a membership purchase authorised.",
+          "post-fetch_tracking": "Fetches the latest tracking events for the shipments from their carriers.",
+          "post-grant_downloads": "Grants a download for every digital line on the order.",
+          "post-notify": "Sends the notification named after the colon.",
+          "post-notify_ops": "Sends a notification to the operations team.",
+          "pre-refund_payment": "Refunds the payment at its gateway before anything is written."
+        },
+        "event": {
+          "order-confirmation": "Order confirmation",
+          "order-paid-ops": "Order paid",
+          "order-handed_to_courier": "Handed to the courier",
+          "order-shipped": "Order shipped",
+          "order-out_for_delivery": "Order out for delivery",
+          "order-delivered": "Order delivered",
+          "order-cancelled": "Order cancelled"
+        },
+        "handler-with-event": "{handler}: {event}",
+        "states-in-order": "The states, in order",
+        "moves-between": "The moves from one state to another",
+        "subtitle-version": "The states of an order and the moves between them. There is one workflow for the whole instance. Version {version, number}"
       }
     },
     "realtime": {
@@ -17808,8 +18603,7 @@
         "partial-title": "Only one process reported",
         "partial-body": "The store of the counts could not be read, so only the process that answered is listed.",
         "connections": "Connections",
-        "sse": "SSE",
-        "websocket": "WebSocket",
+        "transport": "SSE / WebSocket",
         "published": "Published last hour",
         "dropped": "Dropped last hour",
         "slow-readers": "Slow readers: {count, number}",
@@ -17822,6 +18616,8 @@
         "refused": "Refused",
         "reported": "Reported",
         "this-process": "This process",
+        "connections-count": "Connections: {count, number}",
+        "topics-count": "Topics: {count, number}",
         "role-api": "api",
         "role-worker": "worker",
         "queue-empty": "Empty",
@@ -17837,7 +18633,7 @@
         "refused-person": "Refused: per person",
         "refused-process": "Refused: per process",
         "rules": "Rules for a new connection",
-        "rules-note": "These are the settings of the realtime group.",
+        "rules-note": "Change these in Settings, under Live connections.",
         "max-person": "Max per person",
         "max-process": "Max per process",
         "max-topics": "Max topics per connection",
@@ -17957,6 +18753,18 @@
             },
             "assign-to": {
               "label": "Assign to…"
+            }
+          },
+          "bulk": {
+            "set-status": {
+              "label": "Set the status"
+            },
+            "label": {
+              "label": "Apply a label",
+              "toast": "Label applied"
+            },
+            "remove-a-label": {
+              "label": "Remove a label"
             }
           },
           "empty": {
@@ -18125,6 +18933,10 @@
         "moved": "moved it from {from} to {to}",
         "no-timeline": "Nothing has happened yet",
         "by": "by {name}",
+        "cases": "{count, plural, one {one case} other {# cases}}",
+        "bulk-status": "New status",
+        "bulk-note": "Note",
+        "bulk-label": "Label",
         "count-total": "{count, plural, one {# case} other {# cases}}"
       }
     },
@@ -18472,6 +19284,9 @@
       "views": {
         "list": {
           "actions": {
+            "open-a-return-for-a-customer": {
+              "label": "Open a return for a customer"
+            },
             "return-reasons": {
               "label": "Return reasons"
             }
@@ -18597,6 +19412,55 @@
                 }
               }
             }
+          }
+        },
+        "raise": {
+          "title": "Open a return for a customer",
+          "subtitle": "The customer’s own rules, except that no evidence is asked. The customer is told the return was raised.",
+          "side": {
+            "outside-the-window": {
+              "title": "Outside the window?",
+              "body": "There is no exception for one late parcel; only by changing the reason’s window for everybody."
+            }
+          },
+          "sections": {
+            "order": {
+              "title": "Order",
+              "fields": {
+                "order": {
+                  "label": "Order",
+                  "help": "The return is opened on this order."
+                },
+                "reason": {
+                  "label": "Reason"
+                }
+              }
+            },
+            "items": {
+              "title": "Items",
+              "description": "Each quantity up to what has not come back yet.",
+              "fields": {
+                "items": {
+                  "columns": {
+                    "item": {
+                      "label": "Item"
+                    },
+                    "returning": {
+                      "label": "Returning"
+                    }
+                  },
+                  "label": "Items and quantities",
+                  "add": "Add item"
+                },
+                "note": {
+                  "label": "Note"
+                }
+              }
+            }
+          },
+          "submit": {
+            "label": "Open the return",
+            "toast": "Return opened"
           }
         },
         "reasons": {
@@ -18795,6 +19659,18 @@
             "label": "Delete"
           },
           "toast": "Reason deleted"
+        },
+        "pickOrder": {
+          "fields": {
+            "order": {
+              "label": "Order",
+              "help": "Find it by its number or the customer’s name or email. A draft cannot be returned."
+            }
+          },
+          "title": "Open a return for a customer",
+          "confirm": {
+            "label": "Continue"
+          }
         }
       },
       "words": {
@@ -18830,6 +19706,23 @@
         "yes": "Yes",
         "no": "No",
         "finalise-lost": "No answer came. The return was read again; check its state before trying again.",
+        "state-name": {
+          "raised": "Raised",
+          "received": "Goods received",
+          "inspected": "Inspected",
+          "finalised": "Finalised",
+          "rejected": "Rejected",
+          "cancelled": "Cancelled"
+        },
+        "reason-name": {
+          "withdrawal": "Right of withdrawal",
+          "damaged": "Arrived damaged",
+          "not_as_described": "Not as described",
+          "authenticity": "Authenticity in question",
+          "wrong_item": "Wrong item sent"
+        },
+        "window-days": "{count, plural, one {# day} other {# days}}",
+        "line-bought": "{title} · {count, number} bought",
         "count-total": "{count, plural, one {# return} other {# returns}}",
         "count-received": "{count, plural, other {# received and waiting}}"
       }
@@ -19207,7 +20100,7 @@
                       "label": "Purpose"
                     },
                     "order-version": {
-                      "label": "Order version"
+                      "label": "Order last changed"
                     },
                     "created": {
                       "label": "Created"
@@ -19346,8 +20239,14 @@
               },
               "label": "Type"
             },
+            "entry": {
+              "label": "Entry"
+            },
+            "person": {
+              "label": "Person"
+            },
             "memberId": {
-              "label": "Member id"
+              "label": "Term id"
             }
           },
           "title": "Add a member",
@@ -19735,6 +20634,7 @@
         "unit-WEEK": "Week",
         "unit-MONTH": "Month",
         "unit-YEAR": "Year",
+        "product-by-id": "{id} · its title cannot be read yet",
         "count-total": "{count, plural, one {# plan} other {# plans}}",
         "count-active": "{count, plural, other {# active}}"
       }
@@ -19746,6 +20646,9 @@
           "title": "Customer groups",
           "subtitle": "A group decides which price list a person buys from, whether they pay tax, and whether prices are shown with tax or without.",
           "actions": {
+            "a-customer-s-groups-and-memberships": {
+              "label": "A customer’s groups and memberships"
+            },
             "price-lists": {
               "label": "Price lists"
             },
@@ -19960,7 +20863,7 @@
                 },
                 "def": {
                   "label": "Default",
-                  "help": "To take the default away, make another group the default."
+                  "help": "Switching it on makes this the default group, and the current one stops being it. The default is taken away by making another group the default."
                 }
               }
             }
@@ -20132,6 +21035,79 @@
             "label": "Save",
             "toast": "Saved"
           }
+        },
+        "customer": {
+          "actions": {
+            "add-to-a-group": {
+              "label": "Add to a group"
+            },
+            "give-a-membership": {
+              "label": "Give a membership"
+            }
+          },
+          "tabs": {
+            "groups": {
+              "side": {
+                "callout": {
+                  "body": "Nobody tells the customer; they see the other price the next time they open the shop."
+                }
+              },
+              "label": "Groups",
+              "main": {
+                "groups-strongest-first": {
+                  "title": "Groups, strongest first",
+                  "note": "The first one decides the prices. Adding a weaker group changes no price.",
+                  "columns": {
+                    "g": {
+                      "label": "Group"
+                    },
+                    "s": {
+                      "label": "Standing"
+                    },
+                    "tax": {
+                      "label": "Tax"
+                    }
+                  },
+                  "rowActions": {
+                    "remove-from-the-group": {
+                      "label": "Remove from the group"
+                    }
+                  }
+                }
+              }
+            },
+            "memberships": {
+              "label": "Memberships",
+              "main": {
+                "bought-and-given-newest-first": {
+                  "title": "Bought and given, newest first",
+                  "note": "Up to 200. The reason a membership was given is not here; it is in the audit log.",
+                  "columns": {
+                    "p": {
+                      "label": "Plan"
+                    },
+                    "src": {
+                      "label": "Source"
+                    },
+                    "st": {
+                      "label": "Status"
+                    },
+                    "from": {
+                      "label": "From"
+                    },
+                    "to": {
+                      "label": "Until"
+                    }
+                  },
+                  "rowActions": {
+                    "revoke": {
+                      "label": "Revoke"
+                    }
+                  }
+                }
+              }
+            }
+          }
         }
       },
       "dialogs": {
@@ -20169,6 +21145,83 @@
             "label": "Delete list and prices"
           },
           "toast": "List and its prices deleted"
+        },
+        "addGroup": {
+          "fields": {
+            "g": {
+              "label": "Group"
+            }
+          },
+          "title": "Add {name} to a group",
+          "callout": {
+            "body": "If the group is stronger than the one in force, prices and tax change now; otherwise nothing changes."
+          },
+          "confirm": {
+            "label": "Add"
+          },
+          "toast": "Added to the group"
+        },
+        "removeGroup": {
+          "title": "Remove from “{name}”?",
+          "body": "If a membership gave this group, removing it takes the group away although the membership lasts, and nothing puts it back.",
+          "confirm": {
+            "label": "Remove"
+          },
+          "toast": "Removed from the group"
+        },
+        "grant": {
+          "fields": {
+            "plan": {
+              "label": "Plan",
+              "help": "Active plans only. Refused if they hold an active one in the same category."
+            },
+            "end": {
+              "label": "Ends (optional)",
+              "help": "A plan with no term, or “no end”: it never ends. Do not pick a past date.",
+              "placeholder": "The plan’s term from today"
+            },
+            "reason": {
+              "label": "Reason",
+              "help": "Up to 500 characters. This text is emailed to the customer exactly as typed."
+            }
+          },
+          "title": "Give {name} a membership",
+          "callout": {
+            "body": "Given without payment; the plan’s entitlements and group apply at once. The customer’s one trial is not used up."
+          },
+          "confirm": {
+            "label": "Give membership"
+          },
+          "toast": "Membership given; the email is on its way"
+        },
+        "revoke": {
+          "fields": {
+            "reason": {
+              "label": "Reason",
+              "placeholder": "Emailed to the customer"
+            }
+          },
+          "title": "Revoke the “{name}” membership?",
+          "body": "Access closes at the next request and the group this membership gave is taken away (even if another membership gives the same group). The row stays.",
+          "callout": {
+            "body": "Nothing is refunded for a bought membership. A refund is a separate job, from the order."
+          },
+          "confirm": {
+            "label": "Revoke"
+          },
+          "toast": "Membership revoked"
+        },
+        "lookup": {
+          "fields": {
+            "who": {
+              "label": "Customer",
+              "help": "Find them by name or email."
+            }
+          },
+          "title": "A customer’s groups and memberships",
+          "confirm": {
+            "label": "Open"
+          }
         }
       },
       "words": {
@@ -20187,6 +21240,19 @@
         "scheduled": "Scheduled",
         "ended": "Ended",
         "no-lists": "No price lists",
+        "in-force": "In force",
+        "weaker": "Weaker",
+        "taxed": "Taxed",
+        "given": "Given",
+        "bought": "Bought",
+        "sub-active": "Active",
+        "sub-grace": "In grace",
+        "sub-ended": "Ended",
+        "sub-cancelled": "Cancelled",
+        "no-groups": "In no group",
+        "no-memberships": "No memberships",
+        "sub-pending": "Pending",
+        "sub-suspended": "Suspended",
         "count-total": "{count, plural, one {# group} other {# groups}}",
         "count-price-lists": "{count, plural, one {# list} other {# lists}}"
       }
@@ -20198,6 +21264,9 @@
           "title": "Coupon codes",
           "subtitle": "A word the buyer types in the cart.",
           "actions": {
+            "promotions": {
+              "label": "Promotions"
+            },
             "new-code": {
               "label": "New code"
             }
@@ -20236,7 +21305,8 @@
               "label": "Edit"
             },
             "switch-off": {
-              "label": "Switch off"
+              "label": "Switch off",
+              "toast": "Code switched off"
             },
             "switch-on": {
               "label": "Switch on",
@@ -20257,13 +21327,17 @@
         "detail": {
           "actions": {
             "switch-off": {
-              "label": "Switch off"
+              "label": "Switch off",
+              "toast": "Code switched off"
             },
             "edit": {
               "label": "Edit"
             }
           },
           "more": {
+            "open-the-promotion": {
+              "label": "Open the promotion"
+            },
             "delete": {
               "label": "Delete"
             }
@@ -20377,17 +21451,161 @@
             "label": "Save",
             "toast": "Code saved"
           }
+        },
+        "rulebooks": {
+          "title": "Promotions",
+          "subtitle": "Rules written as a draft, tried and published; one code or hundreds behind each.",
+          "actions": {
+            "codes": {
+              "label": "Codes"
+            },
+            "new-promotion": {
+              "label": "New promotion"
+            }
+          },
+          "filters": {
+            "created": {
+              "label": "Created"
+            }
+          },
+          "search": "Search by name",
+          "columns": {
+            "name": {
+              "label": "Promotion"
+            },
+            "state": {
+              "label": "State"
+            },
+            "rules": {
+              "label": "Draft rules"
+            },
+            "aud": {
+              "label": "Audience"
+            },
+            "pub": {
+              "label": "Last published"
+            },
+            "upd": {
+              "label": "Draft changed"
+            }
+          },
+          "rowActions": {
+            "open": {
+              "label": "Open"
+            },
+            "edit-the-draft": {
+              "label": "Edit the draft"
+            },
+            "publish": {
+              "label": "Publish"
+            }
+          },
+          "empty": {
+            "title": "No promotions yet",
+            "body": "Every code you make gets a promotion of its own. For a campaign with many codes, write a promotion first.",
+            "action": {
+              "label": "New promotion"
+            }
+          }
+        },
+        "rulebook": {
+          "actions": {
+            "edit-the-draft": {
+              "label": "Edit the draft"
+            },
+            "publish-version-4": {
+              "label": "Publish the draft"
+            }
+          },
+          "more": {
+            "rename": {
+              "label": "Rename"
+            }
+          },
+          "tabs": {
+            "draft": {
+              "side": {
+                "audience": {
+                  "title": "Audience",
+                  "note": "An Audience rule needs a saved view of the publisher’s own; only its role, status and dates count.",
+                  "rows": {
+                    "saved-view": {
+                      "label": "Saved view"
+                    }
+                  }
+                },
+                "who-publishes": {
+                  "title": "Who publishes",
+                  "body": "Publishing needs a permission of its own. One person writes, another may publish."
+                }
+              },
+              "label": "Draft",
+              "main": {
+                "draft-rules": {
+                  "title": "Draft rules",
+                  "actions": {
+                    "edit": {
+                      "label": "Edit"
+                    }
+                  }
+                }
+              }
+            },
+            "published-version": {
+              "label": "Published version",
+              "main": {
+                "version-3": {
+                  "title": "The published version",
+                  "rows": {
+                    "published": {
+                      "label": "Published"
+                    },
+                    "audience": {
+                      "label": "Audience"
+                    }
+                  }
+                },
+                "rules-of-this-version-immutable": {
+                  "title": "Rules of this version (cannot change)",
+                  "note": "Only the newest version can be read; there is no going back to an older one."
+                }
+              }
+            }
+          }
+        },
+        "rulebookEdit": {
+          "title": "Draft of “{name}”",
+          "sections": {
+            "promotion": {
+              "title": "Promotion",
+              "fields": {
+                "name": {
+                  "label": "Name",
+                  "help": "Up to 200 characters."
+                },
+                "aud": {
+                  "label": "Audience (saved view)",
+                  "help": "Only your own views of the users list. The publisher must own it too."
+                }
+              }
+            },
+            "rules": {
+              "title": "Rules",
+              "description": "Up to 100 rules. Order: conditions, scope, discounts.",
+              "fields": {
+                "rules": {
+                  "label": "Draft rules"
+                }
+              }
+            }
+          },
+          "submit": {
+            "label": "Save the draft",
+            "toast": "Draft saved; nothing was published"
+          }
         }
       },
       "dialogs": {
-        "off": {
-          "title": "Switch {name} off?",
-          "body": "While it is off the code cannot be used. You can switch it on again.",
-          "confirm": {
-            "label": "Switch off"
-          },
-          "toast": "Code switched off"
-        },
         "delete": {
           "title": "Delete the code {name}?",
           "body": "The code is deleted for good and cannot be restored. For a code that leaked, switching it off is safer.",
@@ -20395,6 +21613,42 @@
             "label": "Delete forever"
           },
           "toast": "Code deleted"
+        },
+        "newRulebook": {
+          "fields": {
+            "name": {
+              "label": "Name",
+              "help": "You write the rules next. A promotion cannot be deleted; choose the name well."
+            }
+          },
+          "title": "New promotion",
+          "confirm": {
+            "label": "Create draft"
+          },
+          "toast": "Promotion created; now write its rules"
+        },
+        "rename": {
+          "fields": {
+            "name": {
+              "label": "Name"
+            }
+          },
+          "title": "Rename the promotion",
+          "confirm": {
+            "label": "Save"
+          },
+          "toast": "Name saved"
+        },
+        "publish": {
+          "title": "Publish “{name}”?",
+          "body": "The draft is checked and copied into a new version, which never changes. From now every newly typed code of this promotion is judged by it. Carts that already hold a code keep the previous version until it is removed and typed again.",
+          "callout": {
+            "body": "Publishing cannot be undone: there is no unpublish and no going back. To correct it, put the right rules in the draft and publish again."
+          },
+          "confirm": {
+            "label": "Publish"
+          },
+          "toast": "A new version is published"
         }
       },
       "words": {
@@ -20412,8 +21666,8 @@
             "move-down": "Move condition {n, number} down",
             "remove": "Remove condition {n, number}",
             "what": "What to check",
-            "legend": "Who can use it",
-            "description": "The code works only when every condition below is met.",
+            "legend": "Who and when",
+            "description": "The code works only when every condition here and in the next part holds.",
             "empty": "No conditions: the code works on every order.",
             "add": "Add a condition"
           },
@@ -20423,8 +21677,8 @@
             "move-down": "Move discount {n, number} down",
             "remove": "Remove discount {n, number}",
             "what": "What it takes off",
-            "legend": "What it takes off",
-            "description": "The discounts are added together and taken off the items the conditions allow. Where a cap is set, the smallest one wins.",
+            "legend": "What for",
+            "description": "Discounts add up, are capped, and never exceed the things they apply to.",
             "empty": "No discount yet.",
             "add": "Add a discount"
           },
@@ -20605,8 +21859,29 @@
             "tiered": "a tiered discount: {tiers}",
             "plain": "{rule} ({settings})",
             "setting": "{setting}: {value}"
+          },
+          "cart": {
+            "item": "Cart condition {n, number}",
+            "move-up": "Move cart condition {n, number} up",
+            "move-down": "Move cart condition {n, number} down",
+            "remove": "Remove cart condition {n, number}",
+            "what": "What to check",
+            "legend": "On what",
+            "description": "The items, total and currency of the cart the code works on.",
+            "empty": "Nothing about the cart: the code works on the whole cart.",
+            "add": "Add a cart condition"
           }
         },
+        "rb-version": "Version {version, number}",
+        "rb-draft-changed": "Draft changed",
+        "rb-draft-only": "Draft only",
+        "rb-no-audience": "No audience",
+        "rb-no-rules": "No rules",
+        "rb-not-published": "Not published yet",
+        "rb-subtitle": "Promotion · created {created}",
+        "rb-published-as": "Version {version, number} · {at}",
+        "rb-saved-view": "Saved view",
+        "rb-audience-unread": "A view you cannot see",
         "count-total": "{count, plural, one {# code} other {# codes}}"
       }
     },
@@ -20617,6 +21892,9 @@
           "title": "Tax",
           "subtitle": "A class says what kind of goods, a zone says where, a rate says how much and from when.",
           "actions": {
+            "look-up-a-customer": {
+              "label": "Look up a customer"
+            },
             "new-rate": {
               "label": "New rate"
             }
@@ -20919,6 +22197,92 @@
             "label": "Save",
             "toast": "Zone saved"
           }
+        },
+        "customer": {
+          "actions": {
+            "confirm-the-number": {
+              "label": "Confirm the number"
+            },
+            "edit-tax-details": {
+              "label": "Edit tax details"
+            }
+          },
+          "more": {
+            "user-page": {
+              "label": "User page"
+            }
+          },
+          "tabs": {
+            "tax-details": {
+              "side": {
+                "customer": {
+                  "title": "Customer",
+                  "rows": {
+                    "name": {
+                      "label": "Name"
+                    },
+                    "email": {
+                      "label": "Email"
+                    }
+                  }
+                },
+                "a-manual-confirmation-is-fragile": {
+                  "title": "A manual confirmation is fragile",
+                  "body": "If the customer or a colleague saves the number again, the confirmation is cleared and the next basket is taxed; nobody is told."
+                }
+              },
+              "label": "Tax details",
+              "main": {
+                "vat-number": {
+                  "title": "VAT number",
+                  "note": "Only a confirmed number, for a business in another country, takes the tax off. Only someone allowed to confirm sees the number in full.",
+                  "actions": {
+                    "refresh": {
+                      "label": "Refresh"
+                    }
+                  },
+                  "rows": {
+                    "number": {
+                      "label": "Number"
+                    },
+                    "country-of-the-number": {
+                      "label": "Country of the number"
+                    },
+                    "form-valid": {
+                      "label": "Form valid"
+                    },
+                    "confirmed": {
+                      "label": "Confirmed"
+                    },
+                    "source": {
+                      "label": "Source"
+                    },
+                    "checked-on": {
+                      "label": "Checked on"
+                    }
+                  }
+                },
+                "exemption": {
+                  "title": "Exemption",
+                  "note": "A lapsed certificate stops exempting by itself, even with Exempt still ticked.",
+                  "rows": {
+                    "exempt": {
+                      "label": "Exempt"
+                    },
+                    "certificate-reference": {
+                      "label": "Certificate reference"
+                    },
+                    "valid-until": {
+                      "label": "Valid until"
+                    },
+                    "note": {
+                      "label": "Note"
+                    }
+                  }
+                }
+              }
+            }
+          }
         }
       },
       "dialogs": {
@@ -21024,6 +22388,86 @@
             "label": "Switch off"
           },
           "toast": "Rate switched off"
+        },
+        "profile": {
+          "fields": {
+            "biz": {
+              "label": "Is a business",
+              "help": "Without it, even a confirmed number takes no tax off."
+            },
+            "bname": {
+              "label": "Business name"
+            },
+            "vat": {
+              "label": "VAT number",
+              "help": "Changing or saving it again clears the confirmation.",
+              "placeholder": "Type only to change the number"
+            },
+            "exempt": {
+              "label": "Tax exempt"
+            },
+            "ref": {
+              "label": "Exemption certificate",
+              "help": "Required for an exemption."
+            },
+            "until": {
+              "label": "Valid until",
+              "help": "Through the end of that day."
+            },
+            "note": {
+              "label": "Exemption note"
+            },
+            "reval": {
+              "label": "Re-check the number",
+              "help": "Replaces a manual confirmation with “form only”."
+            }
+          },
+          "title": "Edit the tax details",
+          "confirm": {
+            "label": "Save"
+          },
+          "toast": "Tax details saved"
+        },
+        "confirmVat": {
+          "fields": {
+            "valid": {
+              "options": {
+                "it-is-valid": {
+                  "label": "It is valid",
+                  "description": "Cross-border sales to this business become tax-free"
+                },
+                "it-is-not-valid": {
+                  "label": "It is not valid",
+                  "description": "Tax is charged"
+                }
+              },
+              "label": "What you found"
+            },
+            "note": {
+              "label": "Note",
+              "help": "Up to 200 characters."
+            }
+          },
+          "title": "Confirm the VAT number",
+          "callout": {
+            "body": "Look the number up yourself in the official registry, outside this panel. If it is wrong, the seller owes the tax. The confirmation is audited on its own."
+          },
+          "confirm": {
+            "label": "Record confirmation"
+          },
+          "toast": "Number confirmed"
+        },
+        "lookup": {
+          "fields": {
+            "who": {
+              "label": "Customer",
+              "help": "Find them by name or email."
+            }
+          },
+          "title": "Look up a customer",
+          "confirm": {
+            "label": "Open"
+          }
         }
       },
       "words": {
@@ -21058,7 +22502,25 @@
         "zone-edit-title": "Edit {name}",
         "save": "Save",
         "rate-saved": "Rate saved",
-        "zone-saved": "Zone saved"
+        "zone-saved": "Zone saved",
+        "customer-title": "A customer’s tax details",
+        "customer-title-of": "Tax details of {name}",
+        "business": "Business",
+        "number-confirmed": "Number confirmed",
+        "number-form-only": "Number: form only",
+        "number-not-valid": "Number not valid",
+        "exempt": "Exempt",
+        "source-format": "Format",
+        "source-vies": "VIES registry",
+        "source-manual": "By hand",
+        "class-name": {
+          "standard": "Standard rate",
+          "zero": "Zero-rated",
+          "exempt": "Exempt"
+        },
+        "zone-name": {
+          "world": "All destinations"
+        }
       }
     },
     "dashboard": {
@@ -21067,6 +22529,13 @@
       "refresh-failed": "“{widget}” was not refreshed",
       "refresh-all-failed": "The dashboard was not refreshed",
       "needs-action": "Needs action",
+      "greeting": "Hello, {name}",
+      "range-legend": "Time window",
+      "range-days": "{days, number} days",
+      "updated": "Updated <when></when>",
+      "needs-action-source": "From the menu's counters",
+      "all-well": "Everything is working",
+      "trouble": "Needs attention: {names}",
       "unavailable-title": "{count, plural, one {A card cannot be shown} other {# cards cannot be shown}}",
       "unavailable-body": "You no longer have access to these, or they are switched off: {names}",
       "unavailable-save": "Saving drops these from your dashboard: {names}",
@@ -21125,7 +22594,11 @@
         "inclusive": "Tax included",
         "exclusive": "Tax added",
         "password": "Password",
-        "passkey": "Passkey"
+        "passkey": "Passkey",
+        "scheduled": "Scheduled",
+        "total": "Total",
+        "active": "Active",
+        "admins": "Admins"
       },
       "field": {
         "status": "Status",
@@ -21160,7 +22633,203 @@
         "count": "Count",
         "percent": "Share",
         "totalCents": "Total"
-      }
+      },
+      "widget": {
+        "users": {
+          "signups": {
+            "title": "New signups",
+            "description": "New customers over the selected range, with a per-day trend and delta."
+          },
+          "count": {
+            "title": "User count",
+            "description": "A single user count you can scope to admins, customers, or everyone."
+          },
+          "totals": {
+            "title": "Users at a glance",
+            "description": "Total, active, and admin account counts."
+          },
+          "recent_signups": {
+            "title": "Recent signups",
+            "description": "The newest customer accounts."
+          }
+        },
+        "security": {
+          "recent_logins": {
+            "title": "Recent logins",
+            "description": "The most recent sign-in attempts across accounts, with IP, device, and outcome."
+          },
+          "my_account": {
+            "title": "My account security",
+            "description": "Your last login, IP, and active sessions."
+          },
+          "failed_logins": {
+            "title": "Failed logins",
+            "description": "Failed sign-in attempts over the range, with a per-day trend and delta."
+          },
+          "lockouts": {
+            "title": "Account lockouts",
+            "description": "Soft account lockouts triggered over the selected range."
+          }
+        },
+        "sales": {
+          "revenue": {
+            "title": "Revenue",
+            "description": "Settled revenue over the range, in the default currency, with a prior-period delta."
+          },
+          "timeseries": {
+            "title": "Revenue trend",
+            "description": "Settled revenue per day over the range, in the default currency."
+          }
+        },
+        "orders": {
+          "by_status": {
+            "title": "Orders by status",
+            "description": "A count of orders in each status."
+          },
+          "recent": {
+            "title": "Recent orders",
+            "description": "The most recent orders."
+          }
+        },
+        "commerce": {
+          "rules": {
+            "title": "Commerce rules",
+            "description": "Per shop type: currency, tax behaviour, and misconfiguration warnings."
+          },
+          "tax_summary": {
+            "title": "Tax collected",
+            "description": "Net, tax and gross collected over the range, per currency."
+          },
+          "wallet": {
+            "title": "Wallet liability",
+            "description": "Outstanding store-credit balance owed to customers, per currency."
+          }
+        },
+        "leads": {
+          "unread": {
+            "title": "Unread leads",
+            "description": "Unread form submissions, with the count of new leads."
+          },
+          "recent": {
+            "title": "Recent leads",
+            "description": "The most recent form submissions, with status and IP."
+          }
+        },
+        "forms": {
+          "submissions_timeseries": {
+            "title": "Submissions trend",
+            "description": "Form submissions per day over the range."
+          }
+        },
+        "i18n": {
+          "coverage": {
+            "title": "Translation coverage",
+            "description": "Per-locale completeness across translatable content and reference data."
+          }
+        },
+        "content": {
+          "by_status": {
+            "title": "Content by status",
+            "description": "Draft, published, scheduled, and archived entry counts."
+          },
+          "recent_published": {
+            "title": "Recently published",
+            "description": "The most recently published entries."
+          }
+        },
+        "system": {
+          "readiness": {
+            "title": "System readiness",
+            "description": "Live database and cache health."
+          },
+          "notification_failures": {
+            "title": "Notification failures",
+            "description": "Failed deliveries over the range."
+          },
+          "model_spend": {
+            "title": "Model spend this month",
+            "description": "What this instance has spent with its external model provider so far this calendar month."
+          }
+        },
+        "kernel": {
+          "realtime": {
+            "title": "Live connections",
+            "description": "Open real-time connections across the instance."
+          }
+        },
+        "activity": {
+          "audit_feed": {
+            "title": "Recent activity",
+            "description": "The most recent admin actions from the audit log."
+          }
+        },
+        "cases": {
+          "open": {
+            "title": "Open cases",
+            "description": "Submitted cases not yet in a terminal status: the officer queue."
+          },
+          "pending_docs": {
+            "title": "Documents to review",
+            "description": "Uploaded case documents awaiting approval or rejection."
+          },
+          "recent": {
+            "title": "Recent cases",
+            "description": "The most recently opened cases, with tracking code and status."
+          }
+        },
+        "ugc": {
+          "pending": {
+            "title": "Awaiting moderation",
+            "description": "Reviews and comments waiting to be approved or rejected."
+          },
+          "recent": {
+            "title": "Recent reviews and comments",
+            "description": "The most recent reviews and comments, with status."
+          },
+          "top_reported": {
+            "title": "Most reported",
+            "description": "Approved posts carrying the most community reports."
+          }
+        }
+      },
+      "category": {
+        "users": "Users",
+        "security": "Security",
+        "sales": "Sales",
+        "leads": "Leads",
+        "content": "Content",
+        "system": "System",
+        "activity": "Activity",
+        "media": "Media",
+        "coupons": "Coupons",
+        "newsletter": "Newsletter",
+        "taxonomy": "Taxonomy",
+        "shipping": "Shipping",
+        "specs": "Specifications",
+        "cases": "Cases",
+        "ugc": "Comments and reviews"
+      },
+      "check": {
+        "database": "Database",
+        "redis": "Cache"
+      },
+      "delta": {
+        "previous": "vs the previous {days, number} days",
+        "new": "new"
+      },
+      "config": {
+        "role": {
+          "title": "Accounts",
+          "description": "Which accounts to count.",
+          "option": {
+            "ADMIN": "Admins",
+            "CUSTOMER": "Customers",
+            "all": "Everyone"
+          }
+        }
+      },
+      "browser-on": "{browser} on {system}",
+      "nothing": "—"
     },
     "reports": {
       "title": "Reports",
@@ -21757,6 +23426,201 @@
         "run-why-failed": "Nobody received it.",
         "run-why-partial": "Not every recipient received it.",
         "run-why-skipped": "It was not sent.",
+        "schedules-of-report": "Schedules of this report",
+        "filter": {
+          "brandTermId": {
+            "help": "Narrow to one brand.",
+            "label": "Brand"
+          },
+          "campaign": {
+            "help": "Only one campaign. Left empty, it is the links followed with no campaign.",
+            "label": "Campaign"
+          },
+          "categoryTermId": {
+            "help": "Narrow to one category.",
+            "label": "Category"
+          },
+          "channelKind": {
+            "help": "Only one kind of channel, such as SMS.",
+            "label": "Channel kind"
+          },
+          "currency": {
+            "help": "One currency only; left empty, every currency is shown separately.",
+            "label": "Currency"
+          },
+          "currencyCode": {
+            "help": "One currency only. Figures are never converted.",
+            "label": "Currency"
+          },
+          "customerGroupKey": {
+            "help": "Only orders placed under one customer group.",
+            "label": "Customer group"
+          },
+          "entryId": {
+            "help": "Only one product.",
+            "label": "Product"
+          },
+          "eventKey": {
+            "help": "Only one event.",
+            "label": "Event"
+          },
+          "key": {
+            "help": "Only one short link.",
+            "label": "Short link"
+          },
+          "limit": {
+            "help": "How many rows to show at most.",
+            "label": "Rows"
+          },
+          "locale": {
+            "help": "Only one language.",
+            "label": "Language"
+          },
+          "maxDaysInStock": {
+            "help": "Items in stock at most this many days.",
+            "label": "At most, days in stock"
+          },
+          "maxPeriods": {
+            "help": "How many periods after the first the table runs across.",
+            "label": "Periods across"
+          },
+          "maxTotalMinor": {
+            "help": "Customers who spent at most this much, in the currency’s smallest unit.",
+            "label": "Highest total spend"
+          },
+          "maxUnitPriceMinor": {
+            "help": "The top of the price band, in the currency’s smallest unit.",
+            "label": "Highest unit price"
+          },
+          "measure": {
+            "help": "What the ranking is by. Both figures are always shown.",
+            "label": "Ranked by",
+            "option": {
+              "revenue": "Revenue",
+              "units": "Units sold"
+            }
+          },
+          "minDaysInStock": {
+            "help": "Items in stock at least this many days.",
+            "label": "At least, days in stock"
+          },
+          "minTotalMinor": {
+            "help": "Customers who spent at least this much, in the currency’s smallest unit.",
+            "label": "Lowest total spend"
+          },
+          "minUnitPriceMinor": {
+            "help": "The bottom of the price band, in the currency’s smallest unit.",
+            "label": "Lowest unit price"
+          },
+          "planKey": {
+            "help": "Only one plan.",
+            "label": "Plan"
+          },
+          "productUnitId": {
+            "help": "Narrow the cost side to one stock item.",
+            "label": "Stock item"
+          },
+          "provider": {
+            "help": "Only one provider.",
+            "label": "Provider"
+          },
+          "reasonKey": {
+            "help": "Only one return reason.",
+            "label": "Return reason"
+          },
+          "unusedOnly": {
+            "help": "Only the block types nobody has placed.",
+            "label": "Unused only"
+          }
+        },
+        "report": {
+          "catalog": {
+            "block_usage": {
+              "description": "Every block type on offer, with how often it is placed and in how many entries, including the ones placed nowhere.",
+              "label": "Block usage"
+            },
+            "price_history": {
+              "description": "Each product’s price per currency over the period, before and after campaigns. A gap means no price was seen, not a price of zero.",
+              "label": "Price history"
+            },
+            "unmet_demand": {
+              "description": "Reservations that ran out and waitlist sign-ups per item: people who wanted something and could not have it.",
+              "label": "Unmet demand"
+            },
+            "unsold_stock": {
+              "description": "Items with no sale in the period, how long they have been in stock and what they cost to acquire.",
+              "label": "Unsold and slow-moving stock"
+            }
+          },
+          "commerce": {
+            "best_sellers": {
+              "description": "Products ranked by revenue or by units sold in the period. Cancelled orders are left out.",
+              "label": "Best sellers"
+            },
+            "margin": {
+              "description": "Revenue minus the cost of goods sold, in the store’s base currency, with the costing method it was worked out under.",
+              "label": "Margin"
+            },
+            "returns_by_product": {
+              "description": "Units returned, accepted and rejected per product, against units sold in the same period, with the return rate.",
+              "label": "Returns by product"
+            },
+            "returns_by_reason": {
+              "description": "Returns and claims raised in the period, by reason and outcome, with the value actually credited.",
+              "label": "Returns by reason"
+            },
+            "revenue_over_time": {
+              "description": "Revenue per period, broken into gross, discounts, refunds and net, per currency. Matches the tax report for the same period.",
+              "label": "Revenue over time"
+            },
+            "sales_by_period": {
+              "description": "Net, tax and gross with order counts, per period, currency, customer group and kind of supply. Each currency stays as it was paid.",
+              "label": "Sales by period"
+            }
+          },
+          "content": {
+            "reading_depth": {
+              "description": "The share of readers who reach the end of each entry, per language.",
+              "label": "Reading depth"
+            }
+          },
+          "links": {
+            "short_link_campaigns": {
+              "description": "Clicks per short link and campaign, from the daily counts.",
+              "label": "Short-link campaigns"
+            }
+          },
+          "notifications": {
+            "delivery_analytics": {
+              "description": "Per event and channel: messages sent, accepted, failed and why, and how many were opened and clicked.",
+              "label": "Notification delivery"
+            },
+            "provider_cost": {
+              "description": "What notification providers cost in the period, per channel and provider, in their own currency and converted.",
+              "label": "Notification provider cost"
+            }
+          },
+          "people": {
+            "cohort_retention": {
+              "description": "Customers grouped by when they first ordered, and the share of each group that ordered again in each period since.",
+              "label": "Cohort retention"
+            },
+            "customer_value": {
+              "description": "Orders, total and average value, refunds and first and last order per customer, per currency.",
+              "label": "Customer value"
+            },
+            "membership": {
+              "description": "Active members, churn, lifetime value and renewals after the grace period, per plan and currency.",
+              "label": "Membership"
+            }
+          },
+          "tax": {
+            "vat_by_period": {
+              "description": "Net, tax and gross per period, jurisdiction and tax bucket, with the tax split by component. Past periods never change.",
+              "label": "Tax by period"
+            }
+          }
+        },
         "count-total": "{count, plural, one {# report} other {# reports}}",
         "count-schedules": "{count, plural, one {# schedule} other {# schedules}}"
       }
@@ -22330,7 +24194,7 @@
                 },
                 "prov": {
                   "label": "App store key",
-                  "help": "Together with the product’s id there, or neither."
+                  "help": "The key the server knows the store by; for Cafe Bazaar: cafebazaar. Together with the product’s id there, or neither."
                 },
                 "pid": {
                   "label": "Product id at the store",
@@ -22444,7 +24308,7 @@
               "label": "Created"
             }
           },
-          "search": "The customer’s id",
+          "search": "Find the customer by name, email or phone",
           "columns": {
             "title": {
               "label": "Wallet"
@@ -22661,7 +24525,7 @@
         "frozen": "Frozen",
         "default": "Default",
         "detail-sub": "{code} · {currency}",
-        "search-first": "Type a customer’s id",
+        "search-first": "Find the customer by name or email",
         "no-entries": "No entries yet",
         "credit": "Credit",
         "debit": "Debit",
@@ -22670,7 +24534,9 @@
         "adjust-credit": "Credit {amount} to “{name}”?",
         "adjust-debit": "Debit {amount} from “{name}”?",
         "adjust-recorded": "It is recorded and cannot be removed; to undo, record the opposite.",
-        "drifted": "Ledger drift"
+        "drifted": "Ledger drift",
+        "owner": "Customer",
+        "owner-help": "The wallets of this one person are shown."
       }
     },
     "transactions": {
@@ -23280,8 +25146,7 @@
               }
             },
             "before-you-open-it": {
-              "title": "Before you open it",
-              "body": "Column headers in the file are always in English."
+              "body": "Headers are always English. Amounts are minor units beside a currency code; filter by currency before adding them up."
             },
             "callout": {
               "body": "Each press builds another file. If the connection drops, look at My jobs first."
@@ -23325,6 +25190,18 @@
                 "presetId": {
                   "label": "Column set",
                   "help": "Left empty, the file holds every column you may take."
+                },
+                "columns": {
+                  "label": "Columns"
+                }
+              }
+            },
+            "which-rows": {
+              "title": "Which rows",
+              "description": "Only the rows that match these filters go into the file.",
+              "fields": {
+                "filters": {
+                  "label": "Filters"
                 }
               }
             },
@@ -23735,6 +25612,93 @@
         "no-runs": "No runs yet",
         "live-title": "Live data",
         "personal-column": "{name} · personal",
+        "before-title": "Before you open it",
+        "quota-rows": "Rows in {days, plural, one {# day} other {# days}}",
+        "quota-of": "{used} / {limit}",
+        "pick-list-first": "Choose a list first; its columns appear here.",
+        "pick-list-first-rows": "Choose a list first; its filters appear here.",
+        "no-filters": "This list has no filters; every row you may see goes into the file.",
+        "any": "Any",
+        "row-filter-action": "Action",
+        "row-filter-targetType": "Target type",
+        "row-filter-actorId": "Actor id",
+        "row-filter-createdFrom": "Created from",
+        "row-filter-createdTo": "Created to",
+        "row-filter-typeKey": "Content type",
+        "row-filter-locale": "Language",
+        "row-filter-status": "Status",
+        "row-filter-updatedFrom": "Updated from",
+        "row-filter-updatedTo": "Updated to",
+        "row-filter-enabled": "Enabled",
+        "row-filter-provenance": "Provenance",
+        "row-filter-matchKind": "Match kind",
+        "row-filter-priceList": "Price list",
+        "row-filter-currency": "Currency",
+        "row-filter-paidFrom": "Paid from",
+        "row-filter-paidTo": "Paid to",
+        "row-filter-kind": "Kind",
+        "row-filter-location": "Location",
+        "row-filter-productUnit": "Product unit",
+        "row-filter-retired": "Retired",
+        "row-filter-formId": "Form",
+        "exporter": {
+          "catalog": {
+            "prices": {
+              "description": "Every price, one row per product, variant, price list and currency. Amounts are in the smallest unit of the currency.",
+              "label": "Prices"
+            },
+            "units": {
+              "description": "Every variant of every product, with its code, options, whether its stock is counted and its position.",
+              "label": "Product variants"
+            }
+          },
+          "commerce": {
+            "order_lines": {
+              "description": "One row per line of a paid order, with the same columns as the orders file.",
+              "label": "Order lines"
+            },
+            "orders": {
+              "description": "One row per paid order, with its totals and the tax split, by the date it was paid.",
+              "label": "Orders"
+            }
+          },
+          "content": {
+            "entries": {
+              "description": "Entries of one content type, with that type’s own fields as columns.",
+              "label": "Content entries"
+            }
+          },
+          "engagement": {
+            "form_submissions": {
+              "description": "Every submission of one form, with a column per field.",
+              "label": "Form submissions"
+            }
+          },
+          "inventory": {
+            "stock_movements": {
+              "description": "The stock ledger, one row per movement, with its cost where one was recorded.",
+              "label": "Stock movements"
+            }
+          },
+          "people": {
+            "customers": {
+              "description": "Customer accounts with their consent and order totals. Columns that identify a person need the personal-data permission.",
+              "label": "Customers"
+            }
+          },
+          "seo": {
+            "redirects": {
+              "description": "Every redirect, with where it goes and how often it was used. Import the file again to edit them in bulk.",
+              "label": "Redirects"
+            }
+          },
+          "system": {
+            "audit_logs": {
+              "description": "The audit trail, one row per entry, oldest first, narrowed like the list. The person who acted and the details are personal columns.",
+              "label": "Audit log"
+            }
+          }
+        },
         "count-total": "{count, plural, one {# job} other {# jobs}}",
         "count-running": "{count, plural, other {# running}}",
         "count-presets": "{count, plural, one {# column set} other {# column sets}}",
@@ -23756,6 +25720,12 @@
             }
           },
           "filters": {
+            "actor": {
+              "label": "Actor"
+            },
+            "target-type": {
+              "label": "Target type"
+            },
             "when": {
               "label": "When"
             }
@@ -23778,6 +25748,14 @@
             },
             "tag": {
               "label": "Mark"
+            }
+          },
+          "rowActions": {
+            "entry-details": {
+              "label": "Entry details"
+            },
+            "everything-this-actor-did": {
+              "label": "Everything this actor did"
             }
           },
           "empty": {
@@ -23974,6 +25952,168 @@
         "close": "Close",
         "export-note": "The file is built as an export job.",
         "no-acts": "No act was recorded",
+        "activity": {
+          "act": {
+            "apply": "Applied",
+            "approve": "Approved",
+            "assign": "Assigned",
+            "cancel": "Cancelled",
+            "complete": "Completed",
+            "confirm": "Confirmed",
+            "create": "Created",
+            "delete": "Deleted",
+            "disable": "Switched off",
+            "download": "Downloaded",
+            "enable": "Switched on",
+            "import": "Imported",
+            "moderate": "Moderated",
+            "open": "Opened",
+            "publish": "Published",
+            "reject": "Rejected",
+            "remove": "Removed",
+            "reorder": "Reordered",
+            "report": "Reported",
+            "restore": "Restored",
+            "revoke": "Revoked",
+            "send": "Sent",
+            "start": "Started",
+            "status_change": "Status changed",
+            "test": "Tested",
+            "trash": "Moved to the trash",
+            "update": "Changed",
+            "upload": "Uploaded",
+            "write": "Saved"
+          },
+          "change": "Change",
+          "fallback": "<actor>{who}</actor> recorded a change to <target>{what}</target>",
+          "someone": "An admin",
+          "system": "The system",
+          "target": {
+            "asset": "a media file",
+            "automation_provider": "an automation provider",
+            "broadcast": "a broadcast",
+            "bulk_export": "an export",
+            "bulk_translation_run": "a bulk translation",
+            "campaign": "a campaign",
+            "case": "a case",
+            "case_document": "a case document",
+            "chat_bot_update": "a chat bot message",
+            "claim": "a claim",
+            "claim_reason": "a claim reason",
+            "collection": "a collection",
+            "content_field": "a content field",
+            "content_type": "a content type",
+            "coupon": "a coupon",
+            "coupon_rulebook": "a promotion",
+            "currency": "a currency",
+            "customer_group": "a customer group",
+            "customer_tax_profile": "a customer tax profile",
+            "division": "a place",
+            "entry": "an entry",
+            "entry_spec": "an entry’s specifications",
+            "exchange_rate": "an exchange rate",
+            "export_destination": "an export destination",
+            "export_schedule": "an export schedule",
+            "feature": "a feature",
+            "field_set": "a field set",
+            "form": "a form",
+            "form_field": "a form field",
+            "form_submission": "a form submission",
+            "glossary_term": "a glossary term",
+            "history": "a history record",
+            "ip_block": "an IP block",
+            "label": "a label",
+            "legal_document": "a legal document",
+            "link_check_run": "a link check",
+            "membership_plan": "a membership plan",
+            "membership_plan_category": "a membership plan category",
+            "menu": "a menu",
+            "menu_item": "a menu item",
+            "not_found_path": "a missing page",
+            "notification_channel": "a notification channel",
+            "notification_event": "a notification event",
+            "notification_reminder": "a reminder",
+            "order": "an order",
+            "organization": "an organisation",
+            "payment_method": "a payment method",
+            "payment_transaction": "a payment",
+            "price_list": "a price list",
+            "product_option_media": "a product option’s images",
+            "product_unit": "a product unit",
+            "public_profile": "a public profile",
+            "queue": "a queue",
+            "recipe": "a ready-made setup",
+            "recipe_application": "a ready-made setup",
+            "redirect": "a redirect",
+            "refund_attempt": "a refund",
+            "remark": "a remark",
+            "report": "a report",
+            "retention": "a retention rule",
+            "role": "a role",
+            "service_client": "a service client",
+            "setting": "a setting",
+            "shipping": "shipping",
+            "short_link": "a short link",
+            "spec_form": "a specification form",
+            "spec_group": "a specification group",
+            "spec_key": "a specification",
+            "stock_reason": "a stock reason",
+            "stocktake": "a stocktake",
+            "storage": "storage",
+            "storage_location": "a storage location",
+            "storage_migration": "a storage move",
+            "submission": "a form submission",
+            "subscription": "a subscription",
+            "tax_class": "a tax class",
+            "tax_rate": "a tax rate",
+            "tax_zone": "a tax zone",
+            "taxonomy": "a taxonomy",
+            "term": "a term",
+            "terms_document": "a terms document",
+            "timeline_node": "a timeline step",
+            "transfer": "a transfer",
+            "transfer_job": "a transfer",
+            "translation": "a translation",
+            "ugc_post": "a post",
+            "upload_policy": "an upload policy",
+            "user": "a user",
+            "wallet": "a wallet",
+            "wallet_top_up_product": "a wallet top-up",
+            "webhook_subscription": "a webhook"
+          },
+          "thing": "a record",
+          "verb": {
+            "apply": "<actor>{who}</actor> applied <target>{what}</target>",
+            "approve": "<actor>{who}</actor> approved <target>{what}</target>",
+            "assign": "<actor>{who}</actor> assigned <target>{what}</target>",
+            "cancel": "<actor>{who}</actor> cancelled <target>{what}</target>",
+            "complete": "<actor>{who}</actor> completed <target>{what}</target>",
+            "confirm": "<actor>{who}</actor> confirmed <target>{what}</target>",
+            "create": "<actor>{who}</actor> created <target>{what}</target>",
+            "delete": "<actor>{who}</actor> deleted <target>{what}</target>",
+            "disable": "<actor>{who}</actor> switched off <target>{what}</target>",
+            "download": "<actor>{who}</actor> downloaded <target>{what}</target>",
+            "enable": "<actor>{who}</actor> switched on <target>{what}</target>",
+            "import": "<actor>{who}</actor> imported <target>{what}</target>",
+            "moderate": "<actor>{who}</actor> moderated <target>{what}</target>",
+            "open": "<actor>{who}</actor> opened <target>{what}</target>",
+            "publish": "<actor>{who}</actor> published <target>{what}</target>",
+            "reject": "<actor>{who}</actor> rejected <target>{what}</target>",
+            "remove": "<actor>{who}</actor> removed <target>{what}</target>",
+            "reorder": "<actor>{who}</actor> reordered <target>{what}</target>",
+            "report": "<actor>{who}</actor> reported <target>{what}</target>",
+            "restore": "<actor>{who}</actor> restored <target>{what}</target>",
+            "revoke": "<actor>{who}</actor> revoked <target>{what}</target>",
+            "send": "<actor>{who}</actor> sent <target>{what}</target>",
+            "start": "<actor>{who}</actor> started <target>{what}</target>",
+            "status_change": "<actor>{who}</actor> changed the status of <target>{what}</target>",
+            "test": "<actor>{who}</actor> tested <target>{what}</target>",
+            "trash": "<actor>{who}</actor> moved <target>{what}</target> to the trash",
+            "update": "<actor>{who}</actor> changed <target>{what}</target>",
+            "upload": "<actor>{who}</actor> uploaded <target>{what}</target>",
+            "write": "<actor>{who}</actor> saved <target>{what}</target>"
+          }
+        },
         "count-total": "{count, plural, one {# entry} other {# entries}}",
         "count-visits": "{count, plural, one {# visit} other {# visits}}"
       }
@@ -23983,6 +26123,11 @@
       "views": {
         "list": {
           "subtitle": "Every import is three steps: upload, preview, apply. The preview is never skipped.",
+          "actions": {
+            "upload-a-file-2": {
+              "label": "Upload a file"
+            }
+          },
           "columns": {
             "name": {
               "label": "Import"
@@ -24056,6 +26201,18 @@
             "label": "Apply"
           },
           "toast": "The file was applied"
+        },
+        "pick": {
+          "fields": {
+            "key": {
+              "label": "Import"
+            }
+          },
+          "title": "Upload a file",
+          "body": "Each import takes its own file and template.",
+          "confirm": {
+            "label": "Continue"
+          }
         }
       },
       "words": {
@@ -24221,6 +26378,43 @@
         "e-row-write_failed": "Row {value} could not be saved.",
         "apply-nothing-title": "Nothing would be written",
         "apply-warn-title": "There is no undo",
+        "upload-of": "{name} · {key}",
+        "importer": {
+          "catalog": {
+            "prices": {
+              "description": "Reprice the catalogue from a spreadsheet. Amounts are in the smallest unit of each row’s currency.",
+              "label": "Prices"
+            },
+            "units": {
+              "description": "Create variants, or set their position and whether their stock is counted. Matched by code within each product.",
+              "label": "Product variants"
+            }
+          },
+          "content": {
+            "entries": {
+              "description": "Entries of one content type, matched on type, language and address. Status and publishing are set in the panel.",
+              "label": "Content entries"
+            }
+          },
+          "inventory": {
+            "stock_movements": {
+              "description": "Record stock movements with their cost. A movement already recorded is skipped.",
+              "label": "Stock movements"
+            }
+          },
+          "people": {
+            "customers": {
+              "description": "Correct names, phone numbers and language, and bring in new customers. The email identifies the account and is never changed.",
+              "label": "Customers"
+            }
+          },
+          "seo": {
+            "redirects": {
+              "description": "Create and edit redirects in bulk. A row that would make a loop is refused.",
+              "label": "Redirects"
+            }
+          }
+        },
         "count-total": "{count, plural, one {# kind of import} other {# kinds of import}}"
       }
     }

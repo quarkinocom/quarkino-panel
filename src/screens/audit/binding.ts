@@ -2,8 +2,9 @@ import {
   getSupportVisit,
   listAuditLogs,
   listSupportVisits,
+  listUsers,
 } from "@/lib/api/generated/quarkino-operations";
-import type { Answer } from "@/lib/api/shapes";
+import type { Answer, Row } from "@/lib/api/shapes";
 import { formatNumber } from "@/lib/format";
 import type {
   Chip,
@@ -14,7 +15,19 @@ import type {
   TableBlockBinding,
 } from "@/lib/pages/binding";
 
-import { detailsOf, marksOf, whoIs, type Act, type Entry, type Visit } from "./audit";
+import { nameOf } from "../users/users";
+import {
+  actOf,
+  detailsOf,
+  hasActor,
+  kindOf,
+  marksOf,
+  typeChoices,
+  whoIs,
+  type Act,
+  type Entry,
+  type Visit,
+} from "./audit";
 import { EntryDialog } from "./EntryDialog";
 import { ExportDialog } from "./ExportDialog";
 
@@ -31,11 +44,15 @@ const stateChip = (visit: Pick<Visit, "live">, { words }: Reading): Chip =>
     ? { label: words("running"), tone: "warning" }
     : { label: words("ended"), tone: "neutral" };
 
+/** The list's own name for the filter by who did it. */
+const ACTOR = "actorId";
+
 const list: ListBinding<Entry> = {
   kind: "list",
   operation: listAuditLogs,
   rowId: (entry) => entry.id,
-  rowName: (entry) => entry.action,
+  rowName: (entry, reading) =>
+    `${actOf(entry.action, reading)} · ${kindOf(entry.targetType, entry.action, reading)}`,
   counts: [{ words: "count-total" }],
   columns: {
     when: { value: (entry) => entry.createdAt, sort: "createdAt" },
@@ -45,12 +62,24 @@ const list: ListBinding<Entry> = {
         subtitle: null,
       }),
     },
-    action: { value: (entry) => entry.action },
-    type: { value: (entry) => entry.targetType },
+    action: { value: (entry, reading) => actOf(entry.action, reading) },
+    type: { value: (entry, reading) => kindOf(entry.targetType, entry.action, reading) },
     target: { value: (entry) => entry.targetId },
     tag: { value: marksOf },
   },
-  filters: { when: { key: "created", range: true } },
+  filters: {
+    // The people who act in the panel; the server matches the id exactly.
+    actor: {
+      key: ACTOR,
+      choices: {
+        operation: listUsers,
+        query: () => ({ filters: { role: "ADMIN" } }),
+        choice: (user: Row<"listUsers", "users">) => ({ value: user.id, label: nameOf(user) }),
+      },
+    },
+    "target-type": { key: "targetType", options: typeChoices },
+    when: { key: "created", range: true },
+  },
 };
 
 const visits: ListBinding<Visit> = {
@@ -91,12 +120,12 @@ const acts: TableBlockBinding<Act> = {
   kind: "table",
   operation: getSupportVisit,
   rowId: (act) => act.id,
-  rowName: (act) => act.action,
+  rowName: (act, reading) => actOf(act.action, reading),
   empty: "no-acts",
   columns: {
     at: { value: (act) => act.at },
-    a: { value: (act) => act.action },
-    ty: { value: (act) => act.targetType },
+    a: { value: (act, reading) => actOf(act.action, reading) },
+    ty: { value: (act, reading) => kindOf(act.targetType, act.action, reading) },
     id: { value: (act) => act.targetId },
     m: { value: (act) => detailsOf(act.metadata) },
   },
@@ -184,6 +213,13 @@ const visit: RecordBinding<Detail> = {
 
 export const binding: PageBinding = {
   views: { list, visits, visit },
+  actions: {
+    "everything-this-actor-did": {
+      when: hasActor,
+      // The list's own filter, in the address the list reads it from.
+      query: ({ actorId }: Entry) => ({ [`f.${ACTOR}`]: actorId ?? "" }),
+    },
+  },
   dialogs: {
     entry: { kind: "custom", Component: EntryDialog },
     export: { kind: "custom", Component: ExportDialog },

@@ -1,12 +1,10 @@
 "use client";
 import { keepPreviousData, useQueryClient } from "@tanstack/react-query";
-import { RefreshCw, SlidersHorizontal } from "lucide-react";
 import dynamic from "next/dynamic";
 import { useTranslations } from "next-intl";
 import * as React from "react";
 
 import { Alert } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
 import { DashboardGrid } from "@/components/ui/dashboard-grid";
 import { SaveBar } from "@/components/ui/save-bar";
 import { Skeleton, SkeletonText } from "@/components/ui/skeleton";
@@ -34,7 +32,9 @@ import {
 import { useNavigationState } from "@/lib/navigation/NavigationProvider";
 import { ReadFailure } from "@/lib/pages/blocks";
 import { fillPath } from "@/lib/pages/schema";
+import { BoardHeader } from "./BoardHeader";
 import { NeedsAction } from "./NeedsAction";
+import { useWidgetWords } from "./words";
 import { registerDashboardKinds } from "./widget-kinds";
 import { layoutBody, toWidget, withFigures, type Board, type Entry } from "./widgets";
 
@@ -60,6 +60,22 @@ const PLACES: readonly DashboardWidget[] = (["M", "M", "XL", "M", "M"] as const)
 );
 
 const NO_ENTRIES: readonly Entry[] = [];
+const NOTHING = () => {};
+
+/**
+ * The board's one age: that of its oldest figure, because a board is only as
+ * fresh as the stalest number on it.
+ */
+function oldestAge(widgets: readonly DashboardWidget[]): string | null {
+  let oldest: string | null = null;
+  for (const { cachedAt } of widgets) {
+    if (cachedAt && (oldest === null || Date.parse(cachedAt) < Date.parse(oldest))) {
+      oldest = cachedAt;
+    }
+  }
+  return oldest;
+}
+
 const SAVE_FORM = "dashboard-layout";
 
 /**
@@ -69,7 +85,7 @@ const SAVE_FORM = "dashboard-layout";
  * Arranging is a draft over the saved one. Nothing is sent until it is saved,
  * and letting the draft go is the way back.
  */
-export function DashboardScreen() {
+export function DashboardScreen({ title }: { title: string }) {
   const t = useTranslations("screens.dashboard");
   const api = useApi();
   const root = useKeyRoot();
@@ -95,9 +111,12 @@ export function DashboardScreen() {
     "dashboard-widgets",
     listDashboardWidgets.path,
     "all",
-    { enabled: draft !== null },
+    // Read with the board: it says which titles are still the server's own,
+    // which is what lets the panel put them in the operator's language.
+    { staleTime: 5 * 60_000 },
   );
   const entries = catalogue.data?.widgets ?? NO_ENTRIES;
+  const words = useWidgetWords(catalogue.data?.widgets);
   const save = useApiMutation<Answer<"saveDashboardLayout">, Body<"saveDashboardLayout">>(
     { resource: "dashboard", invalidate: "none" },
     (body) =>
@@ -130,7 +149,7 @@ export function DashboardScreen() {
       setResolved((all) => ({ ...all, [widget.key]: toWidget(tile) }));
     } catch (error) {
       toast({
-        title: t("refresh-failed", { widget: displayTitle(widget) }),
+        title: t("refresh-failed", { widget: displayTitle(words.tile(widget)) }),
         description: (error as AppError).message,
         variant: "error",
       });
@@ -184,8 +203,18 @@ export function DashboardScreen() {
     });
   };
 
+  const changeRange = (next: DashboardRange) => {
+    setResolved({});
+    setRange(clampRange(next));
+  };
+
   if (!board.data && board.error) {
-    return <ReadFailure error={board.error} onRetry={() => void board.refetch()} />;
+    return (
+      <div className="flex flex-col gap-6">
+        <BoardHeader title={title} range={range} onRangeChange={changeRange} age={null} />
+        <ReadFailure error={board.error} onRetry={() => void board.refetch()} />
+      </div>
+    );
   }
 
   // Both or neither: what waits is above the tiles, and one arriving after the
@@ -193,8 +222,18 @@ export function DashboardScreen() {
   if (!board.data || menu === "loading") {
     return (
       <div key="places" className="flex flex-col gap-6">
+        {/* Every control the board will have, held still until it arrives,
+            so nothing moves into the row when it does. */}
+        <BoardHeader
+          title={title}
+          range={range}
+          age={null}
+          onRefresh={NOTHING}
+          onArrange={NOTHING}
+          waiting
+        />
         <Skeleton className="h-24 w-full" />
-        <DashboardGrid widgets={PLACES} loading range={range} />
+        <DashboardGrid widgets={PLACES} loading freshness="board" />
       </div>
     );
   }
@@ -205,35 +244,27 @@ export function DashboardScreen() {
 
   return (
     <div key="board" className="flex flex-col gap-6">
-      <NeedsAction />
+      <BoardHeader
+        title={title}
+        range={range}
+        onRangeChange={draft ? undefined : changeRange}
+        age={oldestAge(shown)}
+        refreshing={refreshingAll}
+        onRefresh={draft ? undefined : () => void refreshAll()}
+        onArrange={draft ? undefined : () => setDraft(tiles)}
+        waiting={waiting}
+      />
 
-      <div className="flex flex-wrap items-center justify-end gap-2">
-        {!draft && (
-          <>
-            <Button
-              variant="outline"
-              size="sm"
-              loading={refreshingAll}
-              disabled={waiting}
-              onClick={() => void refreshAll()}
-            >
-              <RefreshCw aria-hidden="true" className="size-4" />
-              {t("refresh-all")}
-            </Button>
-            <Button variant="outline" size="sm" disabled={waiting} onClick={() => setDraft(tiles)}>
-              <SlidersHorizontal aria-hidden="true" className="size-4" />
-              {t("arrange")}
-            </Button>
-          </>
-        )}
-      </div>
+      <NeedsAction />
 
       {unavailable.length > 0 && (
         <Alert
           variant="info"
           title={t("unavailable-title", { count: unavailable.length })}
           message={t(draft ? "unavailable-save" : "unavailable-body", {
-            names: unavailable.map(({ key, title }) => title ?? key).join(t("separator")),
+            names: unavailable
+              .map(({ key, title }) => title ?? words.serverTitle(key, key))
+              .join(t("separator")),
           })}
         />
       )}
@@ -242,6 +273,7 @@ export function DashboardScreen() {
         <ArrangeTiles
           widgets={draft}
           entries={entries}
+          words={words}
           loading={catalogue.isPending}
           failed={catalogue.isError}
           onRetry={() => void catalogue.refetch()}
@@ -254,17 +286,9 @@ export function DashboardScreen() {
       )}
 
       <DashboardGrid
-        widgets={shown}
+        widgets={shown.map(words.tile)}
         loading={waiting && !draft}
-        range={range}
-        onRangeChange={
-          draft
-            ? undefined
-            : (next) => {
-                setResolved({});
-                setRange(clampRange(next));
-              }
-        }
+        freshness="board"
         refreshing={refreshing}
         onRefresh={(key) => {
           const widget = shown.find((one) => one.key === key);

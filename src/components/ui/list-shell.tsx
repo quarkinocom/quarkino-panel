@@ -203,6 +203,8 @@ export function ListShell({
     </Section>
   );
 
+  // Floats only while there are rows: an empty list's own state offers it.
+  const floats = Boolean(primaryAction) && !forbidden && status !== "empty";
   return (
     // `gap-6` because that is `DetailShell`'s, and the two shells stack the
     // same three blocks in the same order. An operator moving between a list
@@ -216,7 +218,7 @@ export function ListShell({
         className={cn(
           "flex flex-col gap-6",
           // Room under the last row, so the floating action never covers it.
-          primaryAction && !forbidden && "max-md:pb-16",
+          floats && "max-md:pb-16",
           className,
         )}
       >
@@ -273,8 +275,16 @@ export function ListShell({
             // separation is a prop, and this is what the prop looks like.
             <div className="flex flex-wrap items-center gap-3">
               {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
-              {/* On a phone it floats at the thumb's corner, above the bar. */}
-              {primaryAction && <div className="page-action max-md:z-chrome">{primaryAction}</div>}
+              {/* On a phone it floats at the thumb's corner, above the bar —
+                  unless the list is empty, where the empty state already offers
+                  the same act in the middle of the page, and a second copy
+                  floating over it is the same button twice. */}
+              {primaryAction &&
+                (floats ? (
+                  <div className="page-action max-md:z-chrome">{primaryAction}</div>
+                ) : (
+                  primaryAction
+                ))}
             </div>
           )}
         </header>

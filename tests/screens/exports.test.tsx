@@ -120,7 +120,7 @@ test("a job that is not there says so", async () => {
 
 test("an export is asked for by its list and format, and its page opens", async () => {
   const { sent, pushed } = renderScreen(<ExportsScreen view="new" />, as);
-  assert.ok(await screen.findByText("Rows counted"));
+  assert.ok(await screen.findByText("Rows in 30 days"));
   await screen.findByRole("option", { name: "Customers" });
   fireEvent.change(await screen.findByLabelText(/^List/), {
     target: { value: "people.customers" },
@@ -129,6 +129,47 @@ test("an export is asked for by its list and format, and its page opens", async 
   await waitFor(() => assert.equal(pushed.length, 1));
   assert.equal(call(writes(sent)[0]!), "POST /admin/exports/");
   assert.deepEqual(writes(sent)[0]!.body, { definitionKey: "people.customers", format: "csv" });
+});
+
+test("the new export offers the chosen list's own columns and filters, and sends what was picked", async () => {
+  const { sent, pushed } = renderScreen(<ExportsScreen view="new" />, as);
+  // Before a list is chosen, both sections say what fills them.
+  assert.ok(await screen.findByText("Choose a list first; its columns appear here."));
+  assert.ok(screen.getByText("Choose a list first; its filters appear here."));
+  await screen.findByRole("option", { name: "Customers" });
+  fireEvent.change(await screen.findByLabelText(/^List/), {
+    target: { value: "people.customers" },
+  });
+  fireEvent.click(await screen.findByRole("checkbox", { name: "Name" }));
+  assert.ok(screen.getByRole("checkbox", { name: "Email · personal" }));
+  // Another list's columns are not offered.
+  assert.equal(screen.queryByRole("checkbox", { name: "Order number" }), null);
+  // The list has a column called Status too: the filter is the box that takes words.
+  const status = (await screen.findAllByLabelText("Status")).find(
+    (one) => one.tagName === "INPUT" && one.getAttribute("type") !== "checkbox",
+  )!;
+  fireEvent.change(status, { target: { value: "active" } });
+  fireEvent.submit(document.querySelector("form")!);
+  await waitFor(() => assert.equal(pushed.length, 1));
+  assert.deepEqual(writes(sent)[0]!.body, {
+    definitionKey: "people.customers",
+    format: "csv",
+    columns: ["name"],
+    filters: { status: "active" },
+  });
+});
+
+test("beside the new export: the quota as a card, and both notes in the design's words", async () => {
+  renderScreen(<ExportsScreen view="new" />, as);
+  assert.ok(await screen.findByText("Rows in 30 days"));
+  assert.ok(await screen.findByText("7,420 / 10,000"));
+  assert.ok(screen.getByText("Before you open it"));
+  assert.ok(
+    screen.getByText(
+      "Headers are always English. Amounts are minor units beside a currency code; filter by currency before adding them up.",
+    ),
+  );
+  assert.equal(screen.getAllByRole("note").length, 2);
 });
 
 test("the column sets are listed, and deleting one asks first", async () => {
@@ -195,4 +236,20 @@ test("a schedule is made from the form, and the same export twice is refused in 
 test("the screen is Persian for a Persian reader", async () => {
   renderScreen(jobs, { ...as, locale: "fa" });
   assert.ok(await screen.findByRole("heading", { level: 1, name: "کارهای من" }));
+});
+
+test("a schedule's destinations are not asked for by a role that may not read them", async () => {
+  const first = renderScreen(<ExportsScreen view="schedForm" />, as);
+  await waitFor(() =>
+    assert.ok(first.sent.some(({ path }) => path.startsWith("/admin/export-destinations"))),
+  );
+  first.unmount();
+  const { sent } = renderScreen(<ExportsScreen view="schedForm" />, {
+    permissions: ["submissions.*"],
+  });
+  await waitFor(() => assert.ok(sent.some(({ path }) => path.startsWith("/admin/exports"))));
+  assert.deepEqual(
+    sent.filter(({ path }) => path.startsWith("/admin/export-destinations")),
+    [],
+  );
 });

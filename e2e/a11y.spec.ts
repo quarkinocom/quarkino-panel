@@ -16,7 +16,12 @@ import {
   useLocale,
   watchPage,
 } from "./fixtures";
-import { ROUTE_EXCLUSIONS, ROUTE_SUPPRESSIONS, SUPPRESSIONS } from "./a11y-suppressions";
+import {
+  NODE_SUPPRESSIONS,
+  ROUTE_EXCLUSIONS,
+  ROUTE_SUPPRESSIONS,
+  SUPPRESSIONS,
+} from "./a11y-suppressions";
 import { appRoutes } from "./app-routes";
 import {
   LAYER_ROOT,
@@ -794,6 +799,10 @@ const SWEPT = ROUTES.filter(
  */
 const DIALOG_TRIGGER = '[aria-haspopup="dialog"]';
 
+/** A node `NODE_SUPPRESSIONS` names for this rule, passed over wherever a page draws it. */
+const knownNode = (rule: string, html: string) =>
+  NODE_SUPPRESSIONS.some((known) => known.rule === rule && known.matches(html));
+
 for (const route of SWEPT) {
   // The address to request. For every route but one it is the route's own.
   const path = (route.path ?? route.probe) as string;
@@ -815,6 +824,7 @@ for (const route of SWEPT) {
         return;
       }
       for (const node of violation.nodes) {
+        if (knownNode(violation.id, node.html)) continue;
         failures.push(
           `${path} · ${where} · ${combo} · ${violation.id}\n` +
             `    ${violation.help}\n` +
@@ -991,6 +1001,7 @@ test("the admin shell at a phone width has no mechanical accessibility failures"
     for (const violation of violations) {
       if (known.some((finding) => finding.rule === violation.id)) continue;
       for (const node of violation.nodes) {
+        if (knownNode(violation.id, node.html)) continue;
         failures.push(`${where} · ${combo} · ${violation.id} at ${node.target.join(" ")}`);
       }
     }

@@ -38,3 +38,9 @@ test("the screen is Persian for a Persian reader", async () => {
   renderScreen(<UgcReportedScreen view="list" />, { ...as, locale: "fa" });
   assert.ok(await screen.findByRole("heading", { level: 1, name: "دیدگاه‌های گزارش‌شده" }));
 });
+
+test("reported posts are decided many at once, and the queue's saved views stay on the queue", async () => {
+  renderScreen(<UgcReportedScreen view="list" />, { permissions: ["ugc.*"] });
+  assert.ok((await screen.findAllByRole("checkbox", { name: /Select/ })).length > 0);
+  assert.equal(screen.queryByRole("button", { name: /Save as/ }), null);
+});

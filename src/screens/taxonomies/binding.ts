@@ -7,7 +7,8 @@ import {
   updateTaxonomyTerm,
 } from "@/lib/api/generated/quarkino-operations";
 import type { Answer, Body, Row } from "@/lib/api/shapes";
-import { localeNames, locales } from "@/i18n/config";
+import { locales } from "@/i18n/config";
+import { formatLanguage } from "@/lib/format";
 import type {
   Chip,
   FieldBindings,
@@ -56,6 +57,12 @@ const standing = (active: boolean | undefined, { words }: Reading): Chip =>
 const types = (keys: readonly string[] | undefined, { words }: Reading) =>
   keys && keys.length > 0 ? keys.join(", ") : words("all-types");
 
+/** The keys as chips, each named by the type it stands for; none means every type. */
+const typeChips = (keys: readonly string[] | undefined, reading: Reading) =>
+  keys && keys.length > 0
+    ? keys.map((key) => ({ label: key, tone: "neutral" as const }))
+    : types(keys, reading);
+
 const count = (terms: readonly Term[]): number =>
   terms.reduce((sum, term) => sum + 1 + count(term.children), 0);
 
@@ -83,7 +90,11 @@ const listing: ListBinding<Listed> = {
     n: { value: (taxonomy) => taxonomy.name },
     k: { value: (taxonomy) => taxonomy.key, sort: "key" },
     s: { value: (taxonomy, reading) => structure(taxonomy, reading) },
-    t: { value: (taxonomy, reading) => types(taxonomy.contentTypeKeys, reading) },
+    t: {
+      // The keys are named by the types they stand for; none means every type.
+      value: ({ contentTypeKeys }, reading) => typeChips(contentTypeKeys, reading),
+      names: contentTypes,
+    },
     a: { value: (taxonomy, reading) => standing(taxonomy.isActive, reading) },
     u: { value: (taxonomy) => taxonomy.updatedAt },
   },
@@ -114,7 +125,8 @@ const detail: RecordBinding<Taxonomy> = {
         key: { value: (taxonomy: Taxonomy) => taxonomy.key },
         structure: { value: (taxonomy: Taxonomy, reading) => structure(taxonomy, reading).label },
         "for-types": {
-          value: (taxonomy: Taxonomy, reading) => types(taxonomy.contentTypeKeys, reading),
+          value: ({ contentTypeKeys }: Taxonomy, reading) => typeChips(contentTypeKeys, reading),
+          names: contentTypes,
         },
         description: { value: (taxonomy: Taxonomy) => taxonomy.description },
         "active-on-the-site": { value: (taxonomy: Taxonomy) => taxonomy.isActive !== false },
@@ -133,7 +145,10 @@ const taxonomyFields: FieldBindings = {
 
 const create: FormBinding<Taxonomy> = {
   kind: "form",
-  fields: { ...taxonomyFields, key: { name: "key", rules: KEY } },
+  fields: {
+    ...taxonomyFields,
+    key: { name: "key", rules: KEY, errors: ["taxonomy.key_exists"] },
+  },
   initial: { hierarchical: true, isActive: true },
   request: (values) => ({
     body: {
@@ -188,7 +203,7 @@ const edit: FormBinding<Taxonomy> = {
 
 const termFields: FieldBindings = {
   name: { name: "name", rules: { maxLength: 160 } },
-  slug: { name: "slug", rules: SLUG },
+  slug: { name: "slug", rules: SLUG, errors: ["term.slug_exists"] },
   spec: { name: "specFormId", choices: specForms },
   active: { name: "isActive" },
 };
@@ -218,7 +233,12 @@ const termCreate: FormBinding<Term> = {
 /** The form that edits a term, which the taxonomy's own answer holds. */
 const termEdit: FormBinding<Term> = {
   kind: "form",
-  fields: termFields,
+  fields: {
+    ...termFields,
+    desc: { name: "description", rules: { maxLength: 1000 } },
+    icon: { name: "iconSlug", rules: { maxLength: 120 }, autocomplete: "off" },
+    meta: { name: "metadata" },
+  },
   request: () => {
     throw new Error("The edit page never creates.");
   },
@@ -234,6 +254,9 @@ const termEdit: FormBinding<Term> = {
       name: term.name,
       slug: term.slug,
       specFormId: term.specFormId,
+      description: term.description ?? "",
+      iconSlug: term.iconSlug ?? "",
+      metadata: toPairs(term.metadata),
       isActive: term.isActive,
     }),
     request: (values, params, term) => ({
@@ -245,6 +268,14 @@ const termEdit: FormBinding<Term> = {
           ? { slug: text(values.slug) }
           : {}),
         specFormId: optional(values.specFormId),
+        description: optional(values.description),
+        iconSlug: optional(values.iconSlug),
+        // Sent only when a row was changed: a value that is not text is read
+        // as text, and would come back so if it were written unasked.
+        ...(JSON.stringify(fromPairs(pairs(values.metadata))) !==
+        JSON.stringify(fromPairs(toPairs(term.metadata)))
+          ? { metadata: fromPairs(pairs(values.metadata)) }
+          : {}),
         isActive: values.isActive !== false,
       } satisfies TermChanges,
     }),
@@ -260,7 +291,8 @@ const translate: FormDialogBinding<Term> = {
   fields: {
     loc: {
       name: "locale",
-      options: () => locales.map((locale) => ({ value: locale, label: localeNames[locale] })),
+      options: (reading) =>
+        locales.map((locale) => ({ value: locale, label: formatLanguage(locale, reading) })),
     },
     name: { name: "name" },
     desc: { name: "description" },

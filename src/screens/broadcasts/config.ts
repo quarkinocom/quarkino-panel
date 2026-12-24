@@ -3,6 +3,7 @@ import {
   cancelBroadcast,
   createBroadcast,
   getBroadcast,
+  getUser,
   listBroadcastDeliveries,
   listBroadcasts,
   previewBroadcast,
@@ -19,6 +20,7 @@ export const config: PageConfig = {
     cancelBroadcast,
     createBroadcast,
     getBroadcast,
+    getUser,
     listBroadcastDeliveries,
     listBroadcasts,
     previewBroadcast,
@@ -140,6 +142,28 @@ export const config: PageConfig = {
       path: "/engagement/broadcasts/[id]",
       back: "list",
       actions: [
+        {
+          id: "edit-draft",
+          label: "views.detail.actions.edit-draft.label",
+          icon: "edit",
+          operation: updateBroadcast,
+          to: "view:form",
+        },
+        {
+          id: "test-and-estimate",
+          label: "views.detail.actions.test-and-estimate.label",
+          icon: "eye",
+          operation: previewBroadcast,
+          to: "dialog:preview",
+        },
+        {
+          id: "send",
+          label: "views.detail.actions.send.label",
+          icon: "send",
+          primary: true,
+          operation: sendBroadcast,
+          to: "dialog:send",
+        },
         {
           id: "stop-sending",
           label: "views.detail.actions.stop-sending.label",
@@ -275,6 +299,15 @@ export const config: PageConfig = {
                   kind: "code",
                 },
               ],
+              rowActions: [
+                {
+                  id: "open-the-account",
+                  label:
+                    "views.detail.tabs.not-delivered.main.failed.rowActions.open-the-account.label",
+                  icon: "user",
+                  operation: getUser,
+                },
+              ],
             },
           ],
         },
@@ -364,6 +397,18 @@ export const config: PageConfig = {
         },
       ],
       side: [
+        {
+          id: "no-channel-to-send-on",
+          type: "callout",
+          title: "views.form.side.no-channel-to-send-on.title",
+          tone: "warning",
+          body: "views.form.side.no-channel-to-send-on.body",
+          action: {
+            id: "set-up-a-channel",
+            label: "views.form.side.no-channel-to-send-on.action.label",
+            icon: "plus",
+          },
+        },
         {
           id: "before-sending",
           type: "callout",

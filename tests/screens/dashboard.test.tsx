@@ -4,7 +4,8 @@ import test from "node:test";
 import * as React from "react";
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 
-import type { RawResponse } from "../../src/lib/api/transport.ts";
+import type { RawResponse, RequestSpec } from "../../src/lib/api/transport.ts";
+import { NavigationProvider } from "../../src/lib/navigation/NavigationProvider.tsx";
 import { DashboardScreen } from "../../src/screens/dashboard/DashboardScreen.tsx";
 import {
   factsOf,
@@ -16,7 +17,8 @@ import {
 } from "../../src/screens/dashboard/widgets.ts";
 import { refusal, renderScreen, type ScreenOptions } from "../support/screen.tsx";
 
-const show = (options: ScreenOptions = {}) => renderScreen(<DashboardScreen />, options);
+const show = (options: ScreenOptions = {}, wrap = (ui: React.ReactNode) => ui) =>
+  renderScreen(wrap(<DashboardScreen title="Dashboard" />), options);
 const tile = (more: Partial<Tile>): Tile => ({
   key: "leads.unread",
   title: "Unread leads",
@@ -123,7 +125,7 @@ test("every kind the server sends is drawn", async () => {
   assert.ok(within(await card("System readiness")).getByText("Database"));
   assert.ok(within(await card("Orders by status")).getByText("awaiting_pickup"));
   assert.ok(within(await card("Recent orders")).getByText("QK-10482"));
-  assert.ok(within(await card("Recent activity")).getByText("entry.publish"));
+  assert.match((await card("Recent activity")).textContent ?? "", /published an entry/);
   assert.ok(screen.queryByText(/No renderer registered/) === null);
 });
 
@@ -148,10 +150,12 @@ test("a failed widget fails alone, and is asked for again alone", async () => {
 test("another window is asked for, and the figures of the last one are not left under it", async () => {
   const { sent } = show();
   assert.ok(within(await card("Revenue")).getByText(/12,845/));
-  fireEvent.click(screen.getByRole("button", { name: "Last 90 days" }));
+  fireEvent.click(screen.getByRole("radio", { name: "90 days" }));
   await waitFor(() => assert.ok(screen.queryByText(/12,845/) === null));
   assert.ok(within(await card("Revenue")).getByText(/38,535/));
-  assert.equal(sent.at(-1)?.query?.range, "90");
+  // The board's own call; the catalogue and the names in the feed are asked for beside it.
+  const boards = sent.filter(({ path }) => /\/admin\/dashboard\/?$/.test(path));
+  assert.equal(boards.at(-1)?.query?.range, "90");
 });
 
 test("a dashboard that is refused is refused whole", async () => {
@@ -225,6 +229,279 @@ test("a saved tile that is no longer allowed is named", async () => {
 
 test("it reads in Persian", async () => {
   show({ locale: "fa" });
-  assert.ok(await screen.findByRole("button", { name: "سفارشی کردن" }));
+  assert.ok(await screen.findByRole("button", { name: "شخصی‌سازی" }));
   assert.ok((await screen.findAllByText("سالم")).length > 0);
+});
+
+test("the activity feed reads as sentences, with no keys or ids in it", async () => {
+  show();
+  const feed = await card("Recent activity");
+  await waitFor(() => assert.match(feed.textContent ?? "", /Negar Rezaei published an entry/));
+  const text = feed.textContent ?? "";
+  assert.match(text, /The system applied a ready-made setup/);
+  assert.match(text, /An admin created a coupon/);
+  // A verb and a type the panel has no word for still read as a sentence.
+  assert.match(text, /The system recorded a change to a record/);
+  for (const raw of ["recipe.applied", "entry.publish", "cmxz", "usr_", "ent_", "ledger"]) {
+    assert.ok(!text.includes(raw), `the feed shows "${raw}"`);
+  }
+  const links = within(feed)
+    .getAllByRole("link")
+    .map((link) => link.getAttribute("href"));
+  assert.ok(links.includes("/people/users/usr_negar"));
+  assert.ok(links.includes("/system/records/entry/ent_winter_guide"));
+});
+
+test("in Persian, the server's English titles and labels are the panel's words", async () => {
+  show({ locale: "fa" });
+  const revenue = await card("درآمد");
+  assert.match(revenue.textContent ?? "", /نسبت به ۳۰ روز قبل/);
+  assert.ok(within(await card("آمادگی سیستم")).getByText("پایگاه داده"));
+  assert.ok(await card("فعالیت‌های اخیر"));
+  // A tile the operator renamed keeps the name they gave it.
+  assert.ok(await card("Waiting for a reply"));
+  const main = document.body.textContent ?? "";
+  for (const english of [
+    "Revenue",
+    "System readiness",
+    "Database",
+    "vs previous",
+    "Recent activity",
+  ]) {
+    assert.ok(!main.includes(english), `"${english}" shows on a Persian page`);
+  }
+});
+
+test("in Persian, a save still sends no title for a tile nobody renamed", async () => {
+  const { sent } = show({ locale: "fa" });
+  await card("درآمد");
+  fireEvent.click(screen.getByRole("button", { name: "شخصی‌سازی" }));
+  await screen.findByRole("button", { name: "افزودن «ثبت‌نام‌های جدید»" });
+  assert.ok(screen.getByText("کاربران"), "the picker's heading is not in Persian");
+  const sizes = screen.getByRole("radiogroup", { name: "اندازهٔ درآمد" });
+  fireEvent.click(within(sizes).getByRole("radio", { name: "بزرگ" }));
+  fireEvent.click(screen.getByRole("button", { name: "افزودن «ثبت‌نام‌های جدید»" }));
+  fireEvent.click(screen.getByRole("button", { name: "ذخیرهٔ چیدمان" }));
+  await waitFor(() => assert.ok(sent.some(({ method }) => method === "PUT")));
+  const { widgets } = sent.find(({ method }) => method === "PUT")!.body as {
+    widgets: { widgetKey: string; title?: string | null }[];
+  };
+  const titleOf = (key: string) => widgets.find(({ widgetKey }) => widgetKey === key)?.title;
+  assert.ok(titleOf("sales.revenue") === null, "a translated title was saved as a rename");
+  assert.ok(titleOf("users.signups") === null);
+  assert.equal(titleOf("leads.unread"), "Waiting for a reply");
+});
+
+test("a setting's choices read as words, and still save their value", async () => {
+  await arrange();
+  press("Add User count");
+  press("Settings of User count");
+  const select = await screen.findByRole("combobox");
+  assert.ok(within(select).getByRole("option", { name: "Everyone" }));
+  assert.equal(
+    (within(select).getByRole("option", { name: "Admins" }) as HTMLOptionElement).value,
+    "ADMIN",
+  );
+});
+
+test("the title says who it is for and what day it is, in the operator's calendar", async () => {
+  show();
+  assert.ok(await screen.findByRole("heading", { level: 1, name: "Dashboard" }));
+  await waitFor(() => assert.ok(screen.getByText(/^Hello, Op\s•\s\w+day,\s/)));
+});
+
+test("in Persian, the greeting and the date are Persian", async () => {
+  show({ locale: "fa" });
+  await waitFor(() => assert.ok(screen.getByText(/^سلام،\s\u2066?Op\u2069?\s•\s.+\s[۰-۹]{4}$/)));
+});
+
+test("the window is one choice beside the title, and the board has one age and one refresh", async () => {
+  const { sent } = show();
+  await card("Revenue");
+  const windows = screen.getByRole("radiogroup", { name: "Time window" });
+  assert.equal(
+    within(windows).getByRole("radio", { name: "30 days" }).getAttribute("aria-checked"),
+    "true",
+  );
+  // No card has its own refresh or its own age.
+  assert.equal(screen.queryByRole("button", { name: /^Refresh Revenue/ }), null);
+  assert.equal(screen.queryByText(/^Cached/), null);
+  const refresh = await screen.findByRole("button", { name: /^Refresh all\s*Updated .+/ });
+  fireEvent.click(refresh);
+  await waitFor(() =>
+    assert.ok(
+      sent.some(
+        ({ path, query }) => /\/admin\/dashboard\/?$/.test(path) && query?.refresh === "hard",
+      ),
+    ),
+  );
+});
+
+test("the menu's counters are tiles with their number on top, and say where they come from", async () => {
+  show({}, (ui) => (
+    <NavigationProvider
+      sections={[
+        {
+          key: "shop",
+          items: [
+            { key: "orders", label: "Orders waiting", path: "/orders", badge: 12 },
+            { key: "posts", label: "Posts", path: "/posts" },
+          ],
+        },
+      ]}
+    >
+      {ui}
+    </NavigationProvider>
+  ));
+  const waiting = await screen.findByRole("region", { name: "Needs action" });
+  assert.ok(within(waiting).getByText("From the menu's counters"));
+  const counter = within(waiting).getByRole("link", { name: /12\s*Orders waiting/ });
+  assert.equal(counter.getAttribute("href"), "/orders");
+  assert.equal(within(waiting).queryByText("Posts"), null);
+});
+
+const contentByStatus = tile({
+  key: "content.by_status",
+  title: "Content by status",
+  kind: "list",
+  data: {
+    kind: "list",
+    items: [
+      { label: "Draft", value: 0 },
+      { label: "Published", value: 45 },
+    ],
+  },
+});
+
+test("counts by status are rows with a colour and a bar, read by their number", async () => {
+  show({
+    answer: ({ path }) => (path === "/admin/dashboard/" ? board([contentByStatus]) : null),
+  });
+  const rows = within(await card("Content by status")).getAllByRole("listitem");
+  assert.equal(rows.length, 2);
+  assert.match(rows[1]!.textContent ?? "", /Published\s*45/);
+  assert.ok(rows[1]!.querySelector(".bg-success"), "a published row is not green");
+  assert.ok(rows[0]!.querySelector(".bg-foreground-subtle"), "a draft row is not neutral");
+});
+
+test("in Persian, the status rows use the panel's words", async () => {
+  show({
+    locale: "fa",
+    answer: ({ path }) => (path === "/admin/dashboard/" ? board([contentByStatus]) : null),
+  });
+  const rows = within(await card("محتوا بر اساس وضعیت")).getAllByRole("listitem");
+  assert.match(rows[1]!.textContent ?? "", /منتشرشده\s*۴۵/);
+});
+
+const readiness = (data: Record<string, unknown>) =>
+  tile({ key: "system.readiness", title: "System readiness", kind: "status", data });
+
+test("readiness says all is well in one line, and otherwise which check is not", async () => {
+  const ok = show({
+    answer: ({ path }) =>
+      path === "/admin/dashboard/"
+        ? board([
+            readiness({
+              kind: "status",
+              state: "ok",
+              checks: [
+                { name: "Database", state: "ok" },
+                { name: "Redis", state: "ok" },
+              ],
+            }),
+          ])
+        : null,
+  });
+  assert.ok(within(await card("System readiness")).getByText("Everything is working"));
+  ok.unmount();
+
+  show({
+    answer: ({ path }) =>
+      path === "/admin/dashboard/"
+        ? board([
+            readiness({
+              kind: "status",
+              state: "down",
+              checks: [
+                { name: "Database", state: "ok" },
+                { name: "Redis", state: "down", detail: "timeout" },
+              ],
+            }),
+          ])
+        : null,
+  });
+  const card2 = await card("System readiness");
+  assert.ok(within(card2).getByText("Needs attention: Cache"));
+  assert.ok(within(card2).getByText("Down"));
+  assert.ok(within(card2).getByText("timeout"));
+  assert.equal(within(card2).queryByText("Everything is working"), null);
+});
+
+const security = tile({
+  key: "security.account",
+  title: "My account security",
+  size: "M",
+  category: "security",
+  kind: "list",
+  data: {
+    kind: "list",
+    items: [
+      {
+        ip: "203.0.113.9",
+        device:
+          "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0 Safari/537.36",
+        at: "2026-12-21T09:30:00.000Z",
+      },
+      { ip: "203.0.113.10", device: "node", at: "2026-12-21T08:30:00.000Z" },
+    ],
+  },
+});
+const published = tile({
+  key: "content.recently_published",
+  title: "Recently published",
+  size: "M",
+  category: "content",
+  kind: "list",
+  data: {
+    kind: "list",
+    items: [{ title: "Getting started", type: "blog-post", at: "2026-12-21T09:30:00.000Z" }],
+  },
+});
+const types = {
+  ok: true,
+  status: 200,
+  body: {
+    contentTypes: [{ id: "cty_blog", key: "blog-post", name: "Blog post" }],
+    total: 1,
+    page: 1,
+    pageSize: 100,
+  },
+} satisfies RawResponse;
+
+test("a device is said as its browser on its system, and a script as a dash", async () => {
+  show({
+    locale: "fa",
+    answer: ({ path }) => (path === "/admin/dashboard/" ? board([security]) : null),
+  });
+  assert.ok(await screen.findByText("Chrome روی Linux"));
+  assert.ok(screen.getByText("—"));
+  assert.equal(screen.queryByText("node"), null);
+});
+
+test("a content type is named where the role may read the types, and keyed where not", async () => {
+  const answer = ({ path }: RequestSpec) =>
+    path === "/admin/dashboard/"
+      ? board([published])
+      : path.startsWith("/admin/content-types")
+        ? types
+        : null;
+  const first = show({ permissions: ["content_types.list"], answer });
+  assert.ok(await screen.findByText("Blog post"));
+  first.unmount();
+  const { sent } = show({ permissions: ["cases.*"], answer });
+  assert.ok(await screen.findByText("blog-post"));
+  assert.deepEqual(
+    sent.filter(({ path }) => path.startsWith("/admin/content-types")),
+    [],
+  );
 });

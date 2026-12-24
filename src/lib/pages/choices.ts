@@ -5,10 +5,14 @@ import { emptyListQuery } from "@/lib/api/list-query";
 import { queryKeys } from "@/lib/api/query-keys";
 import { useApi } from "@/lib/api/react/hooks";
 import { useKeyRoot } from "@/lib/api/react/useKeyRoot";
+import type { FormValues } from "@/lib/forms/types";
 
 import type { ChoiceSource, FieldChoice } from "./binding";
 import { resourceOf, usePage } from "./PageProvider";
 import { fillPath } from "./schema";
+
+/** What a choice is told the form holds, outside a form or before anything is typed. */
+const NOTHING: FormValues = {};
 
 /** Options are asked for a page at a time, and this is the largest one. */
 const CHOICES = 100;
@@ -19,13 +23,17 @@ const PAGES = 10;
 export function useChoices(
   asked: readonly { id: string; choices: ChoiceSource }[],
   about?: unknown,
-): { byId: Record<string, FieldChoice[]>; failed: boolean } {
-  const { config, params, reading } = usePage();
+  values: FormValues = NOTHING,
+): { byId: Record<string, FieldChoice[]>; failed: boolean; pending: boolean } {
+  const { config, params, reading, offered } = usePage();
   const api = useApi();
   const root = useKeyRoot();
+  // Choices this role may not read are not asked for: the answer would be a
+  // refusal on a page it may open. The field, filter or column is left without them.
+  const readable = asked.filter(({ choices }) => offered(choices.operation));
 
   const answers = useQueries({
-    queries: asked.map(({ choices: { operation, params: own, pick } }) => {
+    queries: readable.map(({ choices: { operation, params: own, pick, query: always } }) => {
       const path = fillPath(operation.path, own?.(params) ?? params);
       const resource = resourceOf(config, operation);
       if (pick || !operation.list) {
@@ -37,7 +45,11 @@ export function useChoices(
         };
       }
       const list = operation.list;
-      const query = emptyListQuery(Math.min(CHOICES, list.maxPageSize ?? CHOICES));
+      // What the source always asks for, such as only the people of one role.
+      const query = {
+        ...emptyListQuery(Math.min(CHOICES, list.maxPageSize ?? CHOICES)),
+        ...always?.(params, about as never),
+      };
       return {
         // Not the name of the first page alone, which a table may have read.
         queryKey: queryKeys.list(root, `${resource}#${path}#choices`, query),
@@ -55,8 +67,8 @@ export function useChoices(
     }),
   });
 
-  const byId: Record<string, FieldChoice[]> = {};
-  asked.forEach(({ id, choices }, index) => {
+  const byId: Record<string, FieldChoice[]> = Object.fromEntries(asked.map(({ id }) => [id, []]));
+  readable.forEach(({ id, choices }, index) => {
     const answer = answers[index]?.data;
     const rows =
       answer === undefined
@@ -65,8 +77,12 @@ export function useChoices(
           ? choices.pick(answer as never)
           : ((answer as { items?: readonly unknown[] }).items ?? []);
     byId[id] = rows.flatMap(
-      (row) => choices.choice(row as never, params, about as never, reading) ?? [],
+      (row) => choices.choice(row as never, params, about as never, reading, values) ?? [],
     );
   });
-  return { byId, failed: answers.some((answer) => answer.isError) };
+  return {
+    byId,
+    failed: answers.some((answer) => answer.isError),
+    pending: answers.some((answer) => answer.isPending),
+  };
 }

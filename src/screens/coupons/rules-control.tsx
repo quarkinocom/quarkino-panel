@@ -25,8 +25,11 @@ registerField<RulesModel>(
     parse: (raw) => modelOf(raw),
     isEmpty: () => false,
     // The plain words are said beside each part; this only holds the form back.
+    // A promotion's draft is saved half written: it is checked when it is published.
     validate: (value, field) =>
-      field.config?.locked === true || problemsOf(modelOf(value)).length === 0
+      field.config?.locked === true ||
+      field.config?.draft === true ||
+      problemsOf(modelOf(value)).length === 0
         ? null
         : { key: "fix-marked" },
   },
