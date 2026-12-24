@@ -244,6 +244,21 @@ test("a person's language is sent only when it is changed", async () => {
   assert.equal((writes(sent)[0]!.body as { preferredLocale?: string }).preferredLocale, other);
 });
 
+test("a role that may not read people is refused the list once, not its saved views too", async () => {
+  const { sent } = renderScreen(<UsersScreen view="list" />, {
+    permissions: ["cases.*"],
+    answer: ({ path }) =>
+      path.startsWith("/admin/users") || path.startsWith("/admin/saved-views")
+        ? refusal(403, "FORBIDDEN")
+        : null,
+  });
+  await waitFor(() => assert.ok(sent.some(({ path }) => path.startsWith("/admin/users"))));
+  assert.deepEqual(
+    sent.filter(({ path }) => path.startsWith("/admin/saved-views")),
+    [],
+  );
+});
+
 test("a Persian reader erases somebody with the Persian word, and the Latin one still works", async () => {
   for (const word of ["حذف", "DELETE"]) {
     const view = show(<UsersScreen view="detail" params={negar} />, { locale: "fa" });

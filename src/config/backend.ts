@@ -190,6 +190,9 @@ export const experimentalOperations: readonly string[] = [
   // first or does the second.
   "listLabelsOnRecord",
   "updateLabel",
+  // Opening a return for a customer at the desk: the customer's own way is the
+  // only promised one, and a phoned-in return has nowhere else to go.
+  "raiseClaimAtDesk",
   // Whether the signed-in account has a password: the account page says so beside
   // the roles. Nothing promised answers it.
   "getMyAccountSecurity",

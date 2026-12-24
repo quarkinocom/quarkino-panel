@@ -10,7 +10,8 @@ import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { AuditScreen } from "../../src/screens/audit/AuditScreen.tsx";
 import { refusal, renderScreen } from "../support/screen.tsx";
 
-const as = { permissions: ["audit.*", "organizations.list"] };
+// The actor filter is made of the people, so it needs them listed.
+const as = { permissions: ["audit.*", "organizations.list", "users.list"] };
 const list = <AuditScreen view="list" />;
 const visits = <AuditScreen view="visits" />;
 const visit = (visitId: string) => <AuditScreen view="visit" params={{ visitId }} />;

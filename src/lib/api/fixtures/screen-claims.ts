@@ -6,10 +6,11 @@ import {
   inspectClaimItem,
   listClaimReasonsForAdmin,
   listClaims,
+  raiseClaimAtDesk,
   transitionClaim,
   updateClaimReason,
 } from "../generated/quarkino-operations.ts";
-import type { Answer } from "../shapes.ts";
+import type { Answer, Body } from "../shapes.ts";
 import { ok, paged, refuse, type FixtureAnswer } from "./screen-answers.ts";
 
 type Claim = Answer<"getClaim">["claim"];
@@ -147,6 +148,37 @@ export function claimAnswers(): FixtureAnswer[] {
         const { reasonKey } = request.query;
         const rows = reasonKey ? claims.filter((one) => one.reasonKey === reasonKey) : claims;
         return paged("claims", rows, request);
+      },
+    ],
+    [
+      raiseClaimAtDesk,
+      ({ body }) => {
+        const asked = body as Body<"raiseClaimAtDesk">;
+        const reason = rules.find(({ key }) => key === asked.reasonKey);
+        if (!reason) return missingReason();
+        // The invented order was delivered long ago: a short window has passed.
+        if (
+          reason.deadlineDays !== null &&
+          reason.deadlineDays !== undefined &&
+          reason.deadlineDays < 30
+        )
+          return refuse(
+            422,
+            "VALIDATION_FAILED",
+            "claim.window_closed",
+            "This reason's window has passed for this order.",
+          );
+        const made = claim(`clm_${3000 + claims.length}`, "raised", {
+          orderId: asked.orderId,
+          reasonKey: reason.key,
+          reasonName: reason.name,
+          note: asked.note ?? null,
+          items: asked.items.map(({ orderLineId, quantity }, at) =>
+            line(`it_new_${at}`, { orderLineId, requestedQty: quantity }),
+          ),
+        });
+        claims = [made, ...claims];
+        return ok({ claim: made }, 201);
       },
     ],
     // Before the one-claim route: "reasons" is not a claim id.

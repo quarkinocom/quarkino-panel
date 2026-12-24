@@ -17,7 +17,7 @@ import { RepeaterInput } from "@/components/ui/repeater-input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { TagsInput } from "@/components/ui/tags-input";
 import { majorToMinorUnits, minorToMajorUnits } from "@/lib/format";
-import { registerField, type FieldControlProps } from "@/lib/forms/registry";
+import type { FieldControlProps } from "@/lib/forms/registry";
 import type { FieldChoice } from "@/lib/pages/binding";
 import { Chips } from "@/lib/pages/cells";
 import { usePage } from "@/lib/pages/PageProvider";
@@ -40,7 +40,6 @@ import {
   problemsOf,
   rowsOf,
   RULE_TYPES,
-  rulesAreValid,
   strings,
   summaryOf,
   typesOf,
@@ -49,9 +48,6 @@ import {
   type RuleInput,
   type RuleNames,
 } from "./rules";
-
-export const RULES = "SHIPPING_RULES";
-export const REGIONS = "SHIPPING_REGIONS";
 
 type Config = Record<string, unknown>;
 
@@ -664,7 +660,7 @@ function RuleCard({
  * The rules of a method, each with its own inputs and a line that says what it
  * does. The order is the order the server runs them in, so it can be changed.
  */
-function RulesField({ value, onChange, disabled }: FieldControlProps<Rule[]>) {
+export function RulesField({ value, onChange, disabled }: FieldControlProps<Rule[]>) {
   const { words } = usePage().reading;
   const field = useFormField({ role: "group" });
   const labelId = useFormFieldLabelId();
@@ -759,30 +755,6 @@ function RulesField({ value, onChange, disabled }: FieldControlProps<Rule[]>) {
   );
 }
 
-function RegionsField({ value, onChange, disabled }: FieldControlProps<string[]>) {
+export function RegionsField({ value, onChange, disabled }: FieldControlProps<string[]>) {
   return <RegionPicker value={strings(value)} onChange={onChange} disabled={disabled} />;
 }
-
-registerField<Rule[]>(
-  RULES,
-  {
-    control: RulesField,
-    empty: () => [],
-    parse: asRules,
-    isEmpty: (value) => asRules(value).length === 0,
-    validate: (value) => (rulesAreValid(asRules(value)) ? null : { key: "rows-invalid" }),
-  },
-  // A reload while developing runs this module again.
-  { replace: true },
-);
-
-registerField<string[]>(
-  REGIONS,
-  {
-    control: RegionsField,
-    empty: () => [],
-    parse: strings,
-    isEmpty: (value) => strings(value).length === 0,
-  },
-  { replace: true },
-);

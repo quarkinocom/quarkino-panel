@@ -16,6 +16,7 @@ import type {
 import { perAnswer } from "@/lib/pages/per-answer";
 
 import { AdjustDialog } from "./AdjustDialog";
+import { WalletOwner } from "./WalletOwner";
 
 type Listed = Row<"listWallets", "wallets">;
 type Wallet = Answer<"getWallet">["wallet"];
@@ -42,8 +43,9 @@ const standing = (
 const list: ListBinding<Listed> = {
   kind: "list",
   operation: listWallets,
-  searchAs: "userId",
   needsSearch: "search-first",
+  waitsFor: "userId",
+  Above: WalletOwner,
   rowId: ({ id }) => id,
   rowName: ({ title }) => title,
   rowParams: ({ id }) => ({ id }),

@@ -25,12 +25,15 @@ export function useChoices(
   about?: unknown,
   values: FormValues = NOTHING,
 ): { byId: Record<string, FieldChoice[]>; failed: boolean } {
-  const { config, params, reading } = usePage();
+  const { config, params, reading, offered } = usePage();
   const api = useApi();
   const root = useKeyRoot();
+  // Choices this role may not read are not asked for: the answer would be a
+  // refusal on a page it may open. The field, filter or column is left without them.
+  const readable = asked.filter(({ choices }) => offered(choices.operation));
 
   const answers = useQueries({
-    queries: asked.map(({ choices: { operation, params: own, pick, query: always } }) => {
+    queries: readable.map(({ choices: { operation, params: own, pick, query: always } }) => {
       const path = fillPath(operation.path, own?.(params) ?? params);
       const resource = resourceOf(config, operation);
       if (pick || !operation.list) {
@@ -64,8 +67,8 @@ export function useChoices(
     }),
   });
 
-  const byId: Record<string, FieldChoice[]> = {};
-  asked.forEach(({ id, choices }, index) => {
+  const byId: Record<string, FieldChoice[]> = Object.fromEntries(asked.map(({ id }) => [id, []]));
+  readable.forEach(({ id, choices }, index) => {
     const answer = answers[index]?.data;
     const rows =
       answer === undefined
