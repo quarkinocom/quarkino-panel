@@ -14,7 +14,7 @@ import { queryKeys } from "@/lib/api/query-keys";
 import { useApi, useDetail } from "@/lib/api/react/hooks";
 import { useKeyRoot } from "@/lib/api/react/useKeyRoot";
 import type { Answer } from "@/lib/api/shapes";
-import { minorUnitDigits } from "@/lib/format";
+import { minorUnitDigits, regionName } from "@/lib/format";
 import type { FieldChoice } from "@/lib/pages/binding";
 import { resourceOf, usePage } from "@/lib/pages/PageProvider";
 import { fillPath } from "@/lib/pages/schema";
@@ -63,9 +63,14 @@ export function useShopCurrency(): { code: string | null; loading: boolean } {
 }
 
 export function useCountries(enabled = true): Picked {
+  const { reading } = usePage();
   const read = useRead<Answer<"listCountries">>(listCountries, undefined, enabled);
   return picked(
-    read.data?.countries.map(({ code, name }) => ({ value: code, label: name })),
+    // Named in the reader's language: the server names every country in one.
+    read.data?.countries.map(({ code, name }) => ({
+      value: code,
+      label: regionName(code, name, reading),
+    })),
     read,
   );
 }

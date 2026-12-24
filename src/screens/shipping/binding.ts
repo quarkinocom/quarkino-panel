@@ -12,7 +12,13 @@ import {
 } from "@/lib/api/generated/quarkino-operations";
 import type { Answer, Body, Row } from "@/lib/api/shapes";
 import { shippedName } from "@/lib/pages/shipped";
-import { formatDay, majorToMinorUnits, META_SEPARATOR, minorToMajorUnits } from "@/lib/format";
+import {
+  formatDay,
+  majorToMinorUnits,
+  META_SEPARATOR,
+  minorToMajorUnits,
+  regionName,
+} from "@/lib/format";
 import type { FormValues } from "@/lib/forms/types";
 import type {
   FormBinding,
@@ -301,10 +307,12 @@ const zoneFields = {
     choices: {
       operation: listCountries,
       pick: (answer: Answer<"listCountries">) => answer.countries,
-      choice: ({ code, name }: Row<"listCountries", "countries">) => ({
-        value: code,
-        label: name,
-      }),
+      choice: (
+        { code, name }: Row<"listCountries", "countries">,
+        _page: unknown,
+        _about: unknown,
+        reading: Reading,
+      ) => ({ value: code, label: regionName(code, name, reading) }),
     },
   },
   post: { name: "postcodePatterns" },

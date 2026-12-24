@@ -303,6 +303,22 @@ test("a destination is read by the names of its places", async () => {
   assert.ok(await screen.findByText("Only for delivery to Iran or Tehran"));
 });
 
+test("a destination names its countries in the reader's language, not the server's", async () => {
+  // The server names every country in English; a Persian page says «ایران».
+  renderScreen(courier, { ...as, locale: "fa" });
+  assert.ok(await screen.findByText(/ایران/));
+  assert.equal(screen.queryByText(/\bIran\b/), null);
+});
+
+test("a zone's countries are named in the reader's language, not the server's", async () => {
+  renderScreen(<ShippingScreen view="zoneForm" editing params={{ id: "zon_country" }} />, {
+    ...as,
+    locale: "fa",
+  });
+  assert.ok(await screen.findByText("ایران", { selector: "span" }));
+  assert.equal(screen.queryByText("Iran", { selector: "span" }), null);
+});
+
 test("an amount is typed in its currency's main unit, and a rule's own currency is kept", async () => {
   const { sent } = renderScreen(
     <ShippingScreen view="methodForm" editing params={{ id: "mth_courier" }} />,
