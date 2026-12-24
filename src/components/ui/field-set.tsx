@@ -1,8 +1,10 @@
 "use client";
 
+import { cva, type VariantProps } from "class-variance-authority";
 import * as React from "react";
 
 import { cn } from "@/lib/cn";
+import { isolateLatin, scriptDirection } from "@/lib/format";
 
 /**
  * Whether the group around a field is switched off.
@@ -24,7 +26,29 @@ export function useFieldSetDisabled(): boolean {
   return React.useContext(FieldSetContext);
 }
 
-export interface FieldSetProps extends React.ComponentPropsWithoutRef<"fieldset"> {
+/**
+ * Two treatments of one group.
+ *
+ * - `plain` is a legend over a stack, for a group inside something that
+ *   already draws a box: a row of a repeater, a dialog, a card of its own.
+ * - `card` is a form's section: the group *is* the card, and the legend is its
+ *   header, inside the border. A legend in a bordered fieldset is drawn on the
+ *   border by the browser, cut into it; floated across the full width it leaves
+ *   that slot and sits inside like any other first line, while staying the
+ *   first child and so still the group's name. What follows clears it.
+ */
+export const fieldSetVariants = cva("min-w-0", {
+  variants: {
+    variant: {
+      plain: "",
+      card: "rounded-surface border-border bg-surface border p-4 sm:p-5",
+    },
+  },
+  defaultVariants: { variant: "plain" },
+});
+
+export interface FieldSetProps
+  extends React.ComponentPropsWithoutRef<"fieldset">, VariantProps<typeof fieldSetVariants> {
   /**
    * What the group is called. Becomes the `<legend>`, which is what gives the
    * whole group its accessible name.
@@ -63,11 +87,12 @@ export interface FieldSetProps extends React.ComponentPropsWithoutRef<"fieldset"
  * `FieldRow`.
  */
 export const FieldSet = React.forwardRef<HTMLFieldSetElement, FieldSetProps>(function FieldSet(
-  { legend, description, disabled, className, children, ...props },
+  { legend, description, disabled, variant, className, children, ...props },
   ref,
 ) {
   const base = React.useId();
   const descriptionId = description ? `${base}-description` : undefined;
+  const card = variant === "card";
 
   return (
     <FieldSetContext.Provider value={disabled === true}>
@@ -76,7 +101,7 @@ export const FieldSet = React.forwardRef<HTMLFieldSetElement, FieldSetProps>(fun
         disabled={disabled}
         aria-describedby={descriptionId}
         {...props}
-        className={cn("min-w-0", className)}
+        className={cn(fieldSetVariants({ variant }), className)}
       >
         {/* A group is named by the same field metadata its children are, so
             the heading takes its direction from the text — and on a span rather
@@ -85,18 +110,25 @@ export const FieldSet = React.forwardRef<HTMLFieldSetElement, FieldSetProps>(fun
             inside a form belongs to the page. */}
         <legend
           className={cn(
-            "text-theme-sm font-medium",
+            "text-theme-sm",
+            card ? "float-start w-full font-semibold" : "font-medium",
             disabled ? "text-foreground-subtle" : "text-foreground",
           )}
         >
-          <span dir="auto">{legend}</span>
+          <ForeignText text={legend} />
         </legend>
         {description && (
-          <p id={descriptionId} className="text-theme-xs text-foreground-subtle mt-1.5">
-            <span dir="auto">{description}</span>
+          <p
+            id={descriptionId}
+            className={cn(
+              "text-theme-xs text-foreground-subtle mt-1.5",
+              card && "text-theme-sm text-foreground-muted clear-both pt-3",
+            )}
+          >
+            <ForeignText text={description} />
           </p>
         )}
-        <div className="mt-4 flex flex-col gap-4">{children}</div>
+        <div className={cn("mt-4 flex flex-col gap-4", card && "clear-both pt-1")}>{children}</div>
       </fieldset>
     </FieldSetContext.Provider>
   );
@@ -126,3 +158,14 @@ export const FieldRow = React.forwardRef<HTMLDivElement, React.ComponentPropsWit
     return <div ref={ref} {...props} className={cn("field-row", className)} />;
   },
 );
+
+/**
+ * Text a backend may have named, in its own direction: right to left when it
+ * holds any Persian, with its Latin runs isolated, and decided by its first
+ * letter otherwise. On an inline span, so the column keeps the page's alignment.
+ */
+export function ForeignText({ text }: { text: React.ReactNode }) {
+  return (
+    <span dir={scriptDirection(text)}>{typeof text === "string" ? isolateLatin(text) : text}</span>
+  );
+}

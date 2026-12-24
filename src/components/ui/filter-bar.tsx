@@ -102,6 +102,11 @@ export interface FilterBarProps extends Omit<React.ComponentPropsWithoutRef<"div
   debounceMs?: number;
   /** Where the controls live. See `FilterBarLayout` — `auto` reads the viewport. */
   layout?: FilterBarLayout;
+  /**
+   * What closes the row at its inline end: the list's order, its columns. The
+   * caller decides where each shows; a phone usually draws its own.
+   */
+  end?: React.ReactNode;
 }
 
 const DEFAULT_DEBOUNCE_MS = 300;
@@ -136,6 +141,7 @@ export function FilterBar({
   searching = false,
   debounceMs = DEFAULT_DEBOUNCE_MS,
   layout = "auto",
+  end,
   className,
   ...props
 }: FilterBarProps) {
@@ -346,6 +352,11 @@ export function FilterBar({
           >
             {t("result-count", { count: resultCount })}
           </p>
+        )}
+        {end && (
+          <div className={cn("flex items-center gap-2", resultCount === undefined && "ms-auto")}>
+            {end}
+          </div>
         )}
       </div>
 

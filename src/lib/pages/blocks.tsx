@@ -8,7 +8,7 @@ import { DataTable } from "@/components/ui/data-table";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ErrorState } from "@/components/ui/error-state";
 import { FactList } from "@/components/ui/fact-list";
-import { Heading, HeadingLevelProvider } from "@/components/ui/heading-level";
+import { Heading, HeadingLevelProvider, useHeadingLevel } from "@/components/ui/heading-level";
 import {
   Item,
   ItemActions,
@@ -45,11 +45,11 @@ import { PageIcon } from "./icons";
 import { PageForm } from "./lazy-page-form";
 import { usePage, useRecord, type Subject } from "./PageProvider";
 import { PageTable, useRows } from "./PageTable";
-import type { PageBlock, PageFact } from "./schema";
+import type { PageAction, PageBlock, PageConfig, PageFact } from "./schema";
 
 type BlockOf<T extends PageBlock["type"]> = Extract<PageBlock, { type: T }>;
 
-const TABLE_ROWS = 10;
+export const TABLE_ROWS = 10;
 
 /** A read that failed: what it said, and a retry where one could help. */
 export function ReadFailure({ error, onRetry }: { error: AppError; onRetry: () => void }) {
@@ -145,19 +145,42 @@ function WithRecord({
   return children(asked.record);
 }
 
+/**
+ * A table block is one card, as the boards draw it: its title and what narrows
+ * it inside the card's head, the link that adds one more at its foot.
+ */
 function TableBlock({
   block,
   binding,
   empty,
+  subject,
 }: {
   block: BlockOf<"table">;
   binding: TableBlockBinding<unknown>;
   empty: React.ReactNode;
+  subject: Subject;
 }) {
   const { t } = usePage();
+  const tPages = useTranslations("pages");
+  const level = useHeadingLevel();
   const [query, setQuery] = React.useState(() => emptyListQuery(TABLE_ROWS));
   const rows = useRows(binding, query);
-  return (
+  const foot = block.foot ? block.actions?.find((action) => action.id === block.foot) : undefined;
+  const others = block.actions?.filter((action) => action !== foot);
+  const header =
+    block.title || others?.length ? (
+      <>
+        {block.title && (
+          <Heading level={level} className="text-theme-sm text-foreground font-semibold">
+            {t(block.title)}
+          </Heading>
+        )}
+        <div className="flex flex-wrap items-center gap-2">
+          <ActionButtons actions={others} subject={subject} />
+        </div>
+      </>
+    ) : undefined;
+  const body = (
     <PageTable
       source={binding}
       columns={block.columns}
@@ -169,7 +192,22 @@ function TableBlock({
       query={query}
       onQueryChange={setQuery}
       empty={empty}
+      header={header}
+      footer={foot && <ActionButton action={foot} subject={subject} look="link" />}
     />
+  );
+  return (
+    <div className="flex min-w-0 flex-col gap-3">
+      <BlockBoundary
+        fallback={<ErrorState title={tPages("unreadable")} message={tPages("unreadable-body")} />}
+      >
+        {/* The rows' own headings sit under the card's title. */}
+        <HeadingLevelProvider level="nested">{body}</HeadingLevelProvider>
+      </BlockBoundary>
+      {block.note && (
+        <p className="text-theme-sm text-foreground-muted leading-prose">{t(block.note)}</p>
+      )}
+    </div>
   );
 }
 
@@ -366,17 +404,34 @@ function Facts({
   return (
     <FactList
       items={rows.map((row) => {
-        const value = named(row.id, bindings[row.id]?.value(record, reading));
+        const own = bindings[row.id];
+        const value = named(row.id, own?.value(record, reading));
         const missing = value === null || value === undefined || value === "";
         return {
           id: row.id,
           label: t(row.label),
           value: missing ? undefined : <Cell kind={row.kind} value={value} />,
           missingReason: tPages("not-set"),
+          // The record's own word for the absence, where its binding has one.
+          ...(own?.empty !== undefined && { missingShown: reading.words(own.empty) }),
         };
       })}
     />
   );
+}
+
+/**
+ * Whether an action puts rows in a table: a page that makes one, or a form
+ * dialog that adds one. A dialog that acts on the rows already there —
+ * reordering them, ending them all, anything confirmed — has nothing to act on
+ * in an empty table.
+ */
+export function fillsTable(action: PageAction, config: Pick<PageConfig, "dialogs">): boolean {
+  if (action.to?.startsWith("view:")) return true;
+  if (!action.to?.startsWith("dialog:")) return false;
+  const dialog = config.dialogs[action.to.slice("dialog:".length)];
+  const method = (action.operation ?? dialog?.confirm.operation)?.method;
+  return dialog?.kind === "form" && dialog.tone === undefined && method === "POST";
 }
 
 export function PageBlockView({
@@ -388,7 +443,7 @@ export function PageBlockView({
   binding: BlockBinding | undefined;
   subject: Subject;
 }) {
-  const { t, reading } = usePage();
+  const { config, t, reading } = usePage();
 
   if (binding?.kind === "custom") {
     return (
@@ -416,17 +471,26 @@ export function PageBlockView({
       title={reading.words(word)}
       action={
         <ActionButtons
-          actions={block.actions?.filter((action) => action.to !== undefined)}
+          actions={block.actions?.filter((action) => fillsTable(action, config))}
           subject={subject}
         />
       }
     />
   );
 
+  // Its own card holds its title and its actions, so no frame goes round it.
+  if (block.type === "table" && binding?.kind === "table") {
+    return (
+      <TableBlock
+        block={block}
+        binding={binding}
+        empty={nothing(binding.empty)}
+        subject={subject}
+      />
+    );
+  }
+
   const body = (): React.ReactNode => {
-    if (block.type === "table" && binding?.kind === "table") {
-      return <TableBlock block={block} binding={binding} empty={nothing(binding.empty)} />;
-    }
     if (block.type === "timeline" && binding?.kind === "timeline") {
       return <TimelineBlock block={block} binding={binding} empty={nothing(binding.empty)} />;
     }

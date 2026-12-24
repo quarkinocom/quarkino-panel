@@ -20,6 +20,7 @@ const list: ListBinding<Importer> = {
     [importerWords.label(importer.key, importer.label, words), importer.label, importer.key].join(
       " ",
     ),
+  counts: [{ words: "count-total" }],
   columns: {
     name: {
       value: (importer, { words }) => importerWords.label(importer.key, importer.label, words),

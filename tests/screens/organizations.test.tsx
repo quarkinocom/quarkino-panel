@@ -119,6 +119,12 @@ test("the edit page sends the name and not the key it did not change", async () 
   assert.equal("status" in body, false);
 });
 
+test("an organisation's page says its key, its members and when it was made", async () => {
+  renderScreen(detail("org_north"), as);
+  assert.ok(await screen.findByRole("heading", { level: 1, name: "North branch" }));
+  assert.ok(await screen.findByText(/^Key north • \d+ members • created .*2025$/));
+});
+
 test("an action is drawn only for whoever may do it", async () => {
   renderScreen(detail("org_north"), { permissions: ["organizations.view", "organizations.list"] });
   assert.ok(await screen.findByRole("heading", { level: 1, name: "North branch" }));

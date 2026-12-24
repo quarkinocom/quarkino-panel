@@ -76,6 +76,10 @@
     "column-line": ["ستون {n, number}: {blocks}", "Column {n, number}: {blocks}"],
     "empty-column": ["خالی", "empty"],
     "with-data": ["{name} (با داده‌ی پیش‌فرض)", "{name} (with default data)"],
-    "rows-label": ["ردیف‌های «{name}»", "Rows of “{name}”"]
+    "rows-label": ["ردیف‌های «{name}»", "Rows of “{name}”"],
+    "count-total": [
+      "{count, plural, other {# قالب}}",
+      "{count, plural, one {# template} other {# templates}}"
+    ]
   }
 }

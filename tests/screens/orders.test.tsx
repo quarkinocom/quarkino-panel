@@ -429,6 +429,24 @@ test("a code is given back with a reason, and the server says what the total ros
   assert.deepEqual(writes(sent)[0]!.body, { reason: "Asked for it" });
 });
 
+test("a cancelled order offers no handover and keeps no code to give back", async () => {
+  renderScreen(detail("ord_5"), {
+    ...as,
+    answer: orderSaying("ord_5", (body) => {
+      (body.order as Record<string, unknown>).couponCode = "WELCOME";
+    }),
+  });
+  await screen.findByRole("heading", { level: 1, name: "Order QK-10440" });
+  assert.ok(await screen.findByText("Code WELCOME"));
+  assert.ok(screen.queryByRole("button", { name: "Give the code back" }) === null);
+  const menu = screen
+    .getAllByRole("button", { name: /^Actions/ })
+    .find((one) => one.getAttribute("aria-haspopup"))!;
+  fireEvent.keyDown(menu, { key: "Enter" });
+  await screen.findAllByRole("menuitem");
+  assert.ok(screen.queryByRole("menuitem", { name: "Record a handover" }) === null);
+});
+
 test("a handover is recorded with who took it, and now where no time is said", async () => {
   const { sent } = renderScreen(detail("ord_7"), as);
   await choose("Record a handover");
@@ -448,4 +466,21 @@ test("a closed order is reopened with a reason", async () => {
   await waitFor(() => assert.equal(writes(sent).length, 1));
   assert.equal(call(writes(sent)[0]!), "POST /admin/orders/ord_4/reopen");
   assert.deepEqual(writes(sent)[0]!.body, { reason: "A mistake" });
+});
+
+test("an order not yet shipped says so once where its tracking code would be", async () => {
+  renderScreen(detail("ord_1"), as);
+  const label = await screen.findByText("Tracking code", { selector: "dt" });
+  const value = label.nextElementSibling!;
+  assert.equal(value.textContent, "Not shipped yet");
+  assert.equal(value.querySelector('[aria-hidden="true"]'), null);
+});
+
+test("the state filter keeps the states every instance has when the workflow cannot be read", async () => {
+  const { sent } = renderScreen(<OrdersScreen view="list" />, { permissions: ["orders.*"] });
+  await waitFor(() => assert.ok(sent.some(({ path }) => path.startsWith("/admin/orders"))));
+  assert.deepEqual(
+    sent.filter(({ path }) => path.startsWith("/admin/order-workflow")),
+    [],
+  );
 });

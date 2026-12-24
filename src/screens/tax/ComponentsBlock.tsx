@@ -47,11 +47,11 @@ export function ComponentsBlock({ record }: { record: Rate }) {
                 <TableCell>
                   <Cell
                     kind="chip"
-                    value={
-                      part.kind
-                        ? { label: reading.words(`component.${part.kind}`), tone: "info" }
-                        : null
-                    }
+                    // The server leaves the kind out where it is the default, an add-on.
+                    value={{
+                      label: reading.words(`component.${part.kind ?? "ADD_ON"}`),
+                      tone: "info",
+                    }}
                   />
                 </TableCell>
                 <TableCell>

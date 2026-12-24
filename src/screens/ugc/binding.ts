@@ -65,11 +65,20 @@ export const list: ListBinding<Post> = {
   rowName: called,
   rowParams: (post) => ({ id: idOf(post) }),
   savedViews: savedViewsFor("ugc", listUgcPosts.list),
+  counts: [{ words: "count-total" }, { words: "count-waiting", filters: { status: "PENDING" } }],
   columns: {
-    post: { value: (post) => ({ title: called(post), subtitle: post.entryTitle }) },
+    // What it is on, said as the board says it, and who wrote it with the address they wrote from.
+    post: {
+      value: (post, { words }) => ({
+        title: called(post),
+        subtitle: post.entryTitle ? words("detail-sub", { entry: post.entryTitle }) : null,
+      }),
+    },
     kind: { value: (post, reading) => kindChip(post, reading) },
     rating: { value: ({ rating }) => rating },
-    author: { value: (post, reading) => whoWrote(post, reading) },
+    author: {
+      value: (post, reading) => ({ title: whoWrote(post, reading), subtitle: post.authorEmail }),
+    },
     flags: { value: (post, reading) => flags(post, reading) },
     at: { value: ({ createdAt }) => createdAt },
   },
@@ -97,6 +106,10 @@ const profiles: ListBinding<Profile> = {
   operation: listUgcProfiles,
   rowId: ({ userId }) => userId ?? "",
   rowName: ({ handle }) => handle ?? "",
+  counts: [
+    { words: "count-profiles" },
+    { words: "count-profiles-waiting", filters: { status: "PENDING" } },
+  ],
   columns: {
     handle: { value: ({ handle }) => handle },
     name: { value: (profile) => profileName(profile) },

@@ -112,6 +112,14 @@
     "posts": [
       "{count, plural, one {یک دیدگاه} other {# دیدگاه}}",
       "{count, plural, one {one post} other {# posts}}"
+    ],
+    "count-total": [
+      "{count, plural, other {# دیدگاه گزارش‌شده}}",
+      "{count, plural, one {# reported post} other {# reported posts}}"
+    ],
+    "count-still-shown": [
+      "{count, plural, other {# مورد هنوز نمایش داده می‌شود}}",
+      "{count, plural, other {# still shown}}"
     ]
   }
 }

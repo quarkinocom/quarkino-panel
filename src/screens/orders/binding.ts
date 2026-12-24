@@ -62,6 +62,9 @@ type Payment = Row<"listPaymentTransactions", "transactions">;
 const payable = (order: ListedOrder) =>
   !isDraft(order) && order.paymentStatus !== "PAID" && order.paymentStatus !== "REFUNDED";
 const placed = (order: ListedOrder) => !isDraft(order);
+/** Placed, and not ended: a cancelled or refunded order is handed over to nobody and keeps no code. */
+const ENDED = new Set(["cancelled", "refunded"]);
+const going = (order: ListedOrder) => placed(order) && !ENDED.has(order.status);
 const refundable = ({ refundSupported, paymentStatus }: Order) =>
   refundSupported === true && paymentStatus === "PAID";
 
@@ -71,6 +74,7 @@ const list: ListBinding<ListedOrder> = {
   rowId: ({ id }) => id,
   rowName: ({ orderNumber }) => orderNumber,
   rowParams: ({ id }) => ({ id }),
+  counts: [{ words: "count-total" }, { words: "count-drafts", filters: { status: "draft" } }],
   filters: {
     state: {
       key: "status",
@@ -298,7 +302,11 @@ const detail: RecordBinding<Order> = {
           value: ({ shippingMethodTitle, shippingCourier }: Order) =>
             shippingMethodTitle || shippingCourier,
         },
-        "tracking-code": { value: ({ trackingCode }: Order) => trackingCode },
+        "tracking-code": {
+          value: ({ trackingCode }: Order) => trackingCode,
+          // Before it ships an order has no tracking code, and that is what it says.
+          empty: "not-shipped",
+        },
         "estimated-delivery": {
           value: ({ estimatedDeliveryAt }: Order, reading) => day(estimatedDeliveryAt, reading),
         },
@@ -383,13 +391,13 @@ export const binding: PageBinding = {
     "edit-the-order": { when: placed },
     "remove-discount": { when: ({ manualDiscountCents }: Order) => Boolean(manualDiscountCents) },
     "move-to": { when: placed },
-    "record-a-handover": { when: placed },
+    "record-a-handover": { when: going },
     "record-a-payment": { when: payable },
     "payment-link": { when: payable },
     refund: { when: refundable },
     "close-the-order": { when: (order: Order) => placed(order) && !order.closedAt },
     reopen: { when: ({ closedAt }: Order) => Boolean(closedAt) },
-    "release-coupon": { when: (order: Order) => placed(order) && Boolean(order.couponCode) },
+    "release-coupon": { when: (order: Order) => going(order) && Boolean(order.couponCode) },
     "revoke-link": { when: ({ status }: PaymentLink) => status !== "revoked" },
   },
   dialogs: {

@@ -1,7 +1,9 @@
 "use client";
 
+import { useLocale } from "next-intl";
 import * as React from "react";
 
+import { isLocale, localeDirection } from "@/i18n/config";
 import { sanitizeHtml } from "@/lib/html/sanitize";
 
 /**
@@ -26,8 +28,14 @@ import { sanitizeHtml } from "@/lib/html/sanitize";
  */
 export default function RichTextView({ html, label }: { html: string; label?: string }) {
   const safe = React.useMemo(() => sanitizeHtml(html), [html]);
+  const locale = useLocale();
   return (
     <div
+      // The page's direction, as the editor writes it. A holder that guesses it
+      // from the first letter (`dir="auto"`) turns a Persian text that opens on
+      // a Latin word to the left, lists and all; each paragraph still finds its
+      // own direction from its own words.
+      dir={isLocale(locale) ? localeDirection[locale] : undefined}
       // A group, so the name it is given is one a screen reader may say: a
       // bare `div` is not allowed a name at all. Without a label — a fact
       // list already names its value — it is just the text.

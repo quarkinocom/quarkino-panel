@@ -45,8 +45,8 @@
       "App store key"
     ],
     "views.form.sections.how-it-is-sold.fields.prov.help": [
-      "همراه با شناسهٔ کالا در آن فروشگاه، یا هیچ‌کدام.",
-      "Together with the product’s id there, or neither."
+      "کلیدی که سرور فروشگاه را با آن می‌شناسد؛ برای کافه‌بازار: cafebazaar. همراه شناسهٔ کالا در آنجا، یا هیچ‌کدام.",
+      "The key the server knows the store by; for Cafe Bazaar: cafebazaar. Together with the product’s id there, or neither."
     ],
     "views.form.sections.how-it-is-sold.fields.pid.help": [
       "همراه با کلید فروشگاه، یا هیچ‌کدام.",
@@ -74,7 +74,8 @@
     {
       "at": "views.form.sections.how-it-is-sold.fields.prov",
       "kind": "text",
-      "why": "The contract has no list of receipt providers to choose from; the store's key is typed, together with the product's id there."
+      "why": "The contract has no list of receipt providers to choose from; the store's key is typed, with the keys the server registers named in its help, together with the product's id there.",
+      "ltr": true
     }
   ],
   "words": {
@@ -89,6 +90,10 @@
       "{key} · اعتبار به {currency} · ساخته‌شده {date}",
       "{key} · credit in {currency} · created {date}"
     ],
-    "no-store": ["بدون فروشگاه", "No store"]
+    "no-store": ["بدون فروشگاه", "No store"],
+    "count-total": [
+      "{count, plural, other {# بسته}}",
+      "{count, plural, one {# product} other {# products}}"
+    ]
   }
 }

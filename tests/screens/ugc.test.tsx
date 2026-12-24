@@ -34,6 +34,8 @@ test("the queue says what each post is, who wrote it and how often it was report
   renderScreen(list, as);
   const row = await screen.findByRole("row", { name: /Lovely and fresh/ });
   assert.ok(within(row).getByText("Amir Kazemi"));
+  assert.ok(within(row).getByText("amir@example.test"));
+  assert.ok(within(row).getByText("On Walnut kernels"));
   assert.ok(within(row).getByText("Comment"));
   assert.ok(within(row).getByText("3 reports"));
   const review = await screen.findByRole("row", { name: /Worth it/ });
@@ -168,7 +170,7 @@ test("posts are decided many at once through core's bulk resource for them", asy
 
 test("the queue and the profiles keep the operator's saved views", async () => {
   const { sent } = renderScreen(list, as);
-  assert.ok(await screen.findByRole("button", { name: /Save as/ }));
+  assert.ok(await screen.findByRole("button", { name: /Save this view/ }));
   await waitFor(() =>
     assert.ok(
       sent.some(({ path, query }) => /saved-views/.test(path) && String(query?.resource) === "ugc"),

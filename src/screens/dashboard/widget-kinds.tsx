@@ -23,7 +23,13 @@ import {
 import { cn } from "@/lib/cn";
 import { getWidgetKind, registerWidgetKind, type WidgetProps } from "@/lib/dashboard/registry";
 import { displayTitle } from "@/lib/dashboard/types";
+import { listContentTypes } from "@/lib/api/generated/quarkino-operations";
+import { emptyListQuery } from "@/lib/api/list-query";
+import { useList } from "@/lib/api/react/hooks";
+import { useSession } from "@/lib/api/react/SessionProvider";
 import { formatDay, minorUnitsToMajor } from "@/lib/format";
+import { readUserAgent } from "@/screens/my-account/user-agent";
+
 import { ActivityLine } from "./ActivityLine";
 import { lineOf, type Fact, type RecordLine } from "./widgets";
 
@@ -52,8 +58,47 @@ function CodeWord({ value }: { value: string }) {
   return word ? <>{word}</> : <span dir="auto">{value}</span>;
 }
 
-function FactValue({ fact }: { fact: Fact }) {
+/** A device as the account page says it: «Chrome on Linux». A script or nothing known is a dash. */
+function DeviceValue({ agent }: { agent: string }) {
   const t = useTranslations("screens.dashboard");
+  const { browser, system } = readUserAgent(agent);
+  if (browser && system) return <>{t("browser-on", { browser, system })}</>;
+  return <>{browser ?? system ?? t("nothing")}</>;
+}
+
+/** The fields that hold a device's `User-Agent`. */
+const AGENT_FIELDS = new Set(["device", "userAgent"]);
+
+const TYPES_QUERY = emptyListQuery(100);
+
+/**
+ * Content types by their key, read from their own list only where this role may read
+ * them. A key nothing names stays a key.
+ */
+function useTypeNames(wanted: boolean): ReadonlyMap<string, string> {
+  const may = useSession().offers(listContentTypes) !== "no";
+  const { data } = useList<{ key?: string; name?: string | null }>(
+    "content-types",
+    listContentTypes.path,
+    listContentTypes.list,
+    TYPES_QUERY,
+    { enabled: wanted && may },
+  );
+  return React.useMemo(
+    () =>
+      new Map(
+        (data?.items ?? []).flatMap(({ key, name }) => (key && name ? [[key, name] as const] : [])),
+      ),
+    [data],
+  );
+}
+
+function FactValue({ fact, types }: { fact: Fact; types?: ReadonlyMap<string, string> }) {
+  const t = useTranslations("screens.dashboard");
+  if (AGENT_FIELDS.has(fact.name) && fact.is === "text") return <DeviceValue agent={fact.value} />;
+  const typeName =
+    fact.name === "type" && typeof fact.value === "string" ? types?.get(fact.value) : undefined;
+  if (typeName) return <span dir="auto">{typeName}</span>;
   switch (fact.is) {
     case "code":
       return <CodeWord value={fact.value} />;
@@ -190,6 +235,11 @@ function RecordsWidget({ widget }: WidgetProps) {
     const line = item && typeof item === "object" ? lineOf(item as Data) : null;
     return line ? [line] : [];
   });
+  // Content's own widgets say a type by its key.
+  const types = useTypeNames(
+    widget.category === "content" &&
+      lines.some(({ lead, rest }) => [lead, ...rest].some(({ name }) => name === "type")),
+  );
   const counts = asCounts(lines);
   if (counts) return <CountRows counts={counts} />;
   return (
@@ -214,7 +264,7 @@ function RecordsWidget({ widget }: WidgetProps) {
                     {word("field", fact.name) ?? <span dir="ltr">{fact.name}</span>}
                   </dt>
                   <dd className="min-w-0">
-                    <FactValue fact={fact} />
+                    <FactValue fact={fact} types={types} />
                   </dd>
                 </div>
               ))}

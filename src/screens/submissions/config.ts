@@ -2,6 +2,7 @@
 import {
   exportFormSubmissions,
   getSubmission,
+  getUser,
   listSubmissions,
   markSubmissionRead,
   replyToSubmission,
@@ -17,6 +18,7 @@ export const config: PageConfig = {
   operations: [
     exportFormSubmissions,
     getSubmission,
+    getUser,
     listSubmissions,
     markSubmissionRead,
     replyToSubmission,
@@ -139,6 +141,27 @@ export const config: PageConfig = {
           toast: "views.list.rowActions.archive.toast",
         },
       ],
+      bulk: [
+        {
+          id: "mark-read",
+          label: "views.list.bulk.mark-read.label",
+          icon: "check",
+          operation: runBulkAction,
+        },
+        {
+          id: "mark-unread",
+          label: "views.list.bulk.mark-unread.label",
+          icon: "mail",
+          operation: runBulkAction,
+        },
+        {
+          id: "set-status",
+          label: "views.list.bulk.set-status.label",
+          icon: "flag",
+          primary: true,
+          operation: runBulkAction,
+        },
+      ],
       open: "view:detail",
       empty: {
         title: "views.list.empty.title",
@@ -230,6 +253,14 @@ export const config: PageConfig = {
               id: "sender",
               type: "fields",
               title: "views.detail.tabs.message.side.sender.title",
+              actions: [
+                {
+                  id: "open-the-account",
+                  label: "views.detail.tabs.message.side.sender.actions.open-the-account.label",
+                  icon: "external",
+                  operation: getUser,
+                },
+              ],
               rows: [
                 {
                   id: "account",

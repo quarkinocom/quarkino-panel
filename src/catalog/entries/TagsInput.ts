@@ -39,6 +39,12 @@ export const tagsInputEntry: CatalogMeta = {
         "At most this many. A count under the field, described on the input rather than live; a tag past it is refused and the refusal announced.",
     },
     {
+      name: "addButton",
+      type: "boolean",
+      description:
+        "A + Add button at the end of the box that takes what is typed, for a list of addresses and anyone who has never met a chip input. Enter and a comma still work.",
+    },
+    {
       name: "readOnly · disabled",
       type: "boolean",
       description:

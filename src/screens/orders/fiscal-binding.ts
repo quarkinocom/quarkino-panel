@@ -30,6 +30,7 @@ export const invoices: ListBinding<FiscalDocument> = {
   rowId: ({ id }) => id,
   rowName: ({ documentNumber }) => documentNumber,
   rowParams: ({ id }) => ({ id }),
+  counts: [{ words: "count-documents" }],
   filters: {
     kind: {
       key: "kind",

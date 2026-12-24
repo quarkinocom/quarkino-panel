@@ -18,12 +18,26 @@ const show = (options: ScreenOptions = {}) =>
 const isViews = (spec: RequestSpec) => spec.path.startsWith("/admin/saved-views");
 /** Answers the saved views alone, and leaves everything else to the fixtures. */
 const views = (answer: RawResponse) => (spec: RequestSpec) => (isViews(spec) ? answer : null);
+/**
+ * What the list itself last asked. The count line under the title asks the same
+ * address for one row at a time, and is not the list's question.
+ */
+const probe = (query: RequestSpec["query"]) =>
+  Object.entries(query ?? {}).some(
+    ([key, value]) => /size|limit/i.test(key) && String(value) === "1",
+  );
 const asked = (sent: readonly RequestSpec[]) =>
-  sent.filter(({ method, path }) => method === "GET" && /^\/admin\/users\/?$/.test(path)).at(-1)
-    ?.query;
+  sent
+    .filter(
+      ({ method, path, query }) =>
+        method === "GET" && /^\/admin\/users\/?$/.test(path) && !probe(query),
+    )
+    .at(-1)?.query;
 const group = () => screen.findByRole("group", { name: "Saved views" });
 /** The Admins tab, whose name ends in its count once that has come. */
 const ADMINS = /^Admins(\s|$)/;
+/** The "all" tab, whose name ends in the list's count once that has come. */
+const ALL = /^All(\s|$)/;
 const pressed = (name: string | RegExp) =>
   screen.getByRole("button", { name }).getAttribute("aria-pressed");
 
@@ -32,7 +46,7 @@ test("the views are tabs above the list, and every record is chosen until one is
   const tabs = await group();
   assert.ok(await within(tabs).findByRole("button", { name: ADMINS }));
   assert.ok(within(tabs).getByRole("button", { name: /^My customers/ }));
-  assert.equal(pressed("All records"), "true");
+  assert.equal(pressed(ALL), "true");
   assert.equal(pressed(ADMINS), "false");
   assert.ok(await screen.findByRole("link", { name: "Negar Rezaei" }));
 });
@@ -48,9 +62,9 @@ test("choosing a view asks the list its question, and every record asks nothing"
   fireEvent.click(await screen.findByRole("button", { name: ADMINS }));
   await waitFor(() => assert.equal(asked(sent)?.role, "ADMIN"));
   assert.equal(pressed(ADMINS), "true");
-  fireEvent.click(screen.getByRole("button", { name: "All records" }));
+  fireEvent.click(screen.getByRole("button", { name: ALL }));
   await waitFor(() => assert.equal(asked(sent)?.role, undefined));
-  assert.equal(pressed("All records"), "true");
+  assert.equal(pressed(ALL), "true");
 });
 
 test("a view the address names is chosen, and a change to the list marks it modified", async () => {
@@ -119,8 +133,10 @@ test("with no views saved there is every record, and a way to save one", async (
     answer: views({ ok: true, status: 200, body: { views: [], total: 0, page: 1, pageSize: 100 } }),
   });
   const tabs = await group();
-  assert.equal(within(tabs).getAllByRole("button").length, 1);
-  assert.ok(screen.getByRole("button", { name: "Save as…" }));
+  // The one tab, and the chip that saves the list as a view.
+  assert.equal(within(tabs).getAllByRole("button", { pressed: true }).length, 1);
+  assert.equal(within(tabs).getAllByRole("button").length, 2);
+  assert.ok(screen.getByRole("button", { name: "Save this view" }));
 });
 
 test("views that could not be read say so, offer a retry, and the list still works", async () => {
@@ -144,7 +160,7 @@ test("views this operator may not see are left out, and the list is not", async 
 test("saving the list as a view sends its question and chooses the new view", async () => {
   const { sent } = show({ search: "?f.role=CUSTOMER" });
   await group();
-  fireEvent.click(screen.getByRole("button", { name: "Save as…" }));
+  fireEvent.click(screen.getByRole("button", { name: "Save this view" }));
   fireEvent.change(await screen.findByRole("textbox", { name: "View name" }), {
     target: { value: "Shoppers" },
   });
@@ -166,7 +182,7 @@ test("saving the list as a view sends its question and chooses the new view", as
 test("a name already taken is said beside the name", async () => {
   show();
   await group();
-  fireEvent.click(screen.getByRole("button", { name: "Save as…" }));
+  fireEvent.click(screen.getByRole("button", { name: "Save this view" }));
   fireEvent.change(await screen.findByRole("textbox", { name: "View name" }), {
     target: { value: "My customers" },
   });
@@ -288,4 +304,23 @@ test("a view that searches or keeps a date range is given no count", () => {
   assert.equal(countOf(wire({ filters: { role: "ADMIN" }, search: "neg" })), null);
   assert.equal(countOf(wire({ range: { from: "2026-01-01" } })), null);
   assert.equal(countOf({ ...wire({}), count: undefined }), null);
+});
+
+test("the all tab carries the whole list's count, and keeps it while a view narrows the list", async () => {
+  show();
+  const tabs = await group();
+  await screen.findByRole("link", { name: "Negar Rezaei" });
+  const all = await within(tabs).findByRole("button", { name: /^All \d+$/ });
+  const whole = all.textContent;
+  assert.equal(all.getAttribute("aria-pressed"), "true");
+  fireEvent.click(within(tabs).getByRole("button", { name: ADMINS }));
+  await waitFor(() => assert.equal(pressed(ADMINS), "true"));
+  assert.equal(within(tabs).getByRole("button", { name: /^All/ }).textContent, whole);
+});
+
+test("a search narrows the list, and its count is not taken for the whole list's", async () => {
+  show({ search: "?q=negar" });
+  const tabs = await group();
+  await screen.findByRole("link", { name: "Negar Rezaei" });
+  assert.ok(within(tabs).getByRole("button", { name: /^All$/ }));
 });

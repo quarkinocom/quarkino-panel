@@ -441,6 +441,7 @@ export const config: PageConfig = {
               id: "cost",
               type: "fields",
               title: "views.run.tabs.all.main.cost.title",
+              width: "half",
               rows: [
                 {
                   id: "estimate",
@@ -468,6 +469,7 @@ export const config: PageConfig = {
               id: "jobs",
               type: "table",
               title: "views.run.tabs.all.main.jobs.title",
+              width: "half",
               columns: [
                 {
                   id: "e",

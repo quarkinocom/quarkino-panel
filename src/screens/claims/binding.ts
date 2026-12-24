@@ -1,13 +1,16 @@
 import {
   getClaim,
+  getOrder,
   listClaimReasonsForAdmin,
   listClaims,
+  listOrders,
 } from "@/lib/api/generated/quarkino-operations";
 import type { Answer, Body } from "@/lib/api/shapes";
 import { formatDate, metaLine } from "@/lib/format";
 import type {
   FieldBindings,
   FieldChoice,
+  FormBinding,
   FormDialogBinding,
   ListBinding,
   PageBinding,
@@ -16,6 +19,7 @@ import type {
   TableBlockBinding,
 } from "@/lib/pages/binding";
 
+import { customerName, isDraft, type ListedOrder, type Order } from "../orders/orders";
 import { FinaliseDialog } from "./FinaliseDialog";
 import { ReasonsView } from "./ReasonsView";
 import { StepsBlock } from "./StepsBlock";
@@ -47,6 +51,10 @@ const list: ListBinding<Item> = {
   rowId: (one) => one.id,
   rowName: (one) => one.claimNumber,
   rowParams: ({ id }) => ({ id }),
+  counts: [
+    { words: "count-total" },
+    { words: "count-received", filters: { stateKey: "received" } },
+  ],
   filters: {
     reason: {
       key: "reasonKey",
@@ -272,6 +280,115 @@ const reasonEdit: FormDialogBinding<Reason> = {
   }),
 };
 
+/** A reason as the desk chooses it: its name and how long after delivery it may be used. */
+const reasonChoice = (reason: Reason, reading: Reading): FieldChoice | null =>
+  reason.isActive
+    ? {
+        value: reason.key,
+        label: [
+          listedReasonName(reason, reading),
+          reason.deadlineDays === null || reason.deadlineDays === undefined
+            ? reading.words("no-deadline")
+            : reading.words("window-days", { count: reason.deadlineDays }),
+        ].join(" · "),
+      }
+    : null;
+
+/** The order is found first: a return's items are that order's lines. */
+const pickOrder: FormDialogBinding<unknown> = {
+  kind: "form",
+  fields: {
+    order: {
+      name: "orderId",
+      choices: {
+        operation: listOrders,
+        search: { first: { operation: listOrders } },
+        pick: (answer: Answer<"listOrders">) => answer.orders,
+        // A draft was never placed, so nothing of it can come back.
+        choice: (order: ListedOrder) =>
+          isDraft(order)
+            ? null
+            : { value: order.id, label: `${order.orderNumber} · ${customerName(order)}` },
+      },
+    },
+  },
+  request: (values) => ({ params: { id: text(values.orderId) } }),
+  after: (_answer, tools, values) => tools.go("raise", { order: text(values.orderId) }),
+};
+
+const raise: FormBinding<Order> = {
+  kind: "form",
+  from: ({ order }) =>
+    order
+      ? {
+          operation: getOrder,
+          params: (page) => ({ id: page.order! }),
+          pick: (answer: Answer<"getOrder">) => answer.order,
+        }
+      : undefined,
+  // Every line, all of it: the operator takes back what is not returning.
+  initialFrom: (order) =>
+    order
+      ? {
+          orderNumber: `${order.orderNumber} · ${customerName(order)}`,
+          items: order.lines.map(({ id, quantity }) => ({ orderLineId: id, quantity })),
+        }
+      : {},
+  fields: {
+    order: { name: "orderNumber" },
+    reason: {
+      name: "reasonKey",
+      errors: ["claim.window_closed", "claim.not_eligible"],
+      choices: {
+        operation: listClaimReasonsForAdmin,
+        pick: (answer: Answer<"listClaimReasonsForAdmin">) => answer.reasons,
+        choice: (reason: Reason, _page, _about, reading) => reasonChoice(reason, reading),
+      },
+    },
+    items: {
+      name: "items",
+      rules: { min: 1, max: 50 },
+      errors: [
+        "claim.item_already_claimed",
+        "claim.line_not_on_order",
+        "claim.quantity_exceeds_unclaimed",
+      ],
+      columns: {
+        item: {
+          name: "orderLineId",
+          kind: "select",
+          required: true,
+          unique: true,
+          options: (reading, order: Order | undefined) =>
+            order?.lines.map(({ id, title, quantity }) => ({
+              value: id,
+              // A line the server sends without a quantity is named by its title alone.
+              label:
+                quantity === undefined
+                  ? title
+                  : reading.words("line-bought", { title, count: quantity }),
+            })) ?? [],
+        },
+        returning: { name: "quantity", kind: "number", min: 1, max: 10000, required: true },
+      },
+    },
+    note: { name: "note", rules: { maxLength: 2000 } },
+  },
+  request: (values, { order }) => ({
+    body: {
+      orderId: order!,
+      reasonKey: text(values.reasonKey),
+      items: (Array.isArray(values.items) ? values.items : []).flatMap((row) => {
+        const line = text((row as Record<string, unknown>).orderLineId);
+        const quantity = whole((row as Record<string, unknown>).quantity);
+        return line && quantity ? [{ orderLineId: line, quantity }] : [];
+      }),
+      note: text(values.note) || null,
+    } satisfies Body<"raiseClaimAtDesk">,
+  }),
+  after: ({ claim }: Answer<"raiseClaimAtDesk">, tools) => tools.go("detail", { id: claim.id }),
+};
+
 export const binding: PageBinding = {
   recordName: (one: Partial<Moved & ClaimItem & Reason>) =>
     one.claimNumber ?? (one.title ? itemName(one as ClaimItem) : (one.name ?? "")),
@@ -279,6 +396,7 @@ export const binding: PageBinding = {
     list,
     detail,
     reasons: { kind: "custom", Component: ReasonsView },
+    raise: raise as FormBinding<unknown>,
   },
   actions: {
     "mark-received": { when: (one: Item) => isOpen(one) && one.stateKey === "raised" },
@@ -307,6 +425,7 @@ export const binding: PageBinding = {
     decide: { when: (one: ClaimItem) => one.outcome === "PENDING" },
   },
   dialogs: {
+    pickOrder,
     receive: move(MOVES.received),
     inspect,
     decide,

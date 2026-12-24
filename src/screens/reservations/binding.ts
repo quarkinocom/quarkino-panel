@@ -42,6 +42,7 @@ const list: ListBinding<Hold> = {
   operation: listReservations,
   rowId: ({ id }) => id,
   rowName: pieceOf,
+  counts: [{ words: "count-total" }],
   columns: {
     piece: {
       value: (hold) => ({ title: pieceOf(hold), subtitle: hold.title ? hold.reference : null }),

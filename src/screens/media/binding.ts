@@ -45,6 +45,7 @@ const list: ListBinding<Asset> = {
   rowId: ({ id }) => id,
   rowName: ({ originalName }) => originalName,
   rowParams: ({ id }) => ({ id }),
+  counts: [{ words: "count-total" }],
   columns: {
     file: {
       value: (asset) => ({ title: asset.originalName, image: thumbOf(asset) }),

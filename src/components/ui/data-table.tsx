@@ -1,5 +1,6 @@
 "use client";
 
+import { Columns3 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import * as React from "react";
 
@@ -11,6 +12,7 @@ import { rowWindow, type OpenPanel } from "@/components/ui/data-table-window";
 import { DISCLOSURE_CONTROL_SIZE, hitSlop } from "@/components/ui/hit-slop";
 import { ErrorState } from "@/components/ui/error-state";
 import { Pagination } from "@/components/ui/pagination";
+import { ListSort } from "@/components/ui/list-sort";
 import { NativeSelect } from "@/components/ui/native-select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/spinner";
@@ -26,11 +28,7 @@ import {
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { useDelayedFlag } from "@/hooks/useDelayedFlag";
 import { useIsMobile, useMediaQuery } from "@/hooks/useMediaQuery";
-import {
-  applyColumnPreferences,
-  moveColumn,
-  type ColumnPreferences,
-} from "@/hooks/useTablePreferences";
+import { applyColumnPreferences, type ColumnPreferences } from "@/hooks/useTablePreferences";
 import type { AppError } from "@/lib/api/app-error";
 import {
   isFiltered,
@@ -46,6 +44,9 @@ import {
 } from "@/lib/api/list-query";
 import { cn } from "@/lib/cn";
 import { formatNumber } from "@/lib/format";
+
+/** Loaded the first time a column picker is opened. */
+const ColumnPickerMenu = React.lazy(() => import("./column-picker-menu"));
 
 /**
  * One column, declared as data.
@@ -111,6 +112,12 @@ export interface DataColumn<T> {
   rowHeader?: boolean;
   /** For an actions column: the header exists for screen readers only. */
   headerHidden?: boolean;
+  /**
+   * Whether this row has nothing in the column. A table still draws its cell,
+   * which says "not set"; a phone card's meta line leaves it out instead of
+   * drawing a separator and a dash.
+   */
+  blank?: (row: T) => boolean;
   /**
    * The column arrives switched off, and an operator who wants it turns it on
    * once.
@@ -199,6 +206,11 @@ export interface DataTableProps<T> extends Omit<
   columnPreferences?: {
     value: ColumnPreferences;
     onChange: (next: ColumnPreferences) => void;
+    /**
+     * `elsewhere` when the caller draws `ColumnPicker` itself, at the end of
+     * its toolbar; the table then keeps only what the picker chose.
+     */
+    picker?: "inline" | "elsewhere";
   };
   /**
    * Turns on the disclosure column. Omit and the table has no expandable rows
@@ -209,7 +221,22 @@ export interface DataTableProps<T> extends Omit<
   card?: DataTableCard;
   /** How tall the window is when virtualisation engages, in rows. */
   viewportRows?: number;
+  /**
+   * Drawn inside the table's card, above its rows: what the table is called and
+   * what narrows it. With it (or `footer`) the table is one card, the way a
+   * board draws a table in a page of blocks; without both it is the bare frame
+   * a list page puts under its own toolbar.
+   */
+  header?: React.ReactNode;
+  /**
+   * Drawn inside the card, under the rows and the pager: the link that adds one
+   * more. Left out while the table is empty, whose own state offers the same.
+   */
+  footer?: React.ReactNode;
 }
+
+/** The one card a table with a header or a footer is drawn in. */
+const CARD_FRAME = "border-border bg-surface rounded-surface overflow-hidden border";
 
 /**
  * Which records are selected, held **above** the query.
@@ -356,6 +383,8 @@ export function DataTable<T>({
   columnPreferences,
   card,
   viewportRows = DEFAULT_VIEWPORT_ROWS,
+  header,
+  footer,
   className,
   ...props
 }: DataTableProps<T>) {
@@ -667,9 +696,20 @@ export function DataTable<T>({
   const coarse = useMediaQuery("(pointer: coarse)");
   const disclosureSlop = coarse ? hitSlop(DISCLOSURE_CONTROL_SIZE) : 0;
 
+  const carded = header !== undefined || footer !== undefined;
+  /** Inside the card, what is not rows keeps off its edges. */
+  const inset = (node: React.ReactNode, edge = "px-4 py-3") =>
+    carded ? <div className={edge}>{node}</div> : node;
+  const cardHead = header !== undefined && (
+    <div className="border-border flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3">
+      {header}
+    </div>
+  );
+
   if (state === "error" && error) {
     return (
-      <section {...props} className={className}>
+      <section {...props} className={cn(carded && CARD_FRAME, className)}>
+        {cardHead}
         {error.switchedOff ? (
           // A part switched off on this install: asking again changes nothing.
           <ErrorState kind="switched-off" requestId={error.requestId} />
@@ -685,7 +725,8 @@ export function DataTable<T>({
 
   if (state === "empty") {
     return (
-      <section {...props} className={className}>
+      <section {...props} className={cn(carded && CARD_FRAME, className)}>
+        {cardHead}
         {isFiltered(query) ? (emptyFiltered ?? empty) : empty}
       </section>
     );
@@ -734,33 +775,41 @@ export function DataTable<T>({
     <section
       aria-busy={loading || undefined}
       {...props}
-      className={cn("flex flex-col gap-4", className)}
+      className={cn("flex flex-col", carded ? CARD_FRAME : "gap-4", className)}
     >
-      {!mobile && columnPreferences && (
-        <ColumnControls
-          columns={columns}
-          preferences={columnPreferences.value}
-          onChange={columnPreferences.onChange}
-          lockedId={columns[0]?.id}
-        />
-      )}
+      {cardHead}
+      {!mobile &&
+        columnPreferences &&
+        columnPreferences.picker !== "elsewhere" &&
+        inset(
+          <ColumnPicker
+            columns={columns}
+            preferences={columnPreferences.value}
+            onChange={columnPreferences.onChange}
+            lockedId={columns[0]?.id}
+          />,
+        )}
 
       {mobile ? (
         <>
-          <CardControls
-            columns={shown.filter(canSort)}
-            query={query}
-            disabled={state === "loading"}
-            onQueryChange={onQueryChange}
-            selectPage={
-              selection && {
-                checked: headerChecked,
-                disabled: state === "loading" || selectableIds.length === 0,
-                onChange: togglePage,
-              }
-            }
-          />
+          {(shown.some(canSort) || selection) &&
+            inset(
+              <CardControls
+                columns={shown.filter(canSort)}
+                query={query}
+                disabled={state === "loading"}
+                onQueryChange={onQueryChange}
+                selectPage={
+                  selection && {
+                    checked: headerChecked,
+                    disabled: state === "loading" || selectableIds.length === 0,
+                    onChange: togglePage,
+                  }
+                }
+              />,
+            )}
           <DataTableCards<T>
+            framed={!carded}
             columns={shown}
             headerIndex={headerIndex}
             rows={rows}
@@ -799,7 +848,7 @@ export function DataTable<T>({
         </>
       ) : (
         <TableScroll
-          framed
+          framed={!carded}
           pinFirstColumn
           label={label}
           // Focusable so the window can be scrolled from the keyboard. Windowing
@@ -1031,18 +1080,30 @@ export function DataTable<T>({
         </TableScroll>
       )}
 
-      {!fitsOnOnePage && (
-        <Pager
-          page={page}
-          pageCount={pageCount}
-          pageSize={pageSize}
-          total={total}
-          pageSizes={pageSizes}
-          busy={state === "loading"}
-          refreshing={showRefreshing}
-          onPage={(next) => onQueryChange(withPage(query, next))}
-          onPageSize={(next) => onQueryChange(withPageSize(query, next))}
-        />
+      {!fitsOnOnePage &&
+        inset(
+          <Pager
+            page={page}
+            pageCount={pageCount}
+            pageSize={pageSize}
+            total={total}
+            pageSizes={pageSizes}
+            busy={state === "loading"}
+            refreshing={showRefreshing}
+            counted={endpoint.pagination !== "cursor"}
+            onNext={
+              // A cursor list goes on only with the cursor its last answer gave.
+              result?.nextCursor
+                ? () => onQueryChange({ ...query, page: page + 1, cursor: result.nextCursor! })
+                : undefined
+            }
+            onPage={(next) => onQueryChange(withPage(query, next))}
+            onPageSize={(next) => onQueryChange(withPageSize(query, next))}
+          />,
+          "border-border border-t px-4 py-3",
+        )}
+      {footer !== undefined && (
+        <div className="border-border flex justify-center border-t px-4 py-2">{footer}</div>
       )}
     </section>
   );
@@ -1137,8 +1198,6 @@ function CardControls<T>({
   const t = useTranslations("tables.data");
   if (columns.length === 0 && !selectPage) return null;
   const fieldOf = (column: DataColumn<T>) => column.sortField ?? column.id;
-  const sorted = columns.find((column) => sortDirectionFor(query, fieldOf(column)));
-  const value = sorted ? `${fieldOf(sorted)}:${sortDirectionFor(query, fieldOf(sorted))}` : "";
 
   return (
     <div className="flex items-center gap-3">
@@ -1150,41 +1209,13 @@ function CardControls<T>({
           aria-label={t("select-page")}
         />
       )}
-      {columns.length > 0 && (
-        <NativeSelect
-          aria-label={t("sort-by")}
-          value={value}
-          disabled={disabled}
-          onChange={(event) => {
-            const chosen = event.target.value;
-            const split = chosen.lastIndexOf(":");
-            if (split < 0) {
-              if (sorted) onQueryChange(withSort(query, fieldOf(sorted), undefined));
-              return;
-            }
-            onQueryChange(
-              withSort(
-                query,
-                chosen.slice(0, split),
-                chosen.slice(split + 1) === "desc" ? "desc" : "asc",
-              ),
-            );
-          }}
-          className="w-auto max-w-full"
-        >
-          <option value="">{t("sort-none")}</option>
-          {columns.map((column) => (
-            <React.Fragment key={column.id}>
-              <option value={`${fieldOf(column)}:asc`}>
-                {t("sort-option-asc", { column: column.header })}
-              </option>
-              <option value={`${fieldOf(column)}:desc`}>
-                {t("sort-option-desc", { column: column.header })}
-              </option>
-            </React.Fragment>
-          ))}
-        </NativeSelect>
-      )}
+      <ListSort
+        look="line"
+        fields={columns.map((column) => ({ field: fieldOf(column), label: column.header }))}
+        query={query}
+        disabled={disabled}
+        onQueryChange={onQueryChange}
+      />
     </div>
   );
 }
@@ -1197,6 +1228,10 @@ interface PagerProps {
   pageSizes: readonly number[];
   busy: boolean;
   refreshing: boolean;
+  /** Whether `total` is a count. A cursor list counts nothing, and is not given one. */
+  counted: boolean;
+  /** The next page of a list that is not counted, when there is one. */
+  onNext?: () => void;
   onPage: (page: number) => void;
   onPageSize: (size: number) => void;
 }
@@ -1215,16 +1250,28 @@ function Pager({
   pageSizes,
   busy,
   refreshing,
+  counted,
+  onNext,
   onPage,
   onPageSize,
 }: PagerProps) {
   const t = useTranslations("tables.data");
+  const tPages = useTranslations("pagination");
+  const from = total === 0 ? 0 : (page - 1) * pageSize + 1;
+  const to = Math.min(page * pageSize, total);
   const locale = useLocale();
   const sizeId = React.useId();
 
   return (
     <div className="flex flex-wrap items-center justify-between gap-3">
-      <div className="flex items-center gap-3">
+      {/* As the board draws it: where the page stands in the list and how
+          long a page is on one side, the pages on the other. */}
+      <div className="flex flex-wrap items-center gap-3">
+        {counted && (
+          <p className="text-theme-xs text-foreground-subtle tabular-nums">
+            {t("showing", { from, to, total })}
+          </p>
+        )}
         <label htmlFor={sizeId} className="text-theme-xs text-foreground-subtle">
           {t("page-size")}
         </label>
@@ -1248,10 +1295,7 @@ function Pager({
         {refreshing && <Spinner size="sm" className="text-foreground-subtle" />}
       </div>
 
-      <div className="flex flex-wrap items-center gap-3">
-        <p className="text-theme-xs text-foreground-subtle tabular-nums">
-          {t("record-count", { count: total })}
-        </p>
+      {counted ? (
         <Pagination
           page={page}
           pageCount={Math.max(1, pageCount)}
@@ -1259,7 +1303,23 @@ function Pager({
           busy={busy}
           variant="pill"
         />
-      </div>
+      ) : (
+        // Counted nothing, so no numbers to offer. It goes forward only, by
+        // the cursor each answer gives, so the way back is to the start.
+        <nav aria-label={tPages("label")} className="flex items-center gap-2">
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={busy || page <= 1}
+            onClick={() => onPage(1)}
+          >
+            {tPages("first")}
+          </Button>
+          <Button size="sm" variant="outline" disabled={busy || !onNext} onClick={onNext}>
+            {tPages("next")}
+          </Button>
+        </nav>
+      )}
     </div>
   );
 }
@@ -1664,20 +1724,23 @@ function ResizeGrip({
  * keyboard-native — checkboxes and move buttons — with the drag added on top of
  * something that already worked without it.
  */
-function ColumnControls<T>({
+export function ColumnPicker<T>({
   columns,
   preferences,
   onChange,
   lockedId,
+  iconOnly,
 }: {
-  columns: readonly DataColumn<T>[];
+  columns: readonly Pick<DataColumn<T>, "id" | "header" | "defaultHidden">[];
   preferences: ColumnPreferences;
   onChange: (next: ColumnPreferences) => void;
   /** The column that says which row this is. Hiding it leaves a table of anonymous cells. */
   lockedId?: string;
+  /** A square button at the end of a toolbar, as the board draws it; its name is the word. */
+  iconOnly?: boolean;
 }) {
   const t = useTranslations("tables.data");
-  const [dragging, setDragging] = React.useState<string | null>(null);
+  const locale = useLocale();
 
   // Resolved the same way the table resolves it, and it has to be the same
   // expression rather than a similar one: this list is what the operator sees
@@ -1693,131 +1756,53 @@ function ColumnControls<T>({
       ),
     [columns, preferences.hidden],
   );
-  // A stored order is partial by design — it names what was moved. The list
-  // shown here has to be complete, so the unnamed columns are appended.
-  const order = React.useMemo(() => {
-    const declared = columns.map((column) => column.id);
-    const stored = (preferences.order ?? []).filter((id) => declared.includes(id));
-    return [...stored, ...declared.filter((id) => !stored.includes(id))];
-  }, [columns, preferences.order]);
-
-  const byId = new Map(columns.map((column) => [column.id, column]));
   const hiddenCount = columns.filter((column) => hidden.has(column.id)).length;
-
-  const setHidden = (id: string, isHidden: boolean) => {
-    const next = new Set(hidden);
-    if (isHidden) next.add(id);
-    else next.delete(id);
-    onChange({ ...preferences, hidden: [...next] });
-  };
-
-  const move = (id: string, delta: number) =>
-    onChange({ ...preferences, order: moveColumn(order, id, delta) });
-
-  const dropOn = (targetId: string) => {
-    if (!dragging || dragging === targetId) return;
-    const next = order.filter((id) => id !== dragging);
-    next.splice(order.indexOf(targetId), 0, dragging);
-    onChange({ ...preferences, order: next });
-    setDragging(null);
-  };
 
   return (
     <Popover>
       <PopoverTrigger asChild>
-        <Button size="sm" variant="outline" className="self-start">
-          {t("columns")}
+        <Button
+          size="sm"
+          variant="outline"
+          className={cn("self-start", iconOnly && "relative size-10 shrink-0 px-0")}
+        >
+          {iconOnly && <Columns3 aria-hidden className="size-4.5 shrink-0" />}
+          <span className={cn(iconOnly && "sr-only")}>{t("columns")}</span>
           {hiddenCount > 0 && (
-            <span className="text-foreground-subtle tabular-nums">
-              {t("columns-hidden", { count: hiddenCount })}
+            <span
+              className={cn(
+                "text-foreground-subtle tabular-nums",
+                iconOnly &&
+                  "bg-primary text-on-primary rounded-chip absolute -end-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center px-1 text-xs",
+              )}
+            >
+              {iconOnly
+                ? formatNumber(hiddenCount, { locale })
+                : t("columns-hidden", { count: hiddenCount })}
             </span>
           )}
         </Button>
       </PopoverTrigger>
       <PopoverContent className="w-72 p-2" label={t("columns")}>
-        <ul className="flex flex-col">
-          {order.map((id, index) => {
-            const column = byId.get(id);
-            if (!column) return null;
-            const locked = id === lockedId;
-            return (
-              <li
-                key={id}
-                draggable
-                onDragStart={() => setDragging(id)}
-                onDragEnd={() => setDragging(null)}
-                onDragOver={(event) => event.preventDefault()}
-                onDrop={() => dropOn(id)}
-                className={cn(
-                  "hover:bg-surface-raised rounded-item flex items-center gap-2 px-2 py-1.5",
-                  dragging === id && "opacity-50",
-                )}
-              >
-                <Checkbox
-                  checked={!hidden.has(id)}
-                  disabled={locked}
-                  onCheckedChange={(checked) => setHidden(id, checked !== true)}
-                  aria-label={column.header}
-                />
-                <span className="text-theme-sm text-foreground min-w-0 flex-1 truncate">
-                  {column.header}
-                </span>
-                <MoveButton
-                  disabled={index === 0}
-                  onClick={() => move(id, -1)}
-                  label={t("move-up", { column: column.header })}
-                  up
-                />
-                <MoveButton
-                  disabled={index === order.length - 1}
-                  onClick={() => move(id, 1)}
-                  label={t("move-down", { column: column.header })}
-                />
-              </li>
-            );
-          })}
-        </ul>
-        <Button size="sm" variant="ghost" className="mt-1 w-full" onClick={() => onChange({})}>
-          {t("columns-reset")}
-        </Button>
+        {/* The list, its drag and its moves load when it is first opened: a
+            list page paints with the button alone. */}
+        <React.Suspense
+          fallback={
+            <div className="flex justify-center p-4">
+              <Spinner />
+            </div>
+          }
+        >
+          <ColumnPickerMenu
+            columns={columns}
+            preferences={preferences}
+            onChange={onChange}
+            lockedId={lockedId}
+            hidden={hidden}
+          />
+        </React.Suspense>
       </PopoverContent>
     </Popover>
-  );
-}
-
-function MoveButton({
-  disabled,
-  onClick,
-  label,
-  up,
-}: {
-  disabled: boolean;
-  onClick: () => void;
-  label: string;
-  up?: boolean;
-}) {
-  return (
-    <button
-      type="button"
-      disabled={disabled}
-      onClick={onClick}
-      aria-label={label}
-      className="text-foreground-subtle hover:text-foreground focus-visible:outline-ring rounded-item flex h-6 w-6 items-center justify-center transition-colors focus-visible:outline-2 disabled:opacity-30"
-    >
-      {/* Up and down are not reading directions, so this does not mirror. */}
-      <svg
-        className={cn("h-3.5 w-3.5", !up && "rotate-180")}
-        viewBox="0 0 12 12"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        aria-hidden="true"
-      >
-        <path d="M6 9.5v-7M3 5.5 6 2.5l3 3" />
-      </svg>
-    </button>
   );
 }
 

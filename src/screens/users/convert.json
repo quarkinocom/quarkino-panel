@@ -19,10 +19,6 @@
       "why": "Saved views come with their own control; the role and status filters reach the same rows until then."
     },
     {
-      "at": "views.list.filters.joined",
-      "why": "exportUsers takes no dates, and its file would hold people the filtered list does not show."
-    },
-    {
       "at": "views.list.columns.orders",
       "why": "listUsers does not count orders."
     },
@@ -65,10 +61,6 @@
     {
       "at": "views.detail.tabs.overview.main.stats",
       "why": "getUser counts addresses and submissions only. Orders, spending and the wallet come with the store's screens."
-    },
-    {
-      "at": "views.detail.tabs.overview.side.customer-groups",
-      "why": "It comes with the customer groups screen."
     },
     {
       "at": "views.detail.tabs.overview.main.profile.rows.custom-profile-field",
@@ -133,6 +125,10 @@
     {
       "at": "dialogs.roles.fields.roles.options.stock-keeper",
       "why": "The roles are the server's."
+    },
+    {
+      "at": "views.detail.tabs.overview.side.customer-groups.items.loyal-customers",
+      "why": "A sample; the person's groups are read from listCustomerGroupMemberships."
     }
   ],
   "text": {
@@ -270,7 +266,19 @@
     "order-state.delivered": ["تحویل‌شده", "Delivered"],
     "order-state.cancelled": ["لغوشده", "Cancelled"],
     "order-state.refunded": ["بازپرداخت‌شده", "Refunded"],
-    "no-orders": ["هنوز سفارشی ثبت نکرده است", "No orders yet"]
+    "no-orders": ["هنوز سفارشی ثبت نکرده است", "No orders yet"],
+    "no-groups": ["در هیچ گروه مشتری نیست", "In no customer group"],
+    "default-group": ["گروه پیش‌فرض", "Default group"],
+    "tax-exempt": ["معاف از مالیات", "Tax exempt"],
+    "default-role": ["نقش پیش‌فرض", "Default role"],
+    "count-total": [
+      "{count, plural, other {# حساب}}",
+      "{count, plural, one {# account} other {# accounts}}"
+    ],
+    "count-admins": [
+      "{count, plural, other {# مدیر}}",
+      "{count, plural, one {# admin} other {# admins}}"
+    ]
   },
   "kinds": [
     {

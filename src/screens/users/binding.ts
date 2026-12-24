@@ -35,6 +35,7 @@ import { savedViewsFor } from "../saved-views";
 
 import { AddressBook } from "./AddressBook";
 import { DeleteUserDialog } from "./DeleteUserDialog";
+import { CustomerGroups } from "./CustomerGroups";
 import { Identities } from "./Identities";
 import { MakeAdminDialog } from "./MakeAdminDialog";
 import { PrivacyRequests } from "./PrivacyRequests";
@@ -100,6 +101,7 @@ const list: ListBinding<Row> = {
   rowId: ({ id }) => id,
   rowName: called,
   rowParams: ({ id }) => ({ id }),
+  counts: [{ words: "count-total" }, { words: "count-admins", filters: { role: "ADMIN" } }],
   columns: {
     name: { value: called },
     email: { value: ({ email }) => email, sort: "email" },
@@ -132,6 +134,7 @@ const list: ListBinding<Row> = {
         { value: "DISABLED", label: words("disabled") },
       ],
     },
+    joined: { key: "created", range: true },
   },
 };
 
@@ -271,6 +274,7 @@ const detail: RecordBinding<User> = {
     },
     "overview.recent-orders": recentOrders,
     "overview.roles": { kind: "custom", Component: UserRoles },
+    "overview.customer-groups": { kind: "custom", Component: CustomerGroups },
     "overview.outside-identities": { kind: "custom", Component: Identities },
     "overview.remarks": remarks,
     "sessions.where-this-account-is-signed-in": sessions,
@@ -433,6 +437,9 @@ const exportList: ConfirmDialogBinding<undefined> = {
         ...(asked?.search ? { q: asked.search } : {}),
         ...(role ? { role: String(role) } : {}),
         ...(status ? { status: String(status) } : {}),
+        // The file holds the people the list shows, so it is asked with the same dates.
+        ...(asked?.range?.from ? { createdFrom: asked.range.from } : {}),
+        ...(asked?.range?.to ? { createdTo: asked.range.to } : {}),
       },
     };
   },

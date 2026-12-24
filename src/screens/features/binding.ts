@@ -25,6 +25,7 @@ const list: ListBinding<Feature> = {
       feature.key,
       descriptionOf(feature.key, feature.description, words) ?? "",
     ].join(" "),
+  counts: [{ words: "count-total" }, { words: "count-on", filters: { state: "on" } }],
   filters: {
     group: {
       key: "group",

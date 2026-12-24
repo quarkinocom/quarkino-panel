@@ -80,6 +80,11 @@ const stock: ListBinding<Listed> = {
   rowId: ({ id }) => id,
   rowName: unitName,
   rowParams: ({ id, product }) => ({ id, entryId: product?.entryId ?? NO_PRODUCT }),
+  counts: [
+    { words: "count-total" },
+    { words: "count-low", filters: { stock: "low" } },
+    { words: "count-out", filters: { stock: "out" } },
+  ],
   columns: {
     p: {
       value: (unit, reading) => ({
@@ -297,6 +302,10 @@ const stocktakes: ListBinding<StocktakeRow> = {
   rowId: ({ id }) => id,
   rowName: stocktakeName,
   rowParams: ({ id }) => ({ id }),
+  counts: [
+    { words: "count-stocktakes" },
+    { words: "count-open-stocktakes", filters: { state: "OPEN" } },
+  ],
   columns: {
     n: {
       value: (row, reading) => ({
@@ -573,7 +582,15 @@ export const binding: PageBinding = {
     },
     serial: {
       kind: "form",
-      fields: { serial: { name: "serial", rules: { maxLength: 128 }, autocomplete: "off" } },
+      fields: {
+        serial: {
+          name: "serial",
+          rules: { maxLength: 128 },
+          autocomplete: "off",
+          // A serial nobody has is said on the box it was typed in, not as a failed save.
+          errors: ["inventory.item_not_found"],
+        },
+      },
       request: ({ serial }) => ({ params: { serial: text(serial) } }),
       after: (answer: Answer<"getInventoryItemBySerial">, tools) =>
         tools.go("item", { serial: answer.item.serial }),

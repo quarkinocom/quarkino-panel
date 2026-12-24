@@ -257,6 +257,11 @@
     "group.payments": ["پرداخت‌ها", "Payments"],
     "group.platform": ["سکو", "Platform"],
     "group.security": ["امنیت", "Security"],
-    "group.wallet": ["کیف پول", "Wallet"]
+    "group.wallet": ["کیف پول", "Wallet"],
+    "count-total": [
+      "{count, plural, other {# قابلیت}}",
+      "{count, plural, one {# feature} other {# features}}"
+    ],
+    "count-on": ["{count, plural, other {# روشن}}", "{count, plural, other {# on}}"]
   }
 }

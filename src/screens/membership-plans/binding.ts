@@ -1,6 +1,7 @@
 import {
   getMembershipPlan,
   listCustomerGroups,
+  listEntries,
   listMembershipPlanCategories,
   listMembershipPlanEntitlements,
   listMembershipPlans,
@@ -12,6 +13,7 @@ import type {
   Chip,
   ChoiceSource,
   ConfirmDialogBinding,
+  FieldBinding,
   FieldBindings,
   FormBinding,
   FormDialogBinding,
@@ -95,6 +97,7 @@ const list: ListBinding<Listed> = {
   rowId: (plan) => plan.id,
   rowName: (plan) => plan.name,
   rowParams: ({ id }) => ({ id }),
+  counts: [{ words: "count-total" }, { words: "count-active", filters: { active: true } }],
   filters: {
     active: {
       key: "active",
@@ -138,7 +141,7 @@ const detail: RecordBinding<Plan> = {
         kind: { value: kind },
         term: { value: volume },
         "grace-days": { value: (plan: Plan) => plan.graceDays },
-        "product-that-sells-it": { value: (plan: Plan) => plan.productEntryId },
+        "product-that-sells-it": { value: productById },
         "customer-group": { value: (plan: Plan) => plan.customerGroupId },
         "trial-offered": { value: (plan: Plan) => plan.trialOffered },
       },
@@ -151,6 +154,29 @@ const detail: RecordBinding<Plan> = {
       },
     },
   },
+};
+
+type Entry = Row<"listEntries", "entries">;
+
+/**
+ * The product a plan is sold by, by its id: a plan carries only the id, and its
+ * title cannot be read here yet, so the id is said with a note.
+ */
+function productById(plan: Plan | undefined, { words }: Reading) {
+  return plan?.productEntryId ? words("product-by-id", { id: plan.productEntryId }) : null;
+}
+
+/** Any entry, found by its title: a plan is sold by a service product. */
+const products: NonNullable<FieldBinding["choices"]> = {
+  operation: listEntries,
+  search: {
+    first: { operation: listEntries },
+    chosen: (plan: Plan | undefined, reading: Reading) => {
+      const label = productById(plan, reading);
+      return label && plan?.productEntryId ? { value: plan.productEntryId, label } : null;
+    },
+  },
+  choice: ({ id, title }: Entry) => (id ? { value: id, label: title || id } : null),
 };
 
 const number = (value: unknown) => (typeof value === "number" ? value : null);
@@ -170,7 +196,7 @@ const shared: FieldBindings = {
   count: { name: "termCount", rules: { min: 1, max: 1200 } },
   unit: { name: "termUnit", values: UNITS },
   grace: { name: "graceDays", rules: { min: 0, max: 365 } },
-  product: { name: "productEntryId", rules: { maxLength: 64 } },
+  product: { name: "productEntryId", choices: products },
   ents: { name: "entitlements", choices: entitlements },
   group: { name: "customerGroupId", choices: groups },
   trial: { name: "trialOffered" },

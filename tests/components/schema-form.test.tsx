@@ -260,3 +260,114 @@ test("two neighbouring halves share a row, and a third takes its own line", () =
     ["one", "two"],
   );
 });
+
+test("a form's own section is one card, named by its header, with its fields inside it", () => {
+  const view = renderPanel(
+    <SchemaForm
+      fields={[
+        ...FIELDS,
+        {
+          key: "people",
+          type: "GROUP",
+          label: "People",
+          required: false,
+          repeatable: true,
+          fields: [{ key: "name", type: "TEXT", label: "Name", required: false }],
+        },
+      ]}
+      defaultValues={{ people: [{ name: "Ann" }] }}
+      onSubmit={() => {}}
+      submitLabel="Save"
+      successMessage="Saved"
+    />,
+  );
+  const section = view.getByRole("group", { name: "Contact" });
+  // The header is the card's own first line, not a heading above a box.
+  assert.equal(section.firstElementChild?.tagName, "LEGEND");
+  assert.match(section.className, /\brounded-surface\b/);
+  assert.ok(section.contains(view.getByLabelText(/Email/)));
+  // No second box inside it: the section is the card.
+  assert.ok(section.querySelector(".rounded-panel") === null);
+
+  // A group of rows keeps a box per row, under a plain legend.
+  const rows = view.getByRole("group", { name: "People" });
+  assert.doesNotMatch(rows.className, /\brounded-surface\b/);
+  assert.ok(rows.querySelector(".rounded-panel")?.contains(view.getByLabelText(/Name/)));
+});
+
+test("a switch says its state in words beside it, which only the eye reads", async () => {
+  const user = userEvent.setup({ document });
+  const view = renderPanel(
+    <SchemaForm
+      fields={[{ key: "live", type: "BOOLEAN", label: "Live", required: false }]}
+      onSubmit={() => {}}
+      submitLabel="Save"
+      successMessage="Saved"
+    />,
+  );
+  const control = view.getByRole("switch", { name: "Live" });
+  const words = view.getByText("Off", { exact: true });
+  assert.equal(words.getAttribute("aria-hidden"), "true");
+  await user.click(control);
+  assert.equal(words.textContent, "On");
+  // The switch's own name is its label alone; the words are not read twice.
+  assert.equal(control.getAttribute("aria-checked"), "true");
+});
+
+test("a radio is an option card named by its label and described by its hint", async () => {
+  const user = userEvent.setup({ document });
+  const view = renderPanel(
+    <SchemaForm
+      fields={[
+        {
+          key: "kind",
+          type: "RADIO",
+          label: "Kind",
+          required: false,
+          config: {
+            options: [
+              { value: "percent", label: "Percent off", description: "Up to 90%" },
+              { value: "fixed", label: "Fixed amount off" },
+            ],
+          },
+        },
+      ]}
+      onSubmit={() => {}}
+      submitLabel="Save"
+      successMessage="Saved"
+    />,
+  );
+  const percent = view.getByRole("radio", { name: "Percent off" });
+  const hint = document.getElementById(percent.getAttribute("aria-describedby") ?? "");
+  assert.equal(hint?.textContent, "Up to 90%");
+  // The card is the target: the hint is inside the control, not beside it.
+  assert.ok(percent.contains(hint));
+  const fixed = view.getByRole("radio", { name: "Fixed amount off" });
+  assert.ok(fixed.getAttribute("aria-describedby") === null);
+  await user.click(fixed);
+  assert.equal(fixed.getAttribute("aria-checked"), "true");
+});
+
+test("a value that misses its pattern is told the shape the field declares", async () => {
+  const user = userEvent.setup({ document });
+  const view = renderPanel(
+    <SchemaForm
+      fields={[
+        {
+          key: "code",
+          type: "TEXT",
+          label: "Code",
+          required: false,
+          config: { pattern: "^[A-Z]{2}$", patternMessage: "Two capital letters, like IR." },
+        },
+      ]}
+      onSubmit={() => {}}
+      submitLabel="Save"
+      successMessage="Saved"
+    />,
+  );
+  await user.type(view.getByLabelText(/Code/), "iran");
+  await user.click(view.getByRole("button", { name: "Save" }));
+  assert.ok(await view.findByText("Two capital letters, like IR."));
+  assert.ok(view.queryByText("This does not match the expected format.") === null);
+});

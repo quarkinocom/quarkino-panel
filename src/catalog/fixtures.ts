@@ -1340,6 +1340,7 @@ export const sampleList = {
   description: "Everything received across all channels, newest first.",
   longDescription:
     "Everything received across all channels, newest first. A record stays here until somebody either publishes it or sends it back, and nothing leaves this list on its own.",
+  meta: "248 records \u2022 12 awaiting review",
   breadcrumb: [
     { key: "home", label: "Home", href: "/" },
     { key: "records", label: "Records" },

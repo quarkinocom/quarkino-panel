@@ -144,7 +144,17 @@ test("a job somebody else tried again first is said, and the list is read again"
   await waitFor(() => assert.ok(screen.queryByRole("alertdialog") === null));
   await waitFor(() =>
     assert.deepEqual(
-      sent.slice(before).map(({ method }) => method),
+      sent
+        .slice(before)
+        // The count line under the title is read again with the list, one row
+        // at a time; it is not the list's own read.
+        .filter(
+          ({ query }) =>
+            !Object.entries(query ?? {}).some(
+              ([key, value]) => /size|limit/i.test(key) && String(value) === "1",
+            ),
+        )
+        .map(({ method }) => method),
       ["POST", "GET"],
     ),
   );

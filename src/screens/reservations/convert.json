@@ -73,6 +73,10 @@
     "no-holder": ["نامشخص", "Unknown"],
     "hours-left": ["مانده", "Time left"],
     "release": ["آزاد کردن", "Release"],
-    "extend": ["تمدید", "Extend"]
+    "extend": ["تمدید", "Extend"],
+    "count-total": [
+      "{count, plural, other {# قطعه در رزرو}}",
+      "{count, plural, one {# piece held} other {# pieces held}}"
+    ]
   }
 }

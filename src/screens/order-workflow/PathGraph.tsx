@@ -3,8 +3,9 @@ import Link from "next/link";
 import * as React from "react";
 
 import { Alert } from "@/components/ui/alert";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
+import { StatusChip } from "@/components/ui/status-chip";
 import {
   Item,
   ItemActions,
@@ -19,7 +20,6 @@ import { usePage } from "@/lib/pages/PageProvider";
 
 import {
   categoryChip,
-  flagChips,
   handlerHelp,
   handlerName,
   moveName,
@@ -30,12 +30,15 @@ import {
   stateName,
   statesIn,
   timerWords,
-  whoChips,
   type Workflow,
 } from "./workflow";
 
-/** Every state, with the moves out of it, in the order an order goes through them. */
-export function StateList({ record: workflow }: { record: Workflow }) {
+/**
+ * The order's path: every state as a chip in its category's tone, in the order an
+ * order goes through them, then every move from one to another. A move opens its
+ * form for whoever may change it.
+ */
+export function PathGraph({ record: workflow }: { record: Workflow }) {
   const { offered, reading, viewHref } = usePage();
   const { words } = reading;
   const states = statesIn(workflow);
@@ -59,59 +62,63 @@ export function StateList({ record: workflow }: { record: Workflow }) {
           }
         />
       )}
-      {states.length === 0 && <EmptyState title={words("no-states")} action={null} />}
-      {states.map((state) => {
-        const out = moves.filter(({ fromKey }) => fromKey === state.key);
-        const category = categoryChip(state, reading);
-        return (
-          <Card key={state.key}>
-            <CardHeader className="flex-wrap items-center justify-between">
-              <CardTitle>
-                <bdi>{stateName(state, reading)}</bdi>
-              </CardTitle>
-              <Chips chips={[...(category ? [category] : []), ...flagChips(state, reading)]} />
-            </CardHeader>
-            <CardContent>
-              {out.length === 0 ? (
-                <p className="text-theme-sm text-foreground-muted">{words("no-moves-out")}</p>
-              ) : (
-                <ItemGroup separated>
-                  {out.map((move) => {
-                    const name = <bdi>{moveName(move, reading)}</bdi>;
-                    const timer = timerWords(move, reading);
-                    return (
-                      <Item key={move.key} className="flex-wrap">
-                        <ItemContent className="min-w-40">
-                          <ItemTitle>
-                            {editable ? (
-                              <Link
-                                href={`${viewHref("transition")}?${new URLSearchParams({ key: move.key })}`}
-                                className="focus-visible:outline-ring rounded-mark hover:underline focus-visible:outline-2 focus-visible:outline-offset-2"
-                              >
-                                {name}
-                              </Link>
-                            ) : (
-                              name
-                            )}
-                          </ItemTitle>
-                          <ItemDescription>
-                            {[words("goes-to", { to: nameIn(states, move.toKey, reading) }), timer]
-                              .filter(Boolean)
-                              .join(" · ")}
-                          </ItemDescription>
-                        </ItemContent>
-                        <ItemActions>
-                          <Chips chips={whoChips(move, reading)} />
-                        </ItemActions>
-                      </Item>
-                    );
-                  })}
-                </ItemGroup>
-              )}
-            </CardContent>
-          </Card>
-        );
-      })}
+      {states.length === 0 ? (
+        <EmptyState title={words("no-states")} action={null} />
+      ) : (
+        <ul aria-label={words("states-in-order")} className="flex flex-wrap gap-2">
+          {states.map((state) => (
+            <li key={state.key}>
+              <StatusChip tone={categoryChip(state, reading)?.tone ?? "neutral"} size="md">
+                {stateName(state, reading)}
+              </StatusChip>
+            </li>
+          ))}
+        </ul>
+      )}
+      {states.length > 0 && moves.length === 0 && (
+        <p className="text-theme-sm text-foreground-muted">{words("no-moves")}</p>
+      )}
+      {moves.length > 0 && (
+        <ul
+          aria-label={words("moves-between")}
+          className="grid grid-cols-1 gap-2 md:grid-cols-2 xl:grid-cols-3"
+        >
+          {moves.map((move) => {
+            const path = words("path", {
+              from: nameIn(states, move.fromKey, reading),
+              to: nameIn(states, move.toKey, reading),
+            });
+            const about = [moveName(move, reading), timerWords(move, reading)]
+              .filter(Boolean)
+              .join(" · ");
+            const inside = (
+              <>
+                <span className="text-foreground font-medium">{path}</span>
+                <span className="text-foreground-muted">
+                  {" · "}
+                  <bdi>{about}</bdi>
+                </span>
+              </>
+            );
+            return (
+              <li key={move.key} className="flex">
+                {editable ? (
+                  <Link
+                    href={`${viewHref("transition")}?${new URLSearchParams({ key: move.key })}`}
+                    className="rounded-control border-border bg-surface text-theme-sm hover:bg-surface-raised focus-visible:outline-ring w-full border px-3 py-2.5 focus-visible:outline-2 focus-visible:outline-offset-2"
+                  >
+                    {inside}
+                  </Link>
+                ) : (
+                  <p className="rounded-control border-border bg-surface text-theme-sm w-full border px-3 py-2.5">
+                    {inside}
+                  </p>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      )}
     </div>
   );
 }

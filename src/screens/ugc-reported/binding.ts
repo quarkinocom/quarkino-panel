@@ -17,6 +17,10 @@ export const binding: PageBinding = {
       query: () => ({ filters: { reportedOnly: "true" } }),
       // The queue's saved views are over every post, not the reported ones.
       savedViews: undefined,
+      counts: [
+        { words: "count-total" },
+        { words: "count-still-shown", filters: { status: "APPROVED" } },
+      ],
     },
     detail,
   },

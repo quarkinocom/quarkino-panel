@@ -48,6 +48,7 @@ const list: ListBinding<Listed> = {
   rowId: ({ key }) => key!,
   rowName: ({ title, key }) => title || key!,
   rowParams: ({ key }) => ({ key: key! }),
+  counts: [{ words: "count-total" }],
   columns: {
     title: { value: ({ title, key }) => ({ title: title ?? "", subtitle: key }), sort: "title" },
     cur: {

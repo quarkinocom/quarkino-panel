@@ -1,10 +1,11 @@
 "use client";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import * as React from "react";
 
 import { Breadcrumb, type BreadcrumbCrumb } from "@/components/ui/breadcrumb";
 import { Button } from "@/components/ui/button";
+import { ColumnPicker } from "@/components/ui/data-table";
 import { DetailShell } from "@/components/ui/detail-shell";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ErrorState } from "@/components/ui/error-state";
@@ -12,31 +13,64 @@ import { FilterBar, type FilterDefinition } from "@/components/ui/filter-bar";
 import { HeadingLevelProvider } from "@/components/ui/heading-level";
 import type { ListScope } from "@/components/ui/list-scope";
 import { ListShell } from "@/components/ui/list-shell";
+import { ListSort } from "@/components/ui/list-sort";
 import { SkeletonText } from "@/components/ui/skeleton";
 import { useListQueryUrl } from "@/hooks/useListQueryUrl";
+import { useTablePreferences } from "@/hooks/useTablePreferences";
+import { useIsMobile } from "@/hooks/useMediaQuery";
+import { usePublishShellTitle } from "@/hooks/useShellTitle";
 import { isAppError } from "@/lib/api/app-error";
 import { clearedQuery, isFiltered, withFilter } from "@/lib/api/list-query";
 import { useSession } from "@/lib/api/react/SessionProvider";
-import { formatNumber } from "@/lib/format";
+import { cn } from "@/lib/cn";
+import { displayText, formatNumber } from "@/lib/format";
 import type { FormValues } from "@/lib/forms/types";
 
 import { ActionButton, ActionButtons, PageActions } from "./actions";
-import type { AskedAgain, FormBinding, ListBinding, RecordBinding, RecordSource } from "./binding";
+import type {
+  AskedAgain,
+  Chip,
+  FormBinding,
+  ListBinding,
+  Reading,
+  RecordBinding,
+  RecordSource,
+} from "./binding";
 import { Chips } from "./cells";
 import { useChoices } from "./choices";
 import { PageBulk, type Ticked } from "./bulk";
 import { PageIcon } from "./icons";
 import { OwnHeadingProvider, useOwnHeadingSlots } from "./own-heading";
-import { PageBlockView, PageColumns, ReadFailure } from "./blocks";
+import { PageBlockView, PageColumns, ReadFailure, TABLE_ROWS } from "./blocks";
+import { TabCount as TableTabCount, useCountLine } from "./counts";
 import { PageForm } from "./lazy-page-form";
 import { NO_SUBJECT, usePage, useRecord, type Subject } from "./PageProvider";
 import { PageTable, unasked, useRows } from "./PageTable";
 import { usePageSavedViews } from "./saved-views";
-import type { PageBlock, PageFormView, PageListView, PageRecordView, PageView } from "./schema";
+import type {
+  PageBlock,
+  PageFormView,
+  PageListView,
+  PageRecordView,
+  PageTab,
+  PageView,
+} from "./schema";
 
 const PAGE = { pageSize: 25 };
 /** The tab that narrows nothing, where a list draws tabs from a filter. */
 const ALL_TABS = "all";
+
+/** The view whose address is an edit address without its last step, if there is one. */
+export function recordViewOf(
+  views: Readonly<Record<string, PageView>>,
+  editPath: string | undefined,
+): string | undefined {
+  const own = editPath?.replace(/\/edit$/, "");
+  if (!own || own === editPath) return undefined;
+  return Object.entries(views).find(
+    ([, other]) => other.kind === "detail" && other.path === own,
+  )?.[0];
+}
 
 /** The way up from a view, in the words of the views above it. */
 function useTrail(view: PageView, here: string): BreadcrumbCrumb[] {
@@ -56,6 +90,7 @@ function PageFrame({
   subtitle,
   subject = NO_SUBJECT,
   actionsRef,
+  chips = [],
   children,
 }: {
   view: PageView;
@@ -65,29 +100,64 @@ function PageFrame({
   subject?: Subject;
   /** Where a view drawn by hand puts buttons of its own. */
   actionsRef?: (element: HTMLElement | null) => void;
+  /** Beside the title: the record's state, or that what the page makes is experimental. */
+  chips?: readonly Chip[];
   children: React.ReactNode;
 }) {
   const { t } = usePage();
   const trail = useTrail(view, title);
+  const phone = useIsMobile();
+  // A page under a list lends its title to the phone's top bar, which is then
+  // the one header there: a form's own heading steps back from the eye.
+  usePublishShellTitle(trail.length > 0 ? title : undefined);
+  const more = "more" in view ? view.more : undefined;
   return (
     <HeadingLevelProvider level={2}>
       <div className="flex flex-col gap-6">
-        {trail.length > 0 && <Breadcrumb items={trail} />}
-        <header className="flex flex-wrap items-start justify-between gap-4">
-          <div className="flex min-w-0 flex-col gap-1">
-            <h1 className="text-title-sm text-foreground font-semibold text-balance">{title}</h1>
+        {trail.length > 0 && (
+          // The phone's top bar is the way back below `lg`.
+          <div className="max-lg:hidden">
+            <Breadcrumb items={trail} />
+          </div>
+        )}
+        <header className="flex flex-col gap-4 md:flex-row md:flex-wrap md:items-start md:justify-between">
+          <div className="flex min-w-0 flex-col gap-1 md:flex-1">
+            <div className="flex items-start justify-between gap-2">
+              <div className="flex min-w-0 flex-wrap items-center gap-3">
+                <h1
+                  className={cn(
+                    "text-title-sm text-foreground font-semibold text-balance",
+                    view.kind === "form" && "max-lg:[[data-shell-title]_&]:sr-only",
+                  )}
+                >
+                  {title}
+                </h1>
+                {chips.length > 0 && <Chips chips={chips} />}
+              </div>
+              {phone && (
+                <PageActions
+                  actions={view.actions}
+                  more={more}
+                  subject={subject}
+                  title={title}
+                  part="menu"
+                />
+              )}
+            </div>
             {(subtitle || view.subtitle) && (
-              <p className="text-theme-sm text-foreground-muted max-w-prose">
+              // The whole width on a phone: a narrow column strands its last word.
+              <p className="text-theme-sm text-foreground-muted md:max-w-prose">
                 {subtitle || (view.subtitle && t(view.subtitle))}
               </p>
             )}
           </div>
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2 empty:hidden">
             <PageActions
               actions={view.actions}
-              more={"more" in view ? view.more : undefined}
+              more={more}
               subject={subject}
               title={title}
+              part={phone ? "buttons" : "all"}
             />
             {actionsRef && <div ref={actionsRef} className="contents" />}
           </div>
@@ -99,14 +169,33 @@ function PageFrame({
 }
 
 export function ListView({ view, binding }: { view: PageListView; binding: ListBinding<unknown> }) {
-  const { t, reading, params, offered } = usePage();
+  const { t, reading, params, offered, config } = usePage();
   const tPages = useTranslations("pages");
+  const { session } = useSession();
   const title = t(view.title, params);
   const [asked, ask] = useListQueryUrl(PAGE);
-  const saved = usePageSavedViews(binding.savedViews, asked, ask, PAGE);
+  // Views of a list this role may not read would be refused with it.
+  const saved = usePageSavedViews(
+    offered(binding.operation) ? binding.savedViews : undefined,
+    asked,
+    ask,
+    PAGE,
+  );
   const { query, setQuery } = saved;
   const rows = useRows(binding, query);
   const { result, error, endpoint } = rows;
+  const count = useCountLine(binding);
+  const [arranged, arrange] = useTablePreferences(`${config.id}:${view.path}`);
+  const listed = view.columns.filter(({ id }) => binding.columns[id] !== undefined);
+  const sorts = listed.flatMap(({ id, label }) => {
+    const field = binding.columns[id]?.sort;
+    return field && endpoint.sortable?.includes(field) ? [{ field, label: t(label) }] : [];
+  });
+  // The whole list's count, for the "all" tab: read whenever the list shows
+  // all of it, and kept while a view narrows it.
+  const [whole, setWhole] = React.useState<number>();
+  const counted = saved.everything ? result?.total : undefined;
+  if (counted !== undefined && counted !== whole) setWhole(counted);
 
   const [ticked, setTicked] = React.useState<Ticked>(new Map());
   const here = new Map(
@@ -116,8 +205,13 @@ export function ListView({ view, binding }: { view: PageListView; binding: ListB
     setTicked((now) => new Map([...ids].map((id) => [id, here.get(id) ?? now.get(id) ?? id])));
   const { bulk } = binding;
 
-  const offers = (view.filters ?? []).flatMap(({ id }) => {
+  // Choices this role may not read are not asked for: the answer would be a refusal.
+  const readable = (id: string) => {
     const choices = binding.filters?.[id]?.choices;
+    return choices !== undefined && offered(choices.operation) ? choices : undefined;
+  };
+  const offers = (view.filters ?? []).flatMap(({ id }) => {
+    const choices = readable(id);
     return choices ? [{ id, choices }] : [];
   });
   const { byId } = useChoices(offers);
@@ -125,6 +219,8 @@ export function ListView({ view, binding }: { view: PageListView; binding: ListB
     const own = binding.filters?.[filter.id];
     if (own?.range) return [{ key: own.key, kind: "date-range", label: t(filter.label) }];
     if (!own) return [];
+    // A filter made only of choices that cannot be read has nothing to offer.
+    if (own.choices && !own.options && !readable(filter.id)) return [];
     const options = [...(own.options?.(reading, rows.every) ?? []), ...(byId[filter.id] ?? [])];
     // One way to be on is a toggle: a select of one option says it twice.
     const toggle = options.length === 1 && !own.choices;
@@ -140,6 +236,10 @@ export function ListView({ view, binding }: { view: PageListView; binding: ListB
     />
   );
 
+  // A list that waits for a search asks nothing until then, so nothing refuses
+  // it either: a role that may not read it is told so before it types.
+  const refused =
+    !result && (error?.status === 403 || (session !== null && !offered(binding.operation)));
   // A filter that shows what the list leaves out by default, not yet asked for.
   const hidden = Object.values(binding.filters ?? {}).find(
     (filter) => filter.reveals !== undefined && query.filters?.[filter.key] === undefined,
@@ -166,10 +266,10 @@ export function ListView({ view, binding }: { view: PageListView; binding: ListB
     );
 
   // Refused is not failed: a retry would be refused again.
-  if (!result && error?.status === 403) {
+  if (refused) {
     return (
       <PageFrame view={{ ...view, actions: undefined }} title={title}>
-        <ErrorState kind="forbidden" message={error.message} />
+        <ErrorState kind="forbidden" message={error?.message} />
       </PageFrame>
     );
   }
@@ -227,6 +327,7 @@ export function ListView({ view, binding }: { view: PageListView; binding: ListB
         )
       }
       description={view.subtitle && t(view.subtitle)}
+      meta={count}
       status={
         waiting
           ? "ready"
@@ -257,7 +358,8 @@ export function ListView({ view, binding }: { view: PageListView; binding: ListB
       }
     >
       <div className="flex flex-col gap-4">
-        {saved.bar}
+        {binding.Above && <binding.Above query={query} onQueryChange={setQuery} />}
+        {saved.bar?.(whole)}
         {searchable && (
           <FilterBar
             filters={filters}
@@ -267,6 +369,24 @@ export function ListView({ view, binding }: { view: PageListView; binding: ListB
             resultCount={result?.total}
             searchPlaceholder={view.search && t(view.search)}
             searching={rows.isFetching}
+            // A phone orders its cards from the line above them, and has no columns to pick.
+            end={
+              <div className="flex items-center gap-2 max-md:hidden">
+                <ListSort
+                  fields={sorts}
+                  query={query}
+                  onQueryChange={setQuery}
+                  disabled={!result}
+                />
+                <ColumnPicker
+                  iconOnly
+                  columns={listed.map(({ id, label }) => ({ id, header: t(label) }))}
+                  preferences={arranged}
+                  onChange={arrange}
+                  lockedId={listed[0]?.id}
+                />
+              </div>
+            }
           />
         )}
         {bulk && (
@@ -297,6 +417,7 @@ export function ListView({ view, binding }: { view: PageListView; binding: ListB
             rows={rows}
             query={query}
             onQueryChange={setQuery}
+            columnPreferences={searchable ? { value: arranged, onChange: arrange } : undefined}
             empty={emptyHere}
             emptyFiltered={
               <EmptyState
@@ -321,6 +442,37 @@ export function ListView({ view, binding }: { view: PageListView; binding: ListB
   );
 }
 
+/**
+ * The count beside a tab's name: what the binding says the record carries, or
+ * else the total of the one table the tab holds. A tab of several tables, or
+ * of none, is not counted, since nothing says which of them it would be.
+ */
+function badgeOf(tab: PageTab, binding: RecordBinding<unknown>, record: unknown): React.ReactNode {
+  const own = binding.badges?.[tab.id];
+  if (own === false) return undefined;
+  if (own) return own(record as never) ?? undefined;
+  const tables = [...tab.main, ...(tab.side ?? [])].flatMap((block) => {
+    const bound = binding.blocks[`${tab.id}.${block.id}`];
+    return bound && (bound.kind === "table" || bound.kind === "timeline") ? [bound] : [];
+  });
+  return tables.length === 1 ? <TableTabCount source={tables[0]!} rows={TABLE_ROWS} /> : undefined;
+}
+
+/** Asks a binding's `useClosed`, as a hook, for one record. */
+function Closable<T>({
+  useClosed,
+  record,
+  reading,
+  children,
+}: {
+  useClosed: (record: T, reading: Reading) => string | null | undefined;
+  record: T;
+  reading: Reading;
+  children: (closed: string | null | undefined) => React.ReactNode;
+}) {
+  return <>{children(useClosed(record, reading))}</>;
+}
+
 /** The count beside a tab's name, once it is read. */
 function TabCount({ source }: { source: RecordSource<number | null> }) {
   const { reading } = usePage();
@@ -337,7 +489,9 @@ export function RecordView({
 }) {
   const { binding: page, offered, params, reading, t, viewHref } = usePage();
   const tPages = useTranslations("pages");
+  const locale = useLocale();
   const { record, data, error, refetch } = useRecord(binding.source);
+  const phone = useIsMobile();
 
   const ready = record !== undefined && record !== null;
   const counted = useRecord(ready ? binding.counts : undefined).record;
@@ -348,6 +502,8 @@ export function RecordView({
     tab.href ? [{ id: tab.id, label: t(tab.label), href: tab.href }] : [],
   );
   const title = ready && binding.title ? binding.title(record, reading) : t(view.title);
+  // The record's name in the phone's top bar, once it is known.
+  usePublishShellTitle(ready && view.back ? title : undefined);
   const trail = useTrail(view, title);
   const subject: Subject = {
     record,
@@ -406,7 +562,9 @@ export function RecordView({
       subtitle={
         (words || rest.length > 0) && (
           <span className="flex flex-wrap items-center gap-2">
-            {words && <span dir="auto">{words}</span>}
+            {/* The page's direction, not the first letter's: a line that opens
+                on a Latin key is still a Persian line, and the key is isolated. */}
+            {words && <span>{displayText(words, { locale })}</span>}
             <Chips chips={rest} />
           </span>
         )
@@ -423,7 +581,24 @@ export function RecordView({
         )
       }
       actions={
-        <PageActions actions={view.actions} more={view.more} subject={subject} title={title} />
+        <PageActions
+          actions={view.actions}
+          more={view.more}
+          subject={subject}
+          title={title}
+          part={phone ? "buttons" : "all"}
+        />
+      }
+      menu={
+        phone && (
+          <PageActions
+            actions={view.actions}
+            more={view.more}
+            subject={subject}
+            title={title}
+            part="menu"
+          />
+        )
       }
       links={ready ? links : []}
       tabs={
@@ -433,8 +608,10 @@ export function RecordView({
               label: t(tab.label),
               badge: binding.tabCounts?.[tab.id] ? (
                 <TabCount source={binding.tabCounts[tab.id]!} />
+              ) : counted && tab.id in counted ? (
+                (counted[tab.id] ?? undefined)
               ) : (
-                (counted?.[tab.id] ?? undefined)
+                badgeOf(tab, binding, record)
               ),
               content: (
                 <PageColumns
@@ -450,13 +627,33 @@ export function RecordView({
   // A page of blocks is one page: a single tab would lead only to itself.
   if (ready && view.kind === "blocks" && own.length === 1 && links.length === 0) {
     const [only] = own;
-    return (
+    const page = (
       <PageFrame view={view} title={title} subject={subject}>
         <PageColumns
           main={blocks(only!.id, only!.main)}
           side={only!.side && blocks(only!.id, only!.side)}
         />
       </PageFrame>
+    );
+    if (!binding.useClosed) return page;
+    return (
+      <Closable useClosed={binding.useClosed} record={record} reading={reading}>
+        {(closed) =>
+          closed === null ? (
+            page
+          ) : (
+            // Nothing to do here for this record: what is said is why, and
+            // nothing is offered that would only be refused.
+            <PageFrame view={{ ...view, actions: undefined, more: undefined }} title={title}>
+              {closed === undefined ? (
+                <SkeletonText lines={3} />
+              ) : (
+                <EmptyState title={closed} action={null} />
+              )}
+            </PageFrame>
+          )
+        }
+      </Closable>
     );
   }
   if (ready && view.callout) {
@@ -486,7 +683,8 @@ export function FormView({
   binding: FormBinding<unknown>;
   editing: boolean;
 }) {
-  const { params, offered, perform, reading, t, tools } = usePage();
+  const { config, params, offered, perform, reading, t, tools } = usePage();
+  const tPages = useTranslations("pages");
   const { session } = useSession();
   const edit = editing ? binding.edit : undefined;
   const start = editing ? undefined : binding.from?.(params);
@@ -503,6 +701,10 @@ export function FormView({
       : t(view.title, { ...params, name: "" });
 
   const back = view.back;
+  // A saved edit goes back to the record it changed, when the page has one:
+  // the view at the edit's own address without its last step. A form that is
+  // new and edit at once is backed by the list, where an edit was not begun.
+  const opened = editing ? recordViewOf(config.views, view.editPath) : undefined;
 
   const send = async (values: FormValues) => {
     const parts = edit ? edit.request(values, params, record) : binding.request?.(values, params);
@@ -518,6 +720,7 @@ export function FormView({
       throw error;
     }
     if (!edit && binding.after) binding.after(answer as never, tools);
+    else if (edit && opened) tools.go(opened, params);
     else if (back) tools.go(back);
   };
 
@@ -574,8 +777,29 @@ export function FormView({
     );
   };
 
+  // What the form is about, for the actions behind `⋯`, which only an edit has.
+  const subject: Subject =
+    edit && loaded ? { record, name: edit.name(record), params } : NO_SUBJECT;
+  const chips: Chip[] = [
+    ...(edit && loaded ? (edit.chips?.(record, reading) ?? []) : []),
+    // A resource the backend still calls experimental says so where it is made.
+    ...(operation?.experimental
+      ? [{ label: tPages("experimental"), tone: "warning" as const }]
+      : []),
+  ];
+
   return (
-    <PageFrame view={edit ? { ...view, subtitle: undefined } : view} title={title}>
+    <PageFrame
+      // `⋯` acts on the record, so it waits for it: a new form has none.
+      view={
+        edit
+          ? { ...view, subtitle: undefined, more: loaded ? view.more : undefined }
+          : { ...view, more: undefined }
+      }
+      title={title}
+      subject={subject}
+      chips={chips}
+    >
       {body()}
     </PageFrame>
   );

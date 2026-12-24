@@ -297,6 +297,10 @@
     "resource.service_clients": ["کلاینت‌های سرویس", "Service clients"],
     "resource.webhooks": ["وب‌هوک‌ها", "Webhooks"],
     "resource.realtime": ["اتصال‌های زنده", "Live connections"],
-    "resource.broadcasts": ["پیام‌های انبوه", "Broadcasts"]
+    "resource.broadcasts": ["پیام‌های انبوه", "Broadcasts"],
+    "count-total": [
+      "{count, plural, other {# نقش}}",
+      "{count, plural, one {# role} other {# roles}}"
+    ]
   }
 }

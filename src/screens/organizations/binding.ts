@@ -8,6 +8,7 @@ import {
   updateOrganization,
 } from "@/lib/api/generated/quarkino-operations";
 import type { Answer, Body, Row } from "@/lib/api/shapes";
+import { formatDate } from "@/lib/format";
 import type { FormValues } from "@/lib/forms/types";
 import type {
   Chip,
@@ -75,6 +76,7 @@ const list: ListBinding<Listed> = {
   rowId: (org) => org.id,
   rowName: (org) => org.name,
   rowParams: ({ id }) => ({ id }),
+  counts: [{ words: "count-total" }],
   columns: {
     name: {
       value: (org, { words }) => ({
@@ -177,7 +179,12 @@ const detail: RecordBinding<Org> = {
     pick: (answer: Answer<"getOrganization">) => answer.organization,
   },
   title: (org) => org.name,
-  subtitle: (org, { words }) => words("detail-sub", { key: org.key, count: org.memberCount }),
+  subtitle: (org, { words, locale }) =>
+    words("detail-sub", {
+      key: org.key,
+      count: org.memberCount,
+      date: formatDate(org.createdAt, { locale }),
+    }),
   chips: standing,
   blocks: {
     "overview.particulars": {

@@ -966,6 +966,21 @@ export function isolateLatin(text: string): string {
   return text.replace(LATIN_RUN, (run) => (LATIN_LETTER.test(run) ? `${LRI}${run}${PDI}` : run));
 }
 
+/**
+ * The direction of a piece of text somebody else named — a field's label, its
+ * help, a server's message — read from its script rather than from its first
+ * letter.
+ *
+ * `dir="auto"` takes the first strong letter, so a Persian line that opens on
+ * a Latin word («JSONL برای …») is laid out left to right and reads backwards.
+ * Any Arabic-script letter makes the text right to left; anything else keeps
+ * `auto`, which is what an English label inside a Persian form needs. Pair it
+ * with `isolateLatin` on the text, so the Latin runs keep their own order.
+ */
+export function scriptDirection(text: unknown): "rtl" | "auto" {
+  return typeof text === "string" && ARABIC_RANGE.test(text) ? "rtl" : "auto";
+}
+
 /** «→» is «←» in Persian. Other locales keep the arrow they were given. */
 export function directionalArrows(text: string, { locale }: Pick<FormatOptions, "locale">): string {
   return writesRightToLeft(locale) ? text.replace(/\u2192/g, "\u2190") : text;

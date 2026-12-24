@@ -118,7 +118,7 @@
   },
   "tables": {
     "data": {
-      "record-count": "{count, number} records",
+      "showing": "Showing {from, number}–{to, number} of {total, number}",
       "page-size": "Rows per page",
       "sort-asc": "Sort ascending",
       "sort-desc": "Sort descending",
@@ -236,7 +236,7 @@
     },
     "save-bar": {
       "cancel": "Cancel",
-      "unsaved": "You have unsaved changes",
+      "unsaved": "Unsaved changes",
       "conflict-title": "Someone else saved this first",
       "conflict-body": "Your changes are still here and were not saved. Look at the new version before you save again.",
       "conflict-reload": "See the new version"
@@ -844,6 +844,8 @@
     "not-ok": "Failed",
     "no-reason": "The server gave no reason.",
     "dismiss": "Dismiss",
+    "choose": "Choose…",
+    "loading": "Reading the choices…",
     "results": "Result for each record"
   },
   "forms": {
@@ -916,7 +918,13 @@
       "sms-gsm7": "Latin letters only: one message holds {single, number} characters, or {each, number} each when it is split.",
       "sms-ucs2": "With Persian letters or emoji, one message holds {single, number} characters, or {each, number} each when it is split.",
       "cut": "Longer than {max, number} characters: the rest is cut off when it is sent."
-    }
+    },
+    "switch-on": "On",
+    "switch-off": "Off",
+    "leave-title": "Leave without saving?",
+    "leave-body": "What you changed on this page is not saved yet and would be lost.",
+    "leave-confirm": "Leave without saving",
+    "leave-stay": "Stay on the page"
   },
   "filters": {
     "search": "Search",
@@ -933,11 +941,13 @@
   },
   "views": {
     "no-view": "All records",
+    "all": "All",
     "none-saved": "No saved views yet",
     "modified": "Modified",
     "save-changes": "Save changes",
     "discard": "Discard",
     "save-as": "Save as…",
+    "save-this": "Save this view",
     "save": "Save view",
     "name": "View name",
     "scope": "Who can see it",
@@ -1149,6 +1159,7 @@
   },
   "pagination": {
     "label": "Pagination",
+    "first": "First page",
     "previous": "Previous page",
     "next": "Next page",
     "page": "Page {page, number}",
@@ -1376,7 +1387,8 @@
     "full": "No more than {max, number} tags.",
     "count": "{count, number} of {max, number}",
     "hint": "Enter or a comma adds a tag. Backspace removes the last one.",
-    "list-separator": ", "
+    "list-separator": ", ",
+    "add": "Add"
   },
   "connection": {
     "offline": "You may be offline. What you change now may not be saved until the connection is back.",
@@ -1418,7 +1430,11 @@
     "file-later-body": "It takes longer than a moment. It will be under Exports once it is ready.",
     "toman": "Toman",
     "minor-units": "{amount} {currency}, in its smallest unit",
-    "all": "All"
+    "undo": "Undo",
+    "undone": "Undone",
+    "undo-failed": "It could not be undone. Look at it again.",
+    "all": "All",
+    "experimental": "Experimental"
   },
   "screens": {
     "currencies": {
@@ -1681,7 +1697,8 @@
         "symbol-before": "{symbol} (before)",
         "symbol-after": "{symbol} (after)",
         "sample-before": "{symbol}{amount}",
-        "sample-after": "{amount} {symbol}"
+        "sample-after": "{amount} {symbol}",
+        "count-total": "{count, plural, one {# currency} other {# currencies}}"
       }
     },
     "my-account": {
@@ -2641,7 +2658,9 @@
           "platform": "Platform",
           "security": "Security",
           "wallet": "Wallet"
-        }
+        },
+        "count-total": "{count, plural, one {# feature} other {# features}}",
+        "count-on": "{count, plural, other {# on}}"
       }
     },
     "divisions": {
@@ -3187,7 +3206,8 @@
         "leave": "Leave without saving?",
         "leave-body": "The changes in this group are not saved yet and would be lost.",
         "leave-anyway": "Leave",
-        "acting-in": "Each value is saved on its own. You are acting in “{name}”: overridable values change for this organisation only."
+        "acting-in": "Each value is saved on its own. You are acting in “{name}”: overridable values change for this organisation only.",
+        "count-total": "{count, plural, one {# setting} other {# settings}}"
       }
     },
     "instance": {
@@ -3485,7 +3505,8 @@
         "point-entry": "Entry",
         "point-entries": "Composed into it",
         "point-empty": "Nothing is composed into it",
-        "point-replacement": "Use instead"
+        "point-replacement": "Use instead",
+        "count-failed": "{count, plural, one {# failed job} other {# failed jobs}}"
       }
     },
     "upload-policies": {
@@ -3792,7 +3813,8 @@
           "payment_receipt": "Payment receipt",
           "ugc_attachment": "Public-post attachment"
         },
-        "key-and-count": "{key} · {count, plural, one {# file accepted} other {# files accepted}}"
+        "key-and-count": "{key} · {count, plural, one {# file accepted} other {# files accepted}}",
+        "count-total": "{count, plural, one {# policy} other {# policies}}"
       }
     },
     "documents": {
@@ -4141,7 +4163,8 @@
         "from-date": "From {date}",
         "no-versions": "No versions yet",
         "nothing-to-read": "No version is in force, so there is no text to read.",
-        "new-version": "New version"
+        "new-version": "New version",
+        "count-total": "{count, plural, one {# document} other {# documents}}"
       }
     },
     "service-clients": {
@@ -4422,7 +4445,8 @@
         "key-box": "The whole key",
         "key-copy": "Copy the key",
         "key-copied": "Copied",
-        "key-callout": "If it is lost, issue a new key and revoke this one."
+        "key-callout": "If it is lost, issue a new key and revoke this one.",
+        "count-total": "{count, plural, one {# client} other {# clients}}"
       }
     },
     "users": {
@@ -4446,6 +4470,9 @@
             },
             "status": {
               "label": "Status"
+            },
+            "joined": {
+              "label": "Joined"
             }
           },
           "search": "Search by name, email or phone",
@@ -4523,6 +4550,9 @@
               "side": {
                 "roles": {
                   "title": "Roles"
+                },
+                "customer-groups": {
+                  "title": "Customer groups"
                 },
                 "outside-identities": {
                   "title": "Outside identities",
@@ -4923,7 +4953,13 @@
           "cancelled": "Cancelled",
           "refunded": "Refunded"
         },
-        "no-orders": "No orders yet"
+        "no-orders": "No orders yet",
+        "no-groups": "In no customer group",
+        "default-group": "Default group",
+        "tax-exempt": "Tax exempt",
+        "default-role": "Default role",
+        "count-total": "{count, plural, one {# account} other {# accounts}}",
+        "count-admins": "{count, plural, one {# admin} other {# admins}}"
       }
     },
     "profile-fields": {
@@ -5338,7 +5374,8 @@
           "support": {
             "name": "Support"
           }
-        }
+        },
+        "count-total": "{count, plural, one {# field} other {# fields}}"
       }
     },
     "security": {
@@ -5620,29 +5657,33 @@
         "refuses": "Refuses",
         "lets-through": "Lets through",
         "hourly": "Counters are hourly: a “60 minute” window starts at the top of an hour and may span two.",
+        "how": {
+          "google": "Google",
+          "otp": "One-time code",
+          "password": "Password"
+        },
         "sensitive": {
           "auth": {
-            "sign_in": "Sign in",
             "otp_request": "Request a one-time code",
             "otp_verify": "Verify a one-time code",
-            "password_reset": "Reset a password"
+            "password_reset": "Reset a password",
+            "sign_in": "Sign in"
           },
           "commerce": {
             "payment_attempt": "Attempt a payment"
           },
-          "media": {
-            "public_upload": "Upload a file publicly"
-          },
           "engagement": {
             "form_submission": "Submit a form",
             "reaction": "React to content"
+          },
+          "media": {
+            "public_upload": "Upload a file publicly"
           }
         },
-        "how": {
-          "password": "Password",
-          "otp": "One-time code",
-          "google": "Google"
-        }
+        "count-total": "{count, plural, one {# active block} other {# active blocks}}",
+        "count-attempts": "{count, plural, one {# sign-in attempt} other {# sign-in attempts}}",
+        "count-admin": "{count, plural, other {# in the admin panel}}",
+        "count-failed": "{count, plural, other {# failed}}"
       }
     },
     "organizations": {
@@ -6197,7 +6238,7 @@
         "accepted": "Accepted",
         "revoked": "Revoked",
         "no-role": "No role",
-        "detail-sub": "Key {key} • {count, number} members",
+        "detail-sub": "Key {key} • {count, number} members • created {date}",
         "no-members": "No members yet",
         "no-invitations": "No invitations have been sent",
         "no-keys": "No keys have been issued yet",
@@ -6221,7 +6262,8 @@
           "support": {
             "name": "Support"
           }
-        }
+        },
+        "count-total": "{count, plural, one {# organisation} other {# organisations}}"
       }
     },
     "roles": {
@@ -6729,7 +6771,8 @@
           "webhooks": "Webhooks",
           "realtime": "Live connections",
           "broadcasts": "Broadcasts"
-        }
+        },
+        "count-total": "{count, plural, one {# role} other {# roles}}"
       }
     },
     "taxonomies": {
@@ -6973,15 +7016,15 @@
                 "icon": {
                   "label": "Icon"
                 },
-                "meta": {
-                  "label": "Custom data for the storefront"
-                },
                 "spec": {
                   "label": "Spec form"
                 },
                 "active": {
                   "label": "Active",
                   "help": "Off: the branch is hidden from the site tree."
+                },
+                "meta": {
+                  "label": "Custom data for the storefront"
                 }
               }
             }
@@ -7056,7 +7099,8 @@
         "edit-toast": "Changes saved",
         "term-edit-title": "Edit “{name}”",
         "term-edit-submit": "Save",
-        "term-edit-toast": "Term saved"
+        "term-edit-toast": "Term saved",
+        "count-total": "{count, plural, one {# taxonomy} other {# taxonomies}}"
       }
     },
     "menus": {
@@ -7298,7 +7342,7 @@
               "label": "Opens in"
             },
             "rel": {
-              "label": "rel",
+              "label": "Link relation (rel)",
               "placeholder": "noopener"
             },
             "config": {
@@ -7419,7 +7463,8 @@
         "hidden": "Item hidden",
         "pick-item": "Pick an item to see its actions. Move it with Alt and the arrow keys.",
         "branch-size": "{count, plural, =0 {It has nothing below it.} one {# item below it goes too.} other {# items below it go too.}}",
-        "menu-items": "{count, plural, =0 {No items go with it.} one {# item goes with it.} other {# items go with it.}}"
+        "menu-items": "{count, plural, =0 {No items go with it.} one {# item goes with it.} other {# items go with it.}}",
+        "count-total": "{count, plural, one {# menu} other {# menus}}"
       }
     },
     "submissions": {
@@ -7489,6 +7534,17 @@
               "toast": "Archived"
             }
           },
+          "bulk": {
+            "mark-read": {
+              "label": "Mark read"
+            },
+            "mark-unread": {
+              "label": "Mark unread"
+            },
+            "set-status": {
+              "label": "Set status"
+            }
+          },
           "empty": {
             "title": "No leads yet",
             "body": "When someone sends one of your published forms, it shows up here. Build and publish a form first."
@@ -7525,6 +7581,11 @@
               "side": {
                 "sender": {
                   "title": "Sender",
+                  "actions": {
+                    "open-the-account": {
+                      "label": "Open the account"
+                    }
+                  },
                   "rows": {
                     "account": {
                       "label": "Account"
@@ -7667,7 +7728,11 @@
         "no-answer": "No answer",
         "file-answer": "Private file • {id}",
         "received": "Received {date}",
-        "file-note": "A file the sender attached cannot be opened in the panel."
+        "file-note": "A file the sender attached cannot be opened in the panel.",
+        "leads": "{count, plural, one {one lead} other {# leads}}",
+        "bulk-status": "New status",
+        "count-total": "{count, plural, one {# lead} other {# leads}}",
+        "count-unread": "{count, plural, other {# unread}}"
       }
     },
     "forms": {
@@ -7714,6 +7779,9 @@
             "export-leads": {
               "label": "Export leads"
             },
+            "see-its-leads": {
+              "label": "See its leads"
+            },
             "delete": {
               "label": "Delete"
             }
@@ -7727,7 +7795,7 @@
           }
         },
         "edit": {
-          "title": "Edit “{name}”",
+          "title": "{name}",
           "actions": {
             "export-leads": {
               "label": "Export leads"
@@ -7737,6 +7805,18 @@
             "where-this-form-is-used": {
               "title": "Questions in this form",
               "note": "Each save of the questions replaces the whole set."
+            }
+          },
+          "more": {
+            "disable": {
+              "label": "Disable"
+            },
+            "back-to-draft": {
+              "label": "Back to draft",
+              "toast": "Back to draft; the public address is closed"
+            },
+            "delete-form": {
+              "label": "Delete"
             }
           },
           "sections": {
@@ -7905,6 +7985,11 @@
               "body": "This question is shared by every form that uses it, and a change to it reaches all of them."
             }
           },
+          "more": {
+            "delete": {
+              "label": "Delete"
+            }
+          },
           "sections": {
             "question": {
               "title": "Question",
@@ -8062,7 +8147,9 @@
         "used-in-first": "Take it out of these forms before deleting it.",
         "used-in-unread": "Which forms hold this question could not be read. If one does, the delete is refused.",
         "required-here": "Required",
-        "field-edit-title": "Edit “{name}”"
+        "field-edit-title": "Edit “{name}”",
+        "count-total": "{count, plural, one {# form} other {# forms}}",
+        "count-questions": "{count, plural, one {# question} other {# questions}}"
       }
     },
     "layout-templates": {
@@ -8332,7 +8419,8 @@
         "column-line": "Column {n, number}: {blocks}",
         "empty-column": "empty",
         "with-data": "{name} (with default data)",
-        "rows-label": "Rows of “{name}”"
+        "rows-label": "Rows of “{name}”",
+        "count-total": "{count, plural, one {# template} other {# templates}}"
       }
     },
     "media": {
@@ -8731,8 +8819,6 @@
         "no-usages": "No record is attached to this file",
         "no-orphans": "No unused files",
         "no-preview": "This kind of file has no preview.",
-        "focal-at": "{x} from the left, {y} from the top",
-        "preview-failed": "The picture of this file could not be loaded. The file itself is still there.",
         "open-original": "Open the original",
         "poster-choose": "Choose poster",
         "poster-change": "Change poster",
@@ -8751,7 +8837,10 @@
         "pictures": "Pictures",
         "no-pictures": "No pictures were found.",
         "remove-poster": "Remove the poster",
-        "poster-removed": "Poster removed"
+        "poster-removed": "Poster removed",
+        "focal-at": "{x} from the left, {y} from the top",
+        "preview-failed": "The picture of this file could not be loaded. The file itself is still there.",
+        "count-total": "{count, plural, one {# file} other {# files}}"
       }
     },
     "links": {
@@ -9560,7 +9649,11 @@
         "hand-picked": "hand-picked key",
         "expires": "Expires {when}",
         "clicks": "Clicks",
-        "clicks-total": "{count, number} clicks in this window · {lifetime, number} lifetime"
+        "clicks-total": "{count, number} clicks in this window · {lifetime, number} lifetime",
+        "count-total": "{count, plural, one {# rule} other {# rules}}",
+        "count-patterns": "{count, plural, one {# pattern} other {# patterns}}",
+        "count-not-found": "{count, plural, other {# waiting}}",
+        "count-short-links": "{count, plural, one {# link} other {# links}}"
       }
     },
     "translation": {
@@ -10061,7 +10154,9 @@
         "characters": "{count, number} characters",
         "source-shows": "The source fills what is empty",
         "nothing-to-do-body": "Each entry chosen is translated already, or has nothing to translate.",
-        "file-more": "{count, plural, one {{count, number} more problem} other {{count, number} more problems}}"
+        "file-more": "{count, plural, one {{count, number} more problem} other {{count, number} more problems}}",
+        "count-review": "{count, plural, one {# draft with machine text} other {# drafts with machine text}}",
+        "count-terms": "{count, plural, one {# term} other {# terms}}"
       }
     },
     "content-types": {
@@ -10925,22 +11020,26 @@
         "on": "On",
         "nothing-changed": "You have not changed anything yet.",
         "source-line-kind": "Kinds of order line",
-        "type-TEXT": "Short text",
-        "type-TEXTAREA": "Long text",
-        "type-RICHTEXT": "Formatted text",
-        "type-NUMBER": "Number",
+        "type-ALBUM": "Album",
         "type-BOOLEAN": "Yes/no",
         "type-DATE": "Date",
-        "type-SELECT": "Single choice",
-        "type-MULTISELECT": "Multiple choice",
-        "type-IMAGE": "Image",
         "type-GALLERY": "Gallery",
-        "type-ALBUM": "Album",
-        "type-VIDEO": "Video",
-        "type-URL": "Web address",
-        "type-REFERENCE": "Reference to an entry",
         "type-GROUP": "Field group",
-        "type-TAXONOMY": "Taxonomy"
+        "type-IMAGE": "Image",
+        "type-MULTISELECT": "Multiple choice",
+        "type-NUMBER": "Number",
+        "type-REFERENCE": "Reference to an entry",
+        "type-RICHTEXT": "Formatted text",
+        "type-SELECT": "Single choice",
+        "type-TAXONOMY": "Taxonomy",
+        "type-TEXT": "Short text",
+        "type-TEXTAREA": "Long text",
+        "type-URL": "Web address",
+        "type-VIDEO": "Video",
+        "count-total": "{count, plural, one {# type} other {# types}}",
+        "count-blocks": "{count, plural, one {# block} other {# blocks}}",
+        "count-fields": "{count, plural, one {# active field} other {# active fields}}",
+        "count-sets": "{count, plural, one {# set} other {# sets}}"
       }
     },
     "entries": {
@@ -11030,8 +11129,14 @@
             "duplicate": {
               "label": "Duplicate"
             },
+            "label": {
+              "label": "Apply a label"
+            },
             "move-to-trash": {
               "label": "Move to trash"
+            },
+            "remove-a-label": {
+              "label": "Remove a label"
             }
           },
           "empty": {
@@ -11096,10 +11201,6 @@
             },
             "change-pin": {
               "label": "Pin to the top"
-            },
-            "unpin": {
-              "label": "Unpin",
-              "toast": "Unpinned in every language"
             },
             "move-in-the-page-tree": {
               "label": "Move in the page tree"
@@ -12091,7 +12192,16 @@
         "shape-8-4": "Wide, then narrow",
         "shape-4-8": "Narrow, then wide",
         "shape-9-3": "Very wide, then narrow",
-        "shape-3-9": "Narrow, then very wide"
+        "shape-3-9": "Narrow, then very wide",
+        "bulk-label": "Label",
+        "preset-drafts": "Drafts",
+        "preset-published": "Published",
+        "preset-templates": "Templates",
+        "preset-mine": "My entries",
+        "layout-closed": "The type “{type}” is not built of rows and columns, so this entry has no layout. Turn the layout on in the type’s settings if it needs one.",
+        "count-total": "{count, plural, one {# entry} other {# entries}}",
+        "count-drafts": "{count, plural, one {# draft} other {# drafts}}",
+        "count-in-trash": "{count, plural, one {# entry in the trash} other {# entries in the trash}}"
       }
     },
     "newsletter": {
@@ -12110,6 +12220,9 @@
             },
             "source": {
               "label": "Source"
+            },
+            "joined": {
+              "label": "Joined"
             }
           },
           "search": "Search email addresses",
@@ -12181,7 +12294,9 @@
         "close": "Close",
         "open-account": "Open the account",
         "erased-account": "Erased account",
-        "row-note": "No full consent history is available; only the latest times of confirming and leaving are kept."
+        "row-note": "No full consent history is available; only the latest times of confirming and leaving are kept.",
+        "count-total": "{count, plural, one {# address} other {# addresses}}",
+        "count-subscribed": "{count, plural, other {# subscribed}}"
       }
     },
     "campaigns": {
@@ -12329,8 +12444,20 @@
                   "label": "Scope"
                 },
                 "targets": {
-                  "label": "Targets",
-                  "help": "Type each one and press Enter. Up to 500; a scope with targets needs at least one."
+                  "label": "Term ids",
+                  "help": "Type each term’s id; up to 500."
+                },
+                "target-types": {
+                  "label": "Content types",
+                  "help": "Pick from the list; up to 500."
+                },
+                "target-entries": {
+                  "label": "Entries",
+                  "help": "Find them by title; up to 500."
+                },
+                "target-lists": {
+                  "label": "Price lists",
+                  "help": "Pick from the list; up to 500."
                 }
               }
             },
@@ -12403,7 +12530,19 @@
                   "label": "Scope"
                 },
                 "targets": {
-                  "label": "Targets"
+                  "label": "Term ids"
+                },
+                "target-types": {
+                  "label": "Content types",
+                  "help": "Pick from the list; up to 500."
+                },
+                "target-entries": {
+                  "label": "Entries",
+                  "help": "Find them by title; up to 500."
+                },
+                "target-lists": {
+                  "label": "Price lists",
+                  "help": "Pick from the list; up to 500."
                 }
               }
             },
@@ -12480,7 +12619,8 @@
         "typed-note": "To confirm, type the campaign’s key.",
         "kind-percent": "Percent off",
         "kind-fixed": "Fixed amount off",
-        "kind-override": "Price override"
+        "kind-override": "Price override",
+        "count-total": "{count, plural, one {# campaign} other {# campaigns}}"
       }
     },
     "broadcasts": {
@@ -12636,6 +12776,11 @@
                     },
                     "loc": {
                       "label": "Locale"
+                    }
+                  },
+                  "rowActions": {
+                    "open-the-account": {
+                      "label": "Open the account"
                     }
                   }
                 }
@@ -12799,7 +12944,8 @@
           "all_users": "Every customer",
           "with_identity": "Accounts known at an identity provider"
         },
-        "channel-choice": "{name} ({kind})"
+        "channel-choice": "{name} ({kind})",
+        "count-total": "{count, plural, one {# broadcast} other {# broadcasts}}"
       }
     },
     "ugc": {
@@ -13112,7 +13258,11 @@
         "detail-sub": "On {entry}",
         "official-reply": "Official reply",
         "likes": "{likes, number} / {dislikes, number}",
-        "posts": "{count, plural, one {one post} other {# posts}}"
+        "posts": "{count, plural, one {one post} other {# posts}}",
+        "count-total": "{count, plural, one {# post} other {# posts}}",
+        "count-waiting": "{count, plural, other {# waiting for review}}",
+        "count-profiles": "{count, plural, one {# profile} other {# profiles}}",
+        "count-profiles-waiting": "{count, plural, other {# waiting}}"
       }
     },
     "ugc-reported": {
@@ -13352,7 +13502,9 @@
         "detail-sub": "On {entry}",
         "official-reply": "Official reply",
         "likes": "{likes, number} / {dislikes, number}",
-        "posts": "{count, plural, one {one post} other {# posts}}"
+        "posts": "{count, plural, one {one post} other {# posts}}",
+        "count-total": "{count, plural, one {# reported post} other {# reported posts}}",
+        "count-still-shown": "{count, plural, other {# still shown}}"
       }
     },
     "inventory": {
@@ -14250,7 +14402,12 @@
           "damaged": "Damaged",
           "lost": "Lost",
           "stolen": "Stolen"
-        }
+        },
+        "count-total": "{count, plural, one {# unit} other {# units}}",
+        "count-low": "{count, plural, other {# low}}",
+        "count-out": "{count, plural, other {# out}}",
+        "count-stocktakes": "{count, plural, one {# stocktake} other {# stocktakes}}",
+        "count-open-stocktakes": "{count, plural, other {# open}}"
       }
     },
     "shipping": {
@@ -14901,12 +15058,7 @@
               "label": "To",
               "help": "Before midnight."
             },
-            "on": {
-              "label": "On"
-            },
             "days": {
-              "label": "Days offered",
-              "help": "None ticked means every day the method delivers.",
               "options": {
                 "saturday": {
                   "label": "Saturday"
@@ -14929,7 +15081,12 @@
                 "friday": {
                   "label": "Friday"
                 }
-              }
+              },
+              "label": "Days offered",
+              "help": "None ticked means every day the method delivers."
+            },
+            "on": {
+              "label": "On"
             }
           },
           "title": "New slot",
@@ -14954,12 +15111,7 @@
               "label": "To",
               "help": "Before midnight."
             },
-            "on": {
-              "label": "On"
-            },
             "days": {
-              "label": "Days offered",
-              "help": "None ticked means every day the method delivers.",
               "options": {
                 "saturday": {
                   "label": "Saturday"
@@ -14982,7 +15134,12 @@
                 "friday": {
                   "label": "Friday"
                 }
-              }
+              },
+              "label": "Days offered",
+              "help": "None ticked means every day the method delivers."
+            },
+            "on": {
+              "label": "On"
             }
           },
           "title": "Slot {name}",
@@ -15335,6 +15492,7 @@
         "setting-yes": "Yes",
         "setting-no": "No",
         "places-failed": "The list of countries and provinces could not be read. What is chosen stays; try again later.",
+        "every-day": "Every day",
         "iso-day": {
           "1": "Mon",
           "2": "Tue",
@@ -15343,8 +15501,7 @@
           "5": "Fri",
           "6": "Sat",
           "7": "Sun"
-        },
-        "every-day": "Every day"
+        }
       }
     },
     "spec-forms": {
@@ -15749,7 +15906,8 @@
         "edit-title": "Edit “{name}”",
         "edit-submit": "Save",
         "edit-toast": "Key saved",
-        "unit": "Unit"
+        "unit": "Unit",
+        "count-total": "{count, plural, one {# form} other {# forms}}"
       }
     },
     "notifications": {
@@ -16711,9 +16869,6 @@
           "PUSH_FCM": "Notifications in your mobile app, through your Firebase project.",
           "CHAT_BOT_API": "Messages in Telegram or Bale, from your own bot."
         },
-        "option": {
-          "dialect": {}
-        },
         "hint": {
           "port": "Usually 587. If your mail host says 465, use that.",
           "fromName": "The name people see beside the email, such as your shop’s name.",
@@ -16736,13 +16891,6 @@
           "fromNumber": "+983000505",
           "subject": "mailto:admin@example.com"
         },
-        "insert-variable": "Insert a variable",
-        "message-title": "Title",
-        "subject-unsent": "Not sent with the message: it is how this text is told apart in the panel. Up to 300 characters.",
-        "body-email-help": "Pictures, tables and colours are not kept in emails, so they are not offered here.",
-        "body-sms-help": "Sent as one paragraph of plain text: line breaks become spaces. Variables are counted as written; the values that replace them change the length.",
-        "body-chat-help": "Plain text. *bold*, _italic_ and [label](https://address) are formatted by the messenger; put \\ before one of these marks to show it as it is.",
-        "body-line-help": "Sent as one paragraph of plain text: line breaks become spaces.",
         "no-providers": "No provider is available",
         "no-providers-body": "None of the modules switched on here sends messages. Switch one on in the features to set up a channel.",
         "shape": {
@@ -16754,7 +16902,18 @@
           "fcm_project_id": "Small letters, digits and hyphens, 6 to 30 characters, starting with a letter.",
           "fcm_client_email": "A service account address ending in .iam.gserviceaccount.com.",
           "dialect_pattern": "Write telegram or bale."
-        }
+        },
+        "body-chat-help": "Plain text. *bold*, _italic_ and [label](https://address) are formatted by the messenger; put \\ before one of these marks to show it as it is.",
+        "body-email-help": "Pictures, tables and colours are not kept in emails, so they are not offered here.",
+        "body-line-help": "Sent as one paragraph of plain text: line breaks become spaces.",
+        "body-sms-help": "Sent as one paragraph of plain text: line breaks become spaces. Variables are counted as written; the values that replace them change the length.",
+        "insert-variable": "Insert a variable",
+        "message-title": "Title",
+        "subject-unsent": "Not sent with the message: it is how this text is told apart in the panel. Up to 300 characters.",
+        "count-total": "{count, plural, one {# channel} other {# channels}}",
+        "count-active": "{count, plural, other {# active}}",
+        "count-reminders": "{count, plural, one {# reminder} other {# reminders}}",
+        "count-deliveries": "{count, plural, one {# delivery} other {# deliveries}}"
       }
     },
     "orders": {
@@ -18076,7 +18235,11 @@
           "cancel_unpaid": "Order cancelled",
           "cancel_paid": "Order cancelled",
           "refund": "Order refunded"
-        }
+        },
+        "not-shipped": "Not shipped yet",
+        "count-total": "{count, plural, one {# order} other {# orders}}",
+        "count-drafts": "{count, plural, one {# open draft} other {# open drafts}}",
+        "count-documents": "{count, plural, one {# document} other {# documents}}"
       }
     },
     "order-workflow": {
@@ -18098,7 +18261,7 @@
           },
           "tabs": {
             "graph": {
-              "label": "Path",
+              "label": "Graph",
               "main": {
                 "stats": {
                   "items": {
@@ -18117,7 +18280,7 @@
                   }
                 },
                 "the-order-s-path": {
-                  "title": "The states, and the moves out of each"
+                  "title": "The order’s path"
                 },
                 "callout": {
                   "title": "The flags decide",
@@ -18433,7 +18596,10 @@
           "order-delivered": "Order delivered",
           "order-cancelled": "Order cancelled"
         },
-        "handler-with-event": "{handler}: {event}"
+        "handler-with-event": "{handler}: {event}",
+        "states-in-order": "The states, in order",
+        "moves-between": "The moves from one state to another",
+        "subtitle-version": "The states of an order and the moves between them. There is one workflow for the whole instance. Version {version, number}"
       }
     },
     "realtime": {
@@ -18610,6 +18776,18 @@
               "label": "Assign to…"
             }
           },
+          "bulk": {
+            "set-status": {
+              "label": "Set the status"
+            },
+            "label": {
+              "label": "Apply a label",
+              "toast": "Label applied"
+            },
+            "remove-a-label": {
+              "label": "Remove a label"
+            }
+          },
           "empty": {
             "title": "Nothing is waiting",
             "body": "Cases are opened by people from an entry’s page. Drafts appear in the list too."
@@ -18775,7 +18953,12 @@
         "doc-rejected": "Rejected",
         "moved": "moved it from {from} to {to}",
         "no-timeline": "Nothing has happened yet",
-        "by": "by {name}"
+        "by": "by {name}",
+        "cases": "{count, plural, one {one case} other {# cases}}",
+        "bulk-status": "New status",
+        "bulk-note": "Note",
+        "bulk-label": "Label",
+        "count-total": "{count, plural, one {# case} other {# cases}}"
       }
     },
     "webhooks": {
@@ -19113,7 +19296,8 @@
         "delivered-at": "Delivered at",
         "payload-note": "The payload and the receiver’s body are not here. See the event’s schema under Subscribable events.",
         "copy": "Copy",
-        "copied": "Copied"
+        "copied": "Copied",
+        "count-total": "{count, plural, one {# subscription} other {# subscriptions}}"
       }
     },
     "claims": {
@@ -19121,6 +19305,9 @@
       "views": {
         "list": {
           "actions": {
+            "open-a-return-for-a-customer": {
+              "label": "Open a return for a customer"
+            },
             "return-reasons": {
               "label": "Return reasons"
             }
@@ -19246,6 +19433,55 @@
                 }
               }
             }
+          }
+        },
+        "raise": {
+          "title": "Open a return for a customer",
+          "subtitle": "The customer’s own rules, except that no evidence is asked. The customer is told the return was raised.",
+          "side": {
+            "outside-the-window": {
+              "title": "Outside the window?",
+              "body": "There is no exception for one late parcel; only by changing the reason’s window for everybody."
+            }
+          },
+          "sections": {
+            "order": {
+              "title": "Order",
+              "fields": {
+                "order": {
+                  "label": "Order",
+                  "help": "The return is opened on this order."
+                },
+                "reason": {
+                  "label": "Reason"
+                }
+              }
+            },
+            "items": {
+              "title": "Items",
+              "description": "Each quantity up to what has not come back yet.",
+              "fields": {
+                "items": {
+                  "columns": {
+                    "item": {
+                      "label": "Item"
+                    },
+                    "returning": {
+                      "label": "Returning"
+                    }
+                  },
+                  "label": "Items and quantities",
+                  "add": "Add item"
+                },
+                "note": {
+                  "label": "Note"
+                }
+              }
+            }
+          },
+          "submit": {
+            "label": "Open the return",
+            "toast": "Return opened"
           }
         },
         "reasons": {
@@ -19444,6 +19680,18 @@
             "label": "Delete"
           },
           "toast": "Reason deleted"
+        },
+        "pickOrder": {
+          "fields": {
+            "order": {
+              "label": "Order",
+              "help": "Find it by its number or the customer’s name or email. A draft cannot be returned."
+            }
+          },
+          "title": "Open a return for a customer",
+          "confirm": {
+            "label": "Continue"
+          }
         }
       },
       "words": {
@@ -19494,7 +19742,10 @@
           "authenticity": "Authenticity in question",
           "wrong_item": "Wrong item sent"
         },
-        "window-days": "{count, plural, one {# day} other {# days}}"
+        "window-days": "{count, plural, one {# day} other {# days}}",
+        "line-bought": "{title} · {count, number} bought",
+        "count-total": "{count, plural, one {# return} other {# returns}}",
+        "count-received": "{count, plural, other {# received and waiting}}"
       }
     },
     "caseDocuments": {
@@ -20067,7 +20318,8 @@
         "edit-toast": "Collection saved",
         "member": "{type} {id}",
         "too-many": "More than {max, number} members cannot be arranged in this window.",
-        "nothing-to-order": "Arranging needs at least two members."
+        "nothing-to-order": "Arranging needs at least two members.",
+        "count-total": "{count, plural, one {# collection} other {# collections}}"
       }
     },
     "membership-plans": {
@@ -20402,7 +20654,10 @@
         "unit-DAY": "Day",
         "unit-WEEK": "Week",
         "unit-MONTH": "Month",
-        "unit-YEAR": "Year"
+        "unit-YEAR": "Year",
+        "product-by-id": "{id} · its title cannot be read yet",
+        "count-total": "{count, plural, one {# plan} other {# plans}}",
+        "count-active": "{count, plural, other {# active}}"
       }
     },
     "customer-groups": {
@@ -20412,6 +20667,9 @@
           "title": "Customer groups",
           "subtitle": "A group decides which price list a person buys from, whether they pay tax, and whether prices are shown with tax or without.",
           "actions": {
+            "a-customer-s-groups-and-memberships": {
+              "label": "A customer’s groups and memberships"
+            },
             "price-lists": {
               "label": "Price lists"
             },
@@ -20626,7 +20884,7 @@
                 },
                 "def": {
                   "label": "Default",
-                  "help": "To take the default away, make another group the default."
+                  "help": "Switching it on makes this the default group, and the current one stops being it. The default is taken away by making another group the default."
                 }
               }
             }
@@ -20798,6 +21056,79 @@
             "label": "Save",
             "toast": "Saved"
           }
+        },
+        "customer": {
+          "actions": {
+            "add-to-a-group": {
+              "label": "Add to a group"
+            },
+            "give-a-membership": {
+              "label": "Give a membership"
+            }
+          },
+          "tabs": {
+            "groups": {
+              "side": {
+                "callout": {
+                  "body": "Nobody tells the customer; they see the other price the next time they open the shop."
+                }
+              },
+              "label": "Groups",
+              "main": {
+                "groups-strongest-first": {
+                  "title": "Groups, strongest first",
+                  "note": "The first one decides the prices. Adding a weaker group changes no price.",
+                  "columns": {
+                    "g": {
+                      "label": "Group"
+                    },
+                    "s": {
+                      "label": "Standing"
+                    },
+                    "tax": {
+                      "label": "Tax"
+                    }
+                  },
+                  "rowActions": {
+                    "remove-from-the-group": {
+                      "label": "Remove from the group"
+                    }
+                  }
+                }
+              }
+            },
+            "memberships": {
+              "label": "Memberships",
+              "main": {
+                "bought-and-given-newest-first": {
+                  "title": "Bought and given, newest first",
+                  "note": "Up to 200. The reason a membership was given is not here; it is in the audit log.",
+                  "columns": {
+                    "p": {
+                      "label": "Plan"
+                    },
+                    "src": {
+                      "label": "Source"
+                    },
+                    "st": {
+                      "label": "Status"
+                    },
+                    "from": {
+                      "label": "From"
+                    },
+                    "to": {
+                      "label": "Until"
+                    }
+                  },
+                  "rowActions": {
+                    "revoke": {
+                      "label": "Revoke"
+                    }
+                  }
+                }
+              }
+            }
+          }
         }
       },
       "dialogs": {
@@ -20835,6 +21166,83 @@
             "label": "Delete list and prices"
           },
           "toast": "List and its prices deleted"
+        },
+        "addGroup": {
+          "fields": {
+            "g": {
+              "label": "Group"
+            }
+          },
+          "title": "Add {name} to a group",
+          "callout": {
+            "body": "If the group is stronger than the one in force, prices and tax change now; otherwise nothing changes."
+          },
+          "confirm": {
+            "label": "Add"
+          },
+          "toast": "Added to the group"
+        },
+        "removeGroup": {
+          "title": "Remove from “{name}”?",
+          "body": "If a membership gave this group, removing it takes the group away although the membership lasts, and nothing puts it back.",
+          "confirm": {
+            "label": "Remove"
+          },
+          "toast": "Removed from the group"
+        },
+        "grant": {
+          "fields": {
+            "plan": {
+              "label": "Plan",
+              "help": "Active plans only. Refused if they hold an active one in the same category."
+            },
+            "end": {
+              "label": "Ends (optional)",
+              "help": "A plan with no term, or “no end”: it never ends. Do not pick a past date.",
+              "placeholder": "The plan’s term from today"
+            },
+            "reason": {
+              "label": "Reason",
+              "help": "Up to 500 characters. This text is emailed to the customer exactly as typed."
+            }
+          },
+          "title": "Give {name} a membership",
+          "callout": {
+            "body": "Given without payment; the plan’s entitlements and group apply at once. The customer’s one trial is not used up."
+          },
+          "confirm": {
+            "label": "Give membership"
+          },
+          "toast": "Membership given; the email is on its way"
+        },
+        "revoke": {
+          "fields": {
+            "reason": {
+              "label": "Reason",
+              "placeholder": "Emailed to the customer"
+            }
+          },
+          "title": "Revoke the “{name}” membership?",
+          "body": "Access closes at the next request and the group this membership gave is taken away (even if another membership gives the same group). The row stays.",
+          "callout": {
+            "body": "Nothing is refunded for a bought membership. A refund is a separate job, from the order."
+          },
+          "confirm": {
+            "label": "Revoke"
+          },
+          "toast": "Membership revoked"
+        },
+        "lookup": {
+          "fields": {
+            "who": {
+              "label": "Customer",
+              "help": "Find them by name or email."
+            }
+          },
+          "title": "A customer’s groups and memberships",
+          "confirm": {
+            "label": "Open"
+          }
         }
       },
       "words": {
@@ -20852,7 +21260,22 @@
         "list-off": "Off",
         "scheduled": "Scheduled",
         "ended": "Ended",
-        "no-lists": "No price lists"
+        "no-lists": "No price lists",
+        "in-force": "In force",
+        "weaker": "Weaker",
+        "taxed": "Taxed",
+        "given": "Given",
+        "bought": "Bought",
+        "sub-active": "Active",
+        "sub-grace": "In grace",
+        "sub-ended": "Ended",
+        "sub-cancelled": "Cancelled",
+        "no-groups": "In no group",
+        "no-memberships": "No memberships",
+        "sub-pending": "Pending",
+        "sub-suspended": "Suspended",
+        "count-total": "{count, plural, one {# group} other {# groups}}",
+        "count-price-lists": "{count, plural, one {# list} other {# lists}}"
       }
     },
     "coupons": {
@@ -20862,6 +21285,9 @@
           "title": "Coupon codes",
           "subtitle": "A word the buyer types in the cart.",
           "actions": {
+            "promotions": {
+              "label": "Promotions"
+            },
             "new-code": {
               "label": "New code"
             }
@@ -20900,7 +21326,8 @@
               "label": "Edit"
             },
             "switch-off": {
-              "label": "Switch off"
+              "label": "Switch off",
+              "toast": "Code switched off"
             },
             "switch-on": {
               "label": "Switch on",
@@ -20921,13 +21348,17 @@
         "detail": {
           "actions": {
             "switch-off": {
-              "label": "Switch off"
+              "label": "Switch off",
+              "toast": "Code switched off"
             },
             "edit": {
               "label": "Edit"
             }
           },
           "more": {
+            "open-the-promotion": {
+              "label": "Open the promotion"
+            },
             "delete": {
               "label": "Delete"
             }
@@ -21041,17 +21472,161 @@
             "label": "Save",
             "toast": "Code saved"
           }
+        },
+        "rulebooks": {
+          "title": "Promotions",
+          "subtitle": "Rules written as a draft, tried and published; one code or hundreds behind each.",
+          "actions": {
+            "codes": {
+              "label": "Codes"
+            },
+            "new-promotion": {
+              "label": "New promotion"
+            }
+          },
+          "filters": {
+            "created": {
+              "label": "Created"
+            }
+          },
+          "search": "Search by name",
+          "columns": {
+            "name": {
+              "label": "Promotion"
+            },
+            "state": {
+              "label": "State"
+            },
+            "rules": {
+              "label": "Draft rules"
+            },
+            "aud": {
+              "label": "Audience"
+            },
+            "pub": {
+              "label": "Last published"
+            },
+            "upd": {
+              "label": "Draft changed"
+            }
+          },
+          "rowActions": {
+            "open": {
+              "label": "Open"
+            },
+            "edit-the-draft": {
+              "label": "Edit the draft"
+            },
+            "publish": {
+              "label": "Publish"
+            }
+          },
+          "empty": {
+            "title": "No promotions yet",
+            "body": "Every code you make gets a promotion of its own. For a campaign with many codes, write a promotion first.",
+            "action": {
+              "label": "New promotion"
+            }
+          }
+        },
+        "rulebook": {
+          "actions": {
+            "edit-the-draft": {
+              "label": "Edit the draft"
+            },
+            "publish-version-4": {
+              "label": "Publish the draft"
+            }
+          },
+          "more": {
+            "rename": {
+              "label": "Rename"
+            }
+          },
+          "tabs": {
+            "draft": {
+              "side": {
+                "audience": {
+                  "title": "Audience",
+                  "note": "An Audience rule needs a saved view of the publisher’s own; only its role, status and dates count.",
+                  "rows": {
+                    "saved-view": {
+                      "label": "Saved view"
+                    }
+                  }
+                },
+                "who-publishes": {
+                  "title": "Who publishes",
+                  "body": "Publishing needs a permission of its own. One person writes, another may publish."
+                }
+              },
+              "label": "Draft",
+              "main": {
+                "draft-rules": {
+                  "title": "Draft rules",
+                  "actions": {
+                    "edit": {
+                      "label": "Edit"
+                    }
+                  }
+                }
+              }
+            },
+            "published-version": {
+              "label": "Published version",
+              "main": {
+                "version-3": {
+                  "title": "The published version",
+                  "rows": {
+                    "published": {
+                      "label": "Published"
+                    },
+                    "audience": {
+                      "label": "Audience"
+                    }
+                  }
+                },
+                "rules-of-this-version-immutable": {
+                  "title": "Rules of this version (cannot change)",
+                  "note": "Only the newest version can be read; there is no going back to an older one."
+                }
+              }
+            }
+          }
+        },
+        "rulebookEdit": {
+          "title": "Draft of “{name}”",
+          "sections": {
+            "promotion": {
+              "title": "Promotion",
+              "fields": {
+                "name": {
+                  "label": "Name",
+                  "help": "Up to 200 characters."
+                },
+                "aud": {
+                  "label": "Audience (saved view)",
+                  "help": "Only your own views of the users list. The publisher must own it too."
+                }
+              }
+            },
+            "rules": {
+              "title": "Rules",
+              "description": "Up to 100 rules. Order: conditions, scope, discounts.",
+              "fields": {
+                "rules": {
+                  "label": "Draft rules"
+                }
+              }
+            }
+          },
+          "submit": {
+            "label": "Save the draft",
+            "toast": "Draft saved; nothing was published"
+          }
         }
       },
       "dialogs": {
-        "off": {
-          "title": "Switch {name} off?",
-          "body": "While it is off the code cannot be used. You can switch it on again.",
-          "confirm": {
-            "label": "Switch off"
-          },
-          "toast": "Code switched off"
-        },
         "delete": {
           "title": "Delete the code {name}?",
           "body": "The code is deleted for good and cannot be restored. For a code that leaked, switching it off is safer.",
@@ -21059,6 +21634,42 @@
             "label": "Delete forever"
           },
           "toast": "Code deleted"
+        },
+        "newRulebook": {
+          "fields": {
+            "name": {
+              "label": "Name",
+              "help": "You write the rules next. A promotion cannot be deleted; choose the name well."
+            }
+          },
+          "title": "New promotion",
+          "confirm": {
+            "label": "Create draft"
+          },
+          "toast": "Promotion created; now write its rules"
+        },
+        "rename": {
+          "fields": {
+            "name": {
+              "label": "Name"
+            }
+          },
+          "title": "Rename the promotion",
+          "confirm": {
+            "label": "Save"
+          },
+          "toast": "Name saved"
+        },
+        "publish": {
+          "title": "Publish “{name}”?",
+          "body": "The draft is checked and copied into a new version, which never changes. From now every newly typed code of this promotion is judged by it. Carts that already hold a code keep the previous version until it is removed and typed again.",
+          "callout": {
+            "body": "Publishing cannot be undone: there is no unpublish and no going back. To correct it, put the right rules in the draft and publish again."
+          },
+          "confirm": {
+            "label": "Publish"
+          },
+          "toast": "A new version is published"
         }
       },
       "words": {
@@ -21076,8 +21687,8 @@
             "move-down": "Move condition {n, number} down",
             "remove": "Remove condition {n, number}",
             "what": "What to check",
-            "legend": "Who can use it",
-            "description": "The code works only when every condition below is met.",
+            "legend": "Who and when",
+            "description": "The code works only when every condition here and in the next part holds.",
             "empty": "No conditions: the code works on every order.",
             "add": "Add a condition"
           },
@@ -21087,8 +21698,8 @@
             "move-down": "Move discount {n, number} down",
             "remove": "Remove discount {n, number}",
             "what": "What it takes off",
-            "legend": "What it takes off",
-            "description": "The discounts are added together and taken off the items the conditions allow. Where a cap is set, the smallest one wins.",
+            "legend": "What for",
+            "description": "Discounts add up, are capped, and never exceed the things they apply to.",
             "empty": "No discount yet.",
             "add": "Add a discount"
           },
@@ -21269,8 +21880,30 @@
             "tiered": "a tiered discount: {tiers}",
             "plain": "{rule} ({settings})",
             "setting": "{setting}: {value}"
+          },
+          "cart": {
+            "item": "Cart condition {n, number}",
+            "move-up": "Move cart condition {n, number} up",
+            "move-down": "Move cart condition {n, number} down",
+            "remove": "Remove cart condition {n, number}",
+            "what": "What to check",
+            "legend": "On what",
+            "description": "The items, total and currency of the cart the code works on.",
+            "empty": "Nothing about the cart: the code works on the whole cart.",
+            "add": "Add a cart condition"
           }
-        }
+        },
+        "rb-version": "Version {version, number}",
+        "rb-draft-changed": "Draft changed",
+        "rb-draft-only": "Draft only",
+        "rb-no-audience": "No audience",
+        "rb-no-rules": "No rules",
+        "rb-not-published": "Not published yet",
+        "rb-subtitle": "Promotion · created {created}",
+        "rb-published-as": "Version {version, number} · {at}",
+        "rb-saved-view": "Saved view",
+        "rb-audience-unread": "A view you cannot see",
+        "count-total": "{count, plural, one {# code} other {# codes}}"
       }
     },
     "tax": {
@@ -21280,6 +21913,9 @@
           "title": "Tax",
           "subtitle": "A class says what kind of goods, a zone says where, a rate says how much and from when.",
           "actions": {
+            "look-up-a-customer": {
+              "label": "Look up a customer"
+            },
             "new-rate": {
               "label": "New rate"
             }
@@ -21582,6 +22218,92 @@
             "label": "Save",
             "toast": "Zone saved"
           }
+        },
+        "customer": {
+          "actions": {
+            "confirm-the-number": {
+              "label": "Confirm the number"
+            },
+            "edit-tax-details": {
+              "label": "Edit tax details"
+            }
+          },
+          "more": {
+            "user-page": {
+              "label": "User page"
+            }
+          },
+          "tabs": {
+            "tax-details": {
+              "side": {
+                "customer": {
+                  "title": "Customer",
+                  "rows": {
+                    "name": {
+                      "label": "Name"
+                    },
+                    "email": {
+                      "label": "Email"
+                    }
+                  }
+                },
+                "a-manual-confirmation-is-fragile": {
+                  "title": "A manual confirmation is fragile",
+                  "body": "If the customer or a colleague saves the number again, the confirmation is cleared and the next basket is taxed; nobody is told."
+                }
+              },
+              "label": "Tax details",
+              "main": {
+                "vat-number": {
+                  "title": "VAT number",
+                  "note": "Only a confirmed number, for a business in another country, takes the tax off. Only someone allowed to confirm sees the number in full.",
+                  "actions": {
+                    "refresh": {
+                      "label": "Refresh"
+                    }
+                  },
+                  "rows": {
+                    "number": {
+                      "label": "Number"
+                    },
+                    "country-of-the-number": {
+                      "label": "Country of the number"
+                    },
+                    "form-valid": {
+                      "label": "Form valid"
+                    },
+                    "confirmed": {
+                      "label": "Confirmed"
+                    },
+                    "source": {
+                      "label": "Source"
+                    },
+                    "checked-on": {
+                      "label": "Checked on"
+                    }
+                  }
+                },
+                "exemption": {
+                  "title": "Exemption",
+                  "note": "A lapsed certificate stops exempting by itself, even with Exempt still ticked.",
+                  "rows": {
+                    "exempt": {
+                      "label": "Exempt"
+                    },
+                    "certificate-reference": {
+                      "label": "Certificate reference"
+                    },
+                    "valid-until": {
+                      "label": "Valid until"
+                    },
+                    "note": {
+                      "label": "Note"
+                    }
+                  }
+                }
+              }
+            }
+          }
         }
       },
       "dialogs": {
@@ -21687,6 +22409,86 @@
             "label": "Switch off"
           },
           "toast": "Rate switched off"
+        },
+        "profile": {
+          "fields": {
+            "biz": {
+              "label": "Is a business",
+              "help": "Without it, even a confirmed number takes no tax off."
+            },
+            "bname": {
+              "label": "Business name"
+            },
+            "vat": {
+              "label": "VAT number",
+              "help": "Changing or saving it again clears the confirmation.",
+              "placeholder": "Type only to change the number"
+            },
+            "exempt": {
+              "label": "Tax exempt"
+            },
+            "ref": {
+              "label": "Exemption certificate",
+              "help": "Required for an exemption."
+            },
+            "until": {
+              "label": "Valid until",
+              "help": "Through the end of that day."
+            },
+            "note": {
+              "label": "Exemption note"
+            },
+            "reval": {
+              "label": "Re-check the number",
+              "help": "Replaces a manual confirmation with “form only”."
+            }
+          },
+          "title": "Edit the tax details",
+          "confirm": {
+            "label": "Save"
+          },
+          "toast": "Tax details saved"
+        },
+        "confirmVat": {
+          "fields": {
+            "valid": {
+              "options": {
+                "it-is-valid": {
+                  "label": "It is valid",
+                  "description": "Cross-border sales to this business become tax-free"
+                },
+                "it-is-not-valid": {
+                  "label": "It is not valid",
+                  "description": "Tax is charged"
+                }
+              },
+              "label": "What you found"
+            },
+            "note": {
+              "label": "Note",
+              "help": "Up to 200 characters."
+            }
+          },
+          "title": "Confirm the VAT number",
+          "callout": {
+            "body": "Look the number up yourself in the official registry, outside this panel. If it is wrong, the seller owes the tax. The confirmation is audited on its own."
+          },
+          "confirm": {
+            "label": "Record confirmation"
+          },
+          "toast": "Number confirmed"
+        },
+        "lookup": {
+          "fields": {
+            "who": {
+              "label": "Customer",
+              "help": "Find them by name or email."
+            }
+          },
+          "title": "Look up a customer",
+          "confirm": {
+            "label": "Open"
+          }
         }
       },
       "words": {
@@ -21722,6 +22524,16 @@
         "save": "Save",
         "rate-saved": "Rate saved",
         "zone-saved": "Zone saved",
+        "customer-title": "A customer’s tax details",
+        "customer-title-of": "Tax details of {name}",
+        "business": "Business",
+        "number-confirmed": "Number confirmed",
+        "number-form-only": "Number: form only",
+        "number-not-valid": "Number not valid",
+        "exempt": "Exempt",
+        "source-format": "Format",
+        "source-vies": "VIES registry",
+        "source-manual": "By hand",
         "class-name": {
           "standard": "Standard rate",
           "zero": "Zero-rated",
@@ -22036,7 +22848,9 @@
             "all": "Everyone"
           }
         }
-      }
+      },
+      "browser-on": "{browser} on {system}",
+      "nothing": "—"
     },
     "reports": {
       "title": "Reports",
@@ -22827,7 +23641,9 @@
               "label": "Tax by period"
             }
           }
-        }
+        },
+        "count-total": "{count, plural, one {# report} other {# reports}}",
+        "count-schedules": "{count, plural, one {# schedule} other {# schedules}}"
       }
     },
     "platform": {
@@ -23104,7 +23920,8 @@
         "label-removed": "Label removed",
         "label-kept": "Kept for other operators",
         "remove-label": "Remove the “{name}” label",
-        "remove": "Remove"
+        "remove": "Remove",
+        "count-labels": "{count, plural, one {# label} other {# labels}}"
       }
     },
     "wallet-deposits": {
@@ -23398,7 +24215,7 @@
                 },
                 "prov": {
                   "label": "App store key",
-                  "help": "Together with the product’s id there, or neither."
+                  "help": "The key the server knows the store by; for Cafe Bazaar: cafebazaar. Together with the product’s id there, or neither."
                 },
                 "pid": {
                   "label": "Product id at the store",
@@ -23492,7 +24309,8 @@
         "off": "Off",
         "not-sellable": "Not sellable",
         "detail-sub": "{key} · credit in {currency} · created {date}",
-        "no-store": "No store"
+        "no-store": "No store",
+        "count-total": "{count, plural, one {# product} other {# products}}"
       }
     },
     "wallets": {
@@ -23511,7 +24329,7 @@
               "label": "Created"
             }
           },
-          "search": "The customer’s id",
+          "search": "Find the customer by name, email or phone",
           "columns": {
             "title": {
               "label": "Wallet"
@@ -23728,7 +24546,7 @@
         "frozen": "Frozen",
         "default": "Default",
         "detail-sub": "{code} · {currency}",
-        "search-first": "Type a customer’s id",
+        "search-first": "Find the customer by name or email",
         "no-entries": "No entries yet",
         "credit": "Credit",
         "debit": "Debit",
@@ -23737,7 +24555,9 @@
         "adjust-credit": "Credit {amount} to “{name}”?",
         "adjust-debit": "Debit {amount} from “{name}”?",
         "adjust-recorded": "It is recorded and cannot be removed; to undo, record the opposite.",
-        "drifted": "Ledger drift"
+        "drifted": "Ledger drift",
+        "owner": "Customer",
+        "owner-help": "The wallets of this one person are shown."
       }
     },
     "transactions": {
@@ -23851,7 +24671,9 @@
         "close": "Close",
         "confirm": "Confirm",
         "reject": "Reject",
-        "unknown-payer": "Unknown payer"
+        "unknown-payer": "Unknown payer",
+        "count-total": "{count, plural, one {# payment} other {# payments}}",
+        "count-to-review": "{count, plural, one {# receipt to review} other {# receipts to review}}"
       }
     },
     "refund-attempts": {
@@ -24037,7 +24859,8 @@
         "no-holder": "Unknown",
         "hours-left": "Time left",
         "release": "Release",
-        "extend": "Extend"
+        "extend": "Extend",
+        "count-total": "{count, plural, one {# piece held} other {# pieces held}}"
       }
     },
     "export-destinations": {
@@ -24262,7 +25085,8 @@
         }
       },
       "words": {
-        "sealed": "Stored sealed; never shown again"
+        "sealed": "Stored sealed; never shown again",
+        "count-total": "{count, plural, one {# destination} other {# destinations}}"
       }
     },
     "exports": {
@@ -24895,7 +25719,11 @@
               "label": "Audit log"
             }
           }
-        }
+        },
+        "count-total": "{count, plural, one {# job} other {# jobs}}",
+        "count-running": "{count, plural, other {# running}}",
+        "count-presets": "{count, plural, one {# column set} other {# column sets}}",
+        "count-schedules": "{count, plural, one {# scheduled export} other {# scheduled exports}}"
       }
     },
     "audit": {
@@ -25306,7 +26134,9 @@
             "upload": "<actor>{who}</actor> uploaded <target>{what}</target>",
             "write": "<actor>{who}</actor> saved <target>{what}</target>"
           }
-        }
+        },
+        "count-total": "{count, plural, one {# entry} other {# entries}}",
+        "count-visits": "{count, plural, one {# visit} other {# visits}}"
       }
     },
     "imports": {
@@ -25605,7 +26435,8 @@
               "label": "Redirects"
             }
           }
-        }
+        },
+        "count-total": "{count, plural, one {# kind of import} other {# kinds of import}}"
       }
     }
   }

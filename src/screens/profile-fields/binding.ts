@@ -54,6 +54,7 @@ const list: ListBinding<Field> = {
   rowId: idOf,
   rowName: (field) => field.label ?? field.key ?? "",
   rowParams: (field) => ({ id: idOf(field) }),
+  counts: [{ words: "count-total" }],
   columns: {
     label: { value: (field) => ({ title: field.label ?? "", subtitle: field.key }) },
     type: {

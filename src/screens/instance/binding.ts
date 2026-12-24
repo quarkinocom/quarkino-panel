@@ -179,6 +179,7 @@ const failed: ListBinding<Job> = {
   operation: listSystemQueueFailedJobs,
   rowId: (job) => job.id,
   rowName: (job) => job.id,
+  counts: [{ words: "count-failed" }],
   columns: {
     n: { value: (job) => ({ title: job.name, subtitle: job.id }) },
     a: { value: (job) => job.attempts },

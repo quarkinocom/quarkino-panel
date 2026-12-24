@@ -56,6 +56,10 @@
     "key-callout": [
       "اگر گم شد، کلید تازه‌ای صادر کنید و این را باطل کنید.",
       "If it is lost, issue a new key and revoke this one."
+    ],
+    "count-total": [
+      "{count, plural, other {# کلاینت}}",
+      "{count, plural, one {# client} other {# clients}}"
     ]
   },
   "kinds": [

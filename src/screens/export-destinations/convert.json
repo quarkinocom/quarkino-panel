@@ -50,6 +50,10 @@
     "dialogs.deleteInUse.toast": ["مقصد حذف شد", "Destination deleted"]
   },
   "words": {
-    "sealed": ["ذخیره و قفل شده؛ دیگر نمایش داده نمی‌شود", "Stored sealed; never shown again"]
+    "sealed": ["ذخیره و قفل شده؛ دیگر نمایش داده نمی‌شود", "Stored sealed; never shown again"],
+    "count-total": [
+      "{count, plural, other {# مقصد}}",
+      "{count, plural, one {# destination} other {# destinations}}"
+    ]
   }
 }

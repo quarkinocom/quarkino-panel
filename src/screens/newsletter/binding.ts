@@ -17,6 +17,10 @@ const list: ListBinding<Subscriber> = {
   operation: listNewsletterSubscribers,
   rowId: ({ id }) => id ?? "",
   rowName: ({ email }) => email ?? "",
+  counts: [
+    { words: "count-total" },
+    { words: "count-subscribed", filters: { consentStatus: "SUBSCRIBED" } },
+  ],
   columns: {
     email: { value: ({ email }) => email, sort: "email" },
     status: { value: ({ consentStatus }, reading) => consentChip(consentStatus, reading) },
@@ -28,6 +32,7 @@ const list: ListBinding<Subscriber> = {
   filters: {
     consent: { key: "consentStatus", options: (reading) => consentOptions(reading) },
     source: { key: "source", options: (reading) => sourceOptions(reading) },
+    joined: { key: "created", range: true },
   },
 };
 
@@ -42,6 +47,9 @@ const exportList: ConfirmDialogBinding<undefined> = {
         ...(asked?.search ? { q: asked.search } : {}),
         ...(consentStatus ? { consentStatus: String(consentStatus) } : {}),
         ...(source ? { source: String(source) } : {}),
+        // The file holds the rows the list shows, so it is asked with the same dates.
+        ...(asked?.range?.from ? { createdFrom: asked.range.from } : {}),
+        ...(asked?.range?.to ? { createdTo: asked.range.to } : {}),
         ...(by ? { sort: `${by.dir === "desc" ? "-" : ""}${by.field}` } : {}),
       },
     };

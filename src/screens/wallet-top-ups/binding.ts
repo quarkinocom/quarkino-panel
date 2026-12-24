@@ -62,6 +62,7 @@ const list: ListBinding<Listed> = {
   rowId: ({ key }) => key ?? "",
   rowName: ({ key, title }) => title || key || "",
   rowParams: ({ key }): Record<string, string> => (key ? { key } : {}),
+  counts: [{ words: "count-total" }],
   columns: {
     name: {
       value: ({ key, title }) => ({ title: title || key || "", subtitle: title ? key : null }),

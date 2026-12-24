@@ -118,7 +118,7 @@
   },
   "tables": {
     "data": {
-      "record-count": "{count, number} رکورد",
+      "showing": "نمایش {from, number} تا {to, number} از {total, number}",
       "page-size": "ردیف در هر صفحه",
       "sort-asc": "مرتب‌سازی صعودی",
       "sort-desc": "مرتب‌سازی نزولی",
@@ -236,7 +236,7 @@
     },
     "save-bar": {
       "cancel": "انصراف",
-      "unsaved": "تغییرات ذخیره‌نشده دارید",
+      "unsaved": "تغییرات ذخیره‌نشده",
       "conflict-title": "کس دیگری زودتر ذخیره کرده است",
       "conflict-body": "تغییرات شما هنوز اینجاست و ذخیره نشده است. پیش از ذخیرهٔ دوباره، نسخهٔ تازه را ببینید.",
       "conflict-reload": "دیدن نسخهٔ تازه"
@@ -844,6 +844,8 @@
     "not-ok": "ناموفق",
     "no-reason": "سرور دلیلی نداد.",
     "dismiss": "بستن",
+    "choose": "انتخاب کنید…",
+    "loading": "در حال خواندن گزینه‌ها…",
     "results": "نتیجهٔ هر رکورد"
   },
   "forms": {
@@ -916,7 +918,13 @@
       "sms-gsm7": "فقط حروف لاتین: هر پیامک {single, number} نویسه جا دارد و اگر چند تکه شود، هر تکه {each, number} نویسه.",
       "sms-ucs2": "با حروف فارسی یا شکلک، هر پیامک {single, number} نویسه جا دارد و اگر چند تکه شود، هر تکه {each, number} نویسه.",
       "cut": "بیش از {max, number} نویسه: باقی متن هنگام ارسال بریده می‌شود."
-    }
+    },
+    "switch-on": "روشن",
+    "switch-off": "خاموش",
+    "leave-title": "بدون ذخیره خارج می‌شوید؟",
+    "leave-body": "تغییرهای این صفحه هنوز ذخیره نشده‌اند و از دست می‌روند.",
+    "leave-confirm": "خروج بدون ذخیره",
+    "leave-stay": "ماندن در صفحه"
   },
   "filters": {
     "search": "جست‌وجو",
@@ -933,11 +941,13 @@
   },
   "views": {
     "no-view": "همهٔ رکوردها",
+    "all": "همه",
     "none-saved": "هنوز نمایی ذخیره نشده",
     "modified": "تغییر کرده",
     "save-changes": "ذخیرهٔ تغییرات",
     "discard": "بازگرداندن",
     "save-as": "ذخیره به نام…",
+    "save-this": "ذخیرهٔ این نما",
     "save": "ذخیرهٔ نما",
     "name": "نام نما",
     "scope": "چه کسی می‌بیند",
@@ -1149,6 +1159,7 @@
   },
   "pagination": {
     "label": "صفحه‌بندی",
+    "first": "صفحهٔ اول",
     "previous": "صفحهٔ قبل",
     "next": "صفحهٔ بعد",
     "page": "صفحهٔ {page, number}",
@@ -1376,7 +1387,8 @@
     "full": "بیش از {max, number} برچسب نمی‌شود.",
     "count": "{count, number} از {max, number}",
     "hint": "برای افزودن برچسب، Enter یا ویرگول را بزنید. Backspace آخرین برچسب را حذف می‌کند.",
-    "list-separator": "، "
+    "list-separator": "، ",
+    "add": "افزودن"
   },
   "connection": {
     "offline": "ممکن است اتصال شما قطع باشد. تا اتصال برنگردد، ممکن است تغییرهایتان ذخیره نشود.",
@@ -1418,7 +1430,11 @@
     "file-later-body": "کمی زمان می‌برد. وقتی آماده شد، در بخش خروجی‌ها می‌بینید.",
     "toman": "تومان",
     "minor-units": "{amount} {currency}، به کوچک‌ترین واحد",
-    "all": "همه"
+    "undo": "برگرداندن",
+    "undone": "برگردانده شد",
+    "undo-failed": "برگردانده نشد. دوباره نگاهش کنید.",
+    "all": "همه",
+    "experimental": "آزمایشی"
   },
   "screens": {
     "currencies": {
@@ -1681,7 +1697,8 @@
         "symbol-before": "{symbol} (قبل)",
         "symbol-after": "{symbol} (بعد)",
         "sample-before": "{symbol}{amount}",
-        "sample-after": "{amount} {symbol}"
+        "sample-after": "{amount} {symbol}",
+        "count-total": "{count, plural, other {# ارز}}"
       }
     },
     "my-account": {
@@ -2641,7 +2658,9 @@
           "platform": "سکو",
           "security": "امنیت",
           "wallet": "کیف پول"
-        }
+        },
+        "count-total": "{count, plural, other {# قابلیت}}",
+        "count-on": "{count, plural, other {# روشن}}"
       }
     },
     "divisions": {
@@ -3187,7 +3206,8 @@
         "leave": "رفتن بدون ذخیره؟",
         "leave-body": "تغییرهای این گروه هنوز ذخیره نشده‌اند و از دست می‌روند.",
         "leave-anyway": "رفتن",
-        "acting-in": "هر مقدار جداگانه ذخیره می‌شود. در سازمان «{name}» کار می‌کنید: مقدارهای قابل بازنویسی فقط برای این سازمان عوض می‌شوند."
+        "acting-in": "هر مقدار جداگانه ذخیره می‌شود. در سازمان «{name}» کار می‌کنید: مقدارهای قابل بازنویسی فقط برای این سازمان عوض می‌شوند.",
+        "count-total": "{count, plural, other {# تنظیم}}"
       }
     },
     "instance": {
@@ -3485,7 +3505,8 @@
         "point-entry": "ورودی",
         "point-entries": "آنچه در آن گذاشته شده",
         "point-empty": "چیزی در آن گذاشته نشده",
-        "point-replacement": "جایگزین"
+        "point-replacement": "جایگزین",
+        "count-failed": "{count, plural, other {# کار ناموفق}}"
       }
     },
     "upload-policies": {
@@ -3792,7 +3813,8 @@
           "payment_receipt": "رسید پرداخت",
           "ugc_attachment": "پیوست دیدگاه"
         },
-        "key-and-count": "{key} · {count, number} فایل پذیرفته"
+        "key-and-count": "{key} · {count, number} فایل پذیرفته",
+        "count-total": "{count, plural, other {# سیاست}}"
       }
     },
     "documents": {
@@ -4141,7 +4163,8 @@
         "from-date": "از {date}",
         "no-versions": "هنوز نسخه‌ای نیست",
         "nothing-to-read": "نسخه‌ای جاری نیست، پس متنی هم برای خواندن نیست.",
-        "new-version": "نسخهٔ تازه"
+        "new-version": "نسخهٔ تازه",
+        "count-total": "{count, plural, other {# سند}}"
       }
     },
     "service-clients": {
@@ -4422,7 +4445,8 @@
         "key-box": "کلید کامل",
         "key-copy": "رونوشت کلید",
         "key-copied": "رونوشت شد",
-        "key-callout": "اگر گم شد، کلید تازه‌ای صادر کنید و این را باطل کنید."
+        "key-callout": "اگر گم شد، کلید تازه‌ای صادر کنید و این را باطل کنید.",
+        "count-total": "{count, plural, other {# کلاینت}}"
       }
     },
     "users": {
@@ -4446,6 +4470,9 @@
             },
             "status": {
               "label": "وضعیت"
+            },
+            "joined": {
+              "label": "عضویت"
             }
           },
           "search": "جست‌وجو با نام، ایمیل یا تلفن",
@@ -4523,6 +4550,9 @@
               "side": {
                 "roles": {
                   "title": "نقش‌ها"
+                },
+                "customer-groups": {
+                  "title": "گروه‌های مشتری"
                 },
                 "outside-identities": {
                   "title": "هویت‌های بیرونی",
@@ -4923,7 +4953,13 @@
           "cancelled": "لغوشده",
           "refunded": "بازپرداخت‌شده"
         },
-        "no-orders": "هنوز سفارشی ثبت نکرده است"
+        "no-orders": "هنوز سفارشی ثبت نکرده است",
+        "no-groups": "در هیچ گروه مشتری نیست",
+        "default-group": "گروه پیش‌فرض",
+        "tax-exempt": "معاف از مالیات",
+        "default-role": "نقش پیش‌فرض",
+        "count-total": "{count, plural, other {# حساب}}",
+        "count-admins": "{count, plural, other {# مدیر}}"
       }
     },
     "profile-fields": {
@@ -5338,7 +5374,8 @@
           "support": {
             "name": "پشتیبانی"
           }
-        }
+        },
+        "count-total": "{count, plural, other {# فیلد}}"
       }
     },
     "security": {
@@ -5620,29 +5657,33 @@
         "refuses": "رد می‌کند",
         "lets-through": "می‌پذیرد",
         "hourly": "شمارنده‌ها ساعتی‌اند؛ پنجرهٔ «۶۰ دقیقه» از ابتدای ساعت حساب می‌شود و ممکن است تا دو ساعت را بگیرد.",
+        "how": {
+          "google": "گوگل",
+          "otp": "کد یک‌بارمصرف",
+          "password": "گذرواژه"
+        },
         "sensitive": {
           "auth": {
-            "sign_in": "ورود",
             "otp_request": "درخواست کد یک‌بارمصرف",
             "otp_verify": "تأیید کد یک‌بارمصرف",
-            "password_reset": "بازنشانی گذرواژه"
+            "password_reset": "بازنشانی گذرواژه",
+            "sign_in": "ورود"
           },
           "commerce": {
             "payment_attempt": "تلاش برای پرداخت"
           },
-          "media": {
-            "public_upload": "بارگذاری عمومی فایل"
-          },
           "engagement": {
             "form_submission": "ارسال فرم",
             "reaction": "واکنش به محتوا"
+          },
+          "media": {
+            "public_upload": "بارگذاری عمومی فایل"
           }
         },
-        "how": {
-          "password": "گذرواژه",
-          "otp": "کد یک‌بارمصرف",
-          "google": "گوگل"
-        }
+        "count-total": "{count, plural, other {# مسدودی فعال}}",
+        "count-attempts": "{count, plural, other {# تلاش ورود}}",
+        "count-admin": "{count, plural, other {# در پنل مدیریت}}",
+        "count-failed": "{count, plural, other {# ناموفق}}"
       }
     },
     "organizations": {
@@ -6197,7 +6238,7 @@
         "accepted": "پذیرفته‌شده",
         "revoked": "باطل‌شده",
         "no-role": "بدون نقش",
-        "detail-sub": "کلید {key} • {count, number} عضو",
+        "detail-sub": "کلید {key} • {count, number} عضو • ساخته‌شده {date}",
         "no-members": "هنوز عضوی نیست",
         "no-invitations": "دعوتی فرستاده نشده",
         "no-keys": "هنوز کلیدی صادر نشده",
@@ -6221,7 +6262,8 @@
           "support": {
             "name": "پشتیبانی"
           }
-        }
+        },
+        "count-total": "{count, plural, other {# سازمان}}"
       }
     },
     "roles": {
@@ -6729,7 +6771,8 @@
           "webhooks": "وب‌هوک‌ها",
           "realtime": "اتصال‌های زنده",
           "broadcasts": "پیام‌های انبوه"
-        }
+        },
+        "count-total": "{count, plural, other {# نقش}}"
       }
     },
     "taxonomies": {
@@ -6973,15 +7016,15 @@
                 "icon": {
                   "label": "نماد"
                 },
-                "meta": {
-                  "label": "دادهٔ دلخواه برای فروشگاه"
-                },
                 "spec": {
                   "label": "فرم مشخصات"
                 },
                 "active": {
                   "label": "فعال",
                   "help": "خاموش: این شاخه از درخت سایت پنهان می‌شود."
+                },
+                "meta": {
+                  "label": "دادهٔ دلخواه برای فروشگاه"
                 }
               }
             }
@@ -7056,7 +7099,8 @@
         "edit-toast": "تغییرات ذخیره شد",
         "term-edit-title": "ویرایش «{name}»",
         "term-edit-submit": "ذخیره",
-        "term-edit-toast": "دسته ذخیره شد"
+        "term-edit-toast": "دسته ذخیره شد",
+        "count-total": "{count, plural, other {# طبقه‌بندی}}"
       }
     },
     "menus": {
@@ -7298,7 +7342,7 @@
               "label": "باز شدن در"
             },
             "rel": {
-              "label": "rel",
+              "label": "رابطهٔ پیوند (rel)",
               "placeholder": "noopener"
             },
             "config": {
@@ -7419,7 +7463,8 @@
         "hidden": "آیتم پنهان شد",
         "pick-item": "یک آیتم را انتخاب کنید تا کارهایش را ببینید. با Alt و کلیدهای جهت‌نما جابه‌جایش کنید.",
         "branch-size": "{count, plural, =0 {زیرمجموعه‌ای ندارد} other {# زیرمجموعه} } هم حذف می‌شود.",
-        "menu-items": "{count, plural, =0 {هیچ آیتمی} other {# آیتم}} هم با آن حذف می‌شود."
+        "menu-items": "{count, plural, =0 {هیچ آیتمی} other {# آیتم}} هم با آن حذف می‌شود.",
+        "count-total": "{count, plural, other {# منو}}"
       }
     },
     "submissions": {
@@ -7489,6 +7534,17 @@
               "toast": "بایگانی شد"
             }
           },
+          "bulk": {
+            "mark-read": {
+              "label": "خوانده"
+            },
+            "mark-unread": {
+              "label": "خوانده‌نشده"
+            },
+            "set-status": {
+              "label": "تغییر وضعیت"
+            }
+          },
           "empty": {
             "title": "هنوز پیامی نرسیده",
             "body": "وقتی کسی یکی از فرم‌های منتشرشده را بفرستد، اینجا دیده می‌شود. اول یک فرم بسازید و منتشر کنید."
@@ -7525,6 +7581,11 @@
               "side": {
                 "sender": {
                   "title": "فرستنده",
+                  "actions": {
+                    "open-the-account": {
+                      "label": "صفحهٔ کاربر"
+                    }
+                  },
                   "rows": {
                     "account": {
                       "label": "حساب"
@@ -7667,7 +7728,11 @@
         "no-answer": "بدون پاسخ",
         "file-answer": "پروندهٔ خصوصی • {id}",
         "received": "دریافت‌شده در {date}",
-        "file-note": "پرونده‌های پیوست‌شده در پنل باز نمی‌شوند."
+        "file-note": "پرونده‌های پیوست‌شده در پنل باز نمی‌شوند.",
+        "leads": "{count, plural, one {یک پیام} other {# پیام}}",
+        "bulk-status": "وضعیت تازه",
+        "count-total": "{count, plural, other {# پیام}}",
+        "count-unread": "{count, plural, other {# خوانده‌نشده}}"
       }
     },
     "forms": {
@@ -7714,6 +7779,9 @@
             "export-leads": {
               "label": "خروجی پیام‌ها"
             },
+            "see-its-leads": {
+              "label": "دیدن پیام‌ها"
+            },
             "delete": {
               "label": "حذف"
             }
@@ -7727,7 +7795,7 @@
           }
         },
         "edit": {
-          "title": "ویرایش «{name}»",
+          "title": "{name}",
           "actions": {
             "export-leads": {
               "label": "خروجی پیام‌ها"
@@ -7737,6 +7805,18 @@
             "where-this-form-is-used": {
               "title": "پرسش‌های این فرم",
               "note": "هر بار ذخیرهٔ پرسش‌ها، کل مجموعه را جایگزین می‌کند."
+            }
+          },
+          "more": {
+            "disable": {
+              "label": "غیرفعال کردن"
+            },
+            "back-to-draft": {
+              "label": "برگرداندن به پیش‌نویس",
+              "toast": "فرم پیش‌نویس شد؛ نشانی عمومی بسته شد"
+            },
+            "delete-form": {
+              "label": "حذف"
             }
           },
           "sections": {
@@ -7905,6 +7985,11 @@
               "body": "این پرسش میان همهٔ فرم‌هایی که از آن استفاده می‌کنند مشترک است و هر تغییرش به همه می‌رسد."
             }
           },
+          "more": {
+            "delete": {
+              "label": "حذف"
+            }
+          },
           "sections": {
             "question": {
               "title": "پرسش",
@@ -8062,7 +8147,9 @@
         "used-in-first": "پیش از حذف، آن را از این فرم‌ها بردارید.",
         "used-in-unread": "نتوانستیم بخوانیم کدام فرم‌ها این پرسش را دارند. اگر فرمی آن را داشته باشد، حذف رد می‌شود.",
         "required-here": "اجباری",
-        "field-edit-title": "ویرایش «{name}»"
+        "field-edit-title": "ویرایش «{name}»",
+        "count-total": "{count, plural, other {# فرم}}",
+        "count-questions": "{count, plural, other {# پرسش}}"
       }
     },
     "layout-templates": {
@@ -8332,7 +8419,8 @@
         "column-line": "ستون {n, number}: {blocks}",
         "empty-column": "خالی",
         "with-data": "{name} (با دادهٔ پیش‌فرض)",
-        "rows-label": "ردیف‌های «{name}»"
+        "rows-label": "ردیف‌های «{name}»",
+        "count-total": "{count, plural, other {# قالب}}"
       }
     },
     "media": {
@@ -8731,8 +8819,6 @@
         "no-usages": "هیچ رکوردی به این فایل وصل نیست",
         "no-orphans": "فایل بدون استفاده‌ای نیست",
         "no-preview": "این نوع فایل پیش‌نمایش ندارد.",
-        "focal-at": "{x} از چپ، {y} از بالا",
-        "preview-failed": "تصویر این فایل بارگیری نشد. خود فایل سر جایش است.",
         "open-original": "باز کردن اصل فایل",
         "poster-choose": "انتخاب کاور",
         "poster-change": "تغییر کاور",
@@ -8751,7 +8837,10 @@
         "pictures": "تصویرها",
         "no-pictures": "تصویری پیدا نشد.",
         "remove-poster": "برداشتن کاور",
-        "poster-removed": "کاور برداشته شد"
+        "poster-removed": "کاور برداشته شد",
+        "focal-at": "{x} از چپ، {y} از بالا",
+        "preview-failed": "تصویر این فایل بارگیری نشد. خود فایل سر جایش است.",
+        "count-total": "{count, plural, other {# فایل}}"
       }
     },
     "links": {
@@ -9560,7 +9649,11 @@
         "hand-picked": "کلید دستی",
         "expires": "انقضا {when}",
         "clicks": "کلیک",
-        "clicks-total": "{count, number} کلیک در این بازه · {lifetime, number} در کل عمر"
+        "clicks-total": "{count, number} کلیک در این بازه · {lifetime, number} در کل عمر",
+        "count-total": "{count, plural, other {# قانون}}",
+        "count-patterns": "{count, plural, other {# الگو}}",
+        "count-not-found": "{count, plural, other {# در انتظار}}",
+        "count-short-links": "{count, plural, other {# پیوند}}"
       }
     },
     "translation": {
@@ -10061,7 +10154,9 @@
         "characters": "{count, number} نویسه",
         "source-shows": "متن مبدأ جای خالی را پر می‌کند",
         "nothing-to-do-body": "هر مطلب انتخاب‌شده یا ترجمه دارد یا متنی برای ترجمه ندارد.",
-        "file-more": "{count, plural, one {{count, number} مشکل دیگر} other {{count, number} مشکل دیگر}}"
+        "file-more": "{count, plural, one {{count, number} مشکل دیگر} other {{count, number} مشکل دیگر}}",
+        "count-review": "{count, plural, other {# پیش‌نویس با متن ماشینی}}",
+        "count-terms": "{count, plural, other {# واژه}}"
       }
     },
     "content-types": {
@@ -10925,22 +11020,26 @@
         "on": "روشن",
         "nothing-changed": "هنوز چیزی را تغییر نداده‌اید.",
         "source-line-kind": "انواع ردیف سفارش",
-        "type-TEXT": "متن کوتاه",
-        "type-TEXTAREA": "متن چندخطی",
-        "type-RICHTEXT": "متن قالب‌دار",
-        "type-NUMBER": "عدد",
+        "type-ALBUM": "آلبوم",
         "type-BOOLEAN": "بله/خیر",
         "type-DATE": "تاریخ",
-        "type-SELECT": "یک انتخاب",
-        "type-MULTISELECT": "چند انتخاب",
-        "type-IMAGE": "تصویر",
         "type-GALLERY": "گالری",
-        "type-ALBUM": "آلبوم",
-        "type-VIDEO": "ویدیو",
-        "type-URL": "نشانی وب",
-        "type-REFERENCE": "ارجاع به نوشته",
         "type-GROUP": "گروه فیلد",
-        "type-TAXONOMY": "طبقه‌بندی"
+        "type-IMAGE": "تصویر",
+        "type-MULTISELECT": "چند انتخاب",
+        "type-NUMBER": "عدد",
+        "type-REFERENCE": "ارجاع به نوشته",
+        "type-RICHTEXT": "متن قالب‌دار",
+        "type-SELECT": "یک انتخاب",
+        "type-TAXONOMY": "طبقه‌بندی",
+        "type-TEXT": "متن کوتاه",
+        "type-TEXTAREA": "متن چندخطی",
+        "type-URL": "نشانی وب",
+        "type-VIDEO": "ویدیو",
+        "count-total": "{count, plural, other {# نوع}}",
+        "count-blocks": "{count, plural, other {# بلوک}}",
+        "count-fields": "{count, plural, other {# فیلد فعال}}",
+        "count-sets": "{count, plural, other {# مجموعه}}"
       }
     },
     "entries": {
@@ -11030,8 +11129,14 @@
             "duplicate": {
               "label": "کپی"
             },
+            "label": {
+              "label": "افزودن برچسب"
+            },
             "move-to-trash": {
               "label": "انتقال به سطل"
+            },
+            "remove-a-label": {
+              "label": "برداشتن برچسب"
             }
           },
           "empty": {
@@ -11096,10 +11201,6 @@
             },
             "change-pin": {
               "label": "سنجاق بالای فهرست"
-            },
-            "unpin": {
-              "label": "برداشتن سنجاق",
-              "toast": "سنجاق از همهٔ زبان‌ها برداشته شد"
             },
             "move-in-the-page-tree": {
               "label": "جابه‌جایی در درخت صفحه‌ها"
@@ -12091,7 +12192,16 @@
         "shape-8-4": "پهن و باریک",
         "shape-4-8": "باریک و پهن",
         "shape-9-3": "پهن‌تر و باریک‌تر",
-        "shape-3-9": "باریک‌تر و پهن‌تر"
+        "shape-3-9": "باریک‌تر و پهن‌تر",
+        "bulk-label": "برچسب",
+        "preset-drafts": "پیش‌نویس",
+        "preset-published": "منتشرشده",
+        "preset-templates": "الگوها",
+        "preset-mine": "نوشته‌های من",
+        "layout-closed": "نوع «{type}» با چیدمان سطر و ستون ساخته نمی‌شود، پس این نوشته چیدمانی ندارد. اگر لازم است، چیدمان را در تنظیمات همین نوع روشن کنید.",
+        "count-total": "{count, plural, other {# نوشته}}",
+        "count-drafts": "{count, plural, other {# پیش‌نویس}}",
+        "count-in-trash": "{count, plural, other {# نوشته در سطل}}"
       }
     },
     "newsletter": {
@@ -12110,6 +12220,9 @@
             },
             "source": {
               "label": "منبع"
+            },
+            "joined": {
+              "label": "عضویت"
             }
           },
           "search": "جست‌وجو در نشانی ایمیل",
@@ -12181,7 +12294,9 @@
         "close": "بستن",
         "open-account": "صفحهٔ حساب",
         "erased-account": "حساب پاک‌شده",
-        "row-note": "تاریخچهٔ کامل رضایت در دسترس نیست؛ فقط آخرین زمان‌های تأیید و لغو نگه داشته می‌شود."
+        "row-note": "تاریخچهٔ کامل رضایت در دسترس نیست؛ فقط آخرین زمان‌های تأیید و لغو نگه داشته می‌شود.",
+        "count-total": "{count, plural, other {# نشانی}}",
+        "count-subscribed": "{count, plural, other {# مشترک}}"
       }
     },
     "campaigns": {
@@ -12329,8 +12444,20 @@
                   "label": "دامنه"
                 },
                 "targets": {
-                  "label": "هدف‌ها",
-                  "help": "هر مورد را بنویسید و Enter بزنید. تا ۵۰۰ مورد؛ برای دامنهٔ هدف‌دار دست‌کم یکی لازم است."
+                  "label": "شناسهٔ دسته‌ها",
+                  "help": "شناسهٔ هر دسته را بنویسید؛ تا ۵۰۰ مورد."
+                },
+                "target-types": {
+                  "label": "نوع‌های محتوا",
+                  "help": "از لیست انتخاب کنید؛ تا ۵۰۰ مورد."
+                },
+                "target-entries": {
+                  "label": "کالاها",
+                  "help": "با عنوان پیدا کنید؛ تا ۵۰۰ مورد."
+                },
+                "target-lists": {
+                  "label": "لیست‌های قیمت",
+                  "help": "از لیست انتخاب کنید؛ تا ۵۰۰ مورد."
                 }
               }
             },
@@ -12403,7 +12530,19 @@
                   "label": "دامنه"
                 },
                 "targets": {
-                  "label": "هدف‌ها"
+                  "label": "شناسهٔ دسته‌ها"
+                },
+                "target-types": {
+                  "label": "نوع‌های محتوا",
+                  "help": "از لیست انتخاب کنید؛ تا ۵۰۰ مورد."
+                },
+                "target-entries": {
+                  "label": "کالاها",
+                  "help": "با عنوان پیدا کنید؛ تا ۵۰۰ مورد."
+                },
+                "target-lists": {
+                  "label": "لیست‌های قیمت",
+                  "help": "از لیست انتخاب کنید؛ تا ۵۰۰ مورد."
                 }
               }
             },
@@ -12480,7 +12619,8 @@
         "typed-note": "برای تأیید، کلید کمپین را بنویسید.",
         "kind-percent": "تخفیف درصدی",
         "kind-fixed": "مبلغ ثابت کمتر",
-        "kind-override": "قیمت جایگزین"
+        "kind-override": "قیمت جایگزین",
+        "count-total": "{count, plural, other {# کمپین}}"
       }
     },
     "broadcasts": {
@@ -12636,6 +12776,11 @@
                     },
                     "loc": {
                       "label": "زبان"
+                    }
+                  },
+                  "rowActions": {
+                    "open-the-account": {
+                      "label": "صفحهٔ کاربر"
                     }
                   }
                 }
@@ -12799,7 +12944,8 @@
           "all_users": "همهٔ مشتریان",
           "with_identity": "حساب‌های شناخته‌شده نزد یک سرویس ورود"
         },
-        "channel-choice": "{name} ({kind})"
+        "channel-choice": "{name} ({kind})",
+        "count-total": "{count, plural, other {# پیام انبوه}}"
       }
     },
     "ugc": {
@@ -13112,7 +13258,11 @@
         "detail-sub": "روی {entry}",
         "official-reply": "پاسخ رسمی",
         "likes": "{likes, number} / {dislikes, number}",
-        "posts": "{count, plural, one {یک دیدگاه} other {# دیدگاه}}"
+        "posts": "{count, plural, one {یک دیدگاه} other {# دیدگاه}}",
+        "count-total": "{count, plural, other {# دیدگاه}}",
+        "count-waiting": "{count, plural, other {# در انتظار بررسی}}",
+        "count-profiles": "{count, plural, other {# نمایه}}",
+        "count-profiles-waiting": "{count, plural, other {# در انتظار}}"
       }
     },
     "ugc-reported": {
@@ -13352,7 +13502,9 @@
         "detail-sub": "روی {entry}",
         "official-reply": "پاسخ رسمی",
         "likes": "{likes, number} / {dislikes, number}",
-        "posts": "{count, plural, one {یک دیدگاه} other {# دیدگاه}}"
+        "posts": "{count, plural, one {یک دیدگاه} other {# دیدگاه}}",
+        "count-total": "{count, plural, other {# دیدگاه گزارش‌شده}}",
+        "count-still-shown": "{count, plural, other {# مورد هنوز نمایش داده می‌شود}}"
       }
     },
     "inventory": {
@@ -14250,7 +14402,12 @@
           "damaged": "آسیب‌دیده",
           "lost": "گم‌شده",
           "stolen": "سرقت‌شده"
-        }
+        },
+        "count-total": "{count, plural, other {# واحد}}",
+        "count-low": "{count, plural, other {# کم}}",
+        "count-out": "{count, plural, other {# تمام‌شده}}",
+        "count-stocktakes": "{count, plural, other {# شمارش}}",
+        "count-open-stocktakes": "{count, plural, other {# باز}}"
       }
     },
     "shipping": {
@@ -14901,12 +15058,7 @@
               "label": "تا",
               "help": "پیش از نیمه‌شب."
             },
-            "on": {
-              "label": "فعال"
-            },
             "days": {
-              "label": "روزهای ارائه",
-              "help": "اگر هیچ روزی انتخاب نشود، این نوبت در همهٔ روزهای کاری روش ارائه می‌شود.",
               "options": {
                 "saturday": {
                   "label": "شنبه"
@@ -14929,7 +15081,12 @@
                 "friday": {
                   "label": "جمعه"
                 }
-              }
+              },
+              "label": "روزهای ارائه",
+              "help": "اگر هیچ روزی انتخاب نشود، این نوبت در همهٔ روزهای کاری روش ارائه می‌شود."
+            },
+            "on": {
+              "label": "فعال"
             }
           },
           "title": "نوبت تازه",
@@ -14954,12 +15111,7 @@
               "label": "تا",
               "help": "پیش از نیمه‌شب."
             },
-            "on": {
-              "label": "فعال"
-            },
             "days": {
-              "label": "روزهای ارائه",
-              "help": "اگر هیچ روزی انتخاب نشود، این نوبت در همهٔ روزهای کاری روش ارائه می‌شود.",
               "options": {
                 "saturday": {
                   "label": "شنبه"
@@ -14982,7 +15134,12 @@
                 "friday": {
                   "label": "جمعه"
                 }
-              }
+              },
+              "label": "روزهای ارائه",
+              "help": "اگر هیچ روزی انتخاب نشود، این نوبت در همهٔ روزهای کاری روش ارائه می‌شود."
+            },
+            "on": {
+              "label": "فعال"
             }
           },
           "title": "نوبت {name}",
@@ -15335,6 +15492,7 @@
         "setting-yes": "بله",
         "setting-no": "خیر",
         "places-failed": "فهرست کشورها و استان‌ها خوانده نشد. آنچه انتخاب شده می‌ماند؛ بعداً دوباره امتحان کنید.",
+        "every-day": "همهٔ روزها",
         "iso-day": {
           "1": "دوشنبه",
           "2": "سه‌شنبه",
@@ -15343,8 +15501,7 @@
           "5": "جمعه",
           "6": "شنبه",
           "7": "یکشنبه"
-        },
-        "every-day": "همهٔ روزها"
+        }
       }
     },
     "spec-forms": {
@@ -15749,7 +15906,8 @@
         "edit-title": "ویرایش «{name}»",
         "edit-submit": "ذخیره",
         "edit-toast": "کلید ذخیره شد",
-        "unit": "واحد"
+        "unit": "واحد",
+        "count-total": "{count, plural, other {# فرم}}"
       }
     },
     "notifications": {
@@ -16711,9 +16869,6 @@
           "PUSH_FCM": "اعلان در اپ موبایل، با پروژهٔ Firebase شما.",
           "CHAT_BOT_API": "پیام در تلگرام یا بله، از طرف ربات خودتان."
         },
-        "option": {
-          "dialect": {}
-        },
         "hint": {
           "port": "معمولاً ۵۸۷. اگر میزبان ایمیل ۴۶۵ گفته، همان را بنویسید.",
           "fromName": "نامی که گیرنده کنار ایمیل می‌بیند، مثلاً نام فروشگاه.",
@@ -16736,13 +16891,6 @@
           "fromNumber": "+983000505",
           "subject": "mailto:admin@example.com"
         },
-        "insert-variable": "درج متغیر",
-        "message-title": "عنوان",
-        "subject-unsent": "همراه پیام فرستاده نمی‌شود و فقط برای شناختن این متن در پنل است. حداکثر ۳۰۰ نویسه.",
-        "body-email-help": "تصویر، جدول و رنگ در ایمیل نگه داشته نمی‌شوند، برای همین اینجا ارائه نشده‌اند.",
-        "body-sms-help": "به‌صورت یک بند متن ساده فرستاده می‌شود و خط‌های جدید به فاصله تبدیل می‌شوند. متغیرها همان‌طور که نوشته شده‌اند شمرده می‌شوند و مقداری که جایشان می‌نشیند طول متن را تغییر می‌دهد.",
-        "body-chat-help": "متن ساده. *درشت*، _کج_ و [عنوان](https://نشانی) را پیام‌رسان قالب‌بندی می‌کند؛ برای نمایش خود این نشانه‌ها، پیش از آن‌ها \\ بگذارید.",
-        "body-line-help": "به‌صورت یک بند متن ساده فرستاده می‌شود و خط‌های جدید به فاصله تبدیل می‌شوند.",
         "no-providers": "هیچ ارائه‌دهنده‌ای در دسترس نیست",
         "no-providers-body": "هیچ‌یک از ماژول‌های روشن پیام نمی‌فرستد. برای ساختن کانال، یکی را در بخش قابلیت‌ها روشن کنید.",
         "shape": {
@@ -16754,7 +16902,18 @@
           "fcm_project_id": "حروف کوچک لاتین، رقم و خط تیره، ۶ تا ۳۰ نویسه، که با حرف شروع شود.",
           "fcm_client_email": "نشانی حساب سرویس که به ‎.iam.gserviceaccount.com ختم شود.",
           "dialect_pattern": "telegram یا bale بنویسید."
-        }
+        },
+        "body-chat-help": "متن ساده. *درشت*، _کج_ و [عنوان](https://نشانی) را پیام‌رسان قالب‌بندی می‌کند؛ برای نمایش خود این نشانه‌ها، پیش از آن‌ها \\ بگذارید.",
+        "body-email-help": "تصویر، جدول و رنگ در ایمیل نگه داشته نمی‌شوند، برای همین اینجا ارائه نشده‌اند.",
+        "body-line-help": "به‌صورت یک بند متن ساده فرستاده می‌شود و خط‌های جدید به فاصله تبدیل می‌شوند.",
+        "body-sms-help": "به‌صورت یک بند متن ساده فرستاده می‌شود و خط‌های جدید به فاصله تبدیل می‌شوند. متغیرها همان‌طور که نوشته شده‌اند شمرده می‌شوند و مقداری که جایشان می‌نشیند طول متن را تغییر می‌دهد.",
+        "insert-variable": "درج متغیر",
+        "message-title": "عنوان",
+        "subject-unsent": "همراه پیام فرستاده نمی‌شود و فقط برای شناختن این متن در پنل است. حداکثر ۳۰۰ نویسه.",
+        "count-total": "{count, plural, other {# کانال}}",
+        "count-active": "{count, plural, other {# فعال}}",
+        "count-reminders": "{count, plural, other {# یادآور}}",
+        "count-deliveries": "{count, plural, other {# ارسال}}"
       }
     },
     "orders": {
@@ -18076,7 +18235,11 @@
           "cancel_unpaid": "لغو سفارش پرداخت‌نشده",
           "cancel_paid": "لغو سفارش پرداخت‌شده",
           "refund": "بازپرداخت"
-        }
+        },
+        "not-shipped": "هنوز ارسال نشده",
+        "count-total": "{count, plural, other {# سفارش}}",
+        "count-drafts": "{count, plural, other {# پیش‌نویس باز}}",
+        "count-documents": "{count, plural, other {# سند}}"
       }
     },
     "order-workflow": {
@@ -18098,7 +18261,7 @@
           },
           "tabs": {
             "graph": {
-              "label": "مسیر",
+              "label": "نمودار",
               "main": {
                 "stats": {
                   "items": {
@@ -18117,7 +18280,7 @@
                   }
                 },
                 "the-order-s-path": {
-                  "title": "وضعیت‌ها و حرکت‌های هرکدام"
+                  "title": "مسیر سفارش"
                 },
                 "callout": {
                   "title": "پرچم‌ها تعیین می‌کنند",
@@ -18433,7 +18596,10 @@
           "order-delivered": "سفارش تحویل شد",
           "order-cancelled": "سفارش لغو شد"
         },
-        "handler-with-event": "{handler}: {event}"
+        "handler-with-event": "{handler}: {event}",
+        "states-in-order": "وضعیت‌ها به ترتیب",
+        "moves-between": "حرکت‌ها از یک وضعیت به دیگری",
+        "subtitle-version": "وضعیت‌های سفارش و حرکت‌های میان آن‌ها. یک گردش‌کار برای کل نمونه است. نسخهٔ {version, number}"
       }
     },
     "realtime": {
@@ -18610,6 +18776,18 @@
               "label": "سپردن به…"
             }
           },
+          "bulk": {
+            "set-status": {
+              "label": "تعیین وضعیت"
+            },
+            "label": {
+              "label": "افزودن برچسب",
+              "toast": "برچسب زده شد"
+            },
+            "remove-a-label": {
+              "label": "برداشتن برچسب"
+            }
+          },
           "empty": {
             "title": "پرونده‌ای در انتظار نیست",
             "body": "پرونده‌ها وقتی ساخته می‌شوند که کسی از صفحهٔ یک نوشته درخواست ثبت کند. پیش‌نویس‌ها هم در فهرست هستند."
@@ -18775,7 +18953,12 @@
         "doc-rejected": "ردشده",
         "moved": "وضعیت را از {from} به {to} برد",
         "no-timeline": "هنوز رویدادی نیست",
-        "by": "توسط {name}"
+        "by": "توسط {name}",
+        "cases": "{count, plural, one {یک پرونده} other {# پرونده}}",
+        "bulk-status": "وضعیت تازه",
+        "bulk-note": "یادداشت",
+        "bulk-label": "برچسب",
+        "count-total": "{count, plural, other {# پرونده}}"
       }
     },
     "webhooks": {
@@ -19113,7 +19296,8 @@
         "delivered-at": "تحویل در",
         "payload-note": "محتوای ارسال و پاسخ گیرنده اینجا نیست. شکل داده را زیر «رویدادهای قابل اشتراک» ببینید.",
         "copy": "رونوشت",
-        "copied": "رونوشت شد"
+        "copied": "رونوشت شد",
+        "count-total": "{count, plural, other {# اشتراک}}"
       }
     },
     "claims": {
@@ -19121,6 +19305,9 @@
       "views": {
         "list": {
           "actions": {
+            "open-a-return-for-a-customer": {
+              "label": "ثبت مرجوعی برای مشتری"
+            },
             "return-reasons": {
               "label": "دلیل‌های مرجوعی"
             }
@@ -19246,6 +19433,55 @@
                 }
               }
             }
+          }
+        },
+        "raise": {
+          "title": "ثبت مرجوعی برای مشتری",
+          "subtitle": "همان قاعده‌های مشتری، جز اینکه مدرک خواسته نمی‌شود. به مشتری پیام «مرجوعی ثبت شد» می‌رود.",
+          "side": {
+            "outside-the-window": {
+              "title": "بیرون از مهلت؟",
+              "body": "برای یک بستهٔ دیرکرده راه استثنایی نیست؛ فقط با تغییر مهلت دلیل برای همه."
+            }
+          },
+          "sections": {
+            "order": {
+              "title": "سفارش",
+              "fields": {
+                "order": {
+                  "label": "سفارش",
+                  "help": "مرجوعی برای همین سفارش ثبت می‌شود."
+                },
+                "reason": {
+                  "label": "دلیل"
+                }
+              }
+            },
+            "items": {
+              "title": "قطعه‌ها",
+              "description": "تعداد هر قطعه تا آنچه هنوز برنگشته.",
+              "fields": {
+                "items": {
+                  "columns": {
+                    "item": {
+                      "label": "قطعه"
+                    },
+                    "returning": {
+                      "label": "برمی‌گردد"
+                    }
+                  },
+                  "label": "قطعه‌ها و تعداد",
+                  "add": "افزودن قطعه"
+                },
+                "note": {
+                  "label": "یادداشت"
+                }
+              }
+            }
+          },
+          "submit": {
+            "label": "ثبت مرجوعی",
+            "toast": "مرجوعی ثبت شد"
           }
         },
         "reasons": {
@@ -19444,6 +19680,18 @@
             "label": "حذف"
           },
           "toast": "دلیل حذف شد"
+        },
+        "pickOrder": {
+          "fields": {
+            "order": {
+              "label": "سفارش",
+              "help": "با شماره، نام یا ایمیل مشتری پیدا کنید. پیش‌نویس پذیرفته نیست."
+            }
+          },
+          "title": "ثبت مرجوعی برای مشتری",
+          "confirm": {
+            "label": "ادامه"
+          }
         }
       },
       "words": {
@@ -19494,7 +19742,10 @@
           "authenticity": "تردید در اصالت",
           "wrong_item": "کالای اشتباه ارسال شده"
         },
-        "window-days": "{count, plural, other {# روز}}"
+        "window-days": "{count, plural, other {# روز}}",
+        "line-bought": "{title} · {count, number} خریده",
+        "count-total": "{count, plural, other {# مرجوعی}}",
+        "count-received": "{count, plural, other {# رسیده و منتظر بازبینی}}"
       }
     },
     "caseDocuments": {
@@ -20067,7 +20318,8 @@
         "edit-toast": "مجموعه ذخیره شد",
         "member": "{type} {id}",
         "too-many": "مرتب‌کردن بیش از {max, number} عضو در این پنجره ممکن نیست.",
-        "nothing-to-order": "برای مرتب‌کردن دست‌کم دو عضو لازم است."
+        "nothing-to-order": "برای مرتب‌کردن دست‌کم دو عضو لازم است.",
+        "count-total": "{count, plural, other {# مجموعه}}"
       }
     },
     "membership-plans": {
@@ -20402,7 +20654,10 @@
         "unit-DAY": "روز",
         "unit-WEEK": "هفته",
         "unit-MONTH": "ماه",
-        "unit-YEAR": "سال"
+        "unit-YEAR": "سال",
+        "product-by-id": "{id} · عنوانش هنوز خوانده نمی‌شود",
+        "count-total": "{count, plural, other {# طرح}}",
+        "count-active": "{count, plural, other {# فعال}}"
       }
     },
     "customer-groups": {
@@ -20412,6 +20667,9 @@
           "title": "گروه‌های مشتری",
           "subtitle": "هر گروه تعیین می‌کند مشتری از کدام لیست قیمت بخرد، مالیات بدهد یا نه، و قیمت با مالیات نشانش داده شود یا بی‌مالیات.",
           "actions": {
+            "a-customer-s-groups-and-memberships": {
+              "label": "گروه‌ها و عضویت‌های یک مشتری"
+            },
             "price-lists": {
               "label": "لیست‌های قیمت"
             },
@@ -20626,7 +20884,7 @@
                 },
                 "def": {
                   "label": "پیش‌فرض",
-                  "help": "برای برداشتن پیش‌فرض، گروه دیگری را پیش‌فرض کنید."
+                  "help": "روشن کردنش این گروه را پیش‌فرض می‌کند و پیش‌فرضِ فعلی دیگر پیش‌فرض نیست. پیش‌فرض با پیش‌فرض کردن گروه دیگری برداشته می‌شود."
                 }
               }
             }
@@ -20798,6 +21056,79 @@
             "label": "ذخیره",
             "toast": "ذخیره شد"
           }
+        },
+        "customer": {
+          "actions": {
+            "add-to-a-group": {
+              "label": "افزودن به گروه"
+            },
+            "give-a-membership": {
+              "label": "دادن عضویت"
+            }
+          },
+          "tabs": {
+            "groups": {
+              "side": {
+                "callout": {
+                  "body": "خبری به مشتری داده نمی‌شود؛ بار بعد که فروشگاه را باز کند قیمت تازه را می‌بیند."
+                }
+              },
+              "label": "گروه‌ها",
+              "main": {
+                "groups-strongest-first": {
+                  "title": "گروه‌ها، قوی‌ترین اول",
+                  "note": "اولی تعیین می‌کند با چه قیمتی می‌خرد. افزودن به گروهی ضعیف‌تر قیمتی را عوض نمی‌کند.",
+                  "columns": {
+                    "g": {
+                      "label": "گروه"
+                    },
+                    "s": {
+                      "label": "جایگاه"
+                    },
+                    "tax": {
+                      "label": "مالیات"
+                    }
+                  },
+                  "rowActions": {
+                    "remove-from-the-group": {
+                      "label": "بیرون آوردن از گروه"
+                    }
+                  }
+                }
+              }
+            },
+            "memberships": {
+              "label": "عضویت‌ها",
+              "main": {
+                "bought-and-given-newest-first": {
+                  "title": "خریده‌شده و داده‌شده، جدیدترین اول",
+                  "note": "تا ۲۰۰ مورد. دلیلِ عضویت‌های داده‌شده اینجا نیست؛ در گزارش رویدادهاست.",
+                  "columns": {
+                    "p": {
+                      "label": "طرح"
+                    },
+                    "src": {
+                      "label": "منشأ"
+                    },
+                    "st": {
+                      "label": "وضعیت"
+                    },
+                    "from": {
+                      "label": "از"
+                    },
+                    "to": {
+                      "label": "تا"
+                    }
+                  },
+                  "rowActions": {
+                    "revoke": {
+                      "label": "پس گرفتن"
+                    }
+                  }
+                }
+              }
+            }
+          }
         }
       },
       "dialogs": {
@@ -20835,6 +21166,83 @@
             "label": "حذف لیست و قیمت‌ها"
           },
           "toast": "لیست و قیمت‌هایش حذف شد"
+        },
+        "addGroup": {
+          "fields": {
+            "g": {
+              "label": "گروه"
+            }
+          },
+          "title": "افزودن {name} به گروه",
+          "callout": {
+            "body": "اگر گروه قوی‌تر از گروهی باشد که اکنون در اختیار است، قیمت‌ها و مالیات از همین حالا عوض می‌شود؛ وگرنه چیزی عوض نمی‌شود."
+          },
+          "confirm": {
+            "label": "افزودن"
+          },
+          "toast": "به گروه اضافه شد"
+        },
+        "removeGroup": {
+          "title": "بیرون آوردن از «{name}»؟",
+          "body": "اگر این گروه را عضویتی داده، بیرون آوردن گروه را می‌گیرد هرچند عضویت ادامه دارد، و چیزی آن را برنمی‌گرداند.",
+          "confirm": {
+            "label": "خارج کردن از گروه"
+          },
+          "toast": "از گروه بیرون آمد"
+        },
+        "grant": {
+          "fields": {
+            "plan": {
+              "label": "طرح",
+              "help": "فقط طرح‌های فعال. اگر در همین دسته عضویت فعالی دارد، داده نمی‌شود."
+            },
+            "end": {
+              "label": "پایان (اختیاری)",
+              "help": "طرح بدون مدت یا «بی‌پایان»: پایانی ندارد. تاریخ گذشته را نپذیرید.",
+              "placeholder": "مدت طرح از امروز"
+            },
+            "reason": {
+              "label": "دلیل",
+              "help": "تا ۵۰۰ نویسه. همین متن عیناً در ایمیل برای مشتری فرستاده می‌شود."
+            }
+          },
+          "title": "دادن عضویت به {name}",
+          "callout": {
+            "body": "بدون پرداخت داده می‌شود؛ دسترسی‌ها و گروه طرح همان لحظه اعمال می‌شوند. دورهٔ آزمایشی مشتری مصرف نمی‌شود."
+          },
+          "confirm": {
+            "label": "دادن عضویت"
+          },
+          "toast": "عضویت داده شد و ایمیل رفت"
+        },
+        "revoke": {
+          "fields": {
+            "reason": {
+              "label": "دلیل",
+              "placeholder": "برای مشتری ایمیل می‌شود"
+            }
+          },
+          "title": "پس گرفتن عضویت «{name}»؟",
+          "body": "دسترسی‌ها از درخواست بعدی بسته می‌شود و گروهی که این عضویت داده بود گرفته می‌شود (حتی اگر عضویت دیگری همان گروه را بدهد). ردیف عضویت می‌ماند.",
+          "callout": {
+            "body": "برای عضویت خریده‌شده پولی برنمی‌گردد. بازپرداخت کار جداگانه‌ای از صفحهٔ سفارش است."
+          },
+          "confirm": {
+            "label": "لغو عضویت"
+          },
+          "toast": "عضویت پس گرفته شد"
+        },
+        "lookup": {
+          "fields": {
+            "who": {
+              "label": "مشتری",
+              "help": "با نام یا ایمیل پیدا کنید."
+            }
+          },
+          "title": "گروه‌ها و عضویت‌های یک مشتری",
+          "confirm": {
+            "label": "باز کردن"
+          }
         }
       },
       "words": {
@@ -20852,7 +21260,22 @@
         "list-off": "خاموش",
         "scheduled": "زمان‌بندی‌شده",
         "ended": "پایان‌یافته",
-        "no-lists": "لیست قیمتی نیست"
+        "no-lists": "لیست قیمتی نیست",
+        "in-force": "در اختیار",
+        "weaker": "ضعیف‌تر",
+        "taxed": "با مالیات",
+        "given": "داده‌شده",
+        "bought": "خریده‌شده",
+        "sub-active": "فعال",
+        "sub-grace": "در مهلت پرداخت",
+        "sub-ended": "تمام‌شده",
+        "sub-cancelled": "لغوشده",
+        "no-groups": "در هیچ گروهی نیست",
+        "no-memberships": "عضویتی ندارد",
+        "sub-pending": "در انتظار",
+        "sub-suspended": "معلق",
+        "count-total": "{count, plural, other {# گروه}}",
+        "count-price-lists": "{count, plural, other {# لیست}}"
       }
     },
     "coupons": {
@@ -20862,6 +21285,9 @@
           "title": "کدهای تخفیف",
           "subtitle": "واژه‌ای که خریدار در سبد می‌نویسد.",
           "actions": {
+            "promotions": {
+              "label": "پیشنهادها"
+            },
             "new-code": {
               "label": "کد تازه"
             }
@@ -20900,7 +21326,8 @@
               "label": "ویرایش"
             },
             "switch-off": {
-              "label": "خاموش کردن"
+              "label": "خاموش کردن",
+              "toast": "کد خاموش شد"
             },
             "switch-on": {
               "label": "روشن کردن",
@@ -20921,13 +21348,17 @@
         "detail": {
           "actions": {
             "switch-off": {
-              "label": "خاموش کردن"
+              "label": "خاموش کردن",
+              "toast": "کد خاموش شد"
             },
             "edit": {
               "label": "ویرایش"
             }
           },
           "more": {
+            "open-the-promotion": {
+              "label": "باز کردن پیشنهاد"
+            },
             "delete": {
               "label": "حذف"
             }
@@ -21041,17 +21472,161 @@
             "label": "ذخیره",
             "toast": "کد ذخیره شد"
           }
+        },
+        "rulebooks": {
+          "title": "پیشنهادها",
+          "subtitle": "قواعدی که پیش‌نویس، آزمایش و منتشر می‌شوند؛ یک کد یا صدها کد پشت هر کدام.",
+          "actions": {
+            "codes": {
+              "label": "کدها"
+            },
+            "new-promotion": {
+              "label": "پیشنهاد تازه"
+            }
+          },
+          "filters": {
+            "created": {
+              "label": "ساخته‌شده"
+            }
+          },
+          "search": "جست‌وجو در نام",
+          "columns": {
+            "name": {
+              "label": "پیشنهاد"
+            },
+            "state": {
+              "label": "وضعیت"
+            },
+            "rules": {
+              "label": "قواعد پیش‌نویس"
+            },
+            "aud": {
+              "label": "مخاطبان"
+            },
+            "pub": {
+              "label": "آخرین انتشار"
+            },
+            "upd": {
+              "label": "آخرین تغییر پیش‌نویس"
+            }
+          },
+          "rowActions": {
+            "open": {
+              "label": "باز کردن"
+            },
+            "edit-the-draft": {
+              "label": "ویرایش پیش‌نویس"
+            },
+            "publish": {
+              "label": "انتشار"
+            }
+          },
+          "empty": {
+            "title": "هنوز پیشنهادی ندارید",
+            "body": "هر کدی که بسازید پیشنهاد خودش را می‌گیرد. برای یک کمپین با چند کد، اول یک پیشنهاد بنویسید.",
+            "action": {
+              "label": "پیشنهاد تازه"
+            }
+          }
+        },
+        "rulebook": {
+          "actions": {
+            "edit-the-draft": {
+              "label": "ویرایش پیش‌نویس"
+            },
+            "publish-version-4": {
+              "label": "انتشار پیش‌نویس"
+            }
+          },
+          "more": {
+            "rename": {
+              "label": "تغییر نام"
+            }
+          },
+          "tabs": {
+            "draft": {
+              "side": {
+                "audience": {
+                  "title": "مخاطبان",
+                  "note": "قاعدهٔ «مخاطبان» نمای ذخیره‌شدهٔ خود منتشرکننده را لازم دارد؛ فقط نقش، وضعیت و تاریخ‌های نما حساب می‌شوند.",
+                  "rows": {
+                    "saved-view": {
+                      "label": "نمای ذخیره‌شده"
+                    }
+                  }
+                },
+                "who-publishes": {
+                  "title": "چه کسی منتشر می‌کند",
+                  "body": "انتشار مجوز جداگانهٔ خودش را می‌خواهد. یک نفر می‌نویسد و دیگری می‌تواند منتشر کند."
+                }
+              },
+              "label": "پیش‌نویس",
+              "main": {
+                "draft-rules": {
+                  "title": "قواعد پیش‌نویس",
+                  "actions": {
+                    "edit": {
+                      "label": "ویرایش"
+                    }
+                  }
+                }
+              }
+            },
+            "published-version": {
+              "label": "نسخهٔ منتشرشده",
+              "main": {
+                "version-3": {
+                  "title": "نسخهٔ منتشرشده",
+                  "rows": {
+                    "published": {
+                      "label": "منتشرشده"
+                    },
+                    "audience": {
+                      "label": "مخاطبان"
+                    }
+                  }
+                },
+                "rules-of-this-version-immutable": {
+                  "title": "قواعد این نسخه (تغییرناپذیر)",
+                  "note": "فقط آخرین نسخه خواندنی است؛ برگشت به نسخهٔ قبلی ممکن نیست."
+                }
+              }
+            }
+          }
+        },
+        "rulebookEdit": {
+          "title": "پیش‌نویس «{name}»",
+          "sections": {
+            "promotion": {
+              "title": "پیشنهاد",
+              "fields": {
+                "name": {
+                  "label": "نام",
+                  "help": "تا ۲۰۰ نویسه."
+                },
+                "aud": {
+                  "label": "مخاطبان (نمای ذخیره‌شده)",
+                  "help": "فقط نماهای خود شما از لیست کاربران. منتشرکننده هم باید همین نما را داشته باشد."
+                }
+              }
+            },
+            "rules": {
+              "title": "قواعد",
+              "description": "حداکثر ۱۰۰ قاعده. ترتیب: شرط‌ها، دامنه، تخفیف‌ها.",
+              "fields": {
+                "rules": {
+                  "label": "قواعد پیش‌نویس"
+                }
+              }
+            }
+          },
+          "submit": {
+            "label": "ذخیرهٔ پیش‌نویس",
+            "toast": "پیش‌نویس ذخیره شد؛ چیزی منتشر نشد"
+          }
         }
       },
       "dialogs": {
-        "off": {
-          "title": "کد «{name}» خاموش شود؟",
-          "body": "تا وقتی خاموش است کد قابل استفاده نیست. دوباره می‌توانید روشنش کنید.",
-          "confirm": {
-            "label": "خاموش کردن"
-          },
-          "toast": "کد خاموش شد"
-        },
         "delete": {
           "title": "کد «{name}» حذف شود؟",
           "body": "کد برای همیشه حذف می‌شود و بازگردانده نمی‌شود. اگر کدی لو رفته، خاموش کردنش امن‌تر است.",
@@ -21059,6 +21634,42 @@
             "label": "حذف برای همیشه"
           },
           "toast": "کد حذف شد"
+        },
+        "newRulebook": {
+          "fields": {
+            "name": {
+              "label": "نام",
+              "help": "قواعد را بعد می‌نویسید. پیشنهاد حذف نمی‌شود؛ نام را درست انتخاب کنید."
+            }
+          },
+          "title": "پیشنهاد تازه",
+          "confirm": {
+            "label": "ساخت پیش‌نویس"
+          },
+          "toast": "پیشنهاد ساخته شد؛ قواعد را بنویسید"
+        },
+        "rename": {
+          "fields": {
+            "name": {
+              "label": "نام"
+            }
+          },
+          "title": "تغییر نام پیشنهاد",
+          "confirm": {
+            "label": "ذخیره"
+          },
+          "toast": "نام ذخیره شد"
+        },
+        "publish": {
+          "title": "انتشار «{name}»؟",
+          "body": "پیش‌نویس بررسی و به نسخه‌ای تازه و تغییرناپذیر کپی می‌شود. از این لحظه هر کدی از این پیشنهاد که تازه وارد شود با آن سنجیده می‌شود. سبدهایی که کد را از قبل دارند، نسخهٔ قبلی را نگه می‌دارند تا کد را بردارند و دوباره وارد کنند.",
+          "callout": {
+            "body": "انتشار برگشت ندارد: لغو انتشار یا بازگشت به نسخهٔ قبلی وجود ندارد. برای جبران، قواعد درست را در پیش‌نویس بگذارید و دوباره منتشر کنید."
+          },
+          "confirm": {
+            "label": "انتشار"
+          },
+          "toast": "نسخهٔ تازه منتشر شد"
         }
       },
       "words": {
@@ -21076,8 +21687,8 @@
             "move-down": "بردن شرط {n, number} به پایین",
             "remove": "حذف شرط {n, number}",
             "what": "چه چیزی بررسی شود",
-            "legend": "چه کسانی می‌توانند استفاده کنند",
-            "description": "کد فقط وقتی کار می‌کند که همهٔ شرط‌های زیر برقرار باشند.",
+            "legend": "چه کسی و کِی",
+            "description": "کد فقط وقتی کار می‌کند که همهٔ شرط‌های این بخش و بخش بعد برقرار باشند.",
             "empty": "شرطی ندارد: کد روی هر سفارشی کار می‌کند.",
             "add": "افزودن شرط"
           },
@@ -21087,8 +21698,8 @@
             "move-down": "بردن تخفیف {n, number} به پایین",
             "remove": "حذف تخفیف {n, number}",
             "what": "چه چیزی کم شود",
-            "legend": "چه مقدار کم می‌کند",
-            "description": "تخفیف‌ها با هم جمع می‌شوند و از کالاهایی کم می‌شوند که شرط‌ها اجازه می‌دهند. اگر سقفی گذاشته شود، کمترین سقف به کار می‌رود.",
+            "legend": "چقدر",
+            "description": "تخفیف‌ها جمع می‌شوند، سقف می‌خورند و از قیمت کالاهای مشمول بیشتر نمی‌شوند.",
             "empty": "هنوز تخفیفی ندارد.",
             "add": "افزودن تخفیف"
           },
@@ -21269,8 +21880,30 @@
             "tiered": "تخفیف پلکانی: {tiers}",
             "plain": "{rule} ({settings})",
             "setting": "{setting}: {value}"
+          },
+          "cart": {
+            "item": "شرط سبد {n, number}",
+            "move-up": "بردن شرط سبد {n, number} به بالا",
+            "move-down": "بردن شرط سبد {n, number} به پایین",
+            "remove": "حذف شرط سبد {n, number}",
+            "what": "چه چیزی بررسی شود",
+            "legend": "روی چه",
+            "description": "کالاها، مبلغ و ارز سبدی که کد روی آن کار می‌کند.",
+            "empty": "شرطی روی سبد ندارد: کد روی همهٔ سبد کار می‌کند.",
+            "add": "افزودن شرط سبد"
           }
-        }
+        },
+        "rb-version": "نسخهٔ {version, number}",
+        "rb-draft-changed": "پیش‌نویس تغییر کرده",
+        "rb-draft-only": "فقط پیش‌نویس",
+        "rb-no-audience": "بدون مخاطبان",
+        "rb-no-rules": "قاعده‌ای ندارد",
+        "rb-not-published": "هنوز منتشر نشده",
+        "rb-subtitle": "پیشنهاد · ساخته‌شده {created}",
+        "rb-published-as": "نسخهٔ {version, number} · {at}",
+        "rb-saved-view": "نمای ذخیره‌شده",
+        "rb-audience-unread": "نمایی که شما نمی‌بینید",
+        "count-total": "{count, plural, other {# کد}}"
       }
     },
     "tax": {
@@ -21280,6 +21913,9 @@
           "title": "مالیات",
           "subtitle": "کلاس می‌گوید «چه نوع کالایی»، منطقه می‌گوید «کجا»، نرخ می‌گوید «چقدر و از کی».",
           "actions": {
+            "look-up-a-customer": {
+              "label": "بررسی یک مشتری"
+            },
             "new-rate": {
               "label": "نرخ تازه"
             }
@@ -21582,6 +22218,92 @@
             "label": "ذخیره",
             "toast": "منطقه ذخیره شد"
           }
+        },
+        "customer": {
+          "actions": {
+            "confirm-the-number": {
+              "label": "تأیید شماره"
+            },
+            "edit-tax-details": {
+              "label": "ویرایش اطلاعات مالیاتی"
+            }
+          },
+          "more": {
+            "user-page": {
+              "label": "صفحهٔ کاربر"
+            }
+          },
+          "tabs": {
+            "tax-details": {
+              "side": {
+                "customer": {
+                  "title": "مشتری",
+                  "rows": {
+                    "name": {
+                      "label": "نام"
+                    },
+                    "email": {
+                      "label": "ایمیل"
+                    }
+                  }
+                },
+                "a-manual-confirmation-is-fragile": {
+                  "title": "تأیید دستی شکننده است",
+                  "body": "اگر خود مشتری یا همکاری شماره را دوباره ذخیره کند، تأیید پاک می‌شود و از سبد بعدی مالیات می‌گیرد؛ به کسی خبر داده نمی‌شود."
+                }
+              },
+              "label": "اطلاعات مالیاتی",
+              "main": {
+                "vat-number": {
+                  "title": "شمارهٔ مالیاتی",
+                  "note": "فقط شمارهٔ تأییدشده، برای کسب‌وکار در کشور دیگر، مالیات را برمی‌دارد. شماره را فقط کسی که اجازهٔ تأیید دارد کامل می‌بیند.",
+                  "actions": {
+                    "refresh": {
+                      "label": "به‌روزرسانی"
+                    }
+                  },
+                  "rows": {
+                    "number": {
+                      "label": "شماره"
+                    },
+                    "country-of-the-number": {
+                      "label": "کشور شماره"
+                    },
+                    "form-valid": {
+                      "label": "شکل درست"
+                    },
+                    "confirmed": {
+                      "label": "تأییدشده"
+                    },
+                    "source": {
+                      "label": "منبع"
+                    },
+                    "checked-on": {
+                      "label": "بررسی در"
+                    }
+                  }
+                },
+                "exemption": {
+                  "title": "معافیت",
+                  "note": "گواهی پایان‌یافته خودبه‌خود معافیت را برمی‌دارد، حتی وقتی تیک معاف روشن است.",
+                  "rows": {
+                    "exempt": {
+                      "label": "معاف"
+                    },
+                    "certificate-reference": {
+                      "label": "شمارهٔ گواهی"
+                    },
+                    "valid-until": {
+                      "label": "معتبر تا"
+                    },
+                    "note": {
+                      "label": "یادداشت"
+                    }
+                  }
+                }
+              }
+            }
+          }
         }
       },
       "dialogs": {
@@ -21687,6 +22409,86 @@
             "label": "خاموش کردن"
           },
           "toast": "نرخ خاموش شد"
+        },
+        "profile": {
+          "fields": {
+            "biz": {
+              "label": "کسب‌وکار است",
+              "help": "بدون این، شمارهٔ تأییدشده هم مالیات را برنمی‌دارد."
+            },
+            "bname": {
+              "label": "نام کسب‌وکار"
+            },
+            "vat": {
+              "label": "شمارهٔ مالیاتی",
+              "help": "تغییر یا ذخیرهٔ دوباره، تأیید را پاک می‌کند.",
+              "placeholder": "فقط برای تغییر شماره بنویسید"
+            },
+            "exempt": {
+              "label": "معاف از مالیات"
+            },
+            "ref": {
+              "label": "شمارهٔ گواهی معافیت",
+              "help": "برای معافیت لازم است."
+            },
+            "until": {
+              "label": "معتبر تا",
+              "help": "تا پایان همان روز."
+            },
+            "note": {
+              "label": "یادداشت معافیت"
+            },
+            "reval": {
+              "label": "بررسی دوبارهٔ شماره",
+              "help": "تأیید دستی را با «فقط شکل» جایگزین می‌کند."
+            }
+          },
+          "title": "ویرایش اطلاعات مالیاتی",
+          "confirm": {
+            "label": "ذخیره"
+          },
+          "toast": "اطلاعات مالیاتی ذخیره شد"
+        },
+        "confirmVat": {
+          "fields": {
+            "valid": {
+              "options": {
+                "it-is-valid": {
+                  "label": "معتبر است",
+                  "description": "فروش برون‌مرزی به این کسب‌وکار بی‌مالیات می‌شود"
+                },
+                "it-is-not-valid": {
+                  "label": "معتبر نیست",
+                  "description": "مالیات گرفته می‌شود"
+                }
+              },
+              "label": "نتیجهٔ بررسی شما"
+            },
+            "note": {
+              "label": "یادداشت",
+              "help": "تا ۲۰۰ نویسه."
+            }
+          },
+          "title": "تأیید شمارهٔ مالیاتی",
+          "callout": {
+            "body": "شماره را خودتان، بیرون از اینجا، در سامانهٔ رسمی بررسی کنید. اگر اشتباه باشد، مالیات بر عهدهٔ فروشنده است. این تأیید جداگانه در گزارش رویدادها ثبت می‌شود."
+          },
+          "confirm": {
+            "label": "ثبت تأیید"
+          },
+          "toast": "شماره تأیید شد"
+        },
+        "lookup": {
+          "fields": {
+            "who": {
+              "label": "مشتری",
+              "help": "با نام یا ایمیل پیدا کنید."
+            }
+          },
+          "title": "بررسی یک مشتری",
+          "confirm": {
+            "label": "باز کردن"
+          }
         }
       },
       "words": {
@@ -21722,6 +22524,16 @@
         "save": "ذخیره",
         "rate-saved": "نرخ ذخیره شد",
         "zone-saved": "منطقه ذخیره شد",
+        "customer-title": "اطلاعات مالیاتی مشتری",
+        "customer-title-of": "اطلاعات مالیاتی {name}",
+        "business": "کسب‌وکار",
+        "number-confirmed": "شماره تأییدشده",
+        "number-form-only": "شماره فقط از نظر شکل درست",
+        "number-not-valid": "شکل شماره درست نیست",
+        "exempt": "معاف",
+        "source-format": "شکل",
+        "source-vies": "سامانهٔ VIES",
+        "source-manual": "دستی",
         "class-name": {
           "standard": "نرخ استاندارد",
           "zero": "نرخ صفر",
@@ -22036,7 +22848,9 @@
             "all": "همه"
           }
         }
-      }
+      },
+      "browser-on": "{browser} روی {system}",
+      "nothing": "—"
     },
     "reports": {
       "title": "گزارش‌ها",
@@ -22827,7 +23641,9 @@
               "label": "مالیات بر اساس دوره"
             }
           }
-        }
+        },
+        "count-total": "{count, plural, other {# گزارش}}",
+        "count-schedules": "{count, plural, other {# ارسال}}"
       }
     },
     "platform": {
@@ -23104,7 +23920,8 @@
         "label-removed": "برچسب برداشته شد",
         "label-kept": "ویژهٔ اپراتورهای دیگر",
         "remove-label": "برداشتن برچسب «{name}»",
-        "remove": "برداشتن"
+        "remove": "برداشتن",
+        "count-labels": "{count, plural, other {# برچسب}}"
       }
     },
     "wallet-deposits": {
@@ -23398,7 +24215,7 @@
                 },
                 "prov": {
                   "label": "کلید فروشگاه برنامه",
-                  "help": "همراه با شناسهٔ کالا در آن فروشگاه، یا هیچ‌کدام."
+                  "help": "کلیدی که سرور فروشگاه را با آن می‌شناسد؛ برای کافه‌بازار: cafebazaar. همراه شناسهٔ کالا در آنجا، یا هیچ‌کدام."
                 },
                 "pid": {
                   "label": "شناسهٔ کالا در فروشگاه",
@@ -23492,7 +24309,8 @@
         "off": "خاموش",
         "not-sellable": "فروختنی نیست",
         "detail-sub": "{key} · اعتبار به {currency} · ساخته‌شده {date}",
-        "no-store": "بدون فروشگاه"
+        "no-store": "بدون فروشگاه",
+        "count-total": "{count, plural, other {# بسته}}"
       }
     },
     "wallets": {
@@ -23511,7 +24329,7 @@
               "label": "ساخته‌شده"
             }
           },
-          "search": "شناسهٔ مشتری",
+          "search": "مشتری را با نام، ایمیل یا تلفن پیدا کنید",
           "columns": {
             "title": {
               "label": "کیف پول"
@@ -23728,7 +24546,7 @@
         "frozen": "مسدود",
         "default": "پیش‌فرض",
         "detail-sub": "{code} · {currency}",
-        "search-first": "شناسهٔ یک مشتری را بنویسید",
+        "search-first": "مشتری را با نام یا ایمیل پیدا کنید",
         "no-entries": "هنوز گردشی نیست",
         "credit": "واریز",
         "debit": "برداشت",
@@ -23737,7 +24555,9 @@
         "adjust-credit": "واریز {amount} به «{name}»؟",
         "adjust-debit": "برداشت {amount} از «{name}»؟",
         "adjust-recorded": "ثبت می‌شود و قابل حذف نیست؛ برای جبران، عکسش را ثبت کنید.",
-        "drifted": "اختلاف دفتر"
+        "drifted": "اختلاف دفتر",
+        "owner": "مشتری",
+        "owner-help": "کیف پول‌های همین یک نفر نشان داده می‌شود."
       }
     },
     "transactions": {
@@ -23851,7 +24671,9 @@
         "close": "بستن",
         "confirm": "تأیید",
         "reject": "رد کردن",
-        "unknown-payer": "پرداخت‌کننده نامشخص"
+        "unknown-payer": "پرداخت‌کننده نامشخص",
+        "count-total": "{count, plural, other {# پرداخت}}",
+        "count-to-review": "{count, plural, other {# رسید منتظر بررسی}}"
       }
     },
     "refund-attempts": {
@@ -24037,7 +24859,8 @@
         "no-holder": "نامشخص",
         "hours-left": "مانده",
         "release": "آزاد کردن",
-        "extend": "تمدید"
+        "extend": "تمدید",
+        "count-total": "{count, plural, other {# قطعه در رزرو}}"
       }
     },
     "export-destinations": {
@@ -24262,7 +25085,8 @@
         }
       },
       "words": {
-        "sealed": "ذخیره و قفل شده؛ دیگر نمایش داده نمی‌شود"
+        "sealed": "ذخیره و قفل شده؛ دیگر نمایش داده نمی‌شود",
+        "count-total": "{count, plural, other {# مقصد}}"
       }
     },
     "exports": {
@@ -24895,7 +25719,11 @@
               "label": "گزارش رویدادها"
             }
           }
-        }
+        },
+        "count-total": "{count, plural, other {# کار}}",
+        "count-running": "{count, plural, other {# در حال ساخت}}",
+        "count-presets": "{count, plural, other {# دستهٔ ستون}}",
+        "count-schedules": "{count, plural, other {# خروجی زمان‌بندی‌شده}}"
       }
     },
     "audit": {
@@ -25306,7 +26134,9 @@
             "upload": "<actor>{who}</actor> <target>{what}</target> را بارگذاری کرد",
             "write": "<actor>{who}</actor> <target>{what}</target> را ذخیره کرد"
           }
-        }
+        },
+        "count-total": "{count, plural, other {# رویداد}}",
+        "count-visits": "{count, plural, other {# بازدید}}"
       }
     },
     "imports": {
@@ -25605,7 +26435,8 @@
               "label": "ریدایرکت‌ها"
             }
           }
-        }
+        },
+        "count-total": "{count, plural, other {# نوع ورودی}}"
       }
     }
   }

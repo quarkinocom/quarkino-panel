@@ -211,6 +211,19 @@
     "sensitive.commerce.payment_attempt": ["تلاش برای پرداخت", "Attempt a payment"],
     "sensitive.engagement.form_submission": ["ارسال فرم", "Submit a form"],
     "sensitive.engagement.reaction": ["واکنش به محتوا", "React to content"],
-    "sensitive.media.public_upload": ["بارگذاری عمومی فایل", "Upload a file publicly"]
+    "sensitive.media.public_upload": ["بارگذاری عمومی فایل", "Upload a file publicly"],
+    "count-total": [
+      "{count, plural, other {# مسدودی فعال}}",
+      "{count, plural, one {# active block} other {# active blocks}}"
+    ],
+    "count-attempts": [
+      "{count, plural, other {# تلاش ورود}}",
+      "{count, plural, one {# sign-in attempt} other {# sign-in attempts}}"
+    ],
+    "count-admin": [
+      "{count, plural, other {# در پنل مدیریت}}",
+      "{count, plural, other {# in the admin panel}}"
+    ],
+    "count-failed": ["{count, plural, other {# ناموفق}}", "{count, plural, other {# failed}}"]
   }
 }

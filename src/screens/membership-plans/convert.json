@@ -144,20 +144,18 @@
     "unit-DAY": ["روز", "Day"],
     "unit-WEEK": ["هفته", "Week"],
     "unit-MONTH": ["ماه", "Month"],
-    "unit-YEAR": ["سال", "Year"]
+    "unit-YEAR": ["سال", "Year"],
+    "product-by-id": ["{id} · عنوانش هنوز خوانده نمی‌شود", "{id} · its title cannot be read yet"],
+    "count-total": [
+      "{count, plural, other {# طرح}}",
+      "{count, plural, one {# plan} other {# plans}}"
+    ],
+    "count-active": ["{count, plural, other {# فعال}}", "{count, plural, other {# active}}"]
   },
   "custom": [
     {
       "at": "views.categories",
       "why": "The page draws a view of blocks only with tabs, and this one is a single table. It is drawn by hand, with each category's own delete."
-    }
-  ],
-  "kinds": [
-    {
-      "at": "views.form.sections.selling-and-benefits.fields.product",
-      "kind": "text",
-      "ltr": true,
-      "why": "No operation here lists the entries that sell a plan, so the product is typed as its id."
     }
   ]
 }

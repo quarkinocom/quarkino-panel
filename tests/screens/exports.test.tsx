@@ -237,3 +237,19 @@ test("the screen is Persian for a Persian reader", async () => {
   renderScreen(jobs, { ...as, locale: "fa" });
   assert.ok(await screen.findByRole("heading", { level: 1, name: "کارهای من" }));
 });
+
+test("a schedule's destinations are not asked for by a role that may not read them", async () => {
+  const first = renderScreen(<ExportsScreen view="schedForm" />, as);
+  await waitFor(() =>
+    assert.ok(first.sent.some(({ path }) => path.startsWith("/admin/export-destinations"))),
+  );
+  first.unmount();
+  const { sent } = renderScreen(<ExportsScreen view="schedForm" />, {
+    permissions: ["submissions.*"],
+  });
+  await waitFor(() => assert.ok(sent.some(({ path }) => path.startsWith("/admin/exports"))));
+  assert.deepEqual(
+    sent.filter(({ path }) => path.startsWith("/admin/export-destinations")),
+    [],
+  );
+});

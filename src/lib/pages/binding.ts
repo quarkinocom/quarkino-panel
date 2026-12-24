@@ -52,6 +52,11 @@ export type CellValue =
 export interface Fact<T> {
   value(record: T, reading: Reading): CellValue;
   /**
+   * Said instead of the dash where there is no value, as a key under `words`:
+   * this record's own word for the absence, such as *not shipped yet*.
+   */
+  empty?: string;
+  /**
    * For a value that is an id, or chips that carry ids: the operation that
    * knows what each is called. One nobody can name keeps what it says.
    */
@@ -201,6 +206,12 @@ export interface FieldBinding {
     min?: number;
     max?: number;
     pattern?: string;
+    /**
+     * What a value that misses `pattern` is told, as a key under `words`.
+     * Left out, the field's help says it, and the generic sentence only when
+     * the field has no help either.
+     */
+    patternMessage?: string;
     /** The `name` of the field this one repeats. */
     equals?: string;
   };
@@ -267,6 +278,8 @@ export interface ListBinding<Row> extends RowSource<Row> {
   searchText?(row: Row, reading: Reading): string;
   /** For an operation that only searches: what to say before it is asked, under `words`. */
   needsSearch?: string;
+  /** The filter `needsSearch` waits for, where it is not the search box: a key of `ListQuery.filters`. */
+  waitsFor?: string;
   bulk?: BulkBinding;
   /**
    * Beside the list's title, as a record's chips are beside its own. Hidden from
@@ -277,11 +290,34 @@ export interface ListBinding<Row> extends RowSource<Row> {
   /** The views an operator saves over this list, kept by the server and shown as tabs. */
   savedViews?: SavedViewsBinding;
   /**
+   * Drawn above the list and its filters: a control of the screen's own that sets
+   * what the list asks for, such as the one person an operation needs.
+   */
+  Above?: ComponentType<{ query: ListQuery; onQueryChange: (next: ListQuery) => void }>;
+  /**
    * For rows read all at once: one of `filters`, drawn as tabs above the list —
    * "all", then each of its options, each with how many rows it holds. The
    * filter stays the one thing that narrows; the tabs only set it.
    */
   tabsFrom?: string;
+  /**
+   * The line under the title — `۷ کمپین • ۲ در جریان` — each part the total
+   * the server gives for the list under some filters. The first is the whole
+   * list and the line waits for it. Only a real total is drawn: a list that
+   * pages by cursor or answers a capped few counts nothing, and shows no line.
+   */
+  counts?: readonly CountBinding[];
+}
+
+/** One part of a list's count line. */
+export interface CountBinding {
+  /** Under `words`, given `count`. */
+  words: string;
+  /**
+   * The rows counted, by `ListQuery.filters` key. Sent to the server for a
+   * paged list; for rows read all at once, held by the filter's `holds`.
+   */
+  filters?: Readonly<Record<string, string | number | boolean>>;
 }
 
 /**
@@ -301,6 +337,22 @@ export interface SavedViewsBinding {
   counts?: RecordSource<Readonly<Record<string, number | null>>>;
   /** Writes them through the page's `perform`, so a write reads the page again. */
   store(perform: (operation: Operation, parts?: RequestParts) => Promise<unknown>): SavedViewStore;
+  /**
+   * Views every operator has without saving any, drawn first, as the board
+   * draws a list's tabs. Each is counted by asking `operation` for one row.
+   */
+  presets?: { operation: Operation; items: readonly SavedViewPreset[] };
+}
+
+/** A view the screen ships: a name and what it asks the list. */
+export interface SavedViewPreset {
+  id: string;
+  /** What it is called, under `words`. */
+  label: string;
+  /** The list's filters, given who is signed in; `null` leaves the tab out. */
+  filters: (me: string | undefined) => Readonly<Record<string, string>> | null;
+  /** `PRIVATE` for one that is about the operator alone, which says so with a padlock. */
+  scope?: "PRIVATE";
 }
 
 /** The acts on many rows at once, each row answered for by itself. */
@@ -317,6 +369,28 @@ export interface BulkBinding {
   most: number;
   /** The word that counts the rows, under `words`: it is given `count`. */
   subject: string;
+  /** What an act asks for before it runs, by the act's id; sent as `params`. */
+  asks?: Readonly<Record<string, readonly BulkAskBinding[]>>;
+}
+
+/** One value a bulk act needs: a status to set, a label to apply. */
+export interface BulkAskBinding {
+  /** Its name in `params`. */
+  key: string;
+  /** What it is called, under `words`. */
+  label: string;
+  /** A choice by default; `text` is typed. */
+  kind?: "select" | "text";
+  /** Where a choice's options come from. */
+  choices?: ChoiceSource;
+  /** Or the choices themselves, when they are fixed: a status the contract lists. */
+  options?: (reading: Reading) => readonly FieldChoice[];
+  /**
+   * The options are those of the first ticked row: its id fills the
+   * operation's `{id}`. The others may not have them, and say so row by row.
+   */
+  ofFirst?: true;
+  optional?: true;
 }
 
 export interface RecordBinding<T> {
@@ -329,12 +403,25 @@ export interface RecordBinding<T> {
   /** By `<tab>.<block>`, and `callout` for the one above the tabs. */
   blocks: Readonly<Record<string, BlockBinding>>;
   /**
+   * A hook saying whether this record's kind takes the page at all: `null`
+   * when it does, the reason in the operator's words when it does not, and
+   * `undefined` while that is still being asked. A page it does not take is
+   * the reason alone, with nothing offered to do on it; a page of blocks only.
+   */
+  useClosed?(record: T, reading: Reading): string | null | undefined;
+  /**
    * How many each tab holds, by the tab's id, drawn beside its name. Read on its
    * own, so a tab whose count failed is still a tab. `null` shows no number.
    */
   counts?: RecordSource<Readonly<Record<string, number | null>>>;
   /** A count beside a tab's name, by the tab's id, read on its own. `null` shows none. */
   tabCounts?: Readonly<Record<string, RecordSource<number | null>>>;
+  /**
+   * The count beside a tab's name, by tab id: a number the record carries, or
+   * `false` for none. Left out, a tab holding one table is counted by that
+   * table's total.
+   */
+  badges?: Readonly<Record<string, ((record: never) => number | null | undefined) | false>>;
 }
 
 /** What a dialog is opened with when the server wants to be told twice. */
@@ -365,6 +452,8 @@ export interface FormBinding<T> {
     name(record: T): string;
     initial(record: T): FormValues;
     request(values: FormValues, page: PageParams, record: T): RequestParts;
+    /** Beside the title: where the record has got to, as its own page says it. */
+    chips?(record: T, reading: Reading): Chip[];
     /** Left out, the view is only ever an edit and has the words itself. */
     title?: string;
     submit?: string;
@@ -471,6 +560,8 @@ export interface ActionBinding<T> {
   /** For an action that calls its operation itself. */
   request?(record: T, page: PageParams, asked?: ListQuery): RequestParts;
   after?(record: T, tools: PageTools): void;
+  /** What sends it back, for an action that is reversible: its toast then offers an undo. */
+  undo?(record: T, page: PageParams): RequestParts;
   /** For an action that leads to a page: what its address carries along. */
   query?(record: T, page: PageParams): Record<string, string>;
   /** Another screen's page, for an action that opens one. `null` where this record has none. */

@@ -34,6 +34,7 @@ export function usePageActions() {
   const { config, binding, t, params, tools, offered, perform, setOpened, reading, hrefOf } =
     usePage();
   const toast = useToast();
+  const tPages = useTranslations("pages");
 
   const available = (action: PageAction, subject: Subject): boolean =>
     offered(operationOf(config, action)) &&
@@ -50,8 +51,25 @@ export function usePageActions() {
     if (!action.operation) return;
     await perform(action.operation, own?.request?.(subject.record, params, subject.query));
     // The browser says a file has come, and `perform` when it has not yet.
-    if (action.toast && !action.operation.file)
-      toast({ title: t(action.toast), variant: "success" });
+    const operation = action.operation;
+    // A reversible action is done at once and offers its undo, rather than asking first.
+    const undo = own?.undo?.(subject.record, params);
+    if (action.toast && !operation.file)
+      toast({
+        title: t(action.toast),
+        variant: "success",
+        ...(undo && {
+          action: {
+            label: tPages("undo"),
+            onClick: () =>
+              void perform(operation, undo).then(
+                () => toast({ title: tPages("undone"), variant: "info" }),
+                () => toast({ title: tPages("undo-failed"), variant: "error" }),
+              ),
+          },
+          duration: 10_000,
+        }),
+      });
     own?.after?.(subject.record, tools);
   };
 
@@ -114,7 +132,14 @@ export function usePageActions() {
   const start = (action: PageAction, subject: Subject): void => {
     if (action.to) setOpened({ dialog: action.to.slice("dialog:".length), subject });
     else if (isRefresh(action)) tools.refresh();
-    // Every write from a bare button asks first: nothing else on the page does.
+    // One that can be undone is done at once; every other write from a bare button asks first.
+    else if (binding.actions?.[action.id]?.undo)
+      void call(action, subject).catch((error: unknown) =>
+        toast({
+          title: isAppError(error) ? error.message : tPages("not-saved-body"),
+          variant: "error",
+        }),
+      );
     else setOpened({ action, subject });
   };
 
@@ -127,12 +152,15 @@ export function ActionButton({
   subject,
   label,
   size = "sm",
+  look = "button",
 }: {
   action: PageAction;
   subject: Subject;
   /** Instead of the action's own words. */
   label?: string | null;
   size?: "sm" | "md";
+  /** `link`: plain words in the brand's colour, as at the foot of a table's card. */
+  look?: "button" | "link";
 }) {
   const { t, hrefOf } = usePage();
   const { available, download, start } = usePageActions();
@@ -141,11 +169,19 @@ export function ActionButton({
 
   const href = hrefOf(action, subject);
   const words = label ?? t(action.label);
-  const variant = action.primary ? "primary" : isRefresh(action) ? "ghost" : "outline";
+  const linked = look === "link";
+  const variant = linked
+    ? "ghost"
+    : action.primary
+      ? "primary"
+      : isRefresh(action)
+        ? "ghost"
+        : "outline";
+  const tone = linked ? "text-primary-strong hover:text-primary-strong" : undefined;
 
   if (href !== null) {
     return (
-      <Button asChild size={size} variant={variant}>
+      <Button asChild size={size} variant={variant} className={tone}>
         <Link href={href}>
           <PageIcon name={action.icon} />
           {words}
@@ -158,6 +194,7 @@ export function ActionButton({
       type="button"
       size={size}
       variant={variant}
+      className={tone}
       startIcon={action.icon && <PageIcon name={action.icon} />}
       loading={busy}
       onClick={() => {
@@ -283,6 +320,8 @@ export function ActionMenu({
         return { ...base, onSelect: () => start(action, subject) };
       }
       if (action.operation?.file) return { ...base, onSelect: () => download(action, subject) };
+      if (binding.actions?.[action.id]?.undo)
+        return { ...base, onSelect: () => call(action, subject) };
       return {
         ...base,
         tone: action.tone === "danger" ? "danger" : "default",
@@ -309,6 +348,7 @@ export function PageActions({
   more = [],
   subject,
   title,
+  part = "all",
 }: {
   actions?: readonly PageAction[];
   /** The ones that are behind `⋯` on every screen. */
@@ -316,6 +356,11 @@ export function PageActions({
   subject: Subject;
   /** The page's title, which names the sheet. */
   title: string;
+  /**
+   * Which of the two to draw: a phone's header puts `⋯` beside the title and
+   * the buttons under it, so it asks for each where it goes.
+   */
+  part?: "all" | "buttons" | "menu";
 }) {
   const phone = useIsMobile();
   // Reading the page again is never the main job on a phone: it stays in the
@@ -328,8 +373,8 @@ export function PageActions({
   const folded = phone ? [...actions.filter((action) => !action.primary), ...more] : more;
   return (
     <>
-      <ActionButtons actions={kept} subject={subject} />
-      <ActionMenu actions={folded} subject={subject} title={title} />
+      {part !== "menu" && <ActionButtons actions={kept} subject={subject} />}
+      {part !== "buttons" && <ActionMenu actions={folded} subject={subject} title={title} />}
     </>
   );
 }

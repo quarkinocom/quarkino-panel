@@ -134,6 +134,42 @@
     "edit-toast": ["تغییرات ذخیره شد", "Changes saved"],
     "term-edit-title": ["ویرایش «{name}»", "Edit “{name}”"],
     "term-edit-submit": ["ذخیره", "Save"],
-    "term-edit-toast": ["دسته ذخیره شد", "Term saved"]
-  }
+    "term-edit-toast": ["دسته ذخیره شد", "Term saved"],
+    "count-total": [
+      "{count, plural, other {# طبقه‌بندی}}",
+      "{count, plural, one {# taxonomy} other {# taxonomies}}"
+    ]
+  },
+  "add": [
+    {
+      "to": "views.termEdit.sections.0.fields",
+      "index": 2,
+      "why": "A term carries a description the storefront shows, and the design's form leaves it out.",
+      "entry": {
+        "k": "desc",
+        "type": "textarea",
+        "label": ["توضیح", "Description"]
+      }
+    },
+    {
+      "to": "views.termEdit.sections.0.fields",
+      "index": 3,
+      "why": "A term carries an icon name the storefront draws, and the design's form leaves it out.",
+      "entry": {
+        "k": "icon",
+        "type": "text",
+        "ltr": true,
+        "label": ["نماد", "Icon"]
+      }
+    },
+    {
+      "to": "views.termEdit.sections.0.fields",
+      "why": "A term carries free key-value data for the storefront, and the design's form leaves it out.",
+      "entry": {
+        "k": "meta",
+        "type": "keyvalue",
+        "label": ["دادهٔ دلخواه برای فروشگاه", "Custom data for the storefront"]
+      }
+    }
+  ]
 }

@@ -17,6 +17,8 @@ import type { FieldMetadata } from "@/lib/forms/types";
 export interface FieldOption {
   value: string;
   label: string;
+  /** A line under the label, for a control that draws one (a radio card). */
+  description?: string;
 }
 
 export function optionsOf(field: FieldMetadata): FieldOption[] {
@@ -29,7 +31,14 @@ export function optionsOf(field: FieldMetadata): FieldOption[] {
     const value = record.value ?? record.key ?? record.id;
     if (typeof value !== "string" && typeof value !== "number") return [];
     const label = record.label ?? record.name ?? value;
-    return [{ value: String(value), label: String(label) }];
+    const description = record.description ?? record.hint;
+    return [
+      {
+        value: String(value),
+        label: String(label),
+        ...(typeof description === "string" && description ? { description } : {}),
+      },
+    ];
   });
 }
 

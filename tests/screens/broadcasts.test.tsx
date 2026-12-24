@@ -148,6 +148,32 @@ test("a broadcast's page counts what went and lists who it did not reach", async
   assert.ok(screen.getByText("Mailbox full"));
 });
 
+test("a delivery that failed leads to the account it was for", async () => {
+  const shown = renderScreen(<BroadcastsScreen view="detail" params={{ id: "bc_hours" }} />, {
+    permissions: [...as.permissions, "users.view"],
+  });
+  await tab("Not delivered");
+  const row = await screen.findByRole("row", { name: /usr_amir/ });
+  const menu = within(row)
+    .getAllByRole("button")
+    .find((one) => one.getAttribute("aria-haspopup"))!;
+  fireEvent.keyDown(menu, { key: "Enter" });
+  fireEvent.click(await screen.findByRole("menuitem", { name: "Open the account" }));
+  await waitFor(() => assert.deepEqual(shown.pushed, ["/people/users/usr_amir"]));
+});
+
+test("whoever may not read accounts is not offered one from a failed delivery", async () => {
+  renderScreen(<BroadcastsScreen view="detail" params={{ id: "bc_hours" }} />, as);
+  await tab("Not delivered");
+  const row = await screen.findByRole("row", { name: /usr_amir/ });
+  assert.equal(
+    within(row)
+      .queryAllByRole("button")
+      .find((one) => one.getAttribute("aria-haspopup")),
+    undefined,
+  );
+});
+
 test("whoever may only read is offered nothing that changes or sends", async () => {
   renderScreen(list, { permissions: ["broadcasts.list"] });
   await screen.findByRole("row", { name: /Holiday notice/ });

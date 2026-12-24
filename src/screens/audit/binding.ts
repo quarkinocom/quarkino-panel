@@ -53,6 +53,7 @@ const list: ListBinding<Entry> = {
   rowId: (entry) => entry.id,
   rowName: (entry, reading) =>
     `${actOf(entry.action, reading)} · ${kindOf(entry.targetType, entry.action, reading)}`,
+  counts: [{ words: "count-total" }],
   columns: {
     when: { value: (entry) => entry.createdAt, sort: "createdAt" },
     actor: {
@@ -87,6 +88,7 @@ const visits: ListBinding<Visit> = {
   rowId: (visit) => visit.visitId,
   rowName: (visit, { words }) => visit.subject?.displayName ?? words("system"),
   rowParams: ({ visitId }) => ({ visitId }),
+  counts: [{ words: "count-visits" }],
   columns: {
     op: { value: (visit) => person(visit.operator) },
     who: { value: (visit) => person(visit.subject) },

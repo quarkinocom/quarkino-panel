@@ -414,6 +414,18 @@ test("the reasons include the ones that are off, and a system one cannot be dele
   assert.equal(call(writes(sent)[0]!), "DELETE /admin/inventory/reasons/rsn_show_sample");
 });
 
+test("a serial nobody has is said on the serial box, and nothing opens", async () => {
+  const { pushed } = renderScreen(stock, as);
+  fireEvent.click(await screen.findByRole("button", { name: "Find by serial" }));
+  const dialog = within(await screen.findByRole("dialog"));
+  fill(dialog, /^Serial/, "SN-0000");
+  fireEvent.click(dialog.getByRole("button", { name: "Find" }));
+  const box = await dialog.findByLabelText(/^Serial/);
+  await waitFor(() => assert.equal(box.getAttribute("aria-invalid"), "true"));
+  assert.ok(dialog.getAllByText("There is no such piece.").length > 0);
+  assert.deepEqual(pushed, []);
+});
+
 test("a piece is found by its serial, and one with no warranty says so", async () => {
   const { pushed, unmount } = renderScreen(stock, as);
   fireEvent.click(await screen.findByRole("button", { name: "Find by serial" }));

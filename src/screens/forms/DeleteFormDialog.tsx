@@ -11,7 +11,7 @@ import { usePage } from "@/lib/pages/PageProvider";
 /** The form goes for good, so it asks for the form's own address. */
 export function DeleteFormDialog({ record, onClose }: CustomDialogProps) {
   const form = record as { id: string; slug: string; title: string };
-  const { perform, t } = usePage();
+  const { params, perform, t, tools } = usePage();
   const tPages = useTranslations("pages");
   const toast = useToast();
   return (
@@ -29,6 +29,8 @@ export function DeleteFormDialog({ record, onClose }: CustomDialogProps) {
       onConfirm={async () => {
         await perform(deleteForm, { params: { id: form.id } });
         toast({ title: t("dialogs.delete.toast"), variant: "success" });
+        // From the form's own page, which is gone with it, back to the list.
+        if (params.id) tools.go("list");
       }}
     />
   );

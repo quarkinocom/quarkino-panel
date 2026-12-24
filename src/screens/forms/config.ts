@@ -9,6 +9,7 @@ import {
   getFormField,
   listFormFields,
   listForms,
+  listSubmissions,
   updateForm,
   updateFormField,
 } from "@/lib/api/generated/quarkino-operations";
@@ -28,6 +29,7 @@ export const config: PageConfig = {
     getFormField,
     listFormFields,
     listForms,
+    listSubmissions,
     updateForm,
     updateFormField,
   ],
@@ -117,6 +119,12 @@ export const config: PageConfig = {
           to: "dialog:export",
         },
         {
+          id: "see-its-leads",
+          label: "views.list.rowActions.see-its-leads.label",
+          icon: "inbox",
+          operation: listSubmissions,
+        },
+        {
           id: "delete",
           label: "views.list.rowActions.delete.label",
           icon: "trash",
@@ -153,6 +161,30 @@ export const config: PageConfig = {
         },
       ],
       editPath: "/engagement/forms/[id]",
+      more: [
+        {
+          id: "disable",
+          label: "views.edit.more.disable.label",
+          icon: "pause",
+          operation: updateForm,
+          to: "dialog:disable",
+        },
+        {
+          id: "back-to-draft",
+          label: "views.edit.more.back-to-draft.label",
+          icon: "undo",
+          operation: updateForm,
+          toast: "views.edit.more.back-to-draft.toast",
+        },
+        {
+          id: "delete-form",
+          label: "views.edit.more.delete-form.label",
+          icon: "trash",
+          tone: "danger",
+          operation: deleteForm,
+          to: "dialog:delete",
+        },
+      ],
       sections: [
         {
           id: "basics",
@@ -423,6 +455,16 @@ export const config: PageConfig = {
       path: "/engagement/forms/fields/new",
       back: "fields",
       editPath: "/engagement/forms/fields/[id]",
+      more: [
+        {
+          id: "delete",
+          label: "views.field.more.delete.label",
+          icon: "trash",
+          tone: "danger",
+          operation: deleteFormField,
+          to: "dialog:deleteField",
+        },
+      ],
       sections: [
         {
           id: "question",

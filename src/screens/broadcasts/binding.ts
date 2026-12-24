@@ -48,6 +48,7 @@ const list: ListBinding<Listed> = {
   rowId: ({ id }) => id,
   rowName: ({ title }) => title,
   rowParams: ({ id }) => ({ id }),
+  counts: [{ words: "count-total" }],
   columns: {
     title: { value: ({ title }) => title, sort: "title" },
     status: { value: (broadcast, reading) => statusChip(broadcast, reading), sort: "status" },
@@ -263,6 +264,11 @@ export const binding: PageBinding = {
   actions: {
     "edit-draft": { when: isDraft },
     "set-up-a-channel": { href: () => CHANNELS },
+    // A delivery passed over for want of an account has nobody to open.
+    "open-the-account": {
+      href: ({ userId }: Delivery) =>
+        userId ? `/people/users/${encodeURIComponent(userId)}` : null,
+    },
     "test-and-estimate": { when: isDraft },
     send: { when: (broadcast: Listed) => isDraft(broadcast) && broadcast.audience.available },
     stop: { when: isUnderway },

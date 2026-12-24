@@ -69,6 +69,7 @@ function ListShellCell({ state, t }: RenderArgs) {
               ? sampleList.longDescription
               : sampleList.description
         }
+        meta={is(state, "minimal") ? undefined : sampleList.meta}
         breadcrumb={is(state, "minimal") ? undefined : sampleList.breadcrumb}
         actions={
           is(state, "minimal") ? undefined : (

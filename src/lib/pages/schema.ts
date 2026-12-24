@@ -143,6 +143,11 @@ export type PageBlock = BlockBase &
         columns: readonly PageColumn[];
         card?: PageCard;
         rowActions?: readonly PageAction[];
+        /**
+         * The id of the action, among `actions`, that adds one more row: drawn
+         * as the link at the foot of the table's card rather than beside its title.
+         */
+        foot?: string;
       }
     | { type: "timeline" }
     | { type: "stats"; items: readonly PageFact[] }
@@ -210,6 +215,8 @@ export interface PageFormView extends ViewBase {
   kind: "form";
   /** Set when the same form edits a record: the page that does it. */
   editPath?: string;
+  /** Behind `⋯`, beside the title: what an edit does besides saving. */
+  more?: readonly PageAction[];
   sections: readonly PageSection[];
   side?: readonly PageBlock[];
   submit: PageAction;
@@ -268,7 +275,7 @@ export function actionsOf(view: PageView): PageAction[] {
     found.push(...(view.rowActions ?? []));
     if (view.empty.action) found.push(view.empty.action);
   } else if (view.kind === "form") {
-    found.push(view.submit);
+    found.push(view.submit, ...(view.more ?? []));
     fromBlocks(view.side);
   } else if (view.kind === "custom") {
     if (view.submit) found.push(view.submit);

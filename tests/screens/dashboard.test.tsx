@@ -4,7 +4,7 @@ import test from "node:test";
 import * as React from "react";
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 
-import type { RawResponse } from "../../src/lib/api/transport.ts";
+import type { RawResponse, RequestSpec } from "../../src/lib/api/transport.ts";
 import { NavigationProvider } from "../../src/lib/navigation/NavigationProvider.tsx";
 import { DashboardScreen } from "../../src/screens/dashboard/DashboardScreen.tsx";
 import {
@@ -435,4 +435,73 @@ test("readiness says all is well in one line, and otherwise which check is not",
   assert.ok(within(card2).getByText("Down"));
   assert.ok(within(card2).getByText("timeout"));
   assert.equal(within(card2).queryByText("Everything is working"), null);
+});
+
+const security = tile({
+  key: "security.account",
+  title: "My account security",
+  size: "M",
+  category: "security",
+  kind: "list",
+  data: {
+    kind: "list",
+    items: [
+      {
+        ip: "203.0.113.9",
+        device:
+          "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0 Safari/537.36",
+        at: "2026-12-21T09:30:00.000Z",
+      },
+      { ip: "203.0.113.10", device: "node", at: "2026-12-21T08:30:00.000Z" },
+    ],
+  },
+});
+const published = tile({
+  key: "content.recently_published",
+  title: "Recently published",
+  size: "M",
+  category: "content",
+  kind: "list",
+  data: {
+    kind: "list",
+    items: [{ title: "Getting started", type: "blog-post", at: "2026-12-21T09:30:00.000Z" }],
+  },
+});
+const types = {
+  ok: true,
+  status: 200,
+  body: {
+    contentTypes: [{ id: "cty_blog", key: "blog-post", name: "Blog post" }],
+    total: 1,
+    page: 1,
+    pageSize: 100,
+  },
+} satisfies RawResponse;
+
+test("a device is said as its browser on its system, and a script as a dash", async () => {
+  show({
+    locale: "fa",
+    answer: ({ path }) => (path === "/admin/dashboard/" ? board([security]) : null),
+  });
+  assert.ok(await screen.findByText("Chrome روی Linux"));
+  assert.ok(screen.getByText("—"));
+  assert.equal(screen.queryByText("node"), null);
+});
+
+test("a content type is named where the role may read the types, and keyed where not", async () => {
+  const answer = ({ path }: RequestSpec) =>
+    path === "/admin/dashboard/"
+      ? board([published])
+      : path.startsWith("/admin/content-types")
+        ? types
+        : null;
+  const first = show({ permissions: ["content_types.list"], answer });
+  assert.ok(await screen.findByText("Blog post"));
+  first.unmount();
+  const { sent } = show({ permissions: ["cases.*"], answer });
+  assert.ok(await screen.findByText("blog-post"));
+  assert.deepEqual(
+    sent.filter(({ path }) => path.startsWith("/admin/content-types")),
+    [],
+  );
 });

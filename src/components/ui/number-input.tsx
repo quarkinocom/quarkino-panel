@@ -52,10 +52,11 @@ export interface NumberInputProps extends Omit<
    * میلیون و پانصد هزار تومان». It is what catches a tenfold typo, which a
    * grouped figure does not.
    *
-   * It is in the field's description, so it is read with the field, and it
-   * is spoken as it changes only once the typing has paused. A `min` or `max`
-   * the value has left is said on the same line, in words, once editing
-   * stops.
+   * It is drawn once, and is the field's description, so it is read with the
+   * field. A second copy for screen readers only, spoken as the typing paused,
+   * was read twice in browse mode and copied twice with the page's text. A
+   * `min` or `max` the value has left is said on the same line, in words,
+   * once editing stops.
    */
   words?: boolean;
   /**
@@ -64,9 +65,6 @@ export interface NumberInputProps extends Omit<
    */
   presets?: number[];
 }
-
-/** How long typing has to rest before the words are spoken. */
-const SETTLE_MS = 800;
 
 /**
  * A number with two controls beside it.
@@ -177,7 +175,6 @@ export const NumberInput = React.forwardRef<HTMLInputElement, NumberInputProps>(
         : value === null
           ? null
           : spell(value);
-    const settled = useSettled(line, SETTLE_MS);
 
     const centred = controls && !isReadOnly && !props.start && !props.end && !unit;
     const field = (
@@ -267,22 +264,15 @@ export const NumberInput = React.forwardRef<HTMLInputElement, NumberInputProps>(
           </div>
         )}
         {words && (
-          <>
-            <p
-              id={wordsId}
-              className={cn(
-                "text-theme-xs leading-prose mt-1.5 empty:mt-0",
-                breach ? "text-danger-strong" : "text-foreground-muted",
-              )}
-            >
-              {line}
-            </p>
-            {/* Spoken only once the typing rests: a reading on every keystroke
-                talks over the typing it is reading. */}
-            <span role="status" aria-live="polite" className="sr-only">
-              {settled}
-            </span>
-          </>
+          <p
+            id={wordsId}
+            className={cn(
+              "text-theme-xs leading-prose mt-1.5 empty:mt-0",
+              breach ? "text-danger-strong" : "text-foreground-muted",
+            )}
+          >
+            {line}
+          </p>
         )}
       </>
     );
@@ -342,17 +332,3 @@ export const NumberInput = React.forwardRef<HTMLInputElement, NumberInputProps>(
     );
   },
 );
-
-/**
- * `value`, once it has stopped changing for `delay` milliseconds, and `null`
- * until then. The timer's own callback sets the state, so nothing is set in
- * the body of an effect.
- */
-function useSettled<T>(value: T, delay: number): T | null {
-  const [settled, setSettled] = React.useState<{ value: T } | null>(null);
-  React.useEffect(() => {
-    const timer = setTimeout(() => setSettled({ value }), delay);
-    return () => clearTimeout(timer);
-  }, [value, delay]);
-  return settled && Object.is(settled.value, value) ? settled.value : null;
-}

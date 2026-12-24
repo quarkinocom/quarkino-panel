@@ -532,6 +532,14 @@
       "خالص، مالیات و ناخالص بر اساس دوره، حوزهٔ مالیاتی و دستهٔ مالیاتی، با تفکیک اجزای مالیات. دوره‌های گذشته تغییر نمی‌کنند.",
       "Net, tax and gross per period, jurisdiction and tax bucket, with the tax split by component. Past periods never change."
     ],
-    "report.tax.vat_by_period.label": ["مالیات بر اساس دوره", "Tax by period"]
+    "report.tax.vat_by_period.label": ["مالیات بر اساس دوره", "Tax by period"],
+    "count-total": [
+      "{count, plural, other {# گزارش}}",
+      "{count, plural, one {# report} other {# reports}}"
+    ],
+    "count-schedules": [
+      "{count, plural, other {# ارسال}}",
+      "{count, plural, one {# schedule} other {# schedules}}"
+    ]
   }
 }

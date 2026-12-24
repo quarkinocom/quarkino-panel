@@ -144,7 +144,9 @@ export function convertScreen(drawing, recipe, { operations, icons }) {
         errors.push(`${at}: no ${locale} text`);
         continue;
       }
-      const placeholder = /\[[^\]]*\]/.exec(text);
+      // `[label](https://…)` is a link written out, as a help text that teaches
+      // the syntax shows it, and not a sample left in a sentence.
+      const placeholder = /\[[^\]]*\](?!\()/.exec(text);
       if (placeholder)
         errors.push(`${at}: "${placeholder[0]}" is a placeholder. Give the words in "text".`);
       messages[locale][at] = locale === "fa" ? orthography(text) : text.replaceAll("'", "’");
@@ -362,12 +364,17 @@ export function convertScreen(drawing, recipe, { operations, icons }) {
         return { type: "stats", ...shared, items: facts("items", entry.items) };
       case "table": {
         const drawn = columns(`${at}.columns`, entry.cols);
+        // The design's `add` is the link at the foot of the table's card. It is
+        // the first of the block's actions, under the id `each` gave it there.
+        const added = entry.add && (slug(english(entry.add.label)) || "item");
+        const footId = added && (recipe.ids?.[`${at}.actions.${added}`] ?? added);
         return {
           type: "table",
           ...shared,
           columns: drawn,
           card: card(at, entry, drawn),
           rowActions: actions(`${at}.rowActions`, entry.rowActions),
+          foot: footId && shared.actions?.[0]?.id === footId ? footId : undefined,
         };
       }
       case "timeline":
@@ -521,6 +528,8 @@ export function convertScreen(drawing, recipe, { operations, icons }) {
         return {
           ...base,
           editPath: recipe.editPaths?.[id],
+          // What an edit does besides saving: disable, back to draft, delete.
+          more: actions(`${at}.more`, entry.more),
           sections: each(
             `${at}.sections`,
             entry.sections,
