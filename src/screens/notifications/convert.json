@@ -62,7 +62,7 @@
     },
     {
       "at": "views.channels.views",
-      "why": "Tabs over the list repeat the State filter, which has the same choices."
+      "why": "The tabs are the binding's, drawn from the State filter: each state with how many channels it holds."
     },
     {
       "at": "views.channels.columns.rate",
