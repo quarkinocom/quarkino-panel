@@ -111,6 +111,19 @@ const list: ListBinding<TypeRow> = {
     },
     created,
   },
+  // The board's tabs, one for each kind, each counted by the server. The
+  // server keeps no saved views of types, so these are all there are.
+  savedViews: {
+    resource: "content_types",
+    presets: {
+      operation: listContentTypes,
+      items: Object.values(KINDS).map((kind) => ({
+        id: kind.toLowerCase(),
+        label: `tab-${kind}`,
+        filters: () => ({ kind }),
+      })),
+    },
+  },
 };
 
 /** What an attachment's `group` is expected to be. Another word is shown as it is. */

@@ -10961,7 +10961,10 @@
         "type-TEXT": "Short text",
         "type-TEXTAREA": "Long text",
         "type-URL": "Web address",
-        "type-VIDEO": "Video"
+        "type-VIDEO": "Video",
+        "tab-COLLECTION": "Collections",
+        "tab-SINGLETON": "Singletons",
+        "tab-BLOCK": "Blocks"
       }
     },
     "entries": {

@@ -10961,7 +10961,10 @@
         "type-TEXT": "متن کوتاه",
         "type-TEXTAREA": "متن چندخطی",
         "type-URL": "نشانی وب",
-        "type-VIDEO": "ویدیو"
+        "type-VIDEO": "ویدیو",
+        "tab-COLLECTION": "مجموعه",
+        "tab-SINGLETON": "تک‌صفحه",
+        "tab-BLOCK": "بلوک"
       }
     },
     "entries": {

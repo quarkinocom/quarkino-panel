@@ -262,7 +262,7 @@
     },
     {
       "at": "views.list.views",
-      "why": "The filter above the list says the same with what the contract has."
+      "why": "The tabs are the binding's: one for each kind, as the kind filter offers them, each counted by the server."
     },
     {
       "at": "views.fields.views",
@@ -471,6 +471,9 @@
     "type-TEXT": ["متن کوتاه", "Short text"],
     "type-TEXTAREA": ["متن چندخطی", "Long text"],
     "type-URL": ["نشانی وب", "Web address"],
-    "type-VIDEO": ["ویدیو", "Video"]
+    "type-VIDEO": ["ویدیو", "Video"],
+    "tab-COLLECTION": ["مجموعه", "Collections"],
+    "tab-SINGLETON": ["تک‌صفحه", "Singletons"],
+    "tab-BLOCK": ["بلوک", "Blocks"]
   }
 }
