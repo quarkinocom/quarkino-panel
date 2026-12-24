@@ -52,6 +52,11 @@ export type CellValue =
 export interface Fact<T> {
   value(record: T, reading: Reading): CellValue;
   /**
+   * Said instead of the dash where there is no value, as a key under `words`:
+   * this record's own word for the absence, such as *not shipped yet*.
+   */
+  empty?: string;
+  /**
    * For a value that is an id, or chips that carry ids: the operation that
    * knows what each is called. One nobody can name keeps what it says.
    */

@@ -64,7 +64,13 @@ const list: ListBinding<Listed> = {
   rowName: ({ title }, { words }) => title || words("untitled"),
   rowParams: ({ id = "" }) => ({ id }),
   columns: {
-    title: { value: ({ title }) => title },
+    // The slug under the name, as the form is told from its siblings by it.
+    title: {
+      value: ({ title, slug }, { words }) => ({
+        title: title || words("untitled"),
+        subtitle: slug,
+      }),
+    },
     status: { value: ({ status }, reading) => standing(status, reading) },
     fields: { value: ({ fields }) => fields?.length ?? 0 },
     notify: { value: ({ notifyEmails }) => notifyEmails?.join(", ") },
@@ -282,6 +288,11 @@ export const binding: PageBinding = {
   actions: {
     publish: { when: ({ status }: Listed) => status !== "PUBLISHED" },
     disable: { when: ({ status }: Listed) => status === "PUBLISHED" },
+    // The leads list, filtered to this form by the key its filter asks with.
+    "see-its-leads": {
+      href: ({ slug }: Listed) =>
+        slug ? `/engagement/submissions?${new URLSearchParams({ "f.formSlug": slug })}` : null,
+    },
     retire: {
       when: ({ isActive }: Bank) => isActive !== false,
       request: ({ id }: Bank) => ({

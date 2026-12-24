@@ -480,7 +480,9 @@ export function RecordView({
       subtitle={
         (words || rest.length > 0) && (
           <span className="flex flex-wrap items-center gap-2">
-            {words && <span dir="auto">{words}</span>}
+            {/* The page's own direction: a meta line isolates each part that reads
+                the other way, and a direction of its own would turn the whole line. */}
+            {words && <span>{words}</span>}
             <Chips chips={rest} />
           </span>
         )

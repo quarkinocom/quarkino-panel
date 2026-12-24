@@ -8,12 +8,8 @@
       "why": "The consent filter already holds the three states; the saved views would repeat it."
     },
     {
-      "at": "views.list.filters.joined",
-      "why": "The list takes no date range; only consent, source, a search and a sort."
-    },
-    {
       "at": "views.list.filters.last-changed",
-      "why": "The list takes no date range; only consent, source, a search and a sort."
+      "why": "The list takes one date range, and it is the joining date; core has updatedFrom and updatedTo, but a list asks with one range at a time."
     },
     {
       "at": "views.list.rowActions.unsubscribe-on-request",

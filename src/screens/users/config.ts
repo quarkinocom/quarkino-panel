@@ -96,6 +96,10 @@ export const config: PageConfig = {
           id: "status",
           label: "views.list.filters.status.label",
         },
+        {
+          id: "joined",
+          label: "views.list.filters.joined.label",
+        },
       ],
       columns: [
         {
@@ -330,6 +334,12 @@ export const config: PageConfig = {
               id: "roles",
               type: "list",
               title: "views.detail.tabs.overview.side.roles.title",
+              items: [],
+            },
+            {
+              id: "customer-groups",
+              type: "list",
+              title: "views.detail.tabs.overview.side.customer-groups.title",
               items: [],
             },
             {

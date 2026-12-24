@@ -40,6 +40,10 @@ test("a role's page says how far each capability reaches", async () => {
   show(<RolesScreen view="detail" params={at("content_editor")} />);
   const row = await screen.findByRole("row", { name: /Manage content/ });
   assert.ok(within(row).getByText("Own rows only"));
+  // The key reads left to right in either language, and is held to the start of its cell.
+  const key = within(row).getByText("content:manage");
+  assert.equal(key.getAttribute("dir"), "ltr");
+  assert.ok(key.className.includes("self-start"));
   assert.ok(screen.getAllByRole("link", { name: "Change capabilities" }).length > 0);
 });
 

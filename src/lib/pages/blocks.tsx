@@ -404,13 +404,16 @@ function Facts({
   return (
     <FactList
       items={rows.map((row) => {
-        const value = named(row.id, bindings[row.id]?.value(record, reading));
+        const own = bindings[row.id];
+        const value = named(row.id, own?.value(record, reading));
         const missing = value === null || value === undefined || value === "";
         return {
           id: row.id,
           label: t(row.label),
           value: missing ? undefined : <Cell kind={row.kind} value={value} />,
           missingReason: tPages("not-set"),
+          // The record's own word for the absence, where its binding has one.
+          ...(own?.empty !== undefined && { missingShown: reading.words(own.empty) }),
         };
       })}
     />

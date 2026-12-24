@@ -26,11 +26,11 @@
     },
     {
       "at": "views.list.empty.action",
-      "why": "An action cannot lead to another screen's page yet."
+      "why": "It names no operation, so nothing would hide it from a role that may not open the forms; an action that leads elsewhere is gated only by its operation."
     },
     {
       "at": "views.detail.tabs.message.side.sender.actions.open-the-person",
-      "why": "An action cannot lead to another screen's page yet."
+      "why": "It names no operation; the entry added in its place opens the account with getUser, so a role that may not read accounts is not offered it."
     },
     {
       "at": "views.detail.tabs.message.side.status",
@@ -119,5 +119,16 @@
       "{count, plural, one {one lead} other {# leads}}"
     ],
     "bulk-status": ["وضعیت تازه", "New status"]
-  }
+  },
+  "add": [
+    {
+      "to": "views.detail.tabs.0.side.0.actions",
+      "entry": {
+        "label": ["صفحه‌ی کاربر", "Open the account"],
+        "icon": "external",
+        "op": "getUser"
+      },
+      "why": "A lead sent while signed in names its account, and that account's page has everything else about the sender."
+    }
+  ]
 }

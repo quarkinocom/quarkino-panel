@@ -107,6 +107,26 @@ test("the list is asked for a form by its slug", async () => {
   assert.equal(asked?.query?.formSlug, "contact");
 });
 
+test("a lead sent while signed in leads to the sender's account", async () => {
+  renderScreen(<SubmissionsScreen view="detail" params={{ id: "lead_open" }} />, {
+    permissions: [...as.permissions, "users.view"],
+  });
+  const account = await screen.findByRole("link", { name: "Open the account" });
+  assert.equal(account.getAttribute("href"), "/people/users/u_1");
+});
+
+test("a lead sent without an account, or to a role that may not read accounts, offers none", async () => {
+  const first = renderScreen(<SubmissionsScreen view="detail" params={{ id: "lead_new" }} />, {
+    permissions: [...as.permissions, "users.view"],
+  });
+  await screen.findByText("Sender");
+  assert.equal(screen.queryByText("Open the account"), null);
+  first.unmount();
+  renderScreen(<SubmissionsScreen view="detail" params={{ id: "lead_open" }} />, as);
+  await screen.findByText("Sender");
+  assert.equal(screen.queryByText("Open the account"), null);
+});
+
 test("leads are set to a status many at once, the status asked for first and sent as params", async () => {
   const { sent } = renderScreen(<SubmissionsScreen view="list" />, as);
   const row = await screen.findByRole("row", { name: /Sample Sender/ });
