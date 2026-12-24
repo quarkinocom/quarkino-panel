@@ -25,7 +25,7 @@ import type {
   RequestParts,
 } from "./binding";
 import { attemptsOf, endsTheAttempt } from "./attempts";
-import { fillPath, type PageAction, type PageConfig } from "./schema";
+import { canFillPath, fillPath, type PageAction, type PageConfig } from "./schema";
 
 /** The screen's own words, by the keys its config holds. */
 export type PageText = (key: string, values?: Record<string, string | number>) => string;
@@ -62,6 +62,8 @@ interface PageState {
   hrefOf: (action: PageAction, subject?: Subject) => string | null;
   /** The address of one of the page's views. */
   viewHref: (view: string, params?: PageParams) => string;
+  /** The same, or `null` where a part the address needs is missing. */
+  viewHrefIf: (view: string, params?: PageParams) => string | null;
   /** Calls a write, then reads the page again. An answer that is a file is saved. */
   perform: (operation: Operation, parts?: RequestParts) => Promise<unknown>;
   /**
@@ -151,6 +153,15 @@ export function PageProvider({
     (view: string, own?: PageParams) => fillPath(config.views[view]!.path, { ...params, ...own }),
     [config, params],
   );
+  const viewHrefIf = React.useCallback(
+    (view: string, own?: PageParams) => {
+      const path = config.views[view]!.path;
+      return canFillPath(path, { ...params, ...own })
+        ? fillPath(path, { ...params, ...own })
+        : null;
+    },
+    [config, params],
+  );
   const reading = React.useMemo<Reading>(
     () => ({
       locale,
@@ -198,6 +209,7 @@ export function PageProvider({
     opened,
     setOpened,
     viewHref,
+    viewHrefIf,
     leaving,
     tools: {
       go: (view, own) => {
@@ -225,6 +237,8 @@ export function PageProvider({
       const changes = action.operation?.method === "PATCH" || action.operation?.method === "PUT";
       const path = changes && view.kind === "form" && view.editPath ? view.editPath : view.path;
       const query = binding.actions?.[action.id]?.query?.(subject?.record, params);
+      // A record that has no such page leads nowhere, and is not offered it.
+      if (!canFillPath(path, { ...params, ...subject?.params })) return null;
       const href = fillPath(path, { ...params, ...subject?.params });
       return query ? `${href}?${new URLSearchParams(query)}` : href;
     },

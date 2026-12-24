@@ -71,15 +71,16 @@ const pairs = (value: unknown) =>
     Object.entries(fromPairs(toPairs(value))).map(([key, one]) => [key, one.trim()]),
   );
 
-/** An address nothing answers to, for a unit whose product cannot be opened. */
-const NO_PRODUCT = "-";
-
 const stock: ListBinding<Listed> = {
   kind: "list",
   operation: listStock,
   rowId: ({ id }) => id,
   rowName: unitName,
-  rowParams: ({ id, product }) => ({ id, entryId: product?.entryId ?? NO_PRODUCT }),
+  // A unit whose product cannot be opened has no `entryId`, so no page to lead to.
+  rowParams: ({ id, product }) => ({
+    id,
+    ...(product?.entryId ? { entryId: product.entryId } : {}),
+  }),
   counts: [
     { words: "count-total" },
     { words: "count-low", filters: { stock: "low" } },

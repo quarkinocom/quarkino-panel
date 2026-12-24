@@ -160,7 +160,7 @@ export function PageTable({
   /** At the card's foot: the link that adds one more. */
   footer?: React.ReactNode;
 }) {
-  const { config, offered, t, reading, viewHref, tools } = usePage();
+  const { config, offered, t, reading, viewHrefIf, tools } = usePage();
   const tPages = useTranslations("pages");
 
   // The column that says which record this is: the first drawn as a title, or
@@ -266,10 +266,13 @@ export function PageTable({
               </button>
             );
           }
-          if (column !== naming || !opens) return cell;
+          // A row whose record has no page of its own is not a link to nowhere.
+          const href =
+            column === naming && opens ? viewHrefIf(opens, source.rowParams?.(row)) : null;
+          if (href === null) return cell;
           return (
             <Link
-              href={viewHref(opens, source.rowParams?.(row))}
+              href={href}
               className="focus-visible:outline-ring rounded-mark hover:underline focus-visible:outline-2 focus-visible:outline-offset-2"
             >
               {cell}
@@ -299,7 +302,7 @@ export function PageTable({
     opens,
     asks,
     reading,
-    viewHref,
+    viewHrefIf,
     t,
     tPages,
     known,

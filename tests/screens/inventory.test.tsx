@@ -594,3 +594,15 @@ test("a shipped reason is in Persian, and one the shop named keeps its name", as
   assert.ok(within(screen.getByRole("row", { name: /delivery/ })).getByText("Delivery"));
   assert.ok(within(screen.getByRole("row", { name: /water_damage/ })).getByText("Water damage"));
 });
+
+test("a unit whose product cannot be opened leads nowhere, and offers nothing that needs it", async () => {
+  renderScreen(stock, as);
+  const note = await screen.findByText("Product not available");
+  const row = note.closest("tr, li") as HTMLElement;
+  assert.equal(within(row).queryByRole("link"), null);
+  assert.ok(
+    [...document.querySelectorAll("a[href]")].every(
+      (link) => !link.getAttribute("href")!.includes("/products/-"),
+    ),
+  );
+});

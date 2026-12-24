@@ -42,8 +42,10 @@ export function usePageActions() {
     (!action.to?.startsWith("dialog:") ||
       offered(operationOf(config, { ...action, operation: undefined }))) &&
     (binding.actions?.[action.id]?.when?.(subject.record) ?? true) &&
-    // One that opens another screen, for a record that has nothing there.
-    (!binding.actions?.[action.id]?.href || hrefOf(action, subject) !== null);
+    // One that opens another screen, for a record that has nothing there; or a
+    // page of this one that the record has none of.
+    ((!binding.actions?.[action.id]?.href && !action.to?.startsWith("view:")) ||
+      hrefOf(action, subject) !== null);
 
   /** Sends an action that calls its operation itself. */
   const call = async (action: PageAction, subject: Subject): Promise<void> => {
