@@ -477,6 +477,7 @@ function Facts({
   };
   return (
     <FactList
+      layout="aligned"
       items={rows.map((row) => {
         const own = bindings[row.id];
         const value = named(row.id, own?.value(record, reading));
