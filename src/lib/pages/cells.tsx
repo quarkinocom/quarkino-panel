@@ -7,7 +7,7 @@ import { MissingValue } from "@/components/ui/missing-value";
 import { RelativeTime } from "@/components/ui/relative-time";
 import { StatusChip } from "@/components/ui/status-chip";
 import { cn } from "@/lib/cn";
-import { displayText, formatNumber, identifierProps } from "@/lib/format";
+import { displayText, formatNumber, identifierProps, scriptDirection } from "@/lib/format";
 
 import type { CellValue, Chip, Titled } from "./binding";
 import { PageIcon } from "./icons";
@@ -114,9 +114,14 @@ export function Cell({ kind, value }: { kind: ColumnKind; value: CellValue }) {
               one.brief && "line-clamp-1",
             )}
           >
-            {/* In the page's direction, a Latin key in it isolated: `<bdi>` would
-                turn a Persian line that opens on one left to right. */}
-            <span>{displayText(one.subtitle, { locale })}</span>
+            {/* A Persian line keeps the page's direction, a Latin key in it isolated:
+                `<bdi>` would turn one that opens on a key left to right. Any other
+                line is as it came: a currency's sample price keeps its own marks. */}
+            {locale.startsWith("fa") && scriptDirection(one.subtitle) === "rtl" ? (
+              <span>{displayText(one.subtitle, { locale })}</span>
+            ) : (
+              <bdi>{one.subtitle}</bdi>
+            )}
           </span>
         )}
       </span>
