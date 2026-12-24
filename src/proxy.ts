@@ -108,7 +108,9 @@ function withPolicy(request: NextRequest) {
   const policy = contentSecurityPolicy({
     nonce,
     development: process.env.NODE_ENV === "development",
-    backendOrigin: originOf(process.env.API_BASE_URL),
+    // What the browser loads pictures from. The server may call the backend at
+    // an address of its own network, which means nothing to a browser.
+    backendOrigin: originOf(process.env.API_PUBLIC_URL || process.env.API_BASE_URL),
     brandingOrigin: originOf(process.env.BRANDING_CONFIG_URL),
     config: securityConfig,
   });

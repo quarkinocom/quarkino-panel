@@ -1,5 +1,5 @@
 import "server-only";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { cache } from "react";
 
 import { callUpstream, parseUpstream } from "./auth-handlers";
@@ -42,9 +42,10 @@ export const readServerSession = cache(async (): Promise<SessionSeed> => {
   if (!held.access && !held.refresh) return { session: null, hasCredential: false };
   if (!held.access) return { session: null, hasCredential: true };
 
+  const caller = await headers();
   try {
     const [upstream, access] = await Promise.all([
-      callUpstream(config, config.mePath, {
+      callUpstream(config, caller, config.mePath, {
         method: "GET",
         headers: credentialHeaders(config, held, "access"),
       }),
@@ -69,7 +70,7 @@ async function readAsOperator(path: string, workspace?: string): Promise<unknown
   const named = workspaceHeaders(config, workspace);
   if (!named) return null;
   try {
-    const upstream = await callUpstream(config, path, {
+    const upstream = await callUpstream(config, await headers(), path, {
       method: "GET",
       headers: { ...named, ...credentialHeaders(config, { access }, "access") },
     });

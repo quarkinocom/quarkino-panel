@@ -67,6 +67,17 @@ export interface BackendConfig {
    * sign-in and by `stepUpPath`.
    */
   cookieNames: { access: string; refresh: string; stepUp: string };
+  /**
+   * How many proxies of ours stand between the browser and this server, each
+   * adding the address it saw to `X-Forwarded-For`. Unset or zero: none is
+   * believed, and the backend is told nothing about where an operator is.
+   */
+  trustedProxies?: number;
+}
+
+/** `TRUSTED_PROXY_HOPS`. Anything but a small whole number is none. */
+export function trustedProxiesOf(value: string | undefined): number {
+  return value && /^[1-9]$/.test(value.trim()) ? Number(value) : 0;
 }
 
 const BACKENDS: Record<BackendName, Omit<BackendConfig, "baseUrl">> = {
@@ -78,5 +89,6 @@ export function backendConfig(): BackendConfig | null {
   const name = process.env.API_BACKEND as BackendName | undefined;
   const baseUrl = process.env.API_BASE_URL;
   if (!name || !baseUrl || !(name in BACKENDS)) return null;
-  return { ...BACKENDS[name], baseUrl };
+  const trustedProxies = trustedProxiesOf(process.env.TRUSTED_PROXY_HOPS);
+  return { ...BACKENDS[name], baseUrl, trustedProxies };
 }

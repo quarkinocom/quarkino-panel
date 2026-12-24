@@ -44,7 +44,10 @@ export interface PolicyInput {
   nonce: string;
   /** `next dev`: React needs `'unsafe-eval'` to rebuild server stacks in the browser. */
   development: boolean;
-  /** The backend's origin, from `API_BASE_URL`. Absent when no backend is configured. */
+  /**
+   * The backend's origin as a browser reaches it: `API_PUBLIC_URL`, or
+   * `API_BASE_URL` without one. Absent when no backend is configured.
+   */
   backendOrigin?: string;
   /** The branding endpoint's origin, from `BRANDING_CONFIG_URL`. */
   brandingOrigin?: string;

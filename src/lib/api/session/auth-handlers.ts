@@ -33,6 +33,7 @@ import {
   type SignInAnswer,
 } from "./sign-in";
 import {
+  callerAddress,
   credentialHeaders,
   refreshRequestInit,
   routeError,
@@ -128,6 +129,7 @@ async function login(request: NextRequest, config: BackendConfig) {
 
   const upstream = await callUpstream(
     config,
+    request.headers,
     config.loginPath,
     jsonPost(credentials, deviceOf(request)),
   );
@@ -177,6 +179,7 @@ async function twoFactor(request: NextRequest, config: BackendConfig) {
 
   const upstream = await callUpstream(
     config,
+    request.headers,
     config.twoFactorPath,
     // The browser's answer is passed on as it is: what is in it is between the
     // passkey and the backend, which checks every part.
@@ -198,6 +201,7 @@ async function passkeyOptions(request: NextRequest, config: BackendConfig) {
 
   const upstream = await callUpstream(
     config,
+    request.headers,
     config.passkeyOptionsPath,
     jsonPost({ challengeToken }),
   );
@@ -255,7 +259,12 @@ async function refresh(request: NextRequest, config: BackendConfig) {
   const refreshToken = held.refresh;
   const upstream = (
     await sharedRefresh(refreshToken, () =>
-      callUpstream(config, config.refreshPath, refreshRequestInit(config, held, deviceOf(request))),
+      callUpstream(
+        config,
+        request.headers,
+        config.refreshPath,
+        refreshRequestInit(config, held, deviceOf(request)),
+      ),
     )
   ).clone();
 
@@ -294,6 +303,7 @@ async function stepUp(request: NextRequest, config: BackendConfig) {
 
   const upstream = await callUpstream(
     config,
+    request.headers,
     config.stepUpPath,
     asOperator(
       request,
@@ -323,6 +333,7 @@ async function stepUp(request: NextRequest, config: BackendConfig) {
 async function stepUpPasskeyOptions(request: NextRequest, config: BackendConfig) {
   const upstream = await callUpstream(
     config,
+    request.headers,
     config.stepUpPasskeyOptionsPath,
     asOperator(request, config, {}),
   );
@@ -345,7 +356,7 @@ async function changePassword(request: NextRequest, config: BackendConfig) {
   const change = pickStrings(await readJson(request), ["currentPassword", "newPassword"]);
   if (!change.currentPassword || !change.newPassword) return badRequest();
 
-  const upstream = await callUpstream(config, config.mePath, {
+  const upstream = await callUpstream(config, request.headers, config.mePath, {
     ...asOperator(request, config, change),
     method: "PATCH",
   });
@@ -362,6 +373,7 @@ async function requestPasswordReset(request: NextRequest, config: BackendConfig)
   if (!wanted.email) return badRequest();
   const upstream = await callUpstream(
     config,
+    request.headers,
     config.passwordResetPath,
     jsonPost(wanted, languageOf(request)),
   );
@@ -419,6 +431,7 @@ async function completePasswordReset(request: NextRequest, config: BackendConfig
 
   const upstream = await callUpstream(
     config,
+    request.headers,
     config.passwordResetCompletePath,
     jsonPost({ token, password }, languageOf(request)),
   );
@@ -444,7 +457,7 @@ async function completePasswordReset(request: NextRequest, config: BackendConfig
 async function logout(request: NextRequest, config: BackendConfig) {
   // Told to the backend first, so a network failure does not leave the operator
   // looking signed out while the session is still live on the server.
-  await callUpstream(config, config.logoutPath, {
+  await callUpstream(config, request.headers, config.logoutPath, {
     method: "POST",
     headers: credentialHeaders(config, heldCredentials(request), "logout"),
   }).catch(() => undefined);
@@ -455,7 +468,7 @@ async function logout(request: NextRequest, config: BackendConfig) {
 }
 
 async function me(request: NextRequest, config: BackendConfig) {
-  const upstream = await callUpstream(config, config.mePath, {
+  const upstream = await callUpstream(config, request.headers, config.mePath, {
     method: "GET",
     headers: credentialHeaders(config, heldCredentials(request), "access"),
   });
@@ -470,7 +483,7 @@ async function me(request: NextRequest, config: BackendConfig) {
 async function access(request: NextRequest, config: BackendConfig) {
   const workspace = workspaceHeaders(config, requestedWorkspace(request.headers));
   if (!workspace) return await failure(routeError("FORBIDDEN", 403));
-  const upstream = await callUpstream(config, config.accessPath, {
+  const upstream = await callUpstream(config, request.headers, config.accessPath, {
     method: "GET",
     headers: { ...workspace, ...credentialHeaders(config, heldCredentials(request), "access") },
   });
@@ -497,8 +510,16 @@ export function deviceOf(request: Pick<NextRequest, "headers">): Record<string, 
   return agent ? { "user-agent": agent } : {};
 }
 
+/**
+ * One call to the backend, for whoever is asking.
+ *
+ * `caller` is the headers of the request being answered, and it is not
+ * optional: the backend counts failed sign-ins and blocks addresses, and a
+ * call without it is counted against every operator at once.
+ */
 export async function callUpstream(
   config: BackendConfig,
+  caller: Headers,
   path: string,
   init: RequestInit,
 ): Promise<Response> {
@@ -514,7 +535,11 @@ export async function callUpstream(
     if (fixture) return fixture;
   }
   try {
-    return await fetch(new URL(path, config.baseUrl), { ...init, cache: "no-store" });
+    const headers = new Headers(init.headers);
+    for (const [name, value] of Object.entries(callerAddress(config, caller))) {
+      headers.set(name, value);
+    }
+    return await fetch(new URL(path, config.baseUrl), { ...init, headers, cache: "no-store" });
   } catch {
     // A backend that did not answer is a failure like any other, in the shape
     // every caller already reads. Thrown, it was a 500 with an HTML body, and

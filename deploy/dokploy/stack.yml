@@ -5,8 +5,10 @@
 # its Environment tab. `${…}` below is filled in from there.
 #
 # One service, no volume: the panel stores nothing. It talks to a running
-# Quarkino Core over that instance's public address, so the two are separate
-# Stacks and either can be redeployed without the other.
+# Quarkino Core, which is a Stack of its own, so either can be redeployed without
+# the other. On the same server it calls the API over `dokploy-network`; that is
+# also what lets the API see each operator's own address, because Traefik
+# replaces the one the panel sends.
 version: "3.8"
 
 services:
@@ -22,7 +24,12 @@ services:
       API_BACKEND: quarkino
       # Required, and the deploy stops without it: a panel with no backend is a
       # demonstration that opens every page without a sign-in.
-      API_BASE_URL: "${API_BASE_URL:?set API_BASE_URL to the public address of the API}"
+      API_BASE_URL: "${API_BASE_URL:?set API_BASE_URL to the address the panel calls the API at}"
+      # Where the browser loads pictures from. Empty: API_BASE_URL.
+      API_PUBLIC_URL: ${API_PUBLIC_URL:-}
+      # Traefik is the one proxy in front, so the last address it wrote is the
+      # operator's. Two with a CDN before it.
+      TRUSTED_PROXY_HOPS: ${TRUSTED_PROXY_HOPS:-1}
       # Empty: the branding is the API's own.
       BRANDING_CONFIG_URL: ${BRANDING_CONFIG_URL:-}
     # The sign-in page, drawn by the panel itself. It asks the API for the
