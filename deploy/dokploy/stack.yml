@@ -1,0 +1,72 @@
+# The Quarkino panel as a Dokploy Stack (Docker Swarm). README.md beside this
+# file has the steps.
+#
+# Paste this file into a Dokploy "Stack", and the lines of .env.example into
+# its Environment tab. `${…}` below is filled in from there.
+#
+# One service, no volume: the panel stores nothing. It talks to a running
+# Quarkino Core, which is a Stack of its own, so either can be redeployed without
+# the other. On the same server it calls the API over `dokploy-network`; that is
+# also what lets the API see each operator's own address, because Traefik
+# replaces the one the panel sends.
+version: "3.8"
+
+services:
+  # Its full name rather than `panel`: `dokploy-network` is shared by every
+  # project on the server, and two services of one name there answer for each
+  # other.
+  quarkino-panel:
+    image: ${PANEL_IMAGE:-ghcr.io/quarkinocom/quarkino-panel:main}
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+      HOSTNAME: 0.0.0.0
+      API_BACKEND: quarkino
+      # Required, and the deploy stops without it: a panel with no backend is a
+      # demonstration that opens every page without a sign-in.
+      API_BASE_URL: "${API_BASE_URL:?set API_BASE_URL to the address the panel calls the API at}"
+      # Where the browser loads pictures from. Empty: API_BASE_URL.
+      API_PUBLIC_URL: ${API_PUBLIC_URL:-}
+      # Traefik is the one proxy in front, so the last address it wrote is the
+      # operator's. Two with a CDN before it.
+      TRUSTED_PROXY_HOPS: ${TRUSTED_PROXY_HOPS:-1}
+      # Empty: the branding is the API's own.
+      BRANDING_CONFIG_URL: ${BRANDING_CONFIG_URL:-}
+    # The sign-in page, drawn by the panel itself. It asks the API for the
+    # branding and goes on without it after two seconds, so this says the panel
+    # is up and not that the API is.
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:3000/signin',{redirect:'manual'}).then(r=>process.exit(r.status<400?0:1)).catch(()=>process.exit(1))"
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+    stop_grace_period: 15s
+    # No Traefik label here: Dokploy writes the domain's own into this map, and
+    # Traefik 3 skips a service that carries both spellings.
+    deploy:
+      # One. The panel renews a session once however many tabs ask for it, and
+      # keeps that in memory: two replicas would each renew it, which the API
+      # reads as a stolen session and ends.
+      replicas: 1
+      restart_policy:
+        condition: any
+        delay: 5s
+      # The new container takes over once it is healthy, and a version that
+      # never gets there is rolled back.
+      update_config:
+        order: start-first
+        failure_action: rollback
+      resources:
+        limits:
+          memory: ${PANEL_MEMORY:-1G}
+    networks:
+      - dokploy-network
+
+networks:
+  dokploy-network:
+    external: true

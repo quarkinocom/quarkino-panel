@@ -17,6 +17,8 @@
  * nothing server-only, which is what lets `tests/lib/data-forwarding.test.ts`
  * hold every one of those decisions without a running server.
  */
+import { isIP } from "node:net";
+
 import type { BackendConfig } from "./backend.ts";
 
 /**
@@ -92,8 +94,8 @@ export function isCrossSiteWrite(method: string, headers: Headers, ownOrigin: st
  *
  * An allowlist: the browser's `cookie` carries the panel's own session and must
  * never reach the backend; `authorization` from the browser would be a way to
- * override the server's credential; `host`, `origin` and the forwarding headers
- * describe the panel, not the call.
+ * override the server's credential; `host` and `origin` describe the panel, not
+ * the call; and a forwarding header is a claim until `callerAddress` has read it.
  */
 const REQUEST_HEADERS = [
   "accept",
@@ -113,6 +115,28 @@ export function forwardRequestHeaders(incoming: Headers): Headers {
     if (value !== null) out.set(name, value);
   }
   return out;
+}
+
+/**
+ * Where the operator is, for the backend's sign-in log, limits and blocks.
+ *
+ * The backend is called by this server, so without this it sees one address
+ * for every operator: a few wrong passwords from one of them block them all.
+ *
+ * `X-Forwarded-For` is a list each proxy adds to at the end, and a browser can
+ * send one of its own. So it is read from the end, past as many entries as
+ * there are proxies of ours, and whatever stands before that is somebody's
+ * claim and is dropped. One address goes on, never the list.
+ */
+export function callerAddress(
+  config: Pick<BackendConfig, "trustedProxies">,
+  incoming: Headers,
+): Record<string, string> {
+  const hops = config.trustedProxies ?? 0;
+  if (hops < 1) return {};
+  const seen = (incoming.get("x-forwarded-for") ?? "").split(",").map((one) => one.trim());
+  const address = seen.at(-hops);
+  return address && isIP(address) ? { "x-forwarded-for": address } : {};
 }
 
 /** The header the panel's pages name a workspace in. `WORKSPACE_HEADER` in `transport.ts`. */
@@ -301,7 +325,11 @@ export async function forwardData(
   if (!workspace) return routeError("FORBIDDEN", 403);
 
   const headers = forwardRequestHeaders(request.headers);
-  const added = { ...workspace, ...credentialHeaders(config, request.held, "access") };
+  const added = {
+    ...workspace,
+    ...credentialHeaders(config, request.held, "access"),
+    ...callerAddress(config, request.headers),
+  };
   for (const [name, value] of Object.entries(added)) headers.set(name, value);
 
   if (request.language) headers.set("accept-language", request.language);

@@ -319,6 +319,45 @@ jobs:
           done
           docker logs panel
           exit 1
+      # As deploy/dokploy runs it: a backend configured, https ending at a proxy
+      # in front, and the API not answering yet. A signed-out visit must be sent
+      # to the sign-in page on the proxy's address, never on the container's.
+      - name: Image runs behind a proxy
+        env:
+          IMAGE: quarkino-panel:${{ github.sha }}
+        run: |
+          API_BASE_URL=https://api.example.invalid docker stack config -c deploy/dokploy/stack.yml > /dev/null
+          # `-u`: this workflow sets one for every job.
+          if env -u API_BASE_URL docker stack config -c deploy/dokploy/stack.yml > /dev/null 2>&1; then
+            echo "The stack deploys with no API_BASE_URL, which is a panel with no sign-in."; exit 1
+          fi
+          docker run -d --name proxied -p 127.0.0.1:3900:3000 \
+            -e API_BACKEND=quarkino -e API_BASE_URL=http://core_api:4000 -e TRUSTED_PROXY_HOPS=1 \
+            -e API_PUBLIC_URL=https://api.example.invalid -e BRANDING_CONFIG_URL= "$IMAGE"
+          visit() {
+            curl -s -o /dev/null -m 10 -w "%{http_code} %header{location}" \
+              -H "Host: admin.example.com" -H "X-Forwarded-Host: admin.example.com" \
+              -H "X-Forwarded-Proto: https" "http://127.0.0.1:3900$1"
+          }
+          for i in $(seq 1 30); do
+            signin=$(visit /signin) || true
+            [ "${signin%% *}" = 200 ] && break
+            sleep 2
+          done
+          home=$(visit /)
+          echo "/signin: $signin"; echo "/: $home"
+          [ "${signin%% *}" = 200 ] || { docker logs proxied; exit 1; }
+          # The browser is let load pictures from the public address, not the inner one.
+          policy=$(curl -s -o /dev/null -m 10 -w "%header{content-security-policy}" http://127.0.0.1:3900/signin)
+          case "$policy" in
+            *core_api*) echo "The page names the API's inner address: $policy"; exit 1 ;;
+            *"https://api.example.invalid"*) ;;
+            *) echo "The page may not load the API's pictures: $policy"; exit 1 ;;
+          esac
+          case "$home" in
+            "307 /signin" | "307 https://admin.example.com/signin") ;;
+            *) echo "A signed-out visit is sent to the wrong address."; docker logs proxied; exit 1 ;;
+          esac
       # --- GHCR push (disabled) ---------------------------------------------
       # - uses: docker/login-action@v3
       #   with:

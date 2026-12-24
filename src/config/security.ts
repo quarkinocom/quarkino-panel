@@ -7,7 +7,8 @@
  * runtime, because every deployment needs them and none should have to list
  * them by hand:
  *
- * - the backend's origin (`API_BASE_URL`), for images and media it serves, and
+ * - the backend's origin (`API_PUBLIC_URL`, or `API_BASE_URL` without one), for
+ *   images and media it serves, and
  * - the branding endpoint's origin (`BRANDING_CONFIG_URL`), for a logo it hosts.
  *
  * Everything else a fork's screens reach goes here. Each list takes CSP source
