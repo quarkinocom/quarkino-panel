@@ -1908,6 +1908,15 @@
     -webkit-appearance: none;
     appearance: none;
   }
+
+  /* Radix draws an unseen native input after each radio, switch and checkbox,
+     as wide as the control, and pulls it back over the control by its own
+     width. Always leftwards, by an inline style: in Persian that is away from
+     it, and beside a radio as wide as its card it put the whole card's width
+     past the edge of a phone. */
+  [dir="rtl"] :is([role="radio"], [role="switch"], [role="checkbox"]) + input[aria-hidden="true"] {
+    transform: translateX(100%) !important;
+  }
 }
 
 /* third-party libraries CSS */
