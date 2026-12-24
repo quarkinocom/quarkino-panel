@@ -944,8 +944,14 @@ const LATIN_LETTER = /[A-Za-z]/;
  * carry `- _ @ / # . :` and an ellipsis inside, but never ends on a colon or a
  * dot, so «QK-10471:» isolates the id and leaves the punctuation to the
  * sentence. A lone letter is a run of its own.
+ *
+ * Words beside each other are one run, or "Instance Owner" isolated word by
+ * word would read "Owner Instance" in a Persian line. A percent sign belongs
+ * to the figure before it.
  */
-const LATIN_RUN = /[A-Za-z0-9_@/#-][A-Za-z0-9_@/#.:\u2026-]*[A-Za-z0-9_/\u2026]|[A-Za-z]/g;
+const LATIN_WORD =
+  "(?:[A-Za-z0-9_@/#-][A-Za-z0-9_@/#.:\\u2026-]*[A-Za-z0-9_/\\u2026]|[A-Za-z0-9])%?";
+const LATIN_RUN = new RegExp(`${LATIN_WORD}(?: +${LATIN_WORD})*`, "g");
 
 /** Whether a locale writes right to left. The same lookup `calendarFor` makes. */
 function writesRightToLeft(locale: string): boolean {

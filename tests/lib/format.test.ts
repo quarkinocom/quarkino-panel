@@ -417,6 +417,10 @@ test("a Latin run inside Persian text is isolated, and Persian-only text is left
   assert.equal(isolateLatin("/s/spring"), "/s/spring");
   assert.equal(isolateLatin("آدرس /s/spring ثبت شد"), `آدرس ${LRI}/s/spring${PDI} ثبت شد`);
   assert.equal(isolateLatin("بدون لاتین"), "بدون لاتین");
+  // Words beside each other keep their order: isolated one by one, they would turn round.
+  assert.equal(isolateLatin("سلام، Instance Owner"), `سلام، ${LRI}Instance Owner${PDI}`);
+  assert.equal(isolateLatin("نرخ VAT 22% فعال"), `نرخ ${LRI}VAT 22%${PDI} فعال`);
+  assert.equal(isolateLatin("بخش 3 از 5"), "بخش 3 از 5");
   const once = isolateLatin("کد AB-12");
   assert.equal(isolateLatin(once), once);
 });
