@@ -46,8 +46,6 @@ import {
   problemsOf,
   rowFieldsOf,
   rowsOf,
-  ruleListOf,
-  rulesAreValid,
   rulesOf,
   strings,
   summaryOf,
