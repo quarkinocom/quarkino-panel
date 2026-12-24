@@ -374,3 +374,33 @@ export interface KnownRouteFinding {
  * route sweep first ran `best-practice`, and both issues closed theirs.
  */
 export const ROUTE_SUPPRESSIONS: KnownRouteFinding[] = [];
+
+/**
+ * A finding the tool makes about one *kind of node*, wherever it is drawn.
+ *
+ * A route record switches a rule off for a whole page, which here would be
+ * every page with a list on it, and would hide whatever else the rule found
+ * there. This names the node instead: only a finding on a node that `matches`
+ * is passed over, and every other node the rule reports still fails. Not
+ * counted for staleness per route, since it applies to any page that draws the
+ * node; the catalogue sweep's own record for the component is what goes stale
+ * if the component changes.
+ */
+export interface KnownNodeFinding {
+  /** The axe rule id. */
+  rule: string;
+  /** Whether a reported node is this one, read from the markup axe reports. */
+  matches: (html: string) => boolean;
+  reason: string;
+}
+
+export const NODE_SUPPRESSIONS: KnownNodeFinding[] = [
+  {
+    // `DataTable`'s column resize handle, on every page list with column
+    // preferences, and `SplitView`'s divider wherever a page draws one.
+    rule: "focus-order-semantics",
+    matches: (html) =>
+      /^<[a-z]+\b[^>]*\brole="separator"/.test(html) && /^<[^>]*\baria-valuenow="/.test(html),
+    reason: "A focusable separator that carries its value. " + FOCUSABLE_SEPARATOR,
+  },
+];

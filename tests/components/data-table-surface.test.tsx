@@ -151,3 +151,31 @@ test("a cursor list counts nothing: no total, no numbers, on by its cursor and b
   assert.equal(asked[1]?.page, 1);
   assert.equal(asked[1]?.cursor, undefined);
 });
+
+test("a column's resize grip is a focusable separator that says its width and its bounds", () => {
+  // The route sweep's `focus-order-semantics` passes over exactly this node
+  // (`NODE_SUPPRESSIONS`): a separator carrying a value. If it lost either, the
+  // record would no longer match and every list route would fail again.
+  const view = renderPanel(
+    <DataTable<Row>
+      columns={COLUMNS}
+      endpoint={{ pagination: "page-size" }}
+      query={{ page: 1, pageSize: 10 }}
+      onQueryChange={() => {}}
+      result={RESULT}
+      rowKey={(row) => row.id}
+      label="Records"
+      empty={null}
+      columnPreferences={{ value: { widths: { name: 200 } }, onChange: () => {} }}
+    />,
+  );
+  const grip = view.getByRole("separator", { name: "Resize Name" });
+  assert.equal(grip.getAttribute("tabindex"), "0");
+  assert.equal(grip.getAttribute("aria-orientation"), "vertical");
+  assert.equal(grip.getAttribute("aria-valuenow"), "200");
+  assert.equal(grip.getAttribute("aria-valuemin"), "64");
+  assert.equal(grip.getAttribute("aria-valuemax"), "720");
+  assert.match(grip.outerHTML, /^<[a-z]+\b[^>]*\brole="separator"/);
+  assert.match(grip.outerHTML, /^<[^>]*\baria-valuenow="/);
+  view.unmount();
+});
