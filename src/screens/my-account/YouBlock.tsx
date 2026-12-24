@@ -1,7 +1,7 @@
 "use client";
 import { useTranslations } from "next-intl";
 
-import { Card, CardContent } from "@/components/ui/card";
+import { CardContent } from "@/components/ui/card";
 import { FactList } from "@/components/ui/fact-list";
 import { getMyAccountSecurity } from "@/lib/api/generated/quarkino-operations";
 import type { Answer } from "@/lib/api/shapes";
@@ -12,6 +12,7 @@ import { usePage, useRecord } from "@/lib/pages/PageProvider";
 import { blocksOf } from "@/lib/pages/schema";
 import { currentOf } from "@/lib/workspace/resolve";
 import { useWorkspace } from "@/lib/workspace/WorkspaceProvider";
+import { BlockCard } from "@/lib/pages/block-card";
 
 import { fullName, roleNames, type Account } from "./account";
 
@@ -49,7 +50,7 @@ export function YouBlock({ record }: { record: Account }) {
   const block = blocksOf(view).find((one) => one.id === "you");
   const rows = block?.type === "fields" ? block.rows.filter((row) => known(row.id)) : [];
   return (
-    <Card>
+    <BlockCard>
       <CardContent>
         <FactList
           layout="aligned"
@@ -71,6 +72,6 @@ export function YouBlock({ record }: { record: Account }) {
           })}
         />
       </CardContent>
-    </Card>
+    </BlockCard>
   );
 }

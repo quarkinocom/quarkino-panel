@@ -1,10 +1,11 @@
 "use client";
 import { useTranslations } from "next-intl";
 
-import { Card, CardContent } from "@/components/ui/card";
+import { CardContent } from "@/components/ui/card";
 import { FactList } from "@/components/ui/fact-list";
 import { identifierProps } from "@/lib/format";
 import { usePage } from "@/lib/pages/PageProvider";
+import { BlockCard } from "@/lib/pages/block-card";
 
 import type { NotificationEvent } from "./notifications";
 
@@ -23,7 +24,7 @@ export function EventAbout({ record }: { record: NotificationEvent }) {
   const { group } = record;
   const known = group ? tGroups.has(`${group}.label`) : false;
   return (
-    <Card>
+    <BlockCard>
       <CardContent>
         <FactList
           items={[
@@ -42,6 +43,6 @@ export function EventAbout({ record }: { record: NotificationEvent }) {
           ]}
         />
       </CardContent>
-    </Card>
+    </BlockCard>
   );
 }

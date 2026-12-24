@@ -1,9 +1,10 @@
 "use client";
-import { Card, CardContent } from "@/components/ui/card";
+import { CardContent } from "@/components/ui/card";
 import { ChartCanvas } from "@/components/ui/chart-canvas";
 import { formatDay } from "@/lib/format";
 import { ReadFailure } from "@/lib/pages/blocks";
 import { usePage, useRecord } from "@/lib/pages/PageProvider";
+import { BlockCard } from "@/lib/pages/block-card";
 
 import { CLICK_DAYS, clicksOfLink, lastDays } from "./links";
 
@@ -17,7 +18,7 @@ export function Clicks() {
   const byDay = new Map(record?.series.map(({ day, count }) => [day.slice(0, 10), count]));
   const days = lastDays(CLICK_DAYS);
   return (
-    <Card>
+    <BlockCard>
       <CardContent className="flex flex-col gap-4">
         {record && (
           <p className="text-foreground font-medium">
@@ -36,6 +37,6 @@ export function Clicks() {
           series={[{ name: words("clicks"), data: days.map((day) => byDay.get(day) ?? 0) }]}
         />
       </CardContent>
-    </Card>
+    </BlockCard>
   );
 }

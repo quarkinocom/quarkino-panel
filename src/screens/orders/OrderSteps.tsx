@@ -1,6 +1,6 @@
 "use client";
 
-import { Card, CardContent } from "@/components/ui/card";
+import { CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { StatusSteps, type StatusStep } from "@/components/ui/status-steps";
 import { useIsMobile } from "@/hooks/useMediaQuery";
@@ -8,6 +8,7 @@ import { getOrderWorkflow } from "@/lib/api/generated/quarkino-operations";
 import type { Answer } from "@/lib/api/shapes";
 import type { Reading, RecordSource } from "@/lib/pages/binding";
 import { usePage, useRecord } from "@/lib/pages/PageProvider";
+import { BlockCard } from "@/lib/pages/block-card";
 
 import { statesIn, type State } from "../order-workflow/workflow";
 import { moment, stateChip, type Order } from "./orders";
@@ -67,7 +68,7 @@ export function OrderSteps({ record }: { record: Order }) {
   const drawn = workflow && stepsOf(workflow, record, reading);
   if (!drawn) return null;
   return (
-    <Card>
+    <BlockCard>
       <CardContent>
         <StatusSteps
           {...drawn}
@@ -75,6 +76,6 @@ export function OrderSteps({ record }: { record: Order }) {
           label={reading.words("steps")}
         />
       </CardContent>
-    </Card>
+    </BlockCard>
   );
 }

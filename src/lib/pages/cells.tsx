@@ -15,6 +15,9 @@ import type { ColumnKind } from "./schema";
 
 const isChip = (value: object): value is Chip => "tone" in value;
 
+/** One address and nothing else: a local part, an `@`, and a domain with a dot. */
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
 export function Chips({ chips }: { chips: readonly Chip[] }) {
   return (
     <span className="inline-flex flex-wrap items-center gap-1.5">
@@ -145,6 +148,16 @@ export function Cell({ kind, value }: { kind: ColumnKind; value: CellValue }) {
   // Already written by `reading.money`, with the currency that came with it.
   if (kind === "money") return <bdi className="tabular-nums">{value}</bdi>;
   if (kind === "date") return <RelativeTime value={value} />;
+  // An email address is read as words, as the boards draw it, wherever the
+  // spec drew it as code: the code look (monospace) is for ids and keys. It
+  // still reads left to right in a Persian page.
+  if (kind === "code" && EMAIL.test(value)) {
+    return (
+      <span dir="ltr" className="inline-block">
+        {value}
+      </span>
+    );
+  }
   if (kind === "code") {
     const identifier = identifierProps();
     return (

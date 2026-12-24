@@ -568,6 +568,12 @@ export interface CustomBlockBinding {
   kind: "custom";
   /** `record` is the page's own. */
   Component: ComponentType<{ record: never }>;
+  /**
+   * Rows the page puts in one card, under the block's title and actions with a
+   * line beneath them, as the boards draw a list. Left out, the component draws
+   * its own frame: a `BlockCard`, which takes the head, or a grid of cards.
+   */
+  framed?: boolean;
 }
 
 export type BlockBinding =

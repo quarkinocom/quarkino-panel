@@ -1,7 +1,8 @@
 "use client";
-import { Card, CardContent } from "@/components/ui/card";
+import { CardContent } from "@/components/ui/card";
 import { identifierProps } from "@/lib/format";
 import { usePage } from "@/lib/pages/PageProvider";
+import { BlockCard } from "@/lib/pages/block-card";
 
 import { placeholderOf, variablesOf, type VariableInfo } from "./notifications";
 
@@ -38,10 +39,10 @@ export function VariableList({ declared }: { declared: Declared }) {
 
 export function Variables({ record }: { record: Declared }) {
   return (
-    <Card>
+    <BlockCard>
       <CardContent>
         <VariableList declared={record} />
       </CardContent>
-    </Card>
+    </BlockCard>
   );
 }

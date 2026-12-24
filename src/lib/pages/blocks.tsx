@@ -3,7 +3,7 @@ import { useTranslations } from "next-intl";
 import * as React from "react";
 
 import { Alert } from "@/components/ui/alert";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { DataTable } from "@/components/ui/data-table";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ErrorState } from "@/components/ui/error-state";
@@ -43,6 +43,7 @@ import { Cell, Chips } from "./cells";
 import { useChoices } from "./choices";
 import { PageIcon } from "./icons";
 import { PageForm } from "./lazy-page-form";
+import { BlockHeadProvider, HeadedCard } from "./block-card";
 import { usePage, useRecord, type Subject } from "./PageProvider";
 import { PageTable, useRows } from "./PageTable";
 import type { PageAction, PageBlock, PageConfig, PageFact } from "./schema";
@@ -80,19 +81,64 @@ class BlockBoundary extends React.Component<
   }
 }
 
-/** The title, the buttons and the note every block has, around what it shows. */
+/**
+ * A block's head: its title, at the level the block sits on, and its actions as
+ * links. Built once and drawn in the card's head row, wherever that card is.
+ */
+function BlockHead({
+  block,
+  subject,
+  level,
+  actions = block.actions,
+}: {
+  block: PageBlock;
+  subject: Subject;
+  level: number;
+  actions?: readonly PageAction[];
+}) {
+  const { t } = usePage();
+  return (
+    <>
+      {block.title && (
+        <Heading level={level} className="text-theme-sm text-foreground font-semibold">
+          {t(block.title)}
+        </Heading>
+      )}
+      {actions?.length ? (
+        <div className="flex flex-wrap items-center gap-1">
+          <ActionButtons actions={actions} subject={subject} look="link" />
+        </div>
+      ) : null}
+    </>
+  );
+}
+
+/**
+ * The title, the actions and the note every block has, around what it shows.
+ *
+ * `card`: the block is one card, and its title and actions open it, as on the
+ * boards; `ruled` puts a line under them where rows follow. Without it, a block
+ * drawn by hand is handed its head and draws it in its own `BlockCard`; one that
+ * draws a grid of cards, or none, keeps the title above it.
+ */
 function BlockFrame({
   block,
   subject,
+  card,
   children,
 }: {
   block: PageBlock;
   subject: Subject;
+  card?: { ruled: boolean };
   children: React.ReactNode;
 }) {
   const { t } = usePage();
   const tPages = useTranslations("pages");
+  const level = useHeadingLevel();
+  const [claimed, setClaimed] = React.useState(false);
+  const claim = React.useCallback(() => setClaimed(true), []);
   const headed = block.title !== undefined || Boolean(block.actions?.length);
+  const head = headed ? <BlockHead block={block} subject={subject} level={level} /> : null;
   const body = (
     <BlockBoundary
       fallback={<ErrorState title={tPages("unreadable")} message={tPages("unreadable-body")} />}
@@ -100,21 +146,38 @@ function BlockFrame({
       {children}
     </BlockBoundary>
   );
+  // One level deeper only under a title: a block without one has drawn no
+  // heading, and its cards would start a level too low.
+  const nested = block.title ? (
+    <HeadingLevelProvider level="nested">{body}</HeadingLevelProvider>
+  ) : (
+    body
+  );
   return (
     <div className="flex min-w-0 flex-col gap-3">
-      {headed && (
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          {block.title && (
-            <Heading className="text-foreground text-lg font-semibold">{t(block.title)}</Heading>
+      {card ? (
+        <HeadedCard head={head} ruled={card.ruled}>
+          {nested}
+        </HeadedCard>
+      ) : (
+        <>
+          {head && !claimed && (
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              {block.title && (
+                <Heading level={level} className="text-foreground text-lg font-semibold">
+                  {t(block.title)}
+                </Heading>
+              )}
+              <div className="flex flex-wrap items-center gap-2">
+                <ActionButtons actions={block.actions} subject={subject} />
+              </div>
+            </div>
           )}
-          <div className="flex flex-wrap items-center gap-2">
-            <ActionButtons actions={block.actions} subject={subject} />
-          </div>
-        </div>
+          <BlockHeadProvider head={head} claim={claim}>
+            {nested}
+          </BlockHeadProvider>
+        </>
       )}
-      {/* One level deeper only under a title: a block without one has drawn no
-          heading, and its cards would start a level too low. */}
-      {block.title ? <HeadingLevelProvider level="nested">{body}</HeadingLevelProvider> : body}
       {block.note && (
         <p className="text-theme-sm text-foreground-muted leading-prose">{t(block.note)}</p>
       )}
@@ -169,16 +232,7 @@ function TableBlock({
   const others = block.actions?.filter((action) => action !== foot);
   const header =
     block.title || others?.length ? (
-      <>
-        {block.title && (
-          <Heading level={level} className="text-theme-sm text-foreground font-semibold">
-            {t(block.title)}
-          </Heading>
-        )}
-        <div className="flex flex-wrap items-center gap-2">
-          <ActionButtons actions={others} subject={subject} />
-        </div>
-      </>
+      <BlockHead block={block} subject={subject} level={level} actions={others} />
     ) : undefined;
   const body = (
     <PageTable
@@ -215,13 +269,16 @@ function TimelineBlock({
   block,
   binding,
   empty,
+  subject,
 }: {
   block: BlockOf<"timeline">;
   binding: TimelineBlockBinding<unknown>;
   empty: React.ReactNode;
+  subject: Subject;
 }) {
   const { t, reading } = usePage();
   const tPages = useTranslations("pages");
+  const level = useHeadingLevel();
   const [query, setQuery] = React.useState(() => emptyListQuery(TABLE_ROWS));
   const rows = useRows(binding, query);
 
@@ -247,20 +304,37 @@ function TimelineBlock({
     [binding, reading, tPages],
   );
 
+  // One card, as a table block is: its title and actions in the card's head.
+  const header =
+    block.title || block.actions?.length ? (
+      <BlockHead block={block} subject={subject} level={level} />
+    ) : undefined;
   return (
-    <DataTable<unknown>
-      columns={columns}
-      endpoint={rows.endpoint}
-      query={query}
-      onQueryChange={setQuery}
-      result={rows.result}
-      error={rows.result ? null : rows.error}
-      loading={rows.isFetching}
-      rowKey={(row) => binding.rowId(row)}
-      label={t(block.title ?? "title")}
-      empty={empty}
-      onRetry={() => void rows.refetch()}
-    />
+    <div className="flex min-w-0 flex-col gap-3">
+      <BlockBoundary
+        fallback={<ErrorState title={tPages("unreadable")} message={tPages("unreadable-body")} />}
+      >
+        <HeadingLevelProvider level="nested">
+          <DataTable<unknown>
+            columns={columns}
+            endpoint={rows.endpoint}
+            query={query}
+            onQueryChange={setQuery}
+            result={rows.result}
+            error={rows.result ? null : rows.error}
+            loading={rows.isFetching}
+            rowKey={(row) => binding.rowId(row)}
+            label={t(block.title ?? "title")}
+            empty={empty}
+            onRetry={() => void rows.refetch()}
+            header={header}
+          />
+        </HeadingLevelProvider>
+      </BlockBoundary>
+      {block.note && (
+        <p className="text-theme-sm text-foreground-muted leading-prose">{t(block.note)}</p>
+      )}
+    </div>
   );
 }
 
@@ -446,7 +520,13 @@ export function PageBlockView({
   const { config, t, reading } = usePage();
 
   if (binding?.kind === "custom") {
-    return (
+    return binding.framed ? (
+      <BlockFrame block={block} subject={subject} card={{ ruled: true }}>
+        <CardContent>
+          <binding.Component record={subject.record as never} />
+        </CardContent>
+      </BlockFrame>
+    ) : (
       <BlockFrame block={block} subject={subject}>
         <binding.Component record={subject.record as never} />
       </BlockFrame>
@@ -490,87 +570,95 @@ export function PageBlockView({
     );
   }
 
+  if (block.type === "timeline" && binding?.kind === "timeline") {
+    return (
+      <TimelineBlock
+        block={block}
+        binding={binding}
+        empty={nothing(binding.empty)}
+        subject={subject}
+      />
+    );
+  }
+
+  // A fields, list or form block is one card, its head inside it. Rows that
+  // follow the head have a line under it; a fields block's pairs have none.
+  if (block.type === "fields" && binding?.kind === "fields") {
+    return (
+      <BlockFrame block={block} subject={subject} card={{ ruled: false }}>
+        <CardContent>
+          <WithRecord source={binding.source} subject={subject}>
+            {(record) => <Facts rows={block.rows} bindings={binding.rows} record={record} />}
+          </WithRecord>
+        </CardContent>
+      </BlockFrame>
+    );
+  }
+  if (block.type === "list" && (!binding || binding.kind === "list")) {
+    return (
+      <BlockFrame block={block} subject={subject} card={{ ruled: true }}>
+        <CardContent>
+          <WithRecord source={binding?.source} subject={subject}>
+            {(record) => (
+              <ListBlock block={block} binding={binding} record={record} subject={subject} />
+            )}
+          </WithRecord>
+        </CardContent>
+      </BlockFrame>
+    );
+  }
+  if (block.type === "form" && binding?.kind === "form") {
+    return (
+      <BlockFrame block={block} subject={subject} card={{ ruled: false }}>
+        <CardContent>
+          <WithRecord source={binding.source} subject={subject}>
+            {(record) => <FormBlock block={block} binding={binding} record={record} />}
+          </WithRecord>
+        </CardContent>
+      </BlockFrame>
+    );
+  }
+
   const body = (): React.ReactNode => {
-    if (block.type === "timeline" && binding?.kind === "timeline") {
-      return <TimelineBlock block={block} binding={binding} empty={nothing(binding.empty)} />;
-    }
-    if (block.type === "fields" && binding?.kind === "fields") {
-      return (
-        <WithRecord source={binding.source} subject={subject}>
-          {(record) => (
-            <Card>
-              <CardContent>
-                <Facts rows={block.rows} bindings={binding.rows} record={record} />
-              </CardContent>
-            </Card>
-          )}
-        </WithRecord>
-      );
-    }
     if (block.type === "stats" && binding?.kind === "stats") {
       return (
         <WithRecord source={binding.source} subject={subject}>
           {(record) => (
-            // Four share one row where the column is wide enough, measured on
-            // the column and not the screen: a side column of four stays two by two.
+            // Measured on the column and not the screen: four share one row
+            // where the column is wide, and in the narrow side column each
+            // takes a row of its own, as the boards stack them.
             <div className="@container">
               <div
                 className={cn(
-                  "grid grid-cols-2 gap-4",
-                  block.items.length === 4 ? "@3xl:grid-cols-4" : "lg:grid-cols-3",
+                  "grid grid-cols-1 gap-4 @sm:grid-cols-2",
+                  block.items.length === 4 ? "@3xl:grid-cols-4" : "@3xl:grid-cols-3",
                 )}
               >
                 {block.items.map((item) => {
                   const bound = binding.items[item.id];
                   const chip = bound?.chip?.(record, reading);
                   return (
-                    <Card key={item.id}>
-                      <CardHeader>
-                        <CardTitle className="text-foreground-muted font-medium">
-                          {t(item.label)}
-                        </CardTitle>
-                      </CardHeader>
-                      <CardContent className="flex flex-col items-start gap-2">
-                        <span className="text-title-sm text-foreground font-semibold">
-                          <Cell kind={item.kind} value={bound?.value(record, reading)} />
-                        </span>
-                        {chip && (
+                    // The board's compact card: the label over the figure.
+                    <Card key={item.id} className="gap-1 px-4 py-3">
+                      <Heading className="text-theme-xs text-foreground-muted font-medium">
+                        {t(item.label)}
+                      </Heading>
+                      {/* A word as a figure wraps inside the card, never past its edge. */}
+                      <span className="text-foreground min-w-0 text-lg font-semibold break-words">
+                        <Cell kind={item.kind} value={bound?.value(record, reading)} />
+                      </span>
+                      {chip && (
+                        <span>
                           <StatusChip tone={chip.tone} wrap>
                             {chip.label}
                           </StatusChip>
-                        )}
-                      </CardContent>
+                        </span>
+                      )}
                     </Card>
                   );
                 })}
               </div>
             </div>
-          )}
-        </WithRecord>
-      );
-    }
-    if (block.type === "list" && (!binding || binding.kind === "list")) {
-      return (
-        <WithRecord source={binding?.source} subject={subject}>
-          {(record) => (
-            <Card>
-              <CardContent>
-                <ListBlock block={block} binding={binding} record={record} subject={subject} />
-              </CardContent>
-            </Card>
-          )}
-        </WithRecord>
-      );
-    }
-    if (block.type === "form" && binding?.kind === "form") {
-      return (
-        <WithRecord source={binding.source} subject={subject}>
-          {(record) => (
-            <Card>
-              <CardContent>
-                <FormBlock block={block} binding={binding} record={record} />
-              </CardContent>
-            </Card>
           )}
         </WithRecord>
       );
@@ -591,11 +679,12 @@ export function PageBlockView({
  * are parts of what the page says, so neither is a landmark of its own.
  */
 export function PageColumns({ main, side }: { main: React.ReactNode; side?: React.ReactNode }) {
-  if (!side) return <div className="flex min-w-0 flex-col gap-8">{main}</div>;
+  // 16px between blocks and between the columns, as the boards space them.
+  if (!side) return <div className="flex min-w-0 flex-col gap-4">{main}</div>;
   return (
-    <div className="flex flex-col gap-8 xl:flex-row xl:items-start">
-      <div className="flex min-w-0 flex-1 flex-col gap-8">{main}</div>
-      <div className="flex min-w-0 flex-col gap-6 xl:w-80 xl:shrink-0">{side}</div>
+    <div className="flex flex-col gap-4 xl:flex-row xl:items-start">
+      <div className="flex min-w-0 flex-1 flex-col gap-4">{main}</div>
+      <div className="flex min-w-0 flex-col gap-4 xl:w-80 xl:shrink-0">{side}</div>
     </div>
   );
 }

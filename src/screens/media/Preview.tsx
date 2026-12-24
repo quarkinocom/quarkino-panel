@@ -2,10 +2,11 @@
 import * as React from "react";
 
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
+import { CardContent } from "@/components/ui/card";
 import { CopyButton } from "@/components/ui/copy-button";
 import { setMediaPoster } from "@/lib/api/generated/quarkino-operations";
 import { usePage, useRecord } from "@/lib/pages/PageProvider";
+import { BlockCard } from "@/lib/pages/block-card";
 
 import { thisAsset, type Asset } from "./media";
 import { OpenPrivately } from "./OpenPrivately";
@@ -58,7 +59,7 @@ export function Preview({ record }: { record: Asset }) {
   const { words } = reading;
   const isVideo = record.kind === "VIDEO";
   return (
-    <Card>
+    <BlockCard>
       <CardContent className="flex flex-col gap-4">
         <Picture asset={record} />
         {isVideo && !record.poster && (
@@ -87,7 +88,7 @@ export function Preview({ record }: { record: Asset }) {
         </div>
         <p className="text-theme-sm text-foreground-muted">{words("private-help")}</p>
       </CardContent>
-    </Card>
+    </BlockCard>
   );
 }
 

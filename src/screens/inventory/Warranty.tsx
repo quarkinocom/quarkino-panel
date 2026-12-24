@@ -2,7 +2,7 @@
 import { useTranslations } from "next-intl";
 import * as React from "react";
 
-import { Card, CardContent } from "@/components/ui/card";
+import { CardContent } from "@/components/ui/card";
 import { FactList } from "@/components/ui/fact-list";
 import { SkeletonText } from "@/components/ui/skeleton";
 import { getInventoryItemWarranty } from "@/lib/api/generated/quarkino-operations";
@@ -10,6 +10,7 @@ import type { Answer } from "@/lib/api/shapes";
 import { formatDate } from "@/lib/format";
 import { ReadFailure } from "@/lib/pages/blocks";
 import { usePage, useRecord } from "@/lib/pages/PageProvider";
+import { BlockCard } from "@/lib/pages/block-card";
 
 type Registered = Answer<"getInventoryItemWarranty">["warranty"];
 
@@ -43,7 +44,7 @@ export function Warranty() {
     "registered-on": day(record.registeredAt),
   };
   return (
-    <Card>
+    <BlockCard>
       <CardContent>
         <FactList
           items={Object.entries(facts).map(([id, value]) => ({
@@ -54,6 +55,6 @@ export function Warranty() {
           }))}
         />
       </CardContent>
-    </Card>
+    </BlockCard>
   );
 }

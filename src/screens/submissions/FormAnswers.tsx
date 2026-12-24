@@ -1,13 +1,14 @@
 "use client";
 import * as React from "react";
 
-import { Card, CardContent } from "@/components/ui/card";
+import { CardContent } from "@/components/ui/card";
 import { FactList } from "@/components/ui/fact-list";
 import { formatList } from "@/lib/format";
 import { Cell } from "@/lib/pages/cells";
 import type { CellValue } from "@/lib/pages/binding";
 import { usePage } from "@/lib/pages/PageProvider";
 import type { ColumnKind } from "@/lib/pages/schema";
+import { BlockCard } from "@/lib/pages/block-card";
 
 import type { Answered, Submission } from "./submissions";
 
@@ -44,7 +45,7 @@ export function FormAnswers({ record: { values = [] } }: { record: Submission })
     return <p className="text-theme-sm text-foreground-muted">{words("no-answers")}</p>;
   }
   return (
-    <Card>
+    <BlockCard>
       <CardContent>
         <FactList
           items={values.map((answer, index) => {
@@ -61,6 +62,6 @@ export function FormAnswers({ record: { values = [] } }: { record: Submission })
           <p className="text-theme-xs text-foreground-muted mt-3">{words("file-note")}</p>
         )}
       </CardContent>
-    </Card>
+    </BlockCard>
   );
 }

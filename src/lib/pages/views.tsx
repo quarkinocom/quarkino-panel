@@ -563,7 +563,7 @@ export function RecordView({
       const next = list[index + 1];
       if (block.width === "half" && next?.width === "half") {
         drawn.push(
-          <div key={block.id} className="grid gap-8 lg:grid-cols-2">
+          <div key={block.id} className="grid gap-4 lg:grid-cols-2">
             {one(tab, block)}
             {one(tab, next)}
           </div>,
@@ -579,16 +579,12 @@ export function RecordView({
       status={status}
       title={title}
       subtitle={
-        (words || rest.length > 0) && (
-          <span className="flex flex-wrap items-center gap-2">
-            {/* The page's direction, not the first letter's: a line that opens
-                on a Latin key is still a Persian line, and the key is isolated. */}
-            {words && <span>{displayText(words, { locale })}</span>}
-            <Chips chips={rest} />
-          </span>
-        )
+        // The page's direction, not the first letter's: a line that opens on a
+        // Latin key is still a Persian line, and the key is isolated.
+        words && <span>{displayText(words, { locale })}</span>
       }
       state={first}
+      chips={rest.length > 0 && <Chips chips={rest} />}
       breadcrumb={trail}
       error={error}
       onRetry={() => void refetch()}

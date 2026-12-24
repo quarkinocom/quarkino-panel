@@ -109,7 +109,7 @@ const detail: RecordBinding<Division> = {
       },
     },
     "overview.inside": inside,
-    "overview.ancestors": { kind: "custom", Component: Ancestors },
+    "overview.ancestors": { kind: "custom", Component: Ancestors, framed: true },
   },
 };
 

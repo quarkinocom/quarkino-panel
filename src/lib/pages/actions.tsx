@@ -261,12 +261,15 @@ export function ActionSwitch({
 export function ActionButtons({
   actions = [],
   subject,
+  look,
 }: {
   actions?: readonly PageAction[];
   subject: Subject;
+  /** `link` in a card's head, as the boards draw a block's actions. */
+  look?: "button" | "link";
 }) {
   return actions.map((action) => (
-    <ActionButton key={action.id} action={action} subject={subject} />
+    <ActionButton key={action.id} action={action} subject={subject} look={look} />
   ));
 }
 

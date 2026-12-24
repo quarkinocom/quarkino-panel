@@ -51,6 +51,12 @@ export interface DetailShellProps extends Omit<React.ComponentPropsWithoutRef<"d
   /** Where the record has got to. `StatusChip`'s tones, never a domain word. */
   state?: { tone: StatusTone; label: string };
   /**
+   * The record's other chips, beside the title after `state`: every chip of a
+   * record sits on the title's line, as the boards draw them, not in the line
+   * under it.
+   */
+  chips?: React.ReactNode;
+  /**
    * Home → List → Record. The list crumb is what the operator uses to go back,
    * so it should carry the list's own query — see `listHref`.
    */
@@ -103,6 +109,7 @@ export function DetailShell({
   title,
   subtitle,
   state,
+  chips,
   breadcrumb,
   actions,
   menu,
@@ -179,6 +186,7 @@ export function DetailShell({
                     {title}
                   </h1>
                   {state && <StatusChip tone={state.tone}>{state.label}</StatusChip>}
+                  {chips}
                 </div>
                 {menu && status === "ready" && <div className="shrink-0">{menu}</div>}
               </div>

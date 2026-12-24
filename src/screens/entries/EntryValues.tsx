@@ -2,12 +2,13 @@
 
 import dynamic from "next/dynamic";
 
-import { Card, CardContent } from "@/components/ui/card";
+import { CardContent } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { FactList } from "@/components/ui/fact-list";
 import { Skeleton, SkeletonText } from "@/components/ui/skeleton";
 import { ReadFailure } from "@/lib/pages/blocks";
 import { usePage, useRecord } from "@/lib/pages/PageProvider";
+import { BlockCard } from "@/lib/pages/block-card";
 
 import { same, shownValue } from "./content";
 import { inheritance, type Entry } from "./entries";
@@ -36,7 +37,7 @@ export function EntryValues({ record: entry }: { record: Entry }) {
   if (error && !fields) return <ReadFailure error={error} onRetry={refetch} />;
   if (!fields || !known) return <SkeletonText lines={6} />;
   return (
-    <Card>
+    <BlockCard>
       <CardContent>
         <FactList
           items={[
@@ -59,7 +60,7 @@ export function EntryValues({ record: entry }: { record: Entry }) {
           ].map((fact) => ({ ...fact, missingReason: words("empty") }))}
         />
       </CardContent>
-    </Card>
+    </BlockCard>
   );
 }
 
@@ -83,7 +84,7 @@ export function InheritedValues({ record: entry }: { record: Entry }) {
   );
   if (from.length === 0) return <EmptyState title={words("nothing-inherited")} action={null} />;
   return (
-    <Card>
+    <BlockCard>
       <CardContent>
         <FactList
           items={from.map(([key, value]) => {
@@ -97,6 +98,6 @@ export function InheritedValues({ record: entry }: { record: Entry }) {
           })}
         />
       </CardContent>
-    </Card>
+    </BlockCard>
   );
 }

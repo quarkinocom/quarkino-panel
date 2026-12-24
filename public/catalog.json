@@ -1,6 +1,6 @@
 {
   "formatVersion": 1,
-  "generatedAt": "2026-12-24T08:58:34.114Z",
+  "generatedAt": "2026-12-24T10:03:45.686Z",
   "entries": [
     {
       "name": "Button",
@@ -9874,6 +9874,11 @@
           "name": "actions",
           "type": "ReactNode",
           "description": "Capability-filtered by the caller, because client RBAC is UX and the caller holds the session. Destructive ones use ConfirmDialog."
+        },
+        {
+          "name": "chips",
+          "type": "ReactNode",
+          "description": "The record's other chips, on the title's line after state, as filled pills: every chip sits beside the title rather than in the subtitle."
         },
         {
           "name": "menu",

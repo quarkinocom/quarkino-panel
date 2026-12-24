@@ -163,7 +163,7 @@ const units: RecordBinding<Units> = {
         w: { value: sizeOf },
       },
     },
-    "variants.retired": { kind: "custom", Component: RetiredUnits },
+    "variants.retired": { kind: "custom", Component: RetiredUnits, framed: true },
     "variants.what-tells-the-variants-apart": {
       kind: "fields",
       rows: {
@@ -179,6 +179,7 @@ const units: RecordBinding<Units> = {
     "pictures-by-option.values-with-their-own-pictures": {
       kind: "custom",
       Component: OptionPictures,
+      framed: true,
     },
   },
 };
@@ -399,7 +400,7 @@ const item: RecordBinding<Piece> = {
         note: { value: ({ note }: Piece) => note },
       },
     },
-    "piece.orders": { kind: "custom", Component: PieceOrders },
+    "piece.orders": { kind: "custom", Component: PieceOrders, framed: true },
     "warranty.warranty-registration": { kind: "custom", Component: Warranty },
   },
 };

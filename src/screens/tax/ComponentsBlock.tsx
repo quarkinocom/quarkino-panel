@@ -1,5 +1,5 @@
 "use client";
-import { Card } from "@/components/ui/card";
+
 import {
   Table,
   TableBody,
@@ -11,6 +11,7 @@ import {
 import type { Row } from "@/lib/api/shapes";
 import { Cell } from "@/lib/pages/cells";
 import { usePage } from "@/lib/pages/PageProvider";
+import { BlockCard } from "@/lib/pages/block-card";
 
 import { percent } from "./percent";
 
@@ -23,7 +24,7 @@ export function ComponentsBlock({ record }: { record: Rate }) {
   const { t, reading } = usePage();
   const { components } = record;
   return (
-    <Card>
+    <BlockCard>
       <h2 className="text-foreground px-4 pt-4 text-base font-semibold">{t(`${HERE}.title`)}</h2>
       {components.length === 0 ? (
         <p className="text-foreground-muted p-4 text-sm">{reading.words("no-components")}</p>
@@ -62,6 +63,6 @@ export function ComponentsBlock({ record }: { record: Rate }) {
           </TableBody>
         </Table>
       )}
-    </Card>
+    </BlockCard>
   );
 }
