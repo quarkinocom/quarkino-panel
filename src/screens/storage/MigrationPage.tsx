@@ -10,7 +10,6 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ErrorState } from "@/components/ui/error-state";
 import { FactList } from "@/components/ui/fact-list";
-import { Heading } from "@/components/ui/heading-level";
 import { Progress } from "@/components/ui/progress";
 import { SkeletonText } from "@/components/ui/skeleton";
 import {
@@ -36,6 +35,7 @@ import { formatDateTime, formatNumber } from "@/lib/format";
 import { Chips } from "@/lib/pages/cells";
 import { usePage } from "@/lib/pages/PageProvider";
 import { fillPath } from "@/lib/pages/schema";
+import { SectionCard } from "@/lib/pages/block-card";
 
 import { Refusal } from "./Refusal";
 import {
@@ -59,10 +59,9 @@ function Counts({ migration }: { migration: Migration }) {
   const { words, locale } = reading;
   const kinds = Object.entries(migration.tables);
   return (
-    <section className="flex min-w-0 flex-col gap-3">
-      <Heading className="text-foreground text-lg font-semibold">{words("per-kind")}</Heading>
+    <SectionCard title={words("per-kind")} flush>
       {kinds.length === 0 ? (
-        <p className="text-theme-sm text-foreground-muted">{words("nothing-to-move")}</p>
+        <p className="text-theme-sm text-foreground-muted px-4 pb-4">{words("nothing-to-move")}</p>
       ) : (
         <TableScroll label={words("per-kind")} pinFirstColumn>
           <Table>
@@ -86,7 +85,7 @@ function Counts({ migration }: { migration: Migration }) {
           </Table>
         </TableScroll>
       )}
-    </section>
+    </SectionCard>
   );
 }
 
@@ -135,33 +134,32 @@ function ClearSource({
   };
 
   return (
-    <section className="flex min-w-0 flex-col gap-3">
-      <Heading className="text-foreground text-lg font-semibold">
-        {words("clear-title", { name: migration.source })}
-      </Heading>
-      <p className="text-theme-sm text-foreground-muted leading-prose">
-        {words("clear-help", { source: migration.source, target: migration.target })}
-      </p>
-      <div>
-        <Button type="button" variant="danger" size="sm" onClick={() => setAsking(true)}>
-          {words("clear")}
-        </Button>
+    <SectionCard title={words("clear-title", { name: migration.source })}>
+      <div className="flex flex-col gap-3">
+        <p className="text-theme-sm text-foreground-muted leading-prose">
+          {words("clear-help", { source: migration.source, target: migration.target })}
+        </p>
+        <div>
+          <Button type="button" variant="danger" size="sm" onClick={() => setAsking(true)}>
+            {words("clear")}
+          </Button>
+        </div>
+        <ConfirmDialog
+          open={asking}
+          onOpenChange={setAsking}
+          tone="danger"
+          title={words("clear-confirm-title", { name: migration.source })}
+          description={words("clear-confirm-body", {
+            source: migration.source,
+            target: migration.target,
+          })}
+          typed={migration.source}
+          confirmLabel={words("clear")}
+          cancelLabel={tPages("cancel")}
+          onConfirm={clear}
+        />
       </div>
-      <ConfirmDialog
-        open={asking}
-        onOpenChange={setAsking}
-        tone="danger"
-        title={words("clear-confirm-title", { name: migration.source })}
-        description={words("clear-confirm-body", {
-          source: migration.source,
-          target: migration.target,
-        })}
-        typed={migration.source}
-        confirmLabel={words("clear")}
-        cancelLabel={tPages("cancel")}
-        onConfirm={clear}
-      />
-    </section>
+    </SectionCard>
   );
 }
 

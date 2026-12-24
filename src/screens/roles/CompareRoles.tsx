@@ -2,7 +2,6 @@
 import Link from "next/link";
 import * as React from "react";
 
-import { Heading } from "@/components/ui/heading-level";
 import { SkeletonText } from "@/components/ui/skeleton";
 import {
   Table,
@@ -22,6 +21,7 @@ import { ReadFailure } from "@/lib/pages/blocks";
 import { Chips } from "@/lib/pages/cells";
 import { usePage, useRecord } from "@/lib/pages/PageProvider";
 import { useRows } from "@/lib/pages/PageTable";
+import { SectionCard } from "@/lib/pages/block-card";
 
 import { scopesOf, type Grantable, type Role } from "./capabilities";
 import { CapabilityName } from "./CapabilityName";
@@ -60,13 +60,10 @@ export function CompareRoles() {
   const { total } = asked.result;
 
   return (
-    <div className="flex flex-col gap-8">
-      <section className="flex flex-col gap-3">
-        <Heading className="text-foreground text-lg font-semibold">
-          {words("compare-title")}
-        </Heading>
+    <div className="flex flex-col gap-4">
+      <SectionCard title={words("compare-title")} flush>
         {total > roles.length && (
-          <p className="text-theme-sm text-foreground-muted">
+          <p className="text-theme-sm text-foreground-muted px-4 pb-3">
             {words("more-roles", { shown: roles.length, total })}
           </p>
         )}
@@ -109,12 +106,9 @@ export function CompareRoles() {
             </TableBody>
           </Table>
         </TableScroll>
-      </section>
+      </SectionCard>
 
-      <section className="flex flex-col gap-3">
-        <Heading className="text-foreground text-lg font-semibold">
-          {words("offered-title")}
-        </Heading>
+      <SectionCard title={words("offered-title")} flush>
         <TableScroll label={words("offered-title")} pinFirstColumn>
           <Table>
             <TableCaption visuallyHidden>{words("offered-title")}</TableCaption>
@@ -157,7 +151,7 @@ export function CompareRoles() {
             </TableBody>
           </Table>
         </TableScroll>
-      </section>
+      </SectionCard>
     </div>
   );
 }

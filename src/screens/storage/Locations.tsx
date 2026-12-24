@@ -5,7 +5,6 @@ import * as React from "react";
 
 import { ConfirmDialog } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
-import { Heading } from "@/components/ui/heading-level";
 import {
   Table,
   TableBody,
@@ -27,6 +26,7 @@ import { formatNumber } from "@/lib/format";
 import type { Chip } from "@/lib/pages/binding";
 import { Chips } from "@/lib/pages/cells";
 import { usePage } from "@/lib/pages/PageProvider";
+import { CARD_LINK, SectionCard } from "@/lib/pages/block-card";
 
 import {
   kindName,
@@ -118,21 +118,33 @@ export function Locations({
     }));
 
   return (
-    <section className="flex min-w-0 flex-col gap-3">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <Heading className="text-foreground text-lg font-semibold">{words("locations")}</Heading>
-        {offered(createStorageLocation) && (
-          <Button type="button" size="sm" onClick={() => setEditing({ mode: "create" })}>
+    <SectionCard
+      title={words("locations")}
+      flush
+      actions={
+        offered(createStorageLocation) && (
+          <Button
+            type="button"
+            size="sm"
+            variant="ghost"
+            className={CARD_LINK}
+            onClick={() => setEditing({ mode: "create" })}
+          >
             {words("new-location")}
           </Button>
+        )
+      }
+    >
+      <div className="flex flex-col gap-2 px-4 pb-3">
+        <p className="text-theme-sm text-foreground-muted leading-prose">
+          {words("locations-body")}
+        </p>
+        {configuredFailed && (
+          <p className="text-theme-sm text-warning-strong leading-prose" role="status">
+            {words("configured-failed")}
+          </p>
         )}
       </div>
-      <p className="text-theme-sm text-foreground-muted leading-prose">{words("locations-body")}</p>
-      {configuredFailed && (
-        <p className="text-theme-sm text-warning-strong leading-prose" role="status">
-          {words("configured-failed")}
-        </p>
-      )}
       <TableScroll label={words("locations")} pinFirstColumn>
         <Table>
           <TableCaption visuallyHidden>{words("locations")}</TableCaption>
@@ -261,6 +273,6 @@ export function Locations({
         cancelLabel={tPages("cancel")}
         onConfirm={() => perform(deleteStorageLocation, { params: { name: removing ?? "" } })}
       />
-    </section>
+    </SectionCard>
   );
 }

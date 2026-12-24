@@ -8,7 +8,6 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { ErrorState } from "@/components/ui/error-state";
 import { FormField } from "@/components/ui/form-field";
-import { Heading } from "@/components/ui/heading-level";
 import { Input } from "@/components/ui/input";
 import {
   Item,
@@ -31,6 +30,7 @@ import type { Answer, Body } from "@/lib/api/shapes";
 import { ReadFailure } from "@/lib/pages/blocks";
 import { usePage, useRecord } from "@/lib/pages/PageProvider";
 import { readUnsent, writeUnsent } from "@/lib/unsent/local-store";
+import { SectionCard } from "@/lib/pages/block-card";
 
 import {
   isOpen,
@@ -221,57 +221,58 @@ function Counting() {
           changeWaiting((now) => [count, ...now.filter((other) => other.id !== count.id)])
         }
       />
-      <section className="flex flex-col gap-3">
-        <Heading className="text-foreground text-lg font-semibold">{words("waiting")}</Heading>
-        {failure !== null && (
-          <div role="alert">
-            <Alert variant="danger" title={tPages("not-saved")} message={failure} />
-          </div>
-        )}
-        {waiting.length === 0 ? (
-          <p className="text-theme-sm text-foreground-muted">{words("nothing-waiting")}</p>
-        ) : (
-          <>
-            <ItemGroup separated>
-              {waiting.map((count) => (
-                <Item key={count.id} className="flex-wrap">
-                  <ItemContent>
-                    <ItemTitle>
-                      <bdi>{count.name}</bdi>
-                    </ItemTitle>
-                    <ItemDescription>
-                      <bdi>{count.code}</bdi>
-                    </ItemDescription>
-                  </ItemContent>
-                  <ItemActions>
-                    <NumberValue value={count.quantity} />
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="ghost"
-                      disabled={sending}
-                      aria-label={words("take-off", { name: count.name })}
-                      onClick={() =>
-                        changeWaiting((now) => now.filter(({ id }) => id !== count.id))
-                      }
-                    >
-                      {words("remove")}
-                    </Button>
-                  </ItemActions>
-                </Item>
-              ))}
-            </ItemGroup>
-            <p className="text-theme-sm text-foreground-muted leading-prose">
-              {words("waiting-help")}
-            </p>
-            <div>
-              <Button type="button" loading={sending} onClick={() => void send()}>
-                {words("send-counts", { count: waiting.length })}
-              </Button>
+      <SectionCard title={words("waiting")} ruled>
+        <div className="flex flex-col gap-3">
+          {failure !== null && (
+            <div role="alert">
+              <Alert variant="danger" title={tPages("not-saved")} message={failure} />
             </div>
-          </>
-        )}
-      </section>
+          )}
+          {waiting.length === 0 ? (
+            <p className="text-theme-sm text-foreground-muted">{words("nothing-waiting")}</p>
+          ) : (
+            <>
+              <ItemGroup separated>
+                {waiting.map((count) => (
+                  <Item key={count.id} className="flex-wrap">
+                    <ItemContent>
+                      <ItemTitle>
+                        <bdi>{count.name}</bdi>
+                      </ItemTitle>
+                      <ItemDescription>
+                        <bdi>{count.code}</bdi>
+                      </ItemDescription>
+                    </ItemContent>
+                    <ItemActions>
+                      <NumberValue value={count.quantity} />
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="ghost"
+                        disabled={sending}
+                        aria-label={words("take-off", { name: count.name })}
+                        onClick={() =>
+                          changeWaiting((now) => now.filter(({ id }) => id !== count.id))
+                        }
+                      >
+                        {words("remove")}
+                      </Button>
+                    </ItemActions>
+                  </Item>
+                ))}
+              </ItemGroup>
+              <p className="text-theme-sm text-foreground-muted leading-prose">
+                {words("waiting-help")}
+              </p>
+              <div>
+                <Button type="button" loading={sending} onClick={() => void send()}>
+                  {words("send-counts", { count: waiting.length })}
+                </Button>
+              </div>
+            </>
+          )}
+        </div>
+      </SectionCard>
     </>
   );
 }
@@ -291,7 +292,7 @@ export function CountPage() {
   if (!offered(recordStocktakeCounts) || !offered(listStock))
     return <ErrorState kind="forbidden" />;
   return (
-    <div className="flex max-w-prose flex-col gap-8">
+    <div className="flex max-w-prose flex-col gap-4">
       <p className="text-foreground">
         <bdi className="font-medium">{stocktakeName(record, reading)}</bdi>{" "}
         <span className="text-foreground-muted">
