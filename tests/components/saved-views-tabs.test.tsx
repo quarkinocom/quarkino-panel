@@ -107,3 +107,12 @@ test("a private view's hidden words are held inside the scrolling strip", () => 
   assert.ok(hidden.classList.contains("sr-only"));
   assert.ok(hidden.closest("button")!.classList.contains("relative"));
 });
+
+test("saving the list is a small dashed chip, not a button's height", () => {
+  mount();
+  const chip = screen.getByRole("button", { name: "Save this view" });
+  for (const name of ["border-dashed", "text-theme-xs", "py-1"]) {
+    assert.ok(chip.classList.contains(name), `the chip has no ${name}`);
+  }
+  assert.ok(!chip.classList.contains("py-3"));
+});

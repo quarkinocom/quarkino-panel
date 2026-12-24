@@ -156,6 +156,8 @@ export function FilterBar({
    * a saved view or a Back navigation — so the box does not keep showing a
    * word nobody is searching for any more.
    */
+  /** A filter or a search narrows what is listed. */
+  const narrowed = isFiltered(query);
   const [typed, setTyped] = React.useState(query.search ?? "");
   const committed = React.useRef(query.search ?? "");
   React.useEffect(() => {
@@ -348,13 +350,24 @@ export function FilterBar({
           // not hide it from a screen reader.
           <p
             aria-live={sheetOpen ? "off" : "polite"}
-            className="text-theme-xs text-foreground-subtle tabular-nums max-md:basis-full md:ms-auto"
+            className={cn(
+              "text-theme-xs text-foreground-subtle tabular-nums max-md:basis-full md:ms-auto",
+              // Said, and not drawn, until a filter narrows the list: the
+              // whole count is the "All" tab's and the pager's to show, as the
+              // board draws it, and this stays the region a filter speaks in.
+              !narrowed && "sr-only",
+            )}
           >
             {t("result-count", { count: resultCount })}
           </p>
         )}
         {end && (
-          <div className={cn("flex items-center gap-2", resultCount === undefined && "ms-auto")}>
+          <div
+            className={cn(
+              "flex items-center gap-2",
+              (resultCount === undefined || !narrowed) && "ms-auto",
+            )}
+          >
             {end}
           </div>
         )}

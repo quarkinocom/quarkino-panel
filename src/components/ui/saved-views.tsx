@@ -212,7 +212,9 @@ export function SavedViews({
           <Button
             size="sm"
             variant="ghost"
-            className="border-border-strong text-foreground-muted rounded-chip my-1 shrink-0 self-center border border-dashed"
+            // The board's chip is a line of small words, not a button's height:
+            // a coarse pointer still gets the floor every button has.
+            className="border-border-strong text-foreground-muted rounded-chip text-theme-xs my-1 shrink-0 gap-1 self-center border border-dashed px-2.5 py-1"
           >
             <Plus aria-hidden className="size-3.5" />
             {t("save-this")}
