@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import * as React from "react";
 
 import { renderPanel } from "../support/render.tsx";
 import { DataTable, type DataColumn } from "../../src/components/ui/data-table.tsx";
@@ -21,13 +22,13 @@ const COLUMNS: DataColumn<Row>[] = [
   { id: "name", header: "Name", rowHeader: true, cell: (row) => row.name },
 ];
 
-function draw(endpoint: ListEndpoint, pageSize: number) {
+function draw(endpoint: ListEndpoint, pageSize: number, total = ROWS.length) {
   const result: ListResult<Row> = {
     items: ROWS,
-    total: ROWS.length,
+    total,
     page: 1,
     pageSize,
-    hasMore: false,
+    hasMore: total > ROWS.length,
   };
   return renderPanel(
     <DataTable<Row>
@@ -44,12 +45,15 @@ function draw(endpoint: ListEndpoint, pageSize: number) {
 }
 
 test("a list answered whole offers no page size, since it has one page as long as it is", () => {
-  const view = draw({ pagination: "capped" }, ROWS.length);
+  // Drawn with a pager, as when the server says more is held than it gave.
+  const view = draw({ pagination: "capped" }, ROWS.length, 60);
+  assert.ok(view.getByRole("navigation"));
   assert.ok(view.queryByLabelText("Rows per page") === null);
 });
 
 test("a paged list still offers its page sizes", () => {
-  const view = draw({ pagination: "page-size" }, 25);
+  // More than one page of it, so the table has a pager to draw.
+  const view = draw({ pagination: "page-size" }, 25, 60);
   const select = view.getByLabelText("Rows per page") as HTMLSelectElement;
   assert.ok([...select.options].some(({ value }) => value === "25"));
 });
