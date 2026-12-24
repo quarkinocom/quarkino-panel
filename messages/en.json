@@ -7086,6 +7086,11 @@
               "label": "New menu"
             }
           },
+          "filters": {
+            "created": {
+              "label": "Created"
+            }
+          },
           "columns": {
             "name": {
               "label": "Name"
@@ -8790,7 +8795,14 @@
         "remove-poster": "Remove the poster",
         "poster-removed": "Poster removed",
         "focal-at": "{x} from the left, {y} from the top",
-        "preview-failed": "The picture of this file could not be loaded. The file itself is still there."
+        "preview-failed": "The picture of this file could not be loaded. The file itself is still there.",
+        "tab": {
+          "IMAGE": "Images",
+          "VIDEO": "Videos",
+          "SVG": "SVG",
+          "RAW": "Files",
+          "unfiled": "Unfiled"
+        }
       }
     },
     "links": {
@@ -10979,7 +10991,10 @@
         "type-TEXT": "Short text",
         "type-TEXTAREA": "Long text",
         "type-URL": "Web address",
-        "type-VIDEO": "Video"
+        "type-VIDEO": "Video",
+        "tab-COLLECTION": "Collections",
+        "tab-SINGLETON": "Singletons",
+        "tab-BLOCK": "Blocks"
       }
     },
     "entries": {

@@ -212,5 +212,12 @@
     "sensitive.engagement.form_submission": ["ارسال فرم", "Submit a form"],
     "sensitive.engagement.reaction": ["واکنش به محتوا", "React to content"],
     "sensitive.media.public_upload": ["بارگذاری عمومی فایل", "Upload a file publicly"]
-  }
+  },
+  "kinds": [
+    {
+      "at": "views.attempts.columns.e",
+      "kind": "text",
+      "why": "An email address is read as words, as the board draws it: the code look (monospace) is for ids and keys."
+    }
+  ]
 }

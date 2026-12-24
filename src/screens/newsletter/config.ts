@@ -45,7 +45,7 @@ export const config: PageConfig = {
         {
           id: "email",
           label: "views.list.columns.email.label",
-          kind: "code",
+          kind: "text",
         },
         {
           id: "status",

@@ -54,9 +54,9 @@ test("a numeric cell and its heading align to the end in tabular digits", () => 
   }
 });
 
-test("styled by default: a raised header, row rules and a selected row", () => {
+test("styled by default: a header on the card's fill, row rules and a selected row", () => {
   const { container } = renderPanel(<Sample />);
-  assert.ok(container.querySelector("thead")!.classList.contains("bg-surface-raised"));
+  assert.ok(container.querySelector("thead")!.classList.contains("bg-surface"));
   const selected = container.querySelector('tbody tr[data-state="selected"]')!;
   assert.ok(selected.className.includes("data-[state=selected]:bg-primary-subtle"));
   assert.ok(selected.classList.contains("border-b"));

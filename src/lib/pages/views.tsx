@@ -18,7 +18,13 @@ import { SkeletonText } from "@/components/ui/skeleton";
 import { useListQueryUrl } from "@/hooks/useListQueryUrl";
 import { useTablePreferences } from "@/hooks/useTablePreferences";
 import { isAppError } from "@/lib/api/app-error";
-import { clearedQuery, isFiltered, withFilter } from "@/lib/api/list-query";
+import {
+  clearedQuery,
+  isFiltered,
+  withFilter,
+  withoutExcluded,
+  type ListQuery,
+} from "@/lib/api/list-query";
 import { useSession } from "@/lib/api/react/SessionProvider";
 import { formatNumber } from "@/lib/format";
 import type { FormValues } from "@/lib/forms/types";
@@ -121,7 +127,14 @@ export function ListView({ view, binding }: { view: PageListView; binding: ListB
     ask,
     PAGE,
   );
-  const { query, setQuery } = saved;
+  const { query } = saved;
+  // A filter the server refuses beside another clears it when that one is chosen.
+  const excludes = Object.fromEntries(
+    Object.values(binding.filters ?? {}).flatMap(({ key, excludes: others }) =>
+      others?.length ? [[key, others]] : [],
+    ),
+  );
+  const setQuery = (next: ListQuery) => saved.setQuery(withoutExcluded(query, next, excludes));
   const rows = useRows(binding, query);
   const { result, error, endpoint } = rows;
   const [arranged, arrange] = useTablePreferences(`${config.id}:${view.path}`);

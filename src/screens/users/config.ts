@@ -110,7 +110,7 @@ export const config: PageConfig = {
         {
           id: "email",
           label: "views.list.columns.email.label",
-          kind: "code",
+          kind: "text",
         },
         {
           id: "role",
@@ -274,7 +274,7 @@ export const config: PageConfig = {
                 {
                   id: "email",
                   label: "views.detail.tabs.overview.main.profile.rows.email.label",
-                  kind: "code",
+                  kind: "text",
                 },
                 {
                   id: "phone",

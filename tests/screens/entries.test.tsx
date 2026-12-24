@@ -506,8 +506,11 @@ test("the list says each type's name, and leaves the deleted ones to the trash",
   assert.ok((await screen.findAllByText("Spring collection")).length > 0);
   assert.ok((await screen.findAllByText("Article")).length > 0);
   assert.ok((await screen.findAllByText("Scheduled")).length > 0);
-  // A language is named, never shown as its code.
+  // A language is named, never shown as its code, and drawn as words.
   assert.ok(screen.getAllByText("English").length > 0);
+  for (const name of screen.getAllByText("English")) {
+    assert.ok(!name.closest(".font-mono"), "a language's name is drawn as an identifier");
+  }
   assert.ok(screen.queryByText("en") === null);
   assert.ok(screen.queryByText("Winter sale") === null);
   assert.ok(sent.some(({ path }) => path.startsWith("/admin/entries")));

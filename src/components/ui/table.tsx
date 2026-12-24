@@ -40,9 +40,10 @@ export const TableHeader = React.forwardRef<
   React.ComponentPropsWithoutRef<"thead">
 >(function TableHeader({ className, ...props }, ref) {
   const styled = React.useContext(TableStyleContext);
-  // The same fill `TableScroll` gives a pinned header cell, so a pinned column
-  // and the header it sits in are one colour.
-  return <thead ref={ref} {...props} className={cn(styled && "bg-surface-raised", className)} />;
+  // The card's own fill, as the boards draw it, with the row's rule beneath:
+  // the same fill `TableScroll` gives a pinned header cell, so a pinned column
+  // and the header it sits in are one colour. The token turns with the theme.
+  return <thead ref={ref} {...props} className={cn(styled && "bg-surface", className)} />;
 });
 
 export const TableBody = React.forwardRef<
@@ -243,7 +244,7 @@ export const TableScroll = React.forwardRef<HTMLDivElement, TableScrollProps>(fu
         framed && "border-border bg-surface rounded-surface border",
         pinFirstColumn && [
           "[&_tr>*:first-child]:z-raised [&_tr>*:first-child]:sticky [&_tr>*:first-child]:start-0",
-          "[&_thead_tr>*:first-child]:bg-surface-raised [&_tbody_tr>*:first-child]:bg-surface",
+          "[&_thead_tr>*:first-child]:bg-surface [&_tbody_tr>*:first-child]:bg-surface",
         ],
         className,
       )}

@@ -7086,6 +7086,11 @@
               "label": "منوی جدید"
             }
           },
+          "filters": {
+            "created": {
+              "label": "ساخت"
+            }
+          },
           "columns": {
             "name": {
               "label": "نام"
@@ -8790,7 +8795,14 @@
         "remove-poster": "برداشتن کاور",
         "poster-removed": "کاور برداشته شد",
         "focal-at": "{x} از چپ، {y} از بالا",
-        "preview-failed": "تصویر این فایل بارگیری نشد. خود فایل سر جایش است."
+        "preview-failed": "تصویر این فایل بارگیری نشد. خود فایل سر جایش است.",
+        "tab": {
+          "IMAGE": "تصویر",
+          "VIDEO": "ویدیو",
+          "SVG": "SVG",
+          "RAW": "فایل",
+          "unfiled": "بدون پوشه"
+        }
       }
     },
     "links": {
@@ -10979,7 +10991,10 @@
         "type-TEXT": "متن کوتاه",
         "type-TEXTAREA": "متن چندخطی",
         "type-URL": "نشانی وب",
-        "type-VIDEO": "ویدیو"
+        "type-VIDEO": "ویدیو",
+        "tab-COLLECTION": "مجموعه",
+        "tab-SINGLETON": "تک‌صفحه",
+        "tab-BLOCK": "بلوک"
       }
     },
     "entries": {
