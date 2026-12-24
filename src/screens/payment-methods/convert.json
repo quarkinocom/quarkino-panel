@@ -138,6 +138,7 @@
     ],
     "gateway-credentials": ["اعتبارنامه‌ها", "Credentials"],
     "gateway-settings": ["تنظیمات", "Settings"],
+    "gateway-options": ["نشانی‌ها و گزینه‌های درگاه", "The gateway’s addresses and options"],
     "gateway-no-credentials": [
       "این ارائه‌دهنده اعتبارنامه‌ای لازم ندارد.",
       "This provider needs no credentials."

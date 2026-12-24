@@ -5,7 +5,7 @@ import { usingFixtures } from "../fixtures";
 import { fixtureUpstream } from "../fixtures/upstream";
 import { quarkinoAdapter } from "../adapters/quarkino";
 import { TRANSPORT_ERROR, withRetryAfter, type AppError } from "../app-error";
-import { LOCALE_COOKIE } from "@/i18n/config";
+import { LOCALE_COOKIE, panelLocale } from "@/i18n/config";
 import { readAccess, readSession } from "./capabilities";
 import {
   PASSKEY_COOKIE,
@@ -608,9 +608,12 @@ function asOperator(
 }
 
 function languageOf(request: NextRequest): Record<string, string> {
-  const language =
-    request.cookies.get(LOCALE_COOKIE)?.value ?? request.headers.get("accept-language");
-  return language ? { "accept-language": language } : {};
+  return {
+    "accept-language": panelLocale(
+      request.cookies.get(LOCALE_COOKIE)?.value,
+      request.headers.get("accept-language"),
+    ),
+  };
 }
 
 /** The named members of `body` that are non-empty strings. */

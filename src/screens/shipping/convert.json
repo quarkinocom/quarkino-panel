@@ -497,7 +497,7 @@
     "price": ["قیمت", "Price"],
     "not-a-day": ["تاریخ درستی نیست", "Not a date"],
     "manual-secrets": ["اتصال دستی رمزی نمی‌خواهد.", "The manual connection takes no secrets."],
-    "carrier-connection": ["اتصال {key}", "{key} connection"],
+    "carrier-connection": ["اتصال: {name}", "Connection: {name}"],
     "weekday.0": ["یکشنبه", "Sunday"],
     "weekday.1": ["دوشنبه", "Monday"],
     "weekday.2": ["سه‌شنبه", "Tuesday"],
@@ -793,7 +793,11 @@
     "iso-day.4": ["پنجشنبه", "Thu"],
     "iso-day.5": ["جمعه", "Fri"],
     "iso-day.6": ["شنبه", "Sat"],
-    "iso-day.7": ["یکشنبه", "Sun"]
+    "iso-day.7": ["یکشنبه", "Sun"],
+    "carrier-provider": [
+      "{key, select, manual {دستی، بدون اتصال به شرکت حمل} other {{key}}}",
+      "{key, select, manual {Manual, with no carrier connection} other {{key}}}"
+    ]
   },
   "add": [
     {

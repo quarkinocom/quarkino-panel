@@ -327,6 +327,8 @@ const PROVIDERS: Readonly<Record<string, { kind: Channel["kind"]; fields: Declar
       },
     ],
   },
+  // The inbox has nothing to set up.
+  INBOX: { kind: "inbox", fields: [] },
 };
 
 type Limits = Answer<"listNotificationProviders">["channels"][number]["limits"];

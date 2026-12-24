@@ -1,7 +1,7 @@
 import { cookies, headers } from "next/headers";
 import { getRequestConfig } from "next-intl/server";
 
-import { LOCALE_COOKIE, defaultLocale, defaultTimeZone, isLocale, locales } from "./config";
+import { LOCALE_COOKIE, defaultTimeZone, panelLocale } from "./config";
 
 /**
  * Resolves the active locale per request.
@@ -13,22 +13,10 @@ import { LOCALE_COOKIE, defaultLocale, defaultTimeZone, isLocale, locales } from
  * so it lives in a cookie, falling back to the browser's Accept-Language.
  */
 export default getRequestConfig(async () => {
-  const cookieLocale = (await cookies()).get(LOCALE_COOKIE)?.value;
-  if (isLocale(cookieLocale)) {
-    return {
-      locale: cookieLocale,
-      timeZone: defaultTimeZone,
-      messages: await load(cookieLocale),
-    };
-  }
-
-  const accepted = (await headers()).get("accept-language") ?? "";
-  const preferred = accepted
-    .split(",")
-    .map((part) => part.split(";")[0]?.trim().split("-")[0])
-    .find((tag) => locales.includes(tag as never));
-
-  const locale = isLocale(preferred) ? preferred : defaultLocale;
+  const locale = panelLocale(
+    (await cookies()).get(LOCALE_COOKIE)?.value,
+    (await headers()).get("accept-language"),
+  );
   return { locale, timeZone: defaultTimeZone, messages: await load(locale) };
 });
 

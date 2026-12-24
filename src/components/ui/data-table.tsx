@@ -1090,6 +1090,7 @@ export function DataTable<T>({
             pageSizes={pageSizes}
             busy={state === "loading"}
             refreshing={showRefreshing}
+            sizable={endpoint.pagination !== "capped"}
             counted={endpoint.pagination !== "cursor"}
             onNext={
               // A cursor list goes on only with the cursor its last answer gave.
@@ -1226,6 +1227,8 @@ interface PagerProps {
   pageSize: number;
   total: number;
   pageSizes: readonly number[];
+  /** Whether a page size means anything: a list answered whole has one page, as long as it is. */
+  sizable: boolean;
   busy: boolean;
   refreshing: boolean;
   /** Whether `total` is a count. A cursor list counts nothing, and is not given one. */
@@ -1248,6 +1251,7 @@ function Pager({
   pageSize,
   total,
   pageSizes,
+  sizable,
   busy,
   refreshing,
   counted,
@@ -1272,26 +1276,30 @@ function Pager({
             {t("showing", { from, to, total })}
           </p>
         )}
-        <label htmlFor={sizeId} className="text-theme-xs text-foreground-subtle">
-          {t("page-size")}
-        </label>
-        <NativeSelect
-          id={sizeId}
-          value={pageSize}
-          disabled={busy}
-          onChange={(event) => onPageSize(Number(event.target.value))}
-          className="h-9 w-auto py-0 ps-3 pe-9 text-sm"
-        >
-          {/* The server's cap may not be on the list; show it so the control
+        {sizable && (
+          <label htmlFor={sizeId} className="text-theme-xs text-foreground-subtle">
+            {t("page-size")}
+          </label>
+        )}
+        {sizable && (
+          <NativeSelect
+            id={sizeId}
+            value={pageSize}
+            disabled={busy}
+            onChange={(event) => onPageSize(Number(event.target.value))}
+            className="h-9 w-auto py-0 ps-3 pe-9 text-sm"
+          >
+            {/* The server's cap may not be on the list; show it so the control
               does not silently disagree with the table above it. */}
-          {[...new Set([...pageSizes, pageSize])]
-            .sort((a, b) => a - b)
-            .map((size) => (
-              <option key={size} value={size}>
-                {formatNumber(size, { locale })}
-              </option>
-            ))}
-        </NativeSelect>
+            {[...new Set([...pageSizes, pageSize])]
+              .sort((a, b) => a - b)
+              .map((size) => (
+                <option key={size} value={size}>
+                  {formatNumber(size, { locale })}
+                </option>
+              ))}
+          </NativeSelect>
+        )}
         {refreshing && <Spinner size="sm" className="text-foreground-subtle" />}
       </div>
 
