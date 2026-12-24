@@ -7112,6 +7112,11 @@
               "label": "New menu"
             }
           },
+          "filters": {
+            "created": {
+              "label": "Created"
+            }
+          },
           "columns": {
             "name": {
               "label": "Name"
@@ -7151,11 +7156,6 @@
             "body": "A menu is a tree of links the storefront draws in its header, footer or side. Start with the main menu.",
             "action": {
               "label": "New menu"
-            }
-          },
-          "filters": {
-            "created": {
-              "label": "Created"
             }
           }
         },
@@ -8843,14 +8843,14 @@
         "no-pictures": "No pictures were found.",
         "remove-poster": "Remove the poster",
         "poster-removed": "Poster removed",
-        "focal-at": "{x} from the left, {y} from the top",
-        "preview-failed": "The picture of this file could not be loaded. The file itself is still there.",
-        "count-total": "{count, plural, one {# file} other {# files}}",
         "private-open": "Open private file",
         "private-help": "A private file has no public address. “Open private file” opens it in a new tab through a link that lasts a few minutes. Open a public file by its own address.",
         "private-refused": "This file was not opened",
         "private-blocked": "The browser did not open a new tab. Allow this panel to open windows, then try again.",
         "private-unopenable": "The link the server gave cannot be opened.",
+        "focal-at": "{x} from the left, {y} from the top",
+        "preview-failed": "The picture of this file could not be loaded. The file itself is still there.",
+        "count-total": "{count, plural, one {# file} other {# files}}",
         "tab": {
           "IMAGE": "Images",
           "VIDEO": "Videos",
@@ -14406,6 +14406,11 @@
         "transfer-same": "Choose a location other than the one it leaves.",
         "transfer-short": "The location it leaves does not hold that many.",
         "transfer-no-place": "One of the two locations was not found for this unit. The locations have been read again: choose again.",
+        "location-default": "{name} (default)",
+        "location-unlisted": "{id} (no longer listed)",
+        "no-locations": "There are no stock locations yet, so there is nowhere to move stock.",
+        "one-location": "Each organisation has only one stock location, so there is nowhere else to move stock to.",
+        "locations-hidden": "You may not see the stock locations, so you cannot move stock between them.",
         "transfer-unanswered": "No answer came, so it is not known whether it was moved. Send the same again: it is moved once.",
         "reason-name": {
           "reconciliation": "Reconciliation correction",
@@ -14427,12 +14432,7 @@
         "count-low": "{count, plural, other {# low}}",
         "count-out": "{count, plural, other {# out}}",
         "count-stocktakes": "{count, plural, one {# stocktake} other {# stocktakes}}",
-        "count-open-stocktakes": "{count, plural, other {# open}}",
-        "location-default": "{name} (default)",
-        "location-unlisted": "{id} (no longer listed)",
-        "no-locations": "There are no stock locations yet, so there is nowhere to move stock.",
-        "one-location": "Each organisation has only one stock location, so there is nowhere else to move stock to.",
-        "locations-hidden": "You may not see the stock locations, so you cannot move stock between them."
+        "count-open-stocktakes": "{count, plural, other {# open}}"
       }
     },
     "shipping": {
@@ -14455,15 +14455,15 @@
             }
           },
           "more": {
+            "switch-on": {
+              "label": "Switch on",
+              "toast": "Method switched on"
+            },
             "switch-off": {
               "label": "Switch off"
             },
             "delete-method": {
               "label": "Delete method"
-            },
-            "switch-on": {
-              "label": "Switch on",
-              "toast": "Method switched on"
             }
           },
           "tabs": {
@@ -15271,6 +15271,10 @@
         "new-carrier": "New carrier",
         "edit": "Edit",
         "switch-off": "Switch off",
+        "switch-on": "Switch on",
+        "switched-off": "Method switched off",
+        "switched-on": "Method switched on",
+        "new-method": "New method",
         "delete": "Delete",
         "change-fee": "Change fee",
         "edit-method": "Edit {name}",
@@ -15360,6 +15364,7 @@
         "weight": "{kg, number} kg",
         "tier-add": "Add a band",
         "tier-open-placeholder": "and above",
+        "row-add": "Add a row",
         "tier-up-to": "up to {bound}: {fee}",
         "tier-open": "above that: {fee}",
         "tier-separator": "; ",
@@ -15373,6 +15378,10 @@
         "sum": {
           "module": "Set by an add-on; it is kept as it is.",
           "unfinished": "Not finished yet.",
+          "unread": "Its details could not be read; it is kept as it is.",
+          "plain": "{rule}: {settings}",
+          "setting": "{setting} {value}",
+          "rows": "{count, plural, one {# row} other {# rows}}",
           "destination": "Only for delivery to {places}",
           "dimension_limit": "Not for an item with a side longer than {cm, number} cm",
           "category_allow": "{count, plural, one {Only when every item is in the chosen collection} other {Only when every item is in one of # chosen collections}}",
@@ -15398,24 +15407,22 @@
           "value-to": "Only for orders of up to {to}",
           "items-between": "Only for orders of {from, number} to {to, number} items",
           "items-from": "Only for orders of {from, number} items or more",
-          "items-to": "Only for orders of up to {to, number} items",
-          "unread": "Its details could not be read; it is kept as it is.",
-          "plain": "{rule}: {settings}",
-          "setting": "{setting} {value}",
-          "rows": "{count, plural, one {# row} other {# rows}}"
+          "items-to": "Only for orders of up to {to, number} items"
         },
+        "length": "{cm, number} cm",
+        "rule-types-failed": "The kinds of rule could not be read. The rules there are stay as they are; try again later.",
         "problem": {
           "required": "Fill in “{field}”.",
           "one-of": "Give at least one of the two.",
           "range": "The lower end is above the upper end.",
-          "no-tiers": "Add at least one band.",
-          "tier-fee": "Every band needs a fee.",
-          "open-tier": "Only the last band can be left open.",
-          "tier-order": "Each band must reach higher than the one before.",
           "at-least": "“{field}” must be {min, number} or more.",
           "at-most": "“{field}” must be {max, number} or less.",
           "no-rows": "Add at least one row.",
-          "row-required": "Fill in “{field}” on every row."
+          "row-required": "Fill in “{field}” on every row.",
+          "no-tiers": "Add at least one band.",
+          "tier-fee": "Every band needs a fee.",
+          "open-tier": "Only the last band can be left open.",
+          "tier-order": "Each band must reach higher than the one before."
         },
         "about": {
           "destination": "The method is offered only for these countries or provinces. Give both and an address must be in both.",
@@ -15524,6 +15531,7 @@
         "setting-kept": "Set elsewhere and kept as it is",
         "setting-yes": "Yes",
         "setting-no": "No",
+        "settings-unread": "This connection’s settings could not be read. Type each one as a name and a value.",
         "places-failed": "The list of countries and provinces could not be read. What is chosen stays; try again later.",
         "every-day": "Every day",
         "iso-day": {
@@ -15535,14 +15543,6 @@
           "6": "Sat",
           "7": "Sun"
         },
-        "switch-on": "Switch on",
-        "switched-off": "Method switched off",
-        "switched-on": "Method switched on",
-        "new-method": "New method",
-        "row-add": "Add a row",
-        "length": "{cm, number} cm",
-        "rule-types-failed": "The kinds of rule could not be read. The rules there are stay as they are; try again later.",
-        "settings-unread": "This connection’s settings could not be read. Type each one as a name and a value.",
         "carrier-provider": "{key, select, manual {Manual with no carrier connection} other {{key}}}",
         "class-name": {
           "standard": "Standard rate",
@@ -17097,6 +17097,11 @@
                 },
                 "delivery": {
                   "title": "Delivery",
+                  "actions": {
+                    "correct-address": {
+                      "label": "Correct address"
+                    }
+                  },
                   "rows": {
                     "address": {
                       "label": "Address"
@@ -17109,11 +17114,6 @@
                     },
                     "estimated-delivery": {
                       "label": "Estimated delivery"
-                    }
-                  },
-                  "actions": {
-                    "correct-address": {
-                      "label": "Correct address"
                     }
                   }
                 },
@@ -19794,6 +19794,7 @@
         "raised-on": "raised {when}",
         "yes": "Yes",
         "no": "No",
+        "finalise-unanswered": "No answer came, so it is not known whether the return was finalised. Press again: it asks about this same request, and it is done once.",
         "state-name": {
           "raised": "Raised",
           "received": "Goods received",
@@ -19812,8 +19813,7 @@
         "window-days": "{count, plural, one {# day} other {# days}}",
         "line-bought": "{title} · {count, number} bought",
         "count-total": "{count, plural, one {# return} other {# returns}}",
-        "count-received": "{count, plural, other {# received and waiting}}",
-        "finalise-unanswered": "No answer came, so it is not known whether the return was finalised. Press again: it asks about this same request, and it is done once."
+        "count-received": "{count, plural, other {# received and waiting}}"
       }
     },
     "caseDocuments": {
@@ -20123,7 +20123,8 @@
         "setting-yes": "Yes",
         "setting-no": "No",
         "setting-kept": "A group of values, kept as it is",
-        "no-settings": "No settings stored."
+        "no-settings": "No settings stored.",
+        "count-total": "{count, plural, one {# method} other {# methods}}"
       }
     },
     "collections": {
@@ -22481,6 +22482,14 @@
           },
           "toast": "Zone created"
         },
+        "deleteZone": {
+          "title": "Delete the “{name}” zone?",
+          "body": "A zone any rate names, even one switched off or lapsed, cannot be deleted, and nor can the default zone. Only the whole instance may delete a zone, not one organisation.",
+          "confirm": {
+            "label": "Delete zone"
+          },
+          "toast": "Zone deleted"
+        },
         "endRate": {
           "fields": {
             "to": {
@@ -22583,14 +22592,6 @@
           "confirm": {
             "label": "Open"
           }
-        },
-        "deleteZone": {
-          "title": "Delete the “{name}” zone?",
-          "body": "A zone any rate names, even one switched off or lapsed, cannot be deleted, and nor can the default zone. Only the whole instance may delete a zone, not one organisation.",
-          "confirm": {
-            "label": "Delete zone"
-          },
-          "toast": "Zone deleted"
         }
       },
       "words": {
@@ -24666,6 +24667,11 @@
       "title": "Payments to review",
       "views": {
         "list": {
+          "actions": {
+            "refund-attempts": {
+              "label": "Refund attempts"
+            }
+          },
           "filters": {
             "status": {
               "label": "Status"
@@ -24719,11 +24725,6 @@
           "empty": {
             "title": "Nothing to review",
             "body": "When someone sends a transfer receipt it appears here and you are told."
-          },
-          "actions": {
-            "refund-attempts": {
-              "label": "Refund attempts"
-            }
           }
         }
       },
@@ -24890,11 +24891,11 @@
             "extend": {
               "label": "Extend"
             },
-            "release": {
-              "label": "Release"
-            },
             "move-onto-a-draft-order": {
               "label": "Move onto a draft order"
+            },
+            "release": {
+              "label": "Release"
             }
           },
           "empty": {
