@@ -17,7 +17,7 @@ import { usePage, useRecord } from "@/lib/pages/PageProvider";
 import { addressBindings, addressFields, sentAddress } from "./address";
 import { PIECES, type FoundPiece } from "./desk";
 import { customerFields, orderLineFields } from "./dialog-fields";
-import { DialogForm, takenOver, unsent } from "./DialogForm";
+import { DialogForm, unsent } from "./DialogForm";
 import { because, FROZEN_ADDRESS } from "./EditOrder";
 import { LookupField } from "./LookupField";
 import { fromMajor, KINDS, moneyUnit, text, toMajor, type Order } from "./orders";
