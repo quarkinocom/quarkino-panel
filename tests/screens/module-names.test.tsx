@@ -8,8 +8,8 @@ import test from "node:test";
 
 import fa from "../../messages/fa.json" with { type: "json" };
 import { audienceName } from "../../src/screens/broadcasts/broadcasts.ts";
-import { exporterName } from "../../src/screens/exports/binding.ts";
-import { reportName } from "../../src/screens/reports/reports.ts";
+import { exporterWords } from "../../src/screens/exports/jobs.ts";
+import { reportWords } from "../../src/screens/reports/reports.ts";
 
 /** The screen's own words, read as the page engine reads them. */
 const wordsOf = (screen: "broadcasts" | "exports" | "reports") => (key: string) => {
@@ -21,25 +21,22 @@ const wordsOf = (screen: "broadcasts" | "exports" | "reports") => (key: string) 
 
 test("a known audience, exporter and report are named in Persian", () => {
   assert.equal(
-    audienceName({ key: "all_users", label: "Every customer" }, { words: wordsOf("broadcasts") }),
-    "همهٔ مشتری‌ها",
+    audienceName({ key: "all_users", label: "Every customer" }, wordsOf("broadcasts")),
+    "همهٔ مشتریان",
   );
   assert.equal(
-    exporterName("system.audit_logs", "Audit log", { words: wordsOf("exports") }),
-    "گزارش ممیزی",
+    exporterWords.label("system.audit_logs", "Audit log", wordsOf("exports")),
+    "گزارش رویدادها",
   );
   assert.equal(
-    reportName(
-      { key: "commerce.best_sellers", label: "Best sellers" },
-      { words: wordsOf("reports") },
-    ),
+    reportWords.label("commerce.best_sellers", "Best sellers", wordsOf("reports")),
     "پرفروش‌ها",
   );
 });
 
 test("one the panel does not know keeps core's name", () => {
   const never = () => assert.fail("asked for words it does not have");
-  assert.equal(audienceName({ key: "vip", label: "VIPs" }, { words: never }), "VIPs");
-  assert.equal(exporterName("x.y", "X", { words: never }), "X");
-  assert.equal(reportName({ key: "x.y", label: null }, { words: never }), "x.y");
+  assert.equal(audienceName({ key: "vip", label: "VIPs" }, never), "VIPs");
+  assert.equal(exporterWords.label("x.y", "X", never), "X");
+  assert.equal(reportWords.label("x.y", null, never), "x.y");
 });
