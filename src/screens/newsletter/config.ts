@@ -36,6 +36,10 @@ export const config: PageConfig = {
           id: "source",
           label: "views.list.filters.source.label",
         },
+        {
+          id: "joined",
+          label: "views.list.filters.joined.label",
+        },
       ],
       columns: [
         {

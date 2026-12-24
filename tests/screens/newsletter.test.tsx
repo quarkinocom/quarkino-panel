@@ -57,6 +57,27 @@ test("the export asks for what the list shows, and is saved under the server's n
   assert.deepEqual(asked?.query, { q: "amir", consentStatus: "SUBSCRIBED" });
 });
 
+test("the list and its export ask for the days a subscriber joined between", async (t) => {
+  t.mock.method(URL, "createObjectURL", () => "blob:test");
+  t.mock.method(window.HTMLAnchorElement.prototype, "click", () => undefined);
+  const { sent } = renderScreen(list, { ...as, search: "from=2026-11-01&to=2026-11-30" });
+  assert.ok((await screen.findAllByRole("button", { name: /Joined/ })).length > 0);
+  const listed = sent.find(
+    ({ method, path }) => method === "GET" && path === "/admin/newsletter/subscribers",
+  );
+  assert.equal(listed?.query?.createdFrom, "2026-11-01");
+  assert.equal(listed?.query?.createdTo, "2026-11-30");
+  fireEvent.click(await screen.findByRole("button", { name: "Export CSV" }));
+  const dialog = await screen.findByRole("alertdialog");
+  fireEvent.click(within(dialog).getByRole("button", { name: "Download CSV" }));
+  await waitFor(() =>
+    assert.ok(sent.some(({ path }) => path === "/admin/newsletter/subscribers/export")),
+  );
+  const asked = sent.find(({ path }) => path === "/admin/newsletter/subscribers/export");
+  assert.equal(asked?.query?.createdFrom, "2026-11-01");
+  assert.equal(asked?.query?.createdTo, "2026-11-30");
+});
+
 test("whoever may not export is not offered it", async () => {
   renderScreen(list, { permissions: ["newsletter.list"] });
   await screen.findByRole("row", { name: /negar@example\.test/ });

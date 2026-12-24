@@ -9,7 +9,8 @@ export function CapabilityName({ capability, reading }: { capability: string; re
     <span className="flex flex-col">
       <span className="text-foreground font-medium">{name}</span>
       {name !== capability && (
-        <span dir="ltr" translate="no" className="text-theme-xs text-foreground-muted text-start">
+        // The key reads left to right, and still sits under the name, on the line's start.
+        <span dir="ltr" translate="no" className="text-theme-xs text-foreground-muted self-start">
           {capability}
         </span>
       )}
