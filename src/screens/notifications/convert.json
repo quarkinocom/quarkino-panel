@@ -755,6 +755,10 @@
     "count-reminders": [
       "{count, plural, other {# یادآور}}",
       "{count, plural, one {# reminder} other {# reminders}}"
+    ],
+    "count-deliveries": [
+      "{count, plural, other {# ارسال}}",
+      "{count, plural, one {# delivery} other {# deliveries}}"
     ]
   }
 }

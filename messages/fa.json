@@ -16912,7 +16912,8 @@
         "subject-unsent": "همراه پیام فرستاده نمی‌شود و فقط برای شناختن این متن در پنل است. حداکثر ۳۰۰ نویسه.",
         "count-total": "{count, plural, other {# کانال}}",
         "count-active": "{count, plural, other {# فعال}}",
-        "count-reminders": "{count, plural, other {# یادآور}}"
+        "count-reminders": "{count, plural, other {# یادآور}}",
+        "count-deliveries": "{count, plural, other {# ارسال}}"
       }
     },
     "orders": {
@@ -18237,7 +18238,8 @@
         },
         "not-shipped": "هنوز ارسال نشده",
         "count-total": "{count, plural, other {# سفارش}}",
-        "count-drafts": "{count, plural, other {# پیش‌نویس باز}}"
+        "count-drafts": "{count, plural, other {# پیش‌نویس باز}}",
+        "count-documents": "{count, plural, other {# سند}}"
       }
     },
     "order-workflow": {

@@ -85,6 +85,8 @@ export const deliveries: ListBinding<Delivery> = {
   searchAs: "userId",
   rowId: (one) => one.id,
   rowName: (one) => one.eventKey,
+  // The design counts thirty days; the line counts every delivery the list holds.
+  counts: [{ words: "count-deliveries" }],
   filters: {
     event: {
       key: "eventKey",

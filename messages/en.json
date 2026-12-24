@@ -16912,7 +16912,8 @@
         "subject-unsent": "Not sent with the message: it is how this text is told apart in the panel. Up to 300 characters.",
         "count-total": "{count, plural, one {# channel} other {# channels}}",
         "count-active": "{count, plural, other {# active}}",
-        "count-reminders": "{count, plural, one {# reminder} other {# reminders}}"
+        "count-reminders": "{count, plural, one {# reminder} other {# reminders}}",
+        "count-deliveries": "{count, plural, one {# delivery} other {# deliveries}}"
       }
     },
     "orders": {
@@ -18237,7 +18238,8 @@
         },
         "not-shipped": "Not shipped yet",
         "count-total": "{count, plural, one {# order} other {# orders}}",
-        "count-drafts": "{count, plural, one {# open draft} other {# open drafts}}"
+        "count-drafts": "{count, plural, one {# open draft} other {# open drafts}}",
+        "count-documents": "{count, plural, one {# document} other {# documents}}"
       }
     },
     "order-workflow": {
