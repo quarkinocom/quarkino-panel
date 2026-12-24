@@ -299,15 +299,19 @@ export interface ListBinding<Row> extends RowSource<Row> {
 export interface SavedViewsBinding {
   /** The list's name on the server. */
   resource: string;
-  /** Reads this list's views; `pick` turns the answer into views. */
-  source: RecordSource<readonly SavedView[]>;
+  /**
+   * Reads this list's views; `pick` turns the answer into views. Left out with
+   * `store`, the list has only its `presets`: tabs the board draws over a list
+   * the server keeps no views for.
+   */
+  source?: RecordSource<readonly SavedView[]>;
   /**
    * How many rows each view answers, by the view's id, read once the views are
    * drawn. `null` is a view the server could not count, and shows no number.
    */
   counts?: RecordSource<Readonly<Record<string, number | null>>>;
   /** Writes them through the page's `perform`, so a write reads the page again. */
-  store(perform: (operation: Operation, parts?: RequestParts) => Promise<unknown>): SavedViewStore;
+  store?(perform: (operation: Operation, parts?: RequestParts) => Promise<unknown>): SavedViewStore;
   /**
    * Views every operator has without saving any, drawn first, as the board
    * draws a list's tabs. Each is counted by asking `operation` for one row.

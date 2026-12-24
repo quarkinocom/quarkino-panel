@@ -48,8 +48,11 @@ export interface SavedViewsProps extends Omit<React.ComponentPropsWithoutRef<"di
    * other piece of this layer avoids knowing.
    */
   onApply: (view: SavedView | null) => void;
-  /** One seam, two implementations — a server store or the local one. */
-  store: SavedViewStore;
+  /**
+   * One seam, two implementations — a server store or the local one. Left out,
+   * the tabs are only what the screen ships, and nothing offers to save one.
+   */
+  store?: SavedViewStore;
   /** Refetch after a mutation. The component owns no list of its own. */
   onChanged: () => void;
   /**
@@ -137,7 +140,7 @@ export function SavedViews({
   const dirty = active ? isViewDirty(active, query, columns) : false;
 
   const create = async () => {
-    if (!name.trim()) return;
+    if (!store || !name.trim()) return;
     setSaving(true);
     setRefusal(null);
     try {
@@ -160,7 +163,7 @@ export function SavedViews({
   };
 
   const save = async () => {
-    if (!active) return;
+    if (!store || !active) return;
     setSaving(true);
     try {
       await change(() => store.update(active.id, { state: captureView(query, columns) }));
@@ -203,7 +206,7 @@ export function SavedViews({
     );
   }
 
-  const saveAs = (
+  const saveAs = store && (
     <Popover>
       <PopoverTrigger asChild>
         {layout === "tabs" ? (
@@ -360,15 +363,17 @@ export function SavedViews({
         <>
           {/* Save or discard, both offered. An indicator with only one way out
               is a nag rather than a choice. */}
-          <Button
-            size="sm"
-            variant="outline"
-            loading={saving}
-            disabled={!active.mine}
-            onClick={save}
-          >
-            {t("save-changes")}
-          </Button>
+          {store && (
+            <Button
+              size="sm"
+              variant="outline"
+              loading={saving}
+              disabled={!active.mine}
+              onClick={save}
+            >
+              {t("save-changes")}
+            </Button>
+          )}
           <Button
             size="sm"
             variant="ghost"
@@ -384,7 +389,7 @@ export function SavedViews({
 
       {layout === "menu" && saveAs}
 
-      {active?.mine && (
+      {active?.mine && store && (
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button size="sm" variant="ghost" aria-label={t("manage", { view: active.name })}>
@@ -418,7 +423,7 @@ export function SavedViews({
           onConfirm={() => {
             const view = deleting;
             setDeleting(null);
-            void change(() => store.remove(view.id)).then((done) => {
+            void change(() => store!.remove(view.id)).then((done) => {
               if (done && view.id === activeId) onApply(null);
             });
           }}
