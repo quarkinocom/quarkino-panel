@@ -1,5 +1,5 @@
 "use client";
-import { ShieldCheck } from "lucide-react";
+import { ShieldCheck, UserRound } from "lucide-react";
 import * as React from "react";
 
 import { Button } from "@/components/ui/button";
@@ -46,7 +46,20 @@ export function UserRoles({ record: user }: { record: User }) {
 
   return (
     <div className="flex flex-col items-start gap-3">
-      {held.roles.length === 0 ? (
+      {held.roles.length === 0 && user.role === "CUSTOMER" ? (
+        // A customer holds no role of the panel's: being a customer is the default one.
+        <ItemGroup separated className="w-full">
+          <Item>
+            <ItemMedia variant="icon">
+              <UserRound aria-hidden />
+            </ItemMedia>
+            <ItemContent>
+              <ItemTitle>{words("customer")}</ItemTitle>
+              <ItemDescription>{words("default-role")}</ItemDescription>
+            </ItemContent>
+          </Item>
+        </ItemGroup>
+      ) : held.roles.length === 0 ? (
         <p className="text-theme-sm text-foreground-muted">{words("no-roles")}</p>
       ) : (
         <ItemGroup separated className="w-full">

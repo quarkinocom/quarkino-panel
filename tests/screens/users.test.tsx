@@ -203,6 +203,22 @@ test("the export asks for what the list shows, and is saved under the server's n
   assert.deepEqual(asked?.query, { q: "neg", role: "ADMIN" });
 });
 
+test("the list and its export ask for the days a person joined between", async (t) => {
+  t.mock.method(URL, "createObjectURL", () => "blob:test");
+  t.mock.method(window.HTMLAnchorElement.prototype, "click", () => undefined);
+  const { sent } = show(<UsersScreen view="list" />, { search: "from=2026-11-01&to=2026-11-30" });
+  assert.ok((await screen.findAllByRole("button", { name: /Joined/ })).length > 0);
+  const listed = sent.find(({ method, path }) => method === "GET" && path === "/admin/users/");
+  assert.equal(listed?.query?.createdFrom, "2026-11-01");
+  fireEvent.click(await screen.findByRole("button", { name: "Export CSV" }));
+  const dialog = await screen.findByRole("alertdialog");
+  fireEvent.click(within(dialog).getByRole("button", { name: "Download the file" }));
+  await waitFor(() => assert.ok(sent.some(({ path }) => path === "/admin/users/export")));
+  const asked = sent.find(({ path }) => path === "/admin/users/export");
+  assert.equal(asked?.query?.createdFrom, "2026-11-01");
+  assert.equal(asked?.query?.createdTo, "2026-11-30");
+});
+
 test("a new person can be given the language they are written to in", async () => {
   const { sent } = show(<UsersScreen view="form" />);
   const type = (name: RegExp, value: string) =>
@@ -281,4 +297,37 @@ test("a person's page lists their latest orders, and leads to the rest", async (
   );
   const all = await screen.findByRole("link", { name: "All in Orders" });
   assert.match(all.getAttribute("href") ?? "", /^\/commerce\/orders\?q=negar%40example\.com/);
+});
+
+test("a person's page names the customer groups they are in, each leading to its own", async () => {
+  show(<UsersScreen view="detail" params={negar} />);
+  // The commerce fixture's answer: the same one its customer page reads.
+  const group = await screen.findByRole("link", { name: "Wholesale" });
+  assert.equal(group.getAttribute("href"), "/commerce/customer-groups/grp_wholesale");
+  const gold = screen.getByRole("link", { name: "Gold members" });
+  assert.equal(gold.getAttribute("href"), "/commerce/customer-groups/grp_gold");
+});
+
+test("a person in no customer group is said to be in none", async () => {
+  show(<UsersScreen view="detail" params={{ id: "usr_reza" }} />);
+  assert.ok(await screen.findByText("In no customer group"));
+});
+
+test("a customer with no role of the panel's holds the default one, and an admin says none", async () => {
+  const first = show(<UsersScreen view="detail" params={{ id: "usr_reza" }} />);
+  assert.ok(await screen.findByText("Default role"));
+  first.unmount();
+  show(<UsersScreen view="detail" params={{ id: "usr_amir" }} />);
+  assert.ok(await screen.findByText("No role"));
+  assert.equal(screen.queryByText("Default role"), null);
+});
+
+test("a person's subtitle keeps the page's direction, so their address comes first in Persian", async () => {
+  show(<UsersScreen view="detail" params={{ id: "usr_reza" }} />, { locale: "fa" });
+  const line = await screen.findByText((text, node) =>
+    Boolean(node?.tagName === "SPAN" && text.includes("reza@example.com") && text.includes("•")),
+  );
+  assert.equal(line.getAttribute("dir"), null);
+  assert.equal(line.closest("[dir='auto'], [dir='ltr']"), null);
+  assert.ok(line.textContent!.indexOf("reza@example.com") < line.textContent!.indexOf("•"));
 });

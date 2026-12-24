@@ -2,6 +2,7 @@
 import {
   exportFormSubmissions,
   getSubmission,
+  getUser,
   listSubmissions,
   markSubmissionRead,
   replyToSubmission,
@@ -17,6 +18,7 @@ export const config: PageConfig = {
   operations: [
     exportFormSubmissions,
     getSubmission,
+    getUser,
     listSubmissions,
     markSubmissionRead,
     replyToSubmission,
@@ -251,6 +253,14 @@ export const config: PageConfig = {
               id: "sender",
               type: "fields",
               title: "views.detail.tabs.message.side.sender.title",
+              actions: [
+                {
+                  id: "open-the-account",
+                  label: "views.detail.tabs.message.side.sender.actions.open-the-account.label",
+                  icon: "external",
+                  operation: getUser,
+                },
+              ],
               rows: [
                 {
                   id: "account",

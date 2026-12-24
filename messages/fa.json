@@ -4454,6 +4454,9 @@
             },
             "status": {
               "label": "وضعیت"
+            },
+            "joined": {
+              "label": "عضویت"
             }
           },
           "search": "جست‌وجو با نام، ایمیل یا تلفن",
@@ -4531,6 +4534,9 @@
               "side": {
                 "roles": {
                   "title": "نقش‌ها"
+                },
+                "customer-groups": {
+                  "title": "گروه‌های مشتری"
                 },
                 "outside-identities": {
                   "title": "هویت‌های بیرونی",
@@ -4931,7 +4937,11 @@
           "cancelled": "لغوشده",
           "refunded": "بازپرداخت‌شده"
         },
-        "no-orders": "هنوز سفارشی ثبت نکرده است"
+        "no-orders": "هنوز سفارشی ثبت نکرده است",
+        "no-groups": "در هیچ گروه مشتری نیست",
+        "default-group": "گروه پیش‌فرض",
+        "tax-exempt": "معاف از مالیات",
+        "default-role": "نقش پیش‌فرض"
       }
     },
     "profile-fields": {
@@ -6205,7 +6215,7 @@
         "accepted": "پذیرفته‌شده",
         "revoked": "باطل‌شده",
         "no-role": "بدون نقش",
-        "detail-sub": "کلید {key} • {count, number} عضو",
+        "detail-sub": "کلید {key} • {count, number} عضو • ساخته‌شده {date}",
         "no-members": "هنوز عضوی نیست",
         "no-invitations": "دعوتی فرستاده نشده",
         "no-keys": "هنوز کلیدی صادر نشده",
@@ -7544,6 +7554,11 @@
               "side": {
                 "sender": {
                   "title": "فرستنده",
+                  "actions": {
+                    "open-the-account": {
+                      "label": "صفحهٔ کاربر"
+                    }
+                  },
                   "rows": {
                     "account": {
                       "label": "حساب"
@@ -7734,6 +7749,9 @@
             },
             "export-leads": {
               "label": "خروجی پیام‌ها"
+            },
+            "see-its-leads": {
+              "label": "دیدن پیام‌ها"
             },
             "delete": {
               "label": "حذف"
@@ -12149,6 +12167,9 @@
             },
             "source": {
               "label": "منبع"
+            },
+            "joined": {
+              "label": "عضویت"
             }
           },
           "search": "جست‌وجو در نشانی ایمیل",
@@ -12699,6 +12720,11 @@
                     },
                     "loc": {
                       "label": "زبان"
+                    }
+                  },
+                  "rowActions": {
+                    "open-the-account": {
+                      "label": "صفحهٔ کاربر"
                     }
                   }
                 }
@@ -18136,7 +18162,8 @@
           "cancel_unpaid": "لغو سفارش پرداخت‌نشده",
           "cancel_paid": "لغو سفارش پرداخت‌شده",
           "refund": "بازپرداخت"
-        }
+        },
+        "not-shipped": "هنوز ارسال نشده"
       }
     },
     "order-workflow": {

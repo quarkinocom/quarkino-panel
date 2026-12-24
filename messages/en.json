@@ -4454,6 +4454,9 @@
             },
             "status": {
               "label": "Status"
+            },
+            "joined": {
+              "label": "Joined"
             }
           },
           "search": "Search by name, email or phone",
@@ -4531,6 +4534,9 @@
               "side": {
                 "roles": {
                   "title": "Roles"
+                },
+                "customer-groups": {
+                  "title": "Customer groups"
                 },
                 "outside-identities": {
                   "title": "Outside identities",
@@ -4931,7 +4937,11 @@
           "cancelled": "Cancelled",
           "refunded": "Refunded"
         },
-        "no-orders": "No orders yet"
+        "no-orders": "No orders yet",
+        "no-groups": "In no customer group",
+        "default-group": "Default group",
+        "tax-exempt": "Tax exempt",
+        "default-role": "Default role"
       }
     },
     "profile-fields": {
@@ -6205,7 +6215,7 @@
         "accepted": "Accepted",
         "revoked": "Revoked",
         "no-role": "No role",
-        "detail-sub": "Key {key} • {count, number} members",
+        "detail-sub": "Key {key} • {count, number} members • created {date}",
         "no-members": "No members yet",
         "no-invitations": "No invitations have been sent",
         "no-keys": "No keys have been issued yet",
@@ -7544,6 +7554,11 @@
               "side": {
                 "sender": {
                   "title": "Sender",
+                  "actions": {
+                    "open-the-account": {
+                      "label": "Open the account"
+                    }
+                  },
                   "rows": {
                     "account": {
                       "label": "Account"
@@ -7734,6 +7749,9 @@
             },
             "export-leads": {
               "label": "Export leads"
+            },
+            "see-its-leads": {
+              "label": "See its leads"
             },
             "delete": {
               "label": "Delete"
@@ -12149,6 +12167,9 @@
             },
             "source": {
               "label": "Source"
+            },
+            "joined": {
+              "label": "Joined"
             }
           },
           "search": "Search email addresses",
@@ -12699,6 +12720,11 @@
                     },
                     "loc": {
                       "label": "Locale"
+                    }
+                  },
+                  "rowActions": {
+                    "open-the-account": {
+                      "label": "Open the account"
                     }
                   }
                 }
@@ -18136,7 +18162,8 @@
           "cancel_unpaid": "Order cancelled",
           "cancel_paid": "Order cancelled",
           "refund": "Order refunded"
-        }
+        },
+        "not-shipped": "Not shipped yet"
       }
     },
     "order-workflow": {

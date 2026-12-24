@@ -54,7 +54,7 @@
     },
     {
       "at": "views.detail.tabs.not-delivered.main.failed.rowActions.open-the-person",
-      "why": "A row action opens a view or dialog of this page, not another screen."
+      "why": "It names no operation; the entry added in its place opens the account with getUser, so a role that may not read accounts is not offered it."
     },
     {
       "at": "views.detail.tabs.not-delivered.main.why-people-were-skipped",
@@ -231,6 +231,15 @@
         }
       },
       "why": "An empty Channel field says nothing about why; this says so and leads to where channels are set up."
+    },
+    {
+      "to": "views.detail.tabs.1.main.1.rowActions",
+      "entry": {
+        "label": ["صفحه‌ی کاربر", "Open the account"],
+        "icon": "user",
+        "op": "getUser"
+      },
+      "why": "A failed delivery names the account it was for, and that account's page says why it could not be reached."
     }
   ]
 }

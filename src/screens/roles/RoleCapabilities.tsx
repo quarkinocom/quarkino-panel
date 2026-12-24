@@ -41,7 +41,7 @@ export function RoleCapabilities() {
       {role.capabilities.length === 0 ? (
         <p className="text-theme-sm text-foreground-muted">{words("no-capabilities")}</p>
       ) : (
-        <TableScroll label={label} pinFirstColumn>
+        <TableScroll label={label} pinFirstColumn framed>
           <Table>
             <TableCaption visuallyHidden>{label}</TableCaption>
             <TableHeader>
