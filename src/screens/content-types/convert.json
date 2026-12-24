@@ -472,6 +472,22 @@
     "type-TEXTAREA": ["متن چندخطی", "Long text"],
     "type-URL": ["نشانی وب", "Web address"],
     "type-VIDEO": ["ویدیو", "Video"],
+    "count-total": [
+      "{count, plural, other {# نوع}}",
+      "{count, plural, one {# type} other {# types}}"
+    ],
+    "count-blocks": [
+      "{count, plural, other {# بلوک}}",
+      "{count, plural, one {# block} other {# blocks}}"
+    ],
+    "count-fields": [
+      "{count, plural, other {# فیلد فعال}}",
+      "{count, plural, one {# active field} other {# active fields}}"
+    ],
+    "count-sets": [
+      "{count, plural, other {# مجموعه}}",
+      "{count, plural, one {# set} other {# sets}}"
+    ],
     "tab-COLLECTION": ["مجموعه", "Collections"],
     "tab-SINGLETON": ["تک‌صفحه", "Singletons"],
     "tab-BLOCK": ["بلوک", "Blocks"]

@@ -264,3 +264,15 @@ test("an empty list does not float its create button over the empty state's own"
   );
   assert.ok(rows.querySelector(".page-action"));
 });
+
+test("a create something else already offers on a phone stays in the header", () => {
+  const { container } = renderPanel(
+    shell({
+      status: "ready",
+      floatPrimary: false,
+      primaryAction: <button type="button">New</button>,
+    }),
+  );
+  assert.equal(container.querySelector(".page-action"), null);
+  assert.ok(within(container.querySelector("header")!).getByRole("button", { name: "New" }));
+});

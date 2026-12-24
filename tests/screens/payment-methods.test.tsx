@@ -73,8 +73,9 @@ test("the form says a taken key beside the key, and sends the codes in capitals"
         : null,
   });
   const provider = await screen.findByLabelText(/^Provider/);
-  await screen.findByRole("option", { name: "Redirect gateway" });
+  await screen.findByRole("option", { name: "Offline payment" });
   fireEvent.change(provider, { target: { value: "offline" } });
+  fireEvent.click(screen.getByRole("switch", { name: /^Offline/ }));
   const codes = screen.getByLabelText(/^Currencies/);
   for (const value of ["eur", "EUR", "usd"]) {
     fireEvent.change(codes, { target: { value } });
@@ -82,6 +83,8 @@ test("the form says a taken key beside the key, and sends the codes in capitals"
   }
   fireEvent.change(screen.getByLabelText(/^Key/), { target: { value: "card" } });
   fireEvent.change(screen.getByLabelText(/^Title/), { target: { value: "Card" } });
+  // The offline provider declares nothing, so nothing is asked for it.
+  assert.ok(await screen.findByText("This provider does not say which credentials it needs."));
   fireEvent.submit(document.querySelector("form")!);
   assert.ok(await screen.findByText("Another method has this key."));
   assert.deepEqual(pushed, []);
@@ -92,24 +95,133 @@ test("the form says a taken key beside the key, and sends the codes in capitals"
   assert.ok(!("settings" in body) && !("credentials" in body));
 });
 
-test("the providers offered are the ones the instance knows", async () => {
+test("the providers offered are the ones the instance knows, by their names in its language", async () => {
   renderScreen(<PaymentMethodsScreen view="form" />, as);
-  await screen.findByRole("option", { name: "Card" });
-  assert.ok(screen.getByRole("option", { name: "Redirect gateway" }));
+  await screen.findByRole("option", { name: "ZarinPal" });
+  assert.ok(screen.getByRole("option", { name: "Behpardakht Mellat" }));
+  assert.ok(screen.getByRole("option", { name: "Pasargad Electronic Payment (PEP)" }));
+  assert.ok(screen.getByText("Choose a provider first: its credentials and settings appear here."));
 });
 
-test("editing sends the settings only when they were changed", async () => {
+test("each provider's own credentials and settings are drawn, and only those are sent", async () => {
+  const { sent } = renderScreen(<PaymentMethodsScreen view="form" />, as);
+  const provider = await screen.findByLabelText(/^Provider/);
+  await screen.findByRole("option", { name: "ZarinPal" });
+
+  fireEvent.change(provider, { target: { value: "zarinpal" } });
+  const merchant = await screen.findByLabelText(/^Merchant ID/);
+  assert.ok(screen.getByLabelText(/^Return address/));
+  assert.ok(screen.getByRole("switch", { name: /^Use the gateway's test environment/ }));
+  assert.ok(screen.getByText("Not set yet."));
+  // The gateway's own step, which no call does.
+  assert.ok(screen.getByText("Register this server with the bank"));
+  fireEvent.change(merchant, { target: { value: "zp-merchant" } });
+
+  fireEvent.change(provider, { target: { value: "pasargad" } });
+  const terminal = await screen.findByLabelText(/^Terminal number/);
+  assert.ok(screen.queryByLabelText(/^Merchant ID/) === null);
+  fireEvent.change(screen.getByLabelText(/^Username/), { target: { value: "shop" } });
+  fireEvent.change(screen.getByLabelText(/^Password/), { target: { value: "s3cret" } });
+  fireEvent.change(terminal, { target: { value: "7" } });
+  fireEvent.change(screen.getByLabelText(/^Service address/), {
+    target: { value: "https://pep.example.test/terminal-7" },
+  });
+  fireEvent.change(screen.getByLabelText(/^Key/), { target: { value: "pep" } });
+  fireEvent.change(screen.getByLabelText(/^Title/), { target: { value: "Pasargad" } });
+  fireEvent.submit(document.querySelector("form")!);
+
+  await waitFor(() => assert.equal(writes(sent).length, 1));
+  const body = writes(sent)[0]!.body as Record<string, unknown>;
+  assert.equal(body.providerKey, "pasargad");
+  // What was typed for another provider stays behind.
+  assert.deepEqual(body.credentials, {
+    username: "shop",
+    password: "s3cret",
+    terminal_number: "7",
+  });
+  assert.deepEqual(body.settings, { service_url: "https://pep.example.test/terminal-7" });
+});
+
+test("a required credential left empty is marked, and nothing is sent", async () => {
+  const { sent } = renderScreen(<PaymentMethodsScreen view="form" />, as);
+  const provider = await screen.findByLabelText(/^Provider/);
+  await screen.findByRole("option", { name: "ZarinPal" });
+  fireEvent.change(provider, { target: { value: "zarinpal" } });
+  await screen.findByLabelText(/^Merchant ID/);
+  fireEvent.change(screen.getByLabelText(/^Key/), { target: { value: "zp" } });
+  fireEvent.change(screen.getByLabelText(/^Title/), { target: { value: "ZarinPal" } });
+  fireEvent.submit(document.querySelector("form")!);
+  assert.ok((await screen.findAllByText("This is required.")).length >= 2);
+  assert.equal(writes(sent).length, 0);
+});
+
+test("on an edit a credential says whether it is set, its box stays empty, and empty keeps it", async () => {
   const { sent } = renderScreen(
-    <PaymentMethodsScreen view="form" editing params={{ id: "pm_gateway" }} />,
+    <PaymentMethodsScreen view="form" editing params={{ id: "pm_mellat" }} />,
     as,
   );
-  await screen.findByDisplayValue("mode");
-  await screen.findByDisplayValue("live");
+  const terminal = await screen.findByLabelText(/^Terminal ID/);
+  const password = screen.getByLabelText(/^Password/);
+  assert.equal((terminal as HTMLInputElement).value, "");
+  assert.equal((password as HTMLInputElement).value, "");
+  assert.equal(screen.getAllByText("Set. Leave the box empty to keep it.").length, 2);
+  assert.equal(screen.getAllByText("Not set yet.").length, 1);
+  fireEvent.change(password, { target: { value: "pw" } });
   fireEvent.submit(document.querySelector("form")!);
   await waitFor(() => assert.equal(writes(sent).length, 1));
   const body = writes(sent)[0]!.body as Record<string, unknown>;
+  assert.deepEqual(body.credentials, { password: "pw" });
   assert.ok(!("settings" in body));
-  assert.deepEqual(body.currencyCodes, []);
+});
+
+test("an unchanged edit sends no settings and no credentials", async () => {
+  const { sent } = renderScreen(
+    <PaymentMethodsScreen view="form" editing params={{ id: "pm_pasargad" }} />,
+    as,
+  );
+  await screen.findByDisplayValue("https://pep.example.test/terminal-7");
+  fireEvent.submit(document.querySelector("form")!);
+  await waitFor(() => assert.equal(writes(sent).length, 1));
+  const body = writes(sent)[0]!.body as Record<string, unknown>;
+  assert.ok(!("settings" in body) && !("credentials" in body));
+  assert.deepEqual(body.currencyCodes, ["IRR"]);
+});
+
+test("a changed setting sends the settings whole, with the ones the provider does not declare", async () => {
+  const { sent } = renderScreen(
+    <PaymentMethodsScreen view="form" editing params={{ id: "pm_pasargad" }} />,
+    as,
+  );
+  // A saved form is on its way to the record, so each save is a page of its own.
+  const address = await screen.findByDisplayValue("https://pep.example.test/terminal-7");
+  fireEvent.change(address, { target: { value: "https://pep.example.test/terminal-8" } });
+  fireEvent.submit(document.querySelector("form")!);
+  await waitFor(() => assert.equal(writes(sent).length, 1));
+  const body = writes(sent)[0]!.body as Record<string, unknown>;
+  assert.deepEqual(body.settings, {
+    service_url: "https://pep.example.test/terminal-8",
+    retries: 3,
+  });
+});
+
+test("a refusal the server words is shown as it comes, not as the form's own sentence", async () => {
+  const message = "12,345 rials is not a whole number of tomans, so this gateway cannot take it.";
+  renderScreen(<PaymentMethodsScreen view="form" editing params={{ id: "pm_zarinpal" }} />, {
+    ...as,
+    answer: ({ method }) =>
+      method === "PATCH"
+        ? {
+            ok: false,
+            status: 400,
+            body: {
+              error: { code: "BAD_REQUEST", key: "payment_gateway.amount_out_of_range", message },
+            },
+          }
+        : null,
+  });
+  await screen.findByLabelText(/^Merchant ID/);
+  fireEvent.submit(document.querySelector("form")!);
+  assert.ok(await screen.findByText(message));
 });
 
 test("an action is drawn only for whoever may do it", async () => {
@@ -119,15 +231,27 @@ test("an action is drawn only for whoever may do it", async () => {
   assert.ok(screen.queryByRole("button", { name: "Replace credentials" }) === null);
 });
 
-test("the credentials dialog asks for the names the method stores and sends only what is typed", async () => {
-  const { sent } = renderScreen(detail("pm_gateway"), as);
-  await screen.findByRole("heading", { level: 1, name: "Online payment gateway" });
+test("the credentials tab says which of the provider's credentials are set, never a value", async () => {
+  renderScreen(detail("pm_mellat"), as);
+  await screen.findByRole("heading", { level: 1, name: "Bank card (Mellat)" });
+  fireEvent.mouseDown(screen.getByRole("tab", { name: "Credentials" }), { button: 0 });
+  const row = async (name: string) => within((await screen.findByText(name)).closest("li")!);
+  assert.ok((await row("Terminal ID")).getByText("Set"));
+  assert.ok((await row("Username")).getByText("Set"));
+  assert.ok((await row("Password")).getByText("Not set"));
+  assert.ok(screen.getByText("Register this server with the bank"));
+});
+
+test("the credentials dialog asks for the provider's own credentials and sends only what is typed", async () => {
+  const { sent } = renderScreen(detail("pm_mellat"), as);
+  await screen.findByRole("heading", { level: 1, name: "Bank card (Mellat)" });
   fireEvent.click(screen.getByRole("button", { name: "Replace credentials" }));
-  const box = await screen.findByLabelText(/merchantId/);
+  const box = await screen.findByLabelText(/^Password/);
+  assert.ok(screen.getByLabelText(/^Terminal ID/));
   fireEvent.change(box, { target: { value: "abc" } });
   fireEvent.click(screen.getByRole("button", { name: "Save" }));
   await waitFor(() => assert.equal(writes(sent).length > 0, true));
-  assert.deepEqual(writes(sent)[0]!.body, { credentials: { merchantId: "abc" } });
+  assert.deepEqual(writes(sent)[0]!.body, { credentials: { password: "abc" } });
 });
 
 test("the page is drawn in Persian", async () => {

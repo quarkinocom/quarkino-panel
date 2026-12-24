@@ -1,12 +1,13 @@
 "use client";
 import { useTranslations } from "next-intl";
 
-import { Card, CardContent } from "@/components/ui/card";
+import { CardContent } from "@/components/ui/card";
 import { FactList } from "@/components/ui/fact-list";
 import type { CellValue } from "@/lib/pages/binding";
 import { Cell } from "@/lib/pages/cells";
 import { usePage } from "@/lib/pages/PageProvider";
 import { blocksOf } from "@/lib/pages/schema";
+import { BlockCard } from "@/lib/pages/block-card";
 
 import { useHasWords } from "./channel-form";
 import { fieldLabel, holdsSecret, type Channel } from "./notifications";
@@ -59,7 +60,7 @@ export function Configuration({ record: channel }: { record: Channel }) {
     ),
   ];
   return (
-    <Card>
+    <BlockCard>
       <CardContent>
         <FactList
           items={facts.map(({ id, label, kind, value }) => {
@@ -77,6 +78,6 @@ export function Configuration({ record: channel }: { record: Channel }) {
           })}
         />
       </CardContent>
-    </Card>
+    </BlockCard>
   );
 }

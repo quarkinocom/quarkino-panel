@@ -944,8 +944,14 @@ const LATIN_LETTER = /[A-Za-z]/;
  * carry `- _ @ / # . :` and an ellipsis inside, but never ends on a colon or a
  * dot, so «QK-10471:» isolates the id and leaves the punctuation to the
  * sentence. A lone letter is a run of its own.
+ *
+ * Words beside each other are one run, or "Instance Owner" isolated word by
+ * word would read "Owner Instance" in a Persian line. A percent sign belongs
+ * to the figure before it.
  */
-const LATIN_RUN = /[A-Za-z0-9_@/#-][A-Za-z0-9_@/#.:\u2026-]*[A-Za-z0-9_/\u2026]|[A-Za-z]/g;
+const LATIN_WORD =
+  "(?:[A-Za-z0-9_@/#-][A-Za-z0-9_@/#.:\\u2026-]*[A-Za-z0-9_/\\u2026]|[A-Za-z0-9])%?";
+const LATIN_RUN = new RegExp(`${LATIN_WORD}(?: +${LATIN_WORD})*`, "g");
 
 /** Whether a locale writes right to left. The same lookup `calendarFor` makes. */
 function writesRightToLeft(locale: string): boolean {
@@ -964,6 +970,21 @@ function writesRightToLeft(locale: string): boolean {
 export function isolateLatin(text: string): string {
   if (!ARABIC_RANGE.test(text) || !LATIN_LETTER.test(text) || text.includes(LRI)) return text;
   return text.replace(LATIN_RUN, (run) => (LATIN_LETTER.test(run) ? `${LRI}${run}${PDI}` : run));
+}
+
+/**
+ * The direction of a piece of text somebody else named — a field's label, its
+ * help, a server's message — read from its script rather than from its first
+ * letter.
+ *
+ * `dir="auto"` takes the first strong letter, so a Persian line that opens on
+ * a Latin word («JSONL برای …») is laid out left to right and reads backwards.
+ * Any Arabic-script letter makes the text right to left; anything else keeps
+ * `auto`, which is what an English label inside a Persian form needs. Pair it
+ * with `isolateLatin` on the text, so the Latin runs keep their own order.
+ */
+export function scriptDirection(text: unknown): "rtl" | "auto" {
+  return typeof text === "string" && ARABIC_RANGE.test(text) ? "rtl" : "auto";
 }
 
 /** «→» is «←» in Persian. Other locales keep the arrow they were given. */

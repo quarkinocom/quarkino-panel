@@ -123,7 +123,8 @@ export function RepeaterInput<Row>({
       role="group"
       aria-labelledby={labelId}
       aria-describedby={field["aria-describedby"]}
-      className={cn("flex w-full min-w-0 flex-col gap-3", className)}
+      // Measured on its own box: a narrow column on a wide screen stacks too.
+      className={cn("@container flex w-full min-w-0 flex-col gap-3", className)}
     >
       <FormFieldBoundary>
         {rows.length === 0 ? (
@@ -137,8 +138,12 @@ export function RepeaterInput<Row>({
               failed && "border-danger",
             )}
           >
-            <Table>
-              <TableHeader className={cn(!headers && "sr-only")}>
+            {/* Below 36rem a row of four or five inputs leaves each a sliver, so
+                each row becomes a stack: every field at full width under its
+                column's name, the remove button at the row's head. One table
+                either way, so focus, order and the names stay as they are. */}
+            <Table className="@max-xl:block">
+              <TableHeader className={cn("@max-xl:sr-only", !headers && "sr-only")}>
                 <TableRow>
                   {columns.map((column) => (
                     <TableHead key={column.key} className="px-2 py-2">
@@ -150,11 +155,24 @@ export function RepeaterInput<Row>({
                   </TableHead>
                 </TableRow>
               </TableHeader>
-              <TableBody>
+              <TableBody className="@max-xl:block">
                 {rows.map((row, index) => (
-                  <TableRow key={index} className="hover:bg-transparent">
+                  <TableRow
+                    key={index}
+                    className="@max-xl:border-border hover:bg-transparent @max-xl:flex @max-xl:flex-col @max-xl:gap-3 @max-xl:border-b @max-xl:p-3 @max-xl:last:border-b-0"
+                  >
                     {columns.map((column) => (
-                      <TableCell key={column.key} className="px-2 py-2">
+                      <TableCell
+                        key={column.key}
+                        // The column's name over its field, drawn only when stacked:
+                        // the field is named for a screen reader by its own label.
+                        data-label={column.header}
+                        className={cn(
+                          "px-2 py-2 @max-xl:block @max-xl:p-0",
+                          headers &&
+                            "@max-xl:before:text-theme-xs @max-xl:before:text-foreground-muted @max-xl:before:content-data-label @max-xl:before:mb-1 @max-xl:before:block",
+                        )}
+                      >
                         {column.render({
                           row,
                           index,
@@ -167,7 +185,7 @@ export function RepeaterInput<Row>({
                         })}
                       </TableCell>
                     ))}
-                    <TableCell className="px-2 py-2">
+                    <TableCell className="px-2 py-2 @max-xl:order-first @max-xl:-mb-2 @max-xl:self-end @max-xl:p-0 @max-xl:empty:hidden">
                       {!readOnly && (
                         <Button
                           type="button"

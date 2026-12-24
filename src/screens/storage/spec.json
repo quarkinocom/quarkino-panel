@@ -1,0 +1,122 @@
+{
+  "id": "storage",
+  "nav": "system.storage",
+  "title": ["ذخیره‌سازی", "Storage"],
+  "start": "overview",
+  "ops": [
+    "getStorageStatus",
+    "listStorageLocations",
+    "createStorageLocation",
+    "updateStorageLocation",
+    "deleteStorageLocation",
+    "testStorageLocation",
+    "setStoragePrivateLocation",
+    "setStorageFallbackLocation",
+    "setStorageMirrorLocation",
+    "listStorageMigrations",
+    "startStorageMigration",
+    "getStorageMigration",
+    "cancelStorageMigration",
+    "clearStorageMigrationSource"
+  ],
+  "views": {
+    "overview": {
+      "kind": "blocks",
+      "title": ["ذخیره‌سازی فایل‌ها", "File storage"],
+      "sub": [
+        "فایل‌ها کجا نگه داشته می‌شوند، هر محل پاسخ می‌دهد یا نه، و انتقال فایل‌ها از یک محل به محل دیگر.",
+        "Where files are kept, whether each location answers, and moving files from one location to another."
+      ],
+      "actions": [
+        {
+          "label": ["انتقال‌ها", "Migrations"],
+          "icon": "history",
+          "to": "view:migrations",
+          "op": "listStorageMigrations",
+          "perm": "storage.view"
+        }
+      ]
+    },
+    "migrations": {
+      "kind": "list",
+      "title": ["انتقال‌ها", "Migrations"],
+      "sub": [
+        "هر انتقال و هر شمارش، تازه‌ترین در بالا. یک انتقال پیش از پایان، فایل‌ها را در هر دو محل نگه می‌دارد.",
+        "Every migration and every count, newest first. Until a migration ends, its files stay at both locations."
+      ],
+      "back": "view:overview",
+      "actions": [
+        {
+          "label": ["انتقال تازه", "New migration"],
+          "icon": "plus",
+          "to": "view:start",
+          "primary": true,
+          "op": "startStorageMigration",
+          "perm": "storage.process"
+        }
+      ],
+      "cols": [
+        {
+          "k": "route",
+          "label": ["از کجا به کجا", "From and to"]
+        },
+        {
+          "k": "purpose",
+          "label": ["کار", "What it does"],
+          "type": "chip"
+        },
+        {
+          "k": "status",
+          "label": ["وضعیت", "Status"],
+          "type": "chip"
+        },
+        {
+          "k": "moved",
+          "label": ["ردیف‌ها", "Rows"]
+        },
+        {
+          "k": "asked",
+          "label": ["درخواست", "Asked"],
+          "type": "date"
+        }
+      ],
+      "card": {
+        "title": "route",
+        "chip": "status",
+        "meta": ["asked"],
+        "end": "moved"
+      },
+      "open": "view:migration",
+      "empty": {
+        "icon": "database",
+        "title": ["هنوز انتقالی نبوده است", "No migration yet"],
+        "body": [
+          "پیش از جابه‌جایی، یک بار فقط بشمارید تا ببینید چه چیزی منتقل می‌شود.",
+          "Before moving anything, count once to see what would move."
+        ],
+        "action": {
+          "label": ["انتقال تازه", "New migration"],
+          "icon": "plus",
+          "to": "view:start",
+          "op": "startStorageMigration",
+          "perm": "storage.process"
+        }
+      }
+    },
+    "start": {
+      "kind": "blocks",
+      "back": "view:migrations",
+      "title": ["انتقال فایل‌ها به محل دیگر", "Move files to another location"],
+      "sub": [
+        "هر فایل کپی، دوباره خوانده و مقایسه می‌شود و تنها پس از آن ردیفش به محل تازه اشاره می‌کند. محل قبلی هرگز در این مرحله پاک نمی‌شود.",
+        "Each file is copied, read back and compared, and only then does its row point at the new location. The old location is never emptied by this step."
+      ]
+    },
+    "migration": {
+      "kind": "blocks",
+      "back": "view:migrations",
+      "title": ["انتقال", "Migration"]
+    }
+  },
+  "dialogs": {}
+}

@@ -58,7 +58,11 @@ export function EventsView() {
               <TableHead scope="row">
                 <Cell kind="code" value={event.key} />
               </TableHead>
-              <TableCell>{event.description}</TableCell>
+              <TableCell>
+                {/* The server's sentence, in its own direction: an English one in a
+                    Persian page keeps its full stop at its own end. */}
+                <bdi>{event.description}</bdi>
+              </TableCell>
               <TableCell>
                 <Cell kind="code" value={event.since} />
               </TableCell>

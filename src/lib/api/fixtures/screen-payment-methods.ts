@@ -30,34 +30,159 @@ const method = (id: string, key: string, title: string, more: Partial<Method> = 
   ...more,
 });
 
-/** Invented methods: nothing here is a real bank or gateway. */
+type Provider = NonNullable<Answer<"listPaymentMethods">["providers"]>[number];
+type Field = NonNullable<Provider["credentialFields"]>[number];
+
+/** A declared field, as core's payment descriptors word it in English. */
+const field = (
+  key: string,
+  group: "credential" | "setting",
+  label: string,
+  more: Partial<Field> = {},
+): Field => ({
+  key,
+  labelKey: `payment.${group}.${key}`,
+  label,
+  required: group === "credential",
+  type: "text",
+  ...more,
+});
+
+const callback = (required = false) =>
+  field("callback_url", "setting", "Return address (leave empty for this instance's own)", {
+    required,
+    type: "url",
+  });
+const sandbox = field("sandbox", "setting", "Use the gateway's test environment", {
+  type: "boolean",
+});
+
+const provider = (
+  key: string,
+  label: string,
+  credentialFields: Field[] | null,
+  settingFields: Field[] | null,
+): Provider => ({
+  key,
+  label,
+  labelKey: `payment.provider.${key}`,
+  localizedLabel: label,
+  credentialFields,
+  settingFields,
+});
+
+/**
+ * The providers as core declares them (`src/services/payments/providers/*.provider.ts`
+ * and the payments module's descriptor messages): the keys, the field keys and
+ * types are core's own. Stripe and the offline provider declare nothing.
+ */
+export const PAYMENT_PROVIDERS: Provider[] = [
+  provider("stripe", "Stripe", null, null),
+  provider("offline", "Offline payment", null, null),
+  provider(
+    "zarinpal",
+    "ZarinPal",
+    [field("merchant_id", "credential", "Merchant ID")],
+    [callback(true), sandbox],
+  ),
+  provider(
+    "zibal",
+    "Zibal",
+    [field("merchant", "credential", "Merchant code")],
+    [callback(), sandbox],
+  ),
+  provider(
+    "mellat",
+    "Behpardakht Mellat",
+    [
+      field("terminal_id", "credential", "Terminal ID"),
+      field("username", "credential", "Username"),
+      field("password", "credential", "Password"),
+    ],
+    [callback()],
+  ),
+  provider(
+    "pasargad",
+    "Pasargad Electronic Payment (PEP)",
+    [
+      field("username", "credential", "Username"),
+      field("password", "credential", "Password"),
+      field("terminal_number", "credential", "Terminal number"),
+    ],
+    [
+      callback(),
+      field("service_url", "setting", "Service address (the one issued with your terminal)", {
+        required: false,
+        type: "url",
+      }),
+    ],
+  ),
+  provider(
+    "irankish",
+    "Iran Kish (IKC)",
+    [
+      field("terminal_id", "credential", "Terminal ID"),
+      field("password", "credential", "Password"),
+      field("acceptor_id", "credential", "Acceptor ID"),
+      field("rsa_public_key", "credential", "The gateway's RSA public key (PEM)", {
+        type: "multiline",
+      }),
+    ],
+    [callback()],
+  ),
+];
+
+/** Invented methods over those providers: no merchant, terminal or address here is real. */
 const seed = (): Method[] => [
-  method("pm_gateway", "online-gateway", "Online payment gateway", {
-    providerKey: "redirect",
+  method("pm_zarinpal", "zarinpal", "ZarinPal", {
+    providerKey: "zarinpal",
     isOffline: false,
-    currencyCodes: [],
-    credentialFields: ["merchantId"],
-    settings: { mode: "live", retries: 3 },
+    currencyCodes: ["IRT"],
+    credentialFields: ["merchant_id"],
+    settings: { callback_url: "https://shop.example.test/pay/return", sandbox: true },
     transactionCount: 1284,
     sortOrder: 1,
   }),
-  method("pm_card", "card", "Bank card", {
-    providerKey: "card",
+  method("pm_mellat", "mellat", "Bank card (Mellat)", {
+    providerKey: "mellat",
     isOffline: false,
     enabled: false,
+    currencyCodes: ["IRR"],
+    // The password was never entered, so a payer is not offered it.
+    credentialFields: ["terminal_id", "username"],
+    settings: {},
     sortOrder: 2,
     transactionCount: 312,
+  }),
+  method("pm_pasargad", "pasargad", "Pasargad terminal", {
+    providerKey: "pasargad",
+    isOffline: false,
+    currencyCodes: ["IRR"],
+    credentialFields: ["username", "password", "terminal_number"],
+    settings: { service_url: "https://pep.example.test/terminal-7", retries: 3 },
+    sortOrder: 3,
+    transactionCount: 58,
   }),
   method("pm_transfer", "bank-transfer", "Bank transfer", {
     displayTitle: "Transfer to the shop’s account",
     description: "Pay into the account on the invoice, then send the receipt.",
     currencyCodes: ["IRR", "eur"],
-    sortOrder: 3,
+    sortOrder: 4,
   }),
   method("pm_old", "old-card-to-card", "Old card-to-card", {
     deletedAt: "2026-11-30T08:00:00.000Z",
     enabled: false,
   }),
+];
+
+/** A write's credentials as the server keeps them: the names are read back, never the values. */
+const stored = (credentials: unknown, before: readonly string[] = []) => [
+  ...new Set([
+    ...before,
+    ...Object.entries((credentials ?? {}) as Record<string, unknown>).flatMap(([name, value]) =>
+      typeof value === "string" && value !== "" ? [name] : [],
+    ),
+  ]),
 ];
 
 export function paymentMethodAnswers(): FixtureAnswer[] {
@@ -91,11 +216,7 @@ export function paymentMethodAnswers(): FixtureAnswer[] {
           .filter((one) => !wanted || `${one.key} ${one.title}`.toLowerCase().includes(wanted));
         return ok({
           methods: found,
-          providers: [
-            { key: "offline", label: "Offline" },
-            { key: "redirect", label: "Redirect gateway" },
-            { key: "card", label: "Card" },
-          ],
+          providers: PAYMENT_PROVIDERS,
           total: found.length,
           page: 1,
           pageSize: Number(query.pageSize ?? 25),
@@ -114,8 +235,10 @@ export function paymentMethodAnswers(): FixtureAnswer[] {
       ({ body }) => {
         if (taken(body.key)) return keyTaken();
         made += 1;
+        const { credentials, ...rest } = body as Partial<Method> & { credentials?: unknown };
         const created = method(`pm_new_${made}`, String(body.key), String(body.title), {
-          ...(body as Partial<Method>),
+          ...rest,
+          credentialFields: stored(credentials),
         });
         methods = [...methods, created];
         return ok({ method: created }, 201);
@@ -130,12 +253,12 @@ export function paymentMethodAnswers(): FixtureAnswer[] {
         const { credentials, ...rest } = body as Partial<Method> & {
           credentials?: Record<string, string>;
         };
-        const stored = Object.keys(credentials ?? {});
+        // An empty credential keeps the one stored, as the server's merge does.
         return ok({
           method: keep({
             ...found,
             ...rest,
-            credentialFields: [...new Set([...(found.credentialFields ?? []), ...stored])],
+            credentialFields: stored(credentials, found.credentialFields ?? []),
           }),
         });
       },

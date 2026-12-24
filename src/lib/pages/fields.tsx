@@ -11,7 +11,7 @@ import { PasswordInput } from "@/components/ui/password-input";
 import { TagsInput } from "@/components/ui/tags-input";
 import { Textarea } from "@/components/ui/textarea";
 import { registerField, type FieldControlProps } from "@/lib/forms/registry";
-import type { FieldMetadata } from "@/lib/forms/types";
+import type { FieldMetadata, FormValues } from "@/lib/forms/types";
 
 import type { FieldBinding, FieldChoice, Reading } from "./binding";
 import { instantOf } from "./instant";
@@ -70,6 +70,7 @@ function TagsField({ field, value, onChange, disabled }: FieldControlProps<strin
       onValueChange={onChange}
       max={configNumber(field, "max")}
       placeholder={asText(field.config?.placeholder) || undefined}
+      addButton={field.config?.addButton === true}
       disabled={disabled}
       readOnly={field.readOnly}
     />
@@ -198,6 +199,7 @@ export function fieldMetadata(
     chosen,
     reading,
     about,
+    values = {},
     describe,
   }: {
     t: PageText;
@@ -209,13 +211,29 @@ export function fieldMetadata(
     reading: Reading;
     /** The record the form is about. */
     about?: unknown;
+    /** The form's values as they stand, by request property. */
+    values?: FormValues;
     /** Puts an option's description beside its label. */
     describe: (label: string, description: string) => string;
   },
 ): FieldMetadata {
+  const type =
+    binding.control ??
+    (field.kind === "text" && field.ltr ? "PAGE_LATIN" : FIELD_TYPES[field.kind]);
+  // A radio card draws its hint under the label; every other control has room
+  // for one line, so the hint goes beside the label there.
   const own = field.options?.map((option) => ({
     value: binding.values?.[option.id] ?? option.id,
-    label: option.description ? describe(t(option.label), t(option.description)) : t(option.label),
+    ...(type === "RADIO"
+      ? {
+          label: t(option.label),
+          ...(option.description ? { description: t(option.description) } : {}),
+        }
+      : {
+          label: option.description
+            ? describe(t(option.label), t(option.description))
+            : t(option.label),
+        }),
   }));
   const rows: RowsConfig | undefined = field.columns && {
     columns: field.columns.flatMap(({ id, label }) => {
@@ -246,9 +264,7 @@ export function fieldMetadata(
   }
   return {
     key: binding.name,
-    type:
-      binding.control ??
-      (field.kind === "text" && field.ltr ? "PAGE_LATIN" : FIELD_TYPES[field.kind]),
+    type,
     label: t(field.label),
     help: field.help ? t(field.help) : undefined,
     required: binding.required ?? field.required ?? false,
@@ -256,6 +272,15 @@ export function fieldMetadata(
     readOnly: field.kind === "readonly" || (editing && binding.createOnly) || undefined,
     config: {
       ...binding.rules,
+      // A value that misses the shape is told the shape: the field's own
+      // sentence for it, or its help, before the generic one.
+      patternMessage: binding.rules?.pattern
+        ? binding.rules.patternMessage
+          ? reading.words(binding.rules.patternMessage)
+          : field.help
+            ? t(field.help)
+            : undefined
+        : undefined,
       options: choices
         ? [...(binding.values ? (own ?? []) : []), ...choices]
         : (binding.options?.(reading) ?? own),
@@ -263,7 +288,7 @@ export function fieldMetadata(
       autocomplete: binding.autocomplete,
       prefix: field.prefix,
       rows,
-      ...binding.config?.(reading, about as never),
+      ...binding.config?.(reading, about as never, values),
     },
   };
 }

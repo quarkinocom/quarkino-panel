@@ -7,13 +7,16 @@ import { MissingValue } from "@/components/ui/missing-value";
 import { RelativeTime } from "@/components/ui/relative-time";
 import { StatusChip } from "@/components/ui/status-chip";
 import { cn } from "@/lib/cn";
-import { formatNumber, identifierProps } from "@/lib/format";
+import { displayText, formatNumber, identifierProps, scriptDirection } from "@/lib/format";
 
 import type { CellValue, Chip, Titled } from "./binding";
 import { PageIcon } from "./icons";
 import type { ColumnKind } from "./schema";
 
 const isChip = (value: object): value is Chip => "tone" in value;
+
+/** One address and nothing else: a local part, an `@`, and a domain with a dot. */
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export function Chips({ chips }: { chips: readonly Chip[] }) {
   return (
@@ -114,7 +117,14 @@ export function Cell({ kind, value }: { kind: ColumnKind; value: CellValue }) {
               one.brief && "line-clamp-1",
             )}
           >
-            <bdi>{one.subtitle}</bdi>
+            {/* A Persian line keeps the page's direction, a Latin key in it isolated:
+                `<bdi>` would turn one that opens on a key left to right. Any other
+                line is as it came: a currency's sample price keeps its own marks. */}
+            {locale.startsWith("fa") && scriptDirection(one.subtitle) === "rtl" ? (
+              <span>{displayText(one.subtitle, { locale })}</span>
+            ) : (
+              <bdi>{one.subtitle}</bdi>
+            )}
           </span>
         )}
       </span>
@@ -138,12 +148,25 @@ export function Cell({ kind, value }: { kind: ColumnKind; value: CellValue }) {
   // Already written by `reading.money`, with the currency that came with it.
   if (kind === "money") return <bdi className="tabular-nums">{value}</bdi>;
   if (kind === "date") return <RelativeTime value={value} />;
+  // An email address is read as words, as the boards draw it, wherever the
+  // spec drew it as code: the code look (monospace) is for ids and keys. It
+  // still reads left to right in a Persian page.
+  // Inline and isolated, not a box of its own: a box in the other direction
+  // starts its words at its own side, so on a narrow row a Latin name began in
+  // the middle of a Persian one. Isolated words start at the row's side.
+  if (kind === "code" && EMAIL.test(value)) {
+    return (
+      <bdi dir="ltr" className="wrap-anywhere">
+        {value}
+      </bdi>
+    );
+  }
   if (kind === "code") {
     const identifier = identifierProps();
     return (
-      <span dir={identifier.dir} className={cn("inline-block", identifier.className)}>
+      <bdi dir={identifier.dir} className={cn("wrap-anywhere", identifier.className)}>
         {value}
-      </span>
+      </bdi>
     );
   }
   const text = (

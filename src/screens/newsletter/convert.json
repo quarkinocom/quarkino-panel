@@ -63,6 +63,14 @@
     "row-note": [
       "تاریخچهٔ کامل رضایت در دسترس نیست؛ فقط آخرین زمان‌های تأیید و لغو نگه داشته می‌شود.",
       "No full consent history is available; only the latest times of confirming and leaving are kept."
+    ],
+    "count-total": [
+      "{count, plural, other {# نشانی}}",
+      "{count, plural, one {# address} other {# addresses}}"
+    ],
+    "count-subscribed": [
+      "{count, plural, other {# مشترک}}",
+      "{count, plural, other {# subscribed}}"
     ]
   },
   "kinds": [

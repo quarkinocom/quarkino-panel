@@ -21,11 +21,11 @@
     },
     {
       "at": "views.detail.tabs.credentials.main.stored",
-      "why": "Its one item is a sample name. A list block cannot be drawn from the stored names, so they are a row of the block beside it."
+      "why": "Its one item is a sample name. The credentials tab is drawn from what the method's provider declares, each as set or not set."
     },
     {
       "at": "views.detail.tabs.credentials.main.plain-settings.rows.callback-url",
-      "why": "Settings are an open object, so the page cannot know which keys to draw. It does not show them."
+      "why": "A sample setting. The settings are drawn from what the method's provider declares, with the server's own label for each."
     },
     {
       "at": "views.form.sections.what-the-payer-sees.fields.logo",
@@ -33,7 +33,7 @@
     },
     {
       "at": "views.form.sections.settings-and-credentials.fields.merchant",
-      "why": "merchantId is a sample, since which credentials a provider needs is not in the contract. Credentials are replaced from the page's own dialog, by the names the method stores."
+      "why": "merchantId is a sample. The credentials and settings are drawn from what the chosen provider declares, never from a list in the panel."
     }
   ],
   "text": {
@@ -48,27 +48,31 @@
       "Written for the payer. Up to 2000 characters. Visitors who are not signed in see it too."
     ],
     "views.detail.tabs.overview.main.what-a-payer-reads.body": ["{text}", "{text}"],
-    "views.detail.tabs.credentials.main.plain-settings.title": [
-      "اعتبارنامه‌های ذخیره‌شده",
-      "Stored credentials"
-    ],
+    "views.detail.tabs.credentials.main.plain-settings.title": ["درگاه", "Gateway"],
     "views.detail.tabs.credentials.main.plain-settings.rows.sandbox.label": [
       "نام فیلدها",
       "Field names"
     ],
     "views.detail.tabs.credentials.main.plain-settings.note": [
-      "فقط نام فیلد دیده می‌شود، هرگز مقدار. فیلدی که ذخیره شده را نمی‌توان حذف کرد.",
-      "Only the field name shows, never the value. A stored field cannot be removed."
+      "از هر اعتبارنامه فقط این دیده می‌شود که ذخیره شده یا نه، هرگز مقدارش.",
+      "A credential shows only whether it is set, never its value."
     ],
     "dialogs.disable.title": ["«{name}» خاموش شود؟", "Switch off “{name}”?"],
     "dialogs.trash.title": ["«{name}» به سطل زباله برود؟", "Move “{name}” to the trash?"],
     "dialogs.restore.title": ["«{name}» بازگردانده شود؟", "Restore “{name}”?"],
     "dialogs.disable.confirm.label": ["خاموش کردن", "Switch off"],
     "dialogs.restore.confirm.label": ["بازگرداندن", "Restore"],
-    "views.form.sections.settings-and-credentials.title": ["تنظیمات", "Settings"],
+    "views.form.sections.settings-and-credentials.title": [
+      "اعتبارنامه‌ها و تنظیمات",
+      "Credentials and settings"
+    ],
     "views.form.sections.settings-and-credentials.description": [
-      "گزینه‌های ارائه‌دهنده همان‌طور که نوشته شوند ذخیره می‌شوند. اعتبارنامه اینجا تنظیم نمی‌شود؛ از صفحه‌ی خود روش جایگزینش کنید.",
-      "The provider’s options, stored as written. Credentials are not set here: replace them from the method’s own page."
+      "همان چیزهایی که ارائه‌دهندهٔ انتخاب‌شده لازم دارد، با نام‌هایی که خودش می‌دهد. اعتبارنامهٔ ذخیره‌شده هرگز دوباره نشان داده نمی‌شود: کادرش را خالی بگذارید تا همان بماند.",
+      "What the chosen provider asks for, in its own words. A stored credential is never shown again: leave its box empty to keep it."
+    ],
+    "views.form.sections.settings-and-credentials.fields.settings.label": [
+      "آنچه ارائه‌دهنده لازم دارد",
+      "What the provider needs"
     ]
   },
   "words": {
@@ -97,9 +101,72 @@
       "این روش هنوز فیلد اعتبارنامه‌ای ندارد.",
       "This method stores no credential fields yet."
     ],
-    "credentials-keep": [
-      "خالی بماند، مقدار ذخیره‌شده می‌ماند",
-      "Leave empty to keep what is stored"
+    "credential-kept": ["خالی بماند، همان ذخیره‌شده می‌ماند", "Leave empty to keep it"],
+    "credential-set": [
+      "ذخیره شده است. برای نگه داشتنش کادر را خالی بگذارید.",
+      "Set. Leave the box empty to keep it."
+    ],
+    "credential-not-set": ["هنوز ذخیره نشده است.", "Not set yet."],
+    "gateway-unchosen": [
+      "اول ارائه‌دهنده را انتخاب کنید تا اعتبارنامه‌ها و تنظیماتش اینجا بیاید.",
+      "Choose a provider first: its credentials and settings appear here."
+    ],
+    "gateway-loading": [
+      "در حال خواندن آنچه این ارائه‌دهنده لازم دارد…",
+      "Reading what this provider needs…"
+    ],
+    "gateway-unknown": [
+      "این نصب، این ارائه‌دهنده را توصیف نمی‌کند، پس اینجا چیزی پرسیده نمی‌شود. تنظیمات و اعتبارنامه‌های ذخیره‌شده دست‌نخورده می‌مانند.",
+      "This instance does not describe this provider, so nothing is asked here. Stored settings and credentials are kept as they are."
+    ],
+    "gateway-unread": [
+      "خواندن نیازهای ارائه‌دهندگان ممکن نشد",
+      "What the providers need could not be read"
+    ],
+    "gateway-unread-body": [
+      "اگر الان ذخیره کنید، تنظیمات و اعتبارنامه‌های ذخیره‌شده دست‌نخورده می‌مانند. برای تلاش دوباره صفحه را تازه کنید.",
+      "Saving now keeps the stored settings and credentials as they are. Reload the page to try again."
+    ],
+    "summary-unread": [
+      "نام‌های زیر همان کلیدهای خود سرور است.",
+      "The names below are the server’s own keys."
+    ],
+    "ip-hint": ["نشانی سرور را در بانک ثبت کنید", "Register this server with the bank"],
+    "ip-hint-body": [
+      "درگاه‌های بانکی فقط درخواستی را می‌پذیرند که از نشانی ثبت‌شده در بانک بیاید. اگر این درگاه بانکی است، پیش از روشن کردن روش، نشانی IP خروجی این سرور را به بانک بدهید. این کار از پنل انجام نمی‌شود.",
+      "Bank gateways accept requests only from a server address registered with the bank. If this is a bank gateway, give the bank this server’s outgoing IP address before you switch the method on. The panel cannot do this for you."
+    ],
+    "gateway-credentials": ["اعتبارنامه‌ها", "Credentials"],
+    "gateway-settings": ["تنظیمات", "Settings"],
+    "gateway-options": ["نشانی‌ها و گزینه‌های درگاه", "The gateway’s addresses and options"],
+    "gateway-no-credentials": [
+      "این ارائه‌دهنده اعتبارنامه‌ای لازم ندارد.",
+      "This provider needs no credentials."
+    ],
+    "gateway-silent": [
+      "این ارائه‌دهنده نمی‌گوید چه اعتبارنامه‌ای لازم دارد.",
+      "This provider does not say which credentials it needs."
+    ],
+    "gateway-no-settings": ["این ارائه‌دهنده تنظیماتی ندارد.", "This provider has no settings."],
+    "gateway-silent-settings": [
+      "این ارائه‌دهنده نمی‌گوید چه تنظیماتی می‌خواند. تنظیمات ذخیره‌شده دست‌نخورده می‌مانند.",
+      "This provider does not say which settings it reads. Any stored ones are kept as they are."
+    ],
+    "secret-set": ["ذخیره شده", "Set"],
+    "secret-not-set": ["ذخیره نشده", "Not set"],
+    "setting-yes": ["بله", "Yes"],
+    "setting-no": ["خیر", "No"],
+    "setting-kept": ["چند مقدار با هم، دست‌نخورده", "A group of values, kept as it is"],
+    "no-settings": ["تنظیماتی ذخیره نشده است.", "No settings stored."],
+    "count-total": [
+      "{count, plural, other {# روش}}",
+      "{count, plural, one {# method} other {# methods}}"
     ]
-  }
+  },
+  "perms": [
+    {
+      "at": "views.list.rowActions.4",
+      "why": "Core now asks for the right to delete methods to take one back out of the trash, not the right to create one."
+    }
+  ]
 }

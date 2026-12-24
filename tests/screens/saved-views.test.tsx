@@ -18,9 +18,21 @@ const show = (options: ScreenOptions = {}) =>
 const isViews = (spec: RequestSpec) => spec.path.startsWith("/admin/saved-views");
 /** Answers the saved views alone, and leaves everything else to the fixtures. */
 const views = (answer: RawResponse) => (spec: RequestSpec) => (isViews(spec) ? answer : null);
+/**
+ * What the list itself last asked. The count line under the title asks the same
+ * address for one row at a time, and is not the list's question.
+ */
+const probe = (query: RequestSpec["query"]) =>
+  Object.entries(query ?? {}).some(
+    ([key, value]) => /size|limit/i.test(key) && String(value) === "1",
+  );
 const asked = (sent: readonly RequestSpec[]) =>
-  sent.filter(({ method, path }) => method === "GET" && /^\/admin\/users\/?$/.test(path)).at(-1)
-    ?.query;
+  sent
+    .filter(
+      ({ method, path, query }) =>
+        method === "GET" && /^\/admin\/users\/?$/.test(path) && !probe(query),
+    )
+    .at(-1)?.query;
 const group = () => screen.findByRole("group", { name: "Saved views" });
 /** The Admins tab, whose name ends in its count once that has come. */
 const ADMINS = /^Admins(\s|$)/;

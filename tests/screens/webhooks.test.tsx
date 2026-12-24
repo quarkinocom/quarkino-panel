@@ -130,3 +130,11 @@ test("the list's title carries the experimental badge, which the subtitle says a
   assert.ok(badge.closest("[aria-hidden='true']"));
   assert.ok(screen.getAllByText(/آزمایشی\.$/).length > 0);
 });
+
+test("an event's sentence is isolated in its own direction, so its full stop stays at its end", async () => {
+  renderScreen(<WebhooksScreen view="events" />, { ...as, locale: "fa" });
+  const table = await screen.findByRole("table");
+  const row = within(table).getByText("order.placed").closest("tr")!;
+  const sentence = row.querySelector("bdi");
+  assert.ok(sentence && sentence.textContent!.length > 0, "the description is not isolated");
+});

@@ -2,10 +2,11 @@
 import * as React from "react";
 
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
+import { CardContent } from "@/components/ui/card";
 import { Item, ItemActions, ItemContent, ItemGroup, ItemTitle } from "@/components/ui/item";
 import { detachOrderDraftCoupon } from "@/lib/api/generated/quarkino-operations";
 import { usePage } from "@/lib/pages/PageProvider";
+import { BlockCard } from "@/lib/pages/block-card";
 
 import { RemoveCodeDialog } from "./draft-confirms";
 import type { Order } from "./orders";
@@ -17,7 +18,7 @@ export function DraftCodes({ record: draft }: { record: Order }) {
   const [removing, setRemoving] = React.useState<Order | null>(null);
   const { couponCode } = draft;
   return (
-    <Card>
+    <BlockCard>
       <CardContent>
         {couponCode ? (
           <ItemGroup separated>
@@ -52,6 +53,6 @@ export function DraftCodes({ record: draft }: { record: Order }) {
           onClose={() => setRemoving(null)}
         />
       )}
-    </Card>
+    </BlockCard>
   );
 }

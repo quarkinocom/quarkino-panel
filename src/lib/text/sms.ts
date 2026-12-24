@@ -6,13 +6,18 @@
  * the backend makes for its delivery records, so the figure an operator sees
  * while writing is the figure the bill is made of:
  *
- * - A text whose every character is in the GSM-7 alphabet is sent in it: 160
- *   in one part, 153 in each part of several (seven go to the header that
- *   joins them). A character of the alphabet's extension table, `€` or `{` or
- *   `|`, is an escape and the character, so it counts two.
+ * - A text whose every character is in the GSM-7 alphabet is sent in it, so
+ *   many septets in one part and fewer in each part of several (some go to the
+ *   header that joins them). A character of the alphabet's extension table,
+ *   `€` or `{` or `|`, is an escape and the character, so it counts two.
  * - Any other character — a Persian letter, an emoji — sends the **whole**
- *   text as UCS-2: 70 UTF-16 units in one part, 67 in each of several. An
- *   emoji beyond the basic plane is two units.
+ *   text as UCS-2, counted in UTF-16 units. An emoji beyond the basic plane is
+ *   two units.
+ *
+ * **How much a part holds is the caller's**, from whoever sends the message:
+ * the network's usual figures are 160 and 153 septets, 70 and 67 units, but the
+ * figure that matters is the one the sender counts by, so it is handed in
+ * rather than written here.
  * - Neither a two-septet character nor a surrogate pair is cut between two
  *   parts: one that does not fit begins the next part, as the network does.
  *
@@ -36,10 +41,34 @@ const GSM7_EXTENSION = new Set("\f^{}\\[~]|€");
 export type SmsEncoding = "gsm7" | "ucs2";
 
 /** One part, and each part of several, in the encoding's own units. */
-export const SMS_PART_LIMITS: Readonly<Record<SmsEncoding, { single: number; each: number }>> = {
-  gsm7: { single: 160, each: 153 },
-  ucs2: { single: 70, each: 67 },
+export type SmsPartLimits = Readonly<
+  Record<SmsEncoding, Readonly<{ single: number; each: number }>>
+>;
+
+const isPart = (raw: unknown): raw is { single: number; each: number } => {
+  if (raw === null || typeof raw !== "object") return false;
+  const { single, each } = raw as Record<string, unknown>;
+  return (
+    typeof single === "number" &&
+    typeof each === "number" &&
+    Number.isInteger(single) &&
+    Number.isInteger(each) &&
+    each > 0 &&
+    single >= each
+  );
 };
+
+/** Part sizes as some server sent them, or none where they do not hold together. */
+export function smsPartLimitsOf(raw: unknown): SmsPartLimits | undefined {
+  if (raw === null || typeof raw !== "object") return undefined;
+  const { gsm7, ucs2 } = raw as Record<string, unknown>;
+  return isPart(gsm7) && isPart(ucs2)
+    ? {
+        gsm7: { single: gsm7.single, each: gsm7.each },
+        ucs2: { single: ucs2.single, each: ucs2.each },
+      }
+    : undefined;
+}
 
 export interface SmsParts {
   encoding: SmsEncoding;
@@ -58,13 +87,13 @@ export function smsEncodingOf(text: string): SmsEncoding {
 }
 
 /** How a text is sent: its encoding, its length in that encoding, and its parts. */
-export function smsPartsOf(text: string): SmsParts {
+export function smsPartsOf(text: string, limits: SmsPartLimits): SmsParts {
   const encoding = smsEncodingOf(text);
   const weights = [...text].map((char) =>
     encoding === "gsm7" ? (GSM7_EXTENSION.has(char) ? 2 : 1) : char.length,
   );
   const units = weights.reduce((sum, weight) => sum + weight, 0);
-  const { single, each } = SMS_PART_LIMITS[encoding];
+  const { single, each } = limits[encoding];
   if (units <= single) return { encoding, units, parts: 1 };
 
   let parts = 1;

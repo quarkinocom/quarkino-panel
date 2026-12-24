@@ -102,6 +102,10 @@
     "point-entry": ["ورودی", "Entry"],
     "point-entries": ["آنچه در آن گذاشته شده", "Composed into it"],
     "point-empty": ["چیزی در آن گذاشته نشده", "Nothing is composed into it"],
-    "point-replacement": ["جایگزین", "Use instead"]
+    "point-replacement": ["جایگزین", "Use instead"],
+    "count-failed": [
+      "{count, plural, other {# کار ناموفق}}",
+      "{count, plural, one {# failed job} other {# failed jobs}}"
+    ]
   }
 }

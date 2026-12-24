@@ -5,9 +5,11 @@ import {
   listMediaFolders,
   listMediaUsages,
   listOrphanMedia,
+  mintMediaPrivateLink,
   setMediaFocalPoint,
   setMediaPoster,
   updateMediaMetadata,
+  uploadEditorMedia,
   uploadMedia,
 } from "../generated/quarkino-operations.ts";
 import type { Answer, Body, Row } from "../shapes.ts";
@@ -78,7 +80,22 @@ const ASSETS: Asset[] = [
     folder: "Documents",
     url: "/media/med_4",
   }),
+  // Accepted under a private rule: its own address answers nobody.
+  asset("med_5", "signed-contract.pdf", {
+    ...file,
+    kind: "RAW",
+    mimeType: "application/pdf",
+    sizeBytes: 210 * KILOBYTE,
+    folder: "Documents",
+    url: "/media/med_5",
+  }),
 ];
+
+/**
+ * Which files are private. The record does not say (the contract's asset has no
+ * such field); the server knows it from the upload rule the file came under.
+ */
+const PRIVATE = new Set(["med_5"]);
 
 const USAGES: Record<string, Usage[]> = {
   med_1: [
@@ -132,6 +149,20 @@ export function mediaAnswers(): FixtureAnswer[] {
         );
         assets.push(made);
         return ok({ asset: made }, 201);
+      },
+    ],
+    [
+      uploadEditorMedia,
+      ({ body }) => {
+        // The same file in the library, answered with only the address to embed.
+        const sent = body instanceof FormData ? body.get("file") : null;
+        const made = asset(
+          `med_${assets.length + 1}`,
+          sent instanceof File ? sent.name : "upload.jpg",
+          sent instanceof File ? { sizeBytes: sent.size } : {},
+        );
+        assets.push(made);
+        return ok({ assetId: made.id, kind: made.kind, url: made.url });
       },
     ],
     // These two before the file: "folders" is no id.
@@ -194,6 +225,31 @@ export function mediaAnswers(): FixtureAnswer[] {
         return change(params.id, {
           poster: picture ? { id: picture.id, url: picture.url, variants: picture.variants } : null,
         });
+      },
+    ],
+    [
+      mintMediaPrivateLink,
+      ({ params, body }) => {
+        const found = find(params.id);
+        if (!found) return missing();
+        if (!PRIVATE.has(found.id)) {
+          return refuse(
+            409,
+            "CONFLICT",
+            "media.private_link_public_file",
+            "This file is public: use its ordinary address.",
+          );
+        }
+        const variant = (body as Body<"mintMediaPrivateLink"> | undefined)?.variant ?? "original";
+        return ok(
+          {
+            url: `/media/private/fixture.${found.id}.${variant}`,
+            expiresAt: "2026-12-23T10:02:00.000Z",
+            expiresInSeconds: 120,
+            variant,
+          },
+          201,
+        );
       },
     ],
     [

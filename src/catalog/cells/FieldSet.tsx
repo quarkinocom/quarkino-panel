@@ -3,12 +3,13 @@ import { FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
 import { is, type CatalogRenderer, type RenderArgs } from "../cell-kit";
 
-function FieldSetCell({ state, t }: RenderArgs) {
+function FieldSetCell({ state, variant, t }: RenderArgs) {
+  const look = variant.variant === "card" ? "card" : "plain";
   // A group with one field and nothing said about it — the floor, and the
   // thing `long` is measured against at the other end.
   if (is(state, "minimal")) {
     return (
-      <FieldSet legend={t("group-legend")}>
+      <FieldSet variant={look} legend={t("group-legend")}>
         <FormField label={t("email")}>
           <Input type="email" />
         </FormField>
@@ -22,7 +23,11 @@ function FieldSetCell({ state, t }: RenderArgs) {
   // must be a stack of three, and on a page it must be three columns.
   if (is(state, "long")) {
     return (
-      <FieldSet legend={t("group-long-legend")} description={t("group-long-description")}>
+      <FieldSet
+        variant={look}
+        legend={t("group-long-legend")}
+        description={t("group-long-description")}
+      >
         <FieldRow>
           <FormField label={t("long-label")}>
             <Input />
@@ -43,6 +48,7 @@ function FieldSetCell({ state, t }: RenderArgs) {
 
   return (
     <FieldSet
+      variant={look}
       legend={t("group-legend")}
       description={t("group-description")}
       disabled={is(state, "disabled")}

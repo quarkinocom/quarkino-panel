@@ -91,6 +91,7 @@ const list: ListBinding<Listed> = {
   rowId: ({ id = "" }) => id,
   rowName: called,
   rowParams: ({ id = "" }) => ({ id }),
+  counts: [{ words: "count-total" }, { words: "count-unread", filters: { isRead: false } }],
   columns: {
     who: {
       value: (lead, reading) => ({

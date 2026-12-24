@@ -1,14 +1,15 @@
 "use client";
-import { Card, CardContent } from "@/components/ui/card";
+import { CardContent } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { usePage } from "@/lib/pages/PageProvider";
+import { BlockCard } from "@/lib/pages/block-card";
 
 import { over, type Run } from "./translation";
 
 export function RunProgress({ record }: { record: Run }) {
   const { words } = usePage().reading;
   return (
-    <Card>
+    <BlockCard>
       <CardContent>
         <Progress
           label={words("progress")}
@@ -17,6 +18,6 @@ export function RunProgress({ record }: { record: Run }) {
           readout="ratio"
         />
       </CardContent>
-    </Card>
+    </BlockCard>
   );
 }

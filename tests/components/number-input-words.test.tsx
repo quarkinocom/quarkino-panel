@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { act, fireEvent } from "@testing-library/react";
+import { fireEvent } from "@testing-library/react";
 import * as React from "react";
 
 import { NumberInput } from "../../src/components/ui/number-input.tsx";
@@ -48,14 +48,17 @@ test("the words line reads the figure and its unit, and is in the description", 
   view.unmount();
 });
 
-test("the words are spoken only once the typing rests", async () => {
+test("the words are drawn once, as the field's description", () => {
   const view = renderPanel(<Amount initial={null} />, { locale: "en" });
   const input = view.getByRole("textbox");
-  const live = [...view.container.querySelectorAll('[role="status"]')].at(-1)!;
   fireEvent.change(input, { target: { value: "2500" } });
-  assert.equal(live.textContent, "", "spoken on the keystroke");
-  await act(() => new Promise((resolve) => setTimeout(resolve, 900)));
-  assert.equal(live.textContent, "two thousand five hundred تومان");
+  const words = "two thousand five hundred تومان";
+  assert.ok(described(input).includes(words));
+  // Not a second, screen-reader-only copy beside it: read twice, copied twice.
+  const copies = [...view.container.querySelectorAll("*")].filter(
+    (node) => node.children.length === 0 && node.textContent === words,
+  );
+  assert.equal(copies.length, 1);
   view.unmount();
 });
 

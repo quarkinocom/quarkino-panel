@@ -3718,6 +3718,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/inventory/locations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List the stock locations
+         * @description The locations of the operator's organisations, the default first: what `POST /admin/inventory/transfers` takes as `fromLocationId` and `toLocationId`. A location of another organisation is not listed, as a transfer refuses it.
+         */
+        get: operations["listStockLocations"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/inventory/products/{entryId}/option-images": {
         parameters: {
             query?: never;
@@ -4534,7 +4554,7 @@ export interface paths {
         put?: never;
         /**
          * Upload media from the rich-text editor (multipart/form-data, field: file)
-         * @description Same pipeline as the media library; returns { assetId, kind, url } for the editor to embed. Media lives on our storage and is served via the /media proxy — no external links.
+         * @description The ordinary upload (`POST /admin/media`) with a smaller answer: the same permission (`media.create`), the same organisation, the same pipeline (WebP renditions, SVG sanitising, de-duplication of identical bytes) and the same asset row, so the file shows up in the media library like any other. It differs only in what it returns: `{ assetId, kind, url }` and status 200, where the ordinary upload answers 201 with the whole asset. `url` is the asset's default `url` (the WebP rendition of an image), the address to put in an `<img src>` of a rich-text body. It does no more than that: no renditions are made that the ordinary upload does not make, no scope or folder is set, and nothing is attached or cleaned up. A body that embeds the `url` keeps the asset out of the orphan report and refuses its delete, because the URL carries the asset id. Use it when the editor needs only the address; use `POST /admin/media` when the screen also needs the variants, the focal point or the alt text. Media lives on our storage and is served via the /media proxy, never an external link.
          */
         post: operations["uploadEditorMedia"];
         delete?: never;
@@ -4682,6 +4702,26 @@ export interface paths {
          */
         put: operations["setMediaPoster"];
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/media/{id}/private-link": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Mint a signed, short-lived link to a private file
+         * @description #158 E. Asks for `private_links.create` and for the permission of the content the file belongs to (a claim's evidence, `claims.list`; a comment's attachment, `ugc.view`; anything else, `media.view`), in the file's organisation. A file the operator may not open is 404, as on the public route. A case document, a submission's file and a payment receipt are 409: each is opened from its own record.
+         */
+        post: operations["mintMediaPrivateLink"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4984,6 +5024,26 @@ export interface paths {
         };
         /** Export the filtered subscribers as CSV */
         get: operations["exportNewsletterSubscribers"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/newsletter/subscribers/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * One newsletter subscriber
+         * @description In the shape of its list row, under the list's permission. The list is the instance's, so the read has no organisation to narrow by. Never carries a token hash.
+         */
+        get: operations["getNewsletterSubscriber"];
         put?: never;
         post?: never;
         delete?: never;
@@ -5345,7 +5405,7 @@ export interface paths {
         };
         /**
          * The notification providers per channel kind, with their typed settings
-         * @description Every provider an enabled module registers, grouped by channel kind, each with its `configFields`: `kind` (`text`, `secret`, `number`, `boolean` or `select`), `required`, `secret` (write-only: a channel's read answers `has<Field>` instead), `min`/`max` for a number, `options` for a choice, `pattern` for a string (the source of the very expression a save checks, with `patternMessageKey` naming the sentence for its shape) and `labelKey` for the label. An optional field is cleared by sending `null` (or `""` for text). The same declaration a channel write is validated against. Never paginated: the list is the code's, and an operator cannot add to it.
+         * @description Every provider an enabled module registers, grouped by channel kind, each with its `configFields`: `kind` (`text`, `secret`, `number`, `boolean` or `select`), `required`, `secret` (write-only: a channel's read answers `has<Field>` instead), `min`/`max` for a number, `options` for a choice, `pattern` for a string (the source of the very expression a save checks, with `patternMessageKey` naming the sentence for its shape) and `labelKey` for the label. An optional field is cleared by sending `null` (or `""` for text). Each channel kind also carries `limits`: the length limits the render path enforces (SMS: the body cut and what one part holds; chat: buttons and button data), each `null` where nothing is enforced, as for push and inbox. The same declaration a channel write is validated against. Never paginated: the list is the code's, and an operator cannot add to it.
          */
         get: operations["listNotificationProviders"];
         put?: never;
@@ -8013,6 +8073,238 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/storage/fallback": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Choose where a read goes when a file is missing at its location
+         * @description #158 B. For a migration's window: a read whose row's location answers that the object is not there (and only that: a refusal or a timeout is reported as it is) is answered from this location instead. Every such read is counted in `quarkino_storage_fallback_reads_total` and logged; alert on any increase. Null turns it off. The active location is refused (409 `storage.window_location_invalid`). Answers the status read. Audited.
+         */
+        put: operations["setStorageFallbackLocation"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/storage/locations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The storage locations configured in the panel
+         * @description Locations set here replace the environment's of the same name; a name the panel does not set is the environment's (`local`, `s3`, `MEDIA_TARGET_<NAME>_*`), listed by the status read. Never a credential: each carries a fingerprint of its access key id.
+         */
+        get: operations["listStorageLocations"];
+        put?: never;
+        /**
+         * Configure an S3-compatible storage location
+         * @description The credential is sealed on arrival and never returned. A name objects already live at (the environment's `s3`, or a named target) may be configured here only with the same endpoint and bucket: 409 `storage.location_holds_objects` otherwise. A location declared public that holds or receives private files is 409 `storage.location_receives_private_files`. Audited.
+         */
+        post: operations["createStorageLocation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/storage/locations/{name}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Remove a storage location
+         * @description Refused while any stored object's row names it (409 `storage.location_holds_objects`) or while it is the active, private, fallback or mirror location or an upload rule's target (409 `storage.location_in_use`). Audited.
+         */
+        delete: operations["deleteStorageLocation"];
+        options?: never;
+        head?: never;
+        /**
+         * Change a storage location
+         * @description Send the `revision` the change was made against; a stale one is 409 `common.changed_since_read`. The endpoint and bucket of a location that holds objects do not change (409 `storage.location_holds_objects`). The credential moves as a pair. Every process uses the new settings within fifteen seconds. Audited, each field from and to, a credential as its fingerprint.
+         */
+        patch: operations["updateStorageLocation"];
+        trace?: never;
+    };
+    "/admin/storage/locations/{name}/test": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Test a storage location: write, look up and delete a canary object
+         * @description Any configured location: the panel's, the environment's or the disk. Each step runs only if the one before succeeded, and says what the store answered when it refused. 200 whether or not the test passed: read `ok`. Audited.
+         */
+        post: operations["testStorageLocation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/storage/migrations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Migrations between locations, newest first
+         * @description #158 C. Every migration and dry run, with its progress counters, by cursor. Not cached.
+         */
+        get: operations["listStorageMigrations"];
+        put?: never;
+        /**
+         * Move every stored file from one location to another
+         * @description #158 C. Queues a migration the worker runs: every file of every kind whose row names the source (originals, renditions, upload staging objects, exports, imports, personal-data exports, legal documents) is copied to the target, read back and compared by SHA-256, and only then is its row moved. A row that changes while its files copy is taken again. Resumable: a restarted job finds only what is left. `dryRun` counts per kind and moves nothing. `activate` makes the target the active location once nothing is left (after a wait for every process to see it, and a last sweep). The source is never deleted here. One migration at a time (409 `storage.migration_in_progress`); two names for one store are refused (409 `storage.migration_same_store`), as is a public target while the source holds private files (409 `storage.migration_private_to_public`). 202 with the migration. Audited, and its end is audited in the name of whoever started it.
+         */
+        post: operations["startStorageMigration"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/storage/migrations/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * One migration and its progress
+         * @description #158 C. Rows found, moved, taken again and failed; objects and bytes copied; per kind for a dry run; and the source deletion step. The panel polls it. Not cached.
+         */
+        get: operations["getStorageMigration"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/storage/migrations/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Stop a migration between rows
+         * @description #158 C. The worker stops before its next row; every row already moved stays moved and its files stay at both locations. A migration that is not queued or running is 409 `storage.migration_not_running`. Audited.
+         */
+        post: operations["cancelStorageMigration"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/storage/migrations/{id}/delete-source": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Remove a completed migration's copies at the source
+         * @description #158 C. The separate, explicit step. Queues a job that removes at the source only the keys this migration copied or found already at the target, only where no row at the source still names the key, and only after checking the target still holds it. Refused unless the migration completed and was not a dry run (409 `storage.migration_not_completed`), once asked (409 `storage.source_deletion_requested`), and while the source is still the active, private, fallback or mirror location or an upload rule's target (409 `storage.source_in_use`). 202. Audited when asked and when done.
+         */
+        post: operations["clearStorageMigrationSource"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/storage/mirror": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Choose where every write and delete is repeated
+         * @description #158 B. Every object written from now on (an upload, a rendition, a generated document, a confirmed direct upload) is written here too, and every delete is repeated, so an erased file does not survive in the mirror. The primary write is the one that counts: a mirror that refuses is counted in `quarkino_storage_mirror_failures_total` and logged, never failing the write. Copies nothing written before it was set. A public location is refused (409 `storage.mirror_public`), as is the active location. Null turns it off. Answers the status read. Audited.
+         */
+        put: operations["setStorageMirrorLocation"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/storage/private-location": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Choose where private files and generated documents go
+         * @description Private uploads with no target in their rule, and every invoice, export, import and personal-data export, go here; null follows the active location. A public location is refused (409 `storage.private_location_public`). Moves nothing: every row keeps the location it was written to. Answers the status read. Audited.
+         */
+        put: operations["setStoragePrivateLocation"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/storage/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Where files are stored, and whether each store answers
+         * @description The active and private locations, every configured location with whether a canary object answered (at most three seconds each) and how many stored objects of each kind its rows name, rows that name no location yet, the fallback and mirror locations, and the migration between locations when one exists. Not cached.
+         */
+        get: operations["getStorageStatus"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/submissions/": {
         parameters: {
             query?: never;
@@ -8274,7 +8566,11 @@ export interface paths {
         get: operations["getTaxClass"];
         put?: never;
         post?: never;
-        delete?: never;
+        /**
+         * Delete a tax class nothing names
+         * @description Refused with 409 while a rate, a shipping method, a product or a content type's sale config names the class (the message says which, and how many), and for the default class, and with 403 to an operator acting in another organisation. Retire a class that is named with `PATCH` and `isActive: false`: it stays where it is and is refused to what does not have it yet.
+         */
+        delete: operations["deleteTaxClass"];
         options?: never;
         head?: never;
         /** Update a tax class */
@@ -12998,6 +13294,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/media/private/{token}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Download a private file through a signed, short-lived link
+         * @description The link is minted by `POST /admin/media/{id}/private-link` and is the whole credential: no session is asked for. Never cached; audited in the minter's name. Every failure, an expired, altered or foreign link included, is the same 404.
+         */
+        get: operations["streamPrivateMedia"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/media/uploads/local": {
         parameters: {
             query?: never;
@@ -13292,6 +13608,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/payments/redirect/{providerKey}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Send the payer to a gateway that takes a posted form
+         * @description An HTML page that posts the payer's browser to the gateway's own payment page, for the gateways that accept no plain link (Behpardakht Mellat, Iran Kish, Asan Pardakht). A payment started with one of them answers a `redirectUrl` here, so a client sends the browser to `redirectUrl` as for any other gateway. 404 for a reference the provider did not start or that is no longer waiting for a payment.
+         */
+        get: operations["redirectToGateway"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/payments/return/{providerKey}": {
         parameters: {
             query?: never;
@@ -13305,7 +13641,11 @@ export interface paths {
          */
         get: operations["returnFromGateway"];
         put?: never;
-        post?: never;
+        /**
+         * Return from a redirect payment gateway that posts the payer back
+         * @description The same return as the GET, for the bank gateways that send the payer back with an auto-submitted form (Saman, Mellat, Sadad and their peers). The form's fields and the query are read together and nothing in either is believed: the gateway is asked, its answer compared with the attempt's amount, and the attempt settled once. Redirects (303) as the GET does.
+         */
+        post: operations["postReturnFromGateway"];
         delete?: never;
         options?: never;
         head?: never;
@@ -14589,6 +14929,12 @@ export interface components {
             id: string;
         } | null;
         AdminOrder: {
+            agreedTerms?: {
+                effectiveAt: string | null;
+                key: string;
+                version: number;
+                versionId: string;
+            } | null;
             cancelledAt?: string | null;
             closedAt?: string | null;
             closedByAdminId?: string | null;
@@ -14778,7 +15124,41 @@ export interface components {
             }[];
             requiresShipping: boolean;
         };
+        /**
+         * @example {
+         *       "code": "EUR",
+         *       "isActive": true,
+         *       "isDefault": true,
+         *       "minorUnit": 2,
+         *       "name": "Euro",
+         *       "roundingMode": "HALF_UP",
+         *       "sortOrder": 0,
+         *       "symbol": "€",
+         *       "symbolPosition": "BEFORE"
+         *     }
+         */
+        Currency: {
+            code: string;
+            decimalSeparator?: string | null;
+            isActive?: boolean;
+            isDefault?: boolean;
+            minorUnit: number;
+            name: string;
+            /** @enum {string} */
+            roundingMode?: "HALF_UP" | "HALF_EVEN" | "DOWN" | "UP";
+            sortOrder?: number;
+            symbol: string;
+            /** @enum {string} */
+            symbolPosition: "BEFORE" | "AFTER";
+            thousandSeparator?: string | null;
+        };
         CustomerOrder: {
+            agreedTerms?: {
+                effectiveAt: string | null;
+                key: string;
+                version: number;
+                versionId: string;
+            } | null;
             cancelledAt?: string | null;
             closedAt?: string | null;
             consentMethod?: string | null;
@@ -14999,6 +15379,12 @@ export interface components {
             symbolPosition: "BEFORE" | "AFTER";
         };
         Order: {
+            agreedTerms?: {
+                effectiveAt: string | null;
+                key: string;
+                version: number;
+                versionId: string;
+            } | null;
             cancelledAt?: string | null;
             closedAt?: string | null;
             closedByAdminId?: string | null;
@@ -15084,6 +15470,22 @@ export interface components {
             unavailableAt?: string | null;
             unitPriceCents: number;
         };
+        Organisation: {
+            contactEmail?: string | null;
+            contactPhone?: string | null;
+            createdAt: string;
+            id: string;
+            isRoot: boolean;
+            key: string;
+            legalName?: string | null;
+            memberCount: number;
+            name: string;
+            registrationNumber?: string | null;
+            /** @enum {string} */
+            status: "ACTIVE" | "SUSPENDED" | "ARCHIVED";
+            vatId?: string | null;
+            vatIdCountry?: string | null;
+        };
         Price: {
             amountMinor?: number;
             approximate?: boolean;
@@ -15106,6 +15508,30 @@ export interface components {
             endsAt?: string | null;
             key?: string;
             originalMinor?: number;
+        };
+        ProductUnit: {
+            /** @enum {string} */
+            availability: "in_stock" | "reserved" | "sold";
+            code: string | null;
+            heightMm: number | null;
+            id: string;
+            isImplicit: boolean;
+            lengthMm: number | null;
+            lowStockThreshold: number | null;
+            /** @description Open by design — a variant's option values are keyed by the option fields of its product type, which operators define at runtime */
+            optionValues: {
+                [key: string]: unknown;
+            };
+            position: number;
+            quantity: number;
+            /** Format: date-time */
+            retiredAt: string | null;
+            saleFrom: string | null;
+            saleTo: string | null;
+            stopSellThreshold: number | null;
+            tracksQuantity: boolean;
+            weightGrams: number | null;
+            widthMm: number | null;
         };
         PublicEntry: {
             availableLocales?: {
@@ -15244,6 +15670,47 @@ export interface components {
             name: string;
             slug: string;
         };
+        Role: {
+            capabilities: string[];
+            description?: string | null;
+            id: string;
+            isSystem: boolean;
+            key: string;
+            level: number;
+            name: string;
+            sortOrder: number;
+            userCount: number;
+            /**
+             * Format: date-time
+             * @description Send it back with a change, so that a save over somebody else's is refused.
+             */
+            version: string;
+        };
+        Setting: {
+            /** @description Open by design — a setting's config follows its type (a SELECT's options, a NUMBER's bounds) */
+            config?: {
+                [key: string]: unknown;
+            } | null;
+            group: string;
+            /** @description Open by design — a setting's value is a string, number, boolean or null */
+            instanceValue?: unknown;
+            isPublic: boolean;
+            key: string;
+            label: string;
+            overridable: boolean;
+            overridden: boolean;
+            publishable: boolean;
+            sortOrder: number;
+            /** @enum {string} */
+            type: "TEXT" | "TEXTAREA" | "NUMBER" | "BOOLEAN" | "URL" | "EMAIL" | "PHONE" | "IMAGE" | "SELECT";
+            /** @description Open by design — a setting's value is a string, number, boolean or null */
+            value?: unknown;
+            /**
+             * Format: date-time
+             * @description Send it back with a change, so that a save over somebody else's is refused.
+             */
+            version: string;
+        };
         TermNode: {
             children: components["schemas"]["TermNode"][];
             depth: number;
@@ -15260,6 +15727,96 @@ export interface components {
             slug: string;
             sortOrder: number;
             specFormId?: string | null;
+        };
+        Transaction: {
+            amountMinor: number;
+            bankRef?: string | null;
+            cancelledAt?: string | null;
+            claimedAt?: string | null;
+            confirmedAt?: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            currencyCode: string;
+            direction?: string;
+            failedAt?: string | null;
+            id: string;
+            methodKey?: string | null;
+            opsFlag?: string | null;
+            providerKey: string;
+            providerRef?: string | null;
+            reason?: string | null;
+            receiptAssetId?: string | null;
+            relatedId?: string | null;
+            relatedType?: string | null;
+            status: string;
+            trackingCode?: string | null;
+            user?: components["schemas"]["Actor"];
+            userId?: string | null;
+        };
+        User: {
+            addresses: {
+                address1: string;
+                address2?: string | null;
+                city: string;
+                company?: string | null;
+                countryCode: string;
+                firstName?: string | null;
+                id: string;
+                isDefault: boolean;
+                label?: string | null;
+                lastName?: string | null;
+                phone?: string | null;
+                province?: string | null;
+                zip: string;
+            }[];
+            counts: {
+                addresses: number;
+                submissions: number;
+            };
+            /** Format: date-time */
+            createdAt: string;
+            deletedAt?: string | null;
+            email: string | null;
+            emailVerifiedAt?: string | null;
+            firstName?: string | null;
+            id: string;
+            identities?: {
+                label: string;
+                lastSeenAt: string | null;
+                /** Format: date-time */
+                linkedAt: string;
+                provider: string;
+                subject: string;
+                /** Format: date-time */
+                verifiedAt: string;
+            }[];
+            lastLoginAt?: string | null;
+            lastName?: string | null;
+            locale: string;
+            marketingConsent: boolean;
+            phone?: string | null;
+            phoneVerifiedAt?: string | null;
+            /** @enum {string} */
+            role: "CUSTOMER" | "ADMIN";
+            /** @enum {string} */
+            status: "ACTIVE" | "DISABLED";
+            /** Format: date-time */
+            updatedAt?: string;
+        };
+        Wallet: {
+            availableMinor: number;
+            balanceMinor?: number;
+            code: string;
+            currencyCode: string;
+            driftMinor?: number;
+            drifted?: boolean;
+            heldMinor?: number;
+            id: string;
+            isDefault?: boolean;
+            purpose?: string | null;
+            settledMinor?: number;
+            status?: string;
+            title: string;
         };
         fieldComputation: {
             args: (string | number | boolean | null | {
@@ -15847,7 +16404,7 @@ export interface operations {
                              *       "users:manage"
                              *     ]
                              */
-                            capabilities?: ("content:manage" | "media:manage" | "forms:manage" | "submissions:manage" | "orders:manage" | "order_reopen:manage" | "order_refund_resolve:manage" | "tax_confirm:manage" | "wallet_adjust:manage" | "second_factor_reset:manage" | "payments:review" | "coupon_release:manage" | "translation_review:manage" | "coupon_publish:manage" | "order_desk:manage" | "inventory_cost:manage" | "costing_policy:manage" | "stocktake:manage" | "stocktake_review:manage" | "claims:manage" | "subscriptions:manage" | "order_discounts:manage" | "order_payments:manage" | "order_unpublished:manage" | "shipping:manage" | "coupons:manage" | "newsletter:manage" | "menus:manage" | "taxonomy:manage" | "specs:manage" | "users:manage" | "organizations:manage" | "memberships:manage" | "settings:manage" | "notifications:manage" | "cases:manage" | "ugc:manage" | "impersonation:manage" | "impersonation_readonly:manage" | "features:manage" | "audit:read" | "personal_data:export" | "supervision:read" | "history:search" | "users:read" | "wallet_deposits:view" | "newsletter:view" | "service_clients:manage" | "realtime:view" | "broadcasts:manage" | "webhooks:manage" | "users:merge" | "content:read" | "content:author" | "media:read" | "media:author" | "notifications:author" | "order_desk:author" | "inventory_config:manage" | "orders:author" | "cases:author" | "orders:report" | "content:report" | "subscriptions:report" | "instance:manage" | "locales:manage")[];
+                            capabilities?: ("content:manage" | "media:manage" | "forms:manage" | "submissions:manage" | "orders:manage" | "order_reopen:manage" | "order_refund_resolve:manage" | "tax_confirm:manage" | "wallet_adjust:manage" | "second_factor_reset:manage" | "payments:review" | "coupon_release:manage" | "translation_review:manage" | "coupon_publish:manage" | "order_desk:manage" | "inventory_cost:manage" | "costing_policy:manage" | "stocktake:manage" | "stocktake_review:manage" | "claims:manage" | "subscriptions:manage" | "order_discounts:manage" | "order_payments:manage" | "order_unpublished:manage" | "shipping:manage" | "coupons:manage" | "newsletter:manage" | "menus:manage" | "taxonomy:manage" | "specs:manage" | "users:manage" | "organizations:manage" | "memberships:manage" | "settings:manage" | "notifications:manage" | "cases:manage" | "ugc:manage" | "impersonation:manage" | "impersonation_readonly:manage" | "features:manage" | "audit:read" | "personal_data:export" | "supervision:read" | "history:search" | "users:read" | "wallet_deposits:view" | "newsletter:view" | "service_clients:manage" | "realtime:view" | "storage:status" | "storage:configure" | "storage:migrate" | "media:private_link" | "broadcasts:manage" | "webhooks:manage" | "users:merge" | "content:read" | "content:author" | "media:read" | "media:author" | "notifications:author" | "order_desk:author" | "inventory_config:manage" | "orders:author" | "cases:author" | "orders:report" | "content:report" | "subscriptions:report" | "instance:manage" | "locales:manage")[];
                             /**
                              * @example rtl
                              * @enum {string}
@@ -15893,6 +16450,11 @@ export interface operations {
                             twoFactor?: {
                                 /** @example false */
                                 enabled: boolean;
+                                /**
+                                 * @description Whether at least one passkey is enrolled, so a client knows when a passkey step-up can be offered. `enabled` is true for a TOTP or a passkey.
+                                 * @example false
+                                 */
+                                hasPasskey?: boolean;
                                 /**
                                  * @example optional
                                  * @enum {string}
@@ -16001,7 +16563,7 @@ export interface operations {
                              *       "users:manage"
                              *     ]
                              */
-                            capabilities?: ("content:manage" | "media:manage" | "forms:manage" | "submissions:manage" | "orders:manage" | "order_reopen:manage" | "order_refund_resolve:manage" | "tax_confirm:manage" | "wallet_adjust:manage" | "second_factor_reset:manage" | "payments:review" | "coupon_release:manage" | "translation_review:manage" | "coupon_publish:manage" | "order_desk:manage" | "inventory_cost:manage" | "costing_policy:manage" | "stocktake:manage" | "stocktake_review:manage" | "claims:manage" | "subscriptions:manage" | "order_discounts:manage" | "order_payments:manage" | "order_unpublished:manage" | "shipping:manage" | "coupons:manage" | "newsletter:manage" | "menus:manage" | "taxonomy:manage" | "specs:manage" | "users:manage" | "organizations:manage" | "memberships:manage" | "settings:manage" | "notifications:manage" | "cases:manage" | "ugc:manage" | "impersonation:manage" | "impersonation_readonly:manage" | "features:manage" | "audit:read" | "personal_data:export" | "supervision:read" | "history:search" | "users:read" | "wallet_deposits:view" | "newsletter:view" | "service_clients:manage" | "realtime:view" | "broadcasts:manage" | "webhooks:manage" | "users:merge" | "content:read" | "content:author" | "media:read" | "media:author" | "notifications:author" | "order_desk:author" | "inventory_config:manage" | "orders:author" | "cases:author" | "orders:report" | "content:report" | "subscriptions:report" | "instance:manage" | "locales:manage")[];
+                            capabilities?: ("content:manage" | "media:manage" | "forms:manage" | "submissions:manage" | "orders:manage" | "order_reopen:manage" | "order_refund_resolve:manage" | "tax_confirm:manage" | "wallet_adjust:manage" | "second_factor_reset:manage" | "payments:review" | "coupon_release:manage" | "translation_review:manage" | "coupon_publish:manage" | "order_desk:manage" | "inventory_cost:manage" | "costing_policy:manage" | "stocktake:manage" | "stocktake_review:manage" | "claims:manage" | "subscriptions:manage" | "order_discounts:manage" | "order_payments:manage" | "order_unpublished:manage" | "shipping:manage" | "coupons:manage" | "newsletter:manage" | "menus:manage" | "taxonomy:manage" | "specs:manage" | "users:manage" | "organizations:manage" | "memberships:manage" | "settings:manage" | "notifications:manage" | "cases:manage" | "ugc:manage" | "impersonation:manage" | "impersonation_readonly:manage" | "features:manage" | "audit:read" | "personal_data:export" | "supervision:read" | "history:search" | "users:read" | "wallet_deposits:view" | "newsletter:view" | "service_clients:manage" | "realtime:view" | "storage:status" | "storage:configure" | "storage:migrate" | "media:private_link" | "broadcasts:manage" | "webhooks:manage" | "users:merge" | "content:read" | "content:author" | "media:read" | "media:author" | "notifications:author" | "order_desk:author" | "inventory_config:manage" | "orders:author" | "cases:author" | "orders:report" | "content:report" | "subscriptions:report" | "instance:manage" | "locales:manage")[];
                             /**
                              * @example rtl
                              * @enum {string}
@@ -16047,6 +16609,11 @@ export interface operations {
                             twoFactor?: {
                                 /** @example false */
                                 enabled: boolean;
+                                /**
+                                 * @description Whether at least one passkey is enrolled, so a client knows when a passkey step-up can be offered. `enabled` is true for a TOTP or a passkey.
+                                 * @example false
+                                 */
+                                hasPasskey?: boolean;
                                 /**
                                  * @example optional
                                  * @enum {string}
@@ -16121,7 +16688,7 @@ export interface operations {
                              *       "users:manage"
                              *     ]
                              */
-                            capabilities?: ("content:manage" | "media:manage" | "forms:manage" | "submissions:manage" | "orders:manage" | "order_reopen:manage" | "order_refund_resolve:manage" | "tax_confirm:manage" | "wallet_adjust:manage" | "second_factor_reset:manage" | "payments:review" | "coupon_release:manage" | "translation_review:manage" | "coupon_publish:manage" | "order_desk:manage" | "inventory_cost:manage" | "costing_policy:manage" | "stocktake:manage" | "stocktake_review:manage" | "claims:manage" | "subscriptions:manage" | "order_discounts:manage" | "order_payments:manage" | "order_unpublished:manage" | "shipping:manage" | "coupons:manage" | "newsletter:manage" | "menus:manage" | "taxonomy:manage" | "specs:manage" | "users:manage" | "organizations:manage" | "memberships:manage" | "settings:manage" | "notifications:manage" | "cases:manage" | "ugc:manage" | "impersonation:manage" | "impersonation_readonly:manage" | "features:manage" | "audit:read" | "personal_data:export" | "supervision:read" | "history:search" | "users:read" | "wallet_deposits:view" | "newsletter:view" | "service_clients:manage" | "realtime:view" | "broadcasts:manage" | "webhooks:manage" | "users:merge" | "content:read" | "content:author" | "media:read" | "media:author" | "notifications:author" | "order_desk:author" | "inventory_config:manage" | "orders:author" | "cases:author" | "orders:report" | "content:report" | "subscriptions:report" | "instance:manage" | "locales:manage")[];
+                            capabilities?: ("content:manage" | "media:manage" | "forms:manage" | "submissions:manage" | "orders:manage" | "order_reopen:manage" | "order_refund_resolve:manage" | "tax_confirm:manage" | "wallet_adjust:manage" | "second_factor_reset:manage" | "payments:review" | "coupon_release:manage" | "translation_review:manage" | "coupon_publish:manage" | "order_desk:manage" | "inventory_cost:manage" | "costing_policy:manage" | "stocktake:manage" | "stocktake_review:manage" | "claims:manage" | "subscriptions:manage" | "order_discounts:manage" | "order_payments:manage" | "order_unpublished:manage" | "shipping:manage" | "coupons:manage" | "newsletter:manage" | "menus:manage" | "taxonomy:manage" | "specs:manage" | "users:manage" | "organizations:manage" | "memberships:manage" | "settings:manage" | "notifications:manage" | "cases:manage" | "ugc:manage" | "impersonation:manage" | "impersonation_readonly:manage" | "features:manage" | "audit:read" | "personal_data:export" | "supervision:read" | "history:search" | "users:read" | "wallet_deposits:view" | "newsletter:view" | "service_clients:manage" | "realtime:view" | "storage:status" | "storage:configure" | "storage:migrate" | "media:private_link" | "broadcasts:manage" | "webhooks:manage" | "users:merge" | "content:read" | "content:author" | "media:read" | "media:author" | "notifications:author" | "order_desk:author" | "inventory_config:manage" | "orders:author" | "cases:author" | "orders:report" | "content:report" | "subscriptions:report" | "instance:manage" | "locales:manage")[];
                             /**
                              * @example rtl
                              * @enum {string}
@@ -16167,6 +16734,11 @@ export interface operations {
                             twoFactor?: {
                                 /** @example false */
                                 enabled: boolean;
+                                /**
+                                 * @description Whether at least one passkey is enrolled, so a client knows when a passkey step-up can be offered. `enabled` is true for a TOTP or a passkey.
+                                 * @example false
+                                 */
+                                hasPasskey?: boolean;
                                 /**
                                  * @example optional
                                  * @enum {string}
@@ -20411,6 +20983,8 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
+                /** @description A key the client chooses for this attempt, 16 to 128 characters (a UUID is the documented choice). A repeat with the same key is answered with the first attempt's status and body and `Idempotent-Replayed: true`, and the write happens once. */
+                "Idempotency-Key"?: string;
                 /** @description The languages the caller reads, best first (RFC 9110 q-values). The first one this instance has words for wins; anything else, or nothing, is the instance's default. `?locale=` beats it. Never refused: an unreadable value is the default. The answer names its language in `Content-Language`, and error `message`s are in it. */
                 "Accept-Language"?: components["parameters"]["AcceptLanguage"];
                 /** @description The key of the organisation the operator acts as, one of those `GET /me/organizations` lists. Absent: the instance's root organisation. An organisation that does not exist and one the operator is not in are both refused 403 `authz.organization_unknown_or_not_a_member`. */
@@ -20671,6 +21245,8 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
+                /** @description A key the client chooses for this attempt, 16 to 128 characters (a UUID is the documented choice). A repeat with the same key is answered with the first attempt's status and body and `Idempotent-Replayed: true`, and the write happens once. */
+                "Idempotency-Key"?: string;
                 /** @description The languages the caller reads, best first (RFC 9110 q-values). The first one this instance has words for wins; anything else, or nothing, is the instance's default. `?locale=` beats it. Never refused: an unreadable value is the default. The answer names its language in `Content-Language`, and error `message`s are in it. */
                 "Accept-Language"?: components["parameters"]["AcceptLanguage"];
                 /** @description The key of the organisation the operator acts as, one of those `GET /me/organizations` lists. Absent: the instance's root organisation. An organisation that does not exist and one the operator is not in are both refused 403 `authz.organization_unknown_or_not_a_member`. */
@@ -26438,21 +27014,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        currencies: {
-                            code: string;
-                            decimalSeparator?: string | null;
-                            isActive?: boolean;
-                            isDefault?: boolean;
-                            minorUnit: number;
-                            name: string;
-                            /** @enum {string} */
-                            roundingMode?: "HALF_UP" | "HALF_EVEN" | "DOWN" | "UP";
-                            sortOrder?: number;
-                            symbol: string;
-                            /** @enum {string} */
-                            symbolPosition: "BEFORE" | "AFTER";
-                            thousandSeparator?: string | null;
-                        }[];
+                        currencies: components["schemas"]["Currency"][];
                         /** @description The page actually returned. */
                         page: number;
                         /** @description The page size actually applied. */
@@ -26538,34 +27100,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /**
-                     * @example {
-                     *       "code": "EUR",
-                     *       "isActive": true,
-                     *       "isDefault": true,
-                     *       "minorUnit": 2,
-                     *       "name": "Euro",
-                     *       "roundingMode": "HALF_UP",
-                     *       "sortOrder": 0,
-                     *       "symbol": "€",
-                     *       "symbolPosition": "BEFORE"
-                     *     }
-                     */
-                    "application/json": {
-                        code: string;
-                        decimalSeparator?: string | null;
-                        isActive?: boolean;
-                        isDefault?: boolean;
-                        minorUnit: number;
-                        name: string;
-                        /** @enum {string} */
-                        roundingMode?: "HALF_UP" | "HALF_EVEN" | "DOWN" | "UP";
-                        sortOrder?: number;
-                        symbol: string;
-                        /** @enum {string} */
-                        symbolPosition: "BEFORE" | "AFTER";
-                        thousandSeparator?: string | null;
-                    };
+                    "application/json": components["schemas"]["Currency"];
                 };
             };
             /** @description Standard error envelope returned by every failing request. */
@@ -26638,34 +27173,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /**
-                     * @example {
-                     *       "code": "EUR",
-                     *       "isActive": true,
-                     *       "isDefault": true,
-                     *       "minorUnit": 2,
-                     *       "name": "Euro",
-                     *       "roundingMode": "HALF_UP",
-                     *       "sortOrder": 0,
-                     *       "symbol": "€",
-                     *       "symbolPosition": "BEFORE"
-                     *     }
-                     */
-                    "application/json": {
-                        code: string;
-                        decimalSeparator?: string | null;
-                        isActive?: boolean;
-                        isDefault?: boolean;
-                        minorUnit: number;
-                        name: string;
-                        /** @enum {string} */
-                        roundingMode?: "HALF_UP" | "HALF_EVEN" | "DOWN" | "UP";
-                        sortOrder?: number;
-                        symbol: string;
-                        /** @enum {string} */
-                        symbolPosition: "BEFORE" | "AFTER";
-                        thousandSeparator?: string | null;
-                    };
+                    "application/json": components["schemas"]["Currency"];
                 };
             };
             /** @description Standard error envelope returned by every failing request. */
@@ -26760,34 +27268,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /**
-                     * @example {
-                     *       "code": "EUR",
-                     *       "isActive": true,
-                     *       "isDefault": true,
-                     *       "minorUnit": 2,
-                     *       "name": "Euro",
-                     *       "roundingMode": "HALF_UP",
-                     *       "sortOrder": 0,
-                     *       "symbol": "€",
-                     *       "symbolPosition": "BEFORE"
-                     *     }
-                     */
-                    "application/json": {
-                        code: string;
-                        decimalSeparator?: string | null;
-                        isActive?: boolean;
-                        isDefault?: boolean;
-                        minorUnit: number;
-                        name: string;
-                        /** @enum {string} */
-                        roundingMode?: "HALF_UP" | "HALF_EVEN" | "DOWN" | "UP";
-                        sortOrder?: number;
-                        symbol: string;
-                        /** @enum {string} */
-                        symbolPosition: "BEFORE" | "AFTER";
-                        thousandSeparator?: string | null;
-                    };
+                    "application/json": components["schemas"]["Currency"];
                 };
             };
             /** @description Standard error envelope returned by every failing request. */
@@ -28379,6 +28860,8 @@ export interface operations {
                             createdAt?: string;
                             /** Format: date-time */
                             effectiveAt?: string | null;
+                            /** @description The version's id: what an order's `agreedTerms.versionId` names (F-522). */
+                            id?: string;
                             /** @description The version in force now: the effective one with the latest date. */
                             isCurrent?: boolean;
                             /** Format: date-time */
@@ -28477,6 +28960,8 @@ export interface operations {
                             createdAt?: string;
                             /** Format: date-time */
                             effectiveAt?: string | null;
+                            /** @description The version's id: what an order's `agreedTerms.versionId` names (F-522). */
+                            id?: string;
                             /** @description The version in force now: the effective one with the latest date. */
                             isCurrent?: boolean;
                             /** Format: date-time */
@@ -28584,6 +29069,8 @@ export interface operations {
                             createdAt?: string;
                             /** Format: date-time */
                             effectiveAt?: string | null;
+                            /** @description The version's id: what an order's `agreedTerms.versionId` names (F-522). */
+                            id?: string;
                             /** @description The version in force now: the effective one with the latest date. */
                             isCurrent?: boolean;
                             /** Format: date-time */
@@ -28684,6 +29171,8 @@ export interface operations {
                         createdAt?: string;
                         /** Format: date-time */
                         effectiveAt?: string | null;
+                        /** @description The version's id: what an order's `agreedTerms.versionId` names (F-522). */
+                        id?: string;
                         /** @description The version in force now: the effective one with the latest date. */
                         isCurrent: boolean;
                         /** Format: date-time */
@@ -28802,6 +29291,8 @@ export interface operations {
                         createdAt?: string;
                         /** Format: date-time */
                         effectiveAt?: string | null;
+                        /** @description The version's id: what an order's `agreedTerms.versionId` names (F-522). */
+                        id?: string;
                         /** @description The version in force now: the effective one with the latest date. */
                         isCurrent: boolean;
                         /** Format: date-time */
@@ -28906,6 +29397,8 @@ export interface operations {
                         createdAt?: string;
                         /** Format: date-time */
                         effectiveAt?: string | null;
+                        /** @description The version's id: what an order's `agreedTerms.versionId` names (F-522). */
+                        id?: string;
                         /** @description The version in force now: the effective one with the latest date. */
                         isCurrent: boolean;
                         /** Format: date-time */
@@ -40475,6 +40968,59 @@ export interface operations {
             429: components["responses"]["RateLimited"];
         };
     };
+    listStockLocations: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The languages the caller reads, best first (RFC 9110 q-values). The first one this instance has words for wins; anything else, or nothing, is the instance's default. `?locale=` beats it. Never refused: an unreadable value is the default. The answer names its language in `Content-Language`, and error `message`s are in it. */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+                /** @description The key of the organisation the operator acts as, one of those `GET /me/organizations` lists. Absent: the instance's root organisation. An organisation that does not exist and one the operator is not in are both refused 403 `authz.organization_unknown_or_not_a_member`. */
+                "X-Organization"?: components["parameters"]["ActingOrganization"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Default Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        locations: {
+                            id: string;
+                            /** @description The location a movement lands in when nothing names one. */
+                            isDefault: boolean;
+                            key: string;
+                            name: string;
+                            organizationId: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Standard error envelope returned by every failing request. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Standard error envelope returned by every failing request. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            429: components["responses"]["RateLimited"];
+        };
+    };
     listProductOptionImages: {
         parameters: {
             query?: never;
@@ -40665,30 +41211,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        units: {
-                            /** @enum {string} */
-                            availability: "in_stock" | "reserved" | "sold";
-                            code: string | null;
-                            heightMm: number | null;
-                            id: string;
-                            isImplicit: boolean;
-                            lengthMm: number | null;
-                            lowStockThreshold: number | null;
-                            /** @description Open by design — a variant's option values are keyed by the option fields of its product type, which operators define at runtime */
-                            optionValues: {
-                                [key: string]: unknown;
-                            };
-                            position: number;
-                            quantity: number;
-                            /** Format: date-time */
-                            retiredAt: string | null;
-                            saleFrom: string | null;
-                            saleTo: string | null;
-                            stopSellThreshold: number | null;
-                            tracksQuantity: boolean;
-                            weightGrams: number | null;
-                            widthMm: number | null;
-                        }[];
+                        units: components["schemas"]["ProductUnit"][];
                     };
                 };
             };
@@ -40796,30 +41319,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        unit: {
-                            /** @enum {string} */
-                            availability: "in_stock" | "reserved" | "sold";
-                            code: string | null;
-                            heightMm: number | null;
-                            id: string;
-                            isImplicit: boolean;
-                            lengthMm: number | null;
-                            lowStockThreshold: number | null;
-                            /** @description Open by design — a variant's option values are keyed by the option fields of its product type, which operators define at runtime */
-                            optionValues: {
-                                [key: string]: unknown;
-                            };
-                            position: number;
-                            quantity: number;
-                            /** Format: date-time */
-                            retiredAt: string | null;
-                            saleFrom: string | null;
-                            saleTo: string | null;
-                            stopSellThreshold: number | null;
-                            tracksQuantity: boolean;
-                            weightGrams: number | null;
-                            widthMm: number | null;
-                        };
+                        unit: components["schemas"]["ProductUnit"];
                     };
                 };
             };
@@ -42198,30 +42698,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        unit: {
-                            /** @enum {string} */
-                            availability: "in_stock" | "reserved" | "sold";
-                            code: string | null;
-                            heightMm: number | null;
-                            id: string;
-                            isImplicit: boolean;
-                            lengthMm: number | null;
-                            lowStockThreshold: number | null;
-                            /** @description Open by design — a variant's option values are keyed by the option fields of its product type, which operators define at runtime */
-                            optionValues: {
-                                [key: string]: unknown;
-                            };
-                            position: number;
-                            quantity: number;
-                            /** Format: date-time */
-                            retiredAt: string | null;
-                            saleFrom: string | null;
-                            saleTo: string | null;
-                            stopSellThreshold: number | null;
-                            tracksQuantity: boolean;
-                            weightGrams: number | null;
-                            widthMm: number | null;
-                        };
+                        unit: components["schemas"]["ProductUnit"];
                     };
                 };
             };
@@ -42431,30 +42908,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        unit: {
-                            /** @enum {string} */
-                            availability: "in_stock" | "reserved" | "sold";
-                            code: string | null;
-                            heightMm: number | null;
-                            id: string;
-                            isImplicit: boolean;
-                            lengthMm: number | null;
-                            lowStockThreshold: number | null;
-                            /** @description Open by design — a variant's option values are keyed by the option fields of its product type, which operators define at runtime */
-                            optionValues: {
-                                [key: string]: unknown;
-                            };
-                            position: number;
-                            quantity: number;
-                            /** Format: date-time */
-                            retiredAt: string | null;
-                            saleFrom: string | null;
-                            saleTo: string | null;
-                            stopSellThreshold: number | null;
-                            tracksQuantity: boolean;
-                            weightGrams: number | null;
-                            widthMm: number | null;
-                        };
+                        unit: components["schemas"]["ProductUnit"];
                     };
                 };
             };
@@ -42549,30 +43003,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        unit: {
-                            /** @enum {string} */
-                            availability: "in_stock" | "reserved" | "sold";
-                            code: string | null;
-                            heightMm: number | null;
-                            id: string;
-                            isImplicit: boolean;
-                            lengthMm: number | null;
-                            lowStockThreshold: number | null;
-                            /** @description Open by design — a variant's option values are keyed by the option fields of its product type, which operators define at runtime */
-                            optionValues: {
-                                [key: string]: unknown;
-                            };
-                            position: number;
-                            quantity: number;
-                            /** Format: date-time */
-                            retiredAt: string | null;
-                            saleFrom: string | null;
-                            saleTo: string | null;
-                            stopSellThreshold: number | null;
-                            tracksQuantity: boolean;
-                            weightGrams: number | null;
-                            widthMm: number | null;
-                        };
+                        unit: components["schemas"]["ProductUnit"];
                     };
                 };
             };
@@ -42654,30 +43085,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        unit: {
-                            /** @enum {string} */
-                            availability: "in_stock" | "reserved" | "sold";
-                            code: string | null;
-                            heightMm: number | null;
-                            id: string;
-                            isImplicit: boolean;
-                            lengthMm: number | null;
-                            lowStockThreshold: number | null;
-                            /** @description Open by design — a variant's option values are keyed by the option fields of its product type, which operators define at runtime */
-                            optionValues: {
-                                [key: string]: unknown;
-                            };
-                            position: number;
-                            quantity: number;
-                            /** Format: date-time */
-                            retiredAt: string | null;
-                            saleFrom: string | null;
-                            saleTo: string | null;
-                            stopSellThreshold: number | null;
-                            tracksQuantity: boolean;
-                            weightGrams: number | null;
-                            widthMm: number | null;
-                        };
+                        unit: components["schemas"]["ProductUnit"];
                     };
                 };
             };
@@ -46054,6 +46462,15 @@ export interface operations {
                 };
             };
             /** @description Standard error envelope returned by every failing request. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Standard error envelope returned by every failing request. */
             413: {
                 headers: {
                     [name: string]: unknown;
@@ -46142,6 +46559,15 @@ export interface operations {
             };
             /** @description Standard error envelope returned by every failing request. */
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Standard error envelope returned by every failing request. */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -46834,6 +47260,15 @@ export interface operations {
                 };
             };
             /** @description Standard error envelope returned by every failing request. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Standard error envelope returned by every failing request. */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -46908,6 +47343,96 @@ export interface operations {
             };
             /** @description Standard error envelope returned by every failing request. */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            429: components["responses"]["RateLimited"];
+        };
+    };
+    mintMediaPrivateLink: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The languages the caller reads, best first (RFC 9110 q-values). The first one this instance has words for wins; anything else, or nothing, is the instance's default. `?locale=` beats it. Never refused: an unreadable value is the default. The answer names its language in `Content-Language`, and error `message`s are in it. */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+                /** @description The key of the organisation the operator acts as, one of those `GET /me/organizations` lists. Absent: the instance's root organisation. An organisation that does not exist and one the operator is not in are both refused 403 `authz.organization_unknown_or_not_a_member`. */
+                "X-Organization"?: components["parameters"]["ActingOrganization"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /**
+                     * @description `original`, or the name of one of the asset's renditions.
+                     * @default original
+                     */
+                    variant?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Default Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: date-time */
+                        expiresAt: string;
+                        expiresInSeconds: number;
+                        /** @description A path on this API; open it without a session before it expires. */
+                        url: string;
+                        variant: string;
+                    };
+                };
+            };
+            /** @description Standard error envelope returned by every failing request. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Standard error envelope returned by every failing request. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Standard error envelope returned by every failing request. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Standard error envelope returned by every failing request. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Standard error envelope returned by every failing request. */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -49040,6 +49565,80 @@ export interface operations {
             429: components["responses"]["RateLimited"];
         };
     };
+    getNewsletterSubscriber: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The languages the caller reads, best first (RFC 9110 q-values). The first one this instance has words for wins; anything else, or nothing, is the instance's default. `?locale=` beats it. Never refused: an unreadable value is the default. The answer names its language in `Content-Language`, and error `message`s are in it. */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+                /** @description The key of the organisation the operator acts as, one of those `GET /me/organizations` lists. Absent: the instance's root organisation. An organisation that does not exist and one the operator is not in are both refused 403 `authz.organization_unknown_or_not_a_member`. */
+                "X-Organization"?: components["parameters"]["ActingOrganization"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Default Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        confirmedAt?: string | null;
+                        consentStatus?: string;
+                        createdAt?: string;
+                        email?: string;
+                        id?: string;
+                        source?: string;
+                        unsubscribedAt?: string | null;
+                        user?: components["schemas"]["Actor"];
+                        userId?: string | null;
+                    };
+                };
+            };
+            /** @description Standard error envelope returned by every failing request. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Standard error envelope returned by every failing request. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Standard error envelope returned by every failing request. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Standard error envelope returned by every failing request. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            429: components["responses"]["RateLimited"];
+        };
+    };
     listNotificationChannels: {
         parameters: {
             query?: never;
@@ -49079,6 +49678,7 @@ export interface operations {
                                 pattern?: string;
                                 patternMessageKey?: string;
                                 required?: boolean;
+                                scopesSecret?: boolean;
                                 secret?: boolean;
                                 systemOwned?: boolean;
                                 /** @enum {string} */
@@ -49207,6 +49807,7 @@ export interface operations {
                             pattern?: string;
                             patternMessageKey?: string;
                             required?: boolean;
+                            scopesSecret?: boolean;
                             secret?: boolean;
                             systemOwned?: boolean;
                             /** @enum {string} */
@@ -49346,6 +49947,7 @@ export interface operations {
                             pattern?: string;
                             patternMessageKey?: string;
                             required?: boolean;
+                            scopesSecret?: boolean;
                             secret?: boolean;
                             systemOwned?: boolean;
                             /** @enum {string} */
@@ -49541,6 +50143,7 @@ export interface operations {
                             pattern?: string;
                             patternMessageKey?: string;
                             required?: boolean;
+                            scopesSecret?: boolean;
                             secret?: boolean;
                             systemOwned?: boolean;
                             /** @enum {string} */
@@ -50365,6 +50968,14 @@ export interface operations {
                                 label: string;
                                 /** @enum {string} */
                                 smsForm?: "pattern" | "text" | "either";
+                                variableInfo: {
+                                    /** @description What a value looks like; null where no honest example exists. */
+                                    example: string | null;
+                                    /** @description The catalogue key of the variable's label, `notification.variable.<name>`. */
+                                    labelKey: string;
+                                    /** @description The placeholder: `{{name}}`. */
+                                    name: string;
+                                }[];
                                 variables: string[];
                             }[];
                             /** @enum {string} */
@@ -50455,6 +51066,14 @@ export interface operations {
                         label: string;
                         /** @enum {string} */
                         smsForm?: "pattern" | "text" | "either";
+                        variableInfo: {
+                            /** @description What a value looks like; null where no honest example exists. */
+                            example: string | null;
+                            /** @description The catalogue key of the variable's label, `notification.variable.<name>`. */
+                            labelKey: string;
+                            /** @description The placeholder: `{{name}}`. */
+                            name: string;
+                        }[];
                         variables: string[];
                     };
                 };
@@ -50543,6 +51162,14 @@ export interface operations {
                         label: string;
                         /** @enum {string} */
                         smsForm?: "pattern" | "text" | "either";
+                        variableInfo: {
+                            /** @description What a value looks like; null where no honest example exists. */
+                            example: string | null;
+                            /** @description The catalogue key of the variable's label, `notification.variable.<name>`. */
+                            labelKey: string;
+                            /** @description The placeholder: `{{name}}`. */
+                            name: string;
+                        }[];
                         variables: string[];
                     };
                 };
@@ -50649,6 +51276,14 @@ export interface operations {
                         label: string;
                         /** @enum {string} */
                         smsForm?: "pattern" | "text" | "either";
+                        variableInfo: {
+                            /** @description What a value looks like; null where no honest example exists. */
+                            example: string | null;
+                            /** @description The catalogue key of the variable's label, `notification.variable.<name>`. */
+                            labelKey: string;
+                            /** @description The placeholder: `{{name}}`. */
+                            name: string;
+                        }[];
                         variables: string[];
                     };
                 };
@@ -50753,6 +51388,14 @@ export interface operations {
                         label: string;
                         /** @enum {string} */
                         smsForm?: "pattern" | "text" | "either";
+                        variableInfo: {
+                            /** @description What a value looks like; null where no honest example exists. */
+                            example: string | null;
+                            /** @description The catalogue key of the variable's label, `notification.variable.<name>`. */
+                            labelKey: string;
+                            /** @description The placeholder: `{{name}}`. */
+                            name: string;
+                        }[];
                         variables: string[];
                     };
                 };
@@ -50857,6 +51500,14 @@ export interface operations {
                         label: string;
                         /** @enum {string} */
                         smsForm?: "pattern" | "text" | "either";
+                        variableInfo: {
+                            /** @description What a value looks like; null where no honest example exists. */
+                            example: string | null;
+                            /** @description The catalogue key of the variable's label, `notification.variable.<name>`. */
+                            labelKey: string;
+                            /** @description The placeholder: `{{name}}`. */
+                            name: string;
+                        }[];
                         variables: string[];
                     };
                 };
@@ -50953,6 +51604,14 @@ export interface operations {
                         label: string;
                         /** @enum {string} */
                         smsForm?: "pattern" | "text" | "either";
+                        variableInfo: {
+                            /** @description What a value looks like; null where no honest example exists. */
+                            example: string | null;
+                            /** @description The catalogue key of the variable's label, `notification.variable.<name>`. */
+                            labelKey: string;
+                            /** @description The placeholder: `{{name}}`. */
+                            name: string;
+                        }[];
                         variables: string[];
                     };
                 };
@@ -51044,6 +51703,14 @@ export interface operations {
                         subject: string;
                         supportsButtons?: boolean;
                         supportsPattern?: boolean;
+                        variableInfo: {
+                            /** @description What a value looks like; null where no honest example exists. */
+                            example: string | null;
+                            /** @description The catalogue key of the variable's label, `notification.variable.<name>`. */
+                            labelKey: string;
+                            /** @description The placeholder: `{{name}}`. */
+                            name: string;
+                        }[];
                         variables: string[];
                     };
                 };
@@ -51149,6 +51816,14 @@ export interface operations {
                         subject: string;
                         supportsButtons?: boolean;
                         supportsPattern?: boolean;
+                        variableInfo: {
+                            /** @description What a value looks like; null where no honest example exists. */
+                            example: string | null;
+                            /** @description The catalogue key of the variable's label, `notification.variable.<name>`. */
+                            labelKey: string;
+                            /** @description The placeholder: `{{name}}`. */
+                            name: string;
+                        }[];
                         variables: string[];
                     };
                 };
@@ -51361,6 +52036,14 @@ export interface operations {
                         subject: string;
                         supportsButtons?: boolean;
                         supportsPattern?: boolean;
+                        variableInfo: {
+                            /** @description What a value looks like; null where no honest example exists. */
+                            example: string | null;
+                            /** @description The catalogue key of the variable's label, `notification.variable.<name>`. */
+                            labelKey: string;
+                            /** @description The placeholder: `{{name}}`. */
+                            name: string;
+                        }[];
                         variables: string[];
                     };
                 };
@@ -51580,6 +52263,26 @@ export interface operations {
                     "application/json": {
                         channels: {
                             kind: string;
+                            /** @description What this kind holds a message to. `null` means nothing enforces a limit: push and inbox have none beyond the template's own field size, and chat has none on the text. */
+                            limits: {
+                                /** @description Characters (code points) a rendered body is cut to; a longer body ends in `…` and the delivery records that it was cut. Null: not cut. Only SMS (480). */
+                                bodyMaxChars: number | null;
+                                /** @description Chat only: bytes (UTF-8) a button's `data` may hold. */
+                                buttonDataMaxBytes: number | null;
+                                /** @description Chat only: buttons one message may carry. A template with more is refused. */
+                                buttonsMax: number | null;
+                                /** @description SMS only: what one part holds, in septets (gsm7) or UTF-16 units (ucs2), alone (`single`) and in each part of several (`each`). */
+                                smsParts: {
+                                    gsm7: {
+                                        each: number;
+                                        single: number;
+                                    };
+                                    ucs2: {
+                                        each: number;
+                                        single: number;
+                                    };
+                                } | null;
+                            };
                             providers: {
                                 configFields: {
                                     identity?: boolean;
@@ -51593,6 +52296,7 @@ export interface operations {
                                     pattern?: string;
                                     patternMessageKey?: string;
                                     required?: boolean;
+                                    scopesSecret?: boolean;
                                     secret?: boolean;
                                     systemOwned?: boolean;
                                     /** @enum {string} */
@@ -53207,6 +53911,7 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
+                /** @description The `version` of the draft order as last read (the order's `version` field; for `convertReservation`, the draft named by `orderId`). A write made from an older read is 409 `order_desk.version_stale`. With no header at all, a draft write is 400 `validation.failed` and `convertReservation` is 422 `order_desk.version_required`. Every accepted write raises the version. */
                 "if-match": string;
                 /** @description The languages the caller reads, best first (RFC 9110 q-values). The first one this instance has words for wins; anything else, or nothing, is the instance's default. `?locale=` beats it. Never refused: an unreadable value is the default. The answer names its language in `Content-Language`, and error `message`s are in it. */
                 "Accept-Language"?: components["parameters"]["AcceptLanguage"];
@@ -53307,6 +54012,7 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
+                /** @description The `version` of the draft order as last read (the order's `version` field; for `convertReservation`, the draft named by `orderId`). A write made from an older read is 409 `order_desk.version_stale`. With no header at all, a draft write is 400 `validation.failed` and `convertReservation` is 422 `order_desk.version_required`. Every accepted write raises the version. */
                 "if-match": string;
                 /** @description The languages the caller reads, best first (RFC 9110 q-values). The first one this instance has words for wins; anything else, or nothing, is the instance's default. `?locale=` beats it. Never refused: an unreadable value is the default. The answer names its language in `Content-Language`, and error `message`s are in it. */
                 "Accept-Language"?: components["parameters"]["AcceptLanguage"];
@@ -53429,6 +54135,7 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
+                /** @description The `version` of the draft order as last read (the order's `version` field; for `convertReservation`, the draft named by `orderId`). A write made from an older read is 409 `order_desk.version_stale`. With no header at all, a draft write is 400 `validation.failed` and `convertReservation` is 422 `order_desk.version_required`. Every accepted write raises the version. */
                 "if-match": string;
                 /** @description The languages the caller reads, best first (RFC 9110 q-values). The first one this instance has words for wins; anything else, or nothing, is the instance's default. `?locale=` beats it. Never refused: an unreadable value is the default. The answer names its language in `Content-Language`, and error `message`s are in it. */
                 "Accept-Language"?: components["parameters"]["AcceptLanguage"];
@@ -53541,6 +54248,7 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
+                /** @description The `version` of the draft order as last read (the order's `version` field; for `convertReservation`, the draft named by `orderId`). A write made from an older read is 409 `order_desk.version_stale`. With no header at all, a draft write is 400 `validation.failed` and `convertReservation` is 422 `order_desk.version_required`. Every accepted write raises the version. */
                 "if-match": string;
                 /** @description The languages the caller reads, best first (RFC 9110 q-values). The first one this instance has words for wins; anything else, or nothing, is the instance's default. `?locale=` beats it. Never refused: an unreadable value is the default. The answer names its language in `Content-Language`, and error `message`s are in it. */
                 "Accept-Language"?: components["parameters"]["AcceptLanguage"];
@@ -53645,6 +54353,7 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
+                /** @description The `version` of the draft order as last read (the order's `version` field; for `convertReservation`, the draft named by `orderId`). A write made from an older read is 409 `order_desk.version_stale`. With no header at all, a draft write is 400 `validation.failed` and `convertReservation` is 422 `order_desk.version_required`. Every accepted write raises the version. */
                 "if-match": string;
                 /** @description The languages the caller reads, best first (RFC 9110 q-values). The first one this instance has words for wins; anything else, or nothing, is the instance's default. `?locale=` beats it. Never refused: an unreadable value is the default. The answer names its language in `Content-Language`, and error `message`s are in it. */
                 "Accept-Language"?: components["parameters"]["AcceptLanguage"];
@@ -53755,6 +54464,7 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
+                /** @description The `version` of the draft order as last read (the order's `version` field; for `convertReservation`, the draft named by `orderId`). A write made from an older read is 409 `order_desk.version_stale`. With no header at all, a draft write is 400 `validation.failed` and `convertReservation` is 422 `order_desk.version_required`. Every accepted write raises the version. */
                 "if-match": string;
                 /** @description The languages the caller reads, best first (RFC 9110 q-values). The first one this instance has words for wins; anything else, or nothing, is the instance's default. `?locale=` beats it. Never refused: an unreadable value is the default. The answer names its language in `Content-Language`, and error `message`s are in it. */
                 "Accept-Language"?: components["parameters"]["AcceptLanguage"];
@@ -53860,6 +54570,7 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
+                /** @description The `version` of the draft order as last read (the order's `version` field; for `convertReservation`, the draft named by `orderId`). A write made from an older read is 409 `order_desk.version_stale`. With no header at all, a draft write is 400 `validation.failed` and `convertReservation` is 422 `order_desk.version_required`. Every accepted write raises the version. */
                 "if-match": string;
                 /** @description The languages the caller reads, best first (RFC 9110 q-values). The first one this instance has words for wins; anything else, or nothing, is the instance's default. `?locale=` beats it. Never refused: an unreadable value is the default. The answer names its language in `Content-Language`, and error `message`s are in it. */
                 "Accept-Language"?: components["parameters"]["AcceptLanguage"];
@@ -53963,6 +54674,7 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
+                /** @description The `version` of the draft order as last read (the order's `version` field; for `convertReservation`, the draft named by `orderId`). A write made from an older read is 409 `order_desk.version_stale`. With no header at all, a draft write is 400 `validation.failed` and `convertReservation` is 422 `order_desk.version_required`. Every accepted write raises the version. */
                 "if-match": string;
                 /** @description A key the client chooses for this attempt, 16 to 128 characters (a UUID is the documented choice). A repeat with the same key is answered with the first attempt's status and body and `Idempotent-Replayed: true`, and the write happens once. */
                 "Idempotency-Key"?: string;
@@ -54081,6 +54793,7 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
+                /** @description The `version` of the draft order as last read (the order's `version` field; for `convertReservation`, the draft named by `orderId`). A write made from an older read is 409 `order_desk.version_stale`. With no header at all, a draft write is 400 `validation.failed` and `convertReservation` is 422 `order_desk.version_required`. Every accepted write raises the version. */
                 "if-match": string;
                 /** @description A key the client chooses for this attempt, 16 to 128 characters (a UUID is the documented choice). A repeat with the same key is answered with the first attempt's status and body and `Idempotent-Replayed: true`, and the write happens once. */
                 "Idempotency-Key"?: string;
@@ -54195,6 +54908,7 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
+                /** @description The `version` of the draft order as last read (the order's `version` field; for `convertReservation`, the draft named by `orderId`). A write made from an older read is 409 `order_desk.version_stale`. With no header at all, a draft write is 400 `validation.failed` and `convertReservation` is 422 `order_desk.version_required`. Every accepted write raises the version. */
                 "if-match": string;
                 /** @description The languages the caller reads, best first (RFC 9110 q-values). The first one this instance has words for wins; anything else, or nothing, is the instance's default. `?locale=` beats it. Never refused: an unreadable value is the default. The answer names its language in `Content-Language`, and error `message`s are in it. */
                 "Accept-Language"?: components["parameters"]["AcceptLanguage"];
@@ -54300,6 +55014,7 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
+                /** @description The `version` of the draft order as last read (the order's `version` field; for `convertReservation`, the draft named by `orderId`). A write made from an older read is 409 `order_desk.version_stale`. With no header at all, a draft write is 400 `validation.failed` and `convertReservation` is 422 `order_desk.version_required`. Every accepted write raises the version. */
                 "if-match": string;
                 /** @description A key the client chooses for this attempt, 16 to 128 characters (a UUID is the documented choice). A repeat with the same key is answered with the first attempt's status and body and `Idempotent-Replayed: true`, and the write happens once. */
                 "Idempotency-Key"?: string;
@@ -54414,6 +55129,7 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
+                /** @description The `version` of the draft order as last read (the order's `version` field; for `convertReservation`, the draft named by `orderId`). A write made from an older read is 409 `order_desk.version_stale`. With no header at all, a draft write is 400 `validation.failed` and `convertReservation` is 422 `order_desk.version_required`. Every accepted write raises the version. */
                 "if-match": string;
                 /** @description The languages the caller reads, best first (RFC 9110 q-values). The first one this instance has words for wins; anything else, or nothing, is the instance's default. `?locale=` beats it. Never refused: an unreadable value is the default. The answer names its language in `Content-Language`, and error `message`s are in it. */
                 "Accept-Language"?: components["parameters"]["AcceptLanguage"];
@@ -54524,6 +55240,7 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
+                /** @description The `version` of the draft order as last read (the order's `version` field; for `convertReservation`, the draft named by `orderId`). A write made from an older read is 409 `order_desk.version_stale`. With no header at all, a draft write is 400 `validation.failed` and `convertReservation` is 422 `order_desk.version_required`. Every accepted write raises the version. */
                 "if-match": string;
                 /** @description The languages the caller reads, best first (RFC 9110 q-values). The first one this instance has words for wins; anything else, or nothing, is the instance's default. `?locale=` beats it. Never refused: an unreadable value is the default. The answer names its language in `Content-Language`, and error `message`s are in it. */
                 "Accept-Language"?: components["parameters"]["AcceptLanguage"];
@@ -54636,6 +55353,7 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
+                /** @description The `version` of the draft order as last read (the order's `version` field; for `convertReservation`, the draft named by `orderId`). A write made from an older read is 409 `order_desk.version_stale`. With no header at all, a draft write is 400 `validation.failed` and `convertReservation` is 422 `order_desk.version_required`. Every accepted write raises the version. */
                 "if-match": string;
                 /** @description The languages the caller reads, best first (RFC 9110 q-values). The first one this instance has words for wins; anything else, or nothing, is the instance's default. `?locale=` beats it. Never refused: an unreadable value is the default. The answer names its language in `Content-Language`, and error `message`s are in it. */
                 "Accept-Language"?: components["parameters"]["AcceptLanguage"];
@@ -54752,6 +55470,7 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
+                /** @description The `version` of the draft order as last read (the order's `version` field; for `convertReservation`, the draft named by `orderId`). A write made from an older read is 409 `order_desk.version_stale`. With no header at all, a draft write is 400 `validation.failed` and `convertReservation` is 422 `order_desk.version_required`. Every accepted write raises the version. */
                 "if-match": string;
                 /** @description The languages the caller reads, best first (RFC 9110 q-values). The first one this instance has words for wins; anything else, or nothing, is the instance's default. `?locale=` beats it. Never refused: an unreadable value is the default. The answer names its language in `Content-Language`, and error `message`s are in it. */
                 "Accept-Language"?: components["parameters"]["AcceptLanguage"];
@@ -55367,6 +56086,8 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
+                /** @description A key the client chooses for this attempt, 16 to 128 characters (a UUID is the documented choice). A repeat with the same key is answered with the first attempt's status and body and `Idempotent-Replayed: true`, and the write happens once. */
+                "Idempotency-Key"?: string;
                 /** @description The languages the caller reads, best first (RFC 9110 q-values). The first one this instance has words for wins; anything else, or nothing, is the instance's default. `?locale=` beats it. Never refused: an unreadable value is the default. The answer names its language in `Content-Language`, and error `message`s are in it. */
                 "Accept-Language"?: components["parameters"]["AcceptLanguage"];
                 /** @description The key of the organisation the operator acts as, one of those `GET /me/organizations` lists. Absent: the instance's root organisation. An organisation that does not exist and one the operator is not in are both refused 403 `authz.organization_unknown_or_not_a_member`. */
@@ -55989,6 +56710,8 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
+                /** @description A key the client chooses for this attempt, 16 to 128 characters (a UUID is the documented choice). A repeat with the same key is answered with the first attempt's status and body and `Idempotent-Replayed: true`, and the write happens once. */
+                "Idempotency-Key"?: string;
                 /** @description The languages the caller reads, best first (RFC 9110 q-values). The first one this instance has words for wins; anything else, or nothing, is the instance's default. `?locale=` beats it. Never refused: an unreadable value is the default. The answer names its language in `Content-Language`, and error `message`s are in it. */
                 "Accept-Language"?: components["parameters"]["AcceptLanguage"];
                 /** @description The key of the organisation the operator acts as, one of those `GET /me/organizations` lists. Absent: the instance's root organisation. An organisation that does not exist and one the operator is not in are both refused 403 `authz.organization_unknown_or_not_a_member`. */
@@ -56259,6 +56982,8 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
+                /** @description A key the client chooses for this attempt, 16 to 128 characters (a UUID is the documented choice). A repeat with the same key is answered with the first attempt's status and body and `Idempotent-Replayed: true`, and the write happens once. */
+                "Idempotency-Key"?: string;
                 /** @description The languages the caller reads, best first (RFC 9110 q-values). The first one this instance has words for wins; anything else, or nothing, is the instance's default. `?locale=` beats it. Never refused: an unreadable value is the default. The answer names its language in `Content-Language`, and error `message`s are in it. */
                 "Accept-Language"?: components["parameters"]["AcceptLanguage"];
                 /** @description The key of the organisation the operator acts as, one of those `GET /me/organizations` lists. Absent: the instance's root organisation. An organisation that does not exist and one the operator is not in are both refused 403 `authz.organization_unknown_or_not_a_member`. */
@@ -56405,22 +57130,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        organizations: {
-                            contactEmail?: string | null;
-                            contactPhone?: string | null;
-                            createdAt: string;
-                            id: string;
-                            isRoot: boolean;
-                            key: string;
-                            legalName?: string | null;
-                            memberCount: number;
-                            name: string;
-                            registrationNumber?: string | null;
-                            /** @enum {string} */
-                            status: "ACTIVE" | "SUSPENDED" | "ARCHIVED";
-                            vatId?: string | null;
-                            vatIdCountry?: string | null;
-                        }[];
+                        organizations: components["schemas"]["Organisation"][];
                         /** @description The page actually returned. */
                         page: number;
                         /** @description The page size actually applied. */
@@ -56533,22 +57243,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        organization: {
-                            contactEmail?: string | null;
-                            contactPhone?: string | null;
-                            createdAt: string;
-                            id: string;
-                            isRoot: boolean;
-                            key: string;
-                            legalName?: string | null;
-                            memberCount: number;
-                            name: string;
-                            registrationNumber?: string | null;
-                            /** @enum {string} */
-                            status: "ACTIVE" | "SUSPENDED" | "ARCHIVED";
-                            vatId?: string | null;
-                            vatIdCountry?: string | null;
-                        };
+                        organization: components["schemas"]["Organisation"];
                     };
                 };
             };
@@ -56641,22 +57336,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        organization: {
-                            contactEmail?: string | null;
-                            contactPhone?: string | null;
-                            createdAt: string;
-                            id: string;
-                            isRoot: boolean;
-                            key: string;
-                            legalName?: string | null;
-                            memberCount: number;
-                            name: string;
-                            registrationNumber?: string | null;
-                            /** @enum {string} */
-                            status: "ACTIVE" | "SUSPENDED" | "ARCHIVED";
-                            vatId?: string | null;
-                            vatIdCountry?: string | null;
-                        };
+                        organization: components["schemas"]["Organisation"];
                     };
                 };
             };
@@ -56858,22 +57538,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        organization: {
-                            contactEmail?: string | null;
-                            contactPhone?: string | null;
-                            createdAt: string;
-                            id: string;
-                            isRoot: boolean;
-                            key: string;
-                            legalName?: string | null;
-                            memberCount: number;
-                            name: string;
-                            registrationNumber?: string | null;
-                            /** @enum {string} */
-                            status: "ACTIVE" | "SUSPENDED" | "ARCHIVED";
-                            vatId?: string | null;
-                            vatIdCountry?: string | null;
-                        };
+                        organization: components["schemas"]["Organisation"];
                     };
                 };
             };
@@ -57975,8 +58640,31 @@ export interface operations {
                         /** @description The page size actually applied. */
                         pageSize: number;
                         providers?: {
-                            key?: string;
-                            label?: string;
+                            /** @description The secrets a method of this provider holds, write-only; an empty list for none, null for a provider that declares nothing. */
+                            credentialFields: {
+                                key: string;
+                                label: string;
+                                labelKey: string;
+                                /** @description A method without it is not offered to a payer. */
+                                required: boolean;
+                                /** @enum {string} */
+                                type: "text" | "multiline" | "url" | "boolean";
+                            }[] | null;
+                            key: string;
+                            label: string;
+                            labelKey: string;
+                            /** @description `labelKey` in the request's language. */
+                            localizedLabel: string;
+                            /** @description The non-secret `settings` keys it reads; null where it declares nothing. */
+                            settingFields: {
+                                key: string;
+                                label: string;
+                                labelKey: string;
+                                /** @description A method without it is not offered to a payer. */
+                                required: boolean;
+                                /** @enum {string} */
+                                type: "text" | "multiline" | "url" | "boolean";
+                            }[] | null;
                         }[];
                         /** @description Total rows matching the query, across all pages — not the length of this page. */
                         total: number;
@@ -58551,31 +59239,7 @@ export interface operations {
                         page: number;
                         pageSize: number;
                         total: number;
-                        transactions: {
-                            amountMinor: number;
-                            bankRef?: string | null;
-                            cancelledAt?: string | null;
-                            claimedAt?: string | null;
-                            confirmedAt?: string | null;
-                            /** Format: date-time */
-                            createdAt: string;
-                            currencyCode: string;
-                            direction?: string;
-                            failedAt?: string | null;
-                            id: string;
-                            methodKey?: string | null;
-                            opsFlag?: string | null;
-                            providerKey: string;
-                            providerRef?: string | null;
-                            reason?: string | null;
-                            receiptAssetId?: string | null;
-                            relatedId?: string | null;
-                            relatedType?: string | null;
-                            status: string;
-                            trackingCode?: string | null;
-                            user?: components["schemas"]["Actor"];
-                            userId?: string | null;
-                        }[];
+                        transactions: components["schemas"]["Transaction"][];
                     };
                 };
             };
@@ -62506,6 +63170,7 @@ export interface operations {
                 "Accept-Language"?: components["parameters"]["AcceptLanguage"];
                 /** @description The key of the organisation the operator acts as, one of those `GET /me/organizations` lists. Absent: the instance's root organisation. An organisation that does not exist and one the operator is not in are both refused 403 `authz.organization_unknown_or_not_a_member`. */
                 "X-Organization"?: components["parameters"]["ActingOrganization"];
+                /** @description The `version` of the draft order as last read (the order's `version` field; for `convertReservation`, the draft named by `orderId`). A write made from an older read is 409 `order_desk.version_stale`. With no header at all, a draft write is 400 `validation.failed` and `convertReservation` is 422 `order_desk.version_required`. Every accepted write raises the version. */
                 "if-match": string;
             };
             path: {
@@ -63038,22 +63703,7 @@ export interface operations {
                         page: number;
                         /** @description The page size actually applied. */
                         pageSize: number;
-                        roles: {
-                            capabilities: string[];
-                            description?: string | null;
-                            id: string;
-                            isSystem: boolean;
-                            key: string;
-                            level: number;
-                            name: string;
-                            sortOrder: number;
-                            userCount: number;
-                            /**
-                             * Format: date-time
-                             * @description Send it back with a change, so that a save over somebody else's is refused.
-                             */
-                            version: string;
-                        }[];
+                        roles: components["schemas"]["Role"][];
                         /** @description Total rows matching the query, across all pages — not the length of this page. */
                         total: number;
                     };
@@ -63140,7 +63790,7 @@ export interface operations {
                  *     }
                  */
                 "application/json": {
-                    capabilities?: ("content:manage" | "media:manage" | "forms:manage" | "submissions:manage" | "orders:manage" | "order_reopen:manage" | "order_refund_resolve:manage" | "tax_confirm:manage" | "wallet_adjust:manage" | "second_factor_reset:manage" | "payments:review" | "coupon_release:manage" | "translation_review:manage" | "coupon_publish:manage" | "order_desk:manage" | "inventory_cost:manage" | "costing_policy:manage" | "stocktake:manage" | "stocktake_review:manage" | "claims:manage" | "subscriptions:manage" | "order_discounts:manage" | "order_payments:manage" | "order_unpublished:manage" | "shipping:manage" | "coupons:manage" | "newsletter:manage" | "menus:manage" | "taxonomy:manage" | "specs:manage" | "users:manage" | "organizations:manage" | "memberships:manage" | "settings:manage" | "notifications:manage" | "cases:manage" | "ugc:manage" | "impersonation:manage" | "impersonation_readonly:manage" | "features:manage" | "audit:read" | "personal_data:export" | "supervision:read" | "history:search" | "users:read" | "wallet_deposits:view" | "newsletter:view" | "service_clients:manage" | "realtime:view" | "broadcasts:manage" | "webhooks:manage" | "users:merge" | "content:read" | "content:author" | "media:read" | "media:author" | "notifications:author" | "order_desk:author" | "inventory_config:manage" | "orders:author" | "cases:author" | "orders:report" | "content:report" | "subscriptions:report" | "instance:manage" | "locales:manage" | "content:manage@own" | "media:manage@own" | "forms:manage@own" | "submissions:manage@own" | "orders:manage@own" | "order_reopen:manage@own" | "order_refund_resolve:manage@own" | "tax_confirm:manage@own" | "wallet_adjust:manage@own" | "second_factor_reset:manage@own" | "payments:review@own" | "coupon_release:manage@own" | "translation_review:manage@own" | "coupon_publish:manage@own" | "order_desk:manage@own" | "inventory_cost:manage@own" | "costing_policy:manage@own" | "stocktake:manage@own" | "stocktake_review:manage@own" | "claims:manage@own" | "subscriptions:manage@own" | "order_discounts:manage@own" | "order_payments:manage@own" | "order_unpublished:manage@own" | "shipping:manage@own" | "coupons:manage@own" | "newsletter:manage@own" | "menus:manage@own" | "taxonomy:manage@own" | "specs:manage@own" | "users:manage@own" | "organizations:manage@own" | "memberships:manage@own" | "settings:manage@own" | "notifications:manage@own" | "cases:manage@own" | "ugc:manage@own" | "impersonation:manage@own" | "impersonation_readonly:manage@own" | "features:manage@own" | "audit:read@own" | "personal_data:export@own" | "supervision:read@own" | "history:search@own" | "users:read@own" | "wallet_deposits:view@own" | "newsletter:view@own" | "service_clients:manage@own" | "realtime:view@own" | "broadcasts:manage@own" | "webhooks:manage@own" | "users:merge@own" | "content:read@own" | "content:author@own" | "media:read@own" | "media:author@own" | "notifications:author@own" | "order_desk:author@own" | "inventory_config:manage@own" | "orders:author@own" | "cases:author@own" | "orders:report@own" | "content:report@own" | "subscriptions:report@own" | "instance:manage@own" | "locales:manage@own" | "content:manage@all_orgs" | "media:manage@all_orgs" | "forms:manage@all_orgs" | "submissions:manage@all_orgs" | "orders:manage@all_orgs" | "order_reopen:manage@all_orgs" | "order_refund_resolve:manage@all_orgs" | "tax_confirm:manage@all_orgs" | "wallet_adjust:manage@all_orgs" | "second_factor_reset:manage@all_orgs" | "payments:review@all_orgs" | "coupon_release:manage@all_orgs" | "translation_review:manage@all_orgs" | "coupon_publish:manage@all_orgs" | "order_desk:manage@all_orgs" | "inventory_cost:manage@all_orgs" | "costing_policy:manage@all_orgs" | "stocktake:manage@all_orgs" | "stocktake_review:manage@all_orgs" | "claims:manage@all_orgs" | "subscriptions:manage@all_orgs" | "order_discounts:manage@all_orgs" | "order_payments:manage@all_orgs" | "order_unpublished:manage@all_orgs" | "shipping:manage@all_orgs" | "coupons:manage@all_orgs" | "newsletter:manage@all_orgs" | "menus:manage@all_orgs" | "taxonomy:manage@all_orgs" | "specs:manage@all_orgs" | "users:manage@all_orgs" | "organizations:manage@all_orgs" | "memberships:manage@all_orgs" | "settings:manage@all_orgs" | "notifications:manage@all_orgs" | "cases:manage@all_orgs" | "ugc:manage@all_orgs" | "impersonation:manage@all_orgs" | "impersonation_readonly:manage@all_orgs" | "features:manage@all_orgs" | "audit:read@all_orgs" | "personal_data:export@all_orgs" | "supervision:read@all_orgs" | "history:search@all_orgs" | "users:read@all_orgs" | "wallet_deposits:view@all_orgs" | "newsletter:view@all_orgs" | "service_clients:manage@all_orgs" | "realtime:view@all_orgs" | "broadcasts:manage@all_orgs" | "webhooks:manage@all_orgs" | "users:merge@all_orgs" | "content:read@all_orgs" | "content:author@all_orgs" | "media:read@all_orgs" | "media:author@all_orgs" | "notifications:author@all_orgs" | "order_desk:author@all_orgs" | "inventory_config:manage@all_orgs" | "orders:author@all_orgs" | "cases:author@all_orgs" | "orders:report@all_orgs" | "content:report@all_orgs" | "subscriptions:report@all_orgs" | "instance:manage@all_orgs" | "locales:manage@all_orgs")[];
+                    capabilities?: ("content:manage" | "media:manage" | "forms:manage" | "submissions:manage" | "orders:manage" | "order_reopen:manage" | "order_refund_resolve:manage" | "tax_confirm:manage" | "wallet_adjust:manage" | "second_factor_reset:manage" | "payments:review" | "coupon_release:manage" | "translation_review:manage" | "coupon_publish:manage" | "order_desk:manage" | "inventory_cost:manage" | "costing_policy:manage" | "stocktake:manage" | "stocktake_review:manage" | "claims:manage" | "subscriptions:manage" | "order_discounts:manage" | "order_payments:manage" | "order_unpublished:manage" | "shipping:manage" | "coupons:manage" | "newsletter:manage" | "menus:manage" | "taxonomy:manage" | "specs:manage" | "users:manage" | "organizations:manage" | "memberships:manage" | "settings:manage" | "notifications:manage" | "cases:manage" | "ugc:manage" | "impersonation:manage" | "impersonation_readonly:manage" | "features:manage" | "audit:read" | "personal_data:export" | "supervision:read" | "history:search" | "users:read" | "wallet_deposits:view" | "newsletter:view" | "service_clients:manage" | "realtime:view" | "storage:status" | "storage:configure" | "storage:migrate" | "media:private_link" | "broadcasts:manage" | "webhooks:manage" | "users:merge" | "content:read" | "content:author" | "media:read" | "media:author" | "notifications:author" | "order_desk:author" | "inventory_config:manage" | "orders:author" | "cases:author" | "orders:report" | "content:report" | "subscriptions:report" | "instance:manage" | "locales:manage" | "content:manage@own" | "media:manage@own" | "forms:manage@own" | "submissions:manage@own" | "orders:manage@own" | "order_reopen:manage@own" | "order_refund_resolve:manage@own" | "tax_confirm:manage@own" | "wallet_adjust:manage@own" | "second_factor_reset:manage@own" | "payments:review@own" | "coupon_release:manage@own" | "translation_review:manage@own" | "coupon_publish:manage@own" | "order_desk:manage@own" | "inventory_cost:manage@own" | "costing_policy:manage@own" | "stocktake:manage@own" | "stocktake_review:manage@own" | "claims:manage@own" | "subscriptions:manage@own" | "order_discounts:manage@own" | "order_payments:manage@own" | "order_unpublished:manage@own" | "shipping:manage@own" | "coupons:manage@own" | "newsletter:manage@own" | "menus:manage@own" | "taxonomy:manage@own" | "specs:manage@own" | "users:manage@own" | "organizations:manage@own" | "memberships:manage@own" | "settings:manage@own" | "notifications:manage@own" | "cases:manage@own" | "ugc:manage@own" | "impersonation:manage@own" | "impersonation_readonly:manage@own" | "features:manage@own" | "audit:read@own" | "personal_data:export@own" | "supervision:read@own" | "history:search@own" | "users:read@own" | "wallet_deposits:view@own" | "newsletter:view@own" | "service_clients:manage@own" | "realtime:view@own" | "storage:status@own" | "storage:configure@own" | "storage:migrate@own" | "media:private_link@own" | "broadcasts:manage@own" | "webhooks:manage@own" | "users:merge@own" | "content:read@own" | "content:author@own" | "media:read@own" | "media:author@own" | "notifications:author@own" | "order_desk:author@own" | "inventory_config:manage@own" | "orders:author@own" | "cases:author@own" | "orders:report@own" | "content:report@own" | "subscriptions:report@own" | "instance:manage@own" | "locales:manage@own" | "content:manage@all_orgs" | "media:manage@all_orgs" | "forms:manage@all_orgs" | "submissions:manage@all_orgs" | "orders:manage@all_orgs" | "order_reopen:manage@all_orgs" | "order_refund_resolve:manage@all_orgs" | "tax_confirm:manage@all_orgs" | "wallet_adjust:manage@all_orgs" | "second_factor_reset:manage@all_orgs" | "payments:review@all_orgs" | "coupon_release:manage@all_orgs" | "translation_review:manage@all_orgs" | "coupon_publish:manage@all_orgs" | "order_desk:manage@all_orgs" | "inventory_cost:manage@all_orgs" | "costing_policy:manage@all_orgs" | "stocktake:manage@all_orgs" | "stocktake_review:manage@all_orgs" | "claims:manage@all_orgs" | "subscriptions:manage@all_orgs" | "order_discounts:manage@all_orgs" | "order_payments:manage@all_orgs" | "order_unpublished:manage@all_orgs" | "shipping:manage@all_orgs" | "coupons:manage@all_orgs" | "newsletter:manage@all_orgs" | "menus:manage@all_orgs" | "taxonomy:manage@all_orgs" | "specs:manage@all_orgs" | "users:manage@all_orgs" | "organizations:manage@all_orgs" | "memberships:manage@all_orgs" | "settings:manage@all_orgs" | "notifications:manage@all_orgs" | "cases:manage@all_orgs" | "ugc:manage@all_orgs" | "impersonation:manage@all_orgs" | "impersonation_readonly:manage@all_orgs" | "features:manage@all_orgs" | "audit:read@all_orgs" | "personal_data:export@all_orgs" | "supervision:read@all_orgs" | "history:search@all_orgs" | "users:read@all_orgs" | "wallet_deposits:view@all_orgs" | "newsletter:view@all_orgs" | "service_clients:manage@all_orgs" | "realtime:view@all_orgs" | "storage:status@all_orgs" | "storage:configure@all_orgs" | "storage:migrate@all_orgs" | "media:private_link@all_orgs" | "broadcasts:manage@all_orgs" | "webhooks:manage@all_orgs" | "users:merge@all_orgs" | "content:read@all_orgs" | "content:author@all_orgs" | "media:read@all_orgs" | "media:author@all_orgs" | "notifications:author@all_orgs" | "order_desk:author@all_orgs" | "inventory_config:manage@all_orgs" | "orders:author@all_orgs" | "cases:author@all_orgs" | "orders:report@all_orgs" | "content:report@all_orgs" | "subscriptions:report@all_orgs" | "instance:manage@all_orgs" | "locales:manage@all_orgs")[];
                     description?: string | null;
                     key: string;
                     level?: number;
@@ -63157,22 +63807,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        role: {
-                            capabilities: string[];
-                            description?: string | null;
-                            id: string;
-                            isSystem: boolean;
-                            key: string;
-                            level: number;
-                            name: string;
-                            sortOrder: number;
-                            userCount: number;
-                            /**
-                             * Format: date-time
-                             * @description Send it back with a change, so that a save over somebody else's is refused.
-                             */
-                            version: string;
-                        };
+                        role: components["schemas"]["Role"];
                     };
                 };
             };
@@ -63321,22 +63956,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        role: {
-                            capabilities: string[];
-                            description?: string | null;
-                            id: string;
-                            isSystem: boolean;
-                            key: string;
-                            level: number;
-                            name: string;
-                            sortOrder: number;
-                            userCount: number;
-                            /**
-                             * Format: date-time
-                             * @description Send it back with a change, so that a save over somebody else's is refused.
-                             */
-                            version: string;
-                        };
+                        role: components["schemas"]["Role"];
                     };
                 };
             };
@@ -63525,22 +64145,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        role: {
-                            capabilities: string[];
-                            description?: string | null;
-                            id: string;
-                            isSystem: boolean;
-                            key: string;
-                            level: number;
-                            name: string;
-                            sortOrder: number;
-                            userCount: number;
-                            /**
-                             * Format: date-time
-                             * @description Send it back with a change, so that a save over somebody else's is refused.
-                             */
-                            version: string;
-                        };
+                        role: components["schemas"]["Role"];
                     };
                 };
             };
@@ -63626,7 +64231,7 @@ export interface operations {
                  *     }
                  */
                 "application/json": {
-                    capabilities: ("content:manage" | "media:manage" | "forms:manage" | "submissions:manage" | "orders:manage" | "order_reopen:manage" | "order_refund_resolve:manage" | "tax_confirm:manage" | "wallet_adjust:manage" | "second_factor_reset:manage" | "payments:review" | "coupon_release:manage" | "translation_review:manage" | "coupon_publish:manage" | "order_desk:manage" | "inventory_cost:manage" | "costing_policy:manage" | "stocktake:manage" | "stocktake_review:manage" | "claims:manage" | "subscriptions:manage" | "order_discounts:manage" | "order_payments:manage" | "order_unpublished:manage" | "shipping:manage" | "coupons:manage" | "newsletter:manage" | "menus:manage" | "taxonomy:manage" | "specs:manage" | "users:manage" | "organizations:manage" | "memberships:manage" | "settings:manage" | "notifications:manage" | "cases:manage" | "ugc:manage" | "impersonation:manage" | "impersonation_readonly:manage" | "features:manage" | "audit:read" | "personal_data:export" | "supervision:read" | "history:search" | "users:read" | "wallet_deposits:view" | "newsletter:view" | "service_clients:manage" | "realtime:view" | "broadcasts:manage" | "webhooks:manage" | "users:merge" | "content:read" | "content:author" | "media:read" | "media:author" | "notifications:author" | "order_desk:author" | "inventory_config:manage" | "orders:author" | "cases:author" | "orders:report" | "content:report" | "subscriptions:report" | "instance:manage" | "locales:manage" | "content:manage@own" | "media:manage@own" | "forms:manage@own" | "submissions:manage@own" | "orders:manage@own" | "order_reopen:manage@own" | "order_refund_resolve:manage@own" | "tax_confirm:manage@own" | "wallet_adjust:manage@own" | "second_factor_reset:manage@own" | "payments:review@own" | "coupon_release:manage@own" | "translation_review:manage@own" | "coupon_publish:manage@own" | "order_desk:manage@own" | "inventory_cost:manage@own" | "costing_policy:manage@own" | "stocktake:manage@own" | "stocktake_review:manage@own" | "claims:manage@own" | "subscriptions:manage@own" | "order_discounts:manage@own" | "order_payments:manage@own" | "order_unpublished:manage@own" | "shipping:manage@own" | "coupons:manage@own" | "newsletter:manage@own" | "menus:manage@own" | "taxonomy:manage@own" | "specs:manage@own" | "users:manage@own" | "organizations:manage@own" | "memberships:manage@own" | "settings:manage@own" | "notifications:manage@own" | "cases:manage@own" | "ugc:manage@own" | "impersonation:manage@own" | "impersonation_readonly:manage@own" | "features:manage@own" | "audit:read@own" | "personal_data:export@own" | "supervision:read@own" | "history:search@own" | "users:read@own" | "wallet_deposits:view@own" | "newsletter:view@own" | "service_clients:manage@own" | "realtime:view@own" | "broadcasts:manage@own" | "webhooks:manage@own" | "users:merge@own" | "content:read@own" | "content:author@own" | "media:read@own" | "media:author@own" | "notifications:author@own" | "order_desk:author@own" | "inventory_config:manage@own" | "orders:author@own" | "cases:author@own" | "orders:report@own" | "content:report@own" | "subscriptions:report@own" | "instance:manage@own" | "locales:manage@own" | "content:manage@all_orgs" | "media:manage@all_orgs" | "forms:manage@all_orgs" | "submissions:manage@all_orgs" | "orders:manage@all_orgs" | "order_reopen:manage@all_orgs" | "order_refund_resolve:manage@all_orgs" | "tax_confirm:manage@all_orgs" | "wallet_adjust:manage@all_orgs" | "second_factor_reset:manage@all_orgs" | "payments:review@all_orgs" | "coupon_release:manage@all_orgs" | "translation_review:manage@all_orgs" | "coupon_publish:manage@all_orgs" | "order_desk:manage@all_orgs" | "inventory_cost:manage@all_orgs" | "costing_policy:manage@all_orgs" | "stocktake:manage@all_orgs" | "stocktake_review:manage@all_orgs" | "claims:manage@all_orgs" | "subscriptions:manage@all_orgs" | "order_discounts:manage@all_orgs" | "order_payments:manage@all_orgs" | "order_unpublished:manage@all_orgs" | "shipping:manage@all_orgs" | "coupons:manage@all_orgs" | "newsletter:manage@all_orgs" | "menus:manage@all_orgs" | "taxonomy:manage@all_orgs" | "specs:manage@all_orgs" | "users:manage@all_orgs" | "organizations:manage@all_orgs" | "memberships:manage@all_orgs" | "settings:manage@all_orgs" | "notifications:manage@all_orgs" | "cases:manage@all_orgs" | "ugc:manage@all_orgs" | "impersonation:manage@all_orgs" | "impersonation_readonly:manage@all_orgs" | "features:manage@all_orgs" | "audit:read@all_orgs" | "personal_data:export@all_orgs" | "supervision:read@all_orgs" | "history:search@all_orgs" | "users:read@all_orgs" | "wallet_deposits:view@all_orgs" | "newsletter:view@all_orgs" | "service_clients:manage@all_orgs" | "realtime:view@all_orgs" | "broadcasts:manage@all_orgs" | "webhooks:manage@all_orgs" | "users:merge@all_orgs" | "content:read@all_orgs" | "content:author@all_orgs" | "media:read@all_orgs" | "media:author@all_orgs" | "notifications:author@all_orgs" | "order_desk:author@all_orgs" | "inventory_config:manage@all_orgs" | "orders:author@all_orgs" | "cases:author@all_orgs" | "orders:report@all_orgs" | "content:report@all_orgs" | "subscriptions:report@all_orgs" | "instance:manage@all_orgs" | "locales:manage@all_orgs")[];
+                    capabilities: ("content:manage" | "media:manage" | "forms:manage" | "submissions:manage" | "orders:manage" | "order_reopen:manage" | "order_refund_resolve:manage" | "tax_confirm:manage" | "wallet_adjust:manage" | "second_factor_reset:manage" | "payments:review" | "coupon_release:manage" | "translation_review:manage" | "coupon_publish:manage" | "order_desk:manage" | "inventory_cost:manage" | "costing_policy:manage" | "stocktake:manage" | "stocktake_review:manage" | "claims:manage" | "subscriptions:manage" | "order_discounts:manage" | "order_payments:manage" | "order_unpublished:manage" | "shipping:manage" | "coupons:manage" | "newsletter:manage" | "menus:manage" | "taxonomy:manage" | "specs:manage" | "users:manage" | "organizations:manage" | "memberships:manage" | "settings:manage" | "notifications:manage" | "cases:manage" | "ugc:manage" | "impersonation:manage" | "impersonation_readonly:manage" | "features:manage" | "audit:read" | "personal_data:export" | "supervision:read" | "history:search" | "users:read" | "wallet_deposits:view" | "newsletter:view" | "service_clients:manage" | "realtime:view" | "storage:status" | "storage:configure" | "storage:migrate" | "media:private_link" | "broadcasts:manage" | "webhooks:manage" | "users:merge" | "content:read" | "content:author" | "media:read" | "media:author" | "notifications:author" | "order_desk:author" | "inventory_config:manage" | "orders:author" | "cases:author" | "orders:report" | "content:report" | "subscriptions:report" | "instance:manage" | "locales:manage" | "content:manage@own" | "media:manage@own" | "forms:manage@own" | "submissions:manage@own" | "orders:manage@own" | "order_reopen:manage@own" | "order_refund_resolve:manage@own" | "tax_confirm:manage@own" | "wallet_adjust:manage@own" | "second_factor_reset:manage@own" | "payments:review@own" | "coupon_release:manage@own" | "translation_review:manage@own" | "coupon_publish:manage@own" | "order_desk:manage@own" | "inventory_cost:manage@own" | "costing_policy:manage@own" | "stocktake:manage@own" | "stocktake_review:manage@own" | "claims:manage@own" | "subscriptions:manage@own" | "order_discounts:manage@own" | "order_payments:manage@own" | "order_unpublished:manage@own" | "shipping:manage@own" | "coupons:manage@own" | "newsletter:manage@own" | "menus:manage@own" | "taxonomy:manage@own" | "specs:manage@own" | "users:manage@own" | "organizations:manage@own" | "memberships:manage@own" | "settings:manage@own" | "notifications:manage@own" | "cases:manage@own" | "ugc:manage@own" | "impersonation:manage@own" | "impersonation_readonly:manage@own" | "features:manage@own" | "audit:read@own" | "personal_data:export@own" | "supervision:read@own" | "history:search@own" | "users:read@own" | "wallet_deposits:view@own" | "newsletter:view@own" | "service_clients:manage@own" | "realtime:view@own" | "storage:status@own" | "storage:configure@own" | "storage:migrate@own" | "media:private_link@own" | "broadcasts:manage@own" | "webhooks:manage@own" | "users:merge@own" | "content:read@own" | "content:author@own" | "media:read@own" | "media:author@own" | "notifications:author@own" | "order_desk:author@own" | "inventory_config:manage@own" | "orders:author@own" | "cases:author@own" | "orders:report@own" | "content:report@own" | "subscriptions:report@own" | "instance:manage@own" | "locales:manage@own" | "content:manage@all_orgs" | "media:manage@all_orgs" | "forms:manage@all_orgs" | "submissions:manage@all_orgs" | "orders:manage@all_orgs" | "order_reopen:manage@all_orgs" | "order_refund_resolve:manage@all_orgs" | "tax_confirm:manage@all_orgs" | "wallet_adjust:manage@all_orgs" | "second_factor_reset:manage@all_orgs" | "payments:review@all_orgs" | "coupon_release:manage@all_orgs" | "translation_review:manage@all_orgs" | "coupon_publish:manage@all_orgs" | "order_desk:manage@all_orgs" | "inventory_cost:manage@all_orgs" | "costing_policy:manage@all_orgs" | "stocktake:manage@all_orgs" | "stocktake_review:manage@all_orgs" | "claims:manage@all_orgs" | "subscriptions:manage@all_orgs" | "order_discounts:manage@all_orgs" | "order_payments:manage@all_orgs" | "order_unpublished:manage@all_orgs" | "shipping:manage@all_orgs" | "coupons:manage@all_orgs" | "newsletter:manage@all_orgs" | "menus:manage@all_orgs" | "taxonomy:manage@all_orgs" | "specs:manage@all_orgs" | "users:manage@all_orgs" | "organizations:manage@all_orgs" | "memberships:manage@all_orgs" | "settings:manage@all_orgs" | "notifications:manage@all_orgs" | "cases:manage@all_orgs" | "ugc:manage@all_orgs" | "impersonation:manage@all_orgs" | "impersonation_readonly:manage@all_orgs" | "features:manage@all_orgs" | "audit:read@all_orgs" | "personal_data:export@all_orgs" | "supervision:read@all_orgs" | "history:search@all_orgs" | "users:read@all_orgs" | "wallet_deposits:view@all_orgs" | "newsletter:view@all_orgs" | "service_clients:manage@all_orgs" | "realtime:view@all_orgs" | "storage:status@all_orgs" | "storage:configure@all_orgs" | "storage:migrate@all_orgs" | "media:private_link@all_orgs" | "broadcasts:manage@all_orgs" | "webhooks:manage@all_orgs" | "users:merge@all_orgs" | "content:read@all_orgs" | "content:author@all_orgs" | "media:read@all_orgs" | "media:author@all_orgs" | "notifications:author@all_orgs" | "order_desk:author@all_orgs" | "inventory_config:manage@all_orgs" | "orders:author@all_orgs" | "cases:author@all_orgs" | "orders:report@all_orgs" | "content:report@all_orgs" | "subscriptions:report@all_orgs" | "instance:manage@all_orgs" | "locales:manage@all_orgs")[];
                     /**
                      * Format: date-time
                      * @description The `version` the record was read at. When somebody saved it since, the change is refused with 409 `common.changed_since_read`. Without it, the last save wins.
@@ -63643,22 +64248,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        role: {
-                            capabilities: string[];
-                            description?: string | null;
-                            id: string;
-                            isSystem: boolean;
-                            key: string;
-                            level: number;
-                            name: string;
-                            sortOrder: number;
-                            userCount: number;
-                            /**
-                             * Format: date-time
-                             * @description Send it back with a change, so that a save over somebody else's is refused.
-                             */
-                            version: string;
-                        };
+                        role: components["schemas"]["Role"];
                     };
                 };
             };
@@ -65443,31 +66033,7 @@ export interface operations {
                         page: number;
                         /** @description The page size actually applied. */
                         pageSize: number;
-                        settings: {
-                            /** @description Open by design — a setting's config follows its type (a SELECT's options, a NUMBER's bounds) */
-                            config?: {
-                                [key: string]: unknown;
-                            } | null;
-                            group: string;
-                            /** @description Open by design — a setting's value is a string, number, boolean or null */
-                            instanceValue?: unknown;
-                            isPublic: boolean;
-                            key: string;
-                            label: string;
-                            overridable: boolean;
-                            overridden: boolean;
-                            publishable: boolean;
-                            sortOrder: number;
-                            /** @enum {string} */
-                            type: "TEXT" | "TEXTAREA" | "NUMBER" | "BOOLEAN" | "URL" | "EMAIL" | "PHONE" | "IMAGE" | "SELECT";
-                            /** @description Open by design — a setting's value is a string, number, boolean or null */
-                            value?: unknown;
-                            /**
-                             * Format: date-time
-                             * @description Send it back with a change, so that a save over somebody else's is refused.
-                             */
-                            version: string;
-                        }[];
+                        settings: components["schemas"]["Setting"][];
                         /** @description Total rows matching the query, across all pages — not the length of this page. */
                         total: number;
                     };
@@ -65544,31 +66110,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        setting: {
-                            /** @description Open by design — a setting's config follows its type (a SELECT's options, a NUMBER's bounds) */
-                            config?: {
-                                [key: string]: unknown;
-                            } | null;
-                            group: string;
-                            /** @description Open by design — a setting's value is a string, number, boolean or null */
-                            instanceValue?: unknown;
-                            isPublic: boolean;
-                            key: string;
-                            label: string;
-                            overridable: boolean;
-                            overridden: boolean;
-                            publishable: boolean;
-                            sortOrder: number;
-                            /** @enum {string} */
-                            type: "TEXT" | "TEXTAREA" | "NUMBER" | "BOOLEAN" | "URL" | "EMAIL" | "PHONE" | "IMAGE" | "SELECT";
-                            /** @description Open by design — a setting's value is a string, number, boolean or null */
-                            value?: unknown;
-                            /**
-                             * Format: date-time
-                             * @description Send it back with a change, so that a save over somebody else's is refused.
-                             */
-                            version: string;
-                        };
+                        setting: components["schemas"]["Setting"];
                     };
                 };
             };
@@ -65643,31 +66185,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        setting: {
-                            /** @description Open by design — a setting's config follows its type (a SELECT's options, a NUMBER's bounds) */
-                            config?: {
-                                [key: string]: unknown;
-                            } | null;
-                            group: string;
-                            /** @description Open by design — a setting's value is a string, number, boolean or null */
-                            instanceValue?: unknown;
-                            isPublic: boolean;
-                            key: string;
-                            label: string;
-                            overridable: boolean;
-                            overridden: boolean;
-                            publishable: boolean;
-                            sortOrder: number;
-                            /** @enum {string} */
-                            type: "TEXT" | "TEXTAREA" | "NUMBER" | "BOOLEAN" | "URL" | "EMAIL" | "PHONE" | "IMAGE" | "SELECT";
-                            /** @description Open by design — a setting's value is a string, number, boolean or null */
-                            value?: unknown;
-                            /**
-                             * Format: date-time
-                             * @description Send it back with a change, so that a save over somebody else's is refused.
-                             */
-                            version: string;
-                        };
+                        setting: components["schemas"]["Setting"];
                     };
                 };
             };
@@ -65799,31 +66317,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        setting: {
-                            /** @description Open by design — a setting's config follows its type (a SELECT's options, a NUMBER's bounds) */
-                            config?: {
-                                [key: string]: unknown;
-                            } | null;
-                            group: string;
-                            /** @description Open by design — a setting's value is a string, number, boolean or null */
-                            instanceValue?: unknown;
-                            isPublic: boolean;
-                            key: string;
-                            label: string;
-                            overridable: boolean;
-                            overridden: boolean;
-                            publishable: boolean;
-                            sortOrder: number;
-                            /** @enum {string} */
-                            type: "TEXT" | "TEXTAREA" | "NUMBER" | "BOOLEAN" | "URL" | "EMAIL" | "PHONE" | "IMAGE" | "SELECT";
-                            /** @description Open by design — a setting's value is a string, number, boolean or null */
-                            value?: unknown;
-                            /**
-                             * Format: date-time
-                             * @description Send it back with a change, so that a save over somebody else's is refused.
-                             */
-                            version: string;
-                        };
+                        setting: components["schemas"]["Setting"];
                     };
                 };
             };
@@ -65907,31 +66401,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        setting: {
-                            /** @description Open by design — a setting's config follows its type (a SELECT's options, a NUMBER's bounds) */
-                            config?: {
-                                [key: string]: unknown;
-                            } | null;
-                            group: string;
-                            /** @description Open by design — a setting's value is a string, number, boolean or null */
-                            instanceValue?: unknown;
-                            isPublic: boolean;
-                            key: string;
-                            label: string;
-                            overridable: boolean;
-                            overridden: boolean;
-                            publishable: boolean;
-                            sortOrder: number;
-                            /** @enum {string} */
-                            type: "TEXT" | "TEXTAREA" | "NUMBER" | "BOOLEAN" | "URL" | "EMAIL" | "PHONE" | "IMAGE" | "SELECT";
-                            /** @description Open by design — a setting's value is a string, number, boolean or null */
-                            value?: unknown;
-                            /**
-                             * Format: date-time
-                             * @description Send it back with a change, so that a save over somebody else's is refused.
-                             */
-                            version: string;
-                        };
+                        setting: components["schemas"]["Setting"];
                     };
                 };
             };
@@ -66437,7 +66907,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         carrierProviders: {
-                            /** @description The settings a carrier of this provider takes (`settings`), in the shape of the notification providers' `configFields`: `name`, `labelKey`, `type`, `kind`, `required`, `min`/`max`, `options`, `pattern` with `patternMessageKey`. Null for a provider that declares none: `settings` is then an open object. Once declared, a save is checked against it and a key it does not name is a 422. */
+                            /** @description The settings a carrier of this provider takes (`settings`), in the shape of the notification providers' `configFields`: `name`, `labelKey`, `type`, `kind`, `required`, `min`/`max`, `options`, `pattern` with `patternMessageKey`. Null for a provider that declares none: `settings` is then an open object. Once declared, a save is checked against it and a key it does not name is a 422, except a key the carrier already holds from before, which an edit accepts and drops. */
                             configFields: {
                                 /** @enum {string} */
                                 kind: "text" | "number" | "boolean" | "select";
@@ -70123,6 +70593,1566 @@ export interface operations {
             429: components["responses"]["RateLimited"];
         };
     };
+    setStorageFallbackLocation: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The languages the caller reads, best first (RFC 9110 q-values). The first one this instance has words for wins; anything else, or nothing, is the instance's default. `?locale=` beats it. Never refused: an unreadable value is the default. The answer names its language in `Content-Language`, and error `message`s are in it. */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+                /** @description The key of the organisation the operator acts as, one of those `GET /me/organizations` lists. Absent: the instance's root organisation. An organisation that does not exist and one the operator is not in are both refused 403 `authz.organization_unknown_or_not_a_member`. */
+                "X-Organization"?: components["parameters"]["ActingOrganization"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @description A configured location other than the active one; null to turn it off. */
+                    location: string | null;
+                };
+            };
+        };
+        responses: {
+            /** @description Default Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Where new public files go. */
+                        activeLocation: string;
+                        /** @description The location `MEDIA_STORAGE_MODE` names: where a row naming none lives. */
+                        environmentLocation: string;
+                        fallbackLocation: string | null;
+                        locations: {
+                            isPublic: boolean;
+                            /** @enum {string} */
+                            kind: "disk" | "s3";
+                            name: string;
+                            /** @description Stored objects per kind, by table: assets, upload_grants, transfer_jobs, ... */
+                            objects: {
+                                [key: string]: number;
+                            };
+                            /** @description A canary object answered within three seconds. */
+                            reachable: boolean;
+                            /** @enum {string} */
+                            source: "panel" | "environment";
+                        }[];
+                        /** @description The latest migration between locations; null when none was ever asked for. */
+                        migration: null | {
+                            /** @description Makes the target the active location once nothing is left at the source. */
+                            activate: boolean;
+                            /** @description Bytes written to the target, as a decimal string (it can pass 2^53). */
+                            bytesCopied: string;
+                            cancelRequested: boolean;
+                            /** Format: date-time */
+                            createdAt: string;
+                            /** @description Counted what would move; moved nothing. */
+                            dryRun: boolean;
+                            /** Format: date-time */
+                            finishedAt: string | null;
+                            id: string;
+                            lastError: string | null;
+                            objectsCopied: number;
+                            /** @description Rows whose files could not be moved by the last pass; they stay at the source. */
+                            rowsFailed: number;
+                            rowsMoved: number;
+                            /** @description Rows that changed while their files copied; each was taken again. */
+                            rowsSkipped: number;
+                            /** @description Rows that named the source when the migration started. */
+                            rowsTotal: number;
+                            source: string;
+                            /** Format: date-time */
+                            sourceDeleteRequestedAt: string | null;
+                            /** Format: date-time */
+                            sourceDeletedAt: string | null;
+                            sourceObjectsDeleted: number;
+                            /** Format: date-time */
+                            startedAt: string | null;
+                            startedById: string | null;
+                            /** @enum {string} */
+                            status: "QUEUED" | "RUNNING" | "COMPLETED" | "FAILED" | "CANCELLED";
+                            /** @description Per kind (SQL table): rows at the source when it started, and how many were private. */
+                            tables: {
+                                [key: string]: {
+                                    private: number;
+                                    rows: number;
+                                };
+                            };
+                            target: string;
+                        };
+                        mirrorLocation: string | null;
+                        /** @description Where private uploads and generated documents go. */
+                        privateLocation: string;
+                        /** @description False when the private location follows the active one. */
+                        privateLocationSet: boolean;
+                        /** @description Rows that name no location yet, per kind. Zero after an upgrade. */
+                        unrecorded: {
+                            [key: string]: number;
+                        };
+                    };
+                };
+            };
+            /** @description Standard error envelope returned by every failing request. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Standard error envelope returned by every failing request. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Standard error envelope returned by every failing request. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Standard error envelope returned by every failing request. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Standard error envelope returned by every failing request. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            429: components["responses"]["RateLimited"];
+        };
+    };
+    listStorageLocations: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The languages the caller reads, best first (RFC 9110 q-values). The first one this instance has words for wins; anything else, or nothing, is the instance's default. `?locale=` beats it. Never refused: an unreadable value is the default. The answer names its language in `Content-Language`, and error `message`s are in it. */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+                /** @description The key of the organisation the operator acts as, one of those `GET /me/organizations` lists. Absent: the instance's root organisation. An organisation that does not exist and one the operator is not in are both refused 403 `authz.organization_unknown_or_not_a_member`. */
+                "X-Organization"?: components["parameters"]["ActingOrganization"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Default Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        locations: {
+                            bucket: string;
+                            /** Format: date-time */
+                            createdAt: string;
+                            /** @description A truncated digest of the access key id, to tell two credentials apart. */
+                            credentialsFingerprint: string;
+                            /**
+                             * @description Always true: a location cannot exist without a credential. Never returned.
+                             * @enum {boolean}
+                             */
+                            credentialsSet: true;
+                            endpoint: string;
+                            forcePathStyle: boolean;
+                            /** @description Declared, never inferred: whether anybody holding an object URL can read it. A public location never receives a private file. */
+                            isPublicBucket: boolean;
+                            /** @description How every stored row refers to it. Never changes. */
+                            name: string;
+                            /** @description Empty when nobody reads objects directly. */
+                            publicBaseUrl: string;
+                            region: string;
+                            /** @description Send it back with a change: a change made against an older one is a 409. */
+                            revision: number;
+                            /** Format: date-time */
+                            updatedAt: string;
+                            uploadUrl: string | null;
+                        }[];
+                    };
+                };
+            };
+            /** @description Standard error envelope returned by every failing request. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Standard error envelope returned by every failing request. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            429: components["responses"]["RateLimited"];
+        };
+    };
+    createStorageLocation: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The languages the caller reads, best first (RFC 9110 q-values). The first one this instance has words for wins; anything else, or nothing, is the instance's default. `?locale=` beats it. Never refused: an unreadable value is the default. The answer names its language in `Content-Language`, and error `message`s are in it. */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+                /** @description The key of the organisation the operator acts as, one of those `GET /me/organizations` lists. Absent: the instance's root organisation. An organisation that does not exist and one the operator is not in are both refused 403 `authz.organization_unknown_or_not_a_member`. */
+                "X-Organization"?: components["parameters"]["ActingOrganization"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    accessKeyId: string;
+                    bucket: string;
+                    endpoint: string;
+                    forcePathStyle?: boolean;
+                    isPublicBucket?: boolean;
+                    name: string;
+                    publicBaseUrl?: string;
+                    region?: string;
+                    secretAccessKey: string;
+                    uploadUrl?: string | null;
+                };
+            };
+        };
+        responses: {
+            /** @description Default Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        location: {
+                            bucket: string;
+                            /** Format: date-time */
+                            createdAt: string;
+                            /** @description A truncated digest of the access key id, to tell two credentials apart. */
+                            credentialsFingerprint: string;
+                            /**
+                             * @description Always true: a location cannot exist without a credential. Never returned.
+                             * @enum {boolean}
+                             */
+                            credentialsSet: true;
+                            endpoint: string;
+                            forcePathStyle: boolean;
+                            /** @description Declared, never inferred: whether anybody holding an object URL can read it. A public location never receives a private file. */
+                            isPublicBucket: boolean;
+                            /** @description How every stored row refers to it. Never changes. */
+                            name: string;
+                            /** @description Empty when nobody reads objects directly. */
+                            publicBaseUrl: string;
+                            region: string;
+                            /** @description Send it back with a change: a change made against an older one is a 409. */
+                            revision: number;
+                            /** Format: date-time */
+                            updatedAt: string;
+                            uploadUrl: string | null;
+                        };
+                    };
+                };
+            };
+            /** @description Standard error envelope returned by every failing request. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Standard error envelope returned by every failing request. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Standard error envelope returned by every failing request. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Standard error envelope returned by every failing request. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            429: components["responses"]["RateLimited"];
+        };
+    };
+    deleteStorageLocation: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The languages the caller reads, best first (RFC 9110 q-values). The first one this instance has words for wins; anything else, or nothing, is the instance's default. `?locale=` beats it. Never refused: an unreadable value is the default. The answer names its language in `Content-Language`, and error `message`s are in it. */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+                /** @description The key of the organisation the operator acts as, one of those `GET /me/organizations` lists. Absent: the instance's root organisation. An organisation that does not exist and one the operator is not in are both refused 403 `authz.organization_unknown_or_not_a_member`. */
+                "X-Organization"?: components["parameters"]["ActingOrganization"];
+            };
+            path: {
+                name: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Default Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Standard error envelope returned by every failing request. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Standard error envelope returned by every failing request. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Standard error envelope returned by every failing request. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Standard error envelope returned by every failing request. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Standard error envelope returned by every failing request. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            429: components["responses"]["RateLimited"];
+        };
+    };
+    updateStorageLocation: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The languages the caller reads, best first (RFC 9110 q-values). The first one this instance has words for wins; anything else, or nothing, is the instance's default. `?locale=` beats it. Never refused: an unreadable value is the default. The answer names its language in `Content-Language`, and error `message`s are in it. */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+                /** @description The key of the organisation the operator acts as, one of those `GET /me/organizations` lists. Absent: the instance's root organisation. An organisation that does not exist and one the operator is not in are both refused 403 `authz.organization_unknown_or_not_a_member`. */
+                "X-Organization"?: components["parameters"]["ActingOrganization"];
+            };
+            path: {
+                name: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    accessKeyId?: string;
+                    bucket?: string;
+                    endpoint?: string;
+                    forcePathStyle?: boolean;
+                    isPublicBucket?: boolean;
+                    publicBaseUrl?: string;
+                    region?: string;
+                    revision: number;
+                    secretAccessKey?: string;
+                    uploadUrl?: string | null;
+                };
+            };
+        };
+        responses: {
+            /** @description Default Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        location: {
+                            bucket: string;
+                            /** Format: date-time */
+                            createdAt: string;
+                            /** @description A truncated digest of the access key id, to tell two credentials apart. */
+                            credentialsFingerprint: string;
+                            /**
+                             * @description Always true: a location cannot exist without a credential. Never returned.
+                             * @enum {boolean}
+                             */
+                            credentialsSet: true;
+                            endpoint: string;
+                            forcePathStyle: boolean;
+                            /** @description Declared, never inferred: whether anybody holding an object URL can read it. A public location never receives a private file. */
+                            isPublicBucket: boolean;
+                            /** @description How every stored row refers to it. Never changes. */
+                            name: string;
+                            /** @description Empty when nobody reads objects directly. */
+                            publicBaseUrl: string;
+                            region: string;
+                            /** @description Send it back with a change: a change made against an older one is a 409. */
+                            revision: number;
+                            /** Format: date-time */
+                            updatedAt: string;
+                            uploadUrl: string | null;
+                        };
+                    };
+                };
+            };
+            /** @description Standard error envelope returned by every failing request. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Standard error envelope returned by every failing request. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Standard error envelope returned by every failing request. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Standard error envelope returned by every failing request. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Standard error envelope returned by every failing request. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            429: components["responses"]["RateLimited"];
+        };
+    };
+    testStorageLocation: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The languages the caller reads, best first (RFC 9110 q-values). The first one this instance has words for wins; anything else, or nothing, is the instance's default. `?locale=` beats it. Never refused: an unreadable value is the default. The answer names its language in `Content-Language`, and error `message`s are in it. */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+                /** @description The key of the organisation the operator acts as, one of those `GET /me/organizations` lists. Absent: the instance's root organisation. An organisation that does not exist and one the operator is not in are both refused 403 `authz.organization_unknown_or_not_a_member`. */
+                "X-Organization"?: components["parameters"]["ActingOrganization"];
+            };
+            path: {
+                name: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Default Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        delete: {
+                            /** @description What the store answered. Never a credential. */
+                            error: string | null;
+                            ok: boolean;
+                        };
+                        head: {
+                            /** @description What the store answered. Never a credential. */
+                            error: string | null;
+                            ok: boolean;
+                        };
+                        location: string;
+                        /** @description All three steps succeeded. */
+                        ok: boolean;
+                        put: {
+                            /** @description What the store answered. Never a credential. */
+                            error: string | null;
+                            ok: boolean;
+                        };
+                    };
+                };
+            };
+            /** @description Standard error envelope returned by every failing request. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Standard error envelope returned by every failing request. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Standard error envelope returned by every failing request. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Standard error envelope returned by every failing request. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            429: components["responses"]["RateLimited"];
+        };
+    };
+    listStorageMigrations: {
+        parameters: {
+            query?: {
+                /** @description Where the previous page ended: the `nextCursor` it answered with, sent back unchanged. Opaque. Omit it for the first page. */
+                cursor?: string;
+                /** @description Rows per page (1–100). Asking for more is refused, not clamped. */
+                limit?: number;
+            };
+            header?: {
+                /** @description The languages the caller reads, best first (RFC 9110 q-values). The first one this instance has words for wins; anything else, or nothing, is the instance's default. `?locale=` beats it. Never refused: an unreadable value is the default. The answer names its language in `Content-Language`, and error `message`s are in it. */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+                /** @description The key of the organisation the operator acts as, one of those `GET /me/organizations` lists. Absent: the instance's root organisation. An organisation that does not exist and one the operator is not in are both refused 403 `authz.organization_unknown_or_not_a_member`. */
+                "X-Organization"?: components["parameters"]["ActingOrganization"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Default Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            /** @description Makes the target the active location once nothing is left at the source. */
+                            activate: boolean;
+                            /** @description Bytes written to the target, as a decimal string (it can pass 2^53). */
+                            bytesCopied: string;
+                            cancelRequested: boolean;
+                            /** Format: date-time */
+                            createdAt: string;
+                            /** @description Counted what would move; moved nothing. */
+                            dryRun: boolean;
+                            /** Format: date-time */
+                            finishedAt: string | null;
+                            id: string;
+                            lastError: string | null;
+                            objectsCopied: number;
+                            /** @description Rows whose files could not be moved by the last pass; they stay at the source. */
+                            rowsFailed: number;
+                            rowsMoved: number;
+                            /** @description Rows that changed while their files copied; each was taken again. */
+                            rowsSkipped: number;
+                            /** @description Rows that named the source when the migration started. */
+                            rowsTotal: number;
+                            source: string;
+                            /** Format: date-time */
+                            sourceDeleteRequestedAt: string | null;
+                            /** Format: date-time */
+                            sourceDeletedAt: string | null;
+                            sourceObjectsDeleted: number;
+                            /** Format: date-time */
+                            startedAt: string | null;
+                            startedById: string | null;
+                            /** @enum {string} */
+                            status: "QUEUED" | "RUNNING" | "COMPLETED" | "FAILED" | "CANCELLED";
+                            /** @description Per kind (SQL table): rows at the source when it started, and how many were private. */
+                            tables: {
+                                [key: string]: {
+                                    private: number;
+                                    rows: number;
+                                };
+                            };
+                            target: string;
+                        }[];
+                        /** @description The page size that was applied. */
+                        limit: number;
+                        /** @description Send as `cursor` to read the next page. `null` when this was the last. */
+                        nextCursor: string | null;
+                    };
+                };
+            };
+            /** @description Standard error envelope returned by every failing request. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Standard error envelope returned by every failing request. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Standard error envelope returned by every failing request. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            429: components["responses"]["RateLimited"];
+        };
+    };
+    startStorageMigration: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The languages the caller reads, best first (RFC 9110 q-values). The first one this instance has words for wins; anything else, or nothing, is the instance's default. `?locale=` beats it. Never refused: an unreadable value is the default. The answer names its language in `Content-Language`, and error `message`s are in it. */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+                /** @description The key of the organisation the operator acts as, one of those `GET /me/organizations` lists. Absent: the instance's root organisation. An organisation that does not exist and one the operator is not in are both refused 403 `authz.organization_unknown_or_not_a_member`. */
+                "X-Organization"?: components["parameters"]["ActingOrganization"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /**
+                     * @description Once nothing is left at the source, make the target the active location (and the private location, and the target of each upload rule, where those named the source).
+                     * @default false
+                     */
+                    activate?: boolean;
+                    /**
+                     * @description Count what would move, per kind, and move nothing.
+                     * @default false
+                     */
+                    dryRun?: boolean;
+                    /** @description The location the files are in now. */
+                    source: string;
+                    /** @description The location they move to. */
+                    target: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Default Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        migration: {
+                            /** @description Makes the target the active location once nothing is left at the source. */
+                            activate: boolean;
+                            /** @description Bytes written to the target, as a decimal string (it can pass 2^53). */
+                            bytesCopied: string;
+                            cancelRequested: boolean;
+                            /** Format: date-time */
+                            createdAt: string;
+                            /** @description Counted what would move; moved nothing. */
+                            dryRun: boolean;
+                            /** Format: date-time */
+                            finishedAt: string | null;
+                            id: string;
+                            lastError: string | null;
+                            objectsCopied: number;
+                            /** @description Rows whose files could not be moved by the last pass; they stay at the source. */
+                            rowsFailed: number;
+                            rowsMoved: number;
+                            /** @description Rows that changed while their files copied; each was taken again. */
+                            rowsSkipped: number;
+                            /** @description Rows that named the source when the migration started. */
+                            rowsTotal: number;
+                            source: string;
+                            /** Format: date-time */
+                            sourceDeleteRequestedAt: string | null;
+                            /** Format: date-time */
+                            sourceDeletedAt: string | null;
+                            sourceObjectsDeleted: number;
+                            /** Format: date-time */
+                            startedAt: string | null;
+                            startedById: string | null;
+                            /** @enum {string} */
+                            status: "QUEUED" | "RUNNING" | "COMPLETED" | "FAILED" | "CANCELLED";
+                            /** @description Per kind (SQL table): rows at the source when it started, and how many were private. */
+                            tables: {
+                                [key: string]: {
+                                    private: number;
+                                    rows: number;
+                                };
+                            };
+                            target: string;
+                        };
+                    };
+                };
+            };
+            /** @description Standard error envelope returned by every failing request. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Standard error envelope returned by every failing request. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Standard error envelope returned by every failing request. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Standard error envelope returned by every failing request. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Standard error envelope returned by every failing request. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            429: components["responses"]["RateLimited"];
+        };
+    };
+    getStorageMigration: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The languages the caller reads, best first (RFC 9110 q-values). The first one this instance has words for wins; anything else, or nothing, is the instance's default. `?locale=` beats it. Never refused: an unreadable value is the default. The answer names its language in `Content-Language`, and error `message`s are in it. */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+                /** @description The key of the organisation the operator acts as, one of those `GET /me/organizations` lists. Absent: the instance's root organisation. An organisation that does not exist and one the operator is not in are both refused 403 `authz.organization_unknown_or_not_a_member`. */
+                "X-Organization"?: components["parameters"]["ActingOrganization"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Default Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        migration: {
+                            /** @description Makes the target the active location once nothing is left at the source. */
+                            activate: boolean;
+                            /** @description Bytes written to the target, as a decimal string (it can pass 2^53). */
+                            bytesCopied: string;
+                            cancelRequested: boolean;
+                            /** Format: date-time */
+                            createdAt: string;
+                            /** @description Counted what would move; moved nothing. */
+                            dryRun: boolean;
+                            /** Format: date-time */
+                            finishedAt: string | null;
+                            id: string;
+                            lastError: string | null;
+                            objectsCopied: number;
+                            /** @description Rows whose files could not be moved by the last pass; they stay at the source. */
+                            rowsFailed: number;
+                            rowsMoved: number;
+                            /** @description Rows that changed while their files copied; each was taken again. */
+                            rowsSkipped: number;
+                            /** @description Rows that named the source when the migration started. */
+                            rowsTotal: number;
+                            source: string;
+                            /** Format: date-time */
+                            sourceDeleteRequestedAt: string | null;
+                            /** Format: date-time */
+                            sourceDeletedAt: string | null;
+                            sourceObjectsDeleted: number;
+                            /** Format: date-time */
+                            startedAt: string | null;
+                            startedById: string | null;
+                            /** @enum {string} */
+                            status: "QUEUED" | "RUNNING" | "COMPLETED" | "FAILED" | "CANCELLED";
+                            /** @description Per kind (SQL table): rows at the source when it started, and how many were private. */
+                            tables: {
+                                [key: string]: {
+                                    private: number;
+                                    rows: number;
+                                };
+                            };
+                            target: string;
+                        };
+                    };
+                };
+            };
+            /** @description Standard error envelope returned by every failing request. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Standard error envelope returned by every failing request. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Standard error envelope returned by every failing request. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            429: components["responses"]["RateLimited"];
+        };
+    };
+    cancelStorageMigration: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The languages the caller reads, best first (RFC 9110 q-values). The first one this instance has words for wins; anything else, or nothing, is the instance's default. `?locale=` beats it. Never refused: an unreadable value is the default. The answer names its language in `Content-Language`, and error `message`s are in it. */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+                /** @description The key of the organisation the operator acts as, one of those `GET /me/organizations` lists. Absent: the instance's root organisation. An organisation that does not exist and one the operator is not in are both refused 403 `authz.organization_unknown_or_not_a_member`. */
+                "X-Organization"?: components["parameters"]["ActingOrganization"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Default Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        migration: {
+                            /** @description Makes the target the active location once nothing is left at the source. */
+                            activate: boolean;
+                            /** @description Bytes written to the target, as a decimal string (it can pass 2^53). */
+                            bytesCopied: string;
+                            cancelRequested: boolean;
+                            /** Format: date-time */
+                            createdAt: string;
+                            /** @description Counted what would move; moved nothing. */
+                            dryRun: boolean;
+                            /** Format: date-time */
+                            finishedAt: string | null;
+                            id: string;
+                            lastError: string | null;
+                            objectsCopied: number;
+                            /** @description Rows whose files could not be moved by the last pass; they stay at the source. */
+                            rowsFailed: number;
+                            rowsMoved: number;
+                            /** @description Rows that changed while their files copied; each was taken again. */
+                            rowsSkipped: number;
+                            /** @description Rows that named the source when the migration started. */
+                            rowsTotal: number;
+                            source: string;
+                            /** Format: date-time */
+                            sourceDeleteRequestedAt: string | null;
+                            /** Format: date-time */
+                            sourceDeletedAt: string | null;
+                            sourceObjectsDeleted: number;
+                            /** Format: date-time */
+                            startedAt: string | null;
+                            startedById: string | null;
+                            /** @enum {string} */
+                            status: "QUEUED" | "RUNNING" | "COMPLETED" | "FAILED" | "CANCELLED";
+                            /** @description Per kind (SQL table): rows at the source when it started, and how many were private. */
+                            tables: {
+                                [key: string]: {
+                                    private: number;
+                                    rows: number;
+                                };
+                            };
+                            target: string;
+                        };
+                    };
+                };
+            };
+            /** @description Standard error envelope returned by every failing request. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Standard error envelope returned by every failing request. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Standard error envelope returned by every failing request. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Standard error envelope returned by every failing request. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            429: components["responses"]["RateLimited"];
+        };
+    };
+    clearStorageMigrationSource: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The languages the caller reads, best first (RFC 9110 q-values). The first one this instance has words for wins; anything else, or nothing, is the instance's default. `?locale=` beats it. Never refused: an unreadable value is the default. The answer names its language in `Content-Language`, and error `message`s are in it. */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+                /** @description The key of the organisation the operator acts as, one of those `GET /me/organizations` lists. Absent: the instance's root organisation. An organisation that does not exist and one the operator is not in are both refused 403 `authz.organization_unknown_or_not_a_member`. */
+                "X-Organization"?: components["parameters"]["ActingOrganization"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Default Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        migration: {
+                            /** @description Makes the target the active location once nothing is left at the source. */
+                            activate: boolean;
+                            /** @description Bytes written to the target, as a decimal string (it can pass 2^53). */
+                            bytesCopied: string;
+                            cancelRequested: boolean;
+                            /** Format: date-time */
+                            createdAt: string;
+                            /** @description Counted what would move; moved nothing. */
+                            dryRun: boolean;
+                            /** Format: date-time */
+                            finishedAt: string | null;
+                            id: string;
+                            lastError: string | null;
+                            objectsCopied: number;
+                            /** @description Rows whose files could not be moved by the last pass; they stay at the source. */
+                            rowsFailed: number;
+                            rowsMoved: number;
+                            /** @description Rows that changed while their files copied; each was taken again. */
+                            rowsSkipped: number;
+                            /** @description Rows that named the source when the migration started. */
+                            rowsTotal: number;
+                            source: string;
+                            /** Format: date-time */
+                            sourceDeleteRequestedAt: string | null;
+                            /** Format: date-time */
+                            sourceDeletedAt: string | null;
+                            sourceObjectsDeleted: number;
+                            /** Format: date-time */
+                            startedAt: string | null;
+                            startedById: string | null;
+                            /** @enum {string} */
+                            status: "QUEUED" | "RUNNING" | "COMPLETED" | "FAILED" | "CANCELLED";
+                            /** @description Per kind (SQL table): rows at the source when it started, and how many were private. */
+                            tables: {
+                                [key: string]: {
+                                    private: number;
+                                    rows: number;
+                                };
+                            };
+                            target: string;
+                        };
+                    };
+                };
+            };
+            /** @description Standard error envelope returned by every failing request. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Standard error envelope returned by every failing request. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Standard error envelope returned by every failing request. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Standard error envelope returned by every failing request. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            429: components["responses"]["RateLimited"];
+        };
+    };
+    setStorageMirrorLocation: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The languages the caller reads, best first (RFC 9110 q-values). The first one this instance has words for wins; anything else, or nothing, is the instance's default. `?locale=` beats it. Never refused: an unreadable value is the default. The answer names its language in `Content-Language`, and error `message`s are in it. */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+                /** @description The key of the organisation the operator acts as, one of those `GET /me/organizations` lists. Absent: the instance's root organisation. An organisation that does not exist and one the operator is not in are both refused 403 `authz.organization_unknown_or_not_a_member`. */
+                "X-Organization"?: components["parameters"]["ActingOrganization"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @description A configured location other than the active one; null to turn it off. */
+                    location: string | null;
+                };
+            };
+        };
+        responses: {
+            /** @description Default Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Where new public files go. */
+                        activeLocation: string;
+                        /** @description The location `MEDIA_STORAGE_MODE` names: where a row naming none lives. */
+                        environmentLocation: string;
+                        fallbackLocation: string | null;
+                        locations: {
+                            isPublic: boolean;
+                            /** @enum {string} */
+                            kind: "disk" | "s3";
+                            name: string;
+                            /** @description Stored objects per kind, by table: assets, upload_grants, transfer_jobs, ... */
+                            objects: {
+                                [key: string]: number;
+                            };
+                            /** @description A canary object answered within three seconds. */
+                            reachable: boolean;
+                            /** @enum {string} */
+                            source: "panel" | "environment";
+                        }[];
+                        /** @description The latest migration between locations; null when none was ever asked for. */
+                        migration: null | {
+                            /** @description Makes the target the active location once nothing is left at the source. */
+                            activate: boolean;
+                            /** @description Bytes written to the target, as a decimal string (it can pass 2^53). */
+                            bytesCopied: string;
+                            cancelRequested: boolean;
+                            /** Format: date-time */
+                            createdAt: string;
+                            /** @description Counted what would move; moved nothing. */
+                            dryRun: boolean;
+                            /** Format: date-time */
+                            finishedAt: string | null;
+                            id: string;
+                            lastError: string | null;
+                            objectsCopied: number;
+                            /** @description Rows whose files could not be moved by the last pass; they stay at the source. */
+                            rowsFailed: number;
+                            rowsMoved: number;
+                            /** @description Rows that changed while their files copied; each was taken again. */
+                            rowsSkipped: number;
+                            /** @description Rows that named the source when the migration started. */
+                            rowsTotal: number;
+                            source: string;
+                            /** Format: date-time */
+                            sourceDeleteRequestedAt: string | null;
+                            /** Format: date-time */
+                            sourceDeletedAt: string | null;
+                            sourceObjectsDeleted: number;
+                            /** Format: date-time */
+                            startedAt: string | null;
+                            startedById: string | null;
+                            /** @enum {string} */
+                            status: "QUEUED" | "RUNNING" | "COMPLETED" | "FAILED" | "CANCELLED";
+                            /** @description Per kind (SQL table): rows at the source when it started, and how many were private. */
+                            tables: {
+                                [key: string]: {
+                                    private: number;
+                                    rows: number;
+                                };
+                            };
+                            target: string;
+                        };
+                        mirrorLocation: string | null;
+                        /** @description Where private uploads and generated documents go. */
+                        privateLocation: string;
+                        /** @description False when the private location follows the active one. */
+                        privateLocationSet: boolean;
+                        /** @description Rows that name no location yet, per kind. Zero after an upgrade. */
+                        unrecorded: {
+                            [key: string]: number;
+                        };
+                    };
+                };
+            };
+            /** @description Standard error envelope returned by every failing request. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Standard error envelope returned by every failing request. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Standard error envelope returned by every failing request. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Standard error envelope returned by every failing request. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Standard error envelope returned by every failing request. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            429: components["responses"]["RateLimited"];
+        };
+    };
+    setStoragePrivateLocation: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The languages the caller reads, best first (RFC 9110 q-values). The first one this instance has words for wins; anything else, or nothing, is the instance's default. `?locale=` beats it. Never refused: an unreadable value is the default. The answer names its language in `Content-Language`, and error `message`s are in it. */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+                /** @description The key of the organisation the operator acts as, one of those `GET /me/organizations` lists. Absent: the instance's root organisation. An organisation that does not exist and one the operator is not in are both refused 403 `authz.organization_unknown_or_not_a_member`. */
+                "X-Organization"?: components["parameters"]["ActingOrganization"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @description A configured, private location; null to follow the active location. */
+                    location: string | null;
+                };
+            };
+        };
+        responses: {
+            /** @description Default Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Where new public files go. */
+                        activeLocation: string;
+                        /** @description The location `MEDIA_STORAGE_MODE` names: where a row naming none lives. */
+                        environmentLocation: string;
+                        fallbackLocation: string | null;
+                        locations: {
+                            isPublic: boolean;
+                            /** @enum {string} */
+                            kind: "disk" | "s3";
+                            name: string;
+                            /** @description Stored objects per kind, by table: assets, upload_grants, transfer_jobs, ... */
+                            objects: {
+                                [key: string]: number;
+                            };
+                            /** @description A canary object answered within three seconds. */
+                            reachable: boolean;
+                            /** @enum {string} */
+                            source: "panel" | "environment";
+                        }[];
+                        /** @description The latest migration between locations; null when none was ever asked for. */
+                        migration: null | {
+                            /** @description Makes the target the active location once nothing is left at the source. */
+                            activate: boolean;
+                            /** @description Bytes written to the target, as a decimal string (it can pass 2^53). */
+                            bytesCopied: string;
+                            cancelRequested: boolean;
+                            /** Format: date-time */
+                            createdAt: string;
+                            /** @description Counted what would move; moved nothing. */
+                            dryRun: boolean;
+                            /** Format: date-time */
+                            finishedAt: string | null;
+                            id: string;
+                            lastError: string | null;
+                            objectsCopied: number;
+                            /** @description Rows whose files could not be moved by the last pass; they stay at the source. */
+                            rowsFailed: number;
+                            rowsMoved: number;
+                            /** @description Rows that changed while their files copied; each was taken again. */
+                            rowsSkipped: number;
+                            /** @description Rows that named the source when the migration started. */
+                            rowsTotal: number;
+                            source: string;
+                            /** Format: date-time */
+                            sourceDeleteRequestedAt: string | null;
+                            /** Format: date-time */
+                            sourceDeletedAt: string | null;
+                            sourceObjectsDeleted: number;
+                            /** Format: date-time */
+                            startedAt: string | null;
+                            startedById: string | null;
+                            /** @enum {string} */
+                            status: "QUEUED" | "RUNNING" | "COMPLETED" | "FAILED" | "CANCELLED";
+                            /** @description Per kind (SQL table): rows at the source when it started, and how many were private. */
+                            tables: {
+                                [key: string]: {
+                                    private: number;
+                                    rows: number;
+                                };
+                            };
+                            target: string;
+                        };
+                        mirrorLocation: string | null;
+                        /** @description Where private uploads and generated documents go. */
+                        privateLocation: string;
+                        /** @description False when the private location follows the active one. */
+                        privateLocationSet: boolean;
+                        /** @description Rows that name no location yet, per kind. Zero after an upgrade. */
+                        unrecorded: {
+                            [key: string]: number;
+                        };
+                    };
+                };
+            };
+            /** @description Standard error envelope returned by every failing request. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Standard error envelope returned by every failing request. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Standard error envelope returned by every failing request. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Standard error envelope returned by every failing request. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Standard error envelope returned by every failing request. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            429: components["responses"]["RateLimited"];
+        };
+    };
+    getStorageStatus: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The languages the caller reads, best first (RFC 9110 q-values). The first one this instance has words for wins; anything else, or nothing, is the instance's default. `?locale=` beats it. Never refused: an unreadable value is the default. The answer names its language in `Content-Language`, and error `message`s are in it. */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+                /** @description The key of the organisation the operator acts as, one of those `GET /me/organizations` lists. Absent: the instance's root organisation. An organisation that does not exist and one the operator is not in are both refused 403 `authz.organization_unknown_or_not_a_member`. */
+                "X-Organization"?: components["parameters"]["ActingOrganization"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Default Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Where new public files go. */
+                        activeLocation: string;
+                        /** @description The location `MEDIA_STORAGE_MODE` names: where a row naming none lives. */
+                        environmentLocation: string;
+                        fallbackLocation: string | null;
+                        locations: {
+                            isPublic: boolean;
+                            /** @enum {string} */
+                            kind: "disk" | "s3";
+                            name: string;
+                            /** @description Stored objects per kind, by table: assets, upload_grants, transfer_jobs, ... */
+                            objects: {
+                                [key: string]: number;
+                            };
+                            /** @description A canary object answered within three seconds. */
+                            reachable: boolean;
+                            /** @enum {string} */
+                            source: "panel" | "environment";
+                        }[];
+                        /** @description The latest migration between locations; null when none was ever asked for. */
+                        migration: null | {
+                            /** @description Makes the target the active location once nothing is left at the source. */
+                            activate: boolean;
+                            /** @description Bytes written to the target, as a decimal string (it can pass 2^53). */
+                            bytesCopied: string;
+                            cancelRequested: boolean;
+                            /** Format: date-time */
+                            createdAt: string;
+                            /** @description Counted what would move; moved nothing. */
+                            dryRun: boolean;
+                            /** Format: date-time */
+                            finishedAt: string | null;
+                            id: string;
+                            lastError: string | null;
+                            objectsCopied: number;
+                            /** @description Rows whose files could not be moved by the last pass; they stay at the source. */
+                            rowsFailed: number;
+                            rowsMoved: number;
+                            /** @description Rows that changed while their files copied; each was taken again. */
+                            rowsSkipped: number;
+                            /** @description Rows that named the source when the migration started. */
+                            rowsTotal: number;
+                            source: string;
+                            /** Format: date-time */
+                            sourceDeleteRequestedAt: string | null;
+                            /** Format: date-time */
+                            sourceDeletedAt: string | null;
+                            sourceObjectsDeleted: number;
+                            /** Format: date-time */
+                            startedAt: string | null;
+                            startedById: string | null;
+                            /** @enum {string} */
+                            status: "QUEUED" | "RUNNING" | "COMPLETED" | "FAILED" | "CANCELLED";
+                            /** @description Per kind (SQL table): rows at the source when it started, and how many were private. */
+                            tables: {
+                                [key: string]: {
+                                    private: number;
+                                    rows: number;
+                                };
+                            };
+                            target: string;
+                        };
+                        mirrorLocation: string | null;
+                        /** @description Where private uploads and generated documents go. */
+                        privateLocation: string;
+                        /** @description False when the private location follows the active one. */
+                        privateLocationSet: boolean;
+                        /** @description Rows that name no location yet, per kind. Zero after an upgrade. */
+                        unrecorded: {
+                            [key: string]: number;
+                        };
+                    };
+                };
+            };
+            /** @description Standard error envelope returned by every failing request. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Standard error envelope returned by every failing request. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            429: components["responses"]["RateLimited"];
+        };
+    };
     listSubmissions: {
         parameters: {
             query?: {
@@ -71372,6 +73402,7 @@ export interface operations {
                     "application/json": {
                         classes: {
                             id: string;
+                            isActive: boolean;
                             isDefault: boolean;
                             key: string;
                             /** @enum {string} */
@@ -71553,6 +73584,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         id: string;
+                        isActive: boolean;
                         isDefault: boolean;
                         key: string;
                         /** @enum {string} */
@@ -71601,6 +73633,77 @@ export interface operations {
             429: components["responses"]["RateLimited"];
         };
     };
+    deleteTaxClass: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The languages the caller reads, best first (RFC 9110 q-values). The first one this instance has words for wins; anything else, or nothing, is the instance's default. `?locale=` beats it. Never refused: an unreadable value is the default. The answer names its language in `Content-Language`, and error `message`s are in it. */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+                /** @description The key of the organisation the operator acts as, one of those `GET /me/organizations` lists. Absent: the instance's root organisation. An organisation that does not exist and one the operator is not in are both refused 403 `authz.organization_unknown_or_not_a_member`. */
+                "X-Organization"?: components["parameters"]["ActingOrganization"];
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Default Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Standard error envelope returned by every failing request. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Standard error envelope returned by every failing request. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Standard error envelope returned by every failing request. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Standard error envelope returned by every failing request. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Standard error envelope returned by every failing request. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            429: components["responses"]["RateLimited"];
+        };
+    };
     updateTaxClass: {
         parameters: {
             query?: never;
@@ -71618,6 +73721,7 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": {
+                    isActive?: boolean;
                     isDefault?: boolean;
                     /** @enum {string} */
                     kind?: "STANDARD" | "REDUCED" | "ZERO" | "EXEMPT";
@@ -75739,56 +77843,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        user: {
-                            addresses: {
-                                address1: string;
-                                address2?: string | null;
-                                city: string;
-                                company?: string | null;
-                                countryCode: string;
-                                firstName?: string | null;
-                                id: string;
-                                isDefault: boolean;
-                                label?: string | null;
-                                lastName?: string | null;
-                                phone?: string | null;
-                                province?: string | null;
-                                zip: string;
-                            }[];
-                            counts: {
-                                addresses: number;
-                                submissions: number;
-                            };
-                            /** Format: date-time */
-                            createdAt: string;
-                            deletedAt?: string | null;
-                            email: string | null;
-                            emailVerifiedAt?: string | null;
-                            firstName?: string | null;
-                            id: string;
-                            identities?: {
-                                label: string;
-                                lastSeenAt: string | null;
-                                /** Format: date-time */
-                                linkedAt: string;
-                                provider: string;
-                                subject: string;
-                                /** Format: date-time */
-                                verifiedAt: string;
-                            }[];
-                            lastLoginAt?: string | null;
-                            lastName?: string | null;
-                            locale: string;
-                            marketingConsent: boolean;
-                            phone?: string | null;
-                            phoneVerifiedAt?: string | null;
-                            /** @enum {string} */
-                            role: "CUSTOMER" | "ADMIN";
-                            /** @enum {string} */
-                            status: "ACTIVE" | "DISABLED";
-                            /** Format: date-time */
-                            updatedAt?: string;
-                        };
+                        user: components["schemas"]["User"];
                     };
                 };
             };
@@ -75949,56 +78004,7 @@ export interface operations {
                             key: string;
                             name: string;
                         }[];
-                        user: {
-                            addresses: {
-                                address1: string;
-                                address2?: string | null;
-                                city: string;
-                                company?: string | null;
-                                countryCode: string;
-                                firstName?: string | null;
-                                id: string;
-                                isDefault: boolean;
-                                label?: string | null;
-                                lastName?: string | null;
-                                phone?: string | null;
-                                province?: string | null;
-                                zip: string;
-                            }[];
-                            counts: {
-                                addresses: number;
-                                submissions: number;
-                            };
-                            /** Format: date-time */
-                            createdAt: string;
-                            deletedAt?: string | null;
-                            email: string | null;
-                            emailVerifiedAt?: string | null;
-                            firstName?: string | null;
-                            id: string;
-                            identities?: {
-                                label: string;
-                                lastSeenAt: string | null;
-                                /** Format: date-time */
-                                linkedAt: string;
-                                provider: string;
-                                subject: string;
-                                /** Format: date-time */
-                                verifiedAt: string;
-                            }[];
-                            lastLoginAt?: string | null;
-                            lastName?: string | null;
-                            locale: string;
-                            marketingConsent: boolean;
-                            phone?: string | null;
-                            phoneVerifiedAt?: string | null;
-                            /** @enum {string} */
-                            role: "CUSTOMER" | "ADMIN";
-                            /** @enum {string} */
-                            status: "ACTIVE" | "DISABLED";
-                            /** Format: date-time */
-                            updatedAt?: string;
-                        };
+                        user: components["schemas"]["User"];
                     };
                 };
             };
@@ -76153,56 +78159,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        user: {
-                            addresses: {
-                                address1: string;
-                                address2?: string | null;
-                                city: string;
-                                company?: string | null;
-                                countryCode: string;
-                                firstName?: string | null;
-                                id: string;
-                                isDefault: boolean;
-                                label?: string | null;
-                                lastName?: string | null;
-                                phone?: string | null;
-                                province?: string | null;
-                                zip: string;
-                            }[];
-                            counts: {
-                                addresses: number;
-                                submissions: number;
-                            };
-                            /** Format: date-time */
-                            createdAt: string;
-                            deletedAt?: string | null;
-                            email: string | null;
-                            emailVerifiedAt?: string | null;
-                            firstName?: string | null;
-                            id: string;
-                            identities?: {
-                                label: string;
-                                lastSeenAt: string | null;
-                                /** Format: date-time */
-                                linkedAt: string;
-                                provider: string;
-                                subject: string;
-                                /** Format: date-time */
-                                verifiedAt: string;
-                            }[];
-                            lastLoginAt?: string | null;
-                            lastName?: string | null;
-                            locale: string;
-                            marketingConsent: boolean;
-                            phone?: string | null;
-                            phoneVerifiedAt?: string | null;
-                            /** @enum {string} */
-                            role: "CUSTOMER" | "ADMIN";
-                            /** @enum {string} */
-                            status: "ACTIVE" | "DISABLED";
-                            /** Format: date-time */
-                            updatedAt?: string;
-                        };
+                        user: components["schemas"]["User"];
                     };
                 };
             };
@@ -76375,56 +78332,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        user: {
-                            addresses: {
-                                address1: string;
-                                address2?: string | null;
-                                city: string;
-                                company?: string | null;
-                                countryCode: string;
-                                firstName?: string | null;
-                                id: string;
-                                isDefault: boolean;
-                                label?: string | null;
-                                lastName?: string | null;
-                                phone?: string | null;
-                                province?: string | null;
-                                zip: string;
-                            }[];
-                            counts: {
-                                addresses: number;
-                                submissions: number;
-                            };
-                            /** Format: date-time */
-                            createdAt: string;
-                            deletedAt?: string | null;
-                            email: string | null;
-                            emailVerifiedAt?: string | null;
-                            firstName?: string | null;
-                            id: string;
-                            identities?: {
-                                label: string;
-                                lastSeenAt: string | null;
-                                /** Format: date-time */
-                                linkedAt: string;
-                                provider: string;
-                                subject: string;
-                                /** Format: date-time */
-                                verifiedAt: string;
-                            }[];
-                            lastLoginAt?: string | null;
-                            lastName?: string | null;
-                            locale: string;
-                            marketingConsent: boolean;
-                            phone?: string | null;
-                            phoneVerifiedAt?: string | null;
-                            /** @enum {string} */
-                            role: "CUSTOMER" | "ADMIN";
-                            /** @enum {string} */
-                            status: "ACTIVE" | "DISABLED";
-                            /** Format: date-time */
-                            updatedAt?: string;
-                        };
+                        user: components["schemas"]["User"];
                     };
                 };
             };
@@ -76741,56 +78649,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        user: {
-                            addresses: {
-                                address1: string;
-                                address2?: string | null;
-                                city: string;
-                                company?: string | null;
-                                countryCode: string;
-                                firstName?: string | null;
-                                id: string;
-                                isDefault: boolean;
-                                label?: string | null;
-                                lastName?: string | null;
-                                phone?: string | null;
-                                province?: string | null;
-                                zip: string;
-                            }[];
-                            counts: {
-                                addresses: number;
-                                submissions: number;
-                            };
-                            /** Format: date-time */
-                            createdAt: string;
-                            deletedAt?: string | null;
-                            email: string | null;
-                            emailVerifiedAt?: string | null;
-                            firstName?: string | null;
-                            id: string;
-                            identities?: {
-                                label: string;
-                                lastSeenAt: string | null;
-                                /** Format: date-time */
-                                linkedAt: string;
-                                provider: string;
-                                subject: string;
-                                /** Format: date-time */
-                                verifiedAt: string;
-                            }[];
-                            lastLoginAt?: string | null;
-                            lastName?: string | null;
-                            locale: string;
-                            marketingConsent: boolean;
-                            phone?: string | null;
-                            phoneVerifiedAt?: string | null;
-                            /** @enum {string} */
-                            role: "CUSTOMER" | "ADMIN";
-                            /** @enum {string} */
-                            status: "ACTIVE" | "DISABLED";
-                            /** Format: date-time */
-                            updatedAt?: string;
-                        };
+                        user: components["schemas"]["User"];
                     };
                 };
             };
@@ -76877,56 +78736,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        user: {
-                            addresses: {
-                                address1: string;
-                                address2?: string | null;
-                                city: string;
-                                company?: string | null;
-                                countryCode: string;
-                                firstName?: string | null;
-                                id: string;
-                                isDefault: boolean;
-                                label?: string | null;
-                                lastName?: string | null;
-                                phone?: string | null;
-                                province?: string | null;
-                                zip: string;
-                            }[];
-                            counts: {
-                                addresses: number;
-                                submissions: number;
-                            };
-                            /** Format: date-time */
-                            createdAt: string;
-                            deletedAt?: string | null;
-                            email: string | null;
-                            emailVerifiedAt?: string | null;
-                            firstName?: string | null;
-                            id: string;
-                            identities?: {
-                                label: string;
-                                lastSeenAt: string | null;
-                                /** Format: date-time */
-                                linkedAt: string;
-                                provider: string;
-                                subject: string;
-                                /** Format: date-time */
-                                verifiedAt: string;
-                            }[];
-                            lastLoginAt?: string | null;
-                            lastName?: string | null;
-                            locale: string;
-                            marketingConsent: boolean;
-                            phone?: string | null;
-                            phoneVerifiedAt?: string | null;
-                            /** @enum {string} */
-                            role: "CUSTOMER" | "ADMIN";
-                            /** @enum {string} */
-                            status: "ACTIVE" | "DISABLED";
-                            /** Format: date-time */
-                            updatedAt?: string;
-                        };
+                        user: components["schemas"]["User"];
                     };
                 };
             };
@@ -77263,56 +79073,7 @@ export interface operations {
                     "application/json": {
                         /** @description The role grants this account holds AFTER the change. Demotion does not remove them and promotion does not create them, so a non-empty list here after a demotion is the account keeping its grants, and a non-empty list after a promotion is the account getting them back. */
                         roleKeys: string[];
-                        user: {
-                            addresses: {
-                                address1: string;
-                                address2?: string | null;
-                                city: string;
-                                company?: string | null;
-                                countryCode: string;
-                                firstName?: string | null;
-                                id: string;
-                                isDefault: boolean;
-                                label?: string | null;
-                                lastName?: string | null;
-                                phone?: string | null;
-                                province?: string | null;
-                                zip: string;
-                            }[];
-                            counts: {
-                                addresses: number;
-                                submissions: number;
-                            };
-                            /** Format: date-time */
-                            createdAt: string;
-                            deletedAt?: string | null;
-                            email: string | null;
-                            emailVerifiedAt?: string | null;
-                            firstName?: string | null;
-                            id: string;
-                            identities?: {
-                                label: string;
-                                lastSeenAt: string | null;
-                                /** Format: date-time */
-                                linkedAt: string;
-                                provider: string;
-                                subject: string;
-                                /** Format: date-time */
-                                verifiedAt: string;
-                            }[];
-                            lastLoginAt?: string | null;
-                            lastName?: string | null;
-                            locale: string;
-                            marketingConsent: boolean;
-                            phone?: string | null;
-                            phoneVerifiedAt?: string | null;
-                            /** @enum {string} */
-                            role: "CUSTOMER" | "ADMIN";
-                            /** @enum {string} */
-                            status: "ACTIVE" | "DISABLED";
-                            /** Format: date-time */
-                            updatedAt?: string;
-                        };
+                        user: components["schemas"]["User"];
                     };
                 };
             };
@@ -78750,21 +80511,7 @@ export interface operations {
                         pageSize: number;
                         /** @description Total rows matching the query, across all pages — not the length of this page. */
                         total: number;
-                        wallets: {
-                            availableMinor: number;
-                            balanceMinor?: number;
-                            code: string;
-                            currencyCode: string;
-                            driftMinor?: number;
-                            drifted?: boolean;
-                            heldMinor?: number;
-                            id: string;
-                            isDefault?: boolean;
-                            purpose?: string | null;
-                            settledMinor?: number;
-                            status?: string;
-                            title: string;
-                        }[];
+                        wallets: components["schemas"]["Wallet"][];
                     };
                 };
             };
@@ -78830,21 +80577,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        wallet: {
-                            availableMinor: number;
-                            balanceMinor?: number;
-                            code: string;
-                            currencyCode: string;
-                            driftMinor?: number;
-                            drifted?: boolean;
-                            heldMinor?: number;
-                            id: string;
-                            isDefault?: boolean;
-                            purpose?: string | null;
-                            settledMinor?: number;
-                            status?: string;
-                            title: string;
-                        };
+                        wallet: components["schemas"]["Wallet"];
                     };
                 };
             };
@@ -78855,21 +80588,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        wallet: {
-                            availableMinor: number;
-                            balanceMinor?: number;
-                            code: string;
-                            currencyCode: string;
-                            driftMinor?: number;
-                            drifted?: boolean;
-                            heldMinor?: number;
-                            id: string;
-                            isDefault?: boolean;
-                            purpose?: string | null;
-                            settledMinor?: number;
-                            status?: string;
-                            title: string;
-                        };
+                        wallet: components["schemas"]["Wallet"];
                     };
                 };
             };
@@ -79036,21 +80755,7 @@ export interface operations {
                         pageSize: number;
                         /** @description Total rows matching the query, across all pages — not the length of this page. */
                         total: number;
-                        wallet: {
-                            availableMinor: number;
-                            balanceMinor?: number;
-                            code: string;
-                            currencyCode: string;
-                            driftMinor?: number;
-                            drifted?: boolean;
-                            heldMinor?: number;
-                            id: string;
-                            isDefault?: boolean;
-                            purpose?: string | null;
-                            settledMinor?: number;
-                            status?: string;
-                            title: string;
-                        };
+                        wallet: components["schemas"]["Wallet"];
                     };
                 };
             };
@@ -79128,21 +80833,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        wallet?: {
-                            availableMinor: number;
-                            balanceMinor?: number;
-                            code: string;
-                            currencyCode: string;
-                            driftMinor?: number;
-                            drifted?: boolean;
-                            heldMinor?: number;
-                            id: string;
-                            isDefault?: boolean;
-                            purpose?: string | null;
-                            settledMinor?: number;
-                            status?: string;
-                            title: string;
-                        };
+                        wallet?: components["schemas"]["Wallet"];
                     };
                 };
             };
@@ -79421,21 +81112,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        wallet: {
-                            availableMinor: number;
-                            balanceMinor?: number;
-                            code: string;
-                            currencyCode: string;
-                            driftMinor?: number;
-                            drifted?: boolean;
-                            heldMinor?: number;
-                            id: string;
-                            isDefault?: boolean;
-                            purpose?: string | null;
-                            settledMinor?: number;
-                            status?: string;
-                            title: string;
-                        };
+                        wallet: components["schemas"]["Wallet"];
                     };
                 };
             };
@@ -85201,6 +86878,15 @@ export interface operations {
                 };
             };
             /** @description Standard error envelope returned by every failing request. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Standard error envelope returned by every failing request. */
             413: {
                 headers: {
                     [name: string]: unknown;
@@ -85535,10 +87221,12 @@ export interface operations {
                 content: {
                     "application/json": {
                         assetId: string;
+                        /** @description Whether the upload rule keeps this file private; then there is no `url`. */
+                        isPrivate: boolean;
                         /** @enum {string} */
                         kind: "IMAGE" | "VIDEO" | "RAW" | "SVG";
-                        /** @description Proxied media URL to embed (WebP for images). */
-                        url: string;
+                        /** @description Proxied media URL (WebP for images). Present only for a public file. */
+                        url?: string;
                     };
                 };
             };
@@ -85553,6 +87241,15 @@ export interface operations {
             };
             /** @description Standard error envelope returned by every failing request. */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Standard error envelope returned by every failing request. */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -85641,6 +87338,8 @@ export interface operations {
                         db?: boolean;
                         redis?: boolean;
                         status?: string;
+                        /** @description Whether object storage answered its last probe (cached for a minute). Reported, not part of readiness. */
+                        storage?: boolean;
                     };
                 };
             };
@@ -85655,6 +87354,8 @@ export interface operations {
                         db?: boolean;
                         redis?: boolean;
                         status?: string;
+                        /** @description Whether object storage answered its last probe (cached for a minute). Reported, not part of readiness. */
+                        storage?: boolean;
                     };
                 };
             };
@@ -86730,6 +88431,15 @@ export interface operations {
             };
             /** @description Standard error envelope returned by every failing request. */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Standard error envelope returned by every failing request. */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -89294,6 +91004,15 @@ export interface operations {
                 };
             };
             /** @description Standard error envelope returned by every failing request. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Standard error envelope returned by every failing request. */
             413: {
                 headers: {
                     [name: string]: unknown;
@@ -91110,6 +92829,11 @@ export interface operations {
                                 /** @example false */
                                 enabled: boolean;
                                 /**
+                                 * @description Whether at least one passkey is enrolled, so a client knows when a passkey step-up can be offered. `enabled` is true for a TOTP or a passkey.
+                                 * @example false
+                                 */
+                                hasPasskey?: boolean;
+                                /**
                                  * @example optional
                                  * @enum {string}
                                  */
@@ -91197,6 +92921,11 @@ export interface operations {
                             twoFactor?: {
                                 /** @example false */
                                 enabled: boolean;
+                                /**
+                                 * @description Whether at least one passkey is enrolled, so a client knows when a passkey step-up can be offered. `enabled` is true for a TOTP or a passkey.
+                                 * @example false
+                                 */
+                                hasPasskey?: boolean;
                                 /**
                                  * @example optional
                                  * @enum {string}
@@ -94216,21 +95945,7 @@ export interface operations {
                         pageSize: number;
                         /** @description Total rows matching the query, across all pages — not the length of this page. */
                         total: number;
-                        wallets: {
-                            availableMinor: number;
-                            balanceMinor?: number;
-                            code: string;
-                            currencyCode: string;
-                            driftMinor?: number;
-                            drifted?: boolean;
-                            heldMinor?: number;
-                            id: string;
-                            isDefault?: boolean;
-                            purpose?: string | null;
-                            settledMinor?: number;
-                            status?: string;
-                            title: string;
-                        }[];
+                        wallets: components["schemas"]["Wallet"][];
                     };
                 };
             };
@@ -94313,21 +96028,7 @@ export interface operations {
                         pageSize: number;
                         /** @description Total rows matching the query, across all pages — not the length of this page. */
                         total: number;
-                        wallet: {
-                            availableMinor: number;
-                            balanceMinor?: number;
-                            code: string;
-                            currencyCode: string;
-                            driftMinor?: number;
-                            drifted?: boolean;
-                            heldMinor?: number;
-                            id: string;
-                            isDefault?: boolean;
-                            purpose?: string | null;
-                            settledMinor?: number;
-                            status?: string;
-                            title: string;
-                        };
+                        wallet: components["schemas"]["Wallet"];
                     };
                 };
             };
@@ -95126,6 +96827,41 @@ export interface operations {
             429: components["responses"]["RateLimited"];
         };
     };
+    streamPrivateMedia: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The languages the caller reads, best first (RFC 9110 q-values). The first one this instance has words for wins; anything else, or nothing, is the instance's default. `?locale=` beats it. Never refused: an unreadable value is the default. The answer names its language in `Content-Language`, and error `message`s are in it. */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The file's bytes, under its own type. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": string;
+                };
+            };
+            /** @description Standard error envelope returned by every failing request. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            429: components["responses"]["RateLimited"];
+        };
+    };
     receiveLocalUpload: {
         parameters: {
             query?: never;
@@ -95779,6 +97515,52 @@ export interface operations {
             429: components["responses"]["RateLimited"];
         };
     };
+    redirectToGateway: {
+        parameters: {
+            query: {
+                ref: string;
+            };
+            header?: {
+                /** @description The languages the caller reads, best first (RFC 9110 q-values). The first one this instance has words for wins; anything else, or nothing, is the instance's default. `?locale=` beats it. Never refused: an unreadable value is the default. The answer names its language in `Content-Language`, and error `message`s are in it. */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path: {
+                providerKey: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The page that submits the form. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
+                };
+            };
+            /** @description Standard error envelope returned by every failing request. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Standard error envelope returned by every failing request. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            429: components["responses"]["RateLimited"];
+        };
+    };
     returnFromGateway: {
         parameters: {
             query?: never;
@@ -95792,6 +97574,54 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
+        responses: {
+            /** @description Redirect to the payment's result page. */
+            303: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Standard error envelope returned by every failing request. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Standard error envelope returned by every failing request. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            429: components["responses"]["RateLimited"];
+        };
+    };
+    postReturnFromGateway: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The languages the caller reads, best first (RFC 9110 q-values). The first one this instance has words for wins; anything else, or nothing, is the instance's default. `?locale=` beats it. Never refused: an unreadable value is the default. The answer names its language in `Content-Language`, and error `message`s are in it. */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path: {
+                providerKey: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    [key: string]: string;
+                };
+            };
+        };
         responses: {
             /** @description Redirect to the payment's result page. */
             303: {

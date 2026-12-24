@@ -1,7 +1,6 @@
 "use client";
 import * as React from "react";
 
-import { Heading } from "@/components/ui/heading-level";
 import { NumberValue } from "@/components/ui/number-value";
 import { SkeletonText } from "@/components/ui/skeleton";
 import { StatRow } from "@/components/ui/stat-row";
@@ -20,6 +19,7 @@ import { formatList } from "@/lib/format";
 import { ReadFailure } from "@/lib/pages/blocks";
 import { Cell, Chips } from "@/lib/pages/cells";
 import { usePage, useRecord } from "@/lib/pages/PageProvider";
+import { SectionCard } from "@/lib/pages/block-card";
 
 import { CountersDegraded } from "./CountersDegraded";
 import { lengthOf, sensitiveLabel, type Policies } from "./security";
@@ -38,7 +38,7 @@ export function Thresholds() {
   }
   const { actions, crossActionThreshold, crossActionWindowMinutes } = record;
   return (
-    <div className="flex flex-col gap-8">
+    <div className="flex flex-col gap-4">
       <CountersDegraded />
       <StatRow
         items={[
@@ -54,8 +54,7 @@ export function Thresholds() {
           },
         ]}
       />
-      <section className="flex min-w-0 flex-col gap-3">
-        <Heading className="text-foreground text-lg font-semibold">{words("thresholds")}</Heading>
+      <SectionCard title={words("thresholds")} flush note={words("hourly")}>
         <TableScroll label={words("thresholds")} pinFirstColumn>
           <Table>
             <TableCaption visuallyHidden>{words("thresholds")}</TableCaption>
@@ -102,8 +101,7 @@ export function Thresholds() {
             </TableBody>
           </Table>
         </TableScroll>
-        <p className="text-theme-sm text-foreground-muted leading-prose">{words("hourly")}</p>
-      </section>
+      </SectionCard>
     </div>
   );
 }

@@ -74,6 +74,108 @@ test("releasing names the piece and the holder, needs a reason, and is sent once
   assert.deepEqual(writes(sent)[0]!.body, { reason: "The customer left" });
 });
 
+const desk = { permissions: ["order_desk.*", "orders.list"] };
+const isDrafts = ({ method, path }: RequestSpec) => method === "GET" && path === "/admin/orders/";
+
+async function openMove(name: string) {
+  await openRowMenu(name);
+  fireEvent.click(await screen.findByRole("menuitem", { name: "Move onto a draft order" }));
+  return screen.findByRole("dialog");
+}
+
+test("a hold is moved onto an open draft, with the version the draft was read in", async () => {
+  const { sent } = renderScreen(list, desk);
+  const dialog = await openMove("Clay vase");
+  assert.ok(within(dialog).getByText("Move Clay vase onto a draft order"));
+  assert.ok((await within(dialog).findAllByText("DRAFT-2041 · Reza Akbari")).length > 0);
+  const asked = sent.find(isDrafts)!;
+  assert.deepEqual(asked.query, { status: "draft", sort: "-createdAt", pageSize: "100" });
+  fireEvent.submit(dialog.querySelector("form")!);
+  await waitFor(() => assert.equal(writes(sent).length, 1));
+  const [move] = writes(sent);
+  assert.equal(move!.path, "/admin/reservations/res_2/convert");
+  assert.deepEqual(move!.body, { orderId: "ord_draft" });
+  assert.equal(move!.ifMatch, "5");
+  assert.ok(move!.idempotencyKey);
+  await waitFor(() => assert.ok(screen.queryByRole("dialog") === null));
+});
+
+test("a draft changed since it was read is said so, and the drafts are read again", async () => {
+  const { sent } = renderScreen(list, {
+    ...desk,
+    answer: ({ method }) =>
+      method === "POST"
+        ? {
+            ok: false,
+            status: 409,
+            body: {
+              error: { code: "CONFLICT", key: "order_desk.version_stale", message: "Stale." },
+            },
+          }
+        : null,
+  });
+  const dialog = await openMove("Clay vase");
+  await within(dialog).findAllByText(/DRAFT-2041/);
+  const before = sent.filter(isDrafts).length;
+  fireEvent.submit(dialog.querySelector("form")!);
+  assert.ok(await within(dialog).findByText(/Somebody changed this draft after it was read/));
+  await waitFor(() => assert.ok(sent.filter(isDrafts).length > before, "read again"));
+});
+
+test("a move the server got no version for is said so in the panel's words", async () => {
+  renderScreen(list, {
+    ...desk,
+    answer: ({ method }) =>
+      method === "POST"
+        ? {
+            ok: false,
+            status: 422,
+            body: {
+              error: {
+                code: "VALIDATION_FAILED",
+                key: "order_desk.version_required",
+                message: "Missing.",
+              },
+            },
+          }
+        : null,
+  });
+  const dialog = await openMove("Clay vase");
+  await within(dialog).findAllByText(/DRAFT-2041/);
+  fireEvent.submit(dialog.querySelector("form")!);
+  assert.ok(await within(dialog).findByText(/The draft’s version did not go with the request/));
+});
+
+test("with no open draft there is nothing to move onto, and nothing is sent", async () => {
+  const { sent } = renderScreen(list, {
+    ...desk,
+    answer: (spec) =>
+      isDrafts(spec)
+        ? { ok: true, status: 200, body: { orders: [], total: 0, page: 1, pageSize: 100 } }
+        : null,
+  });
+  const dialog = await openMove("Clay vase");
+  assert.ok(await within(dialog).findByText(/There is no open draft order/));
+  assert.ok(dialog.querySelector("form") === null);
+  assert.equal(writes(sent).length, 0);
+});
+
+test("drafts that cannot be read are said so, with a way to read them again", async () => {
+  renderScreen(list, {
+    ...desk,
+    answer: (spec) => (isDrafts(spec) ? refusal(503, "UNAVAILABLE", "Orders are down.") : null),
+  });
+  const dialog = await openMove("Clay vase");
+  assert.ok(await within(dialog).findByText("Orders are down."));
+});
+
+test("somebody who may not see the orders is told there is no draft to choose", async () => {
+  const { sent } = renderScreen(list, as);
+  const dialog = await openMove("Clay vase");
+  assert.ok(await within(dialog).findByText(/You may not see the orders/));
+  assert.ok(!sent.some(isDrafts));
+});
+
 test("a hold that is over offers neither", async () => {
   renderScreen(list, {
     ...as,
@@ -84,6 +186,7 @@ test("a hold that is over offers neither", async () => {
   assert.ok(await screen.findByRole("menuitem", { name: "Details" }));
   assert.ok(screen.queryByRole("menuitem", { name: "Extend" }) === null);
   assert.ok(screen.queryByRole("menuitem", { name: "Release" }) === null);
+  assert.ok(screen.queryByRole("menuitem", { name: "Move onto a draft order" }) === null);
 });
 
 test("a refused list is refused, with no way to try again", async () => {

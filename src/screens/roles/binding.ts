@@ -40,6 +40,7 @@ const list: ListBinding<Role> = {
   rowId: ({ id }) => id,
   rowName: (role, { words }) => roleName(role, words),
   rowParams: ({ id }) => ({ id }),
+  counts: [{ words: "count-total" }],
   columns: {
     name: {
       value: (role, { words }) => ({ title: roleName(role, words), subtitle: role.key }),

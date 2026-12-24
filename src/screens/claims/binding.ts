@@ -51,6 +51,10 @@ const list: ListBinding<Item> = {
   rowId: (one) => one.id,
   rowName: (one) => one.claimNumber,
   rowParams: ({ id }) => ({ id }),
+  counts: [
+    { words: "count-total" },
+    { words: "count-received", filters: { stateKey: "received" } },
+  ],
   filters: {
     reason: {
       key: "reasonKey",

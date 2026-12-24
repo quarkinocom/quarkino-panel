@@ -114,7 +114,7 @@ export function accountAnswers(): FixtureAnswer[] {
     passwordChangeRequired: false,
     pendingEmail: null,
     pendingEmailExpiresAt: null,
-    twoFactor: { enabled: false, policy: "optional" },
+    twoFactor: { enabled: false, hasPasskey: false, policy: "optional" },
   };
   let app: { enabledAt: string; codes: number } | null = null;
   let passkeys: Passkey[] = [
@@ -184,6 +184,19 @@ export function accountAnswers(): FixtureAnswer[] {
     recoveryCodesRemaining: app?.codes ?? 0,
   });
 
+  /** The account as read: a passkey counts as a second factor, and says it is there. */
+  const read = (locale: string) => ({
+    admin: {
+      ...account,
+      twoFactor: {
+        ...account.twoFactor,
+        enabled: app !== null || passkeys.length > 0,
+        hasPasskey: passkeys.length > 0,
+      },
+      effectiveLocale: locale,
+    },
+  });
+
   const done = () => ok({ message: "Done." });
   const missing = () => refuse(404, "NOT_FOUND", "error.not_found", "It is not there any more.");
   const wrongPassword = () =>
@@ -227,7 +240,7 @@ export function accountAnswers(): FixtureAnswer[] {
   });
 
   return [
-    [getAdminAccount, ({ locale }) => ok({ admin: { ...account, effectiveLocale: locale } })],
+    [getAdminAccount, ({ locale }) => ok(read(locale))],
     [
       getMyAccountSecurity,
       () => ok({ hasPassword: true } satisfies Answer<"getMyAccountSecurity">),
@@ -247,7 +260,7 @@ export function accountAnswers(): FixtureAnswer[] {
           ...(panelLocale !== undefined && { panelLocale }),
           ...(email && { pendingEmail: email, pendingEmailExpiresAt: ago(-24) }),
         };
-        return ok({ admin: { ...account, effectiveLocale: locale } });
+        return ok(read(locale));
       },
     ],
     [getMyTwoFactorStatus, () => ok(status())],

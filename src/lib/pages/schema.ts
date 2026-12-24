@@ -215,6 +215,8 @@ export interface PageFormView extends ViewBase {
   kind: "form";
   /** Set when the same form edits a record: the page that does it. */
   editPath?: string;
+  /** Behind `⋯`, beside the title: what an edit does besides saving. */
+  more?: readonly PageAction[];
   sections: readonly PageSection[];
   side?: readonly PageBlock[];
   submit: PageAction;
@@ -273,7 +275,7 @@ export function actionsOf(view: PageView): PageAction[] {
     found.push(...(view.rowActions ?? []));
     if (view.empty.action) found.push(view.empty.action);
   } else if (view.kind === "form") {
-    found.push(view.submit);
+    found.push(view.submit, ...(view.more ?? []));
     fromBlocks(view.side);
   } else if (view.kind === "custom") {
     if (view.submit) found.push(view.submit);
@@ -303,6 +305,18 @@ export const fieldsOf = (view: PageFormView): PageField[] =>
   view.sections.flatMap((section) => [...section.fields]);
 
 /** `/system/things/[code]` and `{ code: "a b" }` → `/system/things/a%20b`. */
+/**
+ * Whether every part an address needs is there. A row whose record has no
+ * page of its own, such as a unit with no product, leads nowhere rather than
+ * to an address nothing answers.
+ */
+export function canFillPath(pattern: string, params: Readonly<Record<string, string>>): boolean {
+  return [...pattern.matchAll(/\[(\w+)\]|\{(\w+)\}/g)].every(([, route, operation]) => {
+    const value = params[(route ?? operation)!];
+    return value !== undefined && value !== "";
+  });
+}
+
 export function fillPath(pattern: string, params: Readonly<Record<string, string>>): string {
   return pattern.replace(/\[(\w+)\]|\{(\w+)\}/g, (_, route?: string, operation?: string) => {
     const name = (route ?? operation)!;

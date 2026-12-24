@@ -139,7 +139,11 @@
     "typed-note": ["برای تأیید، کلید کمپین را بنویسید.", "To confirm, type the campaign’s key."],
     "kind-percent": ["تخفیف درصدی", "Percent off"],
     "kind-fixed": ["مبلغ ثابت کمتر", "Fixed amount off"],
-    "kind-override": ["قیمت جایگزین", "Price override"]
+    "kind-override": ["قیمت جایگزین", "Price override"],
+    "count-total": [
+      "{count, plural, other {# کمپین}}",
+      "{count, plural, one {# campaign} other {# campaigns}}"
+    ]
   },
   "add": [
     {

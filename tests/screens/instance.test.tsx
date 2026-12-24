@@ -144,7 +144,17 @@ test("a job somebody else tried again first is said, and the list is read again"
   await waitFor(() => assert.ok(screen.queryByRole("alertdialog") === null));
   await waitFor(() =>
     assert.deepEqual(
-      sent.slice(before).map(({ method }) => method),
+      sent
+        .slice(before)
+        // The count line under the title is read again with the list, one row
+        // at a time; it is not the list's own read.
+        .filter(
+          ({ query }) =>
+            !Object.entries(query ?? {}).some(
+              ([key, value]) => /size|limit/i.test(key) && String(value) === "1",
+            ),
+        )
+        .map(({ method }) => method),
       ["POST", "GET"],
     ),
   );
@@ -152,7 +162,7 @@ test("a job somebody else tried again first is said, and the list is read again"
 
 for (const [what, broken] of [
   ["refused", refusal(500, "INTERNAL", "Not now.")],
-  ["in a shape nobody expected", { ok: true, status: 200, body: { queues: [{}] } }],
+  ["in a shape nobody expected", { ok: true, status: 200, body: { queues: [null] } }],
 ] as const) {
   test(`queues that come back ${what} cost only their own block`, async () => {
     renderScreen(<InstanceScreen view="overview" />, {
@@ -167,6 +177,19 @@ for (const [what, broken] of [
   });
 }
 
+test("a queue that says nothing of itself is a row of dashes that leads nowhere", async () => {
+  renderScreen(<InstanceScreen view="overview" />, {
+    ...developer,
+    answer: ({ path }) =>
+      path.endsWith("/queues") ? { ok: true, status: 200, body: { queues: [{}] } } : null,
+  });
+  await openTab("Queues");
+  const panel = within(await screen.findByRole("tabpanel"));
+  await waitFor(() => assert.ok(panel.getAllByText("—").length > 0));
+  assert.deepEqual(panel.queryAllByRole("link"), []);
+  assert.ok(screen.getByRole("heading", { level: 1 }));
+});
+
 test("without the developer's capability the page asks for nothing", async () => {
   const { sent } = renderScreen(<InstanceScreen view="overview" />, { permissions: ["*"] });
   await waitFor(() => assert.ok(document.body.textContent));
@@ -174,4 +197,31 @@ test("without the developer's capability the page asks for nothing", async () =>
     sent.filter(({ path }) => path.includes("/queues")),
     [],
   );
+});
+
+test("a queue read without its counts keeps its row, with a dash for each count", async () => {
+  const errors: unknown[] = [];
+  const log = console.error;
+  console.error = (...args: unknown[]) => void errors.push(args);
+  try {
+    const uncounted = {
+      name: "qa-uncounted",
+      owner: "kernel",
+      paused: false,
+      oldestWaitingAt: null,
+    };
+    renderScreen(<InstanceScreen view="overview" />, {
+      ...developer,
+      answer: ({ path }) =>
+        path.endsWith("/queues") ? { ok: true, status: 200, body: { queues: [uncounted] } } : null,
+    });
+    await openTab("Queues");
+    const row = (await screen.findByText("qa-uncounted")).closest("tr")!;
+    // The four counts and the state are not known, and nothing has waited yet.
+    assert.equal(within(row).getAllByText("—").length, 6);
+    assert.equal(screen.queryByText("This part could not be shown"), null);
+    assert.ok(!errors.some((one) => /reading 'waiting'/.test(String(one))));
+  } finally {
+    console.error = log;
+  }
 });

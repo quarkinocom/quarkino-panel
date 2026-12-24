@@ -5,7 +5,7 @@ import dynamic from "next/dynamic";
 import { Skeleton } from "@/components/ui/skeleton";
 import { registerField } from "@/lib/forms/registry";
 
-import { asRules, rulesAreValid, strings, type Rule } from "./rules";
+import { ruleListOf, rulesAreValid, rulesOf, strings, type RuleList } from "./rules";
 import { asSettings, validateSettings, type Setting } from "./settings";
 
 /** The registry's names for the screen's own controls. */
@@ -19,6 +19,9 @@ function ControlPlaceholder() {
 }
 
 /*
+ * None is drawn on the server: each waits for the server's own list before it
+ * says anything, and drawn there its code was in the page's first load.
+ *
  * The binding names these three, and every shipping route carries the binding.
  * The rule builder, the region picker and the settings rows are drawn only on
  * the forms that name them, so each is fetched when one of those forms draws it;
@@ -26,23 +29,30 @@ function ControlPlaceholder() {
  */
 const RulesField = dynamic(() => import("./rules-field").then((module) => module.RulesField), {
   loading: ControlPlaceholder,
+  ssr: false,
 });
 const RegionsField = dynamic(() => import("./rules-field").then((module) => module.RegionsField), {
   loading: ControlPlaceholder,
+  ssr: false,
 });
 const SettingsField = dynamic(
   () => import("./settings-field").then((module) => module.SettingsField),
-  { loading: ControlPlaceholder },
+  { loading: ControlPlaceholder, ssr: false },
 );
 
-registerField<Rule[]>(
+registerField<RuleList>(
   RULES,
   {
     control: RulesField,
-    empty: () => [],
-    parse: asRules,
-    isEmpty: (value) => asRules(value).length === 0,
-    validate: (value) => (rulesAreValid(asRules(value)) ? null : { key: "rows-invalid" }),
+    empty: () => ({ rules: [] }),
+    parse: ruleListOf,
+    isEmpty: (value) => rulesOf(value).length === 0,
+    // Rules nobody changed are sent back as they came; the ones changed are
+    // checked against the types they were edited with.
+    validate: (value) => {
+      const { rules, types } = ruleListOf(value);
+      return !types || rulesAreValid(rules, types) ? null : { key: "rows-invalid" };
+    },
   },
   // A reload while developing runs this module again.
   { replace: true },

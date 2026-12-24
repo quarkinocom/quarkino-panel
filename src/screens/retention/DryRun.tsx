@@ -1,7 +1,6 @@
 "use client";
 import * as React from "react";
 
-import { Heading } from "@/components/ui/heading-level";
 import { SkeletonText } from "@/components/ui/skeleton";
 import { StatRow } from "@/components/ui/stat-row";
 import { StatusChip } from "@/components/ui/status-chip";
@@ -19,6 +18,8 @@ import { dryRunRetention } from "@/lib/api/generated/quarkino-operations";
 import { formatDateTime, formatList } from "@/lib/format";
 import { ReadFailure } from "@/lib/pages/blocks";
 import { Cell } from "@/lib/pages/cells";
+import { SectionCard } from "@/lib/pages/block-card";
+import { PageHeaderChips } from "@/lib/pages/own-heading";
 import { Note } from "@/lib/pages/PageDialogs";
 import { usePage, useRecord } from "@/lib/pages/PageProvider";
 
@@ -67,13 +68,14 @@ export function DryRun() {
   const direct = record.rows.reduce((sum, row) => sum + (row.count ?? 0), 0);
   const cascaded = record.rows.reduce((sum, row) => sum + (row.cascaded ?? 0), 0);
   return (
-    <div className="flex flex-col gap-8">
-      <div className="flex flex-wrap items-center gap-2">
+    <div className="flex flex-col gap-4">
+      {/* Beside the page's title, as a record's state is. */}
+      <PageHeaderChips>
         <StatusChip tone="info">{words("dry-run")}</StatusChip>
-        <span className="text-theme-sm text-foreground-muted">
-          {words("counted-at", { when: formatDateTime(record.runAt, { locale }) })}
-        </span>
-      </div>
+      </PageHeaderChips>
+      <p className="text-theme-sm text-foreground-muted">
+        {words("counted-at", { when: formatDateTime(record.runAt, { locale }) })}
+      </p>
       <StatRow
         items={[
           { id: "total", label: words("total-rows"), value: record.totalRows },
@@ -81,10 +83,11 @@ export function DryRun() {
           { id: "cascaded", label: words("cascaded"), value: cascaded },
         ]}
       />
-      <section className="flex min-w-0 flex-col gap-3">
-        <Heading className="text-foreground text-lg font-semibold">{words("tables")}</Heading>
+      <SectionCard title={words("tables")} flush>
         {record.rows.length === 0 ? (
-          <p className="text-theme-sm text-foreground-muted">{words("nothing-to-delete")}</p>
+          <p className="text-theme-sm text-foreground-muted px-4 pb-4">
+            {words("nothing-to-delete")}
+          </p>
         ) : (
           <TableScroll label={words("tables")} pinFirstColumn>
             <Table>
@@ -120,7 +123,7 @@ export function DryRun() {
             </Table>
           </TableScroll>
         )}
-      </section>
+      </SectionCard>
       <Uncovered entries={record.notCovered} />
       <Note tone="info">{words("slow")}</Note>
       <PurgeNow counted={record.totalRows} />

@@ -63,6 +63,7 @@ const list: ListBinding<Listed> = {
   rowId: ({ id = "" }) => id,
   rowName: ({ title }, { words }) => title || words("untitled"),
   rowParams: ({ id = "" }) => ({ id }),
+  counts: [{ words: "count-total" }],
   columns: {
     // The slug under the name, as the form is told from its siblings by it.
     title: {
@@ -105,7 +106,8 @@ const edit: FormBinding<Form> = {
     ackHeadline: { name: "ackHeadline" },
     ackSubject: { name: "ackSubject" },
     ackBody: { name: "ackBody" },
-    notifyEmails: { name: "notifyEmails" },
+    // A list of addresses: the design draws the chips with a `+ Add` at the end.
+    notifyEmails: { name: "notifyEmails", config: () => ({ addButton: true }) },
     honeypotKey: { name: "honeypotKey", rules: { maxLength: 80 } },
   },
   request: () => {
@@ -116,6 +118,7 @@ const edit: FormBinding<Form> = {
     source: formSource,
     operation: updateForm,
     name: ({ title }) => title ?? "",
+    chips: (form, reading) => [standing(form.status, reading)],
     initial: (form) => ({
       title: form.title ?? "",
       slug: form.slug ?? "",
@@ -173,6 +176,7 @@ const fieldList: ListBinding<Bank> = {
   rowId: ({ id = "" }) => id,
   rowName: ({ label, key }) => label || key || "",
   rowParams: ({ id = "" }) => ({ id }),
+  counts: [{ words: "count-questions" }],
   columns: {
     label: { value: ({ label }) => label },
     key: { value: ({ key }) => key },
@@ -292,6 +296,14 @@ export const binding: PageBinding = {
     "see-its-leads": {
       href: ({ slug }: Listed) =>
         slug ? `/engagement/submissions?${new URLSearchParams({ "f.formSlug": slug })}` : null,
+    },
+    // On the form's own page: no longer taken, and its public address closes.
+    "back-to-draft": {
+      when: ({ status }: Listed) => status !== undefined && status !== "DRAFT",
+      request: ({ id }: Listed) => ({
+        params: { id: id ?? "" },
+        body: { status: "DRAFT" } satisfies Body<"updateForm">,
+      }),
     },
     retire: {
       when: ({ isActive }: Bank) => isActive !== false,

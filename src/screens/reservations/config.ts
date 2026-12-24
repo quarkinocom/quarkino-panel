@@ -68,6 +68,13 @@ export const config: PageConfig = {
           to: "dialog:extend",
         },
         {
+          id: "move-onto-a-draft-order",
+          label: "views.list.rowActions.move-onto-a-draft-order.label",
+          icon: "receipt",
+          operation: convertReservation,
+          to: "dialog:convert",
+        },
+        {
           id: "release",
           label: "views.list.rowActions.release.label",
           icon: "undo",
@@ -151,6 +158,27 @@ export const config: PageConfig = {
         operation: releaseReservation,
       },
       toast: "dialogs.release.toast",
+    },
+    convert: {
+      kind: "form",
+      icon: "receipt",
+      title: "dialogs.convert.title",
+      body: "dialogs.convert.body",
+      fields: [
+        {
+          id: "draft",
+          label: "dialogs.convert.fields.draft.label",
+          kind: "select",
+          required: true,
+          help: "dialogs.convert.fields.draft.help",
+        },
+      ],
+      confirm: {
+        id: "confirm",
+        label: "dialogs.convert.confirm.label",
+        operation: convertReservation,
+      },
+      toast: "dialogs.convert.toast",
     },
   },
 };

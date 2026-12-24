@@ -87,6 +87,7 @@ const PILLS = {
   "src/components/ui/sheet.tsx": "the grab handle, which is a bar",
   "src/components/ui/select.tsx": "the tone dot beside an option",
   "src/components/ui/breadcrumb.tsx": "the separator dot",
+  "src/components/ui/save-bar.tsx": "the dot beside the words that say a change is not saved",
   "src/components/ui/notification-centre.tsx":
     "the count bubble on the bell — a marker on an icon rather than a chip\n     beside a button, so it is a circle at one digit and a capsule at two",
   "src/components/ui/notification-panel.tsx": "the unread dot on a row",

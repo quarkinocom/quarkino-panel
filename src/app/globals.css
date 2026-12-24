@@ -1870,6 +1870,15 @@
 }
 
 /*
+ * A cell's column name, from its own `data-label`, for a table whose rows stack
+ * in a narrow box. Used as `before:content-data-label`.
+ */
+@utility content-data-label {
+  --tw-content: attr(data-label);
+  content: var(--tw-content);
+}
+
+/*
  * The light scrollbar for a plain overflow box, when `ScrollArea` is more than
  * the box needs.
  *
@@ -1907,6 +1916,15 @@
   input[type="search"]::-webkit-search-decoration {
     -webkit-appearance: none;
     appearance: none;
+  }
+
+  /* Radix draws an unseen native input after each radio, switch and checkbox,
+     as wide as the control, and shifts it left by its own width in an inline
+     style. A left-to-right page cannot scroll to what hangs off its left; a
+     Persian one can, and a radio as wide as its card widened every form on a
+     phone. So the shift is mirrored with the page. */
+  [dir="rtl"] :is([role="radio"], [role="switch"], [role="checkbox"]) + input[aria-hidden="true"] {
+    transform: translateX(100%) !important;
   }
 }
 

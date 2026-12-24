@@ -89,3 +89,22 @@ test("a row is checked by its columns, and a row with nothing in it is no answer
     key: "duplicate-keys",
   });
 });
+
+test("a text cell is held to its bytes, a placeholder apart", async () => {
+  const { validateRows } = await import("../../src/lib/pages/rows-field.tsx");
+  const config = {
+    rows: {
+      columns: [
+        { name: "data", header: "Data", kind: "text", maxBytes: 8, maxBytesUnless: "\\{\\{" },
+      ],
+      newRow: {},
+    },
+  };
+  assert.equal(validateRows([{ data: "abcdefgh" }], { config }), null);
+  assert.deepEqual(validateRows([{ data: "abcdefghi" }], { config }), { key: "rows-invalid" });
+  // Four Persian letters are eight bytes, and five are ten.
+  assert.equal(validateRows([{ data: "سلام" }], { config }), null);
+  assert.deepEqual(validateRows([{ data: "سلامت" }], { config }), { key: "rows-invalid" });
+  // Its length is known only once the placeholder is filled in.
+  assert.equal(validateRows([{ data: "order:{{orderNumber}}" }], { config }), null);
+});

@@ -512,8 +512,8 @@
       "There is no move from this state for you to make."
     ],
     "unanswered": [
-      "پاسخی نرسید و ممکن است پول برگشته باشد. دوباره نفرستید؛ اول در «بازپرداخت‌های ناتمام» نتیجه را ببینید.",
-      "No answer came, and the money may have gone back. Do not send it again: look in the refund attempts first."
+      "پاسخی نرسید و معلوم نیست پول برگشته است یا نه. دوباره بزنید: همان بازپرداخت پرسیده می‌شود و پول فقط یک بار برمی‌گردد.",
+      "No answer came, so it is not known whether the money went back. Press again: it asks about this same refund, and the money goes back once at most."
     ],
     "payment-title": ["{amount} روی سفارش {number} ثبت شود؟", "Record {amount} on order {number}?"],
     "payment-body": [
@@ -705,8 +705,8 @@
     ],
     "see-drafts": ["دیدن پیش‌نویس‌ها", "See the drafts"],
     "line-unanswered": [
-      "پاسخی نرسید و شاید قلم افزوده شده باشد. سفارش دوباره خوانده شد؛ پیش از افزودن دوباره، اقلام آن را ببینید.",
-      "No answer came, and the line may have been added. The order has been read again: look at its lines before you add it again."
+      "پاسخی نرسید و شاید قلم افزوده شده باشد. همین را دوباره بفرستید: همان قلم پرسیده می‌شود و فقط یک بار افزوده می‌شود.",
+      "No answer came, and the line may have been added. Send the same again: it asks about this same line, and it is added once."
     ],
     "moved-since": [
       "سفارش پس از بازکردن شما توسط فرد دیگری جابه‌جا شد و تغییر شما انجام نشد. سفارش دوباره خوانده شد؛ وضعیت فعلی را ببینید و دوباره انتخاب کنید.",
@@ -748,8 +748,24 @@
     "move.cancel_unpaid": ["لغو سفارش پرداخت‌نشده", "Order cancelled"],
     "move.cancel_paid": ["لغو سفارش پرداخت‌شده", "Order cancelled"],
     "move.refund": ["بازپرداخت", "Order refunded"],
-    "steps": ["مرحله‌های سفارش", "The order’s steps"],
-    "not-shipped": ["هنوز ارسال نشده", "Not shipped yet"]
+    "not-shipped": ["هنوز ارسال نشده", "Not shipped yet"],
+    "count-total": [
+      "{count, plural, other {# سفارش}}",
+      "{count, plural, one {# order} other {# orders}}"
+    ],
+    "count-drafts": [
+      "{count, plural, other {# پیش‌نویس باز}}",
+      "{count, plural, one {# open draft} other {# open drafts}}"
+    ],
+    "count-documents": [
+      "{count, plural, other {# سند}}",
+      "{count, plural, one {# document} other {# documents}}"
+    ],
+    "move-unanswered": [
+      "پاسخی نرسید و معلوم نیست وضعیت سفارش عوض شده است یا نه. دوباره بزنید: همان تغییر پرسیده می‌شود و فقط یک بار انجام می‌شود.",
+      "No answer came, so it is not known whether the order moved. Press again: it asks about this same move, and it is made once."
+    ],
+    "steps": ["مرحله‌های سفارش", "The order’s steps"]
   },
   "ids": {
     "views.detail.tabs.overview.main.money.rows.code-welcome": "discount",

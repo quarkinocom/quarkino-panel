@@ -40,6 +40,7 @@ test("the factor is whichever the operator has", () => {
     displayName: "Op",
     capabilities: [],
     twoFactor: true,
+    hasPasskey: false,
     passwordChangeRequired: false,
     backend: "quarkino",
   };
@@ -92,12 +93,40 @@ test("a passkey is not offered without one to ask for, or without a browser that
     displayName: "Op",
     capabilities: [],
     twoFactor: true,
+    hasPasskey: false,
     passwordChangeRequired: false,
     backend: "quarkino",
   };
-  // Node has no WebAuthn, so even an operator with a second factor is not offered it.
-  assert.equal(stepUpAgainst(null, twoFactor).passkey?.offered(), false);
+  // Node has no WebAuthn, so even an operator with a passkey is not offered it.
+  assert.equal(stepUpAgainst(null, { ...twoFactor, hasPasskey: true }).passkey?.offered(), false);
   assert.equal(stepUpAgainst(null, { ...twoFactor, twoFactor: false }).passkey?.offered(), false);
+});
+
+test("a passkey is offered only to an operator the backend says has one enrolled", () => {
+  const twoFactor: Session = {
+    id: "u1",
+    email: "op@example.test",
+    displayName: "Op",
+    capabilities: [],
+    twoFactor: true,
+    hasPasskey: false,
+    passwordChangeRequired: false,
+    backend: "quarkino",
+  };
+  const held = Object.getOwnPropertyDescriptor(globalThis, "PublicKeyCredential");
+  // A browser that can answer with a passkey.
+  Object.defineProperty(globalThis, "PublicKeyCredential", {
+    configurable: true,
+    value: { parseRequestOptionsFromJSON: () => ({}) },
+  });
+  try {
+    assert.equal(stepUpAgainst(null, { ...twoFactor, hasPasskey: true }).passkey?.offered(), true);
+    assert.equal(stepUpAgainst(null, twoFactor).passkey?.offered(), false, "a code only");
+    assert.equal(stepUpAgainst(null, null).passkey?.offered(), false, "nobody signed in");
+  } finally {
+    if (held) Object.defineProperty(globalThis, "PublicKeyCredential", held);
+    else delete (globalThis as { PublicKeyCredential?: unknown }).PublicKeyCredential;
+  }
 });
 
 test("an account the server says has no passkey is a refusal the dialog shows", async () => {

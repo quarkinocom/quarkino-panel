@@ -145,7 +145,12 @@
     "unit-WEEK": ["هفته", "Week"],
     "unit-MONTH": ["ماه", "Month"],
     "unit-YEAR": ["سال", "Year"],
-    "product-by-id": ["{id} · عنوانش هنوز خوانده نمی‌شود", "{id} · its title cannot be read yet"]
+    "product-by-id": ["{id} · عنوانش هنوز خوانده نمی‌شود", "{id} · its title cannot be read yet"],
+    "count-total": [
+      "{count, plural, other {# طرح}}",
+      "{count, plural, one {# plan} other {# plans}}"
+    ],
+    "count-active": ["{count, plural, other {# فعال}}", "{count, plural, other {# active}}"]
   },
   "custom": [
     {

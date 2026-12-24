@@ -66,6 +66,7 @@ const jobs: ListBinding<Listed> = {
   rowId: (job) => job.id!,
   rowName: (job) => nameOf(job),
   rowParams: ({ id }) => ({ id: id! }),
+  counts: [{ words: "count-total" }, { words: "count-running", filters: { status: "RUNNING" } }],
   columns: {
     file: {
       value: (job) => ({ title: nameOf(job), subtitle: job.fileName ? job.definitionKey : null }),
@@ -169,6 +170,7 @@ const columnSets: ListBinding<Preset> = {
   rowId: (preset) => preset.id!,
   rowName: (preset) => preset.name ?? "",
   rowParams: ({ id }) => ({ id: id! }),
+  counts: [{ words: "count-presets" }],
   searchText: (preset) => `${preset.name} ${preset.exporterKey}`,
   columns: {
     name: { value: (preset) => preset.name },
@@ -273,6 +275,7 @@ const schedules: ListBinding<ScheduleRow> = {
   rowId: (schedule) => schedule.id!,
   rowName: (schedule) => schedule.name ?? "",
   rowParams: ({ id }) => ({ id: id! }),
+  counts: [{ words: "count-schedules" }],
   searchText: (schedule) =>
     `${schedule.name} ${schedule.exporterKey} ${schedule.destination?.label}`,
   columns: {

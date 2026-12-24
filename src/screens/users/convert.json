@@ -270,7 +270,15 @@
     "no-groups": ["در هیچ گروه مشتری نیست", "In no customer group"],
     "default-group": ["گروه پیش‌فرض", "Default group"],
     "tax-exempt": ["معاف از مالیات", "Tax exempt"],
-    "default-role": ["نقش پیش‌فرض", "Default role"]
+    "default-role": ["نقش پیش‌فرض", "Default role"],
+    "count-total": [
+      "{count, plural, other {# حساب}}",
+      "{count, plural, one {# account} other {# accounts}}"
+    ],
+    "count-admins": [
+      "{count, plural, other {# مدیر}}",
+      "{count, plural, one {# admin} other {# admins}}"
+    ]
   },
   "kinds": [
     {

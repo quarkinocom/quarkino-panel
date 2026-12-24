@@ -76,6 +76,7 @@ const list: ListBinding<Item> = {
   rowId: idOf,
   rowName: (one) => one.trackingCode ?? "",
   rowParams: (one) => ({ id: idOf(one) }),
+  counts: [{ words: "count-total" }],
   filters: {
     type: {
       key: "contentTypeId",

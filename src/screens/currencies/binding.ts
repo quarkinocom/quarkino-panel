@@ -64,6 +64,7 @@ const list: ListBinding<Currency> = {
   rowId: (currency) => currency.code,
   rowName: (currency) => currency.name,
   rowParams: ({ code }) => ({ code }),
+  counts: [{ words: "count-total" }],
   columns: {
     c: { value: (currency) => currency.code, sort: "code" },
     n: {

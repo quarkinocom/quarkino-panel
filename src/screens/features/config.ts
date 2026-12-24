@@ -101,6 +101,21 @@ export const config: PageConfig = {
           to: "dialog:refused",
         },
       ],
+      bulk: [
+        {
+          id: "switch-the-selected-on",
+          label: "views.list.bulk.switch-the-selected-on.label",
+          icon: "check",
+          operation: setFeatures,
+        },
+        {
+          id: "switch-the-selected-off",
+          label: "views.list.bulk.switch-the-selected-off.label",
+          icon: "x",
+          tone: "danger",
+          operation: setFeatures,
+        },
+      ],
       empty: {
         title: "views.list.empty.title",
         body: "views.list.empty.body",

@@ -1,9 +1,10 @@
 "use client";
 import * as React from "react";
 
-import { Card, CardContent } from "@/components/ui/card";
+import { CardContent } from "@/components/ui/card";
 import { FactList } from "@/components/ui/fact-list";
 import { usePage } from "@/lib/pages/PageProvider";
+import { BlockCard } from "@/lib/pages/block-card";
 
 import { writtenIn, type Asset } from "./media";
 
@@ -26,7 +27,7 @@ export function Texts({ record }: { record: Asset }) {
     })),
   );
   return (
-    <Card>
+    <BlockCard>
       <CardContent>
         {items.length > 0 ? (
           <FactList items={items} />
@@ -34,6 +35,6 @@ export function Texts({ record }: { record: Asset }) {
           <p className="text-theme-sm text-foreground-muted">{words("no-texts")}</p>
         )}
       </CardContent>
-    </Card>
+    </BlockCard>
   );
 }

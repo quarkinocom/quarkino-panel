@@ -51,7 +51,14 @@ type Declared = NonNullable<Channel["configFields"]>;
 const at = (key: string) => `notification.config.${key}`;
 const shaped = (key: string) => `notification.config.pattern.${key}`;
 const SMTP: Declared = [
-  { name: "host", labelKey: at("smtp_host"), type: "string", kind: "text", required: true },
+  {
+    name: "host",
+    labelKey: at("smtp_host"),
+    type: "string",
+    kind: "text",
+    required: true,
+    scopesSecret: true,
+  },
   {
     name: "port",
     labelKey: at("smtp_port"),
@@ -61,7 +68,14 @@ const SMTP: Declared = [
     min: 1,
     max: 65535,
   },
-  { name: "user", labelKey: at("smtp_user"), type: "string", kind: "text", required: true },
+  {
+    name: "user",
+    labelKey: at("smtp_user"),
+    type: "string",
+    kind: "text",
+    required: true,
+    scopesSecret: true,
+  },
   {
     name: "password",
     labelKey: at("smtp_password"),
@@ -144,6 +158,7 @@ const TWILIO: Declared = [
     required: true,
     pattern: "^AC[0-9a-fA-F]{32}$",
     patternMessageKey: shaped("twilio_account_sid"),
+    scopesSecret: true,
   },
   {
     name: "authToken",
@@ -275,6 +290,7 @@ const PROVIDERS: Readonly<Record<string, { kind: Channel["kind"]; fields: Declar
         required: true,
         pattern: "^(telegram|bale)$",
         patternMessageKey: "chat_bots.channel.dialect_pattern",
+        scopesSecret: true,
       },
       {
         name: "token",
@@ -311,6 +327,27 @@ const PROVIDERS: Readonly<Record<string, { kind: Channel["kind"]; fields: Declar
       },
     ],
   },
+  // The inbox has nothing to set up.
+  INBOX: { kind: "inbox", fields: [] },
+};
+
+type Limits = Answer<"listNotificationProviders">["channels"][number]["limits"];
+
+/** What each kind holds a message to, as the server's render path enforces it. */
+const LIMITS: Partial<Record<string, Limits>> = {
+  sms: {
+    bodyMaxChars: 480,
+    smsParts: { gsm7: { single: 160, each: 153 }, ucs2: { single: 70, each: 67 } },
+    buttonsMax: null,
+    buttonDataMaxBytes: null,
+  },
+  chat: { bodyMaxChars: null, smsParts: null, buttonsMax: 8, buttonDataMaxBytes: 64 },
+};
+const NO_LIMITS: Limits = {
+  bodyMaxChars: null,
+  smsParts: null,
+  buttonsMax: null,
+  buttonDataMaxBytes: null,
 };
 
 /** Every provider, by the kind of channel it carries, as `GET /admin/notifications/providers/` answers. */
@@ -319,6 +356,7 @@ const catalogue = (): Answer<"listNotificationProviders"> => {
   return {
     channels: kinds.map((kind) => ({
       kind,
+      limits: LIMITS[kind] ?? NO_LIMITS,
       providers: Object.entries(PROVIDERS)
         .filter(([, provider]) => provider.kind === kind)
         .map(([type, provider]) => ({ type, kind, configFields: provider.fields })),
@@ -437,7 +475,23 @@ const event = (
   audienceAdmin: false,
   variables: [],
   ...more,
+  variableInfo: infoOf(more.variables ?? []),
 });
+
+/** What the server says of each variable: its label's key and what a value looks like. */
+const EXAMPLES: Record<string, string> = {
+  code: "482913",
+  customerName: "Sara",
+  orderNumber: "Q-10482",
+  orderTotal: "1,250,000",
+};
+function infoOf(names: readonly string[]): NotificationEvent["variableInfo"] {
+  return names.map((name) => ({
+    name,
+    labelKey: `notification.variable.${name}`,
+    example: EXAMPLES[name] ?? null,
+  }));
+}
 
 const EVENTS: readonly NotificationEvent[] = [
   event(
@@ -742,6 +796,7 @@ export function notificationAnswers(): FixtureAnswer[] {
     isCustomized: false,
     fallsBack: false,
     variables: eventOf(params.key)?.variables ?? [],
+    variableInfo: infoOf(eventOf(params.key)?.variables ?? []),
     supportsButtons: params.channelKind === "chat" || params.channelKind === "push",
     supportsPattern: params.channelKind === "sms",
   });
@@ -797,13 +852,25 @@ export function notificationAnswers(): FixtureAnswer[] {
         const found = channelOf(params.id);
         if (!found) return missing();
         const { config, ...rest } = body as Body<"updateNotificationChannel">;
-        if (
-          config &&
-          config.host !== undefined &&
-          config.host !== found.config.host &&
-          !config.password
-        ) {
-          const message = "Enter the password again for the new host.";
+        // As the server holds it: a field the stored secret is scoped to, changed,
+        // asks for every secret held again, and refuses on each of them.
+        const sent: Record<string, unknown> = config ?? {};
+        const fields = (found.configFields ?? []).flatMap((field) =>
+          field.name ? [{ ...field, name: field.name }] : [],
+        );
+        const rebound = fields.filter(
+          ({ name, scopesSecret }) =>
+            scopesSecret && sent[name] !== undefined && sent[name] !== (found.config[name] ?? null),
+        );
+        const stale = fields.filter(
+          ({ name, secret, systemOwned }) =>
+            secret &&
+            !systemOwned &&
+            found.config[`has${name.charAt(0).toUpperCase()}${name.slice(1)}`] === true &&
+            !(typeof sent[name] === "string" && sent[name] !== ""),
+        );
+        if (rebound.length > 0 && stale.length > 0) {
+          const message = "Enter the secret again for the new destination.";
           return {
             ok: false,
             status: 422,
@@ -812,7 +879,11 @@ export function notificationAnswers(): FixtureAnswer[] {
                 code: "VALIDATION_ERROR",
                 key: "notification.channel_rebind_needs_secret",
                 message,
-                details: { fields: { host: message, password: message } },
+                details: {
+                  fields: Object.fromEntries(
+                    [...rebound, ...stale].map(({ name }) => [name, message]),
+                  ),
+                },
               },
             },
           };

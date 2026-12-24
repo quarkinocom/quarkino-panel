@@ -34,6 +34,8 @@ import {
   providersOf,
   routingFields,
   routingOf,
+  scopesHeldSecret,
+  secretsToRetype,
   text,
   useHasWords,
   type ProviderChoice,
@@ -72,7 +74,7 @@ function Waiting({
  * drawn from that list and from nothing the panel keeps.
  */
 export function NewChannel() {
-  const { config, perform, reading, t, tools } = usePage();
+  const { config, leaving, perform, reading, t, tools } = usePage();
   const { words } = reading;
   const has = useHasWords();
   const [chosen, setChosen] = React.useState<string | null>(null);
@@ -119,7 +121,11 @@ export function NewChannel() {
       main={
         <div className="flex flex-col gap-5">
           <FormField label={words("provider")} description={about ?? words("provider-help")}>
-            <NativeSelect value={provider.type} onChange={(event) => setChosen(event.target.value)}>
+            <NativeSelect
+              value={provider.type}
+              disabled={leaving}
+              onChange={(event) => setChosen(event.target.value)}
+            >
               {kinds.map((kind) => (
                 <optgroup
                   key={kind}
@@ -148,6 +154,7 @@ export function NewChannel() {
             submitLabel={t(view.submit.label)}
             successMessage={t(view.submit.toast ?? view.submit.label)}
             saveBar={{ onCancel: () => tools.go("channels") }}
+            disabled={leaving}
             onSubmit={send}
           />
         </div>
@@ -162,11 +169,13 @@ export function NewChannel() {
 const same = (one: unknown, other: unknown) => JSON.stringify(one) === JSON.stringify(other);
 
 export function EditChannel() {
-  const { config, perform, reading, t, tools } = usePage();
+  const { config, leaving, perform, reading, t, tools } = usePage();
   const { words } = reading;
   const refused = useRefused(updateNotificationChannel);
   const has = useHasWords();
   const read = useRecord(thisChannel);
+  // What is typed, for what it changes about the secrets held.
+  const [typed, setTyped] = React.useState<unknown>(undefined);
   const view = config.views.channelEdit!;
   if (view.kind !== "custom" || !view.submit) return null;
   if (refused) return <ErrorState kind="forbidden" />;
@@ -174,6 +183,7 @@ export function EditChannel() {
   if (!channel) return <Waiting read={read} />;
 
   const { configFields: declared } = channel;
+  const retype = typed === undefined ? [] : secretsToRetype(channel, typed, reading, has);
   const send = async (values: FormValues) => {
     const connected = changedConfig(channel, values.config);
     const { destinationMatch, isActive, isDefault } = routingOf(values);
@@ -217,12 +227,32 @@ export function EditChannel() {
             submitLabel={t(view.submit.label)}
             successMessage={t(view.submit.toast ?? view.submit.label)}
             saveBar={{ onCancel: () => tools.go("channel", { id: channel.id }) }}
+            onChange={(values) => setTyped(values.config)}
+            disabled={leaving}
             onSubmit={send}
           />
         </div>
       }
       side={
-        <Alert variant="warning" title={words("why-again")} message={words("why-again-body")} />
+        // Only where a held secret is tied to where the channel points, and said
+        // as a warning once that has been changed and the secret not typed again.
+        scopesHeldSecret(channel) ? (
+          <div role="status">
+            <Alert
+              variant={retype.length > 0 ? "warning" : "info"}
+              title={words("why-again")}
+              message={
+                retype.length > 0
+                  ? words("retype-now", {
+                      secrets: new Intl.ListFormat(reading.locale, { type: "conjunction" }).format(
+                        retype,
+                      ),
+                    })
+                  : words("why-again-body")
+              }
+            />
+          </div>
+        ) : undefined
       }
     />
   );

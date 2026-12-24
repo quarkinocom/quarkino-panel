@@ -40,6 +40,10 @@ export function TextField({ field, value, onChange, onBlur, disabled }: FieldCon
       disabled={disabled}
       readOnly={field.readOnly}
       onChange={(event) => onChange(event.target.value)}
+      // Words in either script read in their own direction, so an English
+      // sentence in a Persian form keeps its full stop at its end; an empty
+      // box keeps the page's side, where its placeholder is.
+      dir={current ? "auto" : undefined}
       onBlur={onBlur}
       {...textConfigOf(field, "off")}
     />

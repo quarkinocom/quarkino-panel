@@ -230,7 +230,23 @@
       "سابقهٔ رویدادها، هر ردیف یک رویداد، از قدیمی‌ترین، با همان فیلترهای فهرست. انجام‌دهنده و جزئیات، ستون‌های شخصی‌اند.",
       "The audit trail, one row per entry, oldest first, narrowed like the list. The person who acted and the details are personal columns."
     ],
-    "exporter.system.audit_logs.label": ["گزارش رویدادها", "Audit log"]
+    "exporter.system.audit_logs.label": ["گزارش رویدادها", "Audit log"],
+    "count-total": [
+      "{count, plural, other {# کار}}",
+      "{count, plural, one {# job} other {# jobs}}"
+    ],
+    "count-running": [
+      "{count, plural, other {# در حال ساخت}}",
+      "{count, plural, other {# running}}"
+    ],
+    "count-presets": [
+      "{count, plural, other {# دستهٔ ستون}}",
+      "{count, plural, one {# column set} other {# column sets}}"
+    ],
+    "count-schedules": [
+      "{count, plural, other {# خروجی زمان‌بندی‌شده}}",
+      "{count, plural, one {# scheduled export} other {# scheduled exports}}"
+    ]
   },
   "ids": {},
   "kinds": [],

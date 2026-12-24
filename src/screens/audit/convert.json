@@ -302,6 +302,14 @@
     "activity.verb.write": [
       "<actor>{who}</actor> <target>{what}</target> را ذخیره کرد",
       "<actor>{who}</actor> saved <target>{what}</target>"
+    ],
+    "count-total": [
+      "{count, plural, other {# رویداد}}",
+      "{count, plural, one {# entry} other {# entries}}"
+    ],
+    "count-visits": [
+      "{count, plural, other {# بازدید}}",
+      "{count, plural, one {# visit} other {# visits}}"
     ]
   },
   "ids": {},

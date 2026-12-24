@@ -2,7 +2,7 @@
 import Link from "next/link";
 import * as React from "react";
 
-import { Card, CardContent } from "@/components/ui/card";
+import { CardContent } from "@/components/ui/card";
 import {
   Item,
   ItemActions,
@@ -12,6 +12,7 @@ import {
   ItemTitle,
 } from "@/components/ui/item";
 import { usePage } from "@/lib/pages/PageProvider";
+import { BlockCard } from "@/lib/pages/block-card";
 
 import type { FiscalPage } from "./fiscal";
 import { amount, day } from "./orders";
@@ -31,7 +32,7 @@ export function CreditNotes({ record: document }: { record: FiscalPage }) {
   const { reversesDocumentId, reversesDocumentNumber } = document;
   const { reading, viewHref } = usePage();
   return (
-    <Card>
+    <BlockCard>
       <CardContent className="flex flex-col gap-3">
         {orderId && orderNumber && (
           <Related href={viewHref("detail", { id: orderId })}>
@@ -63,6 +64,6 @@ export function CreditNotes({ record: document }: { record: FiscalPage }) {
           </ItemGroup>
         )}
       </CardContent>
-    </Card>
+    </BlockCard>
   );
 }

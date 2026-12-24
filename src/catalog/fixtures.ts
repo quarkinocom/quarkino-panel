@@ -1340,6 +1340,7 @@ export const sampleList = {
   description: "Everything received across all channels, newest first.",
   longDescription:
     "Everything received across all channels, newest first. A record stays here until somebody either publishes it or sends it back, and nothing leaves this list on its own.",
+  meta: "248 records \u2022 12 awaiting review",
   breadcrumb: [
     { key: "home", label: "Home", href: "/" },
     { key: "records", label: "Records" },
@@ -1561,6 +1562,8 @@ export const sampleDescribedFields: DescribedField[] = [
   },
   { name: "tier", kind: "select", type: "string", options: ["basic", "priority"] },
   { name: "sandbox", kind: "boolean", type: "boolean" },
+  { name: "status_page", kind: "url", type: "string" },
+  { name: "signing_key", kind: "secret", type: "string", secret: true, multiline: true },
   { name: "callback_url", kind: "text", type: "string", systemOwned: true },
 ];
 

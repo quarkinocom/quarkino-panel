@@ -2,6 +2,7 @@
 
 import { ArrowLeft, ChevronRight, Plus, Search } from "lucide-react";
 import { useTranslations } from "next-intl";
+import * as React from "react";
 import Link from "next/link";
 
 import LocaleSwitcher from "@/components/common/LocaleSwitcher";
@@ -24,6 +25,7 @@ import { SHELL_ANCHORS } from "@/content/help/shell";
 import { useChord } from "@/hooks/useChord";
 import { useFocusClearance } from "@/hooks/useFocusClearance";
 import { usePublishedHeight } from "@/hooks/usePublishedHeight";
+import { useShellTitle } from "@/hooks/useShellTitle";
 import {
   useNavigation,
   useNavigationState,
@@ -123,6 +125,35 @@ function Location({ place }: { place: NavPlace }) {
 function BackLink({ place }: { place: NavPlace }) {
   const t = useTranslations("nav");
   const page = navLabel(place.entry, t);
+  // The page's own title, when it lends one: the arrow alone is the way back,
+  // and the bar names the page it is on, as the design draws it.
+  const title = useShellTitle();
+  // While the bar carries the title, the page's own heading may step back
+  // from the eye on a phone (`max-lg:[[data-shell-title]_&]:sr-only`).
+  React.useEffect(() => {
+    if (!title) return;
+    document.documentElement.dataset.shellTitle = "";
+    return () => {
+      delete document.documentElement.dataset.shellTitle;
+    };
+  }, [title]);
+  if (title) {
+    return (
+      <div className="-ms-2 flex min-w-0 items-center gap-1">
+        <Link
+          href={place.entry.path!}
+          aria-label={t("back", { entry: page })}
+          className="text-foreground hover:bg-surface-raised focus-visible:outline-ring rounded-control flex size-11 shrink-0 items-center justify-center transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2"
+        >
+          <ArrowLeft aria-hidden="true" className="size-5 rtl:rotate-180" />
+        </Link>
+        {/* The page's `h1` is the heading; this is the same words, for the eye. */}
+        <span aria-hidden="true" className="text-foreground truncate font-semibold">
+          {title}
+        </span>
+      </div>
+    );
+  }
   return (
     <Link
       href={place.entry.path!}

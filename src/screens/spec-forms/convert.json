@@ -166,6 +166,10 @@
     "edit-title": ["ویرایش «{name}»", "Edit “{name}”"],
     "edit-submit": ["ذخیره", "Save"],
     "edit-toast": ["کلید ذخیره شد", "Key saved"],
-    "unit": ["واحد", "Unit"]
+    "unit": ["واحد", "Unit"],
+    "count-total": [
+      "{count, plural, other {# فرم}}",
+      "{count, plural, one {# form} other {# forms}}"
+    ]
   }
 }

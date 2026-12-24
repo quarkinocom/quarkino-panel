@@ -174,7 +174,11 @@
       "حساب‌های شناخته‌شده نزد یک سرویس ورود",
       "Accounts known at an identity provider"
     ],
-    "channel-choice": ["{name} ({kind})", "{name} ({kind})"]
+    "channel-choice": ["{name} ({kind})", "{name} ({kind})"],
+    "count-total": [
+      "{count, plural, other {# پیام انبوه}}",
+      "{count, plural, one {# broadcast} other {# broadcasts}}"
+    ]
   },
   "add": [
     {

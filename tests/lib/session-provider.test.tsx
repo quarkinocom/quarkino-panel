@@ -35,6 +35,7 @@ const OPERATOR: Session = {
   displayName: "Grace Hopper",
   capabilities: Object.freeze(["content:read"]),
   twoFactor: false,
+  hasPasskey: false,
   passwordChangeRequired: false,
   backend: "quarkino",
 };

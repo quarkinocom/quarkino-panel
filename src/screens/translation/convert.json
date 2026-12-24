@@ -287,6 +287,14 @@
     "file-more": [
       "{count, plural, one {{count, number} مشکل دیگر} other {{count, number} مشکل دیگر}}",
       "{count, plural, one {{count, number} more problem} other {{count, number} more problems}}"
+    ],
+    "count-review": [
+      "{count, plural, other {# پیش‌نویس با متن ماشینی}}",
+      "{count, plural, one {# draft with machine text} other {# drafts with machine text}}"
+    ],
+    "count-terms": [
+      "{count, plural, other {# واژه}}",
+      "{count, plural, one {# term} other {# terms}}"
     ]
   }
 }

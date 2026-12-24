@@ -1,10 +1,11 @@
 "use client";
 import * as React from "react";
 
-import { Card, CardContent } from "@/components/ui/card";
+import { CardContent } from "@/components/ui/card";
 import { Item, ItemContent, ItemDescription, ItemGroup, ItemTitle } from "@/components/ui/item";
 import { formatList, formatNumber } from "@/lib/format";
 import { usePage } from "@/lib/pages/PageProvider";
+import { BlockCard } from "@/lib/pages/block-card";
 
 import type { Template } from "./layout-templates";
 
@@ -24,7 +25,7 @@ export function TemplateTree({ record }: { record: Template }) {
     return <p className="text-theme-sm text-foreground-muted">{words("no-rows")}</p>;
   }
   return (
-    <Card>
+    <BlockCard>
       <CardContent>
         <ItemGroup separated aria-label={words("rows-label", { name: record.name })}>
           {rows.map((row, index) => (
@@ -62,6 +63,6 @@ export function TemplateTree({ record }: { record: Template }) {
           ))}
         </ItemGroup>
       </CardContent>
-    </Card>
+    </BlockCard>
   );
 }

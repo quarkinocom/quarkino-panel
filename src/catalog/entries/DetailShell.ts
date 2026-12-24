@@ -48,6 +48,18 @@ export const detailShellEntry: CatalogMeta = {
         "Capability-filtered by the caller, because client RBAC is UX and the caller holds the session. Destructive ones use ConfirmDialog.",
     },
     {
+      name: "chips",
+      type: "ReactNode",
+      description:
+        "The record's other chips, on the title's line after state, as filled pills: every chip sits beside the title rather than in the subtitle.",
+    },
+    {
+      name: "menu",
+      type: "ReactNode",
+      description:
+        "Drawn beside the title rather than with actions: a phone's ⋯ menu, which belongs on the title's line.",
+    },
+    {
       name: "metadata",
       type: "ReactNode",
       description:

@@ -42,8 +42,10 @@ export function usePageActions() {
     (!action.to?.startsWith("dialog:") ||
       offered(operationOf(config, { ...action, operation: undefined }))) &&
     (binding.actions?.[action.id]?.when?.(subject.record) ?? true) &&
-    // One that opens another screen, for a record that has nothing there.
-    (!binding.actions?.[action.id]?.href || hrefOf(action, subject) !== null);
+    // One that opens another screen, for a record that has nothing there; or a
+    // page of this one that the record has none of.
+    ((!binding.actions?.[action.id]?.href && !action.to?.startsWith("view:")) ||
+      hrefOf(action, subject) !== null);
 
   /** Sends an action that calls its operation itself. */
   const call = async (action: PageAction, subject: Subject): Promise<void> => {
@@ -261,12 +263,15 @@ export function ActionSwitch({
 export function ActionButtons({
   actions = [],
   subject,
+  look,
 }: {
   actions?: readonly PageAction[];
   subject: Subject;
+  /** `link` in a card's head, as the boards draw a block's actions. */
+  look?: "button" | "link";
 }) {
   return actions.map((action) => (
-    <ActionButton key={action.id} action={action} subject={subject} />
+    <ActionButton key={action.id} action={action} subject={subject} look={look} />
   ));
 }
 
@@ -348,6 +353,7 @@ export function PageActions({
   more = [],
   subject,
   title,
+  part = "all",
 }: {
   actions?: readonly PageAction[];
   /** The ones that are behind `⋯` on every screen. */
@@ -355,6 +361,11 @@ export function PageActions({
   subject: Subject;
   /** The page's title, which names the sheet. */
   title: string;
+  /**
+   * Which of the two to draw: a phone's header puts `⋯` beside the title and
+   * the buttons under it, so it asks for each where it goes.
+   */
+  part?: "all" | "buttons" | "menu";
 }) {
   const phone = useIsMobile();
   // Reading the page again is never the main job on a phone: it stays in the
@@ -367,8 +378,8 @@ export function PageActions({
   const folded = phone ? [...actions.filter((action) => !action.primary), ...more] : more;
   return (
     <>
-      <ActionButtons actions={kept} subject={subject} />
-      <ActionMenu actions={folded} subject={subject} title={title} />
+      {part !== "menu" && <ActionButtons actions={kept} subject={subject} />}
+      {part !== "buttons" && <ActionMenu actions={folded} subject={subject} title={title} />}
     </>
   );
 }

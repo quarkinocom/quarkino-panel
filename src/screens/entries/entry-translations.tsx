@@ -1,7 +1,7 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
+import { CardContent } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import {
   Item,
@@ -19,6 +19,7 @@ import { PageIcon } from "@/lib/pages/icons";
 import { useKept } from "@/lib/pages/kept";
 import { usePage, useRecord } from "@/lib/pages/PageProvider";
 import { formatList } from "@/lib/format";
+import { BlockCard } from "@/lib/pages/block-card";
 
 import {
   coverage,
@@ -49,7 +50,7 @@ export function CoverageList() {
   if (others.length === 0) return <EmptyState title={words("no-languages")} action={null} />;
 
   return (
-    <Card>
+    <BlockCard ruled>
       <CardContent>
         <ItemGroup separated>
           {others.map(({ locale: code = "", state, staleFields = [], humanAuthored }) => {
@@ -77,7 +78,7 @@ export function CoverageList() {
           })}
         </ItemGroup>
       </CardContent>
-    </Card>
+    </BlockCard>
   );
 }
 
@@ -102,7 +103,7 @@ export function LastJob({ record: entry }: { record: Entry }) {
   const chip = jobChip(job.status, reading);
   const languages = (job.targetLocales ?? []).map((code) => languageName(code, reading));
   return (
-    <Card>
+    <BlockCard>
       <CardContent>
         <Item className="flex-wrap">
           <ItemMedia variant="icon">
@@ -127,6 +128,6 @@ export function LastJob({ record: entry }: { record: Entry }) {
           </ItemActions>
         </Item>
       </CardContent>
-    </Card>
+    </BlockCard>
   );
 }

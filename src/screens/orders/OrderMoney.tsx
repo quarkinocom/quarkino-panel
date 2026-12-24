@@ -2,7 +2,7 @@
 import { useTranslations } from "next-intl";
 import * as React from "react";
 
-import { Card, CardContent } from "@/components/ui/card";
+import { CardContent } from "@/components/ui/card";
 import { FactList } from "@/components/ui/fact-list";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getOrderEditPolicy } from "@/lib/api/generated/quarkino-operations";
@@ -11,6 +11,7 @@ import type { CellValue, Reading, RecordSource } from "@/lib/pages/binding";
 import { Cell } from "@/lib/pages/cells";
 import type { ColumnKind } from "@/lib/pages/schema";
 import { usePage, useRecord } from "@/lib/pages/PageProvider";
+import { BlockCard } from "@/lib/pages/block-card";
 
 import { amount, discountOf, isDraft, type Order } from "./orders";
 
@@ -69,7 +70,7 @@ export function OrderMoney({ record: order }: { record: Order }) {
         ]
       : [];
   return (
-    <Card>
+    <BlockCard>
       <CardContent>
         <FactList
           layout="aligned"
@@ -90,6 +91,6 @@ export function OrderMoney({ record: order }: { record: Order }) {
           ]}
         />
       </CardContent>
-    </Card>
+    </BlockCard>
   );
 }

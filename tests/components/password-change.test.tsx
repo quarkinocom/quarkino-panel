@@ -23,6 +23,7 @@ const OPERATOR: Session = {
   displayName: "Op",
   capabilities: [],
   twoFactor: false,
+  hasPasskey: false,
   passwordChangeRequired: true,
   backend: "quarkino",
 };

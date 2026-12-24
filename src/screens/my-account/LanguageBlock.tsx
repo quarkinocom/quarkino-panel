@@ -2,7 +2,7 @@
 import * as React from "react";
 
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
+import { CardContent } from "@/components/ui/card";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { useToast } from "@/components/ui/toast";
 import { locales, localeDirection, localeNames } from "@/i18n/config";
@@ -11,6 +11,7 @@ import type { Body } from "@/lib/api/shapes";
 import { PageIcon } from "@/lib/pages/icons";
 import { usePage } from "@/lib/pages/PageProvider";
 import { blocksOf } from "@/lib/pages/schema";
+import { BlockCard } from "@/lib/pages/block-card";
 
 import type { Account } from "./account";
 
@@ -82,7 +83,7 @@ export function LanguageBlock({ record }: { record: Account }) {
   };
 
   return (
-    <Card>
+    <BlockCard>
       <CardContent className="flex flex-col gap-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           {field && (
@@ -132,6 +133,6 @@ export function LanguageBlock({ record }: { record: Account }) {
           </p>
         )}
       </CardContent>
-    </Card>
+    </BlockCard>
   );
 }

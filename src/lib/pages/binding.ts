@@ -1,6 +1,7 @@
 import type { ComponentType } from "react";
 
 import type { StatusTone } from "@/components/ui/status-chip";
+import type { BulkRecordResult } from "@/lib/api/bulk";
 import type { ListQuery } from "@/lib/api/list-query";
 import type { Operation } from "@/lib/api/operations";
 import type { FormValues } from "@/lib/forms/types";
@@ -206,14 +207,31 @@ export interface FieldBinding {
     min?: number;
     max?: number;
     pattern?: string;
+    /**
+     * What a value that misses `pattern` is told, as a key under `words`.
+     * Left out, the field's help says it, and the generic sentence only when
+     * the field has no help either.
+     */
+    patternMessage?: string;
     /** The `name` of the field this one repeats. */
     equals?: string;
   };
   autocomplete?: string;
   /** The design asks for it always, and the request only sometimes. */
   required?: false;
-  /** What else its control reads: a range's unit, the languages of a translation. */
-  config?(reading: Reading, about: never): Readonly<Record<string, unknown>>;
+  /**
+   * What else its control reads: a range's unit, the languages of a translation.
+   * `values` are the form's own as they stand, by request property; a config
+   * that reads them asks for `follows`.
+   */
+  config?(reading: Reading, about: never, values: FormValues): Readonly<Record<string, unknown>>;
+  /**
+   * It reads the rest of the form, so it is drawn again as that changes: its
+   * `config` and each of its `choice`s are given what the form holds now, so a
+   * control can read another field and the options of one field can be those of
+   * another's pick.
+   */
+  follows?: true;
   /**
    * A control registered by name (`registerField`) that draws this field in place of
    * its kind's own: a setting whose shape no kind of field has. `PAGE_TIME` is the
@@ -232,11 +250,6 @@ export interface FieldBinding {
   errors?: readonly string[];
   /** Drawn, checked and sent only while the rest of the form, by request property, says so. */
   when?(values: FormValues): boolean;
-  /**
-   * Its `choices` follow the rest of the form: each `choice` is given what the
-   * form holds now, so the options of one field can be those of another's pick.
-   */
-  follows?: true;
   /** Shown and not sent when the form edits a record. */
   createOnly?: true;
 }
@@ -299,6 +312,24 @@ export interface ListBinding<Row> extends RowSource<Row> {
    * filter stays the one thing that narrows; the tabs only set it.
    */
   tabsFrom?: string;
+  /**
+   * The line under the title — `۷ کمپین • ۲ در جریان` — each part the total
+   * the server gives for the list under some filters. The first is the whole
+   * list and the line waits for it. Only a real total is drawn: a list that
+   * pages by cursor or answers a capped few counts nothing, and shows no line.
+   */
+  counts?: readonly CountBinding[];
+}
+
+/** One part of a list's count line. */
+export interface CountBinding {
+  /** Under `words`, given `count`. */
+  words: string;
+  /**
+   * The rows counted, by `ListQuery.filters` key. Sent to the server for a
+   * paged list; for rows read all at once, held by the filter's `holds`.
+   */
+  filters?: Readonly<Record<string, string | number | boolean>>;
 }
 
 /**
@@ -344,10 +375,20 @@ export interface SavedViewPreset {
 export interface BulkBinding {
   /** Takes the act and the ids, and answers for each id. */
   operation: Operation;
-  /** Answers which of the acts this operator may do. */
-  offered: Operation;
+  /**
+   * Answers which of the acts this operator may do. Left out, every act is
+   * offered to whoever may run `operation`.
+   */
+  offered?: Operation;
   /** Fills both operations' `{parameters}`. */
   params: PageParams;
+  /**
+   * The request for one batch, for an operation that takes another body than
+   * `{ action, ids, params }`: given the server's name for the act.
+   */
+  request?(action: string, ids: readonly string[]): RequestParts;
+  /** How each id came out, for an answer that says it in its own words. */
+  results?(answer: unknown): readonly BulkRecordResult[];
   /** The server's own name for each of the config's acts, by id. */
   acts: Readonly<Record<string, string>>;
   /** How many rows one request may name. */
@@ -401,6 +442,12 @@ export interface RecordBinding<T> {
   counts?: RecordSource<Readonly<Record<string, number | null>>>;
   /** A count beside a tab's name, by the tab's id, read on its own. `null` shows none. */
   tabCounts?: Readonly<Record<string, RecordSource<number | null>>>;
+  /**
+   * The count beside a tab's name, by tab id: a number the record carries, or
+   * `false` for none. Left out, a tab holding one table is counted by that
+   * table's total.
+   */
+  badges?: Readonly<Record<string, ((record: never) => number | null | undefined) | false>>;
 }
 
 /** What a dialog is opened with when the server wants to be told twice. */
@@ -431,6 +478,8 @@ export interface FormBinding<T> {
     name(record: T): string;
     initial(record: T): FormValues;
     request(values: FormValues, page: PageParams, record: T): RequestParts;
+    /** Beside the title: where the record has got to, as its own page says it. */
+    chips?(record: T, reading: Reading): Chip[];
     /** Left out, the view is only ever an edit and has the words itself. */
     title?: string;
     submit?: string;
@@ -519,6 +568,12 @@ export interface CustomBlockBinding {
   kind: "custom";
   /** `record` is the page's own. */
   Component: ComponentType<{ record: never }>;
+  /**
+   * Rows the page puts in one card, under the block's title and actions with a
+   * line beneath them, as the boards draw a list. Left out, the component draws
+   * its own frame: a `BlockCard`, which takes the head, or a grid of cards.
+   */
+  framed?: boolean;
 }
 
 export type BlockBinding =

@@ -51,6 +51,7 @@ const list: ListBinding<Listed> = {
   rowId: (collection) => collection.id,
   rowName: (collection) => collection.title,
   rowParams: ({ id }) => ({ id }),
+  counts: [{ words: "count-total" }],
   filters: { created: { key: "created", range: true } },
   columns: {
     title: { value: (collection) => collection.title, sort: "title" },

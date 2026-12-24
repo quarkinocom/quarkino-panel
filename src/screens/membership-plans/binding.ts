@@ -97,6 +97,7 @@ const list: ListBinding<Listed> = {
   rowId: (plan) => plan.id,
   rowName: (plan) => plan.name,
   rowParams: ({ id }) => ({ id }),
+  counts: [{ words: "count-total" }, { words: "count-active", filters: { active: true } }],
   filters: {
     active: {
       key: "active",

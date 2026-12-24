@@ -49,7 +49,7 @@ export const FIXTURE_OPERATOR = {
     "order_desk:manage",
     "history:search",
   ],
-  twoFactor: { enabled: false, policy: "optional" },
+  twoFactor: { enabled: false, hasPasskey: false, policy: "optional" },
   passwordChangeRequired: false,
 };
 
@@ -465,6 +465,7 @@ function fixtureAccess(requested: string | null): Response {
           "divisions.*",
           "settings.*",
           "media.*",
+          "private_links.create",
           "links.*",
           "content_types.*",
           "taxonomy.list",
@@ -525,6 +526,7 @@ function fixtureAccess(requested: string | null): Response {
           "wallet_deposits.*",
           "export_destinations.*",
           "audit.*",
+          "storage.*",
         ]
       : ["content.*.list:own"],
     organization: { id: acting.id, isRoot: acting.isRoot, key: acting.key, name: acting.name },

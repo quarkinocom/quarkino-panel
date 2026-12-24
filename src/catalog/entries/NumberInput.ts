@@ -66,7 +66,7 @@ export const numberInputEntry: CatalogMeta = {
       name: "words",
       type: "boolean",
       description:
-        "The figure in words under the field, «دوازده میلیون و پانصد هزار تومان», in its description and spoken once typing pauses. A min or max the value has left is said there instead, in words, once editing stops.",
+        "The figure in words under the field, «دوازده میلیون و پانصد هزار تومان», drawn once, as its description. A min or max the value has left is said there instead, in words, once editing stops.",
     },
     {
       name: "presets",

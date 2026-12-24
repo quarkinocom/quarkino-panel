@@ -71,15 +71,21 @@ const pairs = (value: unknown) =>
     Object.entries(fromPairs(toPairs(value))).map(([key, one]) => [key, one.trim()]),
   );
 
-/** An address nothing answers to, for a unit whose product cannot be opened. */
-const NO_PRODUCT = "-";
-
 const stock: ListBinding<Listed> = {
   kind: "list",
   operation: listStock,
   rowId: ({ id }) => id,
   rowName: unitName,
-  rowParams: ({ id, product }) => ({ id, entryId: product?.entryId ?? NO_PRODUCT }),
+  // A unit whose product cannot be opened has no `entryId`, so no page to lead to.
+  rowParams: ({ id, product }) => ({
+    id,
+    ...(product?.entryId ? { entryId: product.entryId } : {}),
+  }),
+  counts: [
+    { words: "count-total" },
+    { words: "count-low", filters: { stock: "low" } },
+    { words: "count-out", filters: { stock: "out" } },
+  ],
   columns: {
     p: {
       value: (unit, reading) => ({
@@ -158,7 +164,7 @@ const units: RecordBinding<Units> = {
         w: { value: sizeOf },
       },
     },
-    "variants.retired": { kind: "custom", Component: RetiredUnits },
+    "variants.retired": { kind: "custom", Component: RetiredUnits, framed: true },
     "variants.what-tells-the-variants-apart": {
       kind: "fields",
       rows: {
@@ -174,6 +180,7 @@ const units: RecordBinding<Units> = {
     "pictures-by-option.values-with-their-own-pictures": {
       kind: "custom",
       Component: OptionPictures,
+      framed: true,
     },
   },
 };
@@ -297,6 +304,10 @@ const stocktakes: ListBinding<StocktakeRow> = {
   rowId: ({ id }) => id,
   rowName: stocktakeName,
   rowParams: ({ id }) => ({ id }),
+  counts: [
+    { words: "count-stocktakes" },
+    { words: "count-open-stocktakes", filters: { state: "OPEN" } },
+  ],
   columns: {
     n: {
       value: (row, reading) => ({
@@ -390,7 +401,7 @@ const item: RecordBinding<Piece> = {
         note: { value: ({ note }: Piece) => note },
       },
     },
-    "piece.orders": { kind: "custom", Component: PieceOrders },
+    "piece.orders": { kind: "custom", Component: PieceOrders, framed: true },
     "warranty.warranty-registration": { kind: "custom", Component: Warranty },
   },
 };

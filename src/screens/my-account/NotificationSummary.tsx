@@ -1,7 +1,7 @@
 "use client";
 import * as React from "react";
 
-import { Card, CardContent } from "@/components/ui/card";
+import { CardContent } from "@/components/ui/card";
 import {
   Item,
   ItemActions,
@@ -17,6 +17,7 @@ import type { Chip } from "@/lib/pages/binding";
 import { Chips } from "@/lib/pages/cells";
 import { ReadFailure } from "@/lib/pages/blocks";
 import { usePage, useRecord } from "@/lib/pages/PageProvider";
+import { BlockCard } from "@/lib/pages/block-card";
 
 type Settings = Answer<"listMyNotificationPreferences">;
 
@@ -36,7 +37,7 @@ export function NotificationSummary() {
     );
   }
   return (
-    <Card>
+    <BlockCard ruled>
       <CardContent>
         <ItemGroup separated>
           {record.groups.map((group) => {
@@ -52,8 +53,10 @@ export function NotificationSummary() {
             return (
               <Item key={group.key} className="flex-wrap">
                 <ItemContent className="min-w-40">
-                  <ItemTitle>{group.label}</ItemTitle>
-                  <ItemDescription>{group.description}</ItemDescription>
+                  <ItemTitle>
+                    <bdi>{group.label}</bdi>
+                  </ItemTitle>
+                  <ItemDescription dir="auto">{group.description}</ItemDescription>
                 </ItemContent>
                 <ItemActions>
                   <Chips
@@ -65,6 +68,6 @@ export function NotificationSummary() {
           })}
         </ItemGroup>
       </CardContent>
-    </Card>
+    </BlockCard>
   );
 }

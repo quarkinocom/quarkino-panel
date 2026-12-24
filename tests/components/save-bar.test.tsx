@@ -23,7 +23,7 @@ test("Cancel comes before the one main action, which submits the form", () => {
     </form>,
   );
   assert.deepEqual(names(view.container), ["Cancel", "Create"]);
-  assert.match(view.container.querySelector('[role="status"]')!.textContent!, /unsaved/);
+  assert.match(view.container.querySelector('[role="status"]')!.textContent!, /unsaved/i);
   fireEvent.submit(view.container.querySelector("form")!);
   assert.equal(submitted, 1);
   assert.equal(view.container.querySelectorAll("button")[1]!.type, "submit");

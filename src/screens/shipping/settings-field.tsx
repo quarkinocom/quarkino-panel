@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
 import { NumberInput } from "@/components/ui/number-input";
 import { RepeaterInput } from "@/components/ui/repeater-input";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
 import { getField, type FieldControlProps } from "@/lib/forms/registry";
 import { validateField } from "@/lib/forms/validate";
@@ -101,23 +102,53 @@ function DeclaredSettings({
   );
 }
 
+/** The rows a declaration keeps: the ones it names, and the ones the carrier already held. */
+export function keptRows(
+  rows: readonly Setting[],
+  declared: readonly CarrierField[],
+  held: readonly string[],
+): Setting[] {
+  const keep = new Set([...declared.flatMap(({ name }) => (name ? [name] : [])), ...held]);
+  return rows.filter(({ key }) => keep.has(key.trim()));
+}
+
 /**
- * A carrier's settings: the controls its provider declares, where it declares
- * them and the carrier's provider is known; otherwise each setting as a name and
- * a value.
+ * A carrier's settings: the controls its provider declares, as soon as one is
+ * chosen, a new carrier's too; otherwise each setting as a name and a value.
+ *
+ * Under a declaration, a row typed for another provider is let go, since the
+ * server refuses a key the carrier never held. One the carrier already held is
+ * kept and sent back as it was: the server takes it and drops it.
  */
 export function SettingsField(props: FieldControlProps<Setting[]>) {
-  const provider = props.field.config?.provider;
-  const { fields } = useCarrierFields(typeof provider === "string" ? provider : undefined);
-  return fields && fields.length > 0 ? (
-    <DeclaredSettings
-      declared={fields}
-      value={asSettings(props.value)}
-      onChange={props.onChange}
-      disabled={props.disabled}
-    />
-  ) : (
-    <SettingRows {...props} />
+  const { words } = usePage().reading;
+  const { config } = props.field;
+  const provider = typeof config?.provider === "string" ? config.provider : undefined;
+  const held = Array.isArray(config?.held) ? config.held.join("\n") : "";
+  const { fields, loading, failed } = useCarrierFields(provider);
+  const { value, onChange } = props;
+  React.useEffect(() => {
+    if (!fields || fields.length === 0) return;
+    const rows = asSettings(value);
+    const kept = keptRows(rows, fields, held.split("\n"));
+    if (kept.length !== rows.length) onChange(kept);
+  }, [fields, held, value, onChange]);
+  if (loading) return <Skeleton className="h-11 w-full" />;
+  if (fields && fields.length > 0) {
+    return (
+      <DeclaredSettings
+        declared={fields}
+        value={asSettings(value)}
+        onChange={onChange}
+        disabled={props.disabled}
+      />
+    );
+  }
+  return (
+    <div className="flex flex-col gap-2">
+      {failed && <p className="text-theme-sm text-foreground-muted">{words("settings-unread")}</p>}
+      <SettingRows {...props} />
+    </div>
   );
 }
 

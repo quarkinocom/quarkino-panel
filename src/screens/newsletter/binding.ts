@@ -17,6 +17,10 @@ const list: ListBinding<Subscriber> = {
   operation: listNewsletterSubscribers,
   rowId: ({ id }) => id ?? "",
   rowName: ({ email }) => email ?? "",
+  counts: [
+    { words: "count-total" },
+    { words: "count-subscribed", filters: { consentStatus: "SUBSCRIBED" } },
+  ],
   columns: {
     email: { value: ({ email }) => email, sort: "email" },
     status: { value: ({ consentStatus }, reading) => consentChip(consentStatus, reading) },

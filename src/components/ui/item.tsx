@@ -337,6 +337,10 @@ export const ItemContent = React.forwardRef<HTMLElement, React.ComponentPropsWit
  * record you cannot identify is a row with no purpose. `break-words` is what
  * stops a path or an identifier with no break opportunity escaping instead.
  *
+ * As wide as its words (`self-start`) and not as the row: `start` inside a Latin
+ * name is the left, so in a Persian row a stretched one began mid-row. Capped at
+ * the row, or a hash with nowhere to break would be as wide as itself.
+ *
  * `dir="auto"` for the reason `AuditTimeline`, `TreeView` and `ReferencePicker`
  * already carry it: this is a value from a server, and a Persian panel lists
  * English records constantly. It sits before the spread, so a caller who knows
@@ -349,7 +353,10 @@ export const ItemTitle = React.forwardRef<HTMLSpanElement, React.ComponentPropsW
         ref={ref}
         dir="auto"
         {...props}
-        className={cn("text-theme-sm text-foreground font-medium break-words", className)}
+        className={cn(
+          "text-theme-sm text-foreground max-w-full self-start font-medium break-words",
+          className,
+        )}
       />
     );
   },
@@ -365,7 +372,10 @@ export const ItemDescription = React.forwardRef<
       ref={ref}
       dir="auto"
       {...props}
-      className={cn("text-theme-xs text-foreground-muted break-words", className)}
+      className={cn(
+        "text-theme-xs text-foreground-muted max-w-full self-start break-words",
+        className,
+      )}
     />
   );
 });

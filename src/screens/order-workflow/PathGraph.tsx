@@ -3,7 +3,7 @@ import Link from "next/link";
 import * as React from "react";
 
 import { Alert } from "@/components/ui/alert";
-import { Card, CardContent } from "@/components/ui/card";
+import { CardContent } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { StatusChip } from "@/components/ui/status-chip";
 import {
@@ -17,6 +17,7 @@ import {
 import { saveOrderWorkflowTransition } from "@/lib/api/generated/quarkino-operations";
 import { Chips } from "@/lib/pages/cells";
 import { usePage } from "@/lib/pages/PageProvider";
+import { BlockCard } from "@/lib/pages/block-card";
 
 import {
   categoryChip,
@@ -138,7 +139,7 @@ export function EffectList({ record: { effects } }: { record: Workflow }) {
     );
   if (known.length === 0) return <EmptyState title={words("no-effects")} action={null} />;
   return (
-    <Card>
+    <BlockCard ruled>
       <CardContent>
         <ItemGroup separated>
           {known.map(({ key, description, kind, phase }) => {
@@ -169,6 +170,6 @@ export function EffectList({ record: { effects } }: { record: Workflow }) {
           })}
         </ItemGroup>
       </CardContent>
-    </Card>
+    </BlockCard>
   );
 }

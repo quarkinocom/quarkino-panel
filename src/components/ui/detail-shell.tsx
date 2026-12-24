@@ -51,6 +51,12 @@ export interface DetailShellProps extends Omit<React.ComponentPropsWithoutRef<"d
   /** Where the record has got to. `StatusChip`'s tones, never a domain word. */
   state?: { tone: StatusTone; label: string };
   /**
+   * The record's other chips, beside the title after `state`: every chip of a
+   * record sits on the title's line, as the boards draw them, not in the line
+   * under it.
+   */
+  chips?: React.ReactNode;
+  /**
    * Home → List → Record. The list crumb is what the operator uses to go back,
    * so it should carry the list's own query — see `listHref`.
    */
@@ -61,6 +67,11 @@ export interface DetailShellProps extends Omit<React.ComponentPropsWithoutRef<"d
    * `ConfirmDialog`, which names the subject and states the count.
    */
   actions?: React.ReactNode;
+  /**
+   * Drawn beside the title rather than with `actions`: a phone's `⋯`, which
+   * belongs on the title's line, not on a line of its own under the subtitle.
+   */
+  menu?: React.ReactNode;
   tabs: DetailTab[];
   /**
    * Other pages beside the tabs. Links and not tabs, outside the tab list: a
@@ -98,8 +109,10 @@ export function DetailShell({
   title,
   subtitle,
   state,
+  chips,
   breadcrumb,
   actions,
+  menu,
   tabs,
   links = [],
   metadata,
@@ -142,35 +155,40 @@ export function DetailShell({
     <HeadingLevelProvider level={2}>
       <div {...props} className={cn("flex flex-col gap-6", className)}>
         {breadcrumb && breadcrumb.length > 0 && (
-          // Through `Breadcrumb` rather than a trail of its own. This was a
-          // private copy — one of three in the repo — and it carried two defects
-          // that only a second reader would find: the landmark was named after
-          // the *record* ("Invoice 4821, navigation") and went unnamed entirely
-          // whenever `title` was a node rather than a string, on a page that also
-          // has a sidebar nav and a bottom nav; and its links had no
-          // `focus-visible` ring, alone among the link-like controls in `ui/`.
-          <Breadcrumb
-            items={breadcrumb.map((crumb, index) => ({
-              key: `${crumb.label}-${index}`,
-              label: crumb.label,
-              href: crumb.href,
-            }))}
-          />
+          // Below `lg` the shell's top bar is the way back, and a trail under
+          // it would be a second header saying the same.
+          <div className="max-lg:hidden">
+            {/* Through `Breadcrumb` rather than a trail of its own: a private copy
+                named its landmark after the record, or not at all when `title` was a
+                node, and its links had no `focus-visible` ring. */}
+            <Breadcrumb
+              items={breadcrumb.map((crumb, index) => ({
+                key: `${crumb.label}-${index}`,
+                label: crumb.label,
+                href: crumb.href,
+              }))}
+            />
+          </div>
         )}
 
-        <header className="flex flex-wrap items-start justify-between gap-4">
-          <div className="flex min-w-0 flex-col gap-2">
+        <header className="flex flex-col gap-4 md:flex-row md:flex-wrap md:items-start md:justify-between">
+          {/* The whole width on a phone, so a subtitle does not strand its last word. */}
+          <div className="flex min-w-0 flex-col gap-2 md:flex-1">
             {status === "loading" ? (
               <Skeleton className="h-8 w-64" />
             ) : (
-              <div className="flex flex-wrap items-center gap-3">
-                {/* Wraps rather than truncates. A record's name is how an
-                    operator knows they are on the right page, and an ellipsis
-                    in the middle of it is the one place that is not acceptable. */}
-                <h1 className="text-title-sm text-foreground font-semibold text-balance">
-                  {title}
-                </h1>
-                {state && <StatusChip tone={state.tone}>{state.label}</StatusChip>}
+              <div className="flex items-start justify-between gap-2">
+                <div className="flex min-w-0 flex-wrap items-center gap-3">
+                  {/* Wraps rather than truncates. A record's name is how an
+                      operator knows they are on the right page, and an ellipsis
+                      in the middle of it is the one place that is not acceptable. */}
+                  <h1 className="text-title-sm text-foreground font-semibold text-balance">
+                    {title}
+                  </h1>
+                  {state && <StatusChip tone={state.tone}>{state.label}</StatusChip>}
+                  {chips}
+                </div>
+                {menu && status === "ready" && <div className="shrink-0">{menu}</div>}
               </div>
             )}
             {subtitle && status !== "loading" && (

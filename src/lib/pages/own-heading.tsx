@@ -18,6 +18,8 @@ export interface OwnHeading {
 interface Slots {
   name(heading: OwnHeading | null): void;
   actions: HTMLElement | null;
+  /** Beside the title: where the record a view shows has got to. */
+  chips: HTMLElement | null;
 }
 
 const Context = React.createContext<Slots | null>(null);
@@ -26,8 +28,12 @@ const Context = React.createContext<Slots | null>(null);
 export function useOwnHeadingSlots() {
   const [heading, setHeading] = React.useState<OwnHeading | null>(null);
   const [actions, setActions] = React.useState<HTMLElement | null>(null);
-  const slots = React.useMemo<Slots>(() => ({ name: setHeading, actions }), [actions]);
-  return { heading, slots, actionsRef: setActions };
+  const [chips, setChips] = React.useState<HTMLElement | null>(null);
+  const slots = React.useMemo<Slots>(
+    () => ({ name: setHeading, actions, chips }),
+    [actions, chips],
+  );
+  return { heading, slots, actionsRef: setActions, chipsRef: setChips };
 }
 
 export function OwnHeadingProvider({
@@ -61,4 +67,10 @@ export function usePageHeading(title: string | null | undefined, subtitle?: stri
 export function PageHeaderActions({ children }: { children: React.ReactNode }) {
   const slots = React.useContext(Context);
   return slots?.actions ? createPortal(children, slots.actions) : null;
+}
+
+/** Chips a view drawn by hand puts beside its page's title, as a record page has them. */
+export function PageHeaderChips({ children }: { children: React.ReactNode }) {
+  const slots = React.useContext(Context);
+  return slots?.chips ? createPortal(children, slots.chips) : null;
 }

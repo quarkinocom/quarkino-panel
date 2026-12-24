@@ -901,6 +901,18 @@
     "layout-closed": [
       "نوع «{type}» با چیدمان سطر و ستون ساخته نمی‌شود، پس این نوشته چیدمانی ندارد. اگر لازم است، چیدمان را در تنظیمات همین نوع روشن کنید.",
       "The type “{type}” is not built of rows and columns, so this entry has no layout. Turn the layout on in the type’s settings if it needs one."
+    ],
+    "count-total": [
+      "{count, plural, other {# نوشته}}",
+      "{count, plural, one {# entry} other {# entries}}"
+    ],
+    "count-drafts": [
+      "{count, plural, other {# پیش‌نویس}}",
+      "{count, plural, one {# draft} other {# drafts}}"
+    ],
+    "count-in-trash": [
+      "{count, plural, other {# نوشته در سطل}}",
+      "{count, plural, one {# entry in the trash} other {# entries in the trash}}"
     ]
   }
 }

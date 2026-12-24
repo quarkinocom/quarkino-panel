@@ -175,7 +175,11 @@
     "system-roles.super_admin.name": ["مدیر ارشد", "Super admin"],
     "system-roles.editor.name": ["ویراستار", "Editor"],
     "system-roles.fulfillment.name": ["پردازش سفارش", "Fulfillment"],
-    "system-roles.support.name": ["پشتیبانی", "Support"]
+    "system-roles.support.name": ["پشتیبانی", "Support"],
+    "count-total": [
+      "{count, plural, other {# سازمان}}",
+      "{count, plural, one {# organisation} other {# organisations}}"
+    ]
   },
   "kinds": [
     {

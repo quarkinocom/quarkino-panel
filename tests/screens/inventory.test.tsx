@@ -163,11 +163,12 @@ test("a stop above the warning is refused in the dialog, and an empty one is cle
   assert.deepEqual(writes(sent)[1]!.body, { lowStockThreshold: 5, stopSellThreshold: null });
 });
 
-/** Opens the move of one unit's stock and fills it in. */
+/** Opens the move of one unit's stock and fills it in, once the locations are read. */
 async function fillTransfer(from: string, to: string, amount: string) {
   await openRowMenu(/TS-BLK-S/);
   await choose("Move between locations");
   const dialog = within(await screen.findByRole("dialog"));
+  await dialog.findByLabelText(/^From location/);
   fill(dialog, /^From location/, from);
   fill(dialog, /^To location/, to);
   fill(dialog, /^How many/, amount);
@@ -200,14 +201,149 @@ test("a move to the same location is not sent", async () => {
 });
 
 test("a location that does not hold enough, or is not there, is said in the panel's words", async () => {
-  const { sent } = renderScreen(stock, as);
+  let posts = 0;
+  const gone = {
+    ok: false,
+    status: 404,
+    body: { error: { code: "NOT_FOUND", key: "inventory.location_not_found", message: "Gone." } },
+  } as const;
+  const { sent } = renderScreen(stock, {
+    ...as,
+    answer: ({ method }) => (method === "POST" && (posts += 1) === 2 ? gone : null),
+  });
   const dialog = await fillTransfer("loc_shop", "loc_main", "5");
   fireEvent.click(dialog.getByRole("button", { name: "Move it" }));
   assert.ok(await screen.findByText("The location it leaves does not hold that many."));
-  fill(dialog, /^From location/, "loc_gone");
+  const before = sent.filter(isLocations).length;
+  fill(dialog, /^How many/, "1");
   fireEvent.click(dialog.getByRole("button", { name: "Move it" }));
-  assert.ok(await screen.findByText("One of the two locations was not found. Check the ids."));
+  assert.ok(await screen.findByText(/One of the two locations was not found for this unit/));
+  await waitFor(() => assert.ok(sent.filter(isLocations).length > before, "read again"));
   assert.equal(writes(sent).length, 2);
+});
+
+const isLocations = ({ method, path }: RequestSpec) =>
+  method === "GET" && path === "/admin/inventory/locations";
+const noPlaces = (locations: unknown[]) => (spec: RequestSpec) =>
+  isLocations(spec) ? { ok: true, status: 200, body: { locations } } : null;
+
+test("the move offers the server's locations by name, the default first and chosen", async () => {
+  renderScreen(stock, as);
+  await openRowMenu(/TS-BLK-S/);
+  await choose("Move between locations");
+  const dialog = within(await screen.findByRole("dialog"));
+  const from = await dialog.findByLabelText<HTMLSelectElement>(/^From location/);
+  const to = dialog.getByLabelText<HTMLSelectElement>(/^To location/);
+  assert.equal(from.value, "loc_main");
+  assert.equal(to.value, "loc_shop");
+  assert.deepEqual(
+    [...from.options].filter(({ value }) => value).map(({ textContent }) => textContent),
+    ["Main warehouse (default)", "Shop floor"],
+  );
+});
+
+test("with no location, or only one, there is nowhere to move stock and nothing is sent", async () => {
+  for (const [locations, said] of [
+    [[], /There are no stock locations yet/],
+    [
+      [{ id: "loc_main", organizationId: "org_root", key: "main", name: "Main", isDefault: true }],
+      /has only one stock location/,
+    ],
+  ] as const) {
+    const { sent, unmount } = renderScreen(stock, { ...as, answer: noPlaces([...locations]) });
+    await openRowMenu(/TS-BLK-S/);
+    await choose("Move between locations");
+    const dialog = within(await screen.findByRole("dialog"));
+    assert.ok(await dialog.findByText(said));
+    assert.ok(dialog.queryByLabelText(/^From location/) === null);
+    assert.equal(writes(sent).length, 0);
+    unmount();
+  }
+});
+
+test("the default pair is two locations of one organisation, never two organisations' defaults", async () => {
+  const place = (id: string, organizationId: string, isDefault: boolean) => ({
+    id,
+    organizationId,
+    key: id,
+    name: id.toUpperCase(),
+    isDefault,
+  });
+  renderScreen(stock, {
+    ...as,
+    answer: noPlaces([
+      place("north_main", "org_north", true),
+      place("south_main", "org_south", true),
+      place("south_shop", "org_south", false),
+    ]),
+  });
+  await openRowMenu(/TS-BLK-S/);
+  await choose("Move between locations");
+  const dialog = within(await screen.findByRole("dialog"));
+  const from = await dialog.findByLabelText<HTMLSelectElement>(/^From location/);
+  assert.equal(from.value, "south_main");
+  assert.equal(dialog.getByLabelText<HTMLSelectElement>(/^To location/).value, "south_shop");
+});
+
+test("locations that cannot be read are said so", async () => {
+  renderScreen(stock, {
+    ...as,
+    answer: (spec) => (isLocations(spec) ? refusal(503, "UNAVAILABLE", "Stock is down.") : null),
+  });
+  await openRowMenu(/TS-BLK-S/);
+  await choose("Move between locations");
+  const dialog = within(await screen.findByRole("dialog"));
+  assert.ok(await dialog.findByText("Stock is down."));
+});
+
+test("a location the move already named stays offered after the list no longer has it", async () => {
+  let reads = 0;
+  const main = { id: "loc_main", organizationId: "org_root", key: "main", isDefault: true };
+  const { sent } = renderScreen(stock, {
+    ...as,
+    answer: (spec) => {
+      if (isLocations(spec)) {
+        reads += 1;
+        const shop = { id: "loc_shop", organizationId: "org_root", key: "shop", isDefault: false };
+        return {
+          ok: true,
+          status: 200,
+          body: {
+            locations:
+              reads === 1
+                ? [
+                    { ...main, name: "Main" },
+                    { ...shop, name: "Shop" },
+                  ]
+                : [
+                    { ...main, name: "Main" },
+                    { ...shop, id: "loc_new", name: "New" },
+                  ],
+          },
+        };
+      }
+      return spec.method === "POST"
+        ? {
+            ok: false,
+            status: 404,
+            body: {
+              error: { code: "NOT_FOUND", key: "inventory.location_not_found", message: "Gone." },
+            },
+          }
+        : null;
+    },
+  });
+  const dialog = await fillTransfer("loc_main", "loc_shop", "1");
+  fireEvent.click(dialog.getByRole("button", { name: "Move it" }));
+  await waitFor(() => assert.ok(reads >= 2));
+  const to = await dialog.findByLabelText<HTMLSelectElement>(/^To location/);
+  await waitFor(() =>
+    assert.ok(
+      [...to.options].some(({ textContent }) => textContent === "loc_shop (no longer listed)"),
+    ),
+  );
+  assert.equal(to.value, "loc_shop");
+  assert.equal(writes(sent).length, 1);
 });
 
 test("a move with no answer may be sent again under its key, and a new one gets its own", async () => {
@@ -457,4 +593,16 @@ test("a shipped reason is in Persian, and one the shop named keeps its name", as
   // Renamed from "Supplier delivery", and added by the shop: both are theirs.
   assert.ok(within(screen.getByRole("row", { name: /delivery/ })).getByText("Delivery"));
   assert.ok(within(screen.getByRole("row", { name: /water_damage/ })).getByText("Water damage"));
+});
+
+test("a unit whose product cannot be opened leads nowhere, and offers nothing that needs it", async () => {
+  renderScreen(stock, as);
+  const note = await screen.findByText("Product not available");
+  const row = note.closest("tr, li") as HTMLElement;
+  assert.equal(within(row).queryByRole("link"), null);
+  assert.ok(
+    [...document.querySelectorAll("a[href]")].every(
+      (link) => !link.getAttribute("href")!.includes("/products/-"),
+    ),
+  );
 });

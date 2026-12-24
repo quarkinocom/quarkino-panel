@@ -120,6 +120,10 @@
     "nothing-to-order": [
       "برای مرتب‌کردن دست‌کم دو عضو لازم است.",
       "Arranging needs at least two members."
+    ],
+    "count-total": [
+      "{count, plural, other {# مجموعه}}",
+      "{count, plural, one {# collection} other {# collections}}"
     ]
   },
   "add": [

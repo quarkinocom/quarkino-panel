@@ -8,6 +8,7 @@ import {
   listEntries,
   listMedia,
   listTaxonomies,
+  uploadEditorMedia,
   uploadMedia,
 } from "@/lib/api/generated/quarkino-operations";
 import { emptyListQuery } from "@/lib/api/list-query";
@@ -49,6 +50,7 @@ export function useContentServices(): FieldServices {
     now.current = { api, perform, types: byId.types ?? [] };
   });
   const uploads = offered(uploadMedia);
+  const embeds = offered(uploadEditorMedia);
   const browses = offered(listMedia);
 
   return React.useMemo<FieldServices>(
@@ -95,6 +97,16 @@ export function useContentServices(): FieldServices {
             return (answer as Answer<"uploadMedia">).asset as MediaAsset;
           }
         : undefined,
+      // A rich text's own picture. The address it answers carries the file's id,
+      // which is how the server finds the file in use and refuses to delete it.
+      embed: embeds
+        ? async (file) => {
+            const body = new FormData();
+            body.append("file", file);
+            const answer = await now.current.perform(uploadEditorMedia, { body });
+            return (answer as Answer<"uploadEditorMedia">).url;
+          }
+        : undefined,
       // The library a rich text's picture is chosen from, newest first.
       library: browses
         ? async ({ query, limit, signal }) => {
@@ -112,6 +124,6 @@ export function useContentServices(): FieldServices {
           }
         : undefined,
     }),
-    [uploads, browses],
+    [uploads, embeds, browses],
   );
 }

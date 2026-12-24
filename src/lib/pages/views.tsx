@@ -1,5 +1,5 @@
 "use client";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import * as React from "react";
 
@@ -17,6 +17,8 @@ import { ListSort } from "@/components/ui/list-sort";
 import { SkeletonText } from "@/components/ui/skeleton";
 import { useListQueryUrl } from "@/hooks/useListQueryUrl";
 import { useTablePreferences } from "@/hooks/useTablePreferences";
+import { useIsMobile } from "@/hooks/useMediaQuery";
+import { usePublishShellTitle } from "@/hooks/useShellTitle";
 import { isAppError } from "@/lib/api/app-error";
 import {
   clearedQuery,
@@ -26,12 +28,15 @@ import {
   type ListQuery,
 } from "@/lib/api/list-query";
 import { useSession } from "@/lib/api/react/SessionProvider";
-import { formatNumber } from "@/lib/format";
+import { cn } from "@/lib/cn";
+import { useNavigationState } from "@/lib/navigation/NavigationProvider";
+import { displayText, formatNumber } from "@/lib/format";
 import type { FormValues } from "@/lib/forms/types";
 
 import { ActionButton, ActionButtons, PageActions } from "./actions";
 import type {
   AskedAgain,
+  Chip,
   FormBinding,
   ListBinding,
   Reading,
@@ -43,16 +48,36 @@ import { useChoices } from "./choices";
 import { PageBulk, type Ticked } from "./bulk";
 import { PageIcon } from "./icons";
 import { OwnHeadingProvider, useOwnHeadingSlots } from "./own-heading";
-import { PageBlockView, PageColumns, ReadFailure } from "./blocks";
+import { PageBlockView, PageColumns, ReadFailure, TABLE_ROWS } from "./blocks";
+import { TabCount as TableTabCount, useCountLine } from "./counts";
 import { PageForm } from "./lazy-page-form";
 import { NO_SUBJECT, usePage, useRecord, type Subject } from "./PageProvider";
 import { PageTable, unasked, useRows } from "./PageTable";
 import { usePageSavedViews } from "./saved-views";
-import type { PageBlock, PageFormView, PageListView, PageRecordView, PageView } from "./schema";
+import type {
+  PageBlock,
+  PageFormView,
+  PageListView,
+  PageRecordView,
+  PageTab,
+  PageView,
+} from "./schema";
 
 const PAGE = { pageSize: 25 };
 /** The tab that narrows nothing, where a list draws tabs from a filter. */
 const ALL_TABS = "all";
+
+/** The view whose address is an edit address without its last step, if there is one. */
+export function recordViewOf(
+  views: Readonly<Record<string, PageView>>,
+  editPath: string | undefined,
+): string | undefined {
+  const own = editPath?.replace(/\/edit$/, "");
+  if (!own || own === editPath) return undefined;
+  return Object.entries(views).find(
+    ([, other]) => other.kind === "detail" && other.path === own,
+  )?.[0];
+}
 
 /** The way up from a view, in the words of the views above it. */
 function useTrail(view: PageView, here: string): BreadcrumbCrumb[] {
@@ -72,6 +97,8 @@ function PageFrame({
   subtitle,
   subject = NO_SUBJECT,
   actionsRef,
+  chipsRef,
+  chips = [],
   children,
 }: {
   view: PageView;
@@ -81,29 +108,72 @@ function PageFrame({
   subject?: Subject;
   /** Where a view drawn by hand puts buttons of its own. */
   actionsRef?: (element: HTMLElement | null) => void;
+  /** Where a view drawn by hand puts chips of its own, beside the title. */
+  chipsRef?: (element: HTMLElement | null) => void;
+  /** Beside the title: the record's state, or that what the page makes is experimental. */
+  chips?: readonly Chip[];
   children: React.ReactNode;
 }) {
   const { t } = usePage();
   const trail = useTrail(view, title);
+  const phone = useIsMobile();
+  // A page under a list lends its title to the phone's top bar, which is then
+  // the one header there: a form's own heading steps back from the eye.
+  usePublishShellTitle(trail.length > 0 ? title : undefined);
+  const more = "more" in view ? view.more : undefined;
   return (
     <HeadingLevelProvider level={2}>
       <div className="flex flex-col gap-6">
-        {trail.length > 0 && <Breadcrumb items={trail} />}
-        <header className="flex flex-wrap items-start justify-between gap-4">
-          <div className="flex min-w-0 flex-col gap-1">
-            <h1 className="text-title-sm text-foreground font-semibold text-balance">{title}</h1>
+        {trail.length > 0 && (
+          // The phone's top bar is the way back below `lg`.
+          <div className="max-lg:hidden">
+            <Breadcrumb items={trail} />
+          </div>
+        )}
+        <header className="flex flex-col gap-4 md:flex-row md:flex-wrap md:items-start md:justify-between">
+          <div className="flex min-w-0 flex-col gap-1 md:flex-1">
+            <div className="flex items-start justify-between gap-2">
+              <div className="flex min-w-0 flex-wrap items-center gap-3">
+                <h1
+                  className={cn(
+                    "text-title-sm text-foreground font-semibold text-balance",
+                    view.kind === "form" && "max-lg:[[data-shell-title]_&]:sr-only",
+                  )}
+                >
+                  {title}
+                </h1>
+                {chips.length > 0 && <Chips chips={chips} />}
+                {chipsRef && (
+                  <span
+                    ref={chipsRef}
+                    className="inline-flex flex-wrap items-center gap-1.5 empty:hidden"
+                  />
+                )}
+              </div>
+              {phone && (
+                <PageActions
+                  actions={view.actions}
+                  more={more}
+                  subject={subject}
+                  title={title}
+                  part="menu"
+                />
+              )}
+            </div>
             {(subtitle || view.subtitle) && (
-              <p className="text-theme-sm text-foreground-muted max-w-prose">
+              // The whole width on a phone: a narrow column strands its last word.
+              <p className="text-theme-sm text-foreground-muted md:max-w-prose">
                 {subtitle || (view.subtitle && t(view.subtitle))}
               </p>
             )}
           </div>
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2 empty:hidden">
             <PageActions
               actions={view.actions}
-              more={"more" in view ? view.more : undefined}
+              more={more}
               subject={subject}
               title={title}
+              part={phone ? "buttons" : "all"}
             />
             {actionsRef && <div ref={actionsRef} className="contents" />}
           </div>
@@ -116,6 +186,7 @@ function PageFrame({
 
 export function ListView({ view, binding }: { view: PageListView; binding: ListBinding<unknown> }) {
   const { t, reading, params, offered, config } = usePage();
+  const phone = useIsMobile();
   const tPages = useTranslations("pages");
   const { session } = useSession();
   const title = t(view.title, params);
@@ -137,7 +208,12 @@ export function ListView({ view, binding }: { view: PageListView; binding: ListB
   const setQuery = (next: ListQuery) => saved.setQuery(withoutExcluded(query, next, excludes));
   const rows = useRows(binding, query);
   const { result, error, endpoint } = rows;
+  const count = useCountLine(binding);
   const [arranged, arrange] = useTablePreferences(`${config.id}:${view.path}`);
+  // The bottom bar's create button already leads here on a phone: the page's
+  // own create stays in its header rather than floating over the bar's.
+  const { quickCreate } = useNavigationState();
+  const barCreates = quickCreate.some((entry) => entry.path === view.path);
   const listed = view.columns.filter(({ id }) => binding.columns[id] !== undefined);
   const sorts = listed.flatMap(({ id, label }) => {
     const field = binding.columns[id]?.sort;
@@ -279,6 +355,7 @@ export function ListView({ view, binding }: { view: PageListView; binding: ListB
         )
       }
       description={view.subtitle && t(view.subtitle)}
+      meta={count}
       status={
         waiting
           ? "ready"
@@ -293,9 +370,18 @@ export function ListView({ view, binding }: { view: PageListView; binding: ListB
               : "ready"
       }
       actions={
-        others?.length ? <PageActions actions={others} subject={above} title={title} /> : undefined
+        others?.length && !phone ? (
+          <PageActions actions={others} subject={above} title={title} />
+        ) : undefined
+      }
+      // On a phone the `⋯` sits on the title's line, as on every other page.
+      menu={
+        others?.length && phone ? (
+          <PageActions actions={others} subject={above} title={title} part="menu" />
+        ) : undefined
       }
       primaryAction={<ActionButtons actions={primary} subject={above} />}
+      floatPrimary={!barCreates}
       empty={empty}
       errorMessage={error?.message}
       requestId={error?.requestId}
@@ -393,6 +479,22 @@ export function ListView({ view, binding }: { view: PageListView; binding: ListB
   );
 }
 
+/**
+ * The count beside a tab's name: what the binding says the record carries, or
+ * else the total of the one table the tab holds. A tab of several tables, or
+ * of none, is not counted, since nothing says which of them it would be.
+ */
+function badgeOf(tab: PageTab, binding: RecordBinding<unknown>, record: unknown): React.ReactNode {
+  const own = binding.badges?.[tab.id];
+  if (own === false) return undefined;
+  if (own) return own(record as never) ?? undefined;
+  const tables = [...tab.main, ...(tab.side ?? [])].flatMap((block) => {
+    const bound = binding.blocks[`${tab.id}.${block.id}`];
+    return bound && (bound.kind === "table" || bound.kind === "timeline") ? [bound] : [];
+  });
+  return tables.length === 1 ? <TableTabCount source={tables[0]!} rows={TABLE_ROWS} /> : undefined;
+}
+
 /** Asks a binding's `useClosed`, as a hook, for one record. */
 function Closable<T>({
   useClosed,
@@ -424,7 +526,9 @@ export function RecordView({
 }) {
   const { binding: page, offered, params, reading, t, viewHref } = usePage();
   const tPages = useTranslations("pages");
+  const locale = useLocale();
   const { record, data, error, refetch } = useRecord(binding.source);
+  const phone = useIsMobile();
 
   const ready = record !== undefined && record !== null;
   const counted = useRecord(ready ? binding.counts : undefined).record;
@@ -435,6 +539,8 @@ export function RecordView({
     tab.href ? [{ id: tab.id, label: t(tab.label), href: tab.href }] : [],
   );
   const title = ready && binding.title ? binding.title(record, reading) : t(view.title);
+  // The record's name in the phone's top bar, once it is known.
+  usePublishShellTitle(ready && view.back ? title : undefined);
   const trail = useTrail(view, title);
   const subject: Subject = {
     record,
@@ -475,7 +581,7 @@ export function RecordView({
       const next = list[index + 1];
       if (block.width === "half" && next?.width === "half") {
         drawn.push(
-          <div key={block.id} className="grid gap-8 lg:grid-cols-2">
+          <div key={block.id} className="grid gap-4 lg:grid-cols-2">
             {one(tab, block)}
             {one(tab, next)}
           </div>,
@@ -491,16 +597,12 @@ export function RecordView({
       status={status}
       title={title}
       subtitle={
-        (words || rest.length > 0) && (
-          <span className="flex flex-wrap items-center gap-2">
-            {/* The page's own direction: a meta line isolates each part that reads
-                the other way, and a direction of its own would turn the whole line. */}
-            {words && <span>{words}</span>}
-            <Chips chips={rest} />
-          </span>
-        )
+        // The page's direction, not the first letter's: a line that opens on a
+        // Latin key is still a Persian line, and the key is isolated.
+        words && <span>{displayText(words, { locale })}</span>
       }
       state={first}
+      chips={rest.length > 0 && <Chips chips={rest} />}
       breadcrumb={trail}
       error={error}
       onRetry={() => void refetch()}
@@ -512,7 +614,24 @@ export function RecordView({
         )
       }
       actions={
-        <PageActions actions={view.actions} more={view.more} subject={subject} title={title} />
+        <PageActions
+          actions={view.actions}
+          more={view.more}
+          subject={subject}
+          title={title}
+          part={phone ? "buttons" : "all"}
+        />
+      }
+      menu={
+        phone && (
+          <PageActions
+            actions={view.actions}
+            more={view.more}
+            subject={subject}
+            title={title}
+            part="menu"
+          />
+        )
       }
       links={ready ? links : []}
       tabs={
@@ -522,8 +641,10 @@ export function RecordView({
               label: t(tab.label),
               badge: binding.tabCounts?.[tab.id] ? (
                 <TabCount source={binding.tabCounts[tab.id]!} />
+              ) : counted && tab.id in counted ? (
+                (counted[tab.id] ?? undefined)
               ) : (
-                (counted?.[tab.id] ?? undefined)
+                badgeOf(tab, binding, record)
               ),
               content: (
                 <PageColumns
@@ -595,7 +716,8 @@ export function FormView({
   binding: FormBinding<unknown>;
   editing: boolean;
 }) {
-  const { params, offered, perform, reading, t, tools } = usePage();
+  const { config, params, offered, perform, reading, t, tools } = usePage();
+  const tPages = useTranslations("pages");
   const { session } = useSession();
   const edit = editing ? binding.edit : undefined;
   const start = editing ? undefined : binding.from?.(params);
@@ -612,6 +734,10 @@ export function FormView({
       : t(view.title, { ...params, name: "" });
 
   const back = view.back;
+  // A saved edit goes back to the record it changed, when the page has one:
+  // the view at the edit's own address without its last step. A form that is
+  // new and edit at once is backed by the list, where an edit was not begun.
+  const opened = editing ? recordViewOf(config.views, view.editPath) : undefined;
 
   const send = async (values: FormValues) => {
     const parts = edit ? edit.request(values, params, record) : binding.request?.(values, params);
@@ -627,6 +753,7 @@ export function FormView({
       throw error;
     }
     if (!edit && binding.after) binding.after(answer as never, tools);
+    else if (edit && opened) tools.go(opened, params);
     else if (back) tools.go(back);
   };
 
@@ -683,8 +810,29 @@ export function FormView({
     );
   };
 
+  // What the form is about, for the actions behind `⋯`, which only an edit has.
+  const subject: Subject =
+    edit && loaded ? { record, name: edit.name(record), params } : NO_SUBJECT;
+  const chips: Chip[] = [
+    ...(edit && loaded ? (edit.chips?.(record, reading) ?? []) : []),
+    // A resource the backend still calls experimental says so where it is made.
+    ...(operation?.experimental
+      ? [{ label: tPages("experimental"), tone: "warning" as const }]
+      : []),
+  ];
+
   return (
-    <PageFrame view={edit ? { ...view, subtitle: undefined } : view} title={title}>
+    <PageFrame
+      // `⋯` acts on the record, so it waits for it: a new form has none.
+      view={
+        edit
+          ? { ...view, subtitle: undefined, more: loaded ? view.more : undefined }
+          : { ...view, more: undefined }
+      }
+      title={title}
+      subject={subject}
+      chips={chips}
+    >
       {body()}
     </PageFrame>
   );
@@ -703,13 +851,14 @@ export function CustomView({
 }) {
   const { params, t } = usePage();
   // The view may name the page once it has read what it shows.
-  const { heading, slots, actionsRef } = useOwnHeadingSlots();
+  const { heading, slots, actionsRef, chipsRef } = useOwnHeadingSlots();
   return (
     <PageFrame
       view={view}
       title={heading?.title ?? t(view.title, params)}
       subtitle={heading?.subtitle ?? subtitle}
       actionsRef={actionsRef}
+      chipsRef={chipsRef}
     >
       <OwnHeadingProvider slots={slots}>{children}</OwnHeadingProvider>
     </PageFrame>

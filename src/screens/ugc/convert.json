@@ -117,6 +117,22 @@
     "posts": [
       "{count, plural, one {یک دیدگاه} other {# دیدگاه}}",
       "{count, plural, one {one post} other {# posts}}"
+    ],
+    "count-total": [
+      "{count, plural, other {# دیدگاه}}",
+      "{count, plural, one {# post} other {# posts}}"
+    ],
+    "count-waiting": [
+      "{count, plural, other {# در انتظار بررسی}}",
+      "{count, plural, other {# waiting for review}}"
+    ],
+    "count-profiles": [
+      "{count, plural, other {# نمایه}}",
+      "{count, plural, one {# profile} other {# profiles}}"
+    ],
+    "count-profiles-waiting": [
+      "{count, plural, other {# در انتظار}}",
+      "{count, plural, other {# waiting}}"
     ]
   }
 }

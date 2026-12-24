@@ -26,6 +26,7 @@ const blocks: ListBinding<Block> = {
   rowId: ({ id }) => id,
   rowName: targetOf,
   rowParams: ({ id }) => ({ id }),
+  counts: [{ words: "count-total" }],
   columns: {
     who: { value: targetOf },
     by: { value: makerChip },
@@ -56,6 +57,11 @@ const attempts: ListBinding<Attempt> = {
   ...ATTEMPTS,
   operation: listLoginAttempts,
   searchAs: "email",
+  counts: [
+    { words: "count-attempts" },
+    { words: "count-admin", filters: { context: "admin" } },
+    { words: "count-failed", filters: { success: "false" } },
+  ],
   columns: {
     at: { value: ({ at }) => at, sort: "createdAt" },
     e: { value: ({ email }) => email },

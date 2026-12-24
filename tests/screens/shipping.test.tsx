@@ -170,6 +170,65 @@ test("a new rate cannot be sent without its currency", async () => {
   assert.equal(writes(sent).length, 0);
 });
 
+test("a rate's currency is named in the reader's language, with its code", async () => {
+  renderScreen(hub, as);
+  await tab("Rates");
+  fireEvent.click(await screen.findByRole("button", { name: "New rate" }));
+  const dialog = await screen.findByRole("dialog");
+  const select = (await within(dialog).findByLabelText(/^Currency/)) as HTMLSelectElement;
+  // The server calls it "US dollar"; the reader's runtime names it.
+  await waitFor(() =>
+    assert.ok(
+      [...select.options].some(({ value, text }) => value === "USD" && text === "US Dollar (USD)"),
+    ),
+  );
+});
+
+test("a tax class the server shipped is named in the reader's words, one renamed by its own name", async () => {
+  renderScreen(<ShippingScreen view="methodForm" editing params={{ id: "mth_post" }} />, {
+    ...as,
+    locale: "fa",
+    answer: ({ method, path }) =>
+      method === "GET" && path === "/admin/tax/classes"
+        ? {
+            ok: true,
+            status: 200,
+            body: {
+              classes: [
+                {
+                  id: "cls_zero",
+                  key: "zero",
+                  name: "Zero-rated",
+                  kind: "ZERO",
+                  isDefault: false,
+                  isActive: true,
+                  sortOrder: 0,
+                },
+                {
+                  id: "cls_std",
+                  key: "standard",
+                  name: "Our own rate",
+                  kind: "STANDARD",
+                  isDefault: true,
+                  isActive: true,
+                  sortOrder: 1,
+                },
+              ],
+              total: 2,
+              page: 1,
+              pageSize: 100,
+            },
+          }
+        : null,
+  });
+  const select = (await screen.findByLabelText(/^کلاس مالیاتی هزینه/)) as HTMLSelectElement;
+  await waitFor(() => {
+    const named = Object.fromEntries([...select.options].map(({ value, text }) => [value, text]));
+    assert.equal(named.zero, "نرخ صفر");
+    assert.equal(named.standard, "Our own rate");
+  });
+});
+
 test("deleting a method asks for its key, and leads back to the list", async () => {
   const { sent, pushed } = renderScreen(post, as);
   await screen.findByRole("heading", { level: 1, name: "Standard post" });
@@ -297,6 +356,22 @@ test("a destination is read by the names of its places", async () => {
   assert.ok(await screen.findByText("Only for delivery to Iran or Tehran"));
 });
 
+test("a destination names its countries in the reader's language, not the server's", async () => {
+  // The server names every country in English; a Persian page says «ایران».
+  renderScreen(courier, { ...as, locale: "fa" });
+  assert.ok(await screen.findByText(/ایران/));
+  assert.equal(screen.queryByText(/\bIran\b/), null);
+});
+
+test("a zone's countries are named in the reader's language, not the server's", async () => {
+  renderScreen(<ShippingScreen view="zoneForm" editing params={{ id: "zon_country" }} />, {
+    ...as,
+    locale: "fa",
+  });
+  assert.ok(await screen.findByText("ایران", { selector: "span" }));
+  assert.equal(screen.queryByText("Iran", { selector: "span" }), null);
+});
+
 test("an amount is typed in its currency's main unit, and a rule's own currency is kept", async () => {
   const { sent } = renderScreen(
     <ShippingScreen view="methodForm" editing params={{ id: "mth_courier" }} />,
@@ -340,7 +415,8 @@ test("without the shop's currency no amount can be typed, and the form says why"
   });
   fireEvent.change(await screen.findByLabelText(/^New rule/), { target: { value: "flat" } });
   fireEvent.click(screen.getByRole("button", { name: "Add rule" }));
-  assert.ok(await screen.findByText(/^The shop’s main currency could not be read/));
+  // Every amount says it, the bands' fees too.
+  assert.ok((await screen.findAllByText(/^The shop’s main currency could not be read/)).length > 1);
 });
 
 test("a zone's countries are shown by their names", async () => {
@@ -441,7 +517,8 @@ test("editing a method sends only what was changed", async () => {
   const title = await screen.findByLabelText(/^Title/);
   fireEvent.change(title, { target: { value: "Post" } });
   fireEvent.submit(document.querySelector("form")!);
-  await waitFor(() => assert.deepEqual(pushed, ["/commerce/shipping"]));
+  // A saved edit goes back to the record it changed.
+  await waitFor(() => assert.deepEqual(pushed, ["/commerce/shipping/methods/mth_post"]));
   assert.equal(call(writes(sent)[0]!), "PATCH /admin/shipping/methods/mth_post");
   assert.deepEqual(writes(sent)[0]!.body, { title: "Post" });
 });
@@ -534,7 +611,7 @@ test("the time zone is chosen from the server's list", async () => {
   assert.ok([...zone.options].some(({ value }) => value === "Europe/Berlin"));
 });
 
-test("without the server's lists, a zone is typed and the kinds are commerce's own", async () => {
+test("without the server's lists, a zone is typed and the rules are kept as they are", async () => {
   const unread = {
     ...as,
     answer: ({ path }: RequestSpec) =>
@@ -547,13 +624,53 @@ test("without the server's lists, a zone is typed and the kinds are commerce's o
   const zone = (await dialog.findByLabelText(/time zone/)) as HTMLInputElement;
   assert.equal(zone.tagName, "INPUT");
   unmount();
-  renderScreen(<ShippingScreen view="methodForm" editing params={{ id: "mth_post" }} />, unread);
+  const { sent } = renderScreen(
+    <ShippingScreen view="methodForm" editing params={{ id: "mth_post" }} />,
+    unread,
+  );
+  assert.ok((await screen.findAllByText(/^The kinds of rule could not be read/)).length > 0);
+  assert.ok(screen.queryByLabelText(/^New rule/) === null);
+  // A core rule whose description is not read is not taken for an add-on's.
+  assert.ok(screen.getAllByText("Its details could not be read; it is kept as it is.").length > 0);
+  assert.ok(screen.queryByText(/^Set by an add-on/) === null);
+  fireEvent.change(screen.getByLabelText(/^Title/), { target: { value: "Post" } });
+  fireEvent.submit(document.querySelector("form")!);
+  await waitFor(() => assert.equal(writes(sent).length, 1));
+  assert.deepEqual(writes(sent)[0]!.body, { title: "Post" });
+});
+
+test("a rule a module adds is drawn from what it declares, and said in a line", async () => {
+  const { sent } = renderScreen(
+    <ShippingScreen view="methodForm" editing params={{ id: "mth_post" }} />,
+    as,
+  );
   fireEvent.change(await screen.findByLabelText(/^New rule/), {
-    target: { value: "product_kind" },
+    target: { value: "pallet_surcharge" },
   });
   fireEvent.click(screen.getByRole("button", { name: "Add rule" }));
-  assert.ok(await screen.findByRole("checkbox", { name: "Physical goods" }));
-  assert.ok(screen.queryByRole("checkbox", { name: "Event ticket" }) === null);
+  assert.ok((await screen.findAllByText("Pallet surcharge")).length > 0);
+  assert.ok(screen.getByText("Add-on"));
+  fireEvent.change(await screen.findByLabelText(/^Fee per pallet/), { target: { value: "900" } });
+  fireEvent.change(screen.getByLabelText(/^Pallets/), { target: { value: "2" } });
+  fireEvent.click(screen.getByRole("switch", { name: /^Tail lift/ }));
+  assert.ok(
+    await screen.findByText(/^Pallet surcharge: Fee per pallet .+, Pallets 2, and Tail lift Yes$/),
+  );
+  fireEvent.submit(document.querySelector("form")!);
+  await waitFor(() => assert.equal(writes(sent).length, 1));
+  const { rules } = writes(sent)[0]!.body as { rules: unknown[] };
+  assert.deepEqual(rules[1], {
+    type: "pallet_surcharge",
+    config: { amountMinor: 900, pallets: 2, lift: true },
+  });
+});
+
+test("a fee the rule names its currency for does not say it is read in the order's", async () => {
+  renderScreen(<ShippingScreen view="methodForm" editing params={{ id: "mth_post" }} />, as);
+  fireEvent.change(await screen.findByLabelText(/^New rule/), { target: { value: "flat" } });
+  fireEvent.click(screen.getByRole("button", { name: "Add rule" }));
+  await screen.findByLabelText(/^Fee(?!,)/);
+  assert.ok(screen.queryByText(/^In the currency of the order being priced/) === null);
 });
 
 test("a product kind a module adds is offered by the server's name for it", async () => {
@@ -594,6 +711,48 @@ test("a carrier's declared settings are drawn as their own controls, and held to
   assert.deepEqual(writes(sent)[0]!.body, {
     settings: { serviceLevel: "express", maxParcels: 3, lockerPrefix: "TH" },
   });
+});
+
+test("a new carrier is given its provider's settings as soon as the provider is chosen", async () => {
+  const { sent } = renderScreen(<ShippingScreen view="carrierForm" />, as);
+  const page = within(document.body);
+  await screen.findByLabelText(/^Name/);
+  fill(page, /^Name/, "Lockers");
+  fill(page, /^Key/, "lockers");
+  // Before a provider is chosen, a setting is a name and a value.
+  assert.ok(await screen.findByRole("button", { name: /Add a setting/ }));
+  fireEvent.click(screen.getByRole("button", { name: /Add a setting/ }));
+  fill(page, /^Setting, row 1/, "colour");
+  const provider = await screen.findByRole("option", { name: "parcel_example" });
+  // The core's own provider is named; a module's is shown by its key.
+  assert.ok(screen.getByRole("option", { name: "Manual with no carrier connection" }));
+  fireEvent.change(provider.closest("select")!, { target: { value: "parcel_example" } });
+  const level = (await screen.findByLabelText(/^Service level/)) as HTMLSelectElement;
+  assert.ok(screen.queryByRole("button", { name: /Add a setting/ }) === null);
+  fireEvent.change(level, { target: { value: "express" } });
+  fireEvent.submit(document.querySelector("form")!);
+  await waitFor(() => assert.equal(writes(sent).length, 1));
+  assert.equal(call(writes(sent)[0]!), "POST /admin/shipping/carriers");
+  // The row typed before the provider was chosen is not one it takes.
+  assert.deepEqual((writes(sent)[0]!.body as { settings: unknown }).settings, {
+    serviceLevel: "express",
+  });
+});
+
+test("a setting a carrier held before its provider declared any is kept, and saving still works", async () => {
+  const { sent } = renderScreen(
+    <ShippingScreen view="carrierForm" editing params={{ id: "car_lockers_old" }} />,
+    as,
+  );
+  const level = (await screen.findByLabelText(/^Service level/)) as HTMLSelectElement;
+  assert.equal(level.value, "standard");
+  fireEvent.change(level, { target: { value: "express" } });
+  fireEvent.submit(document.querySelector("form")!);
+  await waitFor(() => assert.equal(writes(sent).length, 1));
+  assert.deepEqual(writes(sent)[0]!.body, {
+    settings: { serviceLevel: "express", region: "north" },
+  });
+  assert.ok(document.querySelector('[aria-invalid="true"]') === null);
 });
 
 test("whoever may only look is offered nothing that changes shipping", async () => {

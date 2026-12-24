@@ -42,6 +42,7 @@ const list: ListBinding<Listed> = {
   rowId: (form) => form.id,
   rowName: (form) => form.name,
   rowParams: ({ id }) => ({ id }),
+  counts: [{ words: "count-total" }],
   filters: { created: { key: "created", range: true } },
   columns: {
     n: { value: (form) => form.name },

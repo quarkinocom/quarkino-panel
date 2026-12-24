@@ -362,8 +362,9 @@ function Answered({ report, ask, onAsk }: { report: Report; ask: Ask; onAsk: (as
       <PageHeaderActions>
         <Button
           type="button"
+          size="sm"
           variant="outline"
-          startIcon={<RefreshCw />}
+          startIcon={<RefreshCw className="size-4" />}
           loading={busy}
           onClick={() => void computeAgain()}
         >
@@ -372,8 +373,9 @@ function Answered({ report, ask, onAsk }: { report: Report; ask: Ask; onAsk: (as
         {offered(createReportSchedule) && (
           <Button
             type="button"
+            size="sm"
             variant="outline"
-            startIcon={<Clock />}
+            startIcon={<Clock className="size-4" />}
             onClick={() =>
               router.push(
                 `${viewHref("schedForm")}?${new URLSearchParams({ report: report.key ?? "" })}`,
@@ -386,7 +388,8 @@ function Answered({ report, ask, onAsk }: { report: Report; ask: Ask; onAsk: (as
         {offered(exportReport) && (
           <Button
             type="button"
-            startIcon={<Download />}
+            size="sm"
+            startIcon={<Download className="size-4" />}
             onClick={() =>
               tools.open(
                 "export",

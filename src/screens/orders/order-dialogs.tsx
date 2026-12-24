@@ -17,7 +17,7 @@ import { usePage, useRecord } from "@/lib/pages/PageProvider";
 import { addressBindings, addressFields, sentAddress } from "./address";
 import { PIECES, type FoundPiece } from "./desk";
 import { customerFields, orderLineFields } from "./dialog-fields";
-import { DialogForm, takenOver, unsent } from "./DialogForm";
+import { DialogForm, unsent } from "./DialogForm";
 import { because, FROZEN_ADDRESS } from "./EditOrder";
 import { LookupField } from "./LookupField";
 import { fromMajor, KINDS, moneyUnit, text, toMajor, type Order } from "./orders";
@@ -61,9 +61,8 @@ export function AddressDialog({ record, onClose }: CustomDialogProps) {
 }
 
 /**
- * A piece on an order that was placed, at the price it is given here. Nothing
- * tells the server that a second one is the first one again, so without an answer
- * the form is gone, and the order's lines say what became of it.
+ * A piece on an order that was placed, at the price it is given here. The same
+ * line sent again after no answer goes under the same key, so it is added once.
  */
 export function LineDialog({ record, onClose }: CustomDialogProps) {
   const { id, currency = "" } = record as Order;
@@ -103,16 +102,25 @@ export function LineDialog({ record, onClose }: CustomDialogProps) {
         try {
           await perform(addOrderLine, { params: { id }, body });
         } catch (error) {
-          if (!isUnanswered(error)) throw error;
-          tools.refresh();
-          setSilent(true);
-          return takenOver();
+          const unanswered = isUnanswered(error);
+          setSilent(unanswered);
+          // The order's lines are read again, so the page says what became of it.
+          if (unanswered) tools.refresh();
+          throw error;
         }
         onClose();
       }}
-      instead={silent && <Note tone="warning">{reading.words("line-unanswered")}</Note>}
     >
-      <LookupField lookup={PIECES} value={piece} onChoose={setPiece} />
+      {silent && <Note tone="warning">{reading.words("line-unanswered")}</Note>}
+      <LookupField
+        lookup={PIECES}
+        value={piece}
+        onChoose={(next) => {
+          // Another piece is another line, and another attempt.
+          setSilent(false);
+          setPiece(next);
+        }}
+      />
     </DialogForm>
   );
 }

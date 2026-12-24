@@ -1,6 +1,6 @@
 {
   "formatVersion": 1,
-  "generatedAt": "2026-12-24T08:45:40.455Z",
+  "generatedAt": "2026-12-24T10:49:51.496Z",
   "entries": [
     {
       "name": "Button",
@@ -604,7 +604,12 @@
         "Card",
         "Section"
       ],
-      "variants": {},
+      "variants": {
+        "variant": [
+          "plain",
+          "card"
+        ]
+      },
       "states": [
         "default",
         "minimal",
@@ -622,6 +627,12 @@
           "name": "description",
           "type": "ReactNode",
           "description": "One line about the group, associated through aria-describedby rather than merely printed under the legend. A fieldset takes its name from the legend and nothing at all from the paragraph below it."
+        },
+        {
+          "name": "variant",
+          "type": "\"plain\" | \"card\"",
+          "default": "\"plain\"",
+          "description": "plain is a legend over a stack, for a group inside something that already draws a box. card is a form's section: the group is the card and the legend is its header, inside the border. SchemaForm draws its top-level groups as cards."
         },
         {
           "name": "disabled",
@@ -1154,7 +1165,7 @@
         {
           "name": "words",
           "type": "boolean",
-          "description": "The figure in words under the field, «دوازده میلیون و پانصد هزار تومان», in its description and spoken once typing pauses. A min or max the value has left is said there instead, in words, once editing stops."
+          "description": "The figure in words under the field, «دوازده میلیون و پانصد هزار تومان», drawn once, as its description. A min or max the value has left is said there instead, in words, once editing stops."
         },
         {
           "name": "presets",
@@ -2518,6 +2529,11 @@
           "name": "max",
           "type": "number",
           "description": "At most this many. A count under the field, described on the input rather than live; a tag past it is refused and the refusal announced."
+        },
+        {
+          "name": "addButton",
+          "type": "boolean",
+          "description": "A + Add button at the end of the box that takes what is typed, for a list of addresses and anyone who has never met a chip input. Enter and a comma still work."
         },
         {
           "name": "readOnly · disabled",
@@ -6907,7 +6923,7 @@
           "name": "dirty",
           "type": "boolean",
           "default": "false",
-          "description": "Says there are unsaved changes, unless status has something else to say."
+          "description": "Says there are unsaved changes, with a marker dot, unless status has something else to say. From md the bar is an inset card over the end of the form; on a phone a strip."
         },
         {
           "name": "conflict",
@@ -9300,10 +9316,10 @@
           "name": "field",
           "type": "FieldMetadata",
           "required": true,
-          "description": "The server's description. `config.features` narrows what the editor offers (and what the document may hold), `config.alignments` the alignments, `config.insert` and `config.insertLabel` add a menu of fixed text, `config.maxLength` is counted on the stored markup and shown, and `config.minHeight` sets where it starts. Pictures come from the `library` and `upload` field services; with neither, the picture control is absent."
+          "description": "The server's description. `config.features` narrows what the editor offers (and what the document may hold), `config.alignments` the alignments, `config.insert` and `config.insertLabel` add a menu of fixed text, `config.maxLength` is counted on the stored markup and shown, and `config.minHeight` sets where it starts. Pictures come from the `library` field service, and new ones go up through `embed` (the address the server gives a document, which is what it finds the file in use by) or, without it, `upload`; with none, the picture control is absent."
         }
       ],
-      "example": "<FieldServicesProvider services={{ upload, library }}>\n  <SchemaForm\n    fields={[{ key: \"body\", type: \"RICHTEXT\", label, required: true, config: { maxLength: 20000 } }]}\n    …\n  />\n</FieldServicesProvider>"
+      "example": "<FieldServicesProvider services={{ embed, upload, library }}>\n  <SchemaForm\n    fields={[{ key: \"body\", type: \"RICHTEXT\", label, required: true, config: { maxLength: 20000 } }]}\n    …\n  />\n</FieldServicesProvider>"
     },
     {
       "name": "MediaField",
@@ -9654,7 +9670,7 @@
           "name": "describedFields(fields, wording, state?)",
           "type": "FieldMetadata[]",
           "required": true,
-          "description": "The fields as a SchemaForm draws them. A secret is a password box, one held already is not required and says leaving it keeps it; a pattern is held to, and said in the sentence `wording.shape` gives. What the server fills in itself is not drawn."
+          "description": "The fields as a SchemaForm draws them. A secret is a password box, one held already is not required and says leaving it keeps it; a pattern is held to, and said in the sentence `wording.shape` gives. A `url` kind is a web-address box, and `multiline` gives a text or a secret (a key file) room for its lines. What the server fills in itself is not drawn."
         },
         {
           "name": "describedValues(fields, stored)",
@@ -9672,6 +9688,11 @@
           "name": "describedWhole(fields, values, stored)",
           "type": "Record<string, unknown>",
           "description": "For a server that replaces the whole object: what the form does not draw is kept as it was, and what was emptied is taken out."
+        },
+        {
+          "name": "describedRebinds(fields, values, state)",
+          "type": "NamedField[]",
+          "description": "The held secrets a server asks for again before it saves: every one not typed anew, once a field marked `scopesSecret` differs from what is stored. Such a field also says `wording.rebinds` under it while a secret is held."
         }
       ],
       "example": "const fields = describedFields(answer.configFields, {\n  label: ({ name }) => (has(`field.${name}`) ? words(`field.${name}`) : humanised(name)),\n  shape: ({ patternMessageKey }) => wordsFor(patternMessageKey),\n  kept: words(\"keep-secret\"),\n}, { stored: channel.config, holds: (name) => holdsSecret(channel.config, name) });\n\n<SchemaForm fields={fields} defaultValues={describedValues(answer.configFields, channel.config)}\n  onSubmit={(values) => save({ config: describedChanges(answer.configFields, values, channel.config) })} />"
@@ -9855,6 +9876,16 @@
           "description": "Capability-filtered by the caller, because client RBAC is UX and the caller holds the session. Destructive ones use ConfirmDialog."
         },
         {
+          "name": "chips",
+          "type": "ReactNode",
+          "description": "The record's other chips, on the title's line after state, as filled pills: every chip sits beside the title rather than in the subtitle."
+        },
+        {
+          "name": "menu",
+          "type": "ReactNode",
+          "description": "Drawn beside the title rather than with actions: a phone's ⋯ menu, which belongs on the title's line."
+        },
+        {
           "name": "metadata",
           "type": "ReactNode",
           "description": "Facts about the record rather than its content. Becomes a block above the tabs on a phone rather than a squeezed sidebar."
@@ -9939,6 +9970,16 @@
           "name": "description",
           "type": "ReactNode",
           "description": "The line that says what the list is for, where the title cannot. Capped at a readable measure and allowed to break, because a Persian description is routinely longer than its English source."
+        },
+        {
+          "name": "meta",
+          "type": "ReactNode",
+          "description": "The figures under the description — how many there are, and how many of them want something — as the caller's sentence, muted and in tabular figures. Only totals the server gives: a count made from the page of rows on screen is wrong the moment there is a second page."
+        },
+        {
+          "name": "menu",
+          "type": "ReactNode",
+          "description": "Drawn beside the title rather than with actions: a phone's ⋯, which belongs on the title's line and not alone under the description."
         },
         {
           "name": "breadcrumb",
@@ -10629,7 +10670,7 @@
         {
           "name": "insertions",
           "type": "EditorInsertion[]",
-          "description": "Fixed pieces of text put in at the caret from a menu — a template's placeholders, a signature. `insertLabel` names the menu."
+          "description": "Fixed pieces of text put in at the caret from a menu — a template's placeholders, a signature. Each is `{ key, label, text, description? }`: the item is named by its label, and the description (what a value looks like, say) is a quieter line read after it. `insertLabel` names the menu."
         },
         {
           "name": "readOnly",

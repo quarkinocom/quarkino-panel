@@ -6,7 +6,16 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { smsEncodingOf, smsPartsOf } from "../../src/lib/text/sms.ts";
+import {
+  smsEncodingOf,
+  smsPartLimitsOf,
+  smsPartsOf as partsWith,
+  type SmsPartLimits,
+} from "../../src/lib/text/sms.ts";
+
+/** What a sender states one part holds: the network's usual figures, as Quarkino Core publishes them. */
+const NETWORK: SmsPartLimits = { gsm7: { single: 160, each: 153 }, ucs2: { single: 70, each: 67 } };
+const smsPartsOf = (text: string) => partsWith(text, NETWORK);
 
 test("GSM-7: 160 are one part, 161 are two of 153, and 307 are three", () => {
   assert.deepEqual(smsPartsOf("a".repeat(160)), { encoding: "gsm7", units: 160, parts: 1 });
@@ -50,4 +59,27 @@ test("an emoji is two units, and a pair is never cut", () => {
     units: 134,
     parts: 3,
   });
+});
+
+test("the part sizes are the sender's, so other ones count otherwise", () => {
+  const small: SmsPartLimits = { gsm7: { single: 10, each: 8 }, ucs2: { single: 5, each: 4 } };
+  assert.deepEqual(partsWith("a".repeat(10), small), { encoding: "gsm7", units: 10, parts: 1 });
+  assert.deepEqual(partsWith("a".repeat(17), small), { encoding: "gsm7", units: 17, parts: 3 });
+  assert.equal(partsWith("س".repeat(9), small).parts, 3);
+});
+
+test("part sizes are read defensively, and none that do not hold together are used", () => {
+  assert.deepEqual(smsPartLimitsOf(NETWORK), NETWORK);
+  for (const wrong of [
+    null,
+    undefined,
+    "160",
+    {},
+    { gsm7: { single: 160, each: 153 } },
+    { gsm7: { single: 160, each: 0 }, ucs2: { single: 70, each: 67 } },
+    { gsm7: { single: 150, each: 153 }, ucs2: { single: 70, each: 67 } },
+    { gsm7: { single: 160, each: 153 }, ucs2: { single: "70", each: 67 } },
+  ]) {
+    assert.ok(smsPartLimitsOf(wrong) === undefined, JSON.stringify(wrong));
+  }
 });

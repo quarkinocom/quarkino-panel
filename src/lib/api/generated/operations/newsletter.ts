@@ -2,4 +2,5 @@
 import type { Operation } from "../../operations.ts";
 
 export const exportNewsletterSubscribers = {"id":"exportNewsletterSubscribers","method":"GET","path":"/admin/newsletter/subscribers/export","access":{"kind":"permission","permission":"newsletter.export"},"file":true} as const satisfies Operation;
+export const getNewsletterSubscriber = {"id":"getNewsletterSubscriber","method":"GET","path":"/admin/newsletter/subscribers/{id}","access":{"kind":"permission","permission":"newsletter.list"},"experimental":true} as const satisfies Operation;
 export const listNewsletterSubscribers = {"id":"listNewsletterSubscribers","method":"GET","path":"/admin/newsletter/subscribers","access":{"kind":"permission","permission":"newsletter.list"},"list":{"pagination":"page-size","itemsKey":"subscribers","sortable":["createdAt","email"],"searchable":true,"range":{"from":"createdFrom","to":"createdTo"},"maxPageSize":100}} as const satisfies Operation;

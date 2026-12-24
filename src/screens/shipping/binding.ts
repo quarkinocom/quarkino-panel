@@ -11,7 +11,14 @@ import {
   updateShippingZone,
 } from "@/lib/api/generated/quarkino-operations";
 import type { Answer, Body, Row } from "@/lib/api/shapes";
-import { formatDay, majorToMinorUnits, META_SEPARATOR, minorToMajorUnits } from "@/lib/format";
+import { shippedName } from "@/lib/pages/shipped";
+import {
+  formatDay,
+  majorToMinorUnits,
+  META_SEPARATOR,
+  minorToMajorUnits,
+  regionName,
+} from "@/lib/format";
 import type { FormValues } from "@/lib/forms/types";
 import type {
   ActionBinding,
@@ -23,7 +30,8 @@ import type {
   TableBlockBinding,
 } from "@/lib/pages/binding";
 
-import { asRules } from "./rules";
+import { SHIPPED_CLASSES } from "../tax/shipped";
+import { rulesOf } from "./rules";
 import { REGIONS, RULES, SETTINGS } from "./field-controls";
 import { settingRows, settingsOf } from "./settings";
 import {
@@ -173,7 +181,7 @@ const methodBody = (values: FormValues): Body<"createShippingMethod"> => ({
   requiresSlot: values.requiresSlot === true,
   producesShipment: values.producesShipment === true,
   chargesRate: values.chargesRate === true,
-  rules: asRules(values.rules).map((rule) => ({ ...rule })),
+  rules: rulesOf(values.rules).map((rule) => ({ ...rule })),
   taxClassKey: text(values.taxClassKey) || null,
   formId: text(values.formId) || null,
   mediaAssetId: text(values.mediaAssetId) || null,
@@ -205,7 +213,15 @@ const methodForm: FormBinding<Method> = {
       name: "taxClassKey",
       choices: {
         operation: listTaxClasses,
-        choice: (one: Row<"listTaxClasses", "classes">) => ({ value: one.key, label: one.name }),
+        choice: (
+          { key, name }: Row<"listTaxClasses", "classes">,
+          _page: unknown,
+          _about: unknown,
+          { words }: Reading,
+        ) => ({
+          value: key,
+          label: shippedName(words, "class-name", SHIPPED_CLASSES, key, name),
+        }),
       },
     },
     form: {
@@ -292,10 +308,12 @@ const zoneFields = {
     choices: {
       operation: listCountries,
       pick: (answer: Answer<"listCountries">) => answer.countries,
-      choice: ({ code, name }: Row<"listCountries", "countries">) => ({
-        value: code,
-        label: name,
-      }),
+      choice: (
+        { code, name }: Row<"listCountries", "countries">,
+        _page: unknown,
+        _about: unknown,
+        reading: Reading,
+      ) => ({ value: code, label: regionName(code, name, reading) }),
     },
   },
   post: { name: "postcodePatterns" },
@@ -337,14 +355,20 @@ const carrier: RecordBinding<Carrier> = {
   source: oneCarrier,
   title: ({ name }) => name,
   subtitle: ({ key: own, providerKey }, { words }) =>
-    [own, words("carrier-connection", { key: providerKey })].join(META_SEPARATOR),
+    [
+      own,
+      words("carrier-connection", { name: words("carrier-provider", { key: providerKey }) }),
+    ].join(META_SEPARATOR),
   chips: (one, reading) => [state(one, reading)],
   blocks: {
     "overview.account": {
       kind: "fields",
       rows: {
         key: { value: ({ key: own }: Carrier) => own },
-        connection: { value: ({ providerKey }: Carrier) => providerKey },
+        connection: {
+          value: ({ providerKey }: Carrier, { words }: Reading) =>
+            words("carrier-provider", { key: providerKey }),
+        },
         order: { value: ({ sortOrder }: Carrier) => sortOrder },
         on: { value: ({ enabled }: Carrier) => enabled },
       },
@@ -382,7 +406,10 @@ const carrierForm: FormBinding<Carrier> = {
       choices: {
         operation: listShippingCarriers,
         pick: (answer: Answer<"listShippingCarriers">) => answer.providers,
-        choice: (provider: string) => ({ value: provider, label: provider }),
+        choice: (provider: string, _page: unknown, _about: unknown, { words }: Reading) => ({
+          value: provider,
+          label: words("carrier-provider", { key: provider }),
+        }),
       },
     },
     order: { name: "sortOrder" },
@@ -390,9 +417,14 @@ const carrierForm: FormBinding<Carrier> = {
     settings: {
       name: "settings",
       control: SETTINGS,
-      // Its provider's declared settings are drawn as their own controls. A new
-      // carrier's provider is not chosen yet when the form is drawn.
-      config: (_reading, about: Carrier | undefined) => ({ provider: about?.providerKey }),
+      // The provider chosen, new or not, draws its declared settings as their own
+      // controls. What the carrier already holds is kept even where the provider
+      // does not declare it, so a save sends it back as it was.
+      follows: true,
+      config: (_reading, about: Carrier | undefined, values) => ({
+        provider: text(values.providerKey) || about?.providerKey,
+        held: Object.keys(about?.settings ?? {}),
+      }),
     },
   },
   initial: { settings: [], enabled: true },

@@ -47,9 +47,12 @@ export function PageBulk({
   const { perform, reading, t } = usePage();
   const tBulk = useTranslations("bulk");
   const toast = useToast();
+  const { offered } = binding;
   const { record: allowed } = useRecord<{ actions: { action: string }[] }>(
-    ticked.size > 0 ? { operation: binding.offered, params: () => binding.params } : undefined,
+    ticked.size > 0 && offered ? { operation: offered, params: () => binding.params } : undefined,
   );
+  const allows = (action: string) =>
+    !offered || allowed?.actions.some((one) => one.action === action) === true;
 
   // The options of what the acts ask for, read once there is something ticked.
   const first = ticked.keys().next().value;
@@ -71,7 +74,7 @@ export function PageBulk({
 
   const actions = acts.flatMap((act): BulkAction[] => {
     const action = binding.acts[act.id];
-    if (!action || !allowed?.actions.some((one) => one.action === action)) return [];
+    if (!action || !allows(action)) return [];
     const asks = (binding.asks?.[act.id] ?? []).map((ask): BulkAsk => ({
       key: ask.key,
       label: reading.words(ask.label),
@@ -101,11 +104,15 @@ export function PageBulk({
         const results: BulkRecordResult[] = [];
         for (const ids of batches([...ticked.keys()], binding.most)) {
           try {
-            const answer = await perform(binding.operation, {
-              params: binding.params,
+            const request = binding.request?.(action, ids) ?? {
               body: { action, ids, ...(params ? { params } : {}) },
+            };
+            const answer = await perform(binding.operation, {
+              ...request,
+              params: { ...binding.params, ...request.params },
             });
-            if (isResults(answer)) results.push(...answer.results);
+            if (binding.results) results.push(...binding.results(answer));
+            else if (isResults(answer)) results.push(...answer.results);
           } catch (error) {
             if (!isAppError(error)) throw error;
             toast({ title: error.message, variant: "error", requestId: error.requestId });

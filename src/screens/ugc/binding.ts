@@ -65,6 +65,7 @@ export const list: ListBinding<Post> = {
   rowName: called,
   rowParams: (post) => ({ id: idOf(post) }),
   savedViews: savedViewsFor("ugc", listUgcPosts.list),
+  counts: [{ words: "count-total" }, { words: "count-waiting", filters: { status: "PENDING" } }],
   columns: {
     // What it is on, said as the board says it, and who wrote it with the address they wrote from.
     post: {
@@ -105,6 +106,10 @@ const profiles: ListBinding<Profile> = {
   operation: listUgcProfiles,
   rowId: ({ userId }) => userId ?? "",
   rowName: ({ handle }) => handle ?? "",
+  counts: [
+    { words: "count-profiles" },
+    { words: "count-profiles-waiting", filters: { status: "PENDING" } },
+  ],
   columns: {
     handle: { value: ({ handle }) => handle },
     name: { value: (profile) => profileName(profile) },

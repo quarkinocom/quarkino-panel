@@ -56,6 +56,17 @@ export interface ListShellProps extends Omit<React.ComponentPropsWithoutRef<"div
   /** One line saying what the list is *for*, where the title does not. */
   description?: React.ReactNode;
   /**
+   * The figures under it — how many there are, and how many of them want
+   * something — as the caller's sentence. Muted and in tabular figures, so it
+   * reads as a count of the list rather than a description of it.
+   */
+  meta?: React.ReactNode;
+  /**
+   * Beside the title rather than with `actions`: a phone's `⋯`, which belongs
+   * on the title's line, not alone on a line under the description.
+   */
+  menu?: React.ReactNode;
+  /**
    * `BreadcrumbCrumb[]` rather than a shape of its own.
    *
    * `DetailShell` declares `DetailCrumb` and maps it, which throws away the
@@ -74,6 +85,12 @@ export interface ListShellProps extends Omit<React.ComponentPropsWithoutRef<"div
    * the session.
    */
   primaryAction?: React.ReactNode;
+  /**
+   * Whether `primaryAction` floats at the thumb's corner on a phone. Off where
+   * something else on the screen already offers it there, such as a bottom
+   * bar's own create button: it then stays in the header, as on a desk.
+   */
+  floatPrimary?: boolean;
   /**
    * Everything else the page can do. A slot, because one screen has four
    * controls and another has one.
@@ -145,8 +162,11 @@ export function ListShell({
   title,
   icon,
   description,
+  meta,
+  menu,
   breadcrumb,
   primaryAction,
+  floatPrimary = true,
   actions,
   scopes,
   scope,
@@ -197,7 +217,7 @@ export function ListShell({
   );
 
   // Floats only while there are rows: an empty list's own state offers it.
-  const floats = Boolean(primaryAction) && !forbidden && status !== "empty";
+  const floats = floatPrimary && Boolean(primaryAction) && !forbidden && status !== "empty";
   return (
     // `gap-6` because that is `DetailShell`'s, and the two shells stack the
     // same three blocks in the same order. An operator moving between a list
@@ -218,32 +238,38 @@ export function ListShell({
         {breadcrumb && breadcrumb.length > 0 && <Breadcrumb items={breadcrumb} />}
 
         <header className="flex flex-wrap items-start justify-between gap-x-4 gap-y-3">
-          <div className="flex min-w-0 flex-col gap-1">
-            <h1 id={headingId} className="text-title-sm text-foreground font-semibold text-balance">
-              {icon && (
-                // Inside the heading, inline, and **not** in a tile.
-                // `interface-design`: a card around one glyph is a box rather
-                // than a group, and the accent on this page belongs to the
-                // primary action. The icon's job is recognition — the same
-                // glyph the navigation used to get here — not emphasis.
-                //
-                // `align-middle` rather than a margin, because the offset that
-                // centres a 20px glyph on a 30px heading is a function of the
-                // font's x-height and would be wrong the moment a fork changed
-                // the type scale. Measured before and after: `mt-0.5` beside
-                // the block left it 5px above the heading's optical centre.
-                // Inline also means it stays on the first line when a long
-                // title wraps, where centring on the block would float it into
-                // the middle of three lines.
-                <span
-                  aria-hidden="true"
-                  className="text-foreground-subtle me-2.5 inline-block align-middle *:size-5"
-                >
-                  {icon}
-                </span>
-              )}
-              {title}
-            </h1>
+          <div className="flex min-w-0 flex-col gap-1 max-md:basis-full">
+            <div className="flex items-start justify-between gap-2">
+              <h1
+                id={headingId}
+                className="text-title-sm text-foreground font-semibold text-balance"
+              >
+                {icon && (
+                  // Inside the heading, inline, and **not** in a tile.
+                  // `interface-design`: a card around one glyph is a box rather
+                  // than a group, and the accent on this page belongs to the
+                  // primary action. The icon's job is recognition — the same
+                  // glyph the navigation used to get here — not emphasis.
+                  //
+                  // `align-middle` rather than a margin, because the offset that
+                  // centres a 20px glyph on a 30px heading is a function of the
+                  // font's x-height and would be wrong the moment a fork changed
+                  // the type scale. Measured before and after: `mt-0.5` beside
+                  // the block left it 5px above the heading's optical centre.
+                  // Inline also means it stays on the first line when a long
+                  // title wraps, where centring on the block would float it into
+                  // the middle of three lines.
+                  <span
+                    aria-hidden="true"
+                    className="text-foreground-subtle me-2.5 inline-block align-middle *:size-5"
+                  >
+                    {icon}
+                  </span>
+                )}
+                {title}
+              </h1>
+              {menu && !forbidden && <div className="shrink-0">{menu}</div>}
+            </div>
             {description && (
               // `max-w-prose` so a description on a wide page is a line somebody
               // reads rather than a sentence spanning a 1600px window, and
@@ -251,6 +277,11 @@ export function ListShell({
               // than its English source.
               <p className="text-theme-sm text-foreground-muted max-w-prose break-words">
                 {description}
+              </p>
+            )}
+            {meta && (
+              <p className="text-theme-sm text-foreground-subtle break-words tabular-nums">
+                {meta}
               </p>
             )}
           </div>

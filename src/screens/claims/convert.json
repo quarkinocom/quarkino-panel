@@ -137,8 +137,8 @@
     "dialogs.inspected.title": ["بازبینی {name} تمام شد؟", "Is the inspection of {name} complete?"],
     "dialogs.finalise.title": ["نهایی کردن و بازپرداخت {name}؟", "Finalise {name} and refund?"],
     "dialogs.finalise.callout.body": [
-      "برگشت ندارد. یک بار بزنید و منتظر پاسخ بمانید.",
-      "It cannot be undone. Press once and wait for the answer."
+      "برگشت ندارد. اگر پاسخی نرسید، دوباره زدن همان درخواست را می‌پرسد و مشتری فقط یک بار پول می‌گیرد.",
+      "It cannot be undone. If no answer comes, pressing again asks about the same request, and the customer is refunded once."
     ],
     "dialogs.finalise.confirm.label": ["نهایی‌سازی", "Finalise"],
     "dialogs.finalise.toast": ["مرجوعی نهایی شد", "Return finalised"],
@@ -208,9 +208,9 @@
     "raised-on": ["ثبت‌شده در {when}", "raised {when}"],
     "yes": ["بله", "Yes"],
     "no": ["خیر", "No"],
-    "finalise-lost": [
-      "پاسخی نرسید. مرجوعی دوباره خوانده شد؛ پیش از تلاش دوباره وضعیت آن را ببینید.",
-      "No answer came. The return was read again; check its state before trying again."
+    "finalise-unanswered": [
+      "پاسخی نرسید و معلوم نیست مرجوعی نهایی شده است یا نه. دوباره بزنید: همان درخواست پرسیده می‌شود و فقط یک بار انجام می‌شود.",
+      "No answer came, so it is not known whether the return was finalised. Press again: it asks about this same request, and it is done once."
     ],
     "state-name.raised": ["ثبت‌شده", "Raised"],
     "state-name.received": ["کالا دریافت شد", "Goods received"],
@@ -227,7 +227,15 @@
       "{count, plural, other {# روز}}",
       "{count, plural, one {# day} other {# days}}"
     ],
-    "line-bought": ["{title} · {count, number} خریده", "{title} · {count, number} bought"]
+    "line-bought": ["{title} · {count, number} خریده", "{title} · {count, number} bought"],
+    "count-total": [
+      "{count, plural, other {# مرجوعی}}",
+      "{count, plural, one {# return} other {# returns}}"
+    ],
+    "count-received": [
+      "{count, plural, other {# رسیده و منتظر بازبینی}}",
+      "{count, plural, other {# received and waiting}}"
+    ]
   },
   "add": [
     {

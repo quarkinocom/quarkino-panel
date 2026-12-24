@@ -5,11 +5,13 @@ import * as React from "react";
 import { flushSync } from "react-dom";
 
 import { Alert } from "@/components/ui/alert";
+import { ConfirmDialog } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { SaveBar, type SaveBarProps } from "@/components/ui/save-bar";
 import { FieldRow, FieldSet } from "@/components/ui/field-set";
 import { FormField } from "@/components/ui/form-field";
 import { useToast } from "@/components/ui/toast";
+import { useLeaveGuard } from "@/hooks/useLeaveGuard";
 import { useUnsavedWork } from "@/lib/api/react/unsaved-work";
 import { isAppError } from "@/lib/api/app-error";
 import { cn } from "@/lib/cn";
@@ -108,6 +110,12 @@ export function SchemaForm({
    */
   const [dirty, setDirty] = React.useState(false);
   useUnsavedWork(dirty);
+  /**
+   * A form that is the page asks before a link takes the operator away from
+   * what they typed, and the browser asks before a reload. Where it was going,
+   * while the question is open.
+   */
+  const [leaving, setLeaving] = React.useState<(() => void) | null>(null);
   /** Already-worded messages from the server, keyed by the same dotted paths. */
   const [serverIssues, setServerIssues] = React.useState<Record<string, string>>({});
 
@@ -116,25 +124,35 @@ export function SchemaForm({
 
   const clientIssues = React.useMemo(() => validateForm(fields, values), [fields, values]);
 
-  const update = React.useCallback(
-    (path: string, value: unknown) => {
-      setDirty(true);
-      setValues((current) => {
-        const next = setAtPath(current, path, value);
-        onChange?.(next);
-        return next;
-      });
-      // A server complaint is about the value that was sent. The moment the
-      // operator changes it, the complaint is about nothing.
-      setServerIssues((current) => {
-        if (!(path in current)) return current;
-        const next = { ...current };
-        delete next[path];
-        return next;
-      });
-    },
-    [onChange],
-  );
+  /**
+   * Told once the change is drawn, not from inside the update: a caller that
+   * sets its own state from `onChange` would otherwise be setting it while
+   * this form renders, which React refuses with a warning.
+   */
+  const told = React.useRef(true);
+  const onChangeRef = React.useRef(onChange);
+  React.useEffect(() => {
+    onChangeRef.current = onChange;
+  }, [onChange]);
+  React.useEffect(() => {
+    if (told.current) return;
+    told.current = true;
+    onChangeRef.current?.(values);
+  }, [values]);
+
+  const update = React.useCallback((path: string, value: unknown) => {
+    setDirty(true);
+    told.current = false;
+    setValues((current) => setAtPath(current, path, value));
+    // A server complaint is about the value that was sent. The moment the
+    // operator changes it, the complaint is about nothing.
+    setServerIssues((current) => {
+      if (!(path in current)) return current;
+      const next = { ...current };
+      delete next[path];
+      return next;
+    });
+  }, []);
 
   const markTouched = React.useCallback((path: string) => {
     setTouched((current) => (current.has(path) ? current : new Set(current).add(path)));
@@ -142,6 +160,8 @@ export function SchemaForm({
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    // Enter in a field submits as the button does: neither sends twice, or while held.
+    if (disabled || pending) return;
     // Rendered now rather than at the end of the handler, so the summary
     // exists to take focus in the lines below.
     flushSync(() => setSubmitted(true));
@@ -250,6 +270,29 @@ export function SchemaForm({
         onFieldBlur={markTouched}
       />
 
+      {saveBar && (
+        <LeaveGuard dirty={dirty && !pending} onAttempt={(proceed) => setLeaving(() => proceed)} />
+      )}
+      {saveBar && (
+        <ConfirmDialog
+          tone="danger"
+          open={leaving !== null}
+          onOpenChange={(open) => {
+            if (!open) setLeaving(null);
+          }}
+          title={t("leave-title")}
+          description={t("leave-body")}
+          confirmLabel={t("leave-confirm")}
+          cancelLabel={t("leave-stay")}
+          onConfirm={() => {
+            const proceed = leaving;
+            setDirty(false);
+            setLeaving(null);
+            proceed?.();
+          }}
+        />
+      )}
+
       {saveBar ? (
         <SaveBar
           {...saveBar}
@@ -281,6 +324,22 @@ export function SchemaForm({
       )}
     </form>
   );
+}
+
+/**
+ * The guard as a component of its own, drawn only for a form that is the page:
+ * it reads the router, which a form inside a dialog or a catalogue cell need
+ * not have.
+ */
+function LeaveGuard({
+  dirty,
+  onAttempt,
+}: {
+  dirty: boolean;
+  onAttempt: (proceed: () => void) => void;
+}) {
+  useLeaveGuard(dirty, onAttempt);
+  return null;
 }
 
 interface SchemaFieldsProps {
@@ -334,6 +393,25 @@ function SchemaFields({
               ? value
               : []
             : [value ?? {}];
+          // A form's own section is a card with its name as the header. Below
+          // the top, or with rows of its own, it is a legend over boxes, so a
+          // card never ends up inside a card.
+          const section = parents.length === 0 && !field.repeatable;
+          const inner = (row: unknown, index: number) => (
+            <SchemaFields
+              formId={formId}
+              fields={field.fields!}
+              values={(row ?? {}) as FormValues}
+              parents={field.repeatable ? [...parents, field.key, index] : [...parents, field.key]}
+              clientIssues={clientIssues}
+              serverIssues={serverIssues}
+              touched={touched}
+              submitted={submitted}
+              disabled={disabled}
+              onValueChange={onValueChange}
+              onFieldBlur={onFieldBlur}
+            />
+          );
           return (
             /* Through `FieldSet` rather than a `<fieldset>` written here, which
                is what this used to be — and it was the base's *only* field
@@ -352,50 +430,39 @@ function SchemaFields({
               // eighteen labels and leave every group heading above them at
               // full strength.
               disabled={disabled}
+              variant={section ? "card" : "plain"}
             >
-              {rows.map((row, index) => (
-                <div
-                  key={index}
-                  className="border-border bg-surface rounded-panel flex flex-col gap-4 border p-4"
-                >
-                  <SchemaFields
-                    formId={formId}
-                    fields={field.fields!}
-                    values={(row ?? {}) as FormValues}
-                    parents={
-                      field.repeatable ? [...parents, field.key, index] : [...parents, field.key]
-                    }
-                    clientIssues={clientIssues}
-                    serverIssues={serverIssues}
-                    touched={touched}
-                    submitted={submitted}
-                    disabled={disabled}
-                    onValueChange={onValueChange}
-                    onFieldBlur={onFieldBlur}
-                  />
-                  {field.repeatable && (
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="ghost"
-                      disabled={disabled}
-                      className="self-start"
-                      // Names the row it removes. A column of identical
-                      // "Remove" buttons tells a screen-reader user which group
-                      // they are in and nothing about which row.
-                      aria-label={t("remove-row", { group: field.label, row: index + 1 })}
-                      onClick={() =>
-                        onValueChange(
-                          path,
-                          rows.filter((_, at) => at !== index),
-                        )
-                      }
+              {section
+                ? inner(rows[0], 0)
+                : rows.map((row, index) => (
+                    <div
+                      key={index}
+                      className="border-border bg-surface rounded-panel flex flex-col gap-4 border p-4"
                     >
-                      {t("remove-row-label")}
-                    </Button>
-                  )}
-                </div>
-              ))}
+                      {inner(row, index)}
+                      {field.repeatable && (
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="ghost"
+                          disabled={disabled}
+                          className="self-start"
+                          // Names the row it removes. A column of identical
+                          // "Remove" buttons tells a screen-reader user which group
+                          // they are in and nothing about which row.
+                          aria-label={t("remove-row", { group: field.label, row: index + 1 })}
+                          onClick={() =>
+                            onValueChange(
+                              path,
+                              rows.filter((_, at) => at !== index),
+                            )
+                          }
+                        >
+                          {t("remove-row-label")}
+                        </Button>
+                      )}
+                    </div>
+                  ))}
               {field.repeatable && (
                 <Button
                   type="button"

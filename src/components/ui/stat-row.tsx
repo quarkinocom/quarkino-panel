@@ -42,7 +42,7 @@ export const StatRow = React.forwardRef<HTMLDivElement, StatRowProps>(function S
 ) {
   const size = statRowSize(items);
   return (
-    <div ref={ref} {...props} className={cn("flex flex-wrap gap-3", className)}>
+    <div ref={ref} {...props} className={cn("flex flex-wrap gap-4", className)}>
       {items.map(({ id, ...card }) => (
         <StatCard
           key={id}

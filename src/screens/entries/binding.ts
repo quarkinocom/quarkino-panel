@@ -119,6 +119,7 @@ const list: ListBinding<EntryRow> = {
   kind: "list",
   operation: listEntries,
   ...row,
+  counts: [{ words: "count-total" }, { words: "count-drafts", filters: { status: "DRAFT" } }],
   searchUnsorted: true,
   columns: {
     title: { value: named, sort: "title" },
@@ -188,6 +189,7 @@ const trash: ListBinding<EntryRow> = {
   kind: "list",
   operation: listEntries,
   ...row,
+  counts: [{ words: "count-in-trash" }],
   searchUnsorted: true,
   query: () => ({ filters: { deleted: "only" } }),
   columns: {

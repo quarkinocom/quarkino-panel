@@ -42,13 +42,30 @@ export function RadioField({
         onChange(next);
       }}
       onBlur={onBlur}
-      orientation="vertical"
+      orientation="horizontal"
+      className="gap-3"
     >
       {options.map((option) => (
-        <label key={option.value} className="flex items-center gap-2">
-          <RadioGroupItem value={option.value} />
-          <span className="text-theme-sm text-foreground-muted">{option.label}</span>
-        </label>
+        // An option card, as the design draws a form's radios: the whole card
+        // is the target, and all it says is its name. Naming it by the label
+        // alone left the hint out, and what is seen on a control has to be in
+        // its name for somebody who works by voice (WCAG 2.5.3).
+        <RadioGroupItem
+          key={option.value}
+          value={option.value}
+          appearance="card"
+          className="basis-44"
+        >
+          <span className="text-theme-sm text-foreground block font-medium">{option.label}</span>
+          {option.description && (
+            <>
+              {/* Between the two in the name; on screen they are two lines. */}{" "}
+              <span className="text-theme-xs text-foreground-muted mt-0.5 block">
+                {option.description}
+              </span>
+            </>
+          )}
+        </RadioGroupItem>
       ))}
     </RadioGroup>
   );

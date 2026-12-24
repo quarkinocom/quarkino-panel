@@ -25,7 +25,7 @@ import { SHIPPED_MOVES } from "../order-workflow/workflow";
 import { statusFields } from "./dialog-fields";
 import { DialogForm, takenOver } from "./DialogForm";
 import { amount, stateChip, text, type ListedOrder } from "./orders";
-import { useSentOnce } from "./sent-once";
+import { isUnanswered } from "./sent-once";
 
 const WORKFLOW: RecordSource<Answer<"getOrderWorkflow">> = { operation: getOrderWorkflow };
 
@@ -83,7 +83,7 @@ export function StatusDialog({ record, onClose }: CustomDialogProps) {
   const toast = useToast();
   const [asked, setAsked] = React.useState<FormValues>();
   const [confirming, setConfirming] = React.useState(false);
-  const { locked, send } = useSentOnce(`order/${order.id}`);
+  const [silent, setSilent] = React.useState(false);
   const { record: workflow, error, refetch } = useRecord(WORKFLOW);
   const now = useRecord<Answer<"getOrder">>({
     operation: getOrder,
@@ -161,16 +161,22 @@ export function StatusDialog({ record, onClose }: CustomDialogProps) {
         }
         reason={needsReason(status) ? { label: words("cancel-reason"), required: true } : undefined}
         typed={ends ? order.orderNumber : undefined}
-        disabled={locked}
         confirmLabel={t("dialogs.status.confirm.label")}
         cancelLabel={tPages("cancel")}
         onConfirm={async (reason) => {
-          await send(() => save(asked, reason));
+          try {
+            await save(asked, reason);
+          } catch (error) {
+            const unanswered = isUnanswered(error);
+            setSilent(unanswered);
+            if (unanswered) tools.refresh();
+            throw error;
+          }
           toast({ title: t("dialogs.status.toast"), variant: "success" });
           onClose();
         }}
       >
-        {locked && <Note tone="danger">{words("unanswered")}</Note>}
+        {silent && <Note tone="warning">{words("move-unanswered")}</Note>}
       </ConfirmDialog>
     );
   }
