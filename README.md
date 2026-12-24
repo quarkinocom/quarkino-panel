@@ -40,6 +40,8 @@ API_FIXTURES=1 ./scripts/dev.sh
 Against a Quarkino Core instance, set `API_BACKEND=quarkino` and `API_BASE_URL` (see
 `.env.example`).
 
+To run the published image on a server, see [`deploy/dokploy`](deploy/dokploy/README.md).
+
 | command | what it does |
 |---|---|
 | `npm run verify` | format, lint (eslint + the scanners), typecheck, unit and DOM tests |

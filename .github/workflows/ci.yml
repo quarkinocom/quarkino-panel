@@ -319,6 +319,36 @@ jobs:
           done
           docker logs panel
           exit 1
+      # As deploy/dokploy runs it: a backend configured, https ending at a proxy
+      # in front, and the API not answering yet. A signed-out visit must be sent
+      # to the sign-in page on the proxy's address, never on the container's.
+      - name: Image runs behind a proxy
+        env:
+          IMAGE: quarkino-panel:${{ github.sha }}
+        run: |
+          API_BASE_URL=https://api.example.invalid docker stack config -c deploy/dokploy/stack.yml > /dev/null
+          if docker stack config -c deploy/dokploy/stack.yml > /dev/null 2>&1; then
+            echo "The stack deploys with no API_BASE_URL, which is a panel with no sign-in."; exit 1
+          fi
+          docker run -d --name proxied -p 127.0.0.1:3900:3000 \
+            -e API_BACKEND=quarkino -e API_BASE_URL=https://api.example.invalid -e BRANDING_CONFIG_URL= "$IMAGE"
+          visit() {
+            curl -s -o /dev/null -m 10 -w "%{http_code} %header{location}" \
+              -H "Host: admin.example.com" -H "X-Forwarded-Host: admin.example.com" \
+              -H "X-Forwarded-Proto: https" "http://127.0.0.1:3900$1"
+          }
+          for i in $(seq 1 30); do
+            signin=$(visit /signin) || true
+            [ "${signin%% *}" = 200 ] && break
+            sleep 2
+          done
+          home=$(visit /)
+          echo "/signin: $signin"; echo "/: $home"
+          [ "${signin%% *}" = 200 ] || { docker logs proxied; exit 1; }
+          case "$home" in
+            "307 /signin" | "307 https://admin.example.com/signin") ;;
+            *) echo "A signed-out visit is sent to the wrong address."; docker logs proxied; exit 1 ;;
+          esac
       # --- GHCR push (disabled) ---------------------------------------------
       # - uses: docker/login-action@v3
       #   with:
