@@ -327,7 +327,8 @@ jobs:
           IMAGE: quarkino-panel:${{ github.sha }}
         run: |
           API_BASE_URL=https://api.example.invalid docker stack config -c deploy/dokploy/stack.yml > /dev/null
-          if docker stack config -c deploy/dokploy/stack.yml > /dev/null 2>&1; then
+          # `-u`: this workflow sets one for every job.
+          if env -u API_BASE_URL docker stack config -c deploy/dokploy/stack.yml > /dev/null 2>&1; then
             echo "The stack deploys with no API_BASE_URL, which is a panel with no sign-in."; exit 1
           fi
           docker run -d --name proxied -p 127.0.0.1:3900:3000 \
