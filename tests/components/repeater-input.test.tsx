@@ -145,7 +145,7 @@ test("in a narrow box each row is a stack: every field under its column's name, 
   const input = view.getByRole("textbox", { name: "Tier, row 1" });
   const cell = input.closest("td")!;
   assert.equal(cell.getAttribute("data-label"), "Tier");
-  assert.match(cell.className, /@max-xl:before:content-\[attr\(data-label\)\]/);
+  assert.match(cell.className, /@max-xl:before:content-data-label/);
   assert.match(cell.closest("tr")!.className, /@max-xl:flex-col/);
   const remove = view.getByRole("button", { name: /row 1/ });
   assert.match(remove.closest("td")!.className, /@max-xl:order-first/);

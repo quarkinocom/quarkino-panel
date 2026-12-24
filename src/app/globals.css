@@ -1870,6 +1870,15 @@
 }
 
 /*
+ * A cell's column name, from its own `data-label`, for a table whose rows stack
+ * in a narrow box. Used as `before:content-data-label`.
+ */
+@utility content-data-label {
+  --tw-content: attr(data-label);
+  content: var(--tw-content);
+}
+
+/*
  * The light scrollbar for a plain overflow box, when `ScrollArea` is more than
  * the box needs.
  *
