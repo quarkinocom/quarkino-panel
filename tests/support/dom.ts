@@ -12,6 +12,8 @@
  * Everything below is either a browser API jsdom does not implement or one a
  * test must not be allowed to reach.
  */
+import assert from "node:assert/strict";
+
 import { JSDOM } from "jsdom";
 
 import "./no-chart-hook.mjs";
@@ -250,3 +252,38 @@ globals.fetch = () => {
 
 /** React 19 wants this set before `act` is used. */
 globals.IS_REACT_ACT_ENVIRONMENT = true;
+
+/**
+ * A comparison that finds an element fails in one line.
+ *
+ * On a failure `assert.equal` prints both values a thousand levels deep, and
+ * React keeps its whole tree on every element it draws. So
+ * `waitFor(() => assert.equal(screen.queryByRole("row"), null))`, whose first
+ * polls are meant to fail, printed the tree at each of them: one test took
+ * 32 GB and the machine down with it. The element is named by its markup
+ * instead. `assert` ignores a value's own `inspect`, so it is done here.
+ */
+const isNode = (value: unknown): value is Node => value instanceof dom.window.Node;
+const named = (value: unknown) =>
+  isNode(value)
+    ? ((value as Element).outerHTML ?? value.textContent ?? value.nodeName).slice(0, 300)
+    : value;
+
+for (const method of ["equal", "strictEqual", "deepEqual", "deepStrictEqual"] as const) {
+  const compare = assert[method] as (...values: unknown[]) => void;
+  (assert as unknown as Record<string, unknown>)[method] = (
+    actual: unknown,
+    expected: unknown,
+    message?: string | Error,
+  ) => {
+    if (!isNode(actual) && !isNode(expected)) return compare(actual, expected, message);
+    if (Object.is(actual, expected)) return;
+    if (message instanceof Error) throw message;
+    throw new assert.AssertionError({
+      message,
+      actual: named(actual),
+      expected: named(expected),
+      operator: "strictEqual",
+    });
+  };
+}
