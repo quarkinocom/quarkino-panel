@@ -937,3 +937,13 @@ test("a type with no layout says so once, offers nothing to arrange, and asks fo
   assert.equal(screen.queryByRole("button", { name: /row|block|template/i }), null);
   assert.ok(!sent.some(({ path }) => /\/rows$/.test(path)));
 });
+
+test("an entry is offered to be pinned, and not unpinned when nothing says it is pinned", async () => {
+  renderScreen(<EntriesScreen view="detail" params={spring} />, all);
+  const menu = (
+    await screen.findAllByRole("button", { name: "Actions for Spring collection" })
+  )[0]!;
+  fireEvent.keyDown(menu, { key: "Enter" });
+  assert.ok(await screen.findByRole("menuitem", { name: "Pin to the top" }));
+  assert.equal(screen.queryByRole("menuitem", { name: "Unpin" }), null);
+});

@@ -69,7 +69,10 @@ test("the form sends a plan by term, and says a taken key beside the key", async
 });
 
 test("the unlocks and the group are the ones the server declares", async () => {
-  renderScreen(<MembershipPlansScreen view="form" />, as);
+  // The groups are read with their own permission.
+  renderScreen(<MembershipPlansScreen view="form" />, {
+    permissions: [...as.permissions, "customer_groups.list"],
+  });
   assert.ok(await screen.findByRole("option", { name: "Gold members" }));
   assert.ok(screen.getByLabelText(/^Unlocks/));
 });

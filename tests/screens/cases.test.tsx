@@ -6,6 +6,7 @@ import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 
 import type { RequestSpec } from "../../src/lib/api/transport.ts";
 import { CasesScreen } from "../../src/screens/cases/CasesScreen.tsx";
+import { CaseDocumentsNote } from "../../src/screens/cases/CaseDocumentsNote.tsx";
 import { refusal, renderScreen } from "../support/screen.tsx";
 
 const as = { permissions: ["cases.*", "users.*", "content_types.*"] };
@@ -115,4 +116,13 @@ test("cases are set to a status of their type many at once, with a note", async 
       params: { status: "closed", note: "Batch closed" },
     },
   });
+});
+
+test("the note on case documents leads to the cases only for a role that may open them", async () => {
+  const first = renderScreen(<CaseDocumentsNote />, { permissions: ["cases.*"] });
+  assert.ok(await screen.findByRole("link", { name: "Open the cases" }));
+  first.unmount();
+  renderScreen(<CaseDocumentsNote />, { permissions: ["content.*"] });
+  assert.ok(await screen.findByText("Documents are reviewed inside each case"));
+  assert.equal(screen.queryByRole("link", { name: "Open the cases" }), null);
 });

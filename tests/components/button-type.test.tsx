@@ -42,7 +42,7 @@ test("Button is type=button unless it says otherwise, and asChild is left alone"
   assert.equal(screen.getByRole("link", { name: "Link" }).getAttribute("type"), null);
 });
 
-test("Add files in a SchemaForm opens the picker and does not submit", () => {
+test("Add files in a SchemaForm opens the picker and does not submit", async () => {
   const fields: FieldMetadata[] = [
     { key: "photos", type: "GALLERY", label: "Photos", required: false },
   ];
@@ -62,6 +62,8 @@ test("Add files in a SchemaForm opens the picker and does not submit", () => {
     </FieldServicesProvider>,
   );
 
+  // The uploader is fetched when a form draws it.
+  const add = await screen.findByRole("button", { name: "Add files" });
   const picker = view.container.querySelector<HTMLInputElement>('input[type="file"]')!;
   let opened = 0;
   picker.addEventListener("click", (event) => {
@@ -70,7 +72,7 @@ test("Add files in a SchemaForm opens the picker and does not submit", () => {
     event.preventDefault();
   });
 
-  fireEvent.click(screen.getByRole("button", { name: "Add files" }));
+  fireEvent.click(add);
   assert.equal(opened, 1, "the file input was never clicked");
   assert.equal(submits, 0, "Add files submitted the form it is in");
 

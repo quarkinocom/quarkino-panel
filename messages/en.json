@@ -11124,10 +11124,6 @@
             "change-pin": {
               "label": "Pin to the top"
             },
-            "unpin": {
-              "label": "Unpin",
-              "toast": "Unpinned in every language"
-            },
             "move-in-the-page-tree": {
               "label": "Move in the page tree"
             },
@@ -22729,7 +22725,9 @@
             "all": "Everyone"
           }
         }
-      }
+      },
+      "browser-on": "{browser} on {system}",
+      "nothing": "—"
     },
     "reports": {
       "title": "Reports",

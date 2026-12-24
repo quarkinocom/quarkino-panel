@@ -391,3 +391,41 @@ test("the memory shows what it saved, and who approved each unit", async () => {
   assert.ok(screen.getByText("€1.68"));
   assert.ok(screen.getAllByText("Human edit").length > 0);
 });
+
+test("a kind with a list of its own names its records, and one that is not listed keeps the id", async () => {
+  const coverage = (id: string) => ({
+    ok: true as const,
+    status: 200,
+    body: {
+      entityType: "contentType",
+      locale: "en",
+      total: 2,
+      translated: 0,
+      missing: [
+        { id, missingFields: ["name"] },
+        { id: "cty_gone", missingFields: ["name"] },
+      ],
+    },
+  });
+  renderScreen(<TranslationScreen view="coverage" />, {
+    permissions: ["content.*.*", "content_types.*"],
+    search: "?language=en&kind=contentType",
+    answer: ({ path, query }) =>
+      path.startsWith("/admin/i18n/coverage") && query?.entityType === "contentType"
+        ? coverage("cty_blog")
+        : path.startsWith("/admin/content-types")
+          ? {
+              ok: true,
+              status: 200,
+              body: {
+                contentTypes: [{ id: "cty_blog", key: "blog", name: "Blog post" }],
+                total: 1,
+                page: 1,
+                pageSize: 100,
+              },
+            }
+          : null,
+  });
+  assert.ok(await screen.findByRole("link", { name: "Translate: Blog post" }));
+  assert.ok(screen.getByRole("link", { name: "Translate: cty_gone" }));
+});

@@ -481,6 +481,10 @@
     {
       "at": "dialogs.editBlock.fields.p",
       "why": "The fields are the block type's own."
+    },
+    {
+      "at": "views.detail.more.unpin",
+      "why": "The entry's read does not say whether it is pinned, so Unpin would be offered on every entry and report a change that did not happen. Pinning again changes the pin; unpinning is in the list's bulk bar, which says how many it changed."
     }
   ],
   "kinds": [
