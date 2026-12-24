@@ -54,7 +54,9 @@ export function useLayoutClosed(entry: { contentTypeId?: string }, reading: Read
   if (error) return null;
   if (!type) return undefined;
   const layout = (type.config as { layout?: { enabled?: unknown } } | undefined)?.layout;
-  return layout?.enabled === true ? null : reading.words("layout-closed", { type: type.name });
+  return layout?.enabled === true
+    ? null
+    : reading.words("layout-closed", { type: type.name ?? "" });
 }
 
 /** A file whose record cannot be read keeps its place in the form, under its id. */
