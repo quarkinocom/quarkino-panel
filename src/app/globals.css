@@ -2408,22 +2408,24 @@
 /* The table, which is the reason a `overflow-x` container exists at all: a
    wide table scrolls inside its own box rather than making the page scroll
    sideways — `responsive`'s standing rule, and the one this repo has broken
-   before. */
-.editor-surface .editor-table {
+   before. Styled by element: a resizable table is drawn by the extension's own
+   view, which leaves out the class the extension is given, and every rule hung
+   on that class left the table with no lines at all. */
+.editor-surface table {
   border-collapse: collapse;
   width: 100%;
   table-layout: fixed;
   overflow: hidden;
 }
-.editor-surface .editor-table td,
-.editor-surface .editor-table th {
+.editor-surface td,
+.editor-surface th {
   border: 1px solid var(--color-border);
   padding: --spacing(2);
   vertical-align: top;
   position: relative;
   min-width: 4rem;
 }
-.editor-surface .editor-table th {
+.editor-surface th {
   background: var(--color-surface-sunken);
   font-weight: 600;
   text-align: start;

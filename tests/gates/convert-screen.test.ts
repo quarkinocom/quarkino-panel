@@ -252,6 +252,18 @@ test("a word that is also a group of words would lose the group, and is said", (
   assert.match(convert(spec(), recipe({ words })).errors.join("\n"), /words\.level: is a word and/);
 });
 
+test("a link written out is not a placeholder, and a bracket left in a sentence is", () => {
+  const link = {
+    help: ["[عنوان](https://نشانی) پیوند است.", "[label](https://address) is a link."],
+  };
+  assert.deepEqual(convert(spec(), recipe({ words: link })).errors, []);
+  const sample = { help: ["برای [نام] بفرست.", "Send to [name]."] };
+  assert.match(
+    convert(spec(), recipe({ words: sample })).errors.join("\n"),
+    /words\.help: "\[نام\]" is a placeholder/,
+  );
+});
+
 test("a field drawn as another kind says why, and loses the options it cannot show", () => {
   const given = spec() as ReturnType<typeof spec> & { dialogs: object };
   given.dialogs = {

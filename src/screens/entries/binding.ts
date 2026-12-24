@@ -6,6 +6,7 @@ import {
   listEntryRows,
   listEntryVersions,
   listIncomingEntryReferences,
+  listLabels,
   listLayoutTemplates,
   listPriceLists,
   runBulkAction,
@@ -14,6 +15,7 @@ import type { Answer, Body, Row } from "@/lib/api/shapes";
 import type { FormValues } from "@/lib/forms/types";
 import { formatDate, formatNumber, metaLine } from "@/lib/format";
 import type {
+  BulkAskBinding,
   ChoiceSource,
   ConfirmDialogBinding,
   FieldBinding,
@@ -76,7 +78,9 @@ import { PriceDialog } from "./PriceDialog";
 import { EffectiveDialog, JobDialog, VersionDialog } from "./read-dialogs";
 import { SpecsDialog } from "./lazy";
 import { SpecSheet } from "./SpecSheet";
+import { useLayoutClosed } from "./useKnown";
 import { CoverageList, LastJob } from "./entry-translations";
+import { savedViewsFor } from "../saved-views";
 
 const text = (value: unknown) => (typeof value === "string" ? value.trim() : "");
 const time = (value: unknown) => text(value) || null;
@@ -95,6 +99,19 @@ const named = ({ title, slug }: { title?: string; slug?: string }) => ({
   title: title ?? "",
   subtitle: slug,
 });
+/** A label is sent by its key, which is what core's bulk label actions take. */
+const labelAsk: BulkAskBinding = {
+  key: "label",
+  label: "bulk-label",
+  choices: {
+    operation: listLabels,
+    choice: (label: Row<"listLabels", "labels">) =>
+      label.canApply === false
+        ? null
+        : { value: label.key, label: label.displayName ?? label.name },
+  },
+};
+
 const typeColumn = { value: ({ contentTypeId }: EntryRow) => contentTypeId, names: typeNames };
 const byType = { key: "contentTypeId", choices: typeNames };
 
@@ -138,9 +155,32 @@ const list: ListBinding<EntryRow> = {
       unpin: "unpin",
       duplicate: "duplicate",
       "move-to-trash": "delete",
+      label: "apply_label",
+      "remove-a-label": "remove_label",
     },
     most: 200,
     subject: "entries",
+    asks: { label: [labelAsk], "remove-a-label": [labelAsk] },
+  },
+  // The views an editor keeps over the list, as tabs, each with its count.
+  savedViews: {
+    ...savedViewsFor("entries", listEntries.list),
+    // The board's tabs. A scheduled one is not among them: the list has no
+    // filter for a publication still to come.
+    presets: {
+      operation: listEntries,
+      items: [
+        { id: "drafts", label: "preset-drafts", filters: () => ({ status: "DRAFT" }) },
+        { id: "published", label: "preset-published", filters: () => ({ status: "PUBLISHED" }) },
+        { id: "templates", label: "preset-templates", filters: () => ({ isTemplate: "true" }) },
+        {
+          id: "mine",
+          label: "preset-mine",
+          filters: (me) => (me ? { createdBy: me } : null),
+          scope: "PRIVATE",
+        },
+      ],
+    },
   },
 };
 
@@ -319,6 +359,8 @@ const layout: RecordBinding<Entry> = {
     } satisfies TableBlockBinding<PlacedRow>,
     "all.blocks": { kind: "custom", Component: LayoutBlocks },
   },
+  // A type not built of rows and columns has no layout to arrange.
+  useClosed: useLayoutClosed,
 };
 
 const versions: RecordBinding<Entry> = {

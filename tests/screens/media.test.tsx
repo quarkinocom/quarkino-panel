@@ -156,3 +156,18 @@ test("a picture's size is said in the reader's own digits, with no grouping", ()
   assert.equal(sizeOf({ width: 1200, height: 1500 }, { locale: "en" }), "1200×1500");
   assert.ok(sizeOf({ width: null, height: 10 }, { locale: "en" }) === null);
 });
+
+test("a picture that cannot be drawn says so, and leaves the numbers as the way to point", async () => {
+  renderScreen(file("med_1"), all);
+  fireEvent.click(await screen.findByRole("button", { name: "Focal point" }));
+  const dialog = await screen.findByRole("dialog");
+  const picture = dialog.querySelector("img")!;
+  fireEvent.error(picture);
+  assert.ok(
+    await within(dialog).findByText(
+      "The picture of this file could not be loaded. The file itself is still there.",
+    ),
+  );
+  assert.ok(picture.closest("div")!.classList.contains("hidden"));
+  assert.equal(within(dialog).getAllByRole("textbox").length, 2);
+});

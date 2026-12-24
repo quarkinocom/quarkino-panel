@@ -143,6 +143,11 @@ export type PageBlock = BlockBase &
         columns: readonly PageColumn[];
         card?: PageCard;
         rowActions?: readonly PageAction[];
+        /**
+         * The id of the action, among `actions`, that adds one more row: drawn
+         * as the link at the foot of the table's card rather than beside its title.
+         */
+        foot?: string;
       }
     | { type: "timeline" }
     | { type: "stats"; items: readonly PageFact[] }

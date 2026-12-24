@@ -283,10 +283,20 @@ export const config: PageConfig = {
           icon: "copy",
         },
         {
+          id: "label",
+          label: "views.list.bulk.label.label",
+          icon: "tags",
+        },
+        {
           id: "move-to-trash",
           label: "views.list.bulk.move-to-trash.label",
           icon: "trash",
           tone: "danger",
+        },
+        {
+          id: "remove-a-label",
+          label: "views.list.bulk.remove-a-label.label",
+          icon: "tags",
         },
       ],
       open: "view:detail",
@@ -685,6 +695,7 @@ export const config: PageConfig = {
                   to: "dialog:deletePrice",
                 },
               ],
+              foot: "add-a-price",
             },
           ],
         },
@@ -755,6 +766,7 @@ export const config: PageConfig = {
                   to: "dialog:unlink",
                 },
               ],
+              foot: "add-a-translation",
             },
             {
               id: "stats",
@@ -945,6 +957,7 @@ export const config: PageConfig = {
               id: "rows",
               type: "table",
               title: "views.layout.tabs.all.main.rows.title",
+              width: "half",
               columns: [
                 {
                   id: "r",

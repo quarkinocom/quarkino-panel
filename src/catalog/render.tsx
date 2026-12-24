@@ -51,6 +51,7 @@ import { inlineRefreshCell } from "./cells/InlineRefresh";
 import { inputCell } from "./cells/Input";
 import { itemCell } from "./cells/Item";
 import { kbdCell } from "./cells/Kbd";
+import { listSortCell } from "./cells/ListSort";
 import { listShellCell } from "./cells/ListShell";
 import { logTailCell } from "./cells/LogTail";
 import { maskedInputCell } from "./cells/MaskedInput";
@@ -235,6 +236,7 @@ export const catalogRender: Record<string, CatalogRenderer> = {
   HoverCard: hoverCardCell,
   Toolbar: toolbarCell,
   Kbd: kbdCell,
+  ListSort: listSortCell,
   StatusReadout: statusReadoutCell,
   Toast: toastCell,
   WorkspaceSwitcher: workspaceSwitcherCell,

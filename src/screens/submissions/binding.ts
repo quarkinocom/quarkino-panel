@@ -1,4 +1,10 @@
-import { getSubmission, listForms, listSubmissions } from "@/lib/api/generated/quarkino-operations";
+import {
+  getSubmission,
+  listBulkActions,
+  listForms,
+  listSubmissions,
+  runBulkAction,
+} from "@/lib/api/generated/quarkino-operations";
 import type { Answer, Body, Row } from "@/lib/api/shapes";
 import { formatDateTime, metaLine } from "@/lib/format";
 import type {
@@ -44,6 +50,14 @@ const status = ({ status }: Lead, { words }: Reading): Chip => {
       return { label: words("new"), tone: "info" };
   }
 };
+
+/** The four a lead can be in, as the contract lists them. */
+const statuses = ({ words }: Reading) => [
+  { value: "NEW", label: words("new") },
+  { value: "IN_PROGRESS", label: words("in-progress") },
+  { value: "CLOSED", label: words("closed") },
+  { value: "ARCHIVED", label: words("archived") },
+];
 
 const read = ({ isRead }: Lead, { words }: Reading): Chip =>
   isRead ? { label: words("read"), tone: "neutral" } : { label: words("unread"), tone: "progress" };
@@ -91,15 +105,7 @@ const list: ListBinding<Listed> = {
     at: { value: ({ createdAt }) => createdAt, sort: "createdAt" },
   },
   filters: {
-    status: {
-      key: "status",
-      options: ({ words }) => [
-        { value: "NEW", label: words("new") },
-        { value: "IN_PROGRESS", label: words("in-progress") },
-        { value: "CLOSED", label: words("closed") },
-        { value: "ARCHIVED", label: words("archived") },
-      ],
-    },
+    status: { key: "status", options: statuses },
     form: { key: "formSlug", choices: forms(({ slug }) => slug ?? "") },
     received: { key: "created", range: true },
     read: {
@@ -109,6 +115,15 @@ const list: ListBinding<Listed> = {
         { value: "true", label: words("read") },
       ],
     },
+  },
+  bulk: {
+    operation: runBulkAction,
+    offered: listBulkActions,
+    params: { resource: "submissions" },
+    acts: { "mark-read": "mark_read", "mark-unread": "mark_unread", "set-status": "set_status" },
+    most: 200,
+    subject: "leads",
+    asks: { "set-status": [{ key: "status", label: "bulk-status", options: statuses }] },
   },
 };
 

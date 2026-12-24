@@ -430,6 +430,7 @@ export const config: PageConfig = {
                   to: "dialog:revokeInvite",
                 },
               ],
+              foot: "new-invitation",
             },
             {
               id: "an-expired-invitation-blocks-a-new-one",
@@ -509,6 +510,7 @@ export const config: PageConfig = {
                   to: "dialog:revokeKey",
                 },
               ],
+              foot: "new-key",
             },
           ],
         },

@@ -248,10 +248,31 @@ const SPECS: Specs = {
   version: "2026-12-01T09:00:00.000Z",
 };
 
-const BULK = ["publish", "unpublish", "pin", "unpin", "duplicate", "delete"].map((action) => ({
-  action,
-  label: action,
-}));
+/** What core offers each resource in bulk, as stage answers it. */
+const BULK: Record<string, { action: string; label: string }[]> = Object.fromEntries(
+  Object.entries({
+    entries: [
+      "publish",
+      "unpublish",
+      "pin",
+      "unpin",
+      "duplicate",
+      "delete",
+      "apply_label",
+      "remove_label",
+    ],
+    cases: ["set_status", "apply_label", "remove_label"],
+    submissions: ["mark_read", "mark_unread", "set_status"],
+  }).map(([resource, actions]) => [resource, actions.map((action) => ({ action, label: action }))]),
+);
+
+/** Core refuses a label action without its label, and a status change without its status. */
+const unasked = (action: string, params: Record<string, unknown> | undefined) =>
+  (action === "apply_label" || action === "remove_label") && !params?.label
+    ? refuse(400, "BAD_REQUEST", "label.bulk_requires_label", "A label action needs «label».")
+    : action === "set_status" && !params?.status
+      ? refuse(400, "BAD_REQUEST", "case.bulk_requires_status", "A status change needs «status».")
+      : null;
 
 const missing = () => refuse(404, "NOT_FOUND", "entry.not_found", "There is no such entry.");
 const stale = () =>
@@ -405,13 +426,14 @@ export function entryAnswers(): FixtureAnswer[] {
     [
       listEntries,
       (request) => {
-        const { contentTypeId, status, isTemplate, deleted, ids } = request.query;
+        const { contentTypeId, status, isTemplate, deleted, ids, createdBy } = request.query;
         const rows = entries.filter(
           (one) =>
             (deleted === "only") === Boolean(one.deletedAt) &&
             (!contentTypeId || one.contentTypeId === contentTypeId) &&
             (!status || one.status === status) &&
             (!isTemplate || String(one.isTemplate) === isTemplate) &&
+            (!createdBy || one.authorId === createdBy) &&
             (!ids || ids.split(",").includes(one.id!)),
         );
         return paged("entries", rows, request);
@@ -987,11 +1009,26 @@ export function entryAnswers(): FixtureAnswer[] {
     ],
 
     /* ---- Many at once ----------------------------------------------------- */
-    [listBulkActions, () => ok({ actions: BULK })],
+    [listBulkActions, ({ params }) => ok({ actions: BULK[String(params.resource)] ?? [] })],
     [
       runBulkAction,
       ({ params, body }) => {
-        const { action, ids, dryRun = false } = body as Body<"runBulkAction">;
+        const { action, ids, dryRun = false, params: given } = body as Body<"runBulkAction">;
+        const refused = unasked(action, given);
+        if (refused) return refused;
+        // Another resource's records are not entries: each is taken as done.
+        if (params.resource !== "entries") {
+          const results = ids.map((id) => ({ id, ok: true }));
+          return ok({
+            action,
+            resource: params.resource,
+            dryRun,
+            processed: results.length,
+            failed: 0,
+            succeeded: results.length,
+            results,
+          });
+        }
         const results = ids.map((id) => {
           const found = find(id);
           const refused =

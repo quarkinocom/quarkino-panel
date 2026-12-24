@@ -5,6 +5,7 @@ import Link from "next/link";
 import * as React from "react";
 
 import { DataTable, type DataColumn, type DataTableSelection } from "@/components/ui/data-table";
+import type { ColumnPreferences } from "@/hooks/useTablePreferences";
 import type { ListEndpoint, ListQuery, ListResult } from "@/lib/api/list-query";
 import { useList } from "@/lib/api/react/hooks";
 
@@ -134,6 +135,9 @@ export function PageTable({
   empty,
   emptyFiltered,
   selection,
+  columnPreferences,
+  header,
+  footer,
 }: {
   source: RowSource<unknown>;
   columns: readonly PageColumn[];
@@ -149,6 +153,12 @@ export function PageTable({
   empty: React.ReactNode;
   emptyFiltered?: React.ReactNode;
   selection?: DataTableSelection;
+  /** The columns an operator chose, when the page draws their picker in its toolbar. */
+  columnPreferences?: { value: ColumnPreferences; onChange: (next: ColumnPreferences) => void };
+  /** Inside the table's card: its title and what narrows it. */
+  header?: React.ReactNode;
+  /** At the card's foot: the link that adds one more. */
+  footer?: React.ReactNode;
 }) {
   const { config, offered, t, reading, viewHref, tools } = usePage();
   const tPages = useTranslations("pages");
@@ -220,6 +230,15 @@ export function PageTable({
         rowHeader: column === naming || undefined,
         sortable: binding.sort !== undefined,
         sortField: binding.sort,
+        blank: (row: unknown) => {
+          const value = binding.value(row, reading);
+          return (
+            value === null ||
+            value === undefined ||
+            value === "" ||
+            (Array.isArray(value) && value.length === 0)
+          );
+        },
         cell: (row: unknown) => {
           const read = binding.value(row, reading);
           const value = binding.names ? named(column, read) : read;
@@ -301,7 +320,10 @@ export function PageTable({
       empty={empty}
       emptyFiltered={emptyFiltered}
       selection={selection}
+      columnPreferences={columnPreferences && { ...columnPreferences, picker: "elsewhere" }}
       onRetry={() => void rows.refetch()}
+      header={header}
+      footer={footer}
     />
   );
 }

@@ -152,12 +152,15 @@ export function ActionButton({
   subject,
   label,
   size = "sm",
+  look = "button",
 }: {
   action: PageAction;
   subject: Subject;
   /** Instead of the action's own words. */
   label?: string | null;
   size?: "sm" | "md";
+  /** `link`: plain words in the brand's colour, as at the foot of a table's card. */
+  look?: "button" | "link";
 }) {
   const { t, hrefOf } = usePage();
   const { available, download, start } = usePageActions();
@@ -166,11 +169,19 @@ export function ActionButton({
 
   const href = hrefOf(action, subject);
   const words = label ?? t(action.label);
-  const variant = action.primary ? "primary" : isRefresh(action) ? "ghost" : "outline";
+  const linked = look === "link";
+  const variant = linked
+    ? "ghost"
+    : action.primary
+      ? "primary"
+      : isRefresh(action)
+        ? "ghost"
+        : "outline";
+  const tone = linked ? "text-primary-strong hover:text-primary-strong" : undefined;
 
   if (href !== null) {
     return (
-      <Button asChild size={size} variant={variant}>
+      <Button asChild size={size} variant={variant} className={tone}>
         <Link href={href}>
           <PageIcon name={action.icon} />
           {words}
@@ -183,6 +194,7 @@ export function ActionButton({
       type="button"
       size={size}
       variant={variant}
+      className={tone}
       startIcon={action.icon && <PageIcon name={action.icon} />}
       loading={busy}
       onClick={() => {

@@ -361,6 +361,10 @@
     "views.saleRules.subtitle": [
       "فقط بخش‌هایی که اجازهٔ تغییرشان را دارید نشان داده می‌شود. کنار هر مقدار منبعش آمده است.",
       "Only the panels you may change are shown. Each value says where it comes from."
+    ],
+    "views.fieldForm.sections.basics.fields.type.help": [
+      "چه نوع مقداری در این فیلد نگه داشته می‌شود.",
+      "What kind of value this field holds."
     ]
   },
   "ids": {
@@ -451,6 +455,22 @@
     "not-set": ["بدون مقدار", "Not set"],
     "on": ["روشن", "On"],
     "nothing-changed": ["هنوز چیزی را تغییر نداده‌اید.", "You have not changed anything yet."],
-    "source-line-kind": ["انواع ردیف سفارش", "Kinds of order line"]
+    "source-line-kind": ["انواع ردیف سفارش", "Kinds of order line"],
+    "type-ALBUM": ["آلبوم", "Album"],
+    "type-BOOLEAN": ["بله/خیر", "Yes/no"],
+    "type-DATE": ["تاریخ", "Date"],
+    "type-GALLERY": ["گالری", "Gallery"],
+    "type-GROUP": ["گروه فیلد", "Field group"],
+    "type-IMAGE": ["تصویر", "Image"],
+    "type-MULTISELECT": ["چند انتخاب", "Multiple choice"],
+    "type-NUMBER": ["عدد", "Number"],
+    "type-REFERENCE": ["ارجاع به نوشته", "Reference to an entry"],
+    "type-RICHTEXT": ["متن قالب‌دار", "Formatted text"],
+    "type-SELECT": ["یک انتخاب", "Single choice"],
+    "type-TAXONOMY": ["طبقه‌بندی", "Taxonomy"],
+    "type-TEXT": ["متن کوتاه", "Short text"],
+    "type-TEXTAREA": ["متن چندخطی", "Long text"],
+    "type-URL": ["نشانی وب", "Web address"],
+    "type-VIDEO": ["ویدیو", "Video"]
   }
 }
