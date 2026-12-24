@@ -323,8 +323,9 @@ test("SchemaForm still lets an editable field be edited", async () => {
  *
  * A switch, a radio group, a taxonomy tree and a media strip have no field box
  * to paint, so the only signal every control can carry from one place is a word
- * beside the label. It is `aria-hidden`, on the same terms as the required `*`:
- * the control announces its own state where its role allows the attribute.
+ * beside the label. It is kept out of the label, so it is no part of the field's
+ * name: the control announces its own state where its role allows the attribute,
+ * and is described by the word where it does not.
  */
 test("a read-only field is marked once, visibly, and announced once, not twice", () => {
   renderPanel(
@@ -333,13 +334,13 @@ test("a read-only field is marked once, visibly, and announced once, not twice",
     </FormField>,
   );
 
+  assert.equal(screen.getAllByText(/read only/i).length, 1, "the word is on the page once");
+  const mark = screen.getByText(/read only/i);
   const label = document.querySelector("label")!;
-  assert.match(label.textContent ?? "", /read only/i, "the label carries the mark");
-  assert.equal(
-    label.querySelector("[aria-hidden='true']")?.textContent?.trim().toLowerCase(),
-    "read only",
-    "and the mark is hidden from a screen reader, which hears the state from the control",
-  );
+  assert.equal(label.contains(mark), false, "and it stays out of the field's name");
+  // A text box says it is read only itself, so it is not described by the mark too.
+  const input = screen.getByRole("textbox", { name: "Published" });
+  assert.equal(input.getAttribute("aria-describedby")?.includes(mark.id) ?? false, false);
 });
 
 const OPTIONS = {
