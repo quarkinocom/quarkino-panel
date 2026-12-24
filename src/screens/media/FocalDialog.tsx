@@ -36,6 +36,9 @@ export function FocalDialog({ record, onClose }: CustomDialogProps) {
   const [point, setPoint] = React.useState<Typed>(asset.focalPoint ?? CENTRE);
   const [failure, setFailure] = React.useState<string | null>(null);
   const [saving, setSaving] = React.useState(false);
+  // A picture the browser could not draw has no box to point into: a click on
+  // what is left of it lands on an edge and moves the point to a corner.
+  const [unseen, setUnseen] = React.useState(false);
   const dialog = config.dialogs.focal!;
   const ready = point.x !== null && point.y !== null;
 
@@ -65,8 +68,9 @@ export function FocalDialog({ record, onClose }: CustomDialogProps) {
             <Alert variant="danger" title={tPages("not-saved")} message={failure} />
           </div>
         )}
+        {unseen && <p className="text-theme-sm text-foreground-muted">{words("preview-failed")}</p>}
         {/* A picture is not mirrored in Persian: its left is at 0 in both directions. */}
-        <div dir="ltr" className="flex justify-center">
+        <div dir="ltr" className={unseen ? "hidden" : "flex justify-center"}>
           {/* The fields below are the way in for a keyboard, so this is not a stop of its own. */}
           <button
             type="button"
@@ -87,6 +91,7 @@ export function FocalDialog({ record, onClose }: CustomDialogProps) {
             <img
               src={asset.variants.full?.url ?? asset.url}
               alt=""
+              onError={() => setUnseen(true)}
               className="rounded-item max-h-80 max-w-full"
             />
             {ready && (

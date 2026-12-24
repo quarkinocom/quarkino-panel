@@ -1,6 +1,6 @@
 "use client";
 
-import { Lock } from "lucide-react";
+import { Lock, Plus } from "lucide-react";
 import { useTranslations } from "next-intl";
 import * as React from "react";
 
@@ -71,6 +71,11 @@ export interface SavedViewsProps extends Omit<React.ComponentPropsWithoutRef<"di
    * never a 0 it was not given.
    */
   counts?: Readonly<Record<string, number | null>>;
+  /**
+   * How many rows the whole list has, on the "all" tab, once it is known.
+   * Unknown is no number, as for a view.
+   */
+  total?: number | null;
 }
 
 const SCOPES: SavedViewScope[] = ["PRIVATE", "ROLE", "ALL"];
@@ -100,6 +105,7 @@ export function SavedViews({
   status = "ready",
   onRetry,
   counts,
+  total,
   className,
   ...props
 }: SavedViewsProps) {
@@ -197,6 +203,63 @@ export function SavedViews({
     );
   }
 
+  const saveAs = (
+    <Popover>
+      <PopoverTrigger asChild>
+        {layout === "tabs" ? (
+          // A small dashed chip at the end of the strip, as the board draws
+          // it: one more thing to do with the tabs, not a tab itself.
+          <Button
+            size="sm"
+            variant="ghost"
+            className="border-border-strong text-foreground-muted rounded-chip my-1 shrink-0 self-center border border-dashed"
+          >
+            <Plus aria-hidden className="size-3.5" />
+            {t("save-this")}
+          </Button>
+        ) : (
+          <Button size="sm" variant="ghost">
+            {t("save-as")}
+          </Button>
+        )}
+      </PopoverTrigger>
+      <PopoverContent className="flex w-72 flex-col gap-2 p-3" label={t("save-as")}>
+        <Input
+          value={name}
+          placeholder={t("name")}
+          aria-label={t("name")}
+          onChange={(event) => setName(event.target.value)}
+        />
+        {store.shared ? (
+          <NativeSelect
+            aria-label={t("scope")}
+            value={scope}
+            onChange={(event) => setScope(event.target.value as SavedViewScope)}
+            className="h-10 ps-3 pe-9 text-sm"
+          >
+            {SCOPES.map((option) => (
+              <option key={option} value={option}>
+                {t(`scope-${option}`)}
+              </option>
+            ))}
+          </NativeSelect>
+        ) : (
+          // Not hidden, and not a scope selector that lies. A store with
+          // nowhere to share to says where the view is going to live.
+          <p className="text-theme-xs text-foreground-subtle">{t("local-only")}</p>
+        )}
+        {refusal && (
+          <p role="alert" className="text-theme-xs text-danger-strong">
+            {refusal}
+          </p>
+        )}
+        <Button size="sm" loading={saving} disabled={!name.trim()} onClick={create}>
+          {t("save")}
+        </Button>
+      </PopoverContent>
+    </Popover>
+  );
+
   const picker =
     layout === "tabs" ? (
       // Buttons that say which is pressed, not tabs: there is one list under
@@ -205,11 +268,16 @@ export function SavedViews({
       <div
         role="group"
         aria-label={t("group-label")}
-        className="border-border-strong no-scrollbar flex max-w-full min-w-0 flex-1 basis-64 gap-6 overflow-x-auto border-b"
+        // A strip under a line on a wide screen; on a phone, pills that
+        // scroll sideways, the chosen one filled, as `Tabs`' page variant.
+        // `relative` so a pill's hidden words (the padlock's "Only me") are
+        // placed, and clipped, inside the scroller: an `sr-only` span is
+        // absolute, and against an ancestor outside it widened the page.
+        className="no-scrollbar md:border-border-strong relative flex max-w-full min-w-0 flex-1 basis-64 gap-2 overflow-x-auto md:gap-6 md:border-b"
       >
         {[null, ...views].map((view) => {
           const pressed = view ? view.id === active?.id : active === null;
-          const count = view ? counts?.[view.id] : undefined;
+          const count = view ? counts?.[view.id] : total;
           return (
             <button
               key={view?.id ?? ""}
@@ -217,14 +285,16 @@ export function SavedViews({
               aria-pressed={pressed}
               onClick={() => onApply(view)}
               className={cn(
-                "text-theme-sm -mb-px inline-flex min-h-10 shrink-0 items-center gap-1.5 border-b-2 px-1 py-2.5",
+                "group/tab text-theme-sm relative inline-flex min-h-10 shrink-0 items-center gap-1.5",
                 "focus-visible:outline-ring focus-visible:outline-2 focus-visible:outline-offset-2",
+                "max-md:rounded-chip max-md:border max-md:px-4",
+                "md:-mb-px md:border-b-2 md:px-1 md:py-2.5",
                 pressed
-                  ? "border-primary text-primary-strong font-medium"
-                  : "text-foreground-muted hover:text-foreground border-transparent",
+                  ? "max-md:bg-foreground max-md:text-surface md:border-primary md:text-primary-strong font-medium max-md:border-transparent"
+                  : "text-foreground-muted hover:text-foreground max-md:bg-surface max-md:border-border-strong md:border-transparent",
               )}
             >
-              <span className="max-w-48 truncate">{view ? view.name : t("no-view")}</span>
+              <span className="max-w-48 truncate">{view ? view.name : t("all")}</span>
               {view?.scope === "PRIVATE" && (
                 <>
                   <Lock aria-hidden className="size-3.5 shrink-0" />{" "}
@@ -240,12 +310,16 @@ export function SavedViews({
               {typeof count === "number" && (
                 <>
                   {" "}
-                  <NumberValue value={count} className={TAB_COUNT_CLASS} />
+                  <NumberValue
+                    value={count}
+                    className={cn(TAB_COUNT_CLASS, pressed && "max-md:text-inherit")}
+                  />
                 </>
               )}
             </button>
           );
         })}
+        {saveAs}
       </div>
     ) : (
       <DropdownMenu>
@@ -306,51 +380,7 @@ export function SavedViews({
         </>
       )}
 
-      <Popover>
-        <PopoverTrigger asChild>
-          <Button
-            size="sm"
-            variant="ghost"
-            className={cn(layout === "tabs" && "border-border-strong border border-dashed")}
-          >
-            {t("save-as")}
-          </Button>
-        </PopoverTrigger>
-        <PopoverContent className="flex w-72 flex-col gap-2 p-3" label={t("save-as")}>
-          <Input
-            value={name}
-            placeholder={t("name")}
-            aria-label={t("name")}
-            onChange={(event) => setName(event.target.value)}
-          />
-          {store.shared ? (
-            <NativeSelect
-              aria-label={t("scope")}
-              value={scope}
-              onChange={(event) => setScope(event.target.value as SavedViewScope)}
-              className="h-10 ps-3 pe-9 text-sm"
-            >
-              {SCOPES.map((option) => (
-                <option key={option} value={option}>
-                  {t(`scope-${option}`)}
-                </option>
-              ))}
-            </NativeSelect>
-          ) : (
-            // Not hidden, and not a scope selector that lies. A store with
-            // nowhere to share to says where the view is going to live.
-            <p className="text-theme-xs text-foreground-subtle">{t("local-only")}</p>
-          )}
-          {refusal && (
-            <p role="alert" className="text-theme-xs text-danger-strong">
-              {refusal}
-            </p>
-          )}
-          <Button size="sm" loading={saving} disabled={!name.trim()} onClick={create}>
-            {t("save")}
-          </Button>
-        </PopoverContent>
-      </Popover>
+      {layout === "menu" && saveAs}
 
       {active?.mine && (
         <DropdownMenu>

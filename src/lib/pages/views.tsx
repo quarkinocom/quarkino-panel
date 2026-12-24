@@ -5,6 +5,7 @@ import * as React from "react";
 
 import { Breadcrumb, type BreadcrumbCrumb } from "@/components/ui/breadcrumb";
 import { Button } from "@/components/ui/button";
+import { ColumnPicker } from "@/components/ui/data-table";
 import { DetailShell } from "@/components/ui/detail-shell";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ErrorState } from "@/components/ui/error-state";
@@ -12,8 +13,10 @@ import { FilterBar, type FilterDefinition } from "@/components/ui/filter-bar";
 import { HeadingLevelProvider } from "@/components/ui/heading-level";
 import type { ListScope } from "@/components/ui/list-scope";
 import { ListShell } from "@/components/ui/list-shell";
+import { ListSort } from "@/components/ui/list-sort";
 import { SkeletonText } from "@/components/ui/skeleton";
 import { useListQueryUrl } from "@/hooks/useListQueryUrl";
+import { useTablePreferences } from "@/hooks/useTablePreferences";
 import { isAppError } from "@/lib/api/app-error";
 import { clearedQuery, isFiltered, withFilter } from "@/lib/api/list-query";
 import { useSession } from "@/lib/api/react/SessionProvider";
@@ -21,7 +24,14 @@ import { formatNumber } from "@/lib/format";
 import type { FormValues } from "@/lib/forms/types";
 
 import { ActionButton, ActionButtons, PageActions } from "./actions";
-import type { AskedAgain, FormBinding, ListBinding, RecordBinding, RecordSource } from "./binding";
+import type {
+  AskedAgain,
+  FormBinding,
+  ListBinding,
+  Reading,
+  RecordBinding,
+  RecordSource,
+} from "./binding";
 import { Chips } from "./cells";
 import { useChoices } from "./choices";
 import { PageBulk, type Ticked } from "./bulk";
@@ -99,7 +109,7 @@ function PageFrame({
 }
 
 export function ListView({ view, binding }: { view: PageListView; binding: ListBinding<unknown> }) {
-  const { t, reading, params, offered } = usePage();
+  const { t, reading, params, offered, config } = usePage();
   const tPages = useTranslations("pages");
   const { session } = useSession();
   const title = t(view.title, params);
@@ -114,6 +124,17 @@ export function ListView({ view, binding }: { view: PageListView; binding: ListB
   const { query, setQuery } = saved;
   const rows = useRows(binding, query);
   const { result, error, endpoint } = rows;
+  const [arranged, arrange] = useTablePreferences(`${config.id}:${view.path}`);
+  const listed = view.columns.filter(({ id }) => binding.columns[id] !== undefined);
+  const sorts = listed.flatMap(({ id, label }) => {
+    const field = binding.columns[id]?.sort;
+    return field && endpoint.sortable?.includes(field) ? [{ field, label: t(label) }] : [];
+  });
+  // The whole list's count, for the "all" tab: read whenever the list shows
+  // all of it, and kept while a view narrows it.
+  const [whole, setWhole] = React.useState<number>();
+  const counted = saved.everything ? result?.total : undefined;
+  if (counted !== undefined && counted !== whole) setWhole(counted);
 
   const [ticked, setTicked] = React.useState<Ticked>(new Map());
   const here = new Map(
@@ -276,7 +297,7 @@ export function ListView({ view, binding }: { view: PageListView; binding: ListB
     >
       <div className="flex flex-col gap-4">
         {binding.Above && <binding.Above query={query} onQueryChange={setQuery} />}
-        {saved.bar}
+        {saved.bar?.(whole)}
         {searchable && (
           <FilterBar
             filters={filters}
@@ -286,6 +307,24 @@ export function ListView({ view, binding }: { view: PageListView; binding: ListB
             resultCount={result?.total}
             searchPlaceholder={view.search && t(view.search)}
             searching={rows.isFetching}
+            // A phone orders its cards from the line above them, and has no columns to pick.
+            end={
+              <div className="flex items-center gap-2 max-md:hidden">
+                <ListSort
+                  fields={sorts}
+                  query={query}
+                  onQueryChange={setQuery}
+                  disabled={!result}
+                />
+                <ColumnPicker
+                  iconOnly
+                  columns={listed.map(({ id, label }) => ({ id, header: t(label) }))}
+                  preferences={arranged}
+                  onChange={arrange}
+                  lockedId={listed[0]?.id}
+                />
+              </div>
+            }
           />
         )}
         {bulk && (
@@ -316,6 +355,7 @@ export function ListView({ view, binding }: { view: PageListView; binding: ListB
             rows={rows}
             query={query}
             onQueryChange={setQuery}
+            columnPreferences={searchable ? { value: arranged, onChange: arrange } : undefined}
             empty={emptyHere}
             emptyFiltered={
               <EmptyState
@@ -338,6 +378,21 @@ export function ListView({ view, binding }: { view: PageListView; binding: ListB
       </div>
     </ListShell>
   );
+}
+
+/** Asks a binding's `useClosed`, as a hook, for one record. */
+function Closable<T>({
+  useClosed,
+  record,
+  reading,
+  children,
+}: {
+  useClosed: (record: T, reading: Reading) => string | null | undefined;
+  record: T;
+  reading: Reading;
+  children: (closed: string | null | undefined) => React.ReactNode;
+}) {
+  return <>{children(useClosed(record, reading))}</>;
 }
 
 /** The count beside a tab's name, once it is read. */
@@ -471,13 +526,33 @@ export function RecordView({
   // A page of blocks is one page: a single tab would lead only to itself.
   if (ready && view.kind === "blocks" && own.length === 1 && links.length === 0) {
     const [only] = own;
-    return (
+    const page = (
       <PageFrame view={view} title={title} subject={subject}>
         <PageColumns
           main={blocks(only!.id, only!.main)}
           side={only!.side && blocks(only!.id, only!.side)}
         />
       </PageFrame>
+    );
+    if (!binding.useClosed) return page;
+    return (
+      <Closable useClosed={binding.useClosed} record={record} reading={reading}>
+        {(closed) =>
+          closed === null ? (
+            page
+          ) : (
+            // Nothing to do here for this record: what is said is why, and
+            // nothing is offered that would only be refused.
+            <PageFrame view={{ ...view, actions: undefined, more: undefined }} title={title}>
+              {closed === undefined ? (
+                <SkeletonText lines={3} />
+              ) : (
+                <EmptyState title={closed} action={null} />
+              )}
+            </PageFrame>
+          )
+        }
+      </Closable>
     );
   }
   if (ready && view.callout) {

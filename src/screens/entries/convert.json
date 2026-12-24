@@ -235,6 +235,14 @@
         "to": "view:detail"
       },
       "why": "The reference is taken away on that page."
+    },
+    {
+      "to": "views.list.bulk",
+      "entry": {
+        "label": ["برداشتن برچسب", "Remove a label"],
+        "icon": "tags"
+      },
+      "why": "Core's bulk actions for entries take a label off as well as put one on."
     }
   ],
   "omit": [
@@ -249,10 +257,6 @@
     {
       "at": "views.list.filters.published",
       "why": "The panel's date range asks by the day of creation, which has a filter of its own."
-    },
-    {
-      "at": "views.list.bulk.label",
-      "why": "A label is chosen first, and the bar has nothing to choose one with."
     },
     {
       "at": "dialogs.bulkPublish",
@@ -617,7 +621,8 @@
     "dialogs.editBlock.title": ["ویرایش بلوک «{name}»", "Edit the “{name}” block"],
     "views.layout.title": ["چیدمان صفحه", "Page layout"],
     "views.versions.title": ["نسخه‌ها", "Versions"],
-    "views.list.columns.loc.label": ["زبان", "Language"]
+    "views.list.columns.loc.label": ["زبان", "Language"],
+    "views.list.bulk.label.label": ["افزودن برچسب", "Apply a label"]
   },
   "ids": {
     "views.detail.tabs.content.main.article-fields": "fields",
@@ -629,6 +634,66 @@
     {
       "at": "views.list.actions.0",
       "why": "The trash is the same list asked for the deleted ones, and the contract asks only for the right to list."
+    },
+    {
+      "at": "views.detail.more.6",
+      "why": "An entry's rows belong to the entry, so the contract guards them with the entry's own type-scoped right (content.<type>.view), not the right over content types themselves."
+    },
+    {
+      "at": "views.detail.tabs.2.main.1.actions.0",
+      "why": "An entry's prices belong to the entry, so the contract guards them with the entry's own type-scoped right (content.<type>.view), not the right over content types themselves."
+    },
+    {
+      "at": "views.detail.tabs.2.main.1.add",
+      "why": "An entry's prices belong to the entry, so the contract guards them with the entry's own type-scoped right (content.<type>.edit), not the right over content types themselves."
+    },
+    {
+      "at": "views.detail.tabs.2.main.1.rowActions.1",
+      "why": "An entry's prices belong to the entry, so the contract guards them with the entry's own type-scoped right (content.<type>.destroy), not the right over content types themselves."
+    },
+    {
+      "at": "views.layout.actions.0",
+      "why": "An entry's rows belong to the entry, so the contract guards them with the entry's own type-scoped right (content.<type>.edit), not the right over content types themselves."
+    },
+    {
+      "at": "views.layout.actions.1",
+      "why": "An entry's rows belong to the entry, so the contract guards them with the entry's own type-scoped right (content.<type>.edit), not the right over content types themselves."
+    },
+    {
+      "at": "views.layout.actions.3",
+      "why": "Adding a row edits the entry it belongs to, so the contract asks for the entry's type-scoped edit right (content.<type>.edit), not the right to create content types."
+    },
+    {
+      "at": "views.layout.more.0",
+      "why": "An entry's rows belong to the entry, so the contract guards them with the entry's own type-scoped right (content.<type>.view), not the right over content types themselves."
+    },
+    {
+      "at": "views.layout.blocks.1.actions.0",
+      "why": "An entry's rows belong to the entry, so the contract guards them with the entry's own type-scoped right (content.<type>.edit), not the right over content types themselves."
+    },
+    {
+      "at": "views.layout.blocks.2.rowActions.0",
+      "why": "An entry's rows belong to the entry, so the contract guards them with the entry's own type-scoped right (content.<type>.edit), not the right over content types themselves."
+    },
+    {
+      "at": "views.layout.blocks.2.rowActions.1",
+      "why": "An entry's rows belong to the entry, so the contract guards them with the entry's own type-scoped right (content.<type>.edit), not the right over content types themselves."
+    },
+    {
+      "at": "views.layout.blocks.2.rowActions.2",
+      "why": "An entry's rows belong to the entry, so the contract guards them with the entry's own type-scoped right (content.<type>.destroy), not the right over content types themselves."
+    },
+    {
+      "at": "views.layout.blocks.3.rowActions.1",
+      "why": "An entry's rows belong to the entry, so the contract guards them with the entry's own type-scoped right (content.<type>.edit), not the right over content types themselves."
+    },
+    {
+      "at": "views.layout.blocks.3.rowActions.2",
+      "why": "An entry's rows belong to the entry, so the contract guards them with the entry's own type-scoped right (content.<type>.edit), not the right over content types themselves."
+    },
+    {
+      "at": "views.layout.blocks.3.rowActions.3",
+      "why": "An entry's rows belong to the entry, so the contract guards them with the entry's own type-scoped right (content.<type>.edit), not the right over content types themselves."
     }
   ],
   "words": {
@@ -817,6 +882,15 @@
     "shape-8-4": ["پهن و باریک", "Wide, then narrow"],
     "shape-4-8": ["باریک و پهن", "Narrow, then wide"],
     "shape-9-3": ["پهن‌تر و باریک‌تر", "Very wide, then narrow"],
-    "shape-3-9": ["باریک‌تر و پهن‌تر", "Narrow, then very wide"]
+    "shape-3-9": ["باریک‌تر و پهن‌تر", "Narrow, then very wide"],
+    "bulk-label": ["برچسب", "Label"],
+    "preset-drafts": ["پیش‌نویس", "Drafts"],
+    "preset-published": ["منتشرشده", "Published"],
+    "preset-templates": ["الگوها", "Templates"],
+    "preset-mine": ["نوشته‌های من", "My entries"],
+    "layout-closed": [
+      "نوع «{type}» با چیدمان سطر و ستون ساخته نمی‌شود، پس این نوشته چیدمانی ندارد. اگر لازم است، چیدمان را در تنظیمات همین نوع روشن کنید.",
+      "The type “{type}” is not built of rows and columns, so this entry has no layout. Turn the layout on in the type’s settings if it needs one."
+    ]
   }
 }

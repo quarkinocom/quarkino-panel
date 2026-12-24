@@ -14,11 +14,19 @@
     },
     {
       "at": "dialogs.bulkStatus",
-      "why": "The bar over the rows asks for read and unread itself; a status move takes a status the bar has no field for."
+      "why": "The bulk bar asks for the new status itself, before it runs."
+    },
+    {
+      "at": "dialogs.bulkRead",
+      "why": "Marking read or unread asks nothing, and the bar says what was done, row by row."
     },
     {
       "at": "views.list.filters.sender-s-account",
       "why": "The sender's account is picked from every account, and a list filter takes fixed choices only."
+    },
+    {
+      "at": "views.list.empty.action",
+      "why": "It names no operation, so nothing would hide it from a role that may not open the forms; an action that leads elsewhere is gated only by its operation."
     },
     {
       "at": "views.detail.tabs.message.side.sender.actions.open-the-person",
@@ -59,18 +67,6 @@
     {
       "at": "dialogs.export.callout",
       "why": "What an export leaves out for someone without the personal-data right is not in the contract."
-    },
-    {
-      "at": "views.list.bulk.set-status",
-      "why": "Core's set_status takes the status as a parameter, and the bulk bar sends an act with no parameters."
-    },
-    {
-      "at": "dialogs.bulkRead",
-      "why": "The bar over the rows asks, and says what came of each one."
-    },
-    {
-      "at": "views.list.empty.action",
-      "why": "It names no operation, so nothing would hide it from a role that may not open the forms; an action that leads elsewhere is gated only by its operation."
     }
   ],
   "text": {
@@ -121,7 +117,8 @@
     "leads": [
       "{count, plural, one {یک پیام} other {# پیام}}",
       "{count, plural, one {one lead} other {# leads}}"
-    ]
+    ],
+    "bulk-status": ["وضعیت تازه", "New status"]
   },
   "add": [
     {

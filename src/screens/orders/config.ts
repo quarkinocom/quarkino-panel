@@ -821,6 +821,7 @@ export const config: PageConfig = {
                   kind: "chip",
                 },
               ],
+              foot: "add-a-piece",
             },
           ],
           side: [

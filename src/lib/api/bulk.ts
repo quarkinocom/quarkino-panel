@@ -38,6 +38,25 @@ export interface BulkRunOptions {
   dryRun?: boolean;
   /** Attributable, where the action requires it. */
   reason?: string;
+  /** What the action asked for before it ran, by the server's own names. */
+  params?: Readonly<Record<string, string>>;
+}
+
+/**
+ * A value an action needs before it can run: a status to set, a label to
+ * apply. Named by the server's parameter, labelled in the caller's words.
+ */
+export interface BulkAsk {
+  /** The key it is sent under in `params`. */
+  key: string;
+  label: string;
+  /** `select` offers `options`; `text` is typed. */
+  kind: "select" | "text";
+  options?: readonly { value: string; label: string }[];
+  /** The options are still being read. */
+  loading?: boolean;
+  /** Left out, it is required: an action does not ask for what it can go without. */
+  optional?: boolean;
 }
 
 /**
@@ -62,6 +81,8 @@ export interface BulkAction {
   requiresReason?: boolean;
   /** The endpoint accepts `dryRun` for this action, so a preview is offered. */
   supportsDryRun?: boolean;
+  /** What it asks for before it runs, sent as `params`. */
+  asks?: readonly BulkAsk[];
 }
 
 /**

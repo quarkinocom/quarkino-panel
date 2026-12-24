@@ -8,7 +8,7 @@ import { DataTable } from "@/components/ui/data-table";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ErrorState } from "@/components/ui/error-state";
 import { FactList } from "@/components/ui/fact-list";
-import { Heading, HeadingLevelProvider } from "@/components/ui/heading-level";
+import { Heading, HeadingLevelProvider, useHeadingLevel } from "@/components/ui/heading-level";
 import {
   Item,
   ItemActions,
@@ -145,19 +145,42 @@ function WithRecord({
   return children(asked.record);
 }
 
+/**
+ * A table block is one card, as the boards draw it: its title and what narrows
+ * it inside the card's head, the link that adds one more at its foot.
+ */
 function TableBlock({
   block,
   binding,
   empty,
+  subject,
 }: {
   block: BlockOf<"table">;
   binding: TableBlockBinding<unknown>;
   empty: React.ReactNode;
+  subject: Subject;
 }) {
   const { t } = usePage();
+  const tPages = useTranslations("pages");
+  const level = useHeadingLevel();
   const [query, setQuery] = React.useState(() => emptyListQuery(TABLE_ROWS));
   const rows = useRows(binding, query);
-  return (
+  const foot = block.foot ? block.actions?.find((action) => action.id === block.foot) : undefined;
+  const others = block.actions?.filter((action) => action !== foot);
+  const header =
+    block.title || others?.length ? (
+      <>
+        {block.title && (
+          <Heading level={level} className="text-theme-sm text-foreground font-semibold">
+            {t(block.title)}
+          </Heading>
+        )}
+        <div className="flex flex-wrap items-center gap-2">
+          <ActionButtons actions={others} subject={subject} />
+        </div>
+      </>
+    ) : undefined;
+  const body = (
     <PageTable
       source={binding}
       columns={block.columns}
@@ -169,7 +192,22 @@ function TableBlock({
       query={query}
       onQueryChange={setQuery}
       empty={empty}
+      header={header}
+      footer={foot && <ActionButton action={foot} subject={subject} look="link" />}
     />
+  );
+  return (
+    <div className="flex min-w-0 flex-col gap-3">
+      <BlockBoundary
+        fallback={<ErrorState title={tPages("unreadable")} message={tPages("unreadable-body")} />}
+      >
+        {/* The rows' own headings sit under the card's title. */}
+        <HeadingLevelProvider level="nested">{body}</HeadingLevelProvider>
+      </BlockBoundary>
+      {block.note && (
+        <p className="text-theme-sm text-foreground-muted leading-prose">{t(block.note)}</p>
+      )}
+    </div>
   );
 }
 
@@ -426,10 +464,19 @@ export function PageBlockView({
     />
   );
 
+  // Its own card holds its title and its actions, so no frame goes round it.
+  if (block.type === "table" && binding?.kind === "table") {
+    return (
+      <TableBlock
+        block={block}
+        binding={binding}
+        empty={nothing(binding.empty)}
+        subject={subject}
+      />
+    );
+  }
+
   const body = (): React.ReactNode => {
-    if (block.type === "table" && binding?.kind === "table") {
-      return <TableBlock block={block} binding={binding} empty={nothing(binding.empty)} />;
-    }
     if (block.type === "timeline" && binding?.kind === "timeline") {
       return <TimelineBlock block={block} binding={binding} empty={nothing(binding.empty)} />;
     }

@@ -102,6 +102,28 @@ export const config: PageConfig = {
           to: "dialog:assign",
         },
       ],
+      bulk: [
+        {
+          id: "set-status",
+          label: "views.list.bulk.set-status.label",
+          icon: "flag",
+          primary: true,
+          operation: runBulkAction,
+        },
+        {
+          id: "label",
+          label: "views.list.bulk.label.label",
+          icon: "tags",
+          operation: runBulkAction,
+          toast: "views.list.bulk.label.toast",
+        },
+        {
+          id: "remove-a-label",
+          label: "views.list.bulk.remove-a-label.label",
+          icon: "tags",
+          operation: runBulkAction,
+        },
+      ],
       open: "view:detail",
       empty: {
         title: "views.list.empty.title",

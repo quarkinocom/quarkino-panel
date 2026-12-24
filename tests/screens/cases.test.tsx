@@ -92,6 +92,32 @@ test("the screen is Persian for a Persian reader", async () => {
   assert.ok(await screen.findByRole("button", { name: "تغییر وضعیت" }));
 });
 
+test("cases are set to a status of their type many at once, with a note", async () => {
+  const { sent } = renderScreen(<CasesScreen view="list" />, as);
+  const row = await screen.findByRole("row", { name: /CASE-9HB4ZQ2N/ });
+  fireEvent.click(within(row).getByRole("checkbox"));
+  fireEvent.click(await screen.findByRole("button", { name: "Set the status" }));
+  const dialog = await screen.findByRole("dialog");
+  // The statuses are those of the first case ticked, read from it.
+  await within(dialog).findByRole("option", { name: "closed" });
+  fireEvent.change(within(dialog).getByLabelText(/^New status/), { target: { value: "closed" } });
+  fireEvent.change(within(dialog).getByLabelText(/^Note/), { target: { value: "Batch closed" } });
+  fireEvent.submit(
+    within(dialog)
+      .getByLabelText(/^New status/)
+      .closest("form")!,
+  );
+  await waitFor(() => assert.equal(writes(sent).length, 1));
+  assert.deepEqual(writes(sent)[0], {
+    call: "POST /admin/bulk/cases",
+    body: {
+      action: "set_status",
+      ids: ["case_1"],
+      params: { status: "closed", note: "Batch closed" },
+    },
+  });
+});
+
 test("the note on case documents leads to the cases only for a role that may open them", async () => {
   const first = renderScreen(<CaseDocumentsNote />, { permissions: ["cases.*"] });
   assert.ok(await screen.findByRole("link", { name: "Open the cases" }));

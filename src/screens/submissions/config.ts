@@ -154,6 +154,13 @@ export const config: PageConfig = {
           icon: "mail",
           operation: runBulkAction,
         },
+        {
+          id: "set-status",
+          label: "views.list.bulk.set-status.label",
+          icon: "flag",
+          primary: true,
+          operation: runBulkAction,
+        },
       ],
       open: "view:detail",
       empty: {

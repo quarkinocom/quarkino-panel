@@ -107,54 +107,6 @@ test("the list is asked for a form by its slug", async () => {
   assert.equal(asked?.query?.formSlug, "contact");
 });
 
-test("leads are marked read many at once through core's bulk resource for them", async () => {
-  const { sent } = renderScreen(<SubmissionsScreen view="list" />, {
-    ...as,
-    answer: ({ method, path, body }) => {
-      if (method === "GET" && /^\/admin\/bulk\/submissions\/actions\/?$/.test(path))
-        return {
-          ok: true,
-          status: 200,
-          body: {
-            actions: ["mark_read", "mark_unread", "set_status"].map((action) => ({
-              action,
-              label: action,
-            })),
-          },
-        };
-      if (method === "POST" && /^\/admin\/bulk\/submissions\/?$/.test(path)) {
-        const { ids, action } = body as { ids: string[]; action: string };
-        return {
-          ok: true,
-          status: 200,
-          body: {
-            action,
-            processed: ids.length,
-            succeeded: ids.length,
-            failed: 0,
-            dryRun: false,
-            results: ids.map((id) => ({ id, ok: true })),
-          },
-        };
-      }
-      return null;
-    },
-  });
-  const rows = await screen.findAllByRole("checkbox", { name: /Select/ });
-  fireEvent.click(rows.at(-1)!);
-  assert.equal(screen.queryByRole("button", { name: "Set status" }), null);
-  fireEvent.click(await screen.findByRole("button", { name: "Mark read" }));
-  const confirm = screen.queryByRole("alertdialog");
-  if (confirm) fireEvent.click(within(confirm).getByRole("button", { name: "Mark read" }));
-  await waitFor(() =>
-    assert.ok(
-      sent.some(({ method, path }) => method === "POST" && /\/admin\/bulk\/submissions/.test(path)),
-    ),
-  );
-  const run = sent.find(({ method }) => method === "POST")!;
-  assert.equal((run.body as { action: string }).action, "mark_read");
-});
-
 test("a lead sent while signed in leads to the sender's account", async () => {
   renderScreen(<SubmissionsScreen view="detail" params={{ id: "lead_open" }} />, {
     permissions: [...as.permissions, "users.view"],
@@ -173,6 +125,37 @@ test("a lead sent without an account, or to a role that may not read accounts, o
   renderScreen(<SubmissionsScreen view="detail" params={{ id: "lead_open" }} />, as);
   await screen.findByText("Sender");
   assert.equal(screen.queryByText("Open the account"), null);
+});
+
+test("leads are set to a status many at once, the status asked for first and sent as params", async () => {
+  const { sent } = renderScreen(<SubmissionsScreen view="list" />, as);
+  const row = await screen.findByRole("row", { name: /Sample Sender/ });
+  fireEvent.click(within(row).getByRole("checkbox"));
+  fireEvent.click(await screen.findByRole("button", { name: "Set status" }));
+  const dialog = await screen.findByRole("dialog");
+  const status = within(dialog).getByLabelText(/^New status/) as HTMLSelectElement;
+  assert.deepEqual(
+    [...status.options].slice(1).map((option) => option.value),
+    ["NEW", "IN_PROGRESS", "CLOSED", "ARCHIVED"],
+  );
+  fireEvent.change(status, { target: { value: "CLOSED" } });
+  fireEvent.submit(status.closest("form")!);
+  await waitFor(() => assert.equal(writes(sent).length, 1));
+  assert.equal(call(writes(sent)[0]!), "POST /admin/bulk/submissions");
+  assert.deepEqual(writes(sent)[0]!.body, {
+    action: "set_status",
+    ids: ["lead_new"],
+    params: { status: "CLOSED" },
+  });
+});
+
+test("marking leads read asks nothing, and sends no params", async () => {
+  const { sent } = renderScreen(<SubmissionsScreen view="list" />, as);
+  const row = await screen.findByRole("row", { name: /Sample Sender/ });
+  fireEvent.click(within(row).getByRole("checkbox"));
+  fireEvent.click(await screen.findByRole("button", { name: "Mark read" }));
+  await waitFor(() => assert.equal(writes(sent).length, 1));
+  assert.deepEqual(writes(sent)[0]!.body, { action: "mark_read", ids: ["lead_new"] });
 });
 
 test("the form filter is offered only to a role that may read the forms", async () => {

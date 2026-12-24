@@ -211,6 +211,7 @@ export const config: PageConfig = {
                   to: "dialog:remove",
                 },
               ],
+              foot: "add-a-member-at-the-end",
             },
           ],
           side: [

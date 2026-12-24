@@ -4,9 +4,15 @@ import { useTranslations } from "next-intl";
 import { BulkActionBar } from "@/components/ui/bulk-actions";
 import { useToast } from "@/components/ui/toast";
 import { isAppError } from "@/lib/api/app-error";
-import { summariseBulk, type BulkAction, type BulkRecordResult } from "@/lib/api/bulk";
+import {
+  summariseBulk,
+  type BulkAction,
+  type BulkAsk,
+  type BulkRecordResult,
+} from "@/lib/api/bulk";
 
 import type { BulkBinding } from "./binding";
+import { useChoices } from "./choices";
 import { usePage, useRecord } from "./PageProvider";
 import type { PageAction } from "./schema";
 
@@ -45,10 +51,43 @@ export function PageBulk({
     ticked.size > 0 ? { operation: binding.offered, params: () => binding.params } : undefined,
   );
 
+  // The options of what the acts ask for, read once there is something ticked.
+  const first = ticked.keys().next().value;
+  const sources = Object.entries(binding.asks ?? {}).flatMap(([act, asks]) =>
+    asks.flatMap((ask) =>
+      ask.choices && ticked.size > 0 && (!ask.ofFirst || first !== undefined)
+        ? [
+            {
+              id: `${act}.${ask.key}`,
+              choices: ask.ofFirst
+                ? { ...ask.choices, params: () => ({ ...binding.params, id: first! }) }
+                : ask.choices,
+            },
+          ]
+        : [],
+    ),
+  );
+  const { byId, pending } = useChoices(sources);
+
   const actions = acts.flatMap((act): BulkAction[] => {
     const action = binding.acts[act.id];
     if (!action || !allowed?.actions.some((one) => one.action === action)) return [];
-    return [{ action, label: t(act.label), destructive: act.tone === "danger" }];
+    const asks = (binding.asks?.[act.id] ?? []).map((ask): BulkAsk => ({
+      key: ask.key,
+      label: reading.words(ask.label),
+      kind: ask.kind ?? "select",
+      options: [...(ask.options?.(reading) ?? []), ...(byId[`${act.id}.${ask.key}`] ?? [])],
+      loading: ask.choices !== undefined && pending,
+      optional: ask.optional,
+    }));
+    return [
+      {
+        action,
+        label: t(act.label),
+        destructive: act.tone === "danger",
+        ...(asks.length ? { asks } : {}),
+      },
+    ];
   });
 
   return (
@@ -58,13 +97,13 @@ export function PageBulk({
       actions={actions}
       subject={(count) => reading.words(binding.subject, { count })}
       onClear={() => onTicked(new Set())}
-      onRun={async ({ action }) => {
+      onRun={async ({ action }, { params }) => {
         const results: BulkRecordResult[] = [];
         for (const ids of batches([...ticked.keys()], binding.most)) {
           try {
             const answer = await perform(binding.operation, {
               params: binding.params,
-              body: { action, ids },
+              body: { action, ids, ...(params ? { params } : {}) },
             });
             if (isResults(answer)) results.push(...answer.results);
           } catch (error) {

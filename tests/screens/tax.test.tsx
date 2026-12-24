@@ -209,3 +209,15 @@ test("a part the server sends without its kind is an add-on, as the server takes
   const row = await screen.findByRole("row", { name: /vat/ });
   assert.ok(within(row).getByText("Add-on"));
 });
+
+test("the rates sit in one card: their title at its head and a new rate at its foot", async () => {
+  renderScreen(hub, as);
+  const table = await screen.findByRole("table", { name: "Rates" });
+  const card = table.closest("section")!;
+  assert.ok(card.classList.contains("rounded-surface"), "the rates are not in a card");
+  assert.ok(within(card).getByRole("heading", { name: "Rates" }));
+  // The page's own button stays in its header; the card's is the link at its foot.
+  const foot = within(card).getByRole("link", { name: /New rate/ });
+  assert.ok(table.compareDocumentPosition(foot) & foot.DOCUMENT_POSITION_FOLLOWING);
+  assert.equal(screen.getAllByRole("link", { name: /New rate/ }).length, 2);
+});

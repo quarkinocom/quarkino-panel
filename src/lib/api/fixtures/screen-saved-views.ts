@@ -36,13 +36,28 @@ const seed = (): View[] => [
     createdAt: STAMP,
     updatedAt: STAMP,
   },
+  {
+    id: "svw_drafts",
+    resource: "entries",
+    name: "Spring drafts",
+    query: { filters: { status: "DRAFT" } },
+    scope: "ALL",
+    isDefault: false,
+    mine: false,
+    createdAt: STAMP,
+    updatedAt: STAMP,
+  },
 ];
 
 /**
  * What `withCounts` adds: a number for a view its list counted, and null for
  * one the server could not count, which is not the same as none.
  */
-const COUNTS: Readonly<Record<string, number | null>> = { svw_admins: 2, svw_customers: null };
+const COUNTS: Readonly<Record<string, number | null>> = {
+  svw_admins: 2,
+  svw_customers: null,
+  svw_drafts: 3,
+};
 
 /** As core checks a view's named query on save: `sort` is the list's own string. */
 const misshapen = (query: unknown) => {
