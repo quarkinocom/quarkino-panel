@@ -104,7 +104,7 @@ export function Cell({ kind, value }: { kind: ColumnKind; value: CellValue }) {
           >
             {/* In the page's direction, a Latin key in it isolated: `<bdi>` would
                 turn a Persian line that opens on one left to right. */}
-            {displayText(one.subtitle, { locale })}
+            <span>{displayText(one.subtitle, { locale })}</span>
           </span>
         )}
       </span>
