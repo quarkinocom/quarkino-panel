@@ -60,7 +60,11 @@
     "symbol-before": ["{symbol} (قبل)", "{symbol} (before)"],
     "symbol-after": ["{symbol} (بعد)", "{symbol} (after)"],
     "sample-before": ["{symbol}{amount}", "{symbol}{amount}"],
-    "sample-after": ["{amount} {symbol}", "{amount} {symbol}"]
+    "sample-after": ["{amount} {symbol}", "{amount} {symbol}"],
+    "count-total": [
+      "{count, plural, other {# ارز}}",
+      "{count, plural, one {# currency} other {# currencies}}"
+    ]
   },
   "kinds": [
     {

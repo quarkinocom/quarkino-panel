@@ -7807,6 +7807,18 @@
               "note": "Each save of the questions replaces the whole set."
             }
           },
+          "more": {
+            "disable": {
+              "label": "Disable"
+            },
+            "back-to-draft": {
+              "label": "Back to draft",
+              "toast": "Back to draft; the public address is closed"
+            },
+            "delete-form": {
+              "label": "Delete"
+            }
+          },
           "sections": {
             "basics": {
               "title": "Basics",
@@ -7877,18 +7889,6 @@
           "submit": {
             "label": "Save",
             "toast": "Form saved"
-          },
-          "more": {
-            "disable": {
-              "label": "Disable"
-            },
-            "back-to-draft": {
-              "label": "Back to draft",
-              "toast": "Back to draft; the public address is closed"
-            },
-            "delete-form": {
-              "label": "Delete"
-            }
           }
         },
         "form": {
@@ -7985,6 +7985,11 @@
               "body": "This question is shared by every form that uses it, and a change to it reaches all of them."
             }
           },
+          "more": {
+            "delete": {
+              "label": "Delete"
+            }
+          },
           "sections": {
             "question": {
               "title": "Question",
@@ -8052,11 +8057,6 @@
           "submit": {
             "label": "Save question",
             "toast": "Question saved"
-          },
-          "more": {
-            "delete": {
-              "label": "Delete"
-            }
           }
         }
       },

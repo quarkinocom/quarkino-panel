@@ -135,7 +135,11 @@
     ],
     "bulk-status": ["وضعیت تازه", "New status"],
     "bulk-note": ["یادداشت", "Note"],
-    "bulk-label": ["برچسب", "Label"]
+    "bulk-label": ["برچسب", "Label"],
+    "count-total": [
+      "{count, plural, other {# پرونده}}",
+      "{count, plural, one {# case} other {# cases}}"
+    ]
   },
   "add": [
     {

@@ -723,7 +723,11 @@
       "شرطی روی سبد ندارد: کد روی همهٔ سبد کار می‌کند.",
       "Nothing about the cart: the code works on the whole cart."
     ],
-    "rules.cart.add": ["افزودن شرط سبد", "Add a cart condition"]
+    "rules.cart.add": ["افزودن شرط سبد", "Add a cart condition"],
+    "count-total": [
+      "{count, plural, other {# کد}}",
+      "{count, plural, one {# code} other {# codes}}"
+    ]
   },
   "add": [
     {

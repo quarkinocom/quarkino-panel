@@ -186,6 +186,10 @@
     "preview-failed": [
       "تصویر این فایل بارگیری نشد. خود فایل سر جایش است.",
       "The picture of this file could not be loaded. The file itself is still there."
+    ],
+    "count-total": [
+      "{count, plural, other {# فایل}}",
+      "{count, plural, one {# file} other {# files}}"
     ]
   }
 }

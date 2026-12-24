@@ -87,6 +87,14 @@
     "close": ["بستن", "Close"],
     "confirm": ["تأیید", "Confirm"],
     "reject": ["رد کردن", "Reject"],
-    "unknown-payer": ["پرداخت‌کننده نامشخص", "Unknown payer"]
+    "unknown-payer": ["پرداخت‌کننده نامشخص", "Unknown payer"],
+    "count-total": [
+      "{count, plural, other {# پرداخت}}",
+      "{count, plural, one {# payment} other {# payments}}"
+    ],
+    "count-to-review": [
+      "{count, plural, other {# رسید منتظر بررسی}}",
+      "{count, plural, one {# receipt to review} other {# receipts to review}}"
+    ]
   }
 }

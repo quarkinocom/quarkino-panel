@@ -90,6 +90,10 @@
       "{key} · اعتبار به {currency} · ساخته‌شده {date}",
       "{key} · credit in {currency} · created {date}"
     ],
-    "no-store": ["بدون فروشگاه", "No store"]
+    "no-store": ["بدون فروشگاه", "No store"],
+    "count-total": [
+      "{count, plural, other {# بسته}}",
+      "{count, plural, one {# product} other {# products}}"
+    ]
   }
 }

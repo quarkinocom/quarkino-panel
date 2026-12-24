@@ -746,6 +746,15 @@
     "subject-unsent": [
       "همراه پیام فرستاده نمی‌شود و فقط برای شناختن این متن در پنل است. حداکثر ۳۰۰ نویسه.",
       "Not sent with the message: it is how this text is told apart in the panel. Up to 300 characters."
+    ],
+    "count-total": [
+      "{count, plural, other {# کانال}}",
+      "{count, plural, one {# channel} other {# channels}}"
+    ],
+    "count-active": ["{count, plural, other {# فعال}}", "{count, plural, other {# active}}"],
+    "count-reminders": [
+      "{count, plural, other {# یادآور}}",
+      "{count, plural, one {# reminder} other {# reminders}}"
     ]
   }
 }

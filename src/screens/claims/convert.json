@@ -227,7 +227,15 @@
       "{count, plural, other {# روز}}",
       "{count, plural, one {# day} other {# days}}"
     ],
-    "line-bought": ["{title} · {count, number} خریده", "{title} · {count, number} bought"]
+    "line-bought": ["{title} · {count, number} خریده", "{title} · {count, number} bought"],
+    "count-total": [
+      "{count, plural, other {# مرجوعی}}",
+      "{count, plural, one {# return} other {# returns}}"
+    ],
+    "count-received": [
+      "{count, plural, other {# رسیده و منتظر بازبینی}}",
+      "{count, plural, other {# received and waiting}}"
+    ]
   },
   "add": [
     {

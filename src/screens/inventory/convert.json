@@ -530,7 +530,18 @@
     "reason-name.delivery": ["تحویل از تأمین‌کننده", "Supplier delivery"],
     "reason-name.damaged": ["آسیب‌دیده", "Damaged"],
     "reason-name.lost": ["گم‌شده", "Lost"],
-    "reason-name.stolen": ["سرقت‌شده", "Stolen"]
+    "reason-name.stolen": ["سرقت‌شده", "Stolen"],
+    "count-total": [
+      "{count, plural, other {# واحد}}",
+      "{count, plural, one {# unit} other {# units}}"
+    ],
+    "count-low": ["{count, plural, other {# کم}}", "{count, plural, other {# low}}"],
+    "count-out": ["{count, plural, other {# تمام‌شده}}", "{count, plural, other {# out}}"],
+    "count-stocktakes": [
+      "{count, plural, other {# شمارش}}",
+      "{count, plural, one {# stocktake} other {# stocktakes}}"
+    ],
+    "count-open-stocktakes": ["{count, plural, other {# باز}}", "{count, plural, other {# open}}"]
   },
   "add": [
     {

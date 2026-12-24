@@ -140,6 +140,10 @@
     "acting-in": [
       "هر مقدار جداگانه ذخیره می‌شود. در سازمان «{name}» کار می‌کنید: مقدارهای قابل بازنویسی فقط برای این سازمان عوض می‌شوند.",
       "Each value is saved on its own. You are acting in “{name}”: overridable values change for this organisation only."
+    ],
+    "count-total": [
+      "{count, plural, other {# تنظیم}}",
+      "{count, plural, one {# setting} other {# settings}}"
     ]
   }
 }

@@ -104,6 +104,10 @@
     "key-and-count": [
       "{key} · {count, number} فایل پذیرفته",
       "{key} · {count, plural, one {# file accepted} other {# files accepted}}"
+    ],
+    "count-total": [
+      "{count, plural, other {# سیاست}}",
+      "{count, plural, one {# policy} other {# policies}}"
     ]
   },
   "add": [

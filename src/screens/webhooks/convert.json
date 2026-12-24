@@ -120,6 +120,10 @@
       "The payload and the receiver’s body are not here. See the event’s schema under Subscribable events."
     ],
     "copy": ["رونوشت", "Copy"],
-    "copied": ["رونوشت شد", "Copied"]
+    "copied": ["رونوشت شد", "Copied"],
+    "count-total": [
+      "{count, plural, other {# اشتراک}}",
+      "{count, plural, one {# subscription} other {# subscriptions}}"
+    ]
   }
 }

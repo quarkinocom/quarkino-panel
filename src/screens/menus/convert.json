@@ -145,6 +145,10 @@
     "menu-items": [
       "{count, plural, =0 {هیچ آیتمی} other {# آیتم}} هم با آن حذف می‌شود.",
       "{count, plural, =0 {No items go with it.} one {# item goes with it.} other {# items go with it.}}"
+    ],
+    "count-total": [
+      "{count, plural, other {# منو}}",
+      "{count, plural, one {# menu} other {# menus}}"
     ]
   }
 }

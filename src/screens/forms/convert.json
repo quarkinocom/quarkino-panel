@@ -203,7 +203,15 @@
       "Which forms hold this question could not be read. If one does, the delete is refused."
     ],
     "required-here": ["اجباری", "Required"],
-    "field-edit-title": ["ویرایش «{name}»", "Edit “{name}”"]
+    "field-edit-title": ["ویرایش «{name}»", "Edit “{name}”"],
+    "count-total": [
+      "{count, plural, other {# فرم}}",
+      "{count, plural, one {# form} other {# forms}}"
+    ],
+    "count-questions": [
+      "{count, plural, other {# پرسش}}",
+      "{count, plural, one {# question} other {# questions}}"
+    ]
   },
   "add": [
     {

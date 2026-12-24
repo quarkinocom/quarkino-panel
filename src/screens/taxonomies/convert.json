@@ -134,7 +134,11 @@
     "edit-toast": ["تغییرات ذخیره شد", "Changes saved"],
     "term-edit-title": ["ویرایش «{name}»", "Edit “{name}”"],
     "term-edit-submit": ["ذخیره", "Save"],
-    "term-edit-toast": ["دسته ذخیره شد", "Term saved"]
+    "term-edit-toast": ["دسته ذخیره شد", "Term saved"],
+    "count-total": [
+      "{count, plural, other {# طبقه‌بندی}}",
+      "{count, plural, one {# taxonomy} other {# taxonomies}}"
+    ]
   },
   "add": [
     {

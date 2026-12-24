@@ -760,7 +760,15 @@
     "move.cancel_unpaid": ["لغو سفارش پرداخت‌نشده", "Order cancelled"],
     "move.cancel_paid": ["لغو سفارش پرداخت‌شده", "Order cancelled"],
     "move.refund": ["بازپرداخت", "Order refunded"],
-    "not-shipped": ["هنوز ارسال نشده", "Not shipped yet"]
+    "not-shipped": ["هنوز ارسال نشده", "Not shipped yet"],
+    "count-total": [
+      "{count, plural, other {# سفارش}}",
+      "{count, plural, one {# order} other {# orders}}"
+    ],
+    "count-drafts": [
+      "{count, plural, other {# پیش‌نویس باز}}",
+      "{count, plural, one {# open draft} other {# open drafts}}"
+    ]
   },
   "ids": {
     "views.detail.tabs.overview.main.money.rows.code-welcome": "discount",

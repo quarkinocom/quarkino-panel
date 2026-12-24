@@ -304,7 +304,11 @@
     "label-removed": ["برچسب برداشته شد", "Label removed"],
     "label-kept": ["ویژهٔ اپراتورهای دیگر", "Kept for other operators"],
     "remove-label": ["برداشتن برچسب «{name}»", "Remove the “{name}” label"],
-    "remove": ["برداشتن", "Remove"]
+    "remove": ["برداشتن", "Remove"],
+    "count-labels": [
+      "{count, plural, other {# برچسب}}",
+      "{count, plural, one {# label} other {# labels}}"
+    ]
   },
   "add": [
     {

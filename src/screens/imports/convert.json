@@ -443,7 +443,11 @@
       "ساخت و ویرایش گروهی ریدایرکت‌ها. ردیفی که حلقه بسازد پذیرفته نمی‌شود.",
       "Create and edit redirects in bulk. A row that would make a loop is refused."
     ],
-    "importer.seo.redirects.label": ["ریدایرکت‌ها", "Redirects"]
+    "importer.seo.redirects.label": ["ریدایرکت‌ها", "Redirects"],
+    "count-total": [
+      "{count, plural, other {# نوع ورودی}}",
+      "{count, plural, one {# kind of import} other {# kinds of import}}"
+    ]
   },
   "ids": {},
   "kinds": [],

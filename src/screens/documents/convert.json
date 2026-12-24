@@ -134,6 +134,10 @@
       "نسخه‌ای جاری نیست، پس متنی هم برای خواندن نیست.",
       "No version is in force, so there is no text to read."
     ],
-    "new-version": ["نسخهٔ تازه", "New version"]
+    "new-version": ["نسخهٔ تازه", "New version"],
+    "count-total": [
+      "{count, plural, other {# سند}}",
+      "{count, plural, one {# document} other {# documents}}"
+    ]
   }
 }

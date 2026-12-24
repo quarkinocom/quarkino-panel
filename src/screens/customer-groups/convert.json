@@ -250,7 +250,15 @@
     "no-groups": ["در هیچ گروهی نیست", "In no group"],
     "no-memberships": ["عضویتی ندارد", "No memberships"],
     "sub-pending": ["در انتظار", "Pending"],
-    "sub-suspended": ["معلق", "Suspended"]
+    "sub-suspended": ["معلق", "Suspended"],
+    "count-total": [
+      "{count, plural, other {# گروه}}",
+      "{count, plural, one {# group} other {# groups}}"
+    ],
+    "count-price-lists": [
+      "{count, plural, other {# لیست}}",
+      "{count, plural, one {# list} other {# lists}}"
+    ]
   },
   "kinds": [
     {

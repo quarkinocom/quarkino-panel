@@ -292,6 +292,22 @@
     "clicks-total": [
       "{count, number} کلیک در این بازه · {lifetime, number} در کل عمر",
       "{count, number} clicks in this window · {lifetime, number} lifetime"
+    ],
+    "count-total": [
+      "{count, plural, other {# قانون}}",
+      "{count, plural, one {# rule} other {# rules}}"
+    ],
+    "count-patterns": [
+      "{count, plural, other {# الگو}}",
+      "{count, plural, one {# pattern} other {# patterns}}"
+    ],
+    "count-not-found": [
+      "{count, plural, other {# در انتظار}}",
+      "{count, plural, other {# waiting}}"
+    ],
+    "count-short-links": [
+      "{count, plural, other {# پیوند}}",
+      "{count, plural, one {# link} other {# links}}"
     ]
   }
 }

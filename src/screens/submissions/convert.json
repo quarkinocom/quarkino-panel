@@ -118,7 +118,12 @@
       "{count, plural, one {یک پیام} other {# پیام}}",
       "{count, plural, one {one lead} other {# leads}}"
     ],
-    "bulk-status": ["وضعیت تازه", "New status"]
+    "bulk-status": ["وضعیت تازه", "New status"],
+    "count-total": [
+      "{count, plural, other {# پیام}}",
+      "{count, plural, one {# lead} other {# leads}}"
+    ],
+    "count-unread": ["{count, plural, other {# خوانده‌نشده}}", "{count, plural, other {# unread}}"]
   },
   "add": [
     {
