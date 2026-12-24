@@ -81,6 +81,7 @@ import {
   Ticket,
   ToggleRight,
   Trash2,
+  TriangleAlert,
   Truck,
   Undo2,
   Upload,
@@ -192,6 +193,7 @@ export const PAGE_ICONS = {
   gauge: Gauge,
   server: Server,
   panel: PanelLeft,
+  warning: TriangleAlert,
 } as const satisfies Record<string, LucideIcon>;
 
 export type PageIconName = keyof typeof PAGE_ICONS;

@@ -14,6 +14,7 @@ import {
   getNavigation,
   listMyNotifications,
   markMyNotificationsRead,
+  saveNavigationPreferences,
 } from "../generated/quarkino-operations.ts";
 import type { RawResponse, RequestSpec } from "../transport.ts";
 
@@ -314,6 +315,9 @@ const GROUPS: [key: string, icon: string, en: string, fa: string, items: Row[]][
 /** What this operator pinned. The backend moves these out of their own groups. */
 const PINNED = ["commerce.orders", "content.entries", "people.users"];
 
+/** What this process has pinned since it started, the way the server keeps it. */
+let pinnedNow: string[] = [...PINNED];
+
 export function fixtureNavigation(locale: string): Navigation {
   const say = (en: string, fa: string) => (locale.startsWith("fa") ? fa : en);
   const item = ([key, icon, path, en, fa, extra]: Row) => ({
@@ -328,17 +332,25 @@ export function fixtureNavigation(locale: string): Navigation {
 
   return {
     groups: [
-      {
-        key: "pinned",
-        label: say("Pinned", "سنجاق‌شده"),
-        icon: "star",
-        items: PINNED.map((key) => item(rows.find((row) => row[0] === key)!)),
-      },
+      // As the server does: no group at all while nothing is pinned.
+      ...(pinnedNow.length === 0
+        ? []
+        : [
+            {
+              key: "pinned",
+              label: say("Pinned", "سنجاق‌شده"),
+              icon: "star",
+              items: pinnedNow.flatMap((key) => {
+                const row = rows.find((one) => one[0] === key);
+                return row ? [item(row)] : [];
+              }),
+            },
+          ]),
       ...GROUPS.map(([key, icon, en, fa, items]) => ({
         key,
         label: say(en, fa),
         icon,
-        items: items.filter((row) => !PINNED.includes(row[0])).map(item),
+        items: items.filter((row) => !pinnedNow.includes(row[0])).map(item),
       })),
     ],
     quickCreate: rows
@@ -412,6 +424,12 @@ export function answerShell(
     const ids = (spec.body as { ids?: string[] } | undefined)?.ids ?? NOTICES.map(([id]) => id);
     ids.forEach((id) => read.add(id));
     return ok({ unreadCount: fixtureInbox(locale, read).unreadCount } satisfies Marked);
+  }
+  if (asked === bare(saveNavigationPreferences.method, saveNavigationPreferences.path)) {
+    const known = new Set(GROUPS.flatMap(([, , , , items]) => items.map(([key]) => key)));
+    const pinned = (spec.body as { pinned?: string[] } | undefined)?.pinned ?? [];
+    pinnedNow = pinned.filter((key) => known.has(key));
+    return ok(fixtureNavigation(locale));
   }
   return null;
 }

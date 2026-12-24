@@ -1,5 +1,9 @@
 import {
   getCustomerGroup,
+  getUser,
+  listCustomerGroupMemberships,
+  listCustomerMemberships,
+  listMembershipPlans,
   getPriceList,
   listCurrencies,
   listCustomerGroups,
@@ -8,6 +12,7 @@ import {
   updatePriceList,
 } from "@/lib/api/generated/quarkino-operations";
 import type { Answer, Body, Row } from "@/lib/api/shapes";
+import { currencyName } from "@/lib/format";
 import type { FormValues } from "@/lib/forms/types";
 import type {
   ActionBinding,
@@ -16,6 +21,7 @@ import type {
   ConfirmDialogBinding,
   FieldBindings,
   FormBinding,
+  FormDialogBinding,
   ListBinding,
   PageBinding,
   Reading,
@@ -24,6 +30,11 @@ import type {
   TableBlockBinding,
 } from "@/lib/pages/binding";
 
+import { instantOf } from "@/lib/pages/instant";
+import { perAnswer } from "@/lib/pages/per-answer";
+
+import { pickUser } from "../users/pick";
+import { nameOf } from "../users/users";
 import { DeletePriceListDialog } from "./DeletePriceListDialog";
 
 type Group = Row<"listCustomerGroups", "groups">;
@@ -33,6 +44,11 @@ type GroupChanges = Body<"updateCustomerGroup">;
 type GroupCreated = Body<"createCustomerGroup">;
 type ListChanges = Body<"updatePriceList">;
 type ListCreated = Body<"createPriceList">;
+type User = Answer<"getUser">["user"];
+/** A group the customer is in; the server answers them strongest first, and the first decides. */
+type Held = Answer<"listCustomerGroupMemberships">["groups"][number] & { inForce: boolean };
+type Membership = Answer<"listCustomerMemberships">["subscriptions"][number];
+type Plan = Row<"listMembershipPlans", "plans">;
 
 const text = (value: unknown) => (typeof value === "string" ? value.trim() : "");
 const whole = (value: unknown) => (typeof value === "number" ? value : undefined);
@@ -74,10 +90,10 @@ const groups: ChoiceSource = {
 
 const currencies: ChoiceSource = {
   operation: listCurrencies,
-  choice: (currency: Currency) =>
+  choice: (currency: Currency, _page, _about, reading) =>
     currency.isActive === false
       ? null
-      : { value: currency.code, label: `${currency.code} · ${currency.name}` },
+      : { value: currency.code, label: currencyName(currency.code, currency.name, reading) },
 };
 
 const list: ListBinding<Group> = {
@@ -341,8 +357,160 @@ const deleteGroup: ConfirmDialogBinding<Group> = {
   },
 };
 
+/** One customer, by the user the address names. */
+const thisCustomer: RecordSource<User> = {
+  operation: getUser,
+  params: ({ userId }) => ({ id: userId! }),
+  pick: ({ user }: Answer<"getUser">) => user,
+};
+
+const heldGroups: TableBlockBinding<Held> = {
+  kind: "table",
+  operation: listCustomerGroupMemberships,
+  params: ({ userId }) => ({ userId: userId! }),
+  pick: perAnswer(({ groups }: Answer<"listCustomerGroupMemberships">) =>
+    groups.map((group, at) => ({ ...group, inForce: at === 0 })),
+  ),
+  rowId: ({ id }) => id,
+  rowName: ({ name }) => name,
+  empty: "no-groups",
+  columns: {
+    g: { value: ({ name, key }) => ({ title: name, subtitle: key }) },
+    s: {
+      value: ({ inForce }, { words }) =>
+        inForce
+          ? { label: words("in-force"), tone: "success" }
+          : { label: words("weaker"), tone: "neutral" },
+    },
+    tax: { value: ({ taxExempt }, { words }) => words(taxExempt ? "tax-free" : "taxed") },
+  },
+};
+
+const STANDING: Record<Membership["status"], [string, Chip["tone"]]> = {
+  PENDING: ["sub-pending", "info"],
+  ACTIVE: ["sub-active", "success"],
+  EXPIRED: ["sub-ended", "neutral"],
+  CANCELLED: ["sub-cancelled", "neutral"],
+  SUSPENDED: ["sub-suspended", "warning"],
+};
+const standingOf = (held: Membership, { words }: Reading): Chip => {
+  if (held.status === "ACTIVE" && held.inGrace)
+    return { label: words("sub-grace"), tone: "warning" };
+  const [label, tone] = STANDING[held.status];
+  return { label: words(label), tone };
+};
+/** What can still be taken back: one that has not ended or been taken already. */
+const lasting = ({ status }: Membership) =>
+  status === "ACTIVE" || status === "PENDING" || status === "SUSPENDED";
+
+const memberships: TableBlockBinding<Membership> = {
+  kind: "table",
+  operation: listCustomerMemberships,
+  params: ({ userId }) => ({ userId: userId! }),
+  pick: ({ subscriptions }: Answer<"listCustomerMemberships">) => subscriptions,
+  rowId: ({ id }) => id,
+  rowName: ({ planName, planKey }) => planName ?? planKey,
+  empty: "no-memberships",
+  columns: {
+    p: { value: ({ planName, planKey }) => ({ title: planName ?? planKey, subtitle: planKey }) },
+    src: {
+      value: ({ source }, { words }) =>
+        source === "PURCHASED"
+          ? { label: words("bought"), tone: "neutral" }
+          : { label: words("given"), tone: "info" },
+    },
+    st: { value: standingOf },
+    from: { value: ({ startsAt }) => startsAt },
+    to: { value: ({ endsAt }) => endsAt },
+  },
+};
+
+const customer: RecordBinding<User> = {
+  kind: "record",
+  source: thisCustomer,
+  title: (user) => nameOf(user) || user.email || "",
+  subtitle: (user) => user.email ?? "",
+  blocks: {
+    "groups.groups-strongest-first": heldGroups,
+    "memberships.bought-and-given-newest-first": memberships,
+  },
+};
+
+/** The customer is found first; the page opens on their groups and memberships. */
+const lookup: FormDialogBinding<unknown> = {
+  kind: "form",
+  fields: { who: pickUser("userId") },
+  request: (values) => ({ params: { userId: text(values.userId) } }),
+  after: (_answer, tools, values) => tools.go("customer", { userId: text(values.userId) }),
+};
+
+const addGroup: FormDialogBinding<User> = {
+  kind: "form",
+  fields: {
+    g: {
+      name: "groupKey",
+      choices: {
+        operation: listCustomerGroups,
+        choice: ({ key, name }: Group) => ({ value: key, label: name }),
+      },
+    },
+  },
+  request: (values, { userId }) => ({
+    params: { userId: userId! },
+    body: {
+      groupKey: text(values.groupKey),
+      member: true,
+    } satisfies Body<"setCustomerGroupMembership">,
+  }),
+};
+
+const removeGroup: ConfirmDialogBinding<Held> = {
+  kind: "confirm",
+  request: ({ key }, { userId }) => ({
+    params: { userId: userId! },
+    body: { groupKey: key, member: false } satisfies Body<"setCustomerGroupMembership">,
+  }),
+};
+
+const grant: FormDialogBinding<User> = {
+  kind: "form",
+  fields: {
+    plan: {
+      name: "planId",
+      choices: {
+        operation: listMembershipPlans,
+        choice: ({ id, name, active }: Plan) => (active ? { value: id, label: name } : null),
+      },
+    },
+    end: { name: "endsAt" },
+    reason: { name: "reason", rules: { maxLength: 500 } },
+  },
+  request: (values, { userId }) => ({
+    params: { userId: userId! },
+    body: {
+      planId: text(values.planId),
+      reason: text(values.reason),
+      ...(text(values.endsAt) ? { endsAt: instantOf(text(values.endsAt), "23:59") } : {}),
+    } satisfies Body<"grantCustomerMembership">,
+  }),
+};
+
+const revoke: FormDialogBinding<Membership> = {
+  kind: "form",
+  fields: { reason: { name: "reason", rules: { maxLength: 500 } } },
+  request: (values, { userId }, held) => ({
+    params: { userId: userId!, subscriptionId: held.id },
+    body: { reason: text(values.reason) } satisfies Body<"revokeCustomerMembership">,
+  }),
+};
+
 export const binding: PageBinding = {
-  recordName: (record: Group | PriceList) => record.name,
+  recordName: (record: Group | PriceList | Held | Membership | User) =>
+    "planKey" in record
+      ? (record.planName ?? record.planKey)
+      : "name" in record
+        ? record.name
+        : nameOf(record),
   views: {
     list,
     group: detail,
@@ -351,6 +519,7 @@ export const binding: PageBinding = {
     priceLists,
     priceListForm: createPriceList,
     priceListEdit: editPriceList,
+    customer,
   },
   actions: {
     // The strongest of every other group's claims is the server's: this only offers what is not so yet.
@@ -361,6 +530,9 @@ export const binding: PageBinding = {
     },
     "switch-off": turned(false) as ActionBinding<unknown>,
     "switch-on": turned(true) as ActionBinding<unknown>,
+    // Everybody is in the default group; it is not left by hand.
+    "remove-from-the-group": { when: (held: Held) => !held.isDefault } as ActionBinding<unknown>,
+    revoke: { when: lasting } as ActionBinding<unknown>,
   },
   dialogs: {
     makeDefault: only(({ id }) => ({
@@ -373,5 +545,10 @@ export const binding: PageBinding = {
     })),
     deleteGroup,
     deletePriceList: { kind: "custom", Component: DeletePriceListDialog },
+    lookup,
+    addGroup: addGroup as FormDialogBinding<unknown>,
+    removeGroup: removeGroup as ConfirmDialogBinding<unknown>,
+    grant: grant as FormDialogBinding<unknown>,
+    revoke: revoke as FormDialogBinding<unknown>,
   },
 };

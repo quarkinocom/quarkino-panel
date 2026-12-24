@@ -15,6 +15,9 @@ import {
 } from "@/lib/api/bulk";
 import { cn } from "@/lib/cn";
 
+/** Loaded the first time an action asks for something before it runs. */
+const AskDialog = React.lazy(() => import("./bulk-ask-dialog"));
+
 export interface BulkActionBarProps extends Omit<
   React.ComponentPropsWithoutRef<"div">,
   "children"
@@ -75,6 +78,7 @@ export function BulkActionBar({
   const [pending, setPending] = React.useState<string | null>(null);
   const [result, setResult] = React.useState<BulkResult | null>(null);
   const [confirming, setConfirming] = React.useState<BulkAction | null>(null);
+  const [asking, setAsking] = React.useState<BulkAction | null>(null);
 
   // Nothing selected, nothing to say. The bar appearing *is* the feedback that
   // a selection exists, so an empty one that lingers is noise.
@@ -90,7 +94,8 @@ export function BulkActionBar({
   };
 
   const start = (action: BulkAction) => {
-    if (action.destructive || action.requiresReason) setConfirming(action);
+    if (action.asks?.length) setAsking(action);
+    else if (action.destructive || action.requiresReason) setConfirming(action);
     else void run(action, {});
   };
 
@@ -149,6 +154,22 @@ export function BulkActionBar({
       </div>
 
       {result && <BulkResults result={result} onDismiss={() => setResult(null)} />}
+
+      {asking && (
+        <React.Suspense fallback={null}>
+          <AskDialog
+            action={asking}
+            subject={subject(count)}
+            pending={pending === asking.action}
+            onClose={() => setAsking(null)}
+            onRun={(params) => {
+              const action = asking;
+              setAsking(null);
+              void run(action, { params });
+            }}
+          />
+        </React.Suspense>
+      )}
 
       {confirming && (
         <ConfirmDialog

@@ -9,17 +9,41 @@ import { Modal, ModalBody, ModalHeader, ModalMedallion } from "@/components/ui/m
 
 import { usePageActions } from "./actions";
 import type { FormDialogBinding } from "./binding";
-import { PageIcon } from "./icons";
+import { PageIcon, type PageIconName } from "./icons";
 import { PageForm } from "./lazy-page-form";
 import { usePage, type OpenDialog, type Subject } from "./PageProvider";
 import type { BlockTone, PageDialog } from "./schema";
 
+const ICON_TONE: Record<BlockTone, string> = {
+  info: "text-info-strong",
+  success: "text-success-strong",
+  warning: "text-warning-strong",
+  danger: "text-danger-strong",
+};
+
 /** A tinted sentence or two, for what a dialog has to say before it is answered. */
-export function Note({ tone, children }: { tone: BlockTone; children: React.ReactNode }) {
+export function Note({
+  tone,
+  icon,
+  children,
+}: {
+  tone: BlockTone;
+  /** Drawn before the words, and hidden from a reader: the words say it. */
+  icon?: PageIconName;
+  children: React.ReactNode;
+}) {
+  const words = <p className="text-theme-sm text-foreground leading-prose">{children}</p>;
   return (
     <Card tone={tone}>
       <CardContent>
-        <p className="text-theme-sm text-foreground leading-prose">{children}</p>
+        {icon ? (
+          <div className="flex items-start gap-3">
+            <PageIcon name={icon} className={`mt-0.5 size-4 shrink-0 ${ICON_TONE[tone]}`} />
+            {words}
+          </div>
+        ) : (
+          words
+        )}
       </CardContent>
     </Card>
   );

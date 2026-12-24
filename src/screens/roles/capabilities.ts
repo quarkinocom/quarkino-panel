@@ -48,7 +48,8 @@ const NAMED = new Set(
     "service_clients:manage realtime:view broadcasts:manage webhooks:manage users:merge " +
     "content:read content:author media:read media:author notifications:author order_desk:author " +
     "inventory_config:manage orders:author cases:author orders:report content:report " +
-    "subscriptions:report instance:manage locales:manage"
+    "subscriptions:report instance:manage locales:manage media:private_link " +
+    "second_factor_reset:manage storage:configure storage:migrate storage:status"
   ).split(" "),
 );
 

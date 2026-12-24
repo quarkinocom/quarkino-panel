@@ -550,6 +550,18 @@ test("the reasons include the ones that are off, and a system one cannot be dele
   assert.equal(call(writes(sent)[0]!), "DELETE /admin/inventory/reasons/rsn_show_sample");
 });
 
+test("a serial nobody has is said on the serial box, and nothing opens", async () => {
+  const { pushed } = renderScreen(stock, as);
+  fireEvent.click(await screen.findByRole("button", { name: "Find by serial" }));
+  const dialog = within(await screen.findByRole("dialog"));
+  fill(dialog, /^Serial/, "SN-0000");
+  fireEvent.click(dialog.getByRole("button", { name: "Find" }));
+  const box = await dialog.findByLabelText(/^Serial/);
+  await waitFor(() => assert.equal(box.getAttribute("aria-invalid"), "true"));
+  assert.ok(dialog.getAllByText("There is no such piece.").length > 0);
+  assert.deepEqual(pushed, []);
+});
+
 test("a piece is found by its serial, and one with no warranty says so", async () => {
   const { pushed, unmount } = renderScreen(stock, as);
   fireEvent.click(await screen.findByRole("button", { name: "Find by serial" }));
@@ -572,4 +584,13 @@ test("a piece is found by its serial, and one with no warranty says so", async (
 test("the screen is Persian for a Persian reader", async () => {
   renderScreen(stock, { ...as, locale: "fa" });
   assert.ok(await screen.findByRole("heading", { level: 1, name: "موجودی انبار" }));
+});
+
+test("a shipped reason is in Persian, and one the shop named keeps its name", async () => {
+  renderScreen(<InventoryScreen view="reasons" />, { ...as, locale: "fa" });
+  const damaged = await screen.findByRole("row", { name: /damaged/ });
+  assert.ok(within(damaged).getByText("آسیب‌دیده"));
+  // Renamed from "Supplier delivery", and added by the shop: both are theirs.
+  assert.ok(within(screen.getByRole("row", { name: /delivery/ })).getByText("Delivery"));
+  assert.ok(within(screen.getByRole("row", { name: /water_damage/ })).getByText("Water damage"));
 });

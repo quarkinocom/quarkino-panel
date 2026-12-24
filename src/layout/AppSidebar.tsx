@@ -1,6 +1,6 @@
 "use client";
 
-import { PanelLeft, Pin } from "lucide-react";
+import { PanelLeft, Pin, PinOff } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import * as React from "react";
 
@@ -21,7 +21,11 @@ import { SHELL_ANCHORS } from "@/content/help/shell";
 import { SIDEBAR_ID, useSidebar } from "@/context/SidebarProvider";
 import { localeDirection, type Locale } from "@/i18n/config";
 import { cn } from "@/lib/cn";
-import { useNavigation, useNavPlace } from "@/lib/navigation/NavigationProvider";
+import {
+  useNavigation,
+  useNavigationState,
+  useNavPlace,
+} from "@/lib/navigation/NavigationProvider";
 import { sectionBadge, type NavPlace } from "@/lib/navigation/place";
 import {
   navLabel,
@@ -106,8 +110,9 @@ function Tree({ sections, place }: { sections: NavSection[]; place: NavPlace | n
     const rows = (
       <ul className="flex flex-col gap-0.5">
         {navLeaves([section]).map((entry) => (
-          <li key={entry.key}>
+          <li key={entry.key} className="group/row relative">
             <NavRow entry={entry} place={place} />
+            <PinToggle entry={entry} />
           </li>
         ))}
       </ul>
@@ -148,6 +153,37 @@ function Tree({ sections, place }: { sections: NavSection[]; place: NavPlace | n
       </Collapsible>
     );
   });
+}
+
+/**
+ * Pins an entry to the top of the tree, or takes it off.
+ *
+ * Shown when the row is pointed at or reached by keyboard, over the row's
+ * count, which comes back when the pointer leaves. A sibling of the link, never
+ * inside it: a button in a link is two controls a screen reader announces as one.
+ */
+function PinToggle({ entry }: { entry: NavEntry }) {
+  const t = useTranslations("nav");
+  const { pin } = useNavigationState();
+  if (!pin || !entry.path) return null;
+  const pinned = pin.isPinned(entry.key);
+  const name = navLabel(entry, t);
+  return (
+    <button
+      type="button"
+      disabled={pin.busy}
+      aria-pressed={pinned}
+      aria-label={t(pinned ? "unpin" : "pin", { entry: name })}
+      onClick={() => pin.toggle(entry.key)}
+      className="text-foreground-subtle hover:text-foreground bg-sidebar hover:bg-surface-raised focus-visible:outline-ring rounded-item absolute inset-y-0 end-1 my-auto flex size-7 items-center justify-center opacity-0 transition-opacity group-focus-within/row:opacity-100 group-hover/row:opacity-100 focus-visible:opacity-100 focus-visible:outline-2 disabled:opacity-50"
+    >
+      {pinned ? (
+        <PinOff aria-hidden="true" className="size-3.5" />
+      ) : (
+        <Pin aria-hidden="true" className="size-3.5" />
+      )}
+    </button>
+  );
 }
 
 /**

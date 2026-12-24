@@ -5,6 +5,7 @@ import {
   listMediaUsages,
 } from "@/lib/api/generated/quarkino-operations";
 import type { Answer, Row } from "@/lib/api/shapes";
+import { formatNumber } from "@/lib/format";
 import type { Chip, Reading, RecordSource, RowSource } from "@/lib/pages/binding";
 
 export type Asset = Answer<"getMedia">["asset"];
@@ -55,8 +56,14 @@ export const thumbOf = ({ kind, url, variants, poster }: Asset): string | null =
     ? (variants.thumb?.url ?? url)
     : (poster?.variants.thumb?.url ?? poster?.url ?? null);
 
-export const sizeOf = ({ width, height }: { width?: number | null; height?: number | null }) =>
-  width && height ? `${width}×${height}` : null;
+/** A picture's width by its height, in the reader's own digits. */
+export const sizeOf = (
+  { width, height }: { width?: number | null; height?: number | null },
+  { locale }: Pick<Reading, "locale">,
+) =>
+  width && height
+    ? `${formatNumber(width, { locale, useGrouping: false })}×${formatNumber(height, { locale, useGrouping: false })}`
+    : null;
 
 /** The languages a text is written in. A blank one is none. */
 export const writtenIn = (text: Readonly<Record<string, string>>): string[] =>

@@ -154,3 +154,110 @@ test("the queue is Persian for a Persian reader", async () => {
   renderScreen(<ClaimsScreen view="list" />, { ...as, locale: "fa" });
   assert.ok(await screen.findByRole("heading", { level: 1, name: "مرجوعی‌ها و شکایت‌ها" }));
 });
+
+test("a shipped reason and state are in Persian, and a renamed one keeps its name", async () => {
+  renderScreen(<ClaimsScreen view="list" />, {
+    ...as,
+    locale: "fa",
+    answer: (spec) =>
+      spec.path.startsWith("/admin/claims/reasons")
+        ? {
+            ok: true,
+            status: 200,
+            body: {
+              reasons: [
+                {
+                  id: "r1",
+                  key: "damaged",
+                  name: "Arrived damaged",
+                  nameKey: "claim.reason.damaged",
+                  isActive: true,
+                  isSystem: true,
+                  sortOrder: 1,
+                },
+                {
+                  id: "r2",
+                  key: "wrong_item",
+                  name: "Our mistake",
+                  nameKey: null,
+                  isActive: true,
+                  isSystem: true,
+                  sortOrder: 2,
+                },
+              ],
+            },
+          }
+        : null,
+  });
+  // The fixture's returns: one named "Damaged" by its shop, which is kept.
+  assert.ok((await screen.findAllByText("Damaged")).length > 0);
+  assert.ok(screen.getAllByText("ثبت‌شده").length > 0);
+});
+
+const staff = { permissions: ["claims.*", "orders.*"] };
+const raiseOn = (order: string) => <ClaimsScreen view="raise" params={{ order }} />;
+
+test("a return for a customer starts by finding the order, and opens on it", async () => {
+  const { pushed } = renderScreen(<ClaimsScreen view="list" />, staff);
+  fireEvent.click(await screen.findByRole("button", { name: "Open a return for a customer" }));
+  const dialog = await screen.findByRole("dialog");
+  const box = await within(dialog).findByRole("combobox", { name: /^Order/ });
+  fireEvent.focus(box);
+  fireEvent.change(box, { target: { value: "QK-10377" } });
+  fireEvent.pointerDown(await screen.findByRole("option", { name: /^QK-10377/ }));
+  fireEvent.submit(dialog.querySelector("form")!);
+  await waitFor(() => assert.deepEqual(pushed, ["/commerce/claims/raise/ord_4"]));
+});
+
+test("a draft is never offered for a return", async () => {
+  renderScreen(<ClaimsScreen view="list" />, staff);
+  fireEvent.click(await screen.findByRole("button", { name: "Open a return for a customer" }));
+  const dialog = await screen.findByRole("dialog");
+  const box = await within(dialog).findByRole("combobox", { name: /^Order/ });
+  fireEvent.focus(box);
+  fireEvent.change(box, { target: { value: "QK-10" } });
+  await screen.findByRole("option", { name: /^QK-10377/ });
+  assert.equal(screen.queryByRole("option", { name: /^DRAFT-2041/ }), null);
+});
+
+test("the order's lines fill the return, and it is sent with the reason and opened", async () => {
+  const { sent, pushed } = renderScreen(raiseOn("ord_4"), staff);
+  assert.ok(await screen.findByDisplayValue(/^QK-10377/));
+  const reason = await screen.findByLabelText(/^Reason/);
+  await waitFor(() =>
+    assert.ok(within(reason).queryByRole("option", { name: "Damaged · 30 days" })),
+  );
+  fireEvent.change(reason, { target: { value: "damaged" } });
+  fireEvent.submit(document.querySelector("form")!);
+  await waitFor(() => assert.equal(writes(sent).length, 1));
+  assert.deepEqual(writes(sent)[0], {
+    call: "POST /admin/claims/",
+    body: {
+      orderId: "ord_4",
+      reasonKey: "damaged",
+      items: [{ orderLineId: "line_8", quantity: 1 }],
+      note: null,
+    },
+  });
+  await waitFor(() => assert.equal(pushed.length, 1));
+  assert.match(pushed[0]!, /^\/commerce\/claims\/clm_/);
+});
+
+test("a reason whose window has passed is refused on the reason", async () => {
+  renderScreen(raiseOn("ord_4"), staff);
+  const reason = await screen.findByLabelText(/^Reason/);
+  await waitFor(() =>
+    assert.ok(within(reason).queryByRole("option", { name: "Withdrawal · 14 days" })),
+  );
+  fireEvent.change(reason, { target: { value: "withdrawal" } });
+  fireEvent.submit(document.querySelector("form")!);
+  assert.ok(
+    (await screen.findAllByText("This reason's window has passed for this order.")).length > 0,
+  );
+});
+
+test("the return's reasons say their windows in Persian", async () => {
+  renderScreen(raiseOn("ord_4"), { ...staff, locale: "fa" });
+  const reason = await screen.findByLabelText(/^دلیل/);
+  await waitFor(() => assert.match(reason.textContent!, /۳۰ روز/));
+});

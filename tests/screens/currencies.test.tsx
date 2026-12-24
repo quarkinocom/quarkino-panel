@@ -22,11 +22,42 @@ const empty = () => ({
 
 test("the list draws the rows the server sent, and each leads to its own page", async () => {
   renderScreen(list);
-  const link = await screen.findByRole("link", { name: "Euro" });
+  const link = await screen.findByRole("link", { name: /^Euro\b/ });
   assert.equal(link.getAttribute("href"), "/system/currencies/EUR");
   assert.ok(screen.getByText("Inactive"));
   const create = screen.getByRole("link", { name: "New currency" });
   assert.equal(create.getAttribute("href"), "/system/currencies/new");
+});
+
+test("each currency shows a price written its own way, its symbol's side and its rounding by name", async () => {
+  renderScreen(list);
+  await screen.findByRole("link", { name: /^Euro\b/ });
+  // Its own digits, separators and side: two decimals before, none after.
+  assert.ok(screen.getAllByText("€12.00").length > 0);
+  assert.ok(screen.getAllByText("12٬000 تومان").length > 0);
+  assert.ok(screen.getAllByText("12.00 AED").length > 0);
+  assert.ok(screen.getAllByText("€ (before)").length > 0);
+  assert.ok(screen.getAllByText("تومان (after)").length > 0);
+  assert.ok(screen.getAllByText("Half up").length > 0);
+  assert.ok(screen.getAllByText("Half even").length > 0);
+  assert.ok(screen.queryByText("HALF_UP") === null);
+});
+
+test("in Persian the sample price has Persian digits and the sides are named in Persian", async () => {
+  renderScreen(list, { locale: "fa" });
+  assert.ok((await screen.findAllByText("€۱۲.۰۰")).length > 0);
+  assert.ok(screen.getAllByText("تومان (بعد)").length > 0);
+  assert.ok(screen.getAllByText("نیم به بالا").length > 0);
+});
+
+test("the form names the rounding modes rather than giving their codes", async () => {
+  renderScreen(<CurrenciesScreen view="form" />);
+  const rounding = await screen.findByLabelText(/^Rounding/);
+  const names = within(rounding)
+    .getAllByRole("option")
+    .map((option) => option.textContent);
+  for (const name of ["Half up", "Half even", "Down", "Up"]) assert.ok(names.includes(name));
+  assert.ok(!names.some((name) => /HALF|_/.test(name ?? "")));
 });
 
 test("a list with nothing in it offers the first one", async () => {
@@ -37,12 +68,12 @@ test("a list with nothing in it offers the first one", async () => {
 
 test("a search that finds nothing keeps its box, and can be cleared", async () => {
   renderScreen(list);
-  await screen.findByRole("link", { name: "Euro" });
+  await screen.findByRole("link", { name: /^Euro\b/ });
   fireEvent.change(screen.getByRole("searchbox"), { target: { value: "zzz" } });
   assert.ok(await screen.findByText("Nothing matches"));
   assert.ok(screen.getByRole("searchbox"));
   fireEvent.click(screen.getByRole("button", { name: "Clear search and filters" }));
-  assert.ok(await screen.findByRole("link", { name: "Euro" }));
+  assert.ok(await screen.findByRole("link", { name: /^Euro\b/ }));
 });
 
 test("a failed list says what the server said, and asks again", async () => {
@@ -53,7 +84,7 @@ test("a failed list says what the server said, and asks again", async () => {
   assert.ok(await screen.findByText("The store is closed."));
   fail = false;
   fireEvent.click(screen.getByRole("button", { name: /again|retry/i }));
-  assert.ok(await screen.findByRole("link", { name: "Euro" }));
+  assert.ok(await screen.findByRole("link", { name: /^Euro\b/ }));
 });
 
 test("a refused list is refused, with no way to try again and nothing to create", async () => {
@@ -181,7 +212,7 @@ test("a currency becomes the default, and how it is written is on a tab of its o
   const format = screen.getByRole("tab", { name: "Format" });
   fireEvent.mouseDown(format, { button: 0 });
   assert.ok(await screen.findByText("Before the number"));
-  assert.ok(screen.getByText("HALF_UP"));
+  assert.ok(screen.getByText("Half up"));
 
   const menu = screen.getAllByRole("button").find((one) => one.getAttribute("aria-haspopup"))!;
   fireEvent.keyDown(menu, { key: "Enter" });
@@ -210,8 +241,9 @@ test("the rate dialog offers the other currencies and keeps the rate as text", a
   const dialog = await screen.findByRole("dialog");
   assert.ok(within(dialog).getByText("Record a Euro rate"));
   fireEvent.change(within(dialog).getByLabelText(/^Rate/), { target: { value: "1.0800" } });
-  await within(dialog).findByText("US dollar (USD)");
-  assert.ok(within(dialog).queryByText("Euro (EUR)") === null);
+  // Named by the reader's language, as `Intl` has it, not by the server's English.
+  await within(dialog).findByText("US Dollar");
+  assert.ok(within(dialog).queryByText("Euro") === null);
   const select = dialog.querySelector("select");
   assert.ok(select, "the options are a native list");
   fireEvent.change(select, { target: { value: "USD" } });

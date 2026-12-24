@@ -6,8 +6,10 @@ import {
   listUserActivity,
   listUsers,
   listUserSessions,
+  listOrders,
   updateUser,
 } from "@/lib/api/generated/quarkino-operations";
+import { localeNames, locales } from "@/i18n/config";
 import type { Answer, Body } from "@/lib/api/shapes";
 import { formatDate, formatList, isoDayIn, metaLine } from "@/lib/format";
 import type { FormValues } from "@/lib/forms/types";
@@ -19,6 +21,7 @@ import type {
   FormDialogBinding,
   ListBinding,
   PageBinding,
+  PageParams,
   Reading,
   RecordBinding,
   RecordSource,
@@ -26,6 +29,7 @@ import type {
   TimelineBlockBinding,
 } from "@/lib/pages/binding";
 import { instantOf } from "@/lib/pages/instant";
+import { roleName } from "@/screens/roles/system-roles";
 
 import { savedViewsFor } from "../saved-views";
 
@@ -46,6 +50,20 @@ import {
 } from "./users";
 
 type Row = Answer<"listUsers">["users"][number];
+type Order = Answer<"listOrders">["orders"][number];
+
+/** The states every store starts with; one of the owner's own is drawn by its key. */
+const ORDER_STATES: Readonly<Record<string, Chip["tone"]>> = {
+  draft: "neutral",
+  pending_payment: "warning",
+  paid: "info",
+  handed_to_courier: "info",
+  shipped: "info",
+  out_for_delivery: "info",
+  delivered: "success",
+  cancelled: "danger",
+  refunded: "neutral",
+};
 type Session = Answer<"listUserSessions">["sessions"][number];
 type Activity = Answer<"listUserActivity">["items"][number];
 type Change = Answer<"getRecordHistory">["changes"][number];
@@ -92,7 +110,11 @@ const list: ListBinding<Row> = {
         ...(user.emailVerifiedAt ? [] : verified(user, reading)),
       ],
     },
-    joined: { value: ({ createdAt }) => createdAt, sort: "createdAt" },
+    // A day, as the design has it: when somebody joined is not news.
+    joined: {
+      value: ({ createdAt }, { locale }) => formatDate(createdAt, { locale }),
+      sort: "createdAt",
+    },
     last: { value: ({ lastLoginAt }) => lastLoginAt, sort: "lastLoginAt" },
   },
   filters: {
@@ -195,6 +217,30 @@ const remarks: TimelineBlockBinding<Remark> = {
   }),
 };
 
+/** Their latest orders, newest first: the orders list is where the rest are. */
+const recentOrders: TableBlockBinding<Order> = {
+  kind: "table",
+  operation: listOrders,
+  query: ({ id }) => ({
+    filters: { ownerId: id ?? "" },
+    sort: [{ field: "createdAt", dir: "desc" }],
+  }),
+  rowId: ({ id }) => id,
+  rowName: ({ orderNumber }) => orderNumber,
+  empty: "no-orders",
+  columns: {
+    n: { value: ({ orderNumber }) => orderNumber },
+    d: { value: ({ createdAt }) => createdAt },
+    t: { value: ({ totalCents, currency }, { money }) => money(totalCents, currency ?? "") },
+    s: {
+      value: ({ status }, { words }): Chip =>
+        Object.hasOwn(ORDER_STATES, status)
+          ? { label: words(`order-state.${status}`), tone: ORDER_STATES[status]! }
+          : { label: status, tone: "neutral" },
+    },
+  },
+};
+
 const detail: RecordBinding<User> = {
   kind: "record",
   source,
@@ -223,6 +269,7 @@ const detail: RecordBinding<User> = {
         "newsletter-consent": { value: ({ marketingConsent }: User) => marketingConsent },
       },
     },
+    "overview.recent-orders": recentOrders,
     "overview.roles": { kind: "custom", Component: UserRoles },
     "overview.outside-identities": { kind: "custom", Component: Identities },
     "overview.remarks": remarks,
@@ -236,11 +283,18 @@ const detail: RecordBinding<User> = {
 const fields = {
   first: { name: "firstName", rules: { maxLength: 100 } },
   last: { name: "lastName", rules: { maxLength: 100 } },
-  phone: { name: "phone", rules: { pattern: "^\\+[1-9]\\d{6,14}$" } },
+  phone: {
+    name: "phone",
+    rules: { pattern: "^\\+[1-9]\\d{6,14}$" },
+    errors: ["account.phone_in_use"],
+  },
   consent: { name: "marketingConsent" },
 } satisfies FieldBindings;
 
 const text = (value: unknown) => String(value ?? "").trim() || null;
+
+/** The languages the panel speaks, which are the ones a person can be written to in. */
+const languages = () => locales.map((locale) => ({ value: locale, label: localeNames[locale] }));
 
 /** What both forms hold. */
 const changes = ({ firstName, lastName, phone, marketingConsent }: FormValues) => ({
@@ -254,7 +308,8 @@ const form: FormBinding<User> = {
   kind: "form",
   fields: {
     ...fields,
-    email: { name: "email" },
+    email: { name: "email", errors: ["account.email_in_use"] },
+    locale: { name: "locale", options: languages },
     // The form asks whether to send the link; the server, whether it is needed.
     verify: { name: "verify", errors: ["emailVerified"] },
   },
@@ -263,6 +318,7 @@ const form: FormBinding<User> = {
     body: {
       ...changes(values),
       email: text(values.email),
+      ...(text(values.locale) && { locale: text(values.locale)! }),
       ...(values.verify !== true && { emailVerified: true }),
     } satisfies Body<"createUser">,
   }),
@@ -271,20 +327,34 @@ const form: FormBinding<User> = {
 
 const edit: FormBinding<User> = {
   kind: "form",
-  fields: { ...fields, email: { name: "email" } },
+  fields: {
+    ...fields,
+    email: { name: "email" },
+    locale: { name: "preferredLocale", options: languages },
+  },
   edit: {
     source,
     operation: updateUser,
     name: nameOf,
-    initial: ({ firstName, lastName, email, phone, marketingConsent }) => ({
+    initial: ({ firstName, lastName, email, phone, marketingConsent, locale }) => ({
       firstName: firstName ?? "",
       lastName: lastName ?? "",
       email: email ?? "",
       phone: phone ?? "",
       marketingConsent,
+      preferredLocale: locale ?? "",
     }),
     // The email is shown and never sent: the server refuses it here.
-    request: (values) => ({ body: changes(values) satisfies Body<"updateUser"> }),
+    // The language is sent only when it is changed, so a save leaves it where it was.
+    request: (values, _page, user) => {
+      const language = text(values.preferredLocale);
+      return {
+        body: {
+          ...changes(values),
+          ...(language && language !== user.locale && { preferredLocale: language }),
+        } satisfies Body<"updateUser">,
+      };
+    },
   },
 };
 
@@ -313,10 +383,12 @@ const roles: FormDialogBinding<HeldRoles> = {
       name: "roleIds",
       choices: {
         operation: listRoles,
-        choice: ({ id, name }: Answer<"listRoles">["roles"][number]) => ({
-          value: id,
-          label: name,
-        }),
+        choice: (
+          role: Answer<"listRoles">["roles"][number],
+          _page: PageParams,
+          _about: unknown,
+          { words }: Reading,
+        ) => ({ value: role.id, label: roleName(role, words) }),
       },
     },
   },
@@ -329,7 +401,10 @@ const roles: FormDialogBinding<HeldRoles> = {
 
 const email: FormDialogBinding<User> = {
   kind: "form",
-  fields: { cur: { name: "current" }, new: { name: "email" } },
+  fields: {
+    cur: { name: "current" },
+    new: { name: "email", errors: ["account.email_in_use"] },
+  },
   initial: (user) => ({ current: user.email ?? "", email: "" }),
   request: (values, _page, { id }) => ({
     params: { id },
@@ -367,6 +442,10 @@ export const binding: PageBinding = {
   recordName: nameOf,
   views: { list, detail, form, edit, privacy: { kind: "custom", Component: PrivacyRequests } },
   actions: {
+    // The orders list has no filter by customer; their address finds their orders.
+    "all-in-orders": {
+      href: ({ email }: User) => (email ? `/commerce/orders?q=${encodeURIComponent(email)}` : null),
+    },
     "make-admin": { when: ({ role }: User) => role === "CUSTOMER" },
     deactivate: { when: ({ status }: User) => status === "ACTIVE" },
     "reactivate-disabled-accounts": {

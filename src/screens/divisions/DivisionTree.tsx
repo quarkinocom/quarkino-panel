@@ -1,4 +1,5 @@
 "use client";
+import { useQueries, type UseQueryOptions } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import * as React from "react";
@@ -8,24 +9,102 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { FactList } from "@/components/ui/fact-list";
 import { SkeletonText } from "@/components/ui/skeleton";
+import { StatRow } from "@/components/ui/stat-row";
 import { TreeView } from "@/components/ui/tree-view";
+import type { AppError } from "@/lib/api/app-error";
 import {
   createDivision,
   getDivision,
+  listDivisions,
   reorderDivisions,
 } from "@/lib/api/generated/quarkino-operations";
+import { queryKeys } from "@/lib/api/query-keys";
+import { useApi } from "@/lib/api/react/hooks";
+import { useKeyRoot } from "@/lib/api/react/useKeyRoot";
+import type { Answer } from "@/lib/api/shapes";
+import type { Reading } from "@/lib/pages/binding";
 import { PageColumns, ReadFailure } from "@/lib/pages/blocks";
 import { Cell } from "@/lib/pages/cells";
-import { PageIcon } from "@/lib/pages/icons";
+import { PageIcon, type PageIconName } from "@/lib/pages/icons";
 import { Note } from "@/lib/pages/PageDialogs";
-import { usePage } from "@/lib/pages/PageProvider";
+import { resourceOf, usePage } from "@/lib/pages/PageProvider";
 import type { TreeNode } from "@/lib/tree/model";
 
-import { levelName, pathOf, useChildren, type Place } from "./places";
+import { levelName, MOST, pathOf, placeName, useChildren, type Level, type Place } from "./places";
+
+/** What each level is drawn as, beside its name. Its name is said in words too. */
+const LEVEL_ICONS: Readonly<Record<string, PageIconName>> = {
+  CONTINENT: "globe",
+  COUNTRY: "flag",
+  PROVINCE: "map",
+  CITY: "pin",
+  TOWN: "building",
+  NEIGHBOURHOOD: "home",
+};
+
+/** The levels counted above the tree. */
+const COUNTED: readonly Level[] = ["COUNTRY", "PROVINCE", "CITY", "NEIGHBOURHOOD"];
+
+/** How many places are at each counted level: the server's total, and never the rows summed. */
+function LevelCounts() {
+  const { config, reading } = usePage();
+  const api = useApi();
+  const root = useKeyRoot();
+  const counts = useQueries({
+    queries: COUNTED.map((level): UseQueryOptions<number, AppError> => ({
+      queryKey: queryKeys.detail(root, resourceOf(config, listDivisions), `count/${level}`),
+      queryFn: async ({ signal }) =>
+        (
+          await api.request<Answer<"listDivisions">>({
+            method: "GET",
+            path: listDivisions.path,
+            query: { level, page: "1", pageSize: "1" },
+            signal,
+          })
+        ).total,
+    })),
+  });
+  return (
+    <section aria-label={reading.words("counts")}>
+      <StatRow
+        loading={counts.some(({ isPending }) => isPending)}
+        items={COUNTED.map((level, index) => ({
+          id: level,
+          label: reading.words(`count.${level}`),
+          value: counts[index]?.data ?? null,
+        }))}
+      />
+    </section>
+  );
+}
+
+/** The children of a place, where they were all read. */
+const countInside = (children: readonly Place[] | undefined) =>
+  children && children.length <= MOST ? children.length : undefined;
+
+/** Its level, its code and how many are inside, as far as each is known. */
+function Meta({ place, inside, reading }: { place: Place; inside?: number; reading: Reading }) {
+  const code = place.isoCode ?? place.countryCode;
+  const parts: React.ReactNode[] = [
+    levelName(place.level, reading),
+    ...(code ? [<bdi key="code">{code}</bdi>] : []),
+    ...(inside !== undefined ? [reading.words("inside-count", { count: inside })] : []),
+  ];
+  return (
+    <>
+      {parts.map((part, index) => (
+        <React.Fragment key={index}>
+          {index > 0 && <span aria-hidden="true">{" · "}</span>}
+          {part}
+        </React.Fragment>
+      ))}
+    </>
+  );
+}
 
 /** The tree, one level read at a time, and what is chosen in it beside it. */
 export function DivisionTree() {
-  const { reading } = usePage();
+  const { offered, reading, viewHref } = usePage();
   const { words } = reading;
   const [opened, setOpened] = React.useState<readonly string[]>([]);
   const [chosen, setChosen] = React.useState<string>();
@@ -42,10 +121,15 @@ export function DivisionTree() {
   const byId = new Map([...inside.values()].flat().map((place) => [place.id, place]));
 
   if (!roots?.data) {
-    return roots?.error ? (
-      <ReadFailure error={roots.error} onRetry={() => void roots.refetch()} />
-    ) : (
-      <SkeletonText lines={8} />
+    return (
+      <div className="flex flex-col gap-8">
+        <LevelCounts />
+        {roots?.error ? (
+          <ReadFailure error={roots.error} onRetry={() => void roots.refetch()} />
+        ) : (
+          <SkeletonText lines={8} />
+        )}
+      </div>
     );
   }
   if (roots.data.length === 0) {
@@ -63,7 +147,7 @@ export function DivisionTree() {
     const reason = failed.get(place.id);
     return {
       id: place.id,
-      label: words("node", { name: place.name, level: levelName(place.level, reading) }),
+      label: placeName(place, words),
       ...(children && { children: children.map(nodeOf) }),
       ...(reason !== undefined && { failed: reason }),
       // Nothing is below a neighbourhood. Anything else may have more inside.
@@ -71,40 +155,90 @@ export function DivisionTree() {
     };
   };
   const place = chosen === undefined ? undefined : byId.get(chosen);
+  // A child goes under the chosen place, and nothing goes under a neighbourhood.
+  const addUnder =
+    place && place.level !== "NEIGHBOURHOOD" && offered(createDivision) ? place : undefined;
 
   return (
-    <PageColumns
-      main={
-        <Card>
-          <CardHeader>
-            <CardTitle>{words("places")}</CardTitle>
-          </CardHeader>
-          <CardContent className="flex flex-col gap-4">
-            <TreeView
-              nodes={roots.data.map(nodeOf)}
-              label={words("places")}
-              {...(chosen !== undefined && { selectedId: chosen })}
-              onSelect={setChosen}
-              onExpand={(id) => {
-                const index = opened.indexOf(id);
-                if (index < 0) setOpened([...opened, id]);
-                else if (failed.has(id)) void branches[index]?.refetch();
-              }}
+    <div className="flex flex-col gap-8">
+      <LevelCounts />
+      <PageColumns
+        main={
+          <>
+            <Card>
+              <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2">
+                <CardTitle>{words("places")}</CardTitle>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="ghost"
+                  startIcon={<PageIcon name="refresh" />}
+                  disabled={roots.isFetching}
+                  onClick={() => void roots.refetch()}
+                >
+                  {words("reload-roots")}
+                </Button>
+              </CardHeader>
+              <CardContent className="flex flex-col gap-4">
+                <TreeView
+                  nodes={roots.data.map(nodeOf)}
+                  label={words("places")}
+                  {...(chosen !== undefined && { selectedId: chosen })}
+                  onSelect={setChosen}
+                  onExpand={(id) => {
+                    const index = opened.indexOf(id);
+                    if (index < 0) setOpened([...opened, id]);
+                    else if (failed.has(id)) void branches[index]?.refetch();
+                  }}
+                  renderIcon={(node) => {
+                    const level = byId.get(node.id)?.level;
+                    return level && LEVEL_ICONS[level] ? (
+                      <PageIcon name={LEVEL_ICONS[level]} />
+                    ) : null;
+                  }}
+                  renderMeta={(node) => {
+                    const one = byId.get(node.id);
+                    return one ? (
+                      <Meta
+                        place={one}
+                        inside={countInside(inside.get(one.id))}
+                        reading={reading}
+                      />
+                    ) : null;
+                  }}
+                />
+                {addUnder && (
+                  <div className="border-border flex justify-center border-t pt-3">
+                    <Button asChild size="sm" variant="ghost">
+                      <Link
+                        href={`${viewHref("form")}?${new URLSearchParams({ parent: addUnder.id })}`}
+                      >
+                        <PageIcon name="plus" />
+                        {words("add")}
+                      </Link>
+                    </Button>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+            <Note tone="info" icon="warning">
+              {words("tree-note")}
+            </Note>
+          </>
+        }
+        side={
+          place ? (
+            <Chosen
+              place={place}
+              above={aboveOf(place, byId)}
+              inside={countInside(inside.get(place.id))}
             />
-          </CardContent>
-        </Card>
-      }
-      side={
-        <>
-          {place ? (
-            <Chosen place={place} above={aboveOf(place, byId)} />
           ) : (
             <EmptyState title={words("pick")} description={words("pick-body")} action={null} />
-          )}
-          <Note tone="info">{words("tree-note")}</Note>
-        </>
-      }
-    />
+          )
+        }
+      />
+    </div>
   );
 }
 
@@ -114,7 +248,15 @@ function aboveOf(place: Place, byId: ReadonlyMap<string, Place>): Place[] {
   return parent ? [...aboveOf(parent, byId), parent] : [];
 }
 
-function Chosen({ place, above }: { place: Place; above: readonly Place[] }) {
+function Chosen({
+  place,
+  above,
+  inside,
+}: {
+  place: Place;
+  above: readonly Place[];
+  inside: number | undefined;
+}) {
   const { offered, reading, tools, viewHref } = usePage();
   const tPages = useTranslations("pages");
   const { words } = reading;
@@ -122,7 +264,7 @@ function Chosen({ place, above }: { place: Place; above: readonly Place[] }) {
     <Card>
       <CardHeader>
         <CardTitle>
-          <span dir="auto">{place.name}</span>
+          <span dir="auto">{placeName(place, words)}</span>
         </CardTitle>
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
@@ -137,7 +279,7 @@ function Chosen({ place, above }: { place: Place; above: readonly Place[] }) {
             {
               id: "path",
               label: words("path"),
-              value: pathOf(above) || words("root"),
+              value: pathOf(above, words) || words("root"),
               missingReason: tPages("not-set"),
             },
             {
@@ -146,6 +288,17 @@ function Chosen({ place, above }: { place: Place; above: readonly Place[] }) {
               value: <Cell kind="code" value={place.isoCode ?? place.countryCode} />,
               missingReason: tPages("not-set"),
             },
+            // Known only once what is inside was read in full.
+            ...(inside !== undefined
+              ? [
+                  {
+                    id: "children",
+                    label: words("children"),
+                    value: words("inside-count", { count: inside }),
+                    missingReason: tPages("not-set"),
+                  },
+                ]
+              : []),
           ]}
         />
         <div className="flex flex-wrap gap-2">
@@ -157,21 +310,13 @@ function Chosen({ place, above }: { place: Place; above: readonly Place[] }) {
               </Link>
             </Button>
           )}
-          {offered(createDivision) && place.level !== "NEIGHBOURHOOD" && (
-            <Button asChild size="sm" variant="outline">
-              <Link href={`${viewHref("form")}?${new URLSearchParams({ parent: place.id })}`}>
-                <PageIcon name="plus" />
-                {words("add")}
-              </Link>
-            </Button>
-          )}
           {offered(reorderDivisions) && place.level !== "NEIGHBOURHOOD" && (
             <Button
               type="button"
               size="sm"
               variant="outline"
               startIcon={<PageIcon name="sort" />}
-              onClick={() => tools.open("reorder", place, place.name)}
+              onClick={() => tools.open("reorder", place, placeName(place, words))}
             >
               {words("order-inside")}
             </Button>

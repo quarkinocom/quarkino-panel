@@ -70,6 +70,8 @@ export interface ConfirmDialogProps {
    * nothing can bring back. Shown in the panel's digits and matched in either.
    */
   typed?: string;
+  /** Other spellings that are taken as the word too, such as the word in another script. */
+  typedAlso?: readonly string[];
   /** Shows what would happen first. The action waits for the answer. */
   dryRun?: ConfirmDryRun;
   /** Whatever the decision needs besides: where to move things, a warning. */
@@ -129,6 +131,7 @@ function ConfirmDialogBody({
   tone,
   icon,
   typed,
+  typedAlso,
   dryRun,
   children,
   disabled = false,
@@ -146,7 +149,10 @@ function ConfirmDialogBody({
   const reasonMissing = !!reason?.required && reasonText.trim() === "";
   const [typedText, setTypedText] = React.useState("");
   const typedMissing =
-    typed !== undefined && toLatinDigits(typedText.trim()) !== toLatinDigits(typed);
+    typed !== undefined &&
+    ![typed, ...(typedAlso ?? [])].some(
+      (word) => toLatinDigits(typedText.trim()) === toLatinDigits(word),
+    );
   const [dryRunReady, setDryRunReady] = React.useState(!dryRun);
   const [waiting, setWaiting] = React.useState(false);
   const [failure, setFailure] = React.useState<string | null>(null);

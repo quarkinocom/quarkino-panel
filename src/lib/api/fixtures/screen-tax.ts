@@ -1,4 +1,7 @@
 import {
+  confirmCustomerVatId,
+  getCustomerTaxProfile,
+  setCustomerTaxProfile,
   createTaxClass,
   createTaxRate,
   createTaxZone,
@@ -15,6 +18,27 @@ import { ok, paged, refuse, type FixtureAnswer } from "./screen-answers.ts";
 type TaxClass = Answer<"listTaxClasses">["classes"][number];
 type Zone = Answer<"listTaxZones">["zones"][number];
 type Rate = Answer<"listTaxRates">["rates"][number];
+type Profile = Answer<"getCustomerTaxProfile">["profile"];
+
+/** An invented customer's tax details: a business whose number is only well formed. */
+const seedProfiles = (): Record<string, Profile> => ({
+  usr_negar: {
+    isBusiness: true,
+    businessName: "Negar Design Studio",
+    vatId: "DE••••4821",
+    vatIdCountry: "DE",
+    vatIdValid: true,
+    vatIdConfirmed: false,
+    vatIdValidationSource: "format",
+    vatIdValidatedAt: "2026-12-19T09:00:00.000Z",
+    vatIdConfirmationNote: null,
+    vatIdRegisteredName: null,
+    taxExempt: false,
+    exemptionReference: null,
+    exemptionValidUntil: null,
+    exemptionNote: null,
+  },
+});
 
 /** Invented classes, zones and rates: nothing here is a real tax. */
 const seedClasses = (): TaxClass[] => [
@@ -117,12 +141,62 @@ export function taxAnswers(): FixtureAnswer[] {
   let zones = seedZones();
   let rates = seedRates();
   let made = 0;
+  const profiles = seedProfiles();
+  const nobody = () => refuse(404, "NOT_FOUND", "user.not_found", "There is no such user.");
   const missing = (what: string) =>
     refuse(404, "NOT_FOUND", `tax.${what}_not_found`, `There is no such ${what}.`);
   const exists = () => refuse(409, "CONFLICT", "tax.key_taken", "This key exists.");
   const receipt = (id: string, key: string, name: string) => ({ id, key, name });
 
   return [
+    [
+      getCustomerTaxProfile,
+      ({ params }) => {
+        if (!params.userId?.startsWith("usr_")) return nobody();
+        return ok({
+          profile: profiles[params.userId] ?? {
+            isBusiness: false,
+            vatId: null,
+            vatIdConfirmed: false,
+            taxExempt: false,
+          },
+        });
+      },
+    ],
+    [
+      setCustomerTaxProfile,
+      ({ params, body }) => {
+        const own = profiles[params.userId!] ?? {
+          isBusiness: false,
+          vatId: null,
+          vatIdConfirmed: false,
+          taxExempt: false,
+        };
+        const rest = { ...(body as Partial<Profile> & { revalidate?: boolean }) };
+        delete rest.revalidate;
+        // A number saved again is no longer confirmed.
+        const next: Profile = { ...own, ...rest, ...(rest.vatId ? { vatIdConfirmed: false } : {}) };
+        profiles[params.userId!] = next;
+        return ok({ profile: next });
+      },
+    ],
+    [
+      confirmCustomerVatId,
+      ({ params, body }) => {
+        const own = profiles[params.userId!];
+        if (!own?.vatId)
+          return refuse(409, "CONFLICT", "tax.vat_id_missing", "There is no number to confirm.");
+        const { valid, note } = body as { valid: boolean; note?: string | null };
+        profiles[params.userId!] = {
+          ...own,
+          vatIdConfirmed: valid,
+          vatIdValid: valid,
+          vatIdValidationSource: "manual",
+          vatIdConfirmationNote: note ?? null,
+        };
+        return ok({ profile: profiles[params.userId!] });
+      },
+    ],
     [listTaxClasses, (request) => paged("classes", classes, request)],
     [
       createTaxClass,

@@ -294,7 +294,9 @@ export function FinaliseDialog({ record, onClose }: CustomDialogProps) {
         const body: Body<"finaliseOrderDraft"> = {
           consent: { channel: text(values.channel), docVersion: text(values.docVersion) },
         };
-        const { order } = (await write(finaliseOrderDraft, { body })) as { order: Order };
+        const { order } = (await write(finaliseOrderDraft, { body, leaves: true })) as {
+          order: Order;
+        };
         toast({
           title: t("dialogs.finalise.toast", { number: order.orderNumber }),
           variant: "success",

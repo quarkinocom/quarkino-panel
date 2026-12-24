@@ -122,3 +122,11 @@ test("the screen is Persian for a Persian reader", async () => {
   renderScreen(<WebhooksScreen view="list" />, { ...as, locale: "fa" });
   assert.ok(await screen.findByRole("heading", { level: 1, name: "وب‌هوک‌ها" }));
 });
+
+test("the list's title carries the experimental badge, which the subtitle says aloud", async () => {
+  renderScreen(<WebhooksScreen view="list" />, { ...as, locale: "fa" });
+  const heading = await screen.findByRole("heading", { level: 1, name: "وب‌هوک‌ها" });
+  const badge = within(heading).getByText("آزمایشی");
+  assert.ok(badge.closest("[aria-hidden='true']"));
+  assert.ok(screen.getAllByText(/آزمایشی\.$/).length > 0);
+});

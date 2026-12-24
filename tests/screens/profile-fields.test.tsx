@@ -81,6 +81,33 @@ test("a key the server refuses is said beside the key, and the form keeps what w
   assert.equal(writes(sent)[0]!.path, "/admin/profile-fields/");
 });
 
+test("a new question starts as a line of text, and a taken key is said beside the key", async () => {
+  const { sent } = renderScreen(<ProfileFieldsScreen view="form" />, {
+    ...as,
+    answer: ({ method }) =>
+      method === "POST"
+        ? {
+            ok: false,
+            status: 409,
+            body: {
+              error: {
+                code: "CONFLICT",
+                key: "profile_field.key_taken",
+                message: "A field with this key already exists.",
+              },
+            },
+          }
+        : null,
+  });
+  fireEvent.change(await screen.findByLabelText(/^Label/), { target: { value: "Passport" } });
+  fireEvent.change(screen.getByLabelText(/^Key/), { target: { value: "national_id" } });
+  fireEvent.submit(document.querySelector("form")!);
+  await waitFor(() =>
+    assert.equal(screen.getByLabelText(/^Key/).getAttribute("aria-invalid"), "true"),
+  );
+  assert.equal((writes(sent)[0]!.body as { type: string }).type, "text");
+});
+
 const newField = async (type: string) => {
   fireEvent.change(await screen.findByLabelText(/^Label/), { target: { value: "Shirt size" } });
   fireEvent.change(screen.getByLabelText(/^Key/), { target: { value: "shirt_size" } });
@@ -345,4 +372,17 @@ test("a switched-off question can be switched back on, and nothing else of it is
 test("the screen is Persian for a Persian reader", async () => {
   renderScreen(list, { ...as, locale: "fa" });
   assert.ok(await screen.findByRole("heading", { level: 1, name: "فیلدهای پروفایل" }));
+});
+
+test("an empty list that leaves the switched-off ones out keeps its filters and offers them", async () => {
+  const { sent } = renderScreen(list, {
+    ...as,
+    answer: ({ method, query }) =>
+      method === "GET" && query?.includeInactive !== "true" ? empty() : null,
+  });
+  assert.ok(await screen.findByText("Nothing is shown"));
+  // The toolbar is still there: its filter is what brings the rows back.
+  assert.ok(screen.getByRole("button", { name: "Show the hidden ones too" }));
+  fireEvent.click(screen.getByRole("button", { name: "Show the hidden ones too" }));
+  await waitFor(() => assert.ok(sent.some(({ query }) => query?.includeInactive === "true")));
 });

@@ -131,6 +131,8 @@ interface BlockBase {
   title?: TextKey;
   note?: TextKey;
   actions?: readonly PageAction[];
+  /** Beside the next block that is also half, on a wide screen. */
+  width?: "half";
 }
 
 export type PageBlock = BlockBase &
@@ -141,6 +143,11 @@ export type PageBlock = BlockBase &
         columns: readonly PageColumn[];
         card?: PageCard;
         rowActions?: readonly PageAction[];
+        /**
+         * The id of the action, among `actions`, that adds one more row: drawn
+         * as the link at the foot of the table's card rather than beside its title.
+         */
+        foot?: string;
       }
     | { type: "timeline" }
     | { type: "stats"; items: readonly PageFact[] }
@@ -154,6 +161,13 @@ export type PageBlock = BlockBase &
 export interface PageTab {
   id: string;
   label: TextKey;
+  /**
+   * A tab that is another page of the panel: drawn after the others as a link
+   * to it, with nothing under it here. Its `main` is empty.
+   */
+  href?: string;
+  /** What the page `href` leads to reads, so a person it would refuse is not offered it. */
+  operation?: Operation;
   main: readonly PageBlock[];
   side?: readonly PageBlock[];
 }

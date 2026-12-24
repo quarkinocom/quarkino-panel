@@ -8,7 +8,7 @@ import test from "node:test";
  * `problems()`; this hands it numbers directly, so each rule is proved in both
  * directions without a server.
  */
-import { ROUTE_CEILING_KB, problems, spend } from "../../scripts/bundle-budget.mjs";
+import { ROUTE_CEILING_KB, notices, problems, spend } from "../../scripts/bundle-budget.mjs";
 
 const KB = 1024;
 const build = (totalKb: number, routes: Record<string, number>) => ({
@@ -35,13 +35,16 @@ test("the sum of every chunk is reported, not judged", () => {
   assert.deepEqual(problems(build(5000, { "/": 300 }), before), []);
 });
 
-test("the baseline is stale when a route moves, whatever the total does", () => {
+test("the baseline is stale when a route moves, whatever the total does, and that is a note", () => {
   const before = { ...build(1300, { "/": 300, "/a": 300 }), overrides: [] };
-  const found = problems(build(1300, { "/": 300, "/a": 305 }), before);
+  const moved = build(1300, { "/": 300, "/a": 305 });
+  const found = notices(moved, before);
   assert.equal(found.length, 1, found.join("\n"));
   assert.match(found[0]!, /stale: 1 route\(s\) differ from it \(\/a\)/);
-  assert.match(problems(build(1300, { "/": 300 }), before)[0]!, /stale.*\(\/a\)/);
-  assert.deepEqual(problems(build(1300.4, { "/": 300.2, "/a": 300 }), before), []);
+  assert.match(notices(build(1300, { "/": 300 }), before)[0]!, /stale.*\(\/a\)/);
+  assert.deepEqual(notices(build(1300.4, { "/": 300.2, "/a": 300 }), before), []);
+  assert.deepEqual(problems(moved, before), [], "a moved route under every budget fails nothing");
+  assert.deepEqual(notices(moved, null), []);
 });
 
 test("a ceiling override excuses only as far as it says", () => {

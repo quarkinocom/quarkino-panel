@@ -1,10 +1,12 @@
 import type { Answer, Row } from "@/lib/api/shapes";
 import {
+  currencyName,
   formatDate,
   formatDateTime,
   majorToMinorUnits,
   minorToMajorUnits,
   minorUnitDigits,
+  regionName,
 } from "@/lib/format";
 import type { CellValue, Chip, Reading } from "@/lib/pages/binding";
 
@@ -113,8 +115,9 @@ export const fromMajor = (major: number, currency: string) =>
   majorToMinorUnits(major, currency, digitsOf(currency));
 
 /** The currency beside a money box, in the word the panel has for it. */
-export const moneyUnit = (currency: string, { words }: Reading) =>
-  currency === "IRT" ? words("toman") : currency;
+/** The unit beside an amount being typed: the currency's name in the reader's language. */
+export const moneyUnit = (currency: string, reading: Reading) =>
+  currency === "IRT" ? reading.words("toman") : currencyName(currency, null, reading);
 
 export const text = (value: unknown) => (typeof value === "string" ? value.trim() : "");
 
@@ -127,13 +130,32 @@ const said = (parts: readonly (string | null | undefined)[], between: string) =>
 export const customerName = ({ shipTo, email, orderNumber }: Common) =>
   said([shipTo?.firstName, shipTo?.lastName], " ") || email || orderNumber;
 
+/**
+ * An order by its number; a draft by whom it is for. A draft's number is the
+ * server's placeholder (`DRAFT-<uuid>`) until it is finalised, which is an id,
+ * not a name an operator says.
+ */
 export const orderTitle = (order: Common, { words }: Reading) =>
-  words(isDraft(order) ? "draft-title" : "order-title", { number: order.orderNumber });
+  isDraft(order)
+    ? words("draft-for", { who: customerName(order) })
+    : words("order-title", { number: order.orderNumber });
+
+/** A draft's placeholder number, short enough to quote and isolated from the sentence around it. */
+export const draftNumber = ({ orderNumber }: Pick<Common, "orderNumber">) =>
+  `\u2066${orderNumber.length > 14 ? `${orderNumber.slice(0, 12)}…` : orderNumber}\u2069`;
 
 export const addressLine = (to: ShipTo | null | undefined, { locale }: Reading) =>
   to
     ? said(
-        [to.company, to.address1, to.address2, to.city, to.province, to.zip, to.countryCode],
+        [
+          to.company,
+          to.address1,
+          to.address2,
+          to.city,
+          to.province,
+          to.zip,
+          to.countryCode && regionName(to.countryCode, to.countryCode, { locale }),
+        ],
         locale === "fa" ? "، " : ", ",
       )
     : null;

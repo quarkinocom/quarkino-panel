@@ -51,11 +51,8 @@
       "وضعیت‌های سفارش و حرکت‌های میان آن‌ها. یک گردش‌کار برای کل نمونه است.",
       "The states of an order and the moves between them. There is one workflow for the whole instance."
     ],
-    "views.graph.tabs.graph.label": ["مسیر", "Path"],
-    "views.graph.tabs.graph.main.the-order-s-path.title": [
-      "وضعیت‌ها و حرکت‌های هرکدام",
-      "The states, and the moves out of each"
-    ],
+    "views.graph.tabs.graph.label": ["نمودار", "Graph"],
+    "views.graph.tabs.graph.main.the-order-s-path.title": ["مسیر سفارش", "The order’s path"],
     "views.graph.tabs.graph.main.callout.body": [
       "رفتار سفارش در هر وضعیت را پرچم‌هایش تعیین می‌کند، نه نامش.",
       "An order behaves by the flags of the state it is in, not by its name."
@@ -210,7 +207,215 @@
     ],
     "used-title": ["کجا به کار رفته", "Where it is used"],
     "moves-in": ["حرکت‌های ورودی", "Moves in"],
-    "moves-out": ["حرکت‌های خروجی", "Moves out"]
+    "moves-out": ["حرکت‌های خروجی", "Moves out"],
+    "state.draft": ["پیش‌نویس", "Draft"],
+    "state.pending_payment": ["در انتظار پرداخت", "Awaiting payment"],
+    "state.paid": ["پرداخت‌شده", "Paid"],
+    "state.handed_to_courier": ["تحویل به پیک", "Handed to the courier"],
+    "state.shipped": ["ارسال‌شده", "Shipped"],
+    "state.out_for_delivery": ["در راه تحویل", "Out for delivery"],
+    "state.delivered": ["تحویل‌شده", "Delivered"],
+    "state.cancelled": ["لغوشده", "Cancelled"],
+    "state.refunded": ["بازپرداخت‌شده", "Refunded"],
+    "move.finalise_draft": ["نهایی کردن پیش‌نویس", "Order finalised"],
+    "move.abandon_draft": ["رها کردن پیش‌نویس", "Draft abandoned"],
+    "move.settle_payment": ["تسویهٔ پرداخت", "Payment received"],
+    "move.hand_to_courier": ["تحویل به پیک", "Handed to the courier"],
+    "move.ship": ["ارسال", "Shipped"],
+    "move.out_for_delivery": ["در راه تحویل", "Out for delivery"],
+    "move.deliver": ["تحویل", "Delivered"],
+    "move.cancel_unpaid": ["لغو سفارش پرداخت‌نشده", "Order cancelled"],
+    "move.cancel_paid": ["لغو سفارش پرداخت‌شده", "Order cancelled"],
+    "move.refund": ["بازپرداخت", "Order refunded"],
+    "handler.effect-activate_subscription": ["فعال کردن عضویت", "Activate the membership"],
+    "handler.effect-cancel_subscription": ["پایان دادن به عضویت", "End the membership"],
+    "handler.effect-confirm_coupon_redemptions": [
+      "قطعی کردن استفاده از کد تخفیف",
+      "Confirm the coupon redemptions"
+    ],
+    "handler.effect-count_coupon_usage": ["شمردن استفاده از کد تخفیف", "Count the coupon use"],
+    "handler.effect-create_shipment": ["ساختن مرسوله", "Create a shipment"],
+    "handler.effect-credit_cashback": ["واریز بازگشت وجه", "Credit the cashback"],
+    "handler.effect-issue_invoice": ["صدور فاکتور", "Issue the invoice"],
+    "handler.effect-mark_paid": ["ثبت پرداخت", "Record the payment"],
+    "handler.effect-mark_pieces_sold": ["فروخته‌شده کردن کالاها", "Mark the pieces sold"],
+    "handler.effect-mark_refunded": ["ثبت بازپرداخت", "Record the refund"],
+    "handler.effect-mark_refunded_if_paid": [
+      "ثبت بازپرداخت اگر پرداخت شده بود",
+      "Record the refund if it was paid"
+    ],
+    "handler.effect-record_cancellation": ["ثبت لغو", "Record the cancellation"],
+    "handler.effect-refund_to_wallet": ["بازگرداندن به کیف پول", "Refund to the wallet"],
+    "handler.effect-release_coupon_redemptions": [
+      "آزاد کردن کد تخفیف",
+      "Release the coupon redemptions"
+    ],
+    "handler.effect-release_reservations": [
+      "آزاد کردن کالاهای رزروشده",
+      "Release the reserved pieces"
+    ],
+    "handler.effect-release_slot_booking": ["آزاد کردن نوبت ارسال", "Release the delivery slot"],
+    "handler.effect-release_wallet_hold": [
+      "آزاد کردن مبلغ بلوکه‌شدهٔ کیف پول",
+      "Release the wallet hold"
+    ],
+    "handler.effect-restock_pieces": ["بازگرداندن کالاها به انبار", "Restock the pieces"],
+    "handler.effect-return_stock": ["بازگرداندن موجودی", "Return the stock"],
+    "handler.effect-revoke_downloads": ["لغو دسترسی بارگیری", "Revoke the downloads"],
+    "handler.effect-settle_wallet_hold": ["برداشت قطعی از کیف پول", "Settle the wallet hold"],
+    "handler.effect-snapshot_tracking": ["ثبت کد رهگیری", "Copy the tracking code"],
+    "handler.guard-customer_confirmed": ["درخواست صریح", "Asked for explicitly"],
+    "handler.guard-not_dispatched": ["هنوز ارسال نشده", "Not dispatched yet"],
+    "handler.guard-payment_settled": ["پرداخت تسویه شده", "Payment settled"],
+    "handler.guard-payment_unsettled": ["پرداختی نرسیده", "No payment arrived"],
+    "handler.post-authorise_mandate": ["ذخیرهٔ مجوز کارت", "Store the card mandate"],
+    "handler.post-fetch_tracking": ["دریافت رهگیری از حمل‌کننده", "Fetch the tracking"],
+    "handler.post-grant_downloads": ["دادن دسترسی بارگیری", "Grant the downloads"],
+    "handler.post-notify": ["فرستادن اعلان", "Send a notification"],
+    "handler.post-notify_ops": ["اعلان به تیم عملیات", "Notify the operations team"],
+    "handler.pre-refund_payment": ["بازپرداخت در درگاه", "Refund at the gateway"],
+    "handler-help.effect-activate_subscription": [
+      "عضویتی را که هر قلم طرح در این سفارش خریده، یک بار فعال می‌کند.",
+      "Activates the membership each plan line on this order bought, once."
+    ],
+    "handler-help.effect-cancel_subscription": [
+      "پس از بازپرداخت یا لغو، عضویت‌هایی را که این سفارش خریده به پایان می‌رساند.",
+      "Ends the memberships this order bought, after a refund or a cancellation."
+    ],
+    "handler-help.effect-confirm_coupon_redemptions": [
+      "پول رسیده است، پس استفاده از کدهای تخفیف سفارش قطعی می‌شود.",
+      "The money arrived, so the order’s coupon claims become spent."
+    ],
+    "handler-help.effect-count_coupon_usage": [
+      "شمارندهٔ استفادهٔ کد تخفیف را یکی بالا می‌برد.",
+      "Adds one to the coupon’s usage counter."
+    ],
+    "handler-help.effect-create_shipment": [
+      "برای اقلام فیزیکی سفارش از طریق حمل‌کننده‌اش مرسوله می‌سازد.",
+      "Creates a shipment for the order’s physical lines through its carrier."
+    ],
+    "handler-help.effect-credit_cashback": [
+      "بازگشت وجه را یک بار برای هر سفارش، روی مبلغ پرداخت‌شده بیرون از کیف پول، واریز می‌کند.",
+      "Credits cashback once per order, on the amount paid outside the wallet."
+    ],
+    "handler-help.effect-issue_invoice": [
+      "فاکتور سفارش را صادر می‌کند و یک بار به آن شماره می‌دهد.",
+      "Issues the order’s invoice and gives it its number, once."
+    ],
+    "handler-help.effect-mark_paid": [
+      "پرداخت و زمان آن را روی سفارش ثبت می‌کند.",
+      "Records the payment and when it arrived on the order."
+    ],
+    "handler-help.effect-mark_pieces_sold": [
+      "همهٔ کالاهای سفارش را فروخته‌شده می‌کند و خریدار را از فهرست انتظار آن‌ها برمی‌دارد.",
+      "Marks every piece on the order sold, and takes the buyer off their waiting lists."
+    ],
+    "handler-help.effect-mark_refunded": [
+      "ثبت می‌کند که پول برگشته است.",
+      "Records that the money went back."
+    ],
+    "handler-help.effect-mark_refunded_if_paid": [
+      "بازگشت پول را فقط وقتی ثبت می‌کند که پرداختی تسویه شده و پولش برگشته باشد.",
+      "Records the reversal only when a settled payment was reversed and its money is back."
+    ],
+    "handler-help.effect-record_cancellation": [
+      "زمان و دلیل لغو سفارش را ثبت می‌کند.",
+      "Records when the order was cancelled and why."
+    ],
+    "handler-help.effect-refund_to_wallet": [
+      "بخشی را که با کیف پول پرداخت شده، اگر فروشگاه اجازه بدهد، به‌صورت اعتبار برمی‌گرداند.",
+      "Credits the part paid from the wallet back as store credit, when the shop allows it."
+    ],
+    "handler-help.effect-release_coupon_redemptions": [
+      "سفارش انجام نمی‌شود، پس کدهای تخفیف آن آزاد می‌شوند.",
+      "The order is not happening, so its coupon claims go back."
+    ],
+    "handler-help.effect-release_reservations": [
+      "کالاهای رزروشده و فروخته‌نشده را به انبار برمی‌گرداند.",
+      "Returns the reserved, unsold pieces to stock."
+    ],
+    "handler-help.effect-release_slot_booking": [
+      "نوبت ارسال سفارش را آزاد می‌کند تا دوباره رزروشدنی باشد.",
+      "Frees the order’s delivery slot so it can be booked again."
+    ],
+    "handler-help.effect-release_wallet_hold": [
+      "مبلغ بلوکه‌شدهٔ کیف پول را در لغو پیش از پرداخت آزاد می‌کند.",
+      "Frees the wallet hold when the order is cancelled before payment."
+    ],
+    "handler-help.effect-restock_pieces": [
+      "پس از برگشت، کالاهای فروخته‌شده را به انبار برمی‌گرداند.",
+      "Returns sold pieces to stock after a reversal."
+    ],
+    "handler-help.effect-return_stock": [
+      "کالاها را هر طور که نگه داشته شده‌اند، فروخته یا رزرو، برمی‌گرداند.",
+      "Returns the pieces however they are held, sold or reserved."
+    ],
+    "handler-help.effect-revoke_downloads": [
+      "پس از بازپرداخت یا لغو، دسترسی‌های بارگیری سفارش را باطل می‌کند.",
+      "Revokes the order’s download grants after a refund or a cancellation."
+    ],
+    "handler-help.effect-settle_wallet_hold": [
+      "با تسویهٔ پرداخت، مبلغ بلوکه‌شدهٔ کیف پول را برداشت قطعی می‌کند.",
+      "Turns the wallet hold into a real debit when the payment settles."
+    ],
+    "handler-help.effect-snapshot_tracking": [
+      "کد رهگیری و زمان تقریبی تحویل را روی سفارش می‌نویسد.",
+      "Copies the tracking code and the delivery estimate onto the order."
+    ],
+    "handler-help.guard-customer_confirmed": [
+      "فقط وقتی که صریحاً درخواست شده باشد. لغو یک‌کلیکی رد می‌شود و اپراتور باید دلیل بنویسد.",
+      "Only when explicitly asked for. A one-click cancel is refused, and an operator gives a reason."
+    ],
+    "handler-help.guard-not_dispatched": [
+      "فقط وقتی که هنوز چیزی از فروشگاه بیرون نرفته باشد.",
+      "Only when nothing has left the shop yet."
+    ],
+    "handler-help.guard-payment_settled": [
+      "فقط وقتی که پرداخت تسویه شده و هنوز برگشت‌پذیر است.",
+      "Only when the payment has settled and can still be reversed."
+    ],
+    "handler-help.guard-payment_unsettled": [
+      "فقط وقتی که هیچ پولی، حتی بخشی از آن، نرسیده و رسیدی در انتظار نیست.",
+      "Only when no money, not even part of it, has arrived and no receipt is waiting."
+    ],
+    "handler-help.post-authorise_mandate": [
+      "کارتی را که خرید عضویت مجوزش را داده ذخیره می‌کند.",
+      "Stores the card a membership purchase authorised."
+    ],
+    "handler-help.post-fetch_tracking": [
+      "آخرین رویدادهای رهگیری مرسوله‌ها را از حمل‌کننده می‌گیرد.",
+      "Fetches the latest tracking events for the shipments from their carriers."
+    ],
+    "handler-help.post-grant_downloads": [
+      "برای هر قلم دیجیتال سفارش دسترسی بارگیری می‌دهد.",
+      "Grants a download for every digital line on the order."
+    ],
+    "handler-help.post-notify": [
+      "اعلانی را که نامش پس از دونقطه آمده می‌فرستد.",
+      "Sends the notification named after the colon."
+    ],
+    "handler-help.post-notify_ops": [
+      "اعلانی را برای تیم عملیات می‌فرستد.",
+      "Sends a notification to the operations team."
+    ],
+    "handler-help.pre-refund_payment": [
+      "پیش از ثبت هر چیز، پرداخت را در درگاهش بازپرداخت می‌کند.",
+      "Refunds the payment at its gateway before anything is written."
+    ],
+    "event.order-confirmation": ["تأیید سفارش", "Order confirmation"],
+    "event.order-paid-ops": ["سفارش پرداخت شد", "Order paid"],
+    "event.order-handed_to_courier": ["تحویل به پیک", "Handed to the courier"],
+    "event.order-shipped": ["سفارش ارسال شد", "Order shipped"],
+    "event.order-out_for_delivery": ["سفارش در راه است", "Order out for delivery"],
+    "event.order-delivered": ["سفارش تحویل شد", "Order delivered"],
+    "event.order-cancelled": ["سفارش لغو شد", "Order cancelled"],
+    "handler-with-event": ["{handler}: {event}", "{handler}: {event}"],
+    "states-in-order": ["وضعیت‌ها به ترتیب", "The states, in order"],
+    "moves-between": ["حرکت‌ها از یک وضعیت به دیگری", "The moves from one state to another"],
+    "subtitle-version": [
+      "وضعیت‌های سفارش و حرکت‌های میان آن‌ها. یک گردش‌کار برای کل نمونه است. نسخهٔ {version, number}",
+      "The states of an order and the moves between them. There is one workflow for the whole instance. Version {version, number}"
+    ]
   },
   "custom": [
     {

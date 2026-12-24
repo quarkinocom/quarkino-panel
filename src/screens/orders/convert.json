@@ -505,7 +505,6 @@
     "closed": ["بسته", "Closed"],
     "open": ["باز", "Open"],
     "order-title": ["سفارش {number}", "Order {number}"],
-    "draft-title": ["پیش‌نویس {number}", "Draft {number}"],
     "placed": ["ثبت {date}", "placed {date}"],
     "code": ["کد {code}", "Code {code}"],
     "no-reason": ["گفته نشده", "not given"],
@@ -741,7 +740,30 @@
     "payment-CLAIMED": ["رسید در انتظار بررسی", "Receipt to check"],
     "payment-CONFIRMED": ["تأییدشده", "Confirmed"],
     "payment-FAILED": ["ناموفق", "Failed"],
-    "payment-CANCELLED": ["لغوشده", "Cancelled"]
+    "payment-CANCELLED": ["لغوشده", "Cancelled"],
+    "guest-email-invalid": [
+      "این ایمیل درست نیست. نشانی کامل مثل name@example.com بنویسید.",
+      "That is not an email address. Write a whole one, like name@example.com."
+    ],
+    "guest-off": [
+      "این فروشگاه سفارش مهمان نمی‌پذیرد. یک مشتری انتخاب کنید یا برایش حساب بسازید.",
+      "This shop takes no guest orders. Choose a customer, or make them an account."
+    ],
+    "draft-for": ["پیش‌نویس برای {who}", "Draft for {who}"],
+    "class-name.standard": ["نرخ استاندارد", "Standard rate"],
+    "class-name.zero": ["نرخ صفر", "Zero-rated"],
+    "class-name.exempt": ["معاف", "Exempt"],
+    "event-created": ["سفارش ثبت شد", "Order placed"],
+    "move.finalise_draft": ["نهایی کردن پیش‌نویس", "Order finalised"],
+    "move.abandon_draft": ["رها کردن پیش‌نویس", "Draft abandoned"],
+    "move.settle_payment": ["تسویهٔ پرداخت", "Payment received"],
+    "move.hand_to_courier": ["تحویل به پیک", "Handed to the courier"],
+    "move.ship": ["ارسال", "Shipped"],
+    "move.out_for_delivery": ["در راه تحویل", "Out for delivery"],
+    "move.deliver": ["تحویل", "Delivered"],
+    "move.cancel_unpaid": ["لغو سفارش پرداخت‌نشده", "Order cancelled"],
+    "move.cancel_paid": ["لغو سفارش پرداخت‌شده", "Order cancelled"],
+    "move.refund": ["بازپرداخت", "Order refunded"]
   },
   "ids": {
     "views.detail.tabs.overview.main.money.rows.code-welcome": "discount",

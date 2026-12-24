@@ -5,10 +5,6 @@
   },
   "omit": [
     {
-      "at": "views.list.bulk",
-      "why": "runBulkAction takes a resource and an action by name, and the contract names neither for cases, so a bulk move could not be checked against it."
-    },
-    {
       "at": "views.list.views",
       "why": "The saved views are filters on a status, and the contract has no list of statuses: they are bare words of each case type."
     },
@@ -30,7 +26,7 @@
     },
     {
       "at": "dialogs.bulkStatus",
-      "why": "The bulk move is left out of the list, so its dialog has nothing to start it."
+      "why": "The bulk bar asks for the new status itself, from the statuses of the first case ticked, and an optional note."
     },
     {
       "at": "views.list.rowActions.take-it",
@@ -118,7 +114,9 @@
     "dialogs.download.title": ["باز کردن «{name}»", "Open “{name}”"],
     "dialogs.assign.confirm.label": ["سپردن", "Assign"],
     "dialogs.review.confirm.label": ["ثبت تصمیم", "Save decision"],
-    "dialogs.download.confirm.label": ["دانلود", "Download"]
+    "dialogs.download.confirm.label": ["دانلود", "Download"],
+    "views.list.bulk.label.label": ["افزودن برچسب", "Apply a label"],
+    "views.list.bulk.set-status.label": ["تعیین وضعیت", "Set the status"]
   },
   "words": {
     "no-documents": ["مدرکی بارگذاری نشده", "No document was uploaded"],
@@ -130,7 +128,14 @@
     "doc-rejected": ["ردشده", "Rejected"],
     "moved": ["وضعیت را از {from} به {to} برد", "moved it from {from} to {to}"],
     "no-timeline": ["هنوز رویدادی نیست", "Nothing has happened yet"],
-    "by": ["توسط {name}", "by {name}"]
+    "by": ["توسط {name}", "by {name}"],
+    "cases": [
+      "{count, plural, one {یک پرونده} other {# پرونده}}",
+      "{count, plural, one {one case} other {# cases}}"
+    ],
+    "bulk-status": ["وضعیت تازه", "New status"],
+    "bulk-note": ["یادداشت", "Note"],
+    "bulk-label": ["برچسب", "Label"]
   },
   "add": [
     {
@@ -141,6 +146,15 @@
         "op": "getUser"
       },
       "why": "The case says whose it is, and the applicant's own page has everything else about them."
+    },
+    {
+      "to": "views.list.bulk",
+      "entry": {
+        "label": ["برداشتن برچسب", "Remove a label"],
+        "icon": "tags",
+        "op": "runBulkAction"
+      },
+      "why": "Core's bulk actions for cases take a label off as well as put one on."
     }
   ],
   "perms": [

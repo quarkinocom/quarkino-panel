@@ -527,7 +527,24 @@
     "transfer-unanswered": [
       "پاسخی نیامد و معلوم نیست جابه‌جا شده است یا نه. همین را دوباره بفرستید؛ فقط یک بار انجام می‌شود.",
       "No answer came, so it is not known whether it was moved. Send the same again: it is moved once."
-    ]
+    ],
+    "reason-name.reconciliation": ["اصلاح مغایرت", "Reconciliation correction"],
+    "reason-name.stocktake": ["اصلاح پس از شمارش", "Stocktake correction"],
+    "reason-name.cost_correction": ["اصلاح بهای تمام‌شده", "Cost correction"],
+    "reason-name.correction": ["اصلاح دستی", "Manual correction"],
+    "reason-name.transfer": ["جابه‌جایی میان انبارها", "Transfer between locations"],
+    "reason-name.sale_cancelled": ["لغو فروش پیش از ارسال", "Sale cancelled before dispatch"],
+    "reason-name.customer_return": ["مرجوعی مشتری", "Customer return"],
+    "reason-name.faulty_to_supplier": [
+      "برگشت معیوب به تأمین‌کننده",
+      "Returned to supplier as faulty"
+    ],
+    "reason-name.sale": ["فروش به مشتری", "Sold to a customer"],
+    "reason-name.opening_balance": ["موجودی اول دوره", "Opening balance"],
+    "reason-name.delivery": ["تحویل از تأمین‌کننده", "Supplier delivery"],
+    "reason-name.damaged": ["آسیب‌دیده", "Damaged"],
+    "reason-name.lost": ["گم‌شده", "Lost"],
+    "reason-name.stolen": ["سرقت‌شده", "Stolen"]
   },
   "add": [
     {

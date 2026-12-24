@@ -93,7 +93,7 @@ export function PosterDialog({ record, onClose }: CustomDialogProps) {
                 {picture.originalName}
               </span>
               <span dir="ltr" className="text-theme-xs text-foreground-muted text-start">
-                {sizeOf(picture)}
+                {sizeOf(picture, reading)}
               </span>
             </span>
           </RadioGroupItem>

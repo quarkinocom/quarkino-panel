@@ -7,6 +7,7 @@ import test from "node:test";
 import * as React from "react";
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 
+import { listUploadPolicies } from "../../src/lib/api/generated/quarkino-operations.ts";
 import type { RequestSpec } from "../../src/lib/api/transport.ts";
 import { UploadPoliciesScreen } from "../../src/screens/upload-policies/UploadPoliciesScreen.tsx";
 import { renderScreen } from "../support/screen.tsx";
@@ -39,6 +40,42 @@ test("a policy says what it accepts, and how its renditions are made", async () 
   assert.ok(screen.getByText(/Image: up to 5 MB/));
   assert.ok((await screen.findAllByText("640 × 640")).length > 0);
   assert.ok(screen.getAllByText(/from second 2 of the video/).length > 0);
+});
+
+test("a seeded policy is named by its key in the operator's language, and a renamed one keeps its name", async () => {
+  const seeded = (key: string, name: string, displayTitle: string) => ({
+    id: key,
+    key,
+    name,
+    displayTitle,
+    isSystem: true,
+    maxBytes: 1024,
+    maxFiles: 1,
+  });
+  const policies = [
+    seeded("default", "Default", "پیش‌فرض"),
+    seeded("ugc_attachment", "Public-post attachment", "پیوست دیدگاه"),
+    // Renamed by an operator: the panel's word no longer fits it.
+    seeded("payment_receipt", "Bank slips", "Bank slips"),
+    seeded("press_kit", "Press kit", "Press kit"),
+  ];
+  renderScreen(<UploadPoliciesScreen view="list" />, {
+    ...all,
+    answer: ({ method, path }) =>
+      method === "GET" && path === listUploadPolicies.path
+        ? { ok: true, status: 200, body: { policies, total: 4, page: 1, pageSize: 25 } }
+        : null,
+  });
+  assert.ok((await screen.findAllByText("Default")).length > 0);
+  assert.ok(screen.getAllByText("Public-post attachment").length > 0);
+  assert.ok(screen.getAllByText("Bank slips").length > 0);
+  assert.ok(screen.getAllByText("Press kit").length > 0);
+  assert.equal(screen.queryByText("پیش‌فرض"), null);
+});
+
+test("a policy's page says how many files it took, where the server counted them", async () => {
+  renderScreen(<UploadPoliciesScreen view="detail" params={{ id: "upl_1" }} />, all);
+  assert.ok(await screen.findByText("product_gallery · 2,480 files accepted"));
 });
 
 test("a policy with no rules accepts anything", async () => {

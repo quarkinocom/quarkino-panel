@@ -27,6 +27,7 @@ import {
   CHUNK_CEILING_KB,
   ROUTE_CEILING_KB,
   ROUTE_TARGET_KB,
+  notices,
   problems,
   spend,
 } from "./bundle-budget.mjs";
@@ -390,6 +391,10 @@ if (update) {
 }
 
 if (check) {
+  const drift = notices(now, before);
+  if (drift.length > 0) {
+    process.stdout.write(`  Note:\n${drift.map((p) => `    - ${p}`).join("\n")}\n\n`);
+  }
   const found = problems(now, before, BASELINE);
   if (found.length > 0) {
     process.stdout.write(`  Budget:\n${found.map((p) => `    - ${p}`).join("\n")}\n\n`);

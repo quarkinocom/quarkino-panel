@@ -201,4 +201,10 @@ export const experimentalOperations: readonly string[] = [
   // The stock locations a transfer moves between: without the list, the move of
   // stock asks for raw location ids. It does not yet say what each one holds.
   "listStockLocations",
+  // Opening a return for a customer at the desk: the customer's own way is the
+  // only promised one, and a phoned-in return has nowhere else to go.
+  "raiseClaimAtDesk",
+  // Whether the signed-in account has a password: the account page says so beside
+  // the roles. Nothing promised answers it.
+  "getMyAccountSecurity",
 ];

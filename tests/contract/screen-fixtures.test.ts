@@ -286,6 +286,7 @@ const EXCHANGES: Exchange[] = [
   { operation: operations.listLoginAttempts, query: { success: "false" } },
   { operation: operations.listSensitiveActions },
   { operation: operations.getAdminAccount },
+  { operation: operations.getMyAccountSecurity },
   { operation: operations.updateAdminAccount, body: { panelLocale: "fa" } },
   {
     operation: operations.updateAdminAccount,
@@ -495,7 +496,7 @@ const EXCHANGES: Exchange[] = [
   {
     operation: operations.addCollectionItem,
     params: { id: "col_start" },
-    body: { memberType: "entry", memberId: "ent_aaa" },
+    body: { memberType: "entry", memberId: "ent_1" },
     status: 409,
   },
   {

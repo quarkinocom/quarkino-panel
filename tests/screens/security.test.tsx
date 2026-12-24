@@ -146,3 +146,48 @@ test("the thresholds say how long each block lasts", async () => {
   assert.ok(within(row).getByText(/15 minutes.*7 days/));
   assert.ok(within(row).getByText("Refuses"));
 });
+
+test("a role that may not read security is refused once, before anything is asked", async () => {
+  const { sent } = renderScreen(<SecurityScreen view="overview" />, { permissions: ["content.*"] });
+  assert.ok(await screen.findByText("Not permitted"));
+  assert.deepEqual(
+    sent.filter(({ path }) => path.startsWith("/admin/security")),
+    [],
+  );
+});
+
+test("in Persian, the thresholds and the sign-in methods are named, not keyed", async () => {
+  show(<SecurityScreen view="policies" />, { locale: "fa" });
+  assert.ok((await screen.findAllByText("ورود")).length > 0);
+  assert.ok(screen.getByText("واکنش به محتوا"));
+  assert.ok(screen.queryByText("React to content") === null);
+});
+
+test("an attempt names how the person signed in", async () => {
+  show(<SecurityScreen view="attempts" />, { locale: "fa" });
+  await screen.findAllByRole("row");
+  assert.ok((await screen.findAllByText("گذرواژه")).length > 0);
+  assert.ok(screen.queryByText("password") === null);
+});
+
+test("automatic and manual blocks this week are one card, the automatic first", async () => {
+  show(<SecurityScreen view="overview" />);
+  await screen.findByText("Automatic / manual (week)");
+  await waitFor(() => {
+    const pairs = [...document.querySelectorAll("[dir=ltr]")].map((one) => one.textContent);
+    assert.ok(pairs.includes("12 / 2"), `no pair in ${pairs.join(", ")}`);
+  });
+  assert.equal(screen.queryByText("Manual this week"), null);
+  assert.ok(screen.getByText("Daily average 2"));
+});
+
+test("the latest failed sign-ins are a glance with no pager, below what ends soonest", async () => {
+  show(<SecurityScreen view="overview" />);
+  const table = await screen.findByRole("table", { name: "Latest failed sign-ins" });
+  assert.ok(await within(table).findByText("Unknown account"));
+  assert.equal(screen.queryByRole("button", { name: "Next page" }), null);
+  assert.equal(screen.queryByText(/Rows per page/), null);
+  // Stacked, what ends soonest is drawn on top; side by side, at the end of the row.
+  const ending = screen.getByRole("heading", { name: "Ending soonest" });
+  assert.ok(ending.closest(".max-xl\\:order-first"), "what ends soonest is not lifted");
+});

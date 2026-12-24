@@ -23,8 +23,8 @@ import type {
 } from "@/lib/pages/binding";
 
 import { rulesOf } from "./rules";
-import { REGIONS, RULES } from "./rules-field";
-import { SETTINGS, settingRows, settingsOf } from "./settings-field";
+import { REGIONS, RULES, SETTINGS } from "./field-controls";
+import { settingRows, settingsOf } from "./settings";
 import {
   changedOnly,
   hoursOf,

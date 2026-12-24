@@ -29,6 +29,7 @@ import {
   everyKind,
   isOperators,
   kindName,
+  reasonName,
   unitName,
   type Kind,
   type Listed,
@@ -133,7 +134,7 @@ export function MovementDialog({ record, onClose }: CustomDialogProps) {
             { id: "item", label: words("move-item"), value: item },
             { id: "code", label: words("unit-code"), value: unit.code ?? undefined },
             { id: "place", label: words("move-place"), value: words("default-place") },
-            { id: "reason", label: words("reason"), value: reason.name },
+            { id: "reason", label: words("reason"), value: reasonName(reason, reading) },
             { id: "now", label: words("move-now"), value: <NumberValue value={unit.quantity} /> },
           ].map((fact) => ({ ...fact, missingReason: tPages("not-set") }))}
         />
@@ -179,9 +180,12 @@ export function MovementDialog({ record, onClose }: CustomDialogProps) {
                 }}
               >
                 <option value="">{words("choose-reason")}</option>
-                {reasons.record.filter(isOperators).map(({ key, kind, name }) => (
-                  <option key={key} value={key}>
-                    {tPages("option", { label: name, description: kindName(kind, reading) })}
+                {reasons.record.filter(isOperators).map((one) => (
+                  <option key={one.key} value={one.key}>
+                    {tPages("option", {
+                      label: reasonName(one, reading),
+                      description: kindName(one.kind, reading),
+                    })}
                   </option>
                 ))}
               </NativeSelect>

@@ -22,7 +22,7 @@ import { Cell, Chips } from "@/lib/pages/cells";
 import { usePage, useRecord } from "@/lib/pages/PageProvider";
 
 import { CountersDegraded } from "./CountersDegraded";
-import { lengthOf, type Policies } from "./security";
+import { lengthOf, sensitiveLabel, type Policies } from "./security";
 
 /** What is counted per address, and after how many it is refused. Set in code. */
 export function Thresholds() {
@@ -70,7 +70,13 @@ export function Thresholds() {
               {actions.map((action) => (
                 <TableRow key={action.key}>
                   <TableHead scope="row">
-                    <Cell kind="title" value={{ title: action.label, subtitle: action.key }} />
+                    <Cell
+                      kind="title"
+                      value={{
+                        title: sensitiveLabel(action.key, action.label, words),
+                        subtitle: action.key,
+                      }}
+                    />
                   </TableHead>
                   <TableCell>
                     <NumberValue value={action.threshold} />

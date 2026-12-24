@@ -19,6 +19,7 @@ import {
   heldIn,
   idsIn,
   inheritedRows,
+  inOrder,
   NOTHING_KNOWN,
   placed,
   shownValue,
@@ -183,6 +184,26 @@ test("a refusal is put where the form has the field", () => {
     "data.faqs.0.question": "Too long.",
     slug: "Taken.",
   });
+});
+
+test("a type's fields are read in upper case, the way core's registry does not write them", () => {
+  const [body, group] = inOrder({
+    fields: [
+      { key: "body", type: "richtext", label: "Body" },
+      {
+        key: "rows",
+        type: "group",
+        label: "Rows",
+        config: { subFields: [{ key: "a", type: "text" }], min: 1 },
+      },
+    ] as unknown as TypeField[],
+    groups: [],
+  } as unknown as Parameters<typeof inOrder>[0]);
+  assert.equal(body!.type, "RICHTEXT");
+  assert.equal(group!.type, "GROUP");
+  assert.deepEqual(group!.config, { subFields: [{ key: "a", type: "TEXT" }], min: 1 });
+  // A rich text read this way is shown without its markup.
+  assert.equal(shownValue(body, "<p>Light</p>", reading), "Light");
 });
 
 test("a value is said in a line, whatever it is", () => {
@@ -485,6 +506,9 @@ test("the list says each type's name, and leaves the deleted ones to the trash",
   assert.ok((await screen.findAllByText("Spring collection")).length > 0);
   assert.ok((await screen.findAllByText("Article")).length > 0);
   assert.ok((await screen.findAllByText("Scheduled")).length > 0);
+  // A language is named, never shown as its code.
+  assert.ok(screen.getAllByText("English").length > 0);
+  assert.ok(screen.queryByText("en") === null);
   assert.ok(screen.queryByText("Winter sale") === null);
   assert.ok(sent.some(({ path }) => path.startsWith("/admin/entries")));
 });
@@ -798,4 +822,128 @@ test("own values stand beside the ones from above", async () => {
   const dialog = within(await screen.findByRole("dialog"));
   assert.ok(await dialog.findByText("What comes after spring."));
   assert.ok(dialog.getAllByText("Own").length > 0);
+});
+
+test("a label is put on many entries at once, sent by its key", async () => {
+  const { sent } = renderScreen(<EntriesScreen view="list" />, all);
+  const row = await screen.findByRole("row", { name: /Spring collection/ });
+  fireEvent.click(within(row).getByRole("checkbox"));
+  fireEvent.click(await screen.findByRole("button", { name: "Apply a label" }));
+  const dialog = await screen.findByRole("dialog");
+  await within(dialog).findByRole("option", { name: /VIP/ });
+  // A label this operator may not put on anything is not offered.
+  assert.ok(within(dialog).queryByRole("option", { name: /Fraud review/ }) === null);
+  fireEvent.change(within(dialog).getByLabelText(/^Label/), { target: { value: "vip" } });
+  fireEvent.submit(
+    within(dialog)
+      .getByLabelText(/^Label/)
+      .closest("form")!,
+  );
+  await waitFor(() => assert.equal(writes(sent).length, 1));
+  assert.deepEqual(writes(sent)[0]!.body, {
+    action: "apply_label",
+    ids: ["ent_1"],
+    params: { label: "vip" },
+  });
+});
+
+test("the entries an editor keeps as views are tabs above the list, each with its count", async () => {
+  const { sent } = renderScreen(<EntriesScreen view="list" />, all);
+  const tabs = await screen.findByRole("group", { name: "Saved views" });
+  const drafts = await within(tabs).findByRole("button", { name: "Spring drafts 3" });
+  fireEvent.click(drafts);
+  await waitFor(() =>
+    assert.ok(
+      sent.some(
+        ({ method, path, query }) =>
+          method === "GET" && /^\/admin\/entries\/?$/.test(path) && query?.status === "DRAFT",
+      ),
+    ),
+  );
+  assert.equal(drafts.getAttribute("aria-pressed"), "true");
+});
+
+test("the list's toolbar ends with its order and its columns", async () => {
+  const { sent } = renderScreen(<EntriesScreen view="list" />, all);
+  await screen.findByRole("row", { name: /Spring collection/ });
+  fireEvent.keyDown(screen.getByRole("button", { name: "Sort by: Default order" }), {
+    key: "Enter",
+  });
+  fireEvent.click(await screen.findByRole("menuitemradio", { name: "Title, ascending" }));
+  await waitFor(() =>
+    assert.ok(
+      sent.some(
+        ({ method, path, query }) =>
+          method === "GET" && /^\/admin\/entries\/?$/.test(path) && query?.sort === "title",
+      ),
+    ),
+  );
+  // The columns are picked from a button at the row's end, not one above the table.
+  assert.equal(screen.getAllByRole("button", { name: "Columns" }).length, 1);
+});
+
+test("the board's own tabs come before any saved view, each counted, and mine says it is mine", async () => {
+  const { sent } = renderScreen(<EntriesScreen view="list" />, all);
+  const tabs = await screen.findByRole("group", { name: "Saved views" });
+  const names = async () => {
+    await within(tabs).findByRole("button", { name: /^Templates \d+$/ });
+    return [...tabs.querySelectorAll("button[aria-pressed]")].map((one) => one.textContent);
+  };
+  const drawn = await names();
+  assert.match(drawn[0]!, /^All/);
+  assert.match(drawn[1]!, /^Drafts \d+$/);
+  assert.match(drawn[2]!, /^Published \d+$/);
+  assert.match(drawn[3]!, /^Templates \d+$/);
+  assert.match(drawn[4]!, /^My entries/);
+  assert.match(drawn[5]!, /^Spring drafts/);
+  assert.ok(within(tabs).getByRole("button", { name: /^My entries Only me/ }));
+  // A preset is the screen's, not the operator's: nothing offers to save over it.
+  fireEvent.click(within(tabs).getByRole("button", { name: /^Templates/ }));
+  await waitFor(() =>
+    assert.ok(
+      sent.some(
+        ({ method, path, query }) =>
+          method === "GET" &&
+          /^\/admin\/entries\/?$/.test(path) &&
+          query?.isTemplate === "true" &&
+          query?.pageSize !== "1",
+      ),
+    ),
+  );
+  assert.ok(screen.queryByRole("button", { name: /^Manage/ }) === null);
+});
+
+test("a type with no layout says so once, offers nothing to arrange, and asks for no rows", async () => {
+  const flat = {
+    id: "cty_1",
+    key: "product",
+    name: "Product",
+    kind: "COLLECTION",
+    isRoutable: true,
+    isActive: true,
+    searchable: true,
+    config: {},
+    fields: [],
+  };
+  const { sent } = renderScreen(<EntriesScreen view="layout" params={{ id: "ent_21" }} />, {
+    ...all,
+    answer: (spec) =>
+      spec.method === "GET" && spec.path === "/admin/content-types/cty_1"
+        ? { ok: true, status: 200, body: { contentType: flat } }
+        : null,
+  });
+  assert.ok(await screen.findByText(/^The type “Product” is not built of rows and columns/));
+  assert.equal(screen.queryAllByText(/could not be loaded/i).length, 0);
+  assert.equal(screen.queryByRole("button", { name: /row|block|template/i }), null);
+  assert.ok(!sent.some(({ path }) => /\/rows$/.test(path)));
+});
+
+test("an entry is offered to be pinned, and not unpinned when nothing says it is pinned", async () => {
+  renderScreen(<EntriesScreen view="detail" params={spring} />, all);
+  const menu = (
+    await screen.findAllByRole("button", { name: "Actions for Spring collection" })
+  )[0]!;
+  fireEvent.keyDown(menu, { key: "Enter" });
+  assert.ok(await screen.findByRole("menuitem", { name: "Pin to the top" }));
+  assert.equal(screen.queryByRole("menuitem", { name: "Unpin" }), null);
 });

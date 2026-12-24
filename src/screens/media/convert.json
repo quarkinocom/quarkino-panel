@@ -195,6 +195,11 @@
     "private-unopenable": [
       "پیوندی که سرور داد قابل باز کردن نیست.",
       "The link the server gave cannot be opened."
+    ],
+    "focal-at": ["{x} از چپ، {y} از بالا", "{x} from the left, {y} from the top"],
+    "preview-failed": [
+      "تصویر این فایل بارگیری نشد. خود فایل سر جایش است.",
+      "The picture of this file could not be loaded. The file itself is still there."
     ]
   }
 }

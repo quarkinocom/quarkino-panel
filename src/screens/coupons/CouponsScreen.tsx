@@ -12,7 +12,7 @@ export function CouponsScreen({
   editing,
   params,
 }: {
-  view: "list" | "detail" | "form" | "edit";
+  view: "list" | "detail" | "form" | "edit" | "rulebooks" | "rulebook" | "rulebookEdit";
   editing?: boolean;
   params?: PageParams;
 }) {

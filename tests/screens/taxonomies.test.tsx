@@ -22,6 +22,9 @@ test("the list draws each taxonomy and leads to its page", async () => {
     screen.getByRole("link", { name: "New taxonomy" }).getAttribute("href"),
     "/content/taxonomy/new",
   );
+  // The types it is used on are named, not shown by their keys.
+  assert.ok((await screen.findAllByText("Product")).length > 0);
+  assert.ok(screen.queryByText("product") === null);
 });
 
 test("a refused list is refused and offers nothing to create", async () => {
@@ -75,10 +78,16 @@ test("a term is edited by its own id", async () => {
   const name = (await screen.findByLabelText(/^Name/)) as HTMLInputElement;
   assert.equal(name.value, "Pans");
   fireEvent.change(name, { target: { value: "Frying pans" } });
+  // Its description is on the edit page too, and is sent when it is changed.
+  fireEvent.change(screen.getByLabelText(/^Description/), { target: { value: "Cast iron" } });
   fireEvent.submit(document.querySelector("form")!);
   await waitFor(() => assert.equal(writes(sent).length, 1));
   const [saved] = writes(sent);
   assert.equal(call(saved!), "PATCH /admin/taxonomies/tax_cat/terms/term_pans");
+  const body = saved!.body as Record<string, unknown>;
+  assert.equal(body.description, "Cast iron");
+  // Data nobody touched is not written back.
+  assert.equal("metadata" in body, false);
 });
 
 test("the tree is drawn, and who may not edit is offered no edit", async () => {
@@ -107,4 +116,21 @@ test("a term is made with its address, under the taxonomy it was opened in", asy
   const [made] = writes(sent);
   assert.equal(call(made!), "POST /admin/taxonomies/tax_cat/terms");
   assert.deepEqual(made!.body, { name: "Kettles", slug: "kettles", isActive: true });
+});
+
+test("a slug that is taken is said on the slug itself", async () => {
+  renderScreen(<TaxonomiesScreen view="termForm" params={{ id: "tax_cat" }} />, as);
+  fireEvent.change(await screen.findByLabelText(/^Name/), { target: { value: "Pans again" } });
+  const slug = screen.getByLabelText(/^Slug/);
+  fireEvent.change(slug, { target: { value: "pans" } });
+  fireEvent.submit(document.querySelector("form")!);
+  await waitFor(() => assert.equal(slug.getAttribute("aria-invalid"), "true"));
+  assert.ok((await screen.findAllByText("This slug is taken here.")).length > 0);
+});
+
+test("a taxonomy's settings name the types it is used on, not their keys", async () => {
+  renderScreen(<TaxonomiesScreen view="detail" params={{ id: "tax_cat" }} />, as);
+  fireEvent.mouseDown(await screen.findByRole("tab", { name: "Settings" }), { button: 0 });
+  assert.ok((await screen.findAllByText("Product")).length > 0);
+  assert.ok(screen.queryByText("product") === null);
 });

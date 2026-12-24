@@ -90,6 +90,12 @@ export interface WidgetSettingsProps {
    * a broken form rather than as a second problem.
    */
   stopsAtFirstError?: boolean;
+  /**
+   * How one choice of an `enum` setting reads. The schema carries only the
+   * values, which are what is saved and are often a code; a screen that has a
+   * word for a value passes it here. Omitted, the value is shown as it is.
+   */
+  optionLabel?: (field: string, member: string | number) => string;
 }
 
 export function WidgetSettings({
@@ -103,6 +109,7 @@ export function WidgetSettings({
   saving,
   errors,
   stopsAtFirstError,
+  optionLabel,
 }: WidgetSettingsProps) {
   const t = useTranslations("dashboard.settings");
   const parsed = React.useMemo(() => parseConfigSchema(schema), [schema]);
@@ -171,6 +178,7 @@ export function WidgetSettings({
                 field={field}
                 value={values[field.name]}
                 error={errors?.[field.name]}
+                optionLabel={optionLabel}
                 onChange={(next) => setValues((current) => ({ ...current, [field.name]: next }))}
               />
             ))}
@@ -328,11 +336,13 @@ function SettingControl({
   field,
   value,
   error,
+  optionLabel,
   onChange,
 }: {
   field: ConfigField;
   value: unknown;
   error?: string;
+  optionLabel?: WidgetSettingsProps["optionLabel"];
   onChange: (value: unknown) => void;
 }) {
   const t = useTranslations("dashboard.settings");
@@ -369,7 +379,7 @@ function SettingControl({
           <option value="">{t("unset")}</option>
           {field.enum.map((member) => (
             <option key={String(member)} value={String(member)}>
-              {String(member)}
+              {optionLabel ? optionLabel(field.name, member) : String(member)}
             </option>
           ))}
         </NativeSelect>

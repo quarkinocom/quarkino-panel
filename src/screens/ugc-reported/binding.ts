@@ -15,6 +15,8 @@ export const binding: PageBinding = {
       // The list is always the reported posts, so there is no filter for it.
       filters: queueFilters,
       query: () => ({ filters: { reportedOnly: "true" } }),
+      // The queue's saved views are over every post, not the reported ones.
+      savedViews: undefined,
     },
     detail,
   },

@@ -252,6 +252,18 @@ test("a word that is also a group of words would lose the group, and is said", (
   assert.match(convert(spec(), recipe({ words })).errors.join("\n"), /words\.level: is a word and/);
 });
 
+test("a link written out is not a placeholder, and a bracket left in a sentence is", () => {
+  const link = {
+    help: ["[عنوان](https://نشانی) پیوند است.", "[label](https://address) is a link."],
+  };
+  assert.deepEqual(convert(spec(), recipe({ words: link })).errors, []);
+  const sample = { help: ["برای [نام] بفرست.", "Send to [name]."] };
+  assert.match(
+    convert(spec(), recipe({ words: sample })).errors.join("\n"),
+    /words\.help: "\[نام\]" is a placeholder/,
+  );
+});
+
 test("a field drawn as another kind says why, and loses the options it cannot show", () => {
   const given = spec() as ReturnType<typeof spec> & { dialogs: object };
   given.dialogs = {
@@ -427,4 +439,48 @@ test("a column may be drawn as another kind, and a tab's blocks are its main", (
   const source = configSource(page);
   assert.match(source, /"id": "w"[^}]*"kind": "text"/);
   assert.match(configSource(convert(given, own)), /"id": "w"[^}]*"kind": "date"/);
+});
+
+test("a tab that is another page becomes a link to it, and half-width blocks say so", () => {
+  const given = {
+    ...spec(),
+    views: {
+      ...spec().views,
+      hub: {
+        kind: "blocks",
+        title: ["خانه", "Home"],
+        tabs: [
+          {
+            label: ["همه", "All"],
+            main: [
+              { type: "callout", span: 6, title: ["یک", "One"], body: ["الف", "A"] },
+              { type: "callout", span: 12, title: ["دو", "Two"], body: ["ب", "B"] },
+            ],
+          },
+          {
+            label: ["جای دیگر", "Elsewhere"],
+            main: [{ type: "callout", body: ["نمونه", "A sample nobody should see"] }],
+          },
+        ],
+      },
+    },
+  };
+  const own = recipe({ paths: { list: "/things", hub: "/" } });
+  const at = "views.hub.tabs.elsewhere";
+  const links = [{ at, href: "/things", op: "listThings", why: "It has a page of its own." }];
+  const page = convert(given, { ...own, links });
+  assert.deepEqual(page.errors, []);
+  const source = configSource(page);
+  assert.match(
+    source,
+    /"id": "elsewhere",[^}]*"href": "\/things",\s*"operation": listThings,\s*"main": \[\]/,
+  );
+  assert.doesNotMatch(source, /sample nobody/);
+  assert.match(source, /"id": "one",[^}]*"width": "half"/);
+  assert.doesNotMatch(source, /"id": "two",[^}]*"width"/);
+
+  const unexplained = convert(given, { ...own, links: [{ ...links[0], why: "" }] });
+  assert.match(unexplained.errors.join("\n"), /leads elsewhere without a reason/);
+  const stale = convert(given, { ...own, links: [{ ...links[0], at: "views.hub.tabs.nowhere" }] });
+  assert.match(stale.errors.join("\n"), /"links" names "views.hub.tabs.nowhere"/);
 });

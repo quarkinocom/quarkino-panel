@@ -34,6 +34,7 @@ export function usePageActions() {
   const { config, binding, t, params, tools, offered, perform, setOpened, reading, hrefOf } =
     usePage();
   const toast = useToast();
+  const tPages = useTranslations("pages");
 
   const available = (action: PageAction, subject: Subject): boolean =>
     offered(operationOf(config, action)) &&
@@ -50,8 +51,25 @@ export function usePageActions() {
     if (!action.operation) return;
     await perform(action.operation, own?.request?.(subject.record, params, subject.query));
     // The browser says a file has come, and `perform` when it has not yet.
-    if (action.toast && !action.operation.file)
-      toast({ title: t(action.toast), variant: "success" });
+    const operation = action.operation;
+    // A reversible action is done at once and offers its undo, rather than asking first.
+    const undo = own?.undo?.(subject.record, params);
+    if (action.toast && !operation.file)
+      toast({
+        title: t(action.toast),
+        variant: "success",
+        ...(undo && {
+          action: {
+            label: tPages("undo"),
+            onClick: () =>
+              void perform(operation, undo).then(
+                () => toast({ title: tPages("undone"), variant: "info" }),
+                () => toast({ title: tPages("undo-failed"), variant: "error" }),
+              ),
+          },
+          duration: 10_000,
+        }),
+      });
     own?.after?.(subject.record, tools);
   };
 
@@ -114,7 +132,14 @@ export function usePageActions() {
   const start = (action: PageAction, subject: Subject): void => {
     if (action.to) setOpened({ dialog: action.to.slice("dialog:".length), subject });
     else if (isRefresh(action)) tools.refresh();
-    // Every write from a bare button asks first: nothing else on the page does.
+    // One that can be undone is done at once; every other write from a bare button asks first.
+    else if (binding.actions?.[action.id]?.undo)
+      void call(action, subject).catch((error: unknown) =>
+        toast({
+          title: isAppError(error) ? error.message : tPages("not-saved-body"),
+          variant: "error",
+        }),
+      );
     else setOpened({ action, subject });
   };
 
@@ -127,12 +152,15 @@ export function ActionButton({
   subject,
   label,
   size = "sm",
+  look = "button",
 }: {
   action: PageAction;
   subject: Subject;
   /** Instead of the action's own words. */
   label?: string | null;
   size?: "sm" | "md";
+  /** `link`: plain words in the brand's colour, as at the foot of a table's card. */
+  look?: "button" | "link";
 }) {
   const { t, hrefOf } = usePage();
   const { available, download, start } = usePageActions();
@@ -141,11 +169,19 @@ export function ActionButton({
 
   const href = hrefOf(action, subject);
   const words = label ?? t(action.label);
-  const variant = action.primary ? "primary" : isRefresh(action) ? "ghost" : "outline";
+  const linked = look === "link";
+  const variant = linked
+    ? "ghost"
+    : action.primary
+      ? "primary"
+      : isRefresh(action)
+        ? "ghost"
+        : "outline";
+  const tone = linked ? "text-primary-strong hover:text-primary-strong" : undefined;
 
   if (href !== null) {
     return (
-      <Button asChild size={size} variant={variant}>
+      <Button asChild size={size} variant={variant} className={tone}>
         <Link href={href}>
           <PageIcon name={action.icon} />
           {words}
@@ -158,6 +194,7 @@ export function ActionButton({
       type="button"
       size={size}
       variant={variant}
+      className={tone}
       startIcon={action.icon && <PageIcon name={action.icon} />}
       loading={busy}
       onClick={() => {
@@ -187,8 +224,30 @@ export function ActionSwitch({
   subject: Subject;
   label: string;
 }) {
+  const { binding, reading } = usePage();
   const { available, start } = usePageActions();
+  const reasonId = React.useId();
   const offered = action !== undefined && available(action, subject);
+  const held =
+    action && !offered ? binding.actions?.[action.id]?.held?.(subject.record, reading) : null;
+  if (held) {
+    // Kept as it is by the record itself, not by who is looking: the state is
+    // read at full strength, the switch keeps its tab stop, and it says why.
+    return (
+      <>
+        <Switch
+          aria-label={`${subject.name}: ${label}`}
+          aria-readonly="true"
+          aria-describedby={reasonId}
+          checked={checked}
+          onCheckedChange={() => undefined}
+        />
+        <span id={reasonId} className="sr-only">
+          {held}
+        </span>
+      </>
+    );
+  }
   return (
     <Switch
       aria-label={`${subject.name}: ${label}`}
@@ -261,6 +320,8 @@ export function ActionMenu({
         return { ...base, onSelect: () => start(action, subject) };
       }
       if (action.operation?.file) return { ...base, onSelect: () => download(action, subject) };
+      if (binding.actions?.[action.id]?.undo)
+        return { ...base, onSelect: () => call(action, subject) };
       return {
         ...base,
         tone: action.tone === "danger" ? "danger" : "default",
@@ -296,7 +357,13 @@ export function PageActions({
   title: string;
 }) {
   const phone = useIsMobile();
-  const kept = phone ? actions.filter((action) => action.primary) : actions;
+  // Reading the page again is never the main job on a phone: it stays in the
+  // heading, as quiet as on any other page, not as a wide filled button.
+  const kept = phone
+    ? actions
+        .filter((action) => action.primary)
+        .map((action) => (isRefresh(action) ? { ...action, primary: undefined } : action))
+    : actions;
   const folded = phone ? [...actions.filter((action) => !action.primary), ...more] : more;
   return (
     <>

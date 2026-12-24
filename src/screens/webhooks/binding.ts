@@ -62,6 +62,8 @@ const list: ListBinding<Item> = {
   rowId: (one) => one.id,
   rowName: (one) => one.url,
   rowParams: ({ id }) => ({ id }),
+  // The subtitle says so too: the chip is not read out.
+  chips: ({ words }) => [{ label: words("experimental"), tone: "warning" }],
   filters: { created: { key: "created", range: true } },
   columns: {
     url: { value: (one) => ({ title: one.url, subtitle: one.description }), sort: "url" },

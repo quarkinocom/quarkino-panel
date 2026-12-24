@@ -19,6 +19,7 @@ import {
   type WidgetSize,
 } from "@/lib/dashboard/types";
 import { withStored, type Entry } from "./widgets";
+import type { WidgetWords } from "./words";
 
 /** What a widget with no settings of its own has: a name and a colour, and nothing else. */
 const NO_SETTINGS = { type: "object", properties: {} };
@@ -26,6 +27,8 @@ const NO_SETTINGS = { type: "object", properties: {} };
 interface ArrangeTilesProps {
   widgets: readonly DashboardWidget[];
   entries: readonly Entry[];
+  /** How titles, descriptions and settings read. For display only: the draft keeps the server's. */
+  words: WidgetWords;
   loading: boolean;
   failed: boolean;
   onRetry: () => void;
@@ -43,6 +46,7 @@ interface ArrangeTilesProps {
 export function ArrangeTiles({
   widgets,
   entries,
+  words,
   loading,
   failed,
   onRetry,
@@ -54,7 +58,7 @@ export function ArrangeTiles({
   const entryOf = (key: string) => entries.find((entry) => entry.key === key);
 
   const row = (widget: DashboardWidget) => {
-    const name = displayTitle(widget);
+    const name = displayTitle(words.tile(widget));
     const sizes = entryOf(widget.key)?.sizes ?? [widget.size];
     return {
       id: widget.key,
@@ -105,6 +109,12 @@ export function ArrangeTiles({
 
   const edited = widgets.find(({ key }) => key === open);
   const entry = edited && entryOf(edited.key);
+  // Kept by identity: the dialog starts over whenever the schema it is given changes.
+  const schema = React.useMemo(
+    () => (entry?.configurable && words.entry(entry).configSchema) || NO_SETTINGS,
+    [entry, words],
+  );
+  const shownEntries = React.useMemo(() => entries.map(words.entry), [entries, words]);
 
   return (
     <div className="grid gap-4 xl:grid-cols-2">
@@ -137,7 +147,7 @@ export function ArrangeTiles({
         </CardHeader>
         <CardContent>
           <WidgetPicker
-            entries={entries}
+            entries={shownEntries}
             added={widgets.map(({ key }) => key)}
             loading={loading}
             error={failed}
@@ -148,7 +158,9 @@ export function ArrangeTiles({
               const { title, color, config } = withStored(widget, entryOf(key)).override ?? {};
               return Boolean(title ?? color) || Object.keys(config ?? {}).length > 0;
             }}
-            onAdd={(added) => {
+            onAdd={(shown) => {
+              // What the picker showed is translated; what goes in the draft is the server's.
+              const added = entries.find(({ key }) => key === shown.key) ?? shown;
               const next = addWidget(widgets, added);
               onChange(next);
               const tile = next.find(({ key }) => key === added.key);
@@ -162,9 +174,10 @@ export function ArrangeTiles({
         <WidgetSettings
           open
           onClose={() => setOpen(null)}
-          serverTitle={entry.title}
+          serverTitle={words.serverTitle(entry.key, entry.title)}
           override={withStored(edited, entry).override}
-          schema={(entry.configurable && entry.configSchema) || NO_SETTINGS}
+          schema={schema}
+          optionLabel={words.option}
           config={edited.override?.config ?? edited.config ?? entry.defaultConfig}
           onSave={(patch) => {
             // The server's own name goes back under the override, so a rename

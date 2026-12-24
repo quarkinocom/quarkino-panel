@@ -53,6 +53,13 @@ export const config: PageConfig = {
       path: "/commerce/tax",
       actions: [
         {
+          id: "look-up-a-customer",
+          label: "views.hub.actions.look-up-a-customer.label",
+          icon: "user",
+          operation: getCustomerTaxProfile,
+          to: "dialog:lookup",
+        },
+        {
           id: "new-rate",
           label: "views.hub.actions.new-rate.label",
           icon: "plus",
@@ -138,6 +145,7 @@ export const config: PageConfig = {
                   to: "dialog:offRate",
                 },
               ],
+              foot: "new-rate",
             },
           ],
         },
@@ -190,6 +198,7 @@ export const config: PageConfig = {
                   to: "dialog:class",
                 },
               ],
+              foot: "new-class",
             },
           ],
         },
@@ -249,6 +258,7 @@ export const config: PageConfig = {
                   to: "view:zoneForm",
                 },
               ],
+              foot: "new-zone",
             },
           ],
         },
@@ -557,6 +567,146 @@ export const config: PageConfig = {
         toast: "views.zoneForm.submit.toast",
       },
     },
+    customer: {
+      kind: "detail",
+      title: "title",
+      path: "/commerce/tax/customers/[userId]",
+      back: "hub",
+      actions: [
+        {
+          id: "confirm-the-number",
+          label: "views.customer.actions.confirm-the-number.label",
+          icon: "shieldCheck",
+          operation: confirmCustomerVatId,
+          to: "dialog:confirmVat",
+        },
+        {
+          id: "edit-tax-details",
+          label: "views.customer.actions.edit-tax-details.label",
+          icon: "edit",
+          primary: true,
+          operation: setCustomerTaxProfile,
+          to: "dialog:profile",
+        },
+      ],
+      more: [
+        {
+          id: "user-page",
+          label: "views.customer.more.user-page.label",
+          icon: "external",
+        },
+      ],
+      tabs: [
+        {
+          id: "tax-details",
+          label: "views.customer.tabs.tax-details.label",
+          main: [
+            {
+              id: "vat-number",
+              type: "fields",
+              title: "views.customer.tabs.tax-details.main.vat-number.title",
+              note: "views.customer.tabs.tax-details.main.vat-number.note",
+              actions: [
+                {
+                  id: "refresh",
+                  label: "views.customer.tabs.tax-details.main.vat-number.actions.refresh.label",
+                  icon: "refresh",
+                  operation: getCustomerTaxProfile,
+                },
+              ],
+              rows: [
+                {
+                  id: "number",
+                  label: "views.customer.tabs.tax-details.main.vat-number.rows.number.label",
+                  kind: "code",
+                },
+                {
+                  id: "country-of-the-number",
+                  label:
+                    "views.customer.tabs.tax-details.main.vat-number.rows.country-of-the-number.label",
+                  kind: "code",
+                },
+                {
+                  id: "form-valid",
+                  label: "views.customer.tabs.tax-details.main.vat-number.rows.form-valid.label",
+                  kind: "bool",
+                },
+                {
+                  id: "confirmed",
+                  label: "views.customer.tabs.tax-details.main.vat-number.rows.confirmed.label",
+                  kind: "bool",
+                },
+                {
+                  id: "source",
+                  label: "views.customer.tabs.tax-details.main.vat-number.rows.source.label",
+                  kind: "text",
+                },
+                {
+                  id: "checked-on",
+                  label: "views.customer.tabs.tax-details.main.vat-number.rows.checked-on.label",
+                  kind: "text",
+                },
+              ],
+            },
+            {
+              id: "exemption",
+              type: "fields",
+              title: "views.customer.tabs.tax-details.main.exemption.title",
+              note: "views.customer.tabs.tax-details.main.exemption.note",
+              rows: [
+                {
+                  id: "exempt",
+                  label: "views.customer.tabs.tax-details.main.exemption.rows.exempt.label",
+                  kind: "bool",
+                },
+                {
+                  id: "certificate-reference",
+                  label:
+                    "views.customer.tabs.tax-details.main.exemption.rows.certificate-reference.label",
+                  kind: "text",
+                },
+                {
+                  id: "valid-until",
+                  label: "views.customer.tabs.tax-details.main.exemption.rows.valid-until.label",
+                  kind: "text",
+                },
+                {
+                  id: "note",
+                  label: "views.customer.tabs.tax-details.main.exemption.rows.note.label",
+                  kind: "text",
+                },
+              ],
+            },
+          ],
+          side: [
+            {
+              id: "customer",
+              type: "fields",
+              title: "views.customer.tabs.tax-details.side.customer.title",
+              rows: [
+                {
+                  id: "name",
+                  label: "views.customer.tabs.tax-details.side.customer.rows.name.label",
+                  kind: "text",
+                },
+                {
+                  id: "email",
+                  label: "views.customer.tabs.tax-details.side.customer.rows.email.label",
+                  kind: "text",
+                },
+              ],
+            },
+            {
+              id: "a-manual-confirmation-is-fragile",
+              type: "callout",
+              title: "views.customer.tabs.tax-details.side.a-manual-confirmation-is-fragile.title",
+              tone: "warning",
+              body: "views.customer.tabs.tax-details.side.a-manual-confirmation-is-fragile.body",
+            },
+          ],
+        },
+      ],
+    },
   },
   dialogs: {
     newClass: {
@@ -735,6 +885,127 @@ export const config: PageConfig = {
         operation: updateTaxRate,
       },
       toast: "dialogs.offRate.toast",
+    },
+    profile: {
+      kind: "form",
+      icon: "idCard",
+      title: "dialogs.profile.title",
+      fields: [
+        {
+          id: "biz",
+          label: "dialogs.profile.fields.biz.label",
+          kind: "toggle",
+          help: "dialogs.profile.fields.biz.help",
+        },
+        {
+          id: "bname",
+          label: "dialogs.profile.fields.bname.label",
+          kind: "text",
+        },
+        {
+          id: "vat",
+          label: "dialogs.profile.fields.vat.label",
+          kind: "text",
+          ltr: true,
+          help: "dialogs.profile.fields.vat.help",
+          placeholder: "dialogs.profile.fields.vat.placeholder",
+        },
+        {
+          id: "exempt",
+          label: "dialogs.profile.fields.exempt.label",
+          kind: "toggle",
+        },
+        {
+          id: "ref",
+          label: "dialogs.profile.fields.ref.label",
+          kind: "text",
+          width: "half",
+          help: "dialogs.profile.fields.ref.help",
+        },
+        {
+          id: "until",
+          label: "dialogs.profile.fields.until.label",
+          kind: "date",
+          width: "half",
+          help: "dialogs.profile.fields.until.help",
+        },
+        {
+          id: "note",
+          label: "dialogs.profile.fields.note.label",
+          kind: "textarea",
+        },
+        {
+          id: "reval",
+          label: "dialogs.profile.fields.reval.label",
+          kind: "toggle",
+          help: "dialogs.profile.fields.reval.help",
+        },
+      ],
+      confirm: {
+        id: "confirm",
+        label: "dialogs.profile.confirm.label",
+        operation: setCustomerTaxProfile,
+      },
+      toast: "dialogs.profile.toast",
+    },
+    confirmVat: {
+      kind: "form",
+      icon: "shieldCheck",
+      title: "dialogs.confirmVat.title",
+      callout: {
+        tone: "warning",
+        body: "dialogs.confirmVat.callout.body",
+      },
+      fields: [
+        {
+          id: "valid",
+          label: "dialogs.confirmVat.fields.valid.label",
+          kind: "radio",
+          options: [
+            {
+              id: "it-is-valid",
+              label: "dialogs.confirmVat.fields.valid.options.it-is-valid.label",
+              description: "dialogs.confirmVat.fields.valid.options.it-is-valid.description",
+            },
+            {
+              id: "it-is-not-valid",
+              label: "dialogs.confirmVat.fields.valid.options.it-is-not-valid.label",
+              description: "dialogs.confirmVat.fields.valid.options.it-is-not-valid.description",
+            },
+          ],
+        },
+        {
+          id: "note",
+          label: "dialogs.confirmVat.fields.note.label",
+          kind: "text",
+          help: "dialogs.confirmVat.fields.note.help",
+        },
+      ],
+      confirm: {
+        id: "confirm",
+        label: "dialogs.confirmVat.confirm.label",
+        operation: confirmCustomerVatId,
+      },
+      toast: "dialogs.confirmVat.toast",
+    },
+    lookup: {
+      kind: "form",
+      icon: "user",
+      title: "dialogs.lookup.title",
+      fields: [
+        {
+          id: "who",
+          label: "dialogs.lookup.fields.who.label",
+          kind: "select",
+          required: true,
+          help: "dialogs.lookup.fields.who.help",
+        },
+      ],
+      confirm: {
+        id: "confirm",
+        label: "dialogs.lookup.confirm.label",
+        operation: getCustomerTaxProfile,
+      },
     },
   },
 };

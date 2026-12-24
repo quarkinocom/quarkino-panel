@@ -129,3 +129,26 @@ export const ENDING: RowSource<Block> = {
   rowName: targetOf,
   rowParams: ({ id }) => ({ id }),
 };
+
+/** The sensitive actions the panel names in both languages; any other keeps the server's label. */
+const SENSITIVE: ReadonlySet<string> = new Set([
+  "auth.sign_in",
+  "auth.otp_request",
+  "auth.otp_verify",
+  "auth.password_reset",
+  "commerce.payment_attempt",
+  "media.public_upload",
+  "engagement.form_submission",
+  "engagement.reaction",
+]);
+
+/** How a person signs in, as the panel names it; an unknown way keeps its code. */
+const METHODS: ReadonlySet<string> = new Set(["password", "otp", "google"]);
+
+type Words = (key: string) => string;
+
+export const sensitiveLabel = (key: string, label: string, words: Words) =>
+  SENSITIVE.has(key) ? words(`sensitive.${key}`) : label;
+
+export const methodLabel = (method: string, words: Words) =>
+  METHODS.has(method) ? words(`how.${method}`) : method;

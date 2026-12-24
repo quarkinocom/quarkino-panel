@@ -41,6 +41,8 @@ export interface RuleRow {
   touched: boolean;
   /** Where a row whose type is not chosen yet was added. */
   side?: "gate" | "effect";
+  /** A condition added among those on the cart, before its type is chosen. */
+  group?: "cart";
 }
 
 /** Everything the field holds. */

@@ -464,6 +464,24 @@ export function weekdayName(
  * distance is already known — a record that says "5 minutes ago", a fixture —
  * this formats it without asking what time it is.
  */
+/**
+ * A language named in the reader's own language: «انگلیسی» to a Persian reader,
+ * "Persian" to an English one. A language switcher names each language in
+ * itself; everywhere else a name in another script is a word the reader may not
+ * be able to read. Something that is not a code is given back as it came.
+ */
+export function formatLanguage(code: string, { locale }: Pick<FormatOptions, "locale">): string {
+  try {
+    const names = memo(
+      `lang|${locale}`,
+      () => new Intl.DisplayNames([locale], { type: "language" }),
+    );
+    return names.of(code) ?? code;
+  } catch {
+    return code;
+  }
+}
+
 export function formatRelativeUnit(
   value: number,
   unit: Intl.RelativeTimeFormatUnit,
@@ -494,10 +512,12 @@ export function formatRelativeTime(
     () => new Intl.RelativeTimeFormat(locale, { numeric: "auto" }),
   ) as Intl.RelativeTimeFormat;
 
+  // Whole units, cut and not rounded: 59 and a half minutes is 59 minutes, never
+  // "60 minutes", which the unit above it would have said as an hour.
   for (const [unit, ms] of units) {
-    if (Math.abs(diff) >= ms) return formatter.format(Math.round(diff / ms), unit);
+    if (Math.abs(diff) >= ms) return formatter.format(Math.trunc(diff / ms), unit);
   }
-  return formatter.format(Math.round(diff / 1000), "second");
+  return formatter.format(Math.trunc(diff / 1000), "second");
 }
 
 /**
@@ -544,23 +564,6 @@ export function formatList(
     `l|${locale}|${type}`,
     () => new Intl.ListFormat(locale, { style: "long", type }),
   ).format(items) as string;
-}
-
-/**
- * A language's name in the reader's language — "Persian", «انگلیسی» — from its
- * code. A code the runtime cannot name, or one that is not a language tag at
- * all, is given back as it came rather than thrown on.
- */
-export function languageName(code: string, { locale }: Pick<FormatOptions, "locale">): string {
-  try {
-    const names = memo(
-      `n|${locale}`,
-      () => new Intl.DisplayNames(locale, { type: "language", fallback: "code" }),
-    );
-    return names.of(code) ?? code;
-  } catch {
-    return code;
-  }
 }
 
 /* ---- Numbers --------------------------------------------------------- */
@@ -1183,3 +1186,41 @@ export function formatBytes(
  * formatter from.
  */
 export { formatNumberWords } from "./number-words.ts";
+
+/**
+ * A currency's or a country's name, in the reader's language.
+ *
+ * A server names its currencies and countries once, in its own language
+ * (`Euro`, `Iran`), and a picker that shows that name shows English on a
+ * Persian page. `Intl` names every ISO code in every locale, so a code it knows
+ * is named by it; one it does not (`IRT`, a currency of the shop's own) keeps
+ * the server's name, and failing that its code.
+ */
+export function currencyName(
+  code: string,
+  fallback: string | null | undefined,
+  { locale }: Pick<FormatOptions, "locale">,
+): string {
+  return displayName("currency", code, locale) ?? (fallback || code);
+}
+
+/** {@link currencyName} for a country or region code (`IR`, `DE`). */
+export function regionName(
+  code: string,
+  fallback: string | null | undefined,
+  { locale }: Pick<FormatOptions, "locale">,
+): string {
+  return displayName("region", code, locale) ?? (fallback || code);
+}
+
+function displayName(type: "currency" | "region", code: string, locale: string) {
+  const pattern = type === "currency" ? /^[A-Z]{3}$/ : /^[A-Z]{2}$/;
+  if (!pattern.test(code)) return null;
+  try {
+    const name = new Intl.DisplayNames([locale], { type, fallback: "none" }).of(code);
+    // Some builds answer an unknown code with the code itself.
+    return name && name !== code ? name : null;
+  } catch {
+    return null;
+  }
+}

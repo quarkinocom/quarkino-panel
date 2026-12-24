@@ -36,7 +36,7 @@ test("the queue says what each post is, who wrote it and how often it was report
   assert.ok(within(row).getByText("Amir Kazemi"));
   assert.ok(within(row).getByText("Comment"));
   assert.ok(within(row).getByText("3 reports"));
-  const review = await screen.findByRole("row", { name: /^Worth it/ });
+  const review = await screen.findByRole("row", { name: /Worth it/ });
   assert.ok(within(review).getByText("Review"));
   const guest = await screen.findByRole("row", { name: /Buy cheap watches/ });
   assert.ok(within(guest).getByText("A guest"));
@@ -56,7 +56,7 @@ test("approving sends the decision for that post and is not offered for an appro
 
 test("an approved post has no approve in its menu", async () => {
   renderScreen(list, as);
-  await openRowMenu("^Worth it");
+  await openRowMenu("Worth it");
   await screen.findByRole("menuitem", { name: "Make private" });
   assert.ok(screen.queryByRole("menuitem", { name: "Approve" }) === null);
 });
@@ -123,4 +123,70 @@ test("whoever may only read is offered no decision", async () => {
 test("the screen is Persian for a Persian reader", async () => {
   renderScreen(list, { ...as, locale: "fa" });
   assert.ok(await screen.findByRole("heading", { level: 1, name: "دیدگاه‌ها" }));
+});
+
+test("posts are decided many at once through core's bulk resource for them", async () => {
+  const { sent } = renderScreen(list, {
+    ...as,
+    answer: ({ method, path, body }) => {
+      if (method === "GET" && /^\/admin\/bulk\/ugc\/actions\/?$/.test(path))
+        return {
+          ok: true,
+          status: 200,
+          body: {
+            actions: ["approve", "reject", "spam"].map((action) => ({ action, label: action })),
+          },
+        };
+      if (method === "POST" && /^\/admin\/bulk\/ugc\/?$/.test(path)) {
+        const { ids, action } = body as { ids: string[]; action: string };
+        return {
+          ok: true,
+          status: 200,
+          body: {
+            action,
+            processed: ids.length,
+            succeeded: ids.length,
+            failed: 0,
+            dryRun: false,
+            results: ids.map((id) => ({ id, ok: true })),
+          },
+        };
+      }
+      return null;
+    },
+  });
+  const rows = await screen.findAllByRole("checkbox", { name: /Select/ });
+  fireEvent.click(rows.at(-1)!);
+  fireEvent.click(await screen.findByRole("button", { name: "Approve" }));
+  const confirm = screen.queryByRole("alertdialog");
+  if (confirm) fireEvent.click(within(confirm).getByRole("button", { name: "Approve" }));
+  await waitFor(() => assert.equal(writes(sent).length, 1));
+  const [run] = writes(sent);
+  assert.equal(call(run!), "POST /admin/bulk/ugc");
+  assert.equal((run!.body as { action: string }).action, "approve");
+});
+
+test("the queue and the profiles keep the operator's saved views", async () => {
+  const { sent } = renderScreen(list, as);
+  assert.ok(await screen.findByRole("button", { name: /Save this view/ }));
+  await waitFor(() =>
+    assert.ok(
+      sent.some(({ path, query }) => /saved-views/.test(path) && String(query?.resource) === "ugc"),
+    ),
+  );
+});
+
+test("the reported-only filter is a button that says it is on, and asks for the reported ones", async () => {
+  const { sent } = renderScreen(list, as);
+  const only = await screen.findByRole("button", { name: "Reported only" });
+  assert.equal(only.getAttribute("aria-pressed"), "false");
+  assert.ok(screen.queryByRole("combobox", { name: "Reported only" }) === null);
+  fireEvent.click(only);
+  await waitFor(() => assert.ok(sent.some(({ query }) => query?.reportedOnly === "true")));
+  await waitFor(() =>
+    assert.equal(
+      screen.getByRole("button", { name: "Reported only" }).getAttribute("aria-pressed"),
+      "true",
+    ),
+  );
 });

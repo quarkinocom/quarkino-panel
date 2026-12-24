@@ -20,12 +20,8 @@ import { toRange, type NumberRange } from "@/lib/forms/range";
 import { toTranslations, type TranslationValues } from "@/lib/forms/translations";
 import { toInstant, toWallClock } from "@/lib/forms/wall-clock";
 
-import { ColorField } from "./ColorField";
-import { DateTimeField } from "./DateTimeField";
-import { KeyValueField } from "./KeyValueField";
-import { RangeField } from "./RangeField";
+import { ColorField, DateTimeField, KeyValueField, RangeField, TranslationsField } from "./lazy";
 import { SlugField } from "./SlugField";
-import { TranslationsField } from "./TranslationsField";
 import { asText } from "./options";
 import { validateColor, validateKeyValue, validateRange, validateSlug } from "./validators";
 

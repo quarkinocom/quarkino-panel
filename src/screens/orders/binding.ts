@@ -62,6 +62,9 @@ type Payment = Row<"listPaymentTransactions", "transactions">;
 const payable = (order: ListedOrder) =>
   !isDraft(order) && order.paymentStatus !== "PAID" && order.paymentStatus !== "REFUNDED";
 const placed = (order: ListedOrder) => !isDraft(order);
+/** Placed, and not ended: a cancelled or refunded order is handed over to nobody and keeps no code. */
+const ENDED = new Set(["cancelled", "refunded"]);
+const going = (order: ListedOrder) => placed(order) && !ENDED.has(order.status);
 const refundable = ({ refundSupported, paymentStatus }: Order) =>
   refundSupported === true && paymentStatus === "PAID";
 
@@ -210,10 +213,17 @@ const events: TimelineBlockBinding<Event & { id: string }> = {
   ),
   rowId: ({ id }) => id,
   rowName: ({ type }) => type,
-  entry: ({ type, message, createdAt }, reading) => ({
-    title: message?.trim() || stateChip(type, reading).label,
-    at: createdAt,
-  }),
+  // The state it reached, in the panel's words; the server's line, or the note the
+  // operator wrote with the move, under it.
+  entry: ({ type, message, createdAt }, reading) => {
+    const said = message?.trim() || null;
+    // `created` is the one event that is not a state reached.
+    const label =
+      type === "created" ? reading.words("event-created") : stateChip(type, reading).label;
+    return label === type && said
+      ? { title: said, at: createdAt }
+      : { title: label, detail: said, at: createdAt };
+  },
   empty: "no-events",
 };
 
@@ -376,13 +386,13 @@ export const binding: PageBinding = {
     "edit-the-order": { when: placed },
     "remove-discount": { when: ({ manualDiscountCents }: Order) => Boolean(manualDiscountCents) },
     "move-to": { when: placed },
-    "record-a-handover": { when: placed },
+    "record-a-handover": { when: going },
     "record-a-payment": { when: payable },
     "payment-link": { when: payable },
     refund: { when: refundable },
     "close-the-order": { when: (order: Order) => placed(order) && !order.closedAt },
     reopen: { when: ({ closedAt }: Order) => Boolean(closedAt) },
-    "release-coupon": { when: (order: Order) => placed(order) && Boolean(order.couponCode) },
+    "release-coupon": { when: (order: Order) => going(order) && Boolean(order.couponCode) },
     "revoke-link": { when: ({ status }: PaymentLink) => status !== "revoked" },
   },
   dialogs: {

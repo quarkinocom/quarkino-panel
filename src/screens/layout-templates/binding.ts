@@ -5,7 +5,7 @@ import {
   listLayoutTemplates,
 } from "@/lib/api/generated/quarkino-operations";
 import type { Answer, Body, Row } from "@/lib/api/shapes";
-import { formatDateTime, metaLine } from "@/lib/format";
+import { formatDateTime, formatNumber, metaLine } from "@/lib/format";
 import type {
   ChoiceSource,
   Chip,
@@ -21,7 +21,7 @@ import type {
 
 import { DeleteTemplateDialog } from "./DeleteTemplateDialog";
 import { blocksIn, SHAPES, type Shape, type Template } from "./layout-templates";
-import { TemplateTree } from "./TemplateTree";
+import { shapeOf, TemplateTree } from "./TemplateTree";
 
 type Listed = Row<"listLayoutTemplates", "templates">;
 
@@ -82,8 +82,13 @@ const detail: RecordBinding<Template> = {
         "content-type": {
           value: ({ contentTypeId }: Template, { words }) => contentTypeId ?? words("every-type"),
         },
-        rows: { value: ({ rows }: Template) => String(rows.length) },
-        blocks: { value: (template: Template) => String(blocksIn(template)) },
+        rows: {
+          value: ({ rows }: Template, { locale }: Reading) => formatNumber(rows.length, { locale }),
+        },
+        blocks: {
+          value: (template: Template, { locale }: Reading) =>
+            formatNumber(blocksIn(template), { locale }),
+        },
         created: {
           value: ({ createdAt }: Template, { locale }) =>
             createdAt ? formatDateTime(createdAt, { locale }) : null,
@@ -116,7 +121,8 @@ const create: FormBinding<Template> = {
         shape: {
           name: "shape",
           kind: "select",
-          options: () => SHAPES.map((shape) => ({ value: shape, label: shape })),
+          options: ({ locale }) =>
+            SHAPES.map((shape) => ({ value: shape, label: shapeOf(shape, locale) })),
           ltr: true,
         },
       },

@@ -22,7 +22,7 @@ import { ReadFailure } from "@/lib/pages/blocks";
 import { Cell, Chips } from "@/lib/pages/cells";
 import { usePage, useRecord } from "@/lib/pages/PageProvider";
 
-import type { Reason } from "./claims";
+import { listedReasonName, type Reason } from "./claims";
 
 /** The rules of every return, one reason at a time. They are the instance's, not an organisation's. */
 export function ReasonsView() {
@@ -46,7 +46,7 @@ export function ReasonsView() {
   const mayDelete = offered(deleteClaimReason);
   const yes = (value: boolean) => words(value ? "yes" : "no");
   return (
-    <TableScroll label={words("reasons")} pinFirstColumn>
+    <TableScroll label={words("reasons")} pinFirstColumn framed>
       <Table>
         <TableCaption visuallyHidden>{words("reasons")}</TableCaption>
         <TableHeader>
@@ -65,13 +65,18 @@ export function ReasonsView() {
           {record.map((reason) => (
             <TableRow key={reason.id}>
               <TableHead scope="row">
-                <Cell kind="title" value={{ title: reason.name, subtitle: reason.key }} />
+                <Cell
+                  kind="title"
+                  value={{ title: listedReasonName(reason, reading), subtitle: reason.key }}
+                />
               </TableHead>
               <TableCell>
                 {reason.deadlineDays === null ? (
                   words("no-deadline")
                 ) : (
-                  <Cell kind="num" value={reason.deadlineDays} />
+                  <span className="tabular-nums">
+                    {words("window-days", { count: reason.deadlineDays })}
+                  </span>
                 )}
               </TableCell>
               <TableCell>{yes(reason.requiresEvidence)}</TableCell>

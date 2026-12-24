@@ -7,7 +7,7 @@ import test, { afterEach, beforeEach } from "node:test";
  * arranged by CSS there is nothing here to ask; a browser holds that.
  */
 import * as React from "react";
-import { act, fireEvent } from "@testing-library/react";
+import { act, fireEvent, screen } from "@testing-library/react";
 
 import { renderPanel } from "../support/render.tsx";
 import { setMediaQuery } from "../support/dom.ts";
@@ -136,11 +136,14 @@ test("a named layout draws its columns only, and the end figure keeps its headin
   assert.match(first.textContent ?? "", /Active/);
 });
 
-test("the order can still be changed where there are no headers to press", () => {
+test("the order can still be changed where there are no headers to press, from a small line", async () => {
   const asked: ListQuery[] = [];
-  const view = renderPanel(<Table onQueryChange={(query) => asked.push(query)} />);
-  const select = view.container.querySelector<HTMLSelectElement>('select[aria-label="Sort by"]')!;
-  fireEvent.change(select, { target: { value: "name:desc" } });
+  renderPanel(<Table onQueryChange={(query) => asked.push(query)} />);
+  // The board's "↓ newest" line, not a select that takes a row of its own.
+  assert.equal(document.querySelector('select[aria-label="Sort by"]'), null);
+  const line = screen.getByRole("button", { name: "Sort by: Default order" });
+  fireEvent.keyDown(line, { key: "Enter" });
+  fireEvent.click(await screen.findByRole("menuitemradio", { name: "Name, descending" }));
   assert.deepEqual(asked[0]?.sort, [{ field: "name", dir: "desc" }]);
 });
 
@@ -168,4 +171,30 @@ test("a list page's one action floats on a phone, and a refused page has none", 
   view.unmount();
   const refused = renderPanel(shell("forbidden"));
   assert.equal(button(refused.container, "New"), undefined);
+});
+
+test("a card's meta line leaves an empty value out, with its separator", () => {
+  const columns: DataColumn<Row>[] = [
+    COLUMNS[0]!,
+    { id: "state", header: "State", cell: (row) => row.state || "—", blank: (row) => !row.state },
+    { id: "uses", header: "Uses", cell: (row) => row.uses },
+  ];
+  const view = renderPanel(
+    <Table
+      columns={columns}
+      card={{ meta: ["state", "uses"] }}
+      result={{
+        items: [{ id: "a", name: "Alpha", state: "", uses: "12" }],
+        total: 1,
+        page: 1,
+        pageSize: 10,
+        hasMore: false,
+      }}
+    />,
+  );
+  const card = view.container.querySelector("ul")!.children[0]!;
+  assert.doesNotMatch(card.textContent ?? "", /—/);
+  assert.doesNotMatch(card.textContent ?? "", /State/);
+  assert.match(card.textContent ?? "", /Uses 12/);
+  assert.equal(card.querySelectorAll('[aria-hidden="true"]').length, 0);
 });

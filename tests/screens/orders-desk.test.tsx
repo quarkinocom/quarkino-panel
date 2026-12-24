@@ -49,7 +49,8 @@ async function find(label: RegExp, words: string, option: RegExp) {
 
 test("a draft shows the server's own totals and which prices were agreed", async () => {
   renderScreen(draft, as);
-  assert.ok(await screen.findByRole("heading", { level: 1, name: "Draft DRAFT-2041" }));
+  assert.ok(await screen.findByRole("heading", { level: 1, name: "Draft for Reza Akbari" }));
+  assert.ok(screen.getAllByText(/DRAFT-2041/).length > 0);
   assert.ok(await screen.findByText(/1,300,000/));
   assert.ok(screen.getByText("Agreed on the phone"));
   assert.match((await screen.findByRole("row", { name: /Engraving/ })).textContent!, /Free line/);
@@ -212,6 +213,13 @@ test("a draft is finalised with how the customer agreed, and leads to the order"
   assert.deepEqual(writes(sent)[0]!.body, { consent: { channel: "in_person", docVersion: "3" } });
   assert.equal(writes(sent)[0]!.ifMatch, "5");
   assert.ok(await screen.findByText("Order QK-10483 was made"));
+  // What was a draft is not asked for again as one: the server refuses that.
+  const after = sent.slice(sent.indexOf(writes(sent)[0]!) + 1);
+  assert.ok(
+    after.every(
+      ({ method, path }) => !(method === "GET" && path.startsWith("/admin/orders/drafts/")),
+    ),
+  );
 });
 
 test("what the server will not finalise stays a draft, and it says why", async () => {
@@ -264,6 +272,44 @@ test("nothing is sent for nobody, or with nothing on it", async () => {
   await press("Open the draft");
   assert.ok(await screen.findByText("Choose at least one piece."));
   assert.equal(writes(sent).length, 0);
+});
+
+test("a guest's email that is not one is said before anything is sent", async () => {
+  const { sent } = renderScreen(fresh, as);
+  fireEvent.change(await screen.findByLabelText(/^Or a guest/), {
+    target: { value: "not-an-email" },
+  });
+  await press("Open the draft");
+  assert.ok(await screen.findByText(/^That is not an email address/));
+  assert.equal(writes(sent).length, 0);
+});
+
+test("a shop that takes no guests says so to the operator, not to a shopper", async () => {
+  renderScreen(fresh, {
+    ...as,
+    answer: ({ method, path }) =>
+      method === "POST" && path === "/admin/orders/drafts"
+        ? {
+            ok: false,
+            status: 403,
+            body: {
+              error: {
+                code: "FORBIDDEN",
+                key: "checkout.signin_required",
+                message: "Please sign in to complete your order.",
+              },
+            },
+          }
+        : null,
+  });
+  fireEvent.change(await screen.findByLabelText(/^Or a guest/), {
+    target: { value: "guest@example.test" },
+  });
+  await find(/^Find a piece/, "lamp", /Brass desk lamp/);
+  await screen.findByLabelText("Quantity of Brass desk lamp");
+  await press("Open the draft");
+  assert.ok(await screen.findByText(/^This shop takes no guest orders/));
+  assert.ok(screen.queryByText("Please sign in to complete your order.") === null);
 });
 
 test("a draft that got no answer may be opened again, under the same key", async () => {
@@ -419,6 +465,6 @@ test("a closed order says it has to be reopened first", async () => {
 
 test("the draft is in Persian where the panel is", async () => {
   renderScreen(draft, { ...as, locale: "fa" });
-  assert.ok(await screen.findByRole("heading", { level: 1, name: "پیش‌نویس DRAFT-2041" }));
+  assert.ok(await screen.findByRole("heading", { level: 1, name: "پیش‌نویس برای Reza Akbari" }));
   assert.ok(await screen.findByRole("button", { name: "نهایی کردن" }));
 });

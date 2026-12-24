@@ -9,25 +9,13 @@ import { NumberInput } from "@/components/ui/number-input";
 import { RepeaterInput } from "@/components/ui/repeater-input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
-import { getField, registerField, type FieldControlProps } from "@/lib/forms/registry";
+import { getField, type FieldControlProps } from "@/lib/forms/registry";
 import { validateField } from "@/lib/forms/validate";
 import { describedFields, humanised } from "@/lib/pages/described-fields";
 import { usePage } from "@/lib/pages/PageProvider";
 
 import { useCarrierFields, type CarrierField } from "./lists";
-
-export const SETTINGS = "SHIPPING_SETTINGS";
-
-/**
- * One setting of a carrier: its name and its value, which keeps its own type. A
- * number stays a number and a yes stays a yes, where pairs of words would send
- * every one of them back as text. A value that is itself a list or a group of
- * values is shown, not edited, and sent back as it came.
- */
-export interface Setting {
-  key: string;
-  value: unknown;
-}
+import { asSettings, settingsOf, type Setting } from "./settings";
 
 type Kind = "text" | "number" | "yes-no" | "kept";
 
@@ -49,34 +37,6 @@ const asKind = (value: unknown, kind: Kind): unknown => {
   if (kind === "yes-no") return value === true || value === "true";
   return value === null || value === undefined ? "" : String(value);
 };
-
-export const asSettings = (value: unknown): Setting[] =>
-  Array.isArray(value)
-    ? value.filter(
-        (one): one is Setting =>
-          Boolean(one) && typeof one === "object" && typeof (one as Setting).key === "string",
-      )
-    : [];
-
-/** A carrier's settings as rows, in the order the server keeps them. */
-export const settingRows = (settings: Record<string, unknown> | undefined | null): Setting[] =>
-  Object.entries(settings ?? {}).map(([key, value]) => ({ key, value }));
-
-/** The rows as the server keeps them. A row with no name is left out. */
-export const settingsOf = (rows: unknown): Record<string, unknown> =>
-  Object.fromEntries(
-    asSettings(rows)
-      .filter(({ key }) => key.trim())
-      .map(({ key, value }) => [key.trim(), value]),
-  );
-
-/** `duplicate-keys` for a name used twice, `rows-invalid` for a number left empty. */
-export function validateSettings(value: unknown) {
-  const named = asSettings(value).filter(({ key }) => key.trim());
-  const names = named.map(({ key }) => key.trim());
-  if (new Set(names).size !== names.length) return { key: "duplicate-keys" };
-  return named.some(({ value: one }) => one === null) ? { key: "rows-invalid" } : null;
-}
 
 /**
  * The settings a carrier's provider declares, each as its own control. They are
@@ -160,7 +120,7 @@ export function keptRows(
  * server refuses a key the carrier never held. One the carrier already held is
  * kept and sent back as it was: the server takes it and drops it.
  */
-function SettingsField(props: FieldControlProps<Setting[]>) {
+export function SettingsField(props: FieldControlProps<Setting[]>) {
   const { words } = usePage().reading;
   const { config } = props.field;
   const provider = typeof config?.provider === "string" ? config.provider : undefined;
@@ -291,16 +251,3 @@ function SettingRows({ value, onChange, disabled }: FieldControlProps<Setting[]>
     />
   );
 }
-
-registerField<Setting[]>(
-  SETTINGS,
-  {
-    control: SettingsField,
-    empty: () => [],
-    parse: asSettings,
-    isEmpty: (value) => asSettings(value).length === 0,
-    validate: validateSettings,
-  },
-  // A reload while developing runs this module again.
-  { replace: true },
-);

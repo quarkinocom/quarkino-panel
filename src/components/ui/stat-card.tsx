@@ -6,8 +6,9 @@ import * as React from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { NumberValue } from "@/components/ui/number-value";
 import { Skeleton } from "@/components/ui/skeleton";
+import { StatusChip, statusChipVariants, type StatusTone } from "@/components/ui/status-chip";
 import { cn } from "@/lib/cn";
-import { minorUnitsToMajor } from "@/lib/format";
+import { formatNumber, minorUnitsToMajor } from "@/lib/format";
 
 const figureSize = { base: "text-title-sm", compact: "text-theme-xl" } as const;
 
@@ -35,8 +36,40 @@ export interface StatFigureProps extends Omit<React.ComponentPropsWithoutRef<"di
    * arrow.
    */
   deltaLabel?: string;
+  /**
+   * The delta counts new things rather than comparing with a period: drawn
+   * signed and without an arrow. Defaults to a `deltaLabel` of `"new"`, which
+   * is how the server says it; a caller that translates the label says it here.
+   */
+  deltaIsCount?: boolean;
+  /**
+   * The change as a fraction of the last period's figure (`0.124` is +12.4%),
+   * **as the server sends it**. Drawn as a signed chip in place of `delta`,
+   * beside `deltaLabel`. Never worked out here from `delta` and `value`: a
+   * share of a period this panel did not see is a figure it would be making up.
+   */
+  deltaPercent?: number;
+  /**
+   * The chip's colour. Up is not good, so this is the caller's to say from
+   * what the server says is good: it defaults to `neutral`, and only an
+   * answer that says which way is good should make it anything else.
+   */
+  deltaTone?: StatusTone;
   /** A line under the figure, in the server's words. */
   caption?: string;
+  /**
+   * A second figure after the first, drawn `value / second`: two counts read
+   * together, like two halves of one total. Left to right whatever the page's
+   * direction, so the first stays first. `null` is a dash, as `value` is.
+   */
+  second?: number | null;
+  /** A word under the figure as a chip: what it means, or why it wants a look. */
+  chip?: { label: string; tone: StatusTone };
+  /**
+   * A figure that is not a number — a time, a name — drawn instead of `value`,
+   * which is then only what the row sizes itself by.
+   */
+  figure?: React.ReactNode;
   /**
    * The figure's type size. `compact` is for a row whose longest figure would
    * not fit at the base size; `StatRow` picks one for the whole row, so no card
@@ -68,7 +101,13 @@ export const StatFigure = React.forwardRef<HTMLDivElement, StatFigureProps>(func
     percent = false,
     delta,
     deltaLabel,
+    deltaIsCount,
+    deltaPercent,
+    deltaTone = "neutral",
     caption,
+    second,
+    chip,
+    figure,
     size = "base",
     className,
     ...props
@@ -84,7 +123,7 @@ export const StatFigure = React.forwardRef<HTMLDivElement, StatFigureProps>(func
   // grid's own copy converted the value and not the change, and drew a change
   // of 12,000 cents as $12K — a hundred times the $120 it was.
   const change = delta === undefined ? undefined : major(delta);
-  const isCount = deltaLabel === "new";
+  const isCount = deltaIsCount ?? deltaLabel === "new";
 
   return (
     // A container, not a breakpoint. The same tile is narrow on a wide screen
@@ -95,7 +134,25 @@ export const StatFigure = React.forwardRef<HTMLDivElement, StatFigureProps>(func
         {/* Tabular figures and no count-up: `analytics` bans the animation, and
             a number that spends 800ms arriving is a number nobody can read for
             800ms — the one thing on the card the operator came for. */}
-        {shown === null ? (
+        {figure !== undefined ? (
+          <span className={cn(figureSize[size], "text-foreground font-semibold")}>{figure}</span>
+        ) : second !== undefined ? (
+          <span dir="ltr" className={cn(figureSize[size], "text-foreground font-semibold")}>
+            {[value, second].map((one, index) => (
+              <React.Fragment key={index}>
+                {index > 0 && <span className="text-foreground-subtle"> / </span>}
+                {one === null ? (
+                  <>
+                    <span aria-hidden="true">—</span>
+                    <span className="sr-only">{t("no-value")}</span>
+                  </>
+                ) : (
+                  <NumberValue value={one} className="tabular-nums" />
+                )}
+              </React.Fragment>
+            ))}
+          </span>
+        ) : shown === null ? (
           <span className={cn(figureSize[size], "text-foreground-subtle font-semibold")}>
             {/* A dash that says so: an empty figure read aloud as "—" is
                 nothing at all. */}
@@ -110,7 +167,24 @@ export const StatFigure = React.forwardRef<HTMLDivElement, StatFigureProps>(func
             className={cn(figureSize[size], "text-foreground font-semibold tabular-nums")}
           />
         )}
-        {change !== undefined && shown !== null && (
+        {deltaPercent !== undefined && shown !== null && (
+          <span className="text-theme-xs text-foreground-muted flex items-center gap-1.5">
+            {/* The chip's colours without its glyph: a tick beside a rise
+                would say the rise is good, which is the tone's to say. */}
+            <span className={cn(statusChipVariants({ tone: deltaTone }), "tabular-nums")}>
+              <bdi dir="ltr">
+                {formatNumber(deltaPercent, {
+                  locale,
+                  style: "percent",
+                  signDisplay: "exceptZero",
+                  maximumFractionDigits: 1,
+                })}
+              </bdi>
+            </span>
+            <span dir="auto">{deltaLabel ?? t("delta-unlabelled")}</span>
+          </span>
+        )}
+        {deltaPercent === undefined && change !== undefined && shown !== null && (
           <span className="text-theme-xs text-foreground-muted tabular-nums">
             {isCount ? null : (
               <span aria-hidden="true">{change > 0 ? "↑" : change < 0 ? "↓" : ""}</span>
@@ -129,6 +203,13 @@ export const StatFigure = React.forwardRef<HTMLDivElement, StatFigureProps>(func
         <p dir="auto" className="text-theme-xs text-foreground-subtle">
           {caption}
         </p>
+      )}
+      {chip && (
+        <span>
+          <StatusChip tone={chip.tone} wrap>
+            {chip.label}
+          </StatusChip>
+        </span>
       )}
     </div>
   );

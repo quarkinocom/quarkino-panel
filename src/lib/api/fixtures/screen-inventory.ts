@@ -674,7 +674,8 @@ export function inventoryAnswers(): FixtureAnswer[] {
     [
       getInventoryItemBySerial,
       ({ params }) => {
-        if (params.serial !== "SN-4821-7730") return missing("inventory.item");
+        if (params.serial !== "SN-4821-7730")
+          return refuse(404, "NOT_FOUND", "inventory.item_not_found", "There is no such piece.");
         const item: Answer<"getInventoryItemBySerial">["item"] = {
           id: "itm_1",
           serial: "SN-4821-7730",

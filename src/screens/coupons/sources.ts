@@ -1,5 +1,6 @@
 "use client";
 import { useQuery } from "@tanstack/react-query";
+import { useLocale } from "next-intl";
 import * as React from "react";
 
 import type { ComboboxOption } from "@/components/ui/combobox";
@@ -22,6 +23,7 @@ import { useApi } from "@/lib/api/react/hooks";
 import { useKeyRoot } from "@/lib/api/react/useKeyRoot";
 import type { Answer, Row } from "@/lib/api/shapes";
 import type { ApiClient } from "@/lib/api/transport";
+import { currencyName, regionName } from "@/lib/format";
 
 import {
   isSet,
@@ -66,12 +68,10 @@ const entryOption = ({ id, title, slug }: Entry): ComboboxOption | null =>
   id ? { value: id, label: title || slug || id } : null;
 const placeOption = ({ id, name }: Place | Found): ComboboxOption => ({ value: id, label: name });
 const groupOption = ({ key, name }: Group) => ({ value: key, label: name });
-const currencyOption = ({ code, name }: Currency) => ({ value: code, label: `${name} (${code})` });
 const userOption = ({ id, firstName, lastName, email }: User): ComboboxOption => ({
   value: id,
   label: [firstName, lastName].filter(Boolean).join(" ") || email || id,
 });
-const countryOption = ({ code, name }: Country) => ({ value: code, label: `${name} (${code})` });
 
 /** Where each list the conditions pick from is read. */
 export interface PickSource {
@@ -87,7 +87,17 @@ const narrowed = (rows: readonly ComboboxOption[], ids: readonly string[]) =>
 export function sourcesOf(
   api: ApiClient,
   types: Partial<Record<EntryWhat, string>>,
+  locale = "en",
 ): Record<RefersTo, PickSource> {
+  // Named in the reader's language: the server names them once, in its own.
+  const currencyOption = ({ code, name }: Currency) => ({
+    value: code,
+    label: currencyName(code, name, { locale }),
+  });
+  const countryOption = ({ code, name }: Country) => ({
+    value: code,
+    label: regionName(code, name, { locale }),
+  });
   const entries = (what: EntryWhat): PickSource => ({
     // Nothing is offered until the type is known: every entry of the site is not a product.
     search: async (query, limit, signal) =>
@@ -220,6 +230,7 @@ export function sourcesOf(
 /** The pickers, once the content type of a product is known. */
 export function usePickSources(): Record<RefersTo, PickSource> {
   const api = useApi();
+  const locale = useLocale();
   const root = useKeyRoot();
   const types = useQuery({
     queryKey: queryKeys.list(root, "coupon-rules#content-types", emptyListQuery(ALL)),
@@ -230,8 +241,8 @@ export function usePickSources(): Record<RefersTo, PickSource> {
   const [product, collection, brand] = ENTRY_TYPES.map(idOf);
   // Kept between renders: a picker searches again when its source changes.
   return React.useMemo(
-    () => sourcesOf(api, { product, collection, brand }),
-    [api, product, collection, brand],
+    () => sourcesOf(api, { product, collection, brand }, locale),
+    [api, product, collection, brand, locale],
   );
 }
 

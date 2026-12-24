@@ -227,6 +227,23 @@ export const config: PageConfig = {
               kind: "select",
               help: "views.new.sections.columns.fields.presetId.help",
             },
+            {
+              id: "columns",
+              label: "views.new.sections.columns.fields.columns.label",
+              kind: "checks",
+            },
+          ],
+        },
+        {
+          id: "which-rows",
+          title: "views.new.sections.which-rows.title",
+          description: "views.new.sections.which-rows.description",
+          fields: [
+            {
+              id: "filters",
+              label: "views.new.sections.which-rows.fields.filters.label",
+              kind: "keyvalue",
+            },
           ],
         },
         {
@@ -260,7 +277,6 @@ export const config: PageConfig = {
         {
           id: "before-you-open-it",
           type: "callout",
-          title: "views.new.side.before-you-open-it.title",
           tone: "info",
           body: "views.new.side.before-you-open-it.body",
         },
