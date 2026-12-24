@@ -107,7 +107,8 @@ test("the last run is a figure beside the counts", async () => {
   renderScreen(<RetentionScreen view="report" />, as);
   // The table's column says it too; the figure is the one beside the counts.
   const figure = await screen.findByText("Purgeable tables");
-  const row = figure.closest(".flex-wrap") as HTMLElement;
+  // The row of stat cards, not a card's own header row, which wraps too.
+  const row = figure.closest(".flex-wrap.gap-4") as HTMLElement;
   assert.ok(within(row).getByText("Last run"));
   assert.ok(row.querySelector("time"), "the last run is not a time in a card");
 });

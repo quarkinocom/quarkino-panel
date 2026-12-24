@@ -212,7 +212,15 @@ export const CardMedia = React.forwardRef<HTMLDivElement, CardMediaProps>(functi
  */
 export const CardHeader = React.forwardRef<HTMLDivElement, React.ComponentPropsWithoutRef<"div">>(
   function CardHeader({ className, ...props }, ref) {
-    return <div ref={ref} {...props} className={cn("flex items-start gap-3 px-4", className)} />;
+    // Wraps, so a description beside the title takes a line of its own under it
+    // rather than squeezing the title to nothing on a phone.
+    return (
+      <div
+        ref={ref}
+        {...props}
+        className={cn("flex flex-wrap items-start gap-x-3 gap-y-1 px-4", className)}
+      />
+    );
   },
 );
 
@@ -302,7 +310,8 @@ export const CardDescription = React.forwardRef<
     <p
       ref={ref}
       {...props}
-      className={cn("text-theme-xs text-foreground-muted leading-prose", className)}
+      // A whole line in a header row: under the title, never beside it.
+      className={cn("text-theme-xs text-foreground-muted leading-prose basis-full", className)}
     />
   );
 });
