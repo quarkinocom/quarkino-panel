@@ -1,33 +1,55 @@
 "use client";
 import * as React from "react";
 
+import { SkeletonText } from "@/components/ui/skeleton";
 import {
   addOrderLine,
   correctOrderAddress,
   createDeskCustomer,
+  getOrderEditPolicy,
 } from "@/lib/api/generated/quarkino-operations";
 import type { Answer, Body } from "@/lib/api/shapes";
-import type { CustomDialogProps } from "@/lib/pages/binding";
+import type { CustomDialogProps, RecordSource } from "@/lib/pages/binding";
+import { ReadFailure } from "@/lib/pages/blocks";
 import { Note } from "@/lib/pages/PageDialogs";
-import { usePage } from "@/lib/pages/PageProvider";
+import { usePage, useRecord } from "@/lib/pages/PageProvider";
 
 import { addressBindings, addressFields, sentAddress } from "./address";
 import { PIECES, type FoundPiece } from "./desk";
 import { customerFields, orderLineFields } from "./dialog-fields";
-import { DialogForm, unsent } from "./DialogForm";
+import { DialogForm, takenOver, unsent } from "./DialogForm";
+import { because, FROZEN_ADDRESS } from "./EditOrder";
 import { LookupField } from "./LookupField";
 import { fromMajor, KINDS, moneyUnit, text, toMajor, type Order } from "./orders";
 import { isUnanswered } from "./sent-once";
 
+/**
+ * The address, corrected. Whether it may still change is the server's answer for
+ * this order, so a form it would refuse is not offered: the reason is said instead.
+ */
 export function AddressDialog({ record, onClose }: CustomDialogProps) {
   const { id, shipTo } = record as Order;
-  const { perform } = usePage();
+  const { perform, reading } = usePage();
+  const source = React.useMemo<RecordSource<Answer<"getOrderEditPolicy">>>(
+    () => ({ operation: getOrderEditPolicy, params: () => ({ id }) }),
+    [id],
+  );
+  const asked = useRecord(source);
+  const policy = asked.record?.policy;
+  const instead = asked.error ? (
+    <ReadFailure error={asked.error} onRetry={() => void asked.refetch()} />
+  ) : !policy ? (
+    <SkeletonText lines={4} />
+  ) : policy.mayEditAddress ? null : (
+    <Note tone="info">{because(policy.refusedBecause ?? FROZEN_ADDRESS, reading.words)}</Note>
+  );
   return (
     <DialogForm
       id="address"
       fields={addressFields}
       bindings={addressBindings}
       initial={{ ...shipTo }}
+      instead={instead}
       onClose={onClose}
       onSubmit={async (values) => {
         const body: Body<"correctOrderAddress"> = { address: sentAddress(values) };

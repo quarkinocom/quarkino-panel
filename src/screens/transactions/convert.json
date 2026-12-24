@@ -12,8 +12,8 @@
       "why": "The refund attempts have a screen of their own, with the same two operations."
     },
     {
-      "at": "views.list.actions.refund-attempts",
-      "why": "It led to the refunds view, which is the refund attempts screen's."
+      "at": "views.list.actions.refund-attempts-2",
+      "why": "It led to the refunds view, which is the refund attempts screen's; the action added in its place leads there."
     },
     {
       "at": "dialogs.resolve",
@@ -88,5 +88,18 @@
     "confirm": ["تأیید", "Confirm"],
     "reject": ["رد کردن", "Reject"],
     "unknown-payer": ["پرداخت‌کننده نامشخص", "Unknown payer"]
-  }
+  },
+  "add": [
+    {
+      "to": "views.list.actions",
+      "index": 0,
+      "entry": {
+        "label": ["بازپرداخت‌های ناتمام", "Refund attempts"],
+        "icon": "refresh",
+        "op": "listRefundAttempts",
+        "perm": "orders.list"
+      },
+      "why": "The refund attempts are a screen of their own; the design's way there is kept as a link to it."
+    }
+  ]
 }

@@ -301,6 +301,11 @@ export const config: PageConfig = {
           label: "views.detail.tabs.overview.label",
           main: [
             {
+              id: "steps",
+              type: "custom",
+              design: "steps",
+            },
+            {
               id: "items",
               type: "table",
               title: "views.detail.tabs.overview.main.items.title",
@@ -371,6 +376,11 @@ export const config: PageConfig = {
                   label: "views.detail.tabs.overview.main.money.rows.paid.label",
                   kind: "money",
                 },
+                {
+                  id: "owed",
+                  label: "views.detail.tabs.overview.main.money.rows.owed.label",
+                  kind: "money",
+                },
               ],
             },
           ],
@@ -406,6 +416,15 @@ export const config: PageConfig = {
               id: "delivery",
               type: "fields",
               title: "views.detail.tabs.overview.side.delivery.title",
+              actions: [
+                {
+                  id: "correct-address",
+                  label: "views.detail.tabs.overview.side.delivery.actions.correct-address.label",
+                  icon: "edit",
+                  operation: correctOrderAddress,
+                  to: "dialog:address",
+                },
+              ],
               rows: [
                 {
                   id: "address",

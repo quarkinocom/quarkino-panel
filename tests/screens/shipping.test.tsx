@@ -68,10 +68,63 @@ test("the methods say what they need, what prices them and what is missing", asy
   const row = within(await screen.findByRole("row", { name: /Digital gift card/ }));
   assert.ok(row.getByText("Tax class missing"));
   assert.ok(row.getByText("No charge"));
-  assert.ok(row.getByText("Off"));
+  assert.equal(row.getByRole("switch", { name: /: On$/ }).getAttribute("aria-checked"), "false");
   const post = within(screen.getByRole("row", { name: /Standard post/ }));
   assert.ok(post.getByText("1 rule"));
   assert.equal(post.getByRole("link").getAttribute("href"), "/commerce/shipping/methods/mth_post");
+});
+
+test("a method is switched off from its row at once, and its toast switches it back", async () => {
+  const { sent } = renderScreen(hub, as);
+  const row = within(await screen.findByRole("row", { name: /Standard post/ }));
+  fireEvent.click(row.getByRole("switch", { name: /: On$/ }));
+  await waitFor(() => assert.equal(writes(sent).length, 1));
+  assert.ok(screen.queryByRole("alertdialog") === null);
+  assert.equal(call(writes(sent)[0]!), "PATCH /admin/shipping/methods/mth_post");
+  assert.deepEqual(writes(sent)[0]!.body, { enabled: false });
+  assert.ok(await screen.findByText("Method switched off", { exact: true }));
+  fireEvent.click(await screen.findByRole("button", { name: "Undo" }));
+  await waitFor(() => assert.equal(writes(sent).length, 2));
+  assert.deepEqual(writes(sent)[1]!.body, { enabled: true });
+});
+
+test("a method that is off is switched on from its row", async () => {
+  const { sent } = renderScreen(hub, as);
+  const row = within(await screen.findByRole("row", { name: /Digital gift card/ }));
+  fireEvent.click(row.getByRole("switch", { name: /: On$/ }));
+  await waitFor(() => assert.equal(writes(sent).length, 1));
+  assert.equal(call(writes(sent)[0]!), "PATCH /admin/shipping/methods/mth_digital");
+  assert.deepEqual(writes(sent)[0]!.body, { enabled: true });
+  assert.ok(await screen.findByText("Method switched on", { exact: true }));
+});
+
+test("a method that is off is switched on from its own page, at once", async () => {
+  const { sent } = renderScreen(
+    <ShippingScreen view="method" params={{ id: "mth_digital" }} />,
+    as,
+  );
+  await screen.findByRole("heading", { level: 1, name: "Digital gift card" });
+  const menu = screen
+    .getAllByRole("button", { name: /^Actions/ })
+    .find((one) => one.getAttribute("aria-haspopup"))!;
+  fireEvent.keyDown(menu, { key: "Enter" });
+  assert.equal(screen.queryByRole("menuitem", { name: "Switch off" }), null);
+  fireEvent.click(await screen.findByRole("menuitem", { name: "Switch on" }));
+  await waitFor(() => assert.equal(writes(sent).length, 1));
+  assert.equal(call(writes(sent)[0]!), "PATCH /admin/shipping/methods/mth_digital");
+  assert.deepEqual(writes(sent)[0]!.body, { enabled: true });
+  assert.ok(await screen.findByRole("button", { name: "Undo" }));
+});
+
+test("a new method is added from the foot of the list", async () => {
+  renderScreen(hub, as);
+  await screen.findByRole("row", { name: /Standard post/ });
+  const added = screen.getAllByRole("link", { name: "New method" });
+  assert.ok(added.every((one) => one.getAttribute("href") === "/commerce/shipping/methods/new"));
+  // After the table, not beside its heading.
+  const table = screen.getByRole("table");
+  const foot = added.at(-1)!;
+  assert.ok(table.compareDocumentPosition(foot) & table.DOCUMENT_POSITION_FOLLOWING);
 });
 
 test("a rate is called by its method and zone, and its fee is written in its currency", async () => {
