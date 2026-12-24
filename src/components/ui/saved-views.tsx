@@ -270,7 +270,10 @@ export function SavedViews({
         aria-label={t("group-label")}
         // A strip under a line on a wide screen; on a phone, pills that
         // scroll sideways, the chosen one filled, as `Tabs`' page variant.
-        className="no-scrollbar md:border-border-strong flex max-w-full min-w-0 flex-1 basis-64 gap-2 overflow-x-auto md:gap-6 md:border-b"
+        // `relative` so a pill's hidden words (the padlock's "Only me") are
+        // placed, and clipped, inside the scroller: an `sr-only` span is
+        // absolute, and against an ancestor outside it widened the page.
+        className="no-scrollbar md:border-border-strong relative flex max-w-full min-w-0 flex-1 basis-64 gap-2 overflow-x-auto md:gap-6 md:border-b"
       >
         {[null, ...views].map((view) => {
           const pressed = view ? view.id === active?.id : active === null;
@@ -282,7 +285,7 @@ export function SavedViews({
               aria-pressed={pressed}
               onClick={() => onApply(view)}
               className={cn(
-                "group/tab text-theme-sm inline-flex min-h-10 shrink-0 items-center gap-1.5",
+                "group/tab text-theme-sm relative inline-flex min-h-10 shrink-0 items-center gap-1.5",
                 "focus-visible:outline-ring focus-visible:outline-2 focus-visible:outline-offset-2",
                 "max-md:rounded-chip max-md:border max-md:px-4",
                 "md:-mb-px md:border-b-2 md:px-1 md:py-2.5",

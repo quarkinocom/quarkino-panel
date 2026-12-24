@@ -95,3 +95,15 @@ test("saving the list as a view is a chip at the end of the strip", () => {
   assert.equal(last.textContent, "Save this view");
   assert.equal(last.getAttribute("aria-pressed"), null);
 });
+
+test("a private view's hidden words are held inside the scrolling strip", () => {
+  // `sr-only` is absolute. Placed against an ancestor outside the scroller, the
+  // padlock's "Only me" hung past the edge and the page scrolled sideways at 320px.
+  mount();
+  const group = screen.getByRole("group", { name: "Saved views" });
+  assert.ok(group.classList.contains("overflow-x-auto"));
+  assert.ok(group.classList.contains("relative"), "the strip does not hold its hidden words");
+  const hidden = screen.getByText("Only me");
+  assert.ok(hidden.classList.contains("sr-only"));
+  assert.ok(hidden.closest("button")!.classList.contains("relative"));
+});
