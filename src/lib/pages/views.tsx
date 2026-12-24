@@ -186,6 +186,7 @@ function PageFrame({
 
 export function ListView({ view, binding }: { view: PageListView; binding: ListBinding<unknown> }) {
   const { t, reading, params, offered, config } = usePage();
+  const phone = useIsMobile();
   const tPages = useTranslations("pages");
   const { session } = useSession();
   const title = t(view.title, params);
@@ -369,7 +370,15 @@ export function ListView({ view, binding }: { view: PageListView; binding: ListB
               : "ready"
       }
       actions={
-        others?.length ? <PageActions actions={others} subject={above} title={title} /> : undefined
+        others?.length && !phone ? (
+          <PageActions actions={others} subject={above} title={title} />
+        ) : undefined
+      }
+      // On a phone the `⋯` sits on the title's line, as on every other page.
+      menu={
+        others?.length && phone ? (
+          <PageActions actions={others} subject={above} title={title} part="menu" />
+        ) : undefined
       }
       primaryAction={<ActionButtons actions={primary} subject={above} />}
       floatPrimary={!barCreates}

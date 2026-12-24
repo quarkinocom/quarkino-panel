@@ -62,6 +62,11 @@ export interface ListShellProps extends Omit<React.ComponentPropsWithoutRef<"div
    */
   meta?: React.ReactNode;
   /**
+   * Beside the title rather than with `actions`: a phone's `⋯`, which belongs
+   * on the title's line, not alone on a line under the description.
+   */
+  menu?: React.ReactNode;
+  /**
    * `BreadcrumbCrumb[]` rather than a shape of its own.
    *
    * `DetailShell` declares `DetailCrumb` and maps it, which throws away the
@@ -158,6 +163,7 @@ export function ListShell({
   icon,
   description,
   meta,
+  menu,
   breadcrumb,
   primaryAction,
   floatPrimary = true,
@@ -232,32 +238,38 @@ export function ListShell({
         {breadcrumb && breadcrumb.length > 0 && <Breadcrumb items={breadcrumb} />}
 
         <header className="flex flex-wrap items-start justify-between gap-x-4 gap-y-3">
-          <div className="flex min-w-0 flex-col gap-1">
-            <h1 id={headingId} className="text-title-sm text-foreground font-semibold text-balance">
-              {icon && (
-                // Inside the heading, inline, and **not** in a tile.
-                // `interface-design`: a card around one glyph is a box rather
-                // than a group, and the accent on this page belongs to the
-                // primary action. The icon's job is recognition — the same
-                // glyph the navigation used to get here — not emphasis.
-                //
-                // `align-middle` rather than a margin, because the offset that
-                // centres a 20px glyph on a 30px heading is a function of the
-                // font's x-height and would be wrong the moment a fork changed
-                // the type scale. Measured before and after: `mt-0.5` beside
-                // the block left it 5px above the heading's optical centre.
-                // Inline also means it stays on the first line when a long
-                // title wraps, where centring on the block would float it into
-                // the middle of three lines.
-                <span
-                  aria-hidden="true"
-                  className="text-foreground-subtle me-2.5 inline-block align-middle *:size-5"
-                >
-                  {icon}
-                </span>
-              )}
-              {title}
-            </h1>
+          <div className="flex min-w-0 flex-col gap-1 max-md:basis-full">
+            <div className="flex items-start justify-between gap-2">
+              <h1
+                id={headingId}
+                className="text-title-sm text-foreground font-semibold text-balance"
+              >
+                {icon && (
+                  // Inside the heading, inline, and **not** in a tile.
+                  // `interface-design`: a card around one glyph is a box rather
+                  // than a group, and the accent on this page belongs to the
+                  // primary action. The icon's job is recognition — the same
+                  // glyph the navigation used to get here — not emphasis.
+                  //
+                  // `align-middle` rather than a margin, because the offset that
+                  // centres a 20px glyph on a 30px heading is a function of the
+                  // font's x-height and would be wrong the moment a fork changed
+                  // the type scale. Measured before and after: `mt-0.5` beside
+                  // the block left it 5px above the heading's optical centre.
+                  // Inline also means it stays on the first line when a long
+                  // title wraps, where centring on the block would float it into
+                  // the middle of three lines.
+                  <span
+                    aria-hidden="true"
+                    className="text-foreground-subtle me-2.5 inline-block align-middle *:size-5"
+                  >
+                    {icon}
+                  </span>
+                )}
+                {title}
+              </h1>
+              {menu && !forbidden && <div className="shrink-0">{menu}</div>}
+            </div>
             {description && (
               // `max-w-prose` so a description on a wide page is a line somebody
               // reads rather than a sentence spanning a 1600px window, and

@@ -70,6 +70,12 @@ export const listShellEntry: CatalogMeta = {
         "The figures under the description — how many there are, and how many of them want something — as the caller's sentence, muted and in tabular figures. Only totals the server gives: a count made from the page of rows on screen is wrong the moment there is a second page.",
     },
     {
+      name: "menu",
+      type: "ReactNode",
+      description:
+        "Drawn beside the title rather than with actions: a phone's ⋯, which belongs on the title's line and not alone under the description.",
+    },
+    {
       name: "breadcrumb",
       type: "BreadcrumbCrumb[]",
       description:
