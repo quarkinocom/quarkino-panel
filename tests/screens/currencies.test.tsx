@@ -8,6 +8,7 @@ import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 
 import type { RequestSpec } from "../../src/lib/api/transport.ts";
 import { CurrenciesScreen } from "../../src/screens/currencies/CurrenciesScreen.tsx";
+import { NavigationProvider } from "../../src/lib/navigation/NavigationProvider.tsx";
 import { refusal, renderScreen } from "../support/screen.tsx";
 
 const list = <CurrenciesScreen view="list" />;
@@ -256,4 +257,24 @@ test("the rate dialog offers the other currencies and keeps the rate as text", a
 test("the screen is Persian for a Persian reader", async () => {
   renderScreen(list, { locale: "fa" });
   assert.ok(await screen.findByRole("heading", { level: 1, name: "ارزها" }));
+});
+
+test("where the bottom bar's create leads to this list, the page's own create does not float over it", async () => {
+  const creates = (paths: string[]) => (
+    <NavigationProvider
+      sections={[]}
+      quickCreate={paths.map((path) => ({ key: path, label: "Currencies", path }))}
+    >
+      {list}
+    </NavigationProvider>
+  );
+  const offered = renderScreen(creates(["/system/currencies"]));
+  await screen.findByRole("link", { name: /^Euro\b/ });
+  assert.equal(document.querySelector(".page-action"), null);
+  assert.ok(screen.getByRole("link", { name: "New currency" }));
+  offered.unmount();
+  // Another list in the sheet leaves this one's create where the thumb is.
+  renderScreen(creates(["/content/entries"]));
+  await screen.findByRole("link", { name: /^Euro\b/ });
+  assert.ok(document.querySelector(".page-action"));
 });

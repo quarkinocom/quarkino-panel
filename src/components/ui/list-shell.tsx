@@ -81,6 +81,12 @@ export interface ListShellProps extends Omit<React.ComponentPropsWithoutRef<"div
    */
   primaryAction?: React.ReactNode;
   /**
+   * Whether `primaryAction` floats at the thumb's corner on a phone. Off where
+   * something else on the screen already offers it there, such as a bottom
+   * bar's own create button: it then stays in the header, as on a desk.
+   */
+  floatPrimary?: boolean;
+  /**
    * Everything else the page can do. A slot, because one screen has four
    * controls and another has one.
    */
@@ -154,6 +160,7 @@ export function ListShell({
   meta,
   breadcrumb,
   primaryAction,
+  floatPrimary = true,
   actions,
   scopes,
   scope,
@@ -204,7 +211,7 @@ export function ListShell({
   );
 
   // Floats only while there are rows: an empty list's own state offers it.
-  const floats = Boolean(primaryAction) && !forbidden && status !== "empty";
+  const floats = floatPrimary && Boolean(primaryAction) && !forbidden && status !== "empty";
   return (
     // `gap-6` because that is `DetailShell`'s, and the two shells stack the
     // same three blocks in the same order. An operator moving between a list

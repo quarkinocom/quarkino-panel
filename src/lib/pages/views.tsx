@@ -23,6 +23,7 @@ import { isAppError } from "@/lib/api/app-error";
 import { clearedQuery, isFiltered, withFilter } from "@/lib/api/list-query";
 import { useSession } from "@/lib/api/react/SessionProvider";
 import { cn } from "@/lib/cn";
+import { useNavigationState } from "@/lib/navigation/NavigationProvider";
 import { displayText, formatNumber } from "@/lib/format";
 import type { FormValues } from "@/lib/forms/types";
 
@@ -186,6 +187,10 @@ export function ListView({ view, binding }: { view: PageListView; binding: ListB
   const { result, error, endpoint } = rows;
   const count = useCountLine(binding);
   const [arranged, arrange] = useTablePreferences(`${config.id}:${view.path}`);
+  // The bottom bar's create button already leads here on a phone: the page's
+  // own create stays in its header rather than floating over the bar's.
+  const { quickCreate } = useNavigationState();
+  const barCreates = quickCreate.some((entry) => entry.path === view.path);
   const listed = view.columns.filter(({ id }) => binding.columns[id] !== undefined);
   const sorts = listed.flatMap(({ id, label }) => {
     const field = binding.columns[id]?.sort;
@@ -345,6 +350,7 @@ export function ListView({ view, binding }: { view: PageListView; binding: ListB
         others?.length ? <PageActions actions={others} subject={above} title={title} /> : undefined
       }
       primaryAction={<ActionButtons actions={primary} subject={above} />}
+      floatPrimary={!barCreates}
       empty={empty}
       errorMessage={error?.message}
       requestId={error?.requestId}
