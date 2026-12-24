@@ -176,3 +176,8 @@ test("a new setting is defined with a value of its type", async () => {
     value: 12,
   });
 });
+
+test("in Persian, the keys are counted as settings, in Persian digits", async () => {
+  show("keys", { locale: "fa" });
+  assert.ok(await screen.findByText(/^[۰-۹]+ تنظیم$/));
+});
