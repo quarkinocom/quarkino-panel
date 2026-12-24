@@ -170,7 +170,7 @@ export function RepeaterInput<Row>({
                         className={cn(
                           "px-2 py-2 @max-xl:block @max-xl:p-0",
                           headers &&
-                            "@max-xl:before:text-theme-xs @max-xl:before:text-foreground-muted @max-xl:before:mb-1 @max-xl:before:block @max-xl:before:content-data-label",
+                            "@max-xl:before:text-theme-xs @max-xl:before:text-foreground-muted @max-xl:before:content-data-label @max-xl:before:mb-1 @max-xl:before:block",
                         )}
                       >
                         {column.render({
