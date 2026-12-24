@@ -15450,7 +15450,7 @@
           "6": "Sat",
           "7": "Sun"
         },
-        "carrier-provider": "{key, select, manual {Manual, with no carrier connection} other {{key}}}",
+        "carrier-provider": "{key, select, manual {Manual with no carrier connection} other {{key}}}",
         "class-name": {
           "standard": "Standard rate",
           "zero": "Zero-rated",

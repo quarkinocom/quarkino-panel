@@ -800,7 +800,7 @@
     "iso-day.7": ["یکشنبه", "Sun"],
     "carrier-provider": [
       "{key, select, manual {دستی، بدون اتصال به شرکت حمل} other {{key}}}",
-      "{key, select, manual {Manual, with no carrier connection} other {{key}}}"
+      "{key, select, manual {Manual with no carrier connection} other {{key}}}"
     ],
     "class-name.standard": ["نرخ استاندارد", "Standard rate"],
     "class-name.zero": ["نرخ صفر", "Zero-rated"],

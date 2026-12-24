@@ -724,7 +724,7 @@ test("a new carrier is given its provider's settings as soon as the provider is 
   fill(page, /^Setting, row 1/, "colour");
   const provider = await screen.findByRole("option", { name: "parcel_example" });
   // The core's own provider is named; a module's is shown by its key.
-  assert.ok(screen.getByRole("option", { name: "Manual, with no carrier connection" }));
+  assert.ok(screen.getByRole("option", { name: "Manual with no carrier connection" }));
   fireEvent.change(provider.closest("select")!, { target: { value: "parcel_example" } });
   const level = (await screen.findByLabelText(/^Service level/)) as HTMLSelectElement;
   assert.ok(screen.queryByRole("button", { name: /Add a setting/ }) === null);
