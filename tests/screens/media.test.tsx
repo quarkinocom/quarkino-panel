@@ -171,3 +171,26 @@ test("a picture that cannot be drawn says so, and leaves the numbers as the way 
   assert.ok(picture.closest("div")!.classList.contains("hidden"));
   assert.equal(within(dialog).getAllByRole("textbox").length, 2);
 });
+
+test("the library's tabs are its kinds and the unfiled files, each counted by the server", async () => {
+  const { sent } = renderScreen(<MediaScreen view="list" />, all);
+  const tabs = await screen.findByRole("group", { name: "Saved views" });
+  await within(tabs).findByRole("button", { name: /^Unfiled \d+$/ });
+  const drawn = [...tabs.querySelectorAll("button[aria-pressed]")].map((one) => one.textContent);
+  assert.match(drawn[0]!, /^All/);
+  assert.deepEqual(
+    drawn.slice(1).map((one) => one!.replace(/\s*[\d,]+$/, "")),
+    ["Images", "Videos", "SVG", "Files", "Unfiled"],
+  );
+  // Nowhere keeps a view of files, so none is offered to be saved.
+  assert.equal(within(tabs).queryByRole("button", { name: "Save this view" }), null);
+  fireEvent.click(within(tabs).getByRole("button", { name: /^Unfiled/ }));
+  await waitFor(() =>
+    assert.ok(
+      sent.some(
+        ({ path, query }) =>
+          /^\/admin\/media\/?$/.test(path) && query?.unfiled === "true" && query?.pageSize !== "1",
+      ),
+    ),
+  );
+});
