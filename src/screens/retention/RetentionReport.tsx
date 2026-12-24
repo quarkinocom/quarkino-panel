@@ -3,7 +3,6 @@ import Link from "next/link";
 import * as React from "react";
 
 import { Button } from "@/components/ui/button";
-import { Heading } from "@/components/ui/heading-level";
 import {
   Item,
   ItemActions,
@@ -27,7 +26,9 @@ import {
 } from "@/components/ui/table";
 import { useIsMobile } from "@/hooks/useMediaQuery";
 import { getRetentionReport } from "@/lib/api/generated/quarkino-operations";
+import { CARD_LINK, SectionCard } from "@/lib/pages/block-card";
 import { ReadFailure } from "@/lib/pages/blocks";
+import { PageHeaderActions } from "@/lib/pages/own-heading";
 import { Cell, Chips } from "@/lib/pages/cells";
 import { usePage, useRecord } from "@/lib/pages/PageProvider";
 
@@ -72,11 +73,7 @@ function KeptFor({ row }: { row: Row }) {
 function Cards({ rows }: { rows: readonly Row[] }) {
   const { words } = usePage().reading;
   return (
-    <ItemGroup
-      separated
-      aria-label={words("tables")}
-      className="border-border bg-surface rounded-panel border"
-    >
+    <ItemGroup separated aria-label={words("tables")} className="px-4">
       {rows.map((row) => (
         <Item key={`${row.owner}/${row.model}`} className="flex-wrap">
           <ItemContent>
@@ -122,7 +119,7 @@ export function RetentionReport() {
     .toSorted()
     .at(-1);
   return (
-    <div className="flex flex-col gap-8">
+    <div className="flex flex-col gap-4">
       <StatRow
         items={[
           { id: "tables", label: words("purgeable"), value: rows.length },
@@ -135,20 +132,29 @@ export function RetentionReport() {
           },
         ]}
       />
-      <section className="flex min-w-0 flex-col gap-3">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <Heading className="text-foreground text-lg font-semibold">{words("tables")}</Heading>
-          <div className="flex flex-wrap items-center gap-2">
-            <Button asChild size="sm" variant="outline">
-              <Link href={settings.views.page!.path}>{words("change-windows")}</Link>
-            </Button>
-            <Button type="button" size="sm" variant="ghost" onClick={() => tools.refresh()}>
-              {words("reload")}
-            </Button>
-          </div>
-        </div>
+      {/* In the page's header, as the board has it: the windows are settings. */}
+      <PageHeaderActions>
+        <Button asChild size="sm" variant="outline">
+          <Link href={settings.views.page!.path}>{words("change-windows")}</Link>
+        </Button>
+      </PageHeaderActions>
+      <SectionCard
+        title={words("tables")}
+        flush
+        actions={
+          <Button
+            type="button"
+            size="sm"
+            variant="ghost"
+            className={CARD_LINK}
+            onClick={() => tools.refresh()}
+          >
+            {words("reload")}
+          </Button>
+        }
+      >
         {rows.length === 0 ? (
-          <p className="text-theme-sm text-foreground-muted">{words("no-rows")}</p>
+          <p className="text-theme-sm text-foreground-muted px-4 pb-4">{words("no-rows")}</p>
         ) : phone ? (
           <Cards rows={rows} />
         ) : (
@@ -186,7 +192,7 @@ export function RetentionReport() {
             </Table>
           </TableScroll>
         )}
-      </section>
+      </SectionCard>
       <Uncovered entries={record.notCovered} />
     </div>
   );

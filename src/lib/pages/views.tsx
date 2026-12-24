@@ -97,6 +97,7 @@ function PageFrame({
   subtitle,
   subject = NO_SUBJECT,
   actionsRef,
+  chipsRef,
   chips = [],
   children,
 }: {
@@ -107,6 +108,8 @@ function PageFrame({
   subject?: Subject;
   /** Where a view drawn by hand puts buttons of its own. */
   actionsRef?: (element: HTMLElement | null) => void;
+  /** Where a view drawn by hand puts chips of its own, beside the title. */
+  chipsRef?: (element: HTMLElement | null) => void;
   /** Beside the title: the record's state, or that what the page makes is experimental. */
   chips?: readonly Chip[];
   children: React.ReactNode;
@@ -140,6 +143,12 @@ function PageFrame({
                   {title}
                 </h1>
                 {chips.length > 0 && <Chips chips={chips} />}
+                {chipsRef && (
+                  <span
+                    ref={chipsRef}
+                    className="inline-flex flex-wrap items-center gap-1.5 empty:hidden"
+                  />
+                )}
               </div>
               {phone && (
                 <PageActions
@@ -833,13 +842,14 @@ export function CustomView({
 }) {
   const { params, t } = usePage();
   // The view may name the page once it has read what it shows.
-  const { heading, slots, actionsRef } = useOwnHeadingSlots();
+  const { heading, slots, actionsRef, chipsRef } = useOwnHeadingSlots();
   return (
     <PageFrame
       view={view}
       title={heading?.title ?? t(view.title, params)}
       subtitle={heading?.subtitle ?? subtitle}
       actionsRef={actionsRef}
+      chipsRef={chipsRef}
     >
       <OwnHeadingProvider slots={slots}>{children}</OwnHeadingProvider>
     </PageFrame>

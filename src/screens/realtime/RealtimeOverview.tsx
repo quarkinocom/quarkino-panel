@@ -3,7 +3,6 @@ import * as React from "react";
 
 import { Alert } from "@/components/ui/alert";
 import { FactList, type Fact } from "@/components/ui/fact-list";
-import { Heading } from "@/components/ui/heading-level";
 import {
   Item,
   ItemActions,
@@ -34,28 +33,12 @@ import { formatBytes, formatNumber } from "@/lib/format";
 import type { Reading } from "@/lib/pages/binding";
 import { ReadFailure } from "@/lib/pages/blocks";
 import { Cell, Chips } from "@/lib/pages/cells";
+import { SectionCard } from "@/lib/pages/block-card";
+import { PageHeaderChips } from "@/lib/pages/own-heading";
 import { Note } from "@/lib/pages/PageDialogs";
 import { usePage, useRecord } from "@/lib/pages/PageProvider";
 
 import { droppedIn, refusedIn, type Overview, type Process } from "./realtime";
-
-function Part({
-  title,
-  note,
-  children,
-}: {
-  title: string;
-  note?: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <section className="flex min-w-0 flex-col gap-3">
-      <Heading className="text-foreground text-lg font-semibold">{title}</Heading>
-      {children}
-      {note && <p className="text-theme-sm text-foreground-muted leading-prose">{note}</p>}
-    </section>
-  );
-}
 
 /** Where a process runs, its id in the reader's digits: an id, so never grouped. */
 const nameOf = (one: Process, { locale }: Reading) =>
@@ -71,11 +54,7 @@ function ProcessCards({ processes }: { processes: readonly Process[] }) {
   const { reading } = usePage();
   const { words } = reading;
   return (
-    <ItemGroup
-      separated
-      aria-label={words("processes")}
-      className="border-border bg-surface rounded-panel border"
-    >
+    <ItemGroup separated aria-label={words("processes")} className="px-4">
       {processes.map((one) => (
         <Item key={one.id} className="flex-wrap">
           <ItemContent>
@@ -104,7 +83,7 @@ function Processes({ processes }: { processes: readonly Process[] }) {
   const { locale, words } = reading;
   const columns = ["process", "role", "connections", "topics", "queue", "refused", "reported"];
   if (processes.length === 0)
-    return <p className="text-theme-sm text-foreground-muted">{words("no-processes")}</p>;
+    return <p className="text-theme-sm text-foreground-muted px-4 pb-4">{words("no-processes")}</p>;
   if (phone) return <ProcessCards processes={processes} />;
   return (
     <TableScroll label={words("processes")} pinFirstColumn>
@@ -230,13 +209,14 @@ export function RealtimeOverview() {
   ].map((fact) => ({ ...fact, missingReason: words("not-reported") }));
 
   return (
-    <div className="flex flex-col gap-8">
-      <div className="flex flex-wrap items-center gap-2">
+    <div className="flex flex-col gap-4">
+      {/* Beside the page's title, as the board has them. */}
+      <PageHeaderChips>
         <StatusChip tone={record.enabled ? "success" : "neutral"}>
           {words(record.enabled ? "enabled" : "off")}
         </StatusChip>
         <StatusChip tone="warning">{words("experimental")}</StatusChip>
-      </div>
+      </PageHeaderChips>
       {!record.enabled && (
         <Alert variant="info" title={words("off-title")} message={words("off-body")} />
       )}
@@ -268,20 +248,20 @@ export function RealtimeOverview() {
           },
         ]}
       />
-      <Part title={words("processes")} note={words("processes-note")}>
+      <SectionCard title={words("processes")} note={words("processes-note")} flush>
         <Processes processes={record.processes} />
-      </Part>
-      <div className="grid gap-8 lg:grid-cols-2">
-        <Part title={words("by-kind")}>
+      </SectionCard>
+      <div className="grid gap-4 lg:grid-cols-2">
+        <SectionCard title={words("by-kind")}>
           <Kinds kinds={totals.byKind} />
-        </Part>
-        <Part title={words("last-hour")}>
+        </SectionCard>
+        <SectionCard title={words("last-hour")}>
           <FactList items={last} layout="aligned" />
-        </Part>
+        </SectionCard>
       </div>
-      <Part title={words("rules")} note={words("rules-note")}>
+      <SectionCard title={words("rules")} note={words("rules-note")}>
         <Rules settings={settings} />
-      </Part>
+      </SectionCard>
       <Note tone="info">
         {words("callout", {
           count: settings.maxConnectionsPerUser,

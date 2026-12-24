@@ -37,6 +37,7 @@ import { emptyListQuery } from "@/lib/api/list-query";
 import { useSession } from "@/lib/api/react/SessionProvider";
 import type { RowSource } from "@/lib/pages/binding";
 import { ActionMenu } from "@/lib/pages/actions";
+import { CardLink, SectionCard } from "@/lib/pages/block-card";
 import { ReadFailure } from "@/lib/pages/blocks";
 import { Cell } from "@/lib/pages/cells";
 import { usePage, useRecord } from "@/lib/pages/PageProvider";
@@ -60,29 +61,9 @@ import {
 const SOONEST = emptyListQuery(5);
 const LATEST = emptyListQuery(5);
 
-function Part({
-  title,
-  more,
-  children,
-}: {
-  title: string;
-  /** Where the rest of it is. */
-  more?: { href: string; label: string };
-  children: React.ReactNode;
-}) {
-  return (
-    <section className="flex min-w-0 flex-col gap-3">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <Heading className="text-foreground text-lg font-semibold">{title}</Heading>
-        {more && (
-          <Button asChild size="sm" variant="outline">
-            <Link href={more.href}>{more.label}</Link>
-          </Button>
-        )}
-      </div>
-      {children}
-    </section>
-  );
+/** A heading over what follows, as the board puts it over the figures. */
+function Heading2({ title }: { title: string }) {
+  return <Heading className="text-foreground text-lg font-semibold">{title}</Heading>;
 }
 
 function Figures() {
@@ -104,7 +85,8 @@ function Figures() {
           }}
         />
       )}
-      <Part title={words("figures")}>
+      <section className="flex min-w-0 flex-col gap-3">
+        <Heading2 title={words("figures")} />
         <StatRow
           loading={!record}
           items={[
@@ -128,7 +110,7 @@ function Figures() {
             },
           ]}
         />
-      </Part>
+      </section>
     </>
   );
 }
@@ -146,10 +128,10 @@ function EndingSoonest() {
   }
   const blocks = result.items as Block[];
   if (blocks.length === 0) {
-    return <p className="text-theme-sm text-foreground-muted">{words("no-blocks")}</p>;
+    return <p className="text-theme-sm text-foreground-muted px-4 pb-4">{words("no-blocks")}</p>;
   }
   return (
-    <ItemGroup separated>
+    <ItemGroup separated className="px-4">
       {blocks.map((block) => (
         <Item key={block.id} className="flex-wrap">
           <ItemMedia variant="icon">
@@ -218,7 +200,7 @@ function LatestFailed() {
   );
   if (phone) {
     return (
-      <ItemGroup separated aria-label={words("latest")}>
+      <ItemGroup separated aria-label={words("latest")} className="px-4">
         {items.map((row) => (
           <Item key={FAILED.rowId(row)} className="flex-wrap">
             <ItemContent>
@@ -276,28 +258,31 @@ export function SecurityOverview() {
   // Every read on this page asks for the same permission: one refusal, not four.
   if (session && !offered(getIpBlockOverview)) return <ErrorState kind="forbidden" />;
   return (
-    <div className="flex flex-col gap-8">
+    <div className="flex flex-col gap-4">
       <CountersDegraded />
       <Figures />
       {/* As the board has it: the failed sign-ins, and what ends soonest at the
-          end of the row. Where they stack, what ends soonest is on top: a
-          visual move only, so the document keeps the failed sign-ins first. */}
-      <div className="flex flex-col gap-8 xl:flex-row xl:items-start">
-        <div className="flex min-w-0 flex-1 flex-col gap-8">
-          <Part
+          end of the row, each a card with its title and its way to the rest.
+          Where they stack, what ends soonest is on top: a visual move only, so
+          the document keeps the failed sign-ins first. */}
+      <div className="flex flex-col gap-4 xl:flex-row xl:items-start">
+        <div className="flex min-w-0 flex-1 flex-col gap-4">
+          <SectionCard
             title={words("latest")}
-            more={{ href: viewHref("attempts"), label: words("all-attempts") }}
+            flush
+            actions={<CardLink href={viewHref("attempts")}>{words("all-attempts")}</CardLink>}
           >
             <LatestFailed />
-          </Part>
+          </SectionCard>
         </div>
-        <div className="flex min-w-0 flex-col gap-6 max-xl:order-first xl:w-80 xl:shrink-0">
-          <Part
+        <div className="flex min-w-0 flex-col gap-4 max-xl:order-first xl:w-80 xl:shrink-0">
+          <SectionCard
             title={words("ending")}
-            more={{ href: viewHref("blocks"), label: words("all-blocks") }}
+            flush
+            actions={<CardLink href={viewHref("blocks")}>{words("all-blocks")}</CardLink>}
           >
             <EndingSoonest />
-          </Part>
+          </SectionCard>
         </div>
       </div>
     </div>

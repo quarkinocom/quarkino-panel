@@ -234,9 +234,10 @@ export const StatCard = React.forwardRef<HTMLDivElement, StatCardProps>(function
   ref,
 ) {
   return (
-    <Card ref={ref} className={className} aria-busy={loading || undefined}>
+    // The boards' compact card: the label over the figure, close together.
+    <Card ref={ref} className={cn("gap-1 py-3", className)} aria-busy={loading || undefined}>
       <CardHeader>
-        <CardTitle className="text-foreground-muted font-medium">{label}</CardTitle>
+        <CardTitle className="text-theme-xs text-foreground-muted font-medium">{label}</CardTitle>
       </CardHeader>
       <CardContent>
         {loading ? (

@@ -1,7 +1,10 @@
 "use client";
+import Link from "next/link";
 import * as React from "react";
 
-import { Card, type CardProps } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, type CardProps } from "@/components/ui/card";
+import { Heading, HeadingLevelProvider } from "@/components/ui/heading-level";
 import { cn } from "@/lib/cn";
 
 /**
@@ -93,5 +96,63 @@ export function HeadedCard({
       {head && <BlockHeadRow ruled={ruled}>{head}</BlockHeadRow>}
       {children}
     </Card>
+  );
+}
+
+/**
+ * A part of a view drawn by hand, drawn as a block is: one card whose head row
+ * holds its title and actions, and the note under it. `flush` lets a table run
+ * to the card's edges, under a line.
+ */
+export function SectionCard({
+  title,
+  actions,
+  note,
+  ruled,
+  flush = false,
+  className,
+  children,
+}: {
+  title: string;
+  /** Links, as the boards draw a card's actions: `look="link"` or `variant="link"`. */
+  actions?: React.ReactNode;
+  note?: React.ReactNode;
+  ruled?: boolean;
+  flush?: boolean;
+  className?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <section className={cn("flex min-w-0 flex-col gap-3", className)}>
+      <HeadedCard
+        ruled={ruled ?? flush}
+        className={cn(flush && "overflow-hidden pb-0")}
+        head={
+          <>
+            <Heading className="text-theme-sm text-foreground font-semibold">{title}</Heading>
+            {actions && <div className="flex flex-wrap items-center gap-1">{actions}</div>}
+          </>
+        }
+      >
+        {flush ? (
+          <HeadingLevelProvider level="nested">{children}</HeadingLevelProvider>
+        ) : (
+          <CardContent>{children}</CardContent>
+        )}
+      </HeadedCard>
+      {note && <p className="text-theme-sm text-foreground-muted leading-prose">{note}</p>}
+    </section>
+  );
+}
+
+/** The look of a card's action, as the boards draw one: words in the brand's colour. */
+export const CARD_LINK = "text-primary-strong hover:text-primary-strong";
+
+/** A card's action that goes elsewhere: a link that looks like the others in the head. */
+export function CardLink({ href, children }: { href: string; children: React.ReactNode }) {
+  return (
+    <Button asChild size="sm" variant="ghost" className={CARD_LINK}>
+      <Link href={href}>{children}</Link>
+    </Button>
   );
 }
