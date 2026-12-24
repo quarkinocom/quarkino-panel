@@ -1,6 +1,7 @@
 import type { ComponentType } from "react";
 
 import type { StatusTone } from "@/components/ui/status-chip";
+import type { BulkRecordResult } from "@/lib/api/bulk";
 import type { ListQuery } from "@/lib/api/list-query";
 import type { Operation } from "@/lib/api/operations";
 import type { FormValues } from "@/lib/forms/types";
@@ -359,10 +360,20 @@ export interface SavedViewPreset {
 export interface BulkBinding {
   /** Takes the act and the ids, and answers for each id. */
   operation: Operation;
-  /** Answers which of the acts this operator may do. */
-  offered: Operation;
+  /**
+   * Answers which of the acts this operator may do. Left out, every act is
+   * offered to whoever may run `operation`.
+   */
+  offered?: Operation;
   /** Fills both operations' `{parameters}`. */
   params: PageParams;
+  /**
+   * The request for one batch, for an operation that takes another body than
+   * `{ action, ids, params }`: given the server's name for the act.
+   */
+  request?(action: string, ids: readonly string[]): RequestParts;
+  /** How each id came out, for an answer that says it in its own words. */
+  results?(answer: unknown): readonly BulkRecordResult[];
   /** The server's own name for each of the config's acts, by id. */
   acts: Readonly<Record<string, string>>;
   /** How many rows one request may name. */

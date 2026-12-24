@@ -1,5 +1,6 @@
 import type { StatusTone } from "@/components/ui/status-chip";
-import type { Body } from "@/lib/api/shapes";
+import { setFeatures } from "@/lib/api/generated/quarkino-operations";
+import type { Answer, Body } from "@/lib/api/shapes";
 import type { ConfirmDialogBinding, ListBinding, PageBinding, Reading } from "@/lib/pages/binding";
 
 import { descriptionOf, everyFeature, groupOf, labelOf, type Feature } from "./features";
@@ -26,6 +27,26 @@ const list: ListBinding<Feature> = {
       descriptionOf(feature.key, feature.description, words) ?? "",
     ].join(" "),
   counts: [{ words: "count-total" }, { words: "count-on", filters: { state: "on" } }],
+  // The ticked rows go to the same one write the dialog sends: every key with
+  // the state asked for, each answered on its own.
+  bulk: {
+    operation: setFeatures,
+    params: {},
+    acts: { "switch-the-selected-on": "on", "switch-the-selected-off": "off" },
+    most: 100,
+    subject: "count-total",
+    request: (action, ids) => ({
+      body: {
+        features: Object.fromEntries(ids.map((key) => [key, action === "on"])),
+      } satisfies Body<"setFeatures">,
+    }),
+    results: (answer) =>
+      (answer as Answer<"setFeatures">).results.map(({ key, ok, error }) => ({
+        id: key,
+        ok,
+        ...(error !== undefined && { error }),
+      })),
+  },
   filters: {
     group: {
       key: "group",

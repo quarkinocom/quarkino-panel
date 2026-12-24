@@ -13,6 +13,8 @@ import { renderScreen } from "../support/screen.tsx";
 
 const all = { permissions: ["features.*"] };
 const writes = (sent: readonly RequestSpec[]) => sent.filter(({ method }) => method !== "GET");
+/** A row found by its key, which only its own code cell says. */
+const rowOf = (key: string) => screen.getByText(key, { exact: true }).closest("tr")!;
 const switchOf = (name: string) => screen.findByRole("switch", { name: `${name}: On` });
 
 test("a search looks through every feature without asking the server again", async () => {
@@ -95,4 +97,34 @@ test("in Persian, the features and their groups are named, and one the panel doe
   assert.ok(screen.queryByText("commerce") === null);
   // The server's own words for a feature it added after this panel was built.
   assert.ok(screen.getByText("SMS"));
+});
+
+test("ticked rows are switched on together, in the one write the dialog sends", async () => {
+  const { sent } = renderScreen(<FeaturesScreen />, all);
+  await switchOf("Reviews");
+  const sms = rowOf("sms");
+  fireEvent.click(within(sms).getByRole("checkbox"));
+  fireEvent.click(await screen.findByRole("button", { name: "Switch the selected on" }));
+  await waitFor(() => assert.equal(writes(sent).length, 1));
+  assert.deepEqual(writes(sent)[0]!.body, { features: { sms: true } });
+});
+
+test("switching ticked rows off asks first, and keeps ticked the one the server refused", async () => {
+  const { sent } = renderScreen(<FeaturesScreen />, all);
+  // Checkout still needs shipping, so the server says no to it alone.
+  await switchOf("Reviews");
+  const shipping = rowOf("shipping");
+  fireEvent.click(within(shipping).getByRole("checkbox"));
+  fireEvent.click(await screen.findByRole("button", { name: "Switch the selected off" }));
+  const dialog = await screen.findByRole("alertdialog");
+  assert.equal(writes(sent).length, 0);
+  fireEvent.click(within(dialog).getByRole("button", { name: "Switch the selected off" }));
+  await waitFor(() => assert.equal(writes(sent).length, 1));
+  assert.deepEqual(writes(sent)[0]!.body, { features: { shipping: false } });
+  await waitFor(() =>
+    assert.equal(
+      within(rowOf("shipping")).getByRole("checkbox").getAttribute("aria-checked"),
+      "true",
+    ),
+  );
 });

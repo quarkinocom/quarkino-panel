@@ -9,10 +9,6 @@
       "why": "The four saved views are the State filter and the Core group under another name."
     },
     {
-      "at": "views.list.bulk",
-      "why": "Switch several at once holds every feature with a box, so choosing rows first would be a second way to the same dialog."
-    },
-    {
       "at": "dialogs.bulk.dry",
       "why": "No operation answers the order the server will run, and the list does not carry enough to promise it."
     },

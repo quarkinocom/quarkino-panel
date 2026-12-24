@@ -2447,6 +2447,14 @@
               "label": "Why can’t it go off?"
             }
           },
+          "bulk": {
+            "switch-the-selected-on": {
+              "label": "Switch the selected on"
+            },
+            "switch-the-selected-off": {
+              "label": "Switch the selected off"
+            }
+          },
           "empty": {
             "title": "No features installed",
             "body": "Only the features of installed modules appear here."
