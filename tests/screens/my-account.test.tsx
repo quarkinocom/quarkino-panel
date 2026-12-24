@@ -269,13 +269,14 @@ test("a cadence is chosen only for a channel that is on", async () => {
   await waitFor(() => assert.equal(cadence.disabled, true));
 });
 
-test("the heading names the operator, their roles and whether the app is on", async () => {
+test("the heading names the operator, their roles and whether a second step is on", async () => {
   renderScreen(account);
   assert.ok(await screen.findByText("Fixture Operator • operator@example.test"));
   // A role the installation has is named; one an operator made keeps its key.
   assert.ok(screen.getByText("Super admin"));
   assert.ok(screen.getByText("custom_desk"));
-  assert.ok(screen.getByText("Authenticator app: off"));
+  // The fixture has a passkey and no app, which core counts as a second step.
+  assert.ok(screen.getByText("Second step: on"));
 });
 
 test("the sessions tab counts the sessions", async () => {

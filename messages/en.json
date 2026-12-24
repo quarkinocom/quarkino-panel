@@ -2294,8 +2294,8 @@
         "save-failed": "This was not saved",
         "passkey-failed": "The passkey was not added",
         "app-mark": {
-          "off": "Authenticator app: off",
-          "on": "Authenticator app: on"
+          "off": "Second step: off",
+          "on": "Second step: on"
         },
         "channels": "Channels",
         "direction": {
