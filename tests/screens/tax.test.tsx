@@ -234,3 +234,15 @@ test("a zone a rate names is refused with the server's reason", async () => {
   fireEvent.click(await screen.findByRole("button", { name: "Delete zone" }));
   assert.ok(await screen.findByText("1 rate still names this zone."));
 });
+
+test("the rates sit in one card: their title at its head and a new rate at its foot", async () => {
+  renderScreen(hub, as);
+  const table = await screen.findByRole("table", { name: "Rates" });
+  const card = table.closest("section")!;
+  assert.ok(card.classList.contains("rounded-surface"), "the rates are not in a card");
+  assert.ok(within(card).getByRole("heading", { name: "Rates" }));
+  // The page's own button stays in its header; the card's is the link at its foot.
+  const foot = within(card).getByRole("link", { name: /New rate/ });
+  assert.ok(table.compareDocumentPosition(foot) & foot.DOCUMENT_POSITION_FOLLOWING);
+  assert.equal(screen.getAllByRole("link", { name: /New rate/ }).length, 2);
+});

@@ -373,6 +373,7 @@ export const config: PageConfig = {
                   to: "dialog:passkeyRemove",
                 },
               ],
+              foot: "add-a-passkey",
             },
             {
               id: "remembered-browsers",

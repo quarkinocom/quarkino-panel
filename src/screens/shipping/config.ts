@@ -244,6 +244,7 @@ export const config: PageConfig = {
                   to: "dialog:deleteRate",
                 },
               ],
+              foot: "rate-for-another-zone",
             },
           ],
         },
@@ -380,6 +381,7 @@ export const config: PageConfig = {
                   to: "dialog:deleteSlot",
                 },
               ],
+              foot: "new-slot",
             },
           ],
           side: [

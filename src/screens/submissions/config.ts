@@ -139,6 +139,27 @@ export const config: PageConfig = {
           toast: "views.list.rowActions.archive.toast",
         },
       ],
+      bulk: [
+        {
+          id: "mark-read",
+          label: "views.list.bulk.mark-read.label",
+          icon: "check",
+          operation: runBulkAction,
+        },
+        {
+          id: "mark-unread",
+          label: "views.list.bulk.mark-unread.label",
+          icon: "mail",
+          operation: runBulkAction,
+        },
+        {
+          id: "set-status",
+          label: "views.list.bulk.set-status.label",
+          icon: "flag",
+          primary: true,
+          operation: runBulkAction,
+        },
+      ],
       open: "view:detail",
       empty: {
         title: "views.list.empty.title",

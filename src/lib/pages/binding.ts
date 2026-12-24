@@ -308,6 +308,22 @@ export interface SavedViewsBinding {
   counts?: RecordSource<Readonly<Record<string, number | null>>>;
   /** Writes them through the page's `perform`, so a write reads the page again. */
   store(perform: (operation: Operation, parts?: RequestParts) => Promise<unknown>): SavedViewStore;
+  /**
+   * Views every operator has without saving any, drawn first, as the board
+   * draws a list's tabs. Each is counted by asking `operation` for one row.
+   */
+  presets?: { operation: Operation; items: readonly SavedViewPreset[] };
+}
+
+/** A view the screen ships: a name and what it asks the list. */
+export interface SavedViewPreset {
+  id: string;
+  /** What it is called, under `words`. */
+  label: string;
+  /** The list's filters, given who is signed in; `null` leaves the tab out. */
+  filters: (me: string | undefined) => Readonly<Record<string, string>> | null;
+  /** `PRIVATE` for one that is about the operator alone, which says so with a padlock. */
+  scope?: "PRIVATE";
 }
 
 /** The acts on many rows at once, each row answered for by itself. */
@@ -324,6 +340,28 @@ export interface BulkBinding {
   most: number;
   /** The word that counts the rows, under `words`: it is given `count`. */
   subject: string;
+  /** What an act asks for before it runs, by the act's id; sent as `params`. */
+  asks?: Readonly<Record<string, readonly BulkAskBinding[]>>;
+}
+
+/** One value a bulk act needs: a status to set, a label to apply. */
+export interface BulkAskBinding {
+  /** Its name in `params`. */
+  key: string;
+  /** What it is called, under `words`. */
+  label: string;
+  /** A choice by default; `text` is typed. */
+  kind?: "select" | "text";
+  /** Where a choice's options come from. */
+  choices?: ChoiceSource;
+  /** Or the choices themselves, when they are fixed: a status the contract lists. */
+  options?: (reading: Reading) => readonly FieldChoice[];
+  /**
+   * The options are those of the first ticked row: its id fills the
+   * operation's `{id}`. The others may not have them, and say so row by row.
+   */
+  ofFirst?: true;
+  optional?: true;
 }
 
 export interface RecordBinding<T> {
@@ -335,6 +373,13 @@ export interface RecordBinding<T> {
   chips?(record: T, reading: Reading): Chip[];
   /** By `<tab>.<block>`, and `callout` for the one above the tabs. */
   blocks: Readonly<Record<string, BlockBinding>>;
+  /**
+   * A hook saying whether this record's kind takes the page at all: `null`
+   * when it does, the reason in the operator's words when it does not, and
+   * `undefined` while that is still being asked. A page it does not take is
+   * the reason alone, with nothing offered to do on it; a page of blocks only.
+   */
+  useClosed?(record: T, reading: Reading): string | null | undefined;
   /**
    * How many each tab holds, by the tab's id, drawn beside its name. Read on its
    * own, so a tab whose count failed is still a tab. `null` shows no number.

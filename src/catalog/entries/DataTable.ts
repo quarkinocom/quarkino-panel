@@ -65,6 +65,18 @@ export const dataTableEntry: CatalogMeta = {
         "Which columns a phone's card is made of, by id: title, sub, chips, meta and the one figure at the end. Below md the table is a list of cards; without this, each card carries every shown column under its own heading.",
     },
     {
+      name: "header",
+      type: "ReactNode",
+      description:
+        "Inside the table's card, above its rows: what the table is called and what narrows it. With it or footer the table, its pager and its empty and error states are one card, as a board draws a table in a page of blocks; without both it is the bare frame a list page puts under its own toolbar.",
+    },
+    {
+      name: "footer",
+      type: "ReactNode",
+      description:
+        "Inside the card, under the rows and the pager: the link that adds one more. Left out while the table is empty, whose own state offers the same.",
+    },
+    {
       name: "viewportRows",
       type: "number",
       default: "14",

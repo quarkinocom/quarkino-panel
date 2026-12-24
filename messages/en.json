@@ -118,7 +118,7 @@
   },
   "tables": {
     "data": {
-      "record-count": "{count, number} records",
+      "showing": "Showing {from, number}–{to, number} of {total, number}",
       "page-size": "Rows per page",
       "sort-asc": "Sort ascending",
       "sort-desc": "Sort descending",
@@ -844,6 +844,8 @@
     "not-ok": "Failed",
     "no-reason": "The server gave no reason.",
     "dismiss": "Dismiss",
+    "choose": "Choose…",
+    "loading": "Reading the choices…",
     "results": "Result for each record"
   },
   "forms": {
@@ -933,11 +935,13 @@
   },
   "views": {
     "no-view": "All records",
+    "all": "All",
     "none-saved": "No saved views yet",
     "modified": "Modified",
     "save-changes": "Save changes",
     "discard": "Discard",
     "save-as": "Save as…",
+    "save-this": "Save this view",
     "save": "Save view",
     "name": "View name",
     "scope": "Who can see it",
@@ -1149,6 +1153,7 @@
   },
   "pagination": {
     "label": "Pagination",
+    "first": "First page",
     "previous": "Previous page",
     "next": "Next page",
     "page": "Page {page, number}",
@@ -5623,28 +5628,28 @@
         "refuses": "Refuses",
         "lets-through": "Lets through",
         "hourly": "Counters are hourly: a “60 minute” window starts at the top of an hour and may span two.",
+        "how": {
+          "google": "Google",
+          "otp": "One-time code",
+          "password": "Password"
+        },
         "sensitive": {
           "auth": {
-            "sign_in": "Sign in",
             "otp_request": "Request a one-time code",
             "otp_verify": "Verify a one-time code",
-            "password_reset": "Reset a password"
+            "password_reset": "Reset a password",
+            "sign_in": "Sign in"
           },
           "commerce": {
             "payment_attempt": "Attempt a payment"
           },
-          "media": {
-            "public_upload": "Upload a file publicly"
-          },
           "engagement": {
             "form_submission": "Submit a form",
             "reaction": "React to content"
+          },
+          "media": {
+            "public_upload": "Upload a file publicly"
           }
-        },
-        "how": {
-          "password": "Password",
-          "otp": "One-time code",
-          "google": "Google"
         }
       }
     },
@@ -6976,15 +6981,15 @@
                 "icon": {
                   "label": "Icon"
                 },
-                "meta": {
-                  "label": "Custom data for the storefront"
-                },
                 "spec": {
                   "label": "Spec form"
                 },
                 "active": {
                   "label": "Active",
                   "help": "Off: the branch is hidden from the site tree."
+                },
+                "meta": {
+                  "label": "Custom data for the storefront"
                 }
               }
             }
@@ -7301,7 +7306,7 @@
               "label": "Opens in"
             },
             "rel": {
-              "label": "rel",
+              "label": "Link relation (rel)",
               "placeholder": "noopener"
             },
             "config": {
@@ -7492,6 +7497,17 @@
               "toast": "Archived"
             }
           },
+          "bulk": {
+            "mark-read": {
+              "label": "Mark read"
+            },
+            "mark-unread": {
+              "label": "Mark unread"
+            },
+            "set-status": {
+              "label": "Set status"
+            }
+          },
           "empty": {
             "title": "No leads yet",
             "body": "When someone sends one of your published forms, it shows up here. Build and publish a form first."
@@ -7670,7 +7686,9 @@
         "no-answer": "No answer",
         "file-answer": "Private file • {id}",
         "received": "Received {date}",
-        "file-note": "A file the sender attached cannot be opened in the panel."
+        "file-note": "A file the sender attached cannot be opened in the panel.",
+        "leads": "{count, plural, one {one lead} other {# leads}}",
+        "bulk-status": "New status"
       }
     },
     "forms": {
@@ -8734,8 +8752,6 @@
         "no-usages": "No record is attached to this file",
         "no-orphans": "No unused files",
         "no-preview": "This kind of file has no preview.",
-        "focal-at": "{x} from the left, {y} from the top",
-        "preview-failed": "The picture of this file could not be loaded. The file itself is still there.",
         "open-original": "Open the original",
         "poster-choose": "Choose poster",
         "poster-change": "Change poster",
@@ -8754,7 +8770,9 @@
         "pictures": "Pictures",
         "no-pictures": "No pictures were found.",
         "remove-poster": "Remove the poster",
-        "poster-removed": "Poster removed"
+        "poster-removed": "Poster removed",
+        "focal-at": "{x} from the left, {y} from the top",
+        "preview-failed": "The picture of this file could not be loaded. The file itself is still there."
       }
     },
     "links": {
@@ -10928,22 +10946,22 @@
         "on": "On",
         "nothing-changed": "You have not changed anything yet.",
         "source-line-kind": "Kinds of order line",
-        "type-TEXT": "Short text",
-        "type-TEXTAREA": "Long text",
-        "type-RICHTEXT": "Formatted text",
-        "type-NUMBER": "Number",
+        "type-ALBUM": "Album",
         "type-BOOLEAN": "Yes/no",
         "type-DATE": "Date",
-        "type-SELECT": "Single choice",
-        "type-MULTISELECT": "Multiple choice",
-        "type-IMAGE": "Image",
         "type-GALLERY": "Gallery",
-        "type-ALBUM": "Album",
-        "type-VIDEO": "Video",
-        "type-URL": "Web address",
-        "type-REFERENCE": "Reference to an entry",
         "type-GROUP": "Field group",
-        "type-TAXONOMY": "Taxonomy"
+        "type-IMAGE": "Image",
+        "type-MULTISELECT": "Multiple choice",
+        "type-NUMBER": "Number",
+        "type-REFERENCE": "Reference to an entry",
+        "type-RICHTEXT": "Formatted text",
+        "type-SELECT": "Single choice",
+        "type-TAXONOMY": "Taxonomy",
+        "type-TEXT": "Short text",
+        "type-TEXTAREA": "Long text",
+        "type-URL": "Web address",
+        "type-VIDEO": "Video"
       }
     },
     "entries": {
@@ -11033,8 +11051,14 @@
             "duplicate": {
               "label": "Duplicate"
             },
+            "label": {
+              "label": "Apply a label"
+            },
             "move-to-trash": {
               "label": "Move to trash"
+            },
+            "remove-a-label": {
+              "label": "Remove a label"
             }
           },
           "empty": {
@@ -11099,10 +11123,6 @@
             },
             "change-pin": {
               "label": "Pin to the top"
-            },
-            "unpin": {
-              "label": "Unpin",
-              "toast": "Unpinned in every language"
             },
             "move-in-the-page-tree": {
               "label": "Move in the page tree"
@@ -12094,7 +12114,13 @@
         "shape-8-4": "Wide, then narrow",
         "shape-4-8": "Narrow, then wide",
         "shape-9-3": "Very wide, then narrow",
-        "shape-3-9": "Narrow, then very wide"
+        "shape-3-9": "Narrow, then very wide",
+        "bulk-label": "Label",
+        "preset-drafts": "Drafts",
+        "preset-published": "Published",
+        "preset-templates": "Templates",
+        "preset-mine": "My entries",
+        "layout-closed": "The type “{type}” is not built of rows and columns, so this entry has no layout. Turn the layout on in the type’s settings if it needs one."
       }
     },
     "newsletter": {
@@ -16746,9 +16772,6 @@
           "PUSH_FCM": "Notifications in your mobile app, through your Firebase project.",
           "CHAT_BOT_API": "Messages in Telegram or Bale, from your own bot."
         },
-        "option": {
-          "dialect": {}
-        },
         "hint": {
           "port": "Usually 587. If your mail host says 465, use that.",
           "fromName": "The name people see beside the email, such as your shop’s name.",
@@ -16771,13 +16794,6 @@
           "fromNumber": "+983000505",
           "subject": "mailto:admin@example.com"
         },
-        "insert-variable": "Insert a variable",
-        "message-title": "Title",
-        "subject-unsent": "Not sent with the message: it is how this text is told apart in the panel. Up to 300 characters.",
-        "body-email-help": "Pictures, tables and colours are not kept in emails, so they are not offered here.",
-        "body-sms-help": "Sent as one paragraph of plain text: line breaks become spaces. Variables are counted as written; the values that replace them change the length.",
-        "body-chat-help": "Plain text. *bold*, _italic_ and [label](https://address) are formatted by the messenger; put \\ before one of these marks to show it as it is.",
-        "body-line-help": "Sent as one paragraph of plain text: line breaks become spaces.",
         "no-providers": "No provider is available",
         "no-providers-body": "None of the modules switched on here sends messages. Switch one on in the features to set up a channel.",
         "shape": {
@@ -16789,7 +16805,14 @@
           "fcm_project_id": "Small letters, digits and hyphens, 6 to 30 characters, starting with a letter.",
           "fcm_client_email": "A service account address ending in .iam.gserviceaccount.com.",
           "dialect_pattern": "Write telegram or bale."
-        }
+        },
+        "body-chat-help": "Plain text. *bold*, _italic_ and [label](https://address) are formatted by the messenger; put \\ before one of these marks to show it as it is.",
+        "body-email-help": "Pictures, tables and colours are not kept in emails, so they are not offered here.",
+        "body-line-help": "Sent as one paragraph of plain text: line breaks become spaces.",
+        "body-sms-help": "Sent as one paragraph of plain text: line breaks become spaces. Variables are counted as written; the values that replace them change the length.",
+        "insert-variable": "Insert a variable",
+        "message-title": "Title",
+        "subject-unsent": "Not sent with the message: it is how this text is told apart in the panel. Up to 300 characters."
       }
     },
     "orders": {
@@ -18657,6 +18680,18 @@
               "label": "Assign to…"
             }
           },
+          "bulk": {
+            "set-status": {
+              "label": "Set the status"
+            },
+            "label": {
+              "label": "Apply a label",
+              "toast": "Label applied"
+            },
+            "remove-a-label": {
+              "label": "Remove a label"
+            }
+          },
           "empty": {
             "title": "Nothing is waiting",
             "body": "Cases are opened by people from an entry’s page. Drafts appear in the list too."
@@ -18822,7 +18857,11 @@
         "doc-rejected": "Rejected",
         "moved": "moved it from {from} to {to}",
         "no-timeline": "Nothing has happened yet",
-        "by": "by {name}"
+        "by": "by {name}",
+        "cases": "{count, plural, one {one case} other {# cases}}",
+        "bulk-status": "New status",
+        "bulk-note": "Note",
+        "bulk-label": "Label"
       }
     },
     "webhooks": {
@@ -22714,7 +22753,9 @@
             "all": "Everyone"
           }
         }
-      }
+      },
+      "browser-on": "{browser} on {system}",
+      "nothing": "—"
     },
     "reports": {
       "title": "Reports",

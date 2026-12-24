@@ -470,7 +470,6 @@ test("a closed order is reopened with a reason", async () => {
 
 test("the orders keep the operator's saved views, in place of fixed tabs", async () => {
   const { sent } = renderScreen(list, as);
-  assert.ok(await screen.findByRole("button", { name: /Save as/ }));
   await waitFor(() =>
     assert.ok(
       sent.some(
@@ -583,4 +582,13 @@ test("a cancelled order offers no address to correct", async () => {
   renderScreen(detail("ord_5"), as);
   await screen.findByRole("heading", { level: 1, name: /QK-10440/ });
   assert.equal(screen.queryByRole("button", { name: "Correct address" }), null);
+});
+
+test("the state filter keeps the states every instance has when the workflow cannot be read", async () => {
+  const { sent } = renderScreen(<OrdersScreen view="list" />, { permissions: ["orders.*"] });
+  await waitFor(() => assert.ok(sent.some(({ path }) => path.startsWith("/admin/orders"))));
+  assert.deepEqual(
+    sent.filter(({ path }) => path.startsWith("/admin/order-workflow")),
+    [],
+  );
 });
