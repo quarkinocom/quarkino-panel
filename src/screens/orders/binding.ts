@@ -301,7 +301,11 @@ const detail: RecordBinding<Order> = {
           value: ({ shippingMethodTitle, shippingCourier }: Order) =>
             shippingMethodTitle || shippingCourier,
         },
-        "tracking-code": { value: ({ trackingCode }: Order) => trackingCode },
+        "tracking-code": {
+          value: ({ trackingCode }: Order) => trackingCode,
+          // Before it ships an order has no tracking code, and that is what it says.
+          empty: "not-shipped",
+        },
         "estimated-delivery": {
           value: ({ estimatedDeliveryAt }: Order, reading) => day(estimatedDeliveryAt, reading),
         },

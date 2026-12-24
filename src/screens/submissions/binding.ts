@@ -256,6 +256,11 @@ export const binding: PageBinding = {
   recordName: nameOf,
   views: { list, detail },
   actions: {
+    // A lead sent without signing in has no account to open.
+    "open-the-account": {
+      href: (lead: Lead) =>
+        "userId" in lead && lead.userId ? `/people/users/${encodeURIComponent(lead.userId)}` : null,
+    },
     "mark-as-read": marking(true),
     "mark-as-unread": marking(false),
     close: { when: ({ status }: Lead) => status !== "CLOSED", ...setting("CLOSED") },

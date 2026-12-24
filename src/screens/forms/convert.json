@@ -52,10 +52,6 @@
       "why": "Where a form's public page lives is not in the contract, and its status is the chip on the page."
     },
     {
-      "at": "views.list.rowActions.see-its-leads",
-      "why": "An action cannot lead to another screen's page yet."
-    },
-    {
       "at": "dialogs.addField",
       "why": "The questions are added in the screen's own block, which picks from the bank itself."
     },
@@ -82,6 +78,10 @@
     {
       "at": "dialogs.export.blocks",
       "why": "The design shows the file's steps before it is asked for. The browser says a file has come, and the engine says when it will come later."
+    },
+    {
+      "at": "views.list.rowActions.see-its-leads-2",
+      "why": "The design's own entry names no operation; the one added above leads to the same leads with listSubmissions."
     }
   ],
   "text": {
@@ -199,5 +199,18 @@
     ],
     "required-here": ["اجباری", "Required"],
     "field-edit-title": ["ویرایش «{name}»", "Edit “{name}”"]
-  }
+  },
+  "add": [
+    {
+      "to": "views.list.rowActions",
+      "index": 4,
+      "entry": {
+        "label": ["دیدن پیام‌ها", "See its leads"],
+        "icon": "inbox",
+        "op": "listSubmissions",
+        "perm": "submissions.list"
+      },
+      "why": "The design's row action names no operation; it opens the leads list filtered to this form, which listSubmissions answers, so a role that may not read leads is not offered it."
+    }
+  ]
 }
