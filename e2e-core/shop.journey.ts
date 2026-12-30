@@ -6,9 +6,15 @@ let orderId = "";
 
 /** Types into a search box and takes the first answer, once the answers stand still. */
 async function choose(page: Page, box: Locator, words: string) {
-  await box.fill(words);
   const options = page.getByRole("option");
-  await expect(options.first()).toContainText(new RegExp(words.slice(0, 6), "i"));
+  // What is typed before the page's scripts run is not heard, so it is typed again.
+  await expect(async () => {
+    await box.fill("");
+    await box.fill(words);
+    await expect(options.first()).toContainText(new RegExp(words.slice(0, 6), "i"), {
+      timeout: 5_000,
+    });
+  }).toPass({ timeout: 40_000 });
   await box.press("ArrowDown");
   await box.press("Enter");
 }
