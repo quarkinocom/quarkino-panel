@@ -86,10 +86,6 @@
       "why": "The server says which of the two it is when it is asked, and its refusal opens the other."
     },
     {
-      "at": "views.team.actions.this-team-s-helpdesk-settings",
-      "why": "The helpdesk's settings have their own screen, which leads to each team's."
-    },
-    {
       "at": "views.teamForm.side.after-creating-it",
       "why": "Nothing draws a list of steps yet."
     },
@@ -128,6 +124,10 @@
     {
       "at": "views.detail.tabs.teams.main.switch-to-this-organisation-to-see-its-teams.action",
       "why": "Drawn by the note itself, for an organisation the operator belongs to."
+    },
+    {
+      "at": "views.team.actions.this-team-s-helpdesk-settings",
+      "why": "The design names no operation for it, so it is added with the one its page reads."
     }
   ],
   "text": {
@@ -228,7 +228,8 @@
     "views.team.more.reactivate-the-team": "team-on",
     "views.team.actions.edit": "team-edit",
     "views.team.more.deactivate-2": "team-off",
-    "views.team.more.delete-team-2": "team-delete"
+    "views.team.more.delete-team-2": "team-delete",
+    "views.team.actions.this-team-s-helpdesk-settings-2": "helpdesk-settings"
   },
   "words": {
     "active": ["فعال", "Active"],
@@ -351,6 +352,16 @@
         "perm": "organizations.destroy"
       },
       "why": "A suspended organisation is brought back, or deleted, from its page as from its row."
+    },
+    {
+      "to": "views.team.actions",
+      "index": 1,
+      "entry": {
+        "label": ["تنظیمات پشتیبانی این تیم", "This team’s helpdesk settings"],
+        "icon": "settings",
+        "op": "getHelpdeskDepartmentSettings"
+      },
+      "why": "Offered to whoever may read what the page it leads to shows."
     }
   ]
 }

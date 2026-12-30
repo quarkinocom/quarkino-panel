@@ -7,6 +7,7 @@ import {
   deleteDepartment,
   deleteOrganization,
   getDepartment,
+  getHelpdeskDepartmentSettings,
   getOrganization,
   issueStorefrontKey,
   listAssignableRoles,
@@ -39,6 +40,7 @@ export const config: PageConfig = {
     deleteDepartment,
     deleteOrganization,
     getDepartment,
+    getHelpdeskDepartmentSettings,
     getOrganization,
     issueStorefrontKey,
     listAssignableRoles,
@@ -666,6 +668,7 @@ export const config: PageConfig = {
                   to: "dialog:teamDelete",
                 },
               ],
+              open: "view:team",
               foot: "new-team",
             },
             {
@@ -685,6 +688,12 @@ export const config: PageConfig = {
       path: "/people/organizations/[id]/teams/[teamId]",
       back: "detail",
       actions: [
+        {
+          id: "helpdesk-settings",
+          label: "views.team.actions.helpdesk-settings.label",
+          icon: "settings",
+          operation: getHelpdeskDepartmentSettings,
+        },
         {
           id: "team-edit",
           label: "views.team.actions.team-edit.label",

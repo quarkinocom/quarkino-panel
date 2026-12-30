@@ -6946,6 +6946,9 @@
         "team": {
           "title": "تیم",
           "actions": {
+            "helpdesk-settings": {
+              "label": "تنظیمات پشتیبانی این تیم"
+            },
             "team-edit": {
               "label": "ویرایش"
             }
@@ -33944,6 +33947,547 @@
         "state-expired": "پایان‌یافته",
         "shortcut-help": "فقط حروف کوچک لاتین، رقم، خط تیره و زیرخط.",
         "unnamed": "شخص بی‌نام"
+      }
+    },
+    "helpdesk-settings": {
+      "title": "تنظیمات پشتیبانی",
+      "views": {
+        "teams": {
+          "title": "تنظیمات پشتیبانی",
+          "search": "جست‌وجوی تیم",
+          "columns": {
+            "name": {
+              "label": "تیم"
+            },
+            "active": {
+              "label": "وضعیت"
+            }
+          },
+          "rowActions": {
+            "queue-settings": {
+              "label": "تنظیمات صف"
+            },
+            "agents-limits": {
+              "label": "سقف کارشناس‌ها"
+            }
+          },
+          "empty": {
+            "title": "هنوز تیمی نیست",
+            "body": "تیکت و گفتگو در صف یک تیم می‌ماند. تیم‌ها را در صفحهٔ سازمان، زبانهٔ «تیم‌ها» بسازید."
+          }
+        },
+        "team": {
+          "title": "صف و ساعت‌های تیم",
+          "sections": {
+            "how-the-queue-is-shared": {
+              "title": "صف چگونه پخش شود",
+              "fields": {
+                "routingStrategy": {
+                  "options": {
+                    "by-hand": {
+                      "label": "دستی",
+                      "description": "کارشناس‌ها خودشان برمی‌دارند"
+                    },
+                    "in-turn": {
+                      "label": "نوبتی",
+                      "description": "به کسی که از همه زودتر کار گرفته بود"
+                    },
+                    "fewest-first": {
+                      "label": "کم‌کارترین",
+                      "description": "به کسی که کمترین گفتگوی باز را دارد"
+                    }
+                  },
+                  "label": "روش واگذاری"
+                }
+              }
+            },
+            "live-chat-hours": {
+              "title": "ساعت کار گفتگوی زنده",
+              "description": "خالی یعنی همیشه باز. گفتگویی که هنگام بسته شدن در صف است، باز هم پاسخ می‌گیرد.",
+              "fields": {
+                "tz": {
+                  "label": "منطقهٔ زمانی"
+                },
+                "weekly": {
+                  "columns": {
+                    "day": {
+                      "label": "روز"
+                    },
+                    "hours": {
+                      "label": "ساعت"
+                    }
+                  },
+                  "label": "ساعت‌های هفته",
+                  "add": "افزودن بازه"
+                },
+                "holidays": {
+                  "columns": {
+                    "date": {
+                      "label": "تاریخ"
+                    },
+                    "hours": {
+                      "label": "ساعت"
+                    }
+                  },
+                  "label": "روزهای متفاوت",
+                  "add": "افزودن تاریخ"
+                }
+              }
+            },
+            "how-much-at-once": {
+              "title": "اندازهٔ کار",
+              "fields": {
+                "maxQueueLength": {
+                  "label": "بیشترین گفتگوی در صف",
+                  "help": "خالی: بی‌حد. ۰: هیچ گفتگویی منتظر نمی‌ماند."
+                },
+                "maxConcurrentChats": {
+                  "label": "گفتگوی هم‌زمان هر کارشناس",
+                  "help": "خالی یعنی ۳. سقف خودِ هر کارشناس بر این مقدم است.",
+                  "placeholder": "۳"
+                }
+              }
+            }
+          },
+          "submit": {
+            "label": "ذخیره",
+            "toast": "تنظیمات تیم ذخیره شد"
+          }
+        },
+        "agents": {
+          "title": "سقف کارشناس‌های تیم",
+          "columns": {
+            "name": {
+              "label": "کارشناس"
+            },
+            "st": {
+              "label": "وضعیت"
+            },
+            "load": {
+              "label": "گفتگوی اکنون"
+            },
+            "limit": {
+              "label": "سقف"
+            },
+            "src": {
+              "label": "سقف از کجاست"
+            }
+          },
+          "rowActions": {
+            "change-the-limit": {
+              "label": "تغییر سقف"
+            }
+          },
+          "callout": {
+            "body": "سقف خودِ کارشناس در همهٔ سازمان است، از هر تیمی که گفتگو برسد، و بر سقف تیم مقدم است."
+          },
+          "empty": {
+            "title": "کارشناسی در این تیم نیست",
+            "body": "کسی که اجازهٔ کار در پشتیبانی دارد و عضو تیم است اینجا می‌آید."
+          }
+        },
+        "widgets": {
+          "title": "تنظیمات پشتیبانی",
+          "actions": {
+            "new-widget": {
+              "label": "ابزارک تازه"
+            }
+          },
+          "filters": {
+            "state": {
+              "label": "وضعیت"
+            }
+          },
+          "search": "جست‌وجو با نام",
+          "columns": {
+            "name": {
+              "label": "ابزارک"
+            },
+            "sites": {
+              "label": "سایت‌ها"
+            },
+            "id": {
+              "label": "بازدیدکننده کیست"
+            },
+            "state": {
+              "label": "وضعیت"
+            }
+          },
+          "rowActions": {
+            "open": {
+              "label": "باز کردن"
+            },
+            "edit": {
+              "label": "ویرایش"
+            },
+            "switch-off": {
+              "label": "خاموش کردن"
+            },
+            "switch-on": {
+              "label": "روشن کردن",
+              "toast": "ابزارک روشن شد"
+            }
+          },
+          "empty": {
+            "title": "هنوز ابزارکی نیست",
+            "body": "ابزارک، دکمهٔ گفتگویی است که در سایت می‌گذارید.",
+            "action": {
+              "label": "ابزارک تازه"
+            }
+          }
+        },
+        "widget": {
+          "actions": {
+            "edit": {
+              "label": "ویرایش"
+            }
+          },
+          "more": {
+            "switch-off": {
+              "label": "خاموش کردن"
+            },
+            "switch-on": {
+              "label": "روشن کردن",
+              "toast": "ابزارک روشن شد"
+            },
+            "revoke": {
+              "label": "باطل کردن"
+            }
+          },
+          "callout": {
+            "title": "فقط خواندنی",
+            "body": "این ابزارک گفتگو باطل شده است و دیگر نمی‌توان آن را تغییر داد. گفتگوهایش می‌مانند."
+          },
+          "tabs": {
+            "install": {
+              "side": {
+                "signing-secret": {
+                  "title": "رمز امضا",
+                  "actions": {
+                    "make-a-new-one": {
+                      "label": "ساخت رمز تازه"
+                    }
+                  },
+                  "rows": {
+                    "state": {
+                      "label": "وضعیت"
+                    },
+                    "since": {
+                      "label": "از"
+                    }
+                  }
+                }
+              },
+              "label": "نصب",
+              "main": {
+                "what-the-site-needs": {
+                  "title": "آنچه سایت لازم دارد",
+                  "items": {
+                    "widget-key": {
+                      "label": "کلید ابزارک",
+                      "description": "hw_XXXXXXXXXXXXXXXXXXXXXXXX",
+                      "action": {
+                        "label": "کپی",
+                        "toast": "کلید کپی شد"
+                      }
+                    },
+                    "api-address": {
+                      "label": "نشانی API",
+                      "description": "https://api.example.com",
+                      "action": {
+                        "label": "کپی",
+                        "toast": "نشانی کپی شد"
+                      }
+                    },
+                    "example-of-using-the-api": {
+                      "label": "نمونهٔ کار با API (به انگلیسی)",
+                      "description": "docs/helpdesk/widget-example",
+                      "action": {
+                        "label": "باز کردن",
+                        "toast": "در زبانهٔ تازه باز شد"
+                      }
+                    }
+                  }
+                },
+                "details": {
+                  "title": "مشخصات",
+                  "rows": {
+                    "who-the-visitor-is": {
+                      "label": "بازدیدکننده کیست"
+                    },
+                    "sites": {
+                      "label": "سایت‌ها"
+                    },
+                    "teams": {
+                      "label": "تیم‌ها"
+                    },
+                    "when-nobody-is-there": {
+                      "label": "وقتی کسی نیست"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "widgetForm": {
+          "title": "ابزارک گفتگو",
+          "sections": {
+            "basics": {
+              "title": "پایه",
+              "fields": {
+                "name": {
+                  "label": "نام"
+                },
+                "dep": {
+                  "label": "تیم‌ها"
+                },
+                "allowedOrigins": {
+                  "columns": {
+                    "exact-address-https-only": {
+                      "label": "نشانی دقیق، فقط https"
+                    }
+                  },
+                  "label": "سایت‌ها",
+                  "help": "با www و بی www دو سایت‌اند. حداکثر ۲۰. بدون سایت، ابزارک هیچ‌جا نشان داده نمی‌شود.",
+                  "add": "افزودن سایت"
+                }
+              }
+            },
+            "the-visitor": {
+              "title": "بازدیدکننده",
+              "fields": {
+                "identityMode": {
+                  "options": {
+                    "anonymous": {
+                      "label": "ناشناس",
+                      "description": "یک مرورگر، با هر چه خودش بنویسد"
+                    },
+                    "this-instance-s-account": {
+                      "label": "حساب همین سامانه",
+                      "description": "همان، و حسابش وقتی وارد شود"
+                    },
+                    "the-site-s-user": {
+                      "label": "کاربر سایت",
+                      "description": "سرور سایت هویتش را امضا می‌کند"
+                    }
+                  },
+                  "label": "بازدیدکننده کیست"
+                },
+                "offlineMode": {
+                  "options": {
+                    "the-message-becomes-a-ticket": {
+                      "label": "پیام، تیکت می‌شود"
+                    },
+                    "the-chat-stays-in-the-queue": {
+                      "label": "گفتگو در صف می‌ماند"
+                    }
+                  },
+                  "label": "وقتی کسی نیست"
+                },
+                "preChat": {
+                  "columns": {
+                    "question": {
+                      "label": "پرسش"
+                    },
+                    "kind": {
+                      "label": "گونه"
+                    },
+                    "required": {
+                      "label": "اجباری"
+                    },
+                    "choices-with-commas": {
+                      "label": "گزینه‌ها (با ویرگول)"
+                    }
+                  },
+                  "label": "پرسش‌های پیش از گفتگو",
+                  "help": "حداکثر ۱۰ پرسش.",
+                  "add": "افزودن پرسش"
+                }
+              }
+            },
+            "look-and-texts": {
+              "title": "ظاهر و متن‌ها",
+              "fields": {
+                "c1": {
+                  "label": "رنگ اصلی"
+                },
+                "c2": {
+                  "label": "رنگ نوشته"
+                },
+                "pos": {
+                  "label": "جای دکمه"
+                },
+                "ic": {
+                  "label": "نشان دکمه"
+                },
+                "x": {
+                  "label": "فاصله از کنار"
+                },
+                "y": {
+                  "label": "فاصله از پایین"
+                },
+                "t": {
+                  "label": "عنوان"
+                },
+                "g": {
+                  "label": "خوشامد"
+                },
+                "og": {
+                  "label": "وقتی کسی نیست"
+                },
+                "qt": {
+                  "label": "متن صف"
+                },
+                "ip": {
+                  "label": "راهنمای جای نوشتن"
+                },
+                "pn": {
+                  "label": "یادداشت حریم خصوصی"
+                }
+              }
+            },
+            "what-it-offers": {
+              "title": "امکان‌ها",
+              "fields": {
+                "attachments": {
+                  "label": "فرستادن فایل"
+                },
+                "rating": {
+                  "label": "امتیاز به گفتگو"
+                },
+                "transcript": {
+                  "label": "متن گفتگو با ایمیل"
+                },
+                "typing": {
+                  "label": "نشانهٔ نوشتن"
+                },
+                "read": {
+                  "label": "نشانهٔ خواندن"
+                },
+                "names": {
+                  "label": "نام کارشناس"
+                },
+                "pos2": {
+                  "label": "جای بازدیدکننده در صف"
+                }
+              }
+            }
+          },
+          "submit": {
+            "label": "ذخیره",
+            "toast": "ابزارک ذخیره شد"
+          }
+        }
+      },
+      "dialogs": {
+        "limit": {
+          "fields": {
+            "n": {
+              "label": "گفتگوی هم‌زمان",
+              "help": "۱ تا ۱۰۰. خالی یعنی سقف تیم، و اگر نباشد ۳.",
+              "placeholder": "سقف تیم"
+            }
+          },
+          "title": "سقف گفتگوی {name}",
+          "body": "در همهٔ سازمان و برای گفتگوهای هر تیم به کار می‌رود.",
+          "confirm": {
+            "label": "ذخیره"
+          },
+          "toast": "سقف ذخیره شد"
+        },
+        "rotate": {
+          "title": "ساخت رمز امضای تازه؟",
+          "body": "رمز پیشین همان لحظه از کار می‌افتد. سایت باید آمادهٔ عوض کردن باشد. رمز تازه فقط یک بار نشان داده می‌شود.",
+          "confirm": {
+            "label": "ساخت رمز"
+          },
+          "toast": "رمز تازه ساخته شد"
+        },
+        "secret": {
+          "title": "رمز امضا را همین حالا کپی کنید",
+          "confirm": {
+            "label": "کپی کردم"
+          }
+        },
+        "off": {
+          "title": "خاموش کردن ابزارک؟",
+          "body": "از سایت‌ها می‌رود و گفتگوهای باز به‌زودی قطع می‌شوند. هر وقت بخواهید دوباره روشنش می‌کنید.",
+          "confirm": {
+            "label": "خاموش کردن"
+          },
+          "toast": "ابزارک خاموش شد"
+        },
+        "revoke": {
+          "title": "باطل کردن «{name}»؟",
+          "body": "این کار برگشت ندارد. کلید دیگر هرگز کار نمی‌کند و ابزارک فقط خواندنی می‌ماند.",
+          "confirm": {
+            "label": "باطل کردن"
+          },
+          "toast": "ابزارک باطل شد"
+        }
+      },
+      "words": {
+        "tabs": "بخش‌های تنظیمات پشتیبانی",
+        "tab-teams": "تیم‌ها",
+        "tab-widgets": "ابزارک‌ها",
+        "team-tabs": "تنظیمات این تیم",
+        "tab-team": "صف و ساعت‌ها",
+        "tab-agents": "سقف کارشناس‌ها",
+        "active": "فعال",
+        "inactive": "خاموش",
+        "revoked": "باطل‌شده",
+        "ONLINE": "آنلاین",
+        "AWAY": "دور",
+        "OFFLINE": "آفلاین",
+        "limit-own": "خودش",
+        "limit-team": "تیم",
+        "limit-default": "سقف معمول، ۳",
+        "no-site": "بدون سایت",
+        "shown-nowhere": "جایی نشان داده نمی‌شود",
+        "more-sites": "و {count, number} سایت دیگر",
+        "identity-anonymous": "ناشناس",
+        "identity-instance_session": "حساب همین سامانه",
+        "identity-jwt": "کاربر سایت، با امضای سایت",
+        "offline-ticket": "پیام، تیکت می‌شود",
+        "offline-queued_chat": "گفتگو در صف می‌ماند",
+        "any-team": "انتخابی داده نمی‌شود",
+        "secret-made": "ساخته شده",
+        "secret-none": "ساخته نشده",
+        "created": "ساخته‌شده {date}",
+        "edit-widget": "ویرایش {name}",
+        "key-copied": "کلید کپی شد",
+        "address-copied": "نشانی کپی شد",
+        "no-address": "نشانی را از کسی که سامانه را راه انداخته بگیرید.",
+        "closed": "بسته",
+        "always-open": "همیشه باز",
+        "hours-of": "ساعت‌های {day}",
+        "hours-example": "09:00-13:00, 14:00-18:00",
+        "hours-week-help": "هر بازه را با ساعت آغاز و پایان بنویسید و بازه‌ها را با ویرگول جدا کنید. روزی که خالی بماند بسته است؛ اگر همه خالی بمانند همیشه باز است.",
+        "hours-unreadable": "ساعت‌ها را این‌طور بنویسید: 09:00-13:00",
+        "hours-backwards": "پایان باید پس از آغاز باشد.",
+        "hours-overlap": "دو بازه روی هم افتاده‌اند.",
+        "date": "تاریخ {position, number}",
+        "date-hours": "ساعت‌های تاریخ {position, number}",
+        "date-remove": "حذف تاریخ {position, number}",
+        "date-missing": "تاریخ را انتخاب کنید.",
+        "date-twice": "این تاریخ دو بار آمده است.",
+        "server-refused-row": "سرور این را نپذیرفت.",
+        "question-text": "متن",
+        "question-email": "ایمیل",
+        "question-phone": "تلفن",
+        "question-select": "انتخابی",
+        "question-department": "تیم",
+        "required-true": "بله",
+        "required-false": "خیر",
+        "required-offline_only": "فقط وقتی کسی نیست",
+        "origin-shape": "دقیقاً یک سایت بنویسید: https://، نام میزبان و در صورت نیاز درگاه، بدون مسیر، بدون نویسهٔ عام و بدون http ساده.",
+        "strategy-own": "روش این سامانه: {name}",
+        "bottom-right": "پایین راست",
+        "bottom-left": "پایین چپ",
+        "icon-chat": "گفتگو",
+        "icon-help": "کمک",
+        "signing": "سرور سایت با این رمز، کاربر واردشدهٔ خودش را امضا می‌کند (HS256، aud برابر کلید ابزارک، انقضا حداکثر ده دقیقه)."
       }
     }
   }

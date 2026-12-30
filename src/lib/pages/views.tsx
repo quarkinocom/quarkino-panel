@@ -808,8 +808,8 @@ export function FormView({
       }
     }
     const parts = edit
-      ? edit.request(values, params, record)
-      : binding.request?.(values, params, record ?? undefined);
+      ? edit.request(values, params, record, reading)
+      : binding.request?.(values, params, record ?? undefined, reading);
     let answer: unknown;
     setLead(null);
     try {
@@ -847,6 +847,7 @@ export function FormView({
       <PageColumns
         main={
           <>
+            {binding.Above && <binding.Above />}
             {lead && (
               <Button asChild variant="outline" className="self-start">
                 <Link href={viewHref(lead.view, lead.params)}>{lead.label}</Link>
@@ -863,7 +864,7 @@ export function FormView({
               bindings={binding.fields}
               initial={
                 edit
-                  ? edit.initial(record)
+                  ? edit.initial(record, reading)
                   : binding.initialFrom
                     ? binding.initialFrom(record ?? undefined)
                     : binding.initial

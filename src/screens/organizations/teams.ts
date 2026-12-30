@@ -215,6 +215,9 @@ const setLead = (isLead: boolean): ActionBinding<unknown> => ({
 
 /** By the action's id, on a team's row and on its own page. */
 export const teamActions: Readonly<Record<string, ActionBinding<unknown>>> = {
+  "helpdesk-settings": {
+    href: ({ id }: Team) => `/engagement/helpdesk/settings/teams/${encodeURIComponent(id)}`,
+  } as ActionBinding<unknown>,
   "team-off": { when: ({ isActive }: Team) => isActive } as ActionBinding<unknown>,
   "team-on": {
     when: ({ isActive }: Team) => !isActive,

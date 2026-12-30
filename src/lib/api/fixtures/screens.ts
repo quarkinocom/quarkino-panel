@@ -50,6 +50,7 @@ import { languageAnswers } from "./screen-languages.ts";
 import { messageAnswers } from "./screen-messages.ts";
 import { userAnswers } from "./screen-users.ts";
 import { helpdeskAnswers } from "./screen-helpdesk.ts";
+import { helpdeskSettingsAnswers } from "./screen-helpdesk-settings.ts";
 import { peopleAnswers } from "./screen-people.ts";
 import { menuAnswers } from "./screen-menus.ts";
 import { submissionAnswers } from "./screen-submissions.ts";
@@ -112,6 +113,7 @@ const everyAnswer = (transfers = jobStore()) => [
   ...languageAnswers(),
   ...messageAnswers(),
   ...helpdeskAnswers(),
+  ...helpdeskSettingsAnswers(),
   ...peopleAnswers(),
   ...securityAnswers(),
   ...serviceClientAnswers(),

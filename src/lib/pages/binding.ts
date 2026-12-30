@@ -247,7 +247,8 @@ export interface FieldBinding {
     max?: number;
     pattern?: string;
     /**
-     * What a value that misses `pattern` is told, as a key under `words`.
+     * What a value that misses `pattern`, or a `repeater`'s row that is not taken, is
+     * told, as a key under `words`.
      * Left out, the field's help says it, and the generic sentence only when
      * the field has no help either.
      */
@@ -582,7 +583,12 @@ export interface FormBinding<T> {
   /** Instead of `initial`, where it depends on that record. */
   initialFrom?(from: T | undefined): FormValues;
   /** Left out only where the form never creates. `from` is the record it started from, if any. */
-  request?(values: FormValues, page: PageParams, from?: T): RequestParts;
+  request?(
+    values: FormValues,
+    page: PageParams,
+    from: T | undefined,
+    reading: Reading,
+  ): RequestParts;
   /** Left out, the operator goes back to the view above. */
   after?(answer: never, tools: PageTools): void;
   /** Where a refusal leads, as a link over the form: to the one that is there already, say. */
@@ -595,8 +601,8 @@ export interface FormBinding<T> {
     source: RecordSource<T>;
     operation: Operation;
     name(record: T): string;
-    initial(record: T): FormValues;
-    request(values: FormValues, page: PageParams, record: T): RequestParts;
+    initial(record: T, reading: Reading): FormValues;
+    request(values: FormValues, page: PageParams, record: T, reading: Reading): RequestParts;
     /** Beside the title: where the record has got to, as its own page says it. */
     chips?(record: T, reading: Reading): Chip[];
     /** Left out, the view is only ever an edit and has the words itself. */
@@ -621,6 +627,8 @@ export interface FormBinding<T> {
      */
     movedOn?(held: T, now: T | undefined): boolean;
   };
+  /** Drawn above the form: the tabs of pages about one record, say. */
+  Above?: ComponentType;
   /** Blocks beside the form, by id. */
   blocks?: Readonly<Record<string, BlockBinding>>;
 }

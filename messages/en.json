@@ -6946,6 +6946,9 @@
         "team": {
           "title": "Team",
           "actions": {
+            "helpdesk-settings": {
+              "label": "This team’s helpdesk settings"
+            },
             "team-edit": {
               "label": "Edit"
             }
@@ -33944,6 +33947,547 @@
         "state-expired": "Expired",
         "shortcut-help": "Lower-case letters, digits, a hyphen or an underscore only.",
         "unnamed": "Unnamed person"
+      }
+    },
+    "helpdesk-settings": {
+      "title": "Helpdesk settings",
+      "views": {
+        "teams": {
+          "title": "Helpdesk settings",
+          "search": "Search teams",
+          "columns": {
+            "name": {
+              "label": "Team"
+            },
+            "active": {
+              "label": "State"
+            }
+          },
+          "rowActions": {
+            "queue-settings": {
+              "label": "Queue settings"
+            },
+            "agents-limits": {
+              "label": "Agents’ limits"
+            }
+          },
+          "empty": {
+            "title": "No teams yet",
+            "body": "Tickets and chats wait in a team’s queue. Make teams on the organisation’s page, in Teams."
+          }
+        },
+        "team": {
+          "title": "Team queue and hours",
+          "sections": {
+            "how-the-queue-is-shared": {
+              "title": "How the queue is shared",
+              "fields": {
+                "routingStrategy": {
+                  "options": {
+                    "by-hand": {
+                      "label": "By hand",
+                      "description": "Agents pick for themselves"
+                    },
+                    "in-turn": {
+                      "label": "In turn",
+                      "description": "To whoever was given one longest ago"
+                    },
+                    "fewest-first": {
+                      "label": "Fewest first",
+                      "description": "To whoever has the fewest open"
+                    }
+                  },
+                  "label": "Method"
+                }
+              }
+            },
+            "live-chat-hours": {
+              "title": "Live chat hours",
+              "description": "Empty is always open. A chat already waiting at closing time is still served.",
+              "fields": {
+                "tz": {
+                  "label": "Time zone"
+                },
+                "weekly": {
+                  "columns": {
+                    "day": {
+                      "label": "Day"
+                    },
+                    "hours": {
+                      "label": "Hours"
+                    }
+                  },
+                  "label": "Weekly hours",
+                  "add": "Add hours"
+                },
+                "holidays": {
+                  "columns": {
+                    "date": {
+                      "label": "Date"
+                    },
+                    "hours": {
+                      "label": "Hours"
+                    }
+                  },
+                  "label": "Dates that differ",
+                  "add": "Add a date"
+                }
+              }
+            },
+            "how-much-at-once": {
+              "title": "How much at once",
+              "fields": {
+                "maxQueueLength": {
+                  "label": "Queue limit",
+                  "help": "Empty: no limit. 0: none may wait."
+                },
+                "maxConcurrentChats": {
+                  "label": "Chats for each agent",
+                  "help": "Empty is 3. An agent’s own limit wins over this.",
+                  "placeholder": "3"
+                }
+              }
+            }
+          },
+          "submit": {
+            "label": "Save",
+            "toast": "Team settings saved"
+          }
+        },
+        "agents": {
+          "title": "Team agents’ limits",
+          "columns": {
+            "name": {
+              "label": "Agent"
+            },
+            "st": {
+              "label": "Status"
+            },
+            "load": {
+              "label": "Chats now"
+            },
+            "limit": {
+              "label": "Limit"
+            },
+            "src": {
+              "label": "Where it comes from"
+            }
+          },
+          "rowActions": {
+            "change-the-limit": {
+              "label": "Change the limit"
+            }
+          },
+          "callout": {
+            "body": "An agent’s own limit holds in the whole organisation, whatever team a chat comes from, and wins over the team’s."
+          },
+          "empty": {
+            "title": "No agents in this team",
+            "body": "Whoever may work the helpdesk and is on the team appears here."
+          }
+        },
+        "widgets": {
+          "title": "Helpdesk settings",
+          "actions": {
+            "new-widget": {
+              "label": "New widget"
+            }
+          },
+          "filters": {
+            "state": {
+              "label": "State"
+            }
+          },
+          "search": "Search by name",
+          "columns": {
+            "name": {
+              "label": "Widget"
+            },
+            "sites": {
+              "label": "Sites"
+            },
+            "id": {
+              "label": "Who the visitor is"
+            },
+            "state": {
+              "label": "State"
+            }
+          },
+          "rowActions": {
+            "open": {
+              "label": "Open"
+            },
+            "edit": {
+              "label": "Edit"
+            },
+            "switch-off": {
+              "label": "Switch off"
+            },
+            "switch-on": {
+              "label": "Switch on",
+              "toast": "Widget is on"
+            }
+          },
+          "empty": {
+            "title": "No widgets yet",
+            "body": "A widget is the chat button you put on a site.",
+            "action": {
+              "label": "New widget"
+            }
+          }
+        },
+        "widget": {
+          "actions": {
+            "edit": {
+              "label": "Edit"
+            }
+          },
+          "more": {
+            "switch-off": {
+              "label": "Switch off"
+            },
+            "switch-on": {
+              "label": "Switch on",
+              "toast": "Widget is on"
+            },
+            "revoke": {
+              "label": "Revoke"
+            }
+          },
+          "callout": {
+            "title": "Read only",
+            "body": "This widget is revoked and can no longer be changed. Its conversations stay."
+          },
+          "tabs": {
+            "install": {
+              "side": {
+                "signing-secret": {
+                  "title": "Signing secret",
+                  "actions": {
+                    "make-a-new-one": {
+                      "label": "Make a new one"
+                    }
+                  },
+                  "rows": {
+                    "state": {
+                      "label": "State"
+                    },
+                    "since": {
+                      "label": "Since"
+                    }
+                  }
+                }
+              },
+              "label": "Install",
+              "main": {
+                "what-the-site-needs": {
+                  "title": "What the site needs",
+                  "items": {
+                    "widget-key": {
+                      "label": "Widget key",
+                      "description": "hw_XXXXXXXXXXXXXXXXXXXXXXXX",
+                      "action": {
+                        "label": "Copy",
+                        "toast": "Key copied"
+                      }
+                    },
+                    "api-address": {
+                      "label": "API address",
+                      "description": "https://api.example.com",
+                      "action": {
+                        "label": "Copy",
+                        "toast": "Address copied"
+                      }
+                    },
+                    "example-of-using-the-api": {
+                      "label": "Example of using the API",
+                      "description": "docs/helpdesk/widget-example",
+                      "action": {
+                        "label": "Open",
+                        "toast": "Opened in a new tab"
+                      }
+                    }
+                  }
+                },
+                "details": {
+                  "title": "Details",
+                  "rows": {
+                    "who-the-visitor-is": {
+                      "label": "Who the visitor is"
+                    },
+                    "sites": {
+                      "label": "Sites"
+                    },
+                    "teams": {
+                      "label": "Teams"
+                    },
+                    "when-nobody-is-there": {
+                      "label": "When nobody is there"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "widgetForm": {
+          "title": "Chat widget",
+          "sections": {
+            "basics": {
+              "title": "Basics",
+              "fields": {
+                "name": {
+                  "label": "Name"
+                },
+                "dep": {
+                  "label": "Teams"
+                },
+                "allowedOrigins": {
+                  "columns": {
+                    "exact-address-https-only": {
+                      "label": "Exact address, https only"
+                    }
+                  },
+                  "label": "Sites",
+                  "help": "With and without www are two sites. 20 at most. With none, the widget appears nowhere.",
+                  "add": "Add a site"
+                }
+              }
+            },
+            "the-visitor": {
+              "title": "The visitor",
+              "fields": {
+                "identityMode": {
+                  "options": {
+                    "anonymous": {
+                      "label": "Anonymous",
+                      "description": "A browser, with whatever they type"
+                    },
+                    "this-instance-s-account": {
+                      "label": "This instance’s account",
+                      "description": "The same, and their account once they sign in"
+                    },
+                    "the-site-s-user": {
+                      "label": "The site’s user",
+                      "description": "The site’s server vouches for them"
+                    }
+                  },
+                  "label": "Who the visitor is"
+                },
+                "offlineMode": {
+                  "options": {
+                    "the-message-becomes-a-ticket": {
+                      "label": "The message becomes a ticket"
+                    },
+                    "the-chat-stays-in-the-queue": {
+                      "label": "The chat stays in the queue"
+                    }
+                  },
+                  "label": "When nobody is there"
+                },
+                "preChat": {
+                  "columns": {
+                    "question": {
+                      "label": "Question"
+                    },
+                    "kind": {
+                      "label": "Kind"
+                    },
+                    "required": {
+                      "label": "Required"
+                    },
+                    "choices-with-commas": {
+                      "label": "Choices (with commas)"
+                    }
+                  },
+                  "label": "Questions before a chat",
+                  "help": "10 at most.",
+                  "add": "Add a question"
+                }
+              }
+            },
+            "look-and-texts": {
+              "title": "Look and texts",
+              "fields": {
+                "c1": {
+                  "label": "Main colour"
+                },
+                "c2": {
+                  "label": "Text colour"
+                },
+                "pos": {
+                  "label": "Button position"
+                },
+                "ic": {
+                  "label": "Button icon"
+                },
+                "x": {
+                  "label": "Side offset"
+                },
+                "y": {
+                  "label": "Bottom offset"
+                },
+                "t": {
+                  "label": "Title"
+                },
+                "g": {
+                  "label": "Greeting"
+                },
+                "og": {
+                  "label": "When nobody is there"
+                },
+                "qt": {
+                  "label": "Queue text"
+                },
+                "ip": {
+                  "label": "Input hint"
+                },
+                "pn": {
+                  "label": "Privacy note"
+                }
+              }
+            },
+            "what-it-offers": {
+              "title": "What it offers",
+              "fields": {
+                "attachments": {
+                  "label": "Files"
+                },
+                "rating": {
+                  "label": "Rating"
+                },
+                "transcript": {
+                  "label": "Transcript by email"
+                },
+                "typing": {
+                  "label": "Typing sign"
+                },
+                "read": {
+                  "label": "Read marks"
+                },
+                "names": {
+                  "label": "Agents’ names"
+                },
+                "pos2": {
+                  "label": "Place in the queue"
+                }
+              }
+            }
+          },
+          "submit": {
+            "label": "Save",
+            "toast": "Widget saved"
+          }
+        }
+      },
+      "dialogs": {
+        "limit": {
+          "fields": {
+            "n": {
+              "label": "Chats at once",
+              "help": "1 to 100. Empty is the team’s limit, else 3.",
+              "placeholder": "The team’s"
+            }
+          },
+          "title": "{name}’s chat limit",
+          "body": "It holds in the whole organisation, for chats from any team.",
+          "confirm": {
+            "label": "Save"
+          },
+          "toast": "Limit saved"
+        },
+        "rotate": {
+          "title": "Make a new signing secret?",
+          "body": "The old secret stops at that moment, so the site must be ready to change. The new one is shown once.",
+          "confirm": {
+            "label": "Make it"
+          },
+          "toast": "New secret made"
+        },
+        "secret": {
+          "title": "Copy the signing secret now",
+          "confirm": {
+            "label": "I have copied it"
+          }
+        },
+        "off": {
+          "title": "Switch the widget off?",
+          "body": "It leaves the sites and open chats end soon. You can switch it on again.",
+          "confirm": {
+            "label": "Switch off"
+          },
+          "toast": "Widget is off"
+        },
+        "revoke": {
+          "title": "Revoke “{name}”?",
+          "body": "This cannot be undone. The key never works again and the widget stays read only.",
+          "confirm": {
+            "label": "Revoke"
+          },
+          "toast": "Widget revoked"
+        }
+      },
+      "words": {
+        "tabs": "Helpdesk settings pages",
+        "tab-teams": "Teams",
+        "tab-widgets": "Widgets",
+        "team-tabs": "This team’s settings",
+        "tab-team": "Queue and hours",
+        "tab-agents": "Agents’ limits",
+        "active": "Active",
+        "inactive": "Off",
+        "revoked": "Revoked",
+        "ONLINE": "Online",
+        "AWAY": "Away",
+        "OFFLINE": "Offline",
+        "limit-own": "Their own",
+        "limit-team": "The team’s",
+        "limit-default": "The usual 3",
+        "no-site": "No site",
+        "shown-nowhere": "Shown nowhere",
+        "more-sites": "and {count, number} more",
+        "identity-anonymous": "Anonymous",
+        "identity-instance_session": "This instance’s account",
+        "identity-jwt": "The site’s user, signed by the site",
+        "offline-ticket": "The message becomes a ticket",
+        "offline-queued_chat": "The chat stays in the queue",
+        "any-team": "No choice is offered",
+        "secret-made": "Made",
+        "secret-none": "Not made",
+        "created": "Created {date}",
+        "edit-widget": "Edit {name}",
+        "key-copied": "Key copied",
+        "address-copied": "Address copied",
+        "no-address": "Ask whoever set this instance up for the address.",
+        "closed": "Closed",
+        "always-open": "Always open",
+        "hours-of": "Hours on {day}",
+        "hours-example": "09:00-13:00, 14:00-18:00",
+        "hours-week-help": "Write each interval as its start and end, with a comma between two. A day left empty is closed; with every day empty it is always open.",
+        "hours-unreadable": "Write the hours like this: 09:00-13:00",
+        "hours-backwards": "The end must come after the start.",
+        "hours-overlap": "Two intervals overlap.",
+        "date": "Date {position, number}",
+        "date-hours": "Hours on date {position, number}",
+        "date-remove": "Remove date {position, number}",
+        "date-missing": "Choose the date.",
+        "date-twice": "This date is there twice.",
+        "server-refused-row": "The server did not accept this.",
+        "question-text": "Text",
+        "question-email": "Email",
+        "question-phone": "Phone",
+        "question-select": "Choice",
+        "question-department": "Team",
+        "required-true": "Yes",
+        "required-false": "No",
+        "required-offline_only": "Only when nobody is there",
+        "origin-shape": "Write exactly one site: https://, the host and a port if needed; no path, wildcard or plain http.",
+        "strategy-own": "This instance’s own: {name}",
+        "bottom-right": "Bottom right",
+        "bottom-left": "Bottom left",
+        "icon-chat": "Chat",
+        "icon-help": "Help",
+        "signing": "The site’s server signs its signed-in user with this secret (HS256, aud is the widget’s key, exp at most ten minutes ahead)."
       }
     }
   }

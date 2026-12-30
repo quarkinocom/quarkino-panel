@@ -301,13 +301,11 @@ export function fieldMetadata(
       ...binding.rules,
       // A value that misses the shape is told the shape: the field's own
       // sentence for it, or its help, before the generic one.
-      patternMessage: binding.rules?.pattern
-        ? binding.rules.patternMessage
-          ? reading.words(binding.rules.patternMessage)
-          : field.help
-            ? t(field.help)
-            : undefined
-        : undefined,
+      patternMessage: binding.rules?.patternMessage
+        ? reading.words(binding.rules.patternMessage)
+        : binding.rules?.pattern && field.help
+          ? t(field.help)
+          : undefined,
       options:
         nameless ??
         (choices

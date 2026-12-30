@@ -1,0 +1,188 @@
+{
+  "paths": {
+    "teams": "/engagement/helpdesk/settings",
+    "team": "/engagement/helpdesk/settings/teams/[id]",
+    "agents": "/engagement/helpdesk/settings/teams/[id]/agents",
+    "widgets": "/engagement/helpdesk/settings/widgets",
+    "widget": "/engagement/helpdesk/settings/widgets/[id]",
+    "widgetForm": "/engagement/helpdesk/settings/widgets/new"
+  },
+  "editPaths": {
+    "team": "/engagement/helpdesk/settings/teams/[id]",
+    "widgetForm": "/engagement/helpdesk/settings/widgets/[id]/edit"
+  },
+  "omit": [
+    {
+      "at": "views.widgetRevoked",
+      "why": "The widget's own page, for one that was revoked."
+    },
+    {
+      "at": "dialogs.secret.toast",
+      "why": "Nothing is said once it is copied; the design leaves it empty."
+    },
+    {
+      "at": "views.agents.search",
+      "why": "The contract's list of operators takes no search."
+    },
+    {
+      "at": "views.widgets.rowActions.switch-off-or-on",
+      "why": "Two actions instead: off asks first, as on the widget's page, and on does not."
+    }
+  ],
+  "text": {
+    "views.team.title": ["صف و ساعت‌های تیم", "Team queue and hours"],
+    "views.agents.title": ["سقف کارشناس‌های تیم", "Team agents’ limits"],
+    "dialogs.limit.title": ["سقف گفتگوی {name}", "{name}’s chat limit"],
+    "dialogs.revoke.title": ["باطل کردن «{name}»؟", "Revoke “{name}”?"]
+  },
+  "words": {
+    "tabs": ["بخش‌های تنظیمات پشتیبانی", "Helpdesk settings pages"],
+    "tab-teams": ["تیم‌ها", "Teams"],
+    "tab-widgets": ["ابزارک‌ها", "Widgets"],
+    "team-tabs": ["تنظیمات این تیم", "This team’s settings"],
+    "tab-team": ["صف و ساعت‌ها", "Queue and hours"],
+    "tab-agents": ["سقف کارشناس‌ها", "Agents’ limits"],
+    "active": ["فعال", "Active"],
+    "inactive": ["خاموش", "Off"],
+    "revoked": ["باطل‌شده", "Revoked"],
+    "ONLINE": ["آنلاین", "Online"],
+    "AWAY": ["دور", "Away"],
+    "OFFLINE": ["آفلاین", "Offline"],
+    "limit-own": ["خودش", "Their own"],
+    "limit-team": ["تیم", "The team’s"],
+    "limit-default": ["سقف معمول، ۳", "The usual 3"],
+    "no-site": ["بدون سایت", "No site"],
+    "shown-nowhere": ["جایی نشان داده نمی‌شود", "Shown nowhere"],
+    "more-sites": ["و {count, number} سایت دیگر", "and {count, number} more"],
+    "identity-anonymous": ["ناشناس", "Anonymous"],
+    "identity-instance_session": ["حساب همین سامانه", "This instance’s account"],
+    "identity-jwt": ["کاربر سایت، با امضای سایت", "The site’s user, signed by the site"],
+    "offline-ticket": ["پیام، تیکت می‌شود", "The message becomes a ticket"],
+    "offline-queued_chat": ["گفتگو در صف می‌ماند", "The chat stays in the queue"],
+    "any-team": ["انتخابی داده نمی‌شود", "No choice is offered"],
+    "secret-made": ["ساخته شده", "Made"],
+    "secret-none": ["ساخته نشده", "Not made"],
+    "created": ["ساخته‌شده {date}", "Created {date}"],
+    "edit-widget": ["ویرایش {name}", "Edit {name}"],
+    "key-copied": ["کلید کپی شد", "Key copied"],
+    "address-copied": ["نشانی کپی شد", "Address copied"],
+    "no-address": [
+      "نشانی را از کسی که سامانه را راه انداخته بگیرید.",
+      "Ask whoever set this instance up for the address."
+    ],
+    "closed": ["بسته", "Closed"],
+    "always-open": ["همیشه باز", "Always open"],
+    "hours-of": ["ساعت‌های {day}", "Hours on {day}"],
+    "hours-example": ["09:00-13:00, 14:00-18:00", "09:00-13:00, 14:00-18:00"],
+    "hours-week-help": [
+      "هر بازه را با ساعت آغاز و پایان بنویسید و بازه‌ها را با ویرگول جدا کنید. روزی که خالی بماند بسته است؛ اگر همه خالی بمانند همیشه باز است.",
+      "Write each interval as its start and end, with a comma between two. A day left empty is closed; with every day empty it is always open."
+    ],
+    "hours-unreadable": [
+      "ساعت‌ها را این‌طور بنویسید: 09:00-13:00",
+      "Write the hours like this: 09:00-13:00"
+    ],
+    "hours-backwards": ["پایان باید پس از آغاز باشد.", "The end must come after the start."],
+    "hours-overlap": ["دو بازه روی هم افتاده‌اند.", "Two intervals overlap."],
+    "date": ["تاریخ {position, number}", "Date {position, number}"],
+    "date-hours": ["ساعت‌های تاریخ {position, number}", "Hours on date {position, number}"],
+    "date-remove": ["حذف تاریخ {position, number}", "Remove date {position, number}"],
+    "date-missing": ["تاریخ را انتخاب کنید.", "Choose the date."],
+    "date-twice": ["این تاریخ دو بار آمده است.", "This date is there twice."],
+    "server-refused-row": ["سرور این را نپذیرفت.", "The server did not accept this."],
+    "question-text": ["متن", "Text"],
+    "question-email": ["ایمیل", "Email"],
+    "question-phone": ["تلفن", "Phone"],
+    "question-select": ["انتخابی", "Choice"],
+    "question-department": ["تیم", "Team"],
+    "required-true": ["بله", "Yes"],
+    "required-false": ["خیر", "No"],
+    "required-offline_only": ["فقط وقتی کسی نیست", "Only when nobody is there"],
+    "origin-shape": [
+      "دقیقاً یک سایت بنویسید: https://، نام میزبان و در صورت نیاز درگاه، بدون مسیر، بدون نویسهٔ عام و بدون http ساده.",
+      "Write exactly one site: https://, the host and a port if needed; no path, wildcard or plain http."
+    ],
+    "strategy-own": ["روش این سامانه: {name}", "This instance’s own: {name}"],
+    "bottom-right": ["پایین راست", "Bottom right"],
+    "bottom-left": ["پایین چپ", "Bottom left"],
+    "icon-chat": ["گفتگو", "Chat"],
+    "icon-help": ["کمک", "Help"],
+    "signing": [
+      "سرور سایت با این رمز، کاربر واردشدهٔ خودش را امضا می‌کند (HS256، aud برابر کلید ابزارک، انقضا حداکثر ده دقیقه).",
+      "The site’s server signs its signed-in user with this secret (HS256, aud is the widget’s key, exp at most ten minutes ahead)."
+    ]
+  },
+  "add": [
+    {
+      "to": "views.widget",
+      "key": "callout",
+      "entry": {
+        "tone": "warn",
+        "title": ["فقط خواندنی", "Read only"],
+        "body": [
+          "این ابزارک گفتگو باطل شده است و دیگر نمی‌توان آن را تغییر داد. گفتگوهایش می‌مانند.",
+          "This widget is revoked and can no longer be changed. Its conversations stay."
+        ]
+      },
+      "why": "What the design draws as a page of its own for a revoked widget."
+    },
+    {
+      "to": "views.widgets.rowActions",
+      "index": 3,
+      "entry": {
+        "label": ["خاموش کردن", "Switch off"],
+        "icon": "eye",
+        "to": "dialog:off",
+        "op": "updateHelpdeskWidget"
+      },
+      "why": "Its open chats end, so it asks first here too."
+    },
+    {
+      "to": "views.widgets.rowActions",
+      "index": 4,
+      "entry": {
+        "label": ["روشن کردن", "Switch on"],
+        "icon": "eye",
+        "op": "updateHelpdeskWidget",
+        "toast": ["ابزارک روشن شد", "Widget is on"]
+      },
+      "why": "The way back from off."
+    },
+    {
+      "to": "views.widget.more",
+      "index": 1,
+      "entry": {
+        "label": ["روشن کردن", "Switch on"],
+        "icon": "eye",
+        "op": "updateHelpdeskWidget",
+        "toast": ["ابزارک روشن شد", "Widget is on"]
+      },
+      "why": "The way back from off, which the design leaves out here."
+    },
+    {
+      "to": "views.widget.tabs.0.main.1.rows",
+      "index": 0,
+      "entry": [
+        ["بازدیدکننده کیست", "Who the visitor is"],
+        ["ناشناس", "Anonymous"]
+      ],
+      "why": "Drawn for a revoked widget, and as much a part of a live one."
+    },
+    {
+      "to": "views.widgetForm.sections.1.fields.2.cols",
+      "index": 3,
+      "entry": ["گزینه‌ها (با ویرگول)", "Choices (with commas)"],
+      "why": "A choice question is refused without its choices."
+    }
+  ],
+  "perms": [
+    {
+      "at": "views.agents.rowActions.0",
+      "why": "The contract's permission, which `helpdesk:configure` grants."
+    },
+    {
+      "at": "views.widget.tabs.0.side.0.actions.0",
+      "why": "The contract's permission, which `helpdesk:configure` grants."
+    }
+  ]
+}

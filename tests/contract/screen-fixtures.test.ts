@@ -45,6 +45,46 @@ const monthly = {
   recipientIds: ["usr_amir"],
 };
 const EXCHANGES: Exchange[] = [
+  /* The helpdesk's settings */
+  { operation: operations.getHelpdeskDepartmentSettings, params: { id: "dep_support" } },
+  { operation: operations.getHelpdeskDepartmentSettings, params: { id: "dep_accounts" } },
+  {
+    operation: operations.putHelpdeskDepartmentSettings,
+    params: { id: "dep_accounts" },
+    body: { routingStrategy: "round_robin", maxQueueLength: 0, officeHours: null },
+  },
+  {
+    operation: operations.putHelpdeskOperatorChatLimit,
+    params: { userId: "usr_sara" },
+    body: { maxConcurrentChats: 5 },
+  },
+  { operation: operations.listHelpdeskWidgets },
+  { operation: operations.listHelpdeskWidgets, query: { state: "revoked" } },
+  { operation: operations.getHelpdeskWidget, params: { id: "wdg_main" } },
+  { operation: operations.getHelpdeskWidget, params: { id: "wdg_x" }, status: 404 },
+  {
+    operation: operations.createHelpdeskWidget,
+    body: { name: "Blog", allowedOrigins: ["https://blog.example"] },
+    status: 201,
+  },
+  {
+    operation: operations.createHelpdeskWidget,
+    body: { name: "Blog", allowedOrigins: ["http://blog.example/help"] },
+    status: 422,
+  },
+  {
+    operation: operations.updateHelpdeskWidget,
+    params: { id: "wdg_help" },
+    body: { isActive: true },
+  },
+  {
+    operation: operations.updateHelpdeskWidget,
+    params: { id: "wdg_yalda" },
+    body: { isActive: true },
+    status: 409,
+  },
+  { operation: operations.rotateHelpdeskWidgetSecret, params: { id: "wdg_main" } },
+  { operation: operations.revokeHelpdeskWidget, params: { id: "wdg_help" } },
   /* The helpdesk */
   { operation: operations.listHelpdeskConversations },
   { operation: operations.listHelpdeskConversations, query: { view: "mine", isOpen: "true" } },

@@ -38,7 +38,8 @@ export function bindingProblems(config: PageConfig, binding: PageBinding): strin
       const choice = ["select", "multiselect", "radio", "checks"].includes(field.kind);
       if (choice && !own.choices && !own.options)
         same(`${where}.${field.id}`, ids(field.options), own.values);
-      if (field.kind === "repeater") same(`${where}.${field.id}`, ids(field.columns), own.columns);
+      if (field.kind === "repeater" && !own.control)
+        same(`${where}.${field.id}`, ids(field.columns), own.columns);
     }
   };
 
@@ -91,7 +92,7 @@ export function bindingProblems(config: PageConfig, binding: PageBinding): strin
           block(`${where}.blocks.${one.id}`, one, bound.blocks?.[one.id]);
         // A change with one address reads its record first, or needs nothing read:
         // a new password starts from an empty form.
-        const changes = view.submit.operation?.method === "PATCH";
+        const changes = view.submit.operation?.method === "PATCH" || view.path === view.editPath;
         if (!bound.request && !(changes && bound.edit))
           problems.push(`${where} has nothing to send`);
         if (view.editPath && !bound.edit)

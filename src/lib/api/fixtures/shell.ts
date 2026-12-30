@@ -191,6 +191,13 @@ const GROUPS: [key: string, icon: string, en: string, fa: string, items: Row[]][
         "پشتیبانی",
         { creatable: true },
       ],
+      [
+        "engagement.helpdesk_settings",
+        "settings",
+        "/engagement/helpdesk/settings",
+        "Helpdesk settings",
+        "تنظیمات پشتیبانی",
+      ],
       ["engagement.newsletter", "mail", "/engagement/newsletter", "Newsletter", "خبرنامه"],
       ["engagement.cases", "folder-open", "/engagement/cases", "Cases", "پرونده‌ها", { badge: 3 }],
       [

@@ -106,7 +106,11 @@ export function validateRows(value: RowValue[], field: Pick<FieldMetadata, "conf
             !blank(row[column.apartFrom])),
       ),
   );
-  return wrong ? { key: "rows-invalid" } : null;
+  const own = field.config?.patternMessage;
+  if (!wrong) return null;
+  return typeof own === "string"
+    ? { key: "pattern-shape", values: { shape: own } }
+    : { key: "rows-invalid" };
 }
 
 const configOf = (field: FieldMetadata) => (field.config?.rows ?? {}) as Partial<RowsConfig>;
