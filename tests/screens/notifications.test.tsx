@@ -546,7 +546,7 @@ test("the events can be narrowed to a group without asking the server again", as
 
 test("each route has a test of its own, told which it is", async () => {
   const { sent } = renderScreen(event(), as);
-  await screen.findByRole("heading", { name: "SMS · user" });
+  await screen.findByRole("heading", { name: "SMS · User" });
   const buttons = screen.getAllByRole("button", { name: "Test this route" });
   fireEvent.click(buttons[1]!);
   const dialog = await screen.findByRole("dialog");

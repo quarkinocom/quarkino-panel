@@ -293,6 +293,8 @@ export const binding: PageBinding = {
       },
       subtitle: identityOf,
       chips: marksOf,
+      // The devices it lists are not how many notifications there are.
+      badges: { notifications: false },
       tabCounts: {
         sessions: {
           operation: listMySessions,

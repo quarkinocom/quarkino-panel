@@ -362,7 +362,8 @@
     ],
     "dialogs.eventOn.confirm.label": ["روشن کردن", "Switch on"],
     "dialogs.inboxOn.confirm.label": ["روشن کردن", "Switch on"],
-    "dialogs.recheck.confirm.label": ["بررسی", "Check"]
+    "dialogs.recheck.confirm.label": ["بررسی", "Check"],
+    "views.event.tabs.routes.main.routes.title": ["مسیرها", "Routes"]
   },
   "words": {
     "reminders": ["یادآورها", "Reminders"],

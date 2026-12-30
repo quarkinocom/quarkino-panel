@@ -45,6 +45,7 @@ import { Cell, Chips } from "./cells";
 import { useChoices } from "./choices";
 import { PageIcon } from "./icons";
 import { PageForm } from "./lazy-page-form";
+import { Note } from "./PageDialogs";
 import { BlockHeadProvider, HeadedCard } from "./block-card";
 import { usePage, useRecord, type Subject } from "./PageProvider";
 import { PageTable, useRows } from "./PageTable";
@@ -387,6 +388,10 @@ function CalloutBlock({
   const { t, reading } = usePage();
   if (binding?.when && !binding.when(record)) return null;
   const values = binding?.values?.(record, reading);
+  // With no title of its own it is a remark: the page's name over it would say
+  // that it is about something else.
+  if (!block.title && block.body && !block.action)
+    return <Note tone={block.tone}>{t(block.body, values)}</Note>;
   return (
     <div className="flex flex-col gap-2">
       <Alert

@@ -1153,7 +1153,7 @@ test("an audit entry is opened, and a support visit is read", async ({ page, con
   await page.goto("/system/audit/visits");
   await page.getByRole("link", { name: "Maryam Hosseini" }).first().click();
   await expect(page).toHaveURL(/\/system\/audit\/visits\/vis_/);
-  await expect(page.getByText("reads are not recorded").first()).toBeVisible();
+  await expect(page.getByText(/reads are only counted/).first()).toBeVisible();
   await passesAxe(page);
   expect(consoleErrors).toEqual([]);
 });
