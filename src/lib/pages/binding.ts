@@ -142,6 +142,8 @@ export type ColumnBindings<Row> = Readonly<Record<string, ColumnBinding<Row>>>;
 export interface FieldChoice {
   value: string;
   label: string;
+  /** A second line under it, where the control draws its options as rows. */
+  description?: string;
 }
 
 /** The options another operation answers. */

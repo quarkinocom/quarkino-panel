@@ -40,7 +40,8 @@ const seedClients = (): Client[] => [
     name: "Partner warehouse",
     description: "Stock updates",
     status: "ACTIVE",
-    scopes: ["inventory:write", "orders:read"],
+    // The module of the second is off, so the server offers it to nobody.
+    scopes: ["inventory:write", "loyalty:read"],
     allowedIps: ["203.0.113.0/24"],
     ratePerMinute: 600,
     createdAt: "2026-10-04T08:00:00.000Z",
@@ -58,7 +59,7 @@ const seedClients = (): Client[] => [
     ratePerMinute: null,
     createdAt: "2026-10-05T08:00:00.000Z",
     updatedAt: "2026-10-05T08:00:00.000Z",
-    keys: [key(4, "LIVE", "Ledger")],
+    keys: [{ ...key(4, "LIVE", "Ledger"), expiresAt: "2027-01-05T00:00:00.000Z" }],
   },
   {
     id: "sc_3",

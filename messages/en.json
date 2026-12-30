@@ -4280,6 +4280,10 @@
               "label": "Disable the client"
             }
           },
+          "callout": {
+            "title": "Rotate with an overlap",
+            "body": "A client has at most two live keys: issue the second, move the service to it, then revoke the first."
+          },
           "tabs": {
             "keys": {
               "side": {
@@ -4291,8 +4295,8 @@
                     }
                   },
                   "rows": {
-                    "scopes": {
-                      "label": "Scopes"
+                    "public-reads-counted-as-this-client": {
+                      "label": "Public reads, counted as this client"
                     },
                     "allowed-addresses": {
                       "label": "Allowed addresses"
@@ -4343,12 +4347,15 @@
                   }
                 }
               }
+            },
+            "history": {
+              "label": "History"
             }
           }
         },
         "form": {
           "title": "New service client",
-          "subtitle": "A client is made without a key; issue one afterwards. Saving asks you to confirm it’s you.",
+          "subtitle": "A client is made without a key; issue one afterwards.",
           "side": {
             "after-creating": {
               "title": "After creating",
@@ -4364,7 +4371,7 @@
                 },
                 "key": {
                   "label": "Slug",
-                  "help": "Cannot change later; the audit log names the client by it."
+                  "help": "Cannot change later."
                 },
                 "desc": {
                   "label": "Description",
@@ -4376,8 +4383,13 @@
               "title": "Access",
               "fields": {
                 "scopes": {
+                  "options": {
+                    "public-reads-counted-as-this-client-kernel-public-read": {
+                      "label": "Public reads, counted as this client · kernel:public_read"
+                    }
+                  },
                   "label": "Scopes",
-                  "help": "Type each scope and press Enter. Only scopes this instance’s modules declare are accepted. A scope reads every organisation’s data."
+                  "help": "Its anonymous GET and HEAD requests are counted against this client, not the address they come from. It grants nothing else: no route a visitor could not already read."
                 },
                 "ips": {
                   "label": "Allowed addresses (CIDR)",
@@ -4442,7 +4454,16 @@
               "label": "Name"
             },
             "scopes": {
-              "label": "Scopes"
+              "options": {
+                "public-reads-counted-as-this-client-kernel-public-read": {
+                  "label": "Public reads, counted as this client · kernel:public_read"
+                },
+                "module-scope-its-module-is-off": {
+                  "label": "A scope whose module is off"
+                }
+              },
+              "label": "Scopes",
+              "help": "A scope whose module is off stays on the client. If you take it off, you cannot put it back."
             },
             "ips": {
               "label": "Allowed addresses"
@@ -4484,7 +4505,7 @@
         "state-live": "Live",
         "state-expired": "Expired",
         "state-revoked": "Revoked",
-        "live-keys": "{count, number} live keys",
+        "live-keys": "{count, plural, one {# live key} other {# live keys}}",
         "no-keys": "No keys have been issued yet",
         "key-box": "The whole key",
         "key-copy": "Copy the key",
@@ -4492,7 +4513,24 @@
         "key-callout": "If it is lost, issue a new key and revoke this one.",
         "count-total": "{count, plural, one {# client} other {# clients}}",
         "figure-with-live-keys": "With live keys",
-        "figure-without-live-keys": "Without live keys"
+        "figure-without-live-keys": "Without live keys",
+        "history-by": "{name}: {what}",
+        "history-system": "The system",
+        "history-none": "Nothing recorded yet",
+        "history-hidden": "Your role does not read the audit log.",
+        "experimental": "Experimental",
+        "live-keys-limit": "{count, plural, other {# live keys}} (the limit)",
+        "state-ending": "Live · ends soon",
+        "access": "Access",
+        "scopes": "Scopes",
+        "no-scopes": "None",
+        "scope-off": "{key} · its module is off",
+        "allowed-ips": "Allowed addresses",
+        "any-ip": "From anywhere",
+        "rate": "Rate per minute",
+        "rate-default": "The instance default",
+        "description": "Description",
+        "edit": "Edit"
       }
     },
     "users": {
@@ -16523,7 +16561,7 @@
                   "body": "Kinds add up (email and SMS both go). Steps within a kind replace each other: if the first cannot, the next is tried."
                 },
                 "routes": {
-                  "title": "SMS · user",
+                  "title": "Routes",
                   "columns": {
                     "pos": {
                       "label": "Step"
@@ -19933,12 +19971,19 @@
               "label": "Delete subscription"
             }
           },
+          "callout": {
+            "title": "The receiver has not answered since {when}",
+            "body": "Each delivery is tried up to 10 times. If it keeps failing for three days the system switches the subscription off, and events while it is off are not recorded."
+          },
           "tabs": {
             "overview": {
               "side": {
                 "what-the-receiver-must-do": {
                   "title": "What the receiver must do",
                   "body": "Check every request’s signature and drop repeats by webhook-id."
+                },
+                "history": {
+                  "title": "History"
                 }
               },
               "label": "Overview",
@@ -20009,16 +20054,42 @@
                   }
                 }
               }
+            },
+            "events": {
+              "label": "Events",
+              "main": {
+                "events-of-this-subscription": {
+                  "title": "Events of this subscription",
+                  "actions": {
+                    "change": {
+                      "label": "Change"
+                    }
+                  },
+                  "items": {
+                    "kernel-user-registered": {
+                      "label": "kernel.user.registered",
+                      "description": "A customer account was created · since 1.0.0"
+                    },
+                    "kernel-user-absorbed": {
+                      "label": "kernel.user.absorbed",
+                      "description": "One account was absorbed into another · since 1.0.0"
+                    }
+                  }
+                }
+              }
             }
           }
         },
         "form": {
           "title": "New subscription",
-          "subtitle": "Saving asks you to confirm it’s you. The signing secret is shown once, after it is made.",
+          "subtitle": "The signing secret is shown once, after it is made.",
           "side": {
             "every-organisation": {
               "title": "Every organisation",
               "body": "The subscription receives the events of every organisation in this instance."
+            },
+            "callout": {
+              "body": "If this address has another subscription, it receives each event twice."
             }
           },
           "sections": {
@@ -20040,7 +20111,7 @@
             },
             "events": {
               "title": "Events",
-              "description": "Only events this instance composes.",
+              "description": "The list comes from the instance. To rebuild a site’s pages, pick the entry, price and menu events too.",
               "fields": {
                 "events": {
                   "label": "Events"
@@ -20163,8 +20234,8 @@
         "off-by-system": "Switched off by the system",
         "failing": "Failing",
         "failing-since": "Failing since {when}",
-        "reason-gone": "Its receiver answered 410",
-        "reason-failing": "Its receiver kept failing",
+        "reason-gone": "The receiver answered that it is gone (410), so the system switched this off. The operations addresses were told.",
+        "reason-failing": "For three days the receiver did nothing but fail, so the system switched this off. The operations addresses were told.",
         "event-count": "{count, plural, one {# event} other {# events}}",
         "created-on": "created {when}",
         "no-deliveries": "Nothing was sent yet",
@@ -20197,7 +20268,18 @@
         "count-total": "{count, plural, one {# subscription} other {# subscriptions}}",
         "figure-on": "On",
         "figure-off": "Off",
-        "figure-failing": "Failing"
+        "figure-failing": "Failing",
+        "history-by": "{name}: {what}",
+        "history-system": "The system",
+        "history-none": "Nothing recorded yet",
+        "history-hidden": "Your role does not read the audit log.",
+        "history": "History",
+        "every-status": "Every status",
+        "resent": "{status} · {count, plural, one {re-sent once} other {re-sent # times}}",
+        "subscribed": "Events of this subscription",
+        "since-version": "since {version}",
+        "not-composed": "This instance does not compose this event any more.",
+        "change-events": "Change"
       }
     },
     "claims": {

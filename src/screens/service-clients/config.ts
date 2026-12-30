@@ -152,6 +152,13 @@ export const config: PageConfig = {
           to: "dialog:disable",
         },
       ],
+      callout: {
+        id: "callout",
+        type: "callout",
+        title: "views.detail.callout.title",
+        tone: "info",
+        body: "views.detail.callout.body",
+      },
       tabs: [
         {
           id: "keys",
@@ -227,8 +234,9 @@ export const config: PageConfig = {
               ],
               rows: [
                 {
-                  id: "scopes",
-                  label: "views.detail.tabs.keys.side.access.rows.scopes.label",
+                  id: "public-reads-counted-as-this-client",
+                  label:
+                    "views.detail.tabs.keys.side.access.rows.public-reads-counted-as-this-client.label",
                   kind: "code",
                 },
                 {
@@ -253,6 +261,16 @@ export const config: PageConfig = {
               type: "callout",
               tone: "warning",
               body: "views.detail.tabs.keys.side.callout.body",
+            },
+          ],
+        },
+        {
+          id: "history",
+          label: "views.detail.tabs.history.label",
+          main: [
+            {
+              id: "timeline",
+              type: "timeline",
             },
           ],
         },
@@ -299,8 +317,15 @@ export const config: PageConfig = {
             {
               id: "scopes",
               label: "views.form.sections.access.fields.scopes.label",
-              kind: "tags",
+              kind: "checks",
               help: "views.form.sections.access.fields.scopes.help",
+              options: [
+                {
+                  id: "public-reads-counted-as-this-client-kernel-public-read",
+                  label:
+                    "views.form.sections.access.fields.scopes.options.public-reads-counted-as-this-client-kernel-public-read.label",
+                },
+              ],
             },
             {
               id: "ips",
@@ -341,7 +366,7 @@ export const config: PageConfig = {
       icon: "key",
       title: "dialogs.issue.title",
       callout: {
-        tone: "warning",
+        tone: "info",
         body: "dialogs.issue.callout.body",
       },
       fields: [
@@ -362,6 +387,7 @@ export const config: PageConfig = {
         id: "confirm",
         label: "dialogs.issue.confirm.label",
         operation: issueServiceClientKey,
+        to: "dialog:key",
       },
       toast: "dialogs.issue.toast",
     },
@@ -407,7 +433,19 @@ export const config: PageConfig = {
         {
           id: "scopes",
           label: "dialogs.edit.fields.scopes.label",
-          kind: "tags",
+          kind: "checks",
+          help: "dialogs.edit.fields.scopes.help",
+          options: [
+            {
+              id: "public-reads-counted-as-this-client-kernel-public-read",
+              label:
+                "dialogs.edit.fields.scopes.options.public-reads-counted-as-this-client-kernel-public-read.label",
+            },
+            {
+              id: "module-scope-its-module-is-off",
+              label: "dialogs.edit.fields.scopes.options.module-scope-its-module-is-off.label",
+            },
+          ],
         },
         {
           id: "ips",

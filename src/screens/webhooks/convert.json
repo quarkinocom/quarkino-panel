@@ -13,14 +13,6 @@
   ],
   "omit": [
     {
-      "at": "views.list.views",
-      "why": "The saved views (On, Failing) filter by whether a subscription is on or failing, and listWebhookSubscriptions takes no such parameter; filtering one page here would hide rows on the others."
-    },
-    {
-      "at": "views.detail.callout",
-      "why": "Its figures (the hours of silence, the number of tries) are the design's. The header says since when the receiver has been failing, which is what the answer carries."
-    },
-    {
       "at": "dialogs.delete.typed",
       "why": "The page draws no typed word. The delete dialog is drawn by hand with ConfirmDialog's `typed`."
     },
@@ -33,20 +25,12 @@
       "why": "No operation counts deliveries by status. The Deliveries tab pages through them."
     },
     {
-      "at": "views.detail.tabs.overview.side.history",
-      "why": "No operation returns the history of a subscription."
-    },
-    {
       "at": "views.detail.tabs.deliveries.main.what-was-sent.actions.filter",
-      "why": "A table block has no filter control to draw."
+      "why": "The table's own choice of status narrows it."
     },
     {
-      "at": "views.detail.tabs.events",
-      "why": "The events of the subscription are a row of the Subscription facts; the list of them would repeat that."
-    },
-    {
-      "at": "views.form.side.callout",
-      "why": "Whether the same address is subscribed twice is not something the contract says or the form can check."
+      "at": "views.detail.callout.action",
+      "why": "The Deliveries tab is on the same page, under it."
     }
   ],
   "text": {
@@ -76,7 +60,11 @@
     "dialogs.schema.title": ["{name} · شکل داده", "{name} · payload"],
     "dialogs.secret.toast": ["راز بسته شد", "Secret closed"],
     "views.form.submit.toast": ["اشتراک ساخته شد", "Subscription created"],
-    "dialogs.secret.confirm.label": ["تأیید رونوشت", "Copied"]
+    "dialogs.secret.confirm.label": ["تأیید رونوشت", "Copied"],
+    "views.detail.callout.title": [
+      "گیرنده از {when} پاسخ درست نداده است",
+      "The receiver has not answered since {when}"
+    ]
   },
   "words": {
     "on": ["روشن", "On"],
@@ -84,8 +72,14 @@
     "off-by-system": ["خاموش‌شده توسط سیستم", "Switched off by the system"],
     "failing": ["دارای خطا", "Failing"],
     "failing-since": ["دارای خطا از {when}", "Failing since {when}"],
-    "reason-gone": ["گیرنده با ۴۱۰ پاسخ داد", "Its receiver answered 410"],
-    "reason-failing": ["گیرنده مدتی پاسخ نداد", "Its receiver kept failing"],
+    "reason-gone": [
+      "گیرنده پاسخ داد که دیگر نیست (۴۱۰)، پس سیستم این اشتراک را خاموش کرد. به نشانی‌های مسئولان فنی خبر داده شد.",
+      "The receiver answered that it is gone (410), so the system switched this off. The operations addresses were told."
+    ],
+    "reason-failing": [
+      "گیرنده سه روز پیاپی فقط خطا داد، پس سیستم این اشتراک را خاموش کرد. به نشانی‌های مسئولان فنی خبر داده شد.",
+      "For three days the receiver did nothing but fail, so the system switched this off. The operations addresses were told."
+    ],
     "event-count": [
       "{count, plural, one {# رویداد} other {# رویداد}}",
       "{count, plural, one {# event} other {# events}}"
@@ -127,6 +121,26 @@
     ],
     "figure-on": ["روشن", "On"],
     "figure-off": ["خاموش", "Off"],
-    "figure-failing": ["در حال خطا", "Failing"]
+    "figure-failing": ["در حال خطا", "Failing"],
+    "history-by": ["{name}: {what}", "{name}: {what}"],
+    "history-system": ["سیستم", "The system"],
+    "history-none": ["هنوز چیزی ثبت نشده است", "Nothing recorded yet"],
+    "history-hidden": [
+      "نقش شما گزارش رویدادها را نمی‌خواند.",
+      "Your role does not read the audit log."
+    ],
+    "history": ["تاریخچه", "History"],
+    "every-status": ["همه‌ی وضعیت‌ها", "Every status"],
+    "resent": [
+      "{status} · {count, plural, other {# بار ارسال دوباره}}",
+      "{status} · {count, plural, one {re-sent once} other {re-sent # times}}"
+    ],
+    "subscribed": ["رویدادهای این اشتراک", "Events of this subscription"],
+    "since-version": ["از نسخه‌ی {version}", "since {version}"],
+    "not-composed": [
+      "این سامانه دیگر این رویداد را ندارد.",
+      "This instance does not compose this event any more."
+    ],
+    "change-events": ["تغییر", "Change"]
   }
 }

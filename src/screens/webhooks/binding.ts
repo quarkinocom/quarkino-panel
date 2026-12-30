@@ -8,6 +8,7 @@ import type { Answer, Body } from "@/lib/api/shapes";
 import { formatDate, formatDateTime, metaLine } from "@/lib/format";
 import type { FormValues } from "@/lib/forms/types";
 import type {
+  ChoiceSource,
   FieldBinding,
   FieldBindings,
   FormBinding,
@@ -24,8 +25,11 @@ import { DeliveryDialog } from "./DeliveryDialog";
 import { EventsView } from "./EventsView";
 import { SchemaDialog } from "./SchemaDialog";
 import { SecretDialog, type Issued } from "./SecretDialog";
+import { SubscribedEvents } from "./SubscribedEvents";
+import { SubscriptionHistory } from "./SubscriptionHistory";
 import {
   stateOf,
+  statusChip,
   statusOf,
   type Delivery,
   type EventKind,
@@ -89,12 +93,23 @@ const list: ListBinding<Item> = {
   },
 };
 
+/** The three states the contract names, which no operation lists. */
+const statuses: ChoiceSource = {
+  operation: listWebhookEvents,
+  pick: () => ["PENDING", "DELIVERED", "FAILED"],
+  choice: (status: Delivery["status"], _page, _about, reading) => ({
+    value: status,
+    label: statusChip(status, reading).label,
+  }),
+};
+
 const deliveries: TableBlockBinding<Delivery> = {
   kind: "table",
   operation: listWebhookDeliveries,
   rowId: (one) => one.id,
   rowName: (one) => one.eventKey,
   empty: "no-deliveries",
+  narrowedBy: { key: "status", label: "status", all: "every-status", choices: statuses },
   columns: {
     ev: { value: (one) => one.eventKey },
     s: { value: (one, reading) => statusOf(one, reading) },
@@ -130,16 +145,15 @@ const detail: RecordBinding<Subscription> = {
           },
         ]
       : []),
-    ...(!one.enabled && one.disabledReason
-      ? [
-          {
-            label: reading.words(one.disabledReason === "gone" ? "reason-gone" : "reason-failing"),
-            tone: "neutral" as const,
-          },
-        ]
-      : []),
   ],
   blocks: {
+    callout: {
+      kind: "callout",
+      when: (one: Subscription) => one.enabled && one.failingSince !== null,
+      values: (one: Subscription, reading) => ({ when: day(one.failingSince, reading) ?? "" }),
+    },
+    "overview.history": { kind: "custom", Component: SubscriptionHistory },
+    "events.events-of-this-subscription": { kind: "custom", Component: SubscribedEvents },
     "overview.subscription": {
       kind: "fields",
       rows: {
@@ -205,6 +219,7 @@ const edit: FormDialogBinding<Subscription> = {
 
 const rotate: FormDialogBinding<Subscription> = {
   kind: "form",
+  overtaken: ["webhook.secret_rotated_meanwhile"],
   fields: { exp: { name: "expirePrevious" } },
   request: ({ expirePrevious }, _page, one) => ({
     params: { id: one.id },
@@ -245,6 +260,7 @@ export const binding: PageBinding = {
     test: { kind: "confirm", request: ({ id }: Target) => ({ params: { id } }) },
     resend: {
       kind: "confirm",
+      overtaken: ["webhook.delivery_pending"],
       request: ({ id }: Delivery) => ({ params: { deliveryId: id } }),
     },
     delivery: { kind: "custom", Component: DeliveryDialog },
