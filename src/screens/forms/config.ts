@@ -7,6 +7,7 @@ import {
   exportFormSubmissions,
   getForm,
   getFormField,
+  listFormFieldForms,
   listFormFields,
   listForms,
   listSubmissions,
@@ -27,6 +28,7 @@ export const config: PageConfig = {
     exportFormSubmissions,
     getForm,
     getFormField,
+    listFormFieldForms,
     listFormFields,
     listForms,
     listSubmissions,
@@ -57,8 +59,12 @@ export const config: PageConfig = {
       ],
       filters: [
         {
-          id: "created",
-          label: "views.list.filters.created.label",
+          id: "status",
+          label: "views.list.filters.status.label",
+        },
+        {
+          id: "label",
+          label: "views.list.filters.label.label",
         },
       ],
       columns: [
@@ -81,6 +87,11 @@ export const config: PageConfig = {
           id: "notify",
           label: "views.list.columns.notify.label",
           kind: "code",
+        },
+        {
+          id: "created",
+          label: "views.list.columns.created.label",
+          kind: "date",
         },
       ],
       card: {
@@ -167,7 +178,7 @@ export const config: PageConfig = {
           label: "views.edit.more.disable.label",
           icon: "pause",
           operation: updateForm,
-          to: "dialog:disable",
+          to: "dialog:disableUsed",
         },
         {
           id: "back-to-draft",
@@ -177,8 +188,8 @@ export const config: PageConfig = {
           toast: "views.edit.more.back-to-draft.toast",
         },
         {
-          id: "delete-form",
-          label: "views.edit.more.delete-form.label",
+          id: "delete-2",
+          label: "views.edit.more.delete-2.label",
           icon: "trash",
           tone: "danger",
           operation: deleteForm,
@@ -287,11 +298,17 @@ export const config: PageConfig = {
       ],
       side: [
         {
+          id: "questions-in-this-form",
+          type: "custom",
+          design: "questions",
+          title: "views.edit.side.questions-in-this-form.title",
+          note: "views.edit.side.questions-in-this-form.note",
+        },
+        {
           id: "where-this-form-is-used",
-          type: "list",
+          type: "custom",
+          design: "uses",
           title: "views.edit.side.where-this-form-is-used.title",
-          note: "views.edit.side.where-this-form-is-used.note",
-          items: [],
         },
       ],
       submit: {
@@ -374,10 +391,6 @@ export const config: PageConfig = {
           id: "active",
           label: "views.fields.filters.active.label",
         },
-        {
-          id: "created",
-          label: "views.fields.filters.created.label",
-        },
       ],
       columns: [
         {
@@ -421,6 +434,13 @@ export const config: PageConfig = {
           to: "view:field",
         },
         {
+          id: "forms-with-this-question",
+          label: "views.fields.rowActions.forms-with-this-question.label",
+          icon: "clipboard",
+          operation: listFormFieldForms,
+          to: "dialog:fieldForms",
+        },
+        {
           id: "retire",
           label: "views.fields.rowActions.retire.label",
           icon: "archive",
@@ -454,11 +474,20 @@ export const config: PageConfig = {
       title: "views.field.title",
       path: "/engagement/forms/fields/new",
       back: "fields",
+      actions: [
+        {
+          id: "forms-with-this-question",
+          label: "views.field.actions.forms-with-this-question.label",
+          icon: "clipboard",
+          operation: listFormFieldForms,
+          to: "dialog:fieldForms",
+        },
+      ],
       editPath: "/engagement/forms/fields/[id]",
       more: [
         {
-          id: "delete",
-          label: "views.field.more.delete.label",
+          id: "delete-2",
+          label: "views.field.more.delete-2.label",
           icon: "trash",
           tone: "danger",
           operation: deleteFormField,
@@ -573,6 +602,13 @@ export const config: PageConfig = {
           title: "views.field.side.an-edit-reaches-everywhere.title",
           tone: "warning",
           body: "views.field.side.an-edit-reaches-everywhere.body",
+          action: {
+            id: "see-the-forms",
+            label: "views.field.side.an-edit-reaches-everywhere.action.label",
+            icon: "clipboard",
+            operation: listFormFieldForms,
+            to: "dialog:fieldForms",
+          },
         },
       ],
       submit: {
@@ -624,13 +660,62 @@ export const config: PageConfig = {
       },
       toast: "dialogs.delete.toast",
     },
+    hasLeads: {
+      kind: "confirm",
+      tone: "danger",
+      title: "dialogs.hasLeads.title",
+      body: "dialogs.hasLeads.body",
+      confirm: {
+        id: "confirm",
+        label: "dialogs.hasLeads.confirm.label",
+        operation: updateForm,
+      },
+      toast: "dialogs.hasLeads.toast",
+    },
+    disableUsed: {
+      kind: "confirm",
+      icon: "pause",
+      title: "dialogs.disableUsed.title",
+      callout: {
+        tone: "warning",
+        body: "dialogs.disableUsed.callout.body",
+      },
+      confirm: {
+        id: "confirm",
+        label: "dialogs.disableUsed.confirm.label",
+        operation: updateForm,
+      },
+      toast: "dialogs.disableUsed.toast",
+    },
+    fieldForms: {
+      kind: "confirm",
+      icon: "clipboard",
+      title: "dialogs.fieldForms.title",
+      confirm: {
+        id: "confirm",
+        label: "dialogs.fieldForms.confirm.label",
+      },
+    },
+    fieldElsewhere: {
+      kind: "confirm",
+      tone: "danger",
+      icon: "alert",
+      title: "dialogs.fieldElsewhere.title",
+      body: "dialogs.fieldElsewhere.body",
+      confirm: {
+        id: "confirm",
+        label: "dialogs.fieldElsewhere.confirm.label",
+        operation: updateFormField,
+      },
+      toast: "dialogs.fieldElsewhere.toast",
+    },
     deleteField: {
       kind: "confirm",
       tone: "danger",
       title: "dialogs.deleteField.title",
       body: "dialogs.deleteField.body",
       callout: {
-        tone: "warning",
+        tone: "info",
         body: "dialogs.deleteField.callout.body",
       },
       confirm: {
@@ -645,6 +730,10 @@ export const config: PageConfig = {
       icon: "download",
       title: "dialogs.export.title",
       body: "dialogs.export.body",
+      callout: {
+        tone: "info",
+        body: "dialogs.export.callout.body",
+      },
       confirm: {
         id: "confirm",
         label: "dialogs.export.confirm.label",

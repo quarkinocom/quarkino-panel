@@ -9112,8 +9112,11 @@
             }
           },
           "filters": {
-            "created": {
-              "label": "Created"
+            "status": {
+              "label": "Status"
+            },
+            "label": {
+              "label": "Label"
             }
           },
           "columns": {
@@ -9128,6 +9131,9 @@
             },
             "notify": {
               "label": "Notifies"
+            },
+            "created": {
+              "label": "Created"
             }
           },
           "rowActions": {
@@ -9166,9 +9172,12 @@
             }
           },
           "side": {
-            "where-this-form-is-used": {
+            "questions-in-this-form": {
               "title": "Questions in this form",
               "note": "Each save of the questions replaces the whole set."
+            },
+            "where-this-form-is-used": {
+              "title": "Where this form is used"
             }
           },
           "more": {
@@ -9179,7 +9188,7 @@
               "label": "Back to draft",
               "toast": "Back to draft; the public address is closed"
             },
-            "delete-form": {
+            "delete-2": {
               "label": "Delete"
             }
           },
@@ -9192,7 +9201,7 @@
                 },
                 "slug": {
                   "label": "Address",
-                  "help": "Lower-case letters, digits and hyphens. Each form has an address of its own."
+                  "help": "Unique across the instance, even among forms you cannot see. Changing it breaks old links and case types that name it."
                 },
                 "description": {
                   "label": "Description"
@@ -9245,7 +9254,7 @@
               "fields": {
                 "honeypotKey": {
                   "label": "Hidden field name",
-                  "help": "A field people never see and robots fill. It must not match any question’s key, or every answer is silently thrown away."
+                  "help": "A field people never see and robots fill. It cannot be the key of a question in this form."
                 }
               }
             }
@@ -9299,9 +9308,6 @@
             },
             "active": {
               "label": "Active"
-            },
-            "created": {
-              "label": "Created"
             }
           },
           "columns": {
@@ -9325,6 +9331,9 @@
             "open-and-edit": {
               "label": "Open and edit"
             },
+            "forms-with-this-question": {
+              "label": "Forms with this question"
+            },
             "retire": {
               "label": "Retire",
               "toast": "Question retired"
@@ -9343,14 +9352,22 @@
         },
         "field": {
           "title": "New question",
+          "actions": {
+            "forms-with-this-question": {
+              "label": "Forms with this question"
+            }
+          },
           "side": {
             "an-edit-reaches-everywhere": {
               "title": "An edit reaches everywhere",
-              "body": "This question is shared by every form that uses it, and a change to it reaches all of them."
+              "body": "This question is shared by every organisation’s forms. See which forms have it before you edit.",
+              "action": {
+                "label": "See the forms"
+              }
             }
           },
           "more": {
-            "delete": {
+            "delete-2": {
               "label": "Delete"
             }
           },
@@ -9363,7 +9380,7 @@
                 },
                 "key": {
                   "label": "Key",
-                  "help": "Lower-case letters, digits and _, starting with a letter."
+                  "help": "Lower-case letters, digits and _, starting with a letter. While a form has this question its key stays; change the label instead."
                 },
                 "type": {
                   "label": "Type",
@@ -9413,7 +9430,7 @@
                 },
                 "isActive": {
                   "label": "Active",
-                  "help": "Retiring only tidies this list; it does not take the question out of forms."
+                  "help": "A retired question cannot be added to another form; forms that have it keep it."
                 }
               }
             }
@@ -9452,6 +9469,38 @@
           },
           "toast": "Form deleted"
         },
+        "hasLeads": {
+          "title": "This form cannot be deleted",
+          "body": "“{name}” has leads, and deleting it would delete them too. Disable it to close the address and keep the leads.",
+          "confirm": {
+            "label": "Disable instead"
+          },
+          "toast": "Form disabled"
+        },
+        "disableUsed": {
+          "title": "Disable “{name}”?",
+          "callout": {
+            "body": "The public address closes and earlier leads are kept. You can publish it again any time."
+          },
+          "confirm": {
+            "label": "Disable"
+          },
+          "toast": "Form disabled"
+        },
+        "fieldForms": {
+          "title": "Forms with “{name}”",
+          "confirm": {
+            "label": "Close"
+          }
+        },
+        "fieldElsewhere": {
+          "title": "This question cannot be deleted",
+          "body": "A form of another organisation uses it. Retire it instead: it cannot be added to a new form, and the forms that have it keep it.",
+          "confirm": {
+            "label": "Retire"
+          },
+          "toast": "Question retired"
+        },
         "deleteField": {
           "title": "Delete the question “{name}”?",
           "body": "Only a question that is in no form can be deleted, and it goes for good.",
@@ -9466,6 +9515,9 @@
         "export": {
           "title": "Export the leads of this form",
           "body": "Every lead of this form comes in one CSV file, with the contact columns and one column for each question. If the file takes a while, it is prepared in Exports.",
+          "callout": {
+            "body": "You do not hold the personal-data export right: names, emails, phones and answers are not in the file."
+          },
           "confirm": {
             "label": "Build the file"
           },
@@ -9516,7 +9568,19 @@
         "count-questions": "{count, plural, one {# question} other {# questions}}",
         "figure-drafts": "Drafts",
         "figure-published": "Published",
-        "figure-disabled": "Disabled"
+        "figure-disabled": "Disabled",
+        "use-content-type": "Content type “{name}”",
+        "use-content-type-body": "Its enquiries open with this form",
+        "use-helpdesk": "Helpdesk",
+        "use-helpdesk-body": "Its leads open tickets",
+        "used-nowhere": "Nothing kept in this instance asks for this form.",
+        "used-storefront": "Pages of the storefront that show it are not listed.",
+        "uses-unread": "Where the form is used could not be read.",
+        "leads": "{count, plural, =0 {No leads yet} one {# lead} other {# leads}}",
+        "see-leads": "See its leads",
+        "filter-every-type": "Any type",
+        "question-type": "Kind of question",
+        "own-forms-only": "Forms of your organisation only. Any change to the question shows in all of them."
       }
     },
     "layout-templates": {
