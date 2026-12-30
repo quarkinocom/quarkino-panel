@@ -124,10 +124,7 @@
     "failed-audit": ["گزارش رویدادها", "Audit log"],
     "close": ["بستن", "Close"],
     "change-window": ["تغییر در تنظیمات", "Change in Settings"],
-    "change-window-of": [
-      "تغییر بازه‌ی {table} در تنظیمات",
-      "Change the window of {table} in Settings"
-    ]
+    "change-window-of": ["تغییر در تنظیمات: {table}", "Change in Settings: {table}"]
   },
   "add": [
     {
