@@ -378,10 +378,10 @@ test("a schedule's page names its last run, a skipped one too, with what it deli
   assert.ok(screen.getByText(/Skipped · 0 delivered, 1 refused\. It was not sent\. its creator/));
 });
 
-test("in Persian a report the panel knows is named and described in Persian", async () => {
+test("in Persian a report is named and described in the server's Persian", async () => {
   show(<ReportsScreen view="list" />, { locale: "fa" });
   const row = await screen.findByRole("row", { name: /پرفروش‌ها/ });
-  assert.ok(within(row).getByText(/سفارش‌های لغوشده حساب نمی‌شوند/));
+  assert.ok(within(row).getByText("پرفروش‌ترین‌های این بازه."));
   assert.equal(screen.queryByText("Best sellers"), null);
   assert.equal(screen.queryByText("What sold most in the window."), null);
 });
@@ -413,7 +413,7 @@ test("a report's description is cut to one line, and kept whole for a hover", as
   show(<ReportsScreen view="list" />);
   const row = await screen.findByRole("row", { name: /Best sellers/ });
   // The words are isolated in their own direction; the line around them is what is cut.
-  const description = within(row).getByText(/Cancelled orders are left out/).parentElement!;
+  const description = within(row).getByText("What sold most in the window.").parentElement!;
   assert.ok(description.className.includes("line-clamp-1"));
   assert.equal(description.getAttribute("title"), description.textContent);
 });

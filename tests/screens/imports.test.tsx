@@ -185,10 +185,9 @@ test("the screen is Persian for a Persian reader", async () => {
   assert.ok(await screen.findByRole("row", { name: /قیمت‌ها/ }));
 });
 
-test("in Persian an importer the panel knows is named in Persian, and one it does not keeps its own name", async () => {
+test("in Persian an importer is named in the server's Persian", async () => {
   renderScreen(list, { ...as, locale: "fa" });
   assert.ok(await screen.findByRole("row", { name: /قیمت‌ها/ }));
   assert.equal(screen.queryByText("Prices"), null);
-  // "catalog.redirects" is not a key the panel knows, so the server's word stands.
-  assert.ok(screen.getByRole("row", { name: /Redirects/ }));
+  assert.ok(screen.getByRole("row", { name: /ریدایرکت‌ها/ }));
 });
