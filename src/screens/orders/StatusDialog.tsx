@@ -22,15 +22,17 @@ import { usePage, useRecord } from "@/lib/pages/PageProvider";
 import { shippedName } from "@/lib/pages/shipped";
 
 import { SHIPPED_MOVES } from "../order-workflow/workflow";
+import { CancelOrder } from "./CancelDialog";
 import { statusFields } from "./dialog-fields";
 import { DialogForm, takenOver } from "./DialogForm";
 import { gatewaySilent } from "./money-back";
-import { amount, stateChip, text, type ListedOrder } from "./orders";
+import { amount, stateChip, text, type ListedOrder, type Order } from "./orders";
 
 const WORKFLOW: RecordSource<Answer<"getOrderWorkflow">> = { operation: getOrderWorkflow };
 
 /** What ends an order may take its money back, by the category its owner gave it. */
 const ENDS = ["CANCELLED", "REFUNDED"];
+const isCancelled = (category: string | null | undefined) => category === "CANCELLED";
 
 /** The guard that has an operator say why: a cancel of somebody else's order. */
 const SAYS_WHY = "guard.customer_confirmed";
@@ -137,6 +139,17 @@ export function StatusDialog({ record, onClose }: CustomDialogProps) {
   if (confirming && asked) {
     const status = text(asked.status);
     const ends = ENDS.includes(stateOf(status)?.category ?? "");
+    if (isCancelled(stateOf(status)?.category)) {
+      const { status: to, ...more } = requestOf(asked, order.status);
+      return (
+        <CancelOrder
+          order={now.record?.order ?? (order as Order)}
+          to={to}
+          more={more}
+          onClose={onClose}
+        />
+      );
+    }
     const title = words("move-money-title", {
       number: order.orderNumber,
       state: nameOf(status),

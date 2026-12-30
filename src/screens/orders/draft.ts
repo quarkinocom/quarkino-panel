@@ -1,6 +1,7 @@
 "use client";
 import { isAppError, type AppError } from "@/lib/api/app-error";
 import type { Operation } from "@/lib/api/operations";
+import type { Answer } from "@/lib/api/shapes";
 import type { RequestParts } from "@/lib/pages/binding";
 import { usePage } from "@/lib/pages/PageProvider";
 
@@ -8,6 +9,10 @@ import type { Order, OrderLine } from "./orders";
 
 /** A draft as it was read, with the version every change to it is made from. */
 export type Draft = Pick<Order, "id" | "version">;
+
+/** The draft its page shows: what is wrong with it, and what fell off it, beside the order. */
+export type ReadDraft = Order &
+  Partial<Pick<Answer<"getOrderDraft">, "problems" | "couponsDropped">>;
 
 /** One of its lines, with the whole draft it was read in. */
 export type DraftLine = OrderLine & { draft: Order };

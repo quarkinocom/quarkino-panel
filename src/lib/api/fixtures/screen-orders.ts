@@ -6,12 +6,15 @@ import {
   getOrderEditPolicy,
   handoverOrder,
   listFiscalDocuments,
+  listOrderDeliveries,
   listOrderPaymentLinks,
   listOrderReopens,
   listOrders,
   mintOrderPaymentLink,
   recordOrderPayment,
+  recordOrderPaymentReturn,
   refundOrder,
+  refundOrderExcess,
   releaseOrderCoupon,
   renderFiscalDocument,
   reopenOrder,
@@ -130,6 +133,25 @@ const order = (id: string, orderNumber: string, status: string, more: Partial<Or
 
 const NOW = "2026-12-20T08:00:00.000Z";
 
+type Refund = Order["refunds"][number];
+const refund = (id: string, amountCents: number, more: Partial<Refund>): Refund => ({
+  id,
+  amountCents,
+  at: "2026-12-11T09:00:00.000Z",
+  currency: "IRT",
+  destination: "original_method",
+  failureReason: null,
+  method: { key: "card", label: "Bank card" },
+  outcome: "SUCCEEDED",
+  recordedByActorId: null,
+  reference: null,
+  resolvedByActorId: null,
+  source: "GATEWAY",
+  status: "succeeded",
+  transactionId: null,
+  ...more,
+});
+
 /** Invented orders and people: nothing here is anybody's. */
 const seedOrders = (): Order[] => [
   order("ord_1", "QK-10482", "paid", {
@@ -151,6 +173,10 @@ const seedOrders = (): Order[] => [
     paidAt: "2026-12-19T07:25:00.000Z",
     invoiceNumber: "INV-2026-000812",
     shippingMethodTitle: "Store courier",
+    deliverySlot: { date: "2026-12-24", startTime: "16:00", endTime: "20:00" },
+    deliveryFormAnswers: [
+      { key: "who", label: "If you are out, who may take it?", type: "text", value: "The doorman" },
+    ],
     refundSupported: true,
     events: [
       {
@@ -246,6 +272,59 @@ const seedOrders = (): Order[] => [
     paidCents: 2_190_000,
     createdAt: "2026-11-23T08:00:00.000Z",
     closedAt: "2026-12-10T08:00:00.000Z",
+  }),
+  // Paid twice, and then a line came off it: part goes back through the gateway.
+  order("ord_over", "QK-10466", "paid", {
+    email: null,
+    phone: "+989120000002",
+    shipTo: address("Maryam", "Hosseini", { phone: "+989120000002" }),
+    lines: [line("line_20", "Stone bowl", 1_110_000, { reference: "REF-0957" })],
+    subtotalCents: 1_110_000,
+    shippingCents: 140_000,
+    totalCents: 1_250_000,
+    paidCents: 1_600_000,
+    paidAt: "2026-12-16T08:10:00.000Z",
+    createdAt: "2026-12-16T08:00:00.000Z",
+    refundSupported: true,
+    shippingMethodTitle: "Store courier",
+    deliverySlot: { date: "2026-12-24", startTime: "09:00", endTime: "12:00" },
+    settlement: {
+      owedCents: 0,
+      refundableCents: 350_000,
+      gatewayRefundableCents: 300_000,
+      handReturnableCents: 50_000,
+    },
+    moneyByHand: { heldCents: 1_300_000, dueCents: 50_000 },
+  }),
+  // Money is still to be given back by hand, and one refund was never answered.
+  order("ord_due", "QK-10290", "delivered", {
+    email: "ali@example.test",
+    shipTo: address("Ali", "Nouri"),
+    lines: [line("line_21", "Oak desk", 2_400_000)],
+    subtotalCents: 2_400_000,
+    totalCents: 2_400_000,
+    paidCents: 2_400_000,
+    refundedCents: 500_000,
+    paidAt: "2026-11-09T08:10:00.000Z",
+    createdAt: "2026-11-09T08:00:00.000Z",
+    refundSupported: true,
+    moneyByHand: { heldCents: 200_000, dueCents: 200_000 },
+    refunds: [
+      refund("rfd_1", 380_000, { reference: "refund-ref-1" }),
+      refund("rfd_2", 640_000, {
+        outcome: "FAILED",
+        status: "failed",
+        source: null,
+        failureReason: "The card has expired.",
+      }),
+      refund("rfd_3", 640_000, { outcome: "ERROR", status: "pending", source: null }),
+      refund("rfd_4", 120_000, {
+        method: { key: "cash", label: "Cash" },
+        destination: "other_method",
+        source: "BY_HAND",
+        transactionId: "txn_cash",
+      }),
+    ],
   }),
 ];
 
@@ -459,6 +538,8 @@ export function orderAnswers(): FixtureAnswer[] {
   /** Only the read of one order says who took the goods, and whether its money can go back. */
   const listed = (one: Order): Row<"listOrders", "orders"> => {
     const { refunds: _refunds, events, ...row } = one;
+    delete row.settlement;
+    delete row.moneyByHand;
     delete row.handedOverTo;
     delete row.handedOverByUserId;
     delete row.refundSupported;
@@ -471,6 +552,17 @@ export function orderAnswers(): FixtureAnswer[] {
     return listed(next);
   };
   const owedOn = (one: Order) => Math.max(0, one.totalCents - (one.paidCents ?? 0));
+  /** An order as its own page reads it, with its money settled. */
+  const settled = (one: Order): Order => ({
+    ...one,
+    settlement: one.settlement ?? {
+      owedCents: one.cancelledAt ? 0 : owedOn(one),
+      refundableCents: 0,
+      gatewayRefundableCents: 0,
+      handReturnableCents: 0,
+    },
+    moneyByHand: one.moneyByHand ?? { heldCents: 0, dueCents: 0 },
+  });
   const refuseIt = (key: string, message: string) => refuse(409, "CONFLICT", key, message);
   /** One order changed, or the refusal that says why not. */
   const change = (
@@ -530,7 +622,7 @@ export function orderAnswers(): FixtureAnswer[] {
                 methodKey: null,
               }
             : null;
-        return ok({ order: found, availableMoves, payment });
+        return ok({ order: settled(found), availableMoves, payment });
       },
     ],
     [
@@ -569,6 +661,7 @@ export function orderAnswers(): FixtureAnswer[] {
           }
           return {
             status: move.toKey!,
+            ...(move.toKey === "cancelled" && { cancelledAt: NOW }),
             trackingCode: (body.trackingCode as string | undefined) ?? found.trackingCode,
             estimatedDeliveryAt:
               (body.estimatedDeliveryAt as string | undefined) ?? found.estimatedDeliveryAt,
@@ -601,6 +694,103 @@ export function orderAnswers(): FixtureAnswer[] {
             ? { status: "refunded", paymentStatus: "REFUNDED", refundSupported: false }
             : refuse(422, "VALIDATION_FAILED", "order.only_paid_refundable", "It is not paid."),
         ),
+    ],
+    [
+      refundOrderExcess,
+      ({ params }) => {
+        const found = find(params.id);
+        if (!found) return missing();
+        const { settlement } = settled(found);
+        const amountCents = settlement?.gatewayRefundableCents ?? 0;
+        if (!settlement || amountCents === 0)
+          return refuseIt("order_payment.no_excess_held", "There is nothing to give back.");
+        const left = {
+          ...settlement,
+          gatewayRefundableCents: 0,
+          refundableCents: settlement.refundableCents - amountCents,
+        };
+        keep({ ...found, settlement: left });
+        return ok({ amountCents, settlement: left, status: found.paymentStatus });
+      },
+    ],
+    [
+      recordOrderPaymentReturn,
+      ({ params, body }) => {
+        const found = find(params.id);
+        if (!found) return missing();
+        const key = String(body.idempotencyKey ?? "");
+        if (key && recorded.has(key)) return ok(recorded.get(key), 201);
+        const amountCents = Number(body.amountCents);
+        const held = found.moneyByHand?.heldCents ?? 0;
+        if (amountCents > held) {
+          return refuse(
+            422,
+            "VALIDATION_FAILED",
+            "order_payment.return_exceeds_held",
+            "No more than that is held.",
+          );
+        }
+        const less = (cents = 0) => Math.max(0, cents - amountCents);
+        const { settlement } = settled(found);
+        keep({
+          ...found,
+          moneyByHand: {
+            heldCents: held - amountCents,
+            dueCents: less(found.moneyByHand?.dueCents),
+          },
+          settlement: settlement && {
+            ...settlement,
+            handReturnableCents: less(settlement.handReturnableCents),
+            refundableCents: less(settlement.refundableCents),
+          },
+        });
+        const answer = {
+          transactionId: `txn_back_${recorded.size + 1}`,
+          paidCents: found.paidCents ?? 0,
+          status: found.paymentStatus,
+        };
+        if (key) recorded.set(key, answer);
+        return ok(answer, 201);
+      },
+    ],
+    [
+      listOrderDeliveries,
+      (request) => {
+        // The samples are due on the first day asked about, whenever that is.
+        const day = String(request.query.from);
+        const rows = orders.flatMap((one): Row<"listOrderDeliveries", "deliveries">[] =>
+          one.deliverySlot
+            ? [
+                {
+                  date: day,
+                  startTime: one.deliverySlot.startTime,
+                  endTime: one.deliverySlot.endTime,
+                  slotId: "slt_morning",
+                  slotLabel: "Morning",
+                  methodId: "mth_courier",
+                  methodTitle: "Store courier",
+                  recipient: one.shipTo ? `${one.shipTo.firstName} ${one.shipTo.lastName}` : null,
+                  phone: one.shipTo?.phone ?? null,
+                  secondPhone: one.shipTo?.secondPhone ?? null,
+                  address: one.shipTo?.address1 ?? null,
+                  city: one.shipTo?.city ?? null,
+                  cityName: one.shipTo?.cityName ?? null,
+                  provinceName: one.shipTo?.provinceName ?? null,
+                  divisionId: one.shipTo?.divisionId ?? null,
+                  latitude: one.shipTo?.latitude ?? null,
+                  longitude: one.shipTo?.longitude ?? null,
+                  order: {
+                    id: one.id,
+                    orderNumber: one.orderNumber,
+                    status: one.status,
+                    paymentStatus: one.paymentStatus,
+                  },
+                },
+              ]
+            : [],
+        );
+        return paged("deliveries", rows, request);
+      },
     ],
     [
       closeOrder,
@@ -697,7 +887,15 @@ export function orderAnswers(): FixtureAnswer[] {
         ];
         const { id, amountCents = 0, expiresAt } = link;
         return ok(
-          { link: { id, amountCents, expiresAt, token: `example-token-${made}`, url: null } },
+          {
+            link: {
+              id,
+              amountCents,
+              expiresAt,
+              token: `example-token-${made}`,
+              url: `https://shop.example.test/pay/example-token-${made}`,
+            },
+          },
           201,
         );
       },

@@ -128,6 +128,8 @@ export const experimentalOperations: readonly string[] = [
   "estimateBulkTranslation",
   "startBulkTranslation",
   "getBulkTranslation",
+  // How a draft may be sent, and for how much: any other method is refused.
+  "listOrderDraftShippingOptions",
   // The whole of the service clients screen.
   "listServiceClients",
   "getServiceClient",

@@ -292,6 +292,8 @@ export interface ListBinding<Row> extends RowSource<Row> {
   needsSearch?: string;
   /** The filter `needsSearch` waits for, where it is not the search box: a key of `ListQuery.filters`. */
   waitsFor?: string;
+  /** `needsSearch` waits for both ends of the list's days instead: the operation answers none without. */
+  waitsForDays?: true;
   bulk?: BulkBinding;
   /**
    * Beside the list's title, as a record's chips are beside its own. Hidden from
@@ -613,8 +615,13 @@ export interface ActionBinding<T> {
   undo?(record: T, page: PageParams): RequestParts;
   /** For an action that leads to a page: what its address carries along. */
   query?(record: T, page: PageParams): Record<string, string>;
-  /** Another screen's page, for an action that opens one. `null` where this record has none. */
+  /**
+   * Another screen's page, for an action that opens one, or an address outside the
+   * panel: a phone number, a map. `null` where this record has none.
+   */
   href?(record: T, page: PageParams): string | null;
+  /** What it puts on the clipboard, and nothing is sent. `null` where this record has none. */
+  copies?(record: T, reading: Reading): string | null;
   /**
    * For a switch's action this record does not have: why it keeps its state. The
    * switch is then drawn at full strength, read-only, with this as its description,
