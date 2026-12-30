@@ -309,6 +309,7 @@ const GROUPS: [key: string, icon: string, en: string, fa: string, items: Row[]][
       ["system.retention", "archive", "/system/retention", "Data retention", "نگه‌داری داده"],
       ["system.realtime", "activity", "/system/realtime", "Live connections", "اتصال‌های زنده"],
       ["system.instance", "settings", "/system/instance", "Instance", "سامانه"],
+      ["system.languages", "languages", "/system/languages", "Languages", "زبان‌ها"],
     ],
   ],
 ];

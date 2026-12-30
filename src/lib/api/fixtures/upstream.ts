@@ -45,6 +45,8 @@ export const FIXTURE_OPERATOR = {
     "media:manage",
     "users:manage",
     "instance:manage",
+    "locales:manage",
+    "messages:manage",
     "orders:manage",
     "order_desk:manage",
     "history:search",

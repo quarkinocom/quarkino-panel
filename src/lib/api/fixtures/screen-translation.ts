@@ -9,7 +9,6 @@ import {
   getTranslationMemorySavings,
   getTranslationReview,
   importGlossaryTerms,
-  getLocaleDefaultImpact,
   listGlossaryTerms,
   listTranslatableTypes,
   listTranslationMemory,
@@ -287,19 +286,6 @@ export function translationAnswers(): FixtureAnswer[] {
               translatedAs: "fields",
               fields: (Object.values(own)[0] ?? []).map(({ field, kind }) => ({ field, kind })),
             })),
-          ],
-        }),
-    ],
-    [
-      getLocaleDefaultImpact,
-      ({ query }) =>
-        ok({
-          locale: String(query.default),
-          isDefault: query.default === SOURCE,
-          enabled: true,
-          types: [
-            { entityType: "entry", groups: 342, withoutLocale: 118 },
-            { entityType: "document", groups: null, withoutLocale: null },
           ],
         }),
     ],

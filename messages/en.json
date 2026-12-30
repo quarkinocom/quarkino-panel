@@ -32020,6 +32020,101 @@
           }
         }
       }
+    },
+    "languages": {
+      "title": "Languages",
+      "views": {
+        "list": {
+          "title": "Languages",
+          "subtitle": "Which languages the instance answers in, and which one when nobody asked. Developer tier only.",
+          "actions": {
+            "reload": {
+              "label": "Reload"
+            }
+          }
+        }
+      },
+      "dialogs": {
+        "impact": {
+          "title": "Make {language} the default language?",
+          "body": "Anyone who has not chosen a language is answered in this one from the next request. The site’s default language changes too.",
+          "confirm": {
+            "label": "Make default"
+          },
+          "toast": "{language} is now the default"
+        },
+        "save": {
+          "title": "Save the languages",
+          "callout": {
+            "body": "If a colleague saves at the same time, the last save wins. The change is seen from the next request."
+          },
+          "confirm": {
+            "label": "Save"
+          },
+          "toast": "Languages saved"
+        },
+        "units": {
+          "title": "{language} ({code}) coverage",
+          "confirm": {
+            "label": "Close"
+          }
+        }
+      },
+      "words": {
+        "on-count": "{count, number} on",
+        "default-is": "Default: {language}",
+        "about": "The enabled languages and the default are saved together. Switching a language off deletes nothing: its content stays and comes back when you switch it on.",
+        "known": "Languages this instance knows",
+        "language": "Language",
+        "code": "Code",
+        "source": "Source",
+        "coverage": "Message coverage",
+        "default": "Default",
+        "on": "On",
+        "rtl": "Right to left",
+        "ltr": "Left to right",
+        "fallback": "the fallback",
+        "source-kernel": "Kernel",
+        "source-directory": "Directory",
+        "source-module": "Module {module}",
+        "translated": "{translated, number} of {keys, number}",
+        "units-of": "{language}: coverage by unit",
+        "make-default": "Make it the default",
+        "make-default-of": "Make {language} the default",
+        "held": "The default stays on. Make another language the default first.",
+        "coverage-note": "Coverage counts the system’s own messages, not your content. A message a language lacks is answered in {fallback}, even when that language is off.",
+        "need-another": "Need another language?",
+        "unknown-title": "A language the build does not know is not listed",
+        "unknown-body": "Add its files to the languages folder and restart the instance.",
+        "sentences-title": "The system’s own sentences",
+        "sentences-body": "Reword any of them on the Messages page.",
+        "open-messages": "Messages",
+        "unsaved": "{count, plural, one {# unsaved change} other {# unsaved changes}}",
+        "discard": "Discard",
+        "save": "Save languages",
+        "changes": "What changes",
+        "no-changes": "The languages are like this already; there is nothing to save.",
+        "goes-on": "{language} is switched on",
+        "goes-on-missing": "{language} is switched on; {count, plural, one {# of its messages still comes} other {# of its messages still come}} in {fallback}",
+        "goes-off": "{language} is switched off; people whose account language it is see {default}. Its content and people’s choices are kept.",
+        "default-stays": "The default stays {language}",
+        "left-out": "{without, number} of {groups, number} {type} have no {language} version. Readers asking for a language they lack will get nothing.",
+        "impact": "What is left without a fallback",
+        "kind": "Type",
+        "total": "Total",
+        "without": "Without {language}",
+        "not-counted": "Not counted",
+        "type": {
+          "entry": "entries",
+          "document": "documents"
+        },
+        "impact-note": "A count of this moment; it does not block the change. An organisation with a default language of its own keeps it.",
+        "impact-pending": "Switches you changed and did not save are not sent with this.",
+        "units-translated": "Translated",
+        "units-fallback": "Answered in {fallback}",
+        "each-unit": "Each unit",
+        "units-note": "Complete the missing units in the language files, or write single sentences on the Messages page."
+      }
     }
   }
 }
