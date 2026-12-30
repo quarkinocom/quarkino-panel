@@ -1,0 +1,101 @@
+# The journeys that write, on a core of their own: the release named below is started
+# with its demo data, the panel is built and pointed at it, and both are thrown away.
+# Nothing here touches a stage or anybody's data, and nothing gates a merge on it.
+name: Journeys
+
+on:
+  workflow_dispatch:
+    inputs:
+      core:
+        description: The core's tag
+        default: v1.0.0-rc.7
+  push:
+    branches: ["journeys/**"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: journeys-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  journeys:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: quarkino_demo
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U postgres" --health-interval 5s --health-retries 20
+      redis:
+        image: redis:7-alpine
+        ports: ["6379:6379"]
+        options: --health-cmd "redis-cli ping" --health-interval 5s --health-retries 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+      - uses: actions/checkout@v7
+        with:
+          repository: quarkinocom/quarkino-core
+          ref: ${{ inputs.core || 'v1.0.0-rc.7' }}
+          path: .core
+          persist-credentials: false
+      - name: Install both, and a browser
+        run: |
+          (cd .core && npm ci --no-audit --no-fund --prefer-offline) &
+          core=$!
+          npx playwright install --with-deps chromium &
+          browser=$!
+          npm run build &
+          build=$!
+          wait $core && wait $browser && wait $build
+      - name: Start the core with its demo data
+        working-directory: .core
+        run: |
+          # Made for this run and gone with it.
+          {
+            echo NODE_ENV=development
+            echo PORT=4000
+            echo DATABASE_URL=postgresql://postgres:postgres@localhost:5432/quarkino_demo
+            echo REDIS_URL=redis://localhost:6379
+            echo COOKIE_DOMAIN=localhost
+            echo PUBLIC_APP_URL=http://localhost:4000
+            echo PUBLIC_WEB_URL=http://localhost:3000
+            echo CORS_ORIGIN=http://localhost:4311
+            echo EMAIL_FROM=no-reply@example.com
+            echo ADMIN_EMAIL=owner@example.test
+            echo MEDIA_LOCAL_ROOT="$RUNNER_TEMP/media"
+            echo TRUST_PROXY=loopback
+            for name in JWT_SECRET COOKIE_SECRET OTP_PEPPER; do echo "$name=$(openssl rand -hex 32)"; done
+            echo ENCRYPTION_KEY="$(openssl rand -base64 32)"
+          } > .env
+          npx prisma generate
+          npx prisma migrate deploy
+          ALLOW_DEMO_SEED=1 npm run --silent demo > "$RUNNER_TEMP/demo.txt" 2>&1 || { tail -40 "$RUNNER_TEMP/demo.txt"; exit 1; }
+          email=$(grep -m1 -A2 'Sign in at' "$RUNNER_TEMP/demo.txt" | sed -n 2p | xargs)
+          password=$(grep -m1 -A2 'Sign in at' "$RUNNER_TEMP/demo.txt" | sed -n 3p | xargs)
+          echo "::add-mask::$password"
+          grep -m1 -o 'QUARKINO_MODULES=.*' "$RUNNER_TEMP/demo.txt" >> .env
+          echo "CORE_OWNER_EMAIL=$email" >> "$GITHUB_ENV"
+          echo "CORE_OWNER_PASSWORD=$password" >> "$GITHUB_ENV"
+          npm run --silent build
+          nohup node dist/server.js > "$RUNNER_TEMP/core.log" 2>&1 &
+          nohup node dist/worker.js > "$RUNNER_TEMP/worker.log" 2>&1 &
+          for i in $(seq 60); do curl -sf localhost:4000/health > /dev/null && break; sleep 1; done
+          curl -s localhost:4000/health || { tail -40 "$RUNNER_TEMP/core.log"; exit 1; }
+      - name: Start the panel against it
+        run: |
+          API_BACKEND=quarkino API_BASE_URL=http://localhost:4000 SESSION_COOKIES_OVER_HTTP=1 PORT=4311 \
+            nohup npm start > "$RUNNER_TEMP/panel.log" 2>&1 &
+          for i in $(seq 60); do curl -sf localhost:4311/signin > /dev/null && break; sleep 1; done
+      - name: The journeys
+        run: npx playwright test -c playwright.core.config.ts
+      - name: What the core and the panel said
+        if: failure()
+        run: |
+          grep -iE '"level":(50|60)|error' "$RUNNER_TEMP/core.log" | tail -30 | cut -c1-600
+          tail -20 "$RUNNER_TEMP/panel.log" | cut -c1-400
