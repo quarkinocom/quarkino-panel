@@ -78,6 +78,11 @@ const attempt = (email: string, at: string, more: Partial<Attempt>): Attempt => 
 const attempts: Attempt[] = [
   attempt("admin@example.com", "2026-12-20T10:40:00.000Z", { failureReason: "bad_password" }),
   attempt("root@example.com", "2026-12-20T10:39:00.000Z", { failureReason: "unknown_account" }),
+  attempt("sara@example.com", "2026-12-20T09:40:00.000Z", {
+    failureReason: "twofa_required",
+    method: "webauthn",
+    ipAddress: "2001:db8:1:2::9",
+  }),
   attempt("negar@example.com", "2026-12-20T09:10:00.000Z", {
     context: "customer",
     success: true,
@@ -142,6 +147,12 @@ export function securityAnswers(): FixtureAnswer[] {
           automaticThisWeek: 12,
           manualThisWeek: 2,
           weeklyDailyAverage: 2,
+          timeZone: "Asia/Tehran",
+          daily: [1, 1, 2, 1, 2, 1, 6].map((count, index) => ({
+            date: `2026-12-${14 + index}`,
+            automatic: count - (index === 6 ? 2 : 0),
+            manual: index === 6 ? 2 : 0,
+          })),
         };
         return ok(overview);
       },
@@ -158,6 +169,23 @@ export function securityAnswers(): FixtureAnswer[] {
             "Give an address or a range, not both.",
           );
         }
+        const cidr = typeof rest.cidr === "string" ? rest.cidr : "";
+        const reasons = [
+          ...(address === "192.0.2.77" ? ["own_address"] : []),
+          ...(cidr && Number(cidr.split("/")[1]) < (cidr.includes(":") ? 32 : 16)
+            ? ["very_wide"]
+            : []),
+        ];
+        if (reasons.length > 0 && body.confirm !== true) {
+          return refuse(
+            409,
+            "CONFLICT",
+            "ip_block.must_confirm",
+            "This block covers your own address or a very wide range. Confirm it to go on.",
+            { reasons },
+          );
+        }
+        delete rest.confirm;
         const made = block(`blk_${blocks.length + 1}`, {
           ...(rest as Partial<Block>),
           addressHash: address ? "a1b2c3d4" : null,

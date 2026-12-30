@@ -4,13 +4,16 @@ import type { FormDialogBinding, ListBinding, PageBinding } from "@/lib/pages/bi
 
 import { readUserAgent } from "../my-account/user-agent";
 import { AttemptDialog } from "./AttemptDialog";
+import { AttemptsKept } from "./AttemptsKept";
+import { blockFields } from "./block-fields";
+import { BlockDialog } from "./BlockDialog";
 import { BlockPage } from "./BlockPage";
 import {
   ATTEMPTS,
+  EVERY_ACTION,
   makerChip,
   resultChip,
   signalChips,
-  stateChip,
   stateOf,
   targetOf,
   type Attempt,
@@ -29,12 +32,17 @@ const blocks: ListBinding<Block> = {
   counts: [{ words: "count-total" }],
   columns: {
     who: { value: targetOf },
+    act: {
+      value: ({ action }, { words }) => (action === EVERY_ACTION ? words("every-action") : action),
+    },
     by: { value: makerChip },
     n: { value: ({ offenceCount }) => offenceCount, sort: "offenceCount" },
     reason: { value: ({ reason }) => reason },
     ends: { value: ({ expiresAt }) => expiresAt, sort: "expiresAt" },
   },
   filters: {
+    action: { key: "action", choices: blockFields.action!.choices! },
+    created: { key: "created", range: true },
     "made-by": {
       key: "createdByKind",
       options: ({ words }) => [
@@ -86,41 +94,12 @@ const attempts: ListBinding<Attempt> = {
         { value: "customer", label: words("customer") },
       ],
     },
+    when: { key: "created", range: true },
   },
+  Above: AttemptsKept,
 };
 
 const text = (value: unknown) => String(value ?? "").trim();
-
-/** An address or a range, v4 or v6. The server checks a range and takes any address. */
-const OCTET = "(?:25[0-5]|2[0-4]\\d|1?\\d?\\d)";
-export const TARGET = `^(?:${OCTET}(?:\\.${OCTET}){3}|[0-9a-fA-F]*:[0-9a-fA-F:.]*)(?:/\\d{1,3})?$`;
-
-const block: FormDialogBinding<Partial<Attempt & Block> | undefined> = {
-  kind: "form",
-  fields: {
-    cidr: {
-      name: "target",
-      errors: ["address", "cidr"],
-      rules: { minLength: 3, maxLength: 49, pattern: TARGET },
-    },
-    expiresAt: { name: "expiresAt" },
-    reason: { name: "reason", rules: { maxLength: 500 } },
-    note: { name: "note", rules: { maxLength: 1000 } },
-  },
-  // Opened from an attempt or from an earlier block, it starts from what that was about.
-  initial: (about) => ({ target: about?.ipAddress ?? about?.cidr ?? "" }),
-  request: (values) => {
-    const target = text(values.target);
-    return {
-      body: {
-        ...(target.includes("/") ? { cidr: target } : { address: target }),
-        expiresAt: String(values.expiresAt),
-        reason: text(values.reason),
-        note: text(values.note) || null,
-      } satisfies Body<"createIpBlock">,
-    };
-  },
-};
 
 const lift: FormDialogBinding<Block> = {
   kind: "form",
@@ -130,6 +109,7 @@ const lift: FormDialogBinding<Block> = {
     // Left out, the block keeps the note it has.
     body: (text(note) ? { note: text(note) } : {}) satisfies Body<"liftIpBlock">,
   }),
+  overtaken: ["ip_block.already_lifted"],
 };
 
 export const binding: PageBinding = {
@@ -142,7 +122,15 @@ export const binding: PageBinding = {
   },
   actions: {
     "lift-the-block": { when: (one: Block) => stateOf(one) === "active" },
+    // The row keeps the short form: this is for matching it with a server's own log.
+    "copy-the-full-hash": { copies: ({ addressHash }: Block) => addressHash ?? null },
     "block-this-address": { when: ({ ipAddress }: Attempt) => Boolean(ipAddress) },
   },
-  dialogs: { block, lift, attempt: { kind: "custom", Component: AttemptDialog } },
+  dialogs: {
+    block: { kind: "custom", Component: BlockDialog },
+    // Its second question, which it asks itself.
+    blockWide: { kind: "custom", Component: BlockDialog },
+    lift,
+    attempt: { kind: "custom", Component: AttemptDialog },
+  },
 };

@@ -9,7 +9,7 @@ export type Attempt = Answer<"listLoginAttempts">["items"][number];
 export type Overview = Answer<"getIpBlockOverview">;
 export type Policies = Answer<"listSensitiveActions">;
 
-/** The one action a block is enforced for. */
+/** A block of every action; any other closes that one alone. */
 export const EVERY_ACTION = "*";
 
 /** A single address is kept hashed, so only a range has anything to be called by. */
@@ -57,6 +57,8 @@ const FAILURES = new Set([
   "challenge_reused",
   "otp_failed",
 ]);
+/** Not a refusal: the door is waiting for one thing more. */
+const WAITING = new Set(["twofa_required", "risk_challenged"]);
 const SIGNALS = new Set(["new_ip", "new_device", "failure_run"]);
 
 export function resultChip({ success, failureReason }: Attempt, { words }: Reading): Chip {
@@ -64,7 +66,7 @@ export function resultChip({ success, failureReason }: Attempt, { words }: Readi
   if (!failureReason) return { label: words("failed"), tone: "danger" };
   return {
     label: FAILURES.has(failureReason) ? words(`failure.${failureReason}`) : failureReason,
-    tone: "danger",
+    tone: WAITING.has(failureReason) ? "info" : "danger",
   };
 }
 
@@ -72,7 +74,7 @@ export const signalChips = ({ signals = [] }: Attempt, { words }: Reading): Chip
   signals.map((signal) => ({
     label: SIGNALS.has(signal) ? words(`signal.${signal}`) : signal,
     // The other two happen to anybody with a new phone.
-    tone: signal === "failure_run" ? "warning" : "neutral",
+    tone: signal === "failure_run" ? "danger" : "neutral",
   }));
 
 export const whereOf = ({ context }: Attempt, { words }: Reading): string =>
@@ -143,7 +145,15 @@ const SENSITIVE: ReadonlySet<string> = new Set([
 ]);
 
 /** How a person signs in, as the panel names it; an unknown way keeps its code. */
-const METHODS: ReadonlySet<string> = new Set(["password", "otp", "google"]);
+const METHODS: ReadonlySet<string> = new Set([
+  "password",
+  "google",
+  "otp",
+  "totp",
+  "recovery",
+  "webauthn",
+  "email_code",
+]);
 
 type Words = (key: string) => string;
 

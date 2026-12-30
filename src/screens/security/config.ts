@@ -70,8 +70,16 @@ export const config: PageConfig = {
       ],
       filters: [
         {
+          id: "action",
+          label: "views.blocks.filters.action.label",
+        },
+        {
           id: "made-by",
           label: "views.blocks.filters.made-by.label",
+        },
+        {
+          id: "created",
+          label: "views.blocks.filters.created.label",
         },
         {
           id: "ends",
@@ -83,6 +91,11 @@ export const config: PageConfig = {
           id: "who",
           label: "views.blocks.columns.who.label",
           kind: "title",
+        },
+        {
+          id: "act",
+          label: "views.blocks.columns.act.label",
+          kind: "code",
         },
         {
           id: "by",
@@ -109,7 +122,7 @@ export const config: PageConfig = {
         title: "who",
         sub: "reason",
         chips: ["by"],
-        meta: ["ends"],
+        meta: ["act", "ends"],
         end: "n",
       },
       rowActions: [
@@ -119,6 +132,12 @@ export const config: PageConfig = {
           icon: "eye",
           operation: listIpBlocks,
           to: "view:block",
+        },
+        {
+          id: "copy-the-full-hash",
+          label: "views.blocks.rowActions.copy-the-full-hash.label",
+          icon: "copy",
+          toast: "views.blocks.rowActions.copy-the-full-hash.toast",
         },
         {
           id: "lift-the-block",
@@ -172,6 +191,10 @@ export const config: PageConfig = {
         {
           id: "where",
           label: "views.attempts.filters.where.label",
+        },
+        {
+          id: "when",
+          label: "views.attempts.filters.when.label",
         },
       ],
       columns: [
@@ -260,12 +283,24 @@ export const config: PageConfig = {
       },
       fields: [
         {
+          id: "network",
+          label: "dialogs.block.fields.network.label",
+          kind: "toggle",
+          help: "dialogs.block.fields.network.help",
+        },
+        {
           id: "cidr",
           label: "dialogs.block.fields.cidr.label",
           kind: "text",
           required: true,
           ltr: true,
           help: "dialogs.block.fields.cidr.help",
+        },
+        {
+          id: "action",
+          label: "dialogs.block.fields.action.label",
+          kind: "select",
+          help: "dialogs.block.fields.action.help",
         },
         {
           id: "expiresAt",
@@ -295,13 +330,31 @@ export const config: PageConfig = {
       },
       toast: "dialogs.block.toast",
     },
+    blockWide: {
+      kind: "form",
+      tone: "danger",
+      icon: "alert",
+      title: "dialogs.blockWide.title",
+      body: "dialogs.blockWide.body",
+      callout: {
+        tone: "warning",
+        body: "dialogs.blockWide.callout.body",
+      },
+      design: ["list"],
+      confirm: {
+        id: "confirm",
+        label: "dialogs.blockWide.confirm.label",
+        operation: createIpBlock,
+      },
+      toast: "dialogs.blockWide.toast",
+    },
     lift: {
       kind: "form",
       icon: "undo",
       title: "dialogs.lift.title",
       body: "dialogs.lift.body",
       callout: {
-        tone: "warning",
+        tone: "info",
         body: "dialogs.lift.callout.body",
       },
       fields: [

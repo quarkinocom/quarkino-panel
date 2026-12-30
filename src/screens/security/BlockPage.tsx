@@ -8,17 +8,33 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { ErrorState } from "@/components/ui/error-state";
 import { FactList } from "@/components/ui/fact-list";
+import { Heading } from "@/components/ui/heading-level";
 import { SkeletonText } from "@/components/ui/skeleton";
-import { createIpBlock, liftIpBlock, listIpBlocks } from "@/lib/api/generated/quarkino-operations";
+import {
+  createIpBlock,
+  liftIpBlock,
+  listIpBlocks,
+  listSensitiveActions,
+} from "@/lib/api/generated/quarkino-operations";
 import { emptyListQuery } from "@/lib/api/list-query";
 import type { CellValue, RowSource } from "@/lib/pages/binding";
 import { PageColumns, ReadFailure } from "@/lib/pages/blocks";
 import { Cell } from "@/lib/pages/cells";
-import { usePage } from "@/lib/pages/PageProvider";
+import { usePage, useRecord } from "@/lib/pages/PageProvider";
 import { useRows } from "@/lib/pages/PageTable";
 import type { ColumnKind } from "@/lib/pages/schema";
 
-import { EVERY_ACTION, makerChip, stateChip, stateOf, targetOf, type Block } from "./security";
+import { RecordHistory } from "../audit/RecordHistory";
+import {
+  EVERY_ACTION,
+  makerChip,
+  sensitiveLabel,
+  stateChip,
+  stateOf,
+  targetOf,
+  type Block,
+  type Policies,
+} from "./security";
 
 const ONE = emptyListQuery(1);
 
@@ -32,16 +48,31 @@ const oneOf = (active: "true" | "false"): RowSource<Block> => ({
 const LIVE = oneOf("true") as RowSource<unknown>;
 const OVER = oneOf("false") as RowSource<unknown>;
 
-function BlockFacts({ block }: { block: Block }) {
+/** What it closes: every action, or the one it names, in the words the panel has for it. */
+const actionOf = (
+  { action }: Block,
+  actions: Policies["actions"] | undefined,
+  words: (key: string) => string,
+) =>
+  action === EVERY_ACTION
+    ? words("every-action")
+    : sensitiveLabel(action, actions?.find(({ key }) => key === action)?.label ?? action, words);
+
+function BlockFacts({
+  block,
+  actions,
+}: {
+  block: Block;
+  actions: Policies["actions"] | undefined;
+}) {
   const { reading } = usePage();
   const tPages = useTranslations("pages");
   const { words } = reading;
   const facts: [id: string, kind: ColumnKind, value: CellValue][] = [
     ["address", "code", block.cidr || words("hashed")],
     ["state", "chip", stateChip(block, reading)],
-    ["action", "text", block.action === EVERY_ACTION ? words("every-action") : block.action],
+    ["action", "text", actionOf(block, actions, words)],
     ["reason", "text", block.reason],
-    ["note", "text", block.note],
     ["offence", "num", block.offenceCount],
     ["made-by", "chip", makerChip(block, reading)],
     ["created", "date", block.createdAt],
@@ -67,6 +98,13 @@ function BlockFacts({ block }: { block: Block }) {
             missingReason: tPages("not-set"),
           }))}
         />
+        {block.note && (
+          <div className="mt-4 flex flex-col gap-1">
+            <span className="text-theme-xs text-foreground-muted">{words("note")}</span>
+            {/* A note written when lifting is a line of its own under the first. */}
+            <p className="text-theme-sm text-foreground whitespace-pre-line">{block.note}</p>
+          </div>
+        )}
       </CardContent>
     </Card>
   );
@@ -75,6 +113,7 @@ function BlockFacts({ block }: { block: Block }) {
 export function BlockPage() {
   const { offered, reading, tools, viewHref } = usePage();
   const { words } = reading;
+  const { record: policies } = useRecord<Policies>({ operation: listSensitiveActions });
   const live = useRows(LIVE, ONE);
   const over = useRows(OVER, ONE);
   const block = (live.result?.items[0] ?? over.result?.items[0]) as Block | undefined;
@@ -100,7 +139,7 @@ export function BlockPage() {
     <PageColumns
       main={
         <>
-          <BlockFacts block={block} />
+          <BlockFacts block={block} actions={policies?.actions} />
           <div className="flex flex-wrap gap-2">
             {active && offered(liftIpBlock) && (
               <Button
@@ -121,6 +160,8 @@ export function BlockPage() {
               </Button>
             )}
           </div>
+          <Heading className="text-foreground text-base font-semibold">{words("history")}</Heading>
+          <RecordHistory targetType="ip_block" targetId={block.id} />
         </>
       }
       side={
@@ -129,7 +170,11 @@ export function BlockPage() {
             <Alert
               variant="warning"
               title={words("refuses-title")}
-              message={words("refuses-body")}
+              message={
+                block.action === EVERY_ACTION
+                  ? words("refuses-body")
+                  : words("refuses-one", { action: actionOf(block, policies?.actions, words) })
+              }
             />
           )}
           <Alert variant="info" title={words("kept-title")} message={words("kept-body")} />

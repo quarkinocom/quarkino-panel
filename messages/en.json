@@ -1744,20 +1744,67 @@
               },
               "label": "Profile and sign-in",
               "main": {
+                "your-sign-in-email-changed": {
+                  "title": "Your sign-in email changed",
+                  "body": "The new address is for signing in from now on: {email}"
+                },
+                "your-address-is-confirmed": {
+                  "title": "Your address is confirmed",
+                  "body": "Your address stays the same: {email}"
+                },
+                "the-email-was-not-changed": {
+                  "title": "The email was not changed",
+                  "body": "Somebody else took this address meanwhile; give another one.",
+                  "action": {
+                    "label": "Change the email"
+                  }
+                },
+                "the-link-has-expired": {
+                  "title": "The link has expired",
+                  "body": "Your email has not changed; ask again.",
+                  "action": {
+                    "label": "Change the email"
+                  }
+                },
+                "your-mobile-is-not-verified": {
+                  "title": "Your mobile is not verified",
+                  "body": "A code is texted to {phone}; that code verifies it.",
+                  "action": {
+                    "label": "Verify the number"
+                  }
+                },
+                "the-new-number-waits-for-its-code": {
+                  "title": "The new number waits for its code",
+                  "body": "If {pending} is free, a code was texted to it, valid until {until}. Until you enter it, your present number stays.",
+                  "action": {
+                    "label": "Enter the code"
+                  }
+                },
                 "you": {
                   "title": "You",
-                  "note": "The name is not changed here.",
                   "actions": {
+                    "edit-name": {
+                      "label": "Edit name"
+                    },
                     "refresh": {
                       "label": "Refresh"
                     }
                   },
                   "rows": {
-                    "name": {
-                      "label": "Name"
+                    "first-name": {
+                      "label": "First name"
+                    },
+                    "last-name": {
+                      "label": "Last name"
                     },
                     "sign-in-email": {
                       "label": "Sign-in email"
+                    },
+                    "sign-in-mobile": {
+                      "label": "Sign-in mobile"
+                    },
+                    "mobile-status": {
+                      "label": "Mobile status"
                     },
                     "roles": {
                       "label": "Roles"
@@ -1772,14 +1819,24 @@
                 },
                 "email-change-waiting-for-confirmation": {
                   "title": "Email change waiting for confirmation",
-                  "body": "A link went to {email} and is valid until {until}. Until you follow it, you sign in with your current address. The old address was told too."
+                  "body": "A link went to {email} and is valid until {until}. Until you follow it, you sign in with your current address. The old address was told too.",
+                  "action": {
+                    "label": "Cancel the email change"
+                  }
                 },
-                "email-and-password": {
-                  "title": "Email and password",
+                "email-mobile-and-password": {
+                  "title": "Email, mobile and password",
                   "items": {
                     "sign-in-email": {
                       "label": "Sign-in email",
-                      "description": "Needs your password or a step-up; a link goes to the new address.",
+                      "description": "Needs your password, or a fresh proof that it’s you; a link goes to the new address.",
+                      "action": {
+                        "label": "Change"
+                      }
+                    },
+                    "sign-in-mobile": {
+                      "label": "Sign-in mobile",
+                      "description": "A code goes to the new number by text; that code changes and verifies it.",
                       "action": {
                         "label": "Change"
                       }
@@ -1825,8 +1882,8 @@
             "security": {
               "side": {
                 "step-up": {
-                  "title": "Confirm once, not every time",
-                  "body": "Sensitive work such as impersonation or webhooks asks for fresh proof. Confirm once and you are not asked again for a while; signing out does not clear it.",
+                  "title": "Confirming it’s you",
+                  "body": "Before some sensitive work the system asks whether it is you. Confirm once and you are not asked again for the time set in the security settings.",
                   "action": {
                     "label": "Confirm now"
                   }
@@ -1989,6 +2046,10 @@
                     },
                     "sign-out-of-this-device": {
                       "label": "Sign out of this device"
+                    },
+                    "why-can-t-it-be-ended": {
+                      "label": "Why can’t it be ended?",
+                      "toast": "A support visit ends by itself, or by the person who opened it"
                     }
                   }
                 },
@@ -2075,6 +2136,37 @@
                       "label": "Refresh"
                     }
                   }
+                },
+                "devices-that-get-push": {
+                  "title": "Devices that get push",
+                  "actions": {
+                    "refresh": {
+                      "label": "Refresh",
+                      "toast": "List updated"
+                    }
+                  },
+                  "columns": {
+                    "n": {
+                      "label": "Name"
+                    },
+                    "t": {
+                      "label": "Kind"
+                    },
+                    "c": {
+                      "label": "Registered"
+                    },
+                    "u": {
+                      "label": "Last push received"
+                    }
+                  },
+                  "rowActions": {
+                    "remove": {
+                      "label": "Remove"
+                    }
+                  }
+                },
+                "callout": {
+                  "body": "Signing out removes the browser registered in that session."
                 }
               }
             }
@@ -2082,8 +2174,12 @@
         },
         "password": {
           "title": "Change password",
-          "subtitle": "Your current password is needed; a step-up does not replace it.",
+          "subtitle": "Your current password is needed; confirming it’s you does not replace it.",
           "side": {
+            "how-long-it-must-be": {
+              "title": "How long it must be",
+              "body": "At least {count, number} characters."
+            },
             "your-other-devices-are-signed-out": {
               "title": "Your other devices are signed out",
               "body": "This session stays. A notice goes to your current email. Remembered browsers stay."
@@ -2094,7 +2190,8 @@
               "title": "Password",
               "fields": {
                 "cur": {
-                  "label": "Current password"
+                  "label": "Current password",
+                  "help": "If it is refused several times, wait a little and try again."
                 },
                 "new": {
                   "label": "New password"
@@ -2140,11 +2237,135 @@
           },
           "toast": "Confirmation link sent"
         },
+        "name": {
+          "fields": {
+            "first": {
+              "label": "First name"
+            },
+            "last": {
+              "label": "Last name"
+            }
+          },
+          "title": "Your name",
+          "body": "Colleagues see this name in the panel. If a required profile question of yours is unanswered, it is asked for first.",
+          "confirm": {
+            "label": "Save"
+          },
+          "toast": "Name saved"
+        },
+        "cancelEmail": {
+          "title": "Cancel the email change?",
+          "body": "The link sent to {pending} stops working, and you go on signing in with {email}.",
+          "confirm": {
+            "label": "Cancel the change"
+          },
+          "toast": "Email change cancelled"
+        },
+        "phone": {
+          "fields": {
+            "cur": {
+              "label": "Current number"
+            },
+            "new": {
+              "label": "New number",
+              "help": "With the country code."
+            }
+          },
+          "title": "Change the sign-in mobile",
+          "body": "The current number stays until you enter the code. Your email is told too.",
+          "callout": {
+            "body": "No need to change it; the code is texted to this same number."
+          },
+          "confirm": {
+            "label": "Send the code"
+          },
+          "toast": "If the number is free, a code is texted to it"
+        },
+        "phoneCode": {
+          "fields": {
+            "code": {
+              "label": "Code",
+              "placeholder": "••••••"
+            }
+          },
+          "title": "Confirm the new mobile",
+          "body": "If {phone} is free, a 6-digit code is texted to it. Enter it by {until}.",
+          "confirm": {
+            "label": "Confirm"
+          },
+          "toast": "Mobile changed and verified"
+        },
+        "phoneVerify": {
+          "fields": {
+            "code": {
+              "label": "Code",
+              "placeholder": "••••••"
+            }
+          },
+          "title": "Verify the number",
+          "body": "A 6-digit code is texted to {phone}. Enter it here.",
+          "confirm": {
+            "label": "Confirm"
+          },
+          "toast": "Mobile verified"
+        },
+        "phoneNotChanged": {
+          "title": "The mobile was not changed",
+          "confirm": {
+            "label": "Close"
+          }
+        },
+        "cancelPhone": {
+          "title": "Cancel the mobile change?",
+          "body": "The code that was texted stops working, and your present number stays.",
+          "confirm": {
+            "label": "Cancel the change"
+          },
+          "toast": "Mobile change cancelled"
+        },
+        "phoneRemove": {
+          "title": "Remove the sign-in mobile?",
+          "body": "It is removed now and no longer signs you in. If this instance requires a phone number, it is refused.",
+          "confirm": {
+            "label": "Remove"
+          },
+          "toast": "Mobile removed"
+        },
+        "pushAdd": {
+          "fields": {
+            "label": {
+              "label": "Name",
+              "help": "Up to 120 characters"
+            }
+          },
+          "title": "Register this browser",
+          "body": "The browser asks whether to allow notifications; allow them.",
+          "callout": {
+            "body": "If nothing was registered, here is why."
+          },
+          "confirm": {
+            "label": "Continue in the browser"
+          },
+          "toast": "This browser is registered"
+        },
+        "pushRefused": {
+          "title": "The browser was not registered",
+          "confirm": {
+            "label": "Close"
+          }
+        },
+        "pushRemove": {
+          "title": "Remove “{name}”?",
+          "body": "No push goes to it any more. You can register it again from that device.",
+          "confirm": {
+            "label": "Remove"
+          },
+          "toast": "Device removed"
+        },
         "stepUp": {
           "fields": {
             "code": {
-              "label": "App code or recovery code",
-              "help": "An account without a second step: the password.",
+              "label": "Or an app code or recovery code",
               "placeholder": "••••••"
             }
           },
@@ -2163,7 +2384,7 @@
           "confirm": {
             "label": "Turn on"
           },
-          "toast": "Second step turned on"
+          "toast": "Second step turned on; keep the codes"
         },
         "codes": {
           "title": "Your recovery codes",
@@ -2324,71 +2545,6 @@
           "ltr": "Left to right",
           "rtl": "Right to left"
         },
-        "group": {
-          "account_security": {
-            "description": "Sign-in codes, a new device on your account, and changes to how you sign in. These always reach you.",
-            "label": "Account security",
-            "reason": "Security notices: a sign-in code, a new device, a changed second factor. Whoever can silence these is the first person an attacker would silence."
-          },
-          "account_updates": {
-            "description": "Your welcome message, and steps someone confirmed on a record about you.",
-            "label": "Account updates"
-          },
-          "case_progress": {
-            "description": "Your case moving forward, and documents that have been reviewed.",
-            "label": "Case progress"
-          },
-          "claim_progress": {
-            "description": "A return or claim you raised, as it moves. Refunds are under payments.",
-            "label": "Return and claim progress"
-          },
-          "community": {
-            "description": "Replies to what you posted, and whether a review or a profile change was published.",
-            "label": "Replies and moderation"
-          },
-          "enquiries": {
-            "description": "Confirmation that a form you sent arrived, and replies to it.",
-            "label": "Enquiries"
-          },
-          "essential_delivery": {
-            "description": "Messages that carry the thing itself, such as a download you paid for or an invitation. Switching them off would stop them working, so they always reach you.",
-            "label": "Things you are owed",
-            "reason": "The message is the thing itself, not news about it. Switching it off would not quieten a feature; it would stop one."
-          },
-          "marketing": {
-            "description": "Messages inviting you back. Off unless you switch them on.",
-            "label": "Offers and reminders"
-          },
-          "membership_lifecycle": {
-            "description": "Your membership starting, renewing, lapsing or ending.",
-            "label": "Membership"
-          },
-          "membership_reminders": {
-            "description": "A reminder before your membership expires, or when an allowance is running low.",
-            "label": "Membership reminders"
-          },
-          "money": {
-            "description": "Money leaving or coming back to your account, and a payment that did not go through. These always reach you.",
-            "label": "Payments and refunds",
-            "reason": "Money moving, or failing to. An unexplained charge is the first sign of a compromised account."
-          },
-          "order_lifecycle": {
-            "description": "Your order confirmed, dispatched, out for delivery and delivered.",
-            "label": "Order updates"
-          },
-          "organization_membership": {
-            "description": "Your role, your membership, and invitations you sent being accepted.",
-            "label": "Your organisation"
-          },
-          "stock_and_holds": {
-            "description": "Something you were waiting for is back, or a reservation is about to expire.",
-            "label": "Stock and reservations"
-          },
-          "watchlist": {
-            "description": "When something you favourited gets cheaper, or comes back in stock.",
-            "label": "Your lists"
-          }
-        },
         "mandatory-because": "Mandatory: {reason}",
         "name-and-email": "{name} • {email}",
         "or-type": "Or type this key",
@@ -2404,7 +2560,37 @@
           "super_admin": "Super admin",
           "support": "Support"
         },
-        "scan-caption": "Scan this with your authenticator app"
+        "scan-caption": "Scan this with your authenticator app",
+        "phone": {
+          "verified": "Verified",
+          "unverified": "Not verified",
+          "remove": "Remove the number",
+          "another": "Another number",
+          "new-code": "New code",
+          "code-sent": "A new code was texted",
+          "not-sent": "No code was sent",
+          "cancel": "Cancel the change",
+          "verify": "Verify the number",
+          "unverified-note": "Is this same number not verified yet? No need to change it; the code is texted to this same number.",
+          "expired": "The code has expired",
+          "expired-body": "Your old number stands; ask for a new code.",
+          "unavailable": "Somebody else took this number",
+          "unavailable-body": "Your old number stands; give another one."
+        },
+        "push": {
+          "browser": "Browser",
+          "app": "Phone app",
+          "unnamed": "Unnamed device",
+          "this-browser": "This browser",
+          "off": "This instance has no push key yet; its channel is made and switched on in System › Notifications.",
+          "unsupported": "This browser cannot receive push.",
+          "again": "Try again",
+          "denied": "The browser said no",
+          "denied-body": "Notifications of this site are blocked in the browser. Allow them in its settings, then register again.",
+          "taken": "Another account has this browser",
+          "taken-body": "That browser is registered to another account. Remove it there first."
+        },
+        "no-push-devices": "No device is registered yet"
       }
     },
     "features": {
@@ -5449,15 +5635,21 @@
         },
         "blocks": {
           "title": "Blocked addresses",
-          "subtitle": "A single address is kept hashed and never shown; a range (CIDR) stays readable so it can be lifted. The list cannot be searched by address.",
+          "subtitle": "A single address is kept hashed and never shown; a range (CIDR) stays readable so it can be lifted. An automatic block of an IPv6 address covers its whole /64 network. The list cannot be searched by address.",
           "actions": {
             "block-an-address": {
               "label": "Block an address"
             }
           },
           "filters": {
+            "action": {
+              "label": "Action"
+            },
             "made-by": {
               "label": "Made by"
+            },
+            "created": {
+              "label": "Created"
             },
             "ends": {
               "label": "State"
@@ -5466,6 +5658,9 @@
           "columns": {
             "who": {
               "label": "Address or range"
+            },
+            "act": {
+              "label": "Action"
             },
             "by": {
               "label": "Made by"
@@ -5483,6 +5678,10 @@
           "rowActions": {
             "details": {
               "label": "Details"
+            },
+            "copy-the-full-hash": {
+              "label": "Copy the full hash",
+              "toast": "Full hash copied"
             },
             "lift-the-block": {
               "label": "Lift the block"
@@ -5502,7 +5701,7 @@
         },
         "attempts": {
           "title": "Sign-in attempts",
-          "subtitle": "Every password sign-in attempt, success or failure. “Wrong password” and “unknown account” get the same answer at the door and differ only here. Sign-ins by code are not in this list.",
+          "subtitle": "Every sign-in attempt, by password, code, passkey or Google. “Wrong password” and “unknown account” get the same answer at the door and differ only here.",
           "actions": {
             "block-an-address": {
               "label": "Block an address"
@@ -5514,6 +5713,9 @@
             },
             "where": {
               "label": "Where"
+            },
+            "when": {
+              "label": "When"
             }
           },
           "search": "Email typed (any case)",
@@ -5550,7 +5752,7 @@
           },
           "empty": {
             "title": "No sign-in attempts yet",
-            "body": "Attempts older than the security log retention are removed."
+            "body": "Every attempt to sign in, successful or not, appears here."
           }
         },
         "policies": {
@@ -5561,9 +5763,17 @@
       "dialogs": {
         "block": {
           "fields": {
+            "network": {
+              "label": "This address only, not its whole network",
+              "help": "An IPv6 device can change its address inside its own network. Blocking one address rarely stops it."
+            },
             "cidr": {
               "label": "Address or range",
               "help": "Write a range with a slash, like 203.0.113.0/24. A single address is kept hashed and cannot be read back."
+            },
+            "action": {
+              "label": "Action",
+              "help": "If you choose one action, only that action is closed, even for somebody signed in."
             },
             "expiresAt": {
               "label": "Until",
@@ -5581,10 +5791,21 @@
           "title": "Block an address or a range",
           "body": "Give an address or a range. A block without an end is not possible.",
           "callout": {
-            "body": "Every visitor without a session from these addresses is refused, the sign-in page included. Colleagues behind the same network cannot sign in. 0.0.0.0/0 means the whole internet."
+            "body": "Every visitor without a session from these addresses is refused, the sign-in page included. Colleagues behind the same network who are not signed in now cannot sign in."
           },
           "confirm": {
             "label": "Block"
+          },
+          "toast": "Blocked; in force everywhere within 10 seconds"
+        },
+        "blockWide": {
+          "title": "Block {name}?",
+          "body": "This block covers your own address or a very wide range. Confirm it to go on.",
+          "callout": {
+            "body": "If you are not sure, go back and give a smaller range."
+          },
+          "confirm": {
+            "label": "Block it anyway"
           },
           "toast": "Blocked; in force everywhere within 10 seconds"
         },
@@ -5592,13 +5813,13 @@
           "fields": {
             "note": {
               "label": "Note",
-              "help": "Up to 1000 characters. It replaces the block’s note; the original reason stays in the audit log."
+              "help": "Up to 1000 characters. It is added under the earlier note."
             }
           },
           "title": "Lift the block on {name}?",
           "body": "It is served again from the next request. The row stays, under “Lifted or ended”. Nobody is told.",
           "callout": {
-            "body": "The counters are not cleared: if the address fails again within the hour it is blocked again, for longer. If someone lifted it first, you see who and when."
+            "body": "Lifting the block on one address resets its counters. If the same address is blocked automatically again within 24 hours, every action is closed to it this time. If someone lifted it first, you see who and when."
           },
           "confirm": {
             "label": "Lift"
@@ -5691,7 +5912,7 @@
         "lift": "Lift the block",
         "again": "Block this range again",
         "refuses-title": "Who is refused",
-        "refuses-body": "Visitors without a session are told “too many requests”. Anyone already signed in is not refused.",
+        "refuses-body": "Visitors without a session are told “too many requests” on every route. Anyone already signed in is not refused.",
         "kept-title": "Lifting is not deleting",
         "kept-body": "The row and its offence count stay, so the next block of this address is longer. If another block covers the same address, lift that one too.",
         "declared": "Declared actions",
@@ -5711,7 +5932,11 @@
         "how": {
           "google": "Google",
           "otp": "One-time code",
-          "password": "Password"
+          "password": "Password",
+          "totp": "Authenticator app",
+          "recovery": "Recovery code",
+          "webauthn": "Passkey",
+          "email_code": "Code by email"
         },
         "sensitive": {
           "auth": {
@@ -5734,7 +5959,27 @@
         "count-total": "{count, plural, one {# active block} other {# active blocks}}",
         "count-attempts": "{count, plural, one {# sign-in attempt} other {# sign-in attempts}}",
         "count-admin": "{count, plural, other {# in the admin panel}}",
-        "count-failed": "{count, plural, other {# failed}}"
+        "count-failed": "{count, plural, other {# failed}}",
+        "refuses-one": "Only “{action}” is closed to these addresses, even for somebody signed in.",
+        "note-help": "A note written when lifting is added under this one.",
+        "daily": "New blocks per day",
+        "automatic": "Automatic",
+        "manual": "Manual",
+        "kept-for": "Attempts are kept for {count, plural, one {# day} other {# days}} and then removed.",
+        "covers": "{range}: {count, plural, one {# address} other {# addresses}}",
+        "covers-network": "{range}: the whole of this network",
+        "ask-again": "Why we ask again",
+        "again-own": "Your own address is in this range",
+        "again-own-body": "If you sign out, you cannot sign in again from here.",
+        "again-wide": "The range is very wide",
+        "again-wide-body": "Nobody can sign in from any of its addresses.",
+        "again-wide-count": "{count, plural, one {# address} other {# addresses}}; nobody can sign in from any of them.",
+        "full-hash": "Full hash",
+        "history": "History",
+        "history-by": "{name}: {what}",
+        "history-system": "The system",
+        "history-none": "Nothing recorded yet",
+        "history-hidden": "Your role does not read the audit log."
       }
     },
     "organizations": {
