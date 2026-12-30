@@ -4,6 +4,10 @@ import * as React from "react";
 
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Heading } from "@/components/ui/heading-level";
+import { Modal, ModalBody, ModalHeader } from "@/components/ui/modal";
+import { RecordActions, type RecordAction } from "@/components/ui/record-actions";
 import {
   Table,
   TableBody,
@@ -25,12 +29,16 @@ import { formatList, formatNumber } from "@/lib/format";
 import type { Chip } from "@/lib/pages/binding";
 import { Chips } from "@/lib/pages/cells";
 import { usePage } from "@/lib/pages/PageProvider";
-import { CARD_LINK, SectionCard } from "@/lib/pages/block-card";
+import { SectionCard } from "@/lib/pages/block-card";
+import { PageIcon } from "@/lib/pages/icons";
+import { PageHeaderActions } from "@/lib/pages/own-heading";
+import { Note } from "@/lib/pages/PageDialogs";
 
 import {
   kindName,
   objectsAt,
   rolesOf,
+  unrecordedRows,
   type Location,
   type Place,
   type Status,
@@ -44,21 +52,49 @@ const LocationDialog = dynamic(() =>
   import("./LocationDialog").then((module) => module.LocationDialog),
 );
 
-function Files({ place }: { place: Place }) {
+/** How many rows name a location, by the kind of file they are for. */
+function Files({ place, onClose }: { place: Place; onClose: () => void }) {
   const { reading } = usePage();
   const { words, locale } = reading;
-  const total = objectsAt(place);
-  if (total === 0) return <>{words("no-files")}</>;
-  const kinds = Object.entries(place.objects).filter(([, count]) => count > 0);
   return (
-    <span className="flex flex-col gap-0.5">
-      <span>{formatNumber(total, { locale })}</span>
-      <span className="text-theme-xs text-foreground-muted">
-        {kinds
-          .map(([kind, count]) => `${kindName(kind, reading)} ${formatNumber(count, { locale })}`)
-          .join(" · ")}
-      </span>
-    </span>
+    <Modal isOpen onClose={onClose} layout="sections">
+      <ModalHeader
+        title={words("files-at", { name: place.name })}
+        description={words("files-at-body")}
+      />
+      <ModalBody>
+        <dl className="text-theme-sm grid grid-cols-2 gap-x-4 gap-y-3">
+          {Object.entries(place.objects).map(([kind, count]) => (
+            <React.Fragment key={kind}>
+              <dt className="text-foreground-muted">{kindName(kind, reading)}</dt>
+              <dd className="text-foreground">{formatNumber(count, { locale })}</dd>
+            </React.Fragment>
+          ))}
+        </dl>
+      </ModalBody>
+    </Modal>
+  );
+}
+
+/** The three facts over the table: where new files go, public and private, and what has no place. */
+function Facts({ status }: { status: Status }) {
+  const { words, locale } = usePage().reading;
+  const facts = [
+    { id: "fact-new", value: status.activeLocation, code: true },
+    { id: "fact-private", value: status.privateLocation, code: true },
+    { id: "fact-unrecorded", value: formatNumber(unrecordedRows(status), { locale }) },
+  ];
+  return (
+    <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+      {facts.map(({ id, value, code }) => (
+        <Card key={id} className="gap-1 px-4 py-3">
+          <Heading className="text-theme-xs text-foreground-muted font-medium">{words(id)}</Heading>
+          <span className="text-foreground min-w-0 text-lg font-semibold break-words">
+            {code ? <bdi dir="ltr">{value}</bdi> : value}
+          </span>
+        </Card>
+      ))}
+    </div>
   );
 }
 
@@ -90,7 +126,7 @@ export function Locations({
   const [editing, setEditing] = React.useState<Editing | null>(null);
   const [removing, setRemoving] = React.useState<string | null>(null);
   const [testing, setTesting] = React.useState<Testing | null>(null);
-  const noteId = React.useId();
+  const [counted, setCounted] = React.useState<Place | null>(null);
 
   const test = async (name: string) => {
     setTesting({ name, state: "running" });
@@ -112,167 +148,149 @@ export function Locations({
       tone: role === "active" ? "progress" : "info",
     }));
 
+  /** What can be done with a location: nothing that acts on one whose settings are gone. */
+  const actionsOf = (place: Place): RecordAction[] => {
+    const own = configured?.find(({ name }) => name === place.name);
+    const fromPanel = place.configured && place.source === "panel";
+    const holds = objectsAt(place) > 0;
+    return [
+      ...(place.configured && offered(testStorageLocation)
+        ? [
+            {
+              id: "test",
+              label: words("test"),
+              icon: <PageIcon name="check" />,
+              onSelect: () => void test(place.name),
+            },
+          ]
+        : []),
+      {
+        id: "files",
+        label: words("files-by-kind"),
+        icon: <PageIcon name="barChart" />,
+        onSelect: () => setCounted(place),
+      },
+      ...(fromPanel && own && offered(updateStorageLocation)
+        ? [
+            {
+              id: "edit",
+              label: words("edit"),
+              icon: <PageIcon name="edit" />,
+              onSelect: () => setEditing({ mode: "edit", location: own, holds }),
+            },
+          ]
+        : []),
+      ...(fromPanel && !holds && offered(deleteStorageLocation)
+        ? [
+            {
+              id: "remove",
+              label: words("remove"),
+              icon: <PageIcon name="trash" />,
+              onSelect: () => setRemoving(place.name),
+            },
+          ]
+        : []),
+    ];
+  };
+
   return (
-    <SectionCard
-      title={words("locations")}
-      flush
-      actions={
-        offered(createStorageLocation) && (
+    <div className="flex flex-col gap-5">
+      {offered(createStorageLocation) && (
+        <PageHeaderActions>
           <Button
             type="button"
-            size="sm"
-            variant="ghost"
-            className={CARD_LINK}
+            startIcon={<PageIcon name="plus" />}
             onClick={() => setEditing({ mode: "create" })}
           >
             {words("new-location")}
           </Button>
-        )
-      }
-    >
-      <div className="flex flex-col gap-2 px-4 pb-3">
-        <p className="text-theme-sm text-foreground-muted leading-prose">
-          {words("locations-body")}
-        </p>
+        </PageHeaderActions>
+      )}
+      <Facts status={status} />
+      <SectionCard title={words("all-locations")} flush>
         {configuredFailed && (
-          <p className="text-theme-sm text-warning-strong leading-prose" role="status">
+          <p className="text-theme-sm text-warning-strong leading-prose px-4 pb-3" role="status">
             {words("configured-failed")}
           </p>
         )}
-      </div>
-      <TableScroll label={words("locations")} pinFirstColumn>
-        <Table>
-          <TableCaption visuallyHidden>{words("locations")}</TableCaption>
-          <TableHeader>
-            <TableRow>
-              {["name", "kind", "source", "readable", "answers", "files", "used-by", "actions"].map(
-                (column) => (
+        <TableScroll label={words("locations")} pinFirstColumn>
+          <Table>
+            <TableCaption visuallyHidden>{words("locations")}</TableCaption>
+            <TableHeader>
+              <TableRow>
+                {["name", "answers", "used-as", "files", "used-by", "source"].map((column) => (
                   <TableHead key={column}>{words(`column.${column}`)}</TableHead>
-                ),
-              )}
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {status.locations.map((place) => {
-              const own = configured?.find(({ name }) => name === place.name);
-              // Nothing here acts on a name whose settings are not on the server.
-              const fromPanel = place.configured && place.source === "panel";
-              const holds = objectsAt(place) > 0;
-              return (
-                <TableRow key={place.name}>
-                  <TableHead scope="row">
-                    <span className="flex flex-col items-start gap-1">
-                      <bdi dir="ltr" className="font-mono">
-                        {place.name}
-                      </bdi>
-                      <Chips chips={roleChips(place.name)} />
-                    </span>
-                  </TableHead>
-                  <TableCell>{words(`kind.${place.kind}`)}</TableCell>
-                  <TableCell>{place.configured ? words(`source.${place.source}`) : "—"}</TableCell>
-                  <TableCell>
-                    <Chips
-                      chips={[
-                        place.isPublic
-                          ? { label: words("public"), tone: "warning" }
-                          : { label: words("private-bucket"), tone: "neutral" },
-                      ]}
-                    />
-                  </TableCell>
-                  <TableCell>
-                    <Chips
-                      chips={[
-                        !place.configured
-                          ? { label: words("not-configured"), tone: "danger" }
-                          : place.reachable
-                            ? { label: words("reachable"), tone: "success" }
-                            : { label: words("unreachable"), tone: "danger" },
-                      ]}
-                    />
-                  </TableCell>
-                  <TableCell>
-                    <Files place={place} />
-                  </TableCell>
-                  <TableCell>
-                    {formatList(
-                      place.uploadPolicies.map(({ name }) => name),
-                      { locale },
-                    ) || "—"}
-                  </TableCell>
-                  <TableCell>
-                    <span className="flex flex-wrap gap-2">
-                      {place.configured && offered(testStorageLocation) && (
-                        <Button
-                          type="button"
-                          size="sm"
-                          variant="outline"
-                          loading={testing?.name === place.name && testing.state === "running"}
-                          aria-label={words("test-name", { name: place.name })}
-                          onClick={() => void test(place.name)}
-                        >
-                          {words("test")}
-                        </Button>
-                      )}
-                      {fromPanel && offered(updateStorageLocation) && (
-                        <Button
-                          type="button"
-                          size="sm"
-                          variant="outline"
-                          disabled={!own}
-                          aria-label={words("edit-name", { name: place.name })}
-                          onClick={() =>
-                            own &&
-                            setEditing({
-                              mode: "edit",
-                              location: own,
-                              holds,
-                            })
-                          }
-                        >
-                          {words("edit")}
-                        </Button>
-                      )}
-                      {fromPanel && offered(deleteStorageLocation) && (
-                        <Button
-                          type="button"
-                          size="sm"
-                          variant="ghost"
-                          disabled={holds}
-                          aria-describedby={holds ? `${noteId}-holds` : undefined}
-                          aria-label={words("remove-name", { name: place.name })}
-                          onClick={() => setRemoving(place.name)}
-                        >
-                          {words("remove")}
-                        </Button>
-                      )}
-                    </span>
-                  </TableCell>
-                </TableRow>
-              );
-            })}
-          </TableBody>
-        </Table>
-      </TableScroll>
-      {offered(deleteStorageLocation) && (
-        <p
-          id={`${noteId}-holds`}
-          className="text-theme-sm text-foreground-muted leading-prose px-4"
-        >
-          {words("kept-holds")}
-        </p>
-      )}
+                ))}
+                <TableHead>
+                  <span className="sr-only">{words("column.actions")}</span>
+                </TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {status.locations.map((place) => {
+                const roles = roleChips(place.name);
+                return (
+                  <TableRow key={place.name}>
+                    <TableHead scope="row">
+                      <span className="flex flex-col items-start gap-0.5">
+                        <bdi dir="ltr" className="text-foreground font-medium">
+                          {place.name}
+                        </bdi>
+                        <span className="text-theme-xs text-foreground-muted font-normal">
+                          {place.configured
+                            ? `${words(`kind.${place.kind}`)} · ${words(place.isPublic ? "public" : "private-bucket")}`
+                            : words("not-on-server")}
+                        </span>
+                      </span>
+                    </TableHead>
+                    <TableCell>
+                      <Chips
+                        chips={[
+                          !place.configured
+                            ? { label: words("not-configured"), tone: "danger" }
+                            : place.reachable
+                              ? { label: words("reachable"), tone: "success" }
+                              : { label: words("unreachable"), tone: "danger" },
+                        ]}
+                      />
+                    </TableCell>
+                    <TableCell>{roles.length > 0 ? <Chips chips={roles} /> : "—"}</TableCell>
+                    <TableCell>{formatNumber(objectsAt(place), { locale })}</TableCell>
+                    <TableCell>
+                      {formatList(
+                        place.uploadPolicies.map(({ name }) => name),
+                        { locale },
+                      ) || "—"}
+                    </TableCell>
+                    <TableCell>
+                      {place.configured ? words(`source.${place.source}`) : "—"}
+                    </TableCell>
+                    <TableCell>
+                      <RecordActions actions={actionsOf(place)} record={place.name} />
+                    </TableCell>
+                  </TableRow>
+                );
+              })}
+            </TableBody>
+          </Table>
+        </TableScroll>
+      </SectionCard>
+      <TestResult testing={testing} />
       {status.locations
-        .filter(({ configured }) => !configured)
+        .filter(({ configured: known }) => !known)
         .map((place) => (
           <Alert
             key={place.name}
             variant="warning"
-            className="mx-4"
             title={words("gone-title", { name: place.name })}
             message={words("gone-body", { count: objectsAt(place) })}
           />
         ))}
-      <TestResult testing={testing} />
+      <Note tone="info">
+        {words("active-note")}
+        {offered(deleteStorageLocation) && ` ${words("kept-holds")}`}
+      </Note>
+      {counted && <Files place={counted} onClose={() => setCounted(null)} />}
       {editing && (
         <LocationDialog
           location={editing.mode === "edit" ? editing.location : null}
@@ -291,6 +309,6 @@ export function Locations({
           onClose={() => setRemoving(null)}
         />
       )}
-    </SectionCard>
+    </div>
   );
 }

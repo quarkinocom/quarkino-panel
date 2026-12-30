@@ -15,6 +15,7 @@ import {
 import type { Answer } from "@/lib/api/shapes";
 import { formatNumber } from "@/lib/format";
 import { Chips } from "@/lib/pages/cells";
+import { PageHeaderChips } from "@/lib/pages/own-heading";
 import { usePage, useRecord } from "@/lib/pages/PageProvider";
 
 import { Locations } from "./Locations";
@@ -120,6 +121,9 @@ export function Overview() {
     );
   }
   const { migration } = status.record;
+  const down = status.record.locations.filter(
+    ({ configured: known, reachable }) => known && !reachable,
+  ).length;
   const tabs: Record<Tab, React.ReactNode> = {
     locations: (
       <Locations
@@ -134,6 +138,19 @@ export function Overview() {
   };
   return (
     <div className="flex flex-col gap-6">
+      <PageHeaderChips>
+        <Chips
+          chips={[
+            {
+              label: words("active-chip", { name: status.record.activeLocation }),
+              tone: "progress",
+            },
+            ...(down > 0
+              ? [{ label: words("down-chip", { count: down }), tone: "danger" as const }]
+              : []),
+          ]}
+        />
+      </PageHeaderChips>
       <Unrecorded status={status.record} />
       {/* No other move can start until it ends, so it is said on every tab. */}
       {migration && live(migration) && tab !== "moves" && (

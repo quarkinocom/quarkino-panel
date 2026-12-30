@@ -644,6 +644,16 @@ export function RecordView({
     return drawn;
   };
 
+  // What is said about the record stands over its blocks, on every tab.
+  const notice = ready && view.callout && (
+    <PageBlockView
+      key="callout"
+      block={view.callout}
+      binding={binding.blocks.callout}
+      subject={subject}
+    />
+  );
+
   const shell = (
     <DetailShell
       status={status}
@@ -700,7 +710,7 @@ export function RecordView({
               ),
               content: (
                 <PageColumns
-                  main={blocks(tab.id, tab.main)}
+                  main={notice ? [notice, ...blocks(tab.id, tab.main)] : blocks(tab.id, tab.main)}
                   side={tab.side && blocks(tab.id, tab.side)}
                 />
               ),
@@ -739,14 +749,6 @@ export function RecordView({
           )
         }
       </Closable>
-    );
-  }
-  if (ready && view.callout) {
-    return (
-      <div className="flex flex-col gap-5">
-        <PageBlockView block={view.callout} binding={binding.blocks.callout} subject={subject} />
-        {shell}
-      </div>
     );
   }
   if (status !== "loading") return shell;

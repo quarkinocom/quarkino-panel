@@ -78,21 +78,36 @@
       "Every file written or deleted from now on is written or deleted here too. It copies nothing written before, and it is never a public location, because private files reach it as well. While it is set, uploads are a little slower."
     ],
     "locations": ["محل‌ها", "Locations"],
-    "locations-body": [
-      "محل‌هایی که در پنل تنظیم شده‌اند و آن‌هایی که از تنظیمات سرور می‌آیند. «آزمودن» یک فایل آزمایشی می‌نویسد، پیدا می‌کند و پاک می‌کند.",
-      "The locations set in the panel and those that come from the server’s settings. Test writes, finds and deletes a test file."
-    ],
     "configured-failed": [
       "تنظیمات محل‌های پنل خوانده نشد، پس فعلاً نمی‌توان آن‌ها را ویرایش کرد. بقیهٔ صفحه درست است.",
       "The panel’s own location settings could not be read, so they cannot be edited for now. The rest of the page is current."
     ],
-    "column.name": ["نام", "Name"],
-    "column.kind": ["نوع", "Kind"],
-    "column.source": ["تنظیم در", "Set in"],
-    "column.readable": ["دسترسی", "Access"],
-    "column.answers": ["پاسخ", "Answers"],
+    "column.name": ["محل", "Location"],
+    "column.source": ["تعریف‌شده در", "Defined in"],
+    "column.answers": ["وضعیت", "State"],
     "column.files": ["فایل‌ها", "Files"],
     "column.actions": ["کارها", "Actions"],
+    "column.used-as": ["کاربرد", "Used as"],
+    "all-locations": ["همهٔ محل‌ها", "Every location"],
+    "fact-new": ["فایل‌های تازه می‌روند به", "New files go to"],
+    "fact-private": ["فایل‌های خصوصی می‌روند به", "Private files go to"],
+    "fact-unrecorded": ["ردیف بدون محل", "Rows with no location"],
+    "not-on-server": ["تنظیمش روی سرور نیست", "Its settings are not on the server"],
+    "files-by-kind": ["فایل‌ها به تفکیک نوع", "Files by kind"],
+    "files-at": ["فایل‌های «{name}»", "Files in “{name}”"],
+    "files-at-body": [
+      "شمار ردیف‌هایی که این محل را نام برده‌اند.",
+      "The number of rows that name this location."
+    ],
+    "active-chip": ["محل فعال: {name}", "Active: {name}"],
+    "down-chip": [
+      "{count, plural, other {# محل پاسخ نمی‌دهد}}",
+      "{count, plural, one {# location is down} other {# locations are down}}"
+    ],
+    "active-note": [
+      "محل فعال اینجا انتخاب نمی‌شود. وقتی جابه‌جایی فایل‌ها با «تغییر به مقصد» تمام شود، عوض می‌شود. محل‌های «تنظیمات سرور» فقط روی خود سرور تغییر می‌کنند.",
+      "The active location is not chosen here: it changes when a move set to switch to its target completes. Locations from the server’s settings are changed only on the server."
+    ],
     "column.kind-of-file": ["نوع فایل", "Kind of file"],
     "column.rows": ["ردیف‌ها", "Rows"],
     "column.private-rows": ["خصوصی", "Private"],
@@ -106,16 +121,12 @@
     "role.mirror": ["آینه", "Mirror"],
     "public": ["عمومی", "Public"],
     "private-bucket": ["خصوصی", "Private"],
-    "reachable": ["پاسخ داد", "Answered"],
-    "unreachable": ["پاسخ نداد", "No answer"],
-    "no-files": ["بدون فایل", "No files"],
+    "reachable": ["پاسخ می‌دهد", "Answers"],
+    "unreachable": ["پاسخ نمی‌دهد", "No answer"],
     "new-location": ["محل تازه", "New location"],
     "test": ["آزمودن", "Test"],
-    "test-name": ["آزمودن {name}", "Test {name}"],
     "edit": ["ویرایش", "Edit"],
-    "edit-name": ["ویرایش {name}", "Edit {name}"],
     "remove": ["حذف", "Remove"],
-    "remove-name": ["حذف {name}", "Remove {name}"],
     "kept-holds": [
       "محلی که فایلی در آن است حذف نمی‌شود. اول فایل‌ها را با یک انتقال جابه‌جا کنید.",
       "A location that holds files cannot be removed. Move its files with a migration first."

@@ -22,7 +22,7 @@
   "views": {
     "overview": {
       "kind": "blocks",
-      "title": ["ذخیره‌سازی فایل‌ها", "File storage"],
+      "title": ["ذخیره‌سازی", "Storage"],
       "sub": [
         "فایل‌ها کجا نگه داشته می‌شوند، هر محل پاسخ می‌دهد یا نه، و انتقال فایل‌ها از یک محل به محل دیگر.",
         "Where files are kept, whether each location answers, and moving files from one location to another."
