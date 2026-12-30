@@ -4,109 +4,69 @@
     "plan": "/commerce/membership-plans/[id]",
     "form": "/commerce/membership-plans/new",
     "edit": "/commerce/membership-plans/[id]/edit",
-    "categories": "/commerce/membership-plans/categories"
+    "categories": "/commerce/membership-plans/categories",
+    "memberships": "/commerce/membership-plans/memberships"
   },
   "editPaths": {
     "edit": "/commerce/membership-plans/[id]/edit"
   },
   "omit": [
     {
-      "at": "views.memberships",
-      "why": "listMemberships is experimental, and the page is useful without it. Nothing here shows who holds a plan."
-    },
-    {
-      "at": "views.list.actions.memberships",
-      "why": "listMemberships is experimental, and the page is useful without it. Nothing here shows who holds a plan."
-    },
-    {
-      "at": "views.list.rowActions.members-of-this-plan",
-      "why": "listMemberships is experimental, and the page is useful without it. Nothing here shows who holds a plan."
-    },
-    {
-      "at": "views.plan.actions.members",
-      "why": "listMemberships is experimental, and the page is useful without it. Nothing here shows who holds a plan."
-    },
-    {
-      "at": "views.plan.tabs.holders",
-      "why": "listMemberships is experimental, and the page is useful without it. Nothing here shows who holds a plan."
-    },
-    {
-      "at": "views.plan.tabs.history",
-      "why": "No operation returns a plan's history. The audit log is another module, and the contract does not link a plan's writes to it by name."
-    },
-    {
-      "at": "views.plan.tabs.overview.main.stats",
-      "why": "The four counts are of holders, and only the experimental listMemberships has them."
-    },
-    {
-      "at": "views.plan.tabs.overview.main.unlocks",
-      "why": "Its items are samples. A list block cannot be drawn from the plan's own entitlement keys."
-    },
-    {
       "at": "views.list.views",
       "why": "The saved views (All, Active, Inactive) are the Active filter beside the search."
+    },
+    {
+      "at": "views.form.side.what-a-plan-can-unlock",
+      "why": "Its items are samples: what a plan can unlock is the options of the Unlocks field, read from the server, and a dialog on the plan's page."
+    },
+    {
+      "at": "views.edit.callout",
+      "why": "Nothing draws a callout above a form: the same words are beside it, with how many hold the plan."
     },
     {
       "at": "views.form.secondary",
       "why": "New category is on the categories page."
     },
     {
-      "at": "views.form.side.what-a-plan-can-unlock",
-      "why": "Its items are samples, and what a plan can unlock is the options of the Unlocks field, read from the server."
-    },
-    {
       "at": "views.edit.secondary",
       "why": "Deactivate is on the plan's own page."
     },
     {
-      "at": "views.edit.callout",
-      "why": "Nothing draws a callout above a form. The plan's page says what a change reaches."
+      "at": "views.memberships.views",
+      "why": "The tabs over the list are the binding's presets, which ask the server for each one's rows."
     },
     {
-      "at": "views.form.sections.term-or-allowance.fields.vol",
-      "why": "An allowance plan needs an amount and a unit that the design's form has no fields for, so the form makes plans by term and sends TIME."
-    },
-    {
-      "at": "dialogs.entitlements",
-      "why": "Its items are samples, and what a plan can unlock is the options of the Unlocks field, read from the server."
-    },
-    {
-      "at": "dialogs.inUse",
-      "why": "The page cannot know whether anybody holds a plan: deleting one that is held only switches it off, and the delete dialog says so."
-    },
-    {
-      "at": "views.plan.more.what-a-plan-can-unlock",
-      "why": "Its dialog is left out."
-    },
-    {
-      "at": "views.plan.more.delete",
-      "why": "Deleting is from the list, where the dialog says what happens to a plan that is held."
-    },
-    {
-      "at": "ops.listMemberships",
-      "why": "Experimental, and nothing on the page reads memberships."
+      "at": "views.memberships.filters.customer",
+      "why": "One customer is found by name above the list, and asked for by id."
     }
   ],
   "text": {
     "dialogs.deactivate.title": ["«{name}» غیرفعال شود؟", "Deactivate “{name}”?"],
     "dialogs.deactivate.body": [
-      "از قفسه برداشته می‌شود و کسی آن را تازه نمی‌گیرد. کسانی که آن را دارند نگهش می‌دارند و تمدید خودکارشان ادامه دارد.",
-      "It leaves the shelf and nobody gets it anew. Those who hold it keep it, and their automatic renewals go on being charged."
-    ],
-    "dialogs.deactivate.callout.body": [
-      "محصولی که این طرح را می‌فروشد همچنان در فروش می‌ماند: خریدار پول می‌دهد و عضویتی نمی‌گیرد. محصول را هم از فروش بردارید.",
-      "The product that sells it stays on sale: a buyer pays and gets no membership. Take the product off sale too."
+      "از ویترین برداشته می‌شود و دیگر کسی نمی‌تواند آن را بخرد: سبد خرید و پرداخت آن را نمی‌پذیرند، پس کسی بی‌نتیجه پول نمی‌دهد.",
+      "It leaves the shelf and nobody can buy it any more: the cart and the checkout refuse it, so nobody pays for nothing."
     ],
     "dialogs.deactivate.confirm.label": ["غیرفعال کردن", "Deactivate"],
     "dialogs.deletePlan.title": ["«{name}» حذف شود؟", "Delete “{name}”?"],
     "dialogs.deletePlan.body": [
-      "اگر کسی این طرح را نداشته باشد حذف می‌شود و بازگشتی ندارد. اگر کسی آن را داشته باشد، به‌جای حذف فقط غیرفعال می‌شود تا عضویت او همان‌چه را خریده بود نشان بدهد.",
-      "A plan nobody holds is deleted, and that cannot be undone. A plan somebody holds is only switched off instead, so their membership keeps saying what was bought."
+      "اگر کسی هیچ‌وقت این طرح را نداشته باشد حذف می‌شود و برگشت ندارد. اگر کسی داشته باشد، سامانه آن را نگه می‌دارد و می‌توانید غیرفعالش کنید.",
+      "A plan nobody ever held is deleted, and that cannot be undone. One that somebody held is kept, and you can deactivate it instead."
     ],
     "dialogs.deletePlan.confirm.label": ["حذف", "Delete"],
     "dialogs.deleteCategory.title": ["دسته‌ی «{name}» حذف شود؟", "Delete the category “{name}”?"],
     "dialogs.deleteCategory.confirm.label": ["حذف", "Delete"],
-    "dialogs.newCategory.confirm.label": ["ساخت دسته", "Create category"]
+    "dialogs.newCategory.confirm.label": ["ساخت دسته", "Create category"],
+    "dialogs.deactivate.callout.body": [
+      "دارندگان فعلی آن را نگه می‌دارند و تمدیدهایشان ادامه دارد.",
+      "Those who hold it keep it, and their renewals go on."
+    ],
+    "dialogs.inUse.title": ["«{name}» حذف نمی‌شود", "“{name}” cannot be deleted"],
+    "dialogs.inUse.confirm.label": ["غیرفعال کردن", "Deactivate"],
+    "dialogs.renewals.title": ["دوره‌های تمدید «{name}»", "Renewals of “{name}”"],
+    "views.edit.submit.toast": [
+      "ذخیره شد؛ دسترسی دارندگان همین حالا به‌روز شد",
+      "Saved; holders’ access updated now"
+    ]
   },
   "words": {
     "active": ["فعال", "Active"],
@@ -138,24 +98,145 @@
     "category-key": ["{key}", "{key}"],
     "edit-title": ["ویرایش «{name}»", "Edit “{name}”"],
     "edit-submit": ["ذخیره", "Save"],
-    "edit-toast": ["طرح ذخیره شد", "Plan saved"],
+    "edit-toast": [
+      "ذخیره شد؛ دسترسی دارندگان همین حالا به‌روز شد",
+      "Saved; holders’ access updated now"
+    ],
     "delete-category": ["حذف دسته", "Delete category"],
     "categories": ["دسته‌ها", "Categories"],
     "unit-DAY": ["روز", "Day"],
     "unit-WEEK": ["هفته", "Week"],
     "unit-MONTH": ["ماه", "Month"],
     "unit-YEAR": ["سال", "Year"],
-    "product-by-id": ["{id} · عنوانش هنوز خوانده نمی‌شود", "{id} · its title cannot be read yet"],
     "count-total": [
       "{count, plural, other {# طرح}}",
       "{count, plural, one {# plan} other {# plans}}"
     ],
-    "count-active": ["{count, plural, other {# فعال}}", "{count, plural, other {# active}}"]
+    "count-active": ["{count, plural, other {# فعال}}", "{count, plural, other {# active}}"],
+    "shop-default": ["پیش‌فرض فروشگاه", "Shop default"],
+    "holders-active": ["عضو فعال", "Active holders"],
+    "holders-ending": ["تا ۷ روز تمام می‌شوند", "Ending in 7 days"],
+    "holders-count": [
+      "{count, plural, =0 {کسی این طرح را ندارد} other {# نفر این طرح را دارند}}",
+      "{count, plural, =0 {Nobody holds this plan} one {# person holds this plan} other {# people hold this plan}}"
+    ],
+    "holders-body": [
+      "مزایا همان لحظه عوض می‌شوند. مدت، محصول و قیمت از تمدید بعدی، بی‌خبر به دارندگان. تغییر گروه مشتری دارندگان فعلی را جابه‌جا نمی‌کند. تغییر دسته روی عضویت‌های فعلی اثری ندارد.",
+      "Benefits change at once. Term, product and price from the next renewal, with no word to holders. A new customer group does not move present holders. A new category does not touch present memberships."
+    ],
+    "no-unlocks": ["چیزی باز نمی‌کند", "It unlocks nothing"],
+    "surface.content": ["محتوا", "Content"],
+    "surface.media": ["رسانه", "Media"],
+    "surface.catalog": ["کاتالوگ", "Catalog"],
+    "surface.fulfilment": ["ارسال", "Fulfilment"],
+    "unlock.content_read": ["خواندن مطالب اعضا", "Members’ content"],
+    "unlock.content_early_access": ["دسترسی زودتر به مطالب", "Early access to content"],
+    "unlock.media_download": ["دانلود رسانه", "Media downloads"],
+    "unlock.album_download": ["دانلود آلبوم", "Album downloads"],
+    "unlock.catalog_view": ["دیدن محصولات ویژهٔ اعضا", "Members-only products"],
+    "unlock.fulfilment_free_shipping": ["ارسال رایگان", "Free delivery"],
+    "unlock.fulfilment_priority_handling": ["رسیدگی اولویت‌دار", "Priority handling"],
+    "no-holders": ["هنوز کسی این طرح را ندارد", "Nobody holds this plan yet"],
+    "preset-ending": ["در شرف پایان", "About to end"],
+    "preset-given": ["داده‌شده", "Given"],
+    "ends-7": ["تا ۷ روز دیگر", "Within 7 days"],
+    "ends-30": ["تا ۳۰ روز دیگر", "Within 30 days"],
+    "ends-90": ["تا ۹۰ روز دیگر", "Within 90 days"],
+    "source.PURCHASED": ["خریده‌شده", "Bought"],
+    "source.GRANTED": ["داده‌شده", "Given"],
+    "status.PENDING": ["در انتظار", "Pending"],
+    "status.ACTIVE": ["فعال", "Active"],
+    "status.EXPIRED": ["پایان‌یافته", "Expired"],
+    "status.CANCELLED": ["لغوشده", "Cancelled"],
+    "status.SUSPENDED": ["معلق", "Suspended"],
+    "in-grace": ["در مهلت پرداخت", "In grace"],
+    "grace-until": ["{end} · مهلت تا {until}", "{end} · grace to {until}"],
+    "no-end": ["بدون پایان", "No end"],
+    "auto-renews": ["تمدید خودکار", "Renews by itself"],
+    "renewal.OPEN": ["باز", "Open"],
+    "renewal.PAID": ["پرداخت‌شده", "Paid"],
+    "renewal.FAILED": ["ناموفق", "Failed"],
+    "attempt.PENDING": ["در انتظار", "Pending"],
+    "attempt.SUCCEEDED": ["موفق", "Succeeded"],
+    "attempt.SOFT_DECLINE": ["رد موقت", "Declined for now"],
+    "attempt.HARD_DECLINE": ["رد قطعی", "Declined for good"],
+    "attempt.AUTHENTICATION_REQUIRED": ["نیازمند تأیید بانک", "The bank asks for confirmation"],
+    "attempt.ERROR": ["بی‌پاسخ", "No answer"],
+    "renewal-cycle": ["دورهٔ {number, number}", "Cycle {number, number}"],
+    "renewal-period": ["{from} تا {to}", "{from} to {to}"],
+    "renewal-invoice": ["فاکتور {number}", "Invoice {number}"],
+    "renewal-no-invoice": ["فاکتور ندارد", "No invoice"],
+    "renewal-attempts": [
+      "تلاش‌های پرداخت دورهٔ {number, number}",
+      "Attempts of cycle {number, number}"
+    ],
+    "renewals-none": ["هنوز دورهٔ تمدیدی نیست", "No renewal yet"],
+    "history-by": ["{name} · {what}", "{name} · {what}"],
+    "history-system": ["سیستم", "System"],
+    "history-none": ["هنوز چیزی ثبت نشده", "Nothing recorded yet"],
+    "history-hidden": [
+      "نقش شما گزارش رویدادها را نمی‌بیند.",
+      "Your role cannot read the audit log."
+    ],
+    "owner": ["مشتری", "Customer"],
+    "owner-help": ["با نام، ایمیل یا تلفن پیدا کنید.", "Find them by name, email or phone."]
   },
   "custom": [
     {
       "at": "views.categories",
       "why": "The page draws a view of blocks only with tabs, and this one is a single table. It is drawn by hand, with each category's own delete."
+    }
+  ],
+  "add": [
+    {
+      "to": "views.form.sections.1.fields",
+      "index": 3,
+      "entry": {
+        "k": "qamount",
+        "label": ["مقدار سهمیه", "Allowance"],
+        "type": "number",
+        "value": "",
+        "w": "half"
+      },
+      "why": "An allowance plan is refused without its amount."
+    },
+    {
+      "to": "views.form.sections.1.fields",
+      "index": 4,
+      "entry": {
+        "k": "qunit",
+        "label": ["واحد سهمیه", "What is counted"],
+        "type": "text",
+        "value": "",
+        "w": "half",
+        "help": [
+          "مثلاً دانلود یا جلسه؛ همین واژه جلوی عدد می‌آید.",
+          "Such as downloads or sessions; this word stands beside the figure."
+        ]
+      },
+      "why": "An allowance plan is refused without the name of what it counts."
+    },
+    {
+      "to": "views.edit.side",
+      "index": 0,
+      "entry": {
+        "type": "list",
+        "title": ["دارندگان این طرح", "Who holds this plan"],
+        "items": []
+      },
+      "why": "The design says it above the form, with how many hold the plan."
+    }
+  ],
+  "kinds": [
+    {
+      "at": "views.memberships.columns.end",
+      "kind": "text",
+      "why": "It says until when the membership is held after it ends, or that it has no end."
+    },
+    {
+      "at": "views.plan.tabs.holders.main.latest-memberships.columns.end",
+      "kind": "text",
+      "why": "It says until when the membership is held after it ends, or that it has no end."
     }
   ]
 }

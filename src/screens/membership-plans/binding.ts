@@ -3,7 +3,6 @@ import {
   listCustomerGroups,
   listEntries,
   listMembershipPlanCategories,
-  listMembershipPlanEntitlements,
   listMembershipPlans,
   updateMembershipPlan,
 } from "@/lib/api/generated/quarkino-operations";
@@ -25,6 +24,12 @@ import type {
 
 import { Categories } from "./Categories";
 import { DeletePlanDialog } from "./DeletePlanDialog";
+import { entitlements } from "./entitlements";
+import { HolderFigures, HoldersNote } from "./Holders";
+import { holders, memberships, renews, type Membership } from "./memberships";
+import { PlanHistory } from "./PlanHistory";
+import { RenewalsDialog } from "./RenewalsDialog";
+import { EntitlementsDialog, PlanUnlocks } from "./Unlocks";
 
 type Listed = Row<"listMembershipPlans", "plans">;
 type Plan = Answer<"getMembershipPlan">["plan"];
@@ -32,7 +37,6 @@ type Changes = Body<"updateMembershipPlan">;
 type Created = Body<"createMembershipPlan">;
 
 type Category = Answer<"listMembershipPlanCategories">["categories"][number];
-type Entitlement = Answer<"listMembershipPlanEntitlements">["entitlements"][number];
 type Group = Row<"listCustomerGroups", "groups">;
 
 /** The categories come whole, in one answer with no pages. */
@@ -40,16 +44,6 @@ const categories: ChoiceSource = {
   operation: listMembershipPlanCategories,
   pick: (answer: Answer<"listMembershipPlanCategories">) => answer.categories,
   choice: (category: Category) => ({ value: category.id, label: category.name }),
-};
-
-/** The entitlements are declared by the server, and a plan naming another is refused. */
-const entitlements: ChoiceSource = {
-  operation: listMembershipPlanEntitlements,
-  pick: (answer: Answer<"listMembershipPlanEntitlements">) => answer.entitlements,
-  choice: (entitlement: Entitlement) => ({
-    value: entitlement.key,
-    label: entitlement.description || entitlement.key,
-  }),
 };
 
 const groups: ChoiceSource = {
@@ -114,7 +108,7 @@ const list: ListBinding<Listed> = {
       value: (plan) => ({ title: plan.name, subtitle: plan.key }),
       sort: "name",
     },
-    cat: { value: (plan) => plan.categoryKey },
+    cat: { value: (plan) => plan.categoryName },
     vol: { value: volume },
     ent: { value: (plan) => plan.entitlements?.length ?? 0 },
     vis: { value: visibility },
@@ -132,17 +126,21 @@ const detail: RecordBinding<Plan> = {
   source: thisPlan,
   title: (plan) => plan.name,
   subtitle: (plan, { words }) =>
-    words("detail-sub", { key: plan.key, category: plan.categoryKey ?? "" }),
+    words("detail-sub", { key: plan.key, category: plan.categoryName }),
   chips: (plan, reading) => [standing(plan, reading), visibility(plan, reading)],
   blocks: {
+    "overview.stats": { kind: "custom", Component: HolderFigures },
+    "overview.unlocks": { kind: "custom", Component: PlanUnlocks, framed: true },
+    "holders.latest-memberships": holders,
+    "history.timeline": { kind: "custom", Component: PlanHistory },
     "overview.membership": {
       kind: "fields",
       rows: {
         kind: { value: kind },
         term: { value: volume },
-        "grace-days": { value: (plan: Plan) => plan.graceDays },
-        "product-that-sells-it": { value: productById },
-        "customer-group": { value: (plan: Plan) => plan.customerGroupId },
+        "grace-days": { value: (plan: Plan) => plan.graceDays, empty: "shop-default" },
+        "product-that-sells-it": { value: (plan: Plan) => plan.productTitle },
+        "customer-group": { value: (plan: Plan) => plan.customerGroupId, names: groups },
         "trial-offered": { value: (plan: Plan) => plan.trialOffered },
       },
     },
@@ -158,28 +156,25 @@ const detail: RecordBinding<Plan> = {
 
 type Entry = Row<"listEntries", "entries">;
 
-/**
- * The product a plan is sold by, by its id: a plan carries only the id, and its
- * title cannot be read here yet, so the id is said with a note.
- */
-function productById(plan: Plan | undefined, { words }: Reading) {
-  return plan?.productEntryId ? words("product-by-id", { id: plan.productEntryId }) : null;
-}
-
 /** Any entry, found by its title: a plan is sold by a service product. */
 const products: NonNullable<FieldBinding["choices"]> = {
   operation: listEntries,
   search: {
     first: { operation: listEntries },
-    chosen: (plan: Plan | undefined, reading: Reading) => {
-      const label = productById(plan, reading);
-      return label && plan?.productEntryId ? { value: plan.productEntryId, label } : null;
-    },
+    chosen: (plan: Plan | undefined) =>
+      plan?.productEntryId
+        ? { value: plan.productEntryId, label: plan.productTitle ?? plan.productEntryId }
+        : null,
   },
   choice: ({ id, title }: Entry) => (id ? { value: id, label: title || id } : null),
 };
 
 const number = (value: unknown) => (typeof value === "number" ? value : null);
+
+const VOLUMES = { time: "TIME", allowance: "QUOTA", both: "BOTH" } as const;
+/** A plan by term has a term, one by allowance an allowance, and the other is refused on each. */
+const hasTerm = ({ volumeType }: FormValues) => volumeType !== "QUOTA";
+const hasQuota = ({ volumeType }: FormValues) => volumeType === "QUOTA" || volumeType === "BOTH";
 
 const shared: FieldBindings = {
   name: { name: "name", rules: { maxLength: 160 } },
@@ -195,6 +190,9 @@ const shared: FieldBindings = {
   desc: { name: "description", rules: { maxLength: 4000 } },
   count: { name: "termCount", rules: { min: 1, max: 1200 } },
   unit: { name: "termUnit", values: UNITS },
+  vol: { name: "volumeType", values: VOLUMES },
+  qamount: { name: "quotaAmount", rules: { min: 1 } },
+  qunit: { name: "quotaUnit", rules: { maxLength: 32 } },
   grace: { name: "graceDays", rules: { min: 0, max: 365 } },
   product: { name: "productEntryId", choices: products },
   ents: { name: "entitlements", choices: entitlements },
@@ -205,21 +203,32 @@ const shared: FieldBindings = {
 
 const create: FormBinding<Plan> = {
   kind: "form",
-  fields: shared,
-  initial: { visibility: "PUBLIC", active: true, termUnit: "MONTH" },
+  fields: {
+    ...shared,
+    count: { ...shared.count!, when: hasTerm },
+    unit: { ...shared.unit!, when: hasTerm },
+    qamount: { ...shared.qamount!, when: hasQuota },
+    qunit: { ...shared.qunit!, when: hasQuota },
+  },
+  initial: { visibility: "PUBLIC", active: true, volumeType: "TIME", termUnit: "MONTH" },
   request: (values: FormValues) => ({
     body: {
       name: text(values.name),
       key: text(values.key),
       categoryId: text(values.categoryId),
-      // The design's form has no allowance, so a plan made here is by term.
-      volumeType: "TIME",
+      volumeType: (values.volumeType as Created["volumeType"]) ?? "TIME",
       visibility: (values.visibility as Created["visibility"]) ?? "PUBLIC",
       active: Boolean(values.active),
       trialOffered: Boolean(values.trialOffered),
       ...(text(values.description) ? { description: text(values.description) } : {}),
-      ...(number(values.termCount) !== null ? { termCount: number(values.termCount) } : {}),
-      ...(values.termUnit ? { termUnit: values.termUnit as Created["termUnit"] } : {}),
+      ...(hasTerm(values) && {
+        ...(number(values.termCount) !== null && { termCount: number(values.termCount) }),
+        ...(values.termUnit ? { termUnit: values.termUnit as Created["termUnit"] } : {}),
+      }),
+      ...(hasQuota(values) && {
+        ...(number(values.quotaAmount) !== null && { quotaAmount: number(values.quotaAmount) }),
+        ...(text(values.quotaUnit) && { quotaUnit: text(values.quotaUnit) }),
+      }),
       ...(number(values.graceDays) !== null ? { graceDays: number(values.graceDays) } : {}),
       ...(text(values.productEntryId) ? { productEntryId: text(values.productEntryId) } : {}),
       entitlements: keys(values.entitlements),
@@ -248,6 +257,7 @@ const edit: FormBinding<Plan> = {
   request: () => {
     throw new Error("The edit page never creates.");
   },
+  blocks: { "who-holds-this-plan": { kind: "custom", Component: HoldersNote } },
   edit: {
     source: thisPlan,
     operation: updateMembershipPlan,
@@ -302,13 +312,17 @@ const newCategory: FormDialogBinding<unknown> = {
 
 const deactivate: ConfirmDialogBinding<Plan> = {
   kind: "confirm",
+  values: ({ name }) => ({ name }),
   request: ({ id }) => ({ params: { id }, body: { active: false } satisfies Changes }),
 };
+
+const MEMBERSHIPS = "/commerce/membership-plans/memberships";
 
 export const binding: PageBinding = {
   recordName: (plan: Plan) => plan.name,
   views: {
     list,
+    memberships,
     plan: detail,
     form: create,
     edit,
@@ -316,9 +330,23 @@ export const binding: PageBinding = {
   },
   actions: {
     deactivate: { when: (plan: Plan) => plan.active },
+    renewals: { when: renews },
+    "members-of-this-plan": {
+      href: ({ id }: Listed) => `${MEMBERSHIPS}?f.planId=${encodeURIComponent(id)}`,
+    },
+    members: {
+      href: ({ id }: Plan) => `${MEMBERSHIPS}?f.planId=${encodeURIComponent(id)}`,
+    },
+    // Giving and revoking are on the customer's own page.
+    "open-the-person-to-give-or-revoke": {
+      href: ({ userId }: Membership) => `/people/users/${encodeURIComponent(userId)}`,
+    },
   },
   dialogs: {
     deactivate,
+    inUse: deactivate,
+    renewals: { kind: "custom", Component: RenewalsDialog },
+    entitlements: { kind: "custom", Component: EntitlementsDialog },
     deletePlan: { kind: "custom", Component: DeletePlanDialog },
     newCategory,
     deleteCategory: {

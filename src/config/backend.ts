@@ -116,6 +116,8 @@ export const experimentalOperations: readonly string[] = [
   // Privacy requests, and taking a sign-in provider off a person: the law and
   // support both ask for them, and nothing promised does either.
   "listPrivacyRequests",
+  // Who holds a membership plan, and how their renewals went.
+  "listMemberships",
   "unlinkUserIdentity",
   // The words written about a file, and the folders it can be in. Nothing
   // promised writes an alt text.

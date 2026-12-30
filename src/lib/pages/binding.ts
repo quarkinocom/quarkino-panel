@@ -155,6 +155,11 @@ export interface FieldChoice {
 /** The options another operation answers. */
 export interface ChoiceSource {
   operation: Operation;
+  /**
+   * For `names`, where there are too many records to read them all: the filter
+   * that takes ids, and only those the rows on the screen carry are asked for.
+   */
+  byIds?: string;
   params?(page: PageParams): PageParams;
   /** What the operation is always asked for, by the record the form is about, if any. */
   query?(page: PageParams, about: never): Pick<ListQuery, "filters" | "sort">;

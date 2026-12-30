@@ -13627,6 +13627,11 @@
               "label": "New campaign"
             }
           },
+          "filters": {
+            "state": {
+              "label": "State"
+            }
+          },
           "search": "Search key and name",
           "columns": {
             "name": {
@@ -13655,6 +13660,9 @@
             }
           },
           "rowActions": {
+            "open": {
+              "label": "Open"
+            },
             "edit": {
               "label": "Edit"
             },
@@ -13715,7 +13723,7 @@
                   "options": {
                     "percent-off": {
                       "label": "Percent off",
-                      "description": "Up to 90%, two decimals"
+                      "description": "Up to the content type’s ceiling, two decimals"
                     },
                     "fixed-amount-off": {
                       "label": "Fixed amount off",
@@ -13781,7 +13789,7 @@
             },
             "when": {
               "title": "When",
-              "description": "The start is included, the end is not. “Until Friday” means an end of Saturday 00:00.",
+              "description": "The start is included, the end is not. “To the end of Friday” means Saturday 00:00, shop time.",
               "fields": {
                 "start": {
                   "label": "Starts",
@@ -13848,7 +13856,8 @@
                   "label": "Scope"
                 },
                 "targets": {
-                  "label": "Term ids"
+                  "label": "Term ids",
+                  "help": "A target with no name is gone or hidden from you."
                 },
                 "target-types": {
                   "label": "Content types",
@@ -13878,7 +13887,8 @@
                   "label": "Priority"
                 },
                 "stack": {
-                  "label": "Stackable"
+                  "label": "Stackable",
+                  "help": "Stackable campaigns together never take off more than the content type’s ceiling."
                 },
                 "on": {
                   "label": "Switched on",
@@ -22511,6 +22521,9 @@
         "list": {
           "subtitle": "A plan says how long a membership lasts or how much it allows, what it unlocks and which product sells it.",
           "actions": {
+            "memberships": {
+              "label": "Memberships"
+            },
             "categories": {
               "label": "Categories"
             },
@@ -22557,6 +22570,9 @@
             "edit": {
               "label": "Edit"
             },
+            "members-of-this-plan": {
+              "label": "Members of this plan"
+            },
             "deactivate": {
               "label": "Deactivate"
             },
@@ -22574,13 +22590,22 @@
         },
         "plan": {
           "actions": {
+            "members": {
+              "label": "Members"
+            },
             "edit": {
               "label": "Edit"
             }
           },
           "more": {
+            "what-a-plan-can-unlock": {
+              "label": "What a plan can unlock"
+            },
             "deactivate": {
               "label": "Deactivate"
+            },
+            "delete": {
+              "label": "Delete"
             }
           },
           "tabs": {
@@ -22605,6 +22630,16 @@
               },
               "label": "Overview",
               "main": {
+                "stats": {
+                  "items": {
+                    "active-holders": {
+                      "label": "Active holders"
+                    },
+                    "ending-in-7-days": {
+                      "label": "Ending in 7 days"
+                    }
+                  }
+                },
                 "membership": {
                   "title": "Membership",
                   "rows": {
@@ -22627,6 +22662,58 @@
                       "label": "Trial offered"
                     }
                   }
+                },
+                "unlocks": {
+                  "title": "Unlocks",
+                  "items": {
+                    "free-delivery": {
+                      "label": "Free delivery",
+                      "description": "fulfilment.free_shipping"
+                    },
+                    "early-access-to-content": {
+                      "label": "Early access to content",
+                      "description": "content.early_access"
+                    },
+                    "members-content": {
+                      "label": "Members’ content",
+                      "description": "content.read"
+                    }
+                  }
+                }
+              }
+            },
+            "holders": {
+              "label": "Holders",
+              "main": {
+                "latest-memberships": {
+                  "title": "Latest memberships",
+                  "actions": {
+                    "all-in-memberships": {
+                      "label": "All in Memberships"
+                    }
+                  },
+                  "columns": {
+                    "u": {
+                      "label": "Customer"
+                    },
+                    "src": {
+                      "label": "Source"
+                    },
+                    "st": {
+                      "label": "Status"
+                    },
+                    "end": {
+                      "label": "Ends"
+                    }
+                  }
+                }
+              }
+            },
+            "history": {
+              "label": "History",
+              "main": {
+                "timeline": {
+                  "note": "The audit log keeps every changed field, from what to what."
                 }
               }
             }
@@ -22656,13 +22743,30 @@
                 },
                 "desc": {
                   "label": "Description",
-                  "help": "Up to 4000 characters; one language for now."
+                  "help": "Up to 4000 characters; one language."
                 }
               }
             },
             "term-or-allowance": {
               "title": "Term or allowance",
               "fields": {
+                "vol": {
+                  "options": {
+                    "time": {
+                      "label": "Time",
+                      "description": "e.g. 1 month"
+                    },
+                    "allowance": {
+                      "label": "Allowance",
+                      "description": "e.g. 10 downloads; staff record use from the customer’s page"
+                    },
+                    "both": {
+                      "label": "Both",
+                      "description": "A term and an allowance"
+                    }
+                  },
+                  "label": "Kind"
+                },
                 "count": {
                   "label": "Count"
                 },
@@ -22682,6 +22786,13 @@
                     }
                   },
                   "label": "Unit"
+                },
+                "qamount": {
+                  "label": "Allowance"
+                },
+                "qunit": {
+                  "label": "What is counted",
+                  "help": "Such as downloads or sessions; this word stands beside the figure."
                 },
                 "grace": {
                   "label": "Grace days",
@@ -22707,7 +22818,7 @@
                 },
                 "trial": {
                   "label": "Offer a trial",
-                  "help": "Today every purchase is recorded as the trial and a second one is refused after payment; leave it off."
+                  "help": "Only a customer’s first purchase is recorded as the trial; later ones are ordinary."
                 },
                 "active": {
                   "label": "Active"
@@ -22722,6 +22833,11 @@
         },
         "edit": {
           "title": "Edit “Gold, monthly”",
+          "side": {
+            "who-holds-this-plan": {
+              "title": "Who holds this plan"
+            }
+          },
           "sections": {
             "plan": {
               "title": "Plan",
@@ -22763,14 +22879,67 @@
               "label": "New category"
             }
           }
+        },
+        "memberships": {
+          "title": "Memberships",
+          "filters": {
+            "plan": {
+              "label": "Plan"
+            },
+            "status": {
+              "label": "Status"
+            },
+            "source": {
+              "label": "Source"
+            },
+            "ends-before": {
+              "label": "Ends before"
+            }
+          },
+          "columns": {
+            "u": {
+              "label": "Customer"
+            },
+            "p": {
+              "label": "Plan"
+            },
+            "src": {
+              "label": "Source"
+            },
+            "st": {
+              "label": "Status"
+            },
+            "end": {
+              "label": "Ends"
+            }
+          },
+          "rowActions": {
+            "renewals": {
+              "label": "Renewals"
+            },
+            "open-the-person-to-give-or-revoke": {
+              "label": "Open the person, to give or revoke",
+              "toast": "Opening the customer"
+            }
+          },
+          "empty": {
+            "title": "No memberships yet",
+            "body": "They appear when an order with a plan’s product is paid, or one is given."
+          }
         }
       },
       "dialogs": {
+        "renewals": {
+          "title": "Renewals of “{name}”",
+          "confirm": {
+            "label": "Close"
+          }
+        },
         "deactivate": {
           "title": "Deactivate “{name}”?",
-          "body": "It leaves the shelf and nobody gets it anew. Those who hold it keep it, and their automatic renewals go on being charged.",
+          "body": "It leaves the shelf and nobody can buy it any more: the cart and the checkout refuse it, so nobody pays for nothing.",
           "callout": {
-            "body": "The product that sells it stays on sale: a buyer pays and gets no membership. Take the product off sale too."
+            "body": "Those who hold it keep it, and their renewals go on."
           },
           "confirm": {
             "label": "Deactivate"
@@ -22779,11 +22948,19 @@
         },
         "deletePlan": {
           "title": "Delete “{name}”?",
-          "body": "A plan nobody holds is deleted, and that cannot be undone. A plan somebody holds is only switched off instead, so their membership keeps saying what was bought.",
+          "body": "A plan nobody ever held is deleted, and that cannot be undone. One that somebody held is kept, and you can deactivate it instead.",
           "confirm": {
             "label": "Delete"
           },
           "toast": "Plan deleted"
+        },
+        "inUse": {
+          "title": "“{name}” cannot be deleted",
+          "body": "People have held this plan and their history must stay. Deactivate it instead.",
+          "confirm": {
+            "label": "Deactivate"
+          },
+          "toast": "Plan deactivated"
         },
         "newCategory": {
           "fields": {
@@ -22811,6 +22988,13 @@
             "label": "Delete"
           },
           "toast": "Category deleted"
+        },
+        "entitlements": {
+          "title": "What a plan can unlock",
+          "body": "They are declared in code; none are added here.",
+          "confirm": {
+            "label": "Close"
+          }
         }
       },
       "words": {
@@ -22831,16 +23015,82 @@
         "category-key": "{key}",
         "edit-title": "Edit “{name}”",
         "edit-submit": "Save",
-        "edit-toast": "Plan saved",
+        "edit-toast": "Saved; holders’ access updated now",
         "delete-category": "Delete category",
         "categories": "Categories",
         "unit-DAY": "Day",
         "unit-WEEK": "Week",
         "unit-MONTH": "Month",
         "unit-YEAR": "Year",
-        "product-by-id": "{id} · its title cannot be read yet",
         "count-total": "{count, plural, one {# plan} other {# plans}}",
-        "count-active": "{count, plural, other {# active}}"
+        "count-active": "{count, plural, other {# active}}",
+        "shop-default": "Shop default",
+        "holders-active": "Active holders",
+        "holders-ending": "Ending in 7 days",
+        "holders-count": "{count, plural, =0 {Nobody holds this plan} one {# person holds this plan} other {# people hold this plan}}",
+        "holders-body": "Benefits change at once. Term, product and price from the next renewal, with no word to holders. A new customer group does not move present holders. A new category does not touch present memberships.",
+        "no-unlocks": "It unlocks nothing",
+        "surface": {
+          "content": "Content",
+          "media": "Media",
+          "catalog": "Catalog",
+          "fulfilment": "Fulfilment"
+        },
+        "unlock": {
+          "content_read": "Members’ content",
+          "content_early_access": "Early access to content",
+          "media_download": "Media downloads",
+          "album_download": "Album downloads",
+          "catalog_view": "Members-only products",
+          "fulfilment_free_shipping": "Free delivery",
+          "fulfilment_priority_handling": "Priority handling"
+        },
+        "no-holders": "Nobody holds this plan yet",
+        "preset-ending": "About to end",
+        "preset-given": "Given",
+        "ends-7": "Within 7 days",
+        "ends-30": "Within 30 days",
+        "ends-90": "Within 90 days",
+        "source": {
+          "PURCHASED": "Bought",
+          "GRANTED": "Given"
+        },
+        "status": {
+          "PENDING": "Pending",
+          "ACTIVE": "Active",
+          "EXPIRED": "Expired",
+          "CANCELLED": "Cancelled",
+          "SUSPENDED": "Suspended"
+        },
+        "in-grace": "In grace",
+        "grace-until": "{end} · grace to {until}",
+        "no-end": "No end",
+        "auto-renews": "Renews by itself",
+        "renewal": {
+          "OPEN": "Open",
+          "PAID": "Paid",
+          "FAILED": "Failed"
+        },
+        "attempt": {
+          "PENDING": "Pending",
+          "SUCCEEDED": "Succeeded",
+          "SOFT_DECLINE": "Declined for now",
+          "HARD_DECLINE": "Declined for good",
+          "AUTHENTICATION_REQUIRED": "The bank asks for confirmation",
+          "ERROR": "No answer"
+        },
+        "renewal-cycle": "Cycle {number, number}",
+        "renewal-period": "{from} to {to}",
+        "renewal-invoice": "Invoice {number}",
+        "renewal-no-invoice": "No invoice",
+        "renewal-attempts": "Attempts of cycle {number, number}",
+        "renewals-none": "No renewal yet",
+        "history-by": "{name} · {what}",
+        "history-system": "System",
+        "history-none": "Nothing recorded yet",
+        "history-hidden": "Your role cannot read the audit log.",
+        "owner": "Customer",
+        "owner-help": "Find them by name, email or phone."
       }
     },
     "customer-groups": {
@@ -23089,6 +23339,9 @@
             "group": {
               "label": "Group"
             },
+            "state": {
+              "label": "State"
+            },
             "currency": {
               "label": "Currency"
             },
@@ -23118,8 +23371,8 @@
             }
           },
           "rowActions": {
-            "edit": {
-              "label": "Edit"
+            "open": {
+              "label": "Open"
             },
             "switch-off": {
               "label": "Switch off",
@@ -23158,7 +23411,7 @@
                 },
                 "key": {
                   "label": "Key",
-                  "help": "Cannot be changed later."
+                  "help": "Small letters, digits, - and _; starts with a letter or a digit. Cannot be changed later."
                 },
                 "cur": {
                   "label": "Currency",
@@ -23252,8 +23505,19 @@
           "tabs": {
             "groups": {
               "side": {
+                "group-in-force": {
+                  "title": "Group in force",
+                  "rows": {
+                    "group": {
+                      "label": "Group"
+                    },
+                    "only-the-shop-s-default": {
+                      "label": "Only the shop’s default"
+                    }
+                  }
+                },
                 "callout": {
-                  "body": "Nobody tells the customer; they see the other price the next time they open the shop."
+                  "body": "Someone in no group is priced by the shop’s default group. Nobody tells the customer; they see the other price the next time they open the shop."
                 }
               },
               "label": "Groups",
@@ -23304,6 +23568,12 @@
                     }
                   },
                   "rowActions": {
+                    "record-use-of-the-allowance": {
+                      "label": "Record use of the allowance"
+                    },
+                    "renewals": {
+                      "label": "Renewals"
+                    },
                     "revoke": {
                       "label": "Revoke"
                     }
@@ -23373,6 +23643,14 @@
           },
           "toast": "Removed from the group"
         },
+        "removeMember": {
+          "title": "Take Negar Rezaei out of “Wholesale”?",
+          "body": "The next purchase is priced by another group of theirs, or the default one. If an active membership gives this group, the person stays in it until that membership ends.",
+          "confirm": {
+            "label": "Take out"
+          },
+          "toast": "Removed from the group"
+        },
         "grant": {
           "fields": {
             "plan": {
@@ -23381,12 +23659,12 @@
             },
             "end": {
               "label": "Ends (optional)",
-              "help": "A plan with no term, or “no end”: it never ends. Do not pick a past date.",
+              "help": "A plan with no term, or “no end”: it never ends. A past date is refused.",
               "placeholder": "The plan’s term from today"
             },
             "reason": {
               "label": "Reason",
-              "help": "Up to 500 characters. This text is emailed to the customer exactly as typed."
+              "help": "This same text is sent to the customer. Up to 500 characters."
             }
           },
           "title": "Give {name} a membership",
@@ -23397,6 +23675,29 @@
             "label": "Give membership"
           },
           "toast": "Membership given; the email is on its way"
+        },
+        "usage": {
+          "fields": {
+            "amount": {
+              "label": "How many were used?",
+              "help": "This plan allows 10 downloads. What is left shows after you record."
+            },
+            "reason": {
+              "label": "Reason"
+            }
+          },
+          "title": "Record use of “10 downloads”",
+          "body": "For use the system does not count by itself. It is recorded under your name. When the allowance runs low, the member is emailed once in a period.",
+          "confirm": {
+            "label": "Record use"
+          },
+          "toast": "Recorded; 6 of 10 left"
+        },
+        "renewals": {
+          "title": "Renewals of “Supporter”",
+          "confirm": {
+            "label": "Close"
+          }
         },
         "revoke": {
           "fields": {

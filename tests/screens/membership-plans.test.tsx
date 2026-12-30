@@ -7,6 +7,7 @@ import * as React from "react";
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 
 import type { RequestSpec } from "../../src/lib/api/transport.ts";
+import "../../src/screens/membership-plans/RenewalsDialog.tsx";
 import { MembershipPlansScreen } from "../../src/screens/membership-plans/MembershipPlansScreen.tsx";
 import { refusal, renderScreen } from "../support/screen.tsx";
 
@@ -102,16 +103,25 @@ test("deactivating sends only that the plan is off", async () => {
   assert.equal(writes(sent)[0]!.path, "/admin/membership-plans/plan_gold");
 });
 
-test("deleting says what it does to a held plan and asks for the key", async () => {
+test("a plan somebody held is kept, and can be taken off sale instead", async () => {
+  const { sent } = renderScreen(list, as);
+  await openRowMenu("Gold, monthly");
+  fireEvent.click(await screen.findByRole("menuitem", { name: "Delete" }));
+  fireEvent.change(await screen.findByRole("textbox"), { target: { value: "gold-monthly" } });
+  fireEvent.click(screen.getByRole("button", { name: "Delete" }));
+  assert.ok(await screen.findByText("“Gold, monthly” cannot be deleted"));
+  fireEvent.click(screen.getByRole("button", { name: "Deactivate" }));
+  await waitFor(() => assert.equal(writes(sent).length, 2));
+  assert.deepEqual(writes(sent)[1]!.body, { active: false });
+});
+
+test("a plan nobody held is deleted once its key is typed", async () => {
   const { sent } = renderScreen(list, as);
   await openRowMenu("10 downloads");
   fireEvent.click(await screen.findByRole("menuitem", { name: "Delete" }));
-  assert.ok(await screen.findByText(/only switched off instead/));
-  const confirm = screen.getByRole("button", { name: "Delete" });
-  assert.equal(writes(sent).length, 0);
-  fireEvent.change(screen.getByRole("textbox"), { target: { value: "ten-downloads" } });
-  fireEvent.click(confirm);
-  await waitFor(() => assert.equal(writes(sent).length, 1));
+  fireEvent.change(await screen.findByRole("textbox"), { target: { value: "ten-downloads" } });
+  fireEvent.click(screen.getByRole("button", { name: "Delete" }));
+  assert.ok(await screen.findByText("Plan deleted"));
   assert.equal(writes(sent)[0]!.method, "DELETE");
 });
 
@@ -156,18 +166,80 @@ test("the product that sells a plan is found by its title and sent as its id", a
   assert.equal((writes(sent)[0]!.body as Record<string, unknown>).productEntryId, "ent_21");
 });
 
-test("a plan's saved product is shown by its id, with a note, until its title can be read", async () => {
-  renderScreen(detail("plan_gold_year"), as);
-  assert.ok(await screen.findByText("ent_21 · its title cannot be read yet"));
-});
-
 test("editing a plan opens on its saved product, and keeps it", async () => {
   const { sent } = renderScreen(
     <MembershipPlansScreen view="edit" editing params={{ id: "plan_gold_year" }} />,
     as,
   );
-  assert.ok(await screen.findByDisplayValue("ent_21 · its title cannot be read yet"));
+  assert.ok(await screen.findByDisplayValue("Gold membership, one year"));
   fireEvent.submit(document.querySelector("form")!);
   await waitFor(() => assert.equal(writes(sent).length, 1));
   assert.equal((writes(sent)[0]!.body as Record<string, unknown>).productEntryId, "ent_21");
+});
+
+test("an allowance plan is made with what it counts, and no term", async () => {
+  const { sent } = renderScreen(<MembershipPlansScreen view="form" />, as);
+  const fill = (label: RegExp, value: string) =>
+    fireEvent.change(screen.getByLabelText(label), { target: { value } });
+  fireEvent.click(await screen.findByRole("radio", { name: /^Allowance/ }));
+  await screen.findByLabelText(/^What is counted/);
+  assert.equal(screen.queryByLabelText(/^Grace days/) === null, false);
+  assert.equal(screen.queryByLabelText(/^Count/), null);
+  fill(/^Name/, "Five sessions");
+  fill(/^Key/, "five-sessions");
+  await screen.findByRole("option", { name: "Media" });
+  fill(/^Category/, "cat_media");
+  fill(/^Allowance\b(?!.*e\.g)/, "5");
+  fill(/^What is counted/, "sessions");
+  fireEvent.submit(document.querySelector("form")!);
+  await waitFor(() => assert.equal(writes(sent).length, 1));
+  const body = writes(sent)[0]!.body as Record<string, unknown>;
+  assert.equal(body.volumeType, "QUOTA");
+  assert.equal(body.quotaAmount, 5);
+  assert.equal(body.quotaUnit, "sessions");
+  assert.ok(!("termCount" in body) && !("termUnit" in body));
+});
+
+const everything = { permissions: ["membership_plans.*", "subscriptions.*", "users.list"] };
+
+test("a plan says what it unlocks, in the panel's words and by its key where it has none", async () => {
+  renderScreen(detail("plan_gold"), as);
+  assert.ok(await screen.findByText("Free delivery"));
+  assert.ok(screen.getByText("fulfilment.free_shipping"));
+  assert.ok(await screen.findByText("Fulfilment"));
+  // Who may not read memberships is told no figure of them.
+  assert.equal(screen.queryByText("Active holders"), null);
+});
+
+test("who holds a plan is counted, listed and named", async () => {
+  const { sent } = renderScreen(detail("plan_gold"), everything);
+  assert.ok(await screen.findByText("Active holders"));
+  fireEvent.mouseDown(await screen.findByRole("tab", { name: /^Holders/ }), { button: 0 });
+  assert.ok(await screen.findByText(/^Negar Rezaei/));
+  assert.ok(screen.getByText("In grace"));
+  // Only the people on the screen are asked for.
+  const asked = sent.filter(({ path }) => path === "/admin/users/");
+  assert.ok(asked.length > 0 && asked.every(({ query }) => query?.ids));
+});
+
+test("the renewals of a bought membership say why one failed, and a given one has none", async () => {
+  renderScreen(<MembershipPlansScreen view="memberships" />, everything);
+  await openRowMenu("Negar Rezaei");
+  fireEvent.click(await screen.findByRole("menuitem", { name: "Renewals" }));
+  const dialog = await screen.findByRole("dialog");
+  assert.ok(within(dialog).getByText("Cycle 3"));
+  assert.ok(within(dialog).getByText("Declined for now"));
+  assert.ok(within(dialog).getByText(/Invoice INV-2041/));
+  fireEvent.click(within(dialog).getAllByRole("button", { name: "Close" }).at(-1)!);
+  await openRowMenu("Given");
+  assert.ok(await screen.findByRole("menuitem", { name: /^Open the person/ }));
+  assert.equal(screen.queryByRole("menuitem", { name: "Renewals" }), null);
+});
+
+test("the edit page says how many the change reaches", async () => {
+  renderScreen(
+    <MembershipPlansScreen view="edit" editing params={{ id: "plan_gold" }} />,
+    everything,
+  );
+  assert.ok(await screen.findByText("2 people hold this plan"));
 });
