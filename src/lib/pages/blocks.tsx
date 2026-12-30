@@ -55,7 +55,7 @@ export const TABLE_ROWS = 10;
 /** A read that failed: what it said, and a retry where one could help. */
 export function ReadFailure({ error, onRetry }: { error: AppError; onRetry: () => void }) {
   const kind = errorKindOf(error);
-  if (kind === "switched-off") return <ErrorState kind="switched-off" />;
+  if (kind === "switched-off" || kind === "run-elsewhere") return <ErrorState kind={kind} />;
   if (kind === "forbidden") return <ErrorState kind="forbidden" message={error.message} />;
   if (kind === "not-found") return <ErrorState kind="not-found" message={error.message} />;
   return <ErrorState message={error.message} requestId={error.requestId} onRetry={onRetry} />;

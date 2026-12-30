@@ -92,10 +92,9 @@
       "{count, plural, other {# پرداخت}}",
       "{count, plural, one {# payment} other {# payments}}"
     ],
-    "count-to-review": [
-      "{count, plural, other {# رسید منتظر بررسی}}",
-      "{count, plural, one {# receipt to review} other {# receipts to review}}"
-    ]
+    "figure-flagged": ["پرچم‌دار", "Flagged"],
+    "figure-claimed": ["رسید فرستاده شده", "Claimed"],
+    "figure-pending": ["در انتظار", "Pending"]
   },
   "add": [
     {

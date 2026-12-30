@@ -490,6 +490,8 @@
     ],
     "tab-COLLECTION": ["مجموعه", "Collections"],
     "tab-SINGLETON": ["تک‌صفحه", "Singletons"],
-    "tab-BLOCK": ["بلوک", "Blocks"]
+    "tab-BLOCK": ["بلوک", "Blocks"],
+    "figure-active": ["فعال", "Active"],
+    "figure-inactive": ["غیرفعال", "Inactive"]
   }
 }

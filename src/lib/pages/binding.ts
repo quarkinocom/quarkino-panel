@@ -319,6 +319,23 @@ export interface ListBinding<Row> extends RowSource<Row> {
    * pages by cursor or answers a capped few counts nothing, and shows no line.
    */
   counts?: readonly CountBinding[];
+  /**
+   * How many rows the list has under each of its own names, for the endpoints
+   * that count them (`?counts=`): a button each above the list, that narrows it
+   * to those rows. Asked in one request, and not again for another page.
+   */
+  figures?: readonly FigureBinding[];
+}
+
+/** One figure over a list. */
+export interface FigureBinding {
+  /** What the endpoint calls it. */
+  name: string;
+  /** Its label, under `words`. */
+  words: string;
+  /** The filter the endpoint counts it by, which pressing it sets. */
+  filter: { key: string; value: string };
+  tone?: Chip["tone"];
 }
 
 /** One part of a list's count line. */

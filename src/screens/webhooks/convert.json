@@ -124,6 +124,9 @@
     "count-total": [
       "{count, plural, other {# اشتراک}}",
       "{count, plural, one {# subscription} other {# subscriptions}}"
-    ]
+    ],
+    "figure-on": ["روشن", "On"],
+    "figure-off": ["خاموش", "Off"],
+    "figure-failing": ["در حال خطا", "Failing"]
   }
 }

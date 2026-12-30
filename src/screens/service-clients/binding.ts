@@ -43,6 +43,20 @@ const list: ListBinding<Client> = {
   rowName: (client) => client.name,
   rowParams: ({ id }) => ({ id }),
   counts: [{ words: "count-total" }],
+  figures: [
+    {
+      name: "withLiveKeys",
+      words: "figure-with-live-keys",
+      filter: { key: "keys", value: "live" },
+      tone: "success",
+    },
+    {
+      name: "withoutLiveKeys",
+      words: "figure-without-live-keys",
+      filter: { key: "keys", value: "none" },
+      tone: "neutral",
+    },
+  ],
   columns: {
     name: {
       value: (client) => ({ title: client.name, subtitle: client.description }),

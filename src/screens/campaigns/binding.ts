@@ -47,6 +47,27 @@ const list: ListBinding<Campaign> = {
   rowName: ({ name }) => name,
   rowParams: ({ id }) => ({ id }),
   counts: [{ words: "count-total" }],
+  figures: [
+    {
+      name: "running",
+      words: "figure-running",
+      filter: { key: "state", value: "running" },
+      tone: "success",
+    },
+    {
+      name: "scheduled",
+      words: "figure-scheduled",
+      filter: { key: "state", value: "scheduled" },
+      tone: "info",
+    },
+    {
+      name: "ended",
+      words: "figure-ended",
+      filter: { key: "state", value: "ended" },
+      tone: "neutral",
+    },
+    { name: "off", words: "figure-off", filter: { key: "state", value: "off" }, tone: "neutral" },
+  ],
   columns: {
     name: { value: ({ name, key }) => ({ title: name, subtitle: key }) },
     off: { value: discountText },

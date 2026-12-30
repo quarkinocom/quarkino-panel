@@ -143,7 +143,11 @@
     "count-total": [
       "{count, plural, other {# کمپین}}",
       "{count, plural, one {# campaign} other {# campaigns}}"
-    ]
+    ],
+    "figure-running": ["در جریان", "Running"],
+    "figure-scheduled": ["زمان‌بندی‌شده", "Scheduled"],
+    "figure-ended": ["تمام‌شده", "Ended"],
+    "figure-off": ["خاموش", "Off"]
   },
   "add": [
     {

@@ -96,7 +96,9 @@
     "count-total": [
       "{count, plural, other {# فیلد}}",
       "{count, plural, one {# field} other {# fields}}"
-    ]
+    ],
+    "figure-active": ["فعال", "Active"],
+    "figure-inactive": ["خاموش", "Switched off"]
   },
   "add": [
     {

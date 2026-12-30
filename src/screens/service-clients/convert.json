@@ -60,7 +60,9 @@
     "count-total": [
       "{count, plural, other {# کلاینت}}",
       "{count, plural, one {# client} other {# clients}}"
-    ]
+    ],
+    "figure-with-live-keys": ["با کلید زنده", "With live keys"],
+    "figure-without-live-keys": ["بدون کلید زنده", "Without live keys"]
   },
   "kinds": [
     {

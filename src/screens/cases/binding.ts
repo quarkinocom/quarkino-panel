@@ -77,6 +77,14 @@ const list: ListBinding<Item> = {
   rowName: (one) => one.trackingCode ?? "",
   rowParams: (one) => ({ id: idOf(one) }),
   counts: [{ words: "count-total" }],
+  figures: [
+    {
+      name: "waiting",
+      words: "figure-waiting",
+      filter: { key: "waiting", value: "true" },
+      tone: "warning",
+    },
+  ],
   filters: {
     type: {
       key: "contentTypeId",

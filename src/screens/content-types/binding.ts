@@ -97,6 +97,20 @@ const list: ListBinding<TypeRow> = {
   rowName: ({ name, key }) => name ?? key ?? "",
   rowParams: ({ id }) => ({ id: id! }),
   counts: [{ words: "count-total" }, { words: "count-blocks", filters: { kind: "BLOCK" } }],
+  figures: [
+    {
+      name: "active",
+      words: "figure-active",
+      filter: { key: "isActive", value: "true" },
+      tone: "success",
+    },
+    {
+      name: "inactive",
+      words: "figure-inactive",
+      filter: { key: "isActive", value: "false" },
+      tone: "neutral",
+    },
+  ],
   columns: {
     name: { value: ({ name, description }) => ({ title: name ?? "", subtitle: description }) },
     key: { value: ({ key }) => key },

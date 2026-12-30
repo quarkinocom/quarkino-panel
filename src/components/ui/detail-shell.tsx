@@ -41,7 +41,7 @@ export interface DetailCrumb {
 }
 
 export type DetailStatus =
-  "loading" | "ready" | "error" | "not-found" | "forbidden" | "switched-off";
+  "loading" | "ready" | "error" | "not-found" | "forbidden" | "switched-off" | "run-elsewhere";
 
 export interface DetailShellProps extends Omit<React.ComponentPropsWithoutRef<"div">, "title"> {
   status: DetailStatus;
@@ -205,6 +205,7 @@ export function DetailShell({
         )}
         {status === "not-found" && <ErrorState kind="not-found" action={recovery} />}
         {status === "switched-off" && <ErrorState kind="switched-off" action={recovery} />}
+        {status === "run-elsewhere" && <ErrorState kind="run-elsewhere" action={recovery} />}
         {status === "forbidden" && (
           // Not a generic error, and this is the page a 403 actually arrives on.
           // Telling an operator to retry something that will refuse them again

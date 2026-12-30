@@ -215,7 +215,24 @@ export const binding: PageBinding = {
   views: {
     list,
     report: { kind: "custom", Component: ReportView },
-    schedules: { ...schedules, counts: [{ words: "count-schedules" }] },
+    schedules: {
+      ...schedules,
+      counts: [{ words: "count-schedules" }],
+      figures: [
+        {
+          name: "on",
+          words: "figure-on",
+          filter: { key: "enabled", value: "true" },
+          tone: "success",
+        },
+        {
+          name: "off",
+          words: "figure-off",
+          filter: { key: "enabled", value: "false" },
+          tone: "neutral",
+        },
+      ],
+    },
     schedule,
     schedForm,
     schedEdit: { kind: "custom", Component: ScheduleEdit },

@@ -27,6 +27,7 @@ import { quarkinoStillRunning } from "@/lib/api/adapters/quarkino-attempts";
 import { quarkinoBranding } from "@/lib/api/adapters/quarkino-config";
 import { quarkinoStepUp } from "@/lib/api/adapters/quarkino-step-up";
 import type { ListAdapter } from "@/lib/api/adapter";
+import type { SharedOperations } from "@/lib/navigation/NavigationProvider";
 import type { StepUpFactory } from "@/lib/api/react/step-up";
 import type { Transport } from "@/lib/api/transport";
 
@@ -211,3 +212,79 @@ export const experimentalOperations: readonly string[] = [
   // the roles. Nothing promised answers it.
   "getMyAccountSecurity",
 ];
+
+/**
+ * Where the menu's `readOnly` is not the whole story, for an operator acting in
+ * one organisation of several. The contract marks no single operation; the
+ * backend's guide names these (`docs/admin-panel/screens.md`, "What every
+ * organisation shares").
+ */
+export const sharedOperations: SharedOperations = {
+  instance: [
+    // Of shipping, only the gift packaging is an organisation's.
+    "createShippingZone",
+    "updateShippingZone",
+    "deleteShippingZone",
+    "createShippingMethod",
+    "updateShippingMethod",
+    "deleteShippingMethod",
+    "createShippingRate",
+    "updateShippingRate",
+    "deleteShippingRate",
+    "listShippingCarriers",
+    "createShippingCarrier",
+    "updateShippingCarrier",
+    "deleteShippingCarrier",
+    "setShippingMethodWindow",
+    "deleteShippingMethodWindow",
+    "addShippingMethodSlot",
+    "updateShippingSlot",
+    "deleteShippingSlot",
+    // Of the links, only the short ones, and not the broken addresses.
+    "createRedirect",
+    "updateRedirect",
+    "deleteRedirect",
+    "listNotFoundUrls",
+    "dismissNotFoundUrl",
+    "restoreNotFoundUrl",
+    "redirectNotFoundUrl",
+    // The reasons stock moves for, and the ones a return is raised for.
+    "createStockReason",
+    "updateStockReason",
+    "deleteStockReason",
+    "createClaimReason",
+    "updateClaimReason",
+    "deleteClaimReason",
+    // The question library behind the forms.
+    "createFormField",
+    "updateFormField",
+    "deleteFormField",
+    // A label is everybody's; putting one on a record is not.
+    "createLabel",
+    "updateLabel",
+    "deleteLabel",
+    "setLabelOperators",
+    // Where notifications go through, and what was delivered.
+    "listNotificationChannels",
+    "listNotificationDeliveries",
+    // A new organisation.
+    "createOrganization",
+  ],
+  own: [
+    "applyLabelToRecord",
+    "removeLabelFromRecord",
+    "createRemark",
+    "updateRemark",
+    "deleteRemark",
+    "createSavedView",
+    "updateSavedView",
+    "deleteSavedView",
+    "makeSavedViewDefault",
+    "requestExport",
+    // Asked with a POST, and they change nothing.
+    "previewContentTypeSaleRules",
+    "previewNotificationTemplate",
+    "simulateUploadPolicy",
+    "validateVatId",
+  ],
+};

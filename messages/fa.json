@@ -422,7 +422,9 @@
     "route-error-title": "این صفحه بارگذاری نشد",
     "toast-region": "اعلان‌ها ({hotkey})",
     "toast-label": "اعلان",
-    "close-all": "بستن همه ({count, number})"
+    "close-all": "بستن همه ({count, number})",
+    "run-elsewhere-title": "این بخش از سازمان اصلی سامانه اداره می‌شود",
+    "run-elsewhere-body": "میان همهٔ سازمان‌ها مشترک است. برای کار با آن در سازمان اصلی سامانه فعالیت کنید."
   },
   "calendar-grid": {
     "label": "تقویم",
@@ -1434,7 +1436,9 @@
     "undone": "برگردانده شد",
     "undo-failed": "برگردانده نشد. دوباره نگاهش کنید.",
     "all": "همه",
-    "experimental": "آزمایشی"
+    "experimental": "آزمایشی",
+    "shared": "این بخش میان همهٔ سازمان‌ها مشترک است و فقط از سازمان اصلی سامانه تغییر می‌کند.",
+    "figures": "شمارنده‌های فهرست"
   },
   "screens": {
     "currencies": {
@@ -1698,7 +1702,9 @@
         "symbol-after": "{symbol} (بعد)",
         "sample-before": "{symbol}{amount}",
         "sample-after": "{amount} {symbol}",
-        "count-total": "{count, plural, other {# ارز}}"
+        "count-total": "{count, plural, other {# ارز}}",
+        "figure-active": "فعال",
+        "figure-inactive": "غیرفعال"
       }
     },
     "my-account": {
@@ -4454,7 +4460,9 @@
         "key-copy": "رونوشت کلید",
         "key-copied": "رونوشت شد",
         "key-callout": "اگر گم شد، کلید تازه‌ای صادر کنید و این را باطل کنید.",
-        "count-total": "{count, plural, other {# کلاینت}}"
+        "count-total": "{count, plural, other {# کلاینت}}",
+        "figure-with-live-keys": "با کلید زنده",
+        "figure-without-live-keys": "بدون کلید زنده"
       }
     },
     "users": {
@@ -4967,7 +4975,9 @@
         "tax-exempt": "معاف از مالیات",
         "default-role": "نقش پیش‌فرض",
         "count-total": "{count, plural, other {# حساب}}",
-        "count-admins": "{count, plural, other {# مدیر}}"
+        "figure-customers": "مشتریان",
+        "figure-operators": "اپراتورها",
+        "figure-disabled": "غیرفعال"
       }
     },
     "profile-fields": {
@@ -5383,7 +5393,9 @@
             "name": "پشتیبانی"
           }
         },
-        "count-total": "{count, plural, other {# فیلد}}"
+        "count-total": "{count, plural, other {# فیلد}}",
+        "figure-active": "فعال",
+        "figure-inactive": "خاموش"
       }
     },
     "security": {
@@ -6780,7 +6792,9 @@
           "realtime": "اتصال‌های زنده",
           "broadcasts": "پیام‌های انبوه"
         },
-        "count-total": "{count, plural, other {# نقش}}"
+        "count-total": "{count, plural, other {# نقش}}",
+        "figure-system": "سیستمی",
+        "figure-custom": "سفارشی"
       }
     },
     "taxonomies": {
@@ -8162,7 +8176,10 @@
         "required-here": "اجباری",
         "field-edit-title": "ویرایش «{name}»",
         "count-total": "{count, plural, other {# فرم}}",
-        "count-questions": "{count, plural, other {# پرسش}}"
+        "count-questions": "{count, plural, other {# پرسش}}",
+        "figure-drafts": "پیش‌نویس",
+        "figure-published": "منتشرشده",
+        "figure-disabled": "غیرفعال"
       }
     },
     "layout-templates": {
@@ -11068,7 +11085,9 @@
         "count-sets": "{count, plural, other {# مجموعه}}",
         "tab-COLLECTION": "مجموعه",
         "tab-SINGLETON": "تک‌صفحه",
-        "tab-BLOCK": "بلوک"
+        "tab-BLOCK": "بلوک",
+        "figure-active": "فعال",
+        "figure-inactive": "غیرفعال"
       }
     },
     "entries": {
@@ -12229,8 +12248,11 @@
         "preset-mine": "نوشته‌های من",
         "layout-closed": "نوع «{type}» با چیدمان سطر و ستون ساخته نمی‌شود، پس این نوشته چیدمانی ندارد. اگر لازم است، چیدمان را در تنظیمات همین نوع روشن کنید.",
         "count-total": "{count, plural, other {# نوشته}}",
-        "count-drafts": "{count, plural, other {# پیش‌نویس}}",
-        "count-in-trash": "{count, plural, other {# نوشته در سطل}}"
+        "count-in-trash": "{count, plural, other {# نوشته در سطل}}",
+        "figure-drafts": "پیش‌نویس",
+        "figure-published": "منتشرشده",
+        "figure-to-publish": "در انتظار انتشار",
+        "figure-to-unpublish": "در انتظار لغو انتشار"
       }
     },
     "newsletter": {
@@ -12649,7 +12671,11 @@
         "kind-percent": "تخفیف درصدی",
         "kind-fixed": "مبلغ ثابت کمتر",
         "kind-override": "قیمت جایگزین",
-        "count-total": "{count, plural, other {# کمپین}}"
+        "count-total": "{count, plural, other {# کمپین}}",
+        "figure-running": "در جریان",
+        "figure-scheduled": "زمان‌بندی‌شده",
+        "figure-ended": "تمام‌شده",
+        "figure-off": "خاموش"
       }
     },
     "broadcasts": {
@@ -12974,7 +13000,12 @@
           "with_identity": "حساب‌های شناخته‌شده نزد یک سرویس ورود"
         },
         "channel-choice": "{name} ({kind})",
-        "count-total": "{count, plural, other {# پیام انبوه}}"
+        "count-total": "{count, plural, other {# پیام انبوه}}",
+        "figure-drafts": "پیش‌نویس",
+        "figure-queued": "در صف",
+        "figure-sending": "در حال ارسال",
+        "figure-sent": "فرستاده‌شده",
+        "figure-failed": "ناموفق"
       }
     },
     "ugc": {
@@ -18319,10 +18350,11 @@
         },
         "not-shipped": "هنوز ارسال نشده",
         "count-total": "{count, plural, other {# سفارش}}",
-        "count-drafts": "{count, plural, other {# پیش‌نویس باز}}",
         "count-documents": "{count, plural, other {# سند}}",
         "move-unanswered": "پاسخی نرسید و معلوم نیست وضعیت سفارش عوض شده است یا نه. دوباره بزنید: همان تغییر پرسیده می‌شود و فقط یک بار انجام می‌شود.",
-        "steps": "مرحله‌های سفارش"
+        "steps": "مرحله‌های سفارش",
+        "figure-needs-work": "منتظر کار",
+        "figure-drafts": "پیش‌نویس"
       }
     },
     "order-workflow": {
@@ -19041,7 +19073,8 @@
         "bulk-status": "وضعیت تازه",
         "bulk-note": "یادداشت",
         "bulk-label": "برچسب",
-        "count-total": "{count, plural, other {# پرونده}}"
+        "count-total": "{count, plural, other {# پرونده}}",
+        "figure-waiting": "در انتظار"
       }
     },
     "webhooks": {
@@ -19380,7 +19413,10 @@
         "payload-note": "محتوای ارسال و پاسخ گیرنده اینجا نیست. شکل داده را زیر «رویدادهای قابل اشتراک» ببینید.",
         "copy": "رونوشت",
         "copied": "رونوشت شد",
-        "count-total": "{count, plural, other {# اشتراک}}"
+        "count-total": "{count, plural, other {# اشتراک}}",
+        "figure-on": "روشن",
+        "figure-off": "خاموش",
+        "figure-failing": "در حال خطا"
       }
     },
     "claims": {
@@ -19828,7 +19864,9 @@
         "window-days": "{count, plural, other {# روز}}",
         "line-bought": "{title} · {count, number} خریده",
         "count-total": "{count, plural, other {# مرجوعی}}",
-        "count-received": "{count, plural, other {# رسیده و منتظر بازبینی}}"
+        "count-received": "{count, plural, other {# رسیده و منتظر بازبینی}}",
+        "figure-open": "باز",
+        "figure-closed": "تمام‌شده"
       }
     },
     "caseDocuments": {
@@ -21382,7 +21420,11 @@
         "sub-pending": "در انتظار",
         "sub-suspended": "معلق",
         "count-total": "{count, plural, other {# گروه}}",
-        "count-price-lists": "{count, plural, other {# لیست}}"
+        "count-price-lists": "{count, plural, other {# لیست}}",
+        "figure-running": "در جریان",
+        "figure-scheduled": "زمان‌بندی‌شده",
+        "figure-ended": "تمام‌شده",
+        "figure-off": "خاموش"
       }
     },
     "coupons": {
@@ -22010,7 +22052,9 @@
         "rb-published-as": "نسخهٔ {version, number} · {at}",
         "rb-saved-view": "نمای ذخیره‌شده",
         "rb-audience-unread": "نمایی که شما نمی‌بینید",
-        "count-total": "{count, plural, other {# کد}}"
+        "count-total": "{count, plural, other {# کد}}",
+        "figure-on": "روشن",
+        "figure-off": "خاموش"
       }
     },
     "tax": {
@@ -23761,7 +23805,9 @@
           }
         },
         "count-total": "{count, plural, other {# گزارش}}",
-        "count-schedules": "{count, plural, other {# ارسال}}"
+        "count-schedules": "{count, plural, other {# ارسال}}",
+        "figure-on": "روشن",
+        "figure-off": "خاموش"
       }
     },
     "platform": {
@@ -24428,7 +24474,9 @@
         "not-sellable": "فروختنی نیست",
         "detail-sub": "{key} · اعتبار به {currency} · ساخته‌شده {date}",
         "no-store": "بدون فروشگاه",
-        "count-total": "{count, plural, other {# بسته}}"
+        "count-total": "{count, plural, other {# بسته}}",
+        "figure-on": "روشن",
+        "figure-off": "خاموش"
       }
     },
     "wallets": {
@@ -24796,7 +24844,9 @@
         "reject": "رد کردن",
         "unknown-payer": "پرداخت‌کننده نامشخص",
         "count-total": "{count, plural, other {# پرداخت}}",
-        "count-to-review": "{count, plural, other {# رسید منتظر بررسی}}"
+        "figure-flagged": "پرچم‌دار",
+        "figure-claimed": "رسید فرستاده شده",
+        "figure-pending": "در انتظار"
       }
     },
     "refund-attempts": {

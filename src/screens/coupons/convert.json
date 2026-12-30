@@ -727,7 +727,9 @@
     "count-total": [
       "{count, plural, other {# کد}}",
       "{count, plural, one {# code} other {# codes}}"
-    ]
+    ],
+    "figure-on": ["روشن", "On"],
+    "figure-off": ["خاموش", "Off"]
   },
   "add": [
     {
