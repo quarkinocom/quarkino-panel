@@ -26,7 +26,7 @@
  *              each with the reason: `at` in the spec's own spelling, as an error names it
  *   add        what the contract needs and the spec forgot, each with the reason: `entry`
  *              in the spec's own spelling, put at `index` of the list `to` names, or
- *              under `key` where `to` is `dialogs`
+ *              under `key` of the dialogs or of the view `to` names, where it has none
  *   links      tabs that are another page of the panel, each with the reason: `at` the
  *              tab, `href` the page and `op` the operation that page reads, so a person
  *              it would refuse is not offered the tab
@@ -101,8 +101,9 @@ function completed(spec, { add: additions = [], ops: others = [] }, errors) {
     // A view may go without these, so having none is an empty list of them.
     if (above && above[last] === undefined && EMPTY_LISTS.has(last)) above[last] = [];
     const list = above?.[last];
-    // The dialogs are by name, and not in an order.
-    if (last === "dialogs" && key && !list?.[key]) above[last] = { ...list, [key]: entry };
+    // The dialogs are by name, and so is what a view has one of.
+    if (key && !Array.isArray(list) && !list?.[key] && (last === "dialogs" || list))
+      above[last] = { ...list, [key]: entry };
     else if (Array.isArray(list)) list.splice(index ?? list.length, 0, entry);
     else errors.push(`convert.json: "add" names "${to}", which is not a list there`);
   }
@@ -201,14 +202,16 @@ export function convertScreen(drawing, recipe, { operations, icons }) {
   };
 
   const action = (entry, at) => {
-    if (entry.to) targets.push({ at, to: entry.to });
+    // Where it goes can be left out by itself: the act stays, and ends where it is.
+    const to = entry.to && !omitted(`${at}.to`) ? entry.to : undefined;
+    if (to) targets.push({ at, to });
     return {
       label: text(`${at}.label`, entry.label),
       icon: icon(at, entry.icon),
       tone: entry.tone === "bad" ? "danger" : undefined,
       primary: entry.primary ? true : undefined,
       operation: operation(entry.op),
-      to: entry.to,
+      to,
       toast: optional(`${at}.toast`, entry.toast),
     };
   };

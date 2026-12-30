@@ -48,13 +48,15 @@ export function narrowed(
 
 /** Whether these rows wait for a search that nobody has made yet. */
 export const unasked = (
-  source: Pick<ListBinding<unknown>, "needsSearch" | "waitsFor">,
+  source: Pick<ListBinding<unknown>, "needsSearch" | "waitsFor" | "waitsForDays">,
   query: ListQuery,
 ): boolean =>
   source.needsSearch !== undefined &&
-  (source.waitsFor
-    ? !String(query.filters?.[source.waitsFor] ?? "").trim()
-    : !query.search?.trim());
+  (source.waitsForDays
+    ? !(query.range?.from && query.range.to)
+    : source.waitsFor
+      ? !String(query.filters?.[source.waitsFor] ?? "").trim()
+      : !query.search?.trim());
 
 /** The rows of a source: a page of them from the server, or all of them. */
 export function useRows(

@@ -11,7 +11,7 @@ import { KINDS, kindWord } from "./orders";
 export const METHODS = {
   cash: "cash",
   "bank-transfer": "bank_transfer",
-  "card-reader": "card_machine",
+  "card-to-card": "card_to_card",
 } as const;
 
 export const statusFields = (moves: FieldChoice[]): FieldBindings => ({
@@ -28,6 +28,30 @@ export const paymentFields = (unit: string): FieldBindings => ({
   bankRef: { name: "bankRef", rules: { maxLength: 120 } },
   at: { name: "effectiveAt" },
 });
+
+/** The same money, going back: `reason` is why it left the shop. */
+export const returnFields = (unit: string): FieldBindings => ({
+  ...paymentFields(unit),
+  reason: { name: "reason", rules: { maxLength: 500 } },
+});
+
+/** The ready reason of an order its shop ended for a cause of its own. */
+export const SHOP_DECISION = "shop_decision";
+
+/** The five reasons a customer may be told, in their own language. */
+export const cancelFields: FieldBindings = {
+  key: {
+    name: "cancellationReasonKey",
+    values: {
+      "the-customer-asked": "customer_request",
+      "out-of-stock": "out_of_stock",
+      "payment-not-received": "payment_not_received",
+      "replaced-by-another-order": "superseded",
+      "the-shop-s-decision": SHOP_DECISION,
+    },
+  },
+  reason: { name: "reason", rules: { maxLength: 500 } },
+};
 
 export const linkFields: FieldBindings = {
   ttl: { name: "ttlHours", rules: { min: 1, max: 8760 } },

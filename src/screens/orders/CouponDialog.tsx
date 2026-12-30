@@ -3,6 +3,8 @@ import { useTranslations } from "next-intl";
 import * as React from "react";
 
 import { ConfirmDialog } from "@/components/ui/alert-dialog";
+import { FormField } from "@/components/ui/form-field";
+import { NativeSelect } from "@/components/ui/native-select";
 import { useToast } from "@/components/ui/toast";
 import { releaseOrderCoupon } from "@/lib/api/generated/quarkino-operations";
 import type { Answer, Body } from "@/lib/api/shapes";
@@ -10,15 +12,17 @@ import type { CustomDialogProps } from "@/lib/pages/binding";
 import { PageIcon } from "@/lib/pages/icons";
 import { usePage } from "@/lib/pages/PageProvider";
 
-import { amount, type Order } from "./orders";
+import { amount, codesOf, type Order } from "./orders";
 
 /** The contract keeps a reason with it, which the design's dialog does not ask for. */
 export function CouponDialog({ record, onClose }: CustomDialogProps) {
-  const { id, orderNumber, couponCode, currency } = record as Order;
+  const order = record as Order;
+  const { id, orderNumber, currency } = order;
+  const codes = codesOf(order);
   const { perform, reading, t } = usePage();
   const tPages = useTranslations("pages");
   const toast = useToast();
-  const code = couponCode ?? "";
+  const [code, setCode] = React.useState(codes[0] ?? "");
   return (
     <ConfirmDialog
       open
@@ -44,6 +48,18 @@ export function CouponDialog({ record, onClose }: CustomDialogProps) {
           variant: "success",
         });
       }}
-    />
+    >
+      {codes.length > 1 && (
+        <FormField label={reading.words("coupon-which")}>
+          <NativeSelect value={code} onChange={(event) => setCode(event.target.value)}>
+            {codes.map((one) => (
+              <option key={one} value={one}>
+                {one}
+              </option>
+            ))}
+          </NativeSelect>
+        </FormField>
+      )}
+    </ConfirmDialog>
   );
 }

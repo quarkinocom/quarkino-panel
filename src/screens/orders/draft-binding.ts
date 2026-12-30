@@ -1,7 +1,9 @@
 import { getOrderDraft } from "@/lib/api/generated/quarkino-operations";
 import type { Answer } from "@/lib/api/shapes";
 import type { DialogBinding, RecordBinding } from "@/lib/pages/binding";
+import { perAnswer } from "@/lib/pages/per-answer";
 
+import type { ReadDraft } from "./draft";
 import { AbandonDialog, PriceLockDialog, RemoveAdjustmentDialog } from "./draft-confirms";
 import { DraftCodes } from "./DraftCodes";
 import {
@@ -16,6 +18,7 @@ import {
   SuppressionDialog,
 } from "./draft-forms";
 import { DraftLines } from "./DraftLines";
+import { DraftStanding } from "./DraftStanding";
 import {
   addressLine,
   amount,
@@ -26,6 +29,7 @@ import {
   languageWord,
   moment,
   orderTitle,
+  slotOf,
   stateChip,
   type Order,
 } from "./orders";
@@ -36,7 +40,11 @@ export const draft: RecordBinding<Order> = {
   kind: "record",
   source: {
     operation: getOrderDraft,
-    pick: ({ order }: Answer<"getOrderDraft">) => order,
+    pick: perAnswer(({ order, problems, couponsDropped }: Answer<"getOrderDraft">): ReadDraft => ({
+      ...order,
+      problems,
+      couponsDropped,
+    })),
   },
   title: orderTitle,
   subtitle: (order, reading) =>
@@ -52,6 +60,7 @@ export const draft: RecordBinding<Order> = {
     ...(priceLocked ? [{ label: reading.words("locked"), tone: "info" as const }] : []),
   ],
   blocks: {
+    "lines-and-prices.callout": { kind: "custom", Component: DraftStanding },
     "lines-and-prices.lines": { kind: "custom", Component: DraftLines },
     "lines-and-prices.totals": {
       kind: "fields",
@@ -80,6 +89,8 @@ export const draft: RecordBinding<Order> = {
       kind: "fields",
       rows: {
         recipient: { value: (order: Order) => (order.shipTo ? customerName(order) : null) },
+        "recipient-s-phone": { value: ({ shipTo, phone }: Order) => shipTo?.phone ?? phone },
+        "second-phone": { value: ({ shipTo }: Order) => shipTo?.secondPhone },
         address: { value: ({ shipTo }: Order, reading) => addressLine(shipTo, reading) },
         postcode: { value: ({ shipTo }: Order) => shipTo?.zip },
       },
@@ -87,7 +98,8 @@ export const draft: RecordBinding<Order> = {
     "delivery-and-codes.courier-and-slot": {
       kind: "fields",
       rows: {
-        method: { value: ({ shippingMethodTitle }: Order) => shippingMethodTitle },
+        "current-method": { value: ({ shippingMethodTitle }: Order) => shippingMethodTitle },
+        "day-and-hour": { value: ({ deliverySlot }: Order, r) => slotOf(deliverySlot, r) },
         fee: {
           value: ({ shippingMethodTitle, shippingCents, currency }: Order, reading) =>
             shippingMethodTitle ? amount(shippingCents, currency, reading) : null,
@@ -95,6 +107,11 @@ export const draft: RecordBinding<Order> = {
       },
     },
     "delivery-and-codes.codes": { kind: "custom", Component: DraftCodes },
+    // Said only of a draft that has an hour to lose.
+    "delivery-and-codes.callout": {
+      kind: "callout",
+      when: ({ deliverySlot }: Order) => Boolean(deliverySlot),
+    },
     "origin-and-emails.where-the-sale-came-from": {
       kind: "fields",
       rows: {

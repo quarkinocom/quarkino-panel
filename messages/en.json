@@ -1443,7 +1443,8 @@
     "all": "All",
     "experimental": "Experimental",
     "shared": "Every organisation shares this. It is changed only from the instance’s own organisation.",
-    "figures": "Figures of this list"
+    "figures": "Figures of this list",
+    "not-copied": "It could not be copied. Select it and copy it by hand."
   },
   "screens": {
     "currencies": {
@@ -16778,7 +16779,11 @@
       "title": "Orders",
       "views": {
         "list": {
+          "subtitle": "“Need work” means paid and not finished: from Paid to Out for delivery. Drafts are in this list too.",
           "actions": {
+            "deliveries": {
+              "label": "Deliveries"
+            },
             "invoices-and-credit-notes": {
               "label": "Invoices and credit notes"
             },
@@ -16794,7 +16799,7 @@
               "label": "Created"
             }
           },
-          "search": "Order number, email, tracking code or invoice number",
+          "search": "Order number, email, phone, tracking code or invoice number",
           "columns": {
             "no": {
               "label": "Order"
@@ -16813,6 +16818,9 @@
             },
             "items": {
               "label": "Items"
+            },
+            "slot": {
+              "label": "Delivery"
             },
             "when": {
               "label": "Placed"
@@ -16835,12 +16843,77 @@
               "label": "Continue the draft"
             }
           },
+          "bulk": {
+            "move-forward": {
+              "label": "Move forward"
+            }
+          },
           "empty": {
             "title": "No orders yet",
             "body": "Orders from the shop arrive here. For a customer on the phone or at the counter, write one yourself.",
             "action": {
               "label": "New order"
             }
+          }
+        },
+        "deliveries": {
+          "title": "Deliveries",
+          "subtitle": "Every order with a delivery time on these days, by day and hour.",
+          "filters": {
+            "days": {
+              "label": "Days"
+            },
+            "method": {
+              "label": "Method"
+            }
+          },
+          "columns": {
+            "when": {
+              "label": "Time"
+            },
+            "who": {
+              "label": "Recipient"
+            },
+            "where": {
+              "label": "Address"
+            },
+            "phone": {
+              "label": "Phone"
+            },
+            "no": {
+              "label": "Order"
+            },
+            "state": {
+              "label": "State"
+            },
+            "pay": {
+              "label": "Payment"
+            }
+          },
+          "rowActions": {
+            "call": {
+              "label": "Call",
+              "toast": "Calling the recipient"
+            },
+            "call-the-second-phone": {
+              "label": "Call the second phone",
+              "toast": "Calling the second phone"
+            },
+            "show-on-map": {
+              "label": "Show on map",
+              "toast": "Opening the map"
+            },
+            "copy-the-address": {
+              "label": "Copy the address",
+              "toast": "Address copied"
+            },
+            "open-the-order": {
+              "label": "Open the order"
+            }
+          },
+          "empty": {
+            "title": "No deliveries on these days",
+            "body": "No order has a delivery time on these days. A cancelled order is not listed."
           }
         },
         "detail": {
@@ -16850,6 +16923,12 @@
             },
             "move-to": {
               "label": "Move to…"
+            },
+            "record-money-given-back": {
+              "label": "Record money given back"
+            },
+            "give-back-the-excess": {
+              "label": "Give back the excess"
             }
           },
           "more": {
@@ -16862,17 +16941,20 @@
             "record-a-payment": {
               "label": "Record a payment"
             },
-            "payment-link": {
-              "label": "Payment link"
-            },
             "close-the-order": {
               "label": "Close the order"
             },
             "reopen": {
               "label": "Reopen"
             },
+            "cancel-the-order": {
+              "label": "Cancel the order"
+            },
             "open-the-customer-s-account": {
               "label": "Open the customer’s account"
+            },
+            "payment-link": {
+              "label": "Payment link"
             }
           },
           "tabs": {
@@ -16892,17 +16974,33 @@
                     },
                     "order-language": {
                       "label": "Order language"
+                    },
+                    "agreed-terms": {
+                      "label": "Agreed terms"
                     }
                   }
                 },
                 "delivery": {
                   "title": "Delivery",
                   "actions": {
-                    "correct-address": {
-                      "label": "Correct address"
+                    "map": {
+                      "label": "Map",
+                      "toast": "Opening the map"
+                    },
+                    "correct": {
+                      "label": "Correct"
                     }
                   },
                   "rows": {
+                    "recipient": {
+                      "label": "Recipient"
+                    },
+                    "recipient-s-phone": {
+                      "label": "Recipient’s phone"
+                    },
+                    "second-phone": {
+                      "label": "Second phone"
+                    },
                     "address": {
                       "label": "Address"
                     },
@@ -16914,6 +17012,20 @@
                     },
                     "estimated-delivery": {
                       "label": "Estimated delivery"
+                    },
+                    "delivery-slot": {
+                      "label": "Delivery slot"
+                    }
+                  }
+                },
+                "delivery-form-answers": {
+                  "title": "Delivery form answers",
+                  "rows": {
+                    "if-you-are-out-who-may-take-it": {
+                      "label": "If you are out, who may take it?"
+                    },
+                    "shall-we-ring": {
+                      "label": "Shall we ring?"
                     }
                   }
                 },
@@ -16955,13 +17067,24 @@
                     },
                     "unit": {
                       "label": "Unit price"
+                    },
+                    "net": {
+                      "label": "Net + tax"
+                    },
+                    "sum": {
+                      "label": "Total"
                     }
                   }
                 },
+                "this-order-s-lines-can-no-longer-change": {
+                  "title": "This order’s lines can no longer change",
+                  "body": "An invoice has been issued for this order; a credit note is needed before the total can change."
+                },
                 "money": {
                   "title": "Money",
+                  "note": "Once the invoice is issued, a code cannot be given back.",
                   "actions": {
-                    "release-coupon": {
+                    "give-the-code-back": {
                       "label": "Give the code back"
                     }
                   },
@@ -16975,8 +17098,8 @@
                     "discount": {
                       "label": "Discount"
                     },
-                    "tax": {
-                      "label": "Tax"
+                    "tax-included": {
+                      "label": "Tax (included)"
                     },
                     "total": {
                       "label": "Total"
@@ -16994,6 +17117,35 @@
             "payments": {
               "label": "Payments",
               "main": {
+                "what-came-back": {
+                  "title": "What came back",
+                  "columns": {
+                    "to": {
+                      "label": "Went to"
+                    },
+                    "when": {
+                      "label": "When"
+                    },
+                    "amt": {
+                      "label": "Amount"
+                    },
+                    "st": {
+                      "label": "Status"
+                    },
+                    "how": {
+                      "label": "How it is known (shop only)"
+                    }
+                  },
+                  "rowActions": {
+                    "copy-the-gateway-s-reference": {
+                      "label": "Copy the gateway’s reference",
+                      "toast": "Reference copied"
+                    },
+                    "settle-it": {
+                      "label": "Settle it"
+                    }
+                  }
+                },
                 "payments": {
                   "title": "Payments",
                   "actions": {
@@ -17023,7 +17175,7 @@
                   "title": "Payment links",
                   "actions": {
                     "payment-link": {
-                      "label": "New link"
+                      "label": "Payment link"
                     }
                   },
                   "columns": {
@@ -17236,6 +17388,9 @@
                     "agreed": {
                       "label": "Agreed"
                     },
+                    "sum": {
+                      "label": "Line total"
+                    },
                     "flag": {
                       "label": "Kind"
                     }
@@ -17249,6 +17404,10 @@
                 "address": {
                   "title": "Address",
                   "actions": {
+                    "map": {
+                      "label": "Map",
+                      "toast": "Opening the map"
+                    },
                     "change": {
                       "label": "Change"
                     }
@@ -17256,6 +17415,12 @@
                   "rows": {
                     "recipient": {
                       "label": "Recipient"
+                    },
+                    "recipient-s-phone": {
+                      "label": "Recipient’s phone"
+                    },
+                    "second-phone": {
+                      "label": "Second phone"
                     },
                     "address": {
                       "label": "Address"
@@ -17269,13 +17434,16 @@
                   "title": "Courier and slot",
                   "note": "The slot is not booked until you finalise.",
                   "actions": {
-                    "choose": {
-                      "label": "Choose"
+                    "change": {
+                      "label": "Change"
                     }
                   },
                   "rows": {
-                    "method": {
-                      "label": "Method"
+                    "current-method": {
+                      "label": "Current method"
+                    },
+                    "day-and-hour": {
+                      "label": "Day and hour"
                     },
                     "fee": {
                       "label": "Fee"
@@ -17288,7 +17456,20 @@
                     "add-a-code": {
                       "label": "Add a code"
                     }
+                  },
+                  "items": {
+                    "gift5": {
+                      "label": "GIFT5",
+                      "description": "Its use is not spent until finalising",
+                      "action": {
+                        "label": "Remove",
+                        "toast": "Code removed"
+                      }
+                    }
                   }
+                },
+                "callout": {
+                  "body": "The delivery time is not booked for this customer until you finalise."
                 }
               }
             },
@@ -17402,6 +17583,9 @@
                     "buyer": {
                       "label": "Buyer"
                     },
+                    "buyer-s-email-or-phone": {
+                      "label": "Buyer’s email or phone"
+                    },
                     "due": {
                       "label": "Due"
                     }
@@ -17478,8 +17662,8 @@
               "label": "Estimated delivery"
             },
             "note": {
-              "label": "Note",
-              "placeholder": "Kept on the order event"
+              "label": "Note for the team",
+              "placeholder": "Kept on the order event; the customer never sees it"
             }
           },
           "title": "Move order {name}",
@@ -17490,6 +17674,41 @@
             "label": "Move"
           },
           "toast": "The order was moved"
+        },
+        "cancel": {
+          "fields": {
+            "key": {
+              "options": {
+                "the-customer-asked": {
+                  "label": "The customer asked"
+                },
+                "out-of-stock": {
+                  "label": "Out of stock"
+                },
+                "payment-not-received": {
+                  "label": "Payment not received"
+                },
+                "replaced-by-another-order": {
+                  "label": "Replaced by another order"
+                },
+                "the-shop-s-decision": {
+                  "label": "The shop’s decision"
+                }
+              },
+              "label": "The reason the customer reads",
+              "help": "Shown in the customer’s language. If none fits, choose the shop’s decision and explain in the note."
+            },
+            "reason": {
+              "label": "Note for the team",
+              "help": "The customer never sees this note."
+            }
+          },
+          "title": "Cancel order {name}?",
+          "body": "The goods go back into stock. This cannot be undone.",
+          "confirm": {
+            "label": "Cancel the order"
+          },
+          "toast": "Order cancelled"
         },
         "handover": {
           "fields": {
@@ -17519,6 +17738,14 @@
             "label": "Refund"
           },
           "toast": "The order was refunded"
+        },
+        "excessRefund": {
+          "title": "Give back the {amount} excess?",
+          "body": "Only the excess goes back to the customer, through the gateway. The order stays paid and its lines do not change. This cannot be undone.",
+          "confirm": {
+            "label": "Give back the excess"
+          },
+          "toast": "The excess went back through the gateway; the order is still paid"
         },
         "close": {
           "title": "Close order {name}?",
@@ -17557,7 +17784,8 @@
               "label": "Title on the order"
             },
             "price": {
-              "label": "Unit price"
+              "label": "Unit price",
+              "help": "The catalogue price. Change it and the order is charged at yours."
             },
             "qty": {
               "label": "Quantity"
@@ -17589,6 +17817,9 @@
         "removeLine": {
           "title": "Remove “{name}” from the order?",
           "body": "The order’s amounts are worked out again. No money goes back by itself.",
+          "callout": {
+            "body": "If the money that has arrived covers the new total, the order is paid at once: its pieces are sold and its invoice issued."
+          },
           "confirm": {
             "label": "Remove"
           },
@@ -17614,7 +17845,7 @@
           },
           "title": "Payment link for order {name}",
           "callout": {
-            "body": "Nothing is sent to the customer. The link’s token is shown once, and it is yours to send."
+            "body": "The system sends nothing. The link is shown once; copy it and send it yourself."
           },
           "confirm": {
             "label": "Make the link"
@@ -17639,11 +17870,11 @@
                 "cash": {
                   "label": "Cash"
                 },
+                "card-to-card": {
+                  "label": "Card to card"
+                },
                 "bank-transfer": {
                   "label": "Bank transfer"
-                },
-                "card-reader": {
-                  "label": "Card reader"
                 }
               },
               "label": "Method"
@@ -17665,6 +17896,44 @@
           },
           "toast": "Payment recorded"
         },
+        "recordReturn": {
+          "fields": {
+            "amount": {
+              "label": "Amount",
+              "help": "What is still to be given back."
+            },
+            "method": {
+              "options": {
+                "cash": {
+                  "label": "Cash"
+                },
+                "card-to-card": {
+                  "label": "Card to card"
+                },
+                "bank-transfer": {
+                  "label": "Bank transfer"
+                }
+              },
+              "label": "Method"
+            },
+            "reason": {
+              "label": "Reason"
+            },
+            "bankRef": {
+              "label": "Transfer reference",
+              "help": "For a transfer or card to card."
+            },
+            "at": {
+              "label": "Date given back"
+            }
+          },
+          "title": "Record money given back",
+          "body": "Money you gave back to the customer yourself. The system sends none: send it first, then write that amount here.",
+          "confirm": {
+            "label": "Record"
+          },
+          "toast": "Money given back is recorded"
+        },
         "newCustomer": {
           "fields": {
             "first": {
@@ -17673,11 +17942,12 @@
             "last": {
               "label": "Last name"
             },
-            "email": {
-              "label": "Email"
-            },
             "phone": {
-              "label": "Phone"
+              "label": "Mobile",
+              "help": "Type it as the customer says it."
+            },
+            "email": {
+              "label": "Email (optional)"
             },
             "locale": {
               "label": "Language"
@@ -18051,7 +18321,11 @@
           "none": "No method",
           "slot": "Delivery slot",
           "no-slot": "No slot",
-          "left": "{count, plural, one {# place left} other {# places left}}"
+          "left": "{count, plural, one {# place left} other {# places left}}",
+          "free": "Free",
+          "no-address": "Write the address first; the methods depend on it.",
+          "not-needed": "Nothing on this draft is sent.",
+          "nothing": "No method takes this draft to this address."
         },
         "abandon-reason": "Reason (optional)",
         "document-title": "{kind} {number}",
@@ -18114,7 +18388,75 @@
         "move-unanswered": "No answer came, so it is not known whether the order moved. Press again: it asks about this same move, and it is made once.",
         "steps": "The order’s steps",
         "figure-needs-work": "Need work",
-        "figure-drafts": "Drafts"
+        "figure-drafts": "Drafts",
+        "cancel-gateway": "First {amount} goes back through the gateway, then the goods go back into stock. This cannot be undone.",
+        "cancel-gateway-rest": "First what was paid through the gateway goes back, then the goods go back into stock. This cannot be undone.",
+        "cancel-hand": "The goods go back into stock, but no gateway gives {amount} back: after the cancel, give it back yourself and record it. A cancel cannot be undone.",
+        "money": {
+          "owed-title": "{amount} is owed",
+          "owed-body": "The order came to cost more after it was paid, and stays in the state it was in. Send a payment link, or record the money you took yourself. The customer can also pay from their own order.",
+          "over-title": "{amount} more was paid than the order costs",
+          "over-both": "{gateway} goes back through the gateway, and {hand} is yours to give back by hand.",
+          "over-gateway": "All of it goes back through the gateway.",
+          "over-hand": "No gateway gives it back. Give it back to the customer yourself, then record it here.",
+          "due-title": "{amount} is still to be given back",
+          "due-body": "No gateway gives this money back. Give it back to the customer yourself, then record it here; the system sends no money.",
+          "silent-title": "The gateway never answered a refund of {amount}",
+          "silent-body": "Nobody knows whether the money left. No other refund can be sent until somebody settles it. The customer reads it as on its way.",
+          "settle": "Settle it",
+          "half-title": "{amount} went back; the rest did not",
+          "half-body": "The gateway gave part of the money back and refused the rest. What went back is not sent again.",
+          "rest": "Give back the rest",
+          "back": "Back to the customer",
+          "silent": "Unanswered by the gateway",
+          "held": "Goes back by hand, still held",
+          "due": "To be given back now",
+          "over": "Paid above the total"
+        },
+        "by-hand-first": "{amount} of this payment can only be given back by hand. Give it back and record that first.",
+        "return-unanswered": "No answer came. Sending again asks about this same return and does not record a second one.",
+        "back": {
+          "wallet": "Wallet",
+          "other": "Another method",
+          "original": "The way it was paid",
+          "succeeded": "Given back",
+          "pending": "On its way",
+          "silent": "No answer",
+          "failed": "Refused",
+          "failed-note": "The customer is not shown this one",
+          "GATEWAY": "The gateway said yes",
+          "NONE": "The gateway said yes and gave no reference",
+          "NOTICE": "Made at the gateway’s own site",
+          "OPERATOR": "A colleague settled it",
+          "BY_HAND": "Given back by hand",
+          "waiting": "Waiting for a decision",
+          "reference": "Reference: {reference}"
+        },
+        "no-refunds": "No money has gone back",
+        "link-title": "The payment link of order {number}: {amount}, until {date}",
+        "link-no-path": "The link has no address",
+        "link-no-path-body": "The link was made, but the system does not know which page of the shop opens it, so there is nothing to send. In Settings, under SEO, fill in “Page of the shop’s site that takes a payment link”, then make a new link.",
+        "open-settings": "Open Settings",
+        "no-answers": "The customer gave no answers",
+        "answer-yes": "Yes",
+        "answer-no": "No",
+        "net-tax": "{net} + {tax} tax",
+        "terms": "{key} · version {version, number}",
+        "team-note": "Team’s note: {note}",
+        "no-recipient": "No address",
+        "no-recipient-where": "This order has no address",
+        "deliveries-note": "Unpaid orders are here too, so check the Payment column before sending. An order whose method has no day and hour is not here.",
+        "deliveries-days": "Choose the days",
+        "bulk-status": "To state",
+        "bulk-note": "Note for the team",
+        "bulk-orders": "{count, plural, one {# order} other {# orders}}",
+        "problems-title": "It cannot be finalised yet",
+        "dropped": "Code {code} was dropped: {reason}",
+        "dropped-discount": "The discount was dropped: {reason}",
+        "coupon-which": "Which code",
+        "dropped-title": "Changed since you last looked",
+        "dropped-total": "The total has changed; tell the customer.",
+        "return-action": "Record money given back"
       }
     },
     "order-workflow": {

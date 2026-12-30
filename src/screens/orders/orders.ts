@@ -3,10 +3,12 @@ import {
   currencyName,
   formatDate,
   formatDateTime,
+  formatDay,
   majorToMinorUnits,
   minorToMajorUnits,
   minorUnitDigits,
   regionName,
+  toLocaleDigits,
 } from "@/lib/format";
 import type { CellValue, Chip, Reading } from "@/lib/pages/binding";
 
@@ -27,7 +29,14 @@ export type PaymentLink = Answer<"listOrderPaymentLinks">["links"][number];
 /** What the list and the page both know of an order. */
 type Common = Pick<
   Order,
-  "orderNumber" | "status" | "paymentStatus" | "currency" | "email" | "shipTo" | "closedAt"
+  | "orderNumber"
+  | "status"
+  | "paymentStatus"
+  | "currency"
+  | "email"
+  | "phone"
+  | "shipTo"
+  | "closedAt"
 >;
 
 /**
@@ -102,7 +111,8 @@ export const discountOf = (order: Order, reading: Reading): CellValue => {
     : {
         title,
         subtitle:
-          (order.couponCode && reading.words("code", { code: order.couponCode })) ||
+          (codesOf(order).length > 0 &&
+            reading.words("code", { code: codesOf(order).join(", ") })) ||
           order.manualDiscountReason,
       };
 };
@@ -135,8 +145,29 @@ const said = (parts: readonly (string | null | undefined)[], between: string) =>
   parts.filter((part) => part?.trim()).join(between);
 
 /** Whoever it is sent to; failing that, whoever is written to about it. */
-export const customerName = ({ shipTo, email, orderNumber }: Common) =>
-  said([shipTo?.firstName, shipTo?.lastName], " ") || email || orderNumber;
+export const customerName = ({ shipTo, email, phone, orderNumber }: Common) =>
+  said([shipTo?.firstName, shipTo?.lastName], " ") || email || phone || orderNumber;
+
+/** Every code on an order. `couponCode` is only the first of them. */
+export const codesOf = ({ couponCodes, couponCode }: Pick<Order, "couponCodes" | "couponCode">) =>
+  couponCodes?.length ? couponCodes : couponCode ? [couponCode] : [];
+
+/** The day and the hours it is due, as they were booked. */
+export const slotOf = (
+  slot: { date: string; startTime: string; endTime: string } | null | undefined,
+  { locale }: Reading,
+) =>
+  slot
+    ? `${formatDay(slot.date, { locale })} · ${toLocaleDigits(`${slot.startTime}–${slot.endTime}`, locale)}`
+    : null;
+
+/** The point on a map, for a page outside the panel. */
+export const mapOf = (
+  at: { latitude?: number | null; longitude?: number | null } | null | undefined,
+) =>
+  typeof at?.latitude === "number" && typeof at.longitude === "number"
+    ? `https://www.openstreetmap.org/?mlat=${at.latitude}&mlon=${at.longitude}#map=17/${at.latitude}/${at.longitude}`
+    : null;
 
 /**
  * An order by its number; a draft by whom it is for. A draft's number is the
@@ -159,8 +190,8 @@ export const addressLine = (to: ShipTo | null | undefined, { locale }: Reading) 
           to.company,
           to.address1,
           to.address2,
-          to.city,
-          to.province,
+          to.cityName ?? to.city,
+          to.provinceName ?? to.province,
           to.zip,
           to.countryCode && regionName(to.countryCode, to.countryCode, { locale }),
         ],

@@ -44,6 +44,7 @@ const values: Record<string, (line: DraftLine, reading: Reading) => CellValue> =
   qty: ({ quantity }) => quantity,
   cat: (line, reading) =>
     isFree(line) ? null : amount(line.unitPriceCents, line.draft.currency, reading),
+  sum: (line, reading) => amount(line.lineTotalCents, line.draft.currency, reading),
   agreed: (line, reading) =>
     amount(
       line.overriddenUnitPriceCents ?? (isFree(line) ? line.unitPriceCents : null),

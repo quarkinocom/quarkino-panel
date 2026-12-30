@@ -1,19 +1,16 @@
 "use client";
 import { useTranslations } from "next-intl";
-import * as React from "react";
 
 import { CardContent } from "@/components/ui/card";
 import { FactList } from "@/components/ui/fact-list";
-import { Skeleton } from "@/components/ui/skeleton";
-import { getOrderEditPolicy } from "@/lib/api/generated/quarkino-operations";
-import type { Answer } from "@/lib/api/shapes";
-import type { CellValue, Reading, RecordSource } from "@/lib/pages/binding";
-import { Cell } from "@/lib/pages/cells";
-import type { ColumnKind } from "@/lib/pages/schema";
-import { usePage, useRecord } from "@/lib/pages/PageProvider";
+import type { CellValue, Reading } from "@/lib/pages/binding";
 import { BlockCard } from "@/lib/pages/block-card";
+import { Cell } from "@/lib/pages/cells";
+import { usePage } from "@/lib/pages/PageProvider";
+import type { ColumnKind } from "@/lib/pages/schema";
 
-import { amount, discountOf, isDraft, type Order } from "./orders";
+import { excessOf, unansweredRefund } from "./money-back";
+import { amount, discountOf, type Order } from "./orders";
 
 type Row = readonly [id: string, kind: ColumnKind, (order: Order, reading: Reading) => CellValue];
 
@@ -23,52 +20,28 @@ const ROWS: readonly Row[] = [
   ["shipping", "money", (o, r) => amount(o.shippingCents, o.currency, r)],
   // An amount, and the code or reason it came from under it.
   ["discount", "text", discountOf],
-  ["tax", "text", (o, r) => amount(o.vatCents, o.currency, r)],
+  ["tax-included", "text", (o, r) => amount(o.vatCents, o.currency, r)],
   ["total", "money", (o, r) => amount(o.totalCents, o.currency, r)],
   ["paid", "money", (o, r) => amount(o.paidCents, o.currency, r)],
+  ["owed", "money", (o, r) => amount(o.settlement?.owedCents, o.currency, r)],
+];
+
+/** What is said only of an order that has some of it. */
+const SOMETIMES: readonly (readonly [id: string, (order: Order) => number | undefined])[] = [
+  ["money.over", (o) => excessOf(o).total],
+  ["money.back", (o) => o.refundedCents],
+  ["money.silent", (o) => unansweredRefund(o)?.amountCents],
+  ["money.held", (o) => o.moneyByHand?.heldCents],
+  ["money.due", (o) => o.moneyByHand?.dueCents],
 ];
 
 const label = (id: string) => `views.detail.tabs.overview.main.money.rows.${id}.label`;
 
-/**
- * The order's money, a label beside each amount, and what is still owed as the
- * server settles it. The order itself does not carry that, and the panel does not
- * work it out: where the server's answer cannot be read, the row is left out.
- */
+/** The order's money, every amount as the server settled it. The panel adds none up. */
 export function OrderMoney({ record: order }: { record: Order }) {
-  const { offered, reading, t } = usePage();
+  const { reading, t } = usePage();
   const tPages = useTranslations("pages");
-  const settled = offered(getOrderEditPolicy) && !isDraft(order);
-  const source = React.useMemo<RecordSource<Answer<"getOrderEditPolicy">> | undefined>(
-    () =>
-      settled ? { operation: getOrderEditPolicy, params: () => ({ id: order.id }) } : undefined,
-    [settled, order.id],
-  );
-  const { record: policy, isLoading } = useRecord(source);
-  const owed = policy
-    ? [
-        {
-          id: "owed",
-          label: t(label("owed")),
-          value: (
-            <Cell
-              kind="money"
-              value={amount(policy.settlement.owedCents, order.currency, reading)}
-            />
-          ),
-          missingReason: tPages("not-set"),
-        },
-      ]
-    : isLoading
-      ? [
-          {
-            id: "owed",
-            label: t(label("owed")),
-            value: <Skeleton className="h-4 w-20" />,
-            missingReason: tPages("not-set"),
-          },
-        ]
-      : [];
+  const missingReason = tPages("not-set");
   return (
     <BlockCard>
       <CardContent>
@@ -84,10 +57,22 @@ export function OrderMoney({ record: order }: { record: Order }) {
                   read === null || read === undefined ? undefined : (
                     <Cell kind={kind} value={read} />
                   ),
-                missingReason: tPages("not-set"),
+                missingReason,
               };
             }),
-            ...owed,
+            ...SOMETIMES.flatMap(([id, of]) => {
+              const cents = of(order);
+              return cents
+                ? [
+                    {
+                      id,
+                      label: reading.words(id),
+                      value: <Cell kind="money" value={amount(cents, order.currency, reading)} />,
+                      missingReason,
+                    },
+                  ]
+                : [];
+            }),
           ]}
         />
       </CardContent>
