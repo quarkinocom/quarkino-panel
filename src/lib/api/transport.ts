@@ -37,6 +37,8 @@ export interface RequestSpec {
   ifMatch?: string;
   /** Names one attempt, so that sending it again does not do it again. */
   idempotencyKey?: string;
+  /** It carries something that is spent by being sent, so it is never sent again as it was. */
+  once?: true;
   /** Which workspace it is made in. Set by the client, never at a call site. */
   workspace?: string;
 }
@@ -134,7 +136,7 @@ export class ApiClient {
         return await this.ask<T>(spec);
       } catch (error) {
         if (!isAppError(error)) throw error;
-        if (error.notRecorded && this.options.askAgain) {
+        if (error.notRecorded && this.options.askAgain && !spec.once) {
           if (await this.options.askAgain(error)) continue;
           throw { ...error, told: true } satisfies AppError;
         }

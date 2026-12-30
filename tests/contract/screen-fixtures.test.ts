@@ -316,6 +316,12 @@ const EXCHANGES: Exchange[] = [
   { operation: operations.listCases, query: { contentTypeId: "cty_2" } },
   { operation: operations.getCase, params: { id: "case_1" } },
   { operation: operations.getCase, params: { id: "nope" }, status: 404 },
+  { operation: operations.listCaseAssignees, params: { id: "case_1" } },
+  {
+    operation: operations.mintCaseDocumentDownloadToken,
+    params: { id: "case_1", docId: "doc_1" },
+    status: 201,
+  },
   { operation: operations.assignCase, params: { id: "case_2" }, body: { assigneeId: "usr_sara" } },
   { operation: operations.assignCase, params: { id: "case_1" }, body: { assigneeId: null } },
   {

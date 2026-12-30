@@ -33,7 +33,7 @@ export function useChoices(
   const readable = asked.filter(({ choices }) => offered(choices.operation));
 
   const queries = readable.map(({ choices: { operation, params: own, pick, query: always } }) => {
-    const path = fillPath(operation.path, own?.(params) ?? params);
+    const path = fillPath(operation.path, own?.(params, about as never) ?? params);
     const resource = resourceOf(config, operation);
     if (pick || !operation.list) {
       return {

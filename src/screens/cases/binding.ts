@@ -1,12 +1,13 @@
 import {
   getCase,
   listBulkActions,
+  listCaseAssignees,
   listCases,
   listContentTypes,
   listLabels,
-  listUsers,
   runBulkAction,
 } from "@/lib/api/generated/quarkino-operations";
+import type { Operation } from "@/lib/api/operations";
 import type { Answer, Body, Row } from "@/lib/api/shapes";
 import { metaLine } from "@/lib/format";
 import type {
@@ -24,7 +25,9 @@ import type {
 } from "@/lib/pages/binding";
 
 import { OnePerson } from "../people/OnePerson";
-import { nameOf } from "../users/users";
+import { savedViewsFor } from "../saved-views";
+import { CaseAnswers } from "./CaseAnswers";
+import { DownloadDialog } from "./DownloadDialog";
 
 type Item = Row<"listCases", "items">;
 type Case = Answer<"getCase">;
@@ -71,14 +74,34 @@ const labelAsk: BulkAskBinding = {
   },
 };
 
+/** The days the list is narrowed by are those of the applicant's sending, not of the draft. */
+const cases = {
+  ...listCases,
+  list: { ...listCases.list, range: { from: "submittedFrom", to: "submittedTo" } },
+} as const satisfies Operation;
+
 const list: ListBinding<Item> = {
   kind: "list",
-  operation: listCases,
+  operation: cases,
   Above: OnePerson,
   rowId: idOf,
   rowName: (one) => one.trackingCode ?? "",
   rowParams: (one) => ({ id: idOf(one) }),
   counts: [{ words: "count-total" }],
+  savedViews: {
+    ...savedViewsFor("cases", cases.list),
+    presets: {
+      operation: cases,
+      items: [
+        {
+          id: "mine",
+          label: "mine",
+          filters: (me) => (me ? { assignedToId: me } : null),
+          scope: "PRIVATE",
+        },
+      ],
+    },
+  },
   figures: [
     {
       name: "waiting",
@@ -96,7 +119,18 @@ const list: ListBinding<Item> = {
           type.id ? { value: type.id, label: type.name ?? type.id } : null,
       },
     },
-    submitted: { key: "created", range: true },
+    submitted: { key: "submitted", range: true },
+    label: {
+      key: "label",
+      choices: {
+        operation: listLabels,
+        query: () => ({ filters: { ownerType: "cases" } }),
+        choice: (label: Row<"listLabels", "labels">) => ({
+          value: label.key,
+          label: label.displayName ?? label.name,
+        }),
+      },
+    },
   },
   columns: {
     code: { value: (one) => one.trackingCode },
@@ -194,6 +228,9 @@ const detail: RecordBinding<Case> = {
     },
   ],
   blocks: {
+    // Core says it of the case: the applicant may change the answers and send again.
+    callout: { kind: "callout", when: (one) => one.editableByCustomer === true },
+    "answers.form-answers": { kind: "custom", Component: CaseAnswers },
     "answers.documents": documents,
     "answers.case": {
       kind: "fields",
@@ -207,21 +244,18 @@ const detail: RecordBinding<Case> = {
   },
 };
 
-/** Anyone: the server refuses a person who may not handle cases. */
+/** Exactly whom the assignment accepts for this case, as core lists them. */
 const assignee: FieldBinding = {
   name: "assigneeId",
   choices: {
-    operation: listUsers,
-    search: {
-      first: { operation: listUsers },
-      chosen: (about: Item | Case | undefined) =>
-        about?.assignee ? { value: about.assignee.id, label: about.assignee.displayName } : null,
-    },
-    choice: (user: Row<"listUsers", "users">): FieldChoice => ({
-      value: user.id,
-      label: nameOf(user),
-    }),
+    operation: listCaseAssignees,
+    params: (page, about: Item | Case | undefined) => ({ id: page.id ?? idOf(about ?? {}) }),
+    choice: (one: Row<"listCaseAssignees", "assignees">): FieldChoice | null =>
+      one && { value: one.id, label: one.displayName },
   },
+  // Who has it now and may no longer: kept until somebody else is picked.
+  keepsOwn: true,
+  errors: ["case.the_assignee_must_be_an_admin"],
 };
 
 const assign: FormDialogBinding<Item | Case> = {
@@ -235,7 +269,7 @@ const assign: FormDialogBinding<Item | Case> = {
   }),
 };
 
-const status: FormDialogBinding<Case> = {
+const status: FormDialogBinding<Item | Case> = {
   kind: "form",
   fields: {
     status: {
@@ -243,10 +277,12 @@ const status: FormDialogBinding<Case> = {
       // The ones of this case's own type, but where it already is.
       choices: {
         operation: getCase,
+        params: (page, about: Item | Case | undefined) => ({ id: page.id ?? idOf(about ?? {}) }),
         pick: (answer: Case) => answer.statuses ?? [],
-        choice: (one: string, _page, about: Case | undefined): FieldChoice | null =>
+        choice: (one: string, _page, about: Item | Case | undefined): FieldChoice | null =>
           about && one === about.status ? null : { value: one, label: one },
       },
+      errors: ["case.invalid_transition"],
     },
     note: { name: "note", rules: { maxLength: 2000 }, required: false },
   },
@@ -284,6 +320,13 @@ export const binding: PageBinding = {
       href: ({ ownerUserId }: Case, _page, { person }) =>
         ownerUserId ? person(ownerUserId) : null,
     },
+    "take-it": {
+      when: (one: Item | Case, _known, { me }) => Boolean(one.id && me && one.assignedToId !== me),
+      request: (one: Item | Case, _page, _asked, place) => ({
+        params: { id: idOf(one) },
+        body: { assigneeId: place?.me ?? null } satisfies Body<"assignCase">,
+      }),
+    },
     unassign: {
       when: (one: Case) => Boolean(one.id && one.assignedToId),
       request: () => ({ body: { assigneeId: null } satisfies Body<"assignCase"> }),
@@ -302,9 +345,8 @@ export const binding: PageBinding = {
     assign,
     status,
     review,
-    download: {
-      kind: "confirm",
-      request: (one: Document, page) => ({ params: { id: page.id ?? "", docId: one.id } }),
-    },
+    download: { kind: "custom", Component: DownloadDialog },
+    // The same dialog once core could not record the opening: it asks for a new ticket.
+    docNotRecorded: { kind: "custom", Component: DownloadDialog },
   },
 };

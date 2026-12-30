@@ -107,6 +107,14 @@ test("told to stop, it ends as a refusal that was already said", async () => {
   assert.equal(error.told, true);
 });
 
+test("a request that carried a one-time ticket is not sent again as it was", async () => {
+  const { client, sent } = talking([refusal(503, "a.b_not_recorded")], async () => true);
+  const error = await failed(client.request({ method: "GET", path: "/admin/f", once: true }));
+  assert.equal(sent.length, 1);
+  assert.equal(error.notRecorded, true);
+  assert.equal(error.told, undefined);
+});
+
 function Asks({ onAnswer }: { onAnswer: (again: boolean) => void }) {
   const { ask, dialog } = useNotRecorded();
   return (

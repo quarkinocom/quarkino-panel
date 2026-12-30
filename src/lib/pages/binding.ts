@@ -90,6 +90,11 @@ export interface RequestParts {
    */
   idempotencyKey?: string;
   /**
+   * It carries a one-time ticket: where its opening could not be recorded, the
+   * screen asks for another ticket instead of sending this one again.
+   */
+  once?: true;
+  /**
    * The write ends the record the page shows (a draft that becomes an order, say),
    * and the caller goes elsewhere: what the page read is marked old but not read
    * again, since asking for it now is refused.
@@ -167,7 +172,8 @@ export interface ChoiceSource {
    * that takes ids, and only those the rows on the screen carry are asked for.
    */
   byIds?: string;
-  params?(page: PageParams): PageParams;
+  /** `about` is the record the form is about, for a dialog over a row. */
+  params?(page: PageParams, about: never): PageParams;
   /** What the operation is always asked for, by the record the form is about, if any. */
   query?(page: PageParams, about: never): Pick<ListQuery, "filters" | "sort">;
   /** For an operation that answers every row at once. */
@@ -706,6 +712,8 @@ export type BlockBinding =
 /** Where the operator is. Left out where nothing says it, as in a backend with one workspace. */
 export interface Place {
   workspaceId?: string | null;
+  /** Who is signed in: for an action about themselves. */
+  me?: string;
 }
 
 /** What a dialog that a refused action leads to is opened with. */
@@ -727,7 +735,7 @@ export interface ActionBinding<T> {
    */
   refusedTo?: Readonly<Record<string, string>>;
   /** For an action that calls its operation itself. */
-  request?(record: T, page: PageParams, asked?: ListQuery): RequestParts;
+  request?(record: T, page: PageParams, asked?: ListQuery, place?: Place): RequestParts;
   after?(record: T, tools: PageTools): void;
   /** Values for its toast's words, which only the answer has. */
   answered?(answer: never): Record<string, string | number>;

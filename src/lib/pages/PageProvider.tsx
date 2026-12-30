@@ -149,6 +149,7 @@ export function PageProvider({
       method: operation.method,
       path: fillPath(operation.path, { ...params, ...parts?.params }),
       query: parts?.query,
+      once: parts?.once,
       body: parts?.body,
       file: operation.file,
       ifMatch: parts?.ifMatch,

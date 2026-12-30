@@ -22201,12 +22201,16 @@
       "title": "Cases",
       "views": {
         "list": {
+          "subtitle": "To see another organisation’s cases, switch to it.",
           "filters": {
             "type": {
               "label": "Type"
             },
             "submitted": {
-              "label": "Created"
+              "label": "Submitted"
+            },
+            "label": {
+              "label": "Label"
             }
           },
           "search": "Search by tracking code",
@@ -22237,8 +22241,15 @@
             "open": {
               "label": "Open"
             },
+            "take-it": {
+              "label": "Take it",
+              "toast": "Case assigned to you"
+            },
             "assign-to": {
               "label": "Assign to…"
+            },
+            "move-to-a-status": {
+              "label": "Move to a status"
             }
           },
           "bulk": {
@@ -22268,6 +22279,10 @@
             }
           },
           "more": {
+            "take-it": {
+              "label": "Take it",
+              "toast": "Case assigned to you"
+            },
             "unassign": {
               "label": "Unassign",
               "toast": "Case unassigned"
@@ -22275,6 +22290,10 @@
             "open-the-applicant-s-account": {
               "label": "Open the applicant’s account"
             }
+          },
+          "callout": {
+            "title": "Waiting for the applicant",
+            "body": "The applicant can edit and submit again. Each time they do, they and the officers are told."
           },
           "tabs": {
             "answers": {
@@ -22296,6 +22315,9 @@
               },
               "label": "Answers",
               "main": {
+                "form-answers": {
+                  "title": "Form answers"
+                },
                 "documents": {
                   "title": "Documents",
                   "columns": {
@@ -22343,8 +22365,22 @@
         "assign": {
           "fields": {
             "assignee": {
+              "options": {
+                "nobody": {
+                  "label": "Nobody"
+                },
+                "sara-mohammadi": {
+                  "label": "Sara Mohammadi"
+                },
+                "amir-kazemi": {
+                  "label": "Amir Kazemi"
+                },
+                "ali-nouri": {
+                  "label": "Ali Nouri"
+                }
+              },
               "label": "Assignee",
-              "help": "Only people allowed to manage cases are accepted; the server refuses anyone else.",
+              "help": "The people who can work on this case.",
               "placeholder": "Nobody"
             }
           },
@@ -22358,11 +22394,26 @@
         "status": {
           "fields": {
             "status": {
+              "options": {
+                "draft": {
+                  "label": "draft"
+                },
+                "submitted": {
+                  "label": "submitted"
+                },
+                "needs-info": {
+                  "label": "needs_info",
+                  "description": "The current status"
+                },
+                "closed": {
+                  "label": "closed"
+                }
+              },
               "label": "New status"
             },
             "note": {
               "label": "Note for the applicant",
-              "help": "A note for the applicant."
+              "help": "The applicant reads this note on the case page, by email and in their inbox. Write internal notes as remarks."
             }
           },
           "title": "Move {name}",
@@ -22406,6 +22457,16 @@
             "label": "Download"
           },
           "toast": "File downloaded"
+        },
+        "docNotRecorded": {
+          "title": "“{name}” was not downloaded",
+          "callout": {
+            "body": "This document belongs to a person, and opening it could not be recorded, so it was not opened. Open it again in a moment."
+          },
+          "confirm": {
+            "label": "Try again"
+          },
+          "toast": "A new ticket is ready"
         }
       },
       "words": {
@@ -22424,7 +22485,16 @@
         "bulk-note": "Note",
         "bulk-label": "Label",
         "count-total": "{count, plural, one {# case} other {# cases}}",
-        "figure-waiting": "Waiting"
+        "figure-waiting": "Waiting",
+        "mine": "Assigned to me",
+        "filter-label": "Label",
+        "no-answers": "No answer was recorded",
+        "no-answer": "Not answered",
+        "yes": "Yes",
+        "no": "No",
+        "keys-title": "The questions’ names are not available",
+        "keys-body": "This case’s form could not be read, so the answers are shown by the key of each question.",
+        "ticket-note": "Each download mints a one-time ticket that works for you alone. The file is always downloaded, never shown here. One that is not checked yet, or is infected, does not open."
       }
     },
     "webhooks": {
