@@ -306,6 +306,7 @@ function SeriesWidget({ widget }: WidgetProps) {
     <ChartCanvas
       kind="area"
       title={title}
+      titleHidden
       unit={currency}
       categories={points.map(({ day }) => formatDay(day.slice(0, 10), { locale, style: "short" }))}
       series={[

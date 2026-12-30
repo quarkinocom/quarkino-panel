@@ -72,7 +72,7 @@ export default function AppHeader({
       <div className="flex min-w-0 flex-1 items-center lg:hidden">
         {place && !place.exact ? <BackLink place={place} /> : <ShellIdentity className="-ms-2" />}
       </div>
-      <div className="min-w-0 max-xl:max-w-48 max-xl:shrink-0 max-lg:hidden xl:flex-1">
+      <div className="min-w-0 max-xl:max-w-48 max-xl:shrink-0 max-lg:hidden xl:max-w-1/3 xl:shrink-0 xl:grow">
         {place && <Location place={place} />}
       </div>
 
