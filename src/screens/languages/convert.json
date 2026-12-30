@@ -76,7 +76,6 @@
     ],
     "units-of": ["پوشش هر بخش {language}", "{language}: coverage by unit"],
     "make-default": ["پیش‌فرض شدن", "Make it the default"],
-    "make-default-of": ["پیش‌فرض شدن {language}", "Make {language} the default"],
     "held": [
       "زبان پیش‌فرض باید روشن بماند. اول زبان دیگری را پیش‌فرض کنید.",
       "The default stays on. Make another language the default first."

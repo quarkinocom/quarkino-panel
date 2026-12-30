@@ -32593,7 +32593,6 @@
         "translated": "{translated, number} of {keys, number}",
         "units-of": "{language}: coverage by unit",
         "make-default": "Make it the default",
-        "make-default-of": "Make {language} the default",
         "held": "The default stays on. Make another language the default first.",
         "coverage-note": "Coverage counts the system’s own messages, not your content. A message a language lacks is answered in {fallback}, even when that language is off.",
         "need-another": "Need another language?",

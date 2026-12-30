@@ -84,7 +84,7 @@ test("the default stays on, and says why", async () => {
 
 test("a new default says what it leaves without a version, and is switched on with it", async () => {
   const { sent } = renderScreen(<LanguagesScreen view="list" />, all);
-  fireEvent.click(await screen.findByRole("button", { name: "Make German the default" }));
+  fireEvent.click(await screen.findByRole("button", { name: "Make it the default: German" }));
   const dialog = await screen.findByRole("alertdialog");
   assert.ok(await within(dialog).findByText(/^118 of 342 entries have no German version/));
   assert.equal(within(dialog).getAllByText("Not counted").length, 2);
@@ -95,7 +95,7 @@ test("a new default says what it leaves without a version, and is switched on wi
 
 test("how much of each unit a language has is one press away", async () => {
   renderScreen(<LanguagesScreen view="list" />, all);
-  fireEvent.click(await screen.findByRole("button", { name: "German: coverage by unit" }));
+  fireEvent.click(await screen.findByRole("button", { name: /German: coverage by unit$/ }));
   const dialog = await screen.findByRole("dialog");
   assert.ok(within(dialog).getByRole("progressbar", { name: "helpdesk" }));
   assert.ok(within(dialog).getByText("720"));
