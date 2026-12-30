@@ -1,8 +1,11 @@
 /** Written by scripts/convert-screen.mjs. Change convert.json and run it again. */
 import {
+  getEntry,
   getUgcPost,
+  getUser,
   listUgcPosts,
   listUgcProfiles,
+  mintMediaPrivateLink,
   moderateUgcPost,
   moderateUgcProfile,
   replyToUgcPost,
@@ -16,9 +19,12 @@ export const config: PageConfig = {
   nav: "engagement.ugc_reported",
   title: "title",
   operations: [
+    getEntry,
     getUgcPost,
+    getUser,
     listUgcPosts,
     listUgcProfiles,
+    mintMediaPrivateLink,
     moderateUgcPost,
     moderateUgcProfile,
     replyToUgcPost,
@@ -38,6 +44,10 @@ export const config: PageConfig = {
         {
           id: "kind",
           label: "views.list.filters.kind.label",
+        },
+        {
+          id: "label",
+          label: "views.list.filters.label.label",
         },
       ],
       columns: [
@@ -107,7 +117,7 @@ export const config: PageConfig = {
           icon: "flag",
           tone: "danger",
           operation: moderateUgcPost,
-          to: "dialog:moderate",
+          to: "dialog:spam",
         },
         {
           id: "make-private",
@@ -167,6 +177,13 @@ export const config: PageConfig = {
           operation: moderateUgcPost,
           to: "dialog:moderate",
         },
+        {
+          id: "official-reply-2",
+          label: "views.detail.actions.official-reply-2.label",
+          icon: "message",
+          operation: replyToUgcPost,
+          to: "dialog:reply",
+        },
       ],
       more: [
         {
@@ -188,12 +205,38 @@ export const config: PageConfig = {
           label: "views.detail.more.open-the-author.label",
           icon: "user",
         },
+        {
+          id: "open-the-entry",
+          label: "views.detail.more.open-the-entry.label",
+          icon: "fileText",
+          operation: getEntry,
+        },
+        {
+          id: "parent-comment",
+          label: "views.detail.more.parent-comment.label",
+          icon: "message",
+          operation: getUgcPost,
+        },
       ],
+      callout: {
+        id: "callout",
+        type: "callout",
+        title: "views.detail.callout.title",
+        tone: "warning",
+        body: "views.detail.callout.body",
+      },
       tabs: [
         {
           id: "post-and-thread",
           label: "views.detail.tabs.post-and-thread.label",
           main: [
+            {
+              id: "the-author-kept-this-private",
+              type: "callout",
+              title: "views.detail.tabs.post-and-thread.main.the-author-kept-this-private.title",
+              tone: "info",
+              body: "views.detail.tabs.post-and-thread.main.the-author-kept-this-private.body",
+            },
             {
               id: "post",
               type: "fields",
@@ -220,6 +263,12 @@ export const config: PageConfig = {
                   kind: "bool",
                 },
               ],
+            },
+            {
+              id: "attachment",
+              type: "custom",
+              design: "attachment",
+              title: "views.detail.tabs.post-and-thread.main.attachment.title",
             },
             {
               id: "thread-any-status",
@@ -271,6 +320,19 @@ export const config: PageConfig = {
                   label: "views.detail.tabs.reports.main.table.columns.at.label",
                   kind: "date",
                 },
+                {
+                  id: "st",
+                  label: "views.detail.tabs.reports.main.table.columns.st.label",
+                  kind: "chip",
+                },
+              ],
+              rowActions: [
+                {
+                  id: "see-the-reporter",
+                  label: "views.detail.tabs.reports.main.table.rowActions.see-the-reporter.label",
+                  icon: "user",
+                  operation: getUser,
+                },
               ],
             },
           ],
@@ -283,6 +345,10 @@ export const config: PageConfig = {
       kind: "form",
       icon: "check",
       title: "dialogs.moderate.title",
+      callout: {
+        tone: "info",
+        body: "dialogs.moderate.callout.body",
+      },
       fields: [
         {
           id: "status",
@@ -319,6 +385,30 @@ export const config: PageConfig = {
         operation: moderateUgcPost,
       },
       toast: "dialogs.moderate.toast",
+    },
+    spam: {
+      kind: "form",
+      tone: "danger",
+      icon: "flag",
+      title: "dialogs.spam.title",
+      callout: {
+        tone: "info",
+        body: "dialogs.spam.callout.body",
+      },
+      fields: [
+        {
+          id: "note",
+          label: "dialogs.spam.fields.note.label",
+          kind: "textarea",
+          help: "dialogs.spam.fields.note.help",
+        },
+      ],
+      confirm: {
+        id: "confirm",
+        label: "dialogs.spam.confirm.label",
+        operation: moderateUgcPost,
+      },
+      toast: "dialogs.spam.toast",
     },
     reply: {
       kind: "form",

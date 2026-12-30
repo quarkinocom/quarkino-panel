@@ -15264,6 +15264,9 @@
             },
             "reported-only": {
               "label": "Reported only"
+            },
+            "label": {
+              "label": "Label"
             }
           },
           "columns": {
@@ -15322,11 +15325,11 @@
         },
         "detail": {
           "actions": {
-            "official-reply": {
-              "label": "Official reply"
-            },
             "decide": {
               "label": "Decide"
+            },
+            "official-reply": {
+              "label": "Official reply"
             }
           },
           "more": {
@@ -15339,7 +15342,17 @@
             },
             "open-the-author": {
               "label": "Open the author"
+            },
+            "open-the-entry": {
+              "label": "Open the entry in the panel"
+            },
+            "parent-comment": {
+              "label": "Parent comment"
             }
+          },
+          "callout": {
+            "title": "This was reported",
+            "body": "If you approve it, {count, plural, one {the open report is} other {all # open reports are}} settled and kept as history. The count starts again from the next report."
           },
           "tabs": {
             "post-and-thread": {
@@ -15358,6 +15371,10 @@
               },
               "label": "Post and thread",
               "main": {
+                "the-author-kept-this-private": {
+                  "title": "The author kept this private",
+                  "body": "Only the author can make it public. Your approval does not show it on the site either."
+                },
                 "post": {
                   "title": "Post",
                   "rows": {
@@ -15375,6 +15392,9 @@
                     }
                   }
                 },
+                "attachment": {
+                  "title": "Attachment"
+                },
                 "thread-any-status": {
                   "title": "Thread (any status)"
                 }
@@ -15384,7 +15404,7 @@
               "label": "Reports",
               "main": {
                 "table": {
-                  "note": "Reports cannot be closed or dismissed.",
+                  "note": "Reports are not closed one by one; approving the post settles every open one.",
                   "columns": {
                     "r": {
                       "label": "Reason"
@@ -15394,6 +15414,14 @@
                     },
                     "at": {
                       "label": "When"
+                    },
+                    "st": {
+                      "label": "State"
+                    }
+                  },
+                  "rowActions": {
+                    "see-the-reporter": {
+                      "label": "See the account"
                     }
                   }
                 }
@@ -15448,11 +15476,11 @@
               "options": {
                 "approve": {
                   "label": "Approve",
-                  "description": "Shown on the page"
+                  "description": "Shown on the page; its open reports are settled"
                 },
                 "reject": {
                   "label": "Reject",
-                  "description": "Not shown"
+                  "description": "Not shown; replies under it are hidden too"
                 },
                 "spam": {
                   "label": "Spam",
@@ -15463,14 +15491,33 @@
             },
             "note": {
               "label": "Note to the author",
-              "help": "Up to 500 characters. The note is kept with the decision and may reach the author."
+              "help": "Up to 500 characters. Replaces the earlier note; left empty, it erases it."
             }
           },
           "title": "Decide on this comment",
+          "callout": {
+            "body": "The author is emailed, if there is an address, when a post is approved or rejected. For spam nothing is sent. Written to the audit log."
+          },
           "confirm": {
             "label": "Save decision"
           },
           "toast": "Decision saved"
+        },
+        "spam": {
+          "fields": {
+            "note": {
+              "label": "Note",
+              "help": "Optional. It is not sent to the author, but they see it if they take a copy of their data."
+            }
+          },
+          "title": "Mark this as spam?",
+          "callout": {
+            "body": "Nothing is sent to the author. The post stays off the site."
+          },
+          "confirm": {
+            "label": "Mark as spam"
+          },
+          "toast": "Marked as spam"
         },
         "reply": {
           "fields": {
@@ -15487,12 +15534,12 @@
             },
             "bodySource": {
               "label": "Reply",
-              "help": "1 to 20,000 characters."
+              "help": "1 to 20,000 characters. Published at once, approved and marked official, without your name."
             }
           },
           "title": "Official store reply",
           "callout": {
-            "body": "Once published, the panel cannot edit or delete an official reply."
+            "body": "An official reply cannot be edited or deleted, but it can be hidden. A reply under a review is shown on the site too."
           },
           "confirm": {
             "label": "Publish reply"
@@ -15560,7 +15607,19 @@
         "count-total": "{count, plural, one {# post} other {# posts}}",
         "count-waiting": "{count, plural, other {# waiting for review}}",
         "count-profiles": "{count, plural, one {# profile} other {# profiles}}",
-        "count-profiles-waiting": "{count, plural, other {# waiting}}"
+        "count-profiles-waiting": "{count, plural, other {# waiting}}",
+        "report-open": "Open",
+        "report-settled": "Settled by approval",
+        "author-private": "Private by author",
+        "no-attachment": "Nothing is attached.",
+        "attachment-body": "Opens by a short-lived private link.",
+        "private-open": "Open the attachment",
+        "private-refused": "The attachment was not opened",
+        "private-blocked": "The browser did not open a new tab. Allow this panel to open windows, then try again.",
+        "private-unopenable": "The link the server gave cannot be opened.",
+        "filter-label": "Label",
+        "still-shown": "Still shown",
+        "reported": "Reported"
       }
     },
     "ugc-reported": {
@@ -15574,6 +15633,9 @@
             },
             "kind": {
               "label": "Kind"
+            },
+            "label": {
+              "label": "Label"
             }
           },
           "columns": {
@@ -15637,6 +15699,9 @@
             },
             "decide": {
               "label": "Decide"
+            },
+            "official-reply-2": {
+              "label": "Official reply"
             }
           },
           "more": {
@@ -15649,7 +15714,17 @@
             },
             "open-the-author": {
               "label": "Open the author"
+            },
+            "open-the-entry": {
+              "label": "Open the entry in the panel"
+            },
+            "parent-comment": {
+              "label": "Parent comment"
             }
+          },
+          "callout": {
+            "title": "This was reported",
+            "body": "If you approve it, {count, plural, one {the open report is} other {all # open reports are}} settled and kept as history. The count starts again from the next report."
           },
           "tabs": {
             "post-and-thread": {
@@ -15668,6 +15743,10 @@
               },
               "label": "Post and thread",
               "main": {
+                "the-author-kept-this-private": {
+                  "title": "The author kept this private",
+                  "body": "Only the author can make it public. Your approval does not show it on the site either."
+                },
                 "post": {
                   "title": "Post",
                   "rows": {
@@ -15685,6 +15764,9 @@
                     }
                   }
                 },
+                "attachment": {
+                  "title": "Attachment"
+                },
                 "thread-any-status": {
                   "title": "Thread (any status)"
                 }
@@ -15694,7 +15776,7 @@
               "label": "Reports",
               "main": {
                 "table": {
-                  "note": "Reports cannot be closed or dismissed.",
+                  "note": "Reports are not closed one by one; approving the post settles every open one.",
                   "columns": {
                     "r": {
                       "label": "Reason"
@@ -15704,6 +15786,14 @@
                     },
                     "at": {
                       "label": "When"
+                    },
+                    "st": {
+                      "label": "State"
+                    }
+                  },
+                  "rowActions": {
+                    "see-the-reporter": {
+                      "label": "See the account"
                     }
                   }
                 }
@@ -15719,11 +15809,11 @@
               "options": {
                 "approve": {
                   "label": "Approve",
-                  "description": "Shown on the page"
+                  "description": "Shown on the page; its open reports are settled"
                 },
                 "reject": {
                   "label": "Reject",
-                  "description": "Not shown"
+                  "description": "Not shown; replies under it are hidden too"
                 },
                 "spam": {
                   "label": "Spam",
@@ -15734,14 +15824,33 @@
             },
             "note": {
               "label": "Note to the author",
-              "help": "Up to 500 characters. The note is kept with the decision and may reach the author."
+              "help": "Up to 500 characters. Replaces the earlier note; left empty, it erases it."
             }
           },
           "title": "Decide on this comment",
+          "callout": {
+            "body": "The author is emailed, if there is an address, when a post is approved or rejected. For spam nothing is sent. Written to the audit log."
+          },
           "confirm": {
             "label": "Save decision"
           },
           "toast": "Decision saved"
+        },
+        "spam": {
+          "fields": {
+            "note": {
+              "label": "Note",
+              "help": "Optional. It is not sent to the author, but they see it if they take a copy of their data."
+            }
+          },
+          "title": "Mark this as spam?",
+          "callout": {
+            "body": "Nothing is sent to the author. The post stays off the site."
+          },
+          "confirm": {
+            "label": "Mark as spam"
+          },
+          "toast": "Marked as spam"
         },
         "reply": {
           "fields": {
@@ -15758,12 +15867,12 @@
             },
             "bodySource": {
               "label": "Reply",
-              "help": "1 to 20,000 characters."
+              "help": "1 to 20,000 characters. Published at once, approved and marked official, without your name."
             }
           },
           "title": "Official store reply",
           "callout": {
-            "body": "Once published, the panel cannot edit or delete an official reply."
+            "body": "An official reply cannot be edited or deleted, but it can be hidden. A reply under a review is shown on the site too."
           },
           "confirm": {
             "label": "Publish reply"
@@ -15802,7 +15911,19 @@
         "likes": "{likes, number} / {dislikes, number}",
         "posts": "{count, plural, one {one post} other {# posts}}",
         "count-total": "{count, plural, one {# reported post} other {# reported posts}}",
-        "count-still-shown": "{count, plural, other {# still shown}}"
+        "count-still-shown": "{count, plural, other {# still shown}}",
+        "report-open": "Open",
+        "report-settled": "Settled by approval",
+        "author-private": "Private by author",
+        "no-attachment": "Nothing is attached.",
+        "attachment-body": "Opens by a short-lived private link.",
+        "private-open": "Open the attachment",
+        "private-refused": "The attachment was not opened",
+        "private-blocked": "The browser did not open a new tab. Allow this panel to open windows, then try again.",
+        "private-unopenable": "The link the server gave cannot be opened.",
+        "filter-label": "Label",
+        "still-shown": "Still shown",
+        "reported": "Reported"
       }
     },
     "inventory": {

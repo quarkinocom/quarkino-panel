@@ -1,15 +1,12 @@
 import {
   getUgcPost,
+  listLabels,
   listUgcPosts,
   listUgcProfiles,
-  moderateUgcPost,
-  moderateUgcProfile,
   listBulkActions,
   runBulkAction,
-  replyToUgcPost,
-  setUgcPostPrivate,
 } from "@/lib/api/generated/quarkino-operations";
-import type { Answer, Body } from "@/lib/api/shapes";
+import type { Answer, Body, Row } from "@/lib/api/shapes";
 import type {
   ConfirmDialogBinding,
   FormDialogBinding,
@@ -23,6 +20,7 @@ import type {
 } from "@/lib/pages/binding";
 
 import { savedViewsFor } from "../saved-views";
+import { Attachment } from "./Attachment";
 import {
   called,
   flags,
@@ -56,7 +54,18 @@ const kindFilter = {
 };
 
 /** The filters of both screens: reported-only is the other one's whole point. */
-export const queueFilters = { status: statusFilter, kind: kindFilter };
+const labelFilter = {
+  key: "label",
+  choices: {
+    operation: listLabels,
+    query: () => ({ filters: { ownerType: "ugc" } }),
+    choice: (label: Row<"listLabels", "labels">) => ({
+      value: label.key,
+      label: label.displayName ?? label.name,
+    }),
+  },
+};
+export const queueFilters = { status: statusFilter, kind: kindFilter, label: labelFilter };
 
 export const list: ListBinding<Post> = {
   kind: "list",
@@ -64,7 +73,20 @@ export const list: ListBinding<Post> = {
   rowId: idOf,
   rowName: called,
   rowParams: (post) => ({ id: idOf(post) }),
-  savedViews: savedViewsFor("ugc", listUgcPosts.list),
+  savedViews: {
+    ...savedViewsFor("ugc", listUgcPosts.list),
+    presets: {
+      operation: listUgcPosts,
+      items: [
+        ...STATUSES.map((status) => ({
+          id: status.toLowerCase(),
+          label: status.toLowerCase(),
+          filters: () => ({ status }),
+        })),
+        { id: "reported", label: "reported", filters: () => ({ reportedOnly: "true" }) },
+      ],
+    },
+  },
   counts: [{ words: "count-total" }, { words: "count-waiting", filters: { status: "PENDING" } }],
   columns: {
     // What it is on, said as the board says it, and who wrote it with the address they wrote from.
@@ -156,6 +178,13 @@ const reports: TableBlockBinding<Report> = {
     r: { value: ({ reason }, { words }) => reason || words("no-reason") },
     by: { value: ({ reporterId }) => reporterId },
     at: { value: ({ at }) => at },
+    // An approval settles the open ones; they stay as history.
+    st: {
+      value: ({ resolvedAt }, { words }) =>
+        resolvedAt
+          ? { label: words("report-settled"), tone: "neutral" }
+          : { label: words("report-open"), tone: "danger" },
+    },
   },
 };
 
@@ -173,6 +202,17 @@ export const detail: RecordBinding<Detail> = {
       (chip) => chip !== null,
     ),
   blocks: {
+    // The count is of the open ones, and approving a post is what settles them.
+    callout: {
+      kind: "callout",
+      when: ({ status, reportCount }) => status !== "APPROVED" && (reportCount ?? 0) > 0,
+      values: ({ reportCount }) => ({ count: reportCount ?? 0 }),
+    },
+    "post-and-thread.the-author-kept-this-private": {
+      kind: "callout",
+      when: ({ authorPrivate }: Detail) => authorPrivate === true,
+    },
+    "post-and-thread.attachment": { kind: "custom", Component: Attachment },
     "post-and-thread.post": {
       kind: "fields",
       rows: {
@@ -213,6 +253,16 @@ export const moderate: FormDialogBinding<Post> = {
       status: values.status as Body<"moderateUgcPost">["status"],
       ...note(values),
     } satisfies Body<"moderateUgcPost">,
+  }),
+};
+
+/** Nothing is sent to the author, but the note is kept on the post and in their own copy. */
+export const spam: FormDialogBinding<Post> = {
+  kind: "form",
+  fields: { note: { name: "note", rules: { maxLength: 500 } } },
+  request: (values, _page, post) => ({
+    params: { id: idOf(post) },
+    body: { status: "SPAM", ...note(values) } satisfies Body<"moderateUgcPost">,
   }),
 };
 
@@ -277,11 +327,25 @@ export const binding: PageBinding = {
       href: (post: Post, _page, { person }) =>
         post.author && !post.author.deleted ? person(post.author.id) : null,
     },
+    // Anywhere else the reply is mailed and nobody can read it.
+    "official-reply": {
+      when: (post: Post) => post.status === "APPROVED" && post.isPrivate !== true,
+    },
+    "open-the-entry": {
+      href: ({ entryId }: Post) => (entryId ? `/content/entries/${entryId}` : null),
+    },
+    "parent-comment": {
+      href: ({ parentId }: Post) => (parentId ? `/engagement/ugc/${parentId}` : null),
+    },
+    "see-the-reporter": {
+      href: ({ reporterId }: Report, _page, { person }) => (reporterId ? person(reporterId) : null),
+    },
     "make-private": { when: (post: Post) => hasId(post) && post.isPrivate !== true },
     "make-public-again": {
-      when: (post: Post) => hasId(post) && post.isPrivate === true,
+      // Core refuses it for one its author keeps private.
+      when: (post: Post) => hasId(post) && post.isPrivate === true && post.authorPrivate !== true,
       ...hidden(false),
     },
   },
-  dialogs: { moderate, reply, private: makePrivate, profile },
+  dialogs: { moderate, spam, reply, private: makePrivate, profile },
 };

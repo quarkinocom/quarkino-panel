@@ -44,3 +44,13 @@ test("reported posts are decided many at once, and the queue's saved views stay 
   assert.ok((await screen.findAllByRole("checkbox", { name: /Select/ })).length > 0);
   assert.equal(screen.queryByRole("button", { name: /Save as/ }), null);
 });
+
+test("each tab is one status of the reported posts", async () => {
+  const { sent } = renderScreen(<UgcReportedScreen view="list" />, as);
+  assert.ok(await screen.findByRole("button", { name: /^Still shown/ }));
+  await waitFor(() =>
+    assert.ok(
+      sent.some(({ query }) => query?.status === "APPROVED" && query?.reportedOnly === "true"),
+    ),
+  );
+});
