@@ -187,7 +187,7 @@ jobs:
             test-results/
             playwright-report/
 
-  # Every route is swept, and the routes grow with each screen: two halves run
+  # Every route is swept, and the routes grow with each screen: four parts run
   # side by side so the sweep stays inside the job's time.
   a11y:
     needs: build
@@ -196,7 +196,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2]
+        shard: [1, 2, 3, 4]
     container:
       image: mcr.microsoft.com/playwright:v1.62.1-noble
       options: --ipc=host
@@ -209,7 +209,7 @@ jobs:
         with:
           name: build
           path: .
-      - run: npm run e2e:a11y -- --workers=2 --shard=${{ matrix.shard }}/2
+      - run: npm run e2e:a11y -- --workers=2 --shard=${{ matrix.shard }}/4
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
