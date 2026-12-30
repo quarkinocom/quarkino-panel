@@ -9,7 +9,9 @@ import {
   getTranslationMemorySavings,
   getTranslationReview,
   importGlossaryTerms,
+  getLocaleDefaultImpact,
   listGlossaryTerms,
+  listTranslatableTypes,
   listTranslationMemory,
   listTranslationReviews,
   rejectTranslationReview,
@@ -165,7 +167,12 @@ const waiting = (id: string, title: string, more: Partial<Waiting> = {}): Waitin
 const WAITING: Waiting[] = [
   waiting("ent_21", "Cotton shirt"),
   waiting("ent_22", "Summer sizes", { providerKeys: ["memory"] }),
-  waiting("ent_23", "راهنمای شست‌وشو", { locale: "fa", providerKeys: ["assist"] }),
+  waiting("ent_23", "راهنمای شست‌وشو", {
+    locale: "fa",
+    providerKeys: ["assist"],
+    rejectedAt: AT,
+    rejectionReason: "The tone is too casual.",
+  }),
 ];
 
 const TERMS: Term[] = [
@@ -219,7 +226,10 @@ const RUN: Run = {
     { id: "job_3", entryId: "ent_23", status: "FAILED" },
     { id: "job_4", entryId: "ent_24", status: "RUNNING" },
   ],
-  skipped: [],
+  skipped: [
+    { entryId: "ent_25", reason: "published_needs_publish" },
+    { entryId: "ent_26", reason: "already_running" },
+  ],
 };
 
 const missing = () => refuse(404, "NOT_FOUND", "translation.entity_not_found", "Not found.");
@@ -266,6 +276,33 @@ export function translationAnswers(): FixtureAnswer[] {
   };
 
   return [
+    [
+      listTranslatableTypes,
+      () =>
+        ok({
+          types: [
+            { entityType: "entry", translatedAs: "rows", fields: [] },
+            ...Object.entries(records).map(([entityType, own]) => ({
+              entityType,
+              translatedAs: "fields",
+              fields: (Object.values(own)[0] ?? []).map(({ field, kind }) => ({ field, kind })),
+            })),
+          ],
+        }),
+    ],
+    [
+      getLocaleDefaultImpact,
+      ({ query }) =>
+        ok({
+          locale: String(query.default),
+          isDefault: query.default === SOURCE,
+          enabled: true,
+          types: [
+            { entityType: "entry", groups: 342, withoutLocale: 118 },
+            { entityType: "document", groups: null, withoutLocale: null },
+          ],
+        }),
+    ],
     [
       getTranslationCoverage,
       ({ query }) => {

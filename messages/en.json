@@ -10397,6 +10397,9 @@
             "l": {
               "label": "Language"
             },
+            "s": {
+              "label": "State"
+            },
             "n": {
               "label": "Machine fields"
             },
@@ -10418,6 +10421,9 @@
               "label": "Reject"
             }
           },
+          "callout": {
+            "body": "Assist text accepted on a published page waits here too, and until then the page is off the site. After approving it, publish the entry again in its editor."
+          },
           "empty": {
             "title": "All reviewed",
             "body": "No draft with machine text is waiting."
@@ -10438,7 +10444,7 @@
             }
           },
           "callout": {
-            "body": "Correcting a field in the editor clears its machine mark and teaches the memory. Approving releases the rest so the entry can be published."
+            "body": "Correcting a field in the editor clears its machine mark and teaches the memory. Approving releases the rest so the entry can be published. If the draft changed meanwhile, the approval is refused so you can read it again."
           },
           "tabs": {
             "fields": {
@@ -10523,7 +10529,10 @@
                   }
                 },
                 "callout": {
-                  "body": "Any glossary change stops every earlier unit from being served until approved again. This list does not tell those units apart."
+                  "body": "After any glossary change, translations approved earlier are no longer used by themselves until approved again. This list does not tell them apart."
+                },
+                "callout-2": {
+                  "body": "To correct one, edit and approve the field in the content itself; it takes the old one’s place."
                 },
                 "units-newest-first": {
                   "title": "Units · newest first",
@@ -10555,6 +10564,9 @@
             "refresh": {
               "label": "Refresh"
             },
+            "try-again": {
+              "label": "Try again"
+            },
             "go-to-review": {
               "label": "Go to review"
             }
@@ -10585,6 +10597,9 @@
                     "estimate": {
                       "label": "Estimate"
                     },
+                    "characters-estimated": {
+                      "label": "Characters estimated"
+                    },
                     "quoted-at-start": {
                       "label": "Quoted at start"
                     },
@@ -10607,8 +10622,25 @@
                     }
                   }
                 },
+                "left-out": {
+                  "title": "Left out",
+                  "items": {
+                    "ent-5k1t": {
+                      "label": "ent_5K1T",
+                      "description": "It is published, and you may not publish."
+                    },
+                    "ent-8w3b": {
+                      "label": "ent_8W3B",
+                      "description": "It is translated already."
+                    },
+                    "ent-1c6r": {
+                      "label": "ent_1C6R",
+                      "description": "Another run is translating it now."
+                    }
+                  }
+                },
                 "callout": {
-                  "body": "A run cannot be stopped or retried. A job that stays running too long will never finish; why an entry failed is on that entry’s own page."
+                  "body": "A run cannot be stopped. A job that runs for 1 hour or waits for 24 hours counts as failed. “Try again” makes a new run with the same entries. Why an entry failed is on its own page."
                 }
               }
             }
@@ -10616,6 +10648,12 @@
         }
       },
       "dialogs": {
+        "kinds": {
+          "title": "What you may translate",
+          "confirm": {
+            "label": "Close"
+          }
+        },
         "bulk": {
           "fields": {
             "entryIds": {
@@ -10633,7 +10671,7 @@
             },
             "force": {
               "label": "Overwrite existing versions",
-              "help": "Replaces text people wrote, even on a published page, without going to review."
+              "help": "Replaces text people wrote, and puts a published page back to a draft. A published page changes only if you may publish; otherwise it is left out."
             }
           },
           "title": "Bulk translate entries",
@@ -10648,7 +10686,7 @@
         },
         "quote": {
           "title": "Start translating at this price?",
-          "body": "Press once: two clicks are two runs and two bills. A run cannot be stopped; drafts go to the review queue.",
+          "body": "A run cannot be stopped; drafts go to the review queue. If it needs more calls than you have left this hour, it does not start and says how many it needs and how many are left.",
           "callout": {
             "body": "Since the estimate the text or the price moved. The figures above are the new ones: confirm again."
           },
@@ -10656,6 +10694,33 @@
             "label": "Start and pay"
           },
           "toast": "Run started"
+        },
+        "quoteNone": {
+          "title": "Not priced",
+          "callout": {
+            "body": "So there is no price and translation cannot start. An operator of the instance has to set up a translation service."
+          },
+          "confirm": {
+            "label": "Close"
+          }
+        },
+        "runEmpty": {
+          "title": "The run did not start",
+          "confirm": {
+            "label": "Close"
+          }
+        },
+        "runBusy": {
+          "title": "The run did not start",
+          "confirm": {
+            "label": "Close"
+          }
+        },
+        "runNoPublish": {
+          "title": "The run did not start",
+          "confirm": {
+            "label": "Close"
+          }
         },
         "approve": {
           "title": "Approve the translation of {name}?",
@@ -10666,8 +10731,14 @@
           "toast": "Translation approved"
         },
         "reject": {
+          "fields": {
+            "reason": {
+              "label": "Reason (optional)",
+              "help": "Up to 500 characters; the next reviewer sees it."
+            }
+          },
           "title": "Reject the machine text?",
-          "body": "It only records that the text was seen and refused. The draft, its marks and its place in the queue stay; no reason can be given. Then rewrite it by hand, translate again, or delete the draft.",
+          "body": "It only records that the text was seen and refused. The draft and its marks stay; it goes to the end of the queue, with your reason beside it. Then rewrite it by hand, translate again, or delete the draft.",
           "confirm": {
             "label": "Reject"
           },
@@ -10681,12 +10752,12 @@
             },
             "targets": {
               "label": "Fixed translation (optional)",
-              "help": "Empty: unchanged in every language."
+              "help": "Empty: unchanged in every language. Only languages that are switched on."
             }
           },
           "title": "New term",
           "callout": {
-            "body": "Every glossary change stops the whole translation memory from being served until approved again."
+            "body": "Translations approved earlier will no longer be used by themselves."
           },
           "confirm": {
             "label": "Add"
@@ -10704,6 +10775,9 @@
             }
           },
           "title": "Edit {name}",
+          "callout": {
+            "body": "Translations approved earlier will no longer be used by themselves."
+          },
           "confirm": {
             "label": "Save"
           },
@@ -10711,7 +10785,7 @@
         },
         "deleteTerm": {
           "title": "Delete {name}?",
-          "body": "It is no longer protected in later translations. The memory is invalidated again and does not come back if you re-add it.",
+          "body": "It is no longer protected in later translations. Translations approved earlier are no longer used by themselves either, even if you re-add it.",
           "confirm": {
             "label": "Delete"
           },
@@ -10720,7 +10794,7 @@
         "import": {
           "title": "Import a glossary",
           "callout": {
-            "body": "A row without targets for a term that has some empties them. Import never deletes, and there is no export: keep the file."
+            "body": "A row without targets for a term that has some empties them. Import never deletes, and there is no export: keep the file. Translations approved earlier will no longer be used by themselves."
           },
           "confirm": {
             "label": "Import"
@@ -10859,7 +10933,33 @@
         "nothing-to-do-body": "Each entry chosen is translated already, or has nothing to translate.",
         "file-more": "{count, plural, one {{count, number} more problem} other {{count, number} more problems}}",
         "count-review": "{count, plural, one {# draft with machine text} other {# drafts with machine text}}",
-        "count-terms": "{count, plural, one {# term} other {# terms}}"
+        "count-terms": "{count, plural, one {# term} other {# terms}}",
+        "state-waiting": "Awaiting review",
+        "state-rejected": "Rejected",
+        "rejected-because": "Rejected: {reason}",
+        "quote-calls": "{count, plural, one {It needs # request} other {It needs # requests}} to the translation service.",
+        "quote-held": "{count, plural, one {# entry is} other {# entries are}} published and left out, because you may not publish.",
+        "not-priced": "Not priced",
+        "not-priced-title": "No translation service is set up",
+        "entries": "Entries",
+        "cost": "Cost",
+        "close": "Close",
+        "choose-others": "Choose other entries",
+        "see-run": "See that run",
+        "left": {
+          "already_translated": "It is translated already.",
+          "nothing_translatable": "It has nothing to translate.",
+          "published_needs_publish": "It is published, and you may not publish.",
+          "already_running": "Another run is translating it now."
+        },
+        "none-left": "No entry was left out.",
+        "kinds-open": "Kinds you may translate",
+        "kinds-note": "A kind you may not translate is not listed.",
+        "kind-entries": "one entry per language; in the entry editor",
+        "count-entries": "Count entries",
+        "entries-part": "{done, number} of {total, number} groups · {without, number} without {language}",
+        "not-counted": "Not counted",
+        "row-refused": "Row {row, number}: {reason}"
       }
     },
     "content-types": {

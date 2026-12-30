@@ -445,7 +445,7 @@ export function convertScreen(drawing, recipe, { operations, icons }) {
     }
     const above = entry.kind === "detail" && entry.callout && !omitted(`${at}.callout`);
     for (const part of [
-      ...(above ? [] : ["callout"]),
+      ...(above || entry.kind === "list" ? [] : ["callout"]),
       ...(entry.kind === "list" ? [] : ["bulk"]),
       "views",
       "secondary",
@@ -481,6 +481,13 @@ export function convertScreen(drawing, recipe, { operations, icons }) {
             entry.bulk?.map((act) => ({ ...act, to: undefined })),
           ),
           open,
+          callout:
+            entry.callout && !omitted(`${at}.callout`)
+              ? {
+                  tone: TONES[entry.callout.tone] ?? "info",
+                  body: text(`${at}.callout.body`, entry.callout.body),
+                }
+              : undefined,
           empty: {
             title: text(`${at}.empty.title`, entry.empty?.title),
             body: optional(`${at}.empty.body`, entry.empty?.body),

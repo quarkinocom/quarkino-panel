@@ -2,6 +2,7 @@ import {
   getBulkTranslation,
   getTranslatableFields,
   getTranslationMemorySavings,
+  listTranslatableTypes,
   saveTranslations,
 } from "@/lib/api/generated/quarkino-operations";
 import { isAppError } from "@/lib/api/app-error";
@@ -24,11 +25,15 @@ export type Run = Answer<"getBulkTranslation">;
 export type Asked = Body<"estimateBulkTranslation">;
 export type Estimate = Answer<"estimateBulkTranslation">;
 
-/**
- * What can be translated field by field. The contract takes any word here and
- * lists none, so the names are the backend's own. A kind this instance does not
- * have answers 404, and is left out where it is drawn.
- */
+export type Translatables = Answer<"listTranslatableTypes">["types"];
+
+/** What this operator may translate on this instance, as the server lists it. */
+export const allowedKinds: RecordSource<Translatables> = {
+  operation: listTranslatableTypes,
+  pick: ({ types }: Answer<"listTranslatableTypes">) => types,
+};
+
+/** The kinds there are words for, by the backend's own names. */
 export const KINDS = [
   "contentType",
   "contentField",
@@ -51,6 +56,10 @@ export const KINDS = [
 export type Kind = (typeof KINDS)[number];
 export const isKind = (value: string | null): value is Kind =>
   (KINDS as readonly (string | null)[]).includes(value);
+
+/** A kind by its name here, or as the server calls one there is no word for. */
+export const kindName = (kind: string, { words }: Reading): string =>
+  isKind(kind) ? words(`kind.${kind}`) : kind;
 
 /** The fields there are words for. Another is called what the server calls it. */
 const NAMED_FIELDS = [

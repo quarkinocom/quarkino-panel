@@ -20,60 +20,52 @@ import {
 import { locales } from "@/i18n/config";
 import type { AppError } from "@/lib/api/app-error";
 import {
+  getLocaleDefaultImpact,
   getTranslationCoverage,
   getTranslationMemorySavings,
-  listCampaigns,
-  listContentTypes,
-  listCoupons,
-  listCurrencies,
-  listForms,
-  listProfileFields,
-  listSpecForms,
-  listTaxonomies,
   listTranslationReviews,
 } from "@/lib/api/generated/quarkino-operations";
-import { emptyListQuery } from "@/lib/api/list-query";
-import type { Operation } from "@/lib/api/operations";
 import { queryKeys } from "@/lib/api/query-keys";
-import { useApi, useList } from "@/lib/api/react/hooks";
+import { useApi } from "@/lib/api/react/hooks";
 import { useKeyRoot } from "@/lib/api/react/useKeyRoot";
+import type { Answer } from "@/lib/api/shapes";
 import { formatPercent, identifierProps } from "@/lib/format";
 import type { RecordSource } from "@/lib/pages/binding";
 import { ReadFailure } from "@/lib/pages/blocks";
-import { resourceOf, usePage } from "@/lib/pages/PageProvider";
+import { resourceOf, usePage, useRecord } from "@/lib/pages/PageProvider";
 
 import { Figure, ReadFigure } from "./figures";
 import { LastRun } from "./LastRun";
 import {
+  allowedKinds,
   fieldName,
-  isKind,
-  KINDS,
+  kindName,
   languageName,
   savedWords,
   number,
   savings,
   type Coverage,
-  type Kind,
+  type Translatables,
 } from "./translation";
 
 /** How many of a kind's incomplete records are named. The figures count them all. */
 const NAMED = 100;
 
 interface KindState {
-  kind: Kind;
+  kind: string;
   report?: Coverage;
   error: AppError | null;
   retry: () => void;
 }
 
 /** One request for each kind: the contract answers one of them, in one language. */
-function useCoverage(language: string): KindState[] {
+function useCoverage(kinds: readonly string[], language: string): KindState[] {
   const { config } = usePage();
   const api = useApi();
   const root = useKeyRoot();
   const resource = resourceOf(config, getTranslationCoverage);
   const answers = useQueries({
-    queries: KINDS.map((kind) => ({
+    queries: kinds.map((kind) => ({
       queryKey: queryKeys.detail(root, resource, `${kind}:${language}`),
       queryFn: ({ signal }: { signal: AbortSignal }) =>
         api.request<Coverage>({
@@ -84,7 +76,7 @@ function useCoverage(language: string): KindState[] {
         }),
     })),
   });
-  return KINDS.map((kind, index) => {
+  return kinds.map((kind, index) => {
     const { data, error, refetch } = answers[index]!;
     return {
       kind,
@@ -102,15 +94,39 @@ const waiting: RecordSource<{ total: number }> = {
 
 const missingIn = ({ total, translated }: Coverage) => total - translated;
 
+/** The kinds are read first: one this operator may not translate is not asked about. */
 export function CoveragePage() {
-  const { offered, reading } = usePage();
+  const { reading } = usePage();
+  const { record, error, refetch } = useRecord(allowedKinds);
+  if (!record)
+    return error ? (
+      <ReadFailure error={error} onRetry={() => void refetch()} />
+    ) : (
+      <SkeletonText lines={6} />
+    );
+  const kinds = record
+    .filter(({ translatedAs }) => translatedAs === "fields")
+    .map(({ entityType }) => entityType);
+  if (kinds.length === 0)
+    return (
+      <EmptyState
+        title={reading.words("nothing-readable")}
+        description={reading.words("nothing-readable-body")}
+        action={null}
+      />
+    );
+  return <CoverageOf kinds={kinds} types={record} />;
+}
+
+function CoverageOf({ kinds, types }: { kinds: readonly string[]; types: Translatables }) {
+  const { offered, reading, tools } = usePage();
   const { words, locale } = reading;
   const search = useSearchParams();
   const asked = search.get("language");
   // The panel's own languages: no request says which the instance has enabled.
   const language =
     locales.find((one) => one === asked) ?? locales.find((one) => one !== locale) ?? locales[0];
-  const states = useCoverage(language);
+  const states = useCoverage(kinds, language);
 
   // A kind this instance does not have is not a kind of it.
   const here = states.filter(({ error }) => error?.status !== 404);
@@ -122,7 +138,7 @@ export function CoveragePage() {
 
   const wanted = search.get("kind");
   const open =
-    (isKind(wanted) && here.find(({ kind, report }) => kind === wanted && report)) ||
+    (wanted && here.find(({ kind, report }) => kind === wanted && report)) ||
     here.find(({ report }) => report && missingIn(report) > 0);
   const addressOf = (next: { language?: string; kind?: string }) =>
     `?${new URLSearchParams({ language, ...(open && { kind: open.kind }), ...next })}`;
@@ -176,17 +192,19 @@ export function CoveragePage() {
           description={words("not-enabled-body")}
           action={null}
         />
-      ) : !loading && here.every(({ error }) => error?.status === 403) ? (
-        <EmptyState
-          title={words("nothing-readable")}
-          description={words("nothing-readable-body")}
-          action={null}
-        />
       ) : (
         <div className="grid items-start gap-6 xl:grid-cols-12">
           <Card className="min-w-0 xl:col-span-7">
             <CardHeader>
               <CardTitle>{words("kinds")}</CardTitle>
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                onClick={() => tools.open("kinds", types)}
+              >
+                {words("kinds-open")}
+              </Button>
             </CardHeader>
             <TableScroll label={words("kinds")}>
               <Table>
@@ -197,6 +215,10 @@ export function CoveragePage() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
+                  {offered(getLocaleDefaultImpact) &&
+                    types.some(({ entityType }) => entityType === "entry") && (
+                      <EntriesRow key={language} language={language} />
+                    )}
                   {here.map((state) => (
                     <KindRow
                       key={state.kind}
@@ -219,6 +241,43 @@ export function CoveragePage() {
         </div>
       )}
     </div>
+  );
+}
+
+/** Entries are counted by their groups, and only when asked: it reads every one of them. */
+function EntriesRow({ language }: { language: string }) {
+  const { reading } = usePage();
+  const { words } = reading;
+  const [asked, setAsked] = React.useState(false);
+  const { record, error, refetch } = useRecord<Answer<"getLocaleDefaultImpact">>(
+    asked ? { operation: getLocaleDefaultImpact, query: () => ({ default: language }) } : undefined,
+  );
+  const figure = () => {
+    if (!asked)
+      return (
+        <Button type="button" size="sm" variant="outline" onClick={() => setAsked(true)}>
+          {words("count-entries")}
+        </Button>
+      );
+    if (error) return <ReadFailure error={error} onRetry={() => void refetch()} />;
+    if (!record) return <Skeleton className="h-4 w-24" />;
+    const counted = record.types.find(({ entityType }) => entityType === "entry");
+    const { groups = null, withoutLocale = null } = counted ?? {};
+    if (groups === null || withoutLocale === null) return words("not-counted");
+    return words("entries-part", {
+      done: groups - withoutLocale,
+      total: groups,
+      without: withoutLocale,
+      language: languageName(language, reading),
+    });
+  };
+  return (
+    <TableRow>
+      <TableHead scope="row">
+        <span className="text-foreground font-medium">{words("entries")}</span>
+      </TableHead>
+      <TableCell>{figure()}</TableCell>
+    </TableRow>
   );
 }
 
@@ -250,10 +309,10 @@ function KindRow({ state, open, href }: { state: KindState; open: boolean; href:
               aria-current={open ? "true" : undefined}
               className="text-foreground focus-visible:outline-ring rounded-mark font-medium hover:underline focus-visible:outline-2 focus-visible:outline-offset-2"
             >
-              {words(`kind.${kind}`)}
+              {kindName(kind, reading)}
             </Link>
           ) : (
-            <span className="text-foreground font-medium">{words(`kind.${kind}`)}</span>
+            <span className="text-foreground font-medium">{kindName(kind, reading)}</span>
           )}
         </span>
       </TableHead>
@@ -262,71 +321,16 @@ function KindRow({ state, open, href }: { state: KindState; open: boolean; href:
   );
 }
 
-/**
- * Where the records of a kind are listed, for the kinds that have a list of their own. The
- * coverage answer names a record by its id alone; another kind keeps showing the id.
- */
-const LISTED: Partial<Record<Kind, Operation>> = {
-  contentType: listContentTypes,
-  taxonomy: listTaxonomies,
-  specForm: listSpecForms,
-  form: listForms,
-  coupon: listCoupons,
-  campaign: listCampaigns,
-  currency: listCurrencies,
-  profileField: listProfileFields,
-};
-
-/** The fields a record is called by, in the order they are tried. */
-const NAME_FIELDS = ["name", "title", "label", "code", "key"] as const;
-
-export function nameOf(row: unknown): string | null {
-  if (typeof row !== "object" || row === null) return null;
-  for (const field of NAME_FIELDS) {
-    const value: unknown = Reflect.get(row, field);
-    if (typeof value === "string" && value.trim()) return value;
-  }
-  return null;
-}
-
-const NAMING_QUERY = emptyListQuery(100);
-
-/** Each record's name by its id, read from the kind's own list where this role may read it. */
-function useNames(kind: Kind): ReadonlyMap<string, string> {
-  const { config, offered } = usePage();
-  const operation = LISTED[kind];
-  const readable = operation !== undefined && operation.list !== undefined && offered(operation);
-  // A hook is called either way; one that is not readable is never asked.
-  const listed = operation ?? listContentTypes;
-  const { data } = useList<unknown>(
-    resourceOf(config, listed),
-    listed.path,
-    listed.list ?? listContentTypes.list,
-    NAMING_QUERY,
-    { enabled: readable },
-  );
-  return React.useMemo(() => {
-    const names = new Map<string, string>();
-    for (const row of data?.items ?? []) {
-      const id: unknown = typeof row === "object" && row !== null ? Reflect.get(row, "id") : null;
-      const name = nameOf(row);
-      if (typeof id === "string" && name) names.set(id, name);
-    }
-    return names;
-  }, [data]);
-}
-
-/** The records of one kind that miss something, by name where the kind's list says it. */
-function Gaps({ report, kind, language }: { report: Coverage; kind: Kind; language: string }) {
+/** The records of one kind that miss something, by name where the server gives one. */
+function Gaps({ report, kind, language }: { report: Coverage; kind: string; language: string }) {
   const { reading, viewHref } = usePage();
   const { words } = reading;
   const title = words("without", {
-    kind: words(`kind.${kind}`),
+    kind: kindName(kind, reading),
     language: languageName(language, reading),
   });
   const identifier = identifierProps();
   const incomplete = missingIn(report);
-  const names = useNames(kind);
   return (
     <Card>
       <CardHeader>
@@ -350,16 +354,13 @@ function Gaps({ report, kind, language }: { report: Coverage; kind: Kind; langua
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {report.missing.map(({ id, missingFields }) => (
+                {report.missing.map(({ id, name, missingFields }) => (
                   <TableRow key={id}>
                     <TableHead scope="row">
-                      {names.has(id) ? (
-                        <bdi className="text-foreground font-medium">{names.get(id)}</bdi>
-                      ) : (
-                        <span dir={identifier.dir} className={identifier.className}>
-                          {id}
-                        </span>
-                      )}
+                      {name && <bdi className="text-foreground block font-medium">{name}</bdi>}
+                      <span dir={identifier.dir} className={identifier.className}>
+                        {id}
+                      </span>
                     </TableHead>
                     <TableCell>
                       {missingFields.map((field) => fieldName(field, reading)).join(" · ")}
@@ -368,7 +369,7 @@ function Gaps({ report, kind, language }: { report: Coverage; kind: Kind; langua
                       <Button asChild size="sm" variant="outline">
                         <Link
                           href={`${viewHref("record", { entityType: kind, id })}?${new URLSearchParams({ language })}`}
-                          aria-label={`${words("translate")}: ${names.get(id) ?? id}`}
+                          aria-label={`${words("translate")}: ${name ?? id}`}
                         >
                           {words("translate")}
                         </Link>

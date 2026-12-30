@@ -200,6 +200,8 @@ export interface PageListView extends ViewBase {
   rowActions?: readonly PageAction[];
   /** What can be done to many rows at once. */
   bulk?: readonly PageAction[];
+  /** A remark over the rows, on what is in the list. */
+  callout?: { tone: BlockTone; body: TextKey };
   empty: { title: TextKey; body?: TextKey; icon?: PageIconName; action?: PageAction };
 }
 

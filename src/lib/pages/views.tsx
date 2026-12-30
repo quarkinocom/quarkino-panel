@@ -51,6 +51,7 @@ import { OwnHeadingProvider, useOwnHeadingSlots } from "./own-heading";
 import { PageBlockView, PageColumns, ReadFailure, TABLE_ROWS } from "./blocks";
 import { Figures, TabCount as TableTabCount, useCountLine, useFigures } from "./counts";
 import { PageForm } from "./lazy-page-form";
+import { Note } from "./PageDialogs";
 import { NO_SUBJECT, usePage, useRecord, type Subject } from "./PageProvider";
 import { PageTable, unasked, useRows } from "./PageTable";
 import { usePageSavedViews } from "./saved-views";
@@ -401,6 +402,7 @@ export function ListView({ view, binding }: { view: PageListView; binding: ListB
       }
     >
       <div className="flex flex-col gap-4">
+        {view.callout && <Note tone={view.callout.tone}>{t(view.callout.body)}</Note>}
         {binding.Above && <binding.Above query={query} onQueryChange={setQuery} />}
         {figures && <Figures figures={figures} query={query} onQueryChange={setQuery} />}
         {saved.bar?.(whole)}

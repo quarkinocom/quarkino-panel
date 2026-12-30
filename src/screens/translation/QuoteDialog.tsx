@@ -18,6 +18,7 @@ import { DialogHeading, Note } from "@/lib/pages/PageDialogs";
 import { usePage } from "@/lib/pages/PageProvider";
 
 import { useLastRun } from "./LastRun";
+import { REFUSED_RUNS, type RefusedRun } from "./RunRefused";
 import { languageName, type Asked, type Estimate } from "./translation";
 
 export interface Quote {
@@ -33,6 +34,7 @@ function linesOf({ asked, estimate }: Quote, reading: Reading): string[] {
     estimate.skipped.filter((one) => one.reason === reason).length;
   const done = left("already_translated");
   const empty = left("nothing_translatable");
+  const held = left("published_needs_publish");
   return [
     words("quote-entries", { count: estimate.translatable }),
     words("quote-into", {
@@ -43,6 +45,8 @@ function linesOf({ asked, estimate }: Quote, reading: Reading): string[] {
     }),
     ...(done > 0 ? [words("quote-done", { count: done })] : []),
     ...(empty > 0 ? [words("quote-empty", { count: empty })] : []),
+    ...(held > 0 ? [words("quote-held", { count: held })] : []),
+    ...(estimate.calls > 0 ? [words("quote-calls", { count: estimate.calls })] : []),
     words("quote-units", { count: estimate.units, free: estimate.memoryUnits }),
     ...(estimate.providerConfigured
       ? [
@@ -88,6 +92,9 @@ export function QuoteDialog({ record, onClose }: CustomDialogProps) {
       tools.go("run", { id });
     } catch (error) {
       if (!isAppError(error)) throw error;
+      const refused = error.key && REFUSED_RUNS[error.key];
+      if (refused)
+        return tools.open(refused, { ...quote, reason: error.message } satisfies RefusedRun);
       if (error.key !== "translation_bulk.quote_expired") return setFailure(error.message);
       try {
         const next = (await perform(estimateBulkTranslation, { body: asked })) as Estimate;
