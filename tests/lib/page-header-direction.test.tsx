@@ -22,7 +22,7 @@ test("a Persian subtitle that opens on a Latin key keeps the page's direction", 
       node &&
       node.children.length === 0 &&
       node.textContent?.startsWith(`${LRI}wholesale${PDI}`) &&
-      node.textContent.includes("عضو"),
+      node.textContent.includes("قدرت"),
     ),
   );
   for (let node: Element | null = line; node; node = node.parentElement) {
